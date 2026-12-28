@@ -374,3 +374,7 @@ const TechList& Techs::GetActiveTechs() const {
 } // namespace GameCore::Game
 
 #include "AutoVariableBodies.hpp"
+
+namespace GameCore::Game {
+Techs::~Techs() = default;
+}

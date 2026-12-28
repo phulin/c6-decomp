@@ -49,7 +49,7 @@ public:
     // XP2 declaration 0x28c79d0
     Trade();
     // XP2 declaration 0x28c7c20
-    ~Trade() = default;
+    ~Trade();
     // XP2 declaration 0x28c7ce0
     void Initialize(GameCore::City::Instance * pCity);
     // XP2 declaration 0x28c77e0

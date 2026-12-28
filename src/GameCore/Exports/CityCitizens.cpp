@@ -75,3 +75,7 @@ void CityCitizens::FillCache(GameCore::CityCitizens::Reflection::Constants1 *) {
 void CityCitizens::FillCache(GameCore::CityCitizens::Reflection::Variants1 *, bool) {}
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+CityCitizens::~CityCitizens() = default;
+}

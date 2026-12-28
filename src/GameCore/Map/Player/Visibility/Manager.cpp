@@ -489,9 +489,8 @@ VisibilityChangeResult Manager::ChangeVisibilityCount(
     GameCore::Player::ComponentID kOperator) {
     VisibilityChangeResult eResult = VISIBILITY_CHANGE_NONE;
     if (!IsValid(ePlayer)) return eResult;
-    const SharedVisibilityPlayerCount & kPlayerList = GetOutgoingVisibility(ePlayer);
     Instance & kPlayerVis = EditVisibility(ePlayer);
-    for (const PlayerTypeCount playerCount : kPlayerList) {
+    for (const PlayerTypeCount playerCount : GetOutgoingVisibility(ePlayer)) {
         const GameCore::PlayerTypes eLoopPlayerID = playerCount.ePlayer;
         if (kPlayerVis.HasOutgoingVisibilityBlocker(eLoopPlayerID)) continue;
         Instance & kVisibility = EditVisibility(eLoopPlayerID);
@@ -881,7 +880,6 @@ static void PropagateVisibilityChanges(GameCore::PlayerTypes ePlayer, int iPlotI
 
 // Linux XP2 RVA 0x2bc1180
 void Manager::InitializeCachedValues() {
-    const uint count = m_uiGridWidth * m_uiGridHeight;
     m_pkNoVisibility.reset(new (Platform::GetMemBlockType(),
         "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Player_Visibility_Manager.cpp",
         227, 0x33, 0) Instance());
@@ -899,7 +897,7 @@ void Manager::InitializeCachedValues() {
             m_pkAllVisibility->AddLayer(static_cast<VisibilityGroup>(group), 0xa8a6f95c).Clear(-1);
         }
         m_pkAllVisibility->AddLayer(static_cast<VisibilityGroup>(group), m_aHiddenTypeToLayerID[0]);
-        for (uint i = 0; i < count; ++i) {
+        for (uint i = 0; i < (m_uiGridWidth * m_uiGridHeight); ++i) {
             m_pkAllVisibility->SetGroupRevealed(static_cast<VisibilityGroup>(group), i, true);
             m_pkAllVisibility->SetGroupVisibilityCount(static_cast<VisibilityGroup>(group), i, 1);
         }
@@ -1007,8 +1005,8 @@ void Manager::RevealAllPlots(GameCore::PlayerTypes ePlayer) {
 bool Manager::AddOutgoingVisibilityBlocker(GameCore::PlayerTypes eFromPlayer,
                                            GameCore::PlayerTypes eToPlayer) {
     if (!IsValid(eToPlayer) || !IsValid(eFromPlayer)) return false;
-    Instance & kToVisibility = EditVisibility(eToPlayer);
     Instance & kFromVisibility = EditVisibility(eFromPlayer);
+    Instance & kToVisibility = EditVisibility(eToPlayer);
     if (!kFromVisibility.AddOutgoingVisibilityBlocker(eToPlayer) ||
         !kFromVisibility.HasOutgoingVisibilityTo(eToPlayer)) return false;
     const GameCore::Player::ComponentID kNoOperator;
@@ -1066,7 +1064,7 @@ bool Manager::RemoveOutgoingVisibilityBlocker(GameCore::PlayerTypes eFromPlayer,
             auto * plot = GameCore::Map::EditInstance().EditPlotUnchecked(iPlotIndex);
             GameCore::Context::Globals::EditMap()->GetResourceBuilder().UpdateRevealedAt(plot, eToPlayer);
         }
-        if (bOldVisible != (iCurrentCount > 0)) {
+        if ((iCurrentCount > 0) != bOldVisible) {
             if (!AreVisibilityUpdateMessagesDisabled() &&
                 GameCore::Context::Globals::GetLocalObserver() == eToPlayer) {
                 PropagateVisibilityChanges(eToPlayer, iPlotIndex,
@@ -1108,3 +1106,7 @@ bool Manager::IsVisibleToPlayerOfCivLevel(int iPlotIndex,
 }
 
 } // namespace GameCore::Map::Player::Visibility
+
+namespace GameCore::Map::Player::Visibility {
+Manager::~Manager() = default;
+}

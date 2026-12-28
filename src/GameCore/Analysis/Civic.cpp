@@ -102,3 +102,7 @@ void Civic::BuildCivicGraph() {
 }
 
 } // namespace GameCore::Analysis
+
+namespace GameCore::Analysis {
+Civic::Civic() = default;
+}

@@ -355,3 +355,7 @@ uint Congress::ms_uiComponentIndex = ~0u;
 } // namespace GameCore::Player
 
 #include "AutoVariableBodies.hpp"
+
+namespace GameCore::Player {
+Congress::~Congress() = default;
+}

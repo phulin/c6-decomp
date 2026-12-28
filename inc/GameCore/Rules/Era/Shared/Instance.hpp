@@ -13,7 +13,7 @@ namespace GameCore::Rules::Era::Shared {
 class Instance {
 public:
     // XP2 declaration 0x26adc10
-    Instance() = default;
+    Instance();
     // XP2 declaration 0x26adc20
     GameCore::EraTypes GetFirstEra();
     // XP2 declaration 0x26adcb0

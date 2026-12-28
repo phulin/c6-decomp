@@ -31,7 +31,7 @@ public:
     // XP2 declaration 0x2c0f420
     Movement();
     // XP2 declaration 0x2c0f440
-    ~Movement() = default;
+    ~Movement();
     // XP2 declaration 0x2c0f450
     void Initialize(GameCore::Map::Instance * pkParent);
     // XP2 declaration 0x2c10190

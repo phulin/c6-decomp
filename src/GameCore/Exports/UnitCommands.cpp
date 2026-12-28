@@ -25,3 +25,7 @@ void UnitCommands::Request(
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+UnitCommands::~UnitCommands() = default;
+}

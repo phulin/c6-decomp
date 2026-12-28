@@ -60,7 +60,7 @@ public:
     // XP2 declaration 0x287fd90
     Culture();
     // XP2 declaration 0x287fe50
-    ~Culture() = default;
+    ~Culture();
     // XP2 declaration 0x287fe70
     void Initialize(GameCore::City::Instance * pCity);
     // XP2 declaration 0x2882fa0

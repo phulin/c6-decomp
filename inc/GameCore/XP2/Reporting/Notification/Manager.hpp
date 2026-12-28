@@ -11,7 +11,7 @@ public:
     // XP2 declaration 0x2d7bbf0
     static GameCore::XP2::Reporting::Notification::Manager * CreateComponent();
     // XP2 declaration 0x2d7bc60
-    Manager() = default;
+    Manager();
     // XP2 declaration 0x2d7bc80
     virtual void RegisterNotifications();
     // XP2 declaration 0x2d7bd50

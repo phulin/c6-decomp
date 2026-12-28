@@ -4,3 +4,7 @@ namespace GameCore::Rules::Techs::Shared {
 
 
 } // namespace GameCore::Rules::Techs::Shared
+
+namespace GameCore::Rules::Techs::Shared {
+Instance::Instance() = default;
+}

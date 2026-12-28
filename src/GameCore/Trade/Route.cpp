@@ -147,3 +147,7 @@ AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Tra
     saveTo += readFrom.toString();
     return saveTo;
 }
+
+namespace GameCore::Trade {
+Route::~Route() = default;
+}

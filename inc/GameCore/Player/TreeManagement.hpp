@@ -24,7 +24,7 @@ public:
     // XP2 declaration 0x2ba0aa0
     TreeManagement();
     // XP2 declaration 0x2ba0ac0
-    ~TreeManagement() = default;
+    ~TreeManagement();
     // XP2 declaration 0x2ba0ad0
     void CompleteItem(int item);
     // XP2 declaration 0x2ba0af0

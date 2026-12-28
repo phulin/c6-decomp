@@ -56,3 +56,7 @@ void Continent::Instance::SetBoundaries(const GameCore::Map::Area::Boundaries & 
 }
 
 } // namespace GameCore::Map
+
+namespace GameCore::Map::Continent {
+Instance::~Instance() = default;
+}

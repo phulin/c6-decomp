@@ -169,10 +169,12 @@ void Economic::InitializePostLoad() {
 
 // Linux XP2 RVA 0x20a7470
 bool Economic::ReceiveContract(GameCore::AI::Control::Handle & contract) {
-    if (!contract->Validate(*this)) return false;
-    m_managedContracts.edit().push_back(contract);
-    contract->LogContract<Economic>(Context::Globals::GetLogging()->GetLogFile(0xcbf885acu), *this);
-    return true;
+    if (contract->Validate(*this)) {
+        m_managedContracts.edit().push_back(contract);
+        contract->LogContract<Economic>(Context::Globals::GetLogging()->GetLogFile(0xcbf885acu), *this);
+        return true;
+    }
+    return false;
 }
 
 } // namespace GameCore::AI
@@ -182,10 +184,12 @@ namespace GameCore::AI {
 // Linux XP2 RVA 0x20a7440
 GameCore::AI::OffTurnProcessingStatus Economic::DoOffTurn(
     GameCore::AI::ShouldContinueFunction shouldContinue) {
-    if (m_doneOffTurn) return OffTurnProcessingStatus::NOT_PROCESSED;
-    m_doneOffTurn = true;
-    AnalyzeIncome();
-    return shouldContinue();
+    if (!m_doneOffTurn) {
+        m_doneOffTurn = true;
+        AnalyzeIncome();
+        return shouldContinue();
+    }
+    return OffTurnProcessingStatus::NOT_PROCESSED;
 }
 
 // Linux XP2 RVA 0x20a5850
@@ -193,11 +197,8 @@ bool Economic::CanAfford(GameCore::FixedPoint cost, SAVINGS_TYPE savings,
                          GameCore::FixedPoint maxSlushFundPercentage) const {
     const FixedPoint & savingsAccount = m_savings.get()[static_cast<int>(savings)];
     const FixedPoint minimum = (FixedPoint{1} - maxSlushFundPercentage) * cost;
-    if (savingsAccount >= minimum) {
-        return m_savings.get()[static_cast<int>(savings)] +
+    return savingsAccount >= minimum && m_savings.get()[static_cast<int>(savings)] +
                m_savings.get()[static_cast<int>(SAVINGS_TYPE::SLUSH_FUND)] >= cost;
-    }
-    return false;
 }
 
 // Linux XP2 RVA 0x20a5770
@@ -830,29 +831,29 @@ void Economic::PurchaseGreatPeople() {
         bestGreatPerson = gpIndividual;
     }
 
-    if (bestGreatPerson == static_cast<GameCore::GreatPersonIndividualTypes>(-1)) return;
+    if (bestGreatPerson != static_cast<GameCore::GreatPersonIndividualTypes>(-1)) {
+        GameCore::Player::Operations::Request patronizeRequest;
+        GameCore::Player::Operations::ParameterMap greatPersonData;
+        greatPersonData.SetVariant(0x385fc342u, static_cast<int>(bestGreatPerson));
+        greatPersonData.SetVariant(0x2b8aba02u, static_cast<int>(GameCore::YIELD_GOLD));
+        GameCore::Player::Operations::Manager::MakeRequest(
+            m_player->GetID(), GameCore::Player::Operations::Types::PATRONIZE_GREAT_PERSON,
+            greatPersonData, &patronizeRequest);
+        if (!GameCore::Player::Operations::Manager::CanStart(
+                m_player->GetID(), patronizeRequest, false, nullptr)) {
+            return;
+        }
 
-    GameCore::Player::Operations::Request patronizeRequest;
-    GameCore::Player::Operations::ParameterMap greatPersonData;
-    greatPersonData.SetVariant(0x385fc342u, static_cast<int>(bestGreatPerson));
-    greatPersonData.SetVariant(0x2b8aba02u, static_cast<int>(GameCore::YIELD_GOLD));
-    GameCore::Player::Operations::Manager::MakeRequest(
-        m_player->GetID(), GameCore::Player::Operations::Types::PATRONIZE_GREAT_PERSON,
-        greatPersonData, &patronizeRequest);
-    if (!GameCore::Player::Operations::Manager::CanStart(
-            m_player->GetID(), patronizeRequest, false, nullptr)) {
-        return;
+        GameCore::Messages::PlayerOperation patronizeOperation(m_player->GetID(), patronizeRequest);
+        patronizeOperation.Execute();
+        slushFund -= bestCostPerson - savedForGreatPeople > FixedPoint{0}
+            ? bestCostPerson - savedForGreatPeople
+            : FixedPoint{0};
+        savedForGreatPeople = savedForGreatPeople - bestCostPerson > FixedPoint{0}
+            ? savedForGreatPeople - bestCostPerson
+            : FixedPoint{0};
+        m_currentBalance -= bestCostPerson;
     }
-
-    GameCore::Messages::PlayerOperation patronizeOperation(m_player->GetID(), patronizeRequest);
-    patronizeOperation.Execute();
-    slushFund -= bestCostPerson - savedForGreatPeople > FixedPoint{0}
-        ? bestCostPerson - savedForGreatPeople
-        : FixedPoint{0};
-    savedForGreatPeople = savedForGreatPeople - bestCostPerson > FixedPoint{0}
-        ? savedForGreatPeople - bestCostPerson
-        : FixedPoint{0};
-    m_currentBalance -= bestCostPerson;
 }
 
 // Linux XP2 RVA 0x20a7050
@@ -940,3 +941,7 @@ void Economic::DestroyUnitsForMaintenance(GameCore::FixedPoint maintenanceNeeded
 } // namespace GameCore::AI
 
 #include "AutoVariableBodies.hpp"
+
+namespace GameCore::AI {
+Economic::~Economic() = default;
+}

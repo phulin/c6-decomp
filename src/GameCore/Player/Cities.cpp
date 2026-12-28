@@ -1055,3 +1055,7 @@ void Cities::SetCityUrbanDefenses(int iDefenseValue) {
 } // namespace GameCore::Player
 
 #include "AutoVariableBodies.hpp"
+
+namespace GameCore::Player {
+Cities::~Cities() = default;
+}

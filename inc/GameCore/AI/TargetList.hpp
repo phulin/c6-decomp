@@ -30,7 +30,7 @@ private:
     GameCore::AI::TargetList::AiTargets m_targets;
 public:
     // XP2 declaration 0x21a8c80
-    TargetList() = default;
+    TargetList();
     // XP2 declaration 0x21a8ce0
     TargetList(GameCore::AI::TargetList && rhs);
     // XP2 declaration 0x21a8d30
@@ -40,7 +40,7 @@ public:
     GameCore::AI::TargetList & operator=(const GameCore::AI::TargetList & rhs);
     // XP2 declaration 0x21a8ca0
     // XP2 declaration 0x21a8cc0
-    virtual ~TargetList() {}
+    virtual ~TargetList();
     // XP2 declaration 0x21acb30
     GameCore::AI::TargetList::iterator begin();
     // XP2 declaration 0x20e2eb0

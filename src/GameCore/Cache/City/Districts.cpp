@@ -168,3 +168,7 @@ bool Districts::IsContaminated(GameCore::DistrictTypes eDistrict) const {
 }
 
 } // namespace GameCore::Cache::City
+
+namespace GameCore::Cache::City {
+Districts::~Districts() = default;
+}

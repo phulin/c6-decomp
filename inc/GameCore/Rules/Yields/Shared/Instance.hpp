@@ -7,7 +7,7 @@ namespace GameCore::Rules::Yields::Shared {
 class Instance {
 public:
     // XP2 declaration 0x26aeb90
-    Instance() = default;
+    Instance();
 };
 
 } // namespace GameCore::Rules::Yields::Shared

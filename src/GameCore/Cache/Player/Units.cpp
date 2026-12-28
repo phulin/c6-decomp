@@ -122,3 +122,7 @@ GameCore::Cache::Unit::Instance * Units::GetFirstReadyUnit() const {
 }
 
 } // namespace GameCore::Cache::Player
+
+namespace GameCore::Cache::Player {
+Units::~Units() = default;
+}

@@ -19,7 +19,7 @@ public:
     // XP2 declaration 0x27de5b0
     Influence(GameCore::Cache::Player::Instance * pkPlayer);
     // XP2 declaration 0x27de5c0
-    ~Influence() = default;
+    ~Influence();
     // XP2 declaration 0x27de5d0
     void Initialize(const GameCore::Player::Influence * pkInfluence, bool bInitializeChildObjects);
     // XP2 declaration 0x27de630

@@ -121,4 +121,6 @@ const GameCore::City::Instance * Instance::GetNearestPlayerCity(
 
 } // namespace GameCore::Rules::Cities::Shared
 
-
+namespace GameCore::Rules::Cities::Shared {
+Instance::Instance() = default;
+}

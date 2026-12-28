@@ -2489,3 +2489,11 @@ void Repository::Initialize(::Database::IDatabaseConnection1 * db) {
 
 
 } // namespace GameCore::Definition
+
+namespace GameCore::Definition {
+Repository::Repository() = default;
+}
+
+namespace GameCore::Definition {
+Repository::~Repository() = default;
+}

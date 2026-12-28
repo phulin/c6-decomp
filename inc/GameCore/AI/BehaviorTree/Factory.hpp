@@ -59,7 +59,7 @@ public:
     Factory();
     // XP2 declaration 0x26e03b0
     // XP2 declaration 0x26e0430
-    virtual ~Factory() = default;
+    virtual ~Factory();
     // XP2 declaration 0x26e0450
     virtual void Initialize(GameCore::Game::IInstance * pkParent);
     // XP2 declaration 0x26e0d00

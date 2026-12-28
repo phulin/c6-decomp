@@ -645,3 +645,7 @@ bool GameCore::Game::Fallout::Manager::RestoreVisualState(Component::VisualState
 }
 
 #include "AutoVariableBodies.hpp"
+
+namespace GameCore::Game::Fallout {
+Manager::~Manager() = default;
+}

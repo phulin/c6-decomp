@@ -48,3 +48,11 @@ void Religion::Check(const GameCore::Game::Religion* pkGame, const Values&) {
 void Religion::Update(const ReligionList& kReligions) { m_kValues.m_Religions = kReligions; }
 
 } // namespace GameCore::Cache::Game
+
+namespace GameCore::Cache::Game {
+Religion::Religion() = default;
+}
+
+namespace GameCore::Cache::Game {
+Religion::~Religion() = default;
+}

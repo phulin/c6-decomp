@@ -65,7 +65,7 @@ public:
     GameCore::Game::Climate::OneOffIDList m_aActiveOneOffs;
     ::Types::Vector<GameCore::Game::Climate::NotificationData, ::Types::LinearAlloc::Default<1, 0> > m_aTemporaryNotifications;
     // XP2 declaration 0x2967940
-    ClimateData() = default;
+    ClimateData();
     // XP2 declaration 0x29686e0
     void Initialize();
     // XP2 declaration 0x2968950

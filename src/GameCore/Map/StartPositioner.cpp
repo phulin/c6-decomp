@@ -165,11 +165,12 @@ void StartPositioner::ClearStartPosition(int iPlot) {
 void StartPositioner::SetPlotStartPositionState(int iPlot, bool bIsStartPos) {
     GameCore::Map::Instance& map = GameCore::Map::EditInstance();
     GameCore::Map::Plot::Instance* plot = map.EditPlot(iPlot);
-    if (!plot) return;
-    plot->SetStartingPlot(bIsStartPos);
-    GameCore::Reporting::Event::Type eventType(0x9aeed0e9, 0x0ffed77c);
-    const GameCore::PlotCoord location = plot->GetLocation();
-    GameCore::Reporting::Event::Send(eventType, location);
+    if (plot) {
+        plot->SetStartingPlot(bIsStartPos);
+        GameCore::Reporting::Event::Type eventType(0x9aeed0e9, 0x0ffed77c);
+        const GameCore::PlotCoord location = plot->GetLocation();
+        GameCore::Reporting::Event::Send(eventType, location);
+    }
 }
 
 } // namespace GameCore::Map
@@ -418,7 +419,8 @@ int StartPositioner::GetNumDivisionsPlanned(bool bMajor) const {
 // Linux XP2 RVA 0x2d0f550
 GameCore::Map::StartPosInfo StartPositioner::GetStartPosInfo(int iPlot) const {
     const auto found = m_StartPositions.find(iPlot);
-    return found != m_StartPositions.end() ? found->second : StartPosInfo::None();
+    if (found != m_StartPositions.end()) return found->second;
+    return StartPosInfo::None();
 }
 
 // Linux XP2 RVA 0x2d0f5b0
@@ -447,12 +449,11 @@ bool StartPositioner::IsTooCloseToRegionEdge(const GameCore::Map::Plot::Instance
         y += iTolerance;
         if (y > region.GetBoundaries().m_iEastEdge) return true;
     }
-    if (region.WasChoppedWestEdge()) {
-        int y = pkPlot->GetY();
-        y -= iTolerance;
-        if (y < region.GetBoundaries().m_iWestEdge) return true;
-    }
-    return false;
+    if (!region.WasChoppedWestEdge()) return false;
+    int y = pkPlot->GetY();
+    y -= iTolerance;
+    if (y < region.GetBoundaries().m_iWestEdge) return true;
+
 }
 
 // Linux XP2 RVA 0x2d0eee0
@@ -756,16 +757,7 @@ void StartPositioner::AddAreaInfo(const GameCore::Map::Plot::Instance* pkPlot,
                              [&landmassID, &continent](const GameCore::ContinentStartInfo& row) {
         return landmassID == row.m_iLandmassID && continent == row.m_eContinent;
     });
-    if (it != m_ContinentInfo.end()) {
-        ++it->m_iPlotCount;
-        it->m_uiFertility += uiFertility;
-        const int x = pkPlot->GetX();
-        const int y = pkPlot->GetY();
-        if (x < it->m_Boundaries.m_iWestEdge) it->m_Boundaries.m_iWestEdge = x;
-        else if (x > it->m_Boundaries.m_iEastEdge) it->m_Boundaries.m_iEastEdge = x;
-        else if (y < it->m_Boundaries.m_iSouthEdge) it->m_Boundaries.m_iSouthEdge = y;
-        else if (y > it->m_Boundaries.m_iNorthEdge) it->m_Boundaries.m_iNorthEdge = y;
-    } else {
+    if (it == m_ContinentInfo.end()) {
         GameCore::ContinentStartInfo info;
         info.m_eContinent = continent;
         info.m_iLandmassID = landmassID;
@@ -776,6 +768,15 @@ void StartPositioner::AddAreaInfo(const GameCore::Map::Plot::Instance* pkPlot,
         info.m_Boundaries.m_iNorthEdge = pkPlot->GetY();
         info.m_Boundaries.m_iSouthEdge = pkPlot->GetY();
         m_ContinentInfo.push_back(info);
+    } else {
+        ++it->m_iPlotCount;
+        it->m_uiFertility += uiFertility;
+        const int x = pkPlot->GetX();
+        const int y = pkPlot->GetY();
+        if (x < it->m_Boundaries.m_iWestEdge) it->m_Boundaries.m_iWestEdge = x;
+        else if (x > it->m_Boundaries.m_iEastEdge) it->m_Boundaries.m_iEastEdge = x;
+        else if (y < it->m_Boundaries.m_iSouthEdge) it->m_Boundaries.m_iSouthEdge = y;
+        else if (y > it->m_Boundaries.m_iNorthEdge) it->m_Boundaries.m_iNorthEdge = y;
     }
 }
 
@@ -791,7 +792,7 @@ unsigned int StartPositioner::ComputeRowFertility(GameCore::ContinentTypes eCont
         for (int x = xMin; x <= xMax; ++x) {
             const GameCore::Map::Plot::Instance* plot = m_map->GetPlot(x, y);
             if (!plot) continue;
-            if (plot->GetContinentType() != eContinent) continue;
+            if (eContinent != plot->GetContinentType()) continue;
             if (plot->GetLandmass()->GetID() != int(iLandmassID)) continue;
             total += GetPlotFertility(plot, -1, false);
         }
@@ -806,8 +807,8 @@ void StartPositioner::ChopIntoTwoRegions(bool bTaller,
                                          int iChopPercent) {
     kSecondRegion.SetContinentType(kFirstRegion.GetContinentType());
     kSecondRegion.SetLandmassID(kFirstRegion.GetLandmassID());
-    int target = kFirstRegion.GetFertility() * iChopPercent / 100;
     int score = 0;
+    int target = kFirstRegion.GetFertility() * iChopPercent / 100;
     if (bTaller) {
         GameCore::Map::Area::Boundaries first = kFirstRegion.GetBoundaries();
         GameCore::Map::Area::Boundaries second = kFirstRegion.GetBoundaries();
@@ -861,8 +862,6 @@ void StartPositioner::SubdivideRegion(GameCore::Map::StartRegion::Instance& kReg
         return;
     }
 
-    const int height = kRegion.GetBoundaries().m_iNorthEdge -
-                       kRegion.GetBoundaries().m_iSouthEdge;
     const int width = kRegion.GetBoundaries().m_iEastEdge -
                       kRegion.GetBoundaries().m_iWestEdge;
     int children = 0;
@@ -894,7 +893,8 @@ void StartPositioner::SubdivideRegion(GameCore::Map::StartRegion::Instance& kReg
     default: return;
     }
 
-    const bool taller = height >= width;
+    const bool taller = kRegion.GetBoundaries().m_iNorthEdge -
+                       kRegion.GetBoundaries().m_iSouthEdge >= width;
 
     if (children == 2) {
         GameCore::Map::StartRegion::Instance second;
@@ -931,3 +931,7 @@ bool StartPositioner::RestoreVisualState() {
 }
 
 } // namespace GameCore::Map
+
+namespace GameCore::Map {
+StartPositioner::~StartPositioner() = default;
+}

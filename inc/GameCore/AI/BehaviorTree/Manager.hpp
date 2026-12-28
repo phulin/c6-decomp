@@ -54,7 +54,7 @@ public:
     // XP2 declaration 0x26e4150
     Manager();
     // XP2 declaration 0x26e4390
-    ~Manager() = default;
+    ~Manager();
     // XP2 declaration 0x26e4460
     void Initialize(GameCore::Player::Instance * player);
     // XP2 declaration 0x26e4910

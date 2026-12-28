@@ -68,7 +68,7 @@ public:
     // XP2 declaration 0x2afff60
     EventManager(GameCore::Player::Instance * pPlayer);
     // XP2 declaration 0x2b003d0
-    ~EventManager() = default;
+    ~EventManager();
     // XP2 declaration 0x2b00560
     void InitializeListeners(GameCore::Game::Instance * game);
     // XP2 declaration 0x2b00540

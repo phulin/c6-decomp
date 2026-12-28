@@ -115,7 +115,8 @@ void Growth::Initialize(GameCore::City::Instance * pCity) {
 // Linux XP2 RVA 0x288c010
 int Growth::GetFeatureAppealModifier(GameCore::FeatureTypes eFeature) const {
     const auto it = FindFeatureAppealModifier(eFeature);
-    return it == m_aFeatureAppealModifiers.end() ? 0 : it->m_iModifier;
+    if (it != m_aFeatureAppealModifiers.end()) return it->m_iModifier;
+    return 0;
 }
 
 // Linux XP2 RVA 0x288c040
@@ -156,9 +157,7 @@ int Growth::GetAmenitiesNeeded() const {
 
 // Linux XP2 RVA 0x288aff0
 GameCore::HappinessTypes Growth::GetHappiness() const {
-    const int amenities = GetAmenities();
-    auto & economic = Rules::Economic::Get();
-    const int surplus = amenities - economic.GetAmenitiesNeeded(GetCity().GetPopulation());
+    const int surplus = GetAmenities() - Rules::Economic::Get().GetAmenitiesNeeded(GetCity().GetPopulation());
     return Rules::Economic::Get().GetHappinessFromSurplusAmenities(surplus);
 }
 
@@ -262,7 +261,7 @@ namespace GameCore::City {
 // Linux XP2 RVA 0x288a2b0
 void Growth::DoCityGrowth() {
     GameCore::FixedPoint xTurnRate = GetFoodSurplus();
-    if (xTurnRate > GameCore::FixedPoint(0)) {
+    if (GameCore::FixedPoint(0) < xTurnRate) {
         xTurnRate *= GetOverallGrowthModifier();
     }
     AddGrowth(xTurnRate);
@@ -315,8 +314,7 @@ void Growth::DoCityGrowth() {
 
 // Linux XP2 RVA 0x288a790
 GameCore::FixedPoint Growth::GetFoodSurplus() const {
-    const GameCore::FixedPoint xSurplus = GetCity().GetYield(GameCore::YIELD_FOOD);
-    return xSurplus - GameCore::FixedPoint(
+    return GetCity().GetYield(GameCore::YIELD_FOOD) - GameCore::FixedPoint(
         GameCore::Rules::Economic::Get().GetFoodConsumption(GetCity().GetPopulation()));
 }
 
@@ -325,7 +323,7 @@ GameCore::FixedPoint Growth::GetOverallGrowthModifier() const {
     GameCore::FixedPoint xGrowth(1);
     xGrowth += GetHappinessGrowthModifier() / GameCore::FixedPoint(100);
     xGrowth += GetOtherGrowthModifier();
-    if (xGrowth < GameCore::FixedPoint(0)) {
+    if (GameCore::FixedPoint(0) > xGrowth) {
         xGrowth = 0;
     } else {
         xGrowth *= GetHousingGrowthModifier();
@@ -360,8 +358,7 @@ void Growth::AddGrowth(GameCore::FixedPoint xGrowth) {
 
 // Linux XP2 RVA 0x288ab20
 GameCore::FixedPoint Growth::GetHousingGrowthModifier() const {
-    auto & kEconomic = GameCore::Rules::Economic::Get();
-    return kEconomic.GetHousingSurplusReduction(GetHousing() - GetCity().GetPopulation());
+    return GameCore::Rules::Economic::Get().GetHousingSurplusReduction(GetHousing() - GetCity().GetPopulation());
 }
 
 // Linux XP2 RVA 0x288ab70
@@ -393,7 +390,7 @@ int Growth::GetAmenities() const {
 // Linux XP2 RVA 0x288ac90
 int Growth::GetTurnsUntilGrowth() const {
     const GameCore::FixedPoint xFoodSurplus = GetFoodSurplus();
-    if (xFoodSurplus > GameCore::FixedPoint(0)) {
+    if (GameCore::FixedPoint(0) < xFoodSurplus) {
         const GameCore::FixedPoint xFoodGainPerTurn = xFoodSurplus * GetOverallGrowthModifier();
         if (xFoodGainPerTurn <= GameCore::FixedPoint(0)) return -1;
     const GameCore::FixedPoint xGrowthThreshold(
@@ -501,8 +498,7 @@ int Growth::GetHousingFromWater() const {
     }
     if (HasAqueduct()) {
         iHousing += GameCore::Context::Globals::GetParameters()->CITY_POPULATION_AQUEDUCT_BOOST();
-        iHousing = std::max(iHousing,
-            GameCore::Context::Globals::GetParameters()->CITY_POPULATION_AQUEDUCT_MIN());
+        iHousing = std::max(GameCore::Context::Globals::GetParameters()->CITY_POPULATION_AQUEDUCT_MIN(), iHousing);
     }
     return iHousing + m_iHousingFromWaterModifier;
 }
@@ -618,7 +614,6 @@ int Growth::GetAmenitiesFromLuxuries() const {
     int iReturn = kPlayer.GetResources().GetLuxuries(m_pCity.get());
     if (GetAddAmenityPerAdjacentLuxury()) {
         int iLuxuryCount = 0;
-        const GameCore::Map::Instance * pMap = GameCore::Context::Globals::GetMap();
         const GameCore::Map::Plot::Instance * pCityPlot = m_pCity.get()->GetPlot();
         const auto checkNeighbor = [&iLuxuryCount, &kResources](const GameCore::Map::Plot::Instance * pPlot) {
             if (!pPlot) return;
@@ -627,7 +622,7 @@ int Growth::GetAmenitiesFromLuxuries() const {
                 kResources.Find(static_cast<uint32_t>(pPlot->GetResourceType()));
             if (pkResource->GetResourceClassTypeHash() == 0xa9f06a65u) ++iLuxuryCount;
         };
-        pMap->IterateRing(pCityPlot, 1, checkNeighbor);
+        GameCore::Context::Globals::GetMap()->IterateRing(pCityPlot, 1, checkNeighbor);
         iReturn += iLuxuryCount;
     }
 
@@ -680,7 +675,7 @@ int Growth::GetAmenitiesFromEntertainment() const {
                 int iEntertainmentFromRegional = iEntertainment;
                 if (city.operator->()->GetPower().IsFullyPowered()) iEntertainmentFromRegional += iEntertainmentBonusWithPower;
                 if (pkPlotDistrict) iEntertainmentFromRegional += pkPlotDistrict->GetExtraRegionalEntertainment();
-                iBestEntertainmentFromRegional = std::max(iEntertainmentFromRegional, iBestEntertainmentFromRegional);
+                iBestEntertainmentFromRegional = std::max(iBestEntertainmentFromRegional, iEntertainmentFromRegional);
             }
             iTotalEntertainment += iBestEntertainmentFromRegional;
         } else if (GetCity().GetBuildings().HasBuilding(static_cast<GameCore::BuildingTypes>(iI)) &&
@@ -729,8 +724,7 @@ int Growth::GetAmenitiesFromReligion() const {
     for (auto * pkReligion : kCollection) {
         const GameCore::ReligionTypes eReligion =
             static_cast<GameCore::ReligionTypes>(pkReligion->GetCollectionIndex());
-        const int iFollowers = GetCity().GetReligion().GetNumFollowers(eReligion);
-        if (iFollowers >= GetAmenitiesFromReligionMinimumFollowers()) ++iNumReligions;
+        if (GetCity().GetReligion().GetNumFollowers(eReligion) >= GetAmenitiesFromReligionMinimumFollowers()) ++iNumReligions;
     }
     return iBaseAmenities + GetAmenitiesFromReligionAmenitiesFollowers() * iNumReligions;
 }
@@ -824,4 +818,8 @@ void GameCore::City::Growth::RestoreVisualState() { BroadcastPopulationChange();
 AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::City::Growth & readFrom) {
     saveTo += readFrom.toString();
     return saveTo;
+}
+
+namespace GameCore::City {
+Growth::~Growth() = default;
 }

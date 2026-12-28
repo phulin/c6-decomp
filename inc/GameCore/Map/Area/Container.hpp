@@ -29,7 +29,7 @@ public:
     // XP2 declaration 0x2cec590
     Container(GameCore::Map::Instance * pkParent);
     // XP2 declaration 0x2cec5b0
-    ~Container() = default;
+    ~Container();
     // XP2 declaration 0x2cc5b20
     int GetCount() const;
     // XP2 declaration 0x2cec5c0

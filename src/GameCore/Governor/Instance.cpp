@@ -369,3 +369,7 @@ int Instance::GetModifiedGrievancePointsCalculated() const {
 }
 
 } // namespace GameCore::Governor
+
+namespace GameCore::Governor {
+Instance::~Instance() = default;
+}

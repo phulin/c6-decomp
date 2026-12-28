@@ -275,7 +275,8 @@ typename RecycledIDContainer<T, N, B>::BlockEntry* RecycledIDContainer<T, N, B>:
             entry.m_kLink.m_pPrev->m_kLink.m_pNext = nullptr;
             m_pTailAllocatedEntry = entry.m_kLink.m_pPrev;
         } else {
-            m_pHeadAllocatedEntry = m_pTailAllocatedEntry = nullptr;
+            m_pHeadAllocatedEntry = nullptr;
+    m_pTailAllocatedEntry = nullptr;
         }
     } else if (&entry == m_pHeadAllocatedEntry) {
         next = entry.m_kLink.m_pNext;
@@ -301,14 +302,14 @@ void RecycledIDContainer<T, N, B>::Clear() {
     if (m_kBlocks.size()) {
         m_uiHeadFreeEntry = 0;
         uint index = 0;
-        for (auto it = m_kBlocks.begin(); it != m_kBlocks.end(); ++it) {
+        for (auto it = m_kBlocks.begin(); it != m_kBlocks.end(); ++it, index += N) {
             for (uint i = 0; i < N; ++i) {
                 auto& entry = (*it)->m_aEntries[i];
                 if (entry.m_pObject) {
                     entry.m_pObject->~T();
                     entry.m_pObject = nullptr;
                 }
-                entry.m_uiPrev = ++index;
+                entry.m_uiPrev = index + i + 1;
             }
         }
         m_uiTailFreeEntry = index - 1;
@@ -320,7 +321,8 @@ void RecycledIDContainer<T, N, B>::Clear() {
     m_uiCount = 0;
     m_uiLastIndex = 0;
     m_uiCurrentIDBits = 0;
-    m_pHeadAllocatedEntry = m_pTailAllocatedEntry = nullptr;
+    m_pHeadAllocatedEntry = nullptr;
+    m_pTailAllocatedEntry = nullptr;
 }
 
 // Linux XP2 template RecycledIDContainer.Destroy

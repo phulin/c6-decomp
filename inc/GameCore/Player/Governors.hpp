@@ -77,7 +77,7 @@ public:
     Governors();
     // XP2 declaration 0x2b09880
     // XP2 declaration 0x2b09900
-    virtual ~Governors() = default;
+    virtual ~Governors();
     // XP2 declaration 0x2b09920
     virtual void Initialize(GameCore::Player::IInstance * pPlayer);
     // XP2 declaration 0x2b099e0

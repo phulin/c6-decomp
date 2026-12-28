@@ -25,7 +25,7 @@ public:
     // XP2 declaration 0x2705d70
     CityBuild(GameCore::Cache::City::Instance * pkParent);
     // XP2 declaration 0x2705d80
-    ~CityBuild() = default;
+    ~CityBuild();
     // XP2 declaration 0x2705d90
     void Initialize(const GameCore::AI::CityBuild * pkCityAi, bool bInitializeChildObjects);
     // XP2 declaration 0x2705db0

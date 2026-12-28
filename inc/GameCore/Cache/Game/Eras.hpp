@@ -24,9 +24,9 @@ protected:
     GameCore::Cache::Game::Eras::Values m_kValues;
 public:
     // XP2 declaration 0x274a200
-    Eras() = default;
+    Eras();
     // XP2 declaration 0x274a210
-    ~Eras() = default;
+    ~Eras();
     // XP2 declaration 0x274a220
     void Initialize(const GameCore::Game::Eras * pkEras, bool bInitializeChildObjects);
     // XP2 declaration 0x274aad0

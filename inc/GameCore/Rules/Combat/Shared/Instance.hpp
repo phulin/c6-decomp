@@ -13,7 +13,7 @@ namespace GameCore::Rules::Combat::Shared {
 class Instance {
 public:
     // XP2 declaration 0x26ac700
-    Instance() = default;
+    Instance();
     // XP2 declaration 0x26ac710
     GameCore::FixedPoint GetNumberHolyCitiesCombatBonus(const GameCore::Unit::Instance * pkUnit, GameCore::CombatTypes eCombatType, GameCore::Combat::Results * pkResults);
     // XP2 declaration 0x26ac8d0

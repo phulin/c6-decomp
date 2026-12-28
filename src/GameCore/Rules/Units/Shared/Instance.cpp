@@ -72,3 +72,7 @@ GameCore::EraTypes GameCore::Rules::Units::Shared::Instance::GetUnitEraAvailable
     if (!era) return GameCore::EraTypes::NO_ERA;
     return static_cast<GameCore::EraTypes>(era->GetCollectionIndex());
 }
+
+namespace GameCore::Rules::Units::Shared {
+Instance::Instance() = default;
+}

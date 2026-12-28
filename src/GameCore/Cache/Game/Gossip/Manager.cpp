@@ -56,3 +56,7 @@ void Manager::Uninitialize() {
 }
 
 } // namespace GameCore::Cache::Game::Gossip
+
+namespace GameCore::Cache::Game::Gossip {
+Manager::~Manager() = default;
+}

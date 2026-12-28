@@ -284,8 +284,7 @@ BarbarianNameTypes Manager::GetTribeType(int tribe) const {
 
 // Linux XP2 RVA 0x282ef30
 PlotCoord Manager::GetCampForTribe(PlayerTypes player, int tribeIndex) {
-    if (m_player->GetID() != player) return PlotCoord();
-    if (tribeIndex < 0 || tribeIndex >= int(m_tribes.get().size())) return PlotCoord();
+    if (player != m_player->GetID() || tribeIndex < 0 || tribeIndex >= int(m_tribes.get().size())) return PlotCoord();
     if (!m_tribes.get()[tribeIndex].IsAlive()) return PlotCoord();
     return m_tribes.get()[tribeIndex].m_campLocation;
 }
@@ -342,7 +341,7 @@ void Manager::Reset() {
 
 // Linux XP2 RVA 0x282f980
 void Manager::DoTurnActivate(AI::Control::ControlPriority priority, bool firstActivation) {
-    if (!firstActivation || m_priority.get() != priority || !m_player) return;
+    if (!firstActivation || priority != m_priority.get() || !m_player) return;
     AcquireTechsAndCivics();
     CreateCamps();
     for (auto& tribe : m_tribes.edit()) tribe.OnTurnActivate();
@@ -543,9 +542,9 @@ bool Manager::EvaluateCampLocation(const Map::Plot::Instance* plot, CampLocation
 
 // Linux XP2 RVA 0x2831640
 int Manager::GetPreviousCampDistanceFromPlot(int iPlotIndex) const {
-    const auto* map = Context::Globals::GetMap();
     int closest = 0;
     bool found = false;
+    const auto* map = Context::Globals::GetMap();
     for (const auto& camp : m_aCampLocations.get()) {
         const int index = camp.GetPlotIndex();
         if (index < 0) continue;
@@ -559,20 +558,22 @@ int Manager::GetPreviousCampDistanceFromPlot(int iPlotIndex) const {
 
 // Linux XP2 RVA 0x2831180
 bool Manager::IsCoastalPlot(const Map::Plot::Instance * plot) const {
-    if (!plot->GetArea()) return false;
-    if (plot->GetArea()->GetPlotCount() < 15) return true;
-    if (!plot->IsCoastalLand(-1)) return false;
-    int count = 0;
-    bool sea = false;
-    Context::Globals::GetMap()->IterateRing(plot, 1,
-        // Linux XP2 RVA 0x28319e0
-        [&](const Map::Plot::Instance* neighbor) {
-            if (neighbor->IsWater() && !neighbor->IsImpassable()) {
-                ++count;
-                sea |= !neighbor->IsLake();
-            }
-        });
-    return count > 3 && sea;
+    if (plot->GetArea()) {
+        if (plot->GetArea()->GetPlotCount() < 15) return true;
+        if (!plot->IsCoastalLand(-1)) return false;
+        int count = 0;
+        bool sea = false;
+        Context::Globals::GetMap()->IterateRing(plot, 1,
+            // Linux XP2 RVA 0x28319e0
+            [&](const Map::Plot::Instance* neighbor) {
+                if (neighbor->IsWater() && !neighbor->IsImpassable()) {
+                    ++count;
+                    sea |= !neighbor->IsLake();
+                }
+            });
+        return count > 3 && sea;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x282d5a0
@@ -788,13 +789,15 @@ int Manager::CreateTribeOfType(BarbarianTribeTypes tribeType, int plotIndex) {
     }
 
     const BarbarianNameTypes tribeName = FindTribeOfType(tribeType, true);
-    if (int(tribeName) == -1) return -1;
-    const int index = int(m_tribes.get().size());
-    m_tribes.edit().push_back();
-    m_tribes.edit().back().Initialize(m_player, index, tribeName, tribeLocation);
-    auto* pkNewTribe = &m_tribes.edit()[index];
-    Context::Globals::GetGame()->GetSignals().OnBarbarianTribeCreated.Dispatch(pkNewTribe);
-    return index;
+    if (int(tribeName) != -1) {
+        const int index = int(m_tribes.get().size());
+        m_tribes.edit().push_back();
+        m_tribes.edit().back().Initialize(m_player, index, tribeName, tribeLocation);
+        auto* pkNewTribe = &m_tribes.edit()[index];
+        Context::Globals::GetGame()->GetSignals().OnBarbarianTribeCreated.Dispatch(pkNewTribe);
+        return index;
+    }
+    return -1;
 }
 
 // Linux XP2 RVA 0x2830990
@@ -802,7 +805,8 @@ int Manager::CreateSpecificTribe(BarbarianNameTypes tribeType, int plotIndex) {
     PlotCoord tribeLocation;
     if (plotIndex >= 0) {
         auto* tribePlot = Context::Globals::EditMap()->EditPlot(plotIndex);
-        if (!tribePlot || tribePlot->GetImprovementType() != ImprovementTypes(-1)) return -1;
+        if (!tribePlot) return -1;
+        if (tribePlot->GetImprovementType() != ImprovementTypes(-1)) return -1;
         tribeLocation = tribePlot->GetLocation();
         m_managingCampsDirectly = true;
         Context::Globals::EditMap()->GetImprovementBuilder().SetImprovementType(
@@ -825,34 +829,35 @@ bool Manager::StartOperationWithCityTarget(int tribe, const char* operationName,
 
     const Player::CityID cityId(cityOwner, cityIdNum);
     const City::Instance* const city = City::CManager::GetCity(cityId);
-    if (!city) return false;
+    if (city) {
+        auto& militaryAi = m_player->GetMilitaryAI();
+        const unsigned int opHash = Utilities::MakeHash(operationName);
+        AI::Operation::Operation* op = militaryAi.StartMilitaryOperation(opHash, city->GetLocation(), true);
+        if (!op && !militaryAi.HasAnalyzedForces()) {
+            militaryAi.EvaluateNewOps();
+            Context::Globals::GetGame()->GetGlobalAi().WaitForJobs();
+            op = militaryAi.StartMilitaryOperation(opHash, city->GetLocation(), true);
+        }
+        if (!op) return false;
 
-    auto& militaryAi = m_player->GetMilitaryAI();
-    const unsigned int opHash = Utilities::MakeHash(operationName);
-    AI::Operation::Operation* op = militaryAi.StartMilitaryOperation(opHash, city->GetLocation(), true);
-    if (!op && !militaryAi.HasAnalyzedForces()) {
-        militaryAi.EvaluateNewOps();
-        Context::Globals::GetGame()->GetGlobalAi().WaitForJobs();
-        op = militaryAi.StartMilitaryOperation(opHash, city->GetLocation(), true);
+        PlotCoord tribeLocation = m_tribes.get()[tribe].m_campLocation;
+        op->SetTargetAndRallyPoints(city->GetLocation(), tribeLocation);
+        op->SetEnemyPlayer(city->GetOwner());
+        auto* tree = m_player->GetBehaviorTreeManager().FindById(op->GetTreeManagerId());
+        if (tree) {
+            const auto& opponent = Player::Manager::GetInstance().GetPlayer(city->GetOwner());
+            AI::GameModifierAnalysis trigger;
+            trigger.City = city;
+            trigger.Count = tribe;
+            trigger.Handicap = opponent.IsHuman() ? opponent.GetHandicap() : HandicapTypes(3);
+            tree->AssignTrigger(trigger);
+            ::String::Basic treeOwner;
+            treeOwner.Format("Tribe %d", tribe);
+            tree->ChangeOwnerName(treeOwner);
+        }
+        return true;
     }
-    if (!op) return false;
-
-    PlotCoord tribeLocation = m_tribes.get()[tribe].m_campLocation;
-    op->SetTargetAndRallyPoints(city->GetLocation(), tribeLocation);
-    op->SetEnemyPlayer(city->GetOwner());
-    auto* tree = m_player->GetBehaviorTreeManager().FindById(op->GetTreeManagerId());
-    if (tree) {
-        const auto& opponent = Player::Manager::GetInstance().GetPlayer(city->GetOwner());
-        AI::GameModifierAnalysis trigger;
-        trigger.City = city;
-        trigger.Count = tribe;
-        trigger.Handicap = opponent.IsHuman() ? opponent.GetHandicap() : HandicapTypes(3);
-        tree->AssignTrigger(trigger);
-        ::String::Basic treeOwner;
-        treeOwner.Format("Tribe %d", tribe);
-        tree->ChangeOwnerName(treeOwner);
-    }
-    return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x282fcb0

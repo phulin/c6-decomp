@@ -1403,3 +1403,7 @@ template int Movement::BreadthFirstPlanningChildNodeAdd<GameCore::AI::Planning::
     const void *, GameCore::Pathfinder::Instance *);
 
 } // namespace GameCore::Formation
+
+namespace GameCore::Formation {
+Movement::~Movement() = default;
+}

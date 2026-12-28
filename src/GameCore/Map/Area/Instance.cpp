@@ -207,3 +207,11 @@ void Instance::Reset() {
 }
 
 } // namespace GameCore::Map::Area
+
+namespace GameCore::Map::Area {
+Instance::Instance() = default;
+}
+
+namespace GameCore::Map::Area {
+Instance::~Instance() = default;
+}

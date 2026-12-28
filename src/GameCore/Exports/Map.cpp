@@ -70,3 +70,7 @@ void * Map::QueryInterface(::Types::GUID guidInterface) {
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+Map::~Map() = default;
+}

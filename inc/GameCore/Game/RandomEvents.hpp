@@ -75,7 +75,7 @@ public:
     RandomEvents();
     // XP2 declaration 0x2a0f280
     // XP2 declaration 0x2a0f2e0
-    virtual ~RandomEvents() = default;
+    virtual ~RandomEvents();
     RandomEvents(const GameCore::Game::RandomEvents &);
     GameCore::Game::RandomEvents & operator=(const GameCore::Game::RandomEvents &);
     // XP2 declaration 0x2a0f300

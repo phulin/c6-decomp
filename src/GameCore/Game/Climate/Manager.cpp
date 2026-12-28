@@ -2143,3 +2143,7 @@ bool GameCore::Game::Climate::Manager::RestoreVisualState(Component::VisualState
 }
 
 #include "AutoVariableBodies.hpp"
+
+namespace GameCore::Game::Climate {
+Manager::~Manager() {}
+}

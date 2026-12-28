@@ -245,9 +245,9 @@ T* Vector<T, A>::erase(T* pos) {
 // Linux XP2 RVA 0x20599d0
 template<class T, class A>
 void Vector<T, A>::resize(size_t count) {
-    if (count > m_kBlock.nElements) RequestLinearBlock(count, false);
+    if (m_kBlock.nElements < count) RequestLinearBlock(count, false);
     const unsigned size = static_cast<unsigned>(count);
-    if (size < m_nCurrSize) Destroy(m_kBlock.pBlock + count, m_nCurrSize - size);
+    if (m_nCurrSize > size) Destroy(m_kBlock.pBlock + count, m_nCurrSize - size);
     for (unsigned i = m_nCurrSize; i < size; ++i) ::new (m_kBlock.pBlock + i) T;
     m_nCurrSize = size;
 }
@@ -255,8 +255,8 @@ void Vector<T, A>::resize(size_t count) {
 // Linux XP2 RVA 0x2052860
 template<class T, class A>
 void Vector<T, A>::resize(unsigned count, const T& value) {
-    if (count > m_kBlock.nElements) RequestLinearBlock(count, false);
-    if (count < m_nCurrSize) Destroy(m_kBlock.pBlock + count, m_nCurrSize - count);
+    if (m_kBlock.nElements < count) RequestLinearBlock(count, false);
+    if (m_nCurrSize > count) Destroy(m_kBlock.pBlock + count, m_nCurrSize - count);
     for (unsigned i = m_nCurrSize; i < count; ++i) ::new (m_kBlock.pBlock + i) T(value);
     m_nCurrSize = count;
 }
@@ -264,8 +264,8 @@ void Vector<T, A>::resize(unsigned count, const T& value) {
 // Linux XP2 RVA 0x1fe3f40
 template<class T, class A>
 void Vector<T, A>::assign(unsigned count, const T& value) {
-    if (count > m_kBlock.nElements) RequestLinearBlock(count, false);
-    if (count < m_nCurrSize) {
+    if (m_kBlock.nElements < count) RequestLinearBlock(count, false);
+    if (m_nCurrSize > count) {
         Destroy(m_kBlock.pBlock + count, m_nCurrSize - count);
     }
     assign_impl(count, value, std::is_copy_assignable<T>{});

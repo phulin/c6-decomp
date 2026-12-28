@@ -34,7 +34,7 @@ public:
     OperationEvaluator(const GameCore::Player::Instance * player);
     // XP2 declaration 0x216fe90
     // XP2 declaration 0x216fea0
-    virtual ~OperationEvaluator() = default;
+    virtual ~OperationEvaluator();
     // XP2 declaration 0x216fec0
     void Reset();
     // XP2 declaration 0x216fee0

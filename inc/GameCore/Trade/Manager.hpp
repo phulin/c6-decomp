@@ -81,7 +81,7 @@ public:
     Manager();
     // XP2 declaration 0x2c054f0
     // XP2 declaration 0x2c05570
-    virtual ~Manager() = default;
+    virtual ~Manager();
     Manager(const GameCore::Trade::Manager &);
     GameCore::Trade::Manager & operator=(const GameCore::Trade::Manager &);
     // XP2 declaration 0x2c05590

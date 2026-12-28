@@ -102,7 +102,7 @@ public:
     // XP2 declaration 0x2146900
     Military();
     // XP2 declaration 0x2147540
-    ~Military() = default;
+    ~Military();
     // XP2 declaration 0x2147700
     void Initialize(GameCore::Player::Instance * player);
     // XP2 declaration 0x214d2b0

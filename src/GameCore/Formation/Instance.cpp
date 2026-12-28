@@ -506,9 +506,11 @@ void Instance::ClearPathCache() {
 // Linux XP2 RVA 0x293d910
 const GameCore::Map::Plot::Instance * Instance::GetPathFirstPlot() const {
     const uint uiPathSize = m_kLastPath.get().size();
-    if (!uiPathSize) return nullptr;
-    const auto & kNode = uiPathSize == 1 ? m_kLastPath.get().front() : m_kLastPath.get()[uiPathSize - 2];
-    return GameCore::Context::Globals::GetMap()->GetPlotCheckInvalid(kNode.m_iX, kNode.m_iY);
+    if (uiPathSize) {
+        const auto & kNode = uiPathSize == 1 ? m_kLastPath.get().front() : m_kLastPath.get()[uiPathSize - 2];
+        return GameCore::Context::Globals::GetMap()->GetPlotCheckInvalid(kNode.m_iX, kNode.m_iY);
+    }
+    return nullptr;
 }
 
 // Linux XP2 RVA 0x293d970
@@ -521,9 +523,11 @@ const GameCore::Map::Plot::Instance * Instance::GetPathLastPlot() const {
 // Linux XP2 RVA 0x293d9c0
 const GameCore::Formation::PathNode * Instance::GetPathFirstNode() const {
     const uint uiPathSize = m_kLastPath.get().size();
-    if (!uiPathSize) return nullptr;
-    if (uiPathSize == 1) return static_cast<const PathNode *>(&m_kLastPath.get().front());
-    return static_cast<const PathNode *>(&m_kLastPath.get()[uiPathSize - 2]);
+    if (uiPathSize) {
+        if (uiPathSize == 1) return static_cast<const PathNode *>(&m_kLastPath.get().front());
+        return static_cast<const PathNode *>(&m_kLastPath.get()[uiPathSize - 2]);
+    }
+    return nullptr;
 }
 
 // Linux XP2 RVA 0x293da00

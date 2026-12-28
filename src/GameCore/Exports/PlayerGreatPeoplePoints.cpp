@@ -63,3 +63,7 @@ void * PlayerGreatPeoplePoints::QueryInterface(::Types::GUID guidInterface) {
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+PlayerGreatPeoplePoints::~PlayerGreatPeoplePoints() = default;
+}

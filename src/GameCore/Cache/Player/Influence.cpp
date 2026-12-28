@@ -100,3 +100,7 @@ GameCore::FixedPoint Influence::GetPointsPerTurn() const {
 }
 
 } // namespace GameCore::Cache::Player
+
+namespace GameCore::Cache::Player {
+Influence::~Influence() = default;
+}

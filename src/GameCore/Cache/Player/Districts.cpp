@@ -49,3 +49,7 @@ const GameCore::Cache::Player::Districts::DistrictList & Districts::GetList() co
 }
 
 } // namespace GameCore::Cache::Player
+
+namespace GameCore::Cache::Player {
+Districts::~Districts() = default;
+}

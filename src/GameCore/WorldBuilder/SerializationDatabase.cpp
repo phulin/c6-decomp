@@ -145,3 +145,7 @@ bool SerializationDatabase::TableExists(IDatabasePtr pkDatabase, const char* szT
 }
 
 } // namespace GameCore::WorldBuilder
+
+namespace GameCore::WorldBuilder {
+SerializationDatabase::SerializationDatabase() = default;
+}

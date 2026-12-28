@@ -400,3 +400,7 @@ const char* Repository::GetTagVocabulary(const char* szTagName) const {
 }
 
 } // namespace GameCore::Tag
+
+namespace GameCore::Tag {
+Repository::~Repository() = default;
+}

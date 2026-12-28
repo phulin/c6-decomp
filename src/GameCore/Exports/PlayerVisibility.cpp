@@ -63,3 +63,7 @@ void * PlayerVisibility::QueryInterface(::Types::GUID guidInterface) {
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+PlayerVisibility::~PlayerVisibility() = default;
+}

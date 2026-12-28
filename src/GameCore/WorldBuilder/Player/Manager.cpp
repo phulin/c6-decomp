@@ -24,3 +24,11 @@ namespace GameCore::WorldBuilder::Player {
 
 
 } // namespace GameCore::WorldBuilder::Player
+
+namespace GameCore::WorldBuilder::Player {
+Manager::Manager() = default;
+}
+
+namespace GameCore::WorldBuilder::Player {
+Manager::~Manager() = default;
+}

@@ -103,7 +103,7 @@ MasterDealArray::iterator RemoveDeal(Instance* deal) {
 static WorkingDealArray* EditPlayerWorkingDeals(PlayerTypes ePlayer) {
     if (static_cast<int>(ePlayer) < 0) return nullptr;
     for (PlayerWorkingDeals& kPlayerDeal : ms_aWorkingDeals) {
-        if (kPlayerDeal.m_ePlayer == ePlayer) return &kPlayerDeal.m_aDeals;
+        if (ePlayer == kPlayerDeal.m_ePlayer) return &kPlayerDeal.m_aDeals;
     }
     {
         PlayerWorkingDeals kPlayerDeals;
@@ -151,7 +151,8 @@ void Manager::CopyIncomingToOutgoingWorkingDeal(PlayerTypes eThisPlayer, PlayerT
 bool Manager::AreWorkingDealsEqual(PlayerTypes eThisPlayer, PlayerTypes eOtherPlayer) {
     auto* incoming = GetWorkingDeal(Direction::INCOMING, eThisPlayer, eOtherPlayer);
     auto* outgoing = GetWorkingDeal(Direction::OUTGOING, eThisPlayer, eOtherPlayer);
-    return incoming && outgoing && incoming->IsEquivalent(*outgoing);
+    if (incoming && outgoing) return incoming->IsEquivalent(*outgoing);
+    return false;
 }
 
 // Linux XP2 RVA 0x2c73b80
@@ -250,16 +251,18 @@ bool Manager::PlayersHaveDeal(PlayerTypes ePlayer, PlayerTypes otherPlayer) {
 
 // Linux XP2 RVA 0x2c74150
 DealArray* Manager::EditPlayerDeals(PlayerTypes ePlayer) {
-    if (static_cast<int>(ePlayer) < 0) return nullptr;
-    for (PlayerDeals& kPlayerDeal : ms_aPlayerDeals) {
-        if (kPlayerDeal.m_ePlayer == ePlayer) return &kPlayerDeal.m_aDeals;
+    if (static_cast<int>(ePlayer) >= 0) {
+        for (PlayerDeals& kPlayerDeal : ms_aPlayerDeals) {
+            if (kPlayerDeal.m_ePlayer == ePlayer) return &kPlayerDeal.m_aDeals;
+        }
+        {
+            PlayerDeals playerDeals;
+            ms_aPlayerDeals.push_back(std::move(playerDeals));
+        }
+        ms_aPlayerDeals.back().m_ePlayer = ePlayer;
+        return &ms_aPlayerDeals.back().m_aDeals;
     }
-    {
-        PlayerDeals playerDeals;
-        ms_aPlayerDeals.push_back(std::move(playerDeals));
-    }
-    ms_aPlayerDeals.back().m_ePlayer = ePlayer;
-    return &ms_aPlayerDeals.back().m_aDeals;
+    return nullptr;
 }
 
 // Linux XP2 RVA 0x2c74210
@@ -376,23 +379,25 @@ const Item::Instance* Manager::FindDealItemByType(PlayerTypes eFromPlayer, Playe
 ValidationResult Manager::EnactWorkingDeal(PlayerTypes eThisPlayer, PlayerTypes eOtherPlayer, ResultsType* pkResults) {
     Instance* pkDeal = GetWorkingDeal(Direction::OUTGOING, eThisPlayer, eOtherPlayer);
     ValidationResult eResult = static_cast<ValidationResult>(0);
-    if (!pkDeal) return eResult;
-    eResult = pkDeal->IsValid(pkResults);
-    if (eResult != static_cast<ValidationResult>(1)) return eResult;
+    if (pkDeal) {
+        eResult = pkDeal->IsValid(pkResults);
+        if (eResult != static_cast<ValidationResult>(1)) return eResult;
 
-    {
-        DealRef kDeal = RemoveWorkingDeal(Direction::OUTGOING, eThisPlayer, eOtherPlayer);
-        kDeal->SetID(ms_uiNextEnactedDealID);
-        ++ms_uiNextEnactedDealID;
-        AddDeal(kDeal);
+        {
+            DealRef kDeal = RemoveWorkingDeal(Direction::OUTGOING, eThisPlayer, eOtherPlayer);
+            kDeal->SetID(ms_uiNextEnactedDealID);
+            ++ms_uiNextEnactedDealID;
+            AddDeal(kDeal);
+        }
+        RemoveWorkingDeal(Direction::INCOMING, eOtherPlayer, eThisPlayer);
+        UpdateDiploModifiers(pkDeal, eThisPlayer, eOtherPlayer);
+        pkDeal->Enact();
+        Context::Globals::EditPlayer(eThisPlayer).EditDiplomacy().RecheckVisibilityOn(eOtherPlayer);
+        Context::Globals::EditPlayer(eOtherPlayer).EditDiplomacy().RecheckVisibilityOn(eThisPlayer);
+        Reporting::Event::Send(0x1c9372d, static_cast<int>(eThisPlayer), static_cast<int>(eOtherPlayer));
+        RemoveExpiredDeals();
+        return eResult;
     }
-    RemoveWorkingDeal(Direction::INCOMING, eOtherPlayer, eThisPlayer);
-    UpdateDiploModifiers(pkDeal, eThisPlayer, eOtherPlayer);
-    pkDeal->Enact();
-    Context::Globals::EditPlayer(eThisPlayer).EditDiplomacy().RecheckVisibilityOn(eOtherPlayer);
-    Context::Globals::EditPlayer(eOtherPlayer).EditDiplomacy().RecheckVisibilityOn(eThisPlayer);
-    Reporting::Event::Send(0x1c9372d, static_cast<int>(eThisPlayer), static_cast<int>(eOtherPlayer));
-    RemoveExpiredDeals();
     return eResult;
 }
 

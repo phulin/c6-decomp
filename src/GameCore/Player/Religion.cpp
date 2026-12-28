@@ -1020,3 +1020,7 @@ void Religion::OnGreatPersonActivated(GameCore::Unit::Instance* unit,
 } // namespace GameCore::Player
 
 #include "AutoVariableBodies.hpp"
+
+namespace GameCore::Player {
+Religion::~Religion() = default;
+}

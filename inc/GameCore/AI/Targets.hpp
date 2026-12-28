@@ -74,7 +74,7 @@ public:
     // XP2 declaration 0x21a8720
     Targets();
     // XP2 declaration 0x21a8d50
-    ~Targets() = default;
+    ~Targets();
     // XP2 declaration 0x21a8e60
     bool Initialize(GameCore::Player::Instance * player);
     // XP2 declaration 0x21a8f80

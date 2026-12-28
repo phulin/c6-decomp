@@ -6,3 +6,11 @@ namespace GameCore::AI {
 
 
 } // namespace GameCore::AI
+
+namespace GameCore::AI {
+PlayerComponent::PlayerComponent() = default;
+}
+
+namespace GameCore::AI {
+PlayerComponent::~PlayerComponent() = default;
+}

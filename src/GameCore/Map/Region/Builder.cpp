@@ -343,3 +343,7 @@ int Builder::BuildContinents(int nDesiredContinents, int nMinContinentSize,
 }
 
 } // namespace GameCore::Map::Region
+
+namespace GameCore::Map::Region {
+Builder::~Builder() = default;
+}

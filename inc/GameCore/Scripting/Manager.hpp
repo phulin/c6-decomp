@@ -26,7 +26,7 @@ private:
     GameCore::Scripting::Manager::StatesList m_aLuaStates;
 public:
     // XP2 declaration 0x2d4d080
-    Manager() = default;
+    Manager();
     // XP2 declaration 0x2d4d090
     ~Manager();
     // XP2 declaration 0x2d4d170

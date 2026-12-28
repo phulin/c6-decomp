@@ -71,3 +71,7 @@ void Formations::Destroy(Formation::Instance* formation) {
 }
 
 } // namespace GameCore::Player
+
+namespace GameCore::Player {
+Formations::~Formations() = default;
+}

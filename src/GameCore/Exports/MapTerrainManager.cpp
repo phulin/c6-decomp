@@ -65,3 +65,7 @@ void * MapTerrainManager::QueryInterface(::Types::GUID guidInterface) {
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+MapTerrainManager::~MapTerrainManager() = default;
+}

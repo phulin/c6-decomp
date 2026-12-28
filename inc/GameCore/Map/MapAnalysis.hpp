@@ -54,7 +54,7 @@ public:
     // XP2 declaration 0x2cf54a0
     MapAnalysis();
     // XP2 declaration 0x2cf5560
-    ~MapAnalysis() = default;
+    ~MapAnalysis();
     // XP2 declaration 0x2cf55b0
     void Initialize();
     // XP2 declaration 0x2cf55c0

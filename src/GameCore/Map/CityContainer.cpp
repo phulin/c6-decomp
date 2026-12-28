@@ -100,3 +100,7 @@ const GameCore::Map::Plot::CityAttributes& CityContainer::GetCityAttributes(cons
 }
 
 } // namespace GameCore::Map
+
+namespace GameCore::Map {
+CityContainer::~CityContainer() = default;
+}

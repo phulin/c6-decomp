@@ -22,7 +22,7 @@ public:
     // XP2 declaration 0x27ea470
     Stats(GameCore::Cache::Player::Instance * pkPlayer);
     // XP2 declaration 0x27ea480
-    ~Stats() = default;
+    ~Stats();
     // XP2 declaration 0x27ea490
     void Initialize(const GameCore::Player::Stats * pkStats, bool bInitializeChildObjects);
     // XP2 declaration 0x27ea510

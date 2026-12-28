@@ -664,3 +664,11 @@ uint Manager::ms_uiComponentIndex = ~0u;
 uint Manager::ms_uiComponentID;
 
 } // namespace GameCore::Unit
+
+namespace GameCore::Unit {
+Manager::Manager() = default;
+}
+
+namespace GameCore::Unit {
+Manager::~Manager() = default;
+}

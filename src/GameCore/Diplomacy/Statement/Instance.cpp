@@ -187,3 +187,7 @@ void Instance::Register() {
 }
 
 } // namespace GameCore::Diplomacy::Statement
+
+namespace GameCore::Diplomacy::Statement {
+Instance::~Instance() = default;
+}

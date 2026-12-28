@@ -57,3 +57,7 @@ void * Calendar::QueryInterface(::Types::GUID guidInterface) {
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+Calendar::~Calendar() = default;
+}

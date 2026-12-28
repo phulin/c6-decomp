@@ -12,7 +12,7 @@ namespace GameCore::Rules::Districts::Shared {
 class Instance {
 public:
     // XP2 declaration 0x26ad550
-    Instance() = default;
+    Instance();
     // XP2 declaration 0x26ad560
     bool AreSameOrReplacement(GameCore::DistrictTypes eDistrict1, GameCore::DistrictTypes eDistrict2);
     // XP2 declaration 0x26ad670

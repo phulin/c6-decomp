@@ -62,3 +62,7 @@ void CityBuild::Fill(const GameCore::AI::CityBuild * pkCityAi, GameCore::Cache::
 }
 
 } // namespace GameCore::Cache::AI
+
+namespace GameCore::Cache::AI {
+CityBuild::~CityBuild() = default;
+}

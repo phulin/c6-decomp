@@ -24,3 +24,7 @@ AutoVariableString Instance::toString() const {
 bool Instance::Write(::Data::TypedVariantMap &) const { return false; }
 
 } // namespace GameCore::SharedParameters
+
+namespace GameCore::SharedParameters {
+Instance::~Instance() = default;
+}

@@ -27,7 +27,7 @@ public:
     // XP2 declaration 0x2c11e00
     Instance(GameCore::Context::Instance * m_pkParent);
     // XP2 declaration 0x2c11e10
-    ~Instance() = default;
+    ~Instance();
     // XP2 declaration 0x2c11e20
     GameCore::Tutorial::TutorialResults OnUnitMoveTo(GameCore::Unit::Instance * pkUnit, const GameCore::PlotCoord & kLocation);
     bool IsCombatWarned() const;

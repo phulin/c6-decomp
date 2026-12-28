@@ -466,3 +466,7 @@ void Goody_Hut::ApplyGoodyHut(GameCore::Unit::Instance * pkUnit,
 } // namespace GameCore::Player
 
 #include "AutoVariableBodies.hpp"
+
+namespace GameCore::Player {
+Goody_Hut::~Goody_Hut() = default;
+}

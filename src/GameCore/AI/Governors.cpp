@@ -428,3 +428,7 @@ uint Governors::ms_uiComponentIndex = ~0u;
 } // namespace GameCore::AI
 
 #include "AutoVariableBodies.hpp"
+
+namespace GameCore::AI {
+Governors::~Governors() = default;
+}

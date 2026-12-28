@@ -34,3 +34,7 @@ void DatabaseLogger::Log(const char* szMessage, ::Database::LogTypes eType) {
 }
 
 } // namespace GameCore
+
+namespace GameCore {
+DatabaseLogger::~DatabaseLogger() = default;
+}

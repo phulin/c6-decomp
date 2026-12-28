@@ -69,7 +69,7 @@ public:
     Manager();
     // XP2 declaration 0x296b090
     // XP2 declaration 0x296b0c0
-    virtual ~Manager() = default;
+    virtual ~Manager();
     Manager(const GameCore::Game::Climate::Manager &);
     GameCore::Game::Climate::Manager & operator=(const GameCore::Game::Climate::Manager &);
     // XP2 declaration 0x296b0e0

@@ -266,3 +266,11 @@ void Instance::GetTopAndBottomLatitudes(int * piTopLatitude, int * piBottomLatit
 }
 
 } // namespace GameCore::Map::Territory
+
+namespace GameCore::Map::Territory {
+Instance::Instance() = default;
+}
+
+namespace GameCore::Map::Territory {
+Instance::~Instance() = default;
+}

@@ -1472,3 +1472,7 @@ AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Gam
 }
 
 #include "AutoVariableBodies.hpp"
+
+namespace GameCore::Game {
+GreatPeople::~GreatPeople() = default;
+}

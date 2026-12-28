@@ -176,3 +176,7 @@ void BaseQuest::OnPlayerDestroyed(const Player::Instance * pPlayer) {
 }
 
 } // namespace GameCore::Quests::Logic
+
+namespace GameCore::Quests::Logic {
+BaseQuest::BaseQuest() = default;
+}

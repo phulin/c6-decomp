@@ -3456,3 +3456,7 @@ void Culture::Reset() {
 } // namespace GameCore::Player
 
 #include "AutoVariableBodies.hpp"
+
+namespace GameCore::Player {
+Culture::~Culture() = default;
+}

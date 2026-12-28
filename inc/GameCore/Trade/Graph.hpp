@@ -60,7 +60,7 @@ public:
     // XP2 declaration 0x2bf9740
     Graph();
     // XP2 declaration 0x2bf9940
-    ~Graph() = default;
+    ~Graph();
     Graph(const GameCore::Trade::Graph &);
     GameCore::Trade::Graph & operator=(const GameCore::Trade::Graph &);
     // XP2 declaration 0x2bf99a0

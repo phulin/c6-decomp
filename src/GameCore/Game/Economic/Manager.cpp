@@ -1329,3 +1329,7 @@ bool Manager::GrantRandomProduct(
 } // namespace GameCore::Game::Economic
 
 #include "AutoVariableBodies.hpp"
+
+namespace GameCore::Game::Economic {
+Manager::~Manager() {}
+}

@@ -24,7 +24,7 @@ public:
     // XP2 declaration 0x2c896a0
     InfluenceMap(const GameCore::Cache::AI::InfluenceMap * pkInfluenceMap);
     // XP2 declaration 0x2c896e0
-    ~InfluenceMap() = default;
+    ~InfluenceMap();
     // XP2 declaration 0x2c896f0
     virtual void * QueryInterface(::Types::GUID guidInterface);
     // XP2 declaration 0x2c89760

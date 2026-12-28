@@ -47,7 +47,7 @@ public:
     // XP2 declaration 0x28c2bf0
     Religion();
     // XP2 declaration 0x28c2c50
-    ~Religion() = default;
+    ~Religion();
     // XP2 declaration 0x28c2c70
     void Initialize(GameCore::City::Instance * pCity);
     // XP2 declaration 0x28c2cb0

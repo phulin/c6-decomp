@@ -2909,3 +2909,7 @@ AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::AI:
 }
 
 #include "AutoVariableBodies.hpp"
+
+namespace GameCore::AI {
+Diplomatic::~Diplomatic() = default;
+}

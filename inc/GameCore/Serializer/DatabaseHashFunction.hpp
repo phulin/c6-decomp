@@ -11,7 +11,7 @@ namespace GameCore::Serializer {
 class DatabaseHashFunction : public ::Database::IDatabaseScalerFunction {
 public:
     // XP2 declaration 0x2d32220
-    DatabaseHashFunction() = default;
+    DatabaseHashFunction();
     // XP2 declaration 0x2d32240
     virtual void Execute(::Database::IDatabaseFunctionContext1 * context);
 };

@@ -47,7 +47,7 @@ public:
     // XP2 declaration 0x2d1bfc0
     OceanSplitter(GameCore::Map::Territory::Builder * pBuilder);
     // XP2 declaration 0x2d1cca0
-    ~OceanSplitter() = default;
+    ~OceanSplitter();
     // XP2 declaration 0x2d1c140
     bool SubdivideLandmassIntoTerritories(int iLandmassID);
 private:

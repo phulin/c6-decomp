@@ -360,7 +360,7 @@ int32 IDeal::lFindItemsByType(lua_State* L) {
     int iCount = 0;
     for (auto& kItem : kItems) {
         if (kItem->GetType() == uint(eType) && (!eSubType || kItem->GetSubType() == eSubType))
-            iCount += kItem->GetFromPlayer() == eFromPlayer;
+            if (kItem->GetFromPlayer() == eFromPlayer) ++iCount;
     }
     if (iCount > 0) {
         lua_createtable(L, iCount, 0);

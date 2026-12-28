@@ -352,3 +352,7 @@ void Instance::RidgeBuilder(GameCore::Random& random, int iNumVoronoiSeeds,
     }
 }
 } // namespace GameCore::Fractal
+
+namespace GameCore::Fractal {
+Instance::~Instance() = default;
+}

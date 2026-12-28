@@ -27,9 +27,9 @@ class EspionageManager {
     GameCore::AI::EspionageManager::EspionageArray m_aPlayerEspionage;
 public:
     // XP2 declaration 0x20b9440
-    EspionageManager() = default;
+    EspionageManager();
     // XP2 declaration 0x20b9450
-    ~EspionageManager() = default;
+    ~EspionageManager();
     // XP2 declaration 0x20b9460
     EspionageManager(GameCore::AI::EspionageManager && rhs);
     // XP2 declaration 0x20b94a0

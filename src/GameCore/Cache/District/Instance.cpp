@@ -149,3 +149,7 @@ bool Instance::GetAirUnits(ComponentIDArray& kUnitList) {
 
 
 } // namespace GameCore::Cache::District
+
+namespace GameCore::Cache::District {
+Instance::Instance() = default;
+}

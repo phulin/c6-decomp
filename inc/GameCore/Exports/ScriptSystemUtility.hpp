@@ -17,9 +17,9 @@ namespace GameCore::Exports {
 class ScriptSystemUtility : public GameCore::Interfaces::IScriptSystemUtility1 {
 public:
     // XP2 declaration 0x2c92b80
-    ScriptSystemUtility() = default;
+    ScriptSystemUtility();
     // XP2 declaration 0x2c92ba0
-    ~ScriptSystemUtility() = default;
+    ~ScriptSystemUtility();
     // XP2 declaration 0x2c92bb0
     virtual void * QueryInterface(::Types::GUID guidInterface);
     // XP2 declaration 0x2c92c10

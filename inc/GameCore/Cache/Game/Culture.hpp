@@ -26,9 +26,9 @@ protected:
     GameCore::Cache::Game::Culture::Values m_kValues;
 public:
     // XP2 declaration 0x2746400
-    Culture() = default;
+    Culture();
     // XP2 declaration 0x2746410
-    ~Culture() = default;
+    ~Culture();
     // XP2 declaration 0x2746430
     void Initialize(const GameCore::Game::Culture * pkGameCulture, bool bInitailizeChildObjects);
     // XP2 declaration 0x2746510

@@ -65,3 +65,7 @@ void * GameNationalParks::QueryInterface(::Types::GUID guidInterface) {
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+GameNationalParks::~GameNationalParks() = default;
+}

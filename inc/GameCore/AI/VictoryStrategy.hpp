@@ -47,7 +47,7 @@ public:
     VictoryStrategy();
     // XP2 declaration 0x21d8900
     // XP2 declaration 0x21d8980
-    virtual ~VictoryStrategy() = default;
+    virtual ~VictoryStrategy();
     // XP2 declaration 0x21d89a0
     void Initialize(GameCore::Player::Instance * player);
     // XP2 declaration 0x21d9e40

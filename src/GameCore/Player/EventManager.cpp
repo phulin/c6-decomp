@@ -319,3 +319,7 @@ void EventManager::Uninitialize() {
 }
 
 } // namespace GameCore::Player
+
+namespace GameCore::Player {
+EventManager::~EventManager() {}
+}

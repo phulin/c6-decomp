@@ -80,29 +80,30 @@ IInstance::IInstance(GameCore::Game::IInstance * pkParent) {
 
 // Linux XP2 RVA 0x2a44400
 uint IInstance::RegisterComponent(const char * pszComponentName, GameCore::Map::CreateComponentFunc kFunc) {
-    if (!pszComponentName) return static_cast<uint>(-1);
+    if (pszComponentName) {
+        const uint uiComponentID = GameCore::Utilities::MakeHash(pszComponentName);
+        uint uiIndex = 0;
+        auto itr = m_kComponentRegistry.begin();
+        for (; itr != m_kComponentRegistry.end(); ++itr, ++uiIndex) {
+            if (itr->m_uiID == uiComponentID) break;
+        }
 
-    const uint uiComponentID = GameCore::Utilities::MakeHash(pszComponentName);
-    uint uiIndex = 0;
-    auto itr = m_kComponentRegistry.begin();
-    for (; itr != m_kComponentRegistry.end(); ++itr, ++uiIndex) {
-        if (itr->m_uiID == uiComponentID) break;
-    }
+        if (itr != m_kComponentRegistry.end()) {
+            itr->m_uiID = uiComponentID;
+            itr->m_szID = pszComponentName;
+            itr->m_kCreator = kFunc;
+            return uiIndex;
+        }
 
-    if (itr != m_kComponentRegistry.end()) {
-        itr->m_uiID = uiComponentID;
-        itr->m_szID = pszComponentName;
-        itr->m_kCreator = kFunc;
+        ComponentEntry kEntry;
+        kEntry.m_uiID = uiComponentID;
+        kEntry.m_szID = pszComponentName;
+        kEntry.m_kCreator = kFunc;
+        uiIndex = static_cast<uint>(m_kComponentRegistry.size());
+        m_kComponentRegistry.push_back(std::move(kEntry));
         return uiIndex;
     }
-
-    ComponentEntry kEntry;
-    kEntry.m_uiID = uiComponentID;
-    kEntry.m_szID = pszComponentName;
-    kEntry.m_kCreator = kFunc;
-    uiIndex = static_cast<uint>(m_kComponentRegistry.size());
-    m_kComponentRegistry.push_back(std::move(kEntry));
-    return uiIndex;
+    return static_cast<uint>(-1);
 }
 
 // Linux XP2 RVA 0x2a44520
@@ -390,7 +391,7 @@ void IInstance::IterateEdgeEndpoints(const GameCore::Map::Plot::Instance * pPlot
 bool IInstance::FindWater(GameCore::Map::Plot::Instance * pPlot, int iRange, bool bFreshWater) const {
     const int first = -iRange;
     if (bFreshWater) {
-        if (first > iRange) return false;
+        if (iRange < first) return false;
         for (int dx = first; dx <= iRange; ++dx) {
             for (int dy = first; dy <= iRange; ++dy) {
                 const auto * plot = GetPlotFromDeltaWithRangeCheck(pPlot->GetLocation(), dx, dy, iRange);
@@ -494,12 +495,14 @@ const GameCore::Map::Plot::Instance * IInstance::GetPlotFromDeltaWithRangeCheck(
 
 // Linux XP2 RVA 0x2bd7ae0
 GameCore::Map::Plot::Instance * IInstance::EditAdjacentPlot(int iX, int iY, GameCore::DirectionTypes eDirection) {
-    if (eDirection == DirectionTypes::NO_DIRECTION) return EditPlot(iX, iY);
-    const int start = Hexspace::PlotXToX(iX, iY);
-    const int hx = start + Hexspace::Direction::X(eDirection);
-    const int y = iY + Hexspace::Direction::Y(eDirection);
-    const int x = Hexspace::XToPlotX(hx, y);
-    return EditPlot(x, y);
+    if (eDirection != DirectionTypes::NO_DIRECTION) {
+        const int start = Hexspace::PlotXToX(iX, iY);
+        const int hx = start + Hexspace::Direction::X(eDirection);
+        const int y = iY + Hexspace::Direction::Y(eDirection);
+        const int x = Hexspace::XToPlotX(hx, y);
+        return EditPlot(x, y);
+    }
+    return EditPlot(iX, iY);
 }
 
 // Linux XP2 RVA 0x1fe6bb0
@@ -582,3 +585,8 @@ GameCore::DirectionTypes IInstance::GetDirectionToPlot(int iSource, int iDest) c
 }
 
 } // namespace GameCore::Map
+
+namespace GameCore::Map {
+IInstance::~IInstance() {
+}
+}

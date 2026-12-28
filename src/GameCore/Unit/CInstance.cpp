@@ -108,3 +108,7 @@ namespace GameCore::Unit {
 } // namespace GameCore::Unit
 
 #include "AutoVariableBodies.hpp"
+
+namespace GameCore::Unit {
+CInstance::~CInstance() = default;
+}

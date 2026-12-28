@@ -716,3 +716,7 @@ void VictoryManager::Fill(GameCore::Game::VictoryProgressVector & kProgress) con
 }
 
 } // namespace GameCore::Game
+
+namespace GameCore::Game {
+VictoryManager::~VictoryManager() = default;
+}

@@ -63,3 +63,7 @@ void * PlayerTreasury::QueryInterface(::Types::GUID guidInterface) {
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+PlayerTreasury::~PlayerTreasury() = default;
+}

@@ -81,3 +81,11 @@ void Manager::Fill(const GameCore::Game::History::Manager* pkGame, Moment& kValu
 }
 
 } // namespace GameCore::Cache::Game::History
+
+namespace GameCore::Cache::Game::History {
+Manager::Manager() = default;
+}
+
+namespace GameCore::Cache::Game::History {
+Manager::~Manager() = default;
+}

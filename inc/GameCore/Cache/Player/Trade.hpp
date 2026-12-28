@@ -19,7 +19,7 @@ public:
     // XP2 declaration 0x27eeda0
     Trade(GameCore::Cache::Player::Instance * pkPlayer);
     // XP2 declaration 0x27eedb0
-    ~Trade() = default;
+    ~Trade();
     // XP2 declaration 0x27eedc0
     void Initialize(const GameCore::Player::Trade * pkTrade, bool bInitializeChildObjects);
     // XP2 declaration 0x27eee50

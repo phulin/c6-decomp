@@ -57,3 +57,11 @@ void Manager::RegisterValueHandler(uint uiType, ConfigurationValueHandler* pkHan
 }
 
 } // namespace GameCore::WorldBuilder::Configuration
+
+namespace GameCore::WorldBuilder::Configuration {
+Manager::Manager() = default;
+}
+
+namespace GameCore::WorldBuilder::Configuration {
+Manager::~Manager() = default;
+}

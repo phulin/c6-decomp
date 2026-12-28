@@ -233,3 +233,7 @@ AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Cit
     saveTo += readFrom.toString();
     return saveTo;
 }
+
+namespace GameCore::City {
+Resources::~Resources() = default;
+}

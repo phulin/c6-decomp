@@ -140,3 +140,7 @@ void Manager::UnregisterNotifications() {
 }
 
 } // namespace GameCore::XP2::Reporting::Notification
+
+namespace GameCore::XP2::Reporting::Notification {
+Manager::Manager() = default;
+}

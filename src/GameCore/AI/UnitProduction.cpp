@@ -548,3 +548,7 @@ GameCore::UnitTypes UnitProduction::GetBestUnitWith(GameCore::UnitAITypes aiType
 }
 
 } // namespace GameCore::AI
+
+namespace GameCore::AI {
+UnitProduction::~UnitProduction() = default;
+}

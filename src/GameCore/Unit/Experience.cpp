@@ -377,3 +377,7 @@ AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Uni
     saveTo += readFrom.toString();
     return saveTo;
 }
+
+namespace GameCore::Unit {
+Experience::~Experience() = default;
+}

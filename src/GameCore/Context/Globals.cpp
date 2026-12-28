@@ -30,8 +30,8 @@ namespace GameCore::Context {
 // Linux XP2 RVA 0x290b8c0
 GameCore::Interfaces::ILogFile1 * Globals::GetLogFile() {
     auto* loggingManager = ms_pkLoggingManager;
-    if (!loggingManager) return nullptr;
-    return loggingManager->GetLogFile(0x2a318542);
+    if (loggingManager) return loggingManager->GetLogFile(0x2a318542);
+    return nullptr;
 }
 
 
@@ -133,8 +133,8 @@ const GameCore::Map::Player::Visibility::Instance& Globals::GetLocalObserverVisi
 // Linux XP2 RVA 0x290ba60
 bool Globals::ObserverCanSeePlayer(PlayerTypes ePlayer) {
     const auto observer = GetLocalObserver();
-    if (observer == ePlayer) return true;
-    return GetLocalObserver() == PlayerTypes::OBSERVER_ID;
+    if (observer != ePlayer) return GetLocalObserver() == PlayerTypes::OBSERVER_ID;
+    return true;
 }
 
 // Linux XP2 RVA 0x290ba80
@@ -167,7 +167,7 @@ void Globals::SetEngineUtility(GameCore::Interfaces::IEngineUtility1 * pkInterfa
 // Linux XP2 RVA 0x290bb30
 bool Globals::IsUnserializing() {
     const bool isUnserializing = WorldBuilder::Manager::GetInstance().IsUnserializing();
-    if (GetContext()) return GetContext()->IsLoading() || isUnserializing;
+    if (GetContext()) { if (GetContext()->IsLoading()) return true; return isUnserializing; }
     return isUnserializing;
 }
 
@@ -180,7 +180,8 @@ bool Globals::IsGenerating() {
 // Linux XP2 RVA 0x290bb80
 bool Globals::IsShuttingDown() {
     const auto* game = GetGame();
-    return !game || game->IsUninitializing();
+    if (game) return game->IsUninitializing();
+    return true;
 }
 
 } // namespace GameCore::Context

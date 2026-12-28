@@ -1706,3 +1706,7 @@ uint Manager::ms_uiComponentID;
 } // namespace GameCore::Trade
 
 #include "AutoVariableBodies.hpp"
+
+namespace GameCore::Trade {
+Manager::~Manager() = default;
+}

@@ -47,3 +47,11 @@ void TurnManager::DoTurnDeactivate() {
 }
 
 } // namespace GameCore::City
+
+namespace GameCore::City {
+TurnManager::TurnManager() = default;
+}
+
+namespace GameCore::City {
+TurnManager::~TurnManager() = default;
+}

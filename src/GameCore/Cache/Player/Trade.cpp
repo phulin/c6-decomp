@@ -62,3 +62,7 @@ GameCore::FixedPoint Trade::GetInternationalYieldModifier(GameCore::YieldTypes e
 }
 
 } // namespace GameCore::Cache::Player
+
+namespace GameCore::Cache::Player {
+Trade::~Trade() = default;
+}

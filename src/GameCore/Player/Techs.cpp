@@ -1018,3 +1018,7 @@ void Techs::OnPlayerEraChanged(GameCore::Player::Instance* player, GameCore::Era
 } // namespace GameCore::Player
 
 #include "AutoVariableBodies.hpp"
+
+namespace GameCore::Player {
+Techs::~Techs() = default;
+}

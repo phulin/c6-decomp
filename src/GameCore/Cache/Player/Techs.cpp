@@ -109,3 +109,7 @@ namespace GameCore::Cache::Player {
 Techs::Techs(GameCore::Cache::Player::Instance* pkPlayer) : m_pkPlayer(pkPlayer) {}
 
 } // namespace GameCore::Cache::Player
+
+namespace GameCore::Cache::Player {
+Techs::~Techs() = default;
+}

@@ -177,7 +177,7 @@ public:
     // XP2 declaration 0x2a9eae0
     Diplomacy();
     // XP2 declaration 0x2aa0a90
-    ~Diplomacy() = default;
+    ~Diplomacy();
     // XP2 declaration 0x2aa0ef0
     void Initialize(GameCore::Player::Instance * pPlayer, const GameCore::Player::PlayerDiploInitParameters & kParams);
     // XP2 declaration 0x2aa2b80

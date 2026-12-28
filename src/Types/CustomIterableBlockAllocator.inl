@@ -70,7 +70,7 @@ void CustomIterableBlockAllocator<T, Bytes, Hook, Align>::FreeAll() {
     constexpr auto count = (Bytes - sizeof(typename CustomBlockAllocator<T, Bytes, Hook, Align>::Node*)) / sizeof(T);
     Node* block = this->m_pHead;
     do {
-        for (auto i = count; i-- > 0;) {
+        for (std::int64_t i = count - 1; i >= 0; --i) {
             T* slot = &block->at(i);
             if (!slot->ALLOC_GetDeleted()) {
                 slot->~T();

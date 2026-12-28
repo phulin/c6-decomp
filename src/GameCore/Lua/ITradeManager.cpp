@@ -97,8 +97,8 @@ static void PushVector(lua_State* L, const FixedPointBufferVector& amounts) {
 int32 ITradeManager::lCanStartRoute(lua_State* L) {
     auto* manager = GetInstance(L, 1, true);
     Player::CityID from, to;
-    bool allowed = false;
     const bool valid = GetOriginAndDestination(L, 2, from, to);
+    bool allowed = false;
     if (valid) {
         allowed = manager->CanStartRoute(from, to, false);
     }
@@ -110,8 +110,8 @@ int32 ITradeManager::lCanStartRoute(lua_State* L) {
 int32 ITradeManager::lCanStartRouteWithResource(lua_State* L) {
     auto* manager = GetInstance(L, 1, true);
     Player::CityID from, to;
-    bool allowed = false;
     const bool valid = GetOriginAndDestination(L, 2, from, to);
+    bool allowed = false;
     if (valid) {
         const auto resource = ResourceTypes(lua_tointeger(L, 6));
         allowed = manager->CanStartRouteWithResource(from, to, resource);

@@ -8,4 +8,10 @@ bool GameCore::WorldBuilder::Command::Instance::IsValid() const {
     return true;
 }
 
+namespace GameCore::WorldBuilder::Command {
+Instance::Instance() = default;
+}
 
+namespace GameCore::WorldBuilder::Command {
+Instance::~Instance() = default;
+}

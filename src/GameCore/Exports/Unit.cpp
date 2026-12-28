@@ -95,3 +95,7 @@ void Unit::GetAbilities(::Types::Vector<GameCore::UnitAbilityTypes, ::Types::Lin
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+Unit::~Unit() = default;
+}

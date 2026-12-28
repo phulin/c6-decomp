@@ -125,3 +125,7 @@ void MilitaryDefense::Execute(const uint threadId) {
 }
 
 } // namespace GameCore::AI
+
+namespace GameCore::AI {
+MilitaryDefense::~MilitaryDefense() = default;
+}

@@ -142,3 +142,7 @@ IStream& operator>>(IStream& stream, GameCore::Map::FeaturePlots& value) {
 }
 
 } // namespace Serialization
+
+namespace GameCore::Map {
+FeaturePlots::~FeaturePlots() = default;
+}

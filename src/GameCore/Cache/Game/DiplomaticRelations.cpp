@@ -53,3 +53,11 @@ void DiplomaticRelations::Check(const GameCore::Game::DiplomaticRelations* pkGam
 }
 
 } // namespace GameCore::Cache::Game
+
+namespace GameCore::Cache::Game {
+DiplomaticRelations::DiplomaticRelations() = default;
+}
+
+namespace GameCore::Cache::Game {
+DiplomaticRelations::~DiplomaticRelations() = default;
+}

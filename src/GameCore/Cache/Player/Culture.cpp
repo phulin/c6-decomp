@@ -377,3 +377,7 @@ void Culture::SetGovernmentChangeConsidered(bool bNewValue) {
 }
 
 } // namespace GameCore::Cache::Player
+
+namespace GameCore::Cache::Player {
+Culture::~Culture() = default;
+}

@@ -275,3 +275,7 @@ namespace GameCore::Map::Territory {
 uint Container::ms_uiComponentIndex = ~0u;
 
 } // namespace GameCore::Map::Territory
+
+namespace GameCore::Map::Territory {
+Container::~Container() = default;
+}

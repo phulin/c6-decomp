@@ -547,3 +547,7 @@ bool DiplomaticSupport::OnOfferAlliance(
 }
 
 } // namespace GameCore::AI
+
+namespace GameCore::AI {
+DiplomaticSupport::DiplomaticSupport() = default;
+}

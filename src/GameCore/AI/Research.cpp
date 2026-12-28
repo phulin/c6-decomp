@@ -666,3 +666,7 @@ void Research::InitArchive() {
 } // namespace GameCore::AI
 
 #include "AutoVariableBodies.hpp"
+
+namespace GameCore::AI {
+Research::~Research() = default;
+}

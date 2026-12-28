@@ -41,3 +41,11 @@ void Techs::Update(const GameCore::Game::Techs* pkGame, bool, bool bSyncCheck) {
 
 
 } // namespace GameCore::Cache::Game
+
+namespace GameCore::Cache::Game {
+Techs::Techs() = default;
+}
+
+namespace GameCore::Cache::Game {
+Techs::~Techs() = default;
+}

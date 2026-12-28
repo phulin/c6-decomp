@@ -25,3 +25,11 @@ namespace GameCore::WorldBuilder::Unit {
 
 
 } // namespace GameCore::WorldBuilder::Unit
+
+namespace GameCore::WorldBuilder::Unit {
+Manager::Manager() = default;
+}
+
+namespace GameCore::WorldBuilder::Unit {
+Manager::~Manager() = default;
+}

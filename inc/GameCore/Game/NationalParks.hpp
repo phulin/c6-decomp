@@ -59,7 +59,7 @@ public:
     NationalParks();
     // XP2 declaration 0x2a04de0
     // XP2 declaration 0x2a04e10
-    virtual ~NationalParks() = default;
+    virtual ~NationalParks();
     NationalParks(const GameCore::Game::NationalParks &);
     GameCore::Game::NationalParks & operator=(const GameCore::Game::NationalParks &);
     // XP2 declaration 0x2a04e30

@@ -239,3 +239,7 @@ void GameCore::Map::Territory::OceanSplitter::BuildTerritoryFromMark(
 }
 
 #include "Types/DynamicArray.inl"
+
+namespace GameCore::Map::Territory {
+OceanSplitter::~OceanSplitter() {}
+}

@@ -64,3 +64,7 @@ void * MapFeatureManager::QueryInterface(::Types::GUID guidInterface) {
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+MapFeatureManager::~MapFeatureManager() = default;
+}

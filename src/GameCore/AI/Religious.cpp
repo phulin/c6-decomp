@@ -972,3 +972,7 @@ void Religious::OnReligionFounded(GameCore::PlayerTypes founder, GameCore::Relig
 } // namespace GameCore::AI
 
 #include "AutoVariableBodies.hpp"
+
+namespace GameCore::AI {
+Religious::~Religious() = default;
+}

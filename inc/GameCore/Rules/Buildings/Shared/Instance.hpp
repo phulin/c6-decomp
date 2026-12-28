@@ -9,7 +9,7 @@ namespace GameCore::Rules::Buildings::Shared {
 class Instance {
 public:
     // XP2 declaration 0x26ac030
-    Instance() = default;
+    Instance();
     // XP2 declaration 0x26ac040
     bool AreSameOrReplacement(GameCore::BuildingTypes eBuilding1, GameCore::BuildingTypes eBuilding2);
     // XP2 declaration 0x26ac150

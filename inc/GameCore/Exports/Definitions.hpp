@@ -51,9 +51,9 @@ namespace GameCore::Exports {
 class Definitions : public GameCore::Interfaces::IDefinitions1, public GameCore::Interfaces::IDefinitions2 {
 public:
     // XP2 declaration 0x2c7ea60
-    Definitions() = default;
+    Definitions();
     // XP2 declaration 0x2c7ea90
-    ~Definitions() = default;
+    ~Definitions();
     // XP2 declaration 0x2c7eaa0
     virtual void * QueryInterface(::Types::GUID guidInterface);
     // XP2 declaration 0x2c7eb40

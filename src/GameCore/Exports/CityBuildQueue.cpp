@@ -333,3 +333,7 @@ void CityBuildQueue::GetProjectsCost(int * pkBuffer, unsigned int uiBufferSize) 
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+CityBuildQueue::~CityBuildQueue() = default;
+}

@@ -76,3 +76,7 @@ namespace GameCore::Cache::Governor {
 
 
 } // namespace GameCore::Cache::Governor
+
+namespace GameCore::Cache::Governor {
+Instance::Instance() = default;
+}

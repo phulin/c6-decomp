@@ -26,7 +26,7 @@ public:
     // XP2 declaration 0x2c8fc90
     PlayerInfluence(const GameCore::Cache::Player::Influence * pkInfluence);
     // XP2 declaration 0x2c8fcd0
-    ~PlayerInfluence() = default;
+    ~PlayerInfluence();
     // XP2 declaration 0x2c8fce0
     virtual void * QueryInterface(::Types::GUID guidInterface);
     // XP2 declaration 0x2c8fd50

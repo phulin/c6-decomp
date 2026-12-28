@@ -119,3 +119,7 @@ bool WMDs::CanDeployWMD(GameCore::WMDTypes eWMD) const {
 } // namespace GameCore::Player
 
 #include "AutoVariableBodies.hpp"
+
+namespace GameCore::Player {
+WMDs::~WMDs() = default;
+}

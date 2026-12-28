@@ -483,3 +483,7 @@ int Religion::GetNumBeliefsOfClass(unsigned hash, ReligionTypes type) const {
 } // namespace GameCore::Game
 
 #include "AutoVariableBodies.hpp"
+
+namespace GameCore::Game {
+Religion::~Religion() = default;
+}

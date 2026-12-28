@@ -139,3 +139,7 @@ namespace GameCore::Analysis {
 
 
 } // namespace GameCore::Analysis
+
+namespace GameCore::Analysis {
+Manager::Manager() = default;
+}

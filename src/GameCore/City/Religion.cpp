@@ -706,3 +706,7 @@ AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Cit
     saveTo += readFrom.toString();
     return saveTo;
 }
+
+namespace GameCore::City {
+Religion::~Religion() = default;
+}

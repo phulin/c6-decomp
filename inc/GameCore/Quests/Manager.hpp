@@ -64,7 +64,7 @@ public:
     Manager();
     // XP2 declaration 0x26a71e0
     // XP2 declaration 0x26a7260
-    virtual ~Manager() = default;
+    virtual ~Manager();
     Manager(const GameCore::Quests::Manager &);
     GameCore::Quests::Manager & operator=(const GameCore::Quests::Manager &);
     // XP2 declaration 0x26a7280

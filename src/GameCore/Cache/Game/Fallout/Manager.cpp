@@ -43,3 +43,11 @@ void Manager::Fill(const GameCore::Game::Fallout::Manager* pkFallout, Values& kV
 }
 
 } // namespace GameCore::Cache::Game::Fallout
+
+namespace GameCore::Cache::Game::Fallout {
+Manager::Manager() {}
+}
+
+namespace GameCore::Cache::Game::Fallout {
+Manager::~Manager() = default;
+}

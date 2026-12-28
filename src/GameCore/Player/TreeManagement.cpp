@@ -27,3 +27,7 @@ namespace GameCore::Player {
 
 
 } // namespace GameCore::Player
+
+namespace GameCore::Player {
+TreeManagement::~TreeManagement() = default;
+}

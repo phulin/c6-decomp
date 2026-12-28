@@ -26,7 +26,7 @@ class Instance {
     GameCore::Diplomacy::Statement::List m_kQueuedStatements;
 public:
     // XP2 declaration 0x2916d10
-    Instance() = default;
+    Instance();
     // XP2 declaration 0x2916d70
     ~Instance();
     // XP2 declaration 0x2722f70

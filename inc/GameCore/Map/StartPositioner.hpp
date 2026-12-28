@@ -34,7 +34,7 @@ public:
     // XP2 declaration 0x2d0cd10
     StartPositioner(GameCore::Map::Instance * map);
     // XP2 declaration 0x2d0cf00
-    ~StartPositioner() = default;
+    ~StartPositioner();
     // XP2 declaration 0x2d0cf40
     void Initialize();
     // XP2 declaration 0x2d0cde0

@@ -1392,3 +1392,7 @@ void DiplomaticRelations::LogTeamWarDeclaration(const Player::Instance* initiato
 } // namespace GameCore::Game
 
 #include "AutoVariableBodies.hpp"
+
+namespace GameCore::Game {
+DiplomaticRelations::~DiplomaticRelations() = default;
+}

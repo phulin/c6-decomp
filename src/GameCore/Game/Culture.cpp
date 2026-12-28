@@ -720,3 +720,7 @@ void Culture::ValidateCivics() {
 } // namespace GameCore::Game
 
 #include "AutoVariableBodies.hpp"
+
+namespace GameCore::Game {
+Culture::~Culture() = default;
+}

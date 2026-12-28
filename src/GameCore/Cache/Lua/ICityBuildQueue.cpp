@@ -270,7 +270,9 @@ int32 ICityBuildQueue::lCanProduce(lua_State* L) {
     bool hasHash = false;
     uint productionHash = ~0u;
     const int count = lua_gettop(L);
-    if (count >= 2) {
+    if (count < 2) {
+        lua_pushboolean(L, false);
+    } else {
         if (lua_istable(L, 2)) {
             ::Lua::Details::TableToTypedVariantMap(L, 2, &parameters);
             hasParameters = true;
@@ -334,8 +336,6 @@ int32 ICityBuildQueue::lCanProduce(lua_State* L) {
             lua_pushboolean(L, queue->CanProduce(productionHash, exclusionTest, GameCore::PlotCoord(), nullptr));
         }
 
-    } else {
-        lua_pushboolean(L, false);
     }
     return 1;
 }

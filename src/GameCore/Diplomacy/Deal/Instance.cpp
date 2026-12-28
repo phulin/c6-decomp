@@ -218,14 +218,16 @@ void Instance::RemoveExpiredItems() {
 
 // Linux XP2 RVA 0x2c68040
 bool Instance::IsEquivalent(const Instance& rhs) const {
-    if (&rhs == this) return true;
-    if (m_Items.size() != rhs.m_Items.size()) return false;
+    if (&rhs != this) {
+        if (m_Items.size() != rhs.m_Items.size()) return false;
 
-    ConstItemPtrArray matched;
-    for (const auto& item : m_Items) {
-        const Item::Instance* match = rhs.FindEquivalent(*item, &matched);
-        if (!match) return false;
-        matched.push_back(match);
+        ConstItemPtrArray matched;
+        for (const auto& item : m_Items) {
+            const Item::Instance* match = rhs.FindEquivalent(*item, &matched);
+            if (!match) return false;
+            matched.push_back(match);
+        }
+        return true;
     }
     return true;
 }
@@ -337,16 +339,18 @@ bool Instance::RemoveItem(Item::Instance* item) {
 
 // Linux XP2 RVA 0x2c687a0
 bool Instance::RemoveItemIndex(uint index) {
-    if (m_Items.size() <= index) return false;
-    for (auto it = m_Items.begin(); it != m_Items.end(); ++it) {
-        if (!index) {
-            ItemPtrArray associated;
-            FindAssociatedItems(**it, associated);
-            RemoveItem(it);
-            for (Item::Instance* linked : associated) RemoveItem(linked);
-            return true;
+    if (index < m_Items.size()) {
+        for (auto it = m_Items.begin(); it != m_Items.end(); ++it) {
+            if (!index) {
+                ItemPtrArray associated;
+                FindAssociatedItems(**it, associated);
+                RemoveItem(it);
+                for (Item::Instance* linked : associated) RemoveItem(linked);
+                return true;
+            }
+            --index;
         }
-        --index;
+        return false;
     }
     return false;
 }
@@ -388,7 +392,7 @@ const Item::Instance* Instance::FindItemByType(PlayerTypes from, PlayerTypes to,
         if (item->GetFromPlayer() != from || item->GetToPlayer() != to) {
             if (!item->IsBidirectional() || item->GetOtherPlayer(from) != to) continue;
         }
-        if (subtype && item->GetSubType() != subtype) continue;
+        if (subtype && subtype != item->GetSubType()) continue;
         return item.get();
     }
     return nullptr;
@@ -419,7 +423,7 @@ const Item::Instance* Instance::FindEnactedItemByType(PlayerTypes from, PlayerTy
         if (item->GetFromPlayer() != from || item->GetToPlayer() != to) {
             if (!item->IsBidirectional() || item->GetOtherPlayer(from) != to) continue;
         }
-        if (subtype && item->GetSubType() != subtype) continue;
+        if (subtype && subtype != item->GetSubType()) continue;
         return item.get();
     }
     return nullptr;
@@ -433,7 +437,7 @@ Item::Instance* Instance::EditItemByValue(PlayerTypes from, PlayerTypes to, Item
         if (item->GetFromPlayer() != from || item->GetToPlayer() != to) {
             if (!item->IsBidirectional() || item->GetOtherPlayer(from) != to) continue;
         }
-        if (subtype && item->GetSubType() != subtype) continue;
+        if (subtype && subtype != item->GetSubType()) continue;
         if (static_cast<uint>(item->GetValueType()) != value) continue;
         return item.get();
     }
@@ -447,7 +451,7 @@ Item::Instance* Instance::EditItemByType(PlayerTypes from, PlayerTypes to, Item:
         if (item->GetFromPlayer() != from || item->GetToPlayer() != to) {
             if (!item->IsBidirectional() || item->GetOtherPlayer(from) != to) continue;
         }
-        if (subtype && item->GetSubType() != subtype) continue;
+        if (subtype && subtype != item->GetSubType()) continue;
         return item.get();
     }
     return nullptr;

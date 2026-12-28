@@ -93,3 +93,7 @@ done:
 }
 
 } // namespace GameCore::Rules::Districts::Shared
+
+namespace GameCore::Rules::Districts::Shared {
+Instance::Instance() = default;
+}

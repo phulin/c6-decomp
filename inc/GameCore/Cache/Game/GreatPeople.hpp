@@ -27,9 +27,9 @@ protected:
     GameCore::Cache::Game::GreatPeople::Values m_kValues;
 public:
     // XP2 declaration 0x2757bb0
-    GreatPeople() = default;
+    GreatPeople();
     // XP2 declaration 0x2757bc0
-    ~GreatPeople() = default;
+    ~GreatPeople();
     // XP2 declaration 0x2757bd0
     void Initialize(const GameCore::Game::GreatPeople * pkGameGreatPeople, bool bInitailizeChildObjects);
     // XP2 declaration 0x2757e00

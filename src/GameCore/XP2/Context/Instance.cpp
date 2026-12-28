@@ -51,3 +51,7 @@ GameCore::Cache::Context::Instance * Instance::CreateCacheContext() {
 }
 
 } // namespace GameCore::XP2::Context
+
+namespace GameCore::XP2::Context {
+Instance::Instance() {}
+}

@@ -133,3 +133,11 @@ namespace GameCore::AI {
 
 
 } // namespace GameCore::AI
+
+namespace GameCore::AI {
+EspionageManager::EspionageManager() = default;
+}
+
+namespace GameCore::AI {
+EspionageManager::~EspionageManager() = default;
+}

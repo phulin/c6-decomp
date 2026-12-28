@@ -109,12 +109,12 @@ GameCore::FixedPoint Treasury::ApplySiphonLosses() {
         if (iSiphonedGold > 0) {
             int iSiphonReduction;
             FixedPoint xYield = kCity.GetYield(YIELD_GOLD);
-            if (iSiphonedGold > xYield.AsInt()) {
-                xLosses += FixedPoint(xYield.AsInt());
-                iSiphonReduction = xYield.AsInt();
-            } else {
+            if (iSiphonedGold <= xYield.AsInt()) {
                 xLosses += FixedPoint(iSiphonedGold);
                 iSiphonReduction = iSiphonedGold;
+            } else {
+                xLosses += FixedPoint(xYield.AsInt());
+                iSiphonReduction = xYield.AsInt();
             }
             GameCore::City::CManager::EditCity(cityIt.operator->()->GetComponentID())->EditGold().ChangeSiphonedGold(-iSiphonReduction);
         }
@@ -337,7 +337,6 @@ TrackedValue Treasury::CalculateWMDMaintenance(bool bIncludeSteps) const {
 // Linux XP2 RVA 0x2b9be00
 TrackedValue Treasury::CalculateBuildingMaintenance(bool bIncludeSteps) const {
     TrackedValue value(bIncludeSteps, FixedPoint(0));
-    const GameCore::Player::Stats& stats = GetPlayer().GetStats();
     const auto& buildings = Definitions::GetBuildingDefinitions();
     for (auto* const& bldg : buildings) {
         const GameCore::Definition::Building_XP2* buildingDefXp2 =
@@ -362,7 +361,7 @@ TrackedValue Treasury::CalculateBuildingMaintenance(bool bIncludeSteps) const {
         } else {
             int iMaintPer = bldg->GetMaintenance();
             if (iMaintPer > 0) {
-                int count = stats.GetNumBuildingsOfType(static_cast<GameCore::BuildingTypes>(bldg->GetCollectionIndex()));
+                int count = GetPlayer().GetStats().GetNumBuildingsOfType(static_cast<GameCore::BuildingTypes>(bldg->GetCollectionIndex()));
                 const FixedPoint amount(iMaintPer * count);
                 value.AddStep(amount, "LOC_PLAYER_YIELD_GOLD_MAINTENANCE_FROM_BUILDING",
                     bldg->GetName(), iMaintPer, count);
@@ -379,8 +378,8 @@ int Treasury::GetBuildingMaintenance() const {
 
 // Linux XP2 RVA 0x2b9c180
 TrackedValue Treasury::CalculateDistrictMaintenance(bool bIncludeSteps) const {
-    TrackedValue value(bIncludeSteps, FixedPoint(0));
     const GameCore::Player::Stats& stats = GetPlayer().GetStats();
+    TrackedValue value(bIncludeSteps, FixedPoint(0));
     const auto& districts = Definitions::GetDistrictDefinitions();
     for (auto* const& dist : districts) {
         int iMaintPer = dist->GetMaintenance();

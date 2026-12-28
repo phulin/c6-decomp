@@ -357,7 +357,8 @@ NationalParks::PlotArray NationalParks::GetPossibleParks(PlayerTypes ePlayer) co
 
 // Linux XP2 RVA 0x2a06030
 bool NationalParks::IsValidParkTile(const Map::Plot::Instance * pkPlot, PlayerTypes ePlayer) const {
-    if (!pkPlot || pkPlot->GetOwner() != ePlayer ||
+    if (!pkPlot) return false;
+    if (pkPlot->GetOwner() != ePlayer ||
         pkPlot->GetImprovementType() != ImprovementTypes::NO_IMPROVEMENT ||
         pkPlot->GetCityAttributes().GetDistrictType() != DistrictTypes::NO_DISTRICT) return false;
     if (!pkPlot->IsMountain() && !pkPlot->IsNaturalWonder() && pkPlot->GetAppeal() < 2) return false;
@@ -561,19 +562,20 @@ void NationalParks::ApplyNationalParkAmenityToNearbyCities(
 
 // Linux XP2 RVA 0x2a06e60
 bool NationalParks::RestoreVisibility(const ParkData * pkPark) {
-    if (!pkPark) return true;
-    const Map::Player::Visibility::Manager & kVisManager = Map::GetInstance().GetPlayerVisibility();
-    if (kVisManager.AreVisibilityUpdateMessagesDisabled()) return true;
+    if (pkPark) {
+        const Map::Player::Visibility::Manager & kVisManager = Map::GetInstance().GetPlayerVisibility();
+        if (kVisManager.AreVisibilityUpdateMessagesDisabled()) return true;
 
-    const NationalParkID kID = pkPark->GetID();
-    const PlayerTypes ePlayer = Context::Globals::GetLocalObserver();
-    const Map::Player::Visibility::Instance & kPlayerVis = kVisManager.GetVisibility(ePlayer);
-    for (int plotIndex : pkPark->m_aPlotIndices) {
-        const PlotCoord kLocation = Map::GetInstance().GetPlotXY(plotIndex);
-        Reporting::Event::Send(0xd5243371,
-            Reporting::Value(0xf36f4928, static_cast<int>(kPlayerVis.GetRevealedState(kLocation))),
-            Reporting::Value(0x8c468e3c, kLocation),
-            Reporting::Value(0x1c6a0a9e, kID));
+        const PlayerTypes ePlayer = Context::Globals::GetLocalObserver();
+        const Map::Player::Visibility::Instance & kPlayerVis = kVisManager.GetVisibility(ePlayer);
+        for (int plotIndex : pkPark->m_aPlotIndices) {
+            const PlotCoord kLocation = Map::GetInstance().GetPlotXY(plotIndex);
+            Reporting::Event::Send(0xd5243371,
+                Reporting::Value(0xf36f4928, static_cast<int>(kPlayerVis.GetRevealedState(kLocation))),
+                Reporting::Value(0x8c468e3c, kLocation),
+                Reporting::Value(0x1c6a0a9e, pkPark->GetID()));
+        }
+        return true;
     }
     return true;
 }
@@ -670,3 +672,7 @@ bool GameCore::Game::NationalParks::RestoreVisualState(Component::VisualStateSeq
 }
 
 #include "AutoVariableBodies.hpp"
+
+namespace GameCore::Game {
+NationalParks::~NationalParks() = default;
+}

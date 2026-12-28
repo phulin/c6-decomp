@@ -3566,3 +3566,7 @@ void Achievements::OnUnitMoved(Unit::Instance* pUnit, const PlotCoord& before, c
 
 
 } // namespace GameCore::Context
+
+namespace GameCore::Context {
+Achievements::~Achievements() {}
+}

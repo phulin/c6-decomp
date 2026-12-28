@@ -83,3 +83,7 @@ int Economy::CountEnvoysActive(const GameCore::Player::Instance * player) const 
 }
 
 } // namespace GameCore::Analysis
+
+namespace GameCore::Analysis {
+Economy::Economy() = default;
+}

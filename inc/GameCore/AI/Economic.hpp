@@ -72,7 +72,7 @@ public:
     // XP2 declaration 0x20a34b0
     Economic();
     // XP2 declaration 0x20a3b80
-    ~Economic() = default;
+    ~Economic();
     // XP2 declaration 0x20a3c80
     bool Initialize(GameCore::Player::Instance * player);
     // XP2 declaration 0x20a4280

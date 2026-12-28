@@ -209,15 +209,17 @@ FixedPoint Instance::GetResultProbability(EspionageResultTypes result, UnitOpera
 int Instance::GetTimeToComplete(UnitOperationTypes operation, const Unit::Instance* spy) {
     const Definition::UnitOperation* definition =
         Definitions::GetUnitOperationDefinitions().Find(static_cast<uint>(operation));
-    if (!definition) return 0;
-    int turns = definition->GetTurns();
-    int timeReduction = spy->GetEspionage().GetEspionageTimeReduction(operation);
-    const Player::Instance& player = Context::Globals::GetPlayer(spy->GetOwner());
-    const PlayerTypes targetPlayer = spy->GetPlot()->GetCityAttributes().GetPlayer();
-    if (player.GetCulture().IsDominantOver(targetPlayer))
-        timeReduction += Context::Globals::GetParameters()->ESPIONAGE_MISSION_LENGTH_REDUCTION_CULTURAL_DOMINANCE();
-    if (timeReduction > 0) turns = ((100 - timeReduction) * turns) / 100;
-    return Rules::Economic::Get().AdjustForGameSpeed(turns);
+    if (definition) {
+        int turns = definition->GetTurns();
+        int timeReduction = spy->GetEspionage().GetEspionageTimeReduction(operation);
+        const Player::Instance& player = Context::Globals::GetPlayer(spy->GetOwner());
+        const PlayerTypes targetPlayer = spy->GetPlot()->GetCityAttributes().GetPlayer();
+        if (player.GetCulture().IsDominantOver(targetPlayer))
+            timeReduction += Context::Globals::GetParameters()->ESPIONAGE_MISSION_LENGTH_REDUCTION_CULTURAL_DOMINANCE();
+        if (timeReduction > 0) turns = ((100 - timeReduction) * turns) / 100;
+        return Rules::Economic::Get().AdjustForGameSpeed(turns);
+    }
+    return 0;
 }
 
 // Linux XP2 RVA 0x2be6850
@@ -225,22 +227,24 @@ Unit::Instance* Instance::GetCounterSpy(PlotCoord location) {
     const Map::Plot::Instance* targetPlot = Context::Globals::GetMap()->GetPlot(location);
     if (!targetPlot) return nullptr;
     const PlayerTypes plotOwner = targetPlot->GetOwner();
-    if (plotOwner == PlayerTypes::NO_PLAYER) return nullptr;
-    const auto& unitDefinitions = Definitions::GetUnitDefinitions();
-    Player::Instance& player = Context::Globals::EditPlayer(plotOwner);
-    Player::Units& units = player.EditUnits();
-    for (auto iterator = units.Begin(); iterator != units.End(); ++iterator) {
-        if (iterator->IsDelayedDeath()) continue;
-        if (!unitDefinitions.At(static_cast<uint>(iterator->GetType()))->IsSpy()) continue;
-        if (!iterator->GetPlot()) continue;
-        if (!iterator->HasPendingOperations()) continue;
-        if (iterator->GetOperationQueue().Front()->eOperation != Unit::Operations::SpyCounterspy::GetOperationType())
-            continue;
-        if (Context::Globals::GetMap()->GetPlotDistance(location, iterator->GetLocation()) < 2)
-            return &*iterator;
-        if (!iterator->GetEspionage().IsCounterspyEntireCity()) continue;
-        if (iterator->GetPlot()->GetCityAttributes().GetOwningCity() == targetPlot->GetCityAttributes().GetOwningCity())
-            return &*iterator;
+    if (plotOwner != PlayerTypes::NO_PLAYER) {
+        const auto& unitDefinitions = Definitions::GetUnitDefinitions();
+        Player::Instance& player = Context::Globals::EditPlayer(plotOwner);
+        Player::Units& units = player.EditUnits();
+        for (auto iterator = units.Begin(); iterator != units.End(); ++iterator) {
+            if (iterator->IsDelayedDeath()) continue;
+            if (!unitDefinitions.At(static_cast<uint>(iterator->GetType()))->IsSpy()) continue;
+            if (!iterator->GetPlot()) continue;
+            if (!iterator->HasPendingOperations()) continue;
+            if (iterator->GetOperationQueue().Front()->eOperation != Unit::Operations::SpyCounterspy::GetOperationType())
+                continue;
+            if (Context::Globals::GetMap()->GetPlotDistance(location, iterator->GetLocation()) < 2)
+                return &*iterator;
+            if (!iterator->GetEspionage().IsCounterspyEntireCity()) continue;
+            if (iterator->GetPlot()->GetCityAttributes().GetOwningCity() == targetPlot->GetCityAttributes().GetOwningCity())
+                return &*iterator;
+        }
+        return nullptr;
     }
     return nullptr;
 }
@@ -309,13 +313,12 @@ Localization::String Instance::BuildOperationConfirmationText(UnitOperationTypes
 // Linux XP2 RVA 0x2be73c0
 Rules::EspionageResultTypes Instance::GetEscapeResult(
     Unit::Instance* spy, Unit::Instance* counter, bool police) {
-    Random::RandomNumberDelegate rndFcn = fastdelegate::MakeDelegate(
-        Context::Globals::GetGame(), &Game::Instance::GetRandNum);
     Utilities::WeightedVector<int, 1> weightedResults;
     ResultsArray results = GetEscapeResultsArray(spy, counter, police);
     for (int i = 0; i <= 5; ++i) weightedResults.push_back(i, results[static_cast<uint>(i)]);
     return static_cast<Rules::EspionageResultTypes>(
-        weightedResults.ChooseByWeight(&rndFcn, "Rolling Espionage Result"));
+        weightedResults.ChooseByWeight(&fastdelegate::MakeDelegate(
+        Context::Globals::GetGame(), &Game::Instance::GetRandNum), "Rolling Espionage Result"));
 }
 
 // Linux XP2 RVA 0x2be74c0
@@ -559,8 +562,7 @@ void Instance::RewardCounterSpy(UnitOperationTypes operation, Rules::EspionageRe
     Player::Instance& player = Context::Globals::GetPlayer(counter->GetOwner());
     const int nameIndex = player.GetNameManager().GetIndexFromCitizenName(counter->GetName());
     const int level = counter->GetExperience().GetLevel();
-    Player::Instance& editingPlayer = Context::Globals::EditPlayer(counter->GetOwner());
-    editingPlayer.EditEspionage().AddSpyMission(nameIndex, Unit::Operations::SpyCounterspy::GetOperationType(),
+    Context::Globals::EditPlayer(counter->GetOwner()).EditEspionage().AddSpyMission(nameIndex, Unit::Operations::SpyCounterspy::GetOperationType(),
         city->GetOwner(), plotIndex, city->GetID(), static_cast<Rules::EspionageResultTypes>(5), level, -1);
     Reporting::Event::Send(Reporting::Event::Type(0xfa75d2aau, 0u), counter->GetComponentID());
 

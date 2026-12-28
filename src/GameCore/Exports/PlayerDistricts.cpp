@@ -63,3 +63,7 @@ void * PlayerDistricts::QueryInterface(::Types::GUID guidInterface) {
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+PlayerDistricts::~PlayerDistricts() = default;
+}

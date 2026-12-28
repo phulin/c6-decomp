@@ -573,7 +573,7 @@ void CultureAi::BidOnWorldCongressResolution(GameCore::Congress::Manager& congre
                                              *m_player, static_cast<PlayerTypes>(pDiscussion->GetTarget()), bIgnoreFavored);
             }
         }
-        const int iMaxVotes = std::max(GameCore::Rules::Economic::Get().GetMaxVoteswithFavor(std::max(iFavor, 0)), 0);
+        const int iMaxVotes = std::max(0, GameCore::Rules::Economic::Get().GetMaxVoteswithFavor(std::max(iFavor, 0)));
         int iVotes = std::max(
             1, std::min(iMaxVotes, GameCore::Rules::Economic::Get().GetMaxVoteswithFavor(xValue.Abs().AsInt() / 2)));
         int iSide = xValue > 0;
@@ -902,17 +902,17 @@ GameCore::FixedPoint CultureAi::GetValueOfPolicy(GameCore::PolicyTypes policy) c
 
 // Linux XP2 RVA 0x202b230
 GameCore::FixedPoint CultureAi::CivicValue(GameCore::CivicTypes civic) const {
-    if (civic != static_cast<GameCore::CivicTypes>(-1)) {
-        return m_civicAnalyzers.get()[static_cast<int>(civic)].Value();
-    }
-    return ValueManager::INVALID_PV;
+    if (civic == static_cast<GameCore::CivicTypes>(-1)) return ValueManager::INVALID_PV;
+    return m_civicAnalyzers.get()[static_cast<int>(civic)].Value();
 }
 
 // Linux XP2 RVA 0x20307c0
 bool CultureAi::ReceiveContract(GameCore::AI::Control::Handle & contract) {
-    if (!contract->Validate(*this)) return false;
-    m_managedContracts.edit().push_back(contract);
-    return true;
+    if (contract->Validate(*this)) {
+        m_managedContracts.edit().push_back(contract);
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x202d070
@@ -1025,11 +1025,7 @@ void CultureAi::QueueNextCivic(GameCore::CivicTypes completedCivic) {
 // Linux XP2 RVA 0x2030810
 GameCore::AI::OffTurnProcessingStatus CultureAi::DoOffTurn(
     GameCore::AI::ShouldContinueFunction shouldContinue) {
-    if (m_doneOffTurn.get() && HasAnalyzedCivicTree() && HasAnalyzedPolicyTree())
-        return OffTurnProcessingStatus::NOT_PROCESSED;
-
-    if (!m_player->GetGrandStrategicAI().GetUnitProduction().IsReady())
-        return OffTurnProcessingStatus::NOT_PROCESSED;
+    if (m_doneOffTurn.get() && HasAnalyzedCivicTree() && HasAnalyzedPolicyTree() || !m_player->GetGrandStrategicAI().GetUnitProduction().IsReady()) return OffTurnProcessingStatus::NOT_PROCESSED;
 
     GameCore::AI::GlobalAi & globalAi = Context::Globals::GetGame()->GetGlobalAi();
     if (!HasAnalyzedCivicTree() && !HasAnalyzedPolicyTree()) {
@@ -1114,7 +1110,7 @@ void CultureAi::PurchaseAndSlotPolicies(GameCore::CivicTypes completedCivic) {
             policies.begin(), policies.end(),
             // Linux XP2 RVA 0x2031980
             [](const PolicyAnalysis & left, const PolicyAnalysis & right) {
-                return left.Value() < right.Value();
+                return right.Value() > left.Value();
             });
         if (bestPolicy == policies.end() || bestPolicy->Value() < GameCore::FixedPoint{0}) {
             m_mustChangePolicies = true;

@@ -20,7 +20,7 @@ class BaseQuest {
     GameCore::Message::Handle m_OnPlayerDestroyedHandle;
 public:
     // XP2 declaration 0x2c94c30
-    BaseQuest() = default;
+    BaseQuest();
     // XP2 declaration 0x2c94c80
     // XP2 declaration 0x2c94cf0
     virtual ~BaseQuest();

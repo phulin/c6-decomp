@@ -57,7 +57,7 @@ ModifierCollectionReference CollectionFactory<CollectionType>::Create(const Coll
 template<class CollectionType>
 ModifierCollectionReference CollectionFactory<CollectionType>::GetExistingCollection(int ownerId) const {
     for (const auto& c6b29 : m_Collections) { auto& id = std::get<0>(c6b29); (void)id; auto& weak = std::get<1>(c6b29); (void)weak;
-        if (id == ownerId) {
+        if (ownerId == id) {
             if (auto collection = weak.lock()) return std::move(collection);
         }
     }

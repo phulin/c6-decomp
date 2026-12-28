@@ -38,7 +38,7 @@ private:
     GameCore::Message::Handle m_homeCityDestroyed;
 public:
     // XP2 declaration 0x2c12010
-    Archaeology() = default;
+    Archaeology();
     Archaeology(GameCore::Unit::Archaeology &&);
     // XP2 declaration 0x2c12040
     ~Archaeology();

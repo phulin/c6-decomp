@@ -266,9 +266,7 @@ void Handler(const Unit::Instance* unit, const City::Instance*) {
     if (!Context::Globals::GetPlayer(unit->GetOwner()).IsMajor()) return;
     const uint type = Utilities::MakeHash("GOSSIP_TRAIN_UNIT");
     const auto* definition = Definitions::GetGossipDefinitions().Find(type);
-    const int limit = definition->GetErasUntilObsolete();
-    const auto age = Rules::Era::Get().GetEraOfPrereqs(unit->GetType());
-    if (static_cast<int>(age) <= static_cast<int>(Context::Globals::GetPlayer(unit->GetOwner()).GetEra()) - limit) return;
+    if (static_cast<int>(Rules::Era::Get().GetEraOfPrereqs(unit->GetType())) <= static_cast<int>(Context::Globals::GetPlayer(unit->GetOwner()).GetEra()) - definition->GetErasUntilObsolete()) return;
     // Only the world's first unit of its kind is news.
     if (Stats::Get().GetNumUnitsConstructed(unit->GetType()) != 1) return;
     auto* gossip = Item::Create(unit->GetOwner());

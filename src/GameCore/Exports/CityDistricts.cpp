@@ -95,3 +95,7 @@ void CityDistricts::FillCache(GameCore::CityDistricts::Reflection::Constants1 *)
 void CityDistricts::FillCache(GameCore::CityDistricts::Reflection::Variants1 *, bool) {}
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+CityDistricts::~CityDistricts() = default;
+}

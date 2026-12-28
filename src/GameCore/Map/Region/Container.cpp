@@ -113,3 +113,7 @@ GameCore::Map::Region::Chokepoint * Container::AddChokepoint() {
 }
 
 } // namespace GameCore::Map::Region
+
+namespace GameCore::Map::Region {
+Container::~Container() = default;
+}

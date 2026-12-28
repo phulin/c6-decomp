@@ -189,3 +189,7 @@ GameCore::EraTypes Instance::GetEraOfPrereqs(GameCore::PolicyTypes policy) {
 }
 
 } // namespace GameCore::Rules::Era::Shared
+
+namespace GameCore::Rules::Era::Shared {
+Instance::Instance() = default;
+}

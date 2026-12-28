@@ -68,7 +68,7 @@ public:
     // XP2 declaration 0x215e180
     OperationTeam();
     // XP2 declaration 0x215e2f0
-    ~OperationTeam() = default;
+    ~OperationTeam();
     // XP2 declaration 0x215c8b0
     void Initialize(GameCore::Player::Instance * player, const GameCore::AI::Operation::TeamDefinition & def);
     // XP2 declaration 0x215e350

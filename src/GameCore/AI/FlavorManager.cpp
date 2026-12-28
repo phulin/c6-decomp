@@ -56,3 +56,7 @@ FlavorManager::FlavorManager()
 } // namespace GameCore::AI
 
 #include "AutoVariableBodies.hpp"
+
+namespace GameCore::AI {
+FlavorManager::~FlavorManager() = default;
+}

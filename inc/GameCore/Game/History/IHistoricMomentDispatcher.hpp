@@ -17,7 +17,7 @@ class IHistoricMomentDispatcher {
 public:
     // XP2 declaration 0x29ed790
     // XP2 declaration 0x29eda10
-    virtual ~IHistoricMomentDispatcher() = default;
+    virtual ~IHistoricMomentDispatcher();
     virtual bool Initialize() = 0;
     // XP2 declaration 0x29ed4f0
     virtual void Shutdown();

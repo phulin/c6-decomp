@@ -36,3 +36,7 @@ namespace GameCore::Cache::Player {
 
 
 } // namespace GameCore::Cache::Player
+
+namespace GameCore::Cache::Player {
+Diplomacy::~Diplomacy() = default;
+}

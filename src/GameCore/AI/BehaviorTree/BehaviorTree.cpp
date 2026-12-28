@@ -630,7 +630,7 @@ unsigned int BehaviorTree::Next(unsigned int index) {
 
 // Linux XP2 RVA 0x26b6a90
 void BehaviorTree::DoGameCoreActions(Control::ControlPriority priority) {
-    if (m_requestPriority.get() != priority || m_actionsTaken.get()) return;
+    if (priority != m_requestPriority.get() || m_actionsTaken.get()) return;
 
     GameCore::Context::Globals::GetLogging()->GetLogFile(0xfb86ecbfu);
     for (unsigned int i = 0; i < m_numNodes.get(); ++i) {
@@ -678,7 +678,7 @@ GameCore::IdList BehaviorTree::ReleaseUnits(Control::ControlPriority priority, i
     GameCore::IdList releasedUnits;
     if (!m_treeManager) return ownedUnits;
     if (!m_treeManager->GetOwner()) return ownedUnits;
-    if (m_controlId.get() != requestor && (CanRecruit() || steal)) {
+    if (requestor != m_controlId.get() && (CanRecruit() || steal)) {
         if (m_requestPriority.get() < priority ||
             (CanRecruit() && m_requestPriority.get() == priority && m_presentValue.get().AsInt() < value)) {
             m_treeManager->GetOwner()->GetAiControlManager().GetMyUnits(m_controlId.get(), ownedUnits);
@@ -782,8 +782,8 @@ void BehaviorTree::InitializeTreeId(IDType index) {
 
 // Linux XP2 RVA 0x26b6480
 Operation::Operation* BehaviorTree::EditOperation() {
-    if (!m_treeManager) return nullptr;
-    return m_treeManager->GetOwner()->GetMilitaryAI().EditOperation(m_operationId.get());
+    if (m_treeManager) return m_treeManager->GetOwner()->GetMilitaryAI().EditOperation(m_operationId.get());
+    return nullptr;
 }
 
 // Linux XP2 RVA 0x26b5c20
@@ -805,12 +805,14 @@ void BehaviorTree::AddToAiControl(Player::Instance& player, Control::ControlPrio
 
 // Linux XP2 RVA 0x26b6f50
 bool BehaviorTree::CheckForDestroy(Control::ControlPriority priority) {
-    if (m_requestPriority.get() != priority) return false;
-    if (m_markForDestroy.get() ||
-        (m_isTemporary.get() && GetActionState() != ACTION_STATE::BT_RUNNING &&
-         GetActionState() != ACTION_STATE::BT_READY)) {
-        m_treeManager->DestroyTree(m_treeId.get(), m_operationId.get());
-        return true;
+    if (priority == m_requestPriority.get()) {
+        if (m_markForDestroy.get() ||
+            (m_isTemporary.get() && GetActionState() != ACTION_STATE::BT_RUNNING &&
+             GetActionState() != ACTION_STATE::BT_READY)) {
+            m_treeManager->DestroyTree(m_treeId.get(), m_operationId.get());
+            return true;
+        }
+        return false;
     }
     return false;
 }
@@ -842,8 +844,8 @@ Blackboard& BehaviorTree::EditBlackboard() {
 
 // Linux XP2 RVA 0x26b7030
 const Operation::Operation* BehaviorTree::GetOperation() const {
-    if (!m_treeManager) return nullptr;
-    return m_treeManager->GetOwner()->GetMilitaryAI().GetOperation(m_operationId.get());
+    if (m_treeManager) return m_treeManager->GetOwner()->GetMilitaryAI().GetOperation(m_operationId.get());
+    return nullptr;
 }
 
 // Linux XP2 RVA 0x26b7000

@@ -64,3 +64,7 @@ void * PlayerCulture::QueryInterface(::Types::GUID guidInterface) {
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+PlayerCulture::~PlayerCulture() = default;
+}

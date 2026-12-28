@@ -63,3 +63,7 @@ void * PlayerReligion::QueryInterface(::Types::GUID guidInterface) {
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+PlayerReligion::~PlayerReligion() = default;
+}

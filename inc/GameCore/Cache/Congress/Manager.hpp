@@ -60,10 +60,10 @@ public:
     const GameCore::Cache::Game::Instance & GetParent() const;
     GameCore::Cache::Game::Instance & EditParent();
     // XP2 declaration 0x280b780
-    Manager() = default;
+    Manager();
     // XP2 declaration 0x280b7c0
     // XP2 declaration 0x280b7f0
-    virtual ~Manager() = default;
+    virtual ~Manager();
     // XP2 declaration 0x280b810
     virtual void Initialize(GameCore::Game::IInstance * pkParent);
     // XP2 declaration 0x280b820

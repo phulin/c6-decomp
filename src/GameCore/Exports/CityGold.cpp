@@ -87,3 +87,7 @@ void CityGold::FillCache(GameCore::CityGold::Reflection::Constants1 *) {}
 void CityGold::FillCache(GameCore::CityGold::Reflection::Variants1 *, bool) {}
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+CityGold::~CityGold() = default;
+}

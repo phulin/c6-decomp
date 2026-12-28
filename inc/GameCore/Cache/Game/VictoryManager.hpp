@@ -24,9 +24,9 @@ protected:
     GameCore::Cache::Game::VictoryManager::Values m_kValues;
 public:
     // XP2 declaration 0x276ac80
-    VictoryManager() = default;
+    VictoryManager();
     // XP2 declaration 0x276ac90
-    ~VictoryManager() = default;
+    ~VictoryManager();
     // XP2 declaration 0x276aca0
     void Initialize(const GameCore::Game::VictoryManager * pkGameVictoryManager, bool bInitializeChildObjects);
     // XP2 declaration 0x276acc0

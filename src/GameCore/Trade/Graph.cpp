@@ -765,3 +765,7 @@ bool Graph::Validate() const {
 } // namespace GameCore::Trade
 
 #include "AutoVariableBodies.hpp"
+
+namespace GameCore::Trade {
+Graph::~Graph() = default;
+}

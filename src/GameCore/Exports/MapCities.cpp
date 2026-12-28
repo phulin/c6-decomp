@@ -63,3 +63,7 @@ void * MapCities::QueryInterface(::Types::GUID guidInterface) {
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+MapCities::~MapCities() = default;
+}

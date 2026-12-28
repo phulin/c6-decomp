@@ -33,3 +33,11 @@ void VictoryManager::Check(const GameCore::Game::VictoryManager* pkGame, const V
 void VictoryManager::Update(const Values& kValues) { m_kValues = kValues; }
 
 } // namespace GameCore::Cache::Game
+
+namespace GameCore::Cache::Game {
+VictoryManager::VictoryManager() = default;
+}
+
+namespace GameCore::Cache::Game {
+VictoryManager::~VictoryManager() = default;
+}

@@ -16,9 +16,9 @@ class Manager {
     GameCore::WorldBuilder::Mod::LocalizationStringTable m_kLocalizationStrings;
 public:
     // XP2 declaration 0x2d67ca0
-    Manager() = default;
+    Manager();
     // XP2 declaration 0x2d67d00
-    ~Manager() = default;
+    ~Manager();
     // XP2 declaration 0x2d67d30
     void Initialize();
     // XP2 declaration 0x2d68140

@@ -32,3 +32,7 @@ unsigned int CRC::CalcString(const char* text, unsigned int seed) const {
 }
 
 } // namespace Crypto
+
+namespace Crypto {
+CRC::~CRC() = default;
+}

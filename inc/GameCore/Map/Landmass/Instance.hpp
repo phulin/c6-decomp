@@ -28,7 +28,7 @@ public:
     // XP2 declaration 0x2d02680
     Instance();
     // XP2 declaration 0x2d026c0
-    ~Instance() = default;
+    ~Instance();
     // XP2 declaration 0x2d026d0
     void Initialize(int iID, bool bWater);
     // XP2 declaration 0x2907710

@@ -29,7 +29,7 @@ protected:
     GameCore::District::Reflection::Variants1 m_kVariants;
 public:
     // XP2 declaration 0x2728100
-    Instance() = default;
+    Instance();
     // XP2 declaration 0x2728120
     void Initialize(const GameCore::District::Instance * pkDistrict, bool bInitializeChildObjects);
     // XP2 declaration 0x2728250

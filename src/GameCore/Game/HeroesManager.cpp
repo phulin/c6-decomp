@@ -1170,3 +1170,7 @@ GameCore::Game::Instance * HeroesManager::EditParent() {
 } // namespace GameCore::Game
 
 #include "AutoVariableBodies.hpp"
+
+namespace GameCore::Game {
+HeroesManager::~HeroesManager() = default;
+}

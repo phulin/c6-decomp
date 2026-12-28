@@ -449,3 +449,7 @@ GameCore::PlayerTypes OperationEvaluator::GetEnemy() const {
 } // namespace GameCore::AI::Operation
 
 #include "FixedPointT.inl"
+
+namespace GameCore::AI::Operation {
+OperationEvaluator::~OperationEvaluator() = default;
+}

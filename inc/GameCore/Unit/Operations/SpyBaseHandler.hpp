@@ -12,7 +12,7 @@ class SpyBaseHandler : public GameCore::Unit::Operations::BaseHandler {
     using DestinationFixedArray = ::Types::Vector<unsigned int, ::Types::LinearAlloc::DefaultInline<unsigned int, 128, 51, 0> >;
 public:
     // XP2 declaration 0x2dadb00
-    SpyBaseHandler() = default;
+    SpyBaseHandler();
 };
 
 } // namespace GameCore::Unit::Operations

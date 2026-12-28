@@ -73,3 +73,7 @@ void Resources::GetCityResourceAllocations(uint cityID, ::Types::Vector<GameCore
 }
 
 } // namespace GameCore::Cache::Player
+
+namespace GameCore::Cache::Player {
+Resources::~Resources() = default;
+}

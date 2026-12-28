@@ -1315,3 +1315,7 @@ uint Manager::ms_uiComponentID;
 } // namespace GameCore::Congress
 
 #include "AutoVariableBodies.hpp"
+
+namespace GameCore::Congress {
+Manager::~Manager() = default;
+}

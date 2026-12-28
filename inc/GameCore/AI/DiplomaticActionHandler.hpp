@@ -54,7 +54,7 @@ public:
     // XP2 declaration 0x2085820
     DiplomaticActionHandler();
     // XP2 declaration 0x20858b0
-    ~DiplomaticActionHandler() = default;
+    ~DiplomaticActionHandler();
     // XP2 declaration 0x20858e0
     DiplomaticActionHandler(GameCore::AI::DiplomaticActionHandler && rhs);
     // XP2 declaration 0x2085990

@@ -48,7 +48,7 @@ class Instance {
     GameCore::IndexList<bool, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Building>, &GameCore::Definitions::GetBuildingDefinitions, void> m_buildableWalls;
 public:
     // XP2 declaration 0x294bc80
-    Instance() = default;
+    Instance();
     // XP2 declaration 0x294bce0
     void Initialize(GameCore::Player::Instance * player, const GameCore::City::Instance * referenceCity, int index);
     // XP2 declaration 0x294c230

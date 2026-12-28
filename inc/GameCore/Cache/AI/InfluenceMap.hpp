@@ -22,7 +22,7 @@ public:
     // XP2 declaration 0x27086f0
     InfluenceMap(GameCore::Cache::Player::Instance * pkParent);
     // XP2 declaration 0x2708700
-    ~InfluenceMap() = default;
+    ~InfluenceMap();
     // XP2 declaration 0x2708710
     void Initialize(const GameCore::AI::InfluenceMap * pkMap);
     // XP2 declaration 0x2708810

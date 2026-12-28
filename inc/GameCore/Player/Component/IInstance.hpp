@@ -11,10 +11,10 @@ namespace GameCore::Player::Component {
 class IInstance : public CoreComponent<GameCore::Player::IInstance> {
 public:
     // XP2 declaration 0x2a65360
-    IInstance() = default;
+    IInstance();
     // XP2 declaration 0x2a65380
     // XP2 declaration 0x2a65390
-    virtual ~IInstance() = default;
+    virtual ~IInstance();
 };
 
 } // namespace GameCore::Player::Component

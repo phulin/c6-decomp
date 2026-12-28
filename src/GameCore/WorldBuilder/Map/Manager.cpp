@@ -82,3 +82,11 @@ PlotValueHandler* Manager::FindValueHandler(uint uiType) {
 }
 
 } // namespace GameCore::WorldBuilder::Map
+
+namespace GameCore::WorldBuilder::Map {
+Manager::Manager() = default;
+}
+
+namespace GameCore::WorldBuilder::Map {
+Manager::~Manager() = default;
+}

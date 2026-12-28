@@ -7,3 +7,11 @@ namespace GameCore::Game {
 
 
 } // namespace GameCore::Game
+
+namespace GameCore::Game {
+IInstance::IInstance() = default;
+}
+
+namespace GameCore::Game {
+IInstance::~IInstance() = default;
+}

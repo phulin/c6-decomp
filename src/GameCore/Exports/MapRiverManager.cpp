@@ -65,3 +65,7 @@ void * MapRiverManager::QueryInterface(::Types::GUID guidInterface) {
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+MapRiverManager::~MapRiverManager() = default;
+}

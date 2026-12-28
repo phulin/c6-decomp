@@ -88,3 +88,11 @@ void GreatPeople::Update(const TimelineVector& vkPresentTimeline, const Timeline
 }
 
 } // namespace GameCore::Cache::Game
+
+namespace GameCore::Cache::Game {
+GreatPeople::GreatPeople() = default;
+}
+
+namespace GameCore::Cache::Game {
+GreatPeople::~GreatPeople() = default;
+}

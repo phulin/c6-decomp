@@ -225,7 +225,7 @@ void Targets::UnitCreated(GameCore::Unit::Instance * unit, GameCore::IDType) {
 void Targets::WarStarted(GameCore::Player::Instance * a, GameCore::Player::Instance * b,
                          GameCore::WarTypes war, bool) {
     GameCore::Player::Instance * opponent;
-    if (m_player == a) {
+    if (a == m_player) {
         opponent = b;
     } else if (m_player == b) {
         opponent = a;
@@ -402,21 +402,21 @@ void Targets::UnitKilled(const GameCore::Combat::Results & results) {
     if (!cityKnowledge) return;
     const GameCore::PlayerTypes districtOwner = defendingDistrict->GetOwner();
     const GameCore::PlayerTypes playerId = m_player->GetID();
-    if (districtOwner == playerId) {
-        GameCore::AI::WarKnowledge & warKnowledge = m_knowledgeBase.edit().EditWarKnowledge(attacker);
-        if (defendingDistrict->GetDamage(GameCore::DefenseTypes::DISTRICT_DEFENSE_GARRISON) <
-            defendingDistrict->GetMaxDamage(GameCore::DefenseTypes::DISTRICT_DEFENSE_GARRISON)) {
-            warKnowledge.CityAttacked(cityID, *cityKnowledge, true);
-        } else {
-            warKnowledge.LoseCity(cityID, *cityKnowledge, true);
-        }
-    } else {
+    if (districtOwner != playerId) {
         GameCore::AI::WarKnowledge & warKnowledge = m_knowledgeBase.edit().EditWarKnowledge(defender);
         if (defendingDistrict->GetDamage(GameCore::DefenseTypes::DISTRICT_DEFENSE_GARRISON) >=
             defendingDistrict->GetMaxDamage(GameCore::DefenseTypes::DISTRICT_DEFENSE_GARRISON)) {
             warKnowledge.LoseCity(cityID, *cityKnowledge, false);
         } else {
             warKnowledge.CityAttacked(cityID, *cityKnowledge, false);
+        }
+    } else {
+        GameCore::AI::WarKnowledge & warKnowledge = m_knowledgeBase.edit().EditWarKnowledge(attacker);
+        if (defendingDistrict->GetDamage(GameCore::DefenseTypes::DISTRICT_DEFENSE_GARRISON) <
+            defendingDistrict->GetMaxDamage(GameCore::DefenseTypes::DISTRICT_DEFENSE_GARRISON)) {
+            warKnowledge.CityAttacked(cityID, *cityKnowledge, true);
+        } else {
+            warKnowledge.LoseCity(cityID, *cityKnowledge, true);
         }
     }
 }
@@ -883,7 +883,7 @@ void Targets::UpdateKnowledgeBase(GameCore::AI::Control::ControlPriority) {
             if (plot->GetCityAttributes().GetDistrict().IsValid()) {
                 m_knowledgeBase.edit().UpdateCity(plot->GetCityAttributes().GetDistrict());
             } else {
-                if (plot->GetCityAttributes().GetWonderType() != GameCore::BuildingTypes::NO_BUILDING)
+                if (GameCore::BuildingTypes::NO_BUILDING != plot->GetCityAttributes().GetWonderType())
                     m_knowledgeBase.edit().UpdateWonder(plot->GetCityAttributes().GetWonderType(), plot->GetLocation());
             }
             const GameCore::Map::ComponentIDFixedVector & plotUnits = mapUnits.GetUnits(plot->GetLocation(), pMapPrimaryUnitLayer);
@@ -934,3 +934,7 @@ void Targets::RevealedPlot(const GameCore::Unit::Instance * unit,
 } // namespace GameCore::AI
 
 #include "AutoVariableBodies.hpp"
+
+namespace GameCore::AI {
+Targets::~Targets() = default;
+}

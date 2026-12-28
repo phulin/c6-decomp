@@ -10,7 +10,7 @@ class CRC {
     unsigned int m_magic;
 public:
     CRC(unsigned int);
-    ~CRC() = default;
+    ~CRC();
     unsigned int Calc(const void *, int, unsigned int) const;
     unsigned int CalcString(const char *, unsigned int) const;
     unsigned int CalcString(const wchar_t *, unsigned int) const;

@@ -58,3 +58,7 @@ void * UnitExperience::QueryInterface(::Types::GUID guidInterface) {
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+UnitExperience::~UnitExperience() = default;
+}

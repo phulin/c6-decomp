@@ -268,3 +268,7 @@ void City::Push(lua_State * L) const {
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+City::~City() = default;
+}

@@ -447,3 +447,7 @@ bool Instance::Write(Serialization::OStream& writeTo) const {
 }
 
 } // namespace GameCore::Reporting::Notification
+
+namespace GameCore::Reporting::Notification {
+Instance::~Instance() = default;
+}

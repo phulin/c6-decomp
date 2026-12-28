@@ -34,7 +34,7 @@ public:
     // XP2 declaration 0x2b1ce00
     Improvements(const GameCore::Player::Instance * player);
     // XP2 declaration 0x2b1cf00
-    ~Improvements() = default;
+    ~Improvements();
     // XP2 declaration 0x2b1cf40
     void Initialize(GameCore::Player::Instance * player);
     // XP2 declaration 0x2b1cff0

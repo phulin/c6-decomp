@@ -19,10 +19,10 @@ protected:
     GameCore::Player::IInstance::AIComponentArray m_kAIComponents;
 public:
     // XP2 declaration 0x2b1c5e0
-    IInstance() = default;
+    IInstance();
     // XP2 declaration 0x2b1c600
     // XP2 declaration 0x2b1c630
-    virtual ~IInstance() = default;
+    virtual ~IInstance();
     // XP2 declaration 0x2b1c650
     const GameCore::Player::Component::IInstance * GetComponentByIndex(uint uiIndex) const;
     // XP2 declaration 0x2b1c670

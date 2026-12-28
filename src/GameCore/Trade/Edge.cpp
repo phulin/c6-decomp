@@ -195,3 +195,7 @@ Edge& Edge::Assign(const Edge& rhs) {
 } // namespace GameCore::Trade
 
 #include "AutoVariableBodies.hpp"
+
+namespace GameCore::Trade {
+Edge::~Edge() = default;
+}

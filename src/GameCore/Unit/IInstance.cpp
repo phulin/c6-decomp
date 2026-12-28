@@ -97,3 +97,7 @@ uint IInstance::GetLocationLayer() const {
 } // namespace GameCore::Unit
 
 #include "AutoVariableBodies.hpp"
+
+namespace GameCore::Unit {
+IInstance::~IInstance() = default;
+}

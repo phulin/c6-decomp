@@ -588,3 +588,7 @@ void Heroes::Uninitialize() {
 } // namespace GameCore::Player
 
 #include "AutoVariableBodies.hpp"
+
+namespace GameCore::Player {
+Heroes::~Heroes() = default;
+}

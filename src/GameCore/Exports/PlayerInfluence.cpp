@@ -63,3 +63,7 @@ void * PlayerInfluence::QueryInterface(::Types::GUID guidInterface) {
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+PlayerInfluence::~PlayerInfluence() = default;
+}

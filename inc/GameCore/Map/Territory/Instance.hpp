@@ -34,9 +34,9 @@ protected:
     Localization::String m_szName;
 public:
     // XP2 declaration 0x2d04130
-    Instance() = default;
+    Instance();
     // XP2 declaration 0x2d04190
-    ~Instance() = default;
+    ~Instance();
     // XP2 declaration 0x2d041b0
     void Initialize(uint iID, GameCore::TerrainClassTypes eType);
     // XP2 declaration 0x2d04280

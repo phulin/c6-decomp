@@ -111,7 +111,8 @@ bool Manager::AcceptsNotifications(PlayerTypes ePlayer) const {
 
 // Linux XP2 RVA 0x2d2f040
 Player::ComponentID Manager::Send(PlayerTypes ePlayer, const Instance& kEntry) {
-    if (!IsInitialized() || Game::GetInstance().IsUninitializing()) return {};
+    if (!IsInitialized()) return {};
+    if (Game::GetInstance().IsUninitializing()) return {};
     const auto* row = Definitions::GetNotificationDefinitions().Find(uint(kEntry.GetType()));
     if (!AcceptsNotifications(ePlayer) || !row) return {};
     auto& list = EditPlayerNotifications(ePlayer);
@@ -183,17 +184,20 @@ Instance* Manager::Find(const Player::ComponentID& kID) {
 
 // Linux XP2 RVA 0x2d2f430
 Instance* Manager::FindEndTurnBlocking(EndTurnBlockingTypes eBlockingType, PlayerTypes ePlayer) {
-    return ePlayer == PlayerTypes::NO_PLAYER ? nullptr : EditPlayerNotifications(ePlayer).FindEndTurnBlocking(eBlockingType);
+    if (ePlayer != PlayerTypes::NO_PLAYER) return EditPlayerNotifications(ePlayer).FindEndTurnBlocking(eBlockingType);
+    return nullptr;
 }
 
 // Linux XP2 RVA 0x2d2f450
 bool Manager::HasEndTurnBlocking(EndTurnBlockingTypes eBlockingType, PlayerTypes ePlayer) const {
-    return ePlayer != PlayerTypes::NO_PLAYER && GetPlayerNotifications(ePlayer).HasEndTurnBlocking(eBlockingType);
+    if (ePlayer != PlayerTypes::NO_PLAYER) return GetPlayerNotifications(ePlayer).HasEndTurnBlocking(eBlockingType);
+    return false;
 }
 
 // Linux XP2 RVA 0x2d2f480
 Instance* Manager::FindType(Notifications::Types eType, PlayerTypes ePlayer) {
-    return ePlayer == PlayerTypes::NO_PLAYER ? nullptr : EditPlayerNotifications(ePlayer).FindType(eType);
+    if (ePlayer != PlayerTypes::NO_PLAYER) return EditPlayerNotifications(ePlayer).FindType(eType);
+    return nullptr;
 }
 
 // Linux XP2 RVA 0x2d2f700
@@ -267,19 +271,19 @@ void Manager::DismissExpired(PlayerTypes ePlayer) {
 void Manager::SendAutoNotify(PlayerTypes ePlayer) {
     if (!AcceptsNotifications(ePlayer)) return;
     const auto& notifications = Definitions::GetNotificationDefinitions();
-    auto it = notifications.begin();
     const auto end = notifications.end();
-    for (; it != end; ++it) {
+    auto it = notifications.begin();
+    for (; end != it; ++it) {
         if (!(*it)->IsAutoNotify()) continue;
         const auto typeHash = (*it)->GetTypeHash();
         auto* entry = Create(Notifications::Types(typeHash), ePlayer, true, nullptr);
         if (!entry) continue;
         auto& list = EditPlayerNotifications(ePlayer);
-        if (list.IsRedundant(*entry)) {
-            entry->Release();
-        } else {
+        if (!list.IsRedundant(*entry)) {
             entry->InitializeText();
             list.Add(entry);
+        } else {
+            entry->Release();
         }
     }
 }
@@ -310,3 +314,11 @@ bool Manager::RestoreVisualState(GameCore::Game::Component::VisualStateSequence 
 }
 
 } // namespace GameCore::Reporting::Notification
+
+namespace GameCore::Reporting::Notification {
+Manager::Manager() = default;
+}
+
+namespace GameCore::Reporting::Notification {
+Manager::~Manager() = default;
+}

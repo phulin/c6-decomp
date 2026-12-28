@@ -69,7 +69,7 @@ public:
     // XP2 declaration 0x26c4460
     Blackboard();
     // XP2 declaration 0x26c46a0
-    ~Blackboard() = default;
+    ~Blackboard();
     // XP2 declaration 0x26c4740
     void Initialize();
     // XP2 declaration 0x26c4810

@@ -40,7 +40,7 @@ public:
     // XP2 declaration 0x21b8b80
     Manager();
     // XP2 declaration 0x21b8ce0
-    ~Manager() = default;
+    ~Manager();
     // XP2 declaration 0x21b8d20
     bool Initialize(GameCore::Player::Instance * player);
     // XP2 declaration 0x21b8d50

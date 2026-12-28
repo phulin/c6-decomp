@@ -69,3 +69,7 @@ const GameCore::Map::Plot::Instance * IInstance::GetPlot() const {
 } // namespace GameCore::City
 
 #include "AutoVariableBodies.hpp"
+
+namespace GameCore::City {
+IInstance::~IInstance() = default;
+}

@@ -679,7 +679,9 @@ void Manager::Initialize(Game::IInstance* pkParent) {
 
 // Linux XP2 RVA 0x2842120
 void Manager::Uninitialize() {
-    if (Context::Globals::GetGame()) {
+    if (!Context::Globals::GetGame()) {
+        m_handles.clear();
+    } else {
         for (auto& entry : m_RequirementSets) {
             auto& handle = std::get<0>(entry);
             auto& requirement = std::get<1>(entry);
@@ -688,8 +690,6 @@ void Manager::Uninitialize() {
         }
         m_RequirementSets.clear();
         for (auto& handle : m_handles) handle.Unsubscribe();
-        m_handles.clear();
-    } else {
         m_handles.clear();
     }
 }
@@ -1033,7 +1033,7 @@ void Manager::CheckNumBarbKills(const GameCore::Combat::Results& results,
                        results.GetDistrict(GameCore::Combat::MEMBER_DEFENDER)) {
             auto& player = Context::Globals::EditPlayer(districtDefender->GetOwner());
             player.EditStats().ChangeBarbariansKilled(1);
-            if (player.GetStats().GetBarbariansKilled() >= kBoost->GetNumItems()) TriggerBoost(kBoost, &player);
+            if (kBoost->GetNumItems() <= player.GetStats().GetBarbariansKilled()) TriggerBoost(kBoost, &player);
         }
     }
     if (defender && defender->IsDead() && defender->IsBarbarian()) {
@@ -1078,10 +1078,9 @@ void Manager::CheckBuildingMountain(const GameCore::City::Instance* city, Buildi
     (void)pDistricts;
     const auto* instance = city->GetDistricts().GetDistrict(district, false);
     if (!instance) return;
-    const auto location = instance->GetLocation();
     const auto* map = Context::Globals::GetMap();
     for (int i = 0; i < 6; ++i) {
-        const auto* adjacent = map->GetAdjacentPlot(location, static_cast<DirectionTypes>(i));
+        const auto* adjacent = map->GetAdjacentPlot(instance->GetLocation(), static_cast<DirectionTypes>(i));
         if (adjacent && adjacent->IsMountain()) {
             TriggerBoost(kBoost, &player);
             return;
@@ -1094,10 +1093,8 @@ void Manager::CheckDistrictMinAppeal(const GameCore::District::Instance* distric
                                      const GameCore::Definition::BoostReference& kBoost) {
     if (!kBoost->GetDistrictReference()) return;
     auto& player = Context::Globals::GetPlayer(district->GetOwner());
-    auto& districtRules = Rules::Districts::Get();
-    const auto needed = static_cast<DistrictTypes>(kBoost->GetDistrictReference()->GetCollectionIndex());
     const auto actual = district->GetType();
-    if (!districtRules.AreSameOrReplacement(needed, actual)) return;
+    if (!Rules::Districts::Get().AreSameOrReplacement(static_cast<DistrictTypes>(kBoost->GetDistrictReference()->GetCollectionIndex()), actual)) return;
     if (district->GetPlot()->GetAppeal() >= kBoost->GetNumItems()) TriggerBoost(kBoost, &player);
 }
 
@@ -1108,9 +1105,8 @@ void Manager::CheckNumDistricts(const GameCore::District::Instance* district,
                                 const GameCore::Definition::BoostReference& kBoost) {
     if (!kBoost->GetDistrictReference()) return;
     auto& player = Context::Globals::GetPlayer(district->GetOwner());
-    const auto actualBuildDistrict = player.GetDistricts().GetBuildDistrict(
-        static_cast<DistrictTypes>(kBoost->GetDistrictReference()->GetCollectionIndex()));
-    if (actualBuildDistrict != district->GetType()) return;
+    if (player.GetDistricts().GetBuildDistrict(
+        static_cast<DistrictTypes>(kBoost->GetDistrictReference()->GetCollectionIndex())) != district->GetType()) return;
     if (player.GetStats().GetNumDistrictsOfType(district->GetType(), false, true, true) >=
         kBoost->GetNumItems())
         TriggerBoost(kBoost, &player);
@@ -1169,8 +1165,8 @@ void Manager::CheckNumWonders(const GameCore::City::Instance* city, BuildingType
 void Manager::CheckWonderPastEra(const GameCore::City::Instance* city, BuildingTypes building,
                                  const GameCore::Definition::BoostReference& kBoost) {
     auto& player = Context::Globals::GetPlayer(city->GetOwner());
-    const auto* buildingInfo = Definitions::GetBuildingDefinitions().At(static_cast<uint32_t>(building));
     int iMaxEra = 0;
+    const auto* buildingInfo = Definitions::GetBuildingDefinitions().At(static_cast<uint32_t>(building));
     if (buildingInfo->GetPrereqCivicReference())
         iMaxEra = buildingInfo->GetPrereqCivicReference()->GetEraReference()->GetChronologyIndex();
     if (buildingInfo->GetPrereqTechReference()) {
@@ -1195,8 +1191,8 @@ void Manager::CheckUnitLevel(const GameCore::Unit::Instance* unit, UnitPromotion
 void Manager::CheckPercentCivsMetAndDistrict(GameCore::Player::Instance* first,
                                              GameCore::Player::Instance* second,
                                              const GameCore::Definition::BoostReference& kBoost) {
-    const int iPercentRequired = kBoost->GetNumItems();
     const int iMajorsInGame = Player::Manager::GetInstance().GetAliveMajorsCount();
+    const int iPercentRequired = kBoost->GetNumItems();
     if (!kBoost->GetDistrictReference()) return;
     GameCore::DistrictTypes eNeededDistrict = static_cast<DistrictTypes>(
         kBoost->GetDistrictReference()->GetCollectionIndex());
@@ -1511,8 +1507,8 @@ void Manager::HaveAllianceLevelNum(PlayerTypes first, PlayerTypes second,
                                    const GameCore::Definition::BoostReference& kBoost) {
     if (first == PlayerTypes(-1) || second == PlayerTypes(-1)) return;
     auto& player1 = Context::Globals::EditPlayer(first);
-    auto& player2 = Context::Globals::EditPlayer(second);
     const int iLevel = kBoost->GetNumItems();
+    auto& player2 = Context::Globals::EditPlayer(second);
     const auto& firstPlayerIDs = Player::Manager::GetInstance().GetAliveMajorIDs();
     for (const auto other : firstPlayerIDs) {
         if (player1.GetDiplomacy().GetAllianceLevelWithPlayer(other) >= iLevel &&

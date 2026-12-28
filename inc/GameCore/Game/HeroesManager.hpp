@@ -122,7 +122,7 @@ public:
     HeroesManager();
     // XP2 declaration 0x26550c0
     // XP2 declaration 0x26551e0
-    virtual ~HeroesManager() = default;
+    virtual ~HeroesManager();
     HeroesManager(const GameCore::Game::HeroesManager &);
     GameCore::Game::HeroesManager & operator=(const GameCore::Game::HeroesManager &);
     // XP2 declaration 0x2655200

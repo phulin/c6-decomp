@@ -45,3 +45,11 @@ void IInstance::AddComponent(GameCore::AI::PlayerComponent * entry) {
 }
 
 } // namespace GameCore::Player
+
+namespace GameCore::Player {
+IInstance::IInstance() = default;
+}
+
+namespace GameCore::Player {
+IInstance::~IInstance() = default;
+}

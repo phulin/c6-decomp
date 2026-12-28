@@ -32,7 +32,7 @@ public:
     // XP2 declaration 0x2c86f40
     GameClimateManager(const GameCore::Cache::Game::Climate::Manager * pkCacheInstance);
     // XP2 declaration 0x2c86f80
-    ~GameClimateManager() = default;
+    ~GameClimateManager();
     // XP2 declaration 0x2c86f90
     virtual void * QueryInterface(::Types::GUID guidInterface);
     // XP2 declaration 0x2c87000

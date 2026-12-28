@@ -416,15 +416,16 @@ void Manager::DestroyController(GameCore::AI::Control::Instance * controller) {
 
 // Linux XP2 RVA 0x201e410
 GameCore::AI::Control::Instance * Manager::CreateController(GameCore::AI::Control::Callbacks * functionoid) {
-    if (!m_bInitialized.get()) return nullptr;
-
-    GameCore::AI::Control::Instance * controller;
-    GameCore::IDType controlId = m_controllers.Add(&controller);
-    if (!controller->Initialize(controlId, functionoid)) {
-        m_controllers.Remove(controlId);
-        controller = nullptr;
+    if (m_bInitialized.get()) {
+        GameCore::AI::Control::Instance * controller;
+        GameCore::IDType controlId = m_controllers.Add(&controller);
+        if (!controller->Initialize(controlId, functionoid)) {
+            m_controllers.Remove(controlId);
+            controller = nullptr;
+        }
+        return controller;
     }
-    return controller;
+    return nullptr;
 }
 
 // Linux XP2 RVA 0x201e4d0
@@ -630,11 +631,11 @@ void Manager::Write(Serialization::OStream & stream) const {
     stream << m_bRunningAsHuman;
     stream << m_managedContracts.size();
     for (Contract * const & contract : m_managedContracts) {
-        if (contract) {
+        if (!contract) {
+            stream << int(-1);
+        } else {
             Serialization::EnumToStream(stream, contract->m_contractType);
             stream << *contract;
-        } else {
-            stream << int(-1);
         }
     }
 }

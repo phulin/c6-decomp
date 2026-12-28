@@ -251,3 +251,7 @@ Manager& Manager::GetInstance() {
 } // namespace GameCore::ObjectPairing
 
 #include "AutoVariableBodies.hpp"
+
+namespace GameCore::ObjectPairing {
+Manager::~Manager() = default;
+}

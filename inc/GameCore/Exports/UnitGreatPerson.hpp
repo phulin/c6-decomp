@@ -22,7 +22,7 @@ public:
     // XP2 declaration 0x2c94120
     UnitGreatPerson(GameCore::Unit::GreatPerson * pkGreatPerson);
     // XP2 declaration 0x2c94150
-    ~UnitGreatPerson() = default;
+    ~UnitGreatPerson();
     // XP2 declaration 0x2c94160
     virtual void * QueryInterface(::Types::GUID guidInterface);
     // XP2 declaration 0x2c941d0

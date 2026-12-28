@@ -74,7 +74,7 @@ public:
     Religious();
     // XP2 declaration 0x2172b00
     // XP2 declaration 0x2172c20
-    virtual ~Religious() = default;
+    virtual ~Religious();
     // XP2 declaration 0x2171d60
     bool Initialize(GameCore::Player::Instance * player);
     // XP2 declaration 0x2173190

@@ -231,10 +231,11 @@ int MapAnalysis::orientation(const GameCore::PlotCoord& a,
 bool MapAnalysis::onSegment(const GameCore::PlotCoord& a,
                             const GameCore::PlotCoord& x,
                             const GameCore::PlotCoord& y) {
-    if (a == x || a == y) return false;
-    const int projected = a.y + a.x * 2;
+    if (a == x) return false;
+    if (a == y) return false;
     const int projectedX = x.x * 2 + x.y;
     const int projectedY = y.x * 2 + y.y;
+    const int projected = a.y + a.x * 2;
     if (projected <= (projectedX > projectedY ? projectedX : projectedY) &&
         projected >= (projectedX < projectedY ? projectedX : projectedY) &&
         a.y <= (x.y > y.y ? x.y : y.y) &&
@@ -338,12 +339,11 @@ void MapAnalysis::MakeAndSortVerts() {
 // Linux XP2 RVA 0x2cf78f0
 void MapAnalysis::MergeRegionSinglePass(eastl::vector<GameCore::Map::MergeRegion, eastl::allocator>& scratchSpace) {
     scratchSpace.clear();
-    const auto& verts = m_verts;
     auto& regions = m_regions;
     scratchSpace.reserve(regions.size() / 2 + 1);
     for (uint i = 0; i < regions.size(); i += 2) {
         if (i < regions.size() - 1) {
-            scratchSpace.push_back(GameCore::Map::MergeRegion(verts, regions[i], regions[i + 1]));
+            scratchSpace.push_back(GameCore::Map::MergeRegion(m_verts, regions[i], regions[i + 1]));
         } else {
             scratchSpace.push_back(std::move(regions[i]));
         }
@@ -512,9 +512,11 @@ bool MapAnalysis::MergeCells(int removeRegion, int mergeRegion, int chokePoint) 
     RemoveGraphCell(removeRegion);
     if (removeRegion == chokePoint) return true;
     if (removeRegion < chokePoint) --chokePoint;
-    if (m_graph[chokePoint].m_chokePointCells.size()) return false;
-    RemoveGraphCell(chokePoint);
-    return true;
+    if (!m_graph[chokePoint].m_chokePointCells.size()) {
+        RemoveGraphCell(chokePoint);
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2cf87b0
@@ -838,3 +840,7 @@ void MapAnalysis::FindChokePoints() {
 }
 
 } // namespace GameCore::Map
+
+namespace GameCore::Map {
+MapAnalysis::~MapAnalysis() = default;
+}

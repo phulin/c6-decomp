@@ -1823,3 +1823,7 @@ void Homeland::PlotSupportFormationMoves() {
 } // namespace GameCore::AI
 
 #include "AutoVariableBodies.hpp"
+
+namespace GameCore::AI {
+Homeland::~Homeland() {}
+}

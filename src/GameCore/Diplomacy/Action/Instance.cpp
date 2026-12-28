@@ -86,3 +86,7 @@ void Instance::FromVariants(const ::Data::TypedVariantMap& map) {
 }
 
 } // namespace GameCore::Diplomacy::Action
+
+namespace GameCore::Diplomacy::Action {
+Instance::~Instance() = default;
+}

@@ -26,9 +26,9 @@ class Manager {
     GameCore::Cache::Game::Fallout::Manager::Values m_kValues;
 public:
     // XP2 declaration 0x27520d0
-    Manager() = default;
+    Manager();
     // XP2 declaration 0x27520e0
-    ~Manager() = default;
+    ~Manager();
     // XP2 declaration 0x27520f0
     void Initialize(const GameCore::Game::Fallout::Manager * pkParent);
     // XP2 declaration 0x2752110

@@ -41,3 +41,11 @@ void Culture::Update(const GameCore::Game::Culture* pkGame, bool, bool bSyncChec
 
 
 } // namespace GameCore::Cache::Game
+
+namespace GameCore::Cache::Game {
+Culture::Culture() = default;
+}
+
+namespace GameCore::Cache::Game {
+Culture::~Culture() = default;
+}

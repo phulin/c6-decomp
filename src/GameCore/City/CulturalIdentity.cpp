@@ -1438,3 +1438,7 @@ GameCore::FixedPoint CulturalIdentity::CalculateIdentityPerTurnAtLocation(
 } // namespace GameCore::City
 
 #include "AutoVariableBodies.hpp"
+
+namespace GameCore::City {
+CulturalIdentity::~CulturalIdentity() = default;
+}

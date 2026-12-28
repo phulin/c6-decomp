@@ -345,3 +345,11 @@ void Manager::GetResolutionFavored(GameCore::ResolutionTypes eRes, ::Types::Vect
 }
 
 } // namespace GameCore::Cache::Congress
+
+namespace GameCore::Cache::Congress {
+Manager::Manager() {}
+}
+
+namespace GameCore::Cache::Congress {
+Manager::~Manager() {}
+}

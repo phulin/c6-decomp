@@ -152,3 +152,7 @@ GameCore::PlayerTypes Improvements::GetOccupyingPlayer(int iPlotID) const {
 } // namespace GameCore::Player
 
 #include "AutoVariableBodies.hpp"
+
+namespace GameCore::Player {
+Improvements::~Improvements() = default;
+}

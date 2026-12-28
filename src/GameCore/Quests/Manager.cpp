@@ -345,3 +345,7 @@ void Manager::OnGameEraChanged(EraTypes eOldEra, EraTypes eNewEra) {
 } // namespace GameCore::Quests
 
 #include "AutoVariableBodies.hpp"
+
+namespace GameCore::Quests {
+Manager::~Manager() = default;
+}

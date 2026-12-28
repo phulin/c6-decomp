@@ -34,7 +34,7 @@ public:
     // XP2 declaration 0x21b50b0
     Player();
     // XP2 declaration 0x21b50d0
-    ~Player() = default;
+    ~Player();
     // XP2 declaration 0x21b50e0
     bool Initialize(GameCore::Player::Instance * player, GameCore::IDType econControlId);
     // XP2 declaration 0x21b5100

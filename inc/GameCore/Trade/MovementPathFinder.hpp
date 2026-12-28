@@ -21,7 +21,7 @@ public:
     MovementPathFinder();
     // XP2 declaration 0x26aebd0
     // XP2 declaration 0x26aebe0
-    virtual ~MovementPathFinder() = default;
+    virtual ~MovementPathFinder();
     // XP2 declaration 0x26aec00
     virtual void Initialize(const GameCore::Pathfinder::InitializationParameters & kParams);
     // XP2 declaration 0x26aec10

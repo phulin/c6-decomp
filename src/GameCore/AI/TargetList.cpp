@@ -59,3 +59,12 @@ AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::AI:
     saveTo += readFrom.toString();
     return saveTo;
 }
+
+namespace GameCore::AI {
+TargetList::TargetList() = default;
+}
+
+namespace GameCore::AI {
+TargetList::TargetList() = default;
+TargetList::~TargetList() = default;
+}

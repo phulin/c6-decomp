@@ -102,3 +102,7 @@ void Technology::BuildTechGraph() {
 }
 
 } // namespace GameCore::Analysis
+
+namespace GameCore::Analysis {
+Technology::Technology() = default;
+}

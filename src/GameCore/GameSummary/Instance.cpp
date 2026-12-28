@@ -762,3 +762,7 @@ GameCore::GameSummary::Repository & Instance::GetRepository() {
 }
 
 } // namespace GameCore::GameSummary
+
+namespace GameCore::GameSummary {
+Instance::~Instance() = default;
+}

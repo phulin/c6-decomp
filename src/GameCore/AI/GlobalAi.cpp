@@ -1187,3 +1187,7 @@ bool GlobalAi::HasAiPersonality(const GameCore::Player::Instance * player) {
 } // namespace GameCore::AI
 
 #include "AutoVariableBodies.hpp"
+
+namespace GameCore::AI {
+GlobalAi::~GlobalAi() = default;
+}

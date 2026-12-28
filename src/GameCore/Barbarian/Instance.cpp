@@ -914,3 +914,7 @@ AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Bar
     saveTo += readFrom.toString();
     return saveTo;
 }
+
+namespace GameCore::Barbarian {
+Instance::Instance() = default;
+}

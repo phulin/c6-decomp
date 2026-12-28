@@ -52,3 +52,11 @@ void EventManager::Uninitialize() {
 
 // Linux XP2 RVA 0x2887180
 void GameCore::City::EventManager::OnResourceTraded(GameCore::ResourceTypes, const GameCore::Player::CityID &, const GameCore::Player::CityID &) {}
+
+namespace GameCore::City {
+EventManager::~EventManager() = default;
+}
+
+namespace GameCore::City {
+EventManager::EventManager() = default;
+}

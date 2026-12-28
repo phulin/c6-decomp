@@ -1911,3 +1911,7 @@ uint Manager::ms_uiComponentIndex = ~0u;
 uint Manager::ms_uiComponentID;
 
 } // namespace GameCore::Emergency
+
+namespace GameCore::Emergency {
+Manager::~Manager() = default;
+}

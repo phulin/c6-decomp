@@ -404,3 +404,7 @@ AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Fre
     saveTo += readFrom.toString();
     return saveTo;
 }
+
+namespace GameCore::FreeCities {
+Instance::Instance() = default;
+}

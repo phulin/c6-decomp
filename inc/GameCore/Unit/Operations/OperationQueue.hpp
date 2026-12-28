@@ -10,7 +10,7 @@ namespace GameCore::Unit::Operations {
 class OperationQueue : public GameCore::Utilities::Queue<GameCore::Unit::Operations::Node, 4> {
 public:
     // XP2 declaration 0x2da6880
-    OperationQueue() = default;
+    OperationQueue();
 };
 
 } // namespace GameCore::Unit::Operations

@@ -28,7 +28,7 @@ public:
     // XP2 declaration 0x2084d70
     DiplomaticActionEvaluators();
     // XP2 declaration 0x2084e50
-    ~DiplomaticActionEvaluators() = default;
+    ~DiplomaticActionEvaluators();
     // XP2 declaration 0x2084ea0
     void Initialize();
     // XP2 declaration 0x20853e0

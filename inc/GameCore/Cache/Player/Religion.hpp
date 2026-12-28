@@ -25,7 +25,7 @@ public:
     // XP2 declaration 0x27e55e0
     Religion(GameCore::Cache::Player::Instance * pkPlayer);
     // XP2 declaration 0x27e5660
-    ~Religion() = default;
+    ~Religion();
     // XP2 declaration 0x27e5670
     void Initialize(const GameCore::Player::Religion * pkReligion, bool bInitailizeChildObjects);
     // XP2 declaration 0x27e5780

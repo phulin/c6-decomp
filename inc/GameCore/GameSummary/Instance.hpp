@@ -73,7 +73,7 @@ public:
     Instance(GameCore::Game::Instance * pkParent);
     // XP2 declaration 0x2a25e90
     // XP2 declaration 0x2a25ed0
-    virtual ~Instance() = default;
+    virtual ~Instance();
     Instance(const GameCore::GameSummary::Instance &);
     Instance(GameCore::GameSummary::Instance &&);
     GameCore::GameSummary::Instance & operator=(const GameCore::GameSummary::Instance &);

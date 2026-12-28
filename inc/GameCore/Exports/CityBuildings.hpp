@@ -26,7 +26,7 @@ public:
     // XP2 declaration 0x2c7ad50
     CityBuildings(const GameCore::Cache::City::Buildings * pkBuildings);
     // XP2 declaration 0x2c7ad90
-    ~CityBuildings() = default;
+    ~CityBuildings();
     // XP2 declaration 0x2c7ada0
     virtual void * QueryInterface(::Types::GUID guidInterface);
     // XP2 declaration 0x2c7ae10

@@ -88,3 +88,7 @@ void Treasury::Fill(const GameCore::Player::Treasury * pkTreasury, GameCore::Pla
 }
 
 } // namespace GameCore::Cache::Player
+
+namespace GameCore::Cache::Player {
+Treasury::~Treasury() = default;
+}

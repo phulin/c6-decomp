@@ -7,3 +7,11 @@ namespace GameCore::Player::Component {
 
 
 } // namespace GameCore::Player::Component
+
+namespace GameCore::Player::Component {
+IInstance::IInstance() = default;
+}
+
+namespace GameCore::Player::Component {
+IInstance::~IInstance() = default;
+}

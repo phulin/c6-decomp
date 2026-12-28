@@ -660,9 +660,9 @@ class Repository {
     GameCore::Definition::YieldCollection m_YieldDefinitions;
 public:
     // XP2 declaration 0x220a250
-    Repository() = default;
+    Repository();
     // XP2 declaration 0x220b180
-    ~Repository() = default;
+    ~Repository();
     // XP2 declaration 0x220c0b0
     void Initialize(::Database::IDatabaseConnection1 * db);
     // XP2 declaration 0x2212110

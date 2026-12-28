@@ -45,9 +45,9 @@ class Gold {
     int m_iGoldFromCitizens;
 public:
     // XP2 declaration 0x2887930
-    Gold() = default;
+    Gold();
     // XP2 declaration 0x2887a00
-    ~Gold() = default;
+    ~Gold();
     // XP2 declaration 0x2887a50
     void Initialize(GameCore::City::Instance * pCity);
     GameCore::City::Instance & EditCity();

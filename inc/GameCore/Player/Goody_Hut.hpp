@@ -34,7 +34,7 @@ public:
     // XP2 declaration 0x2b061d0
     Goody_Hut(GameCore::Player::Instance * pkParent);
     // XP2 declaration 0x2b06290
-    ~Goody_Hut() = default;
+    ~Goody_Hut();
     // XP2 declaration 0x2b062b0
     void Initialize(GameCore::Player::Instance * pkPlayer);
     // XP2 declaration 0x2b06380

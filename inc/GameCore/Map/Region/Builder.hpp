@@ -23,7 +23,7 @@ public:
     // XP2 declaration 0x2d04550
     Builder(GameCore::Map::Instance * map);
     // XP2 declaration 0x2d04570
-    ~Builder() = default;
+    ~Builder();
     // XP2 declaration 0x2d04580
     void Initialize();
     // XP2 declaration 0x2d04ce0

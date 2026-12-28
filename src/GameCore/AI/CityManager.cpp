@@ -245,3 +245,7 @@ bool CityManager::IsInitialized() const {
 }
 
 } // namespace GameCore::AI
+
+namespace GameCore::AI {
+CityManager::~CityManager() = default;
+}

@@ -28,9 +28,9 @@ protected:
     GameCore::Cache::Game::NationalParks::Values m_kValues;
 public:
     // XP2 declaration 0x27641f0
-    NationalParks() = default;
+    NationalParks();
     // XP2 declaration 0x2764200
-    ~NationalParks() = default;
+    ~NationalParks();
     // XP2 declaration 0x2764210
     void Initialize(const GameCore::Game::NationalParks * pkGameNationalParks, bool bInitailizeChildObjects);
     // XP2 declaration 0x2764290

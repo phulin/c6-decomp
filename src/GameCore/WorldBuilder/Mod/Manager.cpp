@@ -379,3 +379,11 @@ void WorldBuilderSettings::SetID(const char* pszID) {
 }
 
 } // namespace GameCore::WorldBuilder::Mod
+
+namespace GameCore::WorldBuilder::Mod {
+Manager::Manager() = default;
+}
+
+namespace GameCore::WorldBuilder::Mod {
+Manager::~Manager() = default;
+}

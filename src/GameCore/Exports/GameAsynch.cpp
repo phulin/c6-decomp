@@ -62,3 +62,7 @@ void * GameAsynch::QueryInterface(::Types::GUID guidInterface) {
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+GameAsynch::~GameAsynch() = default;
+}

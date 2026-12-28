@@ -57,3 +57,7 @@ void * GameSummary::QueryInterface(::Types::GUID guidInterface) {
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+GameSummary::~GameSummary() = default;
+}

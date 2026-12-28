@@ -482,3 +482,7 @@ bool Manager::FormatGossip(Localization::String& result, const OccurrenceRef ite
 } // namespace GameCore::Game::Gossip
 
 #include "AutoVariableBodies.hpp"
+
+namespace GameCore::Game::Gossip {
+Manager::~Manager() = default;
+}

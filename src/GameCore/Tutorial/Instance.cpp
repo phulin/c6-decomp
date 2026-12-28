@@ -23,3 +23,7 @@ GameCore::Tutorial::TutorialResults GameCore::Tutorial::Instance::OnUnitMoveTo(
     Unit::Instance*, const PlotCoord&) {
     return TUTORIAL_NO_ACTION;
 }
+
+namespace GameCore::Tutorial {
+Instance::~Instance() = default;
+}

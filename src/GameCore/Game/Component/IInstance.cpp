@@ -22,3 +22,11 @@ bool GameCore::Game::Component::IInstance::RestoreVisualState(VisualStateSequenc
 
 // Linux XP2 RVA 0x2976da0
 bool GameCore::Game::Component::IInstance::InitializeVisualState(VisualStateSequence) { return true; }
+
+namespace GameCore::Game::Component {
+IInstance::IInstance() = default;
+}
+
+namespace GameCore::Game::Component {
+IInstance::~IInstance() = default;
+}

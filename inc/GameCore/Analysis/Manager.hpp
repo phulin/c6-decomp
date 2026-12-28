@@ -21,7 +21,7 @@ class Manager {
     GameCore::Message::Handle m_onPlayerTurnStarted;
 public:
     // XP2 declaration 0x21e18a0
-    Manager() = default;
+    Manager();
     // XP2 declaration 0x21e1900
     void Initialize();
     // XP2 declaration 0x21e1a90

@@ -54,7 +54,7 @@ public:
     Instance();
     // XP2 declaration 0x290c200
     // XP2 declaration 0x290c310
-    virtual ~Instance() = default;
+    virtual ~Instance();
     // XP2 declaration 0x290c320
     virtual bool Initialize();
     // XP2 declaration 0x290c460

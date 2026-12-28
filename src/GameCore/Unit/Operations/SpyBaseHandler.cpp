@@ -5,3 +5,7 @@ namespace GameCore::Unit::Operations {
 
 
 } // namespace GameCore::Unit::Operations
+
+namespace GameCore::Unit::Operations {
+SpyBaseHandler::SpyBaseHandler() = default;
+}

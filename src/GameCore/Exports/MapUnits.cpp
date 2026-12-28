@@ -64,3 +64,7 @@ void * MapUnits::QueryInterface(::Types::GUID guidInterface) {
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+MapUnits::~MapUnits() = default;
+}

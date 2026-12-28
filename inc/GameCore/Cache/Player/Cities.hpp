@@ -25,7 +25,7 @@ public:
     // XP2 declaration 0x27c8fe0
     Cities(GameCore::Cache::Player::Instance * pkParent);
     // XP2 declaration 0x27c8ff0
-    ~Cities() = default;
+    ~Cities();
     // XP2 declaration 0x27c9000
     void Initialize(const GameCore::Player::Cities * pkPlayerCities, bool bInitailizeChildObjects);
     // XP2 declaration 0x27c90a0

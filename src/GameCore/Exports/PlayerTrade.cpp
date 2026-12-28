@@ -63,3 +63,7 @@ void * PlayerTrade::QueryInterface(::Types::GUID guidInterface) {
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+PlayerTrade::~PlayerTrade() = default;
+}

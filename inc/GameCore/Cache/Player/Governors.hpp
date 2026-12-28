@@ -34,7 +34,7 @@ public:
     // XP2 declaration 0x27d7800
     Governors(GameCore::Cache::Player::Instance * pkPlayer);
     // XP2 declaration 0x27d7810
-    ~Governors() = default;
+    ~Governors();
     // XP2 declaration 0x27d7820
     void Initialize(const GameCore::Player::Governors * pkGovernors, bool bInitailizeChildObjects);
     // XP2 declaration 0x27d7850

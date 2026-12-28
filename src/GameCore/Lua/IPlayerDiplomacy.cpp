@@ -173,10 +173,9 @@ int32 IPlayerDiplomacy::lSetHasEmbassyAt(lua_State* L) {
 
 // Linux XP2 RVA 0x2cd8e80
 int32 IPlayerDiplomacy::lCanMakePeaceWith(lua_State* L) {
-    auto* self = GetInstance(L, 1, true);
     const auto other = lua_isnumber(L, 2) ? PlayerTypes(lua_tointeger(L, 2)) : PlayerTypes::NO_PLAYER;
     const bool ignore = lua_isboolean(L, 3) && lua_toboolean(L, 3);
-    lua_pushboolean(L, self->CanMakePeaceWith(other, ignore, nullptr));
+    lua_pushboolean(L, GetInstance(L, 1, true)->CanMakePeaceWith(other, ignore, nullptr));
     return 1;
 }
 

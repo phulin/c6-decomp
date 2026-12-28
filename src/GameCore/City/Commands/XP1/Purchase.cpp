@@ -338,3 +338,7 @@ AutoVariableString Purchase::ClassParameters::toString() const {
 }
 
 } // namespace GameCore::City::Commands::XP1
+
+namespace GameCore::City::Commands::XP1 {
+Purchase::Purchase() = default;
+}

@@ -47,3 +47,11 @@ void * ScriptSystemUtility::QueryInterface(::Types::GUID id) {
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+ScriptSystemUtility::ScriptSystemUtility() = default;
+}
+
+namespace GameCore::Exports {
+ScriptSystemUtility::~ScriptSystemUtility() = default;
+}

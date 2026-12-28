@@ -75,7 +75,7 @@ public:
     Governors();
     // XP2 declaration 0x2116fb0
     // XP2 declaration 0x2117040
-    virtual ~Governors() = default;
+    virtual ~Governors();
     Governors(const GameCore::AI::Governors &);
     GameCore::AI::Governors & operator=(const GameCore::AI::Governors &);
     // XP2 declaration 0x2117060

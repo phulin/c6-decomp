@@ -108,3 +108,7 @@ void Cities::Update(const GameCore::Cache::City::EventStream::Entry & kEventEntr
 }
 
 } // namespace GameCore::Cache::Player
+
+namespace GameCore::Cache::Player {
+Cities::~Cities() = default;
+}

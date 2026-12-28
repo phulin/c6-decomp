@@ -32,3 +32,7 @@ bool GameCore::Map::Component::IInstance::RestoreVisualState(VisualStateSequence
 
 // Linux XP2 RVA 0x2a426d0
 bool GameCore::Map::Component::IInstance::InitializeVisualState(VisualStateSequence) { return true; }
+
+namespace GameCore::Map::Component {
+IInstance::~IInstance() = default;
+}

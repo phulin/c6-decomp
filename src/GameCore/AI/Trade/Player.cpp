@@ -287,3 +287,7 @@ AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::AI:
     saveTo += readFrom.toString();
     return saveTo;
 }
+
+namespace GameCore::AI::Trade {
+Player::~Player() = default;
+}

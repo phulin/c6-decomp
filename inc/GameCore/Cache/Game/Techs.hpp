@@ -26,9 +26,9 @@ protected:
     GameCore::Cache::Game::Techs::Values m_kValues;
 public:
     // XP2 declaration 0x2769ed0
-    Techs() = default;
+    Techs();
     // XP2 declaration 0x2769ee0
-    ~Techs() = default;
+    ~Techs();
     // XP2 declaration 0x2769f00
     void Initialize(const GameCore::Game::Techs * pkGameTechs, bool bInitailizeChildObjects);
     // XP2 declaration 0x2769fe0

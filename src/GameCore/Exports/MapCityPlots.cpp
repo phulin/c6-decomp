@@ -64,3 +64,7 @@ void * MapCityPlots::QueryInterface(::Types::GUID guidInterface) {
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+MapCityPlots::~MapCityPlots() = default;
+}

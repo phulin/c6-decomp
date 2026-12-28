@@ -54,3 +54,11 @@ void PlotsOnly::AddReachablePosition(const GameCore::PlotCoord& location, const 
 }
 
 } // namespace GameCore::AI::Planning
+
+namespace GameCore::AI::Planning {
+PlotsOnly::PlotsOnly() = default;
+}
+
+namespace GameCore::AI::Planning {
+PlotsOnly::~PlotsOnly() = default;
+}

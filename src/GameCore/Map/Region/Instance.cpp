@@ -94,3 +94,7 @@ Instance::Instance() : m_plotCount(0), m_chokepoint(false), m_area(~0u), m_eCont
 }
 
 } // namespace GameCore::Map::Region
+
+namespace GameCore::Map::Region {
+Instance::~Instance() = default;
+}

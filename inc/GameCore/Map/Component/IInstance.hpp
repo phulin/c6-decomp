@@ -18,7 +18,7 @@ public:
     IInstance(GameCore::Map::IInstance * pkParent);
     // XP2 declaration 0x2a42680
     // XP2 declaration 0x2a42690
-    virtual ~IInstance() = default;
+    virtual ~IInstance();
     // XP2 declaration 0x2a426a0
     virtual void DoTurn();
     // XP2 declaration 0x2a426b0

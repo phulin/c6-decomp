@@ -69,3 +69,7 @@ void CityCulture::FillCache(GameCore::CityCulture::Reflection::Constants1 *) {}
 void CityCulture::FillCache(GameCore::CityCulture::Reflection::Variants1 *, bool) {}
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+CityCulture::~CityCulture() = default;
+}

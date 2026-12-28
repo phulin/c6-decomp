@@ -4989,3 +4989,7 @@ AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Pla
 }
 
 #include "AutoVariableBodies.hpp"
+
+namespace GameCore::Player {
+Diplomacy::~Diplomacy() = default;
+}

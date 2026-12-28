@@ -543,3 +543,7 @@ int Movement::PathAdd(Pathfinder::WorkingNode * pkParent, Pathfinder::WorkingNod
 }
 
 } // namespace GameCore::Trade
+
+namespace GameCore::Trade {
+Movement::~Movement() = default;
+}

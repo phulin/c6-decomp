@@ -32,7 +32,7 @@ public:
     // XP2 declaration 0x2bc6050
     WMDs(GameCore::Player::Instance * pkParent);
     // XP2 declaration 0x2bc6140
-    ~WMDs() = default;
+    ~WMDs();
     // XP2 declaration 0x2bc6170
     void Initialize(GameCore::Player::Instance * pkPlayer);
     // XP2 declaration 0x2bc6260

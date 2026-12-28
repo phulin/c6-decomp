@@ -42,7 +42,7 @@ public:
     Unit(const GameCore::Cache::Unit::Instance * pkUnit);
     // XP2 declaration 0x2c93730
     // XP2 declaration 0x2c93760
-    virtual ~Unit() = default;
+    virtual ~Unit();
     // XP2 declaration 0x2c93790
     virtual void * QueryInterface(::Types::GUID guidInterface);
     // XP2 declaration 0x2c93840

@@ -19,7 +19,7 @@ public:
     // XP2 declaration 0x281ff30
     static GameCore::City::Commands::XP1::Destroy * Create();
     // XP2 declaration 0x281ffa0
-    Destroy() = default;
+    Destroy();
     // XP2 declaration 0x281ffc0
     virtual bool CanStart(const GameCore::City::Instance * pkCity, const GameCore::District::Instance * pkDistrict, const GameCore::City::Commands::Command & kRequest, bool bIsExclusionTest, GameCore::City::Commands::ResultsType * pkResults);
     // XP2 declaration 0x2820030

@@ -25,7 +25,7 @@ public:
     // XP2 declaration 0x2c91520
     PlayerVisibility(const GameCore::Cache::Map::Player::Visibility::Instance * pkPlayerVisibility);
     // XP2 declaration 0x2c91560
-    ~PlayerVisibility() = default;
+    ~PlayerVisibility();
     // XP2 declaration 0x2c91570
     virtual void * QueryInterface(::Types::GUID guidInterface);
     // XP2 declaration 0x2c915e0

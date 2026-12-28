@@ -58,3 +58,7 @@ void * UnitRockBand::QueryInterface(::Types::GUID guidInterface) {
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+UnitRockBand::~UnitRockBand() = default;
+}

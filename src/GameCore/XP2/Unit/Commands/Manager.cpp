@@ -119,3 +119,7 @@ void Manager::RegisterCommands() {
 }
 
 } // namespace GameCore::XP2::Unit::Commands
+
+namespace GameCore::XP2::Unit::Commands {
+Manager::Manager() = default;
+}

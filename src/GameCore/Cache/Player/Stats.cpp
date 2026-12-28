@@ -74,3 +74,7 @@ namespace GameCore::Cache::Player {
 Stats::Stats(GameCore::Cache::Player::Instance* pkPlayer) : m_pkPlayer(pkPlayer) {}
 
 } // namespace GameCore::Cache::Player
+
+namespace GameCore::Cache::Player {
+Stats::~Stats() = default;
+}

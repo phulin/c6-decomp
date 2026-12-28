@@ -134,3 +134,7 @@ unsigned int CityBuildings::GetWonderCount() const {
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+CityBuildings::~CityBuildings() = default;
+}

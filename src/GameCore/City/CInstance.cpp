@@ -18,3 +18,7 @@ CInstance::CInstance()
 } // namespace GameCore::City
 
 #include "AutoVariableBodies.hpp"
+
+namespace GameCore::City {
+CInstance::~CInstance() = default;
+}

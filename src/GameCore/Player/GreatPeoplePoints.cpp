@@ -225,17 +225,16 @@ GameCore::FixedPoint GreatPeoplePoints::GetCachedPointsPerTurn(GameCore::GreatPe
     if (!CanEarnPoints()) return xPoints;
     for (const auto & city : GetPlayer().GetCities()) {
         if (city.HasCityBuildAI()) {
-            const auto & buildAI = city.GetCityBuildAI();
             const auto & classInfo = Definitions::GetGreatPersonClassDefinitions().At(static_cast<uint>(eClass));
             const auto pseudoYield = classInfo->GetPseudoYieldReference()->GetCollectionIndex();
-            xPoints += buildAI.GetCityPseudoYield(static_cast<GameCore::PseudoYieldTypes>(pseudoYield));
+            xPoints += city.GetCityBuildAI().GetCityPseudoYield(static_cast<GameCore::PseudoYieldTypes>(pseudoYield));
         }
         const auto eHappiness = city.GetGrowth().GetHappiness();
         xPoints += city.GetCityHappinessGreatPersonModifier(eHappiness, eClass);
     }
     xPoints += GameCore::FixedPoint(GetBonusPointsPerTurn(eClass).AsInt());
     const int iPercent = GetBonusPointsPerTurnPercent(eClass);
-    if (iPercent > 0) {
+    if (0 < iPercent) {
         xPoints += xPoints * (GameCore::FixedPoint(iPercent) / GameCore::FixedPoint(100));
     }
     return xPoints;
@@ -278,8 +277,8 @@ GameCore::FixedPoint GreatPeoplePoints::GetYieldModifierFromEarnedGreatPeople(Ga
 // Linux XP2 RVA 0x2b12e50
 GameCore::FixedPoint GreatPeoplePoints::GetYieldModifierPerEarnedGreatPerson(GameCore::YieldTypes eYield) const {
     const uint index = static_cast<uint>(eYield);
-    if (index >= m_axYieldModifierPerEarnedGreatPerson.get().size()) return GameCore::FixedPoint(0);
-    return m_axYieldModifierPerEarnedGreatPerson.get()[index];
+    if (index < m_axYieldModifierPerEarnedGreatPerson.get().size()) return m_axYieldModifierPerEarnedGreatPerson.get()[index];
+    return GameCore::FixedPoint(0);
 }
 
 // Linux XP2 RVA 0x2b12ea0
@@ -545,15 +544,15 @@ bool GreatPeoplePoints::CanEarnPoints() const {
     if (!GetPlayer().IsAlive()) return false;
     const auto* level = Definitions::GetCivilizationLevelDefinitions().Find(
         static_cast<uint>(GetPlayer().GetLevel()));
-    return level && level->IsCanEarnGreatPeople();
+    if (level) return level->IsCanEarnGreatPeople();
+    return false;
 }
 
 // Linux XP2 RVA 0x2b127d0
 void GreatPeoplePoints::ChangeFreeGreatPersonPoints(int iChange) {
-    m_iFreeGreatPersonPoints = m_iFreeGreatPersonPoints.get() + iChange;
-    Reporting::Event::Type event(0x884c48ceu);
+    m_iFreeGreatPersonPoints += iChange;
     const int playerId = static_cast<int>(GetPlayer().GetID());
-    Reporting::Event::Send(event, playerId);
+    Reporting::Event::Send(0x884c48ceu, playerId);
 }
 
 // Linux XP2 RVA 0x2b12840
@@ -607,7 +606,7 @@ void GreatPeoplePoints::DoTurn() {
         const auto type = GreatPersonClassTypes(row->GetCollectionIndex());
         const auto points = CalculatePointsPerTurn(type);
         m_axPointsEarnedThisTurn.edit()[static_cast<size_t>(type)] = points;
-        if (points != FixedPoint(0)) ChangePointsTotal(type, points);
+        if (FixedPoint(0) != points) ChangePointsTotal(type, points);
     }
 }
 

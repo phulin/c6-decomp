@@ -161,36 +161,36 @@ const BaseHandler* Manager::GetHandler(GameCore::UnitOperationTypes eOperation) 
 // Linux XP2 RVA 0x2da16c0
 BaseHandler* Manager::GetHandlerFromHash(GameCore::Unit::Operations::Types::TypeHash hOperation) {
     const auto operation = GetHandlerIDFromHash(hOperation);
-    return operation == GameCore::UnitOperationTypes::NO_OPERATION ? nullptr : GetHandler(operation);
+    if (operation != GameCore::UnitOperationTypes::NO_OPERATION) return GetHandler(operation);
+    return nullptr;
 }
 
 // Linux XP2 RVA 0x2da16f0
 const BaseHandler* Manager::GetHandlerFromHash(
     GameCore::Unit::Operations::Types::TypeHash hOperation) const {
     const auto operation = GetHandlerIDFromHash(hOperation);
-    return operation == GameCore::UnitOperationTypes::NO_OPERATION ? nullptr : GetHandler(operation);
+    if (operation != GameCore::UnitOperationTypes::NO_OPERATION) return GetHandler(operation);
+    return nullptr;
 }
 
 // Linux XP2 RVA 0x2da1720
 GameCore::UnitOperationTypes Manager::GetHandlerIDFromHash(
     GameCore::Unit::Operations::Types::TypeHash hOperation) const {
     const auto it = m_kHandlerMap.find(hOperation);
-    return it != m_kHandlerMap.end() ? (*it).second : GameCore::UnitOperationTypes::NO_OPERATION;
+    if (it != m_kHandlerMap.end()) return (*it).second;
+    return GameCore::UnitOperationTypes::NO_OPERATION;
 }
 
 // Linux XP2 RVA 0x2da1780
 GameCore::Unit::Operations::Types::TypeHash Manager::GetHandlerHash(
     GameCore::UnitOperationTypes eOperation) const {
     const GameCore::HashID operation(static_cast<int>(eOperation));
-    if (!operation.IsIndex()) {
-        return static_cast<GameCore::Unit::Operations::Types::TypeHash>(eOperation);
-    }
-
-    const auto index = static_cast<uint>(eOperation);
-    if (index >= m_aHandlers.size()) {
+    if (operation.IsIndex()) {
+        const auto index = static_cast<uint>(eOperation);
+        if (index < m_aHandlers.size()) return static_cast<GameCore::Unit::Operations::Types::TypeHash>(m_aHandlers[index]->GetHash());
         return static_cast<GameCore::Unit::Operations::Types::TypeHash>(0);
     }
-    return static_cast<GameCore::Unit::Operations::Types::TypeHash>(m_aHandlers[index]->GetHash());
+    return static_cast<GameCore::Unit::Operations::Types::TypeHash>(eOperation);
 }
 
 // Linux XP2 RVA 0x2da16b0
@@ -553,7 +553,7 @@ void Manager::InsertAtEnd(GameCore::Unit::Instance* pkUnit, const Node& kOperati
 // Linux XP2 RVA 0x2da2680
 void Manager::DeleteNode(GameCore::Unit::Instance* pkUnit, const Node* pkNode) {
     auto& queue = pkUnit->m_kOperations.edit();
-    if (queue.Front() == pkNode) {
+    if (pkNode == queue.Front()) {
         Deactivate(pkUnit);
     }
     queue.Remove(pkNode);
@@ -595,15 +595,7 @@ void Manager::Activate(GameCore::Unit::Instance* pkUnit) {
                 return;
             }
         } else { const auto* node = queue.Front();
-            if (CanStart(pkUnit, *node, pkUnit->GetPlot(), false, nullptr)) {
-            StartData data;
-            Start(pkUnit, data);
-            if (data.bDelete) {
-                PopFront(pkUnit);
-            } else if (pkUnit->GetActivityType() != GameCore::UnitActivityTypes::ACTIVITY_OPERATION) {
-                return;
-            }
-        } else {
+            if (!CanStart(pkUnit, *node, pkUnit->GetPlot(), false, nullptr)) {
             auto* pLog = GameCore::Context::Globals::GetLogging()->GetLogFile(0x7dcfa3eau);
             if (pLog && pLog->IsEnabled()) {
                 pLog->Message("%03d, Can't Start, %d, %s (%d), %s (%d)",
@@ -616,6 +608,14 @@ void Manager::Activate(GameCore::Unit::Instance* pkUnit) {
                 GameCore::Game::GetInstance().GetCurrentGameTurn()) {
                 PopFront(pkUnit);
             } else {
+                return;
+            }
+        } else {
+            StartData data;
+            Start(pkUnit, data);
+            if (data.bDelete) {
+                PopFront(pkUnit);
+            } else if (pkUnit->GetActivityType() != GameCore::UnitActivityTypes::ACTIVITY_OPERATION) {
                 return;
             }
         } }
@@ -677,11 +677,12 @@ bool Manager::MakeRequest(GameCore::Unit::Operations::Types::TypeHash hOperation
                           const ::Data::TypedVariantMap& kParameters,
                           GameCore::Unit::Operations::Request* pkRequest) const {
     pkRequest->eOperation = GetHandlerIDFromHash(hOperation);
-    if (pkRequest->eOperation == GameCore::UnitOperationTypes::NO_OPERATION) {
+    if (pkRequest->eOperation != GameCore::UnitOperationTypes::NO_OPERATION) {
+        const auto* handler = GetHandler(pkRequest->eOperation);
+        if (handler) return handler->MakeRequest(kParameters, pkRequest);
         return false;
     }
-    const auto* handler = GetHandler(pkRequest->eOperation);
-    return handler && handler->MakeRequest(kParameters, pkRequest);
+    return false;
 }
 
 // Linux XP2 RVA 0x2da2b50

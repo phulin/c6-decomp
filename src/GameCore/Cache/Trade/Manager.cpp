@@ -38,8 +38,7 @@ bool Manager::CanStartRoute(PlayerTypes originCityPlayer, int originCityID, Play
     bool result{};
     // Linux XP2 RVA 0x27fa450
     ExecuteGameCore([=, &result] {
-        auto& manager = GameCore::Trade::Manager::Edit();
-        result = manager.CanStartRoute(
+        result = GameCore::Trade::Manager::Edit().CanStartRoute(
             GameCore::Player::CityID(originCityPlayer, originCityID), GameCore::Player::CityID(destinationCityPlayer, destinationCityID), ignoreCapacity);
     });
     return result;
@@ -50,8 +49,7 @@ bool Manager::CanStartRouteWithResource(PlayerTypes originCityPlayer, int origin
     bool result{};
     // Linux XP2 RVA 0x27fa4b0
     ExecuteGameCore([=, &result] {
-        auto& manager = GameCore::Trade::Manager::Edit();
-        result = manager.CanStartRouteWithResource(
+        result = GameCore::Trade::Manager::Edit().CanStartRouteWithResource(
             GameCore::Player::CityID(originCityPlayer, originCityID), GameCore::Player::CityID(destinationCityPlayer, destinationCityID), resourceType);
     });
     return result;
@@ -62,8 +60,7 @@ bool Manager::IsRouteAllowed(PlayerTypes originCityPlayer, int originCityID, Pla
     bool result{};
     // Linux XP2 RVA 0x27fa510
     ExecuteGameCore([=, &result] {
-        auto& manager = GameCore::Trade::Manager::Edit();
-        result = manager.IsRouteAllowed(
+        result = GameCore::Trade::Manager::Edit().IsRouteAllowed(
             GameCore::Player::CityID(originCityPlayer, originCityID), GameCore::Player::CityID(destinationCityPlayer, destinationCityID), ignoreCapacity);
     });
     return result;
@@ -74,8 +71,7 @@ GameCore::FixedPoint Manager::CalculateOriginYieldFromPotentialRoute(PlayerTypes
     GameCore::FixedPoint result{};
     // Linux XP2 RVA 0x27fa570
     ExecuteGameCore([=, &result] {
-        const auto& manager = GameCore::Trade::Manager::Get();
-        result = manager.CalculateOriginYieldFromPotentialRoute(
+        result = GameCore::Trade::Manager::Get().CalculateOriginYieldFromPotentialRoute(
             GameCore::Player::CityID(originCityPlayer, originCityID), GameCore::Player::CityID(destinationCityPlayer, destinationCityID), yieldType);
     });
     return result;
@@ -85,8 +81,7 @@ GameCore::FixedPoint Manager::CalculateOriginYieldFromPotentialRoute(PlayerTypes
 void Manager::CalculateOriginYieldsFromPotentialRoute(PlayerTypes originCityPlayer, int originCityID, PlayerTypes destinationCityPlayer, int destinationCityID, GameCore::FixedPointBufferVector* paYields) const {
     // Linux XP2 RVA 0x27fa5f0
     ExecuteGameCore([=] {
-        const auto& manager = GameCore::Trade::Manager::Get();
-        manager.CalculateOriginYieldsFromPotentialRoute(GameCore::Player::CityID(originCityPlayer, originCityID), GameCore::Player::CityID(destinationCityPlayer, destinationCityID), paYields);
+        GameCore::Trade::Manager::Get().CalculateOriginYieldsFromPotentialRoute(GameCore::Player::CityID(originCityPlayer, originCityID), GameCore::Player::CityID(destinationCityPlayer, destinationCityID), paYields);
     });
 }
 
@@ -95,8 +90,7 @@ GameCore::FixedPoint Manager::CalculateDestinationYieldFromPotentialRoute(Player
     GameCore::FixedPoint result{};
     // Linux XP2 RVA 0x27fa650
     ExecuteGameCore([=, &result] {
-        const auto& manager = GameCore::Trade::Manager::Get();
-        result = manager.CalculateDestinationYieldFromPotentialRoute(
+        result = GameCore::Trade::Manager::Get().CalculateDestinationYieldFromPotentialRoute(
             GameCore::Player::CityID(originCityPlayer, originCityID), GameCore::Player::CityID(destinationCityPlayer, destinationCityID), yieldType);
     });
     return result;
@@ -107,8 +101,7 @@ void Manager::CalculateDestinationYieldsFromPotentialRoute(PlayerTypes originCit
     GameCore::FixedPoint result;
     // Linux XP2 RVA 0x27fa6d0
     ExecuteGameCore([=] {
-        const auto& manager = GameCore::Trade::Manager::Get();
-        manager.CalculateDestinationYieldsFromPotentialRoute(GameCore::Player::CityID(originCityPlayer, originCityID), GameCore::Player::CityID(destinationCityPlayer, destinationCityID), paYields);
+        GameCore::Trade::Manager::Get().CalculateDestinationYieldsFromPotentialRoute(GameCore::Player::CityID(originCityPlayer, originCityID), GameCore::Player::CityID(destinationCityPlayer, destinationCityID), paYields);
     });
 }
 
@@ -117,8 +110,7 @@ GameCore::FixedPoint Manager::CalculateOriginYieldFromAttachingResource(PlayerTy
     GameCore::FixedPoint result{};
     // Linux XP2 RVA 0x27fa730
     ExecuteGameCore([=, &result] {
-        const auto& manager = GameCore::Trade::Manager::Get();
-        result = manager.CalculateOriginYieldFromAttachingResource(
+        result = GameCore::Trade::Manager::Get().CalculateOriginYieldFromAttachingResource(
             GameCore::Player::CityID(originCityPlayer, originCityID), GameCore::Player::CityID(destinationCityPlayer, destinationCityID), yieldType, resourceType);
     });
     return result;
@@ -128,8 +120,7 @@ GameCore::FixedPoint Manager::CalculateOriginYieldFromAttachingResource(PlayerTy
 void Manager::CalculateOriginYieldsFromAttachingResource(PlayerTypes originCityPlayer, int originCityID, PlayerTypes destinationCityPlayer, int destinationCityID, GameCore::FixedPointBufferVector* paYields, ResourceTypes resourceType) const {
     // Linux XP2 RVA 0x27fa7b0
     ExecuteGameCore([=] {
-        const auto& manager = GameCore::Trade::Manager::Get();
-        manager.CalculateOriginYieldsFromAttachingResource(GameCore::Player::CityID(originCityPlayer, originCityID), GameCore::Player::CityID(destinationCityPlayer, destinationCityID), paYields, resourceType);
+        GameCore::Trade::Manager::Get().CalculateOriginYieldsFromAttachingResource(GameCore::Player::CityID(originCityPlayer, originCityID), GameCore::Player::CityID(destinationCityPlayer, destinationCityID), paYields, resourceType);
     });
 }
 
@@ -138,8 +129,7 @@ GameCore::FixedPoint Manager::CalculateDestinationYieldFromAttachingResource(Pla
     GameCore::FixedPoint result{};
     // Linux XP2 RVA 0x27fa810
     ExecuteGameCore([=, &result] {
-        const auto& manager = GameCore::Trade::Manager::Get();
-        result = manager.CalculateDestinationYieldFromAttachingResource(
+        result = GameCore::Trade::Manager::Get().CalculateDestinationYieldFromAttachingResource(
             GameCore::Player::CityID(originCityPlayer, originCityID), GameCore::Player::CityID(destinationCityPlayer, destinationCityID), yieldType, resourceType);
     });
     return result;
@@ -149,8 +139,7 @@ GameCore::FixedPoint Manager::CalculateDestinationYieldFromAttachingResource(Pla
 void Manager::CalculateDestinationYieldsFromAttachingResource(PlayerTypes originCityPlayer, int originCityID, PlayerTypes destinationCityPlayer, int destinationCityID, GameCore::FixedPointBufferVector* paYields, ResourceTypes resourceType) const {
     // Linux XP2 RVA 0x27fa890
     ExecuteGameCore([=] {
-        const auto& manager = GameCore::Trade::Manager::Get();
-        manager.CalculateDestinationYieldsFromAttachingResource(GameCore::Player::CityID(originCityPlayer, originCityID), GameCore::Player::CityID(destinationCityPlayer, destinationCityID), paYields, resourceType);
+        GameCore::Trade::Manager::Get().CalculateDestinationYieldsFromAttachingResource(GameCore::Player::CityID(originCityPlayer, originCityID), GameCore::Player::CityID(destinationCityPlayer, destinationCityID), paYields, resourceType);
     });
 }
 
@@ -159,8 +148,7 @@ GameCore::FixedPoint Manager::CalculateOriginYieldFromPath(PlayerTypes originCit
     GameCore::FixedPoint result{};
     // Linux XP2 RVA 0x27fa8f0
     ExecuteGameCore([=, &result] {
-        const auto& manager = GameCore::Trade::Manager::Get();
-        result = manager.CalculateOriginYieldFromPath(
+        result = GameCore::Trade::Manager::Get().CalculateOriginYieldFromPath(
             GameCore::Player::CityID(originCityPlayer, originCityID), GameCore::Player::CityID(destinationCityPlayer, destinationCityID), yieldType);
     });
     return result;
@@ -170,8 +158,7 @@ GameCore::FixedPoint Manager::CalculateOriginYieldFromPath(PlayerTypes originCit
 void Manager::CalculateOriginYieldsFromPath(PlayerTypes originCityPlayer, int originCityID, PlayerTypes destinationCityPlayer, int destinationCityID, GameCore::FixedPointBufferVector* paYields) const {
     // Linux XP2 RVA 0x27fa970
     ExecuteGameCore([=] {
-        const auto& manager = GameCore::Trade::Manager::Get();
-        manager.CalculateOriginYieldsFromPath(GameCore::Player::CityID(originCityPlayer, originCityID), GameCore::Player::CityID(destinationCityPlayer, destinationCityID), paYields);
+        GameCore::Trade::Manager::Get().CalculateOriginYieldsFromPath(GameCore::Player::CityID(originCityPlayer, originCityID), GameCore::Player::CityID(destinationCityPlayer, destinationCityID), paYields);
     });
 }
 
@@ -180,8 +167,7 @@ GameCore::FixedPoint Manager::CalculateDestinationYieldFromPath(PlayerTypes orig
     GameCore::FixedPoint result{};
     // Linux XP2 RVA 0x27fa9d0
     ExecuteGameCore([=, &result] {
-        const auto& manager = GameCore::Trade::Manager::Get();
-        result = manager.CalculateDestinationYieldFromPath(
+        result = GameCore::Trade::Manager::Get().CalculateDestinationYieldFromPath(
             GameCore::Player::CityID(originCityPlayer, originCityID), GameCore::Player::CityID(destinationCityPlayer, destinationCityID), yieldType);
     });
     return result;
@@ -191,8 +177,7 @@ GameCore::FixedPoint Manager::CalculateDestinationYieldFromPath(PlayerTypes orig
 void Manager::CalculateDestinationYieldsFromPath(PlayerTypes originCityPlayer, int originCityID, PlayerTypes destinationCityPlayer, int destinationCityID, GameCore::FixedPointBufferVector* paYields) const {
     // Linux XP2 RVA 0x27faa50
     ExecuteGameCore([=] {
-        const auto& manager = GameCore::Trade::Manager::Get();
-        manager.CalculateDestinationYieldsFromPath(GameCore::Player::CityID(originCityPlayer, originCityID), GameCore::Player::CityID(destinationCityPlayer, destinationCityID), paYields);
+        GameCore::Trade::Manager::Get().CalculateDestinationYieldsFromPath(GameCore::Player::CityID(originCityPlayer, originCityID), GameCore::Player::CityID(destinationCityPlayer, destinationCityID), paYields);
     });
 }
 
@@ -201,8 +186,7 @@ GameCore::FixedPoint Manager::CalculateOriginYieldFromModifiers(PlayerTypes orig
     GameCore::FixedPoint result{};
     // Linux XP2 RVA 0x27faab0
     ExecuteGameCore([=, &result] {
-        auto& manager = GameCore::Trade::Manager::Edit();
-        result = manager.CalculateOriginYieldFromModifiers(
+        result = GameCore::Trade::Manager::Edit().CalculateOriginYieldFromModifiers(
             GameCore::Player::CityID(originCityPlayer, originCityID), GameCore::Player::CityID(destinationCityPlayer, destinationCityID), yieldType, resourceType, true);
     });
     return result;
@@ -212,8 +196,7 @@ GameCore::FixedPoint Manager::CalculateOriginYieldFromModifiers(PlayerTypes orig
 void Manager::CalculateOriginYieldsFromModifiers(PlayerTypes originCityPlayer, int originCityID, PlayerTypes destinationCityPlayer, int destinationCityID, GameCore::FixedPointBufferVector* paYields, ResourceTypes resourceType, bool includeTempRoute, YieldTypes onlyYield) {
     // Linux XP2 RVA 0x27fab30
     ExecuteGameCore([=] {
-        auto& manager = GameCore::Trade::Manager::Edit();
-        manager.CalculateOriginYieldsFromModifiers(GameCore::Player::CityID(originCityPlayer, originCityID), GameCore::Player::CityID(destinationCityPlayer, destinationCityID), paYields, resourceType, includeTempRoute, onlyYield);
+        GameCore::Trade::Manager::Edit().CalculateOriginYieldsFromModifiers(GameCore::Player::CityID(originCityPlayer, originCityID), GameCore::Player::CityID(destinationCityPlayer, destinationCityID), paYields, resourceType, includeTempRoute, onlyYield);
     });
 }
 
@@ -222,8 +205,7 @@ GameCore::FixedPoint Manager::CalculateDestinationYieldFromModifiers(PlayerTypes
     GameCore::FixedPoint result{};
     // Linux XP2 RVA 0x27faba0
     ExecuteGameCore([=, &result] {
-        auto& manager = GameCore::Trade::Manager::Edit();
-        result = manager.CalculateDestinationYieldFromModifiers(
+        result = GameCore::Trade::Manager::Edit().CalculateDestinationYieldFromModifiers(
             GameCore::Player::CityID(originCityPlayer, originCityID), GameCore::Player::CityID(destinationCityPlayer, destinationCityID), yieldType, resourceType, true);
     });
     return result;
@@ -233,8 +215,7 @@ GameCore::FixedPoint Manager::CalculateDestinationYieldFromModifiers(PlayerTypes
 void Manager::CalculateDestinationYieldsFromModifiers(PlayerTypes originCityPlayer, int originCityID, PlayerTypes destinationCityPlayer, int destinationCityID, GameCore::FixedPointBufferVector* paYields, ResourceTypes resourceType, bool includeTempRoute, YieldTypes onlyYield) {
     // Linux XP2 RVA 0x27fac20
     ExecuteGameCore([=] {
-        auto& manager = GameCore::Trade::Manager::Edit();
-        manager.CalculateDestinationYieldsFromModifiers(GameCore::Player::CityID(originCityPlayer, originCityID), GameCore::Player::CityID(destinationCityPlayer, destinationCityID), paYields, resourceType, includeTempRoute, onlyYield);
+        GameCore::Trade::Manager::Edit().CalculateDestinationYieldsFromModifiers(GameCore::Player::CityID(originCityPlayer, originCityID), GameCore::Player::CityID(destinationCityPlayer, destinationCityID), paYields, resourceType, includeTempRoute, onlyYield);
     });
 }
 
@@ -243,8 +224,7 @@ GameCore::FixedPoint Manager::CalculateOriginReligiousPressureFromPotentialRoute
     GameCore::FixedPoint result{};
     // Linux XP2 RVA 0x27fac90
     ExecuteGameCore([=, &result] {
-        const auto& manager = GameCore::Trade::Manager::Get();
-        result = manager.CalculateOriginReligiousPressureFromPotentialRoute(
+        result = GameCore::Trade::Manager::Get().CalculateOriginReligiousPressureFromPotentialRoute(
             GameCore::Player::CityID(originCityPlayer, originCityID), GameCore::Player::CityID(destinationCityPlayer, destinationCityID), religion);
     });
     return result;
@@ -255,8 +235,7 @@ GameCore::FixedPoint Manager::CalculateDestinationReligiousPressureFromPotential
     GameCore::FixedPoint result{};
     // Linux XP2 RVA 0x27fad10
     ExecuteGameCore([=, &result] {
-        const auto& manager = GameCore::Trade::Manager::Get();
-        result = manager.CalculateDestinationReligiousPressureFromPotentialRoute(
+        result = GameCore::Trade::Manager::Get().CalculateDestinationReligiousPressureFromPotentialRoute(
             GameCore::Player::CityID(originCityPlayer, originCityID), GameCore::Player::CityID(destinationCityPlayer, destinationCityID), religion);
     });
     return result;
@@ -267,8 +246,7 @@ GameCore::FixedPoint Manager::CalculateYieldFromOutgoingRoutes(PlayerTypes origi
     GameCore::FixedPoint result{};
     // Linux XP2 RVA 0x27fad90
     ExecuteGameCore([=, &result] {
-        auto& manager = GameCore::Trade::Manager::Get();
-        result = manager.CalculateYieldFromOutgoingRoutes(
+        result = GameCore::Trade::Manager::Get().CalculateYieldFromOutgoingRoutes(
             GameCore::Player::CityID(originCityPlayer, originCityID), yieldType);
     });
     return result;
@@ -279,8 +257,7 @@ GameCore::FixedPoint Manager::CalculateYieldFromIncomingRoutes(PlayerTypes origi
     GameCore::FixedPoint result{};
     // Linux XP2 RVA 0x27fadf0
     ExecuteGameCore([=, &result] {
-        auto& manager = GameCore::Trade::Manager::Get();
-        result = manager.CalculateYieldFromIncomingRoutes(
+        result = GameCore::Trade::Manager::Get().CalculateYieldFromIncomingRoutes(
             GameCore::Player::CityID(originCityPlayer, originCityID), yieldType);
     });
     return result;
@@ -290,3 +267,11 @@ GameCore::FixedPoint Manager::CalculateYieldFromIncomingRoutes(PlayerTypes origi
 void Manager::Uninitialize() {}
 
 } // namespace GameCore::Cache::Trade
+
+namespace GameCore::Cache::Trade {
+Manager::Manager() = default;
+}
+
+namespace GameCore::Cache::Trade {
+Manager::~Manager() = default;
+}

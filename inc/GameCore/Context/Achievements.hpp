@@ -174,7 +174,7 @@ public:
     // XP2 declaration 0x28ecc00
     Achievements(GameCore::Context::Instance * context);
     // XP2 declaration 0x28edda0
-    ~Achievements() = default;
+    ~Achievements();
     // XP2 declaration 0x28ee210
     bool StartupGame();
     // XP2 declaration 0x28f1af0

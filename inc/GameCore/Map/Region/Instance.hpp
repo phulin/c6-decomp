@@ -37,7 +37,7 @@ public:
     // XP2 declaration 0x2d02980
     Instance();
     // XP2 declaration 0x2d029e0
-    ~Instance() = default;
+    ~Instance();
     // XP2 declaration 0x2d029f0
     void Initialize(GameCore::IDType id);
     // XP2 declaration 0x2d02a00

@@ -130,3 +130,11 @@ bool ReligiousManager::DestroyMajorCivReligious(FAutoArchiveHeader& destroyArchi
 }
 
 } // namespace GameCore::AI
+
+namespace GameCore::AI {
+ReligiousManager::ReligiousManager() = default;
+}
+
+namespace GameCore::AI {
+ReligiousManager::~ReligiousManager() = default;
+}

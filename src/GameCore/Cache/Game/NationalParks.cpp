@@ -53,3 +53,11 @@ void NationalParks::Fill(const GameCore::Game::ParkData* pkPark, ParkData& kValu
 }
 
 } // namespace GameCore::Cache::Game
+
+namespace GameCore::Cache::Game {
+NationalParks::NationalParks() = default;
+}
+
+namespace GameCore::Cache::Game {
+NationalParks::~NationalParks() = default;
+}

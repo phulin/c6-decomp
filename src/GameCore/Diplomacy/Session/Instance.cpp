@@ -248,3 +248,7 @@ void Instance::Close(PlayerTypes eFromPlayer) {
 }
 
 } // namespace GameCore::Diplomacy::Session
+
+namespace GameCore::Diplomacy::Session {
+Instance::Instance() = default;
+}

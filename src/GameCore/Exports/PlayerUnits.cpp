@@ -63,3 +63,7 @@ void * PlayerUnits::QueryInterface(::Types::GUID guidInterface) {
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+PlayerUnits::~PlayerUnits() = default;
+}

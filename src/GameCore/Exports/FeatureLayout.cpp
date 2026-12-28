@@ -57,3 +57,7 @@ void * FeatureLayout::QueryInterface(::Types::GUID guidInterface) {
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+FeatureLayout::~FeatureLayout() = default;
+}

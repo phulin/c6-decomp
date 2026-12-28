@@ -57,7 +57,7 @@ public:
     // XP2 declaration 0x2a31aa0
     VictoryManager();
     // XP2 declaration 0x2a31af0
-    ~VictoryManager() = default;
+    ~VictoryManager();
     VictoryManager(const GameCore::Game::VictoryManager &);
     GameCore::Game::VictoryManager & operator=(const GameCore::Game::VictoryManager &);
     // XP2 declaration 0x2a31b30

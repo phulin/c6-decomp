@@ -49,7 +49,7 @@ public:
     Techs();
     // XP2 declaration 0x2a2c840
     // XP2 declaration 0x2a2c890
-    virtual ~Techs() = default;
+    virtual ~Techs();
     Techs(const GameCore::Game::Techs &);
     GameCore::Game::Techs & operator=(const GameCore::Game::Techs &);
     // XP2 declaration 0x2a2c8b0

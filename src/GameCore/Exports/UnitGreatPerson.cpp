@@ -58,3 +58,7 @@ void * UnitGreatPerson::QueryInterface(::Types::GUID guidInterface) {
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+UnitGreatPerson::~UnitGreatPerson() = default;
+}

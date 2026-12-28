@@ -27,9 +27,9 @@ class ReligiousManager {
     GameCore::AI::ReligiousManager::ReligiousArray m_aPlayerReligious;
 public:
     // XP2 declaration 0x2182a40
-    ReligiousManager() = default;
+    ReligiousManager();
     // XP2 declaration 0x2182a50
-    ~ReligiousManager() = default;
+    ~ReligiousManager();
     // XP2 declaration 0x2182a60
     ReligiousManager(GameCore::AI::ReligiousManager && rhs);
     // XP2 declaration 0x2182aa0

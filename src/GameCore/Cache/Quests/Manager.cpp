@@ -21,3 +21,11 @@ void Manager::Uninitialize() {}
 void Manager::Update(const GameCore::Quests::Manager*, bool, bool) {}
 
 } // namespace GameCore::Cache::Quests
+
+namespace GameCore::Cache::Quests {
+Manager::Manager() {}
+}
+
+namespace GameCore::Cache::Quests {
+Manager::~Manager() {}
+}

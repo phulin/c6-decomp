@@ -19,7 +19,7 @@ public:
     // XP2 declaration 0x2c78780
     Calendar();
     // XP2 declaration 0x2c787a0
-    ~Calendar() = default;
+    ~Calendar();
     // XP2 declaration 0x2c787b0
     virtual void * QueryInterface(::Types::GUID guidInterface);
     // XP2 declaration 0x2c78820

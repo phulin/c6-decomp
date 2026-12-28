@@ -1622,3 +1622,7 @@ bool RandomEvents::IsPossibleEventOkayForTile(GameCore::Game::PossibleEvent& kPo
 
 
 } // namespace GameCore::Game
+
+namespace GameCore::Game {
+RandomEvents::~RandomEvents() = default;
+}

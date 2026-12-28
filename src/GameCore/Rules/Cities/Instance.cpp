@@ -182,7 +182,6 @@ void Instance::OnConstructionComplete(GameCore::BuildingTypes eBuilding,
                                       GameCore::City::Instance* pkCity,
                                       bool bFromTransfer) {
     auto& kPlayerManager = GameCore::Player::Manager::GetInstance();
-    auto& kPlayer = kPlayerManager.GetPlayer(pkCity->GetOwner());
     const auto* buildingDefinition = GameCore::Definitions::GetBuildingDefinitions().At(
         static_cast<std::uint32_t>(eBuilding));
     if (!buildingDefinition) return;
@@ -198,7 +197,7 @@ void Instance::OnConstructionComplete(GameCore::BuildingTypes eBuilding,
     }
 
     bool bOwnedTiles;
-    if (kPlayer.GetCulture().IsCultureBombTrigger(eBuilding, &bOwnedTiles))
+    if (kPlayerManager.GetPlayer(pkCity->GetOwner()).GetCulture().IsCultureBombTrigger(eBuilding, &bOwnedTiles))
         GameCore::Rules::Economic::Get().DoCultureBombAt(kBuildingLocation, bOwnedTiles);
 
     auto& kMap = GameCore::Map::EditInstance();
@@ -354,24 +353,24 @@ void Instance::OnPlotSubmergedStateChanged(const GameCore::PlotCoord& kLocation,
 void Instance::EnumerateCityMinimumDistancePlots(
     const GameCore::City::Instance* pkCity,
     std::function<void(const GameCore::City::Instance*, const GameCore::Map::Plot::Instance*)> FUNC) {
-    if (!pkCity) return;
+    if (pkCity) {
+        int iRange = GameCore::Context::Globals::GetParameters()->CITY_MIN_RANGE();
+        GameCore::PlotCoord kCityLocation = pkCity->GetLocation();
+        const GameCore::Map::Instance& kMap = GameCore::Map::GetInstance();
+        const GameCore::Map::Plot::Instance* pkCityPlot = kMap.GetPlot(kCityLocation);
+        // XP2 requires the city location to have a plot before it checks the pointer.
+        const GameCore::Map::Landmass::Instance* pkCityLandmass = pkCityPlot->GetLandmass();
+        if (!pkCityPlot) return;
 
-    int iRange = GameCore::Context::Globals::GetParameters()->CITY_MIN_RANGE();
-    GameCore::PlotCoord kCityLocation = pkCity->GetLocation();
-    const GameCore::Map::Instance& kMap = GameCore::Map::GetInstance();
-    const GameCore::Map::Plot::Instance* pkCityPlot = kMap.GetPlot(kCityLocation);
-    // XP2 requires the city location to have a plot before it checks the pointer.
-    const GameCore::Map::Landmass::Instance* pkCityLandmass = pkCityPlot->GetLandmass();
-    if (!pkCityPlot) return;
-
-    for (int iDX = -iRange; iDX <= iRange; ++iDX) {
-        for (int iDY = -iRange; iDY <= iRange; ++iDY) {
-            const auto* pkLoopPlot = kMap.GetPlotFromDeltaWithRangeCheck(kCityLocation, iDX, iDY, iRange);
-            if (pkLoopPlot) {
-                if (pkLoopPlot->GetLandmass() == pkCityLandmass) {
-                    FUNC(pkCity, pkLoopPlot);
-                } else if (kMap.GetPlotDistance(pkLoopPlot->GetLocation(), kCityLocation) < iRange) {
-                    FUNC(pkCity, pkLoopPlot);
+        for (int iDX = -iRange; iDX <= iRange; ++iDX) {
+            for (int iDY = -iRange; iDY <= iRange; ++iDY) {
+                const auto* pkLoopPlot = kMap.GetPlotFromDeltaWithRangeCheck(kCityLocation, iDX, iDY, iRange);
+                if (pkLoopPlot) {
+                    if (pkLoopPlot->GetLandmass() == pkCityLandmass) {
+                        FUNC(pkCity, pkLoopPlot);
+                    } else if (kMap.GetPlotDistance(pkLoopPlot->GetLocation(), kCityLocation) < iRange) {
+                        FUNC(pkCity, pkLoopPlot);
+                    }
                 }
             }
         }
@@ -417,10 +416,9 @@ GameCore::DistrictTypes Instance::GetCanalDistrict() {
 
 // Linux XP2 RVA 0x2bd6560
 void Instance::MarkAdjacentCitiesNavigable(GameCore::Map::Plot::Instance* pkPlot) {
-    GameCore::Map::Instance* pkMap = GameCore::Context::Globals::EditMap();
     for (int dir = 0; dir < 6; ++dir) {
         const GameCore::PlotCoord kLocation = pkPlot->GetLocation();
-        auto* neighbor = pkMap->EditAdjacentPlot(kLocation, static_cast<GameCore::DirectionTypes>(dir));
+        auto* neighbor = GameCore::Context::Globals::EditMap()->EditAdjacentPlot(kLocation, static_cast<GameCore::DirectionTypes>(dir));
         if (!neighbor || !neighbor->IsCity()) continue;
         if (!neighbor->GetCityAttributes().IsDomainValid(static_cast<GameCore::DomainMask>(1)))
             neighbor->EditCityAttributes().SetDomainValid(static_cast<GameCore::DomainMask>(1), true);
@@ -571,7 +569,8 @@ bool Instance::CanHaveCanal(const GameCore::Map::Plot::Instance* pkPlot,
                 bLastTileWater = bCurrentTileWater;
             }
         }
-        return iLandSeaFlips >= 3 && iLandSeaFlips <= 4;
+        if (iLandSeaFlips >= 3) return iLandSeaFlips <= 4;
+        return false;
     }
 }
 
@@ -735,9 +734,8 @@ void Instance::RemoveWonderFromCities(
             int iPlotIndex = itrCity->GetBuildQueue().GetConstructionPlot(eWonderBuilding);
             bool bQueueChanged;
             if (iPlotIndex >= 0) {
-                GameCore::PlotCoord kLocation = pkMap->GetPlot(iPlotIndex)->GetLocation();
                 GameCore::FixedPoint xProductionSalvage(0);
-                if (itrCity->GetComponentID() != kWonderCompleteCity) {
+                if (kWonderCompleteCity != itrCity->GetComponentID()) {
                     const GameCore::FixedPoint xHalfProduction(50);
                     const GameCore::FixedPoint xProgress(
                         itrCity->GetBuildQueue().GetProgress(eWonderBuilding));
@@ -757,9 +755,9 @@ void Instance::RemoveWonderFromCities(
                     const auto* pkCanalDistrict = GameCore::Definitions::GetDistrictDefinitions().Find(
                         static_cast<std::uint32_t>(eCanalDistrict));
                     if (pkCanalDistrict) {
-                        for (int iDirection = 0; iDirection < 6; ++iDirection) {
+                        for (int iDirection = 0; 6 > iDirection; ++iDirection) {
                             auto* pkAdjacentPlot = pkMap->EditAdjacentPlot(
-                                kLocation, static_cast<GameCore::DirectionTypes>(iDirection));
+                                pkMap->GetPlot(iPlotIndex)->GetLocation(), static_cast<GameCore::DirectionTypes>(iDirection));
                             if (!pkAdjacentPlot ||
                                 pkAdjacentPlot->GetCityAttributes().GetDistrictType() != eCanalDistrict ||
                                 pkAdjacentPlot->GetCityAttributes().IsDistrictComplete())
@@ -801,7 +799,8 @@ bool Instance::OnPreCreateWonder(GameCore::BuildingTypes eWonderType,
                                  GameCore::City::Instance& kCity) {
     const auto* pkXP2BuildingInfo = GameCore::Definitions::GetBuilding_XP2Definitions().Find(
         GameCore::Types::GetHash(eWonderType));
-    if (!pkXP2BuildingInfo || !pkXP2BuildingInfo->IsCanalWonder()) return true;
+    if (!pkXP2BuildingInfo) return true;
+    if (!pkXP2BuildingInfo->IsCanalWonder()) return true;
     const auto eCanalDistrict = GetCanalDistrict();
     const auto* pkCanalDef = GameCore::Definitions::GetDistrictDefinitions().At(
         static_cast<std::uint32_t>(eCanalDistrict));

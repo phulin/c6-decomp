@@ -780,3 +780,7 @@ void CityPlanner::InitializeCityPriorities(
 } // namespace GameCore::AI
 
 #include "AutoVariableBodies.hpp"
+
+namespace GameCore::AI {
+GrandStrategic::~GrandStrategic() = default;
+}

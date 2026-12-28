@@ -59,7 +59,7 @@ public:
     // XP2 declaration 0x2b8a400
     Techs(GameCore::Player::Instance * pPlayer);
     // XP2 declaration 0x2b8a800
-    ~Techs() = default;
+    ~Techs();
     // XP2 declaration 0x2b8a8a0
     void Initialize(GameCore::Player::Instance * pkPlayer);
     // XP2 declaration 0x2b8a940

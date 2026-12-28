@@ -57,3 +57,7 @@ void * YieldManager::QueryInterface(::Types::GUID guidInterface) {
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+YieldManager::~YieldManager() = default;
+}

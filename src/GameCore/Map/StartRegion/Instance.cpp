@@ -79,3 +79,7 @@ void Instance::Initialize(int iID, bool bWater) {
 }
 
 } // namespace GameCore::Map::StartRegion
+
+namespace GameCore::Map::StartRegion {
+Instance::~Instance() = default;
+}

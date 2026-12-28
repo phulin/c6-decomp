@@ -110,3 +110,7 @@ Manager::ValueHandlerMap* Manager::GetValueHandlerMap(GameCore::Player::Componen
 Manager& Manager::GetInstance() { return WorldBuilder::Manager::GetInstance().GetCityManager(); }
 
 } // namespace GameCore::WorldBuilder::City
+
+namespace GameCore::WorldBuilder::City {
+Manager::Manager() = default;
+}

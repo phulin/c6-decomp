@@ -73,3 +73,7 @@ void * Plot::QueryInterface(::Types::GUID guidInterface) {
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+Plot::~Plot() = default;
+}

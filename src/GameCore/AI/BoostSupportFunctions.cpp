@@ -212,3 +212,7 @@ bool BoostSupportFunctions::NoTechFor(const GameCore::Definition::Boost & boost,
 }
 
 } // namespace GameCore::AI
+
+namespace GameCore::AI {
+BoostSupportFunctions::BoostSupportFunctions() = default;
+}

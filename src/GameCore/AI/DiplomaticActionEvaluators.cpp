@@ -371,3 +371,7 @@ namespace GameCore::AI {
 
 
 } // namespace GameCore::AI
+
+namespace GameCore::AI {
+DiplomaticActionEvaluators::~DiplomaticActionEvaluators() = default;
+}

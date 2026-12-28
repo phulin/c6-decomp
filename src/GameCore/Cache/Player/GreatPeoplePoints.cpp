@@ -41,3 +41,7 @@ GameCore::FixedPoint GreatPeoplePoints::GetPointsPerTurn(GameCore::GreatPersonCl
 }
 
 } // namespace GameCore::Cache::Player
+
+namespace GameCore::Cache::Player {
+GreatPeoplePoints::~GreatPeoplePoints() = default;
+}

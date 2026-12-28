@@ -9,7 +9,7 @@ namespace GameCore::Cache::Game::Component {
 class IInstance : public GameCore::Game::Component::IInstance {
 public:
     // XP2 declaration 0x284a740
-    IInstance() = default;
+    IInstance();
     virtual void InitializeCache(bool) = 0;
     virtual void UpdateCache(bool, bool) = 0;
 };

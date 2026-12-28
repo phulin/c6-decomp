@@ -28,7 +28,7 @@ public:
     // XP2 declaration 0x2c8b840
     MapRiverManager(const GameCore::Cache::Map::River::Manager * pkMapRiverManager);
     // XP2 declaration 0x2c8b880
-    ~MapRiverManager() = default;
+    ~MapRiverManager();
     // XP2 declaration 0x2c8b890
     virtual void * QueryInterface(::Types::GUID guidInterface);
     // XP2 declaration 0x2c8b900

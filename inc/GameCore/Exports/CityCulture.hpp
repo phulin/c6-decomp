@@ -25,7 +25,7 @@ public:
     // XP2 declaration 0x2c7b620
     CityCulture(const GameCore::Cache::City::Culture * pkCulture);
     // XP2 declaration 0x2c7b660
-    ~CityCulture() = default;
+    ~CityCulture();
     // XP2 declaration 0x2c7b670
     virtual void * QueryInterface(::Types::GUID guidInterface);
     // XP2 declaration 0x2c7b6e0

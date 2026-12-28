@@ -152,3 +152,7 @@ void Container::Clear() {
 }
 
 } // namespace GameCore::Map::Area
+
+namespace GameCore::Map::Area {
+Container::~Container() = default;
+}

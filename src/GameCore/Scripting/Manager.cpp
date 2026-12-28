@@ -82,3 +82,7 @@ namespace GameCore::Scripting {
 
 
 } // namespace GameCore::Scripting
+
+namespace GameCore::Scripting {
+Manager::Manager() = default;
+}

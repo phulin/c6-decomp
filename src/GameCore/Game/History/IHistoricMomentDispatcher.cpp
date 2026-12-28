@@ -132,3 +132,7 @@ WorldCongressResolutionBidSuccessful::~WorldCongressResolutionBidSuccessful() = 
 WorldCongressResolutionVoteSuccessful::~WorldCongressResolutionVoteSuccessful() = default;
 
 } // namespace GameCore::Game::History
+
+namespace GameCore::Game::History {
+IHistoricMomentDispatcher::~IHistoricMomentDispatcher() = default;
+}

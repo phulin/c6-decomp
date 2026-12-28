@@ -161,3 +161,7 @@ void Destroy::Start(GameCore::City::Instance* pkCity,
 }
 
 } // namespace GameCore::City::Commands::XP1
+
+namespace GameCore::City::Commands::XP1 {
+Destroy::Destroy() = default;
+}

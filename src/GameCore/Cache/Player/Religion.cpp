@@ -85,3 +85,7 @@ GameCore::FixedPoint Religion::GetFaithBalance() const {
 }
 
 } // namespace GameCore::Cache::Player
+
+namespace GameCore::Cache::Player {
+Religion::~Religion() = default;
+}

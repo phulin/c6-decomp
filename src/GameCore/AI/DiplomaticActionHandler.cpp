@@ -234,3 +234,7 @@ GameCore::AI::DiplomaticActionHandler & DiplomaticActionHandler::operator=(GameC
 }
 
 } // namespace GameCore::AI
+
+namespace GameCore::AI {
+DiplomaticActionHandler::~DiplomaticActionHandler() = default;
+}

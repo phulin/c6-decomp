@@ -215,3 +215,7 @@ uint Manager::ms_uiComponentIndex = ~0u;
 uint Manager::ms_uiComponentID;
 
 } // namespace GameCore::City::Operations
+
+namespace GameCore::City::Operations {
+Manager::~Manager() = default;
+}

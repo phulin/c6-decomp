@@ -152,12 +152,10 @@ void Operation::Uninitialize() {
 
 // Linux XP2 RVA 0x2163cf0
 void Operation::LogStatus() const {
-    const int gameTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
-    const PlayerTypes playerId = m_player->GetID();
     Interfaces::ILogFile1* log = Context::Globals::GetLogging()->GetLogFile(0x52137a3fu);
     if (!log || !log->IsEnabled()) return;
-    for (size_t i = 0; i < m_teams.get().size(); ++i)
-        m_teams.get()[i].LogStatus(gameTurn, playerId, m_opDefinition.get().OpName.c_str(), static_cast<uint>(i));
+    for (uint i = 0; i < m_teams.get().size(); ++i)
+        m_teams.get()[i].LogStatus(Context::Globals::GetGame()->GetCurrentGameTurn(), m_player->GetID(), m_opDefinition.get().OpName.c_str(), static_cast<uint>(i));
 }
 
 
@@ -223,8 +221,8 @@ bool Operation::IsReady() const {
 
 // Linux XP2 RVA 0x2163060
 bool Operation::IsFullStrength() const {
-    const auto * behaviorTree = m_player->GetBehaviorTreeManager().FindById(m_treeManagerId.get());
     bool isReady = true;
+    const auto * behaviorTree = m_player->GetBehaviorTreeManager().FindById(m_treeManagerId.get());
     if (m_forceReady.get() || (behaviorTree && !behaviorTree->CanRecruit())) return isReady;
     for (const auto & team : m_teams.get())
         isReady &= team.IsFullStrengfth(m_player, false);
@@ -349,8 +347,6 @@ static T** RemoveRecruitedUnits(T** possible, T** possibleEnd,
 bool Operation::ChooseForRecruiting(
     ::Types::Vector<GameCore::Unit::Instance *, ::Types::LinearAlloc::Default<1, 0> > & possibleUnits,
     bool ongoingRecruitment, int range) {
-    const auto * enemy = m_target.get().Enemy == static_cast<GameCore::PlayerTypes>(-1)
-        ? nullptr : &GameCore::Player::Manager::GetInstance().GetPlayer(m_target.get().Enemy);
     ::Types::Vector<GameCore::Unit::Instance *, ::Types::LinearAlloc::Default<1, 0> > desiredUnits(possibleUnits);
     ::Types::Vector<GameCore::Unit::Instance *, ::Types::LinearAlloc::Default<1, 0> > allDesiredUnits;
     allDesiredUnits.reserve(possibleUnits.size());
@@ -359,7 +355,8 @@ bool Operation::ChooseForRecruiting(
             return left->GetID() < right->GetID();
         });
     for (auto & team : m_teams.edit()) {
-        team.ChooseForRecruiting(desiredUnits, GameCore::FixedPoint{m_targetStrength.get()}, enemy,
+        team.ChooseForRecruiting(desiredUnits, GameCore::FixedPoint{m_targetStrength.get()}, (m_target.get().Enemy == static_cast<GameCore::PlayerTypes>(-1)
+        ? nullptr : &GameCore::Player::Manager::GetInstance().GetPlayer(m_target.get().Enemy)),
                                  ongoingRecruitment, range, m_opDefinition.get().OpName);
         ASL::StdLib::Sort::sort(desiredUnits.begin(), desiredUnits.end(),
             [](const GameCore::Unit::Instance * left, const GameCore::Unit::Instance * right) {
@@ -400,11 +397,10 @@ bool Operation::Initialize(GameCore::Player::Instance * player, GameCore::IDType
     InitializeTeamDefs();
     SetTargetAndRallyPoints(target, rally);
     if (definition.BehaviorTreeName.GetLength() != 0) {
-        auto & manager = m_player->GetBehaviorTreeManager();
         GameCore::AI::BehaviorTree::BehaviorTree * tree;
         {
             const ::String::Basic ownerName("Operation");
-            tree = manager.CreateOneUseBehaviorTree(definition.BehaviorTreeName, ownerName);
+            tree = m_player->GetBehaviorTreeManager().CreateOneUseBehaviorTree(definition.BehaviorTreeName, ownerName);
         }
         if (tree) {
             tree->AddToAiControl(*m_player, definition.Priority);

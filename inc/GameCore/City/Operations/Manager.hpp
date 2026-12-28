@@ -37,7 +37,7 @@ public:
     static GameCore::City::Operations::Manager * CreateComponent();
     // XP2 declaration 0x2822c80
     // XP2 declaration 0x2822cb0
-    virtual ~Manager() = default;
+    virtual ~Manager();
     // XP2 declaration 0x2822cd0
     virtual void Initialize(GameCore::Game::IInstance * pkParent);
     // XP2 declaration 0x2822d10

@@ -59,3 +59,7 @@ void * QuestsManager::QueryInterface(::Types::GUID guidInterface) {
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+QuestsManager::~QuestsManager() = default;
+}

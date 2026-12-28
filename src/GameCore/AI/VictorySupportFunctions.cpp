@@ -557,3 +557,7 @@ bool VictorySupportFunctions::CallLuaFunction(const GameCore::Player::Instance& 
 }
 
 } // namespace GameCore::AI
+
+namespace GameCore::AI {
+VictorySupportFunctions::VictorySupportFunctions() = default;
+}

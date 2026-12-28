@@ -4,3 +4,7 @@ namespace GameCore::Rules::Religions::Shared {
 
 
 } // namespace GameCore::Rules::Religions::Shared
+
+namespace GameCore::Rules::Religions::Shared {
+Instance::Instance() = default;
+}

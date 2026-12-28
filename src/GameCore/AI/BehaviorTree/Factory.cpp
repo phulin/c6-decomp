@@ -609,3 +609,7 @@ uint Factory::ms_uiComponentIndex = ~0u;
 uint Factory::ms_uiComponentID;
 
 } // namespace GameCore::AI::BehaviorTree
+
+namespace GameCore::AI::BehaviorTree {
+Factory::~Factory() = default;
+}

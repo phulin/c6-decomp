@@ -28,7 +28,7 @@ public:
     // XP2 declaration 0x2c8aff0
     MapFeatureManager(const GameCore::Cache::Map::Feature::Manager * pkMapFeatureManager);
     // XP2 declaration 0x2c8b030
-    ~MapFeatureManager() = default;
+    ~MapFeatureManager();
     // XP2 declaration 0x2c8b040
     virtual void * QueryInterface(::Types::GUID guidInterface);
     // XP2 declaration 0x2c8b0b0

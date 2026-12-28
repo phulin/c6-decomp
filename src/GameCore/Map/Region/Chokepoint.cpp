@@ -107,3 +107,7 @@ void Chokepoint::Uninitialize() {
 
 
 } // namespace GameCore::Map::Region
+
+namespace GameCore::Map::Region {
+Chokepoint::~Chokepoint() = default;
+}

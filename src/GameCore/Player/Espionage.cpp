@@ -421,8 +421,7 @@ GameCore::Unit::Instance * Espionage::AddReturningSpy(GameCore::Player::OffMapSp
         if (controls.Find(pkSpy->m_aiController)) pkReturningUnit->SetAiController(pkSpy->m_aiController);
         GameCore::Context::Globals::GetGame()->GetSignals().OnUnitInitialized.Dispatch(pkReturningUnit, nullptr);
         GameCore::Reporting::Event::Type type(0xb653d624, 0x79f8c073);
-        const GameCore::Player::ComponentID & componentID = pkReturningUnit->GetComponentID();
-        GameCore::Reporting::Event::Send(type, componentID);
+        GameCore::Reporting::Event::Send(type, pkReturningUnit->GetComponentID());
         return pkReturningUnit;
     }
     return pkReturningUnit;
@@ -691,3 +690,7 @@ void Espionage::UpdateWithEscapeResult(int iNameIndex, GameCore::UnitOperationTy
 } // namespace GameCore::Player
 
 #include "AutoVariableBodies.hpp"
+
+namespace GameCore::Player {
+Espionage::~Espionage() = default;
+}

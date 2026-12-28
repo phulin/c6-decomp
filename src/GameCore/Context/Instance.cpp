@@ -379,7 +379,7 @@ bool Instance::InitializeDatabase(::Database::IDatabaseConnection1* db) const {
 // Linux XP2 RVA 0x290c9f0
 void Instance::SetConfiguration(const ::Data::TypedVariantMap& sourceConfig) {
     m_kConfiguration = sourceConfig;
-    for (uint player = 0; player < 64; ++player)
+    for (int player = 0; player < 64; ++player)
         (void)m_kConfiguration.GetPlayerConfiguration(player);
 }
 
@@ -574,3 +574,7 @@ GameCore::Cache::Context::Instance * Instance::CreateCacheContext() {
 }
 
 } // namespace GameCore::Context
+
+namespace GameCore::Context {
+Instance::~Instance() {}
+}

@@ -312,3 +312,7 @@ void Purchase::Start(GameCore::City::Instance* pkCity,
 }
 
 } // namespace GameCore::City::Commands::XP2
+
+namespace GameCore::City::Commands::XP2 {
+Purchase::Purchase() = default;
+}

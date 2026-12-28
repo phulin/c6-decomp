@@ -170,9 +170,8 @@ void CongressSupport::Initialize() {
         m_selectorFunctions[hash] = std::move(slot);
     }
     {
-        auto slot = Message::Slot(this, &CongressSupport::UnitPromotionClass);
         const uint hash = Utilities::MakeHash("UnitPromotionType");
-        m_selectorFunctions[hash] = std::move(slot);
+        m_selectorFunctions[hash] = std::move(Message::Slot(this, &CongressSupport::UnitPromotionClass));
     }
 }
 
@@ -481,7 +480,7 @@ bool CongressSupport::District(const GameCore::Player::Instance& owner, int opti
     }
     if (option == 1) {
         int iThreshold = 0;
-        for (int i = 0; i < iNumDistricts; ++i) {
+        for (uint i = 0; i < iNumDistricts; ++i) {
             if (districtScores[i] > iThreshold) {
                 output.District = static_cast<DistrictTypes>(i);
                 iThreshold = districtScores[i];
@@ -489,7 +488,7 @@ bool CongressSupport::District(const GameCore::Player::Instance& owner, int opti
         }
     } else if (option == 2) {
         int iThreshold = std::numeric_limits<int>::max();
-        for (int i = 0; i < iNumDistricts; ++i) {
+        for (int i = 0; iNumDistricts > i; ++i) {
             const auto* pDistrict = Definitions::GetDistrictDefinitions().At(i);
             if (pDistrict && !pDistrict->IsInternalOnly() && !pDistrict->GetTraitReference() &&
                 districtScores[i] < iThreshold) {
@@ -611,10 +610,9 @@ bool CongressSupport::GreatPersonPatronage(const GameCore::Player::Instance& own
 bool CongressSupport::UnitPromotionClass(const GameCore::Player::Instance& owner, int option, GameCore::AI::GameModifierAnalysis& output) {
     IndexList<int, Definition::DefinitionCollectionWithTypeIndex<Definition::UnitPromotionClass>,
               &Definitions::GetUnitPromotionClassDefinitions, void> classScores(0);
-    const auto& knowledge = owner.GetTargets().GetKnowledgeBase();
     for (const PlayerTypes& ePlayer : Player::Manager::GetInstance().GetAliveMajorIDs()) {
         if (ePlayer == owner.GetID() || owner.GetDiplomacy().IsAtWarWith(ePlayer)) {
-            const auto& army = knowledge.GetArmyKnowledge(ePlayer);
+            const auto& army = owner.GetTargets().GetKnowledgeBase().GetArmyKnowledge(ePlayer);
             for (const auto& pUnit : Definitions::GetUnitDefinitions()) {
                 if (pUnit->GetPromotionClassReference()) {
                     const int iCount = army[pUnit->GetCollectionIndex()];

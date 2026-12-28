@@ -68,7 +68,7 @@ public:
     // XP2 declaration 0x2a36b30
     Instance();
     // XP2 declaration 0x2a36c90
-    ~Instance() = default;
+    ~Instance();
     // XP2 declaration 0x2a36c30
     void Initialize();
     // XP2 declaration 0x2a36cc0

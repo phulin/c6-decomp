@@ -68,3 +68,7 @@ bool Governors::GetGovernorList(eastl::vector<const GameCore::Cache::Governor::I
 }
 
 } // namespace GameCore::Cache::Player
+
+namespace GameCore::Cache::Player {
+Governors::~Governors() = default;
+}

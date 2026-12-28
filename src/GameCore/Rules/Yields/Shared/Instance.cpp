@@ -4,3 +4,7 @@ namespace GameCore::Rules::Yields::Shared {
 
 
 } // namespace GameCore::Rules::Yields::Shared
+
+namespace GameCore::Rules::Yields::Shared {
+Instance::Instance() = default;
+}

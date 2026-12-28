@@ -9,7 +9,7 @@ namespace GameCore::Rules::Players::Shared {
 class Instance {
 public:
     // XP2 declaration 0x26ae6b0
-    Instance() = default;
+    Instance();
     // XP2 declaration 0x26ae6c0
     bool AreOnSameTeam(GameCore::PlayerTypes ePlayer1, GameCore::PlayerTypes ePlayer2);
     // XP2 declaration 0x26ae740

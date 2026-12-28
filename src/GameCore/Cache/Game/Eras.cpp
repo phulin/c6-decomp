@@ -800,3 +800,11 @@ bool Eras::Values::operator==(const GameCore::Cache::Game::Eras::Values & rhs) c
 }
 
 } // namespace GameCore::Cache::Game
+
+namespace GameCore::Cache::Game {
+Eras::Eras() = default;
+}
+
+namespace GameCore::Cache::Game {
+Eras::~Eras() = default;
+}

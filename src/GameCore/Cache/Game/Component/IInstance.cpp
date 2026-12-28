@@ -5,3 +5,7 @@ namespace GameCore::Cache::Game::Component {
 
 
 } // namespace GameCore::Cache::Game::Component
+
+namespace GameCore::Cache::Game::Component {
+IInstance::IInstance() = default;
+}

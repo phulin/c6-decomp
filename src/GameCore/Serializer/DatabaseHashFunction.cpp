@@ -34,3 +34,7 @@ void DatabaseHashFunction::Execute(Database::IDatabaseFunctionContext1* context)
 }
 
 } // namespace GameCore::Serializer
+
+namespace GameCore::Serializer {
+DatabaseHashFunction::DatabaseHashFunction() = default;
+}

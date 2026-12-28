@@ -69,3 +69,7 @@ void CityGrowth::FillCache(GameCore::CityGrowth::Reflection::Constants1 *) {}
 void CityGrowth::FillCache(GameCore::CityGrowth::Reflection::Variants1 *, bool) {}
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+CityGrowth::~CityGrowth() = default;
+}

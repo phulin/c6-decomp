@@ -535,3 +535,7 @@ GameCore::AI::EspionageAct Espionage::GetBestOpFor(
 } // namespace GameCore::AI
 
 #include "AutoVariableBodies.hpp"
+
+namespace GameCore::AI {
+Espionage::~Espionage() = default;
+}

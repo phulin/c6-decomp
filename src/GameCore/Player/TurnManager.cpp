@@ -320,3 +320,7 @@ void TurnManager::DoSetTurnComplete(GameCore::Events::TurnRequest::RequestSubTyp
 }
 
 } // namespace GameCore::Player
+
+namespace GameCore::Player {
+TurnManager::~TurnManager() = default;
+}

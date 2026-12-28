@@ -107,8 +107,7 @@ void Handler(const City::Instance* city, BuildingTypes building, int, bool origi
     const auto* definition = Definitions::GetGossipDefinitions().Find(type);
     if (definition) {
         const int limit = definition->GetErasUntilObsolete();
-        const auto age = Rules::Era::Get().GetEraOfPrereqs(building);
-        if (static_cast<int>(age) <= static_cast<int>(Context::Globals::GetPlayer(city->GetOwner()).GetEra()) - limit) return;
+        if (static_cast<int>(Rules::Era::Get().GetEraOfPrereqs(building)) <= static_cast<int>(Context::Globals::GetPlayer(city->GetOwner()).GetEra()) - limit) return;
     }
     auto* gossip = Item::Create(city->GetOwner());
     gossip->data.cityID = city->GetID();
@@ -289,9 +288,8 @@ void Handler(const District::Instance* district, bool originalConstruction) {
     if (districts.At(static_cast<uint>(district->GetType()))->IsCityCenter()) return;
     const uint type = Utilities::MakeHash("GOSSIP_CONSTRUCT_DISTRICT");
     const auto* definition = Definitions::GetGossipDefinitions().Find(type);
-    const int limit = definition->GetErasUntilObsolete();
     const auto age = Rules::Era::Get().GetEraOfPrereqs(district->GetType());
-    if (static_cast<int>(age) <= static_cast<int>(Context::Globals::GetPlayer(district->GetCity()->GetOwner()).GetEra()) - limit) return;
+    if (static_cast<int>(age) <= static_cast<int>(Context::Globals::GetPlayer(district->GetCity()->GetOwner()).GetEra()) - definition->GetErasUntilObsolete()) return;
     auto* gossip = Item::Create(district->GetCity()->GetOwner());
     gossip->data.cityID = district->GetCityID();
     gossip->data.eDistrict = district->GetType();

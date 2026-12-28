@@ -55,7 +55,7 @@ public:
     // XP2 declaration 0x2134c00
     Homeland();
     // XP2 declaration 0x2134ea0
-    ~Homeland() = default;
+    ~Homeland();
     // XP2 declaration 0x2134f20
     bool Initialize(GameCore::Player::Instance * pPlayer);
     // XP2 declaration 0x2135460

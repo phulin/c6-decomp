@@ -44,3 +44,7 @@ bool OperationConditionFunctions::IsCoastalTarget(const GameCore::AI::Operation:
 }
 
 } // namespace GameCore::AI::Operation
+
+namespace GameCore::AI::Operation {
+OperationConditionFunctions::OperationConditionFunctions() = default;
+}

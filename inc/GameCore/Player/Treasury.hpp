@@ -52,7 +52,7 @@ public:
     // XP2 declaration 0x2b99570
     Treasury(GameCore::Player::Instance * pPlayer);
     // XP2 declaration 0x2b99a40
-    ~Treasury() = default;
+    ~Treasury();
     // XP2 declaration 0x2b99af0
     void Initialize(GameCore::Player::Instance * pPlayer);
     // XP2 declaration 0x2b99cf0

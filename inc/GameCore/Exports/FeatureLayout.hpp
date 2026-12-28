@@ -18,7 +18,7 @@ public:
     // XP2 declaration 0x2c85b30
     FeatureLayout(GameCore::Map::FeatureLayout * pkFeatureLayout);
     // XP2 declaration 0x2c85b60
-    ~FeatureLayout() = default;
+    ~FeatureLayout();
     // XP2 declaration 0x2c85b70
     virtual void * QueryInterface(::Types::GUID guidInterface);
     // XP2 declaration 0x2c85be0
