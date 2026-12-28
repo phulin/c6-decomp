@@ -40,8 +40,7 @@ bool AdjustUnitSeaMovesEffect::Analyze(
     if (analysis.Unit && analysis.Player && analysis.Unit->GetDomain() == GameCore::DomainTypes::DOMAIN_SEA) {
         float bonus = 0.0f;
         if (analysis.Unit->GetMaxMoves() > 0) {
-            const int cost = analysis.Player->GetUnits().GetCost(analysis.Unit->GetType());
-            bonus = (static_cast<float>(cost) * 0.5f) * static_cast<float>(data->m_amount);
+            bonus = (static_cast<float>(analysis.Player->GetUnits().GetCost(analysis.Unit->GetType())) * 0.5f) * static_cast<float>(data->m_amount);
             bonus /= static_cast<float>(analysis.Unit->GetMaxMoves());
         }
         analysis.ExpectedBonusValue += ValueManager::DiscountFixedAmount(

@@ -187,7 +187,7 @@ bool MergeRegion::MakeTriangle(MergeRegion & left, MergeRegion & right,
         for (uint i = 0; i < redges.size(); ++i) {
             reverseEdgeLookup[redges[i].verts[0] * rvisize + redges[i].verts[1]] = 1;
         }
-        for (int i = 0; i < rightIndices; ++i) {
+        for (int i = 0; rightIndices > i; ++i) {
             if (i == rightEnd || std::find(omitFromConsiderationScratch.begin(), omitFromConsiderationScratch.end(), i)
                                     != omitFromConsiderationScratch.end()) continue;
             bool isConnected = false;

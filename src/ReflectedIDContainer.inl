@@ -155,7 +155,7 @@ void ReflectedIDContainer<T, InstancesPerBlock, IndexBitsTotal>::AddBlock() {
 // Linux XP2 RVA 0x27f4140
 template<class T, unsigned InstancesPerBlock, unsigned IndexBitsTotal>
 void ReflectedIDContainer<T, InstancesPerBlock, IndexBitsTotal>::Reserve(uint uiCount) {
-    if (Capacity() < uiCount) {
+    if (uiCount > Capacity()) {
         const uint uiNeeded = uiCount - Capacity();
         uint uiBlocks = uiNeeded / InstancesPerBlock;
         if (uiBlocks * InstancesPerBlock < uiNeeded) ++uiBlocks;
@@ -174,26 +174,25 @@ T * ReflectedIDContainer<T, InstancesPerBlock, IndexBitsTotal>::AddAt(GameCore::
     const uint uiIndex = id & ((1u << IndexBitsTotal) - 1);
     Reserve(uiIndex + 1);
     const uint uiBlock = uiIndex / InstancesPerBlock;
-    const uint uiSlot = uiIndex - uiBlock * InstancesPerBlock;
-    BlockHeader* pkBlock = m_kBlocks[uiBlock];
-    T* pkStorage = reinterpret_cast<T*>(pkBlock + 1) + uiSlot;
-    BlockEntry& entry = pkBlock->m_aEntries[uiSlot];
+    const int uiSlot = uiIndex - uiBlock * InstancesPerBlock;
+    T* pkStorage = reinterpret_cast<T*>(m_kBlocks[uiBlock] + 1) + uiSlot;
+    BlockEntry& entry = m_kBlocks[uiBlock]->m_aEntries[uiSlot];
     T* pkObject = entry.m_pObject;
     if (!pkObject) {
         pkObject = pkStorage;
         entry.m_pObject = pkObject;
         new (static_cast<void*>(pkObject)) T;
         ++m_uiCount;
-        if (m_pHeadAllocatedEntry) {
+        if (!m_pHeadAllocatedEntry) {
+            m_pHeadAllocatedEntry = &entry;
+            m_pTailAllocatedEntry = &entry;
+            entry.m_kLink.m_pNext = nullptr;
+            entry.m_kLink.m_pPrev = nullptr;
+        } else {
             m_pTailAllocatedEntry->m_kLink.m_pNext = &entry;
             entry.m_kLink.m_pNext = nullptr;
             entry.m_kLink.m_pPrev = m_pTailAllocatedEntry;
             m_pTailAllocatedEntry = &entry;
-        } else {
-            m_pHeadAllocatedEntry = &entry;
-            m_pTailAllocatedEntry = &entry;
-            entry.m_kLink.m_pPrev = nullptr;
-            entry.m_kLink.m_pNext = nullptr;
         }
         if (uiIndex > m_uiLastIndex) m_uiLastIndex = uiIndex;
     }

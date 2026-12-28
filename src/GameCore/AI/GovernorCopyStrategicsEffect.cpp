@@ -35,11 +35,10 @@ bool GovernorCopyStrategicsEffect::Analyze(
                 GameCore::ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true) <= 0)
             continue;
 
-        const auto value = ValueManager::GainResourceValue(
+        analysis.ExpectedBonusValue += ValueManager::GainResourceValue(
             *analysis.Player,
             static_cast<GameCore::ResourceTypes>(resource->GetCollectionIndex()), 1,
-            FixedPoint(analysis.DiscountRate), analysis.StartTurn, analysis.TimeHorizon);
-        analysis.ExpectedBonusValue += value.AsInt();
+            FixedPoint(analysis.DiscountRate), analysis.StartTurn, analysis.TimeHorizon).AsInt();
     }
     return true;
 }

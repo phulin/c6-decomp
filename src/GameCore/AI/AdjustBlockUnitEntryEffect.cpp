@@ -30,12 +30,14 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustBlockUnitEntryEffect::Ini
     BlockUnitEntryData* data = nullptr;
     const GameEffects::ArgumentProcessor processor(arguments, {});
     const auto type = processor.GetDefinitionIndex("UnitType", Definitions::GetUnitDefinitions(), UINT32_MAX);
-    if (type == UINT32_MAX) return nullptr;
-    data = new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-        2251, 0x33, 0) BlockUnitEntryData;
-    data->m_unit = UnitTypes(type);
-    return data;
+    if (type != UINT32_MAX) {
+        data = new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+            2251, 0x33, 0) BlockUnitEntryData;
+        data->m_unit = UnitTypes(type);
+        return data;
+    }
+    return nullptr;
 }
 
 // Linux XP2 RVA 0x20c3e50
@@ -49,7 +51,7 @@ bool AdjustBlockUnitEntryEffect::Analyze(
     uint unitHash = Utilities::MakeHash("UNIT_ROCK_BAND");
     const auto* const pUnitInfo = Definitions::GetUnitDefinitions().Find(unitHash);
     if (!pUnitInfo) return true;
-    if (pUnitInfo->GetCollectionIndex() != static_cast<uint>(data->m_unit)) return true;
+    if (static_cast<uint>(data->m_unit) != pUnitInfo->GetCollectionIndex()) return true;
 
     if (!analysis.Player->IsMajor()) return true;
 
@@ -76,7 +78,7 @@ bool AdjustBlockUnitEntryEffect::Analyze(
                     const TeamTypes eLoopPlayerTeam2 = majorCiv2->GetTeam();
                     if (eLoopPlayerTeam2 != eLoopPlayerTeam &&
                         majorCiv->GetDiplomacy().HasMet(eLoopPlayerId2)) {
-                        iDominantLoop += majorCiv->GetCulture().IsDominantOver(eLoopPlayerId2);
+                        if (majorCiv->GetCulture().IsDominantOver(eLoopPlayerId2)) ++iDominantLoop;
                     }
                 }
             }

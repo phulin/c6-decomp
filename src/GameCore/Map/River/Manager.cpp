@@ -706,32 +706,33 @@ int Manager::PopulatePossibleEvents(
         if (itr != end) {
             for (; itr != end; ++itr) {
                 const auto * pkRiver = *itr;
-                if (!pkRiver->IsFloodable()) continue;
-                int iPreviousOccurrences = pkRiver->GetFloods(
-                    static_cast<GameCore::RandomEventSeverityTypes>(iSeverity));
-                int iFirstTimeOccurrenceBoost =
-                    GameCore::Context::Globals::GetParameters()->
-                        RANDOM_EVENT_FIRST_TIME_OCCURRENCE_BOOST();
-                GameCore::Game::PossibleEvent kNewEvent;
-                kNewEvent.m_eRandomEvent = eEvent;
-                kNewEvent.m_eRiver = pkRiver->m_eRiver;
-                kNewEvent.m_eVolcano = GameCore::NamedVolcanoTypes(-1);
-                kNewEvent.m_eNaturalWonderVolcano = GameCore::FeatureTypes(-1);
-                kNewEvent.m_eSeverity =
-                    static_cast<GameCore::RandomEventSeverityTypes>(iSeverity);
-                pkEventList->push_back(kNewEvent);
-                int iWeight = (iPreviousOccurrences > 0 ? 100 :
-                               iFirstTimeOccurrenceBoost + 100) * static_cast<int>(fOccurrences * 10.0f) / 100;
-                int iThisClimateBoost = static_cast<int>(
-                    static_cast<float>(pkEvent->GetChanceIncreasePerDegree()) * static_cast<float>(iWeight) *
-                    GameCore::Game::Climate::Manager::Get().GetTemperatureChange());
-                iThisClimateBoost /= 100;
-                iWeight += iThisClimateBoost;
-                GameCore::Game::PossibleEvent * pkMostRecentEvent = &pkEventList->back();
-                const int iEventIndex = static_cast<int>(pkEventList->size()) - 1;
-                pkWeightedList->push_back(iEventIndex, iWeight);
-                iWeightAllocated += iWeight;
-                iClimateIncreasedWeight += iThisClimateBoost;
+                if (pkRiver->IsFloodable()) {
+                    int iPreviousOccurrences = pkRiver->GetFloods(
+                        static_cast<GameCore::RandomEventSeverityTypes>(iSeverity));
+                    int iFirstTimeOccurrenceBoost =
+                        GameCore::Context::Globals::GetParameters()->
+                            RANDOM_EVENT_FIRST_TIME_OCCURRENCE_BOOST();
+                    GameCore::Game::PossibleEvent kNewEvent;
+                    kNewEvent.m_eRandomEvent = eEvent;
+                    kNewEvent.m_eRiver = pkRiver->m_eRiver;
+                    kNewEvent.m_eVolcano = GameCore::NamedVolcanoTypes(-1);
+                    kNewEvent.m_eNaturalWonderVolcano = GameCore::FeatureTypes(-1);
+                    kNewEvent.m_eSeverity =
+                        static_cast<GameCore::RandomEventSeverityTypes>(iSeverity);
+                    pkEventList->push_back(kNewEvent);
+                    int iWeight = (iPreviousOccurrences > 0 ? 100 :
+                                   iFirstTimeOccurrenceBoost + 100) * static_cast<int>(fOccurrences * 10.0f) / 100;
+                    int iThisClimateBoost = static_cast<int>(
+                        static_cast<float>(pkEvent->GetChanceIncreasePerDegree()) * static_cast<float>(iWeight) *
+                        GameCore::Game::Climate::Manager::Get().GetTemperatureChange());
+                    iThisClimateBoost /= 100;
+                    iWeight += iThisClimateBoost;
+                    GameCore::Game::PossibleEvent * pkMostRecentEvent = &pkEventList->back();
+                    const int iEventIndex = static_cast<int>(pkEventList->size()) - 1;
+                    pkWeightedList->push_back(iEventIndex, iWeight);
+                    iWeightAllocated += iWeight;
+                    iClimateIncreasedWeight += iThisClimateBoost;
+                }
             }
         }
     }
@@ -784,8 +785,8 @@ bool Manager::FloodRiver(GameCore::NamedRiverTypes eRiver,
                          GameCore::PlayerTypes & eMitigatingPlayer,
                          int & iTilesDamaged, int & iPopLost, int & iUnitsLost) {
     const auto & pRandomEvents = GameCore::Definitions::GetRandomEventDefinitions();
-    const auto * pkRiver = GetRiver(eRiver);
     const auto * pEvent = pRandomEvents.Find(static_cast<unsigned>(eEvent));
+    const auto * pkRiver = GetRiver(eRiver);
     GameCore::PlotCoord kLocation = GetFloodplainLocation(eRiver);
     int gameTurn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
     bool bMitigated = false;
@@ -844,8 +845,8 @@ void Manager::SpreadYields(GameCore::NamedRiverTypes eRiver,
                            GameCore::RandomEventTypes eEvent, bool bMitigated,
                            int & iFertilityAdded) {
     const auto & pRandomEvents = GameCore::Definitions::GetRandomEventDefinitions();
-    const auto * pkRiver = GetRiver(eRiver);
     const auto * pEvent = pRandomEvents.Find(static_cast<unsigned>(eEvent));
+    const auto * pkRiver = GetRiver(eRiver);
     if (!pEvent || !pkRiver) return;
     const auto & pEventYields = pEvent->GetYieldCollection();
     for (const auto * kYield : pEventYields) {
@@ -871,7 +872,8 @@ void Manager::SpreadYields(GameCore::NamedRiverTypes eRiver,
             GameCore::Map::Plot::Instance * pkPlot =
                 GameCore::Context::Globals::EditMap()->EditPlot(iPlotIndex);
             if (pkPlot->GetFeatureType() != eResultingFeature) continue;
-            GameCore::Map::Feature::Manager::Edit().AddPlotYield(iPlotIndex, eYield, 1);
+            auto&& v_ = GameCore::Map::Feature::Manager::Edit();
+            v_.AddPlotYield(iPlotIndex, eYield, 1);
             ++iFertilityAdded;
         }
     }
@@ -921,8 +923,8 @@ void Manager::SendNotification(GameCore::NamedRiverTypes eRiver,
                                int iTilesDamaged, int iPopLost, int iUnitsLost,
                                int iFertilityAdded) {
     const auto & pRandomEvents = GameCore::Definitions::GetRandomEventDefinitions();
-    const auto * pkRiver = GetRiver(eRiver);
     const auto * pEvent = pRandomEvents.Find(static_cast<unsigned>(eEvent));
+    const auto * pkRiver = GetRiver(eRiver);
     GameCore::PlotCoord kLocation = GetFloodplainLocation(eRiver);
     int gameTurn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
     if (!pEvent || !pkRiver) return;

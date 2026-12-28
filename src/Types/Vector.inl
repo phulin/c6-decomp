@@ -209,8 +209,8 @@ void Vector<T, A>::RequestAndAppendLinearBlock(unsigned count, const T& value, b
         for (unsigned i = 0; i < m_nCurrSize; ++i)
             ::new (m_kBlock.pBlock + i) T(std::move(old.pBlock[i]));
         ::new (m_kBlock.pBlock + m_nCurrSize) T(value);
-        Destroy(old.pBlock, m_nCurrSize);
         this->FreeLinearBlock(old);
+        Destroy(old.pBlock, m_nCurrSize);
     } else {
         ::new (m_kBlock.pBlock + m_nCurrSize) T(value);
     }

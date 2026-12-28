@@ -14,8 +14,8 @@ GameRequirementAnalysis::DataPtr PlayerHasPantheonRequirement::InitializeData(
 // Linux XP2 RVA 0x20f09c0
 bool PlayerHasPantheonRequirement::MeetsRequirement(
     GameModifierAnalysis& analysis, DataPtr, AiMapChanges&) const {
-    if (!analysis.Player) return false;
-    return analysis.Player->GetID() == analysis.Opponent;
+    if (analysis.Player) return analysis.Player->GetID() == analysis.Opponent;
+    return false;
 }
 
 } // namespace GameCore::AI

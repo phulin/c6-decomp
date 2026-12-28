@@ -54,33 +54,35 @@ bool AdjustPlayerBuffUnitProductionYieldEffect::Analyze(
         return true;
     }
 
-    if (data->m_amount >= 0) return true;
-    if (analysis.Player && analysis.Player->GetID() == analysis.Opponent) return true;
+    if (data->m_amount < 0) {
+        if (analysis.Player && analysis.Player->GetID() == analysis.Opponent) return true;
 
-    FixedPoint perTurnValue = ValueManager::NormalizeYields(
-        GameCore::Player::Manager::GetInstance().GetPlayer(analysis.Opponent)
-            .GetStats().GetYield(yieldType, true).ScaleByPercentage(
-                FixedPoint{data->m_amount}, nullptr),
-        yieldType, analysis.Player);
+        FixedPoint perTurnValue = ValueManager::NormalizeYields(
+            GameCore::Player::Manager::GetInstance().GetPlayer(analysis.Opponent)
+                .GetStats().GetYield(yieldType, true).ScaleByPercentage(
+                    FixedPoint{data->m_amount}, nullptr),
+            yieldType, analysis.Player);
 
-    if (analysis.Player && analysis.Player->GetDiplomacy().IsAtWarWith(analysis.Opponent)) {
-        if (analysis.Player &&
-            analysis.Player->GetStats().GetMilitaryStrength(
-                static_cast<GameCore::DomainTypes>(-1), yieldType != static_cast<YieldTypes>(2)) >
-                GameCore::Player::Manager::GetInstance().GetPlayer(analysis.Opponent)
-                    .GetStats().GetMilitaryStrength(
-                        static_cast<GameCore::DomainTypes>(-1), yieldType != static_cast<YieldTypes>(2))) {
-            perTurnValue *= FixedPoint{2};
+        if (analysis.Player && analysis.Player->GetDiplomacy().IsAtWarWith(analysis.Opponent)) {
+            if (analysis.Player &&
+                analysis.Player->GetStats().GetMilitaryStrength(
+                    static_cast<GameCore::DomainTypes>(-1), yieldType != static_cast<YieldTypes>(2)) >
+                    GameCore::Player::Manager::GetInstance().GetPlayer(analysis.Opponent)
+                        .GetStats().GetMilitaryStrength(
+                            static_cast<GameCore::DomainTypes>(-1), yieldType != static_cast<YieldTypes>(2))) {
+                perTurnValue *= FixedPoint{2};
+            } else {
+                perTurnValue *= FixedPoint{0.25f};
+            }
         } else {
-            perTurnValue *= FixedPoint{0.25f};
+            perTurnValue *= FixedPoint{0.33f};
         }
-    } else {
-        perTurnValue *= FixedPoint{0.33f};
-    }
 
-    const auto value = ValueManager::DiscountTimedIncomeStream(
-        perTurnValue, FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon);
-    analysis.ExpectedBonusValue = std::max(analysis.ExpectedBonusValue, value.AsInt());
+        const auto value = ValueManager::DiscountTimedIncomeStream(
+            perTurnValue, FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon);
+        analysis.ExpectedBonusValue = std::max(analysis.ExpectedBonusValue, value.AsInt());
+        return true;
+    }
     return true;
 }
 

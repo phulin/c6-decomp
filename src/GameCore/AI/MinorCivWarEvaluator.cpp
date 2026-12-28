@@ -63,7 +63,7 @@ GameCore::FixedPoint MinorCivWarEvaluator::Desirability(
         }
     }
 
-    if (tokensIveGiven >= 2) {
+    if (tokensIveGiven > 1) {
         const int excessTokensNeeded =
             actionFavorability == GameCore::AI::DiplomaticPreference::FAVORED ? 0 : 2;
         if (minorCivInfluence.GetMostTokensReceived() > tokensIveGiven + excessTokensNeeded) {
@@ -71,11 +71,10 @@ GameCore::FixedPoint MinorCivWarEvaluator::Desirability(
                 return baseWarValue;
             }
 
-            const GameCore::AI::Diplomatic & myDiploAi = owner.GetDiplomaticAI();
             for (GameCore::Player::Instance * const & majorCiv :
                  GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
                 if (minorCivInfluence.GetSuzerain() == majorCiv->GetID() &&
-                    (myDiploAi.GetDiplomaticScore(majorCiv->GetID()) < -5 ||
+                    (owner.GetDiplomaticAI().GetDiplomaticScore(majorCiv->GetID()) < -5 ||
                      owner.GetDiplomacy().IsAtWarWith(majorCiv->GetID()))) {
                     return baseWarValue;
                 }
@@ -92,9 +91,7 @@ GameCore::FixedPoint MinorCivWarEvaluator::Desirability(
 bool MinorCivWarEvaluator::IsReady(
     const GameCore::Player::Instance & owner,
     const GameCore::Player::Instance & other, bool) {
-    if (!owner.GetDiplomacy().CanDeclareWarOn(other.GetID(), WarTypes::SURPRISE_WAR, false, false, -1, nullptr))
-        return false;
-    return owner.GetMilitaryAI().HasOperationAgainst(
+    return owner.GetDiplomacy().CanDeclareWarOn(other.GetID(), WarTypes::SURPRISE_WAR, false, false, -1, nullptr) && owner.GetMilitaryAI().HasOperationAgainst(
         other.GetID(), true, 2, static_cast<Operation::OPERATION_POINTS>(5));
 }
 

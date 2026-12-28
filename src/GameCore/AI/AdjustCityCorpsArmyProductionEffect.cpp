@@ -32,9 +32,7 @@ GameEffectAnalysis::AnalysisData* AdjustCityCorpsArmyProductionEffect::Initializ
 bool AdjustCityCorpsArmyProductionEffect::Analyze(
     GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
     const auto* const data = static_cast<const CorpsDiscountData*>(baseData);
-    if (!data) return false;
-    if (!analysis.Player) return false;
-    if (!analysis.City) return false;
+    if (!data || !analysis.Player || !analysis.City) return false;
 
     const CityBuild& cityAi = analysis.City->GetCityBuildAI();
     const FixedPoint value = data->m_amount * cityAi.PresentValueOf(

@@ -56,8 +56,9 @@ bool PlotResourceTypeRequirement::MeetsRequirement(GameModifierAnalysis& analysi
     const auto* data = static_cast<const ResourceTypeData*>(baseData);
     if (!analysis.Plot) return false;
     const auto resource = analysis.Plot->GetResourceType();
-    return data && resource != static_cast<ResourceTypes>(-1) &&
+    if (data) return resource != static_cast<ResourceTypes>(-1) &&
            analysis.Plot->GetResourceType() == data->m_resource;
+    return false;
 }
 
 } // namespace GameCore::AI

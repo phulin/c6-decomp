@@ -213,17 +213,18 @@ bool RiverDataModel::HasWonderOnFloodplain(BuildingTypes eBuilding, NamedRiverTy
 bool RiverDataModel::AvoidsRandomEvent(int iPlotIndex, RandomEventTypes eEvent) const {
     auto&& v_ = GameCore::Definitions::GetRandomEventDefinitions();
     const auto * definition = v_.Find(static_cast<uint32_t>(eEvent));
-    if (!definition) return false;
-
-    const auto * plot = GameCore::Context::Globals::GetMap()->GetPlot(iPlotIndex);
-    if (plot) {
-        const auto & players = GameCore::Player::Manager::GetInstance().GetAliveMajors();
-        auto player = players.begin();
-        const auto end = players.end();
-        while (player != end) {
-            if ((*player)->GetID() == plot->GetOwner())
-                return (*player)->GetAvoidedRandomEvents(eEvent);
-            ++player;
+    if (definition) {
+        const auto * plot = GameCore::Context::Globals::GetMap()->GetPlot(iPlotIndex);
+        if (plot) {
+            const auto & players = GameCore::Player::Manager::GetInstance().GetAliveMajors();
+            auto player = players.begin();
+            const auto end = players.end();
+            while (player != end) {
+                if ((*player)->GetID() == plot->GetOwner())
+                    return (*player)->GetAvoidedRandomEvents(eEvent);
+                ++player;
+            }
+            return false;
         }
         return false;
     }

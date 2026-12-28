@@ -32,8 +32,7 @@ bool AdjustCityAirDefenseEffect::Analyze(
     GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
     if (!baseData || !analysis.Player) return false;
     if (!analysis.City) return true;
-    const auto& knowledge = analysis.Player->GetTargets().GetKnowledgeBase();
-    const auto* known = knowledge.GetKnownCity(analysis.City->GetComponentID());
+    const auto* known = analysis.Player->GetTargets().GetKnowledgeBase().GetKnownCity(analysis.City->GetComponentID());
     if (!known) return true;
     const auto cityValue = ValueManager::CityValue(*known, analysis.Player);
     analysis.ExpectedBonusValue += unsigned((cityValue * FixedPoint{0.01f}).AsInt());

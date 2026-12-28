@@ -20,8 +20,7 @@ bool PlotResourceVisibleRequirement::MeetsRequirement(
     GameModifierAnalysis& analysis, DataPtr, AiMapChanges&) const {
     if (!analysis.Plot || !analysis.Player) return false;
 
-    const auto& visibility = Context::Globals::GetMap()->GetPlayerVisibility();
-    return visibility.GetRevealedResourceType(analysis.Player->GetID(), analysis.Plot->GetIndex()) !=
+    return Context::Globals::GetMap()->GetPlayerVisibility().GetRevealedResourceType(analysis.Player->GetID(), analysis.Plot->GetIndex()) !=
            static_cast<GameCore::ResourceTypes>(0);
 }
 

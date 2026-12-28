@@ -24,18 +24,18 @@ void UnitCorpsFormedMomentDispatcher::OnSignal(const GameCore::Unit::Instance* u
 
     const auto player = unit->GetOwner();
     GameCore::MomentTypes type;
-    if (unit->GetDomain() != GameCore::DomainTypes::DOMAIN_SEA) {
-        type = static_cast<GameCore::MomentTypes>(0x21c8f156);
-        if (HasMoment(type, GameCore::PlayerTypes::NO_PLAYER)) {
-            if (HasMoment(type, player)) return;
-            type = static_cast<GameCore::MomentTypes>(0xc533751e);
-            if (HasMoment(type, player)) return;
-        }
-    } else {
+    if (unit->GetDomain() == GameCore::DomainTypes::DOMAIN_SEA) {
         type = static_cast<GameCore::MomentTypes>(0x789f7c18);
         if (HasMoment(type, GameCore::PlayerTypes::NO_PLAYER)) {
             if (HasMoment(type, player)) return;
             type = static_cast<GameCore::MomentTypes>(0x660e4c26);
+            if (HasMoment(type, player)) return;
+        }
+    } else {
+        type = static_cast<GameCore::MomentTypes>(0x21c8f156);
+        if (HasMoment(type, GameCore::PlayerTypes::NO_PLAYER)) {
+            if (HasMoment(type, player)) return;
+            type = static_cast<GameCore::MomentTypes>(0xc533751e);
             if (HasMoment(type, player)) return;
         }
     }

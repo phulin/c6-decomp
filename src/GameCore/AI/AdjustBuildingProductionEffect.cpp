@@ -121,9 +121,8 @@ bool AdjustBuildingProductionEffect::Analyze(
             perTurnBonus, FixedPoint{analysis.DiscountRate}, endTurn) -
             ValueManager::DiscountIncomeStream(
                 perTurnBonus, FixedPoint{analysis.DiscountRate}, analysis.StartTurn + turnsToPrereq);
-        const FixedPoint value = ValueManager::NormalizeYields(
-            normalBonus, YIELD_PRODUCTION, nullptr);
-        analysis.ExpectedBonusValue += value.AsInt();
+        analysis.ExpectedBonusValue += ValueManager::NormalizeYields(
+            normalBonus, YIELD_PRODUCTION, nullptr).AsInt();
         return true;
     }
 
@@ -150,9 +149,8 @@ bool AdjustBuildingProductionEffect::Analyze(
         perTurnBonus, FixedPoint{analysis.DiscountRate}, endTurn) -
         ValueManager::DiscountIncomeStream(
             perTurnBonus, FixedPoint{analysis.DiscountRate}, analysis.StartTurn + turnsToPrereq);
-    const FixedPoint value = ValueManager::NormalizeYields(
-        normalBonus, YIELD_PRODUCTION, nullptr);
-    analysis.ExpectedBonusValue += value.AsInt();
+    analysis.ExpectedBonusValue += ValueManager::NormalizeYields(
+        normalBonus, YIELD_PRODUCTION, nullptr).AsInt();
     return true;
 }
 

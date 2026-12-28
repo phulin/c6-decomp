@@ -17,7 +17,7 @@ namespace GameCore::AI {
 GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustCityPopulationGoldEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
     const GameEffects::ArgumentProcessor processor(arguments, {});
     const int amount = processor.GetNumericValue("Amount", 0).AsInt();
-    if (!amount) return nullptr;
+    if (amount <= 0) return nullptr;
     auto* data = new (Platform::GetMemBlockType(),
         "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
         2418, 0x33, 0) PopulationGoldData;

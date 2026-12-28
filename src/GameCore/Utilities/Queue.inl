@@ -43,7 +43,7 @@ const T* Queue<T, N>::GetAt(uint i) const {
 
 // Linux XP2 template Queue.Front
 template<class T, int N>
-T* Queue<T, N>::Front() { return m_kNodes.size() == 0 ? nullptr : &m_kNodes.front(); }
+T* Queue<T, N>::Front() { { if (m_kNodes.size() != 0) return &m_kNodes.front(); return nullptr; } }
 
 template<class T, int N>
 const T* Queue<T, N>::Front() const { return m_kNodes.size() == 0 ? nullptr : &m_kNodes.front(); }
@@ -138,7 +138,7 @@ void Queue<T, N>::PushFront(const Queue<T, 4>& other) {
     const auto n = m_kNodes.size();
     if (n) {
         m_kNodes.resize(count + n);
-        for (uint i = n; i-- > 0; )
+        for (uint i = n; i-- != 0; )
             m_kNodes[count + i] = std::move(m_kNodes[i]);
     } else {
         m_kNodes.resize(count);
@@ -214,7 +214,7 @@ void Queue<T, N>::Remove(const Queue<T, 4>& other) {
 template<class T, int N>
 bool Queue<T, N>::Swap(uint from, uint to) {
     const uint size = m_kNodes.size();
-    if (from >= size || from == to || to >= size) return false;
+    if (from == to || from >= size || to >= size) return false;
     T tmp;
     tmp = std::move(m_kNodes[from]);
     m_kNodes[from] = std::move(m_kNodes[to]);
@@ -226,7 +226,7 @@ bool Queue<T, N>::Swap(uint from, uint to) {
 template<class T, int N>
 bool Queue<T, N>::Move(uint from, uint to) {
     const uint size = m_kNodes.size();
-    if (from >= size || from == to || to >= size) return false;
+    if (from == to || from >= size || to >= size) return false;
     T tmp;
     tmp = std::move(m_kNodes[from]);
     if (to < from) {

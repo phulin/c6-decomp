@@ -70,7 +70,7 @@ bool GrantInfluenceEvaluator::IsReady(
 void GrantInfluenceEvaluator::TakeAction(
     GameCore::Player::Instance & owner, const GameCore::Player::Instance & other) {
     Player::Influence & influence = owner.EditInfluence();
-    const int tokens = std::min(influence.GetTokensToGive(), other.GetInfluence().GetMostTokensReceived() + 1);
+    const int tokens = std::min(other.GetInfluence().GetMostTokensReceived() + 1, influence.GetTokensToGive());
     for (int i = 0; i < tokens; ++i) influence.GiveTokenToPlayer(other.GetID());
 }
 

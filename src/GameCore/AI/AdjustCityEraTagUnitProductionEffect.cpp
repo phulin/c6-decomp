@@ -47,7 +47,8 @@ bool AdjustCityEraTagUnitProductionEffect::Analyze(
     GameModifierAnalysis& analysis, const GameEffectAnalysis::AnalysisData* baseData, AiMapChanges&) const {
     const auto* data = static_cast<const EraTagData*>(baseData);
     if (!data) return false;
-    if (!analysis.City || data->m_EraType == EraTypes(-1)) return true;
+    if (!analysis.City) return true;
+    if (data->m_EraType == EraTypes(-1)) return true;
 
     auto* const owningPlayer = &Player::Manager::GetInstance().GetPlayer(analysis.City->GetOwner());
     if (owningPlayer->GetEra() != data->m_EraType) return false;
@@ -62,10 +63,10 @@ bool AdjustCityEraTagUnitProductionEffect::Analyze(
 
     FixedPoint multiplier =
         FixedPoint{unitDef->GetCombat()} /
-        FixedPoint{std::max(1, owningPlayer->GetStats().GetMaxMeleeStrengthTrained())};
+        FixedPoint{std::max(owningPlayer->GetStats().GetMaxMeleeStrengthTrained(), 1)};
     FixedPoint unitsperturn =
         analysis.City->GetCityBuildAI().GetCityYield(YIELD_PRODUCTION) /
-        FixedPoint{std::max(1, unitDef->GetCost())};
+        FixedPoint{(unitDef->GetCost() < 1 ? 1 : unitDef->GetCost())};
     FixedPoint perTurnValue = ValueManager::NormalizePseudoYields(
         (multiplier * unitsperturn).ScaleByPercentage(FixedPoint{data->m_Amount}, nullptr),
         PSEUDOYIELD_UNIT_COMBAT,

@@ -32,8 +32,8 @@ GameRequirementAnalysis::DataPtr OpponentUnitTypeRequirement::InitializeData(
 // Linux XP2 RVA 0x20efe00
 bool OpponentUnitTypeRequirement::MeetsRequirement(
     GameModifierAnalysis& analysis, GameRequirementAnalysis::DataPtr data, AiMapChanges&) const {
-    if (!data) return false;
-    return analysis.Unit1 == static_cast<const UnitTypeData*>(data)->m_unitType;
+    if (data) return analysis.Unit1 == static_cast<const UnitTypeData*>(data)->m_unitType;
+    return false;
 }
 
 // Linux XP2 RVA 0x20efe20

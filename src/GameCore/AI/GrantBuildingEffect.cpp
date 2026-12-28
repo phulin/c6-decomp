@@ -19,12 +19,14 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * GrantBuildingEffect::Initialize
     GrantBuildingData* data = nullptr;
     const GameEffects::ArgumentProcessor processor(arguments, {});
     const auto building = processor.GetDefinitionIndex("BuildingType", Definitions::GetBuildingDefinitions(), UINT32_MAX);
-    if (building == UINT32_MAX) return nullptr;
-    data = new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-        6694, 0x33, 0) GrantBuildingData;
-    data->m_building = BuildingTypes(int(building));
-    return data;
+    if (building != UINT32_MAX) {
+        data = new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+            6694, 0x33, 0) GrantBuildingData;
+        data->m_building = BuildingTypes(int(building));
+        return data;
+    }
+    return nullptr;
 }
 
 // Linux XP2 RVA 0x20d4910

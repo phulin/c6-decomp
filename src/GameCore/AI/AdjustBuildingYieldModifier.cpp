@@ -21,16 +21,18 @@ GameEffectAnalysis::AnalysisData* AdjustBuildingYieldModifier::InitializeData(
     const GameEffects::ArgumentProcessor processor(arguments, {});
     const auto building = processor.GetDefinitionIndex("BuildingType", Definitions::GetBuildingDefinitions(), UINT32_MAX);
     const auto yield = processor.GetDefinitionIndex("YieldType", Definitions::GetYieldDefinitions(), UINT32_MAX);
-    if (building == UINT32_MAX || yield == UINT32_MAX) return nullptr;
-    const int amount = processor.GetNumericValue("Amount", 0).AsInt();
-    if (!amount) return nullptr;
-    auto* data = new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-        736, 0x33, 0) BuildingYieldData;
-    data->m_amount = amount / 100;
-    data->m_building = BuildingTypes(int(building));
-    data->m_yield = YieldTypes(int(yield));
-    return data;
+    if (building != UINT32_MAX && yield != UINT32_MAX) {
+        const int amount = processor.GetNumericValue("Amount", 0).AsInt();
+        if (!amount) return nullptr;
+        auto* data = new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+            736, 0x33, 0) BuildingYieldData;
+        data->m_amount = amount / 100;
+        data->m_building = BuildingTypes(int(building));
+        data->m_yield = YieldTypes(int(yield));
+        return data;
+    }
+    return nullptr;
 }
 
 // Linux XP2 RVA 0x20bec20
@@ -38,14 +40,16 @@ bool AdjustBuildingYieldModifier::Analyze(GameModifierAnalysis& analysis, const 
                                           AiMapChanges&) const {
     const auto* data = static_cast<const BuildingYieldData*>(baseData);
     if (!data || !analysis.Player) return false;
-    if (!analysis.City) return true;
-    if (analysis.City->GetBuildings().HasBuilding(data->m_building)) {
-        const auto bonus = ValueManager::NormalizeYields(
-            analysis.City->CalculateYieldFromOwnedBuilding(data->m_building, data->m_yield) * data->m_amount,
-            data->m_yield, analysis.Player);
-        const auto normalBonus = ValueManager::DiscountTimedIncomeStream(
-            bonus, FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon);
-        analysis.ExpectedBonusValue += normalBonus.AsInt();
+    if (analysis.City) {
+        if (analysis.City->GetBuildings().HasBuilding(data->m_building)) {
+            const auto bonus = ValueManager::NormalizeYields(
+                analysis.City->CalculateYieldFromOwnedBuilding(data->m_building, data->m_yield) * data->m_amount,
+                data->m_yield, analysis.Player);
+            const auto normalBonus = ValueManager::DiscountTimedIncomeStream(
+                bonus, FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon);
+            analysis.ExpectedBonusValue += normalBonus.AsInt();
+        }
+        return true;
     }
     return true;
 }

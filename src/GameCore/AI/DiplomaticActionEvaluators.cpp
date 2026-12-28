@@ -88,7 +88,7 @@ void DiplomaticActionEvaluators::Associate(DiplomaticActions action,
                                            bool reevaluateForDeals) {
     const int index = static_cast<int>(action);
     const int size = static_cast<int>(m_desirabilities.size());
-    if (index < 0 || index > size) return;
+    if (index > size || index < 0) return;
     m_costs[index] = &Evaluator::Cost;
     m_desirabilities[index] = &Evaluator::Desirability;
     m_isReadies[index] = &Evaluator::IsReady;
@@ -104,7 +104,7 @@ void DiplomaticActionEvaluators::AssociateWithWarType(
     DiplomaticActions action, WarTypes warType, bool reevaluateForDeals) {
     const int index = static_cast<int>(action);
     const int size = static_cast<int>(m_desirabilities.size());
-    if (index < 0 || index > size) return;
+    if (index > size || index < 0) return;
     m_costs[index] = [warType](const Player::Instance & owner,
                                const Player::Instance & other,
                                const Diplomatic * diplomatic) {
@@ -136,7 +136,7 @@ void DiplomaticActionEvaluators::AssociateWithAllianceType(
     DiplomaticActions action, AllianceTypes allianceType, bool reevaluateForDeals) {
     const int index = static_cast<int>(action);
     const int size = static_cast<int>(m_desirabilities.size());
-    if (size < index) return;
+    if (index > size) return;
     if (index < 0 || allianceType == static_cast<AllianceTypes>(-1)) return;
     m_costs[index] = [allianceType](const Player::Instance & owner,
                                     const Player::Instance & other,

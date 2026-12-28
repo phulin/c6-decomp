@@ -37,30 +37,29 @@ void HandleSignal(const Unit::Instance* pkUnit,
     if (!Context::Globals::EditGame()) return;
     auto& history = Manager::Edit();
     if (!pkUnit) return;
-    const auto* individual = pkUnit->GetGreatPerson().GetIndividualDefinition();
-    if (!individual) return;
-    const auto* era = individual->GetEraReference();
-    const auto* personClass = individual->GetGreatPersonClassReference();
+    if (!pkUnit->GetGreatPerson().GetIndividualDefinition()) return;
+    const auto* era = pkUnit->GetGreatPerson().GetIndividualDefinition()->GetEraReference();
+    const auto* personClass = pkUnit->GetGreatPerson().GetIndividualDefinition()->GetGreatPersonClassReference();
     if (!era || !personClass) return;
     if (personClass->IsAvailableInTimeline()) {
         MomentTypes type;
-        if (iPatronagePercent >= 50 && ePatronageYield == YIELD_FAITH) {
+        if (iPatronagePercent > 49 && ePatronageYield == YIELD_FAITH) {
             type = MomentTypes::MOMENT_GREAT_PERSON_CREATED_PATRONAGE_FAITH_OVER_HALF;
-        } else if (iPatronagePercent >= 50 && ePatronageYield == YIELD_GOLD) {
+        } else if (iPatronagePercent > 49 && ePatronageYield == YIELD_GOLD) {
             type = MomentTypes::MOMENT_GREAT_PERSON_CREATED_PATRONAGE_GOLD_OVER_HALF;
         } else {
             const auto personEra = static_cast<EraTypes>(era->GetCollectionIndex());
-            if (personEra == EraTypes::NO_ERA) {
-                type = MomentTypes::MOMENT_GREAT_PERSON_CREATED_PAST_ERA;
-            } else {
+            if (personEra != EraTypes::NO_ERA) {
                 const auto current = Eras::Get().GetCurrentEra();
                 type = Rules::Era::Get().GetMaxEra(current, personEra) == personEra
                            ? MomentTypes::MOMENT_GREAT_PERSON_CREATED_GAME_ERA
                            : MomentTypes::MOMENT_GREAT_PERSON_CREATED_PAST_ERA;
+            } else {
+                type = MomentTypes::MOMENT_GREAT_PERSON_CREATED_PAST_ERA;
             }
         }
         Moment moment(type, pkUnit->GetOwner(), pkUnit->GetLocation());
-        moment.SetExtraData(MomentDataTypes::MOMENT_DATA_GREAT_PERSON_INDIVIDUAL, individual->GetCollectionIndex());
+        moment.SetExtraData(MomentDataTypes::MOMENT_DATA_GREAT_PERSON_INDIVIDUAL, pkUnit->GetGreatPerson().GetIndividualDefinition()->GetCollectionIndex());
         history.HandleMoment(moment);
     }
 }

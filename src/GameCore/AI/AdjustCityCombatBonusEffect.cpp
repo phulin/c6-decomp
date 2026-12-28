@@ -28,10 +28,10 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustCityCombatBonusEffect::In
 // Linux XP2 RVA 0x20c0020
 bool AdjustCityCombatBonusEffect::Analyze(
     GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
-    if (!baseData || !analysis.Player) return false;
+    if (!baseData) return false;
+    if (!analysis.Player) return false;
     if (!analysis.City) return true;
-    const auto& knowledge = analysis.Player->GetTargets().GetKnowledgeBase();
-    const auto* known = knowledge.GetKnownCity(analysis.City->GetComponentID());
+    const auto* known = analysis.Player->GetTargets().GetKnowledgeBase().GetKnownCity(analysis.City->GetComponentID());
     if (!known) return true;
     auto value = ValueManager::CityValue(*known, analysis.Player) * FixedPoint{0.01f};
     value *= FixedPoint{static_cast<const CityCombatData*>(baseData)->m_amount / 10};

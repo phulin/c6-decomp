@@ -30,20 +30,20 @@ bool AdjustAlliancePlayerStrengthEffect::Analyze(
     if (!baseData) return false;
 
     const auto* data = static_cast<const AllianceStrengthData*>(baseData);
-    if (!analysis.Unit || analysis.Unit1 == UnitTypes::NO_UNIT || analysis.Count <= 0) return true;
+    if (!analysis.Unit) return true;
+    if (analysis.Unit1 == UnitTypes::NO_UNIT) return true;
+    if (analysis.Count <= 0) return true;
 
     const auto& opposingUnit = Definitions::GetUnitDefinitions().At(unsigned(analysis.Unit1));
     if (opposingUnit->GetCombat() <= 0) return true;
 
-    const float count = static_cast<float>(analysis.Count);
     const float strength = analysis.Unit->GetCombat(false) +
         Context::Globals::GetParameters()->COMBAT_POWER_SCALING() * data->m_Amount -
         opposingUnit->GetCombat();
-    const float adjustedStrength = 0.0f > strength ? 0.0f :
+    analysis.ExpectedBonusValue += static_cast<int>((0.0f > strength ? 0.0f :
         analysis.Unit->GetCombat(false) +
             Context::Globals::GetParameters()->COMBAT_POWER_SCALING() * data->m_Amount -
-            opposingUnit->GetCombat();
-    analysis.ExpectedBonusValue += static_cast<int>(adjustedStrength * count);
+            opposingUnit->GetCombat()) * static_cast<float>(analysis.Count));
     return true;
 }
 

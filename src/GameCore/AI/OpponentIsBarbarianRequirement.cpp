@@ -15,8 +15,8 @@ GameRequirementAnalysis::DataPtr OpponentIsBarbarianRequirement::InitializeData(
 // Linux XP2 RVA 0x20efa50
 bool OpponentIsBarbarianRequirement::MeetsRequirement(
     GameModifierAnalysis& analysis, DataPtr, AiMapChanges&) const {
-    if (analysis.Opponent == GameCore::PlayerTypes::NO_PLAYER) return true;
-    return GameCore::Context::Globals::GetPlayer(analysis.Opponent).IsBarbarian();
+    if (analysis.Opponent != GameCore::PlayerTypes::NO_PLAYER) return GameCore::Context::Globals::GetPlayer(analysis.Opponent).IsBarbarian();
+    return true;
 }
 
 } // namespace GameCore::AI

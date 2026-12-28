@@ -31,13 +31,14 @@ bool PlayerUnitStrengthEffect::Analyze(
     if (!baseData) return false;
 
     const auto* data = static_cast<const UnitCombatStrengthData*>(baseData);
-    if (!analysis.Unit || analysis.Unit1 == static_cast<UnitTypes>(-1) || analysis.Count <= 0) return true;
+    if (!analysis.Unit) return true;
+    if (analysis.Unit1 == static_cast<UnitTypes>(-1)) return true;
+    if (analysis.Count <= 0) return true;
 
     const auto& opposingUnit =
         Definitions::GetUnitDefinitions().At(unsigned(analysis.Unit1));
     if (opposingUnit->GetCombat() <= 0) return true;
 
-    const float count = static_cast<float>(analysis.Count);
     const float adjustedStrength =
         0.0f > (analysis.Unit->GetCombat(false) +
                 Context::Globals::GetParameters()->COMBAT_POWER_SCALING() * data->m_amount -
@@ -46,7 +47,7 @@ bool PlayerUnitStrengthEffect::Analyze(
             : analysis.Unit->GetCombat(false) +
                   Context::Globals::GetParameters()->COMBAT_POWER_SCALING() * data->m_amount -
                   opposingUnit->GetCombat();
-    const int currentBonus = static_cast<int>(adjustedStrength * count);
+    const int currentBonus = static_cast<int>(adjustedStrength * static_cast<float>(analysis.Count));
     const int cappedBonus = currentBonus < 11 ? currentBonus : 10;
     analysis.ExpectedBonusValue = analysis.ExpectedBonusValue >= cappedBonus
         ? analysis.ExpectedBonusValue

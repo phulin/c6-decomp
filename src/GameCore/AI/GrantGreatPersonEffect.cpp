@@ -20,12 +20,14 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * GrantGreatPersonEffect::Initial
     const GameEffects::ArgumentProcessor processor(arguments, {});
     const auto type = processor.GetDefinitionIndex(
         "GreatPersonClassType", Definitions::GetGreatPersonClassDefinitions(), UINT32_MAX);
-    if (type == UINT32_MAX) return nullptr;
-    data = new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-        6836, 0x33, 0) GrantGreatPersonData;
-    data->m_gpClass = GreatPersonClassTypes(int(type));
-    return data;
+    if (type != UINT32_MAX) {
+        data = new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+            6836, 0x33, 0) GrantGreatPersonData;
+        data->m_gpClass = GreatPersonClassTypes(int(type));
+        return data;
+    }
+    return nullptr;
 }
 
 // Linux XP2 RVA 0x20d50a0

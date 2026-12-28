@@ -15,8 +15,8 @@ namespace GameCore::AI {
 GameEffectAnalysis::AnalysisData* AdjustPlayerWarWearinessModEffect::InitializeData(const GameEffects::ArgumentList& arguments) const {
     WarWearinessData* data = nullptr;
     const GameEffects::ArgumentProcessor processor(arguments, {});
-    const bool enemy = processor.GetBooleanValue("Enemy", false);
     const bool domestic = processor.GetBooleanValue("Domestic", false);
+    const bool enemy = processor.GetBooleanValue("Enemy", false);
     const bool overall = processor.GetBooleanValue("Overall", false);
     const int amount = processor.GetNumericValue("Amount", 0).AsInt();
     const bool applies = overall || enemy || domestic;

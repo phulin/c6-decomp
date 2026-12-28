@@ -37,9 +37,8 @@ GameEffectAnalysis::AnalysisData* AdjustUnitProductionEffect::InitializeData(
         data->m_multiplier = float(amount) * 0.01f;
         data->m_unit = UnitTypes(int(type));
 
-        const auto& unit = Definitions::GetUnitDefinitions().At(type);
-        if (unit->GetPrereqTechReference()) {
-            data->m_requiredTech = TechTypes(unit->GetPrereqTechReference()->GetCollectionIndex());
+        if (Definitions::GetUnitDefinitions().At(type)->GetPrereqTechReference()) {
+            data->m_requiredTech = TechTypes(Definitions::GetUnitDefinitions().At(type)->GetPrereqTechReference()->GetCollectionIndex());
         } else {
             data->m_requiredTech = TechTypes::NO_TECH;
         }
@@ -67,8 +66,8 @@ bool AdjustUnitProductionEffect::Analyze(
         (void)turnsToBuildWithout;
         const int turnsToBuildWith = city.GetBuildQueue().GetTurnsLeft(
             data->m_unit, GameCore::MilitaryFormationTypes(0), data->m_multiplier);
-        const int endTurn = analysis.TimeHorizon > analysis.StartTurn + turnsToBuildWith
-            ? analysis.StartTurn + turnsToBuildWith : analysis.TimeHorizon;
+        int endTurn = analysis.TimeHorizon;
+        if (analysis.StartTurn + turnsToBuildWith < analysis.TimeHorizon) endTurn = analysis.StartTurn + turnsToBuildWith;
 
         const auto& cityAi = city.GetCityBuildAI();
         const auto baseOdds = cityAi.OddsOfBuilding(data->m_unit, analysis.TimeHorizon);

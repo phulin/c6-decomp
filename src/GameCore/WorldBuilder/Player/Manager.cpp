@@ -96,16 +96,14 @@ namespace GameCore::WorldBuilder::Player {
 bool Manager::ClearPlayerStartingPosition(GameCore::PlayerTypes ePlayer) {
     auto startingPosition = GameCore::Configuration::Game::EditInstance().GetPlayerConfiguration(static_cast<unsigned int>(ePlayer)).GetStartingPosition();
     if (startingPosition.IsValid()) {
-        auto& instance = GameCore::WorldBuilder::Command::Manager::GetInstance();
-        return instance.Do<GameCore::WorldBuilder::Player::CommandSetStartPos, GameCore::PlotCoord const&, GameCore::Map::StartPosInfo>(startingPosition, GameCore::Map::StartPosInfo::None());
+        return GameCore::WorldBuilder::Command::Manager::GetInstance().Do<GameCore::WorldBuilder::Player::CommandSetStartPos, GameCore::PlotCoord const&, GameCore::Map::StartPosInfo>(startingPosition, GameCore::Map::StartPosInfo::None());
     }
     return false;
 }
 
 // Linux XP2 RVA 0x2d6e210
 bool Manager::ClearStartingPosition(const GameCore::PlotCoord & kLocation) {
-    auto& instance = GameCore::WorldBuilder::Command::Manager::GetInstance();
-    return instance.Do<GameCore::WorldBuilder::Player::CommandSetStartPos, GameCore::PlotCoord const&, GameCore::Map::StartPosInfo>(kLocation, GameCore::Map::StartPosInfo::None());
+    return GameCore::WorldBuilder::Command::Manager::GetInstance().Do<GameCore::WorldBuilder::Player::CommandSetStartPos, GameCore::PlotCoord const&, GameCore::Map::StartPosInfo>(kLocation, GameCore::Map::StartPosInfo::None());
 }
 
 // Linux XP2 RVA 0x2d6cc00
@@ -146,8 +144,7 @@ bool Manager::DoInitializePlayer(GameCore::PlayerTypes ePlayer) {
                 GameCore::Player::InitializationParameters initializationParameters;
                 initializationParameters.m_bAlive = true;
                 initializationParameters.m_ePlayer = ePlayer;
-                auto& value = GameCore::Player::Manager::Edit();
-                value.InitializePlayer(initializationParameters);
+                GameCore::Player::Manager::Edit().InitializePlayer(initializationParameters);
                 GameCore::Player::Manager::Edit().EditPlayer(ePlayer).EditEras().SetEra(static_cast<GameCore::EraTypes>(0));
                 return true;
             }
@@ -161,21 +158,18 @@ bool Manager::DoInitializePlayer(GameCore::PlayerTypes ePlayer) {
 // Linux XP2 RVA 0x2d6df20
 bool Manager::IsPlayerInitialized(GameCore::PlayerTypes ePlayer) const {
     const auto valid = GameCore::Player::Manager::GetInstance().IsValid(ePlayer);
-    auto& playerConfiguration = GameCore::Configuration::Game::GetInstance().GetPlayerConfiguration(static_cast<unsigned int>(ePlayer));
-    if (!valid || static_cast<unsigned int>(playerConfiguration.GetCivilizationTypeID()) + 1 <= 1 || (playerConfiguration.GetCivilizationLevelTypeID() == static_cast<GameCore::CivilizationLevelTypes>(624367792) && static_cast<unsigned int>(playerConfiguration.GetLeaderTypeID()) + 1 <= 1)) return false;
+    if (!valid || static_cast<unsigned int>(GameCore::Configuration::Game::GetInstance().GetPlayerConfiguration(static_cast<unsigned int>(ePlayer)).GetCivilizationTypeID()) + 1 <= 1 || (GameCore::Configuration::Game::GetInstance().GetPlayerConfiguration(static_cast<unsigned int>(ePlayer)).GetCivilizationLevelTypeID() == static_cast<GameCore::CivilizationLevelTypes>(624367792) && static_cast<unsigned int>(GameCore::Configuration::Game::GetInstance().GetPlayerConfiguration(static_cast<unsigned int>(ePlayer)).GetLeaderTypeID()) + 1 <= 1)) return false;
     return true;
 }
 
 // Linux XP2 RVA 0x2d6e110
 bool Manager::SetCivilizationStartingPosition(GameCore::CivilizationTypes eCiv, const GameCore::PlotCoord & kLocation) {
-    auto& instance = GameCore::WorldBuilder::Command::Manager::GetInstance();
-    return instance.Do<GameCore::WorldBuilder::Player::CommandSetStartPos, GameCore::PlotCoord const&, GameCore::Map::StartPosInfo>(kLocation, GameCore::Map::StartPosInfo(eCiv));
+    return GameCore::WorldBuilder::Command::Manager::GetInstance().Do<GameCore::WorldBuilder::Player::CommandSetStartPos, GameCore::PlotCoord const&, GameCore::Map::StartPosInfo>(kLocation, GameCore::Map::StartPosInfo(eCiv));
 }
 
 // Linux XP2 RVA 0x2d6e0d0
 bool Manager::SetLeaderStartingPosition(GameCore::LeaderTypes eLeader, const GameCore::PlotCoord & kLocation) {
-    auto& instance = GameCore::WorldBuilder::Command::Manager::GetInstance();
-    return instance.Do<GameCore::WorldBuilder::Player::CommandSetStartPos, GameCore::PlotCoord const&, GameCore::Map::StartPosInfo>(kLocation, GameCore::Map::StartPosInfo(eLeader));
+    return GameCore::WorldBuilder::Command::Manager::GetInstance().Do<GameCore::WorldBuilder::Player::CommandSetStartPos, GameCore::PlotCoord const&, GameCore::Map::StartPosInfo>(kLocation, GameCore::Map::StartPosInfo(eLeader));
 }
 
 // Linux XP2 RVA 0x2d6df80
@@ -198,28 +192,26 @@ bool Manager::SetPlayerStartingPosition(GameCore::PlayerTypes ePlayer, const Gam
 
 // Linux XP2 RVA 0x2d6e150
 bool Manager::SetRandomMajorStartingPosition(const GameCore::PlotCoord & kLocation) {
-    auto& instance = GameCore::WorldBuilder::Command::Manager::GetInstance();
-    return instance.Do<GameCore::WorldBuilder::Player::CommandSetStartPos, GameCore::PlotCoord const&, GameCore::Map::StartPosInfo>(kLocation, GameCore::Map::StartPosInfo::RandomMajor());
+    return GameCore::WorldBuilder::Command::Manager::GetInstance().Do<GameCore::WorldBuilder::Player::CommandSetStartPos, GameCore::PlotCoord const&, GameCore::Map::StartPosInfo>(kLocation, GameCore::Map::StartPosInfo::RandomMajor());
 }
 
 // Linux XP2 RVA 0x2d6e180
 bool Manager::SetRandomMinorStartingPosition(const GameCore::PlotCoord & kLocation) {
-    auto& instance = GameCore::WorldBuilder::Command::Manager::GetInstance();
-    return instance.Do<GameCore::WorldBuilder::Player::CommandSetStartPos, GameCore::PlotCoord const&, GameCore::Map::StartPosInfo>(kLocation, GameCore::Map::StartPosInfo::RandomMinor());
+    return GameCore::WorldBuilder::Command::Manager::GetInstance().Do<GameCore::WorldBuilder::Player::CommandSetStartPos, GameCore::PlotCoord const&, GameCore::Map::StartPosInfo>(kLocation, GameCore::Map::StartPosInfo::RandomMinor());
 }
 
 // Linux XP2 RVA 0x2d6ddc0
 void Manager::UninitializePlayer(GameCore::PlayerTypes ePlayer) {
-    if (GameCore::Player::Manager::GetInstance().IsValidRange(ePlayer)) {
+    auto&& r_ = GameCore::Player::Manager::GetInstance();
+    if (r_.IsValidRange(ePlayer)) {
         GameCore::WorldBuilder::Manager::GetInstance().GetCommandManager().StartBlock();
         GameCore::WorldBuilder::Manager::GetInstance().GetUnitManager().RemoveAll(ePlayer);
         GameCore::WorldBuilder::Manager::GetInstance().GetCityManager().RemoveAll(ePlayer);
         auto* commandUninitialize = new (Platform::GetMemBlockType(), "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/WorldBuilder_Player_Manager.cpp", 924, 51, 0) GameCore::WorldBuilder::Player::CommandUninitialize(ePlayer);
-        GameCore::Player::Manager::GetInstance().UninitializePlayer(ePlayer);
+        r_.UninitializePlayer(ePlayer);
         GameCore::Configuration::Game::EditInstance().EditPlayerConfiguration(static_cast<unsigned int>(ePlayer)).UnInitialize();
         commandUninitialize->Close();
-        auto& instance = GameCore::WorldBuilder::Command::Manager::GetInstance();
-        instance.Add(commandUninitialize);
+        GameCore::WorldBuilder::Command::Manager::GetInstance().Add(commandUninitialize);
         OnPlayerRemoved(ePlayer);
         GameCore::Reporting::ConfigurationEvent::Send(GameCore::Reporting::ConfigurationEvent::Type(0x2fa6252b, 0x45cc4a59), ePlayer, GameCore::Context::Globals::EditContext()->EditConfiguration().EditRootValues());
         GameCore::WorldBuilder::Manager::GetInstance().GetCommandManager().EndBlock();

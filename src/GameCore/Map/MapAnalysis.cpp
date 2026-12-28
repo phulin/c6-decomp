@@ -141,7 +141,8 @@ static bool CircumCircleRanged(const GameCore::PlotCoord& inputA,
                                const GameCore::PlotCoord& inputC,
                                GameCore::Map::FloatCoord& out,
                                GameCore::FixedPoint& radius) {
-    int minX = inputA.x <= inputB.x ? inputA.x : inputB.x;
+    int minX = inputB.x;
+    if (inputA.x <= inputB.x) minX = inputA.x;
     if (minX > inputC.x) minX = inputC.x;
     int minY = inputA.y <= inputB.y ? inputA.y : inputB.y;
     if (minY > inputC.y) minY = inputC.y;

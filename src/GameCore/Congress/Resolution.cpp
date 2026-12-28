@@ -1,3 +1,4 @@
+#include "GameCore/Congress/ResolutionTargets.inl"
 #include "GameCore/Congress/Resolution.hpp"
 #include "AutoVariableString.hpp"
 #include "Data/TypedVariantKeyedContainer.inl"
@@ -141,7 +142,7 @@ void Resolution::Reset(bool forBidding) {
 
 // Linux XP2 RVA 0x2c56cf0
 int Resolution::GetPlayerVotes(PlayerTypes voter) const {
-    return static_cast<uint>(voter) < 64 ? iPlayerVotes[static_cast<int>(voter)] : 0;
+    return static_cast<uint>(voter) <= 63 ? iPlayerVotes[static_cast<int>(voter)] : 0;
 }
 
 // Linux XP2 RVA 0x2c56d10
@@ -181,20 +182,6 @@ bool Resolution::IsVotingAllowed() const {
 void Resolution::GetResolutionTargetsForUI(PlayerTypes player, TargetVector<String::Basic>& output) const {
     if (static_cast<uint>(player) < 64 && m_target)
         m_target->GetPossibleResolutionTargetStringsForUI(player, output);
-}
-
-template<class T>
-void Resolution::GetResolutionTargets(PlayerTypes player, PossibleResolutionVector<T>& output) const {
-    if (static_cast<uint>(player) >= 64 || !m_target) return;
-    C6If(std::is_same<T, String::Basic>(),
-        [&](auto id) { m_target->GetPossibleResolutionTargetStrings(player, id(output)); },
-        [&](auto id) { id(output) = m_target->GetPossibleResolutionTargetsFor(player, T{}); });
-}
-
-template<class T>
-void Resolution::SubmitTargetAndOption(PlayerTypes player, const T& target, int option) {
-    if (static_cast<uint>(player) < 64) iSelectedOption[static_cast<int>(player)] = option;
-    if (m_target) m_target->SubmitTarget(player, target);
 }
 
 // Linux XP2 RVA 0x204bb00

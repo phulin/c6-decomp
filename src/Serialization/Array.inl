@@ -63,9 +63,11 @@ IStream& operator>>(IStream& in, GameCore::IndexList<T, C, F, void>& list) {
 template<class T, class Default, class Collection>
 bool ReadIndexHashArrayVersioned(IStream& in, T* values, const Collection& definitions,
                                  int version, int&& required, Default&& fallback) {
-    if (version >= required) return ReadIndexHashArray(in, values, definitions);
-    for (const auto& row : definitions) values[row->GetCollectionIndex()] = fallback;
-    return true;
+    if (version < required) {
+        for (const auto& row : definitions) values[row->GetCollectionIndex()] = fallback;
+        return true;
+    }
+    return ReadIndexHashArray(in, values, definitions);
 }
 
 // Linux XP2 template Serialization.ReadArrayVersioned
@@ -79,11 +81,11 @@ int ReadArrayVersioned(IStream& in, T* values, std::size_t capacity,
     } else {
         in >> count;
         for (uint i = 0; i < count; ++i) {
-            if (i < capacity) {
-                in >> values[i];
-            } else {
+            if (i >= capacity) {
                 T discarded;
                 in >> discarded;
+            } else {
+                in >> values[i];
             }
         }
     }

@@ -29,9 +29,8 @@ bool AdjustCityRangeStrikeEffect::Analyze(
     if (!analysis.City) return true;
 
     if (analysis.City->GetDistrict().GetAttackStrength(false).AsInt() > 0) {
-        const int multiplier = data->m_multiplier;
         analysis.ExpectedBonusValue +=
-            analysis.City->GetDistrict().GetAttackStrength(false).AsInt() * multiplier / 100;
+            analysis.City->GetDistrict().GetAttackStrength(false).AsInt() * data->m_multiplier / 100;
     }
     return true;
 }

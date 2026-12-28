@@ -29,9 +29,8 @@ void TradingPostChangedDispatcher::OnSignal(const GameCore::City::Instance& city
     if (!constructed || player == city.GetOwner() || city.IsCityState()) return;
 
     {
-        const auto& cities = Context::Globals::GetPlayer(city.GetOwner()).GetCities();
-        auto other = cities.begin();
-        const auto end = cities.end();
+        auto other = Context::Globals::GetPlayer(city.GetOwner()).GetCities().begin();
+        const auto end = Context::Globals::GetPlayer(city.GetOwner()).GetCities().end();
         for (; other != end; ++other) {
             const auto& otherCity = *other;
             if (otherCity.GetComponentID() != city.GetComponentID() &&

@@ -603,7 +603,6 @@ void Manager::EruptVolcanoNaturalWonders(GameCore::FeatureTypes eFeature,
     const auto & iPlots = GetNaturalWonderVolcanoLocation(eFeature);
     const int gameTurn = GameCore::Game::GetInstance().GetCurrentGameTurn();
     const int iSize = static_cast<int>(iPlots.size());
-    const GameCore::Map::Instance & kMap = GameCore::Map::GetInstance();
     GameCore::Game::PlayerRandomDamageArray allDamageDealt;
     auto & kRandEvts = GameCore::Game::RandomEvents::Edit();
     const auto & pRandomEvents = GameCore::Definitions::GetRandomEventDefinitions();
@@ -611,7 +610,7 @@ void Manager::EruptVolcanoNaturalWonders(GameCore::FeatureTypes eFeature,
     if (pEvent) {
         MarkEruptedNaturalWonder(eFeature, pEvent->GetSeverity(), gameTurn);
         for (int iI = 0; iI < iSize; ++iI) {
-            const GameCore::PlotCoord kLocation = kMap.GetPlotXY(iPlots[iI]);
+            const GameCore::PlotCoord kLocation = GameCore::Map::GetInstance().GetPlotXY(iPlots[iI]);
             if (kLocation.IsValid()) {
                 const auto & pEventDamages = pEvent->GetDamageCollection();
                 for (const auto * kDamage : pEventDamages) {
@@ -651,7 +650,7 @@ void Manager::EruptVolcanoNaturalWonders(GameCore::FeatureTypes eFeature,
         const auto & currentEvents = GameCore::Definitions::GetRandomEventDefinitions();
         const auto * pCurrentEvent = currentEvents.Find(static_cast<uint>(eEvent));
         const int iStartPlot = iPlots[0];
-        const GameCore::PlotCoord kLocation = kMap.GetPlotXY(iStartPlot);
+        const GameCore::PlotCoord kLocation = GameCore::Map::GetInstance().GetPlotXY(iStartPlot);
         // A natural wonder with plots requires a registered eruption event.
         if (kLocation.IsValid())
             GameCore::Reporting::Event::Send(
@@ -1357,8 +1356,7 @@ void Manager::OnFeatureChanged(const eastl::vector<int, eastl::allocator> & aPlo
                                GameCore::FeatureTypes eNewFeature,
                                GameCore::FeatureTypes) {
     if (eNewFeature == static_cast<GameCore::FeatureTypes>(-1)) return;
-    const auto & features = GameCore::Definitions::GetFeatureDefinitions();
-    const auto * pkFeatureDef = features.Find(static_cast<uint>(eNewFeature));
+    const auto * pkFeatureDef = GameCore::Definitions::GetFeatureDefinitions().Find(static_cast<uint>(eNewFeature));
     if (!pkFeatureDef) return;
     const auto * pDefinitionXP2 = GameCore::Definitions::GetFeature_XP2Definitions().Find(pkFeatureDef->GetTypeHash());
     if (!pDefinitionXP2 || !pDefinitionXP2->IsVolcano()) return;

@@ -22,13 +22,15 @@ GameEffectAnalysis::AnalysisData* AdjustGovernmentSlotsAllPlayersEffect::Initial
     const GameEffects::ArgumentProcessor processor(arguments, {});
     const auto slot = processor.GetDefinitionIndex("GovernmentSlotType", Definitions::GetGovernmentSlotDefinitions(),
                                                    UINT32_MAX);
-    if (slot == UINT32_MAX) return nullptr;
-    data = new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-        3012, 0x33, 0) GovernmentData;
-    data->m_slotType = GovernmentSlotTypes(slot);
-    data->m_amount = processor.GetNumericValue("Amount", 0).AsInt();
-    return data;
+    if (slot != UINT32_MAX) {
+        data = new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+            3012, 0x33, 0) GovernmentData;
+        data->m_slotType = GovernmentSlotTypes(slot);
+        data->m_amount = processor.GetNumericValue("Amount", 0).AsInt();
+        return data;
+    }
+    return nullptr;
 }
 
 // Linux XP2 RVA 0x20c67c0
@@ -40,8 +42,8 @@ bool AdjustGovernmentSlotsAllPlayersEffect::Analyze(
 
     if (!analysis.Player || analysis.Government == GovernmentTypes(-1)) return true;
 
-    const GovernmentTypes ourGovt = analysis.Player->GetCulture().GetCurrentGovernment();
     const Player::Culture& playerCulture = analysis.Player->GetCulture();
+    const GovernmentTypes ourGovt = analysis.Player->GetCulture().GetCurrentGovernment();
     FixedPoint bestValue(0);
 
     if (data->m_amount < 0 && analysis.Opponent == analysis.Player->GetID() &&

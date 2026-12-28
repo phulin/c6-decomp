@@ -41,9 +41,9 @@ void ScopedInstance<Derived, InstanceType>::Push(lua_State* L, InstanceType* obj
     if (object) {
         lua_getglobal(L, Derived::GetTypeName());
         if (lua_isnil(L, -1)) {
-            lua_pop(L, 1);
             lua_createtable(L, 0, 0);
             lua_pushstring(L, "__instances");
+            lua_pop(L, 1);
             lua_createtable(L, 0, 0);
             lua_createtable(L, 0, 0);
             lua_pushstring(L, "__mode");

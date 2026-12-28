@@ -31,7 +31,8 @@ void EmergencyEndedMomentDispatcher::OnSignal(
         int iStartingTurn) {
     if (!Context::Globals::GetGame()) return;
 
-    const auto* emergency = Emergency::Manager::Get().GetEmergency(
+    auto&& v_ = Emergency::Manager::Get();
+    const auto* emergency = v_.GetEmergency(
         eTarget, eEmergency, iStartingTurn);
     if (!emergency) return;
 

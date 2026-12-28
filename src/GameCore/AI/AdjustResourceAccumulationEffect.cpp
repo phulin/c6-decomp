@@ -42,10 +42,9 @@ bool AdjustResourceAccumulationEffect::Analyze(
     if (data->eResource != static_cast<ResourceTypes>(-1)) {
         const int iBonus = playerResources.GetResourceAmount(
             data->eResource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true) * data->m_amount;
-        const auto value = ValueManager::GainResourceValue(
+        analysis.ExpectedBonusValue += ValueManager::GainResourceValue(
             *analysis.Player, data->eResource, iBonus, FixedPoint(analysis.DiscountRate),
-            analysis.StartTurn, analysis.TimeHorizon);
-        analysis.ExpectedBonusValue += value.AsInt();
+            analysis.StartTurn, analysis.TimeHorizon).AsInt();
     } else {
         for (auto* const pkResourceInfo : Definitions::GetResourceDefinitions()) {
             if (!pkResourceInfo) continue;
@@ -57,10 +56,9 @@ bool AdjustResourceAccumulationEffect::Analyze(
             const int iBonus = playerResources.GetResourceAmount(
                 static_cast<ResourceTypes>(pkResourceInfo->GetCollectionIndex()),
                 ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true) * data->m_amount;
-            const auto value = ValueManager::GainResourceValue(
+            analysis.ExpectedBonusValue += ValueManager::GainResourceValue(
                 *analysis.Player, static_cast<ResourceTypes>(pkResourceInfo->GetCollectionIndex()),
-                iBonus, FixedPoint(analysis.DiscountRate), analysis.StartTurn, analysis.TimeHorizon);
-            analysis.ExpectedBonusValue += value.AsInt();
+                iBonus, FixedPoint(analysis.DiscountRate), analysis.StartTurn, analysis.TimeHorizon).AsInt();
         }
     }
     return true;

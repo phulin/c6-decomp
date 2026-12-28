@@ -984,7 +984,8 @@ void Diplomacy::SetHasOpenBordersFrom(PlayerTypes player, bool value) {
 
 // Linux XP2 RVA 0x2aa7240
 bool Diplomacy::HasBeenDenouncedBy(PlayerTypes ePlayer) const {
-    return Manager::GetInstance().GetPlayer(ePlayer).GetDiplomacy().HasDenounced(GetPlayer().GetID());
+    auto&& v_ = Manager::GetInstance();
+    return v_.GetPlayer(ePlayer).GetDiplomacy().HasDenounced(GetPlayer().GetID());
 }
 
 // Linux XP2 RVA 0x2aa9390
@@ -1004,7 +1005,7 @@ bool Diplomacy::IsDealItemValid(const GameCore::Diplomacy::Deal::Item::Instance&
                 !recipient.GetTechs().HasTech(eTech) && !m_pPlayer->GetTechs().HasTech(eTech)) {
                 if (recipient.GetTechs().CanResearch(eTech) ||
                     m_pPlayer->GetTechs().CanResearch(eTech)) {
-                    for (auto* const player : Context::Globals::GetPlayerManager().GetAliveMajors()) {
+                    for (auto* const player : Context::Globals::GetPlayerManager().EditAliveMajors()) {
                         if (GetResearchAgreementTech(player->GetID()) == eTech) return false;
                     }
                     return true;
@@ -1293,7 +1294,8 @@ void Diplomacy::IndividualMakePeaceWith(PlayerTypes eRecipient, bool isTeamPeace
     if (CanMakePeaceWith(eRecipient, bIgnoreTurnLimit, nullptr) == false) return;
 
     Instance& recipient = Context::Globals::GetPlayer(eRecipient);
-    Game::DiplomaticRelations::Edit().SetAtWar(
+    auto&& v_ = Game::DiplomaticRelations::Edit();
+    v_.SetAtWar(
         GetPlayer().GetID(), eRecipient, static_cast<WarTypes>(-1));
 
     if (recipient.GetInfluence().CanReceiveInfluence()) {
@@ -1885,7 +1887,7 @@ void Diplomacy::DoWarWearinessDecay() {
     const auto& others = Manager::GetInstance().GetAliveMajors();
     const auto end = others.end();
     for (auto it = others.begin(); end != it; ++it) {
-        if (!HasMet((*it)->GetID()) || 0 >= GetWarWearinessFrom((*it)->GetID())) continue;
+        if (!HasMet((*it)->GetID()) || GetWarWearinessFrom((*it)->GetID()) <= 0) continue;
         const bool war = IsAtWarWith((*it)->GetID());
         const auto id = (*it)->GetID();
         const auto* parameters = Context::Globals::GetParameters();
@@ -3050,7 +3052,7 @@ void Diplomacy::OnCityOccupied(PlayerTypes oldOwner, const City::Instance* city)
                                                           false);
 
     if (GetPlayer().GetID() != oldOwner) {
-        if (oldGrievances > 0) {
+        if (0 < oldGrievances) {
             warmongerChange = warmongerChange *
                               Context::Globals::GetParameters()
                                   ->SHARE_WAR_GRIEVANCES_DEFENSIVE_PERCENT() /
@@ -3082,7 +3084,7 @@ void Diplomacy::OnCityOccupied(PlayerTypes oldOwner, const City::Instance* city)
 
 // Linux XP2 RVA 0x2aa22c0
 void Diplomacy::OnLastCityOccupied(PlayerTypes oldOwner, const City::Instance* city) {
-    if (city->GetOwner() == GetPlayer().GetID())
+    if (GetPlayer().GetID() == city->GetOwner())
         m_iTurnLastCityCaptured = Context::Globals::GetGame()->GetCurrentGameTurn();
     if (GetPlayer().IsMajor()) {
         if (!HasMet(city->GetOwner())) return;
@@ -3091,7 +3093,7 @@ void Diplomacy::OnLastCityOccupied(PlayerTypes oldOwner, const City::Instance* c
             !Context::Globals::GetPlayer(oldOwner).IsFreeCities()) {
             const int grievances =
                 Context::Globals::GetParameters()->GRIEVANCES_ALL_PLAYERS_CITY_STATE_CONQUEST();
-            if (grievances > 0) {
+            if (grievances != 0) {
                 if (HasMet(oldOwner)) {
                     ApplyGrievancesFromPlayer(city->GetOwner(), grievances,
                                               "LOC_DIPLO_GRIEVANCE_LOG_CITY_STATE_CONQUERED",
@@ -3156,7 +3158,7 @@ void Diplomacy::OnCityRazed(PlayerTypes oldOwner, City::Instance* city) {
                               .GetDiplomacy()
                               .ComputeCityWarmongerPoints(city, oldOwner, WarTypes::NO_WAR, true);
     if (GetPlayer().GetID() != oldOwner && Context::Globals::GetPlayer(oldOwner).IsAlive()) {
-        if (oldGrievances > 0) {
+        if (0 < oldGrievances) {
             warmongerChange = warmongerChange *
                               Context::Globals::GetParameters()
                                   ->SHARE_WAR_GRIEVANCES_DEFENSIVE_PERCENT() /
@@ -4247,7 +4249,7 @@ bool Diplomacy::CanDeclareWarOn(GameCore::PlayerTypes eRecipient, GameCore::WarT
     }
     if (!Manager::GetInstance().GetPlayer(eRecipient).IsMajor() &&
         static_cast<int>(AI::INDEX_DIPLOACTION_DECLARE_WAR_MINOR_CIV) < 0) return false;
-    if (GetBannedDiploActions(action)) return false;
+    if (GetBannedDiploActions(action) == true) return false;
     if (GetBannedDiploActionsSpecificCivilizations(
             action, Manager::GetInstance().GetPlayer(eRecipient).GetCivilizationType())) return false;
 

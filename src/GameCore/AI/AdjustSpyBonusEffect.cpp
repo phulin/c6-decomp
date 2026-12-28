@@ -40,20 +40,21 @@ bool AdjustSpyBonusEffect::Analyze(
     AiMapChanges&) const {
     const auto* data = static_cast<const SpyBonusData*>(baseData);
     if (!data) return false;
-    if (!analysis.Player) return true;
+    if (analysis.Player) {
+        const auto* spyID = Definitions::GetUnitDefinitions().Find(
+            Utilities::MakeHash("UNIT_SPY"));
+        if (!spyID) return false;
 
-    const auto* spyID = Definitions::GetUnitDefinitions().Find(
-        Utilities::MakeHash("UNIT_SPY"));
-    if (!spyID) return false;
-
-    const int numSpies = analysis.Player->GetUnits().GetNumUnitsOfType(
-        static_cast<UnitTypes>(spyID->GetCollectionIndex()));
-    analysis.ExpectedBonusValue += ValueManager::DiscountFixedAmount(
-        ValueManager::NormalizePseudoYields(
-            FixedPoint{float(numSpies * data->m_Amount) * 0.05f},
-            GameCore::PSEUDOYIELD_UNIT_SPY, analysis.Player,
-            static_cast<GameCore::PlayerTypes>(-1)),
-        FixedPoint{analysis.DiscountRate}, analysis.StartTurn).AsInt();
+        const int numSpies = analysis.Player->GetUnits().GetNumUnitsOfType(
+            static_cast<UnitTypes>(spyID->GetCollectionIndex()));
+        analysis.ExpectedBonusValue += ValueManager::DiscountFixedAmount(
+            ValueManager::NormalizePseudoYields(
+                FixedPoint{float(numSpies * data->m_Amount) * 0.05f},
+                GameCore::PSEUDOYIELD_UNIT_SPY, analysis.Player,
+                static_cast<GameCore::PlayerTypes>(-1)),
+            FixedPoint{analysis.DiscountRate}, analysis.StartTurn).AsInt();
+        return true;
+    }
     return true;
 }
 

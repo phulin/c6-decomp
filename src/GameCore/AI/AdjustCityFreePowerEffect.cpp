@@ -25,11 +25,13 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustCityFreePowerEffect::Init
 // Linux XP2 RVA 0x20c0d40
 bool AdjustCityFreePowerEffect::Analyze(GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
     if (!baseData || !analysis.Player) return false;
-    if (!analysis.City) return true;
-    const auto value = ValueManager::PowerValue(*analysis.Player, *analysis.City,
-        static_cast<const FreePowerData*>(baseData)->m_amount, FixedPoint{analysis.DiscountRate},
-        analysis.StartTurn, analysis.TimeHorizon);
-    analysis.ExpectedBonusValue += unsigned(value.AsInt());
+    if (analysis.City) {
+        const auto value = ValueManager::PowerValue(*analysis.Player, *analysis.City,
+            static_cast<const FreePowerData*>(baseData)->m_amount, FixedPoint{analysis.DiscountRate},
+            analysis.StartTurn, analysis.TimeHorizon);
+        analysis.ExpectedBonusValue += unsigned(value.AsInt());
+        return true;
+    }
     return true;
 }
 

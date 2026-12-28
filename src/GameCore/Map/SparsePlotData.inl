@@ -81,8 +81,8 @@ template<class T>
 const T& SparsePlotData<T>::operator[](int index) const {
     if (m_mapPlotToIndex.size() == 0) return m_emptyData;
     if (index < 0 || index >= int(m_mapPlotToIndex.size())) return m_emptyData;
-    if (m_mapPlotToIndex[index] == -1) return m_emptyData;
-    return m_plotData[m_mapPlotToIndex[index]];
+    if (m_mapPlotToIndex[index] != -1) return m_plotData[m_mapPlotToIndex[index]];
+    return m_emptyData;
 }
 
 // Linux XP2 template SparsePlotData.Serialize

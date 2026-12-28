@@ -74,7 +74,7 @@ void CustomList_Core<T, Allocator, Tail>::clear() { UnLink(m_uiFirst, NoListNode
 template<class T, class Allocator, class Tail>
 void CustomList_Core<T, Allocator, Tail>::UnLink(unsigned uiStart, unsigned uiEnd) {
     if (uiStart == NoListNode) return;
-    if (m_uiFirst == uiStart) m_uiFirst = uiEnd;
+    if (uiStart == m_uiFirst) m_uiFirst = uiEnd;
     const unsigned before = this->get_allocator()[uiStart].LIST_GetPrev();
     unsigned current;
     if (uiEnd == NoListNode) {

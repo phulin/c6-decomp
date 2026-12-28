@@ -20,16 +20,18 @@ GameEffectAnalysis::AnalysisData* AdjustBuildingYieldEffect::InitializeData(cons
     const GameEffects::ArgumentProcessor processor(arguments, {});
     const auto building = processor.GetDefinitionIndex("BuildingType", Definitions::GetBuildingDefinitions(), UINT32_MAX);
     const auto yield = processor.GetDefinitionIndex("YieldType", Definitions::GetYieldDefinitions(), UINT32_MAX);
-    if (building == UINT32_MAX || yield == UINT32_MAX) return nullptr;
-    const int amount = processor.GetNumericValue("Amount", 0).AsInt();
-    if (!amount) return nullptr;
-    auto* data = new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-        688, 0x33, 0) BuildingYieldData;
-    data->m_amount = amount;
-    data->m_building = static_cast<BuildingTypes>(building);
-    data->m_yield = static_cast<YieldTypes>(yield);
-    return data;
+    if (building != UINT32_MAX && yield != UINT32_MAX) {
+        const int amount = processor.GetNumericValue("Amount", 0).AsInt();
+        if (!amount) return nullptr;
+        auto* data = new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+            688, 0x33, 0) BuildingYieldData;
+        data->m_amount = amount;
+        data->m_building = static_cast<BuildingTypes>(building);
+        data->m_yield = static_cast<YieldTypes>(yield);
+        return data;
+    }
+    return nullptr;
 }
 
 // Linux XP2 RVA 0x20be900

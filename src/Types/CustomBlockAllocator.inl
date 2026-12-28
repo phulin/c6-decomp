@@ -64,8 +64,8 @@ template<class T, int Bytes, class Hook, int Align>
 void CustomBlockAllocator<T, Bytes, Hook, Align>::AllocateNewBlock() {
     auto* block = static_cast<Node*>(m_kMemHook.LocalAlloc(Bytes, Align));
     ++m_nCapacityInBlocks;
-    block->pNextNode = m_pHead;
     m_pHead = block;
+    block->pNextNode = m_pHead;
     constexpr auto count = (Bytes - sizeof(Node*)) / sizeof(T);
     for (auto i = count; i-- > 0;) {
         T* slot = &m_pHead->at(i);

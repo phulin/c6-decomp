@@ -34,9 +34,8 @@ bool AdjustDistrictYieldModifierEffect::Analyze(GameModifierAnalysis& analysis, 
     const auto* data = static_cast<const YieldModifierData*>(baseData);
     if (!data) return false;
     if (!analysis.DistrictInstance) return true;
-    const float scale = float(data->m_multiplier) * 0.01f;
     const int current = analysis.DistrictInstance->GetYield(data->m_yield);
-    const auto stream = ValueManager::NormalizeYields(FixedPoint{float(current) * scale}, data->m_yield, nullptr);
+    const auto stream = ValueManager::NormalizeYields(FixedPoint{float(current) * (float(data->m_multiplier) * 0.01f)}, data->m_yield, nullptr);
     const auto value =
         ValueManager::DiscountIncomeStream(stream, FixedPoint{analysis.DiscountRate}, analysis.TimeHorizon) -
         ValueManager::DiscountIncomeStream(stream, FixedPoint{analysis.DiscountRate}, analysis.StartTurn);

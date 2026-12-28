@@ -212,8 +212,7 @@ uint64 Graph::GetPlotRouteConnectivity(PlotCoord kPlot) const {
 
                 if (!bNextAdjacent) {
                     const Map::Route::Portal::Instance * pkFromPortal = kRouteManager.GetPortalAtPlot(kPlot);
-                    const Map::Route::Portal::Instance * pkToPortal = kRouteManager.GetPortalAtPlot(kNextCoord);
-                    if (pkFromPortal && pkToPortal) {
+                    if (pkFromPortal && kRouteManager.GetPortalAtPlot(kNextCoord)) {
                         const Map::Area::Instance * pkArea = kRouteManager.GetSharedArea(kPlot, kNextCoord);
                         if (pkArea) {
                             const int srcplot = kRouteManager.GetSourcePlotInArea(pkArea, pkFromPortal->GetSourcePlots());

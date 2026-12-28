@@ -31,7 +31,8 @@ bool AdjustUnitChargesEffect::Analyze(
     GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
     if (!baseData) return false;
 
-    if (!analysis.Unit || !analysis.Player) return true;
+    if (!analysis.Unit) return true;
+    if (!analysis.Player) return true;
     if (analysis.Unit->GetBuildCharges() <= 0) return true;
 
     const auto* data = static_cast<const ChargeData*>(baseData);

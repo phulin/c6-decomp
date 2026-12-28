@@ -88,7 +88,8 @@ void RegionCell::Log(Interfaces::ILogFile1* log) {
     }
     char* region = "";
     if (m_isRegion) region = "REGION";
-    const char* choke = m_isChokePoint ? "CHOKE" : "";
+    char* choke = "";
+    if (m_isChokePoint) choke = "CHOKE";
     log->Message(", %3.2f:%3.2f, %3.2f, %s, %s, %s, %s", x.AsFloat(), y.AsFloat(), m_radius.AsFloat(), links.c_str(),
                  region, choke, chokePoints.c_str());
 }

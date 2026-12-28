@@ -124,7 +124,7 @@ void Manager::Initialize(GameCore::Game::IInstance* pkParent) {
 template<class MethodT0>
 void Manager::AllocateAndRegisterQuest(GameCore::QuestTypes q) {
     if (static_cast<int>(q) < 0) return;
-    if (static_cast<int>(m_vpQuestLogic.get().size()) < static_cast<int>(q)) return;
+    if (static_cast<int>(q) > static_cast<int>(m_vpQuestLogic.get().size())) return;
 
     m_vpQuestLogic[static_cast<int>(q)].reset(new (Platform::GetMemBlockType(),
         "../../../Civ6/Src/GameCore/Shared/Base/Quests_Manager.h",

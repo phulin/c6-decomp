@@ -49,7 +49,8 @@ bool DistrictMatchesRequirement::MeetsRequirement(GameModifierAnalysis& analysis
         return analysis.DistrictInstance->GetType() == requirementData->m_district;
     }
     const auto district = analysis.District;
-    return district != static_cast<DistrictTypes>(-1) && district == requirementData->m_district;
+    if (district != static_cast<DistrictTypes>(-1)) return district == requirementData->m_district;
+    return false;
 }
 
 } // namespace GameCore::AI

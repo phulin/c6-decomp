@@ -45,7 +45,8 @@ bool AdjustBanCityProductionEffect::Analyze(GameModifierAnalysis & analysis, con
             }
 
             if (data->bannedProject != ProjectTypes(UINT32_MAX)) {
-                const auto & projectDef = Definitions::GetProjectDefinitions().At(static_cast<uint32_t>(data->bannedProject));
+                auto&& v_ = Definitions::GetProjectDefinitions();
+                const auto & projectDef = v_.At(static_cast<uint32_t>(data->bannedProject));
                 if (projectDef->GetPrereqDistrictReference()) {
                     const DistrictTypes neededDistrict = DistrictTypes(
                         projectDef->GetPrereqDistrictReference()->GetCollectionIndex());
@@ -57,9 +58,14 @@ bool AdjustBanCityProductionEffect::Analyze(GameModifierAnalysis & analysis, con
             }
 
             if (data->bannedDistrict != DistrictTypes(UINT32_MAX)) {
-                const bool banAllDistrictBuildings = data->banAllDistrictBuildings;
                 const bool hasDistrict = city.GetDistricts().HasDistrict(data->bannedDistrict, true, true);
-                if (banAllDistrictBuildings) {
+                if (!data->banAllDistrictBuildings) {
+                    if (hasDistrict) {
+                        ++netCities;
+                    } else {
+                        --netCities;
+                    }
+                } else {
                     if (hasDistrict) {
                         const auto & district = city.GetDistricts().GetDistrict(data->bannedDistrict, true);
                         ::Types::Vector<BuildingTypes, ::Types::LinearAlloc::Default<1, 0> > buildingList;
@@ -68,12 +74,6 @@ bool AdjustBanCityProductionEffect::Analyze(GameModifierAnalysis & analysis, con
                         netCities -= 3;
                     } else {
                         netCities -= 3;
-                    }
-                } else {
-                    if (hasDistrict) {
-                        ++netCities;
-                    } else {
-                        --netCities;
                     }
                 }
             }

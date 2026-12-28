@@ -35,7 +35,8 @@ bool AdjustDistrictFeaturesEffect::Analyze(
     GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
     const auto* data = static_cast<const DistrictFeatureData*>(baseData);
     if (!data) return false;
-    if (!analysis.City || !analysis.Player) return true;
+    if (!analysis.City) return true;
+    if (!analysis.Player) return true;
     const auto& cityAi = analysis.City->GetCityBuildAI();
     if (analysis.City->GetDistricts().GetDistrict(data->m_district, false)) return true;
     if (cityAi.GetBestLocationFor(data->m_district, false)) return true;

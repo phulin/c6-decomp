@@ -34,26 +34,27 @@ bool AdjustResourcePowerGovernorEffect::Analyze(
     AiMapChanges &) const {
     const auto * const data = static_cast<const ResourcePowerGovernorData *>(baseData);
     if (!data || !analysis.Player) return false;
-    if (!analysis.City) return true;
+    if (analysis.City) {
+        const City::Resources & cityResources = analysis.City->GetResources();
+        for (auto * const pkResourceConsumptionInfo :
+             Definitions::GetResource_ConsumptionDefinitions()) {
+            if (pkResourceConsumptionInfo == nullptr) continue;
+            if (pkResourceConsumptionInfo->GetPowerProvided() <= 0) continue;
+            const auto * const pkResourceInfo = Definitions::GetResourceDefinitions().Find(
+                pkResourceConsumptionInfo->GetResourceTypeHash());
+            if (pkResourceInfo == nullptr) continue;
+            if (cityResources.CountLocalResourceTypes(
+                    static_cast<ResourceTypes>(pkResourceInfo->GetCollectionIndex()), true) <= 0)
+                continue;
 
-    const City::Resources & cityResources = analysis.City->GetResources();
-    for (auto * const pkResourceConsumptionInfo :
-         Definitions::GetResource_ConsumptionDefinitions()) {
-        if (pkResourceConsumptionInfo == nullptr) continue;
-        if (pkResourceConsumptionInfo->GetPowerProvided() <= 0) continue;
-        const auto * const pkResourceInfo = Definitions::GetResourceDefinitions().Find(
-            pkResourceConsumptionInfo->GetResourceTypeHash());
-        if (pkResourceInfo == nullptr) continue;
-        if (cityResources.CountLocalResourceTypes(
-                static_cast<ResourceTypes>(pkResourceInfo->GetCollectionIndex()), true) <= 0)
-            continue;
-
-        const int iBonus = cityResources.CountLocalResourceTypes(
-            static_cast<ResourceTypes>(pkResourceInfo->GetCollectionIndex()), true) *
-            data->m_amount;
-        analysis.ExpectedBonusValue += ValueManager::PowerValue(
-            *analysis.Player, *analysis.City, iBonus, FixedPoint{analysis.DiscountRate},
-            analysis.StartTurn, analysis.TimeHorizon).AsInt();
+            const int iBonus = cityResources.CountLocalResourceTypes(
+                static_cast<ResourceTypes>(pkResourceInfo->GetCollectionIndex()), true) *
+                data->m_amount;
+            analysis.ExpectedBonusValue += ValueManager::PowerValue(
+                *analysis.Player, *analysis.City, iBonus, FixedPoint{analysis.DiscountRate},
+                analysis.StartTurn, analysis.TimeHorizon).AsInt();
+        }
+        return true;
     }
     return true;
 }

@@ -29,7 +29,7 @@ void YieldTypes_ReadArray(
     bool needsSize) {
     const int version = GetVersion();
     yields.Reset();
-    if (version > 0) {
+    if (version >= 1) {
         stream >> yields;
         return;
     }

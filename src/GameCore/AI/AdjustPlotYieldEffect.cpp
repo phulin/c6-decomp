@@ -35,19 +35,20 @@ bool AdjustPlotYieldEffect::Analyze(
     AiMapChanges&) const {
     const auto* data = static_cast<const AdjustYieldData*>(baseData);
     if (!data || !analysis.Plot) return false;
-    if (analysis.Plot->IsImpassable()) return true;
-
-    const auto normalBonus = ValueManager::DiscountIncomeStream(
-                                 FixedPoint{data->m_amount},
-                                 FixedPoint{analysis.DiscountRate},
-                                 analysis.TimeHorizon) -
-                             ValueManager::DiscountIncomeStream(
-                                 FixedPoint{data->m_amount},
-                                 FixedPoint{analysis.DiscountRate},
-                                 analysis.StartTurn);
-    const auto value = ValueManager::NormalizeYields(
-        normalBonus * FixedPoint{0.5f}, data->m_yield, nullptr);
-    analysis.ExpectedBonusValue += value.AsInt();
+    if (!analysis.Plot->IsImpassable()) {
+        const auto normalBonus = ValueManager::DiscountIncomeStream(
+                                     FixedPoint{data->m_amount},
+                                     FixedPoint{analysis.DiscountRate},
+                                     analysis.TimeHorizon) -
+                                 ValueManager::DiscountIncomeStream(
+                                     FixedPoint{data->m_amount},
+                                     FixedPoint{analysis.DiscountRate},
+                                     analysis.StartTurn);
+        const auto value = ValueManager::NormalizeYields(
+            normalBonus * FixedPoint{0.5f}, data->m_yield, nullptr);
+        analysis.ExpectedBonusValue += value.AsInt();
+        return true;
+    }
     return true;
 }
 

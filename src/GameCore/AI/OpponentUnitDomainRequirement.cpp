@@ -25,9 +25,11 @@ GameRequirementAnalysis::DataPtr OpponentUnitDomainRequirement::InitializeData(
 
 // Linux XP2 RVA 0x20eff50
 bool OpponentUnitDomainRequirement::MeetsRequirement(GameModifierAnalysis& analysis, DataPtr data, AiMapChanges&) const {
-    if (!data) return false;
-    const auto* row = Definitions::GetUnitDefinitions().At(unsigned(analysis.Unit1));
-    return row->GetDomainHash() == static_cast<const UnitDomainData*>(data)->m_domainHash;
+    if (data) {
+        const auto* row = Definitions::GetUnitDefinitions().At(unsigned(analysis.Unit1));
+        return row->GetDomainHash() == static_cast<const UnitDomainData*>(data)->m_domainHash;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x20eff90

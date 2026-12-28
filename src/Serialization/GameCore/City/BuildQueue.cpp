@@ -287,7 +287,7 @@ bool BuildQueue::Read(::Serialization::IStream & loadFrom,
         GameCore::UnitTypes unit;
         ::Serialization::operator>>(loadFrom, unit);
         kNode.SetUnitType(unit);
-        if (version >= 2) {
+        if (version > 1) {
             GameCore::MilitaryFormationTypes formation;
             ::Serialization::operator>>(loadFrom, formation);
             kNode.SetMilitaryFormationType(formation);

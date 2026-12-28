@@ -45,7 +45,8 @@ bool GrantUnitEffect::Analyze(
     const int valuedCost = ValueManager::Value(
         unit, FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon,
         *analysis.Player, *analysis.City).AsInt();
-    const int unitCost = cost < valuedCost ? valuedCost : cost;
+    int unitCost = cost;
+    if (cost < valuedCost) unitCost = valuedCost;
     const int bonus = static_cast<int>(static_cast<unsigned int>(unitCost) *
                                        static_cast<unsigned int>(amount));
     analysis.ExpectedBonusValue += bonus;

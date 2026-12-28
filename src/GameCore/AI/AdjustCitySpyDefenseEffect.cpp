@@ -19,12 +19,14 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustCitySpyDefenseEffect::Ini
     CitySpyData* data = nullptr;
     const GameEffects::ArgumentProcessor processor(arguments, {});
     const bool amount = processor.GetBooleanValue("Protected", false);
-    if (!amount) return nullptr;
-    data = new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-        1828, 0x33, 0) CitySpyData;
-    data->m_amount = float(amount) * 0.01f;
-    return data;
+    if (amount) {
+        data = new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+            1828, 0x33, 0) CitySpyData;
+        data->m_amount = float(amount) * 0.01f;
+        return data;
+    }
+    return nullptr;
 }
 
 // Linux XP2 RVA 0x20c2780
@@ -32,8 +34,7 @@ bool AdjustCitySpyDefenseEffect::Analyze(
     GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
     if (!baseData) return false;
     if (!analysis.City) return true;
-    const auto& knowledge = analysis.Player->GetTargets().GetKnowledgeBase();
-    const auto* known = knowledge.GetKnownCity(analysis.City->GetComponentID());
+    const auto* known = analysis.Player->GetTargets().GetKnowledgeBase().GetKnownCity(analysis.City->GetComponentID());
     if (!known) return true;
     const int count = analysis.City->GetDistricts().GetNumDistricts(true, true, false, true, false);
     // The native 0.001f coefficient quantizes to zero in Q8.

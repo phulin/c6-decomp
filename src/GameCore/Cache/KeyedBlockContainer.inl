@@ -108,10 +108,12 @@ T& KeyedBlockContainer<T, N>::operator[](KeyType key) {
 template<class T, int N>
 T* KeyedBlockContainer<T, N>::FindAndRemove(KeyType key) {
     auto found = m_kXRef.find(key);
-    if (found == m_kXRef.end()) return nullptr;
-    T* slot = found->second;
-    m_kXRef.erase(found);
-    return slot;
+    if (found != m_kXRef.end()) {
+        T* slot = found->second;
+        m_kXRef.erase(found);
+        return slot;
+    }
+    return nullptr;
 }
 
 // Linux XP2 template KeyedBlockContainer.UpdateMaxAllocated

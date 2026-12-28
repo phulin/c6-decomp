@@ -635,8 +635,7 @@ bool Culture::CanChangeGovernmentAtAll() const {
     for (const auto* government : Definitions::GetGovernmentDefinitions()) {
         any += CanChangeGovernment(GovernmentTypes(government->GetCollectionIndex()));
     }
-    if (any == 0) return false;
-    return true;
+    return any == 0 ? false : true;
 }
 
 // Linux XP2 RVA 0x2a74880
@@ -845,7 +844,7 @@ void Culture::ReverseBoost(CivicTypes eCivic) {
 // Linux XP2 RVA 0x2a78350
 bool Culture::HasFeaturesModifiedUnlock(FeatureTypes eFeature) const {
     for (const auto& entry : m_aUnlockFeatures.get()) {
-        if (eFeature == entry.m_eFeature && GetPlayer().GetCulture().HasCivic(entry.m_eCivic)) return true;
+        if (entry.m_eFeature == eFeature && GetPlayer().GetCulture().HasCivic(entry.m_eCivic)) return true;
     }
     return false;
 }
@@ -1484,7 +1483,7 @@ int Culture::GetTourismAt(int iPlotIndex, Localization::String * pkDetailsString
                     int iTourism = pkCityInstance->GetCulture().GetTourismFromImprovementOnPlot(
                         eTourismType, pkPlot,
                         pkCityInstance->GetCulture().GetImprovementTourismModifier(eImprovement));
-                    iTourism = iTourism * (100 + iModifier) / 100;
+                    iTourism *= (100 + iModifier) / 100;
                     iReturnValue += iTourism;
                     if (bOutputtingString) {
                         szTitleString = Localization::Lookup("LOC_TOURISM_LENS_TITLE");
@@ -2466,7 +2465,8 @@ bool Culture::CanPolicyBeSlotted(GameCore::PolicyTypes ePolicy,
 
     const auto* policy = GameCore::Definitions::GetPolicyDefinitions().Find(
         static_cast<unsigned int>(ePolicy));
-    const auto* policyXP1 = GameCore::Definitions::GetPolicy_XP1Definitions().Find(
+    auto&& v_ = GameCore::Definitions::GetPolicy_XP1Definitions();
+    const auto* policyXP1 = v_.Find(
         policy->GetTypeHash());
     if (policyXP1) {
         if (policyXP1->GetMinimumGameEra()) {
@@ -2523,7 +2523,8 @@ bool Culture::CanPolicyBeSlotted(GameCore::PolicyTypes ePolicy,
 // Linux XP2 RVA 0x2a759d0
 bool Culture::IsPolicyUnlocked(GameCore::PolicyTypes ePolicy) const {
     if (HasPolicy(ePolicy)) return true;
-    const auto* policy = GameCore::Definitions::GetPolicyDefinitions().Find(
+    auto&& v_ = GameCore::Definitions::GetPolicyDefinitions();
+    const auto* policy = v_.Find(
         static_cast<unsigned int>(ePolicy));
     if (policy->IsExplicitUnlock()) return false;
     if (policy->IsRequiresGovernmentUnlock().IsValid()
@@ -2586,7 +2587,8 @@ bool Culture::ClearPolicySlot(int iSlotIndex) {
         SetPolicyActive(ePolicy, false);
         m_aActivePolicies.edit()[static_cast<size_t>(iSlotIndex)].m_ePolicyType =
             GameCore::PolicyTypes(-1);
-        GameCore::Context::Globals::GetGame()->GetSignals().OnPolicyRetracted.Dispatch(
+        auto&& v_ = GameCore::Context::Globals::GetGame();
+        v_->GetSignals().OnPolicyRetracted.Dispatch(
             m_pPlayer.edit(), ePolicy);
         GameCore::Reporting::Event::Send(
             0x44855c91u, static_cast<int>(GetPlayer().GetID()),
@@ -2791,9 +2793,8 @@ void Culture::CheckForDominance() {
             szMessage = lookup;
         }
         {
-            const auto lookup = Localization::Lookup(
+            szSummary = Localization::Lookup(
                 "LOC_NOTIFICATION_MY_CULTURE_VICTORY_SOON_SUMMARY");
-            szSummary = lookup;
         }
         GameCore::Reporting::Notification::Send(
             GetPlayer().GetID(), 0xe5c810cau,
@@ -2802,14 +2803,12 @@ void Culture::CheckForDominance() {
         for (auto* const& majorCiv : GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
             if (!GetPlayer().GetDiplomacy().HasMet(majorCiv->GetID())) continue;
             {
-                const auto lookup = Localization::Lookup(
+                szMessage = Localization::Lookup(
                     "LOC_NOTIFICATION_OTHER_CULTURE_VICTORY_SOON_MESSAGE");
-                szMessage = lookup;
             }
             {
-                const auto lookup = Localization::Lookup(
+                szSummary = Localization::Lookup(
                     "LOC_NOTIFICATION_OTHER_CULTURE_VICTORY_SOON_SUMMARY");
-                szSummary = lookup;
             }
             szSummary << GameCore::Context::Globals::GetConfiguration()->
                 GetPlayerConfiguration(static_cast<unsigned int>(GetPlayer().GetID())).
@@ -3044,15 +3043,14 @@ bool Culture::ChangeCulturalProgress(GameCore::CivicTypes eCivic, GameCore::Fixe
 // Linux XP2 RVA 0x2a76d90
 bool Culture::SetCulturalProgress(GameCore::CivicTypes eCivic, GameCore::FixedPoint xNewValue) {
     const auto eCivicIndex = GameCore::Types::GetIndex(eCivic);
-    const auto& kGameCulture = GameCore::Game::Culture::Get();
-    if (!kGameCulture.HasCivic(eCivicIndex)) return false;
+    if (!GameCore::Game::Culture::Get().HasCivic(eCivicIndex)) return false;
     xNewValue = xNewValue
         < GameCore::FixedPoint(GetCultureCost(eCivicIndex))
         ? xNewValue : GameCore::FixedPoint(GetCultureCost(eCivicIndex));
     GameCore::FixedPoint xDelta = xNewValue
         - m_axCulturalProgress.edit()[static_cast<size_t>(eCivicIndex)];
     m_axCulturalProgress.edit()[static_cast<size_t>(eCivicIndex)] = xNewValue;
-    if (xDelta > GameCore::FixedPoint(0)) {
+    if (GameCore::FixedPoint(0) < xDelta) {
         m_xLifetimeCulture += xDelta;
         const int iTourismGlobal =
             GameCore::Context::Globals::GetParameters()->TOURISM_CULTURE_PER_CITIZEN();

@@ -29,18 +29,19 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * PlayerSuzerainFavorMultiplierEf
 // Linux XP2 RVA 0x20cad10
 bool PlayerSuzerainFavorMultiplierEffect::Analyze(
     GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
-    if (!baseData) return false;
+    if (baseData) {
+        const auto* data = static_cast<const SuzerainFavorMultiplierFavorData*>(baseData);
+        if (!analysis.Player) return true;
 
-    const auto* data = static_cast<const SuzerainFavorMultiplierFavorData*>(baseData);
-    if (!analysis.Player) return true;
-
-    const int numTributaries = analysis.Player->GetInfluence().CountTributaries();
-    const auto value = ValueManager::NormalizePseudoYields(
-        FixedPoint{numTributaries * data->m_amount}, PSEUDOYIELD_DIPLOMATIC_FAVOR,
-        analysis.Player, static_cast<PlayerTypes>(-1));
-    const auto discounted = ValueManager::DiscountTimedIncomeStream(
-        value, FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon);
-    return discounted.AsInt() != 0;
+        const int numTributaries = analysis.Player->GetInfluence().CountTributaries();
+        const auto value = ValueManager::NormalizePseudoYields(
+            FixedPoint{numTributaries * data->m_amount}, PSEUDOYIELD_DIPLOMATIC_FAVOR,
+            analysis.Player, static_cast<PlayerTypes>(-1));
+        const auto discounted = ValueManager::DiscountTimedIncomeStream(
+            value, FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon);
+        return discounted.AsInt() != 0;
+    }
+    return false;
 }
 
 } // namespace GameCore::AI

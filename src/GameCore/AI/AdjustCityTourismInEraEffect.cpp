@@ -47,7 +47,7 @@ bool AdjustCityTourismInEraEffect::Analyze(
     float eraMultiplier = 1.0f;
     if (data->m_era != static_cast<EraTypes>(-1)) {
         const int eraDifference = int(data->m_era) - int(analysis.Player->GetEra());
-        eraMultiplier = std::max(1.0f, 1.0f - 0.1f * float(eraDifference));
+        eraMultiplier = std::max(1.0f - 0.1f * float(eraDifference), 1.0f);
     }
     bonus *= FixedPoint{eraMultiplier};
     bonus = ValueManager::NormalizePseudoYields(

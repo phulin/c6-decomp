@@ -889,11 +889,13 @@ bool Manager::CanTriggerThisBoost(const GameCore::Definition::BoostReference& kB
 int Manager::GetBoostValue(const GameCore::Definition::BoostReference& kBoost) {
     FixedPointT<8> cost(0);
     if (kBoost->GetTechnologyReference()) {
-        cost = GameCore::Game::Techs::Get().GetTechCost(
+        auto&& v_ = GameCore::Game::Techs::Get();
+        cost = v_.GetTechCost(
             static_cast<TechTypes>(kBoost->GetTechnologyReference()->GetCollectionIndex()), false);
     }
     if (kBoost->GetCivicReference()) {
-        cost = GameCore::Game::Culture::Get().GetCivicCost(
+        auto&& v_ = GameCore::Game::Culture::Get();
+        cost = v_.GetCivicCost(
             static_cast<CivicTypes>(kBoost->GetCivicReference()->GetCollectionIndex()), false);
     }
     const int iPercent = kBoost->GetBoost();

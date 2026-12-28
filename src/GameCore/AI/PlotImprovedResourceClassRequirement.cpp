@@ -31,7 +31,7 @@ bool PlotImprovedResourceClassRequirement::MeetsRequirement(
 
     const GameCore::ResourceTypes visibleResource = analysis.Player->GetResources().GetVisibleResource(
         analysis.Plot->GetResourceType());
-    if (!baseData || visibleResource == static_cast<GameCore::ResourceTypes>(-1)) return false;
+    if (visibleResource == static_cast<GameCore::ResourceTypes>(-1) || !baseData) return false;
 
     const auto& definitions = GameCore::Definitions::GetResourceDefinitions();
     const String::Basic matchingResource = static_cast<const ResourceClassData*>(baseData)->m_resourceClass;

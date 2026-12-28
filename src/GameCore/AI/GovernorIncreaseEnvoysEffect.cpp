@@ -40,10 +40,9 @@ bool GovernorIncreaseEnvoysEffect::Analyze(
         otherPlayer.GetInfluence().GetTokensReceived(analysis.Player->GetID());
     const int extraTokens =
         (data->m_amount * FixedPoint(currentInfluence)).AsInt();
-    const auto value = ValueManager::InfluenceValue(
+    analysis.ExpectedBonusValue += ValueManager::InfluenceValue(
         extraTokens, FixedPoint(analysis.DiscountRate), analysis.StartTurn, analysis.TimeHorizon,
-        *analysis.Player, otherPlayer, &otherPlayer.GetDiplomaticAI().GetInfluenceModifiers());
-    analysis.ExpectedBonusValue += value.AsInt();
+        *analysis.Player, otherPlayer, &otherPlayer.GetDiplomaticAI().GetInfluenceModifiers()).AsInt();
     return true;
 }
 

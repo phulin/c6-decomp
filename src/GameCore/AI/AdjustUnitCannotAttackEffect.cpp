@@ -22,10 +22,7 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustUnitCannotAttackEffect::I
 // Linux XP2 RVA 0x20cd3b0
 bool AdjustUnitCannotAttackEffect::Analyze(
     GameModifierAnalysis& analysis, const AnalysisData*, AiMapChanges&) const {
-    if (!analysis.Unit && analysis.Unit1 == static_cast<GameCore::UnitTypes>(-1)) {
-        return false;
-    }
-    if (!analysis.Player) return false;
+    if (!analysis.Unit && analysis.Unit1 == static_cast<GameCore::UnitTypes>(-1) || !analysis.Player) return false;
 
     const GameCore::ReligionTypes myReligion =
         analysis.Player->GetReligiousAI().GetFavoredReligion();

@@ -38,12 +38,13 @@ bool GrantFreeResourceExtractionEffect::Analyze(
     if (!baseData || !analysis.City || !analysis.Player) return false;
     const auto* const data = static_cast<const FreeResourceExtractionData*>(baseData);
     const City::Resources& cityResources = analysis.City->GetResources();
-    if (cityResources.CountLocalResourceTypes(data->m_resource, true) <= 0) return true;
-
-    const int iBonus = cityResources.CountLocalResourceTypes(data->m_resource, true) * data->m_amount;
-    analysis.ExpectedBonusValue += ValueManager::GainResourceValue(
-        *analysis.Player, data->m_resource, iBonus, FixedPoint{analysis.DiscountRate},
-        analysis.StartTurn, analysis.TimeHorizon).AsInt();
+    if (cityResources.CountLocalResourceTypes(data->m_resource, true) > 0) {
+        const int iBonus = cityResources.CountLocalResourceTypes(data->m_resource, true) * data->m_amount;
+        analysis.ExpectedBonusValue += ValueManager::GainResourceValue(
+            *analysis.Player, data->m_resource, iBonus, FixedPoint{analysis.DiscountRate},
+            analysis.StartTurn, analysis.TimeHorizon).AsInt();
+        return true;
+    }
     return true;
 }
 

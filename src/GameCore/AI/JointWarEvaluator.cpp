@@ -118,10 +118,8 @@ GameCore::FixedPoint JointWarEvaluator::EvaluateDeal(
              b.GetDiplomacy().CanDeclareWarOn(target, GameCore::WarTypes::JOINT_WAR, true, false, -1, nullptr)) ||
             a.GetDiplomacy().CanDeclareWarOn(target, GameCore::WarTypes::JOINT_WAR, false, false, -1, nullptr) ||
             b.GetDiplomacy().CanDeclareWarOn(target, GameCore::WarTypes::JOINT_WAR, false, false, -1, nullptr);
-        if (!canDeclare) return GameCore::AI::ValueManager::INVALID_PV;
-        if (GameCore::Game::DiplomaticRelations::Get().IsAllied(target, b.GetID()) || target == a.GetID() ||
-            target == b.GetID())
-            return GameCore::AI::ValueManager::INVALID_PV;
+        if (!canDeclare || GameCore::Game::DiplomaticRelations::Get().IsAllied(target, b.GetID()) || target == a.GetID() ||
+            target == b.GetID()) return GameCore::AI::ValueManager::INVALID_PV;
         dealData = static_cast<int>(target);
     }
 

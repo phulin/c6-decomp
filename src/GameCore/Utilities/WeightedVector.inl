@@ -101,7 +101,7 @@ void WeightedVector<T, N>::StableSortItems() { std::stable_sort(m_pItems.begin()
 template<class T, int N>
 int WeightedVector<T, N>::GetTotalWeight() {
     unsigned total = 0;
-    for (std::size_t i = 0; i < m_pItems.size(); ++i) {
+    for (uint i = 0; i < m_pItems.size(); ++i) {
         const WeightedElement item(m_pItems[i]);
         total += item.m_iWeight;
     }

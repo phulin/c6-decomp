@@ -23,7 +23,7 @@ bool AdjustNoCapResourceEffect::Analyze(
         analysis.Resource != ResourceTypes::NO_RESOURCE) {
         const int numResources = analysis.Player->GetResources().GetResourceAmount(
             analysis.Resource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true);
-        if (numResources >= 2) {
+        if (numResources > 1) {
             FixedPoint income(0);
             for (const GameCore::City::Instance& city : analysis.Player->GetCities()) {
                 const FixedPoint cityIncome = ValueManager::AmenityValue(

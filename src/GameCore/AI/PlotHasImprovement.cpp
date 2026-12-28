@@ -17,16 +17,17 @@ GameRequirementAnalysis::DataPtr PlotHasImprovement::InitializeData(
 // Linux XP2 RVA 0x20f0ac0
 bool PlotHasImprovement::MeetsRequirement(
     GameModifierAnalysis& analysis, DataPtr, AiMapChanges& changes) const {
-    if (!analysis.Plot) return false;
-
-    const int plotIndex = analysis.Plot->GetIndex();
-    const auto change = std::find_if(changes.begin(), changes.end(),
-        // Linux XP2 RVA 0x20f2ff0
-        [plotIndex](const AiMapChange& change) {
-            return change.PlotIndex == plotIndex;
-        });
-    if (change != changes.end() && change->AddedImprovement != static_cast<ImprovementTypes>(-1)) return true;
-    return analysis.Plot->GetImprovementType() != static_cast<ImprovementTypes>(-1);
+    if (analysis.Plot) {
+        const int plotIndex = analysis.Plot->GetIndex();
+        const auto change = std::find_if(changes.begin(), changes.end(),
+            // Linux XP2 RVA 0x20f2ff0
+            [plotIndex](const AiMapChange& change) {
+                return change.PlotIndex == plotIndex;
+            });
+        if (change != changes.end() && change->AddedImprovement != static_cast<ImprovementTypes>(-1)) return true;
+        return analysis.Plot->GetImprovementType() != static_cast<ImprovementTypes>(-1);
+    }
+    return false;
 }
 
 } // namespace GameCore::AI

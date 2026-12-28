@@ -24,11 +24,9 @@ GameEffectAnalysis::AnalysisData* AdjustDistrictHousingEffect::InitializeData(co
 // Linux XP2 RVA 0x20c56a0
 bool AdjustDistrictHousingEffect::Analyze(GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
     const auto* data = static_cast<const DistrictHousingData*>(baseData);
-    if (!data) return false;
-    if (!analysis.City || !analysis.Player) return false;
-    const auto& ai = analysis.City->GetCityBuildAI();
+    if (!data || !analysis.City || !analysis.Player) return false;
     const auto& growth = analysis.City->GetGrowth();
-    const auto value = ValueManager::HousingModifierValue(ai, growth, FixedPoint{analysis.DiscountRate},
+    const auto value = ValueManager::HousingModifierValue(analysis.City->GetCityBuildAI(), growth, FixedPoint{analysis.DiscountRate},
         analysis.City->GetPopulation(), data->m_amount, analysis.StartTurn, analysis.TimeHorizon);
     analysis.ExpectedBonusValue += unsigned(value.AsInt());
     return true;

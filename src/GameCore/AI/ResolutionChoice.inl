@@ -1,6 +1,6 @@
 #pragma once
 
-#include "GameCore/Congress/Manager.hpp"
+#include "GameCore/Congress/ResolutionTargets.inl"
 #include "GameCore/Game/Functions.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Types/Functions.hpp"

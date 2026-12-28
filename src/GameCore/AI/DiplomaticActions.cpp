@@ -402,8 +402,8 @@ GameCore::FixedPoint OpenBordersEvaluator::Desirability(
     if (ms_bForceOpenBordersWithHuman && !owner.IsHuman() && other.IsHuman())
         return std::max(worth + GameCore::FixedPoint{20}, GameCore::FixedPoint{20});
 
-    const auto * map = Context::Globals::GetMap();
     int minDistanceToBorders = -1;
+    const auto * map = Context::Globals::GetMap();
     for (const auto & knownCity : owner.GetTargets().GetKnowledgeBase().GetKnownCities()) {
         if (knownCity.GetOwner() != static_cast<GameCore::PlayerTypes>(other.GetID())) continue;
 
@@ -612,7 +612,8 @@ bool DemandTributeEvaluator::IsReady(
 bool DiplomaticDelegationEvaluator::IsReady(
     const GameCore::Player::Instance & owner,
     const GameCore::Player::Instance & other, bool) {
-    const auto * definition = Definitions::GetDiplomaticActionDefinitions().At(
+    auto&& v_ = Definitions::GetDiplomaticActionDefinitions();
+    const auto * definition = v_.At(
         static_cast<unsigned int>(INDEX_DIPLOACTION_DIPLOMATIC_DELEGATION));
     if (owner.GetDiplomacy().HasDelegationAt(other.GetID())) return false;
     if (!owner.GetEconomicAI().CanAfford(
@@ -646,7 +647,8 @@ void DiplomaticDelegationEvaluator::TakeAction(
 bool DiplomaticEmbassyEvaluator::IsReady(
     const GameCore::Player::Instance & owner,
     const GameCore::Player::Instance & other, bool) {
-    const auto * definition = Definitions::GetDiplomaticActionDefinitions().At(
+    auto&& v_ = Definitions::GetDiplomaticActionDefinitions();
+    const auto * definition = v_.At(
         static_cast<unsigned int>(INDEX_DIPLOACTION_RESIDENT_EMBASSY));
     if (owner.GetDiplomacy().HasEmbassyAt(other.GetID())) return false;
     if (!owner.GetEconomicAI().CanAfford(

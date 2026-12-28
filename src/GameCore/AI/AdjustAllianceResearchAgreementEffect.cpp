@@ -30,16 +30,19 @@ bool AdjustAllianceResearchAgreementEffect::Analyze(
     GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
     const auto* data = static_cast<const AllianceResearchData*>(baseData);
     if (!data) return false;
-    if (!analysis.Player || analysis.Opponent == static_cast<PlayerTypes>(-1)) return true;
+    if (!analysis.Player) return true;
+    if (analysis.Opponent == static_cast<PlayerTypes>(-1)) return true;
     const TechTypes stolenTech =
         analysis.Player->GetTechs().FindBestTechtoStealFromPlayer(analysis.Opponent);
-    if (stolenTech == static_cast<TechTypes>(-1)) return true;
-    const FixedPoint fullTechValue = ValueManager::Value(
-        stolenTech, FixedPoint{analysis.DiscountRate},
-        analysis.StartTurn + data->m_Amount, analysis.TimeHorizon,
-        *analysis.Player, nullptr);
-    analysis.ExpectedBonusValue +=
-        (fullTechValue * FixedPoint{0.5f}).AsInt();
+    if (stolenTech != static_cast<TechTypes>(-1)) {
+        const FixedPoint fullTechValue = ValueManager::Value(
+            stolenTech, FixedPoint{analysis.DiscountRate},
+            analysis.StartTurn + data->m_Amount, analysis.TimeHorizon,
+            *analysis.Player, nullptr);
+        analysis.ExpectedBonusValue +=
+            (fullTechValue * FixedPoint{0.5f}).AsInt();
+        return true;
+    }
     return true;
 }
 

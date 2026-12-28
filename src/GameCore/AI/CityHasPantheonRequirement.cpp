@@ -14,7 +14,8 @@ GameRequirementAnalysis::DataPtr CityHasPantheonRequirement::InitializeData(
 
 // Linux XP2 RVA 0x20eefe0
 bool CityHasPantheonRequirement::MeetsRequirement(GameModifierAnalysis& analysis, DataPtr, AiMapChanges&) const {
-    return analysis.City && analysis.Player && analysis.City->GetOwner() == analysis.Player->GetID();
+    if (analysis.City && analysis.Player) return analysis.City->GetOwner() == analysis.Player->GetID();
+    return false;
 }
 
 } // namespace GameCore::AI

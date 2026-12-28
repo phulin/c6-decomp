@@ -452,73 +452,71 @@ void Manager::TriggerEvent(GameCore::Game::PossibleEvent & kEvent,
         eOperator == GameCore::RandomEventEffectOperatorTypes::TypeHash::METEOR_SHOWER ||
         eOperator == GameCore::RandomEventEffectOperatorTypes::TypeHash::COMET_STRIKE ||
         eOperator == GameCore::RandomEventEffectOperatorTypes::TypeHash::SOLAR_FLARE;
-    if (!bOneOff) {
-        return;
-    }
+    if (bOneOff) {
+        int iPlotIndex = kEvent.m_iLocationPlotIndex;
+        if (pkPlot == nullptr || !IsValidOneOffTile(kEvent.m_eRandomEvent, pkPlot)) {
+            iPlotIndex = ChooseOneOffStartPlot(kEvent);
+        }
+        if (iPlotIndex < 0 && !pkEvent->IsGlobal()) {
+            return;
+        }
 
-    int iPlotIndex = kEvent.m_iLocationPlotIndex;
-    if (pkPlot == nullptr || !IsValidOneOffTile(kEvent.m_eRandomEvent, pkPlot)) {
-        iPlotIndex = ChooseOneOffStartPlot(kEvent);
-    }
-    if (iPlotIndex < 0 && !pkEvent->IsGlobal()) {
-        return;
-    }
+        GameCore::Game::Climate::OneOff kOneOff;
+        kOneOff.m_eEventType = kEvent.m_eRandomEvent;
+        kOneOff.m_eSeverity = kEvent.m_eSeverity;
+        kOneOff.m_iStartTurn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
+        kOneOff.m_iStartPlot = iPlotIndex;
+        kOneOff.m_vPlots = ComputeOneOffPlots(kOneOff, iPlotIndex);
+        kOneOff.m_szName = GetOneOffName(iPlotIndex);
+        EditValues().m_aOneOffs.edit().push_back(kOneOff);
+        const uint uiEventID = static_cast<uint>(GetValues().m_aOneOffs.get().size() - 1);
+        if (!GameCore::Context::Globals::IsGenerating()) {
+            const GameCore::PlotCoord kLocation = pkMap->GetPlot(iPlotIndex)->GetLocation();
+            GameCore::Reporting::Event::Send(
+                GameCore::Reporting::Event::Type(0xec289c5b, static_cast<uint>(kEvent.m_eRandomEvent)),
+                GameCore::Reporting::Value(0x57c6ed, static_cast<int>(uiEventID)),
+                GameCore::Reporting::Value(0x8c468e3c, kLocation),
+                GameCore::Reporting::Value(0x5a38d38c, pkEvent->GetSeverity()));
+            GameCore::Reporting::Event::Send(
+                GameCore::Reporting::Event::Type(0xd109a8fc, static_cast<uint>(kEvent.m_eRandomEvent)),
+                GameCore::Reporting::Value(0x8c468e3c, kLocation),
+                GameCore::Reporting::Value(0x5a38d38c, pkEvent->GetSeverity()),
+                GameCore::Reporting::Value(0x57c6ed, static_cast<int>(uiEventID)));
+        }
 
-    GameCore::Game::Climate::OneOff kOneOff;
-    kOneOff.m_eEventType = kEvent.m_eRandomEvent;
-    kOneOff.m_eSeverity = kEvent.m_eSeverity;
-    kOneOff.m_iStartTurn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
-    kOneOff.m_iStartPlot = iPlotIndex;
-    kOneOff.m_vPlots = ComputeOneOffPlots(kOneOff, iPlotIndex);
-    kOneOff.m_szName = GetOneOffName(iPlotIndex);
-    EditValues().m_aOneOffs.edit().push_back(kOneOff);
-    const uint uiEventID = static_cast<uint>(GetValues().m_aOneOffs.get().size() - 1);
-    if (!GameCore::Context::Globals::IsGenerating()) {
-        const GameCore::PlotCoord kLocation = pkMap->GetPlot(iPlotIndex)->GetLocation();
-        GameCore::Reporting::Event::Send(
-            GameCore::Reporting::Event::Type(0xec289c5b, static_cast<uint>(kEvent.m_eRandomEvent)),
-            GameCore::Reporting::Value(0x57c6ed, static_cast<int>(uiEventID)),
-            GameCore::Reporting::Value(0x8c468e3c, kLocation),
-            GameCore::Reporting::Value(0x5a38d38c, pkEvent->GetSeverity()));
-        GameCore::Reporting::Event::Send(
-            GameCore::Reporting::Event::Type(0xd109a8fc, static_cast<uint>(kEvent.m_eRandomEvent)),
-            GameCore::Reporting::Value(0x8c468e3c, kLocation),
-            GameCore::Reporting::Value(0x5a38d38c, pkEvent->GetSeverity()),
-            GameCore::Reporting::Value(0x57c6ed, static_cast<int>(uiEventID)));
-    }
+        int iTilesDamaged = 0;
+        int iPopLost = 0;
+        int iFertilityAdded = 0;
+        int iUnitsLost = 0;
+        ApplyOneOffEffects(kOneOff, iTilesDamaged, iPopLost, iUnitsLost, iFertilityAdded);
+        const auto* pkEventDef =
+            GameCore::Definitions::GetRandomEventDefinitions().Find(static_cast<uint>(kEvent.m_eRandomEvent));
+        if (pkEventDef && pkEventDef->GetDuration() >= 2) {
+            EditValues().m_aActiveOneOffs.push_back(GameCore::OneOffID(uiEventID));
+        }
+        SendNotification(kOneOff, iTilesDamaged, iPopLost, iUnitsLost, iFertilityAdded);
 
-    int iTilesDamaged = 0;
-    int iPopLost = 0;
-    int iFertilityAdded = 0;
-    int iUnitsLost = 0;
-    ApplyOneOffEffects(kOneOff, iTilesDamaged, iPopLost, iUnitsLost, iFertilityAdded);
-    const auto* pkEventDef =
-        GameCore::Definitions::GetRandomEventDefinitions().Find(static_cast<uint>(kEvent.m_eRandomEvent));
-    if (pkEventDef && pkEventDef->GetDuration() >= 2) {
-        EditValues().m_aActiveOneOffs.push_back(GameCore::OneOffID(uiEventID));
-    }
-    SendNotification(kOneOff, iTilesDamaged, iPopLost, iUnitsLost, iFertilityAdded);
-
-    kThisTurnEvent.m_iStartPlot = iPlotIndex;
-    kThisTurnEvent.m_iCurrentPlot = iPlotIndex;
-    kThisTurnEvent.m_eCurrentDirection = static_cast<GameCore::DirectionTypes>(-1);
-    kThisTurnEvent.m_iTilesDamaged += iTilesDamaged;
-    kThisTurnEvent.m_iPopLost += iPopLost;
-    kThisTurnEvent.m_iUnitsLost += iUnitsLost;
-    kThisTurnEvent.m_iFertilityAdded += iFertilityAdded;
-    kThisTurnEvent.m_szName = kOneOff.GetName();
-    if (!GameCore::Context::Globals::IsGenerating()) {
-        const GameCore::PlotCoord kLocation = pkMap->GetPlot(iPlotIndex)->GetLocation();
-        GameCore::Reporting::Event::Send(
-            GameCore::Reporting::Event::Type(0xd548fc58, static_cast<uint>(kEvent.m_eRandomEvent)),
-            GameCore::Reporting::Value(0x57c6ed, static_cast<int>(uiEventID)),
-            GameCore::Reporting::Value(0x8c468e3c, kLocation),
-            GameCore::Reporting::Value(0x5a38d38c, pkEvent->GetSeverity()));
-        GameCore::Reporting::Event::Send(
-            GameCore::Reporting::Event::Type(0xe869c8ff, static_cast<uint>(kEvent.m_eRandomEvent)),
-            GameCore::Reporting::Value(0x8c468e3c, kLocation),
-            GameCore::Reporting::Value(0x5a38d38c, pkEvent->GetSeverity()),
-            GameCore::Reporting::Value(0x57c6ed, static_cast<int>(uiEventID)));
+        kThisTurnEvent.m_iStartPlot = iPlotIndex;
+        kThisTurnEvent.m_iCurrentPlot = iPlotIndex;
+        kThisTurnEvent.m_eCurrentDirection = static_cast<GameCore::DirectionTypes>(-1);
+        kThisTurnEvent.m_iTilesDamaged += iTilesDamaged;
+        kThisTurnEvent.m_iPopLost += iPopLost;
+        kThisTurnEvent.m_iUnitsLost += iUnitsLost;
+        kThisTurnEvent.m_iFertilityAdded += iFertilityAdded;
+        kThisTurnEvent.m_szName = kOneOff.GetName();
+        if (!GameCore::Context::Globals::IsGenerating()) {
+            const GameCore::PlotCoord kLocation = pkMap->GetPlot(iPlotIndex)->GetLocation();
+            GameCore::Reporting::Event::Send(
+                GameCore::Reporting::Event::Type(0xd548fc58, static_cast<uint>(kEvent.m_eRandomEvent)),
+                GameCore::Reporting::Value(0x57c6ed, static_cast<int>(uiEventID)),
+                GameCore::Reporting::Value(0x8c468e3c, kLocation),
+                GameCore::Reporting::Value(0x5a38d38c, pkEvent->GetSeverity()));
+            GameCore::Reporting::Event::Send(
+                GameCore::Reporting::Event::Type(0xe869c8ff, static_cast<uint>(kEvent.m_eRandomEvent)),
+                GameCore::Reporting::Value(0x8c468e3c, kLocation),
+                GameCore::Reporting::Value(0x5a38d38c, pkEvent->GetSeverity()),
+                GameCore::Reporting::Value(0x57c6ed, static_cast<int>(uiEventID)));
+        }
     }
 }
 
@@ -652,86 +650,85 @@ void Manager::MoveActiveStorms() {
     for (GameCore::StormID kStormID : aActiveStorms) {
         aMovesMade.clear();
         GameCore::Game::Climate::Storm * const pkStorm = m_kValues.EditStormByID(kStormID);
-        if (!pkStorm) {
-            continue;
-        }
-        const auto& pRandomEvents = GameCore::Definitions::GetRandomEventDefinitions();
-        const auto* pkEvent = pRandomEvents.Find(static_cast<uint>(pkStorm->m_eStormType));
-        GameCore::Game::PossibleEvent kEvent;
-        kEvent.m_eRandomEvent = pkStorm->m_eStormType;
-        kEvent.m_eSeverity = pkStorm->m_eSeverity;
-        if (!pkEvent) {
-            continue;
-        }
-
-        int iTilesDamaged = 0;
-        int iPopLost = 0;
-        int iFertilityAdded = 0;
-        int iUnitsLost = 0;
-        int iMovementPoints = pkEvent->GetMovement();
-        const int iDuration = pkEvent->GetDuration();
-        const int iTurn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
-        const int iElapsedTurns = iTurn + 1 - pkStorm->m_iStartTurn;
-        int iMoveToPlot = GetNextStormPlot(kEvent, pkStorm->m_iCurrentPlot, iMovementPoints);
-        while (iMoveToPlot != -1) {
-            pkStorm->m_iCurrentPlot = iMoveToPlot;
-            ApplyStormEffects(*pkStorm, (iElapsedTurns >= iDuration ? 50 : 100), iTilesDamaged, iPopLost,
-                              iUnitsLost, iFertilityAdded);
-            aMovesMade.push_back(iMoveToPlot);
-            iMoveToPlot = GetNextStormPlot(kEvent, pkStorm->m_iCurrentPlot, iMovementPoints);
-        }
-        const int iNewStormPlot = pkStorm->m_iCurrentPlot;
-        pkStorm->m_aTurnEndPlots.push_back(iNewStormPlot);
-        pkStorm->m_eCurrentDirection = GetStormDirection(iNewStormPlot);
-        SendNotification(*pkStorm, iTilesDamaged, iPopLost, iUnitsLost, iFertilityAdded);
-
-        auto& kRandEvts = GameCore::Game::RandomEvents::Edit();
-        auto pkEvents = kRandEvts.GetEventsForTurn(pkStorm->m_iStartTurn);
-        for (GameCore::Game::HistoricalEvent * const pkHistoricalEvent : pkEvents) {
-            if (pkHistoricalEvent->m_eRandomEvent == pkStorm->m_eStormType &&
-                pkHistoricalEvent->m_iStartPlot == pkStorm->m_iStartPlot) {
-                pkHistoricalEvent->m_iCurrentPlot = pkStorm->m_iCurrentPlot;
-                pkHistoricalEvent->m_eCurrentDirection = pkStorm->m_eCurrentDirection;
-                pkHistoricalEvent->m_iTilesDamaged += iTilesDamaged;
-                pkHistoricalEvent->m_iPopLost += iPopLost;
-                pkHistoricalEvent->m_iUnitsLost += iUnitsLost;
-                pkHistoricalEvent->m_iFertilityAdded += iFertilityAdded;
-                break;
+        if (pkStorm) {
+            const auto& pRandomEvents = GameCore::Definitions::GetRandomEventDefinitions();
+            const auto* pkEvent = pRandomEvents.Find(static_cast<uint>(pkStorm->m_eStormType));
+            GameCore::Game::PossibleEvent kEvent;
+            kEvent.m_eRandomEvent = pkStorm->m_eStormType;
+            kEvent.m_eSeverity = pkStorm->m_eSeverity;
+            if (!pkEvent) {
+                continue;
             }
-        }
 
-        Data::TypedVariantVectorMap kParams;
-        kParams.SetVariant(0xa1e5a149, 0);
-        kParams.SetVariant(0x57c6ed, kStormID.GetID());
-        kParams.SetVariant(0xd6fcf3e4, static_cast<int>(
-            GameCore::Context::Globals::GetMap()->GetPlayerVisibility().GetVisibility(
-                GameCore::Context::Globals::GetLocalObserver()).GetRevealedState(iNewStormPlot)));
-        kParams.SetVariant(0x0b9e7c29, aMovesMade.data(), static_cast<uint>(aMovesMade.size()));
-        kParams.SetVariant(0x8c468e3c, GameCore::Map::GetInstance().GetPlotXY(iNewStormPlot),
-                           Data::VariantValueType::dvt_Coord2DInt32, 0x01000000);
-        GameCore::Reporting::Event::Send(0x21e62149, kParams);
-
-        if (iElapsedTurns >= iDuration) {
-            m_kValues.SetStormInactive(kStormID);
-            GameCore::Reporting::Event::Send(0xfee911d7,
-                GameCore::Reporting::Value(0x57c6ed, kStormID.GetID()),
-                GameCore::Reporting::Value(0x8c468e3c,
-                    GameCore::Map::GetInstance().GetPlotXY(iNewStormPlot)));
-        }
-
-        GameCore::Interfaces::ILogFile1 * const pkLog =
-            GameCore::Context::Globals::GetLogging()->GetLogFile(0x139cb572u);
-        if (pkLog != nullptr && pkLog->IsEnabled()) {
-            ::String::Basic szLogMessage;
-            szLogMessage.Reserve(0x80);
-            szLogMessage.Format("%d, STORM MOVEMENT, ", iTurn);
-            ::String::Basic szPlot;
-            szPlot.Reserve(6);
-            for (const int iIndex : aMovesMade) {
-                szPlot.Format("%d,", iIndex);
-                szLogMessage += szPlot;
+            int iTilesDamaged = 0;
+            int iPopLost = 0;
+            int iFertilityAdded = 0;
+            int iUnitsLost = 0;
+            int iMovementPoints = pkEvent->GetMovement();
+            const int iDuration = pkEvent->GetDuration();
+            const int iTurn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
+            const int iElapsedTurns = iTurn + 1 - pkStorm->m_iStartTurn;
+            int iMoveToPlot = GetNextStormPlot(kEvent, pkStorm->m_iCurrentPlot, iMovementPoints);
+            while (iMoveToPlot != -1) {
+                pkStorm->m_iCurrentPlot = iMoveToPlot;
+                ApplyStormEffects(*pkStorm, (iElapsedTurns >= iDuration ? 50 : 100), iTilesDamaged, iPopLost,
+                                  iUnitsLost, iFertilityAdded);
+                aMovesMade.push_back(iMoveToPlot);
+                iMoveToPlot = GetNextStormPlot(kEvent, pkStorm->m_iCurrentPlot, iMovementPoints);
             }
-            pkLog->Message(szLogMessage.c_str());
+            const int iNewStormPlot = pkStorm->m_iCurrentPlot;
+            pkStorm->m_aTurnEndPlots.push_back(iNewStormPlot);
+            pkStorm->m_eCurrentDirection = GetStormDirection(iNewStormPlot);
+            SendNotification(*pkStorm, iTilesDamaged, iPopLost, iUnitsLost, iFertilityAdded);
+
+            auto& kRandEvts = GameCore::Game::RandomEvents::Edit();
+            auto pkEvents = kRandEvts.GetEventsForTurn(pkStorm->m_iStartTurn);
+            for (GameCore::Game::HistoricalEvent * const pkHistoricalEvent : pkEvents) {
+                if (pkHistoricalEvent->m_eRandomEvent == pkStorm->m_eStormType &&
+                    pkHistoricalEvent->m_iStartPlot == pkStorm->m_iStartPlot) {
+                    pkHistoricalEvent->m_iCurrentPlot = pkStorm->m_iCurrentPlot;
+                    pkHistoricalEvent->m_eCurrentDirection = pkStorm->m_eCurrentDirection;
+                    pkHistoricalEvent->m_iTilesDamaged += iTilesDamaged;
+                    pkHistoricalEvent->m_iPopLost += iPopLost;
+                    pkHistoricalEvent->m_iUnitsLost += iUnitsLost;
+                    pkHistoricalEvent->m_iFertilityAdded += iFertilityAdded;
+                    break;
+                }
+            }
+
+            Data::TypedVariantVectorMap kParams;
+            kParams.SetVariant(0xa1e5a149, 0);
+            kParams.SetVariant(0x57c6ed, kStormID.GetID());
+            kParams.SetVariant(0xd6fcf3e4, static_cast<int>(
+                GameCore::Context::Globals::GetMap()->GetPlayerVisibility().GetVisibility(
+                    GameCore::Context::Globals::GetLocalObserver()).GetRevealedState(iNewStormPlot)));
+            kParams.SetVariant(0x0b9e7c29, aMovesMade.data(), static_cast<uint>(aMovesMade.size()));
+            kParams.SetVariant(0x8c468e3c, GameCore::Map::GetInstance().GetPlotXY(iNewStormPlot),
+                               Data::VariantValueType::dvt_Coord2DInt32, 0x01000000);
+            GameCore::Reporting::Event::Send(0x21e62149, kParams);
+
+            if (iElapsedTurns >= iDuration) {
+                m_kValues.SetStormInactive(kStormID);
+                GameCore::Reporting::Event::Send(0xfee911d7,
+                    GameCore::Reporting::Value(0x57c6ed, kStormID.GetID()),
+                    GameCore::Reporting::Value(0x8c468e3c,
+                        GameCore::Map::GetInstance().GetPlotXY(iNewStormPlot)));
+            }
+
+            GameCore::Interfaces::ILogFile1 * const pkLog =
+                GameCore::Context::Globals::GetLogging()->GetLogFile(0x139cb572u);
+            if (pkLog != nullptr && pkLog->IsEnabled()) {
+                ::String::Basic szLogMessage;
+                szLogMessage.Reserve(0x80);
+                szLogMessage.Format("%d, STORM MOVEMENT, ", iTurn);
+                ::String::Basic szPlot;
+                szPlot.Reserve(6);
+                for (const int iIndex : aMovesMade) {
+                    szPlot.Format("%d,", iIndex);
+                    szLogMessage += szPlot;
+                }
+                pkLog->Message(szLogMessage.c_str());
+            }
         }
     }
 }
@@ -816,7 +813,8 @@ void Manager::SendNotification(const GameCore::Game::Climate::OneOff & kOneOff, 
             continue;
         }
         const int iElapsedTurns = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn() - kOneOff.m_iStartTurn;
-        if (pkNotification->GetMinTurn().IsValid() && iElapsedTurns < pkNotification->GetMinTurn().Get()) {
+    auto&& r_ = pkNotification->GetMinTurn();
+        if (r_.IsValid() && iElapsedTurns < r_.Get()) {
             continue;
         }
         if (pkNotification->GetMaxTurn().IsValid() && iElapsedTurns > pkNotification->GetMaxTurn().Get()) {
@@ -935,7 +933,8 @@ void Manager::DoTurn() {
     int iThisTurnTotalCO2Footprint = 0;
     for (const GameCore::PlayerTypes & kPlayerID :
          GameCore::Player::Manager::GetInstance().GetAliveMajorIDs()) {
-        m_kValues.EditValues().m_aLastTurnCO2Footprint.edit()[static_cast<uint>(kPlayerID)] =
+        auto&& v_ = m_kValues.EditValues();
+        v_.m_aLastTurnCO2Footprint.edit()[static_cast<uint>(kPlayerID)] =
             m_kValues.GetValues().m_aThisTurnCO2Footprint.get()[static_cast<uint>(kPlayerID)];
         m_kValues.EditValues().m_aThisTurnCO2Footprint.edit()[static_cast<uint>(kPlayerID)] =
             GetPlayerCO2Footprint(kPlayerID, false);
@@ -993,7 +992,7 @@ void Manager::DoTurn() {
         }
     }
 
-    iThisTurnTotalCO2Footprint = iThisTurnTotalCO2Footprint * (100 + GetCO2FootprintModifier()) / 100;
+    iThisTurnTotalCO2Footprint *= (100 + GetCO2FootprintModifier()) / 100;
     if (iThisTurnTotalCO2Footprint <= 0) {
         return;
     }
@@ -1379,18 +1378,18 @@ void Manager::DoActiveOneOffs() {
         GameCore::Game::Climate::OneOff kOneOff(*pOneOff);
         const GameCore::Definition::RandomEvent * pEventDef =
             GameCore::Definitions::GetRandomEventDefinitions().Find(static_cast<uint>(kOneOff.GetType()));
-        if (pEventDef != nullptr) {
-            if (pEventDef->GetDuration() + kOneOff.m_iStartTurn <= iTurn) {
-                m_kValues.SetOneOffInactive(kEventID);
-            } else {
-                int iTilesDamaged = 0;
-                int iPopLost = 0;
-                int iFertilityAdded = 0;
-                int iUnitsLost = 0;
-                ApplyOneOffEffects(kOneOff, iTilesDamaged, iPopLost, iUnitsLost, iFertilityAdded);
-                SendNotification(kOneOff, iTilesDamaged, iPopLost, iUnitsLost, iFertilityAdded);
-            }
+        if (pEventDef == nullptr) continue;
+        if (pEventDef->GetDuration() + kOneOff.m_iStartTurn <= iTurn) {
+            m_kValues.SetOneOffInactive(kEventID);
+        } else {
+            int iTilesDamaged = 0;
+            int iPopLost = 0;
+            int iFertilityAdded = 0;
+            int iUnitsLost = 0;
+            ApplyOneOffEffects(kOneOff, iTilesDamaged, iPopLost, iUnitsLost, iFertilityAdded);
+            SendNotification(kOneOff, iTilesDamaged, iPopLost, iUnitsLost, iFertilityAdded);
         }
+    
     }
 }
 
@@ -1937,8 +1936,8 @@ GameCore::PlayerTypes Manager::GetStormNearestPlayer(int iPlotIndex) {
             const GameCore::PlotCoord kPlotLocation = pkPlot->GetLocation();
             int iDistance = pkMap->GetPlotDistance(kPlotLocation, pkCity->GetLocation());
             if (iDistance < iBestDistance) {
-                pkBestCity = pkCity;
                 iBestDistance = iDistance;
+                pkBestCity = pkCity;
             }
         }
     }
@@ -2084,23 +2083,25 @@ bool GameCore::Game::Climate::Manager::RestoreVisualState(Component::VisualState
     if (sequence != Component::VisualStateSequence::PostPlayer) return true;
     for (auto id : m_kValues.EditValues().m_aActiveStorms) {
         const auto* storm = m_kValues.GetStormByID(id);
-        if (!storm) continue;
-        Reporting::Event::Send(0x13b135e4u,
-            Reporting::Value(0x57c6edu, id.GetID()),
-            Reporting::Value(0x8c468e3cu, Map::GetInstance().GetPlotXY(storm->m_iCurrentPlot)),
-            Reporting::Value(0xd6fcf3e4u, static_cast<int>(
-                Context::Globals::GetMap()->GetPlayerVisibility().GetVisibility(
-                    Context::Globals::GetLocalObserver()).GetRevealedState(storm->m_iCurrentPlot))));
+        if (storm) {
+            Reporting::Event::Send(0x13b135e4u,
+                Reporting::Value(0x57c6edu, id.GetID()),
+                Reporting::Value(0x8c468e3cu, Map::GetInstance().GetPlotXY(storm->m_iCurrentPlot)),
+                Reporting::Value(0xd6fcf3e4u, static_cast<int>(
+                    Context::Globals::GetMap()->GetPlayerVisibility().GetVisibility(
+                        Context::Globals::GetLocalObserver()).GetRevealedState(storm->m_iCurrentPlot))));
+        }
     }
     for (auto id : m_kValues.EditValues().m_aActiveDroughts) {
         const auto* drought = m_kValues.GetDroughtByID(id);
-        if (!drought) continue;
-        Reporting::Event::Send(0x07f2abd3u,
-            Reporting::Value(0x57c6edu, id.GetID()),
-            Reporting::Value(0x8c468e3cu, Map::GetInstance().GetPlotXY(drought->m_iCurrentPlot)),
-            Reporting::Value(0xd6fcf3e4u, static_cast<int>(
-                Context::Globals::GetMap()->GetPlayerVisibility().GetVisibility(
-                    Context::Globals::GetLocalObserver()).GetRevealedState(drought->m_iCurrentPlot))));
+        if (drought) {
+            Reporting::Event::Send(0x07f2abd3u,
+                Reporting::Value(0x57c6edu, id.GetID()),
+                Reporting::Value(0x8c468e3cu, Map::GetInstance().GetPlotXY(drought->m_iCurrentPlot)),
+                Reporting::Value(0xd6fcf3e4u, static_cast<int>(
+                    Context::Globals::GetMap()->GetPlayerVisibility().GetVisibility(
+                        Context::Globals::GetLocalObserver()).GetRevealedState(drought->m_iCurrentPlot))));
+        }
     }
     return true;
 }

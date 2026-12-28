@@ -39,22 +39,24 @@ bool AdjustAllianceYieldFromReligionEffect::Analyze(
     GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
     const auto* data = static_cast<const AllianceYieldData*>(baseData);
     if (!data) return false;
-    if (!analysis.Player || analysis.Opponent == static_cast<PlayerTypes>(-1)) return true;
+    if (!analysis.Player) return true;
+    if (analysis.Opponent == static_cast<PlayerTypes>(-1)) return true;
 
     const auto* partnerReligion =
         Player::Manager::GetInstance().GetPlayer(analysis.Opponent).GetReligion().GetReligionCreated();
-    if (!partnerReligion) return true;
+    if (partnerReligion) {
+        FixedPoint bonusValue{0};
+        for (const auto& city : analysis.Player->GetCities()) {
+            bonusValue += ValueManager::NormalizeYields(
+                data->m_Amount * FixedPoint{city.GetReligion().GetNumFollowers(partnerReligion->m_eReligion)},
+                YIELD_FAITH, analysis.Player);
+        }
 
-    FixedPoint bonusValue{0};
-    for (const auto& city : analysis.Player->GetCities()) {
-        bonusValue += ValueManager::NormalizeYields(
-            data->m_Amount * FixedPoint{city.GetReligion().GetNumFollowers(partnerReligion->m_eReligion)},
-            YIELD_FAITH, analysis.Player);
+        const auto value = ValueManager::DiscountTimedIncomeStream(
+            bonusValue, FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon);
+        analysis.ExpectedBonusValue += value.AsInt();
+        return true;
     }
-
-    const auto value = ValueManager::DiscountTimedIncomeStream(
-        bonusValue, FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon);
-    analysis.ExpectedBonusValue += value.AsInt();
     return true;
 }
 

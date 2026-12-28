@@ -29,7 +29,7 @@ void HandleSignal(const Player::Instance* pkGivingPlayer,
         return;
     const auto suzerain = pkReceivingPlayer->GetInfluence().GetSuzerain();
     const bool levyActive = pkReceivingPlayer->GetInfluence().HasLevyActive();
-    if (suzerain == eSuzerainBeforeChange) return;
+    if (eSuzerainBeforeChange == suzerain) return;
     if (suzerain == pkGivingPlayer->GetID() && pkReceivingPlayer->GetInfluence().GetSuzerainChangedCount() == 1) {
         Moment moment(MomentTypes::MOMENT_PLAYER_GAVE_ENVOY_BECAME_SUZERAIN_FIRST_IN_WORLD,
                       pkGivingPlayer->GetID(), PlotCoord());
@@ -37,7 +37,7 @@ void HandleSignal(const Player::Instance* pkGivingPlayer,
         history.HandleMoment(moment);
     }
     if (eSuzerainBeforeChange == PlayerTypes::NO_PLAYER) return;
-    if (bLevyActiveBeforeChange && !levyActive && pkGivingPlayer->GetID() != eSuzerainBeforeChange) {
+    if (bLevyActiveBeforeChange && !levyActive && eSuzerainBeforeChange != pkGivingPlayer->GetID()) {
         Moment moment(MomentTypes::MOMENT_PLAYER_GAVE_ENVOY_CANCELED_LEVY, pkGivingPlayer->GetID(), PlotCoord());
         moment.SetExtraData(MomentDataTypes::MOMENT_DATA_CITY_STATE_PLAYER, static_cast<int>(pkReceivingPlayer->GetID()));
         moment.SetExtraData(MomentDataTypes::MOMENT_DATA_TARGET_PLAYER, static_cast<int>(eSuzerainBeforeChange));

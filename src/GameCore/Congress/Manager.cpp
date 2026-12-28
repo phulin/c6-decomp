@@ -1,3 +1,4 @@
+#include "GameCore/Congress/ResolutionTargets.inl"
 #include "GameCore/Definition/AiScoutUse.hpp"
 #include "GameCore/Definition/Building.hpp"
 #include "GameCore/Definition/Improvement.hpp"
@@ -368,59 +369,6 @@ void Manager::OnNewPhaseStarted(int iPreviousPhase) {
     }
 }
 
-template<class T>
-void Manager::GetPossibleResolutionTargets(PlayerTypes player, ResolutionTypes type, TargetVector<T>& output) const {
-    const auto id = Types::GetIndex(type);
-    const auto& entries = m_Resolutions.get();
-    const auto it = std::find_if(entries.begin(), entries.end(),
-        [id](const Resolution& entry) { return entry.GetResolutionType() == id; });
-    if (it != entries.end() && it) it->GetResolutionTargets(player, output);
-}
-
-template<class T>
-void Manager::GetPossibleResolutionTargetsForUI(PlayerTypes player, ResolutionTypes type, TargetVector<T>& output) const {
-    const auto id = Types::GetIndex(type);
-    const auto& entries = m_Resolutions.get();
-    const auto it = std::find_if(entries.begin(), entries.end(),
-        [id](const Resolution& entry) { return entry.GetResolutionType() == id; });
-    if (it != entries.end() && it) it->GetResolutionTargetsForUI(player, output);
-}
-
-template<class T>
-bool Manager::SubmitResolutionDecision(PlayerTypes player, ResolutionTypes type, const T& choice, int option) {
-    const auto id = Types::GetIndex(type);
-    const auto begin = m_Resolutions.edit().begin();
-    const auto end = m_Resolutions.edit().end();
-    const auto it = std::find_if(begin, end,
-        [id](const Resolution& entry) { return entry.GetResolutionType() == id; });
-    if (it == m_Resolutions.edit().end() || !it || choice < T{}) return false;
-    const auto& target = choice;
-    it->SubmitTargetAndOption(player, target, option);
-    it->LogOptionsChosen(player, option, static_cast<int>(target));
-    return true;
-}
-
-template<class T>
-bool Manager::SubmitResolutionDecisionFromUi(PlayerTypes player, ResolutionTypes type, const T& choice, int option) {
-    const auto id = Types::GetIndex(type);
-    const auto begin = m_Resolutions.edit().begin();
-    const auto end = m_Resolutions.edit().end();
-    const auto it = std::find_if(begin, end,
-        [id](const Resolution& entry) { return entry.GetResolutionType() == id; });
-    Resolution* actualResolution = it == m_Resolutions.edit().end() ? nullptr : it;
-    if (actualResolution && choice >= T{}) {
-        TargetVector<T> possibleTargets;
-        actualResolution->GetResolutionTargets(player, possibleTargets);
-        if (choice < static_cast<T>(possibleTargets.size())) {
-            const T actualTarget = possibleTargets[static_cast<std::underlying_type_t<T>>(choice)];
-            actualResolution->SubmitTargetAndOption(player, actualTarget, option);
-            actualResolution->LogOptionsChosen(player, option, static_cast<int>(actualTarget));
-            return true;
-        }
-    }
-    return false;
-}
-
 // Linux XP2 RVA 0x204b880
 template void Manager::GetPossibleResolutionTargets<DistrictTypes>(PlayerTypes, ResolutionTypes, TargetVector<DistrictTypes>&) const;
 
@@ -577,8 +525,8 @@ bool Manager::CanCallSpecialSession() const {
 
 // Linux XP2 RVA 0x2c4e060
 int Manager::GetTurnsUntilNextNormalSession() const {
-    const int lastSessionTurn = GetLastCongressTurn();
     const int turnsBetweenSessions = Rules::Diplomacy::Get().GetWorldCongressTurnsBetweenSessions();
+    const int lastSessionTurn = GetLastCongressTurn();
     if (lastSessionTurn == -1) {
         if (m_iEstablishedTurns.get() < turnsBetweenSessions)
             return turnsBetweenSessions - m_iEstablishedTurns.get();
@@ -661,9 +609,8 @@ const Resolution* Manager::FindResolution(ResolutionTypes type) const {
 // Linux XP2 RVA 0x2c4e260
 const Resolution* Manager::FindOldResolution(ResolutionTypes type) const {
     const auto id = Types::GetIndex(type);
-    const auto& entries = m_LastResolutionsOfTypes.get();
-    if (id == ResolutionTypes::NO_RESOLUTION || !entries.IsValidIndex(static_cast<uint>(id))) return nullptr;
-    return &entries[static_cast<int>(id)];
+    if (id == ResolutionTypes::NO_RESOLUTION || !m_LastResolutionsOfTypes.get().IsValidIndex(static_cast<uint>(id))) return nullptr;
+    return &m_LastResolutionsOfTypes.get()[static_cast<int>(id)];
 }
 
 // Linux XP2 RVA 0x2c4e000
@@ -741,8 +688,8 @@ int Manager::CalculateCO2Favor(PlayerTypes id) const {
 // Linux XP2 RVA 0x2c4abd0
 int Manager::CalculateOriginalCapitalFavor(PlayerTypes id) const {
     const uint penalty = Context::Globals::GetParameters()->FAVOR_PER_OWNED_ORIGINAL_CAPITAL();
-    const auto& player = Player::Manager::GetInstance().GetPlayer(id);
     uint count = 0;
+    const auto& player = Player::Manager::GetInstance().GetPlayer(id);
     for (auto city = player.GetCities().Begin(); city != player.GetCities().End(); ++city) {
         if (city->IsOriginalCapital() && city->GetOriginalOwner() != id &&
             Player::Manager::GetInstance().IsMajor(city->GetOriginalOwner())) ++count;
@@ -800,9 +747,8 @@ void Manager::RefundVotes(Resolution& resolution) {
             player.ChangeDiplomaticFavor(cost, FavorChangeReason::REFUND);
             continue;
         }
-        const bool won = resolution.DidPlayerChooseWinningTarget(id);
         auto& player = Player::Congress::Edit(id);
-        if (!won) {
+        if (!resolution.DidPlayerChooseWinningTarget(id)) {
             const int cost = Rules::Economic::Get().GetFavorCostOfVotes(resolution.GetPlayerVotes(id));
             player.ChangeDiplomaticFavor(cost / 2, FavorChangeReason::REFUND);
             continue;
@@ -862,7 +808,7 @@ void Manager::DoTurn() {
 // Linux XP2 RVA 0x2c4a830
 void Manager::AwardFavor() {
     auto& rPlayerManager = Player::Manager::GetInstance();
-    for (auto* pPlayer : rPlayerManager.EditAliveMajors()) {
+    for (auto* pPlayer : rPlayerManager.GetAliveMajors()) {
         auto& playerCongress = Player::Congress::Edit(pPlayer->GetID());
         const int iFavorToAdd = playerCongress.GetDiplomaticFavorPerTurn(false).Value().AsInt();
         playerCongress.ChangeDiplomaticFavor(iFavorToAdd, static_cast<FavorChangeReason>(-1));
@@ -885,8 +831,8 @@ bool Manager::GetDiscussionsToDecideOn(TargetVector<DiscussionTypes>& outputVec,
                                         TargetVector<PlayerTypes>& targetsVec,
                                         TargetVector<ProposalRestrictionReasons>& alreadySuggested,
                                         PlayerTypes choosingPlayer) const {
-    bool haveAny = false;
     bool canPropose = CanCallSpecialSession();
+    bool haveAny = false;
     if (Phase::Processor::IsCurrentTurnSegment(TurnSegmentTypes::TURNSEG_WORLDCONGRESS_1) ||
         Phase::Processor::IsCurrentTurnSegment(TurnSegmentTypes::TURNSEG_WORLDCONGRESS_2)) return haveAny;
     const auto& playerManager = Player::Manager::GetInstance();
@@ -975,24 +921,22 @@ Policy* Manager::EditPolicy(const Policy& PolicyToEdit) {
 template<>
 void Manager::GetPossibleResolutionTargets<String::Basic>(
     PlayerTypes player, ResolutionTypes type, TargetVector<String::Basic>& output) const {
-    const auto id = Types::GetIndex(type);
-    const auto& entries = m_Resolutions.get();
-    const auto it = std::find_if(entries.begin(), entries.end(),
+    type = Types::GetIndex(type);
+    const Resolution* it = std::find_if(m_Resolutions.get().begin(), m_Resolutions.get().end(),
         // Linux XP2 RVA 0x2c4e860
-        [id](const Resolution& entry) { return entry.GetResolutionType() == id; });
-    if (it != entries.end() && it) it->GetResolutionTargets(player, output);
+        [type](const Resolution& entry) { return entry.GetResolutionType() == type; });
+    if (it != m_Resolutions.get().end() && it) it->GetResolutionTargets(player, output);
 }
 
 // Linux XP2 RVA 0x2c4d630
 template<>
 void Manager::GetPossibleResolutionTargetsForUI<String::Basic>(
     PlayerTypes player, ResolutionTypes type, TargetVector<String::Basic>& output) const {
-    const auto id = Types::GetIndex(type);
-    const auto& entries = m_Resolutions.get();
-    const auto it = std::find_if(entries.begin(), entries.end(),
+    type = Types::GetIndex(type);
+    const Resolution* it = std::find_if(m_Resolutions.get().begin(), m_Resolutions.get().end(),
         // Linux XP2 RVA 0x2c4e880
-        [id](const Resolution& entry) { return entry.GetResolutionType() == id; });
-    if (it != entries.end() && it) it->GetResolutionTargetsForUI(player, output);
+        [type](const Resolution& entry) { return entry.GetResolutionType() == type; });
+    if (it != m_Resolutions.get().end() && it) it->GetResolutionTargetsForUI(player, output);
 }
 
 // Linux XP2 RVA 0x2c4d6e0
@@ -1044,20 +988,22 @@ void Manager::FilterDiscussionOptions() {
 
 // Linux XP2 RVA 0x2c4da20
 bool Manager::SubmitDiscussionDecision(PlayerTypes eSubmitted, PlayerTypes eTarget, DiscussionTypes chosenType) {
-    if (!CanCallSpecialSession()) return false;
-    const auto* pDefinition = Definitions::GetDiscussionDefinitions().Find(static_cast<uint>(chosenType));
-    if (!pDefinition) return false;
-    Discussion newDiscussion(eTarget, eSubmitted);
-    newDiscussion.vPossibleDiscussions.clear();
-    newDiscussion.vPossibleDiscussions.push_back(
-        static_cast<DiscussionTypes>(pDefinition->GetCollectionIndex()));
-    newDiscussion.eDiscussionPoint = static_cast<DiscussionTypes>(pDefinition->GetCollectionIndex());
-    m_Discussions.edit().push_back(newDiscussion);
-    auto& playerCongress = Player::Congress::Edit(eSubmitted);
-    playerCongress.ChangeDiplomaticFavor(-std::min(playerCongress.GetDiplomaticFavor(),
-        Context::Globals::GetParameters()->FAVOR_COST_FOR_EMERGENCY()),
-                                         static_cast<FavorChangeReason>(2));
-    return true;
+    if (CanCallSpecialSession()) {
+        const auto* pDefinition = Definitions::GetDiscussionDefinitions().Find(static_cast<uint>(chosenType));
+        if (!pDefinition) return false;
+        Discussion newDiscussion(eTarget, eSubmitted);
+        newDiscussion.vPossibleDiscussions.clear();
+        newDiscussion.vPossibleDiscussions.push_back(
+            static_cast<DiscussionTypes>(pDefinition->GetCollectionIndex()));
+        newDiscussion.eDiscussionPoint = static_cast<DiscussionTypes>(pDefinition->GetCollectionIndex());
+        m_Discussions.edit().push_back(newDiscussion);
+        auto& playerCongress = Player::Congress::Edit(eSubmitted);
+        playerCongress.ChangeDiplomaticFavor(-std::min(playerCongress.GetDiplomaticFavor(),
+            Context::Globals::GetParameters()->FAVOR_COST_FOR_EMERGENCY()),
+                                             static_cast<FavorChangeReason>(2));
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2c4e0e0
@@ -1091,8 +1037,7 @@ void Manager::OnPlayerTurnStarted(PlayerTypes pP) {
             Reporting::Notification::Send(pP, 0x7179594d);
         }
     } else {
-        const int minimum = Context::Globals::GetParameters()->WORLD_CONGRESS_MIN_TIME_BETWEEN_SPECIAL_SESSIONS();
-        if ((Game::GetInstance().GetCurrentGameTurn() - m_iLastSpecialSession.get()) - minimum == 1) {
+        if ((Game::GetInstance().GetCurrentGameTurn() - m_iLastSpecialSession.get()) - Context::Globals::GetParameters()->WORLD_CONGRESS_MIN_TIME_BETWEEN_SPECIAL_SESSIONS() == 1) {
             TargetVector<DiscussionTypes> outputVec;
             TargetVector<PlayerTypes> targetsVec;
             TargetVector<ProposalRestrictionReasons> alreadySuggested;
@@ -1135,7 +1080,8 @@ void Manager::OnPlayerTurnStarted(PlayerTypes pP) {
 void Manager::FindDiscussionInjections() {
     Discussion newDiscussion(PlayerTypes::NO_PLAYER, PlayerTypes::NO_PLAYER);
     Utilities::WeightedVector<DiscussionTypes, 1> wvDiscussions;
-    for (const auto& kDiscussion : Definitions::GetDiscussionDefinitions()) {
+    for (auto it_ = Definitions::GetDiscussionDefinitions().begin(), e_ = Definitions::GetDiscussionDefinitions().end(); it_ != e_; ++it_) {
+        const auto& kDiscussion = *it_;
         if (!kDiscussion->GetEmergencyType()) continue;
         const Emergency::Instance* pEmergency = Emergency::Manager::Get().GetEmergency(
             PlayerTypes::NO_PLAYER, Types::GetIndex(static_cast<EmergencyTypes>(kDiscussion->GetEmergencyTypeHash())));
@@ -1190,14 +1136,15 @@ void Manager::OnPhaseEnded() {
 // Linux XP2 RVA 0x2c4c750
 void Manager::ApplyResolution(Resolution& resolution) {
     GameEffects::ArgumentList v_Args;
-    GameEffects::Instance* pGameEffects = EditParent()->GetGameEffects();
+    auto&& v_ = EditParent();
+    GameEffects::Instance* pGameEffects = v_->GetGameEffects();
     GameEffects::ModifierSystem& modifierSystem = pGameEffects->GetModifierSystem();
     auto congressObject = GameEffects::MakeCongressObject();
     v_Args.emplace_back(resolution.GetResolutionTypeString(), resolution.GetTargetTypeString().c_str());
     const auto& effects = Definitions::GetResolutionDefinitions().At(
         static_cast<uint>(resolution.GetResolutionType()))->GetEffects();
     for (const auto& effect : effects) {
-        if (effect->GetWhichEffect() == resolution.GetSelectedOption())
+        if (resolution.GetSelectedOption() == effect->GetWhichEffect())
             modifierSystem.AttachModifier(congressObject, effect->GetModifierId(), v_Args, true);
     }
 }
@@ -1212,7 +1159,7 @@ void Manager::ApplyDiscussion(Discussion& pPolicy) {
     if (pEmergency) {
         for (const PlayerTypes* eMember = pEmergency->GetMemberPlayers();
              eMember != pEmergency->GetMemberPlayersEnd(); ++eMember)
-            iMemberVotes += std::max(pPolicy.iPlayerVotes[static_cast<int>(*eMember)], 0);
+            iMemberVotes += std::max(0, pPolicy.iPlayerVotes[static_cast<int>(*eMember)]);
     }
     if (iTotalVotes <= 0 || iMemberVotes == 0) {
         pPolicy.ePassed = 0;
@@ -1246,7 +1193,7 @@ void Manager::ApplyDiscussion(Discussion& pPolicy) {
 void Manager::RefundVotes(Discussion& pPolicy) {
     auto& pPlayerManager = Player::Manager::GetInstance();
     for (auto ePlayer : pPlayerManager.GetAliveMajorIDs()) {
-        if ((pPolicy.ePassed && pPolicy.GetPlayerVotes(ePlayer) >= 1) ||
+        if ((pPolicy.ePassed && pPolicy.GetPlayerVotes(ePlayer) > 0) ||
             (!pPolicy.ePassed && pPolicy.GetPlayerVotes(ePlayer) < 0)) continue;
         Player::Congress::Edit(ePlayer).ChangeDiplomaticFavor(
             Rules::Economic::Get().GetFavorCostOfVotes(pPolicy.GetPlayerVotes(ePlayer)), FavorChangeReason::REFUND);
@@ -1282,11 +1229,11 @@ bool Manager::GetDiscussionsToVoteOn(DiscussionVector& outputVec,
             if (!cPlayer.GetDiplomacy().HasMet(pEmergency->GetTarget()) &&
                 pEmergency->GetTarget() != choosingPlayer)
                 eVotingRestrictions.push_back(static_cast<VotingRestrictionReasons>(0x132c85af));
-            else if (pEmergencyXP2Definition->IsHostile() && pEmergency->eTarget == choosingPlayer)
+            else if (pEmergencyXP2Definition->IsHostile() && choosingPlayer == pEmergency->eTarget)
                 eVotingRestrictions.push_back(static_cast<VotingRestrictionReasons>(0xe828215b));
             else if (!pEmergency->ContainsPlayerID(choosingPlayer))
                 eVotingRestrictions.push_back(static_cast<VotingRestrictionReasons>(0x3b9d34a2));
-            else if (!pEmergencyXP2Definition->IsHostile() && pEmergency->eTarget == choosingPlayer)
+            else if (!pEmergencyXP2Definition->IsHostile() && choosingPlayer == pEmergency->eTarget)
                 eVotingRestrictions.push_back(static_cast<VotingRestrictionReasons>(0x40aeebb6));
             else
                 eVotingRestrictions.push_back(static_cast<VotingRestrictionReasons>(0x16032d43));

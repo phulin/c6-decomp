@@ -147,7 +147,7 @@ template<class Value>
 void HashTable_Base<Value>::CopyFrom(const HashTable_Base& kSrc) {
     Clear();
     if (kSrc.m_nElements == 0) return;
-    for (size_t index = 0; index < kSrc.m_nCapacity; ++index) {
+    for (uint index = 0; index < kSrc.m_nCapacity; ++index) {
         const uint nHash = kSrc.m_pHashes[index];
         if (nHash != ~0u)
             Set_Base<NullSelector<Value>, false, true>(nHash, kSrc.m_pValues[index], NullSelector<Value>());
@@ -163,7 +163,8 @@ void HashTable_Base<Value>::CopyFrom(const HashTable_Base& kSrc) {
 template<class Value>
 template<class Selector, bool Replace, bool Unused>
 Value* HashTable_Base<Value>::Set_Base(uint nHash, Value kVal, Selector kSelector) {
-    if (nHash == ~0u || m_nCapacity - m_nElements < 2) return nullptr;
+    if (nHash == ~0u) return nullptr;
+    if (m_nCapacity - m_nElements < 2) return nullptr;
     uint nSlot = HashTable_Internal::MapToRange32(nHash, m_nCapacity);
     uint nProbe = 0;
     while (true) {

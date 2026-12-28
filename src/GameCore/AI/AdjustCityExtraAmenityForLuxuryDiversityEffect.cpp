@@ -29,9 +29,8 @@ bool AdjustCityExtraAmenityForLuxuryDiversityEffect::Analyze(
     if (!baseData || !analysis.City || !analysis.Player) return false;
 
     const auto* data = static_cast<const LuxuryDiversityData*>(baseData);
-    const auto luxuryCount = analysis.City->GetResources().CountLocalResources(
+    const auto amount = data->m_amount * analysis.City->GetResources().CountLocalResources(
         static_cast<GameCore::ResourceClassTypes>(GameCore::Utilities::MakeHash("RESOURCECLASS_LUXURY")));
-    const auto amount = data->m_amount * luxuryCount;
     const auto value = ValueManager::AmenityValue(*analysis.Player, *analysis.City, amount,
         FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon);
     analysis.ExpectedBonusValue += value.AsInt();

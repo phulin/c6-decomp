@@ -54,7 +54,7 @@ bool AdjustDiplomaticPointsEffect::Analyze(
             int delta = static_cast<int>(static_cast<unsigned>(required) -
                 static_cast<unsigned>(analysis.Player->GetStats().GetDiplomaticVictoryPoints().Value().AsInt()) -
                 static_cast<unsigned>(data->m_amount));
-            delta = std::max(1, delta);
+            delta = std::max(delta, 1);
             analysis.ExpectedBonusValue += (baseValue * FixedPoint{required} /
                 FixedPoint{static_cast<int>(static_cast<unsigned>(delta) * static_cast<unsigned>(delta))}).AsInt();
         }
@@ -65,14 +65,14 @@ bool AdjustDiplomaticPointsEffect::Analyze(
         analysis.ExpectedBonusValue -= (baseValue * FixedPoint{data->m_amount}).AsInt();
         int delta = static_cast<int>(static_cast<unsigned>(required) -
             static_cast<unsigned>(opponentPoints) + static_cast<unsigned>(data->m_amount));
-        delta = std::max(1, delta);
+        delta = std::max(delta, 1);
 
         ::Types::Vector<const Emergency::Instance*, ::Types::LinearAlloc::Default<1, 0>> activeEmergencies;
         Emergency::Manager::Get().GetCurrentEmergencies(activeEmergencies);
         for (const Emergency::Instance* curEmergency : activeEmergencies) {
             if (curEmergency->IsPlayerInTopScoreBracket(analysis.Opponent)) {
                 delta = static_cast<int>(static_cast<unsigned>(delta) - 1u);
-                delta = std::max(1, delta);
+                delta = std::max(delta, 1);
             }
         }
 

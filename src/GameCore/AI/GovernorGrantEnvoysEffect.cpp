@@ -34,10 +34,9 @@ bool GovernorGrantEnvoysEffect::Analyze(
     const auto& otherPlayer = GameCore::Player::Manager::GetInstance().GetPlayer(
         analysis.City->GetOwner());
     const int tokens = data->m_amount;
-    const auto value = ValueManager::InfluenceValue(
+    analysis.ExpectedBonusValue += ValueManager::InfluenceValue(
         tokens, FixedPoint(analysis.DiscountRate), analysis.StartTurn, analysis.TimeHorizon,
-        *analysis.Player, otherPlayer, &otherPlayer.GetDiplomaticAI().GetInfluenceModifiers());
-    analysis.ExpectedBonusValue += value.AsInt();
+        *analysis.Player, otherPlayer, &otherPlayer.GetDiplomaticAI().GetInfluenceModifiers()).AsInt();
     return true;
 }
 

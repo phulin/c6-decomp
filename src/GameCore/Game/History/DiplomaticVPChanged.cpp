@@ -19,7 +19,7 @@ bool DiplomaticVPChanged::Initialize() {
 
 // Linux XP2 RVA 0x29e57b0
 void DiplomaticVPChanged::OnSignal(PlayerTypes ePlayer, int iChange, bool bVictoryResolution) {
-    if (ePlayer == PlayerTypes::NO_PLAYER || iChange <= 0 || !bVictoryResolution) return;
+    if (ePlayer == PlayerTypes::NO_PLAYER || iChange < 1 || !bVictoryResolution) return;
 
     Moment moment(MomentTypes::MOMENT_PLAYER_EARNED_DIPLOMATIC_VICTORY_POINT,
                   ePlayer, PlotCoord());

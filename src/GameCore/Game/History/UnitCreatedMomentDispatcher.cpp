@@ -43,7 +43,8 @@ void UnitCreatedMomentDispatcher::OnSignal(const GameCore::Unit::Instance* unit,
 
     if (definition->GetTraitReference()) {
         const auto civilizationType = player.GetConfiguration().GetCivilizationTypeID();
-        const auto* civilization = GameCore::Definitions::GetCivilizationDefinitions().Find(
+        auto&& v_ = GameCore::Definitions::GetCivilizationDefinitions();
+        const auto* civilization = v_.Find(
             static_cast<unsigned int>(civilizationType));
         const auto leaderType = player.GetConfiguration().GetLeaderTypeID();
         const auto* leader = GameCore::Definitions::GetLeaderDefinitions().Find(

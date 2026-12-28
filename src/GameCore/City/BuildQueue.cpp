@@ -284,22 +284,26 @@ int GameCore::City::BuildQueue::GetBuildingProductionCost(
 // Linux XP2 RVA 0x285dc00
 int GameCore::City::BuildQueue::GetTurnsLeft(GameCore::HashID eProductionHash, uint eTypeModifier) const {
     {
-        const auto* def = Definitions::GetBuildingDefinitions().Find(eProductionHash);
+        auto&& v_ = Definitions::GetBuildingDefinitions();
+        const auto* def = v_.Find(eProductionHash);
         if (def)
             return GetTurnsLeft(BuildingTypes(def->GetCollectionIndex()), FixedPoint(0), FeatureTypes(-1), ResourceTypes(-1));
     }
     {
-        const auto* def = Definitions::GetUnitDefinitions().Find(eProductionHash);
+        auto&& v_ = Definitions::GetUnitDefinitions();
+        const auto* def = v_.Find(eProductionHash);
         if (def)
             return GetTurnsLeft(UnitTypes(def->GetCollectionIndex()), MilitaryFormationTypes(eTypeModifier), FixedPoint(0));
     }
     {
-        const auto* def = Definitions::GetDistrictDefinitions().Find(eProductionHash);
+        auto&& v_ = Definitions::GetDistrictDefinitions();
+        const auto* def = v_.Find(eProductionHash);
         if (def)
             return GetTurnsLeft(DistrictTypes(def->GetCollectionIndex()), FeatureTypes(-1), ResourceTypes(-1), FixedPoint(0), nullptr);
     }
     {
-        const auto* def = Definitions::GetProjectDefinitions().Find(eProductionHash);
+        auto&& v_ = Definitions::GetProjectDefinitions();
+        const auto* def = v_.Find(eProductionHash);
         if (def)
             return GetTurnsLeft(ProjectTypes(def->GetCollectionIndex()), FixedPoint(0));
     }
@@ -761,7 +765,7 @@ void BuildQueue::UpdateUnitProgress(const GameCore::City::BuildQueueNode * pFron
             Definitions::GetUnitDefinitions().At(uint(eUnitType));
         if (kPlayer.IsMajor() && !bHasProgress && !CanIgnoreStrategicResourceRequirements() && pUnitInfo) {
             const auto* pResourceInfo = pUnitInfo->GetStrategicResourceReference();
-            if (pResourceInfo) {
+            if (pResourceInfo > 0) {
                 auto& kPlayerResources = kPlayer.EditResources();
                 int iRequiredResourceAmount = GetUnitResourceCost(eUnitType, eMilitaryFormation);
                 kPlayerResources.ChangeReservedResourceAmount(
@@ -2451,9 +2455,8 @@ bool BuildQueue::CanTrain(UnitTypes eUnit, bool bIsExclusionTest,
     bool bDistrictIsPillaged = false;
     bool bDistrictIsContaminated = false;
     bool bDistrictOccupied = false;
-    const auto * prereqDistrict = pUnitInfo->GetPrereqDistrictReference();
-    if (prereqDistrict) {
-        const auto eDistrict = DistrictTypes(prereqDistrict->GetCollectionIndex());
+    if (pUnitInfo->GetPrereqDistrictReference()) {
+        const auto eDistrict = DistrictTypes(pUnitInfo->GetPrereqDistrictReference()->GetCollectionIndex());
         if (pCityDistricts.HasDistrict(eDistrict, true, false)) {
             if (pCityDistricts.AreAllPillaged(eDistrict)) {
                 if (pkResults) {
@@ -2479,7 +2482,7 @@ bool BuildQueue::CanTrain(UnitTypes eUnit, bool bIsExclusionTest,
             const bool bDistrictValid = !bDistrictIsPillaged && !bDistrictIsContaminated && !bDistrictOccupied;
             if (std::strcmp(pUnitInfo->GetDomain(), "DOMAIN_AIR") == 0 && bDistrictValid) {
                 const auto * pkDistrict = pCityDistricts.GetDistrict(
-                    DistrictTypes(prereqDistrict->GetCollectionIndex()), false);
+                    DistrictTypes(pUnitInfo->GetPrereqDistrictReference()->GetCollectionIndex()), false);
                 if (pkDistrict) {
                     const int iSlotsOccupied =
                         ObjectPairing::Manager::GetInstance().GetChildren(pkDistrict->GetComponentID()).size();
@@ -2494,7 +2497,7 @@ bool BuildQueue::CanTrain(UnitTypes eUnit, bool bIsExclusionTest,
         } else {
             if (!pkResults) return false;
             Localization::String szString = Localization::Lookup("LOC_UNIT_TRAIN_REQUIRES_DISTRICT");
-            szString << Definitions::GetDistrictDefinitions().At(prereqDistrict->GetCollectionIndex())->GetName();
+            szString << Definitions::GetDistrictDefinitions().At(pUnitInfo->GetPrereqDistrictReference()->GetCollectionIndex())->GetName();
             Reporting::AddString(*pkResults, 0x87150719u, szString);
             return false;
         }
@@ -2828,16 +2831,15 @@ bool BuildQueue::CanAdvance(GameCore::ProjectTypes eProject, bool bIsExclusionTe
     }
     if (bIsExclusionTest) return true;
 
-    const auto & kCityDistricts = GetCity().GetDistricts();
     if (ePrereqDistrict == DistrictTypes(-1) && GetCity().HasDistrict())
         ePrereqDistrict = GetCity().GetDistrict().GetType();
-    if (kCityDistricts.AreAllPillaged(ePrereqDistrict)) {
+    if (GetCity().GetDistricts().AreAllPillaged(ePrereqDistrict)) {
         if (!pkResults) return false;
         Localization::String szString = Localization::Lookup("LOC_PROJECT_ADVANCE_LOCATION_PILLAGED");
         Reporting::AddString(*pkResults, 0x87150719u, szString);
         return false;
     }
-    if (kCityDistricts.IsContaminated(ePrereqDistrict)) {
+    if (GetCity().GetDistricts().IsContaminated(ePrereqDistrict)) {
         if (!pkResults) return false;
         Localization::String szString = Localization::Lookup("LOC_PROJECT_ADVANCE_LOCATION_CONTAMINATED");
         Reporting::AddString(*pkResults, 0x87150719u, szString);
@@ -2964,17 +2966,16 @@ bool BuildQueue::PreCreateBuilding(const GameCore::Definition::Building & kBuild
         if (!HasProductionProgress(eBuilding) && GetConstructionPlot(eBuilding) == -1) {
             auto& kTerrainBuilder = pkMap->GetTerrainBuilder();
             auto& kBuilder = pkMap->GetImprovementBuilder();
-            auto& kPlayer = Context::Globals::GetPlayer(GetCity().GetOwner());
             const bool canAutomaticallyRemoveFeature =
                 kTerrainBuilder.CanCityRemoveFeature(pkWonderPlot, GetCity(), false);
             const bool canAutomaticallyHarvestResource =
                 Map::Resource::Manager::CanCityAutoHarvestResource(pkWonderPlot, GetCity(), false);
             const bool modifiedValidFeature = GetValidFeatureForWonder(pkWonderPlot->GetFeatureType());
-            const bool canHaveWonder = kBuilder.CanHaveWonder(pkWonderPlot, eBuilding, kPlayer.GetID(),
+            const bool canHaveWonder = kBuilder.CanHaveWonder(pkWonderPlot, eBuilding, Context::Globals::GetPlayer(GetCity().GetOwner()).GetID(),
                 false, canAutomaticallyRemoveFeature, canAutomaticallyHarvestResource, false,
                 modifiedValidFeature, &GetCity());
             const bool canHaveWonderWithoutRemovingFeature = kBuilder.CanHaveWonder(pkWonderPlot,
-                eBuilding, kPlayer.GetID(), false, false, canAutomaticallyHarvestResource, false,
+                eBuilding, Context::Globals::GetPlayer(GetCity().GetOwner()).GetID(), false, false, canAutomaticallyHarvestResource, false,
                 modifiedValidFeature, &GetCity());
 
             Rules::Cities::Get().OnPreCreateWonder(eBuilding, pkWonderPlot, EditCity());
@@ -3006,7 +3007,7 @@ bool BuildQueue::PreCreateBuilding(const GameCore::Definition::Building & kBuild
             }
 
             if (canHaveWonder && !kBuilder.CanHaveWonder(pkWonderPlot,
-                eBuilding, kPlayer.GetID(), false, canAutomaticallyRemoveFeature, false, false,
+                eBuilding, Context::Globals::GetPlayer(GetCity().GetOwner()).GetID(), false, canAutomaticallyRemoveFeature, false, false,
                 modifiedValidFeature, &GetCity())) {
                 ResourceTypes eResourceHarvested = pkWonderPlot->GetResourceType();
                 (void)eResourceHarvested;
@@ -3519,7 +3520,7 @@ void BuildQueue::UpdateDistrictProgress(const GameCore::City::BuildQueueNode * p
     const auto& kLocation = pFront->GetLocation();
     const auto* pkMap = Context::Globals::GetMap();
     const int plotID = pkMap->GetPlotIndex(kLocation);
-    if (Rules::Movement::Get().IsOccupiedByEnemy(kPlayer.GetID(), plotID, true)) PopFront();
+    if (Rules::Movement::Get().IsOccupiedByEnemy(kPlayer.GetID(), plotID, true) == true) PopFront();
 
     kParams.xTotalBonuses *= GetDistrictProductionMultiplier(eDistrictType);
     const auto iOverallBonus = Player::Bonuses::Get(kPlayer).GetTotalBonus(
@@ -3665,7 +3666,7 @@ bool BuildQueue::Add(const GameCore::City::Operations::Operation & kNode,
         bIsFirst = true;
         GetQueue().PushFront(kNewNode);
     } else if (eMode == InsertMode::SWAP) {
-        if (iDestinationLocation == iSourceLocation || uint(iSourceLocation) >= GetSize() ||
+        if (iSourceLocation == iDestinationLocation || uint(iSourceLocation) >= GetSize() ||
             uint(iDestinationLocation) >= GetSize()) return false;
         bIsFirst = iDestinationLocation == 0 || iSourceLocation == 0;
         if (bIsFirst) OnRemoveFrontEntry();
@@ -3858,8 +3859,8 @@ BuildQueue::BuildProgressStatus::BuildProgressStatus()
 
 // Linux XP2 RVA 0x2858620
 bool BuildQueue::HasProductionProgress(GameCore::UnitTypes eUnit) const {
-    if (uint(eUnit) < m_axUnitProgress.size()) return m_axUnitProgress[int(eUnit)] > FixedPoint(0);
-    return false;
+    if (uint(eUnit) >= m_axUnitProgress.size()) return false;
+    return m_axUnitProgress[int(eUnit)] > FixedPoint(0);
 }
 
 // Linux XP2 RVA 0x2855b20
@@ -4261,7 +4262,7 @@ bool BuildQueue::CheckIfDistrictFinished(const GameCore::City::BuildQueueNode * 
         const auto* const pDistrictInfo = Definitions::GetDistrictDefinitions().At(uint(eDistrict));
         if (pDistrictInfo) {
             kCompletetionStatus.xCurrentProgress = m_axDistrictProgress[int(eDistrict)];
-            if (FixedPoint(iProgressRequired) <= kCompletetionStatus.xCurrentProgress) {
+            if (kCompletetionStatus.xCurrentProgress >= FixedPoint(iProgressRequired)) {
                 auto& kDistricts = EditCity().EditDistricts();
                 auto* pkExistingDistrict = kDistricts.EditNext(eDistrict, kDistricts.GetMatchPillaged(), 0);
                 if (pkExistingDistrict) {
@@ -4289,7 +4290,8 @@ bool BuildQueue::CheckIfDistrictFinished(const GameCore::City::BuildQueueNode * 
                         }
                     }
 
-                    const auto* pDistrictXP2Info = Definitions::GetDistrict_XP2Definitions().Find(
+                    auto&& v_ = Definitions::GetDistrict_XP2Definitions();
+                    const auto* pDistrictXP2Info = v_.Find(
                         pDistrictInfo->GetDistrictTypeHash());
                     if (pDistrictXP2Info && pDistrictXP2Info->IsOnePerRiver()) {
                         GameCore::NamedRiverTypes eRiver =
@@ -4505,7 +4507,7 @@ bool BuildQueue::JustRemoveProject(GameCore::ProjectTypes eProject) {
 // Linux XP2 RVA 0x285aad0
 void BuildQueue::Remove(GameCore::City::Operations::Request::InsertMode eMode, int iRemoveLocation) {
     if (!GetSize()) return;
-    if (GetSize() == 1) {
+    if (1 == GetSize()) {
         RemoveAll();
     } else {
         using NodeQueue = GameCore::Utilities::Queue<GameCore::City::BuildQueueNode, 8>;

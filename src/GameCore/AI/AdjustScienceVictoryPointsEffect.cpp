@@ -35,9 +35,9 @@ bool AdjustScienceVictoryPointsEffect::Analyze(
     if (!baseData) return false;
     if (!analysis.Player) return true;
 
-    const GameCore::FixedPoint myScore = analysis.Player->GetStats().GetScienceVictoryPoints();
     int numPlayersInSpaceRace = 0;
     int numPlayersAheadOfMe = 0;
+    const GameCore::FixedPoint myScore = analysis.Player->GetStats().GetScienceVictoryPoints();
     const auto& aliveMajors = GameCore::Player::Manager::GetInstance().GetAliveMajors();
     for (GameCore::Player::Instance* const major : aliveMajors) {
         const GameCore::FixedPoint scienceScore = major->GetStats().GetScienceVictoryPoints();

@@ -41,7 +41,7 @@ bool AdjustUnitNoForeignSpreadEffect::Analyze(
     const int numCities = analysis.Player->GetCities().GetCount();
     int numNoSpreadUnits = 0;
     for (const auto& unit : analysis.Player->GetUnits()) {
-        numNoSpreadUnits += unit.GetReligion().IsNoForeignSpread();
+        if (unit.GetReligion().IsNoForeignSpread()) ++numNoSpreadUnits;
     }
 
     const FixedPoint baseValue = ValueManager::NormalizePseudoYields(

@@ -31,16 +31,18 @@ GameEffectAnalysis::AnalysisData* AdjustCityBorderEffect::InitializeData(
 bool AdjustCityBorderEffect::Analyze(
     GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
     if (!baseData || !analysis.Player) return false;
-    if (!analysis.City) return true;
-    const auto& city = *analysis.City;
-    const auto* data = static_cast<const CultureYieldData*>(baseData);
-    auto stream = ValueManager::NormalizeYields(
-        data->m_percentIncrease * city.GetYield(YIELD_CULTURE), YIELD_CULTURE, analysis.Player);
-    stream *= FixedPoint{0.5f};
-    const auto value =
-        ValueManager::DiscountIncomeStream(stream, FixedPoint{analysis.DiscountRate}, analysis.TimeHorizon) -
-        ValueManager::DiscountIncomeStream(stream, FixedPoint{analysis.DiscountRate}, analysis.StartTurn);
-    analysis.ExpectedBonusValue += unsigned(value.AsInt());
+    if (analysis.City) {
+        const auto& city = *analysis.City;
+        const auto* data = static_cast<const CultureYieldData*>(baseData);
+        auto stream = ValueManager::NormalizeYields(
+            data->m_percentIncrease * city.GetYield(YIELD_CULTURE), YIELD_CULTURE, analysis.Player);
+        stream *= FixedPoint{0.5f};
+        const auto value =
+            ValueManager::DiscountIncomeStream(stream, FixedPoint{analysis.DiscountRate}, analysis.TimeHorizon) -
+            ValueManager::DiscountIncomeStream(stream, FixedPoint{analysis.DiscountRate}, analysis.StartTurn);
+        analysis.ExpectedBonusValue += unsigned(value.AsInt());
+        return true;
+    }
     return true;
 }
 
