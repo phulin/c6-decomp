@@ -32,7 +32,6 @@ bool CombatOccurredMomentDispatcher::Initialize() {
     const int admiralUnit = units.FindIndex("UNIT_GREAT_ADMIRAL");
     const int comandanteUnit = units.FindIndex("UNIT_COMANDANTE_GENERAL");
     const int generalAbility = abilities.FindIndex("ABILITY_GREAT_GENERAL_STRENGTH");
-    const int admiralAbility = abilities.FindIndex("ABILITY_GREAT_ADMIRAL_STRENGTH");
     const int comandanteAbility = abilities.FindIndex("ABILITY_COMANDANTE_AOE_STRENGTH");
 
     if (auto * game = Context::Globals::EditGame()) {
@@ -77,7 +76,7 @@ bool CombatOccurredMomentDispatcher::Initialize() {
                     GreatPersonIndividualTypes individual =
                         GreatPersonIndividualTypes::NO_GREAT_PERSON_INDIVIDUAL;
                     if (map && location.IsValid()) {
-                        if (attacker->HasAbility(static_cast<UnitAbilityTypes>(admiralAbility))) {
+                        if (attacker->HasAbility(static_cast<UnitAbilityTypes>(abilities.FindIndex("ABILITY_GREAT_ADMIRAL_STRENGTH")))) {
                             int nearest = 3;
                             const Player::Instance & attackingPlayer =
                                 Context::Globals::GetPlayer(attackerOwner);

@@ -17,7 +17,8 @@ Handle::~Handle() { Unsubscribe(); }
 
 // Linux XP2 RVA 0x2d52080
 bool Handle::Unsubscribe() {
-    return m_event && m_event->Unsubscribe(*this);
+    if (m_event) return m_event->Unsubscribe(*this);
+    return false;
 }
 
 // Linux XP2 RVA 0x2d520a0

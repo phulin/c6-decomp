@@ -61,7 +61,8 @@ bool CondemnHeretic::CanStart(const GameCore::Unit::Instance* pkUnit,
     const auto& player = GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner());
     const auto* const plot = pkUnit->GetPlot();
     const auto* const map = GameCore::Context::Globals::GetMap();
-    if (!plot || !map) return false;
+    if (!plot) return false;
+    if (!map) return false;
 
     const auto& units = map->GetUnits().GetUnits(plot->GetX(), plot->GetY(), 3);
     if (units.empty()) return false;

@@ -25,7 +25,7 @@ GameCore::FixedPoint SurpriseWarEvaluator::Desirability(
     GameCore::WarTypes warType) {
     if (other.IsMajor()) {
         const int numCurrentWars = owner.GetDiplomacy().NumMajorCivWars();
-        if (numCurrentWars >= 2) return GameCore::FixedPoint(-1);
+        if (numCurrentWars > 1) return GameCore::FixedPoint(-1);
     }
 
     GameCore::AI::DiplomaticPreference actionFavorability =
@@ -71,8 +71,8 @@ bool SurpriseWarEvaluator::IsReady(
 // Linux XP2 RVA 0x208ba50
 void SurpriseWarEvaluator::PrepareAction(
     GameCore::Player::Instance & owner, const GameCore::Player::Instance & other) {
-    int warCount = 0;
     const int majorCount = Player::Manager::GetInstance().GetAliveMajorsCount();
+    int warCount = 0;
     for (const PlayerTypes majorId : Player::Manager::GetInstance().GetAliveMajorIDs()) {
         if (majorId != owner.GetID() &&
             (owner.GetDiplomacy().IsAtWarWith(majorId) || owner.GetMilitaryAI().IsPreparingForWarWith(majorId)))

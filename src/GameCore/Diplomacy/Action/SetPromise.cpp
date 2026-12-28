@@ -65,12 +65,10 @@ void SetPromise::Process() {
         GameCore::Player::DiplomacyBlackboard & blackboard =
             GameCore::Context::Globals::EditPlayer(GetFromPlayer())
                 .EditDiplomacy().GetBlackboard();
-        if (promise == PromiseTypes::PLEDGE_KEEP_TROOPS_AWAY_FROM_ME)
-            blackboard.ChangeNoPledgesOn(GetToPlayer(), 1);
-        else {
+        if (promise != PromiseTypes::PLEDGE_KEEP_TROOPS_AWAY_FROM_ME) {
             blackboard.ChangeNoPromisesOn(GetToPlayer(), 1);
             relations.LogPromiseRefused(&from, &to, m_ePromiseType);
-        }
+        } else { blackboard.ChangeNoPledgesOn(GetToPlayer(), 1); }
     } else if (!from.IsHuman()) {
         from.GetDiplomaticAI().MakePromise(GetToPlayer(), m_ePromiseType);
         relations.LogPromiseMade(&from, &to, m_ePromiseType);

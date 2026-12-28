@@ -11,18 +11,21 @@ bool PopulationHandler::Validate(const Player::ComponentID&, uint uiType) { retu
 
 // Linux XP2 RVA 0x2d5cc20
 bool PopulationHandler::SetOriginal(const Player::ComponentID& kID, ValueEntry& kEntry) {
-    const auto* city = GameCore::City::CManager::EditCity(kID);
-    if (!city) return false;
-    kEntry.SetValue(Data::TypedVariant(city->GetPopulation()));
-    return true;
+    if (GameCore::City::CManager::EditCity(kID)) {
+        kEntry.SetValue(Data::TypedVariant(GameCore::City::CManager::EditCity(kID)->GetPopulation()));
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2d5cc80
 bool PopulationHandler::SetTarget(const Player::ComponentID& kID, const ValueEntry& kEntry) {
     auto* city = GameCore::City::CManager::EditCity(kID);
-    if (!city) return false;
-    city->ChangePopulation(static_cast<int>(kEntry.GetValue()) - city->GetPopulation());
-    return true;
+    if (city) {
+        city->ChangePopulation(static_cast<int>(kEntry.GetValue()) - city->GetPopulation());
+        return true;
+    }
+    return false;
 }
 
 } // namespace GameCore::WorldBuilder::City

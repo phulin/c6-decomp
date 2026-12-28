@@ -116,10 +116,9 @@ void RegisterAlias(uint uiParamType, uint uiParamAlias) {
 // Linux XP2 RVA 0x2d57dc0
 uint GetNumberOrHash(const Data::TypedVariant * pkVariant) {
     if (!pkVariant) return 0;
-    const char * pszValue = static_cast<const char *>(*pkVariant);
-    if (!pszValue) return static_cast<uint>(*pkVariant);
-    if (*pszValue == '\0') return 0;
-    return MakeHash(pszValue);
+    if (!static_cast<const char *>(*pkVariant)) return static_cast<uint>(*pkVariant);
+    if (*static_cast<const char *>(*pkVariant) == '\0') return 0;
+    return MakeHash(static_cast<const char *>(*pkVariant));
 }
 
 // Linux XP2 RVA 0x2d57820

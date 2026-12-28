@@ -45,9 +45,8 @@ PriorityTarget::PriorityTarget() {
 bool PriorityTarget::CanStart(const GameCore::Unit::Instance* pkUnit,
                               const Command& kRequest, bool bIsExclusionTest,
                               ResultsType* pkResults) {
-    if (!pkUnit->GetFormation() || pkUnit->GetMovesRemaining() <= GameCore::FixedPoint(0)) {
-        return false;
-    }
+    if (!pkUnit->GetFormation()) return false;
+    if (pkUnit->GetMovesRemaining() <= GameCore::FixedPoint(0)) return false;
     if (!pkUnit->GetCanAttackAfterMoving() && pkUnit->HasMoved()) {
         return false;
     }

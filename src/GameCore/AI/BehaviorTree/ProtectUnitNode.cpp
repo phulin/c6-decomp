@@ -47,7 +47,8 @@ ACTION_STATE ProtectUnitNode::Update(NodeData & data, const GameCore::Player::In
             ++myData.NumUnitsToProtect;
         }
     }
-    return myData.NumUnitsToProtect > 0 ? ACTION_STATE::BT_RUNNING : ACTION_STATE::BT_SUCCESS;
+    if (myData.NumUnitsToProtect > 0) return ACTION_STATE::BT_RUNNING;
+    return ACTION_STATE::BT_SUCCESS;
 }
 
 // Linux XP2 RVA 0x26d8f30

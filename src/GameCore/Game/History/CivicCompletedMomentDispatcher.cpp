@@ -65,7 +65,7 @@ void CivicCompletedMomentDispatcher::OnSignal(Player::Instance* player, CivicTyp
     MomentTypes momentType = MomentTypes::NO_MOMENT;
     if (firstInWorld) {
         momentType = MomentTypes::MOMENT_CIVIC_CULTURVATED_IN_ERA_FIRST_IN_WORLD;
-    } else if (completedOnce) {
+    } else if (completedOnce == true) {
         momentType = MomentTypes::MOMENT_CIVIC_CULTURVATED_IN_ERA_FIRST;
     }
 

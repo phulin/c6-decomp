@@ -33,9 +33,11 @@ unsigned int NavalChooseTargetDecorator::Next(unsigned int, const GameCore::AI::
 
 // Linux XP2 RVA 0x26e9560
 unsigned int NavalChooseTargetDecorator::ParentUpdate(GameCore::AI::BehaviorTree::ACTION_STATE & current, GameCore::AI::BehaviorTree::ACTION_STATE child, unsigned int, GameCore::AI::BehaviorTree::NodeData &, GameCore::AI::BehaviorTree::DecisionState & decision) {
-    if (child == ACTION_STATE::BT_READY) return 0;
-    current = child;
-    return decision.Jump;
+    if (child != ACTION_STATE::BT_READY) {
+        current = child;
+        return decision.Jump;
+    }
+    return 0;
 }
 
 // Linux XP2 RVA 0x26e9240

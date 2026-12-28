@@ -30,7 +30,7 @@ bool HomelandAiRecruiter::ChooseUnitsFrom(
         }
     }
 
-    return availableUnits.size() != 0;
+    return availableUnits.size() > 0;
 }
 
 } // namespace GameCore::AI

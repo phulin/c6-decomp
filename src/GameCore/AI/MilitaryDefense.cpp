@@ -72,11 +72,11 @@ void MilitaryDefense::Execute(const uint threadId) {
             if (assignment.AssignedUnit != UINT32_MAX) {
                 const GameCore::Unit::Instance * unit =
                     m_player->GetUnits().Find(assignment.AssignedUnit);
-                if (unit == nullptr) {
-                    assignment.Location = city->GetLocation();
-                } else {
+                if (unit != nullptr) {
                     ++m_currentNumUnits;
                     Context::Globals::GetMap()->GetPlotDistance(unit->GetLocation(), city->GetLocation());
+                } else {
+                    assignment.Location = city->GetLocation();
                 }
             }
         }

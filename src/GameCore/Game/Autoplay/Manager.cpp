@@ -139,9 +139,8 @@ void Manager::CheckStateChange() {
                    static_cast<GameCore::PlayerTypes>(-1)) {
             // XP2 reads the configured observer before GetInstance(), then may read it again.
             auto& observer = m_eLocalObserveAs;
-            const auto observer_before_manager_call = observer;
             auto& players = Player::Manager::GetInstance();
-            if (observer_before_manager_call == static_cast<GameCore::PlayerTypes>(-1))
+            if (observer == static_cast<GameCore::PlayerTypes>(-1))
                 players.SetLocalObserverTo(static_cast<GameCore::PlayerTypes>(1000));
             else
                 players.SetLocalObserverTo(observer);

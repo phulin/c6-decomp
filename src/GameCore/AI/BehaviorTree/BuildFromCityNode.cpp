@@ -110,8 +110,7 @@ void BuildFromCityNode::Execute(NodeData & data, BehaviorTree & currentTree, Man
     if (player.IsHuman()) return;
 
     BuildFromCityData & myData = data.BuildFromCity;
-    if (!myData.MakeContract) return;
-    if (currentTree.GetContract(myData.UnitContract).As<GameCore::AI::Control::UnitRequestContract>()) return;
+    if (!myData.MakeContract || currentTree.GetContract(myData.UnitContract).As<GameCore::AI::Control::UnitRequestContract>()) return;
 
     GameCore::AI::Control::Handle contract = Context::Globals::GetGame()->GetGlobalAi().GetControlFactory().CreateContract(GameCore::AI::Control::ContractType::CreateUnit);
     GameCore::AI::Control::UnitRequestContract * unitContract = contract.As<GameCore::AI::Control::UnitRequestContract>();

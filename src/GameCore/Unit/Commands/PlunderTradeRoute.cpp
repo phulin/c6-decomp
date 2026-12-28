@@ -53,7 +53,8 @@ bool PlunderTradeRoute::CanStart(const GameCore::Unit::Instance* pkUnit,
     const auto& player = GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner());
     const auto* const plot = pkUnit->GetPlot();
     const auto* const map = GameCore::Context::Globals::GetMap();
-    if (!plot || !map) return false;
+    if (!plot) return false;
+    if (!map) return false;
 
     const GameCore::Map::UnitContainer& mapUnits = map->GetUnits();
     const GameCore::Map::ComponentIDFixedVector& units =

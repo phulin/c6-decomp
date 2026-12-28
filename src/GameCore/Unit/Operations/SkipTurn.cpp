@@ -105,16 +105,13 @@ bool SkipTurn::CanStart(const Unit::Instance * pkUnit, const Operation & kReques
 
         const auto & units = Context::Globals::GetMap()->GetUnits().GetUnits(pkUnit->GetLayeredLocation());
         const auto * formation = pkUnit->GetFormation();
-        const auto unitCount = Placement::GetFriendlyUnitsOfTypeCount(formation, units, false);
-        if (unitCount > Context::Globals::GetParameters()->PLOT_UNIT_LIMIT()) {
+        if (Placement::GetFriendlyUnitsOfTypeCount(formation, units, false) > Context::Globals::GetParameters()->PLOT_UNIT_LIMIT()) {
             return false;
         }
     }
 
-    if (pkUnit->GetActivityType() == UnitActivityTypes::ACTIVITY_INTERCEPT) {
-        return false;
-    }
-    return pkUnit->GetEspionage().GetOperation() == UnitOperationTypes::NO_OPERATION;
+    if (pkUnit->GetActivityType() != UnitActivityTypes::ACTIVITY_INTERCEPT) return pkUnit->GetEspionage().GetOperation() == UnitOperationTypes::NO_OPERATION;
+    return false;
 }
 
 } // namespace GameCore::Unit::Operations

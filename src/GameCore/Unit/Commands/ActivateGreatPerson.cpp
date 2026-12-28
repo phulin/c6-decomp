@@ -349,7 +349,12 @@ void ActivateGreatPerson::Start(GameCore::Unit::Instance* pkUnit, const Command&
     }
 
     bool bUnitExpended;
-    if (pkUnit->GetGreatPerson().GetActionCharges() > 0) {
+    if (pkUnit->GetGreatPerson().GetActionCharges() <= 0) {
+        const auto greatPersonIndividual = pkUnit->GetGreatPerson().GetIndividual();
+        kCulture.AddGreatWorkToTile(pkUnit, greatPersonIndividual, pkUnit->GetLocation());
+        bUnitExpended = !kCulture.CanAddGreatWork(
+            pkUnit->GetGreatPerson().GetIndividual());
+    } else {
         const auto* pkIndividualInfo =
             pkUnit->GetGreatPerson().GetIndividualDefinition();
         if (pkIndividualInfo) {
@@ -362,11 +367,6 @@ void ActivateGreatPerson::Start(GameCore::Unit::Instance* pkUnit, const Command&
         }
         pkUnit->EditGreatPerson().ChangeActionCharges(-1);
         bUnitExpended = pkUnit->GetGreatPerson().GetActionCharges() <= 0;
-    } else {
-        const auto greatPersonIndividual = pkUnit->GetGreatPerson().GetIndividual();
-        kCulture.AddGreatWorkToTile(pkUnit, greatPersonIndividual, pkUnit->GetLocation());
-        bUnitExpended = !kCulture.CanAddGreatWork(
-            pkUnit->GetGreatPerson().GetIndividual());
     }
 
     GameCore::Game::Instance* pGame = GameCore::Context::Globals::GetGame();

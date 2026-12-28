@@ -135,7 +135,7 @@ void InitializeUtilities() {
         const GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::TerrainClass>& kClassDefs =
             pTerrainDef->GetTerrainClasses();
         const uint uiClassDefCount = kClassDefs.GetCount();
-        if (uiClassDefCount) {
+        if (uiClassDefCount == true) {
             const GameCore::Definition::TerrainClass* const pClassDef = kClassDefs.At(0);
             ms_aTerrainTypeToTerrainClassType[uiIndex] = GameCore::Types::GetIndex(
                 static_cast<GameCore::TerrainClassTypes>(pClassDef->GetTypeHash()));
@@ -322,8 +322,7 @@ namespace GameCore::Map {
 void SetPlayerStartPositionConfig(GameCore::PlayerTypes ePlayer, int iPlot) {
     GameCore::Player::Manager& kManager = GameCore::Player::Manager::GetInstance();
     if (!kManager.IsValidRange(ePlayer)) return;
-    const GameCore::Map::Instance& rMap = GetInstance();
-    const GameCore::PlotCoord kLocation = rMap.IsPlot(iPlot) ? rMap.GetPlotXY(iPlot) : GameCore::PlotCoord();
+    const GameCore::PlotCoord kLocation = GetInstance().IsPlot(iPlot) ? GetInstance().GetPlotXY(iPlot) : GameCore::PlotCoord();
     auto& kConfig = GameCore::Context::Globals::EditContext()->EditConfiguration()
         .EditPlayerConfiguration(static_cast<uint>(ePlayer));
     kConfig.SetStartingPosition(kLocation);

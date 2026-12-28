@@ -187,8 +187,7 @@ int Resources::GetCalculatedResourceYieldByCount(GameCore::YieldTypes eYield) co
     if (eYield == GameCore::YieldTypes::NO_YIELD || GetResourceYieldByCount(eYield) <= 0) return total;
 
     const int yield = GetResourceYieldByCount(eYield);
-    const auto & resourceDefinitions = GameCore::Definitions::GetResourceDefinitions();
-    for (auto it = resourceDefinitions.begin(); it != resourceDefinitions.end(); ++it) {
+    for (auto it = GameCore::Definitions::GetResourceDefinitions().begin(); it != GameCore::Definitions::GetResourceDefinitions().end(); ++it) {
         const int count = CountLocalResourceTypes(
             static_cast<GameCore::ResourceTypes>((*it)->GetCollectionIndex()), true);
         if (count > 0) total += count * yield * count;

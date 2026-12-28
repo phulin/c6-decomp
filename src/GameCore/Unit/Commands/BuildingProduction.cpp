@@ -85,9 +85,8 @@ bool BuildingProduction::CanStart(const GameCore::Unit::Instance* pkUnit,
 bool BuildingProduction::CanAddProduction(const GameCore::Unit::Instance* pkUnit,
                                           GameCore::BuildingTypes eBuilding,
                                           int& iPercentAdded) {
-    const auto& productions = GameCore::Definitions::GetBuilding_BuildChargeProductionDefinitions();
-    auto production = productions.begin();
-    for (; production != productions.end(); ++production) {
+    auto production = GameCore::Definitions::GetBuilding_BuildChargeProductionDefinitions().begin();
+    for (; production != GameCore::Definitions::GetBuilding_BuildChargeProductionDefinitions().end(); ++production) {
         const auto* chargeProduction = *production;
         const auto* building = GameCore::Definitions::GetBuildingDefinitions().Find(
             chargeProduction->GetBuildingType());

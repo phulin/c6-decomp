@@ -39,7 +39,8 @@ ACTION_STATE ArchaeologistDonateNode::Update(NodeData & data, const Player::Inst
         const City::Instance * city = owner.GetCities().Find(unit->GetArchaeology().GetHomeCityID());
         if (city && !city->IsDelayedDeath()) PlotCoord homeLocation = city->GetLocation();
     }
-    return myData.ChosenUnit != UINT32_MAX ? ACTION_STATE::BT_SUCCESS : ACTION_STATE::BT_FAILURE;
+    if (myData.ChosenUnit != UINT32_MAX) return ACTION_STATE::BT_SUCCESS;
+    return ACTION_STATE::BT_FAILURE;
 }
 
 // Linux XP2 RVA 0x26b1f30

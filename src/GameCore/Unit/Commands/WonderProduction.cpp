@@ -50,9 +50,7 @@ bool WonderProduction::CanStart(const GameCore::Unit::Instance* pkUnit,
                                 bool,
                                 ResultsType*) {
     if (pkUnit == nullptr || pkUnit->GetBuildCharges() <= 0 || pkUnit->IsGreatPerson() ||
-        !pkUnit->CanMove()) return false;
-    if (GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner()).GetUnitModifiedWonderPercent() <= 0)
-        return false;
+        !pkUnit->CanMove() || GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner()).GetUnitModifiedWonderPercent() <= 0) return false;
 
     const auto* plot = pkUnit->GetPlot();
     if (plot == nullptr) return false;
@@ -106,12 +104,12 @@ void WonderProduction::Start(GameCore::Unit::Instance* pkUnit, const Command& kC
     }
 
     pkUnit->ChangeBuildCharges(-1);
-    if (pkUnit->GetBuildCharges() > 0) {
-        pkUnit->FinishMoves();
-    } else {
+    if (pkUnit->GetBuildCharges() <= 0) {
         GameCore::Reporting::Event::Send(
             0xc1300ee7u, pkUnit->GetComponentID(), 0);
         player.EditUnits().DelayedDestroy(pkUnit);
+    } else {
+        pkUnit->FinishMoves();
     }
     BaseHandler::Start(pkUnit, kCommand);
 }

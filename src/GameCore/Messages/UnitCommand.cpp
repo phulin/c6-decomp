@@ -51,7 +51,7 @@ void UnitCommand::Init(
 
 // Linux XP2 RVA 0x2d28650
 void UnitCommand::Execute() const {
-    if (static_cast<unsigned int>(m_kUnit.GetOwner()) > 63u) return;
+    if (static_cast<unsigned int>(m_kUnit.GetOwner()) >= 64u) return;
 
     auto& player = GameCore::Player::Manager::GetInstance().GetPlayer(m_kUnit.GetOwner());
     auto* unit = player.GetUnits().Find(m_kUnit.GetID());

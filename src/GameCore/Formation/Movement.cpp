@@ -337,9 +337,8 @@ int Movement::MoveTo(Formation::Instance * formation, const PlotCoord destinatio
                     auto * unit = unitManager.EditUnit(unitsAtPlot[i]);
                     if (unit && !unit->IsDelayedDeath() && !unit->IsCombat() && !unit->GetDefinition()->IsSpy() ||
                         !Context::Globals::GetPlayer(formation->GetOwner()).IsAtWarWith(unit->GetOwner())) {
-                        auto * capturingUnit = formation->EditCombatUnit();
-                        if (!capturingUnit || static_cast<int>(Combat::Manager::TryCaptureUnit(
-                                unit, capturingUnit, unit->GetLocation(), static_cast<UnitTypes>(-1), false,
+                        if (!formation->EditCombatUnit() || static_cast<int>(Combat::Manager::TryCaptureUnit(
+                                unit, formation->EditCombatUnit(), unit->GetLocation(), static_cast<UnitTypes>(-1), false,
                                 Player::CityID())) != 0) continue;
                         unitManager.Kill(unit, true, formation->GetOwner());
                         Localization::String message;
@@ -348,8 +347,8 @@ int Movement::MoveTo(Formation::Instance * formation, const PlotCoord destinatio
                         summary = Localization::Lookup("LOC_COMBAT_YOUR_UNIT_DIED_DEFENDING");
                         summary << Unit::CManager::GetOwnerCivilizationAdjective(unit)
                                 << Unit::CManager::GetTypeName(unit);
-                        summary << Unit::CManager::GetOwnerCivilizationAdjective(capturingUnit)
-                                << Unit::CManager::GetTypeName(capturingUnit) << 0;
+                        summary << Unit::CManager::GetOwnerCivilizationAdjective(formation->EditCombatUnit())
+                                << Unit::CManager::GetTypeName(formation->EditCombatUnit()) << 0;
                         Reporting::Notification::Send(
                             unit->GetOwner(), 0x3f11d594, destination,
                             message, summary);
@@ -1094,9 +1093,8 @@ void Movement::PathNodeInitializeCache(GameCore::Pathfinder::WorkingNode * paren
             const auto * definition = Definitions::GetFeatureDefinitions().At(static_cast<uint>(featureType));
             if (definition) {
                 if (definition->GetUnitMovements().GetCount()) {
-                    const auto * movement = definition->GetUnitMovements().At(0);
-                    if (!movement->IsAllowPassthrough() &&
-                        !(movement->IsAllowDestination() &&
+                    if (!definition->GetUnitMovements().At(0)->IsAllowPassthrough() &&
+                        !(definition->GetUnitMovements().At(0)->IsAllowDestination() &&
                           finder->GetDestX() == location.x && finder->GetDestY() == location.y))
                         nodeCache.bBlockEntry = true;
                 } else if (definition->GetDangerValue() > 0 &&

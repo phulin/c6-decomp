@@ -44,9 +44,7 @@ DistrictProduction::DistrictProduction() {
 bool DistrictProduction::CanStart(const GameCore::Unit::Instance* pkUnit, const Command&,
                                   bool, ResultsType*) {
     if (pkUnit == nullptr || pkUnit->GetBuildCharges() <= 0 || pkUnit->IsGreatPerson() ||
-        !pkUnit->CanMove()) return false;
-    if (GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner()).GetUnitModifiedDistrictPercent() <= 0)
-        return false;
+        !pkUnit->CanMove() || GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner()).GetUnitModifiedDistrictPercent() <= 0) return false;
 
     const auto* plot = pkUnit->GetPlot();
     if (plot == nullptr) return false;
@@ -59,8 +57,8 @@ bool DistrictProduction::CanStart(const GameCore::Unit::Instance* pkUnit, const 
 
     const auto* city = GameCore::City::CManager::EditCity(plot->GetCityAttributes().GetOwningCity());
     const auto* buildQueue = &city->GetBuildQueue();
-    if (buildQueue->GetCurrentProductionDistrict() == static_cast<GameCore::DistrictTypes>(-1)) return false;
-    return buildQueue->GetCurrentProductionDistrict() == plot->GetCityAttributes().GetDistrictType();
+    if (buildQueue->GetCurrentProductionDistrict() != static_cast<GameCore::DistrictTypes>(-1)) { if (buildQueue->GetCurrentProductionDistrict() == plot->GetCityAttributes().GetDistrictType()) return true; return false; }
+    return false;
 }
 
 // Linux XP2 RVA 0x2d80380
@@ -87,12 +85,12 @@ void DistrictProduction::Start(GameCore::Unit::Instance* pkUnit, const Command& 
     }
 
     pkUnit->ChangeBuildCharges(-1);
-    if (pkUnit->GetBuildCharges() > 0) {
-        pkUnit->FinishMoves();
-    } else {
+    if (pkUnit->GetBuildCharges() <= 0) {
         GameCore::Reporting::Event::Send(
             0xc1300ee7u, pkUnit->GetComponentID(), 0);
         player->EditUnits().DelayedDestroy(pkUnit);
+    } else {
+        pkUnit->FinishMoves();
     }
     BaseHandler::Start(pkUnit, kCommand);
 }

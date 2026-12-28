@@ -123,7 +123,7 @@ void EnterFormation::Start(GameCore::Unit::Instance* pkUnit,
     const auto unitID = GetParameters(kCommand.pkParameters)->AsUnitID();
     if (unitID.IsValid()) {
         auto* pOther = GameCore::Unit::CManager::EditUnit(unitID);
-        if (pOther->GetFormation()->GetUnitCount() >= 2) {
+        if (pOther->GetFormation()->GetUnitCount() > 1) {
             pOther->EditFormation()->AddUnit(pkUnit->GetID());
         } else {
             pkUnit->EditFormation()->AddUnit(pOther->GetID());

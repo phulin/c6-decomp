@@ -1383,35 +1383,9 @@ namespace eastl
         template<class Input, class Output>
         static Output do_move(Input first, Input last, Output dest)
         {
-#if !defined(VAR_K) || VAR_K == 0
             while (last != first)
                 *--dest = EASTL_MOVE_INLINE(*--last);
             return dest;
-#elif VAR_K == 1
-            while (first != last)
-                *--dest = EASTL_MOVE_INLINE(*--last);
-            return dest;
-#elif VAR_K == 2
-            for (auto n = last - first; n > 0; --n)
-                *--dest = EASTL_MOVE_INLINE(*--last);
-            return dest;
-#elif VAR_K == 3
-            while (last != first) {
-                --last; --dest;
-                *dest = EASTL_MOVE_INLINE(*last);
-            }
-            return dest;
-#elif VAR_K == 4
-            while (last != first) {
-                --dest; --last;
-                *dest = EASTL_MOVE_INLINE(*last);
-            }
-            return dest;
-#else
-            while (last != first)
-                *--dest = EASTL_MOVE_INLINE(*--last);
-            return dest;
-#endif
         }
     };
 

@@ -62,8 +62,7 @@ bool DistrictProduction::CanStart(const GameCore::Unit::Instance* pkUnit,
     const auto* city = GameCore::City::CManager::EditCity(
         plot->GetCityAttributes().GetOwningCity());
     const auto& queue = city->GetBuildQueue();
-    if (queue.GetCurrentProductionDistrict() == static_cast<GameCore::DistrictTypes>(-1)) return false;
-    if (queue.GetCurrentProductionDistrict() != plot->GetCityAttributes().GetDistrictType()) return false;
+    if (queue.GetCurrentProductionDistrict() == static_cast<GameCore::DistrictTypes>(-1) || queue.GetCurrentProductionDistrict() != plot->GetCityAttributes().GetDistrictType()) return false;
 
     int percent = 0;
     return CanAddProduction(pkUnit, plot->GetCityAttributes().GetDistrictType(), percent);
@@ -129,12 +128,12 @@ void DistrictProduction::Start(GameCore::Unit::Instance* pkUnit,
     }
 
     pkUnit->ChangeBuildCharges(-1);
-    if (pkUnit->GetBuildCharges() > 0) {
-        pkUnit->FinishMoves();
-    } else {
+    if (pkUnit->GetBuildCharges() <= 0) {
         GameCore::Reporting::Event::Send(
             0xc1300ee7u, pkUnit->GetComponentID(), 0);
         player.EditUnits().DelayedDestroy(pkUnit);
+    } else {
+        pkUnit->FinishMoves();
     }
     BaseHandler::Start(pkUnit, kCommand);
 }

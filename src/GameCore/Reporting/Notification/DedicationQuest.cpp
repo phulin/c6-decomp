@@ -13,12 +13,15 @@ DedicationQuest::DedicationQuest() : Instance(Notifications::Types::NOTIFICATION
 
 // Linux XP2 RVA 0x2d2b950
 bool DedicationQuest::IsDuplicate(const Instance& kCompareTo) const {
-    if (GetType() != kCompareTo.GetType()) return false;
-    const int first = m_kParameters.GetVariant(0xf06a2af2);
-    const int second = m_kParameters.GetVariant(0x876d1a64);
-    const int otherFirst = kCompareTo.GetParameters().GetVariant(0xf06a2af2);
-    const int otherSecond = kCompareTo.GetParameters().GetVariant(0x876d1a64);
-    return first == otherFirst && second == otherSecond;
+    if (GetType() == kCompareTo.GetType()) {
+        const int first = m_kParameters.GetVariant(0xf06a2af2);
+        const int second = m_kParameters.GetVariant(0x876d1a64);
+        const int otherFirst = kCompareTo.GetParameters().GetVariant(0xf06a2af2);
+        const int otherSecond = kCompareTo.GetParameters().GetVariant(0x876d1a64);
+        if (first == otherFirst) return second == otherSecond;
+        return false;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2d2ba30

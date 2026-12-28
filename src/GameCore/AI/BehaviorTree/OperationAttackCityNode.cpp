@@ -39,11 +39,10 @@ namespace GameCore::AI::BehaviorTree {
 
 // Linux XP2 RVA 0x26f4ec0
 ACTION_STATE OperationAttackCityNode::Update(NodeData &, const GameCore::Player::Instance & owner, BehaviorTree & currentTree) {
-    const auto * op = currentTree.GetOperation();
-    if (op->IsFinished()) return ACTION_STATE::BT_SUCCESS;
+    if (currentTree.GetOperation()->IsFinished()) return ACTION_STATE::BT_SUCCESS;
 
     const auto * map = Context::Globals::GetMap();
-    const auto * targetPlot = map->GetPlot(op->GetTargetPoint());
+    const auto * targetPlot = map->GetPlot(currentTree.GetOperation()->GetTargetPoint());
     const GameCore::DistrictTypes district = targetPlot->GetCityAttributes().GetDistrictType();
     if (!targetPlot->IsCity()) {
         if (static_cast<int>(district) == -1) return ACTION_STATE::BT_FAILURE;

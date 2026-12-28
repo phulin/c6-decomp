@@ -103,7 +103,7 @@ FixedPoint Route::GetOriginYieldAmount(YieldTypes yield) const {
 FixedPoint Route::GetOriginYieldBonus(YieldTypes yield) const {
     FixedPoint bonus(0);
     const auto index = static_cast<unsigned>(yield);
-    if (index < m_axOriginYields.size()) bonus += m_axOriginYields[index];
+    if (m_axOriginYields.size() > index) bonus += m_axOriginYields[index];
     return bonus;
 }
 

@@ -16,7 +16,7 @@ unsigned int PriorityNode::ParentUpdate(ACTION_STATE& currentState,
                                         unsigned int childIndex,
                                         NodeData&,
                                         DecisionState& decision) {
-    currentState = std::max(std::max(ACTION_STATE::BT_SUCCESS, currentState), childState);
+    currentState = std::max(childState, std::max(ACTION_STATE::BT_SUCCESS, currentState));
     const int state = static_cast<int>(currentState) & 0x7fffffff;
     if (state == static_cast<int>(ACTION_STATE::BT_ERROR)) return 0;
 
@@ -26,7 +26,7 @@ unsigned int PriorityNode::ParentUpdate(ACTION_STATE& currentState,
         return decision.Jump;
     }
 
-    if (decision.LastChild != childIndex || childState == ACTION_STATE::BT_READY ||
+    if (childIndex != decision.LastChild || childState == ACTION_STATE::BT_READY ||
         childState == ACTION_STATE::BT_DEFERRED) {
         return 0;
     }

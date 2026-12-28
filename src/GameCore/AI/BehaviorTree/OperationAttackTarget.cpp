@@ -41,7 +41,7 @@ GameCore::AI::BehaviorTree::ACTION_STATE OperationAttackTarget::Update(
 
     GameCore::IdList myUnits;
     owner.GetAiControlManager().GetMyUnits(currentTree.GetControlId(), myUnits);
-    return myUnits.size() == 0 ? ACTION_STATE::BT_FAILURE : ACTION_STATE::BT_RUNNING;
+    return myUnits.size() <= 0 ? ACTION_STATE::BT_FAILURE : ACTION_STATE::BT_RUNNING;
 }
 
 // Linux XP2 RVA 0x26f2100

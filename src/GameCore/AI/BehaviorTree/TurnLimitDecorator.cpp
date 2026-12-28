@@ -45,7 +45,8 @@ unsigned int TurnLimitDecorator::ParentUpdate(ACTION_STATE & currentState,
         currentState = childState;
     }
 
-    return childState == ACTION_STATE::BT_READY ? 0 : decision.Jump;
+    if (childState == ACTION_STATE::BT_READY) return 0;
+    return decision.Jump;
 }
 
 } // namespace GameCore::AI::BehaviorTree

@@ -196,15 +196,14 @@ void GreatPeople::GetPassiveNameText(GreatPersonIndividualTypes eIndividual, Str
     sText = "";
     if (eIndividual == static_cast<GreatPersonIndividualTypes>(-1)) return;
 
-    auto* pkGame = Context::Globals::GetGame();
     const auto* pkIndividual = Definitions::GetGreatPersonIndividualDefinitions().At(static_cast<uint>(eIndividual));
-    if (!pkGame || !pkIndividual) return;
+    if (!Context::Globals::GetGame() || !pkIndividual) return;
 
     if (pkIndividual->GetBirthNameTextOverride()) {
         sText = Localization::Lookup(pkIndividual->GetBirthNameTextOverride()).toUTF8();
         return;
     }
-    auto* pkEffects = pkGame->GetGameEffects();
+    auto* pkEffects = Context::Globals::GetGame()->GetGameEffects();
     if (!pkEffects) return;
 
     auto& kDatabase = pkEffects->GetDatabaseUtility();

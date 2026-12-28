@@ -41,7 +41,8 @@ ACTION_STATE ArcheologistDigNode::Update(NodeData & data, const Player::Instance
         if (unit->GetAiPlanner() && unit->GetAiPlanner()->CanReach(goal, 1, false, 0, nullptr)) isOnWay = true;
     }
     if (myData.ChosenUnit != UINT32_MAX) return ACTION_STATE::BT_SUCCESS;
-    return isOnWay ? ACTION_STATE::BT_RUNNING : ACTION_STATE::BT_FAILURE;
+    if (isOnWay) return ACTION_STATE::BT_RUNNING;
+    return ACTION_STATE::BT_FAILURE;
 }
 
 // Linux XP2 RVA 0x26b1cc0

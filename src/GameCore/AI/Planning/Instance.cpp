@@ -80,10 +80,9 @@ void Instance::SetupTargets(const GameCore::AI::Targets & targets) {
         if (map.GetPlotDistance(unitLocation, target->Location) > maxTargetDistance) continue;
         GameCore::AI::Planning::Instance::TargetInformation targetInfo;
         m_availableTargets.push_back(std::move(targetInfo));
-        GameCore::AI::Planning::Instance::TargetInformation & targetPlan = m_availableTargets.back();
-        targetPlan.TargetType = target->TargetType;
-        targetPlan.TargetLocation = target->Location;
-        targetPlan.TargetId = target->TargetId;
+        m_availableTargets.back().TargetType = target->TargetType;
+        m_availableTargets.back().TargetLocation = target->Location;
+        m_availableTargets.back().TargetId = target->TargetId;
     }
 }
 

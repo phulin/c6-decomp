@@ -105,9 +105,10 @@ void Instance::Update(const GameCore::Player::Instance* pkPlayer, bool bUpdateCh
     EditCulture().Update(&pkPlayer->GetCulture(), true, bSyncCheck);
     EditDiplomacy().Update(&pkPlayer->GetDiplomacy(), true, bSyncCheck);
     EditDiplomaticAI().Update(&pkPlayer->GetDiplomaticAI(), true);
-    EditGrandStrategicAI().Update(&pkPlayer->GetGrandStrategicAI(), true);
-    EditGrandStrategicAI().Update(&pkPlayer->GetCultureAI(), true);
-    EditGrandStrategicAI().Update(&pkPlayer->GetResearchAI(), true);
+    auto&& r_ = EditGrandStrategicAI();
+    r_.Update(&pkPlayer->GetGrandStrategicAI(), true);
+    r_.Update(&pkPlayer->GetCultureAI(), true);
+    r_.Update(&pkPlayer->GetResearchAI(), true);
     EditReligion().Update(&pkPlayer->GetReligion(), true, bSyncCheck);
     EditResources().Update(&pkPlayer->GetResources(), true, bSyncCheck);
     EditTrade().Update(&pkPlayer->GetTrade(), true, bSyncCheck);

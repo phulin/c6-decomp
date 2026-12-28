@@ -54,7 +54,6 @@ void Instance::GetCityBuildingPotentialYields(
     const uint uiNumBuildingTypes = Definitions::GetBuildingDefinitions().GetCount();
     rOut.clear();
     rOut.reserve(uiNumBuildingTypes);
-    const GameCore::City::Buildings& thisCityBuildings = m_kBuildings.get();
     for (uint uiBuildingType = 0; uiNumBuildingTypes > uiBuildingType; ++uiBuildingType) {
         rOut.emplace_back();
         GameCore::City::Instance::BuildingYields& rBuildingYields = rOut.back();
@@ -82,7 +81,7 @@ void Instance::GetCityBuildingPotentialYields(
                 const FixedPoint xBaseYield = GameCore::City::CalculateYieldFromBuildingType(
                     pkBuildingType, eYield, bWithCityPower, iPowerYield);
                 const FixedPoint xBuildingYield = GameCore::City::ApplyYieldModifiers(
-                    xBaseYield, eYield, eBuildingType, thisCityBuildings);
+                    xBaseYield, eYield, eBuildingType, m_kBuildings.get());
                 rBuildingYields.m_axYields[uiYield] = xBuildingYield +
                     FixedPoint(pkRegionalYieldDistrict->GetExtraRegionalYield(eYield));
             }
@@ -93,7 +92,7 @@ void Instance::GetCityBuildingPotentialYields(
                 const FixedPoint xBaseYield = GameCore::City::CalculateYieldFromBuildingType(
                     pkBuildingType, eYield, bWithCityPower, iPowerYield);
                 rBuildingYields.m_axYields[uiYield] = GameCore::City::ApplyYieldModifiers(
-                    xBaseYield, eYield, eBuildingType, thisCityBuildings);
+                    xBaseYield, eYield, eBuildingType, m_kBuildings.get());
             }
         }
     }

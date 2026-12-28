@@ -89,7 +89,8 @@ ACTION_STATE ChooseImprovementNode::Update(NodeData & data, ACTION_STATE current
         }
         if (found) break;
     }
-    return found ? ACTION_STATE::BT_SUCCESS : ACTION_STATE::BT_FAILURE;
+    if (found) return ACTION_STATE::BT_SUCCESS;
+    return ACTION_STATE::BT_FAILURE;
 }
 
 } // namespace GameCore::AI::BehaviorTree

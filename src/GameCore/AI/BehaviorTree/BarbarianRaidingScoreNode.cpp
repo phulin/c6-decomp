@@ -20,7 +20,6 @@ namespace GameCore::AI::BehaviorTree {
 // Linux XP2 RVA 0x26b2e20
 ACTION_STATE BarbarianRaidingScoreNode::Update(NodeData & data, ACTION_STATE, bool, const GameCore::Player::Instance & owner, BehaviorTree & currentTree) {
     auto & myData = data.BarbarianRaiding;
-    ACTION_STATE result = ACTION_STATE::BT_ERROR;
     if (myData.TribeNumber.Get() && myData.NeededScore.Get()) {
         const bool * signal = myData.SignalAtStart.Get();
         if (signal && *myData.SignalAtStart.Get() && !myData.HasSignaled && currentTree.GetTrigger().City) {
@@ -28,19 +27,17 @@ ACTION_STATE BarbarianRaidingScoreNode::Update(NodeData & data, ACTION_STATE, bo
                 static_cast<GameCore::BarbarianNameTypes>(*myData.TribeNumber.Get()),
                 currentTree.GetTrigger().City);
 
-            const GameCore::PlayerTypes ownerId = owner.GetID();
             const uint tribeNumber = static_cast<uint>(*myData.TribeNumber.Get());
-            GameCore::Player::UnitID dummyUnitId(ownerId, tribeNumber);
-            GameCore::Reporting::Event::Type eventType(0xad786513u);
+            GameCore::Player::UnitID dummyUnitId(owner.GetID(), tribeNumber);
             const auto cityId = currentTree.GetTrigger().City->GetComponentID();
-            GameCore::Reporting::Event::Send(eventType, cityId, dummyUnitId);
+            GameCore::Reporting::Event::Send(0xad786513u, cityId, dummyUnitId);
         }
 
         const auto & barbarians = GameCore::Barbarian::Manager::Get();
-        const int score = barbarians.GetRaidScoreForTribe(*myData.TribeNumber.Get());
-        result = score < *myData.NeededScore.Get() ? ACTION_STATE::BT_FAILURE : ACTION_STATE::BT_SUCCESS;
+        if (barbarians.GetRaidScoreForTribe(*myData.TribeNumber.Get()) >= *myData.NeededScore.Get()) return ACTION_STATE::BT_SUCCESS;
+        return ACTION_STATE::BT_FAILURE;
     }
-    return result;
+    return ACTION_STATE::BT_ERROR;
 }
 
 } // namespace GameCore::AI::BehaviorTree

@@ -60,7 +60,7 @@ BaseMessage* PlayerTurnUnready::CreateMessage() {
 
 // Linux XP2 RVA 0x2d281c0
 void PlayerTurnUnready::Execute() const {
-    if (static_cast<unsigned int>(m_ePlayer) > 63) return;
+    if (static_cast<unsigned int>(m_ePlayer) >= 64) return;
 
     GameCore::Player::Instance& player = GameCore::Context::Globals::GetPlayer(m_ePlayer);
     if (player.CanUnreadyTurn()) {

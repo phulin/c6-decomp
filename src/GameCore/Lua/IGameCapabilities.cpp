@@ -24,7 +24,7 @@ Game::Capabilities::Manager* IGameCapabilities::GetInstance(lua_State*, int) {
 // Linux XP2 RVA 0x2d3e810
 int32 IGameCapabilities::lHasCapability(lua_State* L) {
     bool result = false;
-    if (lua_gettop(L) > 0) {
+    if (lua_gettop(L) >= 1) {
         if (lua_isnumber(L, 1)) {
             const uint hash = lua_tointeger(L, 1);
             result = GetInstance(L, 1)->HasCapability(hash);

@@ -86,23 +86,24 @@ void Manager::Write(::Serialization::OStream& stream) {
 
 // Linux XP2 RVA 0x2bec560
 void Manager::Register(const char* name, CreateRuleFunc creator) {
-    if (!name) return;
-    const uint id = Utilities::MakeHash(name);
-    auto entry = m_kRegistry.begin();
-    while (entry != m_kRegistry.end()) {
-        if (entry->m_uiID == id) {
-            entry->m_uiID = id;
-            entry->m_szID = name;
-            entry->m_kCreator = creator;
-            return;
+    if (name) {
+        const uint id = Utilities::MakeHash(name);
+        auto entry = m_kRegistry.begin();
+        while (entry != m_kRegistry.end()) {
+            if (entry->m_uiID == id) {
+                entry->m_uiID = id;
+                entry->m_szID = name;
+                entry->m_kCreator = creator;
+                return;
+            }
+            ++entry;
         }
-        ++entry;
+        Entry entryForNewRule;
+        entryForNewRule.m_kCreator = creator;
+        entryForNewRule.m_uiID = id;
+        entryForNewRule.m_szID = name;
+        m_kRegistry.push_back(std::move(entryForNewRule));
     }
-    Entry entryForNewRule;
-    entryForNewRule.m_uiID = id;
-    entryForNewRule.m_kCreator = creator;
-    entryForNewRule.m_szID = name;
-    m_kRegistry.push_back(std::move(entryForNewRule));
 }
 
 // Linux XP2 RVA 0x2bec650

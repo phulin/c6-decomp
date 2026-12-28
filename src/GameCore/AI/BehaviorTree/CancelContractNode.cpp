@@ -11,7 +11,8 @@ namespace GameCore::AI::BehaviorTree {
 // Linux XP2 RVA 0x26dd7b0
 ACTION_STATE CancelContractNode::Update(NodeData & data, ACTION_STATE, bool, const Player::Instance &, BehaviorTree &) {
     CancelContractData & myData = data.CancelContract;
-    return myData.ContractId.Get() ? ACTION_STATE::BT_SUCCESS : ACTION_STATE::BT_ERROR;
+    if (myData.ContractId.Get()) return ACTION_STATE::BT_SUCCESS;
+    return ACTION_STATE::BT_ERROR;
 }
 
 // Linux XP2 RVA 0x26dd890

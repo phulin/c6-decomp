@@ -40,7 +40,7 @@ Action::Types::Type ProposeAction::GetActionType() const { return m_pkProposedAc
 bool ProposeAction::ActionRequiresResponse() const { return GetResponseType() == ResponseTypes::Type::INITIAL; }
 
 // Linux XP2 RVA 0x291bc50
-bool ProposeAction::IsValid() const { return !m_pkProposedAction || m_pkProposedAction->IsValid(); }
+bool ProposeAction::IsValid() const { { if (m_pkProposedAction) return m_pkProposedAction->IsValid(); return true; } }
 
 // Linux XP2 RVA 0x291b9d0
 void ProposeAction::Process(Session::Instance* pkSession) {
@@ -61,10 +61,8 @@ void ProposeAction::Process(Session::Instance* pkSession) {
         return;
     }
 
-    const PlayerTypes fromPlayer = GetFromPlayer();
-    const PlayerTypes initiator = GetInitiator();
     const bool fromIsHuman = Player::Manager::GetInstance().GetPlayer(GetFromPlayer()).IsHuman();
-    if (fromPlayer == initiator) {
+    if (GetFromPlayer() == GetInitiator()) {
         if (fromIsHuman) Manager::CloseSession(GetSessionID());
         else return Instance::Process(pkSession);
         return;

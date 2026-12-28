@@ -167,7 +167,7 @@ void TechTreeAnalysis::Evaluate() {
         }
 
         if (neededTechs.size() == 0) {
-            m_turnsToResearch = estimatedTurns < 0 ? 0 : estimatedTurns;
+            m_turnsToResearch = std::max(0, estimatedTurns);
             const GameCore::FixedPoint discountRate =
                 m_player->GetGrandStrategicAI().GetPlayerDiscount();
             m_value = ValueManager::Value(

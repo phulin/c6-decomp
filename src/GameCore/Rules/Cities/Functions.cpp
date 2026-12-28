@@ -64,8 +64,8 @@ void SendWonderCompletedByMetPlayerNotification(
 void SendWonderCompletedByUnmetPlayerNotification(
     const GameCore::Player::Instance& kToPlayer,
     const GameCore::Definition::Building& kWonderDefinition) {
-    Data::TypedVariantVectorMap kDummyValues;
     Localization::String szMessage;
+    Data::TypedVariantVectorMap kDummyValues;
     Localization::String szSummary;
     {
         const Localization::String& szLookup =

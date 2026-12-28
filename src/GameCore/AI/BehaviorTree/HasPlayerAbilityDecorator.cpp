@@ -42,9 +42,11 @@ unsigned int HasPlayerAbilityDecorator::Next(unsigned int, const GameCore::AI::B
 
 // Linux XP2 RVA 0x26da630
 unsigned int HasPlayerAbilityDecorator::ParentUpdate(GameCore::AI::BehaviorTree::ACTION_STATE & currentState, GameCore::AI::BehaviorTree::ACTION_STATE childState, unsigned int, GameCore::AI::BehaviorTree::NodeData &, GameCore::AI::BehaviorTree::DecisionState & decision) {
-    if (childState == ACTION_STATE::BT_READY) return 0;
-    currentState = childState;
-    return decision.Jump;
+    if (childState != ACTION_STATE::BT_READY) {
+        currentState = childState;
+        return decision.Jump;
+    }
+    return 0;
 }
 
 } // namespace GameCore::AI::BehaviorTree

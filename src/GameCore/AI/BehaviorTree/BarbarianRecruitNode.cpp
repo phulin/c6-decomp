@@ -20,7 +20,8 @@ ACTION_STATE BarbarianRecruitNode::Update(
     BarbarianRecruitData & myData = data.BarbarianRecruit;
     if (!myData.TribeNumber.Get()) return ACTION_STATE::BT_ERROR;
 
-    uint numMeleeNeeded = myData.NumMelee.Get() ? *myData.NumMelee.Get() : 0;
+    uint numMeleeNeeded = 0;
+    if (myData.NumMelee.Get()) numMeleeNeeded = *myData.NumMelee.Get();
     uint numRangedNeeded = myData.NumRanged.Get() ? *myData.NumRanged.Get() : 0;
     uint numSiegeNeeded = myData.NumSiege.Get() ? *myData.NumSiege.Get() : 0;
     uint numSupportNeeded = myData.NumSupport.Get() ? *myData.NumSupport.Get() : 0;

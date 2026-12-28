@@ -66,7 +66,6 @@ ACTION_STATE SettleActionNode::Update(NodeData & data, const Player::Instance & 
                 myData.ChosenSettler = unit->GetID();
                 return ACTION_STATE::BT_SUCCESS;
             }
-            const Map::Instance * map = Context::Globals::GetMap();
             if (unit->IsOperationDisabled(Unit::Operations::XP3::SacrificeUnit::GetOperationType()))
                 return ACTION_STATE::BT_FAILURE;
             if (myUnits.size() < 2) return ACTION_STATE::BT_FAILURE;
@@ -74,7 +73,7 @@ ACTION_STATE SettleActionNode::Update(NodeData & data, const Player::Instance & 
                 if (it == otherIt) continue;
                 const Unit::Instance * other = owner.GetUnits().Find(*otherIt);
                 if (other && !other->IsDelayedDeath() && other->IsCombat() &&
-                    map->GetPlotDistance(other->GetLocation(), unit->GetLocation()) <= 1) {
+                    Context::Globals::GetMap()->GetPlotDistance(other->GetLocation(), unit->GetLocation()) <= 1) {
                     myData.ChosenSettler = unit->GetID();
                     return ACTION_STATE::BT_SUCCESS;
                 }

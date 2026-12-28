@@ -51,10 +51,12 @@ namespace GameCore::Congress {
 
 // Linux XP2 RVA 0x2c4e310
 bool Policy::HasPlayerInteractedWith(PlayerTypes player) const {
-    if (!IsVotingAllowed()) return true;
-    const int index = static_cast<int>(player);
-    if (index < 0 || index >= static_cast<int>(iPlayerVotes.size())) return false;
-    return iPlayerVotes[index] != 0;
+    if (IsVotingAllowed()) {
+        const int index = static_cast<int>(player);
+        if (index < 0 || index >= static_cast<int>(iPlayerVotes.size())) return false;
+        return iPlayerVotes[index] != 0;
+    }
+    return true;
 }
 
 // Linux XP2 RVA 0x2c4e360

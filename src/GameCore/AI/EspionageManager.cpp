@@ -88,7 +88,7 @@ void EspionageManager::Initialize() {
     m_aPlayerEspionage.reserve(numPlayers);
 
     for (GameCore::Player::Instance* const& majorCiv :
-         GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
+         GameCore::Player::Manager::GetInstance().EditAliveMajors()) {
         m_aPlayerEspionage.push_back(EspionagePtr(new (
             Platform::GetMemBlockType(),
             "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/EspionageManager.cpp",
@@ -97,7 +97,7 @@ void EspionageManager::Initialize() {
     }
 
     for (GameCore::Player::Instance* const& minorCiv :
-         GameCore::Player::Manager::GetInstance().GetAliveMinors()) {
+         GameCore::Player::Manager::GetInstance().EditAliveMinors()) {
         m_aPlayerEspionage.push_back(EspionagePtr(new (
             Platform::GetMemBlockType(),
             "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/EspionageManager.cpp",
@@ -106,7 +106,7 @@ void EspionageManager::Initialize() {
     }
 
     for (GameCore::Player::Instance* const& freeCityCiv :
-         GameCore::Player::Manager::GetInstance().GetAliveFreeCities()) {
+         GameCore::Player::Manager::GetInstance().EditAliveFreeCities()) {
         m_aPlayerEspionage.push_back(EspionagePtr(new (
             Platform::GetMemBlockType(),
             "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/EspionageManager.cpp",
@@ -115,7 +115,7 @@ void EspionageManager::Initialize() {
     }
 
     for (GameCore::Player::Instance* const& barbarianCiv :
-         GameCore::Player::Manager::GetInstance().GetAliveBarbarians()) {
+         GameCore::Player::Manager::GetInstance().EditAliveBarbarians()) {
         m_aPlayerEspionage.push_back(EspionagePtr(new (
             Platform::GetMemBlockType(),
             "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/EspionageManager.cpp",

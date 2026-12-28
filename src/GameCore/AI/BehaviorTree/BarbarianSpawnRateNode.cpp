@@ -11,8 +11,8 @@ namespace GameCore::AI::BehaviorTree {
 
 // Linux XP2 RVA 0x26b3020
 ACTION_STATE BarbarianSpawnRateNode::Update(NodeData& data, const Player::Instance&, BehaviorTree&) {
-    return data.BarbarianSpawn.TribeNumber.Get()
-        ? ACTION_STATE::BT_SUCCESS : ACTION_STATE::BT_ERROR;
+    if (data.BarbarianSpawn.TribeNumber.Get()) return ACTION_STATE::BT_SUCCESS;
+    return ACTION_STATE::BT_ERROR;
 }
 
 // Linux XP2 RVA 0x26b30c0
@@ -21,11 +21,8 @@ void BarbarianSpawnRateNode::Execute(NodeData& data, BehaviorTree& tree, Manager
     int rate = myData.NewRate.Get() ? *myData.NewRate.Get() : -1;
     auto& barbarians = GameCore::Barbarian::Manager::Edit();
     if (rate >= 0) {
-        const int tribe = *myData.TribeNumber.Get();
-        const auto handicap = tree.GetTrigger().Handicap;
-        const bool raid = myData.RaidingForce.Get() && *myData.RaidingForce.Get();
         if (const auto* attackForceDef = barbarians.GetAttackForceForTribe(
-                tribe, handicap, raid))
+                *myData.TribeNumber.Get(), tree.GetTrigger().Handicap, (myData.RaidingForce.Get() && *myData.RaidingForce.Get())))
             rate = attackForceDef->GetSpawnRate();
     }
     barbarians.ChangeSpawnRate(*myData.TribeNumber.Get(), rate);

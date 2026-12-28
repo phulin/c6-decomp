@@ -68,10 +68,11 @@ bool Alert::CanStart(const Unit::Instance * pkUnit, const Operation &, const Map
         }
     }
 
-    if (!pkUnit->IsCombat() || pkUnit->IsEmbarked() || pkUnit->GetActivityType() == UnitActivityTypes::ACTIVITY_INTERCEPT) {
-        return false;
-    }
-    return bIsExclusionTest || !IsEnemyVisible(pkUnit);
+    if (!pkUnit->IsCombat()) return false;
+    if (pkUnit->IsEmbarked()) return false;
+    if (pkUnit->GetActivityType() == UnitActivityTypes::ACTIVITY_INTERCEPT) return false;
+    if (bIsExclusionTest) return true;
+    return !IsEnemyVisible(pkUnit);
 }
 
 // Linux XP2 RVA 0x2d958d0
@@ -133,17 +134,18 @@ bool Alert::IsEnemyVisible(const Unit::Instance * pkUnit) const {
         ? &Context::Globals::GetPlayerVisibility(pkUnit->GetOwner())
         : nullptr;
     const auto & player = Context::Globals::GetPlayer(pkUnit->GetOwner());
-    if (plots.size() == 0) return false;
-    for (auto plotIt = plots.begin(); plotIt != plots.end(); ++plotIt) {
-        const auto * plot = map->GetPlot(static_cast<int>(plotIt->m_uiIndex));
-        if (!plot) continue;
+    if (plots.size() != 0) {
+        for (auto plotIt = plots.begin(); plotIt != plots.end(); ++plotIt) {
+            if (!map->GetPlot(static_cast<int>(plotIt->m_uiIndex))) continue;
 
-        const auto & units = map->GetUnits().GetUnits(plot->GetLocation(), 0u);
-        for (auto unitIt = units.begin(); unitIt != units.end(); ++unitIt) {
-            const auto * other = Unit::CManager::GetUnit(*unitIt);
-            if (!visibility || !other || !visibility->IsVisible(other) || other->IsDelayedDeath()) continue;
-            if (other->GetOwner() != pkUnit->GetOwner() && player.IsAtWarWith(other->GetOwner())) return true;
+            const auto & units = map->GetUnits().GetUnits(map->GetPlot(static_cast<int>(plotIt->m_uiIndex))->GetLocation(), 0u);
+            for (auto unitIt = units.begin(); unitIt != units.end(); ++unitIt) {
+                const auto * other = Unit::CManager::GetUnit(*unitIt);
+                if (!visibility || !other || !visibility->IsVisible(other) || other->IsDelayedDeath()) continue;
+                if (other->GetOwner() != pkUnit->GetOwner() && player.IsAtWarWith(other->GetOwner())) return true;
+            }
         }
+        return false;
     }
     return false;
 }

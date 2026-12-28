@@ -48,10 +48,7 @@ bool ProjectProduction::CanStart(const GameCore::Unit::Instance* pkUnit,
                                  const Command& kRequest,
                                  bool bIsExclusionTest,
                                  ResultsType* pkResults) {
-    if (!pkUnit || pkUnit->GetBuildCharges() <= 0 || pkUnit->IsGreatPerson() || !pkUnit->CanMove())
-        return false;
-    if (GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner()).GetUnitModifiedProjectPercent() <= 0)
-        return false;
+    if (!pkUnit || pkUnit->GetBuildCharges() <= 0 || pkUnit->IsGreatPerson() || !pkUnit->CanMove() || GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner()).GetUnitModifiedProjectPercent() <= 0) return false;
 
     const auto* plot = pkUnit->GetPlot();
     if (!plot) return false;
@@ -71,10 +68,10 @@ bool ProjectProduction::CanStart(const GameCore::Unit::Instance* pkUnit,
     const auto* required = definition->GetPrereqDistrictReference();
     if (!required) return false;
     const auto requiredDistrict = required->GetCollectionIndex();
-    if (requiredDistrict == static_cast<uint32>(-1)) return false;
-    return GameCore::Rules::Districts::Get().AreSameOrReplacement(
+    if (requiredDistrict != static_cast<uint32>(-1)) return GameCore::Rules::Districts::Get().AreSameOrReplacement(
                static_cast<GameCore::DistrictTypes>(requiredDistrict), district) &&
            !city->GetProjectProduction();
+    return false;
 }
 
 // Linux XP2 RVA 0x2d8f660

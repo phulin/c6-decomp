@@ -41,8 +41,7 @@ Instance* PlayerNotifications::FindAutoActivate(Notifications::Severity::Types e
     Instance* first = nullptr;
     for (auto* entry : m_lstNotifications) {
         if (!entry || !entry->IsAutoActivate()) continue;
-        const auto* value = Utilities::FindVariant(entry->GetParameters(), 0xc362976f);
-        const bool force = value && bool(*value);
+        const bool force = Utilities::FindVariant(entry->GetParameters(), 0xc362976f) && bool(*Utilities::FindVariant(entry->GetParameters(), 0xc362976f));
         if (int(entry->GetSeverity()) < int(eAtOrAbove) && !force) continue;
         if (entry->IsLocked()) return entry;
         if (!first && !entry->HasBeenActivated()) first = entry;

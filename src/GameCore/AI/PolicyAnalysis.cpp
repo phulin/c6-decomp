@@ -36,10 +36,9 @@ namespace GameCore::AI {
 void PolicyAnalysis::Initialize(GameCore::PolicyTypes policy, const GameCore::Player::Instance * player) {
     const Definition::Policy_XP1* extension = nullptr;
     if (policy != static_cast<PolicyTypes>(-1)) {
-        const auto* row = Definitions::GetPolicyDefinitions().At(static_cast<unsigned>(policy));
         m_policy = policy;
-        m_slotType = static_cast<GovernmentSlotTypes>(static_cast<int>(row->GetSlotReference()->GetCollectionIndex()));
-        if (row) extension = Definitions::GetPolicy_XP1Definitions().Find(row->GetTypeHash());
+        m_slotType = static_cast<GovernmentSlotTypes>(static_cast<int>(Definitions::GetPolicyDefinitions().At(static_cast<unsigned>(policy))->GetSlotReference()->GetCollectionIndex()));
+        if (Definitions::GetPolicyDefinitions().At(static_cast<unsigned>(policy))) extension = Definitions::GetPolicy_XP1Definitions().Find(Definitions::GetPolicyDefinitions().At(static_cast<unsigned>(policy))->GetTypeHash());
     } else {
         m_policy = policy;
         m_slotType = static_cast<GovernmentSlotTypes>(-1);

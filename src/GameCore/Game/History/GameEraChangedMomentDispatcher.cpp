@@ -29,7 +29,7 @@ void GameEraChangedMomentDispatcher::OnSignal(GameCore::EraTypes,
 
     const auto* configuration = GameCore::Context::Globals::GetConfiguration();
     if (!configuration) return;
-    if (GameCore::Types::GetIndex(configuration->GetStartEra()) == eNewEra) return;
+    if (eNewEra == GameCore::Types::GetIndex(configuration->GetStartEra())) return;
 
     for (GameCore::PlayerTypes ePlayer :
          GameCore::Context::Globals::GetPlayerManager().GetAliveMajorIDs()) {

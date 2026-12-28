@@ -181,11 +181,13 @@ void BuildImprovement::SetAsRequestImprovementType(Request * pkOperationRequest,
 // Linux XP2 RVA 0x2d985d0
 bool BuildImprovement::MakeRequest(ImprovementTypes improvement, Request * pkRequest) {
     const auto *handler = static_cast<const BuildImprovement *>(Manager::Get().GetHandlerFromHash(GetOperationHash()));
-    if (!handler) return false;
-    pkRequest->eOperation = handler->GetType();
-    pkRequest->pkParameters = handler->MakeParameters();
-    handler->SetAsRequestImprovementType(pkRequest, improvement);
-    return true;
+    if (handler) {
+        pkRequest->eOperation = handler->GetType();
+        pkRequest->pkParameters = handler->MakeParameters();
+        handler->SetAsRequestImprovementType(pkRequest, improvement);
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2d98690

@@ -23,7 +23,8 @@ ACTION_STATE UpgradeUnitsNode::Update(
     NodeData &, const GameCore::Player::Instance & owner, BehaviorTree & currentTree) {
     GameCore::IdList unitIds;
     owner.GetAiControlManager().GetMyUnits(currentTree.GetControlId(), unitIds);
-    return unitIds.size() == 0 ? ACTION_STATE::BT_FAILURE : ACTION_STATE::BT_SUCCESS;
+    if (unitIds.size() > 0) return ACTION_STATE::BT_SUCCESS;
+    return ACTION_STATE::BT_FAILURE;
 }
 
 // Linux XP2 RVA 0x26d9930
@@ -53,12 +54,10 @@ void UpgradeUnitsNode::Execute(
             if (GameCore::Unit::Commands::Manager::Edit().CanStart(unit, req, false, nullptr)) {
                 GameCore::Unit::Commands::Manager::Edit().Start(unit, req);
             }
-        } else if (GameCore::Unit::Upgrade::Manager::Get().CanUpgrade(unit, true, nullptr)) {
+        } else if (!GameCore::Unit::Upgrade::Manager::Get().CanUpgrade(unit, true, nullptr)) {
+            unit->SetAiController(0xffffffffu);
+            unit->SetProcessedTurn(true);
             if (!canDelete) continue;
-            if (!unit->GetPlot()) continue;
-            if (unit->GetPlot()->GetOwner() != unit->GetOwner()) continue;
-            if (GameCore::Unit::Upgrade::Manager::Get().ResourceForUpgrade(unit) !=
-                    static_cast<GameCore::ResourceTypes>(-1)) continue;
 
             GameCore::Unit::Commands::Request req =
                 GameCore::Unit::Commands::Delete::MakeRequest();
@@ -66,9 +65,11 @@ void UpgradeUnitsNode::Execute(
                 GameCore::Unit::Commands::Manager::Edit().Start(unit, req);
             }
         } else {
-            unit->SetAiController(0xffffffffu);
-            unit->SetProcessedTurn(true);
             if (!canDelete) continue;
+            if (!unit->GetPlot()) continue;
+            if (unit->GetPlot()->GetOwner() != unit->GetOwner()) continue;
+            if (GameCore::Unit::Upgrade::Manager::Get().ResourceForUpgrade(unit) !=
+                    static_cast<GameCore::ResourceTypes>(-1)) continue;
 
             GameCore::Unit::Commands::Request req =
                 GameCore::Unit::Commands::Delete::MakeRequest();

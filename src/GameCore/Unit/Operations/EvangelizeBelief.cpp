@@ -69,15 +69,14 @@ bool EvangelizeBelief::CanStart(const GameCore::Unit::Instance * pkUnit,
         return false;
     }
 
-    bool bCanStartInTarget = true;
     if (pkUnit->GetPlot()->GetOwner() != pkUnit->GetOwner()) {
         if (pkResults) {
             GameCore::Reporting::AddString(*pkResults, 0x87150719u,
                 Localization::String("LOC_UNITOPERATION_UPGRADE_MUST_BE_IN_TERRITORY"));
         }
-        bCanStartInTarget = false;
+        return false;
     }
-    return bCanStartInTarget;
+    return true;
 }
 
 // Linux XP2 RVA 0x2d9cf40

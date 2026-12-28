@@ -63,8 +63,8 @@ void Techs::Update(const GameCore::Cache::PlayerTechs::EventStream::Entry & even
     m_kValues.m_abHasTech = values.m_abHasTech;
     m_kValues.m_abTechRevealed = values.m_abTechRevealed;
     m_kValues.m_axResearchProgress = values.m_axResearchProgress;
-    m_kValues.m_ScienceYield = values.m_ScienceYield;
     m_TurnsLeftForTech = event.m_TurnsLeftForTech;
+    m_kValues.m_ScienceYield = values.m_ScienceYield;
 }
 
 // Linux XP2 RVA 0x27ecb40
@@ -91,9 +91,8 @@ GameCore::FixedPoint Techs::GetScienceYield() const {
 // Linux XP2 RVA 0x27a8e50
 GameCore::FixedPoint Techs::GetResearchProgress(GameCore::TechTypes eTech) const {
     const int index = static_cast<int>(eTech);
-    if (static_cast<unsigned>(index) >= m_kValues.m_axResearchProgress.size())
-        return FixedPointT<8>{-1};
-    return m_kValues.m_axResearchProgress[index];
+    if (static_cast<unsigned>(index) < m_kValues.m_axResearchProgress.size()) return m_kValues.m_axResearchProgress[index];
+    return FixedPointT<8>{-1};
 }
 
 // Linux XP2 RVA 0x27a8b00

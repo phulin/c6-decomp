@@ -63,7 +63,7 @@ void TechCompletedMomentDispatcher::OnSignal(Player::Instance* player, TechTypes
     MomentTypes momentType = MomentTypes::NO_MOMENT;
     if (firstInWorld) {
         momentType = MomentTypes::MOMENT_TECH_RESEARCHED_IN_ERA_FIRST_IN_WORLD;
-    } else if (firstTechnologyForPlayer) {
+    } else if (firstTechnologyForPlayer == true) {
         momentType = MomentTypes::MOMENT_TECH_RESEARCHED_IN_ERA_FIRST;
     }
 

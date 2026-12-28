@@ -55,8 +55,7 @@ ACTION_STATE OperationDiplomacy::Update(NodeData & data, const Player::Instance 
 // Linux XP2 RVA 0x26fe750
 void OperationDiplomacy::Execute(NodeData & data, BehaviorTree & currentTree, Manager &, Player::Instance & player) {
     DiplomacyData & myData = data.Diplomacy;
-    Operation::Operation * op = currentTree.EditOperation();
-    const PlayerTypes enemy = op->GetEnemyPlayer();
+    const PlayerTypes enemy = currentTree.EditOperation()->GetEnemyPlayer();
     if (player.IsHuman()) return;
 
     DiplomaticActions action = DiplomaticActions(-1);
@@ -65,25 +64,24 @@ void OperationDiplomacy::Execute(NodeData & data, BehaviorTree & currentTree, Ma
         action = INDEX_DIPLOACTION_DENOUNCE;
     }
     if (myData.DesiresWarDeclaration.Get() && *myData.DesiresWarDeclaration.Get()) {
-        op->SetWarReady(true);
+        currentTree.EditOperation()->SetWarReady(true);
         if (player.GetDiplomacy().IsAtWarWith(enemy)) return;
         action = INDEX_DIPLOACTION_DECLARE_SURPRISE_WAR;
     }
     if (action == DiplomaticActions(-1)) return;
-    if (myData.Contract.Get() &&
-        currentTree.GetContract(*myData.Contract.Get()).As<Control::DiplomaticActionContract>()) return;
+    if (!myData.Contract.Get() &&
+        currentTree.GetContract(*myData.Contract.Get()).As<Control::DiplomaticActionContract>()) {
+        auto contract = Context::Globals::GetGame()->GetGlobalAi().GetControlFactory().CreateContract(
+            Control::ContractType::DiplomaticAction);
+        if (!contract.As<Control::DiplomaticActionContract>()) return;
 
-    auto contract = Context::Globals::GetGame()->GetGlobalAi().GetControlFactory().CreateContract(
-        Control::ContractType::DiplomaticAction);
-    auto * diplomaticContract = contract.As<Control::DiplomaticActionContract>();
-    if (!diplomaticContract) return;
-
-    const int priority = myData.PresentValue.Get() ? *myData.PresentValue.Get() : 0;
-    contract = diplomaticContract->Initialize(player.GetID(), op->GetEnemyPlayer(), action,
-                                              currentTree.GetControlId(), priority);
-    player.GetAiControlManager().SubmitContract(contract);
-    currentTree.ManageContract(contract);
-    if (myData.Contract.Get()) *myData.Contract.Get() = diplomaticContract->GetId();
+        const int priority = myData.PresentValue.Get() ? *myData.PresentValue.Get() : 0;
+        contract = contract.As<Control::DiplomaticActionContract>()->Initialize(player.GetID(), currentTree.EditOperation()->GetEnemyPlayer(), action,
+                                                  currentTree.GetControlId(), priority);
+        player.GetAiControlManager().SubmitContract(contract);
+        currentTree.ManageContract(contract);
+        if (myData.Contract.Get()) *myData.Contract.Get() = contract.As<Control::DiplomaticActionContract>()->GetId();
+    }
 }
 
 } // namespace GameCore::AI::BehaviorTree

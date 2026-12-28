@@ -47,7 +47,8 @@ bool Destroy::CanStart(const GameCore::City::Instance* pkCity,
 
     const auto& freeCityIDs = GameCore::Player::Manager::GetInstance().GetAliveFreeCityIDs();
     auto city = freeCityIDs.begin();
-    return city != freeCityIDs.end() && *city != GameCore::PlayerTypes(-1);
+    if (city != freeCityIDs.end()) return *city != GameCore::PlayerTypes(-1);
+    return false;
 }
 
 // Linux XP2 RVA 0x2820030

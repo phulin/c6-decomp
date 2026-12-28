@@ -42,12 +42,11 @@ int32 IMapConfiguration::lGetValue(lua_State* L) {
 
     const Data::TypedVariant* pkVariant =
         kConfig.GetMapConfiguration().GetValues().FindVariant(hKey);
-    int32 result = 0;
     if (pkVariant) {
         Context::Globals::GetScriptSystem()->PushDataVariantValue(L, *pkVariant);
-        result = 1;
+        return 1;
     }
-    return result;
+    return 0;
 }
 
 } // namespace GameCore::Lua

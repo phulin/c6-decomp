@@ -18,9 +18,10 @@ ACTION_STATE HasValidTargetNode::Update(NodeData &, ACTION_STATE, bool, const Pl
     owner.GetAiControlManager().GetMyUnits(currentTree.GetControlId(), myUnits);
     for (unsigned int unitId : myUnits) {
         Unit::Instance * unit = owner.GetUnits().Find(unitId);
-        if (!unit || !unit->GetAiGoal().IsValid() || !unit->GetGreatPerson().IsGreatPerson()) continue;
-        Requirements::Results results;
-        if (!unit->GetGreatPerson().CanActivate(unit->GetAiGoal(), results)) unit->SetAiController(UINT32_MAX);
+        if (unit && unit->GetAiGoal().IsValid() && unit->GetGreatPerson().IsGreatPerson()) {
+            Requirements::Results results;
+            if (!unit->GetGreatPerson().CanActivate(unit->GetAiGoal(), results)) unit->SetAiController(UINT32_MAX);
+        }
     }
     return ACTION_STATE::BT_SUCCESS;
 }

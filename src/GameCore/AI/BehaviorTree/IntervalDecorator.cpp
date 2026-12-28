@@ -38,7 +38,7 @@ ACTION_STATE IntervalDecorator::Update(DecisionState & decision,
     if (myData.IntervalDuration.Get() == nullptr) return ACTION_STATE::BT_ERROR;
 
     int currentTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
-    if (currentTurn >= 2 && myData.LastGoodUpdate > 0 &&
+    if (currentTurn > 1 && myData.LastGoodUpdate > 0 &&
         myData.LastGoodUpdate + *myData.IntervalDuration.Get() > currentTurn) {
         decision.StartAt = decision.Jump;
         return ACTION_STATE::BT_SUCCESS;

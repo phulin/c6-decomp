@@ -68,8 +68,7 @@ bool RemoveHeresy::CanStart(const GameCore::Unit::Instance * pkUnit,
     bool bCanStart = pkUnit->CanMove();
     if (!bCanStart || bIsExclusionTest) return bCanStart;
 
-    auto * pkCity = SpreadReligion::GetEligibleTargetCity(pkUnit, pkPlot);
-    if (!pkCity) {
+    if (!SpreadReligion::GetEligibleTargetCity(pkUnit, pkPlot)) {
         if (pkResults) {
             const auto & kDistrictDefinitions = GameCore::Definitions::GetDistrictDefinitions();
             const auto * pkDistrict = kDistrictDefinitions.Find(
@@ -87,15 +86,14 @@ bool RemoveHeresy::CanStart(const GameCore::Unit::Instance * pkUnit,
         int iNumFollowers = 0;
         GameCore::ReligionTypes eMajorityResult = static_cast<GameCore::ReligionTypes>(-1);
         const auto eReligion = pkUnit->GetReligion().GetReligionType();
-        const auto xPressure = ComputePressure(pkUnit, pkUnit->GetOwner() != pkCity->GetOwner());
-        pkCity->EditReligion().SimulateSpreadReligion(
+        const auto xPressure = ComputePressure(pkUnit, pkUnit->GetOwner() != SpreadReligion::GetEligibleTargetCity(pkUnit, pkPlot)->GetOwner());
+        SpreadReligion::GetEligibleTargetCity(pkUnit, pkPlot)->EditReligion().SimulateSpreadReligion(
             eReligion, pkUnit->GetReligion().GetEvictPercent(), xPressure,
             eMajorityResult, iNumFollowers);
         Localization::String majorityText;
         if (eMajorityResult == static_cast<GameCore::ReligionTypes>(-1)) {
-            const auto noMajorityText = Localization::Lookup(
+            majorityText = Localization::Lookup(
                 "LOC_OPERATION_SIMULATE_SPREAD_RELIGION_NO_MAJORITY");
-            majorityText = noMajorityText;
         } else if (const auto * pkMajorityReligion =
                        GameCore::Game::Religion::Get().GetReligion(eMajorityResult)) {
             {

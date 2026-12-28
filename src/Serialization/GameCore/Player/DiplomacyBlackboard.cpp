@@ -117,7 +117,7 @@ AutoVariableString DiplomacyBlackboard::toString() const {
         text.append_sprintf("bool %d: ", entry.first);
         text << entry.second;
     }
-    for (size_t player = 0; player < 64; ++player) {
+    for (int player = 0; player < 64; ++player) {
         text.append_sprintf("Player %d promises: %d broken, %d kept, %d refused, %d turn broken, %d extra Trade ", static_cast<int>(player),
             m_aiBrokenPromises[player], m_aiKeptPromises[player], m_aiNoPromises[player],
             m_aiBrokenPromiseTurn[player], m_aiOneSidedTradeValue[player]);

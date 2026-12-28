@@ -59,24 +59,25 @@ bool LaunchInquisition::CanStart(const GameCore::Unit::Instance * pkUnit,
     auto & player = GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner());
     if (!player.GetReligion().HasCreatedReligion()) return false;
     if (player.GetReligion().HasLaunchedInquisition()) return false;
-    if (bIsExclusionTest) return true;
+    if (!bIsExclusionTest) {
+        const int requiredSpreadCharges = pkUnitDefinition->GetSpreadCharges();
+        if (player.GetReligion().GetStartInquisitionCharges() == -1 &&
+            pkUnit->GetReligion().GetSpreadCharges() < requiredSpreadCharges) {
+            if (pkResults) {
+                GameCore::Reporting::AddString(*pkResults, 0x87150719u,
+                    Localization::String("LOC_UNITOPERATION_APOSTLE_REQUIRED_CHARGES"));
+            }
+            return false;
+        }
 
-    const int requiredSpreadCharges = pkUnitDefinition->GetSpreadCharges();
-    if (player.GetReligion().GetStartInquisitionCharges() == -1 &&
-        pkUnit->GetReligion().GetSpreadCharges() < requiredSpreadCharges) {
+        if (pkUnit->GetPlot()->GetOwner() == pkUnit->GetOwner()) return true;
         if (pkResults) {
             GameCore::Reporting::AddString(*pkResults, 0x87150719u,
-                Localization::String("LOC_UNITOPERATION_APOSTLE_REQUIRED_CHARGES"));
+                Localization::String("LOC_UNITOPERATION_UPGRADE_MUST_BE_IN_TERRITORY"));
         }
         return false;
     }
-
-    if (pkUnit->GetPlot()->GetOwner() == pkUnit->GetOwner()) return true;
-    if (pkResults) {
-        GameCore::Reporting::AddString(*pkResults, 0x87150719u,
-            Localization::String("LOC_UNITOPERATION_UPGRADE_MUST_BE_IN_TERRITORY"));
-    }
-    return false;
+    return true;
 }
 
 // Linux XP2 RVA 0x2da0200

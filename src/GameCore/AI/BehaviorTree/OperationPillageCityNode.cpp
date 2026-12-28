@@ -102,10 +102,7 @@ void OperationPillageCityNode::Execute(
             const GameCore::Map::Plot::Instance* const plot = map->GetPlot(target.Location);
             pillagingWater = plot->IsWater();
             if (cityTargetId != -1 &&
-                static_cast<GameCore::IDType>(plot->GetCityAttributes().GetOwningCity().GetID()) != cityTargetId)
-                continue;
-            if (target.TargetType == GameCore::AI::TARGET_ENEMY_IMPROVEMENT && plot->IsImprovementPillaged())
-                continue;
+                static_cast<GameCore::IDType>(plot->GetCityAttributes().GetOwningCity().GetID()) != cityTargetId || target.TargetType == GameCore::AI::TARGET_ENEMY_IMPROVEMENT && plot->IsImprovementPillaged()) continue;
             if (target.TargetType == GameCore::AI::TARGET_ENEMY_PASSIVE_DISTRICT &&
                 (!plot->GetCityAttributes().IsDistrictComplete() ||
                  plot->GetCityAttributes().IsDistrictPillaged() ||

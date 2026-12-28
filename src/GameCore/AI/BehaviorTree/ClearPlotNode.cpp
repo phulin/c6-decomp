@@ -57,7 +57,7 @@ void ClearPlotNode::Execute(NodeData& data, BehaviorTree&, Manager&, Player::Ins
     auto& myData = data.ClearPlot;
     auto* unit = player.GetUnits().Find(myData.ChosenBuilder);
     const bool isHuman = player.IsHuman();
-    if (!unit || isHuman) return;
+    if (isHuman || !unit) return;
     if (unit->IsDelayedDeath()) return;
 
     if (static_cast<int>(unit->GetPlot()->GetImprovementType()) != -1) {

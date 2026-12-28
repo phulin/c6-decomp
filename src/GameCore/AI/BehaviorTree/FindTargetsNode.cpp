@@ -61,45 +61,45 @@ ACTION_STATE FindTargetsNode::Update(NodeData& data, ACTION_STATE, bool,
         FixedPointT<8> bestBuildingValue(0);
         for (NearestCityJob job : nearestCities) {
             GameCore::Unit::Instance* unit = owner.GetUnits().Find(job.GetUnit());
-            if (!unit) continue;
-
-            if (job.GetPlot().IsValid()) {
-                unit->SetAiGoal(job.GetPlot());
-                setGoal = true;
-                continue;
-            }
-
-            if (job.GetNeededDistrict() != static_cast<GameCore::DistrictTypes>(-1)) {
-                unit->SetProcessedTurn(true);
-                if (neededDistricts) {
-                    neededDistricts->push_back(BehaviorTreePriority<GameCore::DistrictTypes>(
-                        job.GetNeededDistrict(), -1, BEHAVIOR_TREE_PRIORITY::BTP_NO_PRIORITY));
+            if (unit) {
+                if (job.GetPlot().IsValid()) {
+                    unit->SetAiGoal(job.GetPlot());
+                    setGoal = true;
+                    continue;
                 }
-                continue;
-            }
 
-            if (!job.GetNeedsGreatWorkBuilding()) continue;
-            unit->SetProcessedTurn(true);
-            needsGreatWorkBuilding = true;
-            if (!neededBuildings) continue;
+                if (job.GetNeededDistrict() != static_cast<GameCore::DistrictTypes>(-1)) {
+                    unit->SetProcessedTurn(true);
+                    if (neededDistricts) {
+                        neededDistricts->push_back(BehaviorTreePriority<GameCore::DistrictTypes>(
+                            job.GetNeededDistrict(), -1, BEHAVIOR_TREE_PRIORITY::BTP_NO_PRIORITY));
+                    }
+                    continue;
+                }
 
-            const GameCore::Definition::GreatPersonIndividual* const& gpIndividual =
-                unit->GetGreatPerson().GetIndividualDefinition();
-            for (const GameCore::Definition::GreatWork* const& greatWork :
-                 gpIndividual->GetGreatWorkCollection()) {
-                if (!greatWork) continue;
-                for (const GameCore::Definition::Building* const& candidate :
-                     greatWork->GetBuildingCollection()) {
-                    if (!candidate) continue;
-                    const GameCore::BuildingTypes buildingType =
-                        static_cast<GameCore::BuildingTypes>(candidate->GetCollectionIndex());
-                    for (const GameCore::City::Instance& cityInstance : owner.GetCities()) {
-                        const GameCore::AI::CityBuild& cityAi = cityInstance.GetCityBuildAI();
-                        FixedPointT<8> buildingValue = cityAi.PresentValueOf(
-                            buildingType, cityAi.GetBestLocationFor(buildingType, nullptr, nullptr));
-                        if (buildingValue > bestBuildingValue) {
-                            bestBuildingValue = buildingValue;
-                            neededBuilding = buildingType;
+                if (!job.GetNeedsGreatWorkBuilding()) continue;
+                unit->SetProcessedTurn(true);
+                needsGreatWorkBuilding = true;
+                if (!neededBuildings) continue;
+
+                const GameCore::Definition::GreatPersonIndividual* const& gpIndividual =
+                    unit->GetGreatPerson().GetIndividualDefinition();
+                for (const GameCore::Definition::GreatWork* const& greatWork :
+                     gpIndividual->GetGreatWorkCollection()) {
+                    if (!greatWork) continue;
+                    for (const GameCore::Definition::Building* const& candidate :
+                         greatWork->GetBuildingCollection()) {
+                        if (!candidate) continue;
+                        const GameCore::BuildingTypes buildingType =
+                            static_cast<GameCore::BuildingTypes>(candidate->GetCollectionIndex());
+                        for (const GameCore::City::Instance& cityInstance : owner.GetCities()) {
+                            const GameCore::AI::CityBuild& cityAi = cityInstance.GetCityBuildAI();
+                            FixedPointT<8> buildingValue = cityAi.PresentValueOf(
+                                buildingType, cityAi.GetBestLocationFor(buildingType, nullptr, nullptr));
+                            if (buildingValue > bestBuildingValue) {
+                                bestBuildingValue = buildingValue;
+                                neededBuilding = buildingType;
+                            }
                         }
                     }
                 }

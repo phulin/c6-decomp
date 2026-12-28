@@ -228,7 +228,6 @@ bool CoastalRaid::CanStart(const GameCore::Unit::Instance * pkUnit,
             return false;
         }
 
-        const auto * pkMap = GameCore::Context::Globals::GetMap();
         const GameCore::PlotCoord kLocation(pkUnit->GetLocation());
         const GameCore::PlayerTypes ePlayer = pkUnit->GetOwner();
         GameCore::PlotCoord kTargetLocation;
@@ -242,7 +241,7 @@ bool CoastalRaid::CanStart(const GameCore::Unit::Instance * pkUnit,
                     ::Types::LinearAlloc::DefaultInline<unsigned int, 8u, 51u, 0u>>;
                 PlotResultArray aStrikePlots;
                 for (int dir = 0; dir < 6; ++dir) {
-                    const auto * neighborPlot = pkMap->GetAdjacentPlot(
+                    const auto * neighborPlot = GameCore::Context::Globals::GetMap()->GetAdjacentPlot(
                         kLocation, static_cast<GameCore::DirectionTypes>(dir));
                     if (neighborPlot) {
                         if (neighborPlot->GetOwner() != GameCore::PlayerTypes::NO_PLAYER) {
@@ -263,7 +262,7 @@ bool CoastalRaid::CanStart(const GameCore::Unit::Instance * pkUnit,
                 }
             }
         } else {
-            const auto * targetPlot = pkMap->GetPlot(kTargetLocation);
+            const auto * targetPlot = GameCore::Context::Globals::GetMap()->GetPlot(kTargetLocation);
             if (targetPlot->GetOwner() == ePlayer) return false;
             if (!targetPlot->IsAdjacent(pkUnit->GetPlot())) return false;
             return CanRaidPlot(pkUnit, targetPlot);

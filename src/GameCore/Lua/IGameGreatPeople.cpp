@@ -29,10 +29,9 @@ int32 IGameGreatPeople::lGrantPerson(lua_State * L) {
     const EraTypes eEra = static_cast<EraTypes>(pEraInfo->GetCollectionIndex());
     const int iCost = static_cast<int>(lua_tointeger(L, 5));
     Game::GreatPeople::TimelineEntry kTimeline(eIndividual, eClass, eEra, iCost);
-    const PlayerTypes ePlayer = static_cast<PlayerTypes>(lua_tointeger(L, 6));
     const bool bLocation = lua_toboolean(L, 7);
     (void)bLocation;
-    pkInstance->GrantPerson(kTimeline, ePlayer, {});
+    pkInstance->GrantPerson(kTimeline, static_cast<PlayerTypes>(lua_tointeger(L, 6)), {});
     return 0;
 }
 

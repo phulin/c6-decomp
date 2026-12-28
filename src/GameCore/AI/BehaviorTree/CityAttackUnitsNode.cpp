@@ -44,8 +44,7 @@ ACTION_STATE CityAttackUnitsNode::Update(NodeData& data, const Player::Instance&
         if (tag) {
             tag = myData.PreferredTag.Get();
             if (!tag->IsEmpty()) {
-                const auto& definitions = Definitions::GetUnitAiTypeDefinitions();
-                const auto* type = definitions.Find(
+                const auto* type = Definitions::GetUnitAiTypeDefinitions().Find(
                     Utilities::MakeHash(myData.PreferredTag.Get()->c_str()));
                 tagHash = type->GetCollectionIndex();
             }

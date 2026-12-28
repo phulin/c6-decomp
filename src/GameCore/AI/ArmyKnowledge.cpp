@@ -142,15 +142,14 @@ void ArmyKnowledge::LogArmyKnowledge(int gameTurn, PlayerTypes owner, Interfaces
     ::String::BasicA units("");
     ::String::BasicA text;
     for (size_t i = 0; i < Definitions::GetUnitDefinitions().GetCount(); ++i) {
-        const auto& seen = m_armySize.at(i);
-        if (seen.size() == 0) continue;
+        if (m_armySize.at(i).size() == 0) continue;
         // Linux XP2 RVA 0x2002370
-        const auto newest = std::max_element(seen.begin(), seen.end(), [](const UnitInfo& a, const UnitInfo& b) {
+        const auto newest = std::max_element(m_armySize.at(i).begin(), m_armySize.at(i).end(), [](const UnitInfo& a, const UnitInfo& b) {
             return a.TurnsSinceObservation < b.TurnsSinceObservation;
         });
-        const int turnsSince = newest != seen.end() ? static_cast<int>(newest->TurnsSinceObservation) : -1;
+        const int turnsSince = newest != m_armySize.at(i).end() ? static_cast<int>(newest->TurnsSinceObservation) : -1;
         text.Format("%s %d %d,", Definitions::GetUnitDefinitions().At(static_cast<uint>(i))->GetUnitType(),
-                    seen.size(), turnsSince);
+                    m_armySize.at(i).size(), turnsSince);
         units += text;
     }
     log->Message("%d, %d, ARMY,, %s", gameTurn, owner, units.c_str());

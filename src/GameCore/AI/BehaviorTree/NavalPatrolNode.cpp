@@ -49,12 +49,12 @@ void NavalPatrolNode::Execute(NodeData &, BehaviorTree & currentTree, Manager &,
         GameCore::PlotCoord moveLocation = GameCore::AI::Homeland::FindExplorationPoint(
             unit, 0, player, usedLocations, true, nullptr);
         unit->SetProcessedTurn(true);
-        if (!moveLocation.IsValid()) continue;
-
-        GameCore::Unit::Operations::Manager::Edit().Add(
-            unit, GameCore::Unit::Operations::MoveTo::MakeRequest(
-                      moveLocation.x, moveLocation.y, 0),
-            GameCore::Unit::Operations::USE_REQUEST);
+        if (moveLocation.IsValid()) {
+            GameCore::Unit::Operations::Manager::Edit().Add(
+                unit, GameCore::Unit::Operations::MoveTo::MakeRequest(
+                          moveLocation.x, moveLocation.y, 0),
+                GameCore::Unit::Operations::USE_REQUEST);
+        }
     }
 }
 

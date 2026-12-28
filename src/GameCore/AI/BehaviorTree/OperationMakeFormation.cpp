@@ -30,7 +30,8 @@ namespace GameCore::AI::BehaviorTree {
 
 // Linux XP2 RVA 0x26fc9a0
 ACTION_STATE OperationMakeFormation::Update(NodeData &, const Player::Instance &, BehaviorTree & currentTree) {
-    return currentTree.GetOperation() ? ACTION_STATE::BT_SUCCESS : ACTION_STATE::BT_ERROR;
+    if (!currentTree.GetOperation()) return ACTION_STATE::BT_ERROR;
+    return ACTION_STATE::BT_SUCCESS;
 }
 
 // Linux XP2 RVA 0x26fc9d0

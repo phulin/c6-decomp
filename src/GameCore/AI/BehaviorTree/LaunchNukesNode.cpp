@@ -79,8 +79,8 @@ void LaunchNukesNode::Execute(NodeData & data, BehaviorTree & currentTree, Manag
                                     };
                                 map->IterateNeighbors(map->GetPlot(candidate.Location), radius, visit);
                                 if (value > bestValue) {
-                                    target = candidate.Location;
                                     bestValue = value;
+                                    target = candidate.Location;
                                     bestRadius = radius;
                                     bestWeapon = WMDTypes(weapon->GetCollectionIndex());
                                 }

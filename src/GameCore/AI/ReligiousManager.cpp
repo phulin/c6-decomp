@@ -71,7 +71,7 @@ void ReligiousManager::Initialize() {
     int numPlayers = GameCore::Player::Manager::GetInstance().GetWasEverAliveCount();
     m_aPlayerReligious.reserve(numPlayers);
 
-    for (const auto& majorCiv : GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
+    for (const auto& majorCiv : GameCore::Player::Manager::GetInstance().EditAliveMajors()) {
         m_aPlayerReligious.push_back(std::unique_ptr<Religious>(
             new (Platform::GetMemBlockType(),
                  "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/ReligiousManager.cpp",
@@ -79,7 +79,7 @@ void ReligiousManager::Initialize() {
         m_aPlayerReligious.back()->Initialize(majorCiv);
     }
 
-    for (const auto& minorCiv : GameCore::Player::Manager::GetInstance().GetAliveMinors()) {
+    for (const auto& minorCiv : GameCore::Player::Manager::GetInstance().EditAliveMinors()) {
         m_aPlayerReligious.push_back(std::unique_ptr<Religious>(
             new (Platform::GetMemBlockType(),
                  "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/ReligiousManager.cpp",
@@ -87,7 +87,7 @@ void ReligiousManager::Initialize() {
         m_aPlayerReligious.back()->Initialize(minorCiv);
     }
 
-    for (const auto& freeCityCiv : GameCore::Player::Manager::GetInstance().GetAliveFreeCities()) {
+    for (const auto& freeCityCiv : GameCore::Player::Manager::GetInstance().EditAliveFreeCities()) {
         m_aPlayerReligious.push_back(std::unique_ptr<Religious>(
             new (Platform::GetMemBlockType(),
                  "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/ReligiousManager.cpp",
@@ -95,7 +95,7 @@ void ReligiousManager::Initialize() {
         m_aPlayerReligious.back()->Initialize(freeCityCiv);
     }
 
-    for (const auto& barbarianCiv : GameCore::Player::Manager::GetInstance().GetAliveBarbarians()) {
+    for (const auto& barbarianCiv : GameCore::Player::Manager::GetInstance().EditAliveBarbarians()) {
         m_aPlayerReligious.push_back(std::unique_ptr<Religious>(
             new (Platform::GetMemBlockType(),
                  "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/ReligiousManager.cpp",

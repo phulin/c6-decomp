@@ -47,12 +47,12 @@ bool TacticalAiRecruiter::ChooseUnitsFrom(
             if (playerOwner.GetCultureAI().GetBestParkSpot() >= 0) {
                 availableUnits.erase(it--);
             }
-        } else if ((*it)->GetDefinition()->IsSpy()) {
-            availableUnits.erase(it--);
-        }
+        } else if (!((*it)->GetDefinition()->IsSpy())) continue;
+        availableUnits.erase(it--);
+    
     }
 
-    return availableUnits.size() != 0;
+    return availableUnits.size() > 0;
 }
 
 } // namespace GameCore::AI

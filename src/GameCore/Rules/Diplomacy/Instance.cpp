@@ -146,7 +146,7 @@ void Instance::UnitMoved(const GameCore::Unit::Instance* unit, const GameCore::P
     const bool owner_is_human = unit->IsHuman();
     const auto& visibility = Context::Globals::GetPlayerVisibility();
     auto& players = GameCore::Player::Manager::GetInstance();
-    for (const auto* player : players.GetAlive()) {
+    for (const auto* player : players.EditAlive()) {
         if (player->GetID() == owner) continue;
         if (player->IsHuman() || !owner_is_human) {
             if (!visibility.GetVisibility(player->GetID()).IsVisible(location)) continue;

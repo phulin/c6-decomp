@@ -64,9 +64,8 @@ void ExecuteScript::Start(GameCore::Unit::Instance* pkUnit, const Command& kComm
             uint commandSubType = 0;
             const uint keyNameCommandSubType = 0x4e0f1ae7u;
             const auto& parameters = static_cast<const ClassParameters*>(kCommand.pkParameters.get())->kParameters;
-            const auto* variant = parameters.FindVariant(keyNameCommandSubType);
-            if (variant) {
-                commandSubType = GameCore::Utilities::GetNumberOrHash(variant);
+            if (parameters.FindVariant(keyNameCommandSubType)) {
+                commandSubType = GameCore::Utilities::GetNumberOrHash(parameters.FindVariant(keyNameCommandSubType));
             }
             GameCore::Reporting::Event::Send(
                 GameCore::Reporting::Event::Type(0xfc7db95eu, GetHash()),

@@ -39,9 +39,11 @@ void BaseHandler::Initialize(PlayerTypes ePlayer, const Request & kRequest) {
 
 // Linux XP2 RVA 0x2b56020
 bool BaseHandler::MakeRequest(PlayerTypes ePlayer, const ParameterMap & kParameters, Request * pkRequest) const {
-    if (!pkRequest) return false;
-    pkRequest->m_eType = GetType();
-    return true;
+    if (pkRequest) {
+        pkRequest->m_eType = GetType();
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2b56040

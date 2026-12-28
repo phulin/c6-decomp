@@ -50,7 +50,7 @@ void CityOperation::Init(
 
 // Linux XP2 RVA 0x2d216b0
 void CityOperation::Execute() const {
-    if (static_cast<unsigned int>(m_kCity.GetOwner()) > 63u) return;
+    if (static_cast<unsigned int>(m_kCity.GetOwner()) >= 64u) return;
 
     auto& player = GameCore::Player::Manager::GetInstance().GetPlayer(
         m_kCity.GetOwner());

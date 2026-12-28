@@ -69,7 +69,8 @@ ACTION_STATE SpyDoOperationNode::Update(NodeData & data, const Player::Instance 
                                  Context::Globals::GetGame()->GetCurrentGameTurn(), owner.GetID(), unit->GetID(),
                                  operationName, unit->GetLocation().x, unit->GetLocation().y);
                 }
-                return unit->GetEspionage().IsEscapingSpy() ? ACTION_STATE::BT_FAILURE : ACTION_STATE::BT_SUCCESS;
+                if (unit->GetEspionage().IsEscapingSpy()) return ACTION_STATE::BT_FAILURE;
+                return ACTION_STATE::BT_SUCCESS;
             }
             if (!myData.GainingSources && myData.MinimumOdds.Get()) {
                 const UnitOperationTypes operation = Espionage::GetUnitOperationType(act);
@@ -90,7 +91,8 @@ ACTION_STATE SpyDoOperationNode::Update(NodeData & data, const Player::Instance 
             hasSpy = true;
         }
     }
-    return hasSpy ? ACTION_STATE::BT_RUNNING : ACTION_STATE::BT_FAILURE;
+    if (!hasSpy) return ACTION_STATE::BT_FAILURE;
+    return ACTION_STATE::BT_RUNNING;
 }
 
 // Linux XP2 RVA 0x27042a0
@@ -123,11 +125,11 @@ void SpyDoOperationNode::Execute(NodeData & data, BehaviorTree & currentTree, Ma
             } else {
                 Unit::Operations::Request request(Unit::Operations::SpyGainSources::GetOperationType());
                 Unit::Operations::Manager::Edit().Add(unit, request, Unit::Operations::USE_REQUEST);
-                if (log) {
-                    log->Message("%d, %d, %d, GAIN SOURCES, BEGIN, %d:%d",
-                                 Context::Globals::GetGame()->GetCurrentGameTurn(), player.GetID(), unit->GetID(),
-                                 unit->GetLocation().x, unit->GetLocation().y);
-                }
+                if (!log) continue;
+                log->Message("%d, %d, %d, GAIN SOURCES, BEGIN, %d:%d",
+                             Context::Globals::GetGame()->GetCurrentGameTurn(), player.GetID(), unit->GetID(),
+                             unit->GetLocation().x, unit->GetLocation().y);
+            
             }
         }
         unit->SetProcessedTurn(true);

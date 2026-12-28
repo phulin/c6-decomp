@@ -80,13 +80,14 @@ void RegionCell::Log(Interfaces::ILogFile1* log) {
     }
     FloatCoord delta;
     PlotCoord plot = CoordToPlot(m_hexCoord, delta, false);
-    const FixedPoint x = delta.x + FixedPoint(plot.x);
     const FixedPoint y = delta.y + FixedPoint(plot.y);
+    const FixedPoint x = delta.x + FixedPoint(plot.x);
     for (uint i = 0; i < m_chokePointCells.size(); i += 2) {
         text.Format("%d-%d: ", m_chokePointCells[i], m_chokePointCells[i + 1]);
         chokePoints.append(text.c_str(), text.GetLength());
     }
-    const char* region = m_isRegion ? "REGION" : "";
+    char* region = "";
+    if (m_isRegion) region = "REGION";
     const char* choke = m_isChokePoint ? "CHOKE" : "";
     log->Message(", %3.2f:%3.2f, %3.2f, %s, %s, %s, %s", x.AsFloat(), y.AsFloat(), m_radius.AsFloat(), links.c_str(),
                  region, choke, chokePoints.c_str());

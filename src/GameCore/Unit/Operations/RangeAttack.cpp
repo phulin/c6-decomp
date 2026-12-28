@@ -90,7 +90,6 @@ bool RangeAttack::CanStart(const Unit::Instance * pkUnit, const Operation & kReq
         if (Unit::Placement::GetFriendlyUnitsOfTypeCount(pkUnit->GetFormation(), units, false) >
             Context::Globals::GetParameters()->PLOT_UNIT_LIMIT()) return false;
 
-        const auto * map = Context::Globals::GetMap();
         const PlotCoord origin = pkUnit->GetLocation();
         const auto owner = pkUnit->GetOwner();
         const int range = pkUnit->GetRange();
@@ -134,7 +133,7 @@ bool RangeAttack::CanStart(const Unit::Instance * pkUnit, const Operation & kReq
                         for (Unit::Sight::PlotArray::const_iterator entry = plots.begin();
                                 entry != plots.end(); ++entry) {
                             if (entry->m_iRing <= range) {
-                                const auto * plot = map->GetPlot(entry->m_uiIndex);
+                                const auto * plot = Context::Globals::GetMap()->GetPlot(entry->m_uiIndex);
                                 plotIndices.push_back(entry->m_uiIndex);
                                 attackTypes.push_back(Combat::Manager::TestRangedAttackInto(pkUnit, plot->GetLocation())
                                     ? 0x34fec04du : 0u);
@@ -154,11 +153,11 @@ bool RangeAttack::CanStart(const Unit::Instance * pkUnit, const Operation & kReq
 
         if (!kRequest.pkParameters) return false;
         const auto modifiers = kRequest.pkParameters->GetModifiers();
-        if (map->GetPlotDistance(origin, target) <= range) {
+        if (Context::Globals::GetMap()->GetPlotDistance(origin, target) <= range) {
             if (HasNecessaryVisionOfPlot(pkUnit, visibility, owner, origin, target, range, indirectFire)) {
                 if (Combat::Manager::TestRangedAttackInto(pkUnit, target)) {
                     if (modifiers == 16) {
-                        const auto & targetUnits = map->GetUnits().GetUnits(target, pkUnit->GetLocationLayer());
+                        const auto & targetUnits = Context::Globals::GetMap()->GetUnits().GetUnits(target, pkUnit->GetLocationLayer());
                         for (const auto & unitId : targetUnits) {
                             const auto * unit = Unit::CManager::GetUnit(unitId);
                             if (unit && unit->IsCombat()) return true;

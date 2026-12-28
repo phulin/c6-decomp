@@ -32,8 +32,9 @@ void PlayerDefeated::Initialize(Notifications::Types eType, PlayerTypes ePlayer,
 
 // Linux XP2 RVA 0x2d31440
 bool PlayerDefeated::IsDuplicate(const Instance& kCompareTo) const {
-    return int(m_kParameters.GetVariant(0xf06a2af2)) == int(kCompareTo.GetParameters().GetVariant(0xf06a2af2)) &&
-        Instance::IsDuplicate(kCompareTo);
+    if (int(m_kParameters.GetVariant(0xf06a2af2)) == int(kCompareTo.GetParameters().GetVariant(0xf06a2af2)) &&
+        Instance::IsDuplicate(kCompareTo)) return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x2d31540
@@ -66,7 +67,7 @@ bool PlayerDefeated::IsExpired() const {
 void PlayerDefeated::Activate(bool) {
     if (m_bIsExpired) return;
     m_bIsExpired = true;
-    if (bool(m_kParameters.GetVariant(0x2c48e22f))) {
+    if (bool(m_kParameters.GetVariant(0x2c48e22f)) == true) {
         const auto player = PlayerTypes(int(m_kParameters.GetVariant(0xf06a2af2)));
         if (player != PlayerTypes::NO_PLAYER)
             Diplomacy::Manager::RequestSession(player, Context::Globals::GetLocalPlayer(),

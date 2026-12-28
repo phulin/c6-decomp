@@ -40,7 +40,10 @@ bool ForeignCityBecameFreeCity::IsExpired() const {
     if (Instance::IsExpired() || !IsTargetValid() || GetTarget().GetType() != Player::ComponentID::CITY)
         return true;
     const auto* city = City::CManager::GetCity(GetTarget());
-    return !city || city->IsDelayedDeath() || city->GetLocation() != GetLocation();
+    if (!city) return true;
+    if (city->IsDelayedDeath()) return true;
+    if (city->GetLocation() != GetLocation()) return true;
+    return false;
 }
 
 } // namespace GameCore::Reporting::Notification

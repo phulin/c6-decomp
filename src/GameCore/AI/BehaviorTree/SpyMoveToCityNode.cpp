@@ -88,15 +88,14 @@ ACTION_STATE SpyMoveToCityNode::Update(NodeData & data, const Player::Instance &
         isOnWay = true;
     }
 
-    if (myData.ReturnTurn > 0) {
-        if (Context::Globals::GetGame()->GetCurrentGameTurn() < myData.ReturnTurn) return ACTION_STATE::BT_RUNNING;
-        SpyAtCityEvaluator evaluator(destination);
-        owner.GetAiControlManager().RecruitUnits(currentTree.GetRecruitPriority(), currentTree.GetControlId(), &evaluator,
-                                                 currentTree.GetPresentValue().AsInt(), false);
-        owner.GetAiControlManager().GetMyUnits(currentTree.GetControlId(), myUnits);
-        if (myUnits.size() > 0) return ACTION_STATE::BT_SUCCESS;
-    }
-    return isOnWay ? ACTION_STATE::BT_RUNNING : ACTION_STATE::BT_FAILURE;
+    if (myData.ReturnTurn <= 0) return isOnWay ? ACTION_STATE::BT_RUNNING : ACTION_STATE::BT_FAILURE;
+    if (Context::Globals::GetGame()->GetCurrentGameTurn() < myData.ReturnTurn) return ACTION_STATE::BT_RUNNING;
+    SpyAtCityEvaluator evaluator(destination);
+    owner.GetAiControlManager().RecruitUnits(currentTree.GetRecruitPriority(), currentTree.GetControlId(), &evaluator,
+                                             currentTree.GetPresentValue().AsInt(), false);
+    owner.GetAiControlManager().GetMyUnits(currentTree.GetControlId(), myUnits);
+    if (myUnits.size() > 0) return ACTION_STATE::BT_SUCCESS;
+
 }
 
 // Linux XP2 RVA 0x27038d0
@@ -113,7 +112,22 @@ void SpyMoveToCityNode::Execute(NodeData & data, BehaviorTree & currentTree, Man
         Unit::Instance * unit = player.GetUnits().Find(unitId);
         if (!unit->GetDefinition()->IsSpy()) continue;
         if (!unit->GetEspionage().GetOperationEndDestination().IsValid() && unit->GetLocation() != destination) {
-            if (unit->GetEspionage().IsEscapingSpy()) {
+            if (!unit->GetEspionage().IsEscapingSpy()) {
+                const Player::Espionage & espionage = player.GetEspionage();
+                const int spiesOffMap = espionage.GetNumSpiesOffMap();
+                Unit::Operations::Request request;
+                Unit::Operations::SpyTravelNewCity::MakeRequest(destination, &request);
+                if (log) {
+                    log->Message("%d, %d, %d, MOVE TO CITY(%d %d), BEGIN, %d:%d",
+                                 Context::Globals::GetGame()->GetCurrentGameTurn(), player.GetID(), unit->GetID(),
+                                 destination.x, destination.y, unit->GetLocation().x, unit->GetLocation().y);
+                }
+                Unit::Operations::Manager::Edit().Add(unit, request, Unit::Operations::USE_REQUEST);
+                unit->SetProcessedTurn(true);
+                const int newSpiesOffMap = espionage.GetNumSpiesOffMap();
+                if (newSpiesOffMap > spiesOffMap)
+                    myData.ReturnTurn = espionage.GetNthOffMapSpy(newSpiesOffMap - 1)->m_iReturnTurn;
+            } else {
                 Random::RandomNumberDelegate random = fastdelegate::MakeDelegate(
                     Context::Globals::GetGame(), &Game::Instance::GetRandNum);
                 Utilities::WeightedVector<DistrictTypes, 1> escapeRoutes;
@@ -141,21 +155,6 @@ void SpyMoveToCityNode::Execute(NodeData & data, BehaviorTree & currentTree, Man
                         operation.Execute();
                     }
                 }
-            } else {
-                const Player::Espionage & espionage = player.GetEspionage();
-                const int spiesOffMap = espionage.GetNumSpiesOffMap();
-                Unit::Operations::Request request;
-                Unit::Operations::SpyTravelNewCity::MakeRequest(destination, &request);
-                if (log) {
-                    log->Message("%d, %d, %d, MOVE TO CITY(%d %d), BEGIN, %d:%d",
-                                 Context::Globals::GetGame()->GetCurrentGameTurn(), player.GetID(), unit->GetID(),
-                                 destination.x, destination.y, unit->GetLocation().x, unit->GetLocation().y);
-                }
-                Unit::Operations::Manager::Edit().Add(unit, request, Unit::Operations::USE_REQUEST);
-                unit->SetProcessedTurn(true);
-                const int newSpiesOffMap = espionage.GetNumSpiesOffMap();
-                if (newSpiesOffMap > spiesOffMap)
-                    myData.ReturnTurn = espionage.GetNthOffMapSpy(newSpiesOffMap - 1)->m_iReturnTurn;
             }
             break;
         }

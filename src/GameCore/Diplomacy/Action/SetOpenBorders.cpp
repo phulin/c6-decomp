@@ -66,10 +66,7 @@ bool SetOpenBorders::IsValid() const {
         return false;
     if (from->GetID() == to->GetID())
         return false;
-    if (!m_bState)
-        return true;
-
-    return !from->GetDiplomacy().IsAtWarWith(to->GetID());
+    return m_bState ? !from->GetDiplomacy().IsAtWarWith(to->GetID()) : true;
 }
 
 // Linux XP2 RVA 0x2910000

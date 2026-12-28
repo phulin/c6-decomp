@@ -46,7 +46,7 @@ bool NameUnit::CanStart(const GameCore::Unit::Instance* pkUnit,
     if (experience.GetVeteranName() != String::Base<String::UTF8>::EmptyString)
         return false;
 
-    if (GameCore::Rules::Tourism::CanEverTourismBomb(pkUnit))
+    if (GameCore::Rules::Tourism::CanEverTourismBomb(pkUnit) == true)
         return true;
 
     const auto* unitDefinition = GameCore::Definitions::GetUnitDefinitions().Find(

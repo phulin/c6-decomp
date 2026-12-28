@@ -259,10 +259,9 @@ GameCore::City::Instance * SpreadReligion::GetEligibleTargetCity(
                 pkPlot->GetLocation(), static_cast<GameCore::DirectionTypes>(iI));
             if (pAdjacentPlot) {
                 if (pAdjacentPlot->GetCityAttributes().IsCity()) {
-                    auto * pkCity = GameCore::City::CManager::EditCityAt(pAdjacentPlot->GetLocation());
-                    if (pkCity) {
+                    if (GameCore::City::CManager::EditCityAt(pAdjacentPlot->GetLocation())) {
                         if (!pkUnit->GetReligion().IsNoForeignSpread() ||
-                            pkCity->GetOwner() == pkUnit->GetOwner()) return pkCity;
+                            GameCore::City::CManager::EditCityAt(pAdjacentPlot->GetLocation())->GetOwner() == pkUnit->GetOwner()) return GameCore::City::CManager::EditCityAt(pAdjacentPlot->GetLocation());
                     }
                 }
             }

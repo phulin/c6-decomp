@@ -23,7 +23,7 @@ void FeatureLayout::Add(uint uiPlotIndex) {
     if (m_kPlots.size() != 0) {
         auto plot = m_kPlots.begin();
         while (plot != m_kPlots.end()) {
-            const auto prior = *plot;
+            const auto & prior = *plot;
             if (prior < m_uiLowestPlot) m_uiLowestPlot = prior;
             ++plot;
         }

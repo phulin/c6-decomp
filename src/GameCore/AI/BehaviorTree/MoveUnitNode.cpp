@@ -113,12 +113,14 @@ ACTION_STATE MoveUnitNode::Update(NodeData & data, const GameCore::Player::Insta
         return ACTION_STATE::BT_SUCCESS;
     }
 
-    if (!bestUnit) return ACTION_STATE::BT_FAILURE;
-    myData.ChosenUnit = bestUnit->GetID();
-    if (checkRelease && canReachAndAct) {
-        if (!myData.Release.Get() || *myData.Release.Get()) bestUnit->SetAiController(UINT32_MAX);
+    if (bestUnit) {
+        myData.ChosenUnit = bestUnit->GetID();
+        if (checkRelease && canReachAndAct) {
+            if (!myData.Release.Get() || *myData.Release.Get()) bestUnit->SetAiController(UINT32_MAX);
+        }
+        return canReachAndAct ? ACTION_STATE::BT_SUCCESS : ACTION_STATE::BT_RUNNING;
     }
-    return canReachAndAct ? ACTION_STATE::BT_SUCCESS : ACTION_STATE::BT_RUNNING;
+    return ACTION_STATE::BT_FAILURE;
 }
 
 // Linux XP2 RVA 0x26d8880

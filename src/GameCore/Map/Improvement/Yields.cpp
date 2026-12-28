@@ -185,10 +185,7 @@ int Yields::GetYieldFrom(GameCore::ImprovementTypes improvement, GameCore::Yield
 int Yields::GetYieldFrom(GameCore::ImprovementTypes improvement, GameCore::YieldTypes yield, const GameCore::PlotCoord & loc) const {
     const auto * map = Context::Globals::GetMap();
     const auto * plot = map->GetPlot(loc);
-    if (plot > 0) {
-        return GetYieldFrom(improvement, yield, plot, nullptr);
-    }
-    return 0;
+    return plot > 0 ? GetYieldFrom(improvement, yield, plot, nullptr) : 0;
 }
 
 // Linux XP2 RVA 0x2a3ee50
@@ -576,9 +573,8 @@ bool Yields::IsBonusValid(GameCore::PlayerTypes player, const GameCore::Definiti
         }
     }
 
-    const auto & excluded = GameCore::Definitions::GetExcludedAdjacencyDefinitions();
-    auto it = excluded.begin();
-    const auto end = excluded.end();
+    auto it = GameCore::Definitions::GetExcludedAdjacencyDefinitions().begin();
+    const auto end = GameCore::Definitions::GetExcludedAdjacencyDefinitions().end();
     for (; it != end; ++it) {
         const auto & exclusion = *it;
         if (std::strcmp(exclusion->GetYieldChangeId(), yieldChange->GetID()) != 0) {
@@ -590,7 +586,8 @@ bool Yields::IsBonusValid(GameCore::PlayerTypes player, const GameCore::Definiti
         const auto playerID = owner.GetID();
         const auto & playerConfig = configuration.GetPlayerConfiguration(static_cast<unsigned int>(playerID));
         const auto civilizationID = playerConfig.GetCivilizationTypeID();
-        const auto * civilization = GameCore::Definitions::GetCivilizationDefinitions().Find(static_cast<unsigned int>(civilizationID));
+        const auto& defs_ = GameCore::Definitions::GetCivilizationDefinitions();
+        const auto * civilization = defs_.Find(static_cast<unsigned int>(civilizationID));
         if (!civilization || civilization->GetTraitCollection().Contains(trait)) {
             return false;
         }

@@ -57,7 +57,8 @@ bool PlunderTradeRoute::CanStart(const GameCore::Unit::Instance* pkUnit,
     const auto& kPlayer = GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner());
     const auto* pkPlot = pkUnit->GetPlot();
     const auto* pkMap = GameCore::Context::Globals::GetMap();
-    if (!pkPlot || !pkMap) return false;
+    if (!pkPlot) return false;
+    if (!pkMap) return false;
 
     const auto& kMapUnits = pkMap->GetUnits();
     const auto& kPlotTraders = kMapUnits.GetUnits(pkPlot->GetX(), pkPlot->GetY(), 1);
@@ -141,8 +142,7 @@ void PlunderTradeRoute::Start(GameCore::Unit::Instance* pkUnit,
         if (otherPlayer.GetTrade().IsAnyonePlunder()) {
             tradeManager.PlunderTrader(*pkUnit, *otherUnit, player.GetID());
             otherPlayer.EditUnits().DelayedDestroy(otherUnit);
-            auto& congress = GameCore::Player::Congress::Edit(player.GetID());
-            congress.ChangeDiplomaticFavor(
+            GameCore::Player::Congress::Edit(player.GetID()).ChangeDiplomaticFavor(
                 otherPlayer.GetTrade().GetAnyonePlunderFavor(),
                 GameCore::FavorChangeReason::PLUNDER);
         } else if (player.IsAtWarWith(otherPlayer.GetID()) &&

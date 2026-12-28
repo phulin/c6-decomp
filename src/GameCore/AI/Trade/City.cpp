@@ -50,7 +50,7 @@ void City::Update() {
             });
         auto knownFailure = std::find(m_knownFailedConnections.begin(), m_knownFailedConnections.end(),
                                       knownCity.GetId());
-        if (knownFailure != m_knownFailedConnections.end()) continue;
+        if (m_knownFailedConnections.end() != knownFailure) continue;
 
         if (it == m_tradeConnectedCities.end()) {
             const GameCore::City::Instance * const otherCity =

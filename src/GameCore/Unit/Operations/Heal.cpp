@@ -54,8 +54,7 @@ bool Heal::CanStart(const Unit::Instance * pkUnit, const Operation &, const Map:
     if (pkUnit->IsHuman() && pkUnit->GetFortifyTurns() == 0) {
         const auto & units = Context::Globals::GetMap()->GetUnits().GetUnits(pkUnit->GetLayeredLocation());
         const auto * formation = pkUnit->GetFormation();
-        const auto unitCount = Placement::GetFriendlyUnitsOfTypeCount(formation, units, false);
-        if (unitCount > Context::Globals::GetParameters()->PLOT_UNIT_LIMIT()) {
+        if (Placement::GetFriendlyUnitsOfTypeCount(formation, units, false) > Context::Globals::GetParameters()->PLOT_UNIT_LIMIT()) {
             return false;
         }
     }
@@ -110,15 +109,13 @@ bool Heal::TurnStartCheck(Unit::Instance * pkUnit) {
 
 // Linux XP2 RVA 0x2d9fee0
 bool Heal::CannotHealThisTerritory(const Unit::Instance * pkUnit) const {
-    const auto & player = Context::Globals::GetPlayer(pkUnit->GetOwner());
-    auto & movement = Rules::Movement::Get();
-    const auto territory = movement.GetDiplomaticTerritory(pkUnit->GetOwner(), pkUnit->GetPlot());
+    const auto territory = Rules::Movement::Get().GetDiplomaticTerritory(pkUnit->GetOwner(), pkUnit->GetPlot());
     if (territory == TerritoryTypes::ENEMY_TERRITORY) {
-        if (player.GetUnits().IsNoForeignHeal()) {
+        if (Context::Globals::GetPlayer(pkUnit->GetOwner()).GetUnits().IsNoForeignHeal()) {
             return true;
         }
     } else if (territory == TerritoryTypes::NEUTRAL_TERRITORY) {
-        if (player.GetUnits().IsNoNeutralHeal()) {
+        if (Context::Globals::GetPlayer(pkUnit->GetOwner()).GetUnits().IsNoNeutralHeal()) {
             return true;
         }
     }

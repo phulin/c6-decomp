@@ -53,15 +53,13 @@ bool Fortify::CanStart(const Unit::Instance * pkUnit, const Operation & kRequest
     if (pkUnit->IsHuman() && pkUnit->GetFortifyTurns() == 0) {
         const auto & units = Context::Globals::GetMap()->GetUnits().GetUnits(pkUnit->GetLayeredLocation());
         const auto * formation = pkUnit->GetFormation();
-        const auto unitCount = Placement::GetFriendlyUnitsOfTypeCount(formation, units, false);
-        if (unitCount > Context::Globals::GetParameters()->PLOT_UNIT_LIMIT()) {
+        if (Placement::GetFriendlyUnitsOfTypeCount(formation, units, false) > Context::Globals::GetParameters()->PLOT_UNIT_LIMIT()) {
             return false;
         }
     }
 
-    if (!pkUnit->IsFortifyable() || pkUnit->IsWaiting()) {
-        return false;
-    }
+    if (!pkUnit->IsFortifyable()) return false;
+    if (pkUnit->IsWaiting()) return false;
     return !pkUnit->IsEmbarked();
 }
 

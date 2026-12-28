@@ -134,7 +134,8 @@ ACTION_STATE FindAvailableUnitNode::Update(
         }
     }
 
-    return foundUnit ? ACTION_STATE::BT_SUCCESS : ACTION_STATE::BT_FAILURE;
+    if (foundUnit) return ACTION_STATE::BT_SUCCESS;
+    return ACTION_STATE::BT_FAILURE;
 }
 
 } // namespace GameCore::AI::BehaviorTree

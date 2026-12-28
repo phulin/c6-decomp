@@ -38,8 +38,7 @@ void GovernorAnalysis::Evaluate() {
     if (m_governor == GovernorTypes(-1)) return;
     const FixedPoint discount = m_player->GetGrandStrategicAI().GetPlayerDiscount();
     const auto& modifiers = Context::Globals::GetGame()->GetGlobalAi().GetGovernorModifierAnalyzers();
-    const Player::Cities& cities = m_player->GetCities();
-    const int numTargets = cities.GetCount() + Player::Manager::GetInstance().GetAliveMinorsCount() + 1;
+    const int numTargets = m_player->GetCities().GetCount() + Player::Manager::GetInstance().GetAliveMinorsCount() + 1;
     m_cityIds.assign(numTargets, Player::CityID(PlayerTypes(-1), static_cast<uint>(-1)));
     m_values.assign(numTargets, FixedPoint(0));
 
@@ -62,7 +61,7 @@ void GovernorAnalysis::Evaluate() {
     m_values[0] = ValueManager::Value(m_governor, discount, 0, 100, *m_player, nullptr,
                                       &modifiers[static_cast<int>(m_governor)]) / FixedPoint(numMembers);
     int index = 1;
-    for (const City::Instance& city : cities) {
+    for (const City::Instance& city : m_player->GetCities()) {
         m_cityIds[index] = city.GetComponentID();
         m_values[index] = ValueManager::Value(m_governor, discount, 0, 100, *m_player, &city,
                                               &modifiers[static_cast<int>(m_governor)]);

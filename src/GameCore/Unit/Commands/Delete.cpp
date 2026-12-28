@@ -41,7 +41,8 @@ Delete::Delete() {
 // Linux XP2 RVA 0x2d7fa90
 bool Delete::CanStart(const GameCore::Unit::Instance* pkUnit, const Command& kRequest, bool bIsExclusionTest, ResultsType* pkResults) {
     if (pkUnit->GetDefinition() && pkUnit->GetDefinition()->IsFoundReligion()) return false;
-    return !pkUnit->IsLevied() && pkUnit->GetDamage() <= 0;
+    if (pkUnit->IsLevied()) return false;
+    return pkUnit->GetDamage() <= 0;
 }
 
 // Linux XP2 RVA 0x2d7fae0

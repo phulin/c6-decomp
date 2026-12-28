@@ -21,8 +21,7 @@ void SendUnitDeathNotification(const Unit::Instance* pkUnit,
         Localization::String& szDeathReportString) {
     Localization::String szSummary;
     {
-        const Localization::String szText = Localization::Lookup("LOC_NOTIFICATION_UNIT_DIED");
-        szSummary = szText;
+        szSummary = Localization::Lookup("LOC_NOTIFICATION_UNIT_DIED");
     }
     szDeathReportString << Unit::CManager::GetTypeName(pkUnit);
     Reporting::Notification::Send(pkUnit->GetOwner(),

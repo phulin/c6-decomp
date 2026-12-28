@@ -26,7 +26,7 @@ bool TradingPostChangedDispatcher::Initialize() {
 void TradingPostChangedDispatcher::OnSignal(const GameCore::City::Instance& city,
                                             GameCore::PlayerTypes player,
                                             bool constructed) {
-    if (!constructed || city.GetOwner() == player || city.IsCityState()) return;
+    if (!constructed || player == city.GetOwner() || city.IsCityState()) return;
 
     {
         const auto& cities = Context::Globals::GetPlayer(city.GetOwner()).GetCities();

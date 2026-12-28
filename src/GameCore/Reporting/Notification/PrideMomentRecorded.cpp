@@ -14,9 +14,8 @@ PrideMomentRecorded::PrideMomentRecorded() : Instance(Notifications::Types::NOTI
 // Linux XP2 RVA 0x2d31640
 bool PrideMomentRecorded::IsDuplicate(const Instance& kCompareTo) const {
     if (Instance::IsDuplicate(kCompareTo)) {
-        const int iParameter = int(m_kParameters.GetVariant(0x68081e66));
         const int iCompareParameter = int(kCompareTo.GetParameters().GetVariant(0x68081e66));
-        if (iParameter == iCompareParameter) {
+        if (int(m_kParameters.GetVariant(0x68081e66)) == iCompareParameter) {
             return true;
         }
     }

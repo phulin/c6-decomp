@@ -19,12 +19,14 @@ bool InternedString::empty() const { return !m_szString; }
 
 // Linux XP2 RVA 0x2d355b0
 bool InternedString::matches(const char * szOther) const {
-    if (!szOther) return !m_szString;
-    const bool otherIsEmpty = *szOther == '\0';
-    const bool thisIsEmpty = !m_szString;
-    if (otherIsEmpty) return thisIsEmpty;
-    if (thisIsEmpty) return false;
-    return Platform::strcmp(m_szString, szOther) == 0;
+    if (szOther) {
+        const bool otherIsEmpty = *szOther == '\0';
+        const bool thisIsEmpty = !m_szString;
+        if (otherIsEmpty) return thisIsEmpty;
+        if (thisIsEmpty) return false;
+        return Platform::strcmp(m_szString, szOther) == 0;
+    }
+    return !m_szString;
 }
 
 } // namespace GameCore::GameSummary

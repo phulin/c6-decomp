@@ -81,8 +81,7 @@ bool NameUnit::CanStart(const GameCore::Unit::Instance* pkUnit,
     if (unitDefinition && unitDefinition->IsImmediatelyName())
         return true;
 
-    const auto& experience = pkUnit->GetExperience();
-    if (String::Base<String::UTF8>::EmptyString == experience.GetVeteranName()) return experience.GetLevel() > GameCore::Context::Globals::GetParameters()
+    if (String::Base<String::UTF8>::EmptyString == pkUnit->GetExperience().GetVeteranName()) return pkUnit->GetExperience().GetLevel() > GameCore::Context::Globals::GetParameters()
                                    ->UNIT_EXPERIENCE_LEVEL_FOR_CUSTOM_NAME();
     return false;
 }

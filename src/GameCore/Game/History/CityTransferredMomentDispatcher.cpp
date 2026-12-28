@@ -39,22 +39,22 @@ void CityTransferredMomentDispatcher::OnSignal(
         HandleMoment(moment);
     }
 
-    if (!player.IsMajor()) return;
+    if (player.IsMajor()) {
+        auto type = GameCore::MomentTypes::NO_MOMENT;
+        if (pkCity->IsOriginalCapital() && pkCity->GetOriginalOwner() == owner &&
+            pkCity->GetOriginalOwner() != eNewOwner) {
+            type = GameCore::MomentTypes::MOMENT_CITY_TRANSFERRED_FOREIGN_CAPITAL;
+        }
+        if (player.GetCities().GetCount() <= 1) {
+            type = GameCore::MomentTypes::MOMENT_CITY_TRANSFERRED_PLAYER_DEFEATED;
+        }
+        if (type == GameCore::MomentTypes::NO_MOMENT) return;
 
-    auto type = GameCore::MomentTypes::NO_MOMENT;
-    if (pkCity->IsOriginalCapital() && pkCity->GetOriginalOwner() == owner &&
-        pkCity->GetOriginalOwner() != eNewOwner) {
-        type = GameCore::MomentTypes::MOMENT_CITY_TRANSFERRED_FOREIGN_CAPITAL;
+        Moment moment(type, eNewOwner, pkCity->GetLocation());
+        moment.SetExtraData(GameCore::MomentDataTypes::MOMENT_DATA_TARGET_PLAYER,
+                            static_cast<int>(owner));
+        HandleMoment(moment);
     }
-    if (player.GetCities().GetCount() < 2) {
-        type = GameCore::MomentTypes::MOMENT_CITY_TRANSFERRED_PLAYER_DEFEATED;
-    }
-    if (type == GameCore::MomentTypes::NO_MOMENT) return;
-
-    Moment moment(type, eNewOwner, pkCity->GetLocation());
-    moment.SetExtraData(GameCore::MomentDataTypes::MOMENT_DATA_TARGET_PLAYER,
-                        static_cast<int>(owner));
-    HandleMoment(moment);
 }
 
 } // namespace GameCore::Game::History

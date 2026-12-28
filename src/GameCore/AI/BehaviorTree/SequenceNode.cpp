@@ -21,8 +21,7 @@ unsigned int SequenceNode::ParentUpdate(ACTION_STATE& currentState,
                                         unsigned int index,
                                         NodeData&,
                                         DecisionState& decision) {
-    currentState = std::max(std::max(ACTION_STATE::BT_SUCCESS, currentState),
-                            childState);
+    currentState = std::max(childState, std::max(ACTION_STATE::BT_SUCCESS, currentState));
     if (currentState != ACTION_STATE::BT_DEFERRED &&
         currentState >= ACTION_STATE::BT_RUNNING) {
         if (currentState == ACTION_STATE::BT_RUNNING) {
@@ -33,7 +32,7 @@ unsigned int SequenceNode::ParentUpdate(ACTION_STATE& currentState,
         return decision.Jump;
     }
 
-    if (decision.LastChild == index && childState != ACTION_STATE::BT_READY) {
+    if (index == decision.LastChild && childState != ACTION_STATE::BT_READY) {
         if (currentState == ACTION_STATE::BT_SUCCESS) {
             decision.StartAt = decision.FirstChild;
         }

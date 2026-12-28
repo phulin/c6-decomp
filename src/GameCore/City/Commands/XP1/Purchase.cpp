@@ -170,9 +170,8 @@ bool Purchase::ClassParameters::Read(const Data::TypedVariantMap& parameters) {
     if (const auto* property = parameters.FindVariant(0xb5361112u)) {
         const auto typeHash = property->GetValue().m_iValue;
         eDirective = 1;
-        const auto* building = Definitions::GetBuildingDefinitions().Find(static_cast<uint>(typeHash));
-        if (!building) return false;
-        eBuildingType = static_cast<BuildingTypes>(building->GetCollectionIndex());
+        if (!Definitions::GetBuildingDefinitions().Find(static_cast<uint>(typeHash))) return false;
+        eBuildingType = static_cast<BuildingTypes>(Definitions::GetBuildingDefinitions().Find(static_cast<uint>(typeHash))->GetCollectionIndex());
     } else if (const auto* property = parameters.FindVariant(0x8ec26d13u)) {
         const auto typeHash = property->GetValue().m_iValue;
         eDirective = 0;
@@ -184,9 +183,8 @@ bool Purchase::ClassParameters::Read(const Data::TypedVariantMap& parameters) {
     } else if (const auto* property = parameters.FindVariant(0x5fae19efu)) {
         const auto typeHash = property->GetValue().m_iValue;
         eDirective = 2;
-        const auto* district = Definitions::GetDistrictDefinitions().Find(static_cast<uint>(typeHash));
-        if (!district) return false;
-        eDistrictType = static_cast<DistrictTypes>(district->GetCollectionIndex());
+        if (!Definitions::GetDistrictDefinitions().Find(static_cast<uint>(typeHash))) return false;
+        eDistrictType = static_cast<DistrictTypes>(Definitions::GetDistrictDefinitions().Find(static_cast<uint>(typeHash))->GetCollectionIndex());
     }
     if (const auto* property = parameters.FindVariant(0x2b8aba02u))
         eYieldType = static_cast<YieldTypes>(property->GetValue().m_iValue);
@@ -236,14 +234,13 @@ void Purchase::Start(GameCore::City::Instance* pkCity,
     auto& treasury = player.EditTreasury();
     auto& religion = player.EditReligion();
     auto& kQueue = pkCity->EditBuildQueue();
-    const auto* pkMap = Context::Globals::GetMap();
 
     if (pkParameters->eDirective == 1) {
         const BuildingTypes eBuilding = pkParameters->eBuildingType;
         const auto* pBuildingInfo = Definitions::GetBuildingDefinitions().At(static_cast<uint>(eBuilding));
         const auto* prereqDistrict = pBuildingInfo->GetPrereqDistrictReference();
         const DistrictTypes eDistrict = static_cast<DistrictTypes>(prereqDistrict->GetCollectionIndex());
-        const GameCore::PlotCoord& location = pkMap->GetPlotXY(
+        const GameCore::PlotCoord& location = Context::Globals::GetMap()->GetPlotXY(
             pkCity->GetDistricts().GetPrereqDistrictPlotID(eDistrict));
         const YieldTypes ePurchaseYield = pkParameters->eYieldType;
         const int iGoldCost = pkCity->GetGold().GetBuildingPurchaseCost(ePurchaseYield, eBuilding);
@@ -304,8 +301,7 @@ void Purchase::Start(GameCore::City::Instance* pkCity,
         if (!location.IsValid()) {
             if (kQueue.HasBeenPlaced(eDistrict)) {
                 const int iConstructionPlotIndex = kQueue.GetZoningPlot(eDistrict);
-                const auto* pkConstructionPlot = pkMap->GetPlot(iConstructionPlotIndex);
-                if (pkConstructionPlot) location = pkConstructionPlot->GetLocation();
+                if (Context::Globals::GetMap()->GetPlot(iConstructionPlotIndex)) location = Context::Globals::GetMap()->GetPlot(iConstructionPlotIndex)->GetLocation();
             }
         }
         if (!location.IsValid()) return;

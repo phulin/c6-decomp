@@ -13,11 +13,9 @@ void CityTradeInfo::Clear() {
     m_kToCity.Reset();
 
     m_kTradeYieldValuesForOriginCity.clear();
-    const auto originCount = Definitions::GetYieldDefinitions().GetCount();
-    m_kTradeYieldValuesForOriginCity.resize(originCount, FixedPointT<8>(0));
+    m_kTradeYieldValuesForOriginCity.resize(Definitions::GetYieldDefinitions().GetCount(), FixedPointT<8>(0));
     m_kTradeYieldValuesForDestinationCity.clear();
-    const auto destinationCount = Definitions::GetYieldDefinitions().GetCount();
-    m_kTradeYieldValuesForDestinationCity.resize(destinationCount, FixedPointT<8>(0));
+    m_kTradeYieldValuesForDestinationCity.resize(Definitions::GetYieldDefinitions().GetCount(), FixedPointT<8>(0));
 
     m_eBestYieldForOriginCity = static_cast<YieldTypes>(-1);
     m_eBestYieldForDestinationCity = static_cast<YieldTypes>(-1);

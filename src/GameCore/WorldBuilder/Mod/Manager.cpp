@@ -217,9 +217,9 @@ bool LocalizationPairs::Add(const char* pszID, const char* pszString) {
     if (existing != m_kList.end()) return existing->SetString(pszString);
     if (pszID && *pszID) {
         m_kList.push_back(LocalizationPair());
-        m_kList.back().SetID(pszID);
-        m_kList.back().SetString(pszString);
-        return true;
+    auto&& r_ = m_kList.back();
+        r_.SetID(pszID);
+        return r_.SetString(pszString);
     }
     return false;
 }

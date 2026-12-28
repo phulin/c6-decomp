@@ -55,7 +55,8 @@ ACTION_STATE OperationSiegeCityNode::Update(NodeData &, const GameCore::Player::
     if (op->GetEnemyPlayer() == static_cast<GameCore::PlayerTypes>(-1)) return ACTION_STATE::BT_ERROR;
     GameCore::IdList myUnits;
     owner.GetAiControlManager().GetMyUnits(currentTree.GetControlId(), myUnits);
-    return myUnits.size() == 0 ? ACTION_STATE::BT_FAILURE : ACTION_STATE::BT_SUCCESS;
+    if (myUnits.size() > 0) return ACTION_STATE::BT_SUCCESS;
+    return ACTION_STATE::BT_FAILURE;
 }
 
 // Linux XP2 RVA 0x26f7690
