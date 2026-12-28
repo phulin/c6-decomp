@@ -867,7 +867,7 @@ void Manager::DoTurn() {
 // Linux XP2 RVA 0x2c4a830
 void Manager::AwardFavor() {
     auto& rPlayerManager = Player::Manager::GetInstance();
-    for (auto* pPlayer : rPlayerManager.GetAliveMajors()) {
+    for (auto* pPlayer : rPlayerManager.EditAliveMajors()) {
         auto& playerCongress = Player::Congress::Edit(pPlayer->GetID());
         const int iFavorToAdd = playerCongress.GetDiplomaticFavorPerTurn(false).Value().AsInt();
         playerCongress.ChangeDiplomaticFavor(iFavorToAdd, static_cast<FavorChangeReason>(-1));

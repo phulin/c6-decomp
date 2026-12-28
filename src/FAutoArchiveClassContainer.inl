@@ -37,8 +37,7 @@ void FAutoArchiveClassContainerBase<ClassType>::setVariableName(
     const FAutoVariableBase& var, const AutoVariableString& name) {
     AutoVariableNameMap* names = getNames();
     if (names) {
-        auto pos = std::find(this->variables.begin(), this->variables.end(), &var);
-    const size_t index = pos - this->variables.begin();
+        const size_t index = std::distance(this->variables.begin(), std::find(this->variables.begin(), this->variables.end(), &var));
         AutoVariableNameMap::const_iterator it = names->find(index);
         if (it == names->end()) (*names)[index] = name;
     }

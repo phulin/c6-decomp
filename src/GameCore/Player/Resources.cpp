@@ -510,8 +510,7 @@ void Resources::ChangeResourceAmount(ResourceTypes resource, ResourceOwnershipTy
 void Resources::DoTurnDeactivate() {
     for (const auto * const pkResourceInfo : GameCore::Definitions::GetResourceDefinitions()) {
         const auto * const pkConsumption = GameCore::Definitions::GetResource_ConsumptionDefinitions().Find(pkResourceInfo->GetTypeHash());
-        if (pkConsumption == nullptr) continue;
-        if (!pkConsumption->IsAccumulate()) continue;
+        if (pkConsumption == nullptr || !pkConsumption->IsAccumulate()) continue;
         const ResourceTypes resource = static_cast<ResourceTypes>(pkResourceInfo->GetCollectionIndex());
         const int amount = GetResourceAmount(resource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true);
         if (amount <= 0) continue;
@@ -533,7 +532,7 @@ void Resources::CheckNotifications() {
     for (const auto * const resourceInfo : resources) {
         const auto * const consumption = GameCore::Definitions::GetResource_ConsumptionDefinitions().Find(
             resourceInfo->GetTypeHash());
-        if (consumption == nullptr || !consumption->IsAccumulate()) continue;
+        if (nullptr == consumption || !consumption->IsAccumulate()) continue;
         const ResourceTypes resource = static_cast<ResourceTypes>(resourceInfo->GetCollectionIndex());
         (void)IsObsolete(resource);
         const FixedPoint demand = GetUnitResourceDemandPerTurn(resource) + GetPowerResourceDemandPerTurn(resource);
@@ -882,7 +881,7 @@ Resources::ConvertResourceResults Resources::ConvertAvailableResourceToPowerCity
                     const GameCore::Player::Governors & kPlayerGovernors = GameCore::Player::Governors::Get(kPlayer);
                     const GameCore::Governor::Instance * const pkGovernor =
                         kPlayerGovernors.GetAssignedGovernor(&kCityToPower);
-                    if (pkGovernor != nullptr)
+                    if (nullptr != pkGovernor)
                         xPowerProvided = xPowerProvided + FixedPoint(pkGovernor->GetResourcePowerProvidedChange());
 
                     const FixedPoint xResourcesToConvert = kCityToPower.GetPower().GetMissingPower() / xPowerProvided;
@@ -898,7 +897,7 @@ Resources::ConvertResourceResults Resources::ConvertAvailableResourceToPowerCity
                         GetPlayer().GetID(), eResource, iNumResourcesToConvert,
                         static_cast<GameCore::ResourceUsageType>(0));
 
-                    if (!(xExtraPowerAvailable == FixedPoint(0))) xExtraPowerAvailable = 0;
+                    if (!(xExtraPowerAvailable == 0)) xExtraPowerAvailable = 0;
                     xExtraPowerAvailable += FixedPoint(xPowerProvided.AsInt() * iNumResourcesToConvert);
                     const FixedPoint xPowerToUse = xExtraPowerAvailable <
                         kCityToPower.GetPower().GetMissingPower()
@@ -930,7 +929,7 @@ void Resources::PayResourceMaintenanceCosts() {
                 pkBuildingResourceCostInfo->GetBuildingReference()->GetCollectionIndex());
             if (eBuilding == BuildingTypes(-1) || !kCity.GetBuildings().HasBuilding(eBuilding) ||
                 kCity.GetBuildings().IsPillaged(eBuilding)) continue;
-            if (nullptr == pkBuildingResourceCostInfo->GetResourceReference()) continue;
+            if (pkBuildingResourceCostInfo->GetResourceReference() == nullptr) continue;
             if (pkBuildingResourceCostInfo->GetPerTurnMaintenanceCost() <= 0) continue;
             const ResourceTypes eResource = static_cast<ResourceTypes>(
                 pkBuildingResourceCostInfo->GetResourceReference()->GetCollectionIndex());
@@ -996,7 +995,7 @@ void Resources::OnImprovementPillaged(GameCore::Map::Plot::Instance * plot, Impr
 
 // Linux XP2 RVA 0x2b70b40
 void Resources::OnDistrictConstructed(const GameCore::District::Instance * district) {
-    if (district == nullptr || district->GetPlot() == nullptr || district->GetDefinition() == nullptr ||
+    if (nullptr == district || district->GetPlot() == nullptr || district->GetDefinition() == nullptr ||
         district->GetOwner() != GetPlayer().GetID() || district->GetDefinition()->IsInternalOnly()) return;
     const ResourceTypes newResource = GetResourceExtractableAt(district->GetPlot(), district->GetType());
     const ResourceTypes oldResource = GetResourceExtractableAt(district->GetPlot(), DistrictTypes(-1));
@@ -1011,7 +1010,7 @@ void Resources::OnDistrictConstructed(const GameCore::District::Instance * distr
 
 // Linux XP2 RVA 0x2b70c70
 void Resources::OnDistrictRepaired(const GameCore::District::Instance * district) {
-    if (district == nullptr || district->GetPlot() == nullptr || district->GetDefinition() == nullptr ||
+    if (district == nullptr || nullptr == district->GetPlot() || district->GetDefinition() == nullptr ||
         district->GetOwner() != GetPlayer().GetID() || district->GetDefinition()->IsInternalOnly()) return;
     const ResourceTypes newResource = GetResourceExtractableAt(district->GetPlot(), district->GetType());
     const ResourceTypes oldResource = GetResourceExtractableAt(district->GetPlot(), DistrictTypes(-1));
@@ -1020,7 +1019,7 @@ void Resources::OnDistrictRepaired(const GameCore::District::Instance * district
 
 // Linux XP2 RVA 0x2b70d40
 void Resources::OnDistrictPillaged(const GameCore::District::Instance * district) {
-    if (district == nullptr || district->GetPlot() == nullptr || district->GetDefinition() == nullptr ||
+    if (district == nullptr || nullptr == district->GetPlot() || district->GetDefinition() == nullptr ||
         district->GetOwner() != GetPlayer().GetID() || district->GetDefinition()->IsInternalOnly()) return;
     const ResourceTypes newResource = GetResourceExtractableAt(district->GetPlot(), DistrictTypes(-1));
     const ResourceTypes oldResource = GetResourceExtractableAt(district->GetPlot(), district->GetType());
@@ -1029,7 +1028,7 @@ void Resources::OnDistrictPillaged(const GameCore::District::Instance * district
 
 // Linux XP2 RVA 0x2b70e10
 void Resources::OnDistrictDestroyed(const GameCore::District::Instance * district) {
-    if (district == nullptr || district->GetPlot() == nullptr || district->GetDefinition() == nullptr ||
+    if (district == nullptr || nullptr == district->GetPlot() || district->GetDefinition() == nullptr ||
         district->GetOwner() != GetPlayer().GetID() || district->GetDefinition()->IsInternalOnly()) return;
     const bool bPillaged = district->IsPillaged();
     const bool bComplete = district->IsComplete();
@@ -1200,7 +1199,7 @@ int Resources::GetExtraAmenitiesPerOwnedBonusResource() const {
 
 // Linux XP2 RVA 0x2b6cf50
 bool Resources::HasResource(GameCore::ResourceTypes resource, GameCore::ResourceOwnershipTypes ownership) const {
-    return GetResourceAmount(resource, ownership, true) > 0;
+    return GetResourceAmount(resource, ownership, true) != 0;
 }
 
 // Linux XP2 RVA 0x2b6eeb0

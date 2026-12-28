@@ -405,7 +405,8 @@ void Culture::DoEndTurn() {
 
 // Linux XP2 RVA 0x2a71e10
 void Culture::DoCulture() {
-    if (GetPlayer().IsMajor()) SetLastTurnStaycationers(GetStaycationers());
+    auto&& r_ = GetPlayer();
+    if (r_.IsMajor()) SetLastTurnStaycationers(GetStaycationers());
     m_eCivicCompletedThisTurn = GameCore::CivicTypes(-1);
     m_bGovernmentChangeConsidered = false;
 
@@ -430,7 +431,7 @@ void Culture::DoCulture() {
         ChangeCulturalProgress(progressingCivic, cultureThisTurn);
     }
 
-    if (GetPlayer().IsMajor()) {
+    if (r_.IsMajor()) {
         RecordTourism();
         ApplyTourism();
         DistributeTourists();
@@ -454,10 +455,10 @@ void Culture::DoCulture() {
     ObsoletePolicies();
     CheckGovernmentNotifications();
     GameCore::Reporting::Notification::Send(
-        GetPlayer().GetID(), 0xe1d3d3acu);
+        r_.GetID(), 0xe1d3d3acu);
     GameCore::Reporting::Event::Send(
         0x80f1366du,
-        static_cast<int>(GetPlayer().GetID()));
+        static_cast<int>(r_.GetID()));
 }
 
 // Linux XP2 RVA 0x2a73c40
@@ -692,8 +693,8 @@ bool Culture::CanChangeGovernmentAtAll() const {
     for (const auto* government : Definitions::GetGovernmentDefinitions()) {
         any += CanChangeGovernment(GovernmentTypes(government->GetCollectionIndex()));
     }
-    if (any != 0) return true;
-    return false;
+    if (any == 0) return false;
+    return true;
 }
 
 // Linux XP2 RVA 0x2a74880
@@ -925,7 +926,7 @@ void Culture::ReverseBoost(CivicTypes eCivic) {
 // Linux XP2 RVA 0x2a78350
 bool Culture::HasFeaturesModifiedUnlock(FeatureTypes eFeature) const {
     for (const auto& entry : m_aUnlockFeatures.get()) {
-        if (entry.m_eFeature == eFeature && GetPlayer().GetCulture().HasCivic(entry.m_eCivic)) return true;
+        if (eFeature == entry.m_eFeature && GetPlayer().GetCulture().HasCivic(entry.m_eCivic)) return true;
     }
     return false;
 }
@@ -1059,9 +1060,8 @@ void Culture::RemoveTourismIntoFavor(int iTourism, int iFavor) {
 // Linux XP2 RVA 0x2a7c9a0
 int Culture::CalcFavorPerTurnFromCurrentPolicies() const {
     int total = 0;
-    const auto& slots = m_aActivePolicies.get();
-    for (int i = 0; i < static_cast<int>(slots.size()); ++i) {
-        total += GetFavorPerTurnFromPolicy(slots[i].m_ePolicyType);
+    for (int i = 0; i < static_cast<int>(m_aActivePolicies.get().size()); ++i) {
+        total += GetFavorPerTurnFromPolicy(m_aActivePolicies.get()[i].m_ePolicyType);
     }
     return total;
 }
@@ -1414,10 +1414,10 @@ void Culture::SetProgressingCivic(GameCore::CivicTypes eCivic, InsertMode eWhere
             0xc5613042u,
             static_cast<int>(GetPlayer().GetID()), static_cast<int>(eCivic));
     }
-    if (bQueueChanged) {
-        GameCore::Reporting::Event::Send(
-            0xac2769a3u, static_cast<int>(GetPlayer().GetID()));
-    }
+    if (!bQueueChanged) return;
+    GameCore::Reporting::Event::Send(
+        0xac2769a3u, static_cast<int>(GetPlayer().GetID()));
+
 }
 
 // Linux XP2 RVA 0x2a74130
@@ -1847,11 +1847,10 @@ bool Culture::HasSlotsForGreatWorks(const GreatWorkList& itemsToAdd,
     }
 
     auto& gameCulture = GameCore::Game::Culture::Edit();
-    const auto& greatWorkDefinitions = GameCore::Definitions::GetGreatWorkDefinitions();
     for (const auto& item : itemsToAdd) {
         const auto eType = gameCulture.GetGreatWorks()[static_cast<unsigned int>(item)].m_eType;
         if (eType == GameCore::GreatWorkTypes(-1)) continue;
-        const auto objectType = static_cast<GameCore::GreatWorkObjectTypes>(greatWorkDefinitions.At(
+        const auto objectType = static_cast<GameCore::GreatWorkObjectTypes>(GameCore::Definitions::GetGreatWorkDefinitions().At(
             static_cast<unsigned int>(eType))->GetGreatWorkObjectReference()->GetCollectionIndex());
         const auto availableSlot = std::find_if(greatWorkSlots.begin(), greatWorkSlots.end(),
             [&gameCulture, objectType](const GameCore::City::GreatWorkSlot& slot) {
@@ -1864,7 +1863,7 @@ bool Culture::HasSlotsForGreatWorks(const GreatWorkList& itemsToAdd,
     if (additionalItem != GameCore::GreatWorkListIndex::NO_GREAT_WORK_LIST_ITEM) {
         const auto eType = gameCulture.GetGreatWorks()[static_cast<unsigned int>(additionalItem)].m_eType;
         if (eType != GameCore::GreatWorkTypes(-1)) {
-            const auto objectType = static_cast<GameCore::GreatWorkObjectTypes>(greatWorkDefinitions.At(
+            const auto objectType = static_cast<GameCore::GreatWorkObjectTypes>(GameCore::Definitions::GetGreatWorkDefinitions().At(
                 static_cast<unsigned int>(eType))->GetGreatWorkObjectReference()->GetCollectionIndex());
             const auto availableSlot = std::find_if(greatWorkSlots.begin(), greatWorkSlots.end(),
                 [&gameCulture, objectType](const GameCore::City::GreatWorkSlot& slot) {
@@ -1955,10 +1954,9 @@ void Culture::SetAllCivicsByPreviousEra(GameCore::EraTypes eEraType) {
 // Linux XP2 RVA 0x2a764b0
 void Culture::SetCivic(GameCore::CivicTypes eCivic, bool bValue) {
     const auto eCivicIndex = GameCore::Types::GetIndex(eCivic);
-    auto& civicFlags = m_abHasCivic.get();
-    if (static_cast<unsigned int>(eCivicIndex) >= civicFlags.size()) return;
+    if (static_cast<unsigned int>(eCivicIndex) >= m_abHasCivic.get().size()) return;
 
-    const bool bWasOwned = civicFlags[static_cast<size_t>(eCivicIndex)];
+    const bool bWasOwned = m_abHasCivic.get()[static_cast<size_t>(eCivicIndex)];
     m_abHasCivic.edit()[static_cast<size_t>(eCivicIndex)] = bValue;
     if (!GameCore::Game::Culture::Get().HasCivic(eCivicIndex) || !bValue) return;
 
@@ -1973,7 +1971,7 @@ void Culture::SetCivic(GameCore::CivicTypes eCivic, bool bValue) {
     EditPlayer().EditUnits().RecomputeAllCosts();
     EditPlayer().EditDistricts().RecomputeAllCosts();
 
-    const auto& aliveMajors = GameCore::Context::Globals::GetPlayerManager().GetAliveMajors();
+    const auto& aliveMajors = GameCore::Context::Globals::GetPlayerManager().EditAliveMajors();
     for (GameCore::Player::Instance* const otherPlayer : aliveMajors) {
         if (otherPlayer->GetID() == m_pPlayer->GetID()
             || otherPlayer->GetTeam() != m_pPlayer->GetTeam()) continue;
@@ -2550,9 +2548,8 @@ void Culture::BuildSlots(GameCore::GovernmentTypes eGovernment) {
     for (int iI = 0; iI < iSize; ++iI) {
         removeActiveSlot(m_aModifiedRemovedSlots.get()[static_cast<size_t>(iI)].m_eSlotType);
     }
-    const auto& modifiers = m_aGovernmentTypeModifiedSlots.get();
-    const GovernmentTypeSlotModifier* itr = modifiers.begin();
-    for (; itr != modifiers.end(); ++itr) {
+    const GovernmentTypeSlotModifier* itr = m_aGovernmentTypeModifiedSlots.get().begin();
+    for (; itr != m_aGovernmentTypeModifiedSlots.get().end(); ++itr) {
         if (GetCurrentGovernment() != itr->m_eGovernmentType) continue;
         for (int i = 0; i < std::abs(itr->m_iDelta); ++i) {
             if (itr->m_iDelta > 0) addActiveSlot(itr->m_eSlotType);
@@ -3274,11 +3271,11 @@ bool Culture::SetCulturalProgress(GameCore::CivicTypes eCivic, GameCore::FixedPo
         m_xLifetimeCulture += xDelta;
         const int iTourismGlobal =
             GameCore::Context::Globals::GetParameters()->TOURISM_CULTURE_PER_CITIZEN();
-        if (iTourismGlobal <= 0) {
-            m_iStaycationers = 0;
-        } else {
+        if (iTourismGlobal > 0) {
             int iExpectedStaycationers = m_xLifetimeCulture.get().AsInt() / iTourismGlobal;
             m_iStaycationers = iExpectedStaycationers - GetTotalTouristsFromMyCiv();
+        } else {
+            m_iStaycationers = 0;
         }
     }
 

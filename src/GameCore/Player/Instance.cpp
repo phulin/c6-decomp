@@ -1046,8 +1046,7 @@ void Instance::SetRevealedFeature(GameCore::FeatureTypes eFeatureType, bool bRev
 
 // Linux XP2 RVA 0x2b32080
 bool Instance::GetSpecialAllowedImprovement(GameCore::ImprovementTypes eImprovement) const {
-    const auto &allowed = m_aAllowedImprovements.get();
-    for (auto it = allowed.begin(); it != allowed.end(); ++it) {
+    for (auto it = m_aAllowedImprovements.get().begin(); it != m_aAllowedImprovements.get().end(); ++it) {
         if (*it == eImprovement) return true;
     }
     return false;
@@ -1274,10 +1273,9 @@ TeamTypes Instance::GetTeam() const {
 void Instance::RemoveSpecialAllowedImprovement(ImprovementTypes eImprovement) {
     ::Types::Vector<ImprovementTypes, ::Types::LinearAlloc::Default<1, 0>> kept;
     bool removed = false;
-    const auto& allowed = m_aAllowedImprovements.get();
-    for (auto it = allowed.begin(); it != allowed.end(); ++it) {
+    for (auto it = m_aAllowedImprovements.get().begin(); it != m_aAllowedImprovements.get().end(); ++it) {
         const auto entry = *it;
-        if (!removed && entry == eImprovement) removed = true;
+        if (entry == eImprovement && !removed) removed = true;
         else kept.push_back(entry);
     }
     m_aAllowedImprovements.edit() = kept;
@@ -1311,12 +1309,11 @@ void Instance::RemoveSpecialAllowedImprovement(ImprovementTypes eImprovement) {
 
 // Linux XP2 RVA 0x2b32980
 ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0> > Instance::GetAdditionalPillagingAmountImprovement(ImprovementTypes eImprovement, PlunderTypes ePlunderType) const {
-    const auto& entries = m_aPillageAdditionals.get();
-    const int count = static_cast<int>(entries.size());
+    const int count = static_cast<int>(m_aPillageAdditionals.get().size());
     ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>> result;
     for (int i = 0; i < count; ++i) {
-        if (entries.at(i).m_eImprovementType == eImprovement && entries.at(i).m_ePlunderType == ePlunderType) {
-            result.push_back(entries.at(i).m_iAmount);
+        if (m_aPillageAdditionals.get().at(i).m_eImprovementType == eImprovement && ePlunderType == m_aPillageAdditionals.get().at(i).m_ePlunderType) {
+            result.push_back(m_aPillageAdditionals.get().at(i).m_iAmount);
         }
     }
     return result;
@@ -1324,12 +1321,11 @@ void Instance::RemoveSpecialAllowedImprovement(ImprovementTypes eImprovement) {
 
 // Linux XP2 RVA 0x2b32a30
 ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0> > Instance::GetAdditionalPillagingAmountDistrict(DistrictTypes eDistrict, PlunderTypes ePlunderType) const {
-    const auto& entries = m_aPillageAdditionals.get();
-    const int count = static_cast<int>(entries.size());
+    const int count = static_cast<int>(m_aPillageAdditionals.get().size());
     ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>> result;
     for (int i = 0; i < count; ++i) {
-        if (entries.at(i).m_eDistrictType == eDistrict && entries.at(i).m_ePlunderType == ePlunderType) {
-            result.push_back(entries.at(i).m_iAmount);
+        if (m_aPillageAdditionals.get().at(i).m_eDistrictType == eDistrict && ePlunderType == m_aPillageAdditionals.get().at(i).m_ePlunderType) {
+            result.push_back(m_aPillageAdditionals.get().at(i).m_iAmount);
         }
     }
     return result;

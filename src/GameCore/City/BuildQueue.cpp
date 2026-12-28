@@ -778,7 +778,7 @@ void BuildQueue::UpdateUnitProgress(const GameCore::City::BuildQueueNode * pFron
     auto& kPlayer = Player::Manager::GetInstance().GetPlayer(GetCity().GetOwner());
     bool bHasProgress = m_axUnitProgress[int(eUnitType)] > FixedPoint(0);
     auto eMilitaryFormation = pFront->GetMilitaryFormationType();
-    if (CanTrain(eUnitType, false, nullptr, eMilitaryFormation, false, true)) {
+    if (CanTrain(eUnitType, false, nullptr, eMilitaryFormation, false, true) == true) {
         auto iOverallBonus = Player::Bonuses::Get(kPlayer).GetTotalBonus(
             GovernmentBonusTypes::GOVERNMENTBONUS_OVERALL_PRODUCTION);
         auto iUnitBonus = Player::Bonuses::Get(kPlayer).GetTotalBonus(
@@ -821,11 +821,10 @@ void BuildQueue::UpdateUnitProgress(const GameCore::City::BuildQueueNode * pFron
     }
     xCarryoverProgress = m_axUnitProgress[int(eUnitType)];
 
-    auto iOverallBonus = Player::Bonuses::Get(kPlayer).GetTotalBonus(
-        GovernmentBonusTypes::GOVERNMENTBONUS_OVERALL_PRODUCTION);
     auto iUnitBonus = Player::Bonuses::Get(kPlayer).GetTotalBonus(
         GovernmentBonusTypes::GOVERNMENTBONUS_UNIT_PRODUCTION);
-    FixedPoint xGovernmentBonus(1.0f + float(iOverallBonus + iUnitBonus) * 0.01f);
+    FixedPoint xGovernmentBonus(1.0f + float(Player::Bonuses::Get(kPlayer).GetTotalBonus(
+        GovernmentBonusTypes::GOVERNMENTBONUS_OVERALL_PRODUCTION) + iUnitBonus) * 0.01f);
     kParams.xTotalBonuses *= GetUnitProductionMultiplier(eUpgradeUnit) * xGovernmentBonus;
     kParams.xProgress *= kParams.xTotalBonuses;
     xCarryoverProgress += kParams.xProgress;
@@ -847,11 +846,10 @@ void BuildQueue::UpdateUnitProgress(const GameCore::City::BuildQueueNode * pFron
         if (pUnitInfo) {
             const auto* pResourceInfo = pUnitInfo->GetStrategicResourceReference();
             if (pResourceInfo) {
-                auto& kPlayerResources = kPlayer.EditResources();
                 int iRequiredResourceAmount = GetUnitResourceCost(eUpgradeUnit, eMilitaryFormation);
-                kPlayerResources.ChangeReservedResourceAmount(
+                kPlayer.EditResources().ChangeReservedResourceAmount(
                     ResourceTypes(pResourceInfo->GetCollectionIndex()), -iRequiredResourceAmount);
-                kPlayerResources.ChangeResourceAmount(ResourceTypes(pResourceInfo->GetCollectionIndex()),
+                kPlayer.EditResources().ChangeResourceAmount(ResourceTypes(pResourceInfo->GetCollectionIndex()),
                     ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, -iRequiredResourceAmount);
                 Game::Climate::Manager::Edit().ConsumeResource(kPlayer.GetID(),
                     ResourceTypes(pResourceInfo->GetCollectionIndex()),
@@ -1096,7 +1094,6 @@ bool BuildQueue::OnNewFrontProject() {
             JustPopFront();
         } else {
             auto& kPlayer = Player::Manager::GetInstance().GetPlayer(GetCity().GetOwner());
-            auto& kPlayerResources = kPlayer.EditResources();
             const auto& kResourceCosts = Definitions::GetProject_ResourceCostDefinitions();
             bResult = true;
             for (const auto* pResourceCostInfo : kResourceCosts) {
@@ -1107,9 +1104,9 @@ bool BuildQueue::OnNewFrontProject() {
                 const auto eResource = ResourceTypes(pResourceCostInfo->GetResourceReference()->GetCollectionIndex());
                 const int iStartProductionCost = pResourceCostInfo->GetStartProductionCost();
                 const int iRequiredResourceAmount = Rules::Economic::Get().AdjustForGameSpeed(iStartProductionCost);
-                if (kPlayerResources.GetResourceAmount(eResource,
+                if (kPlayer.EditResources().GetResourceAmount(eResource,
                         ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true) >= iRequiredResourceAmount) {
-                    kPlayerResources.ChangeReservedResourceAmount(eResource, iRequiredResourceAmount);
+                    kPlayer.EditResources().ChangeReservedResourceAmount(eResource, iRequiredResourceAmount);
                 } else {
                     JustPopFront();
                     bResult = false;
@@ -3237,7 +3234,6 @@ bool BuildQueue::PreCreateDistrict(const GameCore::Definition::District & kDistr
 // Linux XP2 RVA 0x2859b00
 bool BuildQueue::PostCreateDistrict(const GameCore::Definition::District & kDistrictDefinition,
     const GameCore::PlotCoord & kLocation, bool bIsProduction) {
-    auto& kPlayer = Context::Globals::GetPlayer(GetCity().GetOwner());
     auto* pkMap = Context::Globals::EditMap();
     const auto eDistrict = DistrictTypes(kDistrictDefinition.GetCollectionIndex());
     auto* pkDistrictPlot = pkMap->EditPlot(kLocation);
@@ -3250,7 +3246,8 @@ bool BuildQueue::PostCreateDistrict(const GameCore::Definition::District & kDist
     City::Manager::SetComplete(pkDistrict, true, true);
     RemoveDistrictProgress(pkDistrict);
 
-    const auto* pkXP2DistrictInfo = Definitions::GetDistrict_XP2Definitions().Find(
+    const auto& defs_ = Definitions::GetDistrict_XP2Definitions();
+    const auto* pkXP2DistrictInfo = defs_.Find(
         kDistrictDefinition.GetDistrictTypeHash());
     if (pkXP2DistrictInfo && pkXP2DistrictInfo->IsCanal() && pkDistrictPlot->HasCityAttributes()) {
         pkDistrictPlot->EditCityAttributes().SetDomainValid(DomainMask::DOMAIN_MASK_SEA, true);
@@ -3258,10 +3255,10 @@ bool BuildQueue::PostCreateDistrict(const GameCore::Definition::District & kDist
     }
 
     bool bCaptureOwnedTiles;
-    if (kPlayer.GetCulture().IsCultureBombTrigger(eDistrict, &bCaptureOwnedTiles))
+    if (Context::Globals::GetPlayer(GetCity().GetOwner()).GetCulture().IsCultureBombTrigger(eDistrict, &bCaptureOwnedTiles))
         Rules::Economic::Get().DoCultureBombAt(kLocation, bCaptureOwnedTiles);
-    if (kPlayer.GetMoveCapitalDistict() == eDistrict)
-        City::Manager::MoveCapital(kPlayer.GetID(), &EditCity());
+    if (Context::Globals::GetPlayer(GetCity().GetOwner()).GetMoveCapitalDistict() == eDistrict)
+        City::Manager::MoveCapital(Context::Globals::GetPlayer(GetCity().GetOwner()).GetID(), &EditCity());
 
     Reporting::Event::Send(Reporting::Event::Type(0x6d7163b0, 0xccb6d5be),
         pkDistrict->GetComponentID(), pkDistrict->GetLocation(), int(eDistrict), 100);
@@ -3271,10 +3268,10 @@ bool BuildQueue::PostCreateDistrict(const GameCore::Definition::District & kDist
             2, int(kDistrictDefinition.GetCollectionIndex()));
     }
 
-    kPlayer.EditDistricts().RecomputeCost(eDistrict);
+    Context::Globals::GetPlayer(GetCity().GetOwner()).EditDistricts().RecomputeCost(eDistrict);
     GameCore::RevealedState eVisState = Context::Globals::GetLocalPlayerVisibility().GetRevealedState(
         pkDistrictPlot->GetLocation());
-    Player::Initializer::StartingBuildings(*Context::Globals::GetConfiguration(), kPlayer,
+    Player::Initializer::StartingBuildings(*Context::Globals::GetConfiguration(), Context::Globals::GetPlayer(GetCity().GetOwner()),
         pkDistrictPlot->GetLocation(), m_pCity.edit(), eDistrict);
     const bool bVisibilityUpdatesDisabled = Context::Globals::GetPlayerVisibility().AreVisibilityUpdateMessagesDisabled();
     if (eVisState != RevealedState::NOT_REVEALED && !bVisibilityUpdatesDisabled) {
@@ -3581,7 +3578,8 @@ void BuildQueue::UpdateDistrictProgress(const GameCore::City::BuildQueueNode * p
         }
     }
 
-    const auto* pkDistrictInfo = Definitions::GetDistrictDefinitions().At(uint(eDistrictType));
+    const auto& defs_ = Definitions::GetDistrictDefinitions();
+    const auto* pkDistrictInfo = defs_.At(uint(eDistrictType));
     kParams.itemBeingBuilt = pkDistrictInfo->GetDistrictType();
     kParams.xCurrentProgress = m_axDistrictProgress[int(eDistrictType)];
 }
@@ -3968,26 +3966,29 @@ void BuildQueue::GetUnitsArmyCost(int * pkBuffer, uint uiBufferSize) const {
 
 // Linux XP2 RVA 0x285d490
 void BuildQueue::GetUnitsResourceCost(int * pkBuffer, uint uiBufferSize) const {
-    if (!pkBuffer) return;
-    Context::Globals::GetPlayer(GetCity().GetOwner()).GetUnits();
-    for (uint i = 0; i < uiBufferSize && i < m_axUnitProgress.size(); ++i)
-        *pkBuffer++ = GetUnitResourceCost(UnitTypes(i), MilitaryFormationTypes::STANDARD_MILITARY_FORMATION);
+    if (pkBuffer) {
+        Context::Globals::GetPlayer(GetCity().GetOwner()).GetUnits();
+        for (uint i = 0; i < uiBufferSize && i < m_axUnitProgress.size(); ++i)
+            *pkBuffer++ = GetUnitResourceCost(UnitTypes(i), MilitaryFormationTypes::STANDARD_MILITARY_FORMATION);
+    }
 }
 
 // Linux XP2 RVA 0x285d510
 void BuildQueue::GetUnitsCorpsResourceCost(int * pkBuffer, uint uiBufferSize) const {
-    if (!pkBuffer) return;
-    Context::Globals::GetPlayer(GetCity().GetOwner()).GetUnits();
-    for (uint i = 0; i < uiBufferSize && i < m_axUnitProgress.size(); ++i)
-        *pkBuffer++ = GetUnitResourceCost(UnitTypes(i), MilitaryFormationTypes::CORPS_MILITARY_FORMATION);
+    if (pkBuffer) {
+        Context::Globals::GetPlayer(GetCity().GetOwner()).GetUnits();
+        for (uint i = 0; i < uiBufferSize && i < m_axUnitProgress.size(); ++i)
+            *pkBuffer++ = GetUnitResourceCost(UnitTypes(i), MilitaryFormationTypes::CORPS_MILITARY_FORMATION);
+    }
 }
 
 // Linux XP2 RVA 0x285d5a0
 void BuildQueue::GetUnitsArmyResourceCost(int * pkBuffer, uint uiBufferSize) const {
-    if (!pkBuffer) return;
-    Context::Globals::GetPlayer(GetCity().GetOwner()).GetUnits();
-    for (uint i = 0; i < uiBufferSize && i < m_axUnitProgress.size(); ++i)
-        *pkBuffer++ = GetUnitResourceCost(UnitTypes(i), MilitaryFormationTypes::ARMY_MILITARY_FORMATION);
+    if (pkBuffer) {
+        Context::Globals::GetPlayer(GetCity().GetOwner()).GetUnits();
+        for (uint i = 0; i < uiBufferSize && i < m_axUnitProgress.size(); ++i)
+            *pkBuffer++ = GetUnitResourceCost(UnitTypes(i), MilitaryFormationTypes::ARMY_MILITARY_FORMATION);
+    }
 }
 
 // Linux XP2 RVA 0x2855db0
@@ -4516,10 +4517,9 @@ GameCore::FixedPoint BuildQueue::GetTotalDistrictBuildingModifier(GameCore::Dist
 
 // Linux XP2 RVA 0x28559a0
 void BuildQueue::RemoveDistrictBuildingModifier(GameCore::DistrictTypes eDistrictType, int iModifier) {
-    auto& rows = m_aDistrictBuildingProductionModifiers;
-    for (auto it = rows.begin(); it != rows.end(); ++it) {
+    for (auto it = m_aDistrictBuildingProductionModifiers.begin(); it != m_aDistrictBuildingProductionModifiers.end(); ++it) {
         if (it->m_eDistrict == eDistrictType && it->m_iModifier == iModifier) {
-            rows.erase(it);
+            m_aDistrictBuildingProductionModifiers.erase(it);
             break;
         }
     }

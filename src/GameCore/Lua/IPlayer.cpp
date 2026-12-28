@@ -275,14 +275,14 @@ PlayerReference& IPlayer::GetPlayerReference(PlayerTypes ePlayer) {
 // Linux XP2 RVA 0x2cd29d0
 int32 IPlayer::lIsInitialized(lua_State* L) {
     const auto* player = GetPlayerInstance(L);
-    lua_pushboolean(L, player && player->IsInitialized());
+    lua_pushboolean(L, player ? player->IsInitialized() : false);
     return 1;
 }
 
 // Linux XP2 RVA 0x2cd2af0
 int32 IPlayer::lWasEverAlive(lua_State* L) {
     const auto* player = GetPlayerInstance(L);
-    lua_pushboolean(L, player && player->WasEverAlive());
+    lua_pushboolean(L, player ? player->WasEverAlive() : false);
     return 1;
 }
 
@@ -432,7 +432,7 @@ int32 IPlayer::lGetTeam(lua_State* L) {
 // Linux XP2 RVA 0x2cd2a00
 int32 IPlayer::lIsHuman(lua_State* L) {
     auto* player = GetPlayerInstance(L);
-    lua_pushboolean(L, player && player->IsHuman());
+    lua_pushboolean(L, player ? player->IsHuman() : false);
     return 1;
 }
 
@@ -446,28 +446,28 @@ int32 IPlayer::lIsBarbarian(lua_State* L) {
 // Linux XP2 RVA 0x2cd2a60
 int32 IPlayer::lIsTurnActive(lua_State* L) {
     auto* player = GetPlayerInstance(L);
-    lua_pushboolean(L, player && player->IsTurnActive());
+    lua_pushboolean(L, player ? player->IsTurnActive() : false);
     return 1;
 }
 
 // Linux XP2 RVA 0x2cd2a90
 int32 IPlayer::lIsTurnActiveComplete(lua_State* L) {
     auto* player = GetPlayerInstance(L);
-    lua_pushboolean(L, player && player->IsTurnActiveComplete());
+    lua_pushboolean(L, player ? player->IsTurnActiveComplete() : false);
     return 1;
 }
 
 // Linux XP2 RVA 0x2cd2ac0
 int32 IPlayer::lIsAlive(lua_State* L) {
     auto* player = GetPlayerInstance(L);
-    lua_pushboolean(L, player && player->IsAlive());
+    lua_pushboolean(L, player ? player->IsAlive() : false);
     return 1;
 }
 
 // Linux XP2 RVA 0x2cd2b20
 int32 IPlayer::lIsMajor(lua_State* L) {
     auto* player = GetPlayerInstance(L);
-    lua_pushboolean(L, player && player->IsMajor());
+    lua_pushboolean(L, player ? player->IsMajor() : false);
     return 1;
 }
 

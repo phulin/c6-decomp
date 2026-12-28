@@ -300,13 +300,12 @@ bool Instance::Initialize(const GameCore::Unit::InitializationParameters& kParam
     m_iAttacksRemaining = GetMaxNumAttacks();
     SetCanAttackAfterMoving(true);
     Reset();
-    auto& sight = m_kSightModifiers.edit();
     if (!unitReference) {
-        sight.SetSightRange(3);
+        m_kSightModifiers.edit().SetSightRange(3);
         m_xMovesRemaining = FixedPoint(2);
         return true;
     }
-    sight.SetSightRange(unitReference->GetBaseSightRange());
+    m_kSightModifiers.edit().SetSightRange(unitReference->GetBaseSightRange());
     m_kAttackRangeModifiers.edit().m_iAttackRange = unitReference->GetRange();
     m_xMovesRemaining = FixedPoint(GetMaxMoves());
     m_iBuildCharges = unitReference->GetBuildCharges();
@@ -323,7 +322,7 @@ bool Instance::Initialize(const GameCore::Unit::InitializationParameters& kParam
     SetInvalidTerrain(static_cast<TerrainTypes>(16));
     AddInitialAbilities();
     Context::Globals::EditPlayer(m_eOwner.get()).EditUnits().AssignBasePromotions(this);
-    if (unitReference->GetInitialLevel() >= 2 && !bScratch) {
+    if (unitReference->GetInitialLevel() > 1 && !bScratch) {
         const int iNeededExperience = GetExperience().GetExperienceForNextLevel();
         EditExperience().ChangeExperience(iNeededExperience);
     }
@@ -449,13 +448,12 @@ void Instance::SetMilitaryFormation(GameCore::MilitaryFormationTypes eMilitaryFo
     if (m_eMilitaryFormation != eMilitaryFormation) {
         m_eMilitaryFormation = eMilitaryFormation;
         GameCore::Game::Instance* game = Context::Globals::GetGame();
-        GameCore::Game::Signals& gameSignals = game->GetSignals();
         if (eMilitaryFormation == static_cast<GameCore::MilitaryFormationTypes>(1)) {
             Reporting::Event::Send(0x577efb25u, GetComponentID());
-            gameSignals.OnUnitCorpsFormed.Dispatch(this);
+            game->GetSignals().OnUnitCorpsFormed.Dispatch(this);
         } else if (eMilitaryFormation == static_cast<GameCore::MilitaryFormationTypes>(2)) {
             Reporting::Event::Send(0x1c3f4eb5u, GetComponentID());
-            gameSignals.OnUnitArmyFormed.Dispatch(this);
+            game->GetSignals().OnUnitArmyFormed.Dispatch(this);
         }
     }
 }

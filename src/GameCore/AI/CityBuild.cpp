@@ -1376,7 +1376,7 @@ bool CityBuild::DefensiveBuildsOnly() const {
 
 // Linux XP2 RVA 0x1fdb2e0
 GameCore::FixedPoint CityBuild::PresentValueOf(GameCore::UnitTypes unit) const {
-    if (!m_plotEvaluations.size()) return ValueManager::INVALID_PV;
+    if (m_plotEvaluations.size() <= 0) return ValueManager::INVALID_PV;
     GameCore::FixedPoint value(0);
     if (unit != GameCore::UnitTypes(-1))
         value = m_plotEvaluations[0].GetEvaluation().UnitPresentValue[static_cast<int>(unit)];
@@ -1581,7 +1581,7 @@ GameCore::FixedPoint CityBuild::PresentValueOf(
     if (plot) {
         for (const GameCore::AI::CityPlotEvaluation& evaluation : m_plotEvaluations) {
             const GameCore::AI::CityPlotInfo& info = evaluation.GetEvaluation();
-            if (info.Location == plot->GetLocation())
+            if (plot->GetLocation() == info.Location)
                 return info.ImprovementPresentValue[static_cast<int>(improvement)];
         }
         return best;
@@ -1902,7 +1902,8 @@ void CityBuild::CalculateYields() {
         }
     });
     m_cachedUnitEvaluations.edit().clear();
-    std::copy(m_unitEvaluations.get().begin(), m_unitEvaluations.get().end(),
+    auto&& r_ = m_unitEvaluations.get();
+    std::copy(r_.begin(), r_.end(),
               std::back_inserter(m_cachedUnitEvaluations.edit()));
 }
 

@@ -93,10 +93,11 @@ uint32 FAutoVariable<T, Owner>::calculateDataHash(const void* data, size_t size)
 // Linux XP2 RVA 0x2691e40
 template<class T, class Owner>
 uint32 FAutoVariable<T, Owner>::calculateDataHash() const {
-    if (!m_owner) return 0;
-    Serialization::MemoryOStream& stream = m_owner->GetGameSyncManager()->GetAutoVariableDataStream();
-    stream.SetOffset(0);
-    stream << m_value;
-    const void* data = stream.GetBytes();
-    return calculateDataHash(data, stream.GetOffset());
+    if (m_owner) {
+        Serialization::MemoryOStream& stream = m_owner->GetGameSyncManager()->GetAutoVariableDataStream();
+        stream.SetOffset(0);
+        stream << m_value;
+        return calculateDataHash(stream.GetBytes(), stream.GetOffset());
+    }
+    return 0;
 }

@@ -295,7 +295,7 @@ int DiplomaticRelations::GetAlliancePointsPerTurn(GameCore::PlayerTypes a, GameC
     int warPoints = pDiplomacy1.GetAlliancePointsForCommonEnemyModifier() +
                     pDiplomacy2.GetAlliancePointsForCommonEnemyModifier();
     int pointsFromWar = 0;
-    if (warPoints) {
+    if (warPoints == true) {
         for (GameCore::PlayerTypes otherPlayer :
              GameCore::Player::Manager::GetInstance().GetAliveMajorIDs()) {
             if (player1.IsAtWarWith(otherPlayer) && player2.IsAtWarWith(otherPlayer)) {
@@ -399,14 +399,13 @@ void DiplomaticRelations::SetHasDeclaredFriendship(GameCore::PlayerTypes a,
     auto & relationship = GetSymmetricDeal(a, b, m_hasDeclaredFriendship.edit());
     relationship.Value = friendship;
     relationship.GameTurn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
-    auto & signals = GameCore::Context::Globals::GetGame()->GetSignals();
     if (friendship) {
-        signals.OnFriendshipDeclared.Dispatch(
+        GameCore::Context::Globals::GetGame()->GetSignals().OnFriendshipDeclared.Dispatch(
             &GameCore::Player::Manager::GetInstance().GetPlayer(a),
             &GameCore::Player::Manager::GetInstance().GetPlayer(b));
         LogDiplomaticEvent(a, b, "Declared Friends", "");
     } else {
-        signals.OnFriendshipEnded.Dispatch(
+        GameCore::Context::Globals::GetGame()->GetSignals().OnFriendshipEnded.Dispatch(
             &GameCore::Player::Manager::GetInstance().GetPlayer(a),
             &GameCore::Player::Manager::GetInstance().GetPlayer(b));
         LogDiplomaticEvent(a, b, "Friendship Ends", "");
@@ -452,15 +451,14 @@ void DiplomaticRelations::SetIsAllied(GameCore::PlayerTypes a, GameCore::PlayerT
     const GameCore::AllianceTypes oldValue = relationship.Value;
     relationship.Value = allied;
     relationship.GameTurn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
-    auto & signals = GameCore::Context::Globals::GetGame()->GetSignals();
     if (allied != static_cast<GameCore::AllianceTypes>(-1)) {
-        signals.OnAllianceDeclared.Dispatch(
+        GameCore::Context::Globals::GetGame()->GetSignals().OnAllianceDeclared.Dispatch(
             &GameCore::Player::Manager::GetInstance().GetPlayer(a),
             &GameCore::Player::Manager::GetInstance().GetPlayer(b), allied);
         SetIsInDefensivePact(a, b, true);
         LogDiplomaticEvent(a, b, "Allied", "");
     } else {
-        signals.OnAllianceEnded.Dispatch(
+        GameCore::Context::Globals::GetGame()->GetSignals().OnAllianceEnded.Dispatch(
             &GameCore::Player::Manager::GetInstance().GetPlayer(a),
             &GameCore::Player::Manager::GetInstance().GetPlayer(b), oldValue);
         GameCore::Reporting::Event::Send(0x068c17ef,
@@ -493,14 +491,13 @@ void DiplomaticRelations::SetIsInDefensivePact(GameCore::PlayerTypes a, GameCore
     auto & relationship = GetSymmetricDeal(a, b, m_isInDefensivePact.edit());
     relationship.Value = pact;
     relationship.GameTurn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
-    auto & signals = GameCore::Context::Globals::GetGame()->GetSignals();
     if (pact) {
-        signals.OnDefensivePactDeclared.Dispatch(
+        GameCore::Context::Globals::GetGame()->GetSignals().OnDefensivePactDeclared.Dispatch(
             &GameCore::Player::Manager::GetInstance().GetPlayer(a),
             &GameCore::Player::Manager::GetInstance().GetPlayer(b));
         LogDiplomaticEvent(a, b, "Defensive Pact", "");
     } else {
-        signals.OnDefensivePactEnded.Dispatch(
+        GameCore::Context::Globals::GetGame()->GetSignals().OnDefensivePactEnded.Dispatch(
             &GameCore::Player::Manager::GetInstance().GetPlayer(a),
             &GameCore::Player::Manager::GetInstance().GetPlayer(b));
         LogDiplomaticEvent(a, b, "Defensive Pact Ends", "");
@@ -540,14 +537,13 @@ void DiplomaticRelations::SetResearchAgreementTech(GameCore::PlayerTypes a, Game
     auto & relationship = GetSymmetricDeal(a, b, m_researchAgreementTech.edit());
     relationship.Value = tech;
     relationship.GameTurn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
-    auto & signals = GameCore::Context::Globals::GetGame()->GetSignals();
     if (tech != static_cast<GameCore::TechTypes>(-1)) {
-        signals.OnResearchAgreementDeclared.Dispatch(
+        GameCore::Context::Globals::GetGame()->GetSignals().OnResearchAgreementDeclared.Dispatch(
             &GameCore::Player::Manager::GetInstance().GetPlayer(a),
             &GameCore::Player::Manager::GetInstance().GetPlayer(b));
         LogDiplomaticEvent(a, b, "Research Agreement", "");
     } else {
-        signals.OnResearchAgreementEnded.Dispatch(
+        GameCore::Context::Globals::GetGame()->GetSignals().OnResearchAgreementEnded.Dispatch(
             &GameCore::Player::Manager::GetInstance().GetPlayer(a),
             &GameCore::Player::Manager::GetInstance().GetPlayer(b));
         LogDiplomaticEvent(a, b, "Research Agreement Ends", "");

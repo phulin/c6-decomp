@@ -495,7 +495,7 @@ void Instance::SetComplete(bool bState, bool bOriginalCompletion) {
         if (!startUnits) return;
         for (GameCore::Player::UnitHashCountHashMap::const_iterator startUnitIter = startUnits->begin();
              startUnitIter != startUnits->end(); ++startUnitIter) {
-            if (startUnitIter->second == 0) continue;
+            if (startUnitIter->second <= 0) continue;
             uint32 startUnitHash = startUnitIter->first;
             GameCore::Game::GreatPeople & greatPeopleManager = GameCore::Game::GreatPeople::Edit();
             GameCore::GreatPersonClassTypes greatPersonClass =
