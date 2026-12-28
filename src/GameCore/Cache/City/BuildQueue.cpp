@@ -359,8 +359,7 @@ int BuildQueue::NumEntries(GameCore::UnitTypes eUnit) const {
     uint i = 0;
     int count = 0;
     do {
-        const auto* node = GetAt(i);
-        if (node->eDirective == OrderTypes::ORDER_TRAIN && node->GetUnitType() == index) ++count;
+        if (GetAt(i)->eDirective == OrderTypes::ORDER_TRAIN && GetAt(i)->GetUnitType() == index) ++count;
     } while (++i < GetSize());
     return count;
 }
@@ -799,7 +798,7 @@ int BuildQueue::GetTurnsLeft(GameCore::HashID eProductionHash, uint eTypeModifie
         if (GameCore::City::BuildQueue::ProductionHashToOrderType(eProductionHash, &eOrder, &iType)) {
             switch (eOrder) {
             case OrderTypes::ORDER_TRAIN:
-                if (static_cast<GameCore::UnitTypes>(iType) == m_kValues.m_eCurrentProductionUnit && m_kValues.m_uiCurrentProductionTypeModifier == eTypeModifier) return m_kValues.m_iCurrentProductionTurnsLeft;
+                if (m_kValues.m_eCurrentProductionUnit == static_cast<GameCore::UnitTypes>(iType) && m_kValues.m_uiCurrentProductionTypeModifier == eTypeModifier) return m_kValues.m_iCurrentProductionTurnsLeft;
                 break;
             case OrderTypes::ORDER_CONSTRUCT:
                 if (static_cast<GameCore::BuildingTypes>(iType) == m_kValues.m_eCurrentProductionBuilding) return m_kValues.m_iCurrentProductionTurnsLeft;

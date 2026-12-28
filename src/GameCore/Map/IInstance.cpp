@@ -325,8 +325,7 @@ void IInstance::IterateEdgeNeighbors(const GameCore::Map::Plot::Instance * pPlot
         return;
     }
     case GameCore::DirectionTypes::DIRECTION_NORTHEAST: {
-        const auto * other = GetAdjacentPlot(location, GameCore::DirectionTypes::DIRECTION_NORTHEAST);
-        if (other) IterateEdgeNeighbors(other, GameCore::DirectionTypes::DIRECTION_SOUTHWEST, FUNC);
+        if (GetAdjacentPlot(location, GameCore::DirectionTypes::DIRECTION_NORTHEAST)) IterateEdgeNeighbors(GetAdjacentPlot(location, GameCore::DirectionTypes::DIRECTION_NORTHEAST), GameCore::DirectionTypes::DIRECTION_SOUTHWEST, FUNC);
         return;
     }
     default:

@@ -115,8 +115,9 @@ void ClimateData::Initialize() {
     m_iFertilityRemovalChance = 0;
     m_aThisTurnCO2Footprint.edit().clear();
     m_aThisTurnCO2Footprint.edit().resize(64, 0);
-    m_aLastTurnCO2Footprint.edit().clear();
-    m_aLastTurnCO2Footprint.edit().resize(64, 0);
+    auto&& r_ = m_aLastTurnCO2Footprint.edit();
+    r_.clear();
+    r_.resize(64, 0);
     m_iLastTurnWorstCO2Footprint = 0;
     m_iLastTurnAverageCO2Footprint = 0;
     m_aStorms.edit().clear();
@@ -288,11 +289,10 @@ int ClimateData::GetPreviousStormDistanceFromPlot(int iPlotIndex) const {
 uint ClimateData::GetStormPlots(const GameCore::Game::Climate::Storm & kStorm, GameCore::Game::Climate::PlotIndexVector & aReturnValue) const {
     aReturnValue.clear();
     const auto & kRandomEventDefinitions = GameCore::Definitions::GetRandomEventDefinitions();
-    const auto * pMap = GameCore::Context::Globals::GetMap();
     if (kStorm.m_bActive) {
         const int iCurrentPlot = kStorm.m_iCurrentPlot;
         if (iCurrentPlot >= 0) {
-            const auto * pCurrentPlot = pMap->GetPlot(iCurrentPlot);
+            const auto * pCurrentPlot = GameCore::Context::Globals::GetMap()->GetPlot(iCurrentPlot);
             const GameCore::PlotCoord kLocation = pCurrentPlot->GetLocation();
             aReturnValue.push_back(iCurrentPlot);
 
@@ -301,20 +301,20 @@ uint ClimateData::GetStormPlots(const GameCore::Game::Climate::Storm & kStorm, G
                 const int iHexes = pRandomEvent->GetHexes();
                 if (iHexes > 1) {
                     if (iHexes == 3) {
-                        const auto * pPlot = pMap->GetAdjacentPlot(kLocation, static_cast<GameCore::DirectionTypes>(0));
+                        const auto * pPlot = GameCore::Context::Globals::GetMap()->GetAdjacentPlot(kLocation, static_cast<GameCore::DirectionTypes>(0));
                         if (pPlot) aReturnValue.push_back(pPlot->GetIndex());
 
-                        pPlot = pMap->GetAdjacentPlot(kLocation, static_cast<GameCore::DirectionTypes>(5));
+                        pPlot = GameCore::Context::Globals::GetMap()->GetAdjacentPlot(kLocation, static_cast<GameCore::DirectionTypes>(5));
                         if (pPlot) aReturnValue.push_back(pPlot->GetIndex());
                     } else if (iHexes == 7) {
                         for (int iDirection = 0; iDirection < 6; ++iDirection) {
-                            const auto * pPlot = pMap->GetAdjacentPlot(kLocation, static_cast<GameCore::DirectionTypes>(iDirection));
+                            const auto * pPlot = GameCore::Context::Globals::GetMap()->GetAdjacentPlot(kLocation, static_cast<GameCore::DirectionTypes>(iDirection));
                             if (pPlot) aReturnValue.push_back(pPlot->GetIndex());
                         }
                     } else if (iHexes == 19) {
                         for (uint iDX = -2; iDX < 3; ++iDX) {
                             for (int iDY = -2; iDY < 3; ++iDY) {
-                                const auto * pPlot = pMap->GetPlotFromDeltaWithRangeCheck(kLocation, iDX, iDY, 2);
+                                const auto * pPlot = GameCore::Context::Globals::GetMap()->GetPlotFromDeltaWithRangeCheck(kLocation, iDX, iDY, 2);
                                 if (pPlot) aReturnValue.push_back(pPlot->GetIndex());
                             }
                         }

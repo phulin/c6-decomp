@@ -539,14 +539,13 @@ GameCore::Game::PossibleEventList RandomEvents::GetPossibleTriggerableEventsForT
     (void)kRiverManager;
     (void)pRandomEvents;
     const auto* pkMap = Context::Globals::GetMap();
-    const auto* pkTile = pkMap->GetPlot(iTileLocation);
-    if (!pkTile)
+    if (!pkMap->GetPlot(iTileLocation))
         return kOutputEvents;
 
-    if (pkTile->GetOwner() != eTriggerPlayer &&
-        pkTile->GetOwner() != GameCore::PlayerTypes(-1)) {
+    if (pkMap->GetPlot(iTileLocation)->GetOwner() != eTriggerPlayer &&
+        pkMap->GetPlot(iTileLocation)->GetOwner() != GameCore::PlayerTypes(-1)) {
         if (!GameCore::Player::Manager::Get().GetPlayer(eTriggerPlayer)
-                 .GetDiplomacy().IsAtWarWith(pkTile->GetOwner()))
+                 .GetDiplomacy().IsAtWarWith(pkMap->GetPlot(iTileLocation)->GetOwner()))
             return kOutputEvents;
     }
     for (auto kPossibleEvent : m_aPossibleTriggerableEvents) {
@@ -1045,16 +1044,15 @@ int RandomEvents::DamageSpecifiedUnit(int iPlotIndex, GameCore::RandomEventTypes
                 static_cast<unsigned short>(iMax - iMin), "Random Event Unit Damage Roll");
             int iDamage = iMin + iDieRoll;
             if (pkLoopUnit->GetOwner() != GameCore::PlayerTypes(-1)) {
-                auto& kUnitPlayer = Context::Globals::GetPlayer(pkLoopUnit->GetOwner());
                 if (pkMap->GetPlot(iPlotIndex)->GetOwner() != GameCore::PlayerTypes(-1)) {
                     auto& kPlotPlayer = Context::Globals::GetPlayer(
                         pkMap->GetPlot(iPlotIndex)->GetOwner());
-                    if (kUnitPlayer.GetDiplomacy().IsAtWarWith(kPlotPlayer.GetID())) {
+                    if (Context::Globals::GetPlayer(pkLoopUnit->GetOwner()).GetDiplomacy().IsAtWarWith(kPlotPlayer.GetID())) {
                         int iModified = kPlotPlayer.GetRandomEventModifiedDamageOpposingPlayer(eEvent);
                         iDamage = iDamage * (100 + iModified) / 100;
                     }
                 }
-                if (kUnitPlayer.GetRandomEventNoUnitDamage(eEvent))
+                if (Context::Globals::GetPlayer(pkLoopUnit->GetOwner()).GetRandomEventNoUnitDamage(eEvent))
                     iDamage = 0;
                 iAffectedPlayer = pkLoopUnit->GetOwner();
             }

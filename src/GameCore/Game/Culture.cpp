@@ -128,8 +128,7 @@ void Culture::InitializeNewGame() {
 // Linux XP2 RVA 0x2977ab0
 void Culture::BuildCivics() {
     ClearCivics();
-    Game::Instance * pkGame = Context::Globals::EditGame();
-    if (!pkGame) return;
+    if (!Context::Globals::EditGame()) return;
 
     const uint uiMaxNodesPerCostColumn = 5;
     eastl::vector<eastl::pair<FixedPoint,
@@ -160,7 +159,7 @@ void Culture::BuildCivics() {
 
         if (vRandomCosts.size() != 0) {
             Random::RandomNumberDelegate fcn = fastdelegate::MakeDelegate(
-                pkGame, &Game::Instance::GetRandNum);
+                Context::Globals::EditGame(), &Game::Instance::GetRandNum);
             xCost = vRandomCosts.ChooseAtRandom(&fcn, "Choosing a random cost for a civic to have");
         }
 
@@ -217,12 +216,12 @@ void Culture::BuildCivics() {
                     static_cast<float>(vPreviousColumnCivics.size()) /
                     vCostColumns[static_cast<uint>(iColumnIndex)].second.size());
                 if (xEqualShareNumPrereqs > FixedPoint(0)) {
-                    int iNumPrereqs = pkGame->GetRandNum(xEqualShareNumPrereqs.Ceil(),
+                    int iNumPrereqs = Context::Globals::EditGame()->GetRandNum(xEqualShareNumPrereqs.Ceil(),
                         "Choosing how many prerequisites for a civic to have");
                     iNumPrereqs = vPreviousColumnCivics.size() > iNumPrereqs
                         ? iNumPrereqs + 1 : vPreviousColumnCivics.size();
                     Random::RandomNumberDelegate fcn = fastdelegate::MakeDelegate(
-                        pkGame, &Game::Instance::GetRandNum);
+                        Context::Globals::EditGame(), &Game::Instance::GetRandNum);
                     for (int iPrereq = 0; iPrereq < iNumPrereqs; ++iPrereq) {
                         CivicTypes ePrereq = vPreviousColumnCivics.ChooseByWeight(
                             &fcn, "Choosing a random prerequisite for a civic to have");
@@ -253,9 +252,8 @@ void Culture::BuildCivics() {
 const CivicNode * Culture::GetCivicNode(CivicTypes eCivic) const {
     if (eCivic != static_cast<CivicTypes>(-1)) {
         if (static_cast<int>(eCivic) >= 0) {
-            const auto & nodes = m_vCivicNodes.get();
-            if (static_cast<int>(eCivic) < static_cast<int>(nodes.size())) {
-                const CivicNode * const pkCivicNode = &nodes.at(static_cast<uint>(eCivic));
+            if (static_cast<int>(eCivic) < static_cast<int>(m_vCivicNodes.get().size())) {
+                const CivicNode * const pkCivicNode = &m_vCivicNodes.get().at(static_cast<uint>(eCivic));
                 if (pkCivicNode->GetType() == eCivic) return pkCivicNode;
             }
         }

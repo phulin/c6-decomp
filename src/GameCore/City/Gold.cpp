@@ -109,13 +109,12 @@ namespace GameCore::City {
 // Linux XP2 RVA 0x28887b0
 int Gold::GetPurchaseCostByHash(GameCore::YieldTypes ePurchaseYield,
     GameCore::HashID itemHash, GameCore::MilitaryFormationTypes eMilitaryFormation) const {
-    const auto& buildings = Definitions::GetBuildingDefinitions();
     // Linux XP2 RVA 0x28891d0
     const auto matchesBuilding = [&itemHash](const Definition::Building* building) {
         return building->GetTypeHash() == itemHash;
     };
-    const auto building = std::find_if(buildings.begin(), buildings.end(), matchesBuilding);
-    if (building != buildings.end())
+    const auto building = std::find_if(Definitions::GetBuildingDefinitions().begin(), Definitions::GetBuildingDefinitions().end(), matchesBuilding);
+    if (building != Definitions::GetBuildingDefinitions().end())
         return GetBuildingPurchaseCost(ePurchaseYield,
             GameCore::BuildingTypes((*building)->GetCollectionIndex()));
 
@@ -129,13 +128,12 @@ int Gold::GetPurchaseCostByHash(GameCore::YieldTypes ePurchaseYield,
         return GetUnitPurchaseCost(ePurchaseYield, GameCore::UnitTypes((*unit)->GetCollectionIndex()),
             eMilitaryFormation);
 
-    const auto& districts = Definitions::GetDistrictDefinitions();
     // Linux XP2 RVA 0x2889230
     const auto matchesDistrict = [&itemHash](const Definition::District* district) {
         return district->GetTypeHash() == itemHash;
     };
-    const auto district = std::find_if(districts.begin(), districts.end(), matchesDistrict);
-    if (district != districts.end())
+    const auto district = std::find_if(Definitions::GetDistrictDefinitions().begin(), Definitions::GetDistrictDefinitions().end(), matchesDistrict);
+    if (district != Definitions::GetDistrictDefinitions().end())
         return GetDistrictPurchaseCost(ePurchaseYield,
             GameCore::DistrictTypes((*district)->GetCollectionIndex()));
     return 0;
@@ -273,13 +271,14 @@ int Gold::GetUnitPurchaseCost(GameCore::YieldTypes ePurchaseYield,
     const auto* pkUnitDefinition = kUnitTypes.At(static_cast<uint>(eUnit));
     if (!pkUnitDefinition) return 0;
 
-    const auto& kBuildQueue = GetCity().GetBuildQueue();
+    auto&& r_ = GetCity();
+    const auto& kBuildQueue = r_.GetBuildQueue();
     const int iProductionCost = kBuildQueue.GetUnitProductionCost(eUnit, eFormation);
     int iCost = Rules::Economic::Get().CalculatePurchaseCostFromProductionCost(
         iProductionCost, ePurchaseYield);
 
     int iDiscount = GetUnitCostModifier(eUnit);
-    const auto& kBonuses = Player::Bonuses::Get(GetCity().GetOwner());
+    const auto& kBonuses = Player::Bonuses::Get(r_.GetOwner());
     const GameCore::GovernmentBonusTypes eBonus = ePurchaseYield == YIELD_GOLD
         ? GameCore::GovernmentBonusTypes(0x7530bd65u)
         : GameCore::GovernmentBonusTypes(0xc25143f9u);
@@ -289,7 +288,7 @@ int Gold::GetUnitPurchaseCost(GameCore::YieldTypes ePurchaseYield,
         if (iCost < 1) iCost = 1;
     }
 
-    const auto& kPlayerUnits = Context::Globals::GetPlayer(GetCity().GetOwner()).GetUnits();
+    const auto& kPlayerUnits = Context::Globals::GetPlayer(r_.GetOwner()).GetUnits();
     if (Definition::Utility::NameToFormationClassType(pkUnitDefinition->GetFormationClassHash()) !=
         static_cast<GameCore::FormationClassTypes>(2)) {
         if (kPlayerUnits.GetFavoredProductionYield() == ePurchaseYield) {
@@ -321,17 +320,17 @@ int Gold::GetBuildingPurchaseCost(GameCore::YieldTypes ePurchaseYield,
     cost = Rules::Economic::Get().AdjustForGameSpeed(cost);
 
     int iTotalDiscount;
-    const auto& bonuses = Player::Bonuses::Get(GetCity().GetOwner());
     if (ePurchaseYield == YIELD_GOLD)
-        iTotalDiscount = bonuses.GetTotalBonus(GameCore::GovernmentBonusTypes(0x7530bd65u));
+        iTotalDiscount = Player::Bonuses::Get(GetCity().GetOwner()).GetTotalBonus(GameCore::GovernmentBonusTypes(0x7530bd65u));
     else
-        iTotalDiscount = bonuses.GetTotalBonus(GameCore::GovernmentBonusTypes(0xc25143f9u));
+        iTotalDiscount = Player::Bonuses::Get(GetCity().GetOwner()).GetTotalBonus(GameCore::GovernmentBonusTypes(0xc25143f9u));
     iTotalDiscount += GetBuildingCostModifier(eBuilding);
 
     const auto majorityReligion = GetCity().GetReligion().GetMajorityReligion();
     if (static_cast<int>(majorityReligion) > 0) {
-        if (Game::Religion::Get().IsEnabledByThisReligion(majorityReligion, eBuilding)) {
-            const auto* religionInfo = Game::Religion::Get().GetReligion(majorityReligion);
+    auto&& r_ = Game::Religion::Get();
+        if (r_.IsEnabledByThisReligion(majorityReligion, eBuilding)) {
+            const auto* religionInfo = r_.GetReligion(majorityReligion);
             if (religionInfo && religionInfo->m_eFounder != GameCore::PlayerTypes::NO_PLAYER) {
                 const auto& founder = Context::Globals::GetPlayer(religionInfo->m_eFounder);
                 iTotalDiscount += founder.GetReligion().GetReligionBuildingDiscount();
@@ -469,9 +468,10 @@ bool Gold::IsUnitFaithPurchaseEnabled(GameCore::HashID itemHash) const {
 void Gold::SetUnitFaithPurchaseByTag(std::string& kTag, bool bNewValue) {
     const auto& units = Definitions::GetUnitDefinitions();
     for (const auto& unit : units) {
-        if (Game::HeroesManager::Get().IsActive()) {
+    auto&& r_ = Game::HeroesManager::Get();
+        if (r_.IsActive()) {
             const auto index = unit->GetCollectionIndex();
-            if (static_cast<int>(Game::HeroesManager::Get().GetUnitHeroClassType(GameCore::UnitTypes(index))) == -1) {
+            if (static_cast<int>(r_.GetUnitHeroClassType(GameCore::UnitTypes(index))) == -1) {
 
             }
         }

@@ -24,7 +24,7 @@ void GameAttribute::GenerateBaseToolTip(const TrackedValue& value, uint32_t dept
         if (text.toUTF8()) {
             if (tooltip.size() > 0) tooltip.append("[NEWLINE]");
             for (uint32_t i = 0; i < depth; ++i) tooltip.append(" ");
-            if (depth) tooltip.append("[ICON_Bullet]");
+            if (depth == true) tooltip.append("[ICON_Bullet]");
             const char* pszText = text.toUTF8();
             tooltip.append(pszText);
         }
@@ -46,7 +46,7 @@ void GameAttribute::GenerateModifierToolTip(const TrackedValue& value, uint32_t 
         if (pszText) {
             if (tooltip.size() > 0) tooltip.append("[NEWLINE]");
             for (uint32_t i = 0; i < depth; ++i) tooltip.append(" ");
-            if (depth) tooltip.append("[ICON_Bullet]");
+            if (depth > 0) tooltip.append("[ICON_Bullet]");
             tooltip.append(text.toUTF8());
         }
         GenerateModifierToolTip(std::get<0>(step), depth + 1, tooltip, total_value);

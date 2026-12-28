@@ -78,17 +78,16 @@ bool ExecuteScript::TryScriptCallback(Unit::Instance * pkUnit, const Node & kNod
         return false;
     }
 
-    auto * scriptSystem = Context::Globals::GetScriptSystem();
-    auto * arguments = scriptSystem->CreateArgs();
+    auto * arguments = Context::Globals::GetScriptSystem()->CreateArgs();
     arguments->Push(static_cast<int>(pkUnit->GetOwner()));
     arguments->Push(static_cast<int>(pkUnit->GetID()));
     arguments->Push(variants);
     bool result = false;
-    if (scriptSystem->CallHook(callbackName.c_str(), arguments, result) &&
+    if (Context::Globals::GetScriptSystem()->CallHook(callbackName.c_str(), arguments, result) &&
         Context::Globals::ObserverCanSeePlayer(pkUnit->GetOwner())) {
         Reporting::Event::Send(0xb6b48d9c, pkUnit->GetX(), pkUnit->GetY());
     }
-    scriptSystem->DestroyArgs(arguments);
+    Context::Globals::GetScriptSystem()->DestroyArgs(arguments);
     return result;
 }
 

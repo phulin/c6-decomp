@@ -213,9 +213,8 @@ bool Manager::MoveChild(const GameCore::Player::ComponentID& kNewParent,
 const GameCore::Player::ComponentID& Manager::GetParent(
     const GameCore::Player::ComponentID& kChild) const {
     if (kChild != GameCore::Player::ComponentID(nullptr)) {
-        const auto& parents = m_Parents.get();
-        auto parent = parents.find(kChild);
-        if (parent != parents.end()) return parent->second;
+        auto parent = m_Parents.get().find(kChild);
+        if (parent != m_Parents.get().end()) return parent->second;
     }
     static const GameCore::Player::ComponentID kEmpty;
     return kEmpty;
@@ -235,9 +234,8 @@ const IDArray& Manager::GetChildren(const GameCore::Player::ComponentID& kParent
 // Linux XP2 RVA 0x2696d60
 int Manager::GetNumChildren(const GameCore::Player::ComponentID& kParent) const {
     if (kParent != GameCore::Player::ComponentID(nullptr)) {
-        const auto& childLists = m_ChildLists.get();
-        auto childList = childLists.find(kParent);
-        if (childLists.end() != childList) return childList->second.size();
+        auto childList = m_ChildLists.get().find(kParent);
+        if (childList != m_ChildLists.get().end()) return childList->second.size();
     }
     return 0;
 }

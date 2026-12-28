@@ -194,11 +194,9 @@ namespace GameCore::Rules::Units {
 static GameCore::UnitTypes GetNextUpgrade(
     const GameCore::Definition::UnitReference& pkUnit,
     const GameCore::Player::Instance* pkPlayer) {
-    const auto& kUpgrades = pkUnit->GetUpgradeUnitCollection();
-    const auto kEnd = kUpgrades.end();
-    auto kUpgrade = kUpgrades.begin();
+    auto kUpgrade = pkUnit->GetUpgradeUnitCollection().begin();
     GameCore::UnitTypes eUpgrade = static_cast<GameCore::UnitTypes>(-1);
-    for (; kUpgrade != kEnd; ++kUpgrade) {
+    for (; kUpgrade != pkUnit->GetUpgradeUnitCollection().end(); ++kUpgrade) {
         const auto* pkUpgradeUnit = (*kUpgrade)->GetUpgradeUnitReference();
         if (!pkUpgradeUnit) continue;
         const GameCore::UnitTypes eUpgradeUnit =
@@ -341,28 +339,28 @@ bool Instance::IsUnitObsolete(GameCore::UnitTypes eUnit,
     if (pkMandatoryTechnology) {
         const GameCore::TechTypes eTechnology =
             static_cast<GameCore::TechTypes>(pkMandatoryTechnology->GetCollectionIndex());
-        if (kPlayer.GetTechs().HasTech(eTechnology)) return true;
+        if (kPlayer.GetTechs().HasTech(eTechnology) == true) return true;
     }
 
     const auto* pkMandatoryCivic = pkUnit->GetMandatoryObsoleteCivicReference();
     if (pkMandatoryCivic) {
         const GameCore::CivicTypes eCivic =
             static_cast<GameCore::CivicTypes>(pkMandatoryCivic->GetCollectionIndex());
-        if (kPlayer.GetCulture().HasCivic(eCivic)) return true;
+        if (kPlayer.GetCulture().HasCivic(eCivic) == true) return true;
     }
 
     const auto* pkObsoleteTechnology = pkUnit->GetObsoleteTechReference();
     if (pkObsoleteTechnology) {
         const GameCore::TechTypes eTechnology =
             static_cast<GameCore::TechTypes>(pkObsoleteTechnology->GetCollectionIndex());
-        if (kPlayer.GetTechs().HasTech(eTechnology)) return true;
+        if (kPlayer.GetTechs().HasTech(eTechnology) == true) return true;
     }
 
     const auto* pkObsoleteCivic = pkUnit->GetObsoleteCivicReference();
     if (pkObsoleteCivic) {
         const GameCore::CivicTypes eCivic =
             static_cast<GameCore::CivicTypes>(pkObsoleteCivic->GetCollectionIndex());
-        if (kPlayer.GetCulture().HasCivic(eCivic)) return true;
+        if (kPlayer.GetCulture().HasCivic(eCivic) == true) return true;
     }
     return false;
 }

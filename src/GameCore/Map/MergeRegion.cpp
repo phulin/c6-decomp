@@ -73,11 +73,9 @@ MergeRegion::MergeRegion(const GameCore::Map::PlotList & verts, MergeRegion & le
     uint rightVert = 0;
     while (leftVert < leftVertsFromBottom.size() &&
            rightVert < rightVertsFromBottom.size()) {
-        const GameCore::PlotCoord & leftSide = verts[leftVertsFromBottom[leftVert]];
-        const GameCore::PlotCoord & rightSide = verts[rightVertsFromBottom[rightVert]];
         bool validEdge = true;
         for (Edge edge : left.m_edges) {
-            if (MapAnalysis::intersects(leftSide, rightSide,
+            if (MapAnalysis::intersects(verts[leftVertsFromBottom[leftVert]], verts[rightVertsFromBottom[rightVert]],
                                         verts[left.m_vertIndices[edge.verts[0]]],
                                         verts[left.m_vertIndices[edge.verts[1]]])) {
                 validEdge = false;
@@ -86,7 +84,7 @@ MergeRegion::MergeRegion(const GameCore::Map::PlotList & verts, MergeRegion & le
         }
         if (validEdge) {
             for (Edge edge : right.m_edges) {
-                if (MapAnalysis::intersects(leftSide, rightSide,
+                if (MapAnalysis::intersects(verts[leftVertsFromBottom[leftVert]], verts[rightVertsFromBottom[rightVert]],
                                             verts[right.m_vertIndices[edge.verts[0]]],
                                             verts[right.m_vertIndices[edge.verts[1]]])) {
                     validEdge = false;
@@ -461,8 +459,7 @@ void MergeRegion::PruneUnitFaces() {
 
 // Linux XP2 RVA 0x2cf3c50
 void MergeRegion::LogRegion() {
-    Interfaces::ILogFile1* log = Context::Globals::GetLogging()->GetLogFile(0x94ee4ab3u);
-    if (!log) return;
+    if (!Context::Globals::GetLogging()->GetLogFile(0x94ee4ab3u)) return;
     for (uint i = 0; i < m_triangles.size(); ++i) {
         const int a = m_edges[m_triangles[i].edges[0]].verts[0];
         const int b = m_edges[m_triangles[i].edges[0]].verts[1];
@@ -474,7 +471,7 @@ void MergeRegion::LogRegion() {
         const PlotCoord& plotA = m_pVerts->at(m_vertIndices[a]);
         const PlotCoord& plotB = m_pVerts->at(m_vertIndices[b]);
         const PlotCoord& plotC = m_pVerts->at(m_vertIndices[c]);
-        log->Message(", %d:%d, %d:%d, %d:%d", Hexspace::XToPlotX(plotA.x, plotA.y), plotA.y,
+        Context::Globals::GetLogging()->GetLogFile(0x94ee4ab3u)->Message(", %d:%d, %d:%d, %d:%d", Hexspace::XToPlotX(plotA.x, plotA.y), plotA.y,
                      Hexspace::XToPlotX(plotB.x, plotB.y), plotB.y, Hexspace::XToPlotX(plotC.x, plotC.y), plotC.y);
     }
 }

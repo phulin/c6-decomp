@@ -617,16 +617,14 @@ bool Eras::HasDarkAge(GameCore::PlayerTypes ePlayer) const {
 // Linux XP2 RVA 0x29969f0
 int Eras::GetPlayerNumAllowedCommemorations(GameCore::PlayerTypes ePlayer) const {
     const int index = static_cast<int>(ePlayer);
-    const auto& values = m_vCurrentChoices.get();
-    return index == -1 || index >= static_cast<int>(values.size()) ? 0 : values[index].iNumAllowedCommemorations;
+    return index == -1 || index >= static_cast<int>(m_vCurrentChoices.get().size()) ? 0 : m_vCurrentChoices.get()[index].iNumAllowedCommemorations;
 }
 
 // Linux XP2 RVA 0x2996b70
 bool Eras::IsPlayerAlwaysAllowedCommemorationQuest(GameCore::PlayerTypes ePlayer) const {
     const int index = static_cast<int>(ePlayer);
-    const auto& values = m_vAlwaysAllowCommemorationQuestCounts.get();
-    if (index == -1 || index >= static_cast<int>(values.size())) return false;
-    return values[index] > 0;
+    if (index == -1 || index >= static_cast<int>(m_vAlwaysAllowCommemorationQuestCounts.get().size())) return false;
+    return m_vAlwaysAllowCommemorationQuestCounts.get()[index] > 0;
 }
 
 // Linux XP2 RVA 0x2998cd0

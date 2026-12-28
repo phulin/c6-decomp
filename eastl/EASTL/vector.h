@@ -703,7 +703,7 @@ namespace eastl
 
 	#if EASTL_MOVE_SEMANTICS_ENABLED
 		template <typename T, typename Allocator>
-		typename vector<T, Allocator>::this_type&
+__forceinline 		typename vector<T, Allocator>::this_type&
 		vector<T, Allocator>::operator=(this_type&& x)
 		{
 			if(&x != this)

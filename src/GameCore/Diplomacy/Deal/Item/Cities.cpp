@@ -330,10 +330,9 @@ void Cities::SetValueType(const Instance::ValueType& kValue) {
 void Cities::MakeAssociated(GameCore::Diplomacy::Deal::ItemArray& kList) const {
     if (GetSubType() == 1) return;
 
-    Player::Instance& kPlayer = Player::Manager::GetInstance().GetPlayer(GetFromPlayer());
     {
         Player::ResourceSourceSummaryArray kResources;
-        kPlayer.GetResources().GetResourcesExtractedByCity(GetCityID(), kResources);
+        Player::Manager::GetInstance().GetPlayer(GetFromPlayer()).GetResources().GetResourcesExtractedByCity(GetCityID(), kResources);
         if (kResources.size()) {
             for (Player::ResourceSourceSummary& kResource : kResources) {
                 if (Resources::CanTrade(kResource.m_eResource)) {
@@ -354,7 +353,7 @@ void Cities::MakeAssociated(GameCore::Diplomacy::Deal::ItemArray& kList) const {
     }
 
     Player::Culture::GreatWorkList kGreatWorks;
-    kPlayer.GetCulture().GetGreatWorksInCity(GetCityID(), kGreatWorks);
+    Player::Manager::GetInstance().GetPlayer(GetFromPlayer()).GetCulture().GetGreatWorksInCity(GetCityID(), kGreatWorks);
     if (kGreatWorks.size()) {
         for (GameCore::GreatWorkListIndex& eGreatWorkIndex : kGreatWorks) {
             GameCore::Diplomacy::Deal::ItemRef kItem =

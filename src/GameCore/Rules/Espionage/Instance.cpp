@@ -706,7 +706,6 @@ int Instance::ComputeNeededDieRoll(UnitOperationTypes operation, const Unit::Ins
                                    const Unit::Instance* counter, const PlotCoord& location) {
     int result = 0;
     if (spy->GetPlot()) {
-        const auto& player = Context::Globals::GetPlayer(spy->GetOwner());
         const auto* definition = Definitions::GetUnitOperationDefinitions().Find(static_cast<uint>(operation));
         if (definition) {
             const int base = definition->GetBaseProbability();
@@ -714,12 +713,12 @@ int Instance::ComputeNeededDieRoll(UnitOperationTypes operation, const Unit::Ins
             operationBonus *= definition->GetLevelProbChange();
             operationBonus += spy->GetEspionage().GetEspionageBonus(operation, true);
             if (const auto* plot = Context::Globals::GetMap()->GetPlot(location)) {
-                if (player.GetEspionage().IsCityWithSources(plot->GetCityAttributes().GetOwningCity()))
+                if (Context::Globals::GetPlayer(spy->GetOwner()).GetEspionage().IsCityWithSources(plot->GetCityAttributes().GetOwningCity()))
                     operationBonus += Context::Globals::GetParameters()->ESPIONAGE_BONUS_GAIN_SOURCES();
             }
-            int bonus = player.GetEspionage().GetGlobalOffenseBonus();
+            int bonus = Context::Globals::GetPlayer(spy->GetOwner()).GetEspionage().GetGlobalOffenseBonus();
             bonus += operationBonus;
-            bonus += player.GetEspionage().GetPromotionGlobalOffenseBonus();
+            bonus += Context::Globals::GetPlayer(spy->GetOwner()).GetEspionage().GetPromotionGlobalOffenseBonus();
             if (counter) {
                 int counterLevel = counter->GetExperience().GetLevel();
                 const int adjacentBoost = counter->GetEspionage().GetCounterSpyAdjacentLevelBoost();

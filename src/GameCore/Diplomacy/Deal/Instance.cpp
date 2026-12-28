@@ -201,11 +201,10 @@ void Instance::RemoveExpiredItems() {
             if (Game::DiplomaticRelations::Get().IsAtWar((*it)->GetFromPlayer(), (*it)->GetToPlayer()) && !signaled) {
                 const bool fromStarted = Game::DiplomaticRelations::Get().StartedWarWith(
                     (*it)->GetFromPlayer(), (*it)->GetToPlayer());
-                auto& signal = Game::GetInstance().GetSignals().OnDealItemReneged;
                 if (fromStarted)
-                    signal.Dispatch((*it)->GetFromPlayer(), (*it)->GetToPlayer(), **it);
+                    Game::GetInstance().GetSignals().OnDealItemReneged.Dispatch((*it)->GetFromPlayer(), (*it)->GetToPlayer(), **it);
                 else
-                    signal.Dispatch((*it)->GetToPlayer(), (*it)->GetFromPlayer(), **it);
+                    Game::GetInstance().GetSignals().OnDealItemReneged.Dispatch((*it)->GetToPlayer(), (*it)->GetFromPlayer(), **it);
                 signaled = true;
             }
             it = RemoveItem(it);

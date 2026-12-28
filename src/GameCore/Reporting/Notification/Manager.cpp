@@ -204,9 +204,8 @@ Instance* Manager::FindType(Notifications::Types eType, PlayerTypes ePlayer) {
 Instance* Manager::Create(Notifications::Types eType, PlayerTypes ePlayer, bool bIsAuto,
     const ::Data::TypedVariantKeyedContainer* pkParameters) {
     if (!IsInitialized() || Game::GetInstance().IsUninitializing()) return nullptr;
-    auto& creators = ms_kNotificationCreatorMap;
-    const auto it = creators.find(uint(eType));
-    if (it != creators.end() && (*it).second)
+    const auto it = ms_kNotificationCreatorMap.find(uint(eType));
+    if (it != ms_kNotificationCreatorMap.end() && (*it).second)
         if (auto* entry = (*it).second(eType, ePlayer, bIsAuto, pkParameters)) return entry;
     return Instance::Create(eType, ePlayer, bIsAuto, pkParameters);
 }

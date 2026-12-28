@@ -686,16 +686,15 @@ void GrandStrategic::OnFoundCity(const GameCore::City::Instance* city) {
     const auto* cityPlot = city->GetPlot();
     const auto* area = cityPlot->GetArea();
     (void)area;
-    const auto* cityRegion = cityPlot->GetRegion();
-    if (!cityRegion) {
+    if (!cityPlot->GetRegion()) {
         AddPrimaryRegion(UINT32_MAX);
     } else {
-        AddPrimaryRegion(cityRegion->GetID());
+        AddPrimaryRegion(cityPlot->GetRegion()->GetID());
         const int numCityPlots = static_cast<int>(GameCore::City::CityHexspace::GetNumPlots());
         for (int plotIndex = 0; plotIndex < numCityPlots; ++plotIndex) {
             const auto* plot = GameCore::City::CityHexspace::GetPlotFromCityIndex(city, plotIndex);
             if (plot) {
-                if (plot->GetRegion() != cityRegion && plot->GetRegion()) {
+                if (plot->GetRegion() != cityPlot->GetRegion() && plot->GetRegion()) {
                     const GameCore::IDType plotRegion = plot->GetRegion()->GetID();
                     AddPrimaryRegion(plotRegion);
                 }
@@ -722,17 +721,14 @@ void GrandStrategic::OnCityConverted(GameCore::City::Instance* city, GameCore::R
 
 // Linux XP2 RVA 0x2123400
 bool GrandStrategic::AddPrimaryRegion(GameCore::IDType regionId) {
-    const auto& primaryRegions = m_primaryRegions.get();
-    if (std::find(primaryRegions.begin(), primaryRegions.end(), regionId) != primaryRegions.end()) return true;
+    if (std::find(m_primaryRegions.get().begin(), m_primaryRegions.get().end(), regionId) != m_primaryRegions.get().end()) return true;
 
     m_primaryRegions.edit().push_back(regionId);
     m_expansionRegions.edit().erase(std::remove(m_expansionRegions.edit().begin(), m_expansionRegions.edit().end(), regionId), m_expansionRegions.edit().end());
 
-    const auto& regions = Context::Globals::GetMap()->GetRegions();
-    const auto* region = regions.Get(regionId);
-    if (region) {
-        for (const auto& chokepointId : *region) {
-            const auto* chokepoint = regions.GetChokepoint(chokepointId);
+    if (Context::Globals::GetMap()->GetRegions().Get(regionId)) {
+        for (const auto& chokepointId : *Context::Globals::GetMap()->GetRegions().Get(regionId)) {
+            const auto* chokepoint = Context::Globals::GetMap()->GetRegions().GetChokepoint(chokepointId);
             const GameCore::IDType expansionRegionId =
                 chokepoint->GetFront() == regionId ? chokepoint->GetBack() : chokepoint->GetFront();
             const auto& currentSecondary = m_expansionRegions.get();

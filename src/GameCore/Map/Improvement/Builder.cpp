@@ -658,8 +658,7 @@ bool Builder::ValidAdjacentTerrain(const GameCore::Map::Plot::Instance* pkPlot,
             const auto* terrain = pValidTerrainReference->GetTerrainReference();
             const auto eValidTerrainType = static_cast<GameCore::TerrainTypes>(terrain->GetCollectionIndex());
             for (int iI = 0; iI < 6; ++iI) {
-                const auto* pAdjacentPlot = pMap->GetAdjacentPlot(pkPlot->GetX(), pkPlot->GetY(), static_cast<GameCore::DirectionTypes>(iI));
-                if (pAdjacentPlot && pAdjacentPlot->GetTerrainType() == eValidTerrainType) ++iAdjacent;
+                if (pMap->GetAdjacentPlot(pkPlot->GetX(), pkPlot->GetY(), static_cast<GameCore::DirectionTypes>(iI)) && pMap->GetAdjacentPlot(pkPlot->GetX(), pkPlot->GetY(), static_cast<GameCore::DirectionTypes>(iI))->GetTerrainType() == eValidTerrainType) ++iAdjacent;
             }
         }
         if (iAdjacent >= pkImprovementDefinition->GetValidAdjacentTerrainAmount()) return true;
@@ -679,9 +678,9 @@ bool Builder::InvalidAdjacentFeature(const GameCore::Map::Plot::Instance* pkPlot
             const auto* feature = row->GetFeatureReference();
             const auto invalidFeatureType = static_cast<GameCore::FeatureTypes>(feature->GetCollectionIndex());
             for (int i = 0; i < 6; ++i) {
-                const auto* adjacent = map->GetAdjacentPlot(pkPlot->GetX(), pkPlot->GetY(),
-                                                            static_cast<GameCore::DirectionTypes>(i));
-                if (adjacent && adjacent->GetFeatureType() == invalidFeatureType) return true;
+                if (map->GetAdjacentPlot(pkPlot->GetX(), pkPlot->GetY(),
+                                                            static_cast<GameCore::DirectionTypes>(i)) && map->GetAdjacentPlot(pkPlot->GetX(), pkPlot->GetY(),
+                                                            static_cast<GameCore::DirectionTypes>(i))->GetFeatureType() == invalidFeatureType) return true;
             }
         }
         return false;

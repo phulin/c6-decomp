@@ -912,7 +912,7 @@ void Diplomatic::LogDiplomaticScores() {
     scores.Format("%d, %d, ,", gameTurn, m_pPlayer->GetID());
     threats.Format("%d, %d, Threat and Trust,", gameTurn, m_pPlayer->GetID());
     for (int i = 0; i < 64; ++i) {
-        if (m_diplomaticStates.get()[i].IsValid()) {
+        if (m_diplomaticStates.get()[i].IsValid() == true) {
             score.Format(", %d:%s", m_diplomaticScores.get()[i].AsInt(), m_diplomaticStates.get()[i].GetStateName());
             threat.Format(", %3.2f:%d:%3.2f", m_playerThreats.get().at(i).AsFloat(),
                           GetThreatRanking(static_cast<PlayerTypes>(i)), m_playerTrusts.get().at(i).AsFloat());
@@ -1171,11 +1171,10 @@ void Diplomatic::GoToWarWith(GameCore::Player::Instance * first, GameCore::Playe
 
 // Linux XP2 RVA 0x20633f0
 int Diplomatic::GetThreatRanking(GameCore::PlayerTypes opponent) const {
-    const auto& threats = m_playerThreats.get();
-    const FixedPoint threat = threats[int(opponent)];
+    const FixedPoint threat = m_playerThreats.get()[int(opponent)];
     if (threat >= FixedPoint{0}) {
         // Linux XP2 RVA 0x20698f0
-        int ranking = std::count_if(threats.begin(), threats.end(),
+        int ranking = std::count_if(m_playerThreats.get().begin(), m_playerThreats.get().end(),
             [threat](const FixedPoint& other) { return other > threat; });
         return ranking + 1;
     }
@@ -1552,10 +1551,10 @@ void Diplomatic::OnEmergencyAllianceStarted(GameCore::PlayerTypes target, GameCo
         }
     }
 
-    const auto* xp2Alliance = Definitions::GetEmergencyAlliance_XP2Definitions().Find(
-        alliance->GetEmergencyTypeHash());
-    if (!xp2Alliance) return;
-    for (const auto* const & source : xp2Alliance->GetScoreSources()) {
+    if (!Definitions::GetEmergencyAlliance_XP2Definitions().Find(
+        alliance->GetEmergencyTypeHash())) return;
+    for (const auto* const & source : Definitions::GetEmergencyAlliance_XP2Definitions().Find(
+        alliance->GetEmergencyTypeHash())->GetScoreSources()) {
         if (!source->IsFromGold()) continue;
         SetPartnerActionPreference(target, INDEX_DIPLOACTION_PROPOSE_TRADE,
                                    DiplomaticPreference::FAVORED);

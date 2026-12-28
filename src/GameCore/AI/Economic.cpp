@@ -825,7 +825,7 @@ void Economic::PurchaseGreatPeople() {
         possibleUseSpots.clear();
         GameCore::Unit::GreatPerson::GetActivationPlots(
             gpIndividual, m_player->GetID(), possibleUseSpots);
-        if (possibleUseSpots.size() == 0) continue;
+        if (possibleUseSpots.size() <= 0) continue;
 
         bestCostPerson = patronCost;
         bestGreatPerson = gpIndividual;

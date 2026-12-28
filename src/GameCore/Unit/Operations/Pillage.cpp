@@ -154,7 +154,7 @@ bool Pillage::CanStart(const Unit::Instance * pkUnit, const Operation &, const M
                 return false;
         }
 
-        if (bIsExclusionTest) return true;
+        if (bIsExclusionTest == true) return true;
 
         if (pkResults) {
             const auto plunderType = Combat::Manager::GetPlunderType(pkUnit, pkPlot->GetLocation());
@@ -253,9 +253,8 @@ void Pillage::Start(Unit::Instance * pkUnit, const Node &, StartData & kCallerDa
         Combat::Manager::ExecutePostPillageEffects(pkUnit, plot->GetLocation());
 
         const bool advancedPillaging = pkUnit->GetCombatModifiers().GetAdvancedPillaging();
-        const auto * parameters = Context::Globals::GetParameters();
-        const int movementCost = advancedPillaging ? parameters->PILLAGE_ADVANCED_MOVEMENT_COST()
-                                                   : parameters->PILLAGE_MOVEMENT_COST();
+        const int movementCost = advancedPillaging ? Context::Globals::GetParameters()->PILLAGE_ADVANCED_MOVEMENT_COST()
+                                                   : Context::Globals::GetParameters()->PILLAGE_MOVEMENT_COST();
         pkUnit->ChangeMovesRemaining(FixedPoint(-movementCost));
         Combat::Manager::AwardPlunder(pkUnit, plot->GetLocation());
         kCallerData.bAction = true;

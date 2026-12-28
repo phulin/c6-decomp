@@ -351,7 +351,7 @@ bool Religion::IsEnabledByThisReligion(ReligionTypes eReligion, UnitTypes eUnit)
 
 // Linux XP2 RVA 0x2a17330
 void Religion::UpdateNextReligionForCities() {
-    const auto & players = Player::Manager::GetInstance().GetAlive();
+    const auto & players = Player::Manager::GetInstance().EditAlive();
     for (auto * player : players) {
         auto & cities = player->EditCities();
         for (auto city = cities.Begin(); city != cities.End(); ++city) {
@@ -364,7 +364,7 @@ void Religion::UpdateNextReligionForCities() {
 void Religion::MarkNearbyCitiesDirty(PlotCoord kLocation) {
     const int distance = Context::Globals::GetParameters()->RELIGION_SPREAD_ADJACENT_CITY_DISTANCE();
     const auto & map = Map::Get();
-    const auto & players = Player::Manager::GetInstance().GetAlive();
+    const auto & players = Player::Manager::GetInstance().EditAlive();
     for (auto * player : players) {
         auto & cities = player->EditCities();
         for (auto city = cities.Begin(); city != cities.End(); ++city) {

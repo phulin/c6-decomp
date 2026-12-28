@@ -325,8 +325,7 @@ void Manager::DoTurn() {
                 }
 
                 for (const PlayerTypes playerId : kEmergency.m_Members) {
-                    const auto * pkPlayer = Player::Manager::GetInstance().GetValidPlayer(playerId);
-                    if (!pkPlayer || !pkPlayer->IsHuman()) continue;
+                    if (!Player::Manager::GetInstance().GetValidPlayer(playerId) || !Player::Manager::GetInstance().GetValidPlayer(playerId)->IsHuman()) continue;
                     Reporting::Notification::Send(playerId, 0x8c168dfc,
                         kMessage, kSummary,
                         Reporting::Value(0xf06a2af2, static_cast<int>(kEmergency.eTarget)),
@@ -753,7 +752,7 @@ void Manager::ApplyFunctionToMatchingEmergencies(
         std::function<void (Instance *)> FUNC) {
     GetParent()->GetCurrentGameTurn();
     for (auto & emergency : m_Emergencies) {
-        if (emergency.m_Success.size() == 0 || static_cast<uint>(emergency.eEmergencyType) != kEmergencyDef->GetCollectionIndex() ||
+        if (emergency.m_Success.size() <= 0 || static_cast<uint>(emergency.eEmergencyType) != kEmergencyDef->GetCollectionIndex() ||
             emergency.bComplete || emergency.iEndingTurn == -1) continue;
         FUNC(&emergency);
     }
@@ -1766,7 +1765,7 @@ void Manager::ScoreOnGoldPerTurnReneged(PlayerTypes eSender, PlayerTypes eTarget
         if (kEmergency.eTarget != eTarget) continue;
         turnsRemaining = kEmergency.GetTurnsRemaining();
     }
-    turnsRemaining = std::min(turnsRemaining, dealItem.GetDuration());
+    turnsRemaining = std::min(dealItem.GetDuration(), turnsRemaining);
     turnsRemaining = -turnsRemaining;
     ChangePlayerScore(eSender, eTarget, emergencyType,
         turnsRemaining * kScoreSource->GetScoreAmount() * dealItem.GetAmount());

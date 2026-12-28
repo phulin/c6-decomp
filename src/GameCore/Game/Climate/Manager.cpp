@@ -1783,9 +1783,7 @@ bool Manager::FindRequiredTilesAroundPlot(
         GameCore::Game::Climate::PlotIndexVector aCurrentRun;
         GameCore::Game::Climate::PlotIndexVector aPrefix;
         for (uint i = 0; i < aEligibleTiles.size(); ++i) {
-            if (!aEligibleTiles[i]) {
-                aCurrentRun.clear();
-            } else {
+            if (aEligibleTiles[i]) {
                 if (aCurrentRun.size() == i) {
                     aPrefix.push_back(aRingTiles[i]);
                 }
@@ -1793,6 +1791,8 @@ bool Manager::FindRequiredTilesAroundPlot(
                 if (aCurrentRun.size() == iRequiredTiles) {
                     break;
                 }
+            } else {
+                aCurrentRun.clear();
             }
         }
         if (aCurrentRun.size() == iRequiredTiles) {

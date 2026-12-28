@@ -796,11 +796,12 @@ int CultureAi::EstimatedTimeToResearch(GameCore::CivicTypes civic) const {
                 numTurns = 500;
             }
 
-            const GameCore::CivicTypes currentResearch = static_cast<GameCore::CivicTypes>(m_player.get()->GetCulture().GetProgressingCivic());
+    auto&& r_ = m_player.get()->GetCulture();
+            const GameCore::CivicTypes currentResearch = static_cast<GameCore::CivicTypes>(r_.GetProgressingCivic());
             if (numTurns <= 499
                 && analyzers[index].NextCivicNeeded() != currentResearch
                 && analyzers[index].GoalCivic() != currentResearch) {
-                numTurns += m_player.get()->GetCulture().GetTurnsLeftOnCurrentCivic();
+                numTurns += r_.GetTurnsLeftOnCurrentCivic();
             }
         }
     }
@@ -816,9 +817,8 @@ int CultureAi::GetBestParkSpot() const {
 
 // Linux XP2 RVA 0x202d180
 int CultureAi::GetBestParkTourism() const {
-    const auto& spots = m_nationalParkSpots.get();
-    if (spots.size() == 0) return 0;
-    return Game::NationalParks::Get().GetTourismFromParkAt(spots.at(0));
+    if (m_nationalParkSpots.get().size() == 0) return 0;
+    return Game::NationalParks::Get().GetTourismFromParkAt(m_nationalParkSpots.get().at(0));
 }
 
 // Linux XP2 RVA 0x202d1d0
@@ -1025,70 +1025,71 @@ void CultureAi::QueueNextCivic(GameCore::CivicTypes completedCivic) {
 // Linux XP2 RVA 0x2030810
 GameCore::AI::OffTurnProcessingStatus CultureAi::DoOffTurn(
     GameCore::AI::ShouldContinueFunction shouldContinue) {
-    if (m_doneOffTurn.get() && HasAnalyzedCivicTree() && HasAnalyzedPolicyTree() || !m_player->GetGrandStrategicAI().GetUnitProduction().IsReady()) return OffTurnProcessingStatus::NOT_PROCESSED;
+    if ((!m_doneOffTurn.get() || !HasAnalyzedCivicTree() || !HasAnalyzedPolicyTree()) && m_player->GetGrandStrategicAI().GetUnitProduction().IsReady()) {
+        GameCore::AI::GlobalAi & globalAi = Context::Globals::GetGame()->GetGlobalAi();
+        if (!HasAnalyzedCivicTree() && !HasAnalyzedPolicyTree()) {
+            std::fill(m_pseudoYieldPreferences.edit().begin(),
+                      m_pseudoYieldPreferences.edit().end(), GameCore::FixedPoint{0});
 
-    GameCore::AI::GlobalAi & globalAi = Context::Globals::GetGame()->GetGlobalAi();
-    if (!HasAnalyzedCivicTree() && !HasAnalyzedPolicyTree()) {
-        std::fill(m_pseudoYieldPreferences.edit().begin(),
-                  m_pseudoYieldPreferences.edit().end(), GameCore::FixedPoint{0});
-
-        for (const GameCore::Unit::Instance & unit : m_player->GetUnits()) {
-            if (!unit.GetGreatPerson().IsGreatPerson()) continue;
-            if (unit.GetGreatPerson().GetIndividualDefinition()
-                    ->GetGreatWorkCollection().GetCount() == 0)
-                continue;
-            for (const auto * const & greatWork :
-                 unit.GetGreatPerson().GetIndividualDefinition()->GetGreatWorkCollection()) {
-                if (greatWork == nullptr) continue;
-                const auto * objectType = greatWork->GetGreatWorkObjectReference();
-                const auto * pseudoYield = objectType->GetPseudoYieldReference();
-                const int index = static_cast<int>(pseudoYield->GetCollectionIndex());
-                if (m_pseudoYieldPreferences.get().at(static_cast<std::size_t>(index)) ==
-                    GameCore::FixedPoint{0})
-                    m_pseudoYieldPreferences.edit()[static_cast<std::size_t>(index)] = 0.5f;
+            for (const GameCore::Unit::Instance & unit : m_player->GetUnits()) {
+                if (!unit.GetGreatPerson().IsGreatPerson()) continue;
+                if (unit.GetGreatPerson().GetIndividualDefinition()
+                        ->GetGreatWorkCollection().GetCount() == 0)
+                    continue;
+                for (const auto * const & greatWork :
+                     unit.GetGreatPerson().GetIndividualDefinition()->GetGreatWorkCollection()) {
+                    if (greatWork == nullptr) continue;
+                    const auto * objectType = greatWork->GetGreatWorkObjectReference();
+                    const auto * pseudoYield = objectType->GetPseudoYieldReference();
+                    const int index = static_cast<int>(pseudoYield->GetCollectionIndex());
+                    if (m_pseudoYieldPreferences.get().at(static_cast<std::size_t>(index)) ==
+                        GameCore::FixedPoint{0})
+                        m_pseudoYieldPreferences.edit()[static_cast<std::size_t>(index)] = 0.5f;
+                }
             }
-        }
 
-        for (const GameCore::City::Instance & city : m_player->GetCities()) {
-            const auto & greatWorkBuildings = city.GetBuildings().GetGreatWorkBuildings();
-            for (const GameCore::City::GreatWorkBuilding & building : greatWorkBuildings) {
-                bool hasEmptySlot = false;
-                for (const GameCore::City::GreatWorkSlot & slot : building.m_kSlots) {
-                    if (slot.m_eGreatWorkIndex == GameCore::GreatWorkListIndex::NO_GREAT_WORK_LIST_ITEM) {
-                        hasEmptySlot = true;
-                        break;
+            for (const GameCore::City::Instance & city : m_player->GetCities()) {
+                const auto & greatWorkBuildings = city.GetBuildings().GetGreatWorkBuildings();
+                for (const GameCore::City::GreatWorkBuilding & building : greatWorkBuildings) {
+                    bool hasEmptySlot = false;
+                    for (const GameCore::City::GreatWorkSlot & slot : building.m_kSlots) {
+                        if (slot.m_eGreatWorkIndex == GameCore::GreatWorkListIndex::NO_GREAT_WORK_LIST_ITEM) {
+                            hasEmptySlot = true;
+                            break;
+                        }
+                    }
+                    if (!hasEmptySlot) continue;
+                    for (const GameCore::City::GreatWorkSlot & slot : building.m_kSlots) {
+                        if (slot.m_eGreatWorkIndex == GameCore::GreatWorkListIndex::NO_GREAT_WORK_LIST_ITEM)
+                            continue;
+                        const GameCore::GreatWorkTypes greatWork = GameCore::Game::Culture::Get().GetGreatWorks().at(
+                            static_cast<unsigned int>(slot.m_eGreatWorkIndex)).m_eType;
+                        const auto * definition = Definitions::GetGreatWorkDefinitions().At(
+                            static_cast<unsigned int>(greatWork));
+                        const auto index = static_cast<std::size_t>(
+                            definition->GetGreatWorkObjectReference()->GetCollectionIndex());
+                        if (m_pseudoYieldPreferences.get().at(index) == GameCore::FixedPoint{0})
+                            m_pseudoYieldPreferences.edit()[index] -= GameCore::FixedPoint{0.5f};
                     }
                 }
-                if (!hasEmptySlot) continue;
-                for (const GameCore::City::GreatWorkSlot & slot : building.m_kSlots) {
-                    if (slot.m_eGreatWorkIndex == GameCore::GreatWorkListIndex::NO_GREAT_WORK_LIST_ITEM)
-                        continue;
-                    const GameCore::GreatWorkTypes greatWork = GameCore::Game::Culture::Get().GetGreatWorks().at(
-                        static_cast<unsigned int>(slot.m_eGreatWorkIndex)).m_eType;
-                    const auto * definition = Definitions::GetGreatWorkDefinitions().At(
-                        static_cast<unsigned int>(greatWork));
-                    const auto index = static_cast<std::size_t>(
-                        definition->GetGreatWorkObjectReference()->GetCollectionIndex());
-                    if (m_pseudoYieldPreferences.get().at(index) == GameCore::FixedPoint{0})
-                        m_pseudoYieldPreferences.edit()[index] -= GameCore::FixedPoint{0.5f};
-                }
             }
         }
-    }
 
-    if (HasAnalyzedCivicTree()) {
-        if (m_player->GetResearchAI().HasAnalyzedTechTree()) {
-            m_doneOffTurn = true;
-            globalAi.SubmitJob(m_threadedPolicyAnalyzer, "Policy Tree Analysis");
+        if (HasAnalyzedCivicTree()) {
+            if (m_player->GetResearchAI().HasAnalyzedTechTree()) {
+                m_doneOffTurn = true;
+                globalAi.SubmitJob(m_threadedPolicyAnalyzer, "Policy Tree Analysis");
+            }
+        } else {
+            globalAi.SubmitJob(m_threadedCivicAnalyzer, "Civic Tree Analysis");
+            globalAi.SubmitJob(m_greatWorkManager.edit(), "Great Work Collection Analysis");
+            globalAi.SubmitJob(m_threadedRockbandAnalyzer, "Rock band Analysis");
+            m_threadedResolutionAnalyzer.Execute(0);
         }
-    } else {
-        globalAi.SubmitJob(m_threadedCivicAnalyzer, "Civic Tree Analysis");
-        globalAi.SubmitJob(m_greatWorkManager.edit(), "Great Work Collection Analysis");
-        globalAi.SubmitJob(m_threadedRockbandAnalyzer, "Rock band Analysis");
-        m_threadedResolutionAnalyzer.Execute(0);
+        globalAi.RunJobs();
+        return shouldContinue();
     }
-    globalAi.RunJobs();
-    return shouldContinue();
+    return OffTurnProcessingStatus::NOT_PROCESSED;
 }
 
 // Linux XP2 RVA 0x20300c0

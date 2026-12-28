@@ -313,11 +313,10 @@ void Instance::Get(GameCore::Map::Reflection::Constants1 * pkData) const {
 // Linux XP2 RVA 0x27c3880
 void Instance::Update(const GameCore::Cache::City::EventStream::Entry & kEventEntry) {
     if (kEventEntry.m_kCommon.m_eCommand != City::EventStream::Command::CREATE) return;
-    const auto& values = kEventEntry.m_kCommon.m_kValues;
-    if (auto* plot = EditPlot(values.m_kConstants.m_kLocation)) {
+    if (auto* plot = EditPlot(kEventEntry.m_kCommon.m_kValues.m_kConstants.m_kLocation)) {
         auto& attributes = plot->EditCityAttributes();
-        attributes.SetPlayer(values.m_kVariants.m_eOwner);
-        attributes.SetOwningCity(values.m_kConstants.m_id);
+        attributes.SetPlayer(kEventEntry.m_kCommon.m_kValues.m_kVariants.m_eOwner);
+        attributes.SetOwningCity(kEventEntry.m_kCommon.m_kValues.m_kConstants.m_id);
     }
 }
 

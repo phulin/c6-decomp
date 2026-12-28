@@ -100,7 +100,7 @@ void VictoryStrategy::DoTurnActivate() {
     bool hasExclusiveVictoryStrategy = false;
     unsigned exclusiveStrategy = 0;
     bool startedExclusive = false;
-    for (unsigned i = 0; i < strategies.GetCount(); ++i) {
+    for (unsigned i = 0, n_end = strategies.GetCount(); i < n_end; ++i) {
         if (!strategies.At(i)->GetVictoryReference() || !m_meetsExclusiveCondition[i] ||
             (!m_pursuingStrategies[i] && !m_mustChangeState[i])) continue;
         exclusiveStrategy = i;
@@ -112,7 +112,7 @@ void VictoryStrategy::DoTurnActivate() {
             if (!strategies.At(j)->GetVictoryReference() || j == exclusiveStrategy) continue;
             const bool pursuing = m_pursuingStrategies[j];
             bool& mustChange = m_mustChangeState[j];
-            if (pursuing) startedExclusive = true;
+            if (pursuing == true) startedExclusive = true;
             mustChange = pursuing;
         }
     }
@@ -213,10 +213,10 @@ void VictoryStrategy::Execute(const uint32 nThreadID) {
                 strategy->GetConditionCollection()) {
             if (cond && supportFcns.MeetsCondition(cond->GetConditionFunctionHash(), *m_player,
                     cond->GetThresholdValue(), cond->GetStringValue())) {
-                if (cond->IsExclusive()) {
-                    m_meetsExclusiveCondition[i] = true;
-                } else {
+                if (!cond->IsExclusive()) {
                     ++numConditionsMet;
+                } else {
+                    m_meetsExclusiveCondition[i] = true;
                 }
                 if (cond->IsDisqualifier()) {
                     m_forbiddenStrategies[i] = true;
@@ -337,7 +337,7 @@ void VictoryStrategy::StartStrategy(const GameCore::Definition::Strategy & strat
         }
     }
 
-    if (signalStart) {
+    if (signalStart == true) {
         m_nextTurnChangeAllowed[strategy.GetCollectionIndex()] = static_cast<int>(
             unsigned(Context::Globals::GetGame()->GetCurrentGameTurn()) + MIN_TIME_IN_STRATEGY);
         Context::Globals::GetGame()->GetSignals().OnAiStrategyChange.Dispatch(
@@ -444,7 +444,7 @@ void VictoryStrategy::EndStrategy(const GameCore::Definition::Strategy & strateg
         }
     }
 
-    if (signalEnd)
+    if (signalEnd == true)
         Context::Globals::GetGame()->GetSignals().OnAiStrategyChange.Dispatch(
             *m_player, strategy.GetCollectionIndex(), false);
 }

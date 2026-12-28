@@ -148,12 +148,11 @@ void Globals::SetEngineUtility(GameCore::Interfaces::IEngineUtility1 * pkInterfa
               pkInterface->QueryInterface(GameCore::Interfaces::IEngineUtility1::GetInterfaceId()))
         : nullptr;
     if (ms_pkEngineUtility) {
-        auto* scriptSystem = ms_pkEngineUtility->GetScriptSystem();
         if (ms_pkEngineUtility) {
-            ms_pkScriptSystem = scriptSystem;
+            ms_pkScriptSystem = ms_pkEngineUtility->GetScriptSystem();
             ms_pkLoggingManager = ms_pkEngineUtility->GetLoggingManager();
         } else {
-            ms_pkScriptSystem = scriptSystem;
+            ms_pkScriptSystem = ms_pkEngineUtility->GetScriptSystem();
             ms_pkLoggingManager = nullptr;
         }
     } else {

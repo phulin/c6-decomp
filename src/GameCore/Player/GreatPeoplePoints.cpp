@@ -510,12 +510,11 @@ void GreatPeoplePoints::RemoveGreatPersonEarnedBoost(GameCore::GreatPersonClassT
 // Linux XP2 RVA 0x2b137e0
 void GreatPeoplePoints::SetGreatPersonClassNoPoints(GameCore::GreatPersonClassTypes eGPClass, bool bNoPoints) {
     if (eGPClass == static_cast<GameCore::GreatPersonClassTypes>(-1)) return;
-    auto & classes = m_aGreatPersonClassNoPoints.edit();
     if (bNoPoints) {
-        classes.push_back(eGPClass);
+        m_aGreatPersonClassNoPoints.edit().push_back(eGPClass);
         return;
     }
-    for (auto it = classes.begin(); it != m_aGreatPersonClassNoPoints.edit().end(); ++it) {
+    for (auto it = m_aGreatPersonClassNoPoints.edit().begin(); it != m_aGreatPersonClassNoPoints.edit().end(); ++it) {
         if (*it == eGPClass) {
             m_aGreatPersonClassNoPoints.edit().erase(it);
             return;
@@ -583,7 +582,8 @@ void GreatPeoplePoints::Reset() {
     m_axPointsTotal.edit().clear();
     m_axBonusPointsPerTurn.edit().clear();
     m_aiBonusPointsPerTurnPercent.edit().clear();
-    m_aiPatronageDiscountPercent.edit().clear();
+    auto&& r_ = m_aiPatronageDiscountPercent.edit();
+    r_.clear();
     m_axYieldModifierPerEarnedGreatPerson.edit().clear();
 
     const auto classes = Definitions::GetGreatPersonClassDefinitions().GetCount();
@@ -592,7 +592,7 @@ void GreatPeoplePoints::Reset() {
     m_axBonusPointsPerTurn.edit().resize(classes, FixedPoint(0));
     m_aiBonusPointsPerTurnPercent.edit().resize(classes, 0);
     const auto yields = Definitions::GetYieldDefinitions().GetCount();
-    m_aiPatronageDiscountPercent.edit().resize(yields, 0);
+    r_.resize(yields, 0);
     m_axYieldModifierPerEarnedGreatPerson.edit().resize(yields, FixedPoint(0));
     m_aYieldChangePerEarnedGreatPersonClass.edit().clear();
     m_aGreatPersonBoostList.edit().clear();

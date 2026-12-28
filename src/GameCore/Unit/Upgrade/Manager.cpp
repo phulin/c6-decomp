@@ -183,9 +183,8 @@ bool Manager::CanUpgrade(const Instance* pkUnit, bool exclusionTest, Commands::R
 
 // Linux XP2 RVA 0x2c49160
 int Manager::GetUpgradeResourceCost(const Instance* pkUnit) const {
-    const GameCore::Definition::Unit* pkSourceDefinition = pkUnit->GetDefinition();
     int iCost = 0;
-    if (pkSourceDefinition) {
+    if (pkUnit->GetDefinition()) {
         const UnitTypes eUpgradeType = GetUpgradeUnitType(pkUnit);
         const GameCore::Definition::Unit* pkUpgradeDefinition =
             GameCore::Definitions::GetUnitDefinitions().At(static_cast<uint>(eUpgradeType));
@@ -197,11 +196,10 @@ int Manager::GetUpgradeResourceCost(const Instance* pkUnit) const {
 
         const uint iUpgradeResourceIndex = pkUpgradeResource->GetCollectionIndex();
         GameCore::Player::Instance& kPlayer = GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner());
-        const GameCore::Player::Units& kPlayerUnits = kPlayer.GetUnits();
 
-        if (pkSourceDefinition->GetStrategicResourceReference() &&
-            iUpgradeResourceIndex != pkSourceDefinition->GetStrategicResourceReference()->GetCollectionIndex()) {
-            iCost = kPlayerUnits.GetResourceCost(eUpgradeType, pkUnit->GetMilitaryFormation());
+        if (pkUnit->GetDefinition()->GetStrategicResourceReference() &&
+            iUpgradeResourceIndex != pkUnit->GetDefinition()->GetStrategicResourceReference()->GetCollectionIndex()) {
+            iCost = kPlayer.GetUnits().GetResourceCost(eUpgradeType, pkUnit->GetMilitaryFormation());
         } else {
             iCost = 0;
         }
@@ -221,7 +219,7 @@ int Manager::GetUpgradeResourceCost(const Instance* pkUnit) const {
 
         if (iCost <= 0) return 0;
 
-        const GameCore::FixedPoint xCostDiscount = kPlayerUnits.GetUpgradeCostModifier() *
+        const GameCore::FixedPoint xCostDiscount = kPlayer.GetUnits().GetUpgradeCostModifier() *
                                                     GameCore::FixedPoint(iCost);
         const int iFinalCost = iCost - xCostDiscount.AsInt();
         if (iFinalCost <= 1) return 1;

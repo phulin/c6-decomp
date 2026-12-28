@@ -449,14 +449,13 @@ bool Manager::TryForcedRetreat(Unit::Instance* pkAttacker, Unit::Instance* pkDef
             pkAttacker->GetLocation());
         const auto eRetreatDirection = Map::Hexspace::Direction::TurnAround(
             static_cast<int>(eAttackerDirection));
-        auto* pkRetreatPlot = pkMap->GetAdjacentPlot(pkDefender->GetLocation(), eRetreatDirection);
         PlotCoord pDestinationLoc;
-        if (pkRetreatPlot) {
+        if (pkMap->GetAdjacentPlot(pkDefender->GetLocation(), eRetreatDirection)) {
             auto* pkDefenderFormation = pkDefender->EditFormation();
             if (!pkDefenderFormation) return false;
             if (Formation::Movement::TestMoveTo(
-                    pkDefenderFormation, pkRetreatPlot, NO_OPTIONS) > 0) {
-                pDestinationLoc = pkRetreatPlot->GetLocation();
+                    pkDefenderFormation, pkMap->GetAdjacentPlot(pkDefender->GetLocation(), eRetreatDirection), NO_OPTIONS) > 0) {
+                pDestinationLoc = pkMap->GetAdjacentPlot(pkDefender->GetLocation(), eRetreatDirection)->GetLocation();
             } else {
                 const auto eRightRetreat = Map::Hexspace::Direction::TurnRight(
                     static_cast<int>(eRetreatDirection));
@@ -1381,11 +1380,9 @@ bool Manager::GenerateMeleeCombatResults(Results* pkCombatResults, bool bUseAver
     if (!pkCombatResults) return false;
     switch (pkCombatResults->GetVersusType()) {
     case CombatVersusTypes::COMBAT_UNIT_VS_UNIT:
-        GenerateMeleeUnitVsUnitCombatResults(pkCombatResults, bUseAverageDamage, bAbridgedResults);
-        return true;
+        return GenerateMeleeUnitVsUnitCombatResults(pkCombatResults, bUseAverageDamage, bAbridgedResults);
     case CombatVersusTypes::COMBAT_UNIT_VS_DISTRICT:
-        GenerateMeleeUnitVsDistrictCombatResults(pkCombatResults, bUseAverageDamage, bAbridgedResults);
-        return true;
+        return GenerateMeleeUnitVsDistrictCombatResults(pkCombatResults, bUseAverageDamage, bAbridgedResults);
     default: return false;
     }
 }
@@ -1408,11 +1405,9 @@ bool Manager::GenerateRangedCombatResults(Results* pkCombatResults, bool bUseAve
     if (!pkCombatResults) return false;
     switch (pkCombatResults->GetVersusType()) {
     case CombatVersusTypes::COMBAT_UNIT_VS_UNIT:
-        GenerateRangedUnitVsUnitCombatResults(pkCombatResults, bUseAverageDamage, bAbridgedResults);
-        return true;
+        return GenerateRangedUnitVsUnitCombatResults(pkCombatResults, bUseAverageDamage, bAbridgedResults);
     case CombatVersusTypes::COMBAT_UNIT_VS_DISTRICT:
-        GenerateRangedUnitVsDistrictCombatResults(pkCombatResults, bUseAverageDamage, bAbridgedResults);
-        return true;
+        return GenerateRangedUnitVsDistrictCombatResults(pkCombatResults, bUseAverageDamage, bAbridgedResults);
     case CombatVersusTypes::COMBAT_DISTRICT_VS_UNIT:
         GenerateRangedDistrictVsUnitCombatResults(pkCombatResults, bUseAverageDamage, bAbridgedResults);
         return true;
@@ -1441,11 +1436,9 @@ bool Manager::GenerateBombardCombatResults(Results* pkCombatResults, bool bUseAv
     if (!pkCombatResults) return false;
     switch (pkCombatResults->GetVersusType()) {
     case CombatVersusTypes::COMBAT_UNIT_VS_UNIT:
-        GenerateBombardUnitVsUnitCombatResults(pkCombatResults, bUseAverageDamage, bAbridgedResults);
-        return true;
+        return GenerateBombardUnitVsUnitCombatResults(pkCombatResults, bUseAverageDamage, bAbridgedResults);
     case CombatVersusTypes::COMBAT_UNIT_VS_DISTRICT:
-        GenerateBombardUnitVsDistrictCombatResults(pkCombatResults, bUseAverageDamage, bAbridgedResults);
-        return true;
+        return GenerateBombardUnitVsDistrictCombatResults(pkCombatResults, bUseAverageDamage, bAbridgedResults);
     default: return false;
     }
 }
@@ -1456,11 +1449,9 @@ bool Manager::GenerateAirCombatResults(Results* pkCombatResults, bool bUseAverag
     switch (pkCombatResults->GetWMDType() != WMDTypes::NO_WMD
             ? CombatVersusTypes::COMBAT_UNIT_VS_LOCATION : pkCombatResults->GetVersusType()) {
     case CombatVersusTypes::COMBAT_UNIT_VS_UNIT:
-        GenerateAirUnitVsUnitCombatResults(pkCombatResults, bUseAverageDamage, bAbridgedResults);
-        return true;
+        return GenerateAirUnitVsUnitCombatResults(pkCombatResults, bUseAverageDamage, bAbridgedResults);
     case CombatVersusTypes::COMBAT_UNIT_VS_DISTRICT:
-        GenerateAirUnitVsDistrictCombatResults(pkCombatResults, bUseAverageDamage, bAbridgedResults);
-        return true;
+        return GenerateAirUnitVsDistrictCombatResults(pkCombatResults, bUseAverageDamage, bAbridgedResults);
     case CombatVersusTypes::COMBAT_UNIT_VS_LOCATION:
         GenerateAirUnitVsLocationCombatResults(pkCombatResults, bUseAverageDamage, bAbridgedResults);
         return true;
@@ -2598,8 +2589,7 @@ bool Manager::GenerateReligiousCombatResults(Results* pkCombatResults, bool bUse
     if (!pkCombatResults) return false;
     switch (pkCombatResults->GetVersusType()) {
     case CombatVersusTypes::COMBAT_UNIT_VS_UNIT:
-        GenerateReligiousUnitVsUnitCombatResults(pkCombatResults, bUseAverageDamage, bAbridgedResults);
-        return true;
+        return GenerateReligiousUnitVsUnitCombatResults(pkCombatResults, bUseAverageDamage, bAbridgedResults);
     default: return false;
     }
 }
@@ -2739,8 +2729,7 @@ void Manager::ResolveReligiousUnitVsUnitCombat(const Results& kResults, uint uiP
 bool Manager::GenerateICBMCombatResults(Results* pkCombatResults, bool bUseAverageDamage, bool bAbridgedResults) {
     if (!pkCombatResults) return false;
     if (pkCombatResults->GetUnit(MEMBER_ATTACKER)) {
-        GenerateUnitICBMCombatResults(pkCombatResults, bUseAverageDamage, bAbridgedResults);
-        return true;
+        return GenerateUnitICBMCombatResults(pkCombatResults, bUseAverageDamage, bAbridgedResults);
     }
     if (pkCombatResults->GetDistrict(MEMBER_ATTACKER))
         return GenerateCityICBMCombatResults(pkCombatResults, bUseAverageDamage, bAbridgedResults);
@@ -4569,18 +4558,17 @@ void Manager::AddSupportMembers(Results* pkCombatResults, uint uiOptions) {
     if (type == CombatTypes::NO_COMBAT) type = GetCombatTypeFromMembers(*pkCombatResults);
     pkCombatResults->ClearSupportMembers();
     if (type != CombatTypes::COMBAT_AIR && type != CombatTypes::COMBAT_ICBM) return;
-    auto* defender = pkCombatResults->GetUnit(MEMBER_DEFENDER);
     auto* district = pkCombatResults->GetDistrict(MEMBER_DEFENDER);
     auto* attacker = pkCombatResults->GetUnit(MEMBER_ATTACKER);
-    if (defender && !district) {
+    if (pkCombatResults->GetUnit(MEMBER_DEFENDER) && !district) {
         if (!attacker) return;
         PlotCoord location = pkCombatResults->GetLocation();
         if (!location.IsValid()) location = pkCombatResults->GetLocation(MEMBER_DEFENDER);
         if (!location.IsValid()) return;
-        if (auto* interceptor = GetBestInterceptor(location, defender, PlayerTypes::NO_PLAYER,
+        if (auto* interceptor = GetBestInterceptor(location, pkCombatResults->GetUnit(MEMBER_DEFENDER), PlayerTypes::NO_PLAYER,
                                                    attacker->GetOwner(), attacker, uiOptions))
             pkCombatResults->SetUnit(MEMBER_INTERCEPTOR, interceptor);
-        if (auto* antiAir = GetBestAntiAir(location, defender, PlayerTypes::NO_PLAYER,
+        if (auto* antiAir = GetBestAntiAir(location, pkCombatResults->GetUnit(MEMBER_DEFENDER), PlayerTypes::NO_PLAYER,
                                            attacker->GetOwner(), attacker, uiOptions))
             pkCombatResults->SetUnit(MEMBER_ANTI_AIR, antiAir);
     } else {

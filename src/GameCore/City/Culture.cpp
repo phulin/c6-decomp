@@ -630,9 +630,10 @@ int Culture::GetTourismFromImprovementOnPlot(TourismSourceTypes eTourism, const 
     const auto kID = pPlot->GetCityAttributes().GetOwningCity();
     const City::Instance* city = CManager::GetCity(kID);
     if (city != nullptr) {
-        const int iModifier = city->GetCulture().GetImprovementTourismModifier();
+    auto&& r_ = city->GetCulture();
+        const int iModifier = r_.GetImprovementTourismModifier();
         if (iModifier > 0)
-            iReturnValue = iReturnValue * (100 + city->GetCulture().GetImprovementTourismModifier()) / 100;
+            iReturnValue = iReturnValue * (100 + r_.GetImprovementTourismModifier()) / 100;
     }
     return iReturnValue;
 }

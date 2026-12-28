@@ -591,7 +591,7 @@ GameCore::Map::Plot::Instance * Instance::EditPlot(int iX, int iY) {
     if (iX == PlotCoord::INVALID_COORD || iY == PlotCoord::INVALID_COORD) return nullptr;
     const int x = CoordRange(iX, GetGridWidth(), IsWrapX());
     const int y = CoordRange(iY, GetGridHeight(), IsWrapY());
-    if (IsPlot(x, y)) return &m_aPlots.edit()[GetPlotIndex(x, y)];
+    if (IsPlot(x, y) == true) return &m_aPlots.edit()[GetPlotIndex(x, y)];
     return nullptr;
 }
 
@@ -661,7 +661,7 @@ const GameCore::Map::Plot::Instance * Instance::GetPlotUnchecked(const GameCore:
 
 // Linux XP2 RVA 0x2a48250
 void Instance::ChangeLandPlotCount(int iChange) {
-    m_iLandPlots += iChange;
+    m_iLandPlots = m_iLandPlots.get() + iChange;
 }
 
 // Linux XP2 RVA 0x2a48270
@@ -671,7 +671,7 @@ void Instance::ChangeOwnedPlots(int iChange) {
 
 // Linux XP2 RVA 0x2a48290
 void Instance::ChangeNaturalWonderCount(int iChange) {
-    m_iNaturalWonderCount += iChange;
+    m_iNaturalWonderCount = m_iNaturalWonderCount.get() + iChange;
 }
 
 // Linux XP2 RVA 0x2a48ae0
@@ -679,7 +679,7 @@ GameCore::Map::Plot::Instance * Instance::EditPlot(const GameCore::PlotCoord & k
     if (kLocation.x == PlotCoord::INVALID_COORD || kLocation.y == PlotCoord::INVALID_COORD) return nullptr;
     const int x = CoordRange(kLocation.x, GetGridWidth(), IsWrapX());
     const int y = CoordRange(kLocation.y, GetGridHeight(), IsWrapY());
-    if (!IsPlot(x, y)) return nullptr;
+    if (IsPlot(x, y) == false) return nullptr;
     return &m_aPlots.edit()[GetPlotIndex(x, y)];
 }
 

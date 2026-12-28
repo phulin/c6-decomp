@@ -227,7 +227,8 @@ void Districts::SetPillaged(GameCore::District::Instance * pkDistrict, bool bPil
     const auto districtType = pkDistrict->GetType();
     pkDistrict->SetPillaged(bPillaged);
 
-    const auto* district = Definitions::GetDistrictDefinitions().Find(static_cast<uint>(districtType));
+    auto&& r_ = Definitions::GetDistrictDefinitions();
+    const auto* district = r_.Find(static_cast<uint>(districtType));
     const auto* districtXP2 = district
         ? Definitions::GetDistrict_XP2Definitions().Find(district->GetDistrictTypeHash())
         : nullptr;
@@ -245,7 +246,7 @@ void Districts::SetPillaged(GameCore::District::Instance * pkDistrict, bool bPil
 
         if (ePillagingPlayerForNotification != GameCore::PlayerTypes::NO_PLAYER) {
             auto& player = Context::Globals::GetPlayer(ePillagingPlayerForNotification);
-            const auto* notificationDistrict = Definitions::GetDistrictDefinitions().At(static_cast<uint>(districtType));
+            const auto* notificationDistrict = r_.At(static_cast<uint>(districtType));
             if (notificationDistrict) {
                 auto message = Localization::Lookup("LOC_NOTIFICATION_DISTRICT_PILLAGED_MESSAGE");
                 auto summary = Localization::Lookup("LOC_NOTIFICATION_DISTRICT_PILLAGED_SUMMARY");
@@ -623,7 +624,7 @@ bool Districts::IsContaminated(GameCore::DistrictTypes eDistrictType) const {
 // Linux XP2 RVA 0x2886040
 bool Districts::IsOccupiedByEnemy(GameCore::DistrictTypes eDistrictType) const {
     const auto index = Types::GetIndex(eDistrictType);
-    if (DistrictTypes::NO_DISTRICT == index) return false;
+    if (index == DistrictTypes::NO_DISTRICT) return false;
     const auto* pkDistrict = GetDistrict(index, false);
     if (!pkDistrict) return false;
     auto& movement = Rules::Movement::Get();

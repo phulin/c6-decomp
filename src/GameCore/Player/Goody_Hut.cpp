@@ -250,7 +250,7 @@ bool Goody_Hut::IsValid(const GameCore::Definition::GoodyHutSubTypeReference & k
             if (pkGoodyXP2Info->IsCityState()) {
                 bool bMetCityState = false;
                 for (const GameCore::PlayerTypes & player : Player::Manager::GetInstance().GetAliveMinorIDs()) {
-                    if (kPlayer.GetDiplomacy().HasMet(player)) {
+                    if (kPlayer.GetDiplomacy().HasMet(player) == true) {
                         bMetCityState = true;
                         break;
                     }

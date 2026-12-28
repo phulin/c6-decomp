@@ -158,10 +158,9 @@ void Gold::CreatePossible(
 // Linux XP2 RVA 0x2c70d50
 int Gold::GetMaxAmount() const {
     if (!Player::Manager::GetInstance().IsValid(m_eFromPlayer)) return 0;
-    const auto& player = Player::Manager::GetInstance().GetPlayer(m_eFromPlayer);
-    if (!GetDuration()) return player.GetTreasury().GetGoldBalance().AsInt();
-    return (player.GetTreasury().GetGoldYield() -
-            player.GetTreasury().GetTotalMaintenance()).AsInt();
+    if (!GetDuration()) return Player::Manager::GetInstance().GetPlayer(m_eFromPlayer).GetTreasury().GetGoldBalance().AsInt();
+    return (Player::Manager::GetInstance().GetPlayer(m_eFromPlayer).GetTreasury().GetGoldYield() -
+            Player::Manager::GetInstance().GetPlayer(m_eFromPlayer).GetTreasury().GetTotalMaintenance()).AsInt();
 }
 
 // Linux XP2 RVA 0x2c706c0

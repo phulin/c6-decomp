@@ -95,11 +95,11 @@ bool NO_BARBARIANS(GameCore::Configuration::Game::Instance& kConfig) {
 bool CITY_STATE_COUNT(GameCore::Configuration::Game::Instance& kConfig) {
     if (kConfig.IsWorldBuilderEditor()) return true;
 
-    const Data::TypedVariant* pkCityStateCount = kConfig.GetGameValues().FindVariant(
-        GameCore::Utilities::MakeHash("CITY_STATE_COUNT"));
     int iCityStateCount;
-    if (pkCityStateCount) {
-        iCityStateCount = static_cast<int>(*pkCityStateCount);
+    if (kConfig.GetGameValues().FindVariant(
+        GameCore::Utilities::MakeHash("CITY_STATE_COUNT"))) {
+        iCityStateCount = static_cast<int>(*kConfig.GetGameValues().FindVariant(
+        GameCore::Utilities::MakeHash("CITY_STATE_COUNT")));
     } else {
         iCityStateCount = 0;
         if (!kConfig.GetMapConfiguration().IsWorldBuilder()) {

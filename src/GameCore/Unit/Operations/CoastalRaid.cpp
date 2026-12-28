@@ -193,9 +193,8 @@ pillageComplete:
         }
 
         const bool advancedPillaging = pkUnit->GetCombatModifiers().GetAdvancedPillaging();
-        const auto * parameters = GameCore::Context::Globals::GetParameters();
-        const int iMovementCost = advancedPillaging ? parameters->PILLAGE_ADVANCED_MOVEMENT_COST()
-                                              : parameters->PILLAGE_MOVEMENT_COST();
+        const int iMovementCost = advancedPillaging ? GameCore::Context::Globals::GetParameters()->PILLAGE_ADVANCED_MOVEMENT_COST()
+                                              : GameCore::Context::Globals::GetParameters()->PILLAGE_MOVEMENT_COST();
         pkUnit->ChangeMovesRemaining(GameCore::FixedPoint(-iMovementCost));
         GameCore::Combat::Manager::AwardPlunder(pkUnit, kTargetLocation);
         (void)GameCore::Context::Globals::GetLocalPlayerVisibility().IsVisible(kTargetLocation);

@@ -56,9 +56,8 @@ int32 IPlayerCities::lMembers(lua_State* L) {
 // Linux XP2 RVA 0x2cd64a0
 int32 IPlayerCities::lMembersAux(lua_State* L) {
     auto* collection = GetInstance(L, 1, true);
-    const auto& list = collection->GetList();
     int index = lua_tointeger(L, 2);
-    const auto* member = index ? list.NextIndex(&index) : list.BeginIndex(&index);
+    const auto* member = index ? collection->GetList().NextIndex(&index) : collection->GetList().BeginIndex(&index);
     if (member) {
         lua_pushinteger(L, index);
         ICity::Push(L, const_cast<City::Instance*>(member));

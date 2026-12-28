@@ -245,14 +245,13 @@ int32 IDeal::lIsValid(lua_State* L) {
 
 // Linux XP2 RVA 0x2ca8a90
 int32 IDeal::lAddItemOfType(lua_State* L) {
-    auto* pkInstance = GetInstance(L, 1, true);
-    GameCore::PlayerTypes eFromPlayer = pkInstance->GetPlayer1();
-    GameCore::PlayerTypes eToPlayer = pkInstance->GetPlayer2();
+    GameCore::PlayerTypes eFromPlayer = GetInstance(L, 1, true)->GetPlayer1();
+    GameCore::PlayerTypes eToPlayer = GetInstance(L, 1, true)->GetPlayer2();
     const GameCore::Diplomacy::Deal::Item::Types eType = IDealItem::GetItemType(L, 2);
     if (lua_gettop(L) >= 3) {
         eFromPlayer = PlayerTypes(lua_tointeger(L, 3));
         if (lua_gettop(L) >= 4) eToPlayer = PlayerTypes(lua_tointeger(L, 4));
-        else eToPlayer = pkInstance->GetOtherPlayer(eFromPlayer);
+        else eToPlayer = GetInstance(L, 1, true)->GetOtherPlayer(eFromPlayer);
     }
     Diplomacy::Deal::ItemRef rItem = Diplomacy::Deal::Manager::CreateDealItem(eType);
     if (rItem) {
@@ -266,7 +265,7 @@ int32 IDeal::lAddItemOfType(lua_State* L) {
         }
         rItem->SetFromPlayer(eFromPlayer);
         rItem->SetToPlayer(eToPlayer);
-        pkInstance->AddItem(rItem.get());
+        GetInstance(L, 1, true)->AddItem(rItem.get());
         IDealItem::Push(L, rItem.release());
         return 1;
     }

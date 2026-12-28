@@ -154,11 +154,10 @@ void Instance::UpdateCache(const GameCore::Player::ComponentID & kID, bool bUpda
         EditGame().EditPlayerManager().Update(&GameCore::Game::GetInstance().GetPlayerManager(), bUpdateChildren, false);
     } else if (kID.GetType() == GameCore::Player::ComponentID::PLAYER_VISIBILITY) {
         const GameCore::PlayerTypes ePlayer = kID.GetPlayer();
-        GameCore::Cache::Map::Player::Visibility::Manager & kVisibility = EditPlayerVisibility();
         if (ePlayer == PlayerTypes::NO_PLAYER) {
-            kVisibility.Update(GameCore::Map::GetInstance().GetPlayerVisibility(), bUpdateChildren);
+            EditPlayerVisibility().Update(GameCore::Map::GetInstance().GetPlayerVisibility(), bUpdateChildren);
         } else {
-            if (kVisibility.IsValid(kID.GetPlayer())
+            if (EditPlayerVisibility().IsValid(kID.GetPlayer())
                 && GameCore::Map::GetInstance().GetPlayerVisibility().IsValid(kID.GetPlayer())) {
                 EditPlayerVisibility().EditVisibility(kID.GetPlayer()).Update(
                     &GameCore::Map::GetInstance().GetPlayerVisibility().GetVisibility(kID.GetPlayer()), bUpdateChildren);

@@ -436,11 +436,10 @@ void Manager::SendGossip(PlayerTypes player, const OccurrenceRef item) {
 
 // Linux XP2 RVA 0x29b2840
 bool Manager::FormatGossip(Localization::String& result, const OccurrenceRef item, const TurnVisibility& visibility) const {
-    const auto& configuration = Context::Globals::GetContext()->GetConfiguration();
     const auto& civilizations = Definitions::GetCivilizationDefinitions();
     if (!Player::Manager::GetInstance().IsValid(visibility.GetViewingPlayer())) return false;
     const auto* viewer = civilizations.Find(static_cast<uint>(
-        configuration.GetPlayerConfiguration(static_cast<uint>(visibility.GetViewingPlayer())).GetCivilizationTypeID()));
+        Context::Globals::GetContext()->GetConfiguration().GetPlayerConfiguration(static_cast<uint>(visibility.GetViewingPlayer())).GetCivilizationTypeID()));
     if (!viewer) return false;
     const auto& citizens = viewer->GetCitizenNameCollection();
     const auto& sources = Definitions::GetDiplomaticVisibilitySourceDefinitions();
@@ -466,7 +465,7 @@ bool Manager::FormatGossip(Localization::String& result, const OccurrenceRef ite
     if (!Player::Manager::GetInstance().IsValid(visibility.GetViewedPlayer())) return false;
     Localization::String civilization;
     const auto viewedType =
-        configuration.GetPlayerConfiguration(static_cast<uint>(visibility.GetViewedPlayer())).GetCivilizationTypeID();
+        Context::Globals::GetContext()->GetConfiguration().GetPlayerConfiguration(static_cast<uint>(visibility.GetViewedPlayer())).GetCivilizationTypeID();
     const auto* viewed = civilizations.Find(static_cast<uint>(viewedType));
     if (!viewed) return false;
     civilization = viewed->GetName();

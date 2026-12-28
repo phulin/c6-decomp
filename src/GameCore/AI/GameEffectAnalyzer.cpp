@@ -22,14 +22,13 @@ bool GameEffectAnalyzer::InitializeModifierAnalysis(
     const GameEffects::ModifierDefinitionReference& mod,
     GameCore::AI::ModifierAnalyzer& analyzer) {
     auto* game = GameCore::Context::Globals::GetGame();
-    auto* gameEffects = game->GetGameEffects();
     GameEffects::CollectionTypeId collectionTypeId{};
     GameEffects::EffectTypeId effectTypeId{};
-    if (gameEffects) {
-        const auto& modifierSystem = gameEffects->GetModifierSystem();
+    if (game->GetGameEffects()) {
+        const auto& modifierSystem = game->GetGameEffects()->GetModifierSystem();
         if (modifierSystem.GetDynamicModifierDetails(
                 mod->GetTypeId(), collectionTypeId, effectTypeId)) {
-            const auto& requirementSystem = gameEffects->GetRequirementSystem();
+            const auto& requirementSystem = game->GetGameEffects()->GetRequirementSystem();
             using EffectAnalyzers = decltype(m_effectAnalyzers);
             auto& effectAnalyzers = static_cast<EffectAnalyzers::_Mybase&>(m_effectAnalyzers);
             const auto effectFcn = effectAnalyzers.find(effectTypeId);
@@ -78,39 +77,38 @@ bool GameEffectAnalyzer::AnalyzeModifier(
     GameCore::AI::GameModifierAnalysis& analysis,
     const GameCore::AI::ModifierAnalyzer& analyzer,
     GameCore::AI::AiMapChanges& changes) {
-    if (analysis.AnalysisDepth++ <= 2) {
-        bool successfulAnalysis = false;
-        if (analyzer.EffectAnalyzer && analyzer.CollectionAnalyzer) {
-            analysis.ExpectedBonusValue = 0;
-            analysis.ExpectedTurnsToMeet = 0;
-            analyzer.CollectionAnalyzer->Reset(analysis);
+    if (analysis.AnalysisDepth++ >= 3) return false;
+    bool successfulAnalysis = false;
+    if (analyzer.EffectAnalyzer && analyzer.CollectionAnalyzer) {
+        analysis.ExpectedBonusValue = 0;
+        analysis.ExpectedTurnsToMeet = 0;
+        analyzer.CollectionAnalyzer->Reset(analysis);
 
-            using RequirementSetAnalyzers = decltype(m_requirementSetAnalyzers);
-            const auto& reqSetAnalyzers = static_cast<const RequirementSetAnalyzers::_Mybase&>(
-                GameCore::Context::Globals::GetGame()->GetGlobalAi().GetEffectAnalyzer()
-                    .m_requirementSetAnalyzers);
-            int collectionCount = 0;
-            const int MAX_SUBJECTS_FOR_EFFECT = 50;
-            while (analyzer.CollectionAnalyzer->GetNext(analysis) &&
-                   collectionCount++ <= MAX_SUBJECTS_FOR_EFFECT) {
-                const auto reqSetAnalyzer = reqSetAnalyzers.find(analyzer.SubjectRequirementHash);
-                const bool hasFoundMatch = reqSetAnalyzer != reqSetAnalyzers.end();
-                if (!hasFoundMatch || reqSetAnalyzer->second.MeetsRequirements(analysis, changes)) {
-                    analyzer.EffectAnalyzer->Analyze(analysis, analyzer.EffectAnalyzerData, changes);
-                    successfulAnalysis = true;
-                }
+        using RequirementSetAnalyzers = decltype(m_requirementSetAnalyzers);
+        const auto& reqSetAnalyzers = static_cast<const RequirementSetAnalyzers::_Mybase&>(
+            GameCore::Context::Globals::GetGame()->GetGlobalAi().GetEffectAnalyzer()
+                .m_requirementSetAnalyzers);
+        int collectionCount = 0;
+        const int MAX_SUBJECTS_FOR_EFFECT = 50;
+        while (analyzer.CollectionAnalyzer->GetNext(analysis) &&
+               collectionCount++ <= MAX_SUBJECTS_FOR_EFFECT) {
+            const auto reqSetAnalyzer = reqSetAnalyzers.find(analyzer.SubjectRequirementHash);
+            const bool hasFoundMatch = reqSetAnalyzer != reqSetAnalyzers.end();
+            if (!hasFoundMatch || reqSetAnalyzer->second.MeetsRequirements(analysis, changes)) {
+                analyzer.EffectAnalyzer->Analyze(analysis, analyzer.EffectAnalyzerData, changes);
+                successfulAnalysis = true;
             }
-
-            if (!successfulAnalysis) {
-                analyzer.EffectAnalyzer->AnalyzeDefault(analysis, analyzer.EffectAnalyzerData);
-            }
-            analyzer.CollectionAnalyzer->ClearCollection(analysis);
-            successfulAnalysis = true;
         }
-        --analysis.AnalysisDepth;
-        return successfulAnalysis;
+
+        if (!successfulAnalysis) {
+            analyzer.EffectAnalyzer->AnalyzeDefault(analysis, analyzer.EffectAnalyzerData);
+        }
+        analyzer.CollectionAnalyzer->ClearCollection(analysis);
+        successfulAnalysis = true;
     }
-    return false;
+    --analysis.AnalysisDepth;
+    return successfulAnalysis;
+
 }
 
 } // namespace GameCore::AI

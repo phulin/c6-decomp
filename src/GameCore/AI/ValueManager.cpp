@@ -1313,89 +1313,90 @@ GameCore::FixedPoint ValueManager::NetValue(
 
     const auto & climate = GameCore::Game::Climate::Manager::Get();
     const auto droughtType = climate.GetDroughtModel().GetActiveDroughtTypeAtPlot(plot->GetIndex());
-    if (droughtType != static_cast<GameCore::RandomEventTypes>(-1) &&
-        climate.GetDroughtModel().IsDroughtRelatedImprovement(droughtType, improvement))
-        return GameCore::FixedPoint{0};
+    if (droughtType == static_cast<GameCore::RandomEventTypes>(-1) &&
+        climate.GetDroughtModel().IsDroughtRelatedImprovement(droughtType, improvement)) {
+        const auto & player = GameCore::Context::Globals::GetPlayer(city.GetOwner());
+        const auto builder = GetCheapestBuilderForImprovement(improvement, player);
+        if (builder == static_cast<GameCore::UnitTypes>(-1)) return INVALID_PV;
+        const int extraBuildCharges = GameCore::Context::Globals::GetPlayer(city.GetOwner())
+            .GetUnits().GetExtraBuildCharges(builder);
+        auto resource = player.GetResources().GetVisibleResource(plot->GetResourceType());
+        GameCore::FixedPoint net{0};
 
-    const auto & player = GameCore::Context::Globals::GetPlayer(city.GetOwner());
-    const auto builder = GetCheapestBuilderForImprovement(improvement, player);
-    if (builder == static_cast<GameCore::UnitTypes>(-1)) return INVALID_PV;
-    const int extraBuildCharges = GameCore::Context::Globals::GetPlayer(city.GetOwner())
-        .GetUnits().GetExtraBuildCharges(builder);
-    auto resource = player.GetResources().GetVisibleResource(plot->GetResourceType());
-    GameCore::FixedPoint net{0};
-
-    if (plot->GetImprovementType() == improvement) {
-        if (!plot->IsImprovementPillaged()) return GameCore::FixedPoint{0};
-        GameCore::AI::AiMapChanges changes;
-        return Value(improvement, discountRate, startTurn, endTurn, plot, city, changes) +
-               GainResourceValue(player, resource, 1, discountRate, startTurn, endTurn);
-    }
-    if (plot->GetImprovementType() != static_cast<GameCore::ImprovementTypes>(-1) &&
-        !plot->IsImprovementPillaged()) {
-        GameCore::AI::AiMapChanges changes;
-        net -= Value(
-            plot->GetImprovementType(), discountRate, startTurn, endTurn, plot, city, changes) +
-            GainResourceValue(player, resource, -1, discountRate, startTurn, endTurn);
-    }
-
-    const auto & improvementDef = GameCore::Definitions::GetImprovementDefinitions().At(
-        static_cast<unsigned>(improvement));
-    GameCore::FixedPoint quantity{1};
-    bool mustRemoveFeature = true;
-    if (resource != static_cast<GameCore::ResourceTypes>(-1)) {
-        bool harvestResource = true;
-        for (const auto * const & validResource : improvementDef->GetValidResources()) {
-            if (static_cast<GameCore::ResourceTypes>(
-                    validResource->GetResourceReference()->GetCollectionIndex()) != resource)
-                continue;
-            harvestResource = false;
-            mustRemoveFeature = validResource->IsMustRemoveFeature();
+        if (plot->GetImprovementType() == improvement) {
+            if (!plot->IsImprovementPillaged()) return GameCore::FixedPoint{0};
+            GameCore::AI::AiMapChanges changes;
+            return Value(improvement, discountRate, startTurn, endTurn, plot, city, changes) +
+                   GainResourceValue(player, resource, 1, discountRate, startTurn, endTurn);
         }
-        const auto & resourceDef = GameCore::Definitions::GetResourceDefinitions().At(
-            static_cast<unsigned>(resource));
-        if (harvestResource) {
-            if (resourceDef->GetHarvests().GetCount() == 0) return GameCore::FixedPoint{0};
-            net += HarvestResourceValue(resource, discountRate, startTurn, endTurn, player);
-            resource = static_cast<GameCore::ResourceTypes>(-1);
-        } else {
-            const auto * const consumption =
-                GameCore::Definitions::GetResource_ConsumptionDefinitions().Find(
-                    resourceDef->GetResourceTypeHash());
-            const int terrainModifier = city.GetResources().GetExtraAccumulationTerrainModifier(
-                plot->GetTerrainType());
-            const GameCore::FixedPoint factor{1.0f + terrainModifier * 0.01f};
-            if (consumption && consumption->IsAccumulate()) {
-                quantity = DiscountTimedIncomeStream(
-                    factor * GameCore::FixedPoint{consumption->GetImprovedExtractionRate()},
-                    discountRate, startTurn, endTurn);
+        if (plot->GetImprovementType() != static_cast<GameCore::ImprovementTypes>(-1) &&
+            !plot->IsImprovementPillaged()) {
+            GameCore::AI::AiMapChanges changes;
+            net -= Value(
+                plot->GetImprovementType(), discountRate, startTurn, endTurn, plot, city, changes) +
+                GainResourceValue(player, resource, -1, discountRate, startTurn, endTurn);
+        }
+
+        const auto& defs_ = GameCore::Definitions::GetImprovementDefinitions();
+        const auto & improvementDef = defs_.At(
+            static_cast<unsigned>(improvement));
+        GameCore::FixedPoint quantity{1};
+        bool mustRemoveFeature = true;
+        if (resource != static_cast<GameCore::ResourceTypes>(-1)) {
+            bool harvestResource = true;
+            for (const auto * const & validResource : improvementDef->GetValidResources()) {
+                if (static_cast<GameCore::ResourceTypes>(
+                        validResource->GetResourceReference()->GetCollectionIndex()) != resource)
+                    continue;
+                harvestResource = false;
+                mustRemoveFeature = validResource->IsMustRemoveFeature();
+            }
+            if (harvestResource) {
+                if (GameCore::Definitions::GetResourceDefinitions().At(
+                static_cast<unsigned>(resource))->GetHarvests().GetCount() == 0) return GameCore::FixedPoint{0};
+                net += HarvestResourceValue(resource, discountRate, startTurn, endTurn, player);
+                resource = static_cast<GameCore::ResourceTypes>(-1);
+            } else {
+                const auto * const consumption =
+                    GameCore::Definitions::GetResource_ConsumptionDefinitions().Find(
+                        GameCore::Definitions::GetResourceDefinitions().At(
+                static_cast<unsigned>(resource))->GetResourceTypeHash());
+                const int terrainModifier = city.GetResources().GetExtraAccumulationTerrainModifier(
+                    plot->GetTerrainType());
+                const GameCore::FixedPoint factor{1.0f + terrainModifier * 0.01f};
+                if (consumption && consumption->IsAccumulate()) {
+                    quantity = DiscountTimedIncomeStream(
+                        factor * GameCore::FixedPoint{consumption->GetImprovedExtractionRate()},
+                        discountRate, startTurn, endTurn);
+                }
             }
         }
-    }
 
-    const auto feature = plot->GetFeatureType();
-    if (mustRemoveFeature && feature != static_cast<GameCore::FeatureTypes>(-1)) {
-        for (const auto * const & candidate : improvementDef->GetValidFeatures()) {
-            if (candidate && static_cast<GameCore::FeatureTypes>(candidate->GetCollectionIndex()) == feature)
-                mustRemoveFeature = false;
+        const auto feature = plot->GetFeatureType();
+        if (mustRemoveFeature && feature != static_cast<GameCore::FeatureTypes>(-1)) {
+            for (const auto * const & candidate : improvementDef->GetValidFeatures()) {
+                if (candidate && static_cast<GameCore::FeatureTypes>(candidate->GetCollectionIndex()) == feature)
+                    mustRemoveFeature = false;
+            }
+            if (mustRemoveFeature) {
+                const auto & featureDef = GameCore::Definitions::GetFeatureDefinitions().At(
+                    static_cast<unsigned>(feature));
+                if (!featureDef->IsRemovable()) return GameCore::FixedPoint{0};
+                net += HarvestFeatureValue(feature, discountRate, plot, startTurn, endTurn, player);
+            }
         }
-        if (mustRemoveFeature) {
-            const auto & featureDef = GameCore::Definitions::GetFeatureDefinitions().At(
-                static_cast<unsigned>(feature));
-            if (!featureDef->IsRemovable()) return GameCore::FixedPoint{0};
-            net += HarvestFeatureValue(feature, discountRate, plot, startTurn, endTurn, player);
-        }
-    }
 
-    GameCore::AI::AiMapChanges changes;
-    const GameCore::FixedPoint builderChargeCost{
-        player.GetUnits().GetCost(builder) / std::max(extraBuildCharges + 3, 1)};
-    net -= DiscountFixedAmount(
-        NormalizeYields(builderChargeCost, GameCore::YIELD_PRODUCTION, nullptr),
-        discountRate, startTurn);
-    net += Value(improvement, discountRate, startTurn, endTurn, plot, city, changes);
-    net += GainResourceValue(player, resource, quantity.AsInt(), discountRate, startTurn, endTurn);
-    return net;
+        GameCore::AI::AiMapChanges changes;
+        const GameCore::FixedPoint builderChargeCost{
+            player.GetUnits().GetCost(builder) / std::max(extraBuildCharges + 3, 1)};
+        net -= DiscountFixedAmount(
+            NormalizeYields(builderChargeCost, GameCore::YIELD_PRODUCTION, nullptr),
+            discountRate, startTurn);
+        net += Value(improvement, discountRate, startTurn, endTurn, plot, city, changes);
+        net += GainResourceValue(player, resource, quantity.AsInt(), discountRate, startTurn, endTurn);
+        return net;
+    }
+    return GameCore::FixedPoint{0};
 }
 
 // Linux XP2 RVA 0x21c3030
@@ -2976,12 +2977,11 @@ GameCore::FixedPoint ValueManager::Value(
         bool occupied = false;
         const auto & culture = player.GetCulture();
         auto * const game = GameCore::Context::Globals::GetGame();
-        const auto & policyMods = game->GetGlobalAi().GetPolicyModifierAnalyzers();
         for (int slot = 0; slot < culture.GetNumPolicySlots(); ++slot) {
             const auto current = culture.GetSlotPolicy(slot);
             if (current == static_cast<GameCore::PolicyTypes>(-1)) continue;
             const auto score = Value(current, discountRate, startTurn, endTurn,
-                                     player, &policyMods[static_cast<size_t>(current)]);
+                                     player, &game->GetGlobalAi().GetPolicyModifierAnalyzers()[static_cast<size_t>(current)]);
             if (!occupied || score < weakest) {
                 weakest = score;
                 occupied = true;
@@ -2993,7 +2993,7 @@ GameCore::FixedPoint ValueManager::Value(
                 if (!policy) continue;
                 const int index = static_cast<int>(policy->GetCollectionIndex());
                 best = std::max(best, Value(static_cast<GameCore::PolicyTypes>(index),
-                    discountRate, startTurn, endTurn, player, &policyMods[index]));
+                    discountRate, startTurn, endTurn, player, &game->GetGlobalAi().GetPolicyModifierAnalyzers()[index]));
             }
             value += std::max(best - weakest, GameCore::FixedPoint{0});
         }

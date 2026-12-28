@@ -268,13 +268,12 @@ TechTypes SpyStealTechBoost::_FindBestBoostToSteal(PlayerTypes eSpyingPlayer,
     if (eSpyingPlayer == static_cast<PlayerTypes>(-1) ||
             eTargetedPlayer == static_cast<PlayerTypes>(-1)) return static_cast<TechTypes>(-1);
 
-    const auto & kTechs = Definitions::GetTechnologyDefinitions();
     auto & kSpyingPlayer = Context::Globals::GetPlayer(eSpyingPlayer);
     auto & kTargetedPlayer = Context::Globals::GetPlayer(eTargetedPlayer);
     TechTypes eReturnValue = static_cast<TechTypes>(-1);
     eastl::vector<TechTypes> aCriticalBoostsToSteal;
     eastl::vector<TechTypes> aNormalBoostsToSteal;
-    for (auto it = kTechs.begin(); it != kTechs.end(); ++it) {
+    for (auto it = Definitions::GetTechnologyDefinitions().begin(); it != Definitions::GetTechnologyDefinitions().end(); ++it) {
         TechTypes eTech = static_cast<TechTypes>((*it)->GetCollectionIndex());
         if (kTargetedPlayer.GetTechs().HasTech(eTech) ||
                 kTargetedPlayer.GetTechs().HasBoostBeenTriggered(eTech)) {

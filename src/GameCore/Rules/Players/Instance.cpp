@@ -157,7 +157,7 @@ void Instance::PlayerDefeated(GameCore::Player::Instance* pkPlayer, GameCore::Pl
 
     const auto* parameters = GameCore::Context::Globals::GetParameters();
     if (!parameters->COMBAT_CITIES_OCCUPIED_FOREVER()) {
-        const GameCore::Player::List& players = GameCore::Player::Manager::GetInstance().GetAliveMajors();
+        const GameCore::Player::List& players = GameCore::Player::Manager::GetInstance().EditAliveMajors();
         auto playerIt = players.begin();
         const auto playerEnd = players.end();
         while (playerIt != playerEnd) {

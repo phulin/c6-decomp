@@ -259,7 +259,7 @@ int GameCore::Pathfinder::Instance::Step() {
     m_pBest = GetBest();
     if (m_pBest) {
         CreateChildren(m_pBest);
-        if (m_bAbort) m_pBest = nullptr;
+        if (m_bAbort == true) m_pBest = nullptr;
     }
     return m_pBest ? IsPathDest(m_pBest->m_iX, m_pBest->m_iY) : -1;
 }

@@ -118,7 +118,7 @@ static WorkingDeal* EditPlayerWorkingDeals(PlayerTypes eThisPlayer, PlayerTypes 
     WorkingDealArray* playerDeals = EditPlayerWorkingDeals(eThisPlayer);
     if (playerDeals > 0) {
         for (WorkingDeal& kPlayerDeal : *playerDeals) {
-            if (kPlayerDeal.m_eOtherPlayer == eOtherPlayer) return &kPlayerDeal;
+            if (eOtherPlayer == kPlayerDeal.m_eOtherPlayer) return &kPlayerDeal;
         }
         {
             WorkingDeal kPlayerDeal;

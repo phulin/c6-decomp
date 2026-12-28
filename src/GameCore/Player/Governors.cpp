@@ -640,9 +640,11 @@ const bool Governors::CanAssignGovernor(GameCore::GovernorTypes eGovernor, GameC
                                          GameCore::Player::Operations::ResultsType * pkResults) const {
     if (eGovernor == GameCore::GovernorTypes(-1) || !cityID.IsValid()) return false;
     const GameCore::City::Instance * pkCity = GameCore::City::CManager::GetCity(cityID);
-    if (!pkCity) return false;
-    for (auto itr = m_aPlayerGovernors.Begin(); itr != m_aPlayerGovernors.End(); ++itr)
-        if (itr->GetType() == eGovernor) return CanAssignGovernor(&*itr, pkCity, pkResults);
+    if (pkCity) {
+        for (auto itr = m_aPlayerGovernors.Begin(); itr != m_aPlayerGovernors.End(); ++itr)
+            if (itr->GetType() == eGovernor) return CanAssignGovernor(&*itr, pkCity, pkResults);
+        return false;
+    }
     return false;
 }
 
@@ -662,7 +664,8 @@ const bool Governors::CanAssignGovernor(const GameCore::Governor::Instance * pkG
             pkGovernorCannotAssignInfo->IsCannotAssign())
             bCanAssign = false;
     }
-    if (!bCanAssign || pkGovernor->GetNeutralizedTurns() >= 1) return false;
+    if (!bCanAssign) return false;
+    if (pkGovernor->GetNeutralizedTurns() >= 1) return false;
 
     const auto & kVis = m_pPlayer->GetVisibility();
     if (!kVis.IsRevealed(pkCity->GetLocation())) {

@@ -241,7 +241,7 @@ Session::Instance * Manager::FindClosedSession(SessionID id) {
 bool Manager::HasPendingSessionStatements(PlayerTypes ePlayer, DiplomacyDirection eDirection) {
     auto it = ms_kOpenSessions.begin();
     const auto end = ms_kOpenSessions.end();
-    while (it != end) {
+    while (end != it) {
         if (((*it)->GetFromPlayer() == ePlayer || (*it)->GetToPlayer() == ePlayer) &&
             (*it)->HasPendingStatement(ePlayer, eDirection)) return true;
         ++it;
@@ -683,9 +683,8 @@ bool Manager::HandleCloseSession(SessionID id, PlayerTypes eFromPlayer) {
     while (it != ms_kOpenSessions.end()) {
         if ((*it)->GetID() == id && (eFromPlayer == PlayerTypes::NO_PLAYER ||
             eFromPlayer == Player::Manager::GetInstance().GetLocalPlayer() || Player::Manager::GetInstance().IsAI(eFromPlayer))) {
-            Session::Instance * session = it->get();
-            if (session == GetActiveSession()) ms_pkActiveSession = nullptr;
-            Session::Instance * closed = session;
+            if (it->get() == GetActiveSession()) ms_pkActiveSession = nullptr;
+            Session::Instance * closed = it->get();
             it->release();
             ms_kClosedSessions.push_back(SessionPtr(closed));
             ms_kOpenSessions.erase(it);
@@ -897,8 +896,7 @@ void Manager::ValidatePending(PlayerTypes ePlayer) {
     if (!players.GetValidPlayer(ePlayer)) return;
     SessionIDList ids;
     auto it = ms_kOpenSessions.begin();
-    const auto end = ms_kOpenSessions.end();
-    while (it != end) {
+    while (it != ms_kOpenSessions.end()) {
         Session::Instance * session = it->get();
         if (GetActiveSession() != session && session->GetFromPlayer() == ePlayer) {
             session->Validate();

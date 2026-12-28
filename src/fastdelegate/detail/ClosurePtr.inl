@@ -3,6 +3,7 @@
 #include "fastdelegate/detail/ClosurePtr.hpp"
 #include "fastdelegate/detail/SimplifyMemFunc.inl"
 #include "fastdelegate/detail/HorribleCast.inl"
+#include "auto/fastdelegate/DelegateMemento.inl"
 
 namespace fastdelegate::detail {
 

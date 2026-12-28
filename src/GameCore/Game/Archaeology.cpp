@@ -181,7 +181,6 @@ void Archaeology::GenerateAntiquitySites(bool bWater, int iTargetNumber) {
         if (eShipwreck == GameCore::ResourceTypes::NO_RESOURCE) return;
     }
 
-    const GameCore::Map::Instance & kMap = Context::Globals::GetGame()->GetMap();
     const GameCore::Game::History::Manager & kHistoryManager = GameCore::Game::History::Manager::Get();
     const GameCore::Game::History::MomentList & kMoments = kHistoryManager.GetMomentList();
     m_kTempMap.clear();
@@ -196,7 +195,7 @@ void Archaeology::GenerateAntiquitySites(bool bWater, int iTargetNumber) {
             if (bWater) {
                 if (eMomentType != static_cast<GameCore::MomentTypes>(0x4f0a785e)) continue;
             } else if (eMomentType == static_cast<GameCore::MomentTypes>(0x4f0a785e) || !kMoment.GetActionPlot().IsValid()) continue;
-            const GameCore::Map::Plot::Instance * pkPlot = kMap.GetPlot(kMoment.GetActionPlot());
+            const GameCore::Map::Plot::Instance * pkPlot = Context::Globals::GetGame()->GetMap().GetPlot(kMoment.GetActionPlot());
             if (!pkPlot) continue;
 
             const int iPlotIndex = pkPlot->GetIndex();
@@ -206,9 +205,9 @@ void Archaeology::GenerateAntiquitySites(bool bWater, int iTargetNumber) {
                 m_kTempMap[iPlotIndex] = kRec;
                 continue;
             }
-            const auto* const pSourcePlot = kMap.GetPlot(iPlotIndex);
+            const auto* const pSourcePlot = Context::Globals::GetGame()->GetMap().GetPlot(iPlotIndex);
             for (int i = 0; i < 6; ++i) {
-                const GameCore::Map::Plot::Instance * neighbor = kMap.GetAdjacentPlot(
+                const GameCore::Map::Plot::Instance * neighbor = Context::Globals::GetGame()->GetMap().GetAdjacentPlot(
                     pSourcePlot->GetLocation(), static_cast<GameCore::DirectionTypes>(i));
                 if (!neighbor || HavePlot(neighbor->GetIndex())) continue;
                 if (CanHaveAntiquitySite(neighbor->GetIndex(), !bWater, bWater) &&
@@ -223,7 +222,7 @@ void Archaeology::GenerateAntiquitySites(bool bWater, int iTargetNumber) {
     }
 
     if (static_cast<int>(m_kTempMap.size()) < iTargetNumber) {
-        int numPlots = kMap.GetPlotCount();
+        int numPlots = Context::Globals::GetGame()->GetMap().GetPlotCount();
         for (int iPlotIndex = 0; iPlotIndex < numPlots; ++iPlotIndex) {
             if (CanHaveAntiquitySite(iPlotIndex, !bWater, bWater) && ClearWithinOneHex(iPlotIndex)) {
                 const GameCore::Game::TempArchaeologicalRecord kRec(
@@ -274,9 +273,8 @@ bool Archaeology::CreateCustomAntiquitySite(GameCore::Game::ArtifactType eArtifa
 // Linux XP2 RVA 0x295f7d0
 int Archaeology::GetObjectAtPlot(int iPlotIndex) const {
     const auto plot = Context::Globals::GetMap()->GetPlotXY(iPlotIndex);
-    const auto& records = m_vkArchaeologyList.get();
-    for (int i = 0; i < int(records.size()); ++i) {
-        const ArchaeologicalRecord record(records[i]);
+    for (int i = 0; i < int(m_vkArchaeologyList.get().size()); ++i) {
+        const ArchaeologicalRecord record(m_vkArchaeologyList.get()[i]);
         if (record.m_kActionPlot == plot) return i;
     }
     return -1;

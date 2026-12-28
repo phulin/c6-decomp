@@ -184,10 +184,9 @@ uint CityPlots::GetPurchasedPlots(const GameCore::Player::CityID& id, CityPlotAr
 
 // Linux XP2 RVA 0x2a421b0
 void CityPlots::SetPurchasedPlots(const GameCore::Player::CityID& id, const CityPlotArray& plots) {
-    auto* game = Context::Globals::GetGame();
-    auto* city = game->GetPlayer(id.GetOwner()).GetCities().Find(id.GetID());
+    auto* city = Context::Globals::GetGame()->GetPlayer(id.GetOwner()).GetCities().Find(id.GetID());
     if (!city) return;
-    auto& yields = game->GetGameEffects()->GetPlotYields();
+    auto& yields = Context::Globals::GetGame()->GetGameEffects()->GetPlotYields();
     for (auto it = plots.begin(); it != plots.end(); ++it) {
         auto* plot = m_pkParent->EditPlot(*it);
         if (!plot) continue;

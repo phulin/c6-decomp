@@ -250,12 +250,11 @@ void NationalParks::RemoveParks(City::Instance * pkCity) {
 
 // Linux XP2 RVA 0x2a057e0
 void NationalParks::RemovePark(int iPlot) {
-    Map::Instance * pkMap = Context::Globals::EditMap();
     bool bFound = false;
     for (ParkData & kPark : m_kParks.edit()) {
         for (int pkPlotIndex : kPark.m_aPlotIndices) {
             if (pkPlotIndex == iPlot) {
-                const Map::Plot::Instance * pPlot = pkMap->GetPlot(iPlot);
+                const Map::Plot::Instance * pPlot = Context::Globals::EditMap()->GetPlot(iPlot);
                 Reporting::Event::Send(0x83aca6da,
                     Reporting::Value(0x8c468e3c, pPlot->GetLocation()),
                     Reporting::Value(0xf06a2af2, static_cast<int>(pPlot->GetOwner())),
@@ -286,7 +285,7 @@ void NationalParks::RemovePark(int iPlot) {
 
     for (ParkData & kPark : kRemovedParks) {
         int iFirstPlot = kPark.m_aPlotIndices[0];
-        const Map::Plot::Instance * pkPlot = pkMap->GetPlot(iFirstPlot);
+        const Map::Plot::Instance * pkPlot = Context::Globals::EditMap()->GetPlot(iFirstPlot);
         PlayerTypes eOwner = pkPlot->GetOwner();
         PlotCoord kLocation = pkPlot->GetLocation();
         Reporting::Event::Send(0x6359a82c,
@@ -343,8 +342,9 @@ NationalParks::PlotArray NationalParks::GetPossibleParks(PlayerTypes ePlayer) co
     for (PotentialPark & kPossiblePark : aResults) {
         bool bOverlap = false;
         for (int & iFinalParkIndex : aReturnValue) {
-            if (pkMap->GetPlot(kPossiblePark.iPlotIndex)->GetX() == pkMap->GetPlot(iFinalParkIndex)->GetX()) {
-                int iYdiff = pkMap->GetPlot(kPossiblePark.iPlotIndex)->GetY() - pkMap->GetPlot(iFinalParkIndex)->GetY();
+    auto&& r_ = pkMap->GetPlot(iFinalParkIndex);
+            if (pkMap->GetPlot(kPossiblePark.iPlotIndex)->GetX() == r_->GetX()) {
+                int iYdiff = pkMap->GetPlot(kPossiblePark.iPlotIndex)->GetY() - r_->GetY();
                 if (iYdiff == -2 || iYdiff == 2) bOverlap = true;
             }
             if (!bOverlap && pkMap->GetPlotDistance(kPossiblePark.iPlotIndex, iFinalParkIndex) < 2)
@@ -387,21 +387,20 @@ bool NationalParks::HasPassableTile(int iBasePlotIndex) const {
 
 // Linux XP2 RVA 0x2a06230
 NationalParks::PlotArray NationalParks::GetPossibleParkTiles(PlayerTypes ePlayer) const {
-    Map::Instance * pkMap = Context::Globals::EditMap();
     PlotArray aReturnValue;
+    Map::Instance * pkMap = Context::Globals::EditMap();
     PlotArray aPossibleParks = GetPossibleParks(ePlayer);
     for (const int & iParkIndex : aPossibleParks) {
-        const Map::Plot::Instance * pkPlot = pkMap->GetPlot(iParkIndex);
-        if (!pkPlot) continue;
+        if (!pkMap->GetPlot(iParkIndex)) continue;
         const Map::Plot::Instance * nwPlot =
-            pkMap->GetAdjacentPlot(pkPlot->GetLocation(), static_cast<DirectionTypes>(5));
+            pkMap->GetAdjacentPlot(pkMap->GetPlot(iParkIndex)->GetLocation(), static_cast<DirectionTypes>(5));
         const Map::Plot::Instance * nePlot =
-            pkMap->GetAdjacentPlot(pkPlot->GetLocation(), static_cast<DirectionTypes>(0));
+            pkMap->GetAdjacentPlot(pkMap->GetPlot(iParkIndex)->GetLocation(), static_cast<DirectionTypes>(0));
         if (!nwPlot || !nePlot) continue;
         const Map::Plot::Instance * topPlot =
             pkMap->GetAdjacentPlot(nwPlot->GetLocation(), static_cast<DirectionTypes>(0));
         if (!topPlot) continue;
-        aReturnValue.push_back(pkPlot->GetIndex());
+        aReturnValue.push_back(pkMap->GetPlot(iParkIndex)->GetIndex());
         aReturnValue.push_back(nwPlot->GetIndex());
         aReturnValue.push_back(nePlot->GetIndex());
         aReturnValue.push_back(topPlot->GetIndex());
@@ -450,8 +449,7 @@ uint NationalParks::GetCount() const {
 
 // Linux XP2 RVA 0x2a067c0
 const ParkData * NationalParks::GetAtIndex(uint uiIndex) const {
-    const auto & parks = m_kParks.get();
-    return uiIndex < parks.size() ? &parks[uiIndex] : nullptr;
+    return uiIndex < m_kParks.get().size() ? &m_kParks.get()[uiIndex] : nullptr;
 }
 
 // Linux XP2 RVA 0x2a06820
@@ -582,19 +580,18 @@ bool NationalParks::RestoreVisibility(const ParkData * pkPark) {
 
 // Linux XP2 RVA 0x2a07090
 int NationalParks::GetTourismFromParkAt(int plotIndex) const {
-    Map::Instance * pkMap = Context::Globals::EditMap();
-    const Map::Plot::Instance * pkPlot = pkMap->GetPlot(plotIndex);
+    const Map::Plot::Instance * pkPlot = Context::Globals::EditMap()->GetPlot(plotIndex);
     int iReturnValue = pkPlot->GetAppeal();
 
     const Map::Plot::Instance * nwPlot =
-        pkMap->GetAdjacentPlot(pkPlot->GetLocation(), static_cast<DirectionTypes>(5));
+        Context::Globals::EditMap()->GetAdjacentPlot(pkPlot->GetLocation(), static_cast<DirectionTypes>(5));
     if (nwPlot) iReturnValue += nwPlot->GetAppeal();
     const Map::Plot::Instance * nePlot =
-        pkMap->GetAdjacentPlot(pkPlot->GetLocation(), static_cast<DirectionTypes>(0));
+        Context::Globals::EditMap()->GetAdjacentPlot(pkPlot->GetLocation(), static_cast<DirectionTypes>(0));
     if (nePlot) iReturnValue += nePlot->GetAppeal();
     if (nwPlot) {
         const Map::Plot::Instance * topPlot =
-            pkMap->GetAdjacentPlot(nwPlot->GetLocation(), static_cast<DirectionTypes>(0));
+            Context::Globals::EditMap()->GetAdjacentPlot(nwPlot->GetLocation(), static_cast<DirectionTypes>(0));
         if (topPlot) iReturnValue += topPlot->GetAppeal();
     }
 

@@ -579,8 +579,7 @@ void Manager::Clear(GameCore::Unit::Instance* pkUnit) {
 
 // Linux XP2 RVA 0x2da2790
 void Manager::Activate(GameCore::Unit::Instance* pkUnit) {
-    const auto& queue = pkUnit->m_kOperations.get();
-    if (queue.GetSize() == 0 || pkUnit->IsBusy()) {
+    if (pkUnit->m_kOperations.get().GetSize() == 0 || pkUnit->IsBusy()) {
         return;
     }
 
@@ -594,7 +593,7 @@ void Manager::Activate(GameCore::Unit::Instance* pkUnit) {
             } else {
                 return;
             }
-        } else { const auto* node = queue.Front();
+        } else { const auto* node = pkUnit->m_kOperations.get().Front();
             if (!CanStart(pkUnit, *node, pkUnit->GetPlot(), false, nullptr)) {
             auto* pLog = GameCore::Context::Globals::GetLogging()->GetLogFile(0x7dcfa3eau);
             if (pLog && pLog->IsEnabled()) {

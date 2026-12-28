@@ -119,14 +119,13 @@ PropertyResult SetProperty(lua_State* L, int index, PropertyMap& properties, uns
     if (lua_isnumber(L, index)) {
         key = static_cast<unsigned int>(lua_tointeger(L, index));
     } else if (lua_isstring(L, index)) {
-        const char* name = lua_tostring(L, index);
-        if (!*name) return PropertyResult::MissingKey;
-        key = properties.EditManager()->RegisterKey(name);
+        if (!*lua_tostring(L, index)) return PropertyResult::MissingKey;
+        key = properties.EditManager()->RegisterKey(lua_tostring(L, index));
     } else {
         return PropertyResult::InvalidKey;
     }
 
-    if (key + 1 < 2) return PropertyResult::InvalidKey;
+    if (key + 1 <= 1) return PropertyResult::InvalidKey;
     if (outKey) *outKey = key;
     if (lua_type(L, index + 1) <= 0)
         return properties.RemoveVariant(key) ? PropertyResult::Removed : PropertyResult::Success;
@@ -396,9 +395,8 @@ bool GetNumberOrHashArray(lua_State* L, int index, NumberOrHashArray& out) {
 bool PushObject(lua_State* L, const GameCore::Player::ComponentID& id) {
     switch (id.GetType()) {
     case GameCore::Player::ComponentID::UNIT: {
-        GameCore::Unit::Instance* unit = GameCore::Unit::CManager::EditUnit(id);
-        if (!unit) return false;
-        IUnit::Push(L, unit);
+        if (!GameCore::Unit::CManager::EditUnit(id)) return false;
+        IUnit::Push(L, GameCore::Unit::CManager::EditUnit(id));
         return true;
     }
     case GameCore::Player::ComponentID::CITY: {
@@ -417,10 +415,8 @@ bool PushObject(lua_State* L, const GameCore::Player::ComponentID& id) {
         IPlayer::PushPlayer(L, id.GetPlayer());
         return true;
     case GameCore::Player::ComponentID::MAP_PLOT: {
-        GameCore::Map::Instance& map = GameCore::Map::EditInstance();
-        GameCore::Map::Plot::Instance* plot = map.EditPlot(id.GetID());
-        if (!plot) return false;
-        IMapPlot::Push(L, plot);
+        if (!GameCore::Map::EditInstance().EditPlot(id.GetID())) return false;
+        IMapPlot::Push(L, GameCore::Map::EditInstance().EditPlot(id.GetID()));
         return true;
     }
     default:

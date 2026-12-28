@@ -51,10 +51,10 @@ void Captive::Enact(uint dealId) {
         !Player::Manager::GetInstance().IsAlive(m_eToPlayer) ||
         GetCapturedSpyIndex() == -1) return;
 
-    auto& from = Player::Manager::GetInstance().GetPlayer(m_eFromPlayer);
     auto& to = Player::Manager::GetInstance().GetPlayer(m_eToPlayer);
-    const auto* spy = from.GetEspionage().GetCapturedSpy(m_eToPlayer, GetCapturedSpyIndex());
+    auto& from = Player::Manager::GetInstance().GetPlayer(m_eFromPlayer);
     auto* capital = to.GetCities().GetCapitalCity();
+    const auto* spy = from.GetEspionage().GetCapturedSpy(m_eToPlayer, GetCapturedSpyIndex());
     if (spy && capital) {
         Player::OffMapSpy returning;
         returning.m_eUnitTypeHash = spy->m_eUnitTypeHash;
@@ -63,8 +63,9 @@ void Captive::Enact(uint dealId) {
         returning.m_iNameIndex = spy->m_iNameIndex;
         returning.m_kReturnLocation = capital->GetLocation();
         returning.m_aiController = static_cast<uint>(-1);
-        to.EditEspionage().AddReturningSpy(&returning);
-        to.EditEspionage().RemoveOffMapSpy(&returning);
+    auto&& r_ = to.EditEspionage();
+        r_.AddReturningSpy(&returning);
+        r_.RemoveOffMapSpy(&returning);
         from.EditEspionage().RemoveCapturedSpy(m_eToPlayer, spy->m_iNameIndex);
         SetCapturedSpyIndex(-1);
     }

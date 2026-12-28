@@ -487,10 +487,9 @@ bool Builder::CanUnitAddFeature(FeatureTypes eFeature, const Map::Plot::Instance
 
 // Linux XP2 RVA 0x2d169c0
 void Builder::SetNEOfRiver(Map::Plot::Instance * pkPlot, bool bNewValue, FlowDirectionTypes eRiverDir) {
-    auto& data = pkPlot->m_kConstants;
-    if (pkPlot->IsNEOfRiver() == bNewValue && static_cast<int>(eRiverDir) == data.m_eRiverSWFlowDirection) return;
+    if (pkPlot->IsNEOfRiver() == bNewValue && static_cast<int>(eRiverDir) == pkPlot->m_kConstants.m_eRiverSWFlowDirection) return;
     if (pkPlot->IsNEOfRiver() != bNewValue) {
-        data.m_bNEOfRiver = bNewValue;
+        pkPlot->m_kConstants.m_bNEOfRiver = bNewValue;
         pkPlot->UpdateRiverCrossing();
         auto* map = Context::Globals::EditMap();
         for (int i = 0; i < 6; ++i)
@@ -499,7 +498,7 @@ void Builder::SetNEOfRiver(Map::Plot::Instance * pkPlot, bool bNewValue, FlowDir
         if (pkPlot->GetArea()) pkPlot->GetArea()->ChangeRiverEdgeCount(pkPlot->IsNEOfRiver() ? 1 : -1);
         SendRiverChangedEvent(pkPlot, DirectionTypes::DIRECTION_SOUTHWEST, bNewValue);
     }
-    data.m_eRiverSWFlowDirection = static_cast<char>(eRiverDir);
+    pkPlot->m_kConstants.m_eRiverSWFlowDirection = static_cast<char>(eRiverDir);
 }
 
 // Linux XP2 RVA 0x2d16d50
@@ -516,10 +515,9 @@ void Builder::SetNEOfCliff(Map::Plot::Instance * pkPlot, bool bNewValue) {
 
 // Linux XP2 RVA 0x2d16b50
 void Builder::SetWOfRiver(Map::Plot::Instance * pkPlot, bool bNewValue, FlowDirectionTypes eRiverDir) {
-    auto& data = pkPlot->m_kConstants;
-    if (pkPlot->IsWOfRiver() == bNewValue && static_cast<int>(eRiverDir) == data.m_eRiverEFlowDirection) return;
+    if (pkPlot->IsWOfRiver() == bNewValue && static_cast<int>(eRiverDir) == pkPlot->m_kConstants.m_eRiverEFlowDirection) return;
     if (pkPlot->IsWOfRiver() != bNewValue) {
-        data.m_bWOfRiver = bNewValue;
+        pkPlot->m_kConstants.m_bWOfRiver = bNewValue;
         pkPlot->UpdateRiverCrossing();
         auto* map = Context::Globals::EditMap();
         for (int i = 0; i < 6; ++i)
@@ -528,7 +526,7 @@ void Builder::SetWOfRiver(Map::Plot::Instance * pkPlot, bool bNewValue, FlowDire
         if (pkPlot->GetArea()) pkPlot->GetArea()->ChangeRiverEdgeCount(pkPlot->IsWOfRiver() ? 1 : -1);
         SendRiverChangedEvent(pkPlot, DirectionTypes::DIRECTION_EAST, bNewValue);
     }
-    data.m_eRiverEFlowDirection = static_cast<char>(eRiverDir);
+    pkPlot->m_kConstants.m_eRiverEFlowDirection = static_cast<char>(eRiverDir);
 }
 
 // Linux XP2 RVA 0x2d16e80
@@ -545,10 +543,9 @@ void Builder::SetWOfCliff(Map::Plot::Instance * pkPlot, bool bNewValue) {
 
 // Linux XP2 RVA 0x2d16c50
 void Builder::SetNWOfRiver(Map::Plot::Instance * pkPlot, bool bNewValue, FlowDirectionTypes eRiverDir) {
-    auto& data = pkPlot->m_kConstants;
-    if (pkPlot->IsNWOfRiver() == bNewValue && static_cast<int>(eRiverDir) == data.m_eRiverSEFlowDirection) return;
+    if (pkPlot->IsNWOfRiver() == bNewValue && static_cast<int>(eRiverDir) == pkPlot->m_kConstants.m_eRiverSEFlowDirection) return;
     if (pkPlot->IsNWOfRiver() != bNewValue) {
-        data.m_bNWOfRiver = bNewValue;
+        pkPlot->m_kConstants.m_bNWOfRiver = bNewValue;
         pkPlot->UpdateRiverCrossing();
         auto* map = Context::Globals::EditMap();
         for (int i = 0; i < 6; ++i)
@@ -557,7 +554,7 @@ void Builder::SetNWOfRiver(Map::Plot::Instance * pkPlot, bool bNewValue, FlowDir
         if (pkPlot->GetArea()) pkPlot->GetArea()->ChangeRiverEdgeCount(pkPlot->IsNWOfRiver() ? 1 : -1);
         SendRiverChangedEvent(pkPlot, DirectionTypes::DIRECTION_SOUTHEAST, bNewValue);
     }
-    data.m_eRiverSEFlowDirection = static_cast<char>(eRiverDir);
+    pkPlot->m_kConstants.m_eRiverSEFlowDirection = static_cast<char>(eRiverDir);
 }
 
 // Linux XP2 RVA 0x2d16f20

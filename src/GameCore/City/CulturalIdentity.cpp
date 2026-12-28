@@ -641,7 +641,7 @@ GameCore::FixedPoint CulturalIdentity::CalculateIdentityPerTurn(GameCore::Player
         !Context::Globals::GetPlayer(eIdentityPlayer).IsAlive()) return FixedPoint(0);
 
     FixedPoint xIdentityPerTurn(0);
-    if (eIdentityPlayer == GetCity().GetOwner()) {
+    if (GetCity().GetOwner() == eIdentityPlayer) {
         xIdentityPerTurn += GetIdentityPerTurnFromOwnership(
             GetCity().GetOwner(), GetCity().GetLocation());
         xIdentityPerTurn += GetIdentityPerTurnFromMartialLaw();

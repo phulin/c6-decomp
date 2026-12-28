@@ -254,9 +254,8 @@ void Manager::RetaliateForCityAt(const GameCore::PlotCoord& location,
 // Linux XP2 RVA 0x294e8f0
 const GameCore::FreeCities::Instance* Manager::GetFreeCityAt(const GameCore::PlotCoord& location) const {
     if (!location.IsValid()) return nullptr;
-    const auto& freeCities = m_freeCities.get();
     const GameCore::FreeCities::Instance* freeCity = nullptr;
-    for (auto it = freeCities.begin(); it != freeCities.end(); ++it) {
+    for (auto it = m_freeCities.get().begin(); it != m_freeCities.get().end(); ++it) {
         if (it->m_living && it->m_cityLocation == location) {
             freeCity = it;
             break;

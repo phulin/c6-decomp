@@ -151,17 +151,17 @@ void Manager::CleanupRemovedRoute(const CityRouteInfo & removedRoute, bool reloc
     const Map::Instance & kMap = Map::GetInstance();
     PlotCoord originalTraderLocation;
     originalTraderLocation.SetInvalid();
-    Unit::Instance * pTraderUnit = pOwner->GetUnits().Find(traderUnit.GetID());
-    if (pTraderUnit) {
-        originalTraderLocation = pTraderUnit->GetLocation();
-        if (relocateTrader && originalTraderLocation.IsValid() && !pTraderUnit->IsDead() &&
-            !pTraderUnit->IsDelayedDeath()) {
+    auto&& r_ = pOwner->GetUnits();
+    if (r_.Find(traderUnit.GetID())) {
+        originalTraderLocation = r_.Find(traderUnit.GetID())->GetLocation();
+        if (relocateTrader && originalTraderLocation.IsValid() && !r_.Find(traderUnit.GetID())->IsDead() &&
+            !r_.Find(traderUnit.GetID())->IsDelayedDeath()) {
             PlotCoord preferredLocation;
             preferredLocation.SetInvalid();
             City::Instance * pOriginCity = pOwner->GetCities().Find(originCity.GetID());
             if (pOriginCity && !pOriginCity->IsDelayedDeath())
                 preferredLocation = pOriginCity->GetLocation();
-            RelocateTrader(pTraderUnit, preferredLocation);
+            RelocateTrader(r_.Find(traderUnit.GetID()), preferredLocation);
         }
     }
 
@@ -1609,7 +1609,7 @@ int Manager::CountOutgoingRoutesTo(PlayerTypes originPlayer, PlayerTypes destina
     const auto& origin = Context::Globals::GetGame()->GetPlayer(originPlayer);
     const auto& destination = Context::Globals::GetGame()->GetPlayer(destinationPlayer);
     int count = 0;
-    for (auto from = origin.GetCities().Begin(); from != origin.GetCities().End(); ++from)
+    for (auto from = origin.GetCities().Begin(); origin.GetCities().End() != from; ++from)
         for (auto to = destination.GetCities().Begin(); to != destination.GetCities().End(); ++to)
             if (HasOutgoingRoute(from->GetComponentID(), to->GetComponentID())) ++count;
     return count;
@@ -1635,7 +1635,7 @@ int Manager::CountOutgoingRoutes(PlayerTypes originPlayer) const {
 
 // Linux XP2 RVA 0x2c0bb80
 int Manager::CountOutgoingMajorTradingPartners(PlayerTypes originPlayer) const {
-    if (PlayerTypes::NO_PLAYER == originPlayer) return 0;
+    if (originPlayer == PlayerTypes::NO_PLAYER) return 0;
     int count = 0;
     for (auto other : Player::Manager::GetInstance().GetAliveMajorIDs())
         if (other != originPlayer && CountOutgoingRoutesTo(originPlayer, other) > 0) ++count;

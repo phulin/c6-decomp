@@ -300,9 +300,8 @@ const char* Resources::ItemDescription(char* pszBuffer, size_t uiBufferSize) con
     if (pszBuffer > 0) {
         *pszBuffer = '\0';
         const auto resource = GetResource();
-        const auto* definition = Definitions::GetResourceDefinitions().Find(static_cast<uint>(resource));
-        if (definition) {
-            Platform::strcpy_s(pszBuffer, uiBufferSize, definition->GetResourceType());
+        if (Definitions::GetResourceDefinitions().Find(static_cast<uint>(resource))) {
+            Platform::strcpy_s(pszBuffer, uiBufferSize, Definitions::GetResourceDefinitions().Find(static_cast<uint>(resource))->GetResourceType());
         } else if (resource == ResourceTypes::NO_RESOURCE) {
             Platform::strcpy_s(pszBuffer, uiBufferSize, "No Resource");
         } else {

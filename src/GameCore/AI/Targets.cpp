@@ -255,7 +255,7 @@ void Targets::CityDestroyed(GameCore::City::Instance * city) {
 void Targets::UnitCaptured(GameCore::AI::AiEvent aiEvent, GameCore::AI::GameModifierAnalysis * trigger) {
     if (!trigger) return;
     if (aiEvent != AI_EVENT_UNIT_CAPTURED) return;
-    if (trigger->UnitList.size() == 0) return;
+    if (trigger->UnitList.size() <= 0) return;
 
     unsigned int capturedUnitId = trigger->UnitList.at(0);
     GameCore::Unit::Instance * const capturedUnit = m_player->GetUnits().Find(capturedUnitId);
@@ -307,9 +307,8 @@ void Targets::PrioritizeUnitsNearMyCities() {
                 GameCore::Unit::CManager::GetUnit(target.TargetId);
             const int plotDistance = map.GetPlotDistance(enemyUnit->GetLocation(), cityIt->Location);
             if (enemyUnit->GetRangedCombat() > 0 || enemyUnit->GetBombardCombat() > 0) {
-                if (plotDistance <= enemyUnit->GetRange()) {
-
-                }
+                if (plotDistance > enemyUnit->GetRange()) continue;
+            
             } else {
                 if (plotDistance > TURNS_TO_CITY * enemyUnit->GetMaxMoves()) continue;
                 if (plotDistance < TURNS_TO_CITY * enemyUnit->GetMaxMoves()) {
@@ -406,21 +405,20 @@ void Targets::UnitKilled(const GameCore::Combat::Results & results) {
     if (!cityKnowledge) return;
     const GameCore::PlayerTypes districtOwner = defendingDistrict->GetOwner();
     const GameCore::PlayerTypes playerId = m_player->GetID();
-    if (districtOwner != playerId) {
+    if (districtOwner == playerId) {
+        if (!defendingDistrict->GetDamage(GameCore::DefenseTypes::DISTRICT_DEFENSE_GARRISON) <
+            defendingDistrict->GetMaxDamage(GameCore::DefenseTypes::DISTRICT_DEFENSE_GARRISON)) {
+            m_knowledgeBase.edit().EditWarKnowledge(attacker).LoseCity(cityID, *cityKnowledge, true);
+        } else {
+            m_knowledgeBase.edit().EditWarKnowledge(attacker).CityAttacked(cityID, *cityKnowledge, true);
+        }
+    } else {
         GameCore::AI::WarKnowledge & warKnowledge = m_knowledgeBase.edit().EditWarKnowledge(defender);
         if (defendingDistrict->GetDamage(GameCore::DefenseTypes::DISTRICT_DEFENSE_GARRISON) >=
             defendingDistrict->GetMaxDamage(GameCore::DefenseTypes::DISTRICT_DEFENSE_GARRISON)) {
             warKnowledge.LoseCity(cityID, *cityKnowledge, false);
         } else {
             warKnowledge.CityAttacked(cityID, *cityKnowledge, false);
-        }
-    } else {
-        GameCore::AI::WarKnowledge & warKnowledge = m_knowledgeBase.edit().EditWarKnowledge(attacker);
-        if (!defendingDistrict->GetDamage(GameCore::DefenseTypes::DISTRICT_DEFENSE_GARRISON) <
-            defendingDistrict->GetMaxDamage(GameCore::DefenseTypes::DISTRICT_DEFENSE_GARRISON)) {
-            warKnowledge.LoseCity(cityID, *cityKnowledge, true);
-        } else {
-            warKnowledge.CityAttacked(cityID, *cityKnowledge, true);
         }
     }
 }

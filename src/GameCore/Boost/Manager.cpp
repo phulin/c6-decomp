@@ -1033,7 +1033,7 @@ void Manager::CheckNumBarbKills(const GameCore::Combat::Results& results,
                        results.GetDistrict(GameCore::Combat::MEMBER_DEFENDER)) {
             auto& player = Context::Globals::EditPlayer(districtDefender->GetOwner());
             player.EditStats().ChangeBarbariansKilled(1);
-            if (kBoost->GetNumItems() <= player.GetStats().GetBarbariansKilled()) TriggerBoost(kBoost, &player);
+            if (player.GetStats().GetBarbariansKilled() >= kBoost->GetNumItems()) TriggerBoost(kBoost, &player);
         }
     }
     if (defender && defender->IsDead() && defender->IsBarbarian()) {
@@ -1280,9 +1280,10 @@ void Manager::CheckUnitAndImprovement(PlayerTypes ePlayer,
                                       const GameCore::Definition::BoostReference& kBoost) {
     if (!kBoost->GetUnit1Reference() || !kBoost->GetImprovementReference() || ePlayer == PlayerTypes(-1)) return;
     auto& player = Context::Globals::GetPlayer(ePlayer);
-    const auto actualUnit = player.GetUnits().GetBuildUnit(static_cast<UnitTypes>(
+    auto&& r_ = player.GetUnits();
+    const auto actualUnit = r_.GetBuildUnit(static_cast<UnitTypes>(
         kBoost->GetUnit1Reference()->GetCollectionIndex()));
-    if (player.GetUnits().GetNumUnitsOfType(actualUnit) <= 0) return;
+    if (r_.GetNumUnitsOfType(actualUnit) <= 0) return;
     if (Context::Globals::GetMap()->GetGridWidth() <= 0) return;
     int x = 0;
     do {
@@ -1472,13 +1473,12 @@ void Manager::TriggerFromUnit(const GameCore::Unit::Instance* unit,
 void Manager::OnUnitCreated(const GameCore::Unit::Instance* unit,
                             const GameCore::Definition::BoostReference& kBoost) {
     if (!kBoost->GetUnit1Reference()) return;
-    auto& player = Context::Globals::GetPlayer(unit->GetOwner());
-    auto& units = player.GetUnits();
+    auto& units = Context::Globals::GetPlayer(unit->GetOwner()).GetUnits();
     const auto needed = static_cast<UnitTypes>(kBoost->GetUnit1Reference()->GetCollectionIndex());
     const auto actualUnit = units.GetBuildUnit(needed);
     if (!Rules::Units::Get().AreSameOrReplacement(
             static_cast<UnitTypes>(kBoost->GetUnit1Reference()->GetCollectionIndex()), unit->GetType())) return;
-    if (player.GetUnits().GetNumUnitsOfType(actualUnit) < kBoost->GetNumItems()) return;
+    if (Context::Globals::GetPlayer(unit->GetOwner()).GetUnits().GetNumUnitsOfType(actualUnit) < kBoost->GetNumItems()) return;
     TriggerBoost(kBoost, &Context::Globals::GetPlayer(unit->GetOwner()));
 }
 

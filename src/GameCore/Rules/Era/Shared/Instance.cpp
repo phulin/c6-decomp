@@ -83,13 +83,13 @@ GameCore::EraTypes Instance::GetMaxEra(GameCore::EraTypes a, GameCore::EraTypes 
 
 // Linux XP2 RVA 0x26adee0
 GameCore::EraTypes Instance::GetEraOfPrereqs(GameCore::UnitTypes unit) {
-    const auto* definition = GameCore::Definitions::GetUnitDefinitions().At(
-        static_cast<std::uint32_t>(unit));
-    if (definition == nullptr) return static_cast<GameCore::EraTypes>(-1);
+    if (GameCore::Definitions::GetUnitDefinitions().At(
+        static_cast<std::uint32_t>(unit)) == nullptr) return static_cast<GameCore::EraTypes>(-1);
 
     auto era = static_cast<GameCore::EraTypes>(-1);
     auto chronology = INT_MIN;
-    const auto* technology = definition->GetPrereqTechReference();
+    const auto* technology = GameCore::Definitions::GetUnitDefinitions().At(
+        static_cast<std::uint32_t>(unit))->GetPrereqTechReference();
     if (technology != nullptr) {
         const auto* techEra = technology->GetEraReference();
         if (techEra != nullptr && techEra->GetChronologyIndex() != INT_MIN) {
@@ -97,7 +97,8 @@ GameCore::EraTypes Instance::GetEraOfPrereqs(GameCore::UnitTypes unit) {
             era = static_cast<GameCore::EraTypes>(techEra->GetCollectionIndex());
         }
     }
-    const auto* civic = definition->GetPrereqCivicReference();
+    const auto* civic = GameCore::Definitions::GetUnitDefinitions().At(
+        static_cast<std::uint32_t>(unit))->GetPrereqCivicReference();
     if (civic != nullptr) {
         const auto* civicEra = civic->GetEraReference();
         if (civicEra != nullptr && civicEra->GetChronologyIndex() > chronology) {
@@ -110,13 +111,13 @@ GameCore::EraTypes Instance::GetEraOfPrereqs(GameCore::UnitTypes unit) {
 
 // Linux XP2 RVA 0x26adfb0
 GameCore::EraTypes Instance::GetEraOfPrereqs(GameCore::DistrictTypes district) {
-    const auto* definition = GameCore::Definitions::GetDistrictDefinitions().At(
-        static_cast<std::uint32_t>(district));
-    if (definition == nullptr) return static_cast<GameCore::EraTypes>(-1);
+    if (GameCore::Definitions::GetDistrictDefinitions().At(
+        static_cast<std::uint32_t>(district)) == nullptr) return static_cast<GameCore::EraTypes>(-1);
 
     auto era = static_cast<GameCore::EraTypes>(-1);
     auto chronology = INT_MIN;
-    const auto* technology = definition->GetPrereqTechReference();
+    const auto* technology = GameCore::Definitions::GetDistrictDefinitions().At(
+        static_cast<std::uint32_t>(district))->GetPrereqTechReference();
     if (technology != nullptr) {
         const auto* techEra = technology->GetEraReference();
         if (techEra != nullptr && techEra->GetChronologyIndex() != INT_MIN) {
@@ -124,7 +125,8 @@ GameCore::EraTypes Instance::GetEraOfPrereqs(GameCore::DistrictTypes district) {
             era = static_cast<GameCore::EraTypes>(techEra->GetCollectionIndex());
         }
     }
-    const auto* civic = definition->GetPrereqCivicReference();
+    const auto* civic = GameCore::Definitions::GetDistrictDefinitions().At(
+        static_cast<std::uint32_t>(district))->GetPrereqCivicReference();
     if (civic != nullptr) {
         const auto* civicEra = civic->GetEraReference();
         if (civicEra != nullptr && civicEra->GetChronologyIndex() > chronology) {
@@ -137,13 +139,13 @@ GameCore::EraTypes Instance::GetEraOfPrereqs(GameCore::DistrictTypes district) {
 
 // Linux XP2 RVA 0x26ae080
 GameCore::EraTypes Instance::GetEraOfPrereqs(GameCore::BuildingTypes building) {
-    const auto* definition = GameCore::Definitions::GetBuildingDefinitions().At(
-        static_cast<std::uint32_t>(building));
-    if (definition == nullptr) return static_cast<GameCore::EraTypes>(-1);
+    if (GameCore::Definitions::GetBuildingDefinitions().At(
+        static_cast<std::uint32_t>(building)) == nullptr) return static_cast<GameCore::EraTypes>(-1);
 
     auto era = static_cast<GameCore::EraTypes>(-1);
     auto chronology = INT_MIN;
-    const auto* technology = definition->GetPrereqTechReference();
+    const auto* technology = GameCore::Definitions::GetBuildingDefinitions().At(
+        static_cast<std::uint32_t>(building))->GetPrereqTechReference();
     if (technology != nullptr) {
         const auto* techEra = technology->GetEraReference();
         if (techEra != nullptr && techEra->GetChronologyIndex() != INT_MIN) {
@@ -151,7 +153,8 @@ GameCore::EraTypes Instance::GetEraOfPrereqs(GameCore::BuildingTypes building) {
             era = static_cast<GameCore::EraTypes>(techEra->GetCollectionIndex());
         }
     }
-    const auto* civic = definition->GetPrereqCivicReference();
+    const auto* civic = GameCore::Definitions::GetBuildingDefinitions().At(
+        static_cast<std::uint32_t>(building))->GetPrereqCivicReference();
     if (civic != nullptr) {
         const auto* civicEra = civic->GetEraReference();
         if (civicEra != nullptr && civicEra->GetChronologyIndex() > chronology) {

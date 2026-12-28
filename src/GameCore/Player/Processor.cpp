@@ -80,8 +80,8 @@ Processor::UnitCounts::UnitCounts() {
 
 // Linux XP2 RVA 0x2b5a7b0
 void Processor::Initialize(Game::Instance * pkGame) {
-    ms_humanFirstActivated = false;
     ms_uiActiveCount = 0;
+    ms_humanFirstActivated = false;
     ms_ePlayerProcessingAutomation = PlayerTypes::NO_PLAYER;
     for (uint i = 0; i < 64; ++i) {
         ms_abNeedsTurnActivateEvent[i] = true;
@@ -385,11 +385,10 @@ void Processor::DoAutomation(Instance & kPlayer) {
     bool hasUnitNeedingAttention = false;
     for (auto unit = units.Begin(); unit != units.End(); ++unit) {
         GameCore::Unit::Instance & kUnit = *unit;
-        const bool hasPendingOperations = kUnit.HasPendingOperations();
         GameCore::Unit::Operations::Manager::Edit().UpdateAutomation(&kUnit);
 
         if (isHuman && !GameCore::Unit::Operations::Manager::Get().IsDoingPartialMove(&kUnit) &&
-            hasPendingOperations && ms_abIsTurnComplete[static_cast<long long>(kPlayer.GetID())] &&
+            kUnit.HasPendingOperations() && ms_abIsTurnComplete[static_cast<long long>(kPlayer.GetID())] &&
             kUnit.IsReadyToMove() && !kUnit.IsDelayedDeath() && !kUnit.IsAutomated() &&
             !kUnit.CanCyclePast()) {
             kUnit.SetNeedsAttention(true);
@@ -537,10 +536,10 @@ void Processor::Write(::Serialization::OStream & stream) {
 // Linux XP2 RVA 0x2b5a8c0
 void Processor::BeginTurn() {
     Manager & players = Manager::GetInstance();
-    ms_humanFirstActivated = false;
     ms_uiActiveCount = 0;
+    ms_humanFirstActivated = false;
     ms_ePlayerProcessingAutomation = PlayerTypes::NO_PLAYER;
-    for (int i = 0; i < 64; ++i) {
+    for (uint i = 0; i < 64; ++i) {
         ms_abNeedsTurnActivateEvent[i] = true;
         ms_abNeedsFirstTurnActivate[i] = true;
         ms_abNeedsTurnActivate[i] = true;
@@ -551,9 +550,9 @@ void Processor::BeginTurn() {
         ms_AIUpdatesThisTurn[i] = 0;
         const PlayerTypes id = static_cast<PlayerTypes>(i);
         if (!players.IsValid(id)) continue;
-        Instance & player = players.GetPlayer(id);
-        player.m_eEndTurnBlockingType = GameCore::EndTurnBlockingTypes::NO_ENDTURN_BLOCKING;
-        if (player.IsAlive()) player.EditTurnManager().DoBeginTurn();
+    auto&& r_ = players.GetPlayer(id);
+        r_.m_eEndTurnBlockingType = GameCore::EndTurnBlockingTypes::NO_ENDTURN_BLOCKING;
+        if (r_.IsAlive()) r_.EditTurnManager().DoBeginTurn();
     }
 }
 
@@ -709,7 +708,7 @@ void Processor::SetEndTurnBlockingState(Instance & kPlayer, EndTurnBlockingTypes
 // Linux XP2 RVA 0x2b5be80
 void Processor::SetSimultaneousTurns(PlayerTypes ePlayer, bool bState) {
     Instance & player = GameCore::Context::Globals::GetPlayer(ePlayer);
-    if (player.m_bDynamicTurnsSimultaneousMode.get() == bState) return;
+    if (bState == player.m_bDynamicTurnsSimultaneousMode.get()) return;
     CopyAssignment(player.m_bDynamicTurnsSimultaneousMode, bState);
     if (!GameCore::Phase::Processor::HasDynamicTurnPhases()) return;
     if (bState) {
@@ -848,8 +847,8 @@ uint32 Processor::GetPhaseTimeLimitForPlayer(PlayerTypes playerID, bool scaleOff
 // Linux XP2 RVA 0x2b5c990
 uint32 Processor::CountSeqHumanTurnsUntilPlayerTurn(PlayerTypes playerID, bool onlyCountFinishedPlayers) {
     uint32 totalPlayersWaitingOn = 0;
-    uint turnOrderIdx = 0;
     uint32 finishedPlayersWaitingOn = 0;
+    uint turnOrderIdx = 0;
     for (; turnOrderIdx < 64; ++turnOrderIdx) {
         const int turnOrderPlayerID = Game::Processor::GetPlayerIDForTurnOrder(turnOrderIdx);
         Manager & players = Manager::GetInstance();

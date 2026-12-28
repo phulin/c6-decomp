@@ -308,10 +308,9 @@ void Buildings::SetPillaged(GameCore::BuildingTypes eBuilding, bool bNewValue,
     const auto* pkBuildingInfo = Definitions::GetBuildingDefinitions().At(static_cast<uint>(eBuilding));
     const auto* buildingDefXp2 = Definitions::GetBuilding_XP2Definitions().Find(
         pkBuildingInfo->GetBuildingTypeHash());
-    auto* pkMap = Context::Globals::EditMap();
-    if (pkBuildingInfo && pkMap) {
+    if (pkBuildingInfo && Context::Globals::EditMap()) {
         const int iBuildingLocationIndex = GetBuildingLocation(eBuilding);
-        auto* pkPlot = pkMap->EditPlot(iBuildingLocationIndex);
+        auto* pkPlot = Context::Globals::EditMap()->EditPlot(iBuildingLocationIndex);
         if (pkPlot) {
             m_abPillaged[static_cast<int>(eBuilding)] = bNewValue;
             if (bNewValue) {
@@ -566,13 +565,12 @@ bool Buildings::IsBuildingThemedCorrectly(GameCore::BuildingTypes eBuilding) con
             for (int i = 0; i < static_cast<int>(aWorks.size()) - 1; ++i) {
                 const auto eWorkType = gwList[static_cast<uint>(aWorks[i])].m_eType;
                 if (eWorkType == GreatWorkTypes::NO_GREATWORK) continue;
-                const char* person = greatWorks.At(static_cast<uint>(eWorkType))->GetGreatPersonIndividualType();
-                if (!person) continue;
+                if (!greatWorks.At(static_cast<uint>(eWorkType))->GetGreatPersonIndividualType()) continue;
                 for (int j = i + 1; j < static_cast<int>(aWorks.size()); ++j) {
                     const auto otherType = gwList[static_cast<uint>(aWorks[j])].m_eType;
                     if (otherType == GreatWorkTypes::NO_GREATWORK) continue;
                     const char* otherPerson = greatWorks.At(static_cast<uint>(otherType))->GetGreatPersonIndividualType();
-                    if (otherPerson && std::strcmp(person, otherPerson) == 0) return false;
+                    if (otherPerson && std::strcmp(greatWorks.At(static_cast<uint>(eWorkType))->GetGreatPersonIndividualType(), otherPerson) == 0) return false;
                 }
             }
         }
@@ -821,7 +819,7 @@ int Buildings::GetTourismFromOneWonder(GameCore::BuildingTypes eBuilding) const 
     const auto* buildingDef = Definitions::GetBuildingDefinitions().At(static_cast<uint>(eBuilding));
     int iReturnValue = Context::Globals::GetParameters()->TOURISM_BASE_FROM_WONDER();
     const bool bAdvancedTourism = Context::Globals::GetParameters()->TOURISM_ADVANCED_ERA_WONDER();
-    if (bAdvancedTourism) {
+    if (bAdvancedTourism == true) {
         int iChronologyIndex = 1;
         if (const auto* prereqCivic = buildingDef->GetPrereqCivicReference()) {
             iChronologyIndex = prereqCivic->GetEraReference()->GetChronologyIndex();

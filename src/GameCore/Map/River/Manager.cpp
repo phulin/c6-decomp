@@ -512,14 +512,13 @@ bool Manager::Read(Serialization::IStream & loadFrom, uint uiBlockSize) {
 // Linux XP2 RVA 0x2de6920
 Instance * Manager::AddRiver(int iRiverID) {
     InitializeModel();
-    auto & kModel = EditRiverModel();
     Instance * pkRiver = EditRiverByID(iRiverID);
     if (pkRiver) return pkRiver;
-    if (iRiverID >= kModel.m_NextRiverID.get()) kModel.m_NextRiverID = iRiverID + 1;
+    if (iRiverID >= EditRiverModel().m_NextRiverID.get()) EditRiverModel().m_NextRiverID = iRiverID + 1;
     pkRiver = new (Platform::GetMemBlockType(),
         "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/XP2/XP2_Map_River_Manager.cpp",
         0x4c6, 0x33, 0) Instance();
-    kModel.m_aRivers.push_back(pkRiver);
+    EditRiverModel().m_aRivers.push_back(pkRiver);
     pkRiver->m_uiDiscoveringCivHash = 0;
     pkRiver->m_eRiver = static_cast<GameCore::NamedRiverTypes>(-1);
     pkRiver->m_szCustomName = "";
@@ -885,7 +884,7 @@ bool Manager::FloodRiver(GameCore::NamedRiverTypes eRiver,
             for (const auto * kDamage : pEventDamages) {
                 int iPercentChance = kDamage->GetPercentage();
                 for (int iPlotIndex : pkRiver->m_aFloodplainIndices) {
-                    if (AvoidsRandomEvent(iPlotIndex, eEvent)) {
+                    if (AvoidsRandomEvent(iPlotIndex, eEvent) == true) {
                         if (!bAvoidRandomEventNotification) {
                             AvoidsRandomEventNotification(iPlotIndex, eEvent);
                             bAvoidRandomEventNotification = true;

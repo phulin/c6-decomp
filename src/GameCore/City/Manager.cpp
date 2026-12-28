@@ -128,15 +128,13 @@ void Manager::SetComplete(GameCore::District::Instance * pkDistrict, bool bState
     const auto * pkPlot = pkDistrict->GetPlot();
     const auto ePlayer = pkDistrict->GetOwner();
     auto * pkMap = Context::Globals::GetMap();
-    auto & kRouteBuilder = pkMap->GetRouteBuilder();
-    const auto eRoute = kRouteBuilder.GetBestRouteToBuild(pkPlot, ePlayer, static_cast<UnitTypes>(-1));
+    const auto eRoute = pkMap->GetRouteBuilder().GetBestRouteToBuild(pkPlot, ePlayer, static_cast<UnitTypes>(-1));
     if (eRoute == static_cast<RouteTypes>(-1)) return;
     if (!Context::Globals::GetMap()->GetRouteBuilder().CanHaveRoute(pkPlot, eRoute)) return;
     Context::Globals::GetPlayer(pkDistrict->GetOwner());
-    auto & kEditRouteBuilder = Context::Globals::EditMap()->GetRouteBuilder();
     auto & kEditMap = *Context::Globals::EditMap();
     auto * pkEditPlot = kEditMap.EditPlot(pkPlot->GetIndex());
-    kEditRouteBuilder.SetRouteType(pkEditPlot, eRoute, ePlayer);
+    Context::Globals::EditMap()->GetRouteBuilder().SetRouteType(pkEditPlot, eRoute, ePlayer);
 }
 
 // Linux XP2 RVA 0x28b94f0
@@ -344,7 +342,7 @@ int Manager::GetGameAverageCitySize() {
             ++itrCity;
         }
     }
-    if (iNumCities > 0) return iTotalSize / iNumCities;
+    if (iNumCities >= 1) return iTotalSize / iNumCities;
     return 0;
 }
 
@@ -815,7 +813,7 @@ void Manager::RemoveOnePerRiverDistrictFromCities(GameCore::DistrictTypes eDistr
                                                    GameCore::NamedRiverTypes eRiver,
                                                    const GameCore::Player::CityID & kDistrictCompleteCity) {
     GameCore::Map::River::Manager & kRiverManager = GameCore::Map::River::Manager::Edit();
-    for (auto * pkPlayer : Context::Globals::GetPlayerManager().GetAlive()) {
+    for (auto * pkPlayer : Context::Globals::GetPlayerManager().EditAlive()) {
         GameCore::Player::Cities & kCities = pkPlayer->EditCities();
         auto itrCity = kCities.Begin();
         while (itrCity != kCities.End()) {
@@ -869,20 +867,24 @@ FAutoArchive * Manager::CreateCity(FAutoArchiveHeader & archiveHeader, ::Seriali
     const GameCore::Player::ComponentID id(archiveHeader.GetID());
     auto & cities = Context::Globals::EditPlayer(id.GetPlayer()).EditCities();
     auto * city = cities.CreateAt(id.GetID());
-    if (!city) return nullptr;
-    city->GetAutoArchive().load(archiveData);
-    city->PostAutoArchiveCreate();
-    city->RestoreVisualState();
-    return &city->GetAutoArchive();
+    if (city) {
+        city->GetAutoArchive().load(archiveData);
+        city->PostAutoArchiveCreate();
+        city->RestoreVisualState();
+        return &city->GetAutoArchive();
+    }
+    return nullptr;
 }
 
 // Linux XP2 RVA 0x28bc500
 bool Manager::DestroyCity(FAutoArchiveHeader & destroyArchive) {
     const GameCore::Player::ComponentID id(destroyArchive.GetID());
     auto * city = CManager::EditCity(id);
-    if (!city) return false;
-    Manager::Destroy(city, true);
-    return true;
+    if (city) {
+        Manager::Destroy(city, true);
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x28bc540
@@ -902,10 +904,12 @@ FAutoArchive * Manager::CreateDistrict(FAutoArchiveHeader & archiveHeader, ::Ser
     const Player::ComponentID id(archiveHeader.GetID());
     auto& districts = Context::Globals::EditPlayer(id.GetPlayer()).EditDistricts();
     auto* district = districts.CreateAt(id.GetID());
-    if (!district) return nullptr;
-    district->GetAutoArchive().load(archiveData);
-    district->RestoreVisualState();
-    return &district->GetAutoArchive();
+    if (district) {
+        district->GetAutoArchive().load(archiveData);
+        district->RestoreVisualState();
+        return &district->GetAutoArchive();
+    }
+    return nullptr;
 }
 
 // Linux XP2 RVA 0x28bc690
@@ -913,9 +917,11 @@ bool Manager::DestroyDistrict(FAutoArchiveHeader & destroyArchive) {
     const Player::ComponentID id(destroyArchive.GetID());
     auto& districts = Context::Globals::EditPlayer(id.GetPlayer()).EditDistricts();
     auto* district = CManager::EditDistrict(id);
-    if (!district) return false;
-    districts.Destroy(district);
-    return true;
+    if (district) {
+        districts.Destroy(district);
+        return true;
+    }
+    return false;
 }
 
 } // namespace GameCore::City
@@ -924,8 +930,8 @@ namespace GameCore::City {
 
 // Linux XP2 RVA 0x28ba220
 uint Manager::GetNumOriginalAICities(bool neverHuman) {
-    const auto& config = Configuration::Game::GetInstance();
     uint count = 0;
+    const auto& config = Configuration::Game::GetInstance();
     for (const auto* player : Player::Manager::GetInstance().GetAlive()) {
         const auto& cities = player->GetCities().GetList();
         for (auto city = cities.begin(); city != cities.end(); ++city) {

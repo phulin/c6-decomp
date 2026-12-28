@@ -492,7 +492,7 @@ GameCore::UnitOperationTypes Espionage::GetMostUsedSpyMission() const {
     const ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>> & counts =
         m_spyMissionsAgainstMe.get();
     const int * biggestElement = std::max_element(counts.begin(), counts.end());
-    if (counts.end() == biggestElement) return static_cast<GameCore::UnitOperationTypes>(-1);
+    if (biggestElement == counts.end()) return static_cast<GameCore::UnitOperationTypes>(-1);
     const int bestAction = static_cast<int>(biggestElement - counts.begin());
     return GetUnitOperationType(static_cast<GameCore::AI::EspionageAct>(bestAction));
 }

@@ -490,59 +490,58 @@ static bool ResolveRandomLeaderForPlayer(unsigned int ePlayer,
                                          const LeaderInfoList& leaders) {
     bool bResult = true;
     GameCore::Configuration::Player::Instance& player = kConfig.EditPlayerConfiguration(ePlayer);
-    if (player.IsMajor()) {
-        GameCore::Interfaces::ILogFile1* log = GameCore::Context::Globals::GetLogFile();
-        if (log) log->Message("Resolving random leader for player %i", ePlayer);
+    if (!player.IsMajor()) return true;
+    GameCore::Interfaces::ILogFile1* log = GameCore::Context::Globals::GetLogFile();
+    if (log) log->Message("Resolving random leader for player %i", ePlayer);
 
-        const GameCore::LeaderRandomPoolTypes poolID = player.GetLeaderRandomPoolID();
-        if (poolID != GameCore::LeaderRandomPoolTypes::LEADER_RANDOM_POOL_DEFAULT) {
-            const bool resolved = ResolveRandomLeaderForPlayerFromCustomPool(ePlayer, kConfig, leaders, poolID);
-            if (resolved) return resolved;
-        }
-
-        const GameCore::LeaderTypes eLeader = player.GetLeaderTypeID();
-        if (eLeader != static_cast<GameCore::LeaderTypes>(-1) &&
-            eLeader != static_cast<GameCore::LeaderTypes>(0x193ce2ac)) {
-            if (log) log->Message("Player already has a leader selected, skipping!");
-            return true;
-        }
-
-        LeaderInfoList values;
-        if (!GetPossibleValuesForPlayer(player, values)) {
-            values = leaders;
-            if (log) log->Message("Player did not include player-specific set of leaders, using all available");
-        }
-        if (values.size() == 0) {
-            values = leaders;
-            if (log) log->Message("There are no available possible values, using all available.");
-        }
-
-        if (log) {
-            // Linux XP2 RVA 0x29fab90
-            auto formatLeader = [](const std::tuple<std::string, std::string>& leader) {
-                return std::get<1>(leader) + "::" + std::get<0>(leader);
-            };
-            std::stringstream str;
-            std::transform(values.begin(), values.end(), std::ostream_iterator<std::string>(str, ", "),
-                           formatLeader);
-            log->Message("Possible Values: %s", str.str().c_str());
-        }
-
-        unsigned int iIndex = 0;
-        if (!PickRandomLeader_DistinctCivilization(kConfig, values, iIndex)) {
-            if (!PickRandomLeader_DistinctLeader(kConfig, values, iIndex)) {
-                bResult = PickRandomLeader(values, iIndex);
-            }
-        }
-
-        if (log) log->Message("Player %i is now using leader %s.", ePlayer,
-                              std::get<0>(values[iIndex]).c_str());
-        player.SetLeaderTypeName(std::get<0>(values[iIndex]).c_str());
-        player.SetCivilizationTypeName(std::get<1>(values[iIndex]).c_str());
-        player.SetCivilizationDefaults();
-        return bResult;
+    const GameCore::LeaderRandomPoolTypes poolID = player.GetLeaderRandomPoolID();
+    if (poolID != GameCore::LeaderRandomPoolTypes::LEADER_RANDOM_POOL_DEFAULT) {
+        const bool resolved = ResolveRandomLeaderForPlayerFromCustomPool(ePlayer, kConfig, leaders, poolID);
+        if (resolved) return resolved;
     }
-    return true;
+
+    const GameCore::LeaderTypes eLeader = player.GetLeaderTypeID();
+    if (eLeader != static_cast<GameCore::LeaderTypes>(-1) &&
+        eLeader != static_cast<GameCore::LeaderTypes>(0x193ce2ac)) {
+        if (log) log->Message("Player already has a leader selected, skipping!");
+        return true;
+    }
+
+    LeaderInfoList values;
+    if (!GetPossibleValuesForPlayer(player, values)) {
+        values = leaders;
+        if (log) log->Message("Player did not include player-specific set of leaders, using all available");
+    }
+    if (values.size() == 0) {
+        values = leaders;
+        if (log) log->Message("There are no available possible values, using all available.");
+    }
+
+    if (log) {
+        // Linux XP2 RVA 0x29fab90
+        auto formatLeader = [](const std::tuple<std::string, std::string>& leader) {
+            return std::get<1>(leader) + "::" + std::get<0>(leader);
+        };
+        std::stringstream str;
+        std::transform(values.begin(), values.end(), std::ostream_iterator<std::string>(str, ", "),
+                       formatLeader);
+        log->Message("Possible Values: %s", str.str().c_str());
+    }
+
+    unsigned int iIndex = 0;
+    if (!PickRandomLeader_DistinctCivilization(kConfig, values, iIndex)) {
+        if (!PickRandomLeader_DistinctLeader(kConfig, values, iIndex)) {
+            bResult = PickRandomLeader(values, iIndex);
+        }
+    }
+
+    if (log) log->Message("Player %i is now using leader %s.", ePlayer,
+                          std::get<0>(values[iIndex]).c_str());
+    player.SetLeaderTypeName(std::get<0>(values[iIndex]).c_str());
+    player.SetCivilizationTypeName(std::get<1>(values[iIndex]).c_str());
+    player.SetCivilizationDefaults();
+    return bResult;
+
 }
 
 // Linux XP2 RVA 0x29f8e70
@@ -735,7 +734,7 @@ void Initializer::InitializeAISystems(GameCore::Game::Instance* pkInstance) {
     pkInstance->GetGlobalAi().InitializeAiSystems();
 
     GameCore::Player::Manager& kPlayerManager = GameCore::Player::Manager::GetInstance();
-    for (GameCore::Player::Instance* pkPlayer : kPlayerManager.GetAlive())
+    for (GameCore::Player::Instance* pkPlayer : kPlayerManager.EditAlive())
         pkPlayer->GetAiControlManager().InitializePostLoad();
 
     GameCore::Game::DiplomaticRelations& gameDiplomacy = GameCore::Game::DiplomaticRelations::Edit();
@@ -771,12 +770,11 @@ bool Initializer::InitializePlayersFromStartPositions(GameCore::Game::Instance* 
     if (!GameCore::WorldBuilder::Manager::GetInstance().IsActive()) {
         GameCore::UnitTypes eSettlerType = static_cast<GameCore::UnitTypes>(
             GameCore::Utilities::MakeHash("UNIT_SETTLER"));
-        const GameCore::Map::Instance& kMap = GameCore::Map::GetInstance();
-        const GameCore::Map::StartPositioner& kStartPositioner = kMap.GetStartPositioner();
+        const GameCore::Map::StartPositioner& kStartPositioner = GameCore::Map::GetInstance().GetStartPositioner();
         const bool bPredefinedStartPositions = kStartPositioner.GetStartPositions().size() != 0;
         bool bMissingStartingPosition = false;
         for (GameCore::Player::Instance* pkPlayer :
-             GameCore::Context::Globals::GetPlayerManager().GetAlive()) {
+             GameCore::Context::Globals::GetPlayerManager().EditAlive()) {
             if (pkPlayer->IsBarbarian()) continue;
 
             GameCore::PlotCoord kStartPlot = pkPlayer->GetStartingValues().GetLocation();
@@ -842,8 +840,8 @@ bool Initializer::InitializePlayersFromStartPositions(GameCore::Game::Instance* 
                         }
                     }
 
-                    if (kMap.IsPlot(static_cast<unsigned int>(iStartPos))) {
-                        pkPlayer->EditStartingValues().SetLocation(*pkPlayer, kMap.GetPlotXY(iStartPos));
+                    if (GameCore::Map::GetInstance().IsPlot(static_cast<unsigned int>(iStartPos))) {
+                        pkPlayer->EditStartingValues().SetLocation(*pkPlayer, GameCore::Map::GetInstance().GetPlotXY(iStartPos));
                     } else {
                         bMissingStartingPosition = true;
                         GameCore::Interfaces::ILogFile1* log = GameCore::Context::Globals::GetLogFile();
@@ -871,7 +869,7 @@ bool Initializer::InitializePlayersFromStartPositions(GameCore::Game::Instance* 
         }
         if (bSuccess) {
             for (GameCore::Player::Instance* pkPlayer :
-                 GameCore::Context::Globals::GetPlayerManager().GetAlive()) {
+                 GameCore::Context::Globals::GetPlayerManager().EditAlive()) {
                 if (!pkPlayer->IsBarbarian() && !pkPlayer->IsFreeCities()) {
                     GameCore::Player::Initializer::InitializeStartingState(pkPlayer, kConfig);
                     continue;
@@ -1330,12 +1328,13 @@ bool Initializer::InitializeNewGame(GameCore::Game::Instance* pkInstance,
                                     GameCore::Configuration::Game::Instance& kConfig,
                                     GameCore::Interfaces::IErrorResults1* pkResults) {
     GameCore::Game::ms_bIsGenerating = true;
-    if (GameCore::WorldBuilder::Manager::GetInstance().IsActive())
+    auto&& r_ = GameCore::WorldBuilder::Manager::GetInstance();
+    if (r_.IsActive())
         kConfig.EditMapConfiguration().SetWorldBuilder(true);
 
     InitializeGameInstance(pkInstance, kConfig);
     InitializePlayers(pkInstance, kConfig);
-    if (!GameCore::WorldBuilder::Manager::GetInstance().IsActive()) {
+    if (!r_.IsActive()) {
         InitializeAISystems(pkInstance);
         InitializePlayerHistoricalAgendas();
         InitializePlayerRandomAgendas(kConfig);
@@ -1355,7 +1354,7 @@ bool Initializer::InitializeNewGame(GameCore::Game::Instance* pkInstance,
         Path::GetFileExtension(scriptPath.c_str(), extension.GetBufferWriter(), extension.GetBufferSize());
         if (extension.CompareNoCase(L".lua") == 0) {
             GameCore::Map::Generator generator(scriptPath.c_str());
-            if (GameCore::WorldBuilder::Manager::GetInstance().IsActive())
+            if (r_.IsActive())
                 mapParameters.m_bWrapX =
                     GameCore::Configuration::Map::GetInstance().GetMapWorldWrap();
             generator.GetMapInitData(mapParameters, mapConfig.GetMapSize());
@@ -1379,7 +1378,7 @@ bool Initializer::InitializeNewGame(GameCore::Game::Instance* pkInstance,
         } else if (extension.CompareNoCase(L".Civ6Map") == 0) {
             if (OpenWorldBuilderMap(kConfig)) {
                 GameCore::WorldBuilder::Manager& worldBuilder =
-                    GameCore::WorldBuilder::Manager::GetInstance();
+                    r_;
                 worldBuilder.ResolvePlayerRemapping(kConfig);
                 worldBuilder.ReadRequiredConfigurationFromSerializationDatabase(kConfig);
                 worldBuilder.ReadGameStateFromSerializationDatabase();
@@ -1421,9 +1420,9 @@ bool Initializer::InitializeNewGame(GameCore::Game::Instance* pkInstance,
 
     if (result) {
         GameCore::Scripting::Manager::GetInstance().LoadGameplayScripts();
-        if (!GameCore::WorldBuilder::Manager::GetInstance().IsActive())
+        if (!r_.IsActive())
             InitializeVictoryConditions(pkInstance);
-        if (!GameCore::WorldBuilder::Manager::GetInstance().IsActive()) {
+        if (!r_.IsActive()) {
             GameCore::Lua::Utility::SendLuaEvent(GameCore::Context::Globals::GetScriptSystem(),
                                                   GameCore::Interfaces::IScriptSystem1::EventTarget::GAMECORE,
                                                   "NewGameInitialized", nullptr);

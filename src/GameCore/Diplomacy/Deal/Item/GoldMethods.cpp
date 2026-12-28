@@ -33,6 +33,6 @@ Instance& Gold::operator=(const Instance& rhs) {
 }
 
 // Linux XP2 RVA 0x2c70c70
-bool Gold::IsEquivalent(const Instance& kItem) const { return Instance::IsEquivalent(kItem) && m_iAmount == static_cast<const Gold&>(kItem).m_iAmount; }
+bool Gold::IsEquivalent(const Instance& kItem) const { { if (Instance::IsEquivalent(kItem)) return m_iAmount == static_cast<const Gold&>(kItem).m_iAmount; return false; } }
 
 } // namespace GameCore::Diplomacy::Deal::Item

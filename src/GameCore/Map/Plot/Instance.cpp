@@ -146,9 +146,8 @@ void Instance::SetOwner(GameCore::PlayerTypes owner, GameCore::Player::Component
                 static_cast<GameCore::HiddenVisibilityTypes>(-1), true, false, -1, 1,
                 GameCore::Player::ComponentID());
             for (int iI = 0; iI < 6; ++iI) {
-                const auto* pkAdjacentPlot = pkMap->GetAdjacentPlot(GetLocation(), static_cast<DirectionTypes>(iI));
-                if (pkAdjacentPlot)
-                    kPlayerVisibility.ChangeVisibilityCount(newOwner, pkAdjacentPlot->GetIndex(), 1,
+                if (pkMap->GetAdjacentPlot(GetLocation(), static_cast<DirectionTypes>(iI)))
+                    kPlayerVisibility.ChangeVisibilityCount(newOwner, pkMap->GetAdjacentPlot(GetLocation(), static_cast<DirectionTypes>(iI))->GetIndex(), 1,
                         static_cast<GameCore::HiddenVisibilityTypes>(-1), true, false, -1, 1,
                         GameCore::Player::ComponentID());
             }
@@ -844,11 +843,12 @@ bool Instance::SharesAdjacentArea(const GameCore::Map::Plot::Instance* pPlot) co
     for (int iI = 0; iI < 6; ++iI) {
         const auto* pAdjacentPlot = Context::Globals::GetMap()->GetAdjacentPlot(
             m_kConstants.m_iX, m_kConstants.m_iY, static_cast<DirectionTypes>(iI));
-        if (!pAdjacentPlot) continue;
-        const int iCurrArea = pAdjacentPlot->GetArea()->GetID();
-        if (iLastArea != iCurrArea) {
-            if (pPlot->IsAdjacentToArea(iCurrArea)) return true;
-            iLastArea = iCurrArea;
+        if (pAdjacentPlot) {
+            const int iCurrArea = pAdjacentPlot->GetArea()->GetID();
+            if (iLastArea != iCurrArea) {
+                if (pPlot->IsAdjacentToArea(iCurrArea)) return true;
+                iLastArea = iCurrArea;
+            }
         }
     }
     return false;
@@ -883,9 +883,9 @@ bool Instance::IsAdjacentToLand() const {
 bool Instance::IsAdjacentToShallowWater() const {
     const auto* pkMap = Context::Globals::GetMap();
     for (int iI = 0; iI <= 5; ++iI) {
-        const auto* pAdjacentPlot = pkMap->GetAdjacentPlot(
-            m_kConstants.m_iX, m_kConstants.m_iY, static_cast<DirectionTypes>(iI));
-        if (pAdjacentPlot && pAdjacentPlot->IsShallowWater()) return true;
+        if (pkMap->GetAdjacentPlot(
+            m_kConstants.m_iX, m_kConstants.m_iY, static_cast<DirectionTypes>(iI)) && pkMap->GetAdjacentPlot(
+            m_kConstants.m_iX, m_kConstants.m_iY, static_cast<DirectionTypes>(iI))->IsShallowWater()) return true;
     }
     return false;
 }
@@ -1103,9 +1103,9 @@ int Instance::GetCountImprovementsAdjacent(GameCore::ImprovementTypes eImproveme
     int iReturnValue = 0;
     const auto* pkMap = Context::Globals::GetMap();
     for (int iI = 0; iI < 6; ++iI) {
-        const auto* pAdjacentPlot = pkMap->GetAdjacentPlot(
-            m_kConstants.m_iX, m_kConstants.m_iY, static_cast<DirectionTypes>(iI));
-        if (pAdjacentPlot && pAdjacentPlot->GetImprovementType() == eImprovement) ++iReturnValue;
+        if (pkMap->GetAdjacentPlot(
+            m_kConstants.m_iX, m_kConstants.m_iY, static_cast<DirectionTypes>(iI)) && pkMap->GetAdjacentPlot(
+            m_kConstants.m_iX, m_kConstants.m_iY, static_cast<DirectionTypes>(iI))->GetImprovementType() == eImprovement) ++iReturnValue;
     }
     return iReturnValue;
 }

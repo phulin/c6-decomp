@@ -156,14 +156,13 @@ void Edge::AddNewPathFromCacheResult(const Pathfinder::ResultNodeArray & kRevers
 // Linux XP2 RVA 0x2bf9210
 int Edge::AdvancePathToNextPlot() {
     if (!IsValid() || !m_bHasActiveRoute.get()) return -1;
-    const auto& path = m_vMostRecentPath.get();
-    if (path.empty() || m_iPathTraversalIndex.get() < 0) return -1;
-    if (static_cast<unsigned>(m_iPathTraversalIndex.get()) == path.size() - 1)
+    if (m_vMostRecentPath.get().empty() || m_iPathTraversalIndex.get() < 0) return -1;
+    if (static_cast<unsigned>(m_iPathTraversalIndex.get()) == m_vMostRecentPath.get().size() - 1)
         m_bPathTraversalGoingForward = false;
     if (!m_iPathTraversalIndex.get()) m_bPathTraversalGoingForward = true;
     const int pathDelta = m_bPathTraversalGoingForward.get() ? 1 : -1;
     m_iPathTraversalIndex += pathDelta;
-    return path.at(m_iPathTraversalIndex.get());
+    return m_vMostRecentPath.get().at(m_iPathTraversalIndex.get());
 }
 
 // Linux XP2 RVA 0x2bf8150

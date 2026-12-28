@@ -220,7 +220,7 @@ bool Manager::DestroyUnit(Instance* unit, bool delayDeletion) {
     Rules::Combat::Get().CheckForSiegeNear(unit->GetLocation(), unit->GetOwner());
     if (!unit->IsDelayedDeath() || !delayDeletion) {
         auto& units = Context::Globals::EditPlayer(unit->GetOwner()).EditUnits();
-        if (delayDeletion) units.DelayedDestroy(unit);
+        if (delayDeletion == true) units.DelayedDestroy(unit);
         else units.Destroy(unit);
     }
     return true;

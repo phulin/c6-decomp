@@ -54,8 +54,7 @@ bool ConvertBarbarians::CanStart(const Unit::Instance * pkUnit, const Operation 
     if (pkUnit->GetReligion().GetSpreadCharges() <= 0) return false;
     if (!pkUnit->GetReligion().IsConvertsBarbarians()) return false;
     const bool canMove = pkUnit->CanMove();
-    if (!canMove) return canMove;
-    if (bIsExclusionTest) return canMove;
+    if (!canMove || bIsExclusionTest) return canMove;
 
     for (int direction = 0; direction < 6; ++direction) {
         const auto * plot = map->GetAdjacentPlot(pkUnit->GetLocation(),
@@ -73,14 +72,15 @@ bool ConvertBarbarians::CanStart(const Unit::Instance * pkUnit, const Operation 
         }
     }
 
-    const auto & units = Context::Globals::GetMap()->GetUnits().GetUnits(
-        pkUnit->GetLocation(), 0u);
-    auto unit = units.begin();
-    if (unit != units.end()) {
+    auto unit = Context::Globals::GetMap()->GetUnits().GetUnits(
+        pkUnit->GetLocation(), 0u).begin();
+    if (unit != Context::Globals::GetMap()->GetUnits().GetUnits(
+        pkUnit->GetLocation(), 0u).end()) {
         do {
             if (Context::Globals::GetPlayer(unit->GetOwner()).IsBarbarian()) return true;
             ++unit;
-        } while (unit != units.end());
+        } while (unit != Context::Globals::GetMap()->GetUnits().GetUnits(
+        pkUnit->GetLocation(), 0u).end());
     }
     return false;
 }
@@ -139,12 +139,12 @@ void ConvertBarbarians::Start(Unit::Instance * pkUnit, const Node &,
     }
 
     pkUnit->EditReligion().ChangeSpreadCharges(-1);
-    if (pkUnit->GetReligion().GetSpreadCharges() > 0) {
-        pkUnit->FinishMoves();
-    } else {
+    if (pkUnit->GetReligion().GetSpreadCharges() <= 0) {
         Reporting::Event::Send(0xc1300ee7u,
             pkUnit->GetComponentID(), 0);
         player.EditUnits().DelayedDestroy(pkUnit);
+    } else {
+        pkUnit->FinishMoves();
     }
     kCallerData.bAction = true;
 }

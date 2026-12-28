@@ -502,9 +502,8 @@ bool Instance::CanHaveWonder(const GameCore::Map::Plot::Instance* pkPlot,
 bool Instance::CanHaveCanal(const GameCore::Map::Plot::Instance* pkPlot,
                             const GameCore::Map::Plot::Instance* pkAssumedWater,
                             bool bIgnoreDistrictCheck) {
-    const auto& kMap = GameCore::Map::GetInstance();
-    const auto& kImprovementBuilder = kMap.GetImprovementBuilder();
-    const auto& kTerrainBuilder = kMap.GetTerrainBuilder();
+    const auto& kImprovementBuilder = GameCore::Map::GetInstance().GetImprovementBuilder();
+    const auto& kTerrainBuilder = GameCore::Map::GetInstance().GetTerrainBuilder();
     GameCore::DistrictTypes eCanalDistrict = GetCanalDistrict();
     const GameCore::Definition::DistrictReference pkDistrictDefinition =
         GameCore::Definitions::GetDistrictDefinitions().At(
@@ -519,7 +518,7 @@ bool Instance::CanHaveCanal(const GameCore::Map::Plot::Instance* pkPlot,
         return false;
 
     for (int iI = 0; iI < 6; ++iI) {
-        const auto* pkAdjacentPlot = kMap.GetAdjacentPlot(pkPlot->GetLocation(),
+        const auto* pkAdjacentPlot = GameCore::Map::GetInstance().GetAdjacentPlot(pkPlot->GetLocation(),
             static_cast<GameCore::DirectionTypes>(iI));
         if (pkAdjacentPlot && pkAdjacentPlot->GetDistrictType() != static_cast<GameCore::DistrictTypes>(-1) &&
             pkAdjacentPlot->GetDistrictType() == eCanalDistrict)
@@ -547,7 +546,7 @@ bool Instance::CanHaveCanal(const GameCore::Map::Plot::Instance* pkPlot,
         bool bLastTileWater = false;
         int iLandSeaFlips = 0;
         for (int iI = 0; iI < 6; ++iI) {
-            const auto* pkAdjacentPlot = kMap.GetAdjacentPlot(pkPlot->GetLocation(),
+            const auto* pkAdjacentPlot = GameCore::Map::GetInstance().GetAdjacentPlot(pkPlot->GetLocation(),
                 static_cast<GameCore::DirectionTypes>(iI));
             if (pkAdjacentPlot) {
                 GameCore::DistrictTypes eDistrictInPlot = pkAdjacentPlot->GetDistrictType();

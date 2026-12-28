@@ -261,7 +261,7 @@ namespace GameCore::City {
 // Linux XP2 RVA 0x288a2b0
 void Growth::DoCityGrowth() {
     GameCore::FixedPoint xTurnRate = GetFoodSurplus();
-    if (xTurnRate > GameCore::FixedPoint(0)) {
+    if (GameCore::FixedPoint(0) < xTurnRate) {
         xTurnRate *= GetOverallGrowthModifier();
     }
     AddGrowth(xTurnRate);
@@ -323,7 +323,7 @@ GameCore::FixedPoint Growth::GetOverallGrowthModifier() const {
     GameCore::FixedPoint xGrowth(1);
     xGrowth += GetHappinessGrowthModifier() / GameCore::FixedPoint(100);
     xGrowth += GetOtherGrowthModifier();
-    if (xGrowth < GameCore::FixedPoint(0)) {
+    if (GameCore::FixedPoint(0) > xGrowth) {
         xGrowth = 0;
     } else {
         xGrowth *= GetHousingGrowthModifier();
