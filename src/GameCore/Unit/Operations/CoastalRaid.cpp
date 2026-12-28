@@ -336,7 +336,7 @@ bool CoastalRaid::CanRaidPlot(const GameCore::Unit::Instance * pkUnit,
 SharedParameters::InstanceRef CoastalRaid::MakeParameters() const {
     return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
         "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_CoastalRaid.cpp",
-        446, 51, 0) ClassParameters());
+        445, 51, 0) ClassParameters());
 }
 
 // Linux XP2 RVA 0x2d9ae70

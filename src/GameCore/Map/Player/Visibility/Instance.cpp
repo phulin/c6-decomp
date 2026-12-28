@@ -291,7 +291,7 @@ void Instance::Layer::Initialize(uint uiPlotCount, uint uiGridWidth) {
     if (!m_pCount && uiPlotCount) {
         m_pCount = new (Platform::GetMemBlockType(),
             "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.cpp",
-            193, 51, 0) EntryType[uiPlotCount];
+            206, 51, 0) EntryType[uiPlotCount];
         Platform::memset(m_pCount, 0, uiPlotCount * sizeof(EntryType));
     }
 }

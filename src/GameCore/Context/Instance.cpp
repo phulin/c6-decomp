@@ -168,14 +168,14 @@ const GameCore::Tag::Repository * Instance::GetTags() const {
 GameCore::Tutorial::Instance * Instance::CreateTutorial() {
     return new (Platform::GetMemBlockType(),
         "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Context_Instance.cpp",
-        0x271, 51, 0) Tutorial::Instance(this);
+        630, 51, 0) Tutorial::Instance(this);
 }
 
 // Linux XP2 RVA 0x290d610
 GameCore::Scripting::Manager * Instance::CreateScriptingManager() {
     return new (Platform::GetMemBlockType(),
         "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Context_Instance.cpp",
-        0x277, 51, 0) GameCore::Scripting::Manager;
+        636, 51, 0) GameCore::Scripting::Manager;
 }
 
 // Linux XP2 RVA 0x290d680
@@ -570,7 +570,7 @@ GameCore::Game::Instance* Instance::CreateGame() {
 GameCore::Cache::Context::Instance * Instance::CreateCacheContext() {
     return new (Platform::GetMemBlockType(),
         "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Context_Instance.cpp",
-        0x283, 51, 0) GameCore::Cache::Context::Instance;
+        648, 51, 0) GameCore::Cache::Context::Instance;
 }
 
 } // namespace GameCore::Context

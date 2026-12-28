@@ -99,7 +99,7 @@ void Manager::RegisterComponent(const char* pszComponentID, GameCore::Game::Crea
 Manager* Manager::CreateComponent() {
     return new (Platform::GetMemBlockType(),
         "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/FreeCities_Manager.cpp",
-        0x49, 0x33, 0) Manager();
+        70, 0x33, 0) Manager();
 }
 
 // Linux XP2 RVA 0x294de80

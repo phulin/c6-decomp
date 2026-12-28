@@ -130,7 +130,7 @@ uint Manager::ms_uiComponentID = 0;
 Manager * Manager::CreateComponent() {
     return new (Platform::GetMemBlockType(),
         "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Game_Climate.cpp",
-        1575, 51, 0) Manager();
+        1571, 51, 0) Manager();
 }
 
 // Linux XP2 RVA 0x296afb0

@@ -280,7 +280,7 @@ void Pillage::SetAsRequestImprovementType(SharedParameters::InstanceRef pkOperat
 SharedParameters::InstanceRef Pillage::MakeParameters() const {
     return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
         "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_Pillage.cpp",
-        415, 51, 0) ClassParameters());
+        419, 51, 0) ClassParameters());
 }
 
 // Linux XP2 RVA 0x2da5c70

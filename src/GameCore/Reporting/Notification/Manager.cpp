@@ -259,7 +259,7 @@ PlayerNotifications& Manager::EditPlayerNotifications(PlayerTypes ePlayer) {
 PlayerNotifications* Manager::CreatePlayerNotification() {
     return new (Platform::GetMemBlockType(),
         "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Notifications/Notification_Manager.cpp",
-        115, 51, 0) PlayerNotifications();
+        114, 51, 0) PlayerNotifications();
 }
 
 // Linux XP2 RVA 0x2d2f4a0
