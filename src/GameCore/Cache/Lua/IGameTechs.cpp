@@ -31,13 +31,9 @@ namespace GameCore::Cache::Lua {
 int32 IGameTechs::lGetActiveTechNodes(lua_State * L) {
     auto create = ::Lua::Table::Create(L, 0, 0);
     auto& activeTechNodes = GetInstance(L, 1, true)->GetActiveTechNodes();
-    auto* begin2 = activeTechNodes.begin();
-    auto* end2 = activeTechNodes.end();
-    GameCore::GameTechs::Reflection::TechNode1 * it2 = const_cast<GameCore::GameTechs::Reflection::TechNode1 *>(begin2);
     int i2 = 1;
-    while (end2 != it2) {
-        create[i2] = ExposeTechNode(L, *it2);
-        ++it2;
+    for (auto& value : activeTechNodes) {
+        create[i2] = ExposeTechNode(L, value);
         ++i2;
     }
     create.Push();

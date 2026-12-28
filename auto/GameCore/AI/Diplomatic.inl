@@ -242,11 +242,9 @@ inline void Diplomatic::AdjustTrustValue(GameCore::PlayerTypes opponent, GameCor
 namespace GameCore::AI {
 inline GameCore::AI::DiplomaticPreference Diplomatic::GetActionDesirability(GameCore::AI::DiplomaticActions action) const {
     if (action == static_cast<DiplomaticActions>(-1)) return DiplomaticPreference::NEUTRAL;
-    if (m_actionPreference.get().at(static_cast<int>(action)) > 0)
-        return DiplomaticPreference::FAVORED;
-    if (m_actionPreference.get().at(static_cast<int>(action)) < 0)
-        return DiplomaticPreference::DISFAVORED;
-    return DiplomaticPreference::NEUTRAL;
+    const int value = m_actionPreference.get().at(static_cast<int>(action));
+    return value > 0 ? DiplomaticPreference::FAVORED :
+           value < 0 ? DiplomaticPreference::DISFAVORED : DiplomaticPreference::NEUTRAL;
 }
 }
 namespace GameCore::AI {

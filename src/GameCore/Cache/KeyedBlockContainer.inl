@@ -19,22 +19,26 @@ KeyedBlockContainer<T, N>::~KeyedBlockContainer() = default;
 // Linux XP2 template KeyedBlockContainer.Alloc
 template<class T, int N>
 uint KeyedBlockContainer<T, N>::Alloc() {
+    KeyType key = INVALID_KEY;
     T* slot = m_kAllocator.Alloc();
-    if (!slot) return INVALID_KEY;
-    m_kXRef[m_kNextKey] = slot;
-    const auto key = m_kNextKey++;
-    UpdateMaxAllocated();
+    if (slot) {
+        m_kXRef[m_kNextKey] = slot;
+        key = m_kNextKey++;
+        UpdateMaxAllocated();
+    }
     return key;
 }
 
 // Linux XP2 template KeyedBlockContainer.AllocMove
 template<class T, int N>
 uint KeyedBlockContainer<T, N>::Alloc(T&& x) {
+    KeyType key = INVALID_KEY;
     T* slot = m_kAllocator.Alloc(std::move(x));
-    if (!slot) return INVALID_KEY;
-    m_kXRef[m_kNextKey] = slot;
-    const auto key = m_kNextKey++;
-    UpdateMaxAllocated();
+    if (slot) {
+        m_kXRef[m_kNextKey] = slot;
+        key = m_kNextKey++;
+        UpdateMaxAllocated();
+    }
     return key;
 }
 

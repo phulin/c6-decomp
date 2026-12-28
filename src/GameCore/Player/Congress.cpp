@@ -304,9 +304,9 @@ GameAttribute Congress::GetDiplomaticFavorPerTurn(bool includeSteps) const {
 
 // Linux XP2 RVA 0x2a667f0
 void Congress::ChangeDiplomaticFavor(int change, FavorChangeReason reason) {
-    m_iPlayerFavor = static_cast<int>(static_cast<uint>(m_iPlayerFavor.get()) + change);
+    m_iPlayerFavor += change;
     m_iPlayerFavor = std::max(m_iPlayerFavor.get(), 0);
-    if (change > 0) m_iLifetimeFavor = static_cast<int>(static_cast<uint>(m_iLifetimeFavor.get()) + change);
+    if (change > 0) m_iLifetimeFavor += change;
     Reporting::Event::Send(0x68e7d3da, static_cast<int>(m_pPlayer->GetID()),
                            change, static_cast<int>(reason));
 }

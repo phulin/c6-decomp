@@ -11,8 +11,7 @@ inline int Culture::GetTurnsLeft() const {
 namespace GameCore::Cache::Player {
 inline bool Culture::HasCivic(GameCore::CivicTypes civic) const {
     const int index = static_cast<int>(civic);
-    return static_cast<unsigned>(index) < m_kValues.m_abHasCivic.size() &&
-           m_kValues.m_abHasCivic[index];
+    return static_cast<unsigned>(index) < m_kValues.m_abHasCivic.size() ? m_kValues.m_abHasCivic[index] : false;
 }
 }
 namespace GameCore::Cache::Player {
@@ -28,22 +27,19 @@ inline int Culture::GetExtraTradeRouteTourismModifier() const {
 namespace GameCore::Cache::Player {
 inline bool Culture::CanTriggerBoost(GameCore::CivicTypes civic) const {
     const int index = static_cast<int>(civic);
-    return static_cast<unsigned>(index) < m_kValues.m_abBoostTriggered.size() &&
-           m_kValues.m_abCanTriggerBoost[index];
+    return static_cast<unsigned>(index) < m_kValues.m_abBoostTriggered.size() ? m_kValues.m_abCanTriggerBoost[index] : false;
 }
 }
 namespace GameCore::Cache::Player {
 inline bool Culture::HasBoostBeenTriggered(GameCore::TechTypes civic) const {
     const int index = static_cast<int>(civic);
-    return static_cast<unsigned>(index) < m_kValues.m_abBoostTriggered.size() &&
-           m_kValues.m_abBoostTriggered[index];
+    return static_cast<unsigned>(index) < m_kValues.m_abBoostTriggered.size() ? m_kValues.m_abBoostTriggered[index] : false;
 }
 }
 namespace GameCore::Cache::Player {
 inline bool Culture::IsCivicRevealed(GameCore::CivicTypes civic) const {
     const int index = static_cast<int>(civic);
-    return static_cast<unsigned>(index) < m_kValues.m_abCivicRevealed.size() &&
-           m_kValues.m_abCivicRevealed[index];
+    return static_cast<unsigned>(index) < m_kValues.m_abCivicRevealed.size() ? m_kValues.m_abCivicRevealed[index] : false;
 }
 }
 namespace GameCore::Cache::Player {

@@ -73,6 +73,7 @@
 #include "Localization/Functions.hpp"
 #include "GameCore/Definition/AiScoutUse.hpp"
 #include "au/GameCore/District/Instance.cpp.h"
+#include "FAutoVariableArithmetic.inl"
 
 namespace GameCore { extern int NUM_YIELD_TYPES; }
 
@@ -841,7 +842,7 @@ GameCore::FixedPoint Instance::GetAttackStrength(bool bIgnoreDamage) const {
 
 // Linux XP2 RVA 0x29201f0
 void Instance::ChangeRemainingAttackCount(int iDelta) {
-    m_iRemainingAttacks = static_cast<int>(unsigned(m_iRemainingAttacks.get()) + iDelta);
+    m_iRemainingAttacks += iDelta;
     if (m_iRemainingAttacks.get() < 0) m_iRemainingAttacks = 0;
 }
 

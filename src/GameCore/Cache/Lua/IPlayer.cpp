@@ -202,17 +202,13 @@ int32 IPlayer::lGetAgendaTypes(lua_State * L) {
     ::Types::Vector<GameCore::AgendaTypes, ::Types::LinearAlloc::Default<1u, 0u> > vector(GetPlayerInstance(L)->GetAgendas());
     lua_createtable(L, vector.size(), 0);
     GameCore::Cache::Player::Manager::GetInstance();
-    auto* begin2 = vector.begin();
-    auto* end2 = vector.end();
-    GameCore::AgendaTypes * it2 = begin2;
     int i2 = 1;
-    while (end2 != it2) {
-        if (*it2 != static_cast<GameCore::AgendaTypes>(-1)) {
-            lua_pushinteger(L, static_cast<int>(*it2));
+    for (auto& value : vector) {
+        if (value != static_cast<GameCore::AgendaTypes>(-1)) {
+            lua_pushinteger(L, static_cast<int>(value));
             lua_rawseti(L, -2, i2);
         }
-        ++it2;
-        i2 = (*it2 != static_cast<GameCore::AgendaTypes>(-1) ? i2 + 1 : i2);
+        i2 = (value != static_cast<GameCore::AgendaTypes>(-1) ? i2 + 1 : i2);
     }
     return 1;
 }

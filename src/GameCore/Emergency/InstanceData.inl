@@ -32,6 +32,6 @@ inline uint Instance::GetNumGoals() const {
 }
 
 // Linux XP2 RVA 0x272ecf0
-inline bool Instance::GetStatus(uint uIndex) const { return uIndex < m_Success.size() && m_Success[uIndex]; }
+inline bool Instance::GetStatus(uint uIndex) const { return uIndex < m_Success.size() ? m_Success[uIndex] : false; }
 
 } // namespace GameCore::Emergency

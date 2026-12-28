@@ -625,14 +625,14 @@ const GameCore::Map::Plot::Instance * Instance::GetPlotUnchecked(const GameCore:
 
 // Linux XP2 RVA 0x2a48250
 void Instance::ChangeLandPlotCount(int iChange) {
-    m_iLandPlots = m_iLandPlots.get() + iChange;
+    m_iLandPlots += iChange;
 }
 
 
 
 // Linux XP2 RVA 0x2a48290
 void Instance::ChangeNaturalWonderCount(int iChange) {
-    m_iNaturalWonderCount = m_iNaturalWonderCount.get() + iChange;
+    m_iNaturalWonderCount += iChange;
 }
 
 // Linux XP2 RVA 0x2a48ae0

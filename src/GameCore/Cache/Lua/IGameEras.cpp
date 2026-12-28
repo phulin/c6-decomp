@@ -133,14 +133,10 @@ int32 IGameEras::lGetPlayerActiveCommemorations(lua_State * L) {
     const auto size2 = vector.size();
     lua_createtable(L, size2, 0);
     if (size2 > 0) {
-        auto* begin2 = vector.begin();
-        auto* end2 = vector.end();
-        GameCore::CommemorationTypes * it2 = begin2;
         int i2 = 1;
-        while (end2 != it2) {
-            lua_pushinteger(L, static_cast<int>(*it2));
+        for (auto& value : vector) {
+            lua_pushinteger(L, static_cast<int>(value));
             lua_rawseti(L, -2, i2);
-            ++it2;
             ++i2;
         }
         return 1;
@@ -157,14 +153,10 @@ int32 IGameEras::lGetPlayerCommemorateChoices(lua_State * L) {
     const auto size2 = vector.size();
     lua_createtable(L, size2, 0);
     if (size2 > 0) {
-        auto* begin2 = vector.begin();
-        auto* end2 = vector.end();
-        GameCore::CommemorationTypes * it2 = begin2;
         int i2 = 1;
-        while (end2 != it2) {
-            lua_pushinteger(L, static_cast<int>(*it2));
+        for (auto& value : vector) {
+            lua_pushinteger(L, static_cast<int>(value));
             lua_rawseti(L, -2, i2);
-            ++it2;
             ++i2;
         }
         return 1;
@@ -181,14 +173,10 @@ int32 IGameEras::lGetPlayerComplimentChoices(lua_State * L) {
     const auto size2 = vector.size();
     lua_createtable(L, size2, 0);
     if (size2 > 0) {
-        auto* begin2 = vector.begin();
-        auto* end2 = vector.end();
-        int * it2 = begin2;
         int i2 = 1;
-        while (end2 != it2) {
-            lua_pushinteger(L, *it2);
+        for (auto& value : vector) {
+            lua_pushinteger(L, value);
             lua_rawseti(L, -2, i2);
-            ++it2;
             ++i2;
         }
         return 1;

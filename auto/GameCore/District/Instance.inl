@@ -71,6 +71,7 @@
 #include "GameCore/Unit/Manager.hpp"
 #include "GameEffects/Validation.hpp"
 #include "Localization/Functions.hpp"
+#include "FAutoVariableArithmetic.inl"
 namespace GameCore::District {
 inline FAutoArchive & Instance::GetAutoArchive() {
     return m_syncArchive;
@@ -121,43 +122,43 @@ inline void Instance::ChangeAdjacencyYieldModifier(GameCore::YieldTypes eYield, 
 namespace GameCore::District {
 inline void Instance::ChangeGreatPersonPointMultiplier(GameCore::FixedPoint xChange) {
     const int delta = xChange.AsInt();
-    m_iGreatPersonPointMultiplier = static_cast<int>(unsigned(m_iGreatPersonPointMultiplier.get()) + delta);
+    m_iGreatPersonPointMultiplier += delta;
 }
 }
 namespace GameCore::District {
 inline void Instance::ChangeGreatPersonPointAdjuster(GameCore::FixedPoint xChange) {
     const int delta = xChange.AsInt();
-    m_iGreatPersonPointAdder = static_cast<int>(unsigned(m_iGreatPersonPointAdder.get()) + delta);
+    m_iGreatPersonPointAdder += delta;
 }
 }
 namespace GameCore::District {
 inline void Instance::ChangeTourismChange(int iDelta) {
-    m_iTourismChange = static_cast<int>(unsigned(m_iTourismChange.get()) + iDelta);
+    m_iTourismChange += iDelta;
 }
 }
 namespace GameCore::District {
 inline void Instance::ChangeExtraRegionalRange(int iDelta) {
-    m_iExtraRegionalRange = static_cast<int>(unsigned(m_iExtraRegionalRange.get()) + iDelta);
+    m_iExtraRegionalRange += iDelta;
 }
 }
 namespace GameCore::District {
 inline void Instance::ChangeExtraRegionalEntertainment(int iDelta) {
-    m_iExtraRegionalEntertainment = static_cast<int>(unsigned(m_iExtraRegionalEntertainment.get()) + iDelta);
+    m_iExtraRegionalEntertainment += iDelta;
 }
 }
 namespace GameCore::District {
 inline void Instance::ChangeExtraEntertainment(int iDelta) {
-    m_iExtraEntertainment = static_cast<int>(unsigned(m_iExtraEntertainment.get()) + iDelta);
+    m_iExtraEntertainment += iDelta;
 }
 }
 namespace GameCore::District {
 inline void Instance::ChangeWithinOneHexEspionageDefenseBonus(int iDelta) {
-    m_iWithinOneHexEspionageDefenseBonus = static_cast<int>(unsigned(m_iWithinOneHexEspionageDefenseBonus.get()) + iDelta);
+    m_iWithinOneHexEspionageDefenseBonus += iDelta;
 }
 }
 namespace GameCore::District {
 inline void Instance::ChangeAirSlotsModifier(int iDelta) {
-    m_iAirSlotsModifier = static_cast<int>(unsigned(m_iAirSlotsModifier.get()) + iDelta);
+    m_iAirSlotsModifier += iDelta;
 }
 }
 namespace GameCore::District {

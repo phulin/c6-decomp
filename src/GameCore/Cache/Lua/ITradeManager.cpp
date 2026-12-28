@@ -166,14 +166,10 @@ int32 ITradeManager::lGetTradeRoutePath(lua_State * L) {
     instance->GetTradeRoutePath(static_cast<GameCore::PlayerTypes>(value), value2, static_cast<GameCore::PlayerTypes>(value3), value4, vector);
     const auto size2 = vector.size();
     lua_createtable(L, size2, 0);
-    auto* begin2 = vector.begin();
-    auto* end2 = vector.end();
-    GameCore::Cache::Trade::MovementNode * it2 = begin2;
     int i2 = 1;
-    while (end2 != it2) {
-        lua_pushinteger(L, it2->m_iPlotIndex);
+    for (auto& value : vector) {
+        lua_pushinteger(L, value.m_iPlotIndex);
         lua_rawseti(L, -2, i2);
-        ++it2;
         ++i2;
     }
     auto create = ::Lua::Table::Create(L, size2, 0);

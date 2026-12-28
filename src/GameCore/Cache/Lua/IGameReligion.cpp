@@ -91,27 +91,23 @@ int32 IGameReligion::lGetReligions(lua_State * L) {
     eastl::vector<GameCore::GameReligion::Reflection::ReligionEntry1, eastl::allocator> vector;
     instance->GetReligions(vector);
     lua_createtable(L, vector.size(), 0);
-    auto* begin2 = vector.begin();
-    auto* end2 = vector.end();
-    GameCore::GameReligion::Reflection::ReligionEntry1 * it2 = begin2;
     int i2 = 1;
-    while (it2 != end2) {
+    for (auto& value : vector) {
         lua_createtable(L, 0, 4);
-        lua_pushinteger(L, static_cast<int>(it2->m_eReligion));
+        lua_pushinteger(L, static_cast<int>(value.m_eReligion));
         lua_setfield(L, -2, "Religion");
-        lua_pushinteger(L, static_cast<int>(it2->m_eFounder));
+        lua_pushinteger(L, static_cast<int>(value.m_eFounder));
         lua_setfield(L, -2, "Founder");
-        lua_pushstring(L, it2->m_szCustomName.c_str());
+        lua_pushstring(L, value.m_szCustomName.c_str());
         lua_setfield(L, -2, "CustomName");
-        const auto size2 = it2->m_Beliefs.size();
+        const auto size2 = value.m_Beliefs.size();
         lua_createtable(L, size2, 0);
         for (int i3 = 0; i3 < size2; ++i3) {
-            lua_pushinteger(L, static_cast<int>(it2->m_Beliefs[i3]));
+            lua_pushinteger(L, static_cast<int>(value.m_Beliefs[i3]));
             lua_rawseti(L, -2, i3 + 1);
         }
         lua_setfield(L, -2, "Beliefs");
         lua_rawseti(L, -2, i2);
-        ++it2;
         ++i2;
     }
     return 1;

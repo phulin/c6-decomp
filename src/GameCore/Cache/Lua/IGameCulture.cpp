@@ -31,13 +31,9 @@ namespace GameCore::Cache::Lua {
 int32 IGameCulture::lGetActiveCivicNodes(lua_State * L) {
     auto create = ::Lua::Table::Create(L, 0, 0);
     auto& activeCivicNodes = GetInstance(L, 1, true)->GetActiveCivicNodes();
-    auto* begin2 = activeCivicNodes.begin();
-    auto* end2 = activeCivicNodes.end();
-    GameCore::GameCulture::Reflection::CivicNode1 * it2 = const_cast<GameCore::GameCulture::Reflection::CivicNode1 *>(begin2);
     int i2 = 1;
-    while (end2 != it2) {
-        create[i2] = ExposeCivicNode(L, *it2);
-        ++it2;
+    for (auto& value : activeCivicNodes) {
+        create[i2] = ExposeCivicNode(L, value);
         ++i2;
     }
     create.Push();

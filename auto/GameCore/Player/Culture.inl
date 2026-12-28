@@ -414,7 +414,7 @@ inline void Culture::EndAnarchy() {
 namespace GameCore::Player {
 inline bool Culture::HasPolicyBeenEnacted(PolicyTypes ePolicy) const {
     const int index = static_cast<int>(ePolicy);
-    return static_cast<uint>(index) < m_abPolicyHasBeenEnacted.get().size() && m_abPolicyHasBeenEnacted.get()[index];
+    return static_cast<uint>(index) < m_abPolicyHasBeenEnacted.get().size() ? m_abPolicyHasBeenEnacted.get()[index] : false;
 }
 }
 namespace GameCore::Player {

@@ -5,6 +5,7 @@
 #include "GameCore/ParentPtr.inl"
 #include "GameCore/Player/Trade.hpp"
 #include "au/GameCore/Player/Trade.cpp.h"
+#include "FAutoVariableArithmetic.inl"
 
 namespace GameCore::Player {
 
@@ -679,7 +680,7 @@ void Trade::ChangeDestinationYieldPerTerrainForInternational(YieldTypes eYield, 
 // Linux XP2 RVA 0x2b95e20
 void Trade::ChangeOutgoingRouteCapacity(int iChange) {
     if (!iChange) return;
-    m_iOutgoingRouteCapacity = static_cast<int>(static_cast<unsigned>(m_iOutgoingRouteCapacity.get()) + iChange);
+    m_iOutgoingRouteCapacity += iChange;
     Reporting::Event::Send(0xa5423bfeu, static_cast<int>(GetPlayer().GetID()));
 }
 

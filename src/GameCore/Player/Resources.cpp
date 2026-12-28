@@ -97,6 +97,7 @@
 #include "GameCore/Definition/UnitOperation.hpp"
 #include "GameCore/Definition/Discussion.hpp"
 #include "au/GameCore/Player/Resources.cpp.h"
+#include "FAutoVariableArithmetic.inl"
 
 // XP2 reads the city ID without an exception edge while visiting purchased plots.
 template const uint& FAutoVariable<uint, GameCore::City::IInstance>::get() const;
@@ -1262,13 +1263,13 @@ int Resources::GetLuxuries(const City::Instance * pkCity) const {
 
 // Linux XP2 RVA 0x2b70470
 void Resources::ChangeExtraAmenitiesPerOwnedLuxuryResource(int iChange) {
-    m_iExtraAmenitiesPerOwnedLuxuryResource = static_cast<int>(static_cast<uint>(m_iExtraAmenitiesPerOwnedLuxuryResource.get()) + iChange);
+    m_iExtraAmenitiesPerOwnedLuxuryResource += iChange;
     AllocateLuxuries();
 }
 
 // Linux XP2 RVA 0x2b704b0
 void Resources::ChangeExtraAmenitiesPerOwnedBonusResource(int iChange) {
-    m_iExtraAmenitiesPerOwnedBonusResource = static_cast<int>(static_cast<uint>(m_iExtraAmenitiesPerOwnedBonusResource.get()) + iChange);
+    m_iExtraAmenitiesPerOwnedBonusResource += iChange;
     AllocateLuxuries();
 }
 

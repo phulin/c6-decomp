@@ -39,6 +39,7 @@
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/BoostSource.hpp"
 #include "Localization/Functions.hpp"
+#include "FAutoVariableArithmetic.inl"
 namespace GameCore::Player {
 inline const GameCore::Player::Instance & Trade::GetPlayer() const {
     return *m_pPlayer;
@@ -173,7 +174,7 @@ inline void Trade::ChangeYieldPerFollower(YieldTypes eYield, FixedPoint xChange)
 namespace GameCore::Player {
 inline void Trade::ChangeExtraWaterRangeRefuel(int iChange) {
     if (!iChange) return;
-    m_iExtraWaterRangeRefuel = static_cast<int>(static_cast<unsigned>(m_iExtraWaterRangeRefuel.get()) + iChange);
+    m_iExtraWaterRangeRefuel += iChange;
     Reporting::Event::Send(Reporting::Event::Type(0x39a17bf7u), static_cast<int>(GetPlayer().GetID()));
 }
 }
@@ -230,14 +231,14 @@ inline void Trade::ChangeYieldForPlayer(YieldTypes eYield, PlayerTypes eTradingP
 namespace GameCore::Player {
 inline void Trade::ChangeExtraRouteRange(int iChange) {
     if (!iChange) return;
-    m_iExtraRouteRange = static_cast<int>(static_cast<unsigned>(m_iExtraRouteRange.get()) + iChange);
+    m_iExtraRouteRange += iChange;
     Reporting::Event::Send(0x39a17bf7u, static_cast<int>(GetPlayer().GetID()));
 }
 }
 namespace GameCore::Player {
 inline void Trade::ChangeExtraLandRangeRefuel(int iChange) {
     if (!iChange) return;
-    m_iExtraLandRangeRefuel = static_cast<int>(static_cast<unsigned>(m_iExtraLandRangeRefuel.get()) + iChange);
+    m_iExtraLandRangeRefuel += iChange;
     Reporting::Event::Send(0x39a17bf7u, static_cast<int>(GetPlayer().GetID()));
 }
 }

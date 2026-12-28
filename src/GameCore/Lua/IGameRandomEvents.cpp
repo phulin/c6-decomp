@@ -38,18 +38,14 @@ int32 IGameRandomEvents::lGetCurrentAffectedCities(lua_State * L) {
     GameCore::Context::Globals::GetEngineUtility()->GetGameCoreLock();
     auto currentAffectedCities = GetInstance(L, 1)->GetCurrentAffectedCities();
     lua_createtable(L, currentAffectedCities.size(), 0);
-    auto* begin2 = currentAffectedCities.begin();
-    auto* end2 = currentAffectedCities.end();
-    GameCore::Player::CityID * it2 = begin2;
     int i2 = 1;
-    while (end2 != it2) {
+    for (auto& value : currentAffectedCities) {
         lua_createtable(L, 0, 2);
-        lua_pushinteger(L, static_cast<int>(it2->GetOwner()));
+        lua_pushinteger(L, static_cast<int>(value.GetOwner()));
         lua_setfield(L, -2, "CityOwner");
-        lua_pushinteger(L, it2->GetID());
+        lua_pushinteger(L, value.GetID());
         lua_setfield(L, -2, "CityID");
         lua_rawseti(L, -2, i2);
-        ++it2;
         ++i2;
     }
     GameCore::Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();

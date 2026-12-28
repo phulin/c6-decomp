@@ -83,14 +83,10 @@ int32 IPlayerManager::lGetAliveBarbarianIDs(lua_State * L) {
     auto& instance = GameCore::Cache::Player::Manager::GetInstance();
     lua_createtable(L, instance.GetAliveBarbarianIDs().size(), 0);
     auto& aliveBarbarianIDs = instance.GetAliveBarbarianIDs();
-    auto* begin2 = aliveBarbarianIDs.begin();
-    auto* end2 = aliveBarbarianIDs.end();
-    GameCore::PlayerTypes * it2 = const_cast<GameCore::PlayerTypes *>(begin2);
     int i2 = 1;
-    while (end2 != it2) {
-        lua_pushinteger(L, static_cast<int>(*it2));
+    for (auto& value : aliveBarbarianIDs) {
+        lua_pushinteger(L, static_cast<int>(value));
         lua_rawseti(L, -2, i2);
-        ++it2;
         ++i2;
     }
     return 1;
@@ -101,14 +97,10 @@ int32 IPlayerManager::lGetAliveIDs(lua_State * L) {
     auto& instance = GameCore::Cache::Player::Manager::GetInstance();
     lua_createtable(L, instance.GetAliveIDs().size(), 0);
     auto& aliveIDs = instance.GetAliveIDs();
-    auto* begin2 = aliveIDs.begin();
-    auto* end2 = aliveIDs.end();
-    GameCore::PlayerTypes * it2 = const_cast<GameCore::PlayerTypes *>(begin2);
     int i2 = 1;
-    while (end2 != it2) {
-        lua_pushinteger(L, static_cast<int>(*it2));
+    for (auto& value : aliveIDs) {
+        lua_pushinteger(L, static_cast<int>(value));
         lua_rawseti(L, -2, i2);
-        ++it2;
         ++i2;
     }
     return 1;
@@ -119,14 +111,10 @@ int32 IPlayerManager::lGetAliveMajorIDs(lua_State * L) {
     auto& instance = GameCore::Cache::Player::Manager::GetInstance();
     lua_createtable(L, instance.GetAliveMajorIDs().size(), 0);
     auto& aliveMajorIDs = instance.GetAliveMajorIDs();
-    auto* begin2 = aliveMajorIDs.begin();
-    auto* end2 = aliveMajorIDs.end();
-    GameCore::PlayerTypes * it2 = const_cast<GameCore::PlayerTypes *>(begin2);
     int i2 = 1;
-    while (end2 != it2) {
-        lua_pushinteger(L, static_cast<int>(*it2));
+    for (auto& value : aliveMajorIDs) {
+        lua_pushinteger(L, static_cast<int>(value));
         lua_rawseti(L, -2, i2);
-        ++it2;
         ++i2;
     }
     return 1;
@@ -137,14 +125,10 @@ int32 IPlayerManager::lGetAliveMinorIDs(lua_State * L) {
     auto& instance = GameCore::Cache::Player::Manager::GetInstance();
     lua_createtable(L, instance.GetAliveMinorIDs().size(), 0);
     auto& aliveMinorIDs = instance.GetAliveMinorIDs();
-    auto* begin2 = aliveMinorIDs.begin();
-    auto* end2 = aliveMinorIDs.end();
-    GameCore::PlayerTypes * it2 = const_cast<GameCore::PlayerTypes *>(begin2);
     int i2 = 1;
-    while (end2 != it2) {
-        lua_pushinteger(L, static_cast<int>(*it2));
+    for (auto& value : aliveMinorIDs) {
+        lua_pushinteger(L, static_cast<int>(value));
         lua_rawseti(L, -2, i2);
-        ++it2;
         ++i2;
     }
     return 1;
@@ -155,14 +139,10 @@ int32 IPlayerManager::lGetWasEverAliveIDs(lua_State * L) {
     auto& instance = GameCore::Cache::Player::Manager::GetInstance();
     lua_createtable(L, instance.GetWasEverAliveIDs().size(), 0);
     auto& wasEverAliveIDs = instance.GetWasEverAliveIDs();
-    auto* begin2 = wasEverAliveIDs.begin();
-    auto* end2 = wasEverAliveIDs.end();
-    GameCore::PlayerTypes * it2 = const_cast<GameCore::PlayerTypes *>(begin2);
     int i2 = 1;
-    while (end2 != it2) {
-        lua_pushinteger(L, static_cast<int>(*it2));
+    for (auto& value : wasEverAliveIDs) {
+        lua_pushinteger(L, static_cast<int>(value));
         lua_rawseti(L, -2, i2);
-        ++it2;
         ++i2;
     }
     return 1;
@@ -173,14 +153,10 @@ int32 IPlayerManager::lGetWasEverAliveMajorIDs(lua_State * L) {
     auto& instance = GameCore::Cache::Player::Manager::GetInstance();
     lua_createtable(L, instance.GetWasEverAliveMajorIDs().size(), 0);
     auto& wasEverAliveMajorIDs = instance.GetWasEverAliveMajorIDs();
-    auto* begin2 = wasEverAliveMajorIDs.begin();
-    auto* end2 = wasEverAliveMajorIDs.end();
-    GameCore::PlayerTypes * it2 = const_cast<GameCore::PlayerTypes *>(begin2);
     int i2 = 1;
-    while (end2 != it2) {
-        lua_pushinteger(L, static_cast<int>(*it2));
+    for (auto& value : wasEverAliveMajorIDs) {
+        lua_pushinteger(L, static_cast<int>(value));
         lua_rawseti(L, -2, i2);
-        ++it2;
         ++i2;
     }
     return 1;

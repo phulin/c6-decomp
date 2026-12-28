@@ -15,8 +15,7 @@ inline int Techs::GetTurnsLeft() const {
 namespace GameCore::Cache::Player {
 inline bool Techs::HasTech(GameCore::TechTypes eTech) const {
     const int index = static_cast<int>(eTech);
-    return static_cast<unsigned>(index) < m_kValues.m_abHasTech.size() &&
-           m_kValues.m_abHasTech[index];
+    return static_cast<unsigned>(index) < m_kValues.m_abHasTech.size() ? m_kValues.m_abHasTech[index] : false;
 }
 }
 namespace GameCore::Cache::Player {
@@ -27,22 +26,19 @@ inline GameCore::TechTypes Techs::GetResearchingTech() const {
 namespace GameCore::Cache::Player {
 inline bool Techs::HasBoostBeenTriggered(GameCore::TechTypes eTech) const {
     const int index = static_cast<int>(eTech);
-    return static_cast<unsigned>(index) < m_kValues.m_abBoostTriggered.size() &&
-           m_kValues.m_abBoostTriggered[index];
+    return static_cast<unsigned>(index) < m_kValues.m_abBoostTriggered.size() ? m_kValues.m_abBoostTriggered[index] : false;
 }
 }
 namespace GameCore::Cache::Player {
 inline bool Techs::CanTriggerBoost(GameCore::TechTypes eTech) const {
     const int index = static_cast<int>(eTech);
-    return static_cast<unsigned>(index) < m_kValues.m_abBoostTriggered.size() &&
-           m_kValues.m_abCanTriggerBoost[index];
+    return static_cast<unsigned>(index) < m_kValues.m_abBoostTriggered.size() ? m_kValues.m_abCanTriggerBoost[index] : false;
 }
 }
 namespace GameCore::Cache::Player {
 inline bool Techs::IsTechRevealed(GameCore::TechTypes eTech) const {
     const int index = static_cast<int>(eTech);
-    return static_cast<unsigned>(index) < m_kValues.m_abTechRevealed.size() &&
-           m_kValues.m_abTechRevealed[index];
+    return static_cast<unsigned>(index) < m_kValues.m_abTechRevealed.size() ? m_kValues.m_abTechRevealed[index] : false;
 }
 }
 namespace GameCore::Cache::Player {
