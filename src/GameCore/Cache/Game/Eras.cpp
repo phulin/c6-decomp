@@ -16,7 +16,7 @@ namespace Reflection = GameCore::GameEras::Reflection;
 
 // Linux XP2 RVA 0x274a220
 void Eras::Initialize(const GameCore::Game::Eras * pkEras, bool bInitializeChildObjects) {
-    Fill(pkEras, m_kValues, true);
+    Fill(pkEras, m_kValues, C6_CACHE_FULL);
 }
 
 // Linux XP2 RVA 0x274a230
@@ -214,13 +214,13 @@ void Eras::Fill(const GameCore::Game::Eras* pkEras, Values& kValues, bool bUpdat
 // Linux XP2 RVA 0x274aae0
 void Eras::Update(const GameCore::Game::Eras * pkEras, bool bUpdateChildObjects, bool bSyncCheck) {
     if (bSyncCheck) Check(pkEras, m_kValues);
-    Fill(pkEras, m_kValues, true);
+    Fill(pkEras, m_kValues, C6_CACHE_FULL);
 }
 
 // Linux XP2 RVA 0x274ab10
 void Eras::Check(const GameCore::Game::Eras * pkEras, const GameCore::Cache::Game::Eras::Values & kValues) {
     Values scratch;
-    Fill(pkEras, scratch, true);
+    Fill(pkEras, scratch, C6_CACHE_FULL);
 }
 
 // Linux XP2 RVA 0x274ab70

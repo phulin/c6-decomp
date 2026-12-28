@@ -19,7 +19,7 @@ public:
     BaseMessage(uint msgHash, const char * msgName);
     // XP2 declaration 0x203bd50
     // XP2 declaration 0x2d21450
-    virtual ~BaseMessage() = default;
+    virtual ~BaseMessage() {}
     // XP2 declaration 0x2d25040
     uint GetHash();
     // XP2 declaration 0x2d20ec0

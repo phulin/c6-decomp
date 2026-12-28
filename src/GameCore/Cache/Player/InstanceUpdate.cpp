@@ -33,7 +33,7 @@ namespace GameCore::Cache::Player {
 // Linux XP2 RVA 0x27e2430
 void Instance::Initialize(const GameCore::Player::Instance* pkPlayer, bool bInitializeChildObjects) {
     Fill(pkPlayer, &m_kConstant);
-    Fill(pkPlayer, &m_kVariant, true);
+    Fill(pkPlayer, &m_kVariant, C6_CACHE_FULL);
     if (!bInitializeChildObjects) return;
 
     m_kProperties.Copy(pkPlayer->GetDynamicProperties(), nullptr, false);
@@ -92,9 +92,9 @@ void Instance::Fill(const GameCore::Player::Instance* pkPlayer, GameCore::Player
 void Instance::Update(const GameCore::Player::Instance* pkPlayer, bool bUpdateChildObjects, bool bSyncCheck) {
     if (bSyncCheck) {
         GameCore::Player::Reflection::Variants1 kVariants;
-        Fill(pkPlayer, &kVariants, true);
+        Fill(pkPlayer, &kVariants, C6_CACHE_FULL);
     }
-    Fill(pkPlayer, &m_kVariant, true);
+    Fill(pkPlayer, &m_kVariant, C6_CACHE_FULL);
     if (!bUpdateChildObjects) return;
 
     m_kProperties.Copy(pkPlayer->GetDynamicProperties(), nullptr, false);

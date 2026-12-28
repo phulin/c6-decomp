@@ -231,7 +231,7 @@ void Instance::Initialize(const GameCore::Map::Plot::Instance* plot, bool) {
     m_pkLandmass = plot->m_pkLandmass;
     m_pkRegion = plot->m_pkRegion;
     Fill(plot, &m_kConstants);
-    Fill(plot, &m_kVariants, true);
+    Fill(plot, &m_kVariants, false);
     Fill(plot, &m_kCacheVariants);
     InitializeCityAttributes();
     const auto& city = plot->GetCityAttributes();
@@ -304,7 +304,7 @@ void Instance::Update(const GameCore::Map::Plot::Instance* plot, bool) {
     m_pkLandmass = plot->m_pkLandmass;
     m_pkRegion = plot->m_pkRegion;
     Fill(plot, &m_kConstants);
-    Fill(plot, &m_kVariants, true);
+    Fill(plot, &m_kVariants, false);
     Fill(plot, &m_kCacheVariants);
     const auto& city = plot->GetCityAttributes();
     if (city.IsValid()) EditCityAttributes().Update(city.m_kValues);

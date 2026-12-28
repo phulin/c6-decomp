@@ -14,9 +14,9 @@ void GreatPeoplePoints::Initialize(const GameCore::Player::GreatPeoplePoints* pk
 void GreatPeoplePoints::Update(const GameCore::Player::GreatPeoplePoints* pkSource, bool, bool bSyncCheck) {
     if (bSyncCheck) {
         GameCore::PlayerGreatPeoplePoints::Reflection::Variants1 kVariants;
-        Fill(pkSource, &kVariants, true);
+        Fill(pkSource, &kVariants, C6_CACHE_FULL);
     }
-    Fill(pkSource, &m_Variants, true);
+    Fill(pkSource, &m_Variants, C6_CACHE_FULL);
 }
 
 // Linux XP2 RVA 0x27dae60

@@ -653,6 +653,548 @@
 #include "GameCore/Definition/Repository.hpp"
 #include "au/GameCore/Definition/Repository.cpp.h"
 
+#include "Database/IDatabaseConnection1.hpp"
+#include "GameCore/Congress/Manager.hpp"
+#include "GameCore/Definition/Adjacency_YieldChangeDistrictReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Adjacency_YieldChangeFeatureReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Adjacency_YieldChangeImprovementReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Adjacency_YieldChangeObsoleteCivicReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Adjacency_YieldChangeObsoleteTechReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Adjacency_YieldChangePrereqCivicReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Adjacency_YieldChangePrereqTechReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Adjacency_YieldChangeTerrainReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Adjacency_YieldChangeYieldTypeReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Adjacent_AppealYieldChangeYieldReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/AgendaFirstExclusionsPropertyBuilder.hpp"
+#include "GameCore/Definition/AgendaPreferredLeaderLeaderReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/AgendaPreferredLeaderRandomAgendaReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/AgendaRandomAgendaCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/AgendaSecondExclusionsPropertyBuilder.hpp"
+#include "GameCore/Definition/AgendaTagRandomAgendaCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/AgendaTraitCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/AiBuildSpecializationPriorityReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/AiBuildSpecializationYieldReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/AiListMaxDifficultyReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/AiListMinDifficultyReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/AllianceActionCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/BarbarianAttackForceMaxDifficultyReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/BarbarianAttackForceMinDifficultyReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/BarbarianTribeAttackCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/BarbarianTribeNameAttackCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/BarbarianTribeNameTribeTypeReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/BarbarianTribeRequiredResourceReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/BarbarianTribeTribeNamesPropertyBuilder.hpp"
+#include "GameCore/Definition/BarbarianTribe_MapConditionMapConditionSetTypeReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/BarbarianTribe_MapConditionSetTribeTypeReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/BehaviorTreeTriggerCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/BeliefBeliefClassTypeReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/BonusMinorStartingUnitDifficultyReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/BonusMinorStartingUnitEraReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/BonusMinorStartingUnitUnitReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/BoostBoostReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/BoostBoostingCivicReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/BoostBoostingTechReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/BoostBuildingReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/BoostCivicReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/BoostDistrictReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/BoostGovernmentTierReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/BoostHandlerBoostTypeReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/BoostImprovementReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/BoostResourceReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/BoostTechnologyReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/BoostUnit1ReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/BoostUnit2ReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/BuildingAdjacentDistrictReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/BuildingAdjacentImprovementReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/BuildingAdjacentResourceReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/BuildingCitizenYieldChangesReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/BuildingCityAdjacentTerrainReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/BuildingConditionBuildingReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/BuildingDependentBuildingCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/BuildingGreatPersonPointsReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/BuildingGreatWorkCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/BuildingMutuallyExclusiveBuildingReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/BuildingPrereqBuildingCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/BuildingPrereqBuildingReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/BuildingPrereqCivicReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/BuildingPrereqDistrictReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/BuildingPrereqPrereqBuildingReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/BuildingPrereqTechReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/BuildingPurchaseYieldReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/BuildingReplaceBaseBuildingReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/BuildingReplaceReplacementBuildingReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/BuildingReplacedByCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/BuildingReplacesCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/BuildingRequiredFeaturesPropertyBuilder.hpp"
+#include "GameCore/Definition/BuildingStartingBuildingCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/BuildingTraitReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/BuildingUnitsPermittedCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/BuildingValidFeaturesPropertyBuilder.hpp"
+#include "GameCore/Definition/BuildingValidTerrainsPropertyBuilder.hpp"
+#include "GameCore/Definition/BuildingYieldChangesPropertyBuilder.hpp"
+#include "GameCore/Definition/BuildingYieldDistrictCopyReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/BuildingYieldsPerEraPropertyBuilder.hpp"
+#include "GameCore/Definition/Building_CitizenYieldChangeYieldReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Building_GreatPersonPointBuildingReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Building_GreatPersonPointGreatPersonClassReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Building_GreatWorkValidObjectTypesPropertyBuilder.hpp"
+#include "GameCore/Definition/Building_ResourceCostBuildingReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Building_ResourceCostResourceReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Building_TourismBomb_XP2BuildingReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Building_XP2BuildingReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Building_XP2ResourceTypeConvertedToPowerReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Building_YieldChangeBonusWithPowerYieldReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Building_YieldChangeYieldReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Building_YieldDistrictCopyBuildingReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Building_YieldDistrictCopyNewYieldTypeReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Building_YieldDistrictCopyOldYieldTypeReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/CivicBoostCollectionRefPropertyBuilder.hpp"
+#include "GameCore/Definition/CivicBuildingCollectionReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/CivicDistrictCollectionReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/CivicEraReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/CivicGovernmentCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/CivicImprovementTourismCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/CivicMandatoryObsoleteCivicCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/CivicObsoleteCivicCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/CivicPolicyCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/CivicPrereqCivicCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/CivicPrereqCivicReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/CivicPrereqPrereqCivicReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/CivicRandomCostCivicReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/CivicStartingCivicCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/CivicUnitCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/CivilizationCitizenNameCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/CivilizationCityNameCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/CivilizationLevelDiplomaticStartCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/CivilizationReligionCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/CivilizationStartBiasFeatureCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/CivilizationStartBiasResourceCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/CivilizationStartBiasRiverCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/CivilizationStartBiasTerrainCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/CivilizationTraitCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/CollectionPropertyBuilder.inl"
+#include "GameCore/Definition/CommemorationTypeCommemorationCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/CommemorationTypeComplimentCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/CommemorationTypeMaximumGameEraReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/CommemorationTypeMinimumGameEraReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/CongressAiChangeDiscussionReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/CongressAiChangePseudoYieldReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/CongressAiChangeResolutionReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/CongressAiChangeYieldReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/DefinitionCollectionBuilder.hpp"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "GameCore/Definition/DiplomaticActionInitiatorObsoleteCivicReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/DiplomaticActionInitiatorPrereqCivicReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/DiplomaticActionInitiatorPrereqTechReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/DiplomaticActionTargetPrereqCivicReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/DiplomaticActionTargetPrereqTechReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/DiplomaticActionValidStatesPropertyBuilder.hpp"
+#include "GameCore/Definition/DiplomaticAction_XP1AllianceReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/DiplomaticAction_XP1RequiresGoldenAgeCommemorationTypeReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/DiplomaticStartStateDiplomaticStateReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/DiplomaticStartStateOpponentCivLevelReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/DiplomaticStartStatePlayerCivLevelReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/DiplomaticStateActionDiplomaticActionReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/DiplomaticStateActionTransitionStateReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/DiplomaticStateTransitionActionCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/DiplomaticStateTransitionBaseStateReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/DiplomaticStateTransitionTransitionStateReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/DiplomaticStateTransitionsOutPropertyBuilder.hpp"
+#include "GameCore/Definition/DiplomaticStateValidActionsPropertyBuilder.hpp"
+#include "GameCore/Definition/DiplomaticTriggerRequiredStateCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/DiplomaticTriggeredTransitionCivLevelReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/DiplomaticTriggeredTransitionOpponentCivLevelReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/DiplomaticTriggeredTransitionTransitionStateReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/DiplomaticTriggeredTransitionTriggerReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/DiplomaticTriggers_RequiredStateStateReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/DiplomaticVisibilitySourceGreatPersonIndividualReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/DiplomaticVisibilitySourcePrereqTechReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/DiplomaticVisibilitySourceTraitReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/DiplomaticVisibilitySource_XP1TradePostTraitReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/DiscussionAiChangeCollectionReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/DiscussionEmergencyReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/DistrictAdjacencyAppealYieldChangesPropertyBuilder.hpp"
+#include "GameCore/Definition/DistrictAdjacencyYieldChangesPropertyBuilder.hpp"
+#include "GameCore/Definition/DistrictAppealHousingChangeReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/DistrictBuildingCollectionReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/DistrictCitizenGreatPersonPointsReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/DistrictCitizenYieldChangesReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/DistrictExclusionReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/DistrictGreatPersonPointsReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/DistrictMutuallyExclusiveDistrictReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/DistrictPrereqCivicReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/DistrictPrereqTechReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/DistrictProjectCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/DistrictReplaceBaseDistrictReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/DistrictReplaceReplacementDistrictReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/DistrictReplacedByCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/DistrictReplacesCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/DistrictRequiredFeaturesPropertyBuilder.hpp"
+#include "GameCore/Definition/DistrictStartingBuildingCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/DistrictTradeRouteYieldChangesPropertyBuilder.hpp"
+#include "GameCore/Definition/DistrictTraitReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/DistrictValidTerrainsPropertyBuilder.hpp"
+#include "GameCore/Definition/District_AdjacencyYieldChangeReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/District_CitizenGreatPersonPointDistrictReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/District_CitizenGreatPersonPointGreatPersonClassReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/District_CitizenYieldChangeDistrictReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/District_CitizenYieldChangeYieldReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/District_GreatPersonPointDistrictReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/District_GreatPersonPointGreatPersonClassReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/District_TradeRouteYieldDistrictReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/District_TradeRouteYieldYieldReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/EmergencyAllianceEffectsPropertyBuilder.hpp"
+#include "GameCore/Definition/EmergencyAllianceEmergencyTextBlockPropertyBuilder.hpp"
+#include "GameCore/Definition/EmergencyAllianceGoalTextBlockPropertyBuilder.hpp"
+#include "GameCore/Definition/EmergencyAllianceRewardsPropertyBuilder.hpp"
+#include "GameCore/Definition/EmergencyAlliance_XP2DiscussionCollectionReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/EmergencyAlliance_XP2EmergencyReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/EmergencyAlliance_XP2ScoreSourcesPropertyBuilder.hpp"
+#include "GameCore/Definition/EmergencyBuffEmergencyRefPropertyBuilder.hpp"
+#include "GameCore/Definition/EraBonusMinorStartingUnitCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/EraCivicCollectionReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/EraMajorStartingUnitCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/EraStartingBuildingCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/EraStartingCivicBoostedCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/EraStartingCivicCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/EraStartingEraCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/EraStartingGovernmentCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/EraStartingTechnologyBoostedCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/EraTechCollectionReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/ExcludedAdjacencyTraitReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/ExcludedDistrictTraitReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/ExcludedGreatPersonClassTraitReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/ExclusiveAgendaAgendaOneReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/ExclusiveAgendaAgendaTwoReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/FeatureAddCivicReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/FeatureAdjacentFeaturesPropertyBuilder.hpp"
+#include "GameCore/Definition/FeatureAdjacentTerrainsPropertyBuilder.hpp"
+#include "GameCore/Definition/FeatureAdjacentYieldsPropertyBuilder.hpp"
+#include "GameCore/Definition/FeatureFeatureRemoveCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/FeatureNotAdjacentTerrainsPropertyBuilder.hpp"
+#include "GameCore/Definition/FeatureNotNearFeaturesPropertyBuilder.hpp"
+#include "GameCore/Definition/FeatureRemoveTechReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/FeatureStartBiasFeatureCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/FeatureUnitMovementsPropertyBuilder.hpp"
+#include "GameCore/Definition/FeatureValidTerrainsPropertyBuilder.hpp"
+#include "GameCore/Definition/FeatureYieldChangesPropertyBuilder.hpp"
+#include "GameCore/Definition/Feature_AdjacentYieldYieldReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Feature_RemoveFeatureReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Feature_RemoveYieldReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Feature_YieldChangeYieldReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/GameSpeedGameSpeedScalingCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/GameSpeedGameSpeedTurnCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/GameSpeed_ScalingGameSpeedDurationCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/GameSpeed_TurnGameSpeedReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/GoodyHutImprovementReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/GoodyHutSubTypeGoodyHutCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/GovernmentGovernmentSlotsReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/GovernmentPolicyToUnlockReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/GovernmentPrereqCivicReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/GovernmentStartingGovernmentCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/GovernmentTierGovernmentsOfTierPropertyBuilder.hpp"
+#include "GameCore/Definition/Government_SlotCountGovernmentReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Government_SlotCountSlotReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/GovernorPromotionCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/GovernorPromotionConditionEarliestGameEraReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/GovernorPromotionGovernorCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/GovernorPromotionModifierGovernorPromotionReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/GovernorPromotionPrereqGovernorPromotionsPropertyBuilder.hpp"
+#include "GameCore/Definition/GovernorReplaceBaseGovernorReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/GovernorReplaceReplacementGovernorReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/GovernorSecretSocietyCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/GreatPersonClassDistrictReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/GreatPersonClassExclusionReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/GreatPersonClassPseudoYieldReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/GreatPersonClassUnitReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/GreatPersonIndividualActionRequiresCityGreatWorkObjectTypeReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/GreatPersonIndividualActionRequiresCompletedDistrictReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/GreatPersonIndividualActionRequiresMissingBuildingTypeReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/GreatPersonIndividualActionRequiresOnOrAdjacentFeatureTypeReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/GreatPersonIndividualEraReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/GreatPersonIndividualGreatPersonClassReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/GreatPersonIndividualGreatWorkCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/GreatWorkBuildingCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/GreatWorkEraReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/GreatWorkGreatPersonReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/GreatWorkGreatWorkObjectReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/GreatWorkObjectTypeBuildingCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/GreatWorkObjectTypePseudoYieldReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/GreatWorkYieldChangesPropertyBuilder.hpp"
+#include "GameCore/Definition/GreatWork_ValidSubTypeObjectReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/GreatWork_ValidSubTypeSlotReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/GreatWork_YieldChangeYieldReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/HeroClassDiscoveryMinEraReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/HeroClassProgressionHeroClassReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/HeroClassUnitCommandHeroClassReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/HeroClassUnitCommandUnitCommandReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/HeroClassUnitReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/ImprovementAdjacencyYieldChangesPropertyBuilder.hpp"
+#include "GameCore/Definition/ImprovementBonusYieldChangesPropertyBuilder.hpp"
+#include "GameCore/Definition/ImprovementInvalidAdjacentFeaturePropertyBuilder.hpp"
+#include "GameCore/Definition/ImprovementPrereqCivicReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/ImprovementPrereqTechReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/ImprovementTourismCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/ImprovementTraitReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/ImprovementValidAdjacentResourcesPropertyBuilder.hpp"
+#include "GameCore/Definition/ImprovementValidAdjacentTerrainsPropertyBuilder.hpp"
+#include "GameCore/Definition/ImprovementValidBuildUnitsPropertyBuilder.hpp"
+#include "GameCore/Definition/ImprovementValidFeaturesPropertyBuilder.hpp"
+#include "GameCore/Definition/ImprovementValidResourcesPropertyBuilder.hpp"
+#include "GameCore/Definition/ImprovementValidTerrainsPropertyBuilder.hpp"
+#include "GameCore/Definition/ImprovementYieldChangesPropertyBuilder.hpp"
+#include "GameCore/Definition/ImprovementYieldFromAppealReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Improvement_AdjacencyYieldChangeReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Improvement_BonusYieldChangeImprovementReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Improvement_BonusYieldChangePrereqCivicReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Improvement_BonusYieldChangePrereqTechReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Improvement_BonusYieldChangeYieldReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Improvement_InvalidAdjacentFeatureFeatureReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Improvement_InvalidAdjacentFeatureImprovementReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Improvement_TourismImprovementReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Improvement_TourismPrereqCivicReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Improvement_TourismPrereqTechReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Improvement_ValidAdjacentResourceImprovementReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Improvement_ValidAdjacentResourceResourceReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Improvement_ValidAdjacentTerrainImprovementReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Improvement_ValidAdjacentTerrainTerrainReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Improvement_ValidBuildUnitUnitReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Improvement_ValidFeatureFeatureReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Improvement_ValidFeaturePrereqCivicReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Improvement_ValidFeaturePrereqTechReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Improvement_ValidResourceImprovementReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Improvement_ValidResourceResourceReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Improvement_ValidTerrainImprovementReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Improvement_ValidTerrainPrereqCivicReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Improvement_ValidTerrainPrereqTechReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Improvement_ValidTerrainTerrainReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Improvement_YieldChangeImprovementReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Improvement_YieldChangeYieldReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/LeaderCivilizationCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/LeaderInheritLeaderReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/LeaderPreferredAgendaCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/LeaderReligionCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/LeaderTraitCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/MajorStartingUnitDifficultyReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/MajorStartingUnitEraReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/MajorStartingUnitUnitReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/MapGreatPersonClassesReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Map_GreatPersonClassGreatPersonClassReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Map_GreatPersonClassMapSizeReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/MomentCommemorationReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/MomentMaximumGameEraReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/MomentMinimumGameEraReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/MomentObsoleteEraReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/MutuallyExclusiveBuildingBuildingReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/MutuallyExclusiveBuildingMutuallyExclusiveBuildingReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/MutuallyExclusiveDistrictDistrictReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/MutuallyExclusiveDistrictMutuallyExclusiveDistrictReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/NamedDesertCivilizationNamedDesertReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/NamedDesertDesertCivilizationsPropertyBuilder.hpp"
+#include "GameCore/Definition/NamedLakeCivilizationNamedLakeReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/NamedLakeLakeCivilizationsPropertyBuilder.hpp"
+#include "GameCore/Definition/NamedMountainCivilizationNamedMountainReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/NamedMountainMountainCivilizationsPropertyBuilder.hpp"
+#include "GameCore/Definition/NamedOceanCivilizationNamedOceanReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/NamedOceanOceanCivilizationsPropertyBuilder.hpp"
+#include "GameCore/Definition/NamedRiverCivilizationNamedRiverReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/NamedRiverRiverCivilizationsPropertyBuilder.hpp"
+#include "GameCore/Definition/NamedSeaCivilizationNamedSeaReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/NamedSeaSeaCivilizationsPropertyBuilder.hpp"
+#include "GameCore/Definition/NamedVolcanoCivilizationNamedVolcanoReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/NamedVolcanoVolcanoCivilizationsPropertyBuilder.hpp"
+#include "GameCore/Definition/ObsoletePolicyObsoletePolicyReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/ObsoletePolicyPolicyReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/ObsoletePolicyRequiresAvailableGreatPersonClassReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/PolicyPolicyModifiersPropertyBuilder.hpp"
+#include "GameCore/Definition/PolicyPrereqCivicReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/PolicyPrereqTechReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/PolicySlotReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Policy_XP1MaximumGameEraReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Policy_XP1MinimumGameEraReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/ProjectAntecedantProjectCollectionReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/ProjectGreatPersonPointsReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/ProjectPrereqCivicReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/ProjectPrereqDistrictReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/ProjectPrereqPrereqProjectReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/ProjectPrereqProjectCollectionReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/ProjectPrereqProjectReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/ProjectPrereqResourceReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/ProjectPrereqTechReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/ProjectRequiredBuildingReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/ProjectVisualBuildingReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/ProjectYieldConversionsCollectionReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Project_BuildingCostConsumedBuildingReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Project_BuildingCostProjectReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Project_GreatPersonPointGreatPersonClassReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Project_GreatPersonPointProjectReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Project_ResourceCostProjectReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Project_ResourceCostResourceReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Project_XP2BuildingCostCollectionReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Project_XP2CreateBuildingReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Project_XP2EmergencyScoreCollectionReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Project_XP2RequiredBuildingReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Project_YieldConversionProjectReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Project_YieldConversionYieldReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/RandomAgendaAgendaReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/RandomAgendaForCivicAgendaTagCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/RandomAgendaForCivicCivicReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/RandomAgendaForCivicVisibilityReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/RandomAgendaInEraAgendaTagCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/RandomAgendaInEraEraReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/RandomAgendaInEraVisibilityReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/RandomAgendaLeaderCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/RandomAgenda_XP2AgendaReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/RandomAgenda_XP2RandomAgendaCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/RandomEventDamageCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/RandomEventFrequencyCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/RandomEventNaturalWonderReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/RandomEventPillagedImprovementCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/RandomEventTerrainCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/RandomEventYieldCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/RandomEvent_DamageRandomEventReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/ResolutionAiChangeCollectionReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/ResolutionEffectsPropertyBuilder.hpp"
+#include "GameCore/Definition/ResourceHarvestsPropertyBuilder.hpp"
+#include "GameCore/Definition/ResourceImprovementAdjacentResourceCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/ResourceImprovementCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/ResourcePrereqCivicReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/ResourcePrereqTechReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/ResourceResourceProjectCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/ResourceStartBiasResourceCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/ResourceStrategicUnitCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/ResourceTradeRouteYieldChangesPropertyBuilder.hpp"
+#include "GameCore/Definition/ResourceValidTerrainsPropertyBuilder.hpp"
+#include "GameCore/Definition/ResourceYieldChangeCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/Resource_ConditionResourceReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Resource_ConsumptionResourceReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Resource_ConsumptionTechnologyReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Resource_HarvestPrereqTechReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Resource_HarvestYieldReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Resource_TradeRouteYieldYieldReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Resource_YieldChangeYieldReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/RoutePrereqEraReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/RouteValidBuildUnitsPropertyBuilder.hpp"
+#include "GameCore/Definition/Route_ResourceCostResourceReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Route_ResourceCostRouteReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Route_ValidBuildUnitRouteReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Route_ValidBuildUnitUnitReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Route_XP2PrereqTechReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Route_XP2RouteReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/ScalerPropertyBuilder.inl"
+#include "GameCore/Definition/ScoringCategoryScoringLineItemCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/ScoringLineItemCategoryReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/SecretSocietyGovernorReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/StartBiasFeatureCivilizationReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/StartBiasFeatureFeatureReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/StartBiasResourceCivilizationReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/StartBiasResourceResourceReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/StartBiasRiverCivilizationReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/StartBiasTerrainCivilizationReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/StartBiasTerrainTerrainReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/StartEraEraReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/StartingBoostedCivicCivicReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/StartingBoostedCivicEraReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/StartingBoostedTechnologyEraReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/StartingBoostedTechnologyTechnologyReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/StartingBuildingBuildingReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/StartingBuildingDifficultyReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/StartingBuildingDistrictReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/StartingBuildingEraReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/StartingCivicCivicReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/StartingCivicEraReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/StartingGovernmentEraReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/StartingGovernmentGovernmentReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/StrategyConditionCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/StrategyConditionStrategyReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/StrategyPriorityCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/StrategyVictoryReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/StrategyYieldCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/Strategy_YieldPriorityPseudoYieldReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Strategy_YieldPriorityYieldReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/TechnologyBoostCollectionReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/TechnologyBuildingCollectionReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/TechnologyDistrictCollectionReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/TechnologyEmbarkUnitReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/TechnologyEraReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/TechnologyImprovementCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/TechnologyImprovementTourismCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/TechnologyMandatoryObsoleteTechCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/TechnologyObsoleteTechCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/TechnologyPolicyCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/TechnologyPrereqPrereqTechReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/TechnologyPrereqTechCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/TechnologyPrereqTechnologyReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/TechnologyProjectCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/TechnologyRandomCostTechnologyReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/TechnologyUnitCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/TerrainClassTerrainsPropertyBuilder.hpp"
+#include "GameCore/Definition/TerrainImprovementAdjacentTerrainCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/TerrainImprovementCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/TerrainStartBiasTerrainCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/TerrainTerrainClassesPropertyBuilder.hpp"
+#include "GameCore/Definition/TerrainValidResourcesPropertyBuilder.hpp"
+#include "GameCore/Definition/Terrain_YieldChangeYieldReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/TraitModifierCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/TriggeredBehaviorTreeEventReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/TriggeredBehaviorTreeTreeReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/TurnPhaseActiveSegmentPropertyBuilder.hpp"
+#include "GameCore/Definition/TurnPhaseInactiveSegmentPropertyBuilder.hpp"
+#include "GameCore/Definition/UnitAbilityUnitAbilityModifierCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/UnitAiInfoCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/UnitAiInfoUnitAiTypeReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/UnitBaseUnitCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/UnitBonusMinorStartingUnitCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/UnitCaptureBecomeUnitReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/UnitCaptureCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/UnitCommandPrereqCivicReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/UnitCommandPrereqTechReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/UnitMajorStartingUnitCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/UnitMandatoryObsoleteCivicReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/UnitMandatoryObsoleteTechReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/UnitObsoleteCivicReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/UnitObsoleteTechReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/UnitOperationPrereqCivicReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/UnitOperationPrereqTechReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/UnitOperationTargetDistrictReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/UnitPrereqBuildingCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/UnitPrereqCivicReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/UnitPrereqDistrictReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/UnitPrereqTechReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/UnitPromotionClassPromotionCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/UnitPromotionClassReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/UnitPromotionClassUnitCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/UnitPromotionPrereqPrereqUnitPromotionReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/UnitPromotionPrereqUnitPromotionCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/UnitPromotionPrereqUnitPromotionReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/UnitPromotionPromotionClassReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/UnitPseudoYieldReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/UnitReplaceBaseUnitReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/UnitReplaceReplacementUnitReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/UnitReplacedByCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/UnitReplacesCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/UnitStrategicResourceReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/UnitTraitReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/UnitUpgradeUnitCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/UnitUpgradeUnitReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/UnitUpgradeUpgradeUnitReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/UnitYieldReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Unit_BuildingPrereqPrereqBuildingReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Unit_BuildingPrereqUnitReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Unit_XP2ResourceReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/YieldFeatureChange_RefsPropertyBuilder.hpp"
+#include "GameCore/Definition/YieldImprovementChange_RefsPropertyBuilder.hpp"
+#include "GameCore/Definition/YieldResourceChange_RefsPropertyBuilder.hpp"
+#include "GameCore/Definition/YieldTerrainChange_RefsPropertyBuilder.hpp"
+#include "GameCore/Map/Improvement/Builder.hpp"
+#include "GameCore/Map/Route/Builder.hpp"
+#include "GameCore/Player/Culture.hpp"
+#include "GameCore/Player/Governors.hpp"
+#include "GameCore/Player/Influence.hpp"
+#include "GameCore/Player/Processor.hpp"
+#include "GameCore/Player/Resources.hpp"
+#include "GameCore/Player/Techs.hpp"
+#include "GameCore/Unit/Operations/Manager.hpp"
 namespace GameCore::Definition {
 
 
@@ -986,533 +1528,533 @@ void Repository::Initialize(::Database::IDatabaseConnection1 * db) {
     builder.BuildCollection<WMDCollectionBuilder>(m_WMDDefinitions);
     builder.BuildCollection<YieldCollectionBuilder>(m_YieldDefinitions);
 
-    ResolveReferences_Adjacency_YieldChangeDistrictReference(db, m_Adjacency_YieldChangeDefinitions, m_DistrictDefinitions);
-    ResolveReferences_Adjacency_YieldChangeFeatureReference(db, m_Adjacency_YieldChangeDefinitions, m_FeatureDefinitions);
-    ResolveReferences_Adjacency_YieldChangeImprovementReference(db, m_Adjacency_YieldChangeDefinitions, m_ImprovementDefinitions);
-    ResolveReferences_Adjacency_YieldChangeObsoleteCivicReference(db, m_Adjacency_YieldChangeDefinitions, m_CivicDefinitions);
-    ResolveReferences_Adjacency_YieldChangeObsoleteTechReference(db, m_Adjacency_YieldChangeDefinitions, m_TechnologyDefinitions);
-    ResolveReferences_Adjacency_YieldChangePrereqCivicReference(db, m_Adjacency_YieldChangeDefinitions, m_CivicDefinitions);
-    ResolveReferences_Adjacency_YieldChangePrereqTechReference(db, m_Adjacency_YieldChangeDefinitions, m_TechnologyDefinitions);
-    ResolveReferences_Adjacency_YieldChangeTerrainReference(db, m_Adjacency_YieldChangeDefinitions, m_TerrainDefinitions);
-    ResolveReferences_Adjacency_YieldChangeYieldTypeReference(db, m_Adjacency_YieldChangeDefinitions, m_YieldDefinitions);
-    ResolveReferences_Adjacent_AppealYieldChangeYieldReference(db, m_Adjacent_AppealYieldChangeDefinitions, m_YieldDefinitions);
-    ResolveReferences_AgendaFirstExclusions(db, m_AgendaDefinitions, m_AgendaDefinitions);
-    ResolveReferences_AgendaRandomAgendaCollection(db, m_AgendaDefinitions, m_RandomAgendaDefinitions);
-    ResolveReferences_AgendaSecondExclusions(db, m_AgendaDefinitions, m_AgendaDefinitions);
-    ResolveReferences_AgendaTraitCollection(db, m_AgendaDefinitions, m_TraitDefinitions);
-    ResolveReferences_AgendaPreferredLeaderLeaderReference(db, m_AgendaPreferredLeaderDefinitions, m_LeaderDefinitions);
-    ResolveReferences_AgendaPreferredLeaderRandomAgendaReference(db, m_AgendaPreferredLeaderDefinitions, m_RandomAgendaDefinitions);
-    ResolveReferences_AgendaTagRandomAgendaCollection(db, m_AgendaTagDefinitions, m_AgendaDefinitions);
-    ResolveReferences_AiBuildSpecializationPriorityReference(db, m_AiBuildSpecializationDefinitions, m_YieldDefinitions);
-    ResolveReferences_AiBuildSpecializationYieldReference(db, m_AiBuildSpecializationDefinitions, m_YieldDefinitions);
-    ResolveReferences_AiListMaxDifficultyReference(db, m_AiListDefinitions, m_DifficultyDefinitions);
-    ResolveReferences_AiListMinDifficultyReference(db, m_AiListDefinitions, m_DifficultyDefinitions);
-    ResolveReferences_AllianceActionCollection(db, m_AllianceDefinitions, m_DiplomaticActionDefinitions);
-    ResolveReferences_BarbarianAttackForceMaxDifficultyReference(db, m_BarbarianAttackForceDefinitions, m_DifficultyDefinitions);
-    ResolveReferences_BarbarianAttackForceMinDifficultyReference(db, m_BarbarianAttackForceDefinitions, m_DifficultyDefinitions);
-    ResolveReferences_BarbarianTribeAttackCollection(db, m_BarbarianTribeDefinitions, m_BarbarianAttackForceDefinitions);
-    ResolveReferences_BarbarianTribeRequiredResourceReference(db, m_BarbarianTribeDefinitions, m_ResourceDefinitions);
-    ResolveReferences_BarbarianTribeTribeNames(db, m_BarbarianTribeDefinitions, m_BarbarianTribeNameDefinitions);
-    ResolveReferences_BarbarianTribe_MapConditionMapConditionSetTypeReference(db, m_BarbarianTribe_MapConditionDefinitions, m_BarbarianTribe_MapConditionSetDefinitions);
-    ResolveReferences_BarbarianTribe_MapConditionSetTribeTypeReference(db, m_BarbarianTribe_MapConditionSetDefinitions, m_BarbarianTribeDefinitions);
-    ResolveReferences_BarbarianTribeNameAttackCollection(db, m_BarbarianTribeNameDefinitions, m_BarbarianAttackForceDefinitions);
-    ResolveReferences_BarbarianTribeNameTribeTypeReference(db, m_BarbarianTribeNameDefinitions, m_BarbarianTribeDefinitions);
-    ResolveReferences_BehaviorTreeTriggerCollection(db, m_BehaviorTreeDefinitions, m_TriggeredBehaviorTreeDefinitions);
-    ResolveReferences_BeliefBeliefClassTypeReference(db, m_BeliefDefinitions, m_BeliefClassDefinitions);
-    ResolveReferences_BonusMinorStartingUnitDifficultyReference(db, m_BonusMinorStartingUnitDefinitions, m_DifficultyDefinitions);
-    ResolveReferences_BonusMinorStartingUnitEraReference(db, m_BonusMinorStartingUnitDefinitions, m_EraDefinitions);
-    ResolveReferences_BonusMinorStartingUnitUnitReference(db, m_BonusMinorStartingUnitDefinitions, m_UnitDefinitions);
-    ResolveReferences_BoostBoostingCivicReference(db, m_BoostDefinitions, m_CivicDefinitions);
-    ResolveReferences_BoostBoostingTechReference(db, m_BoostDefinitions, m_TechnologyDefinitions);
-    ResolveReferences_BoostBoostReference(db, m_BoostDefinitions, m_BoostNameDefinitions);
-    ResolveReferences_BoostBuildingReference(db, m_BoostDefinitions, m_BuildingDefinitions);
-    ResolveReferences_BoostCivicReference(db, m_BoostDefinitions, m_CivicDefinitions);
-    ResolveReferences_BoostDistrictReference(db, m_BoostDefinitions, m_DistrictDefinitions);
-    ResolveReferences_BoostGovernmentTierReference(db, m_BoostDefinitions, m_GovernmentTierDefinitions);
-    ResolveReferences_BoostImprovementReference(db, m_BoostDefinitions, m_ImprovementDefinitions);
-    ResolveReferences_BoostResourceReference(db, m_BoostDefinitions, m_ResourceDefinitions);
-    ResolveReferences_BoostTechnologyReference(db, m_BoostDefinitions, m_TechnologyDefinitions);
-    ResolveReferences_BoostUnit1Reference(db, m_BoostDefinitions, m_UnitDefinitions);
-    ResolveReferences_BoostUnit2Reference(db, m_BoostDefinitions, m_UnitDefinitions);
-    ResolveReferences_BoostHandlerBoostTypeReference(db, m_BoostHandlerDefinitions, m_BoostNameDefinitions);
-    ResolveReferences_BuildingAdjacentDistrictReference(db, m_BuildingDefinitions, m_DistrictDefinitions);
-    ResolveReferences_BuildingAdjacentImprovementReference(db, m_BuildingDefinitions, m_ImprovementDefinitions);
-    ResolveReferences_BuildingAdjacentResourceReference(db, m_BuildingDefinitions, m_ResourceDefinitions);
-    ResolveReferences_BuildingCitizenYieldChangesReference(db, m_BuildingDefinitions, m_Building_CitizenYieldChangeDefinitions);
-    ResolveReferences_BuildingCityAdjacentTerrainReference(db, m_BuildingDefinitions, m_TerrainDefinitions);
-    ResolveReferences_BuildingDependentBuildingCollection(db, m_BuildingDefinitions, m_BuildingDefinitions);
-    ResolveReferences_BuildingGreatPersonPointsReference(db, m_BuildingDefinitions, m_Building_GreatPersonPointDefinitions);
-    ResolveReferences_BuildingGreatWorkCollection(db, m_BuildingDefinitions, m_Building_GreatWorkDefinitions);
-    ResolveReferences_BuildingMutuallyExclusiveBuildingReference(db, m_BuildingDefinitions, m_MutuallyExclusiveBuildingDefinitions);
-    ResolveReferences_BuildingPrereqBuildingCollection(db, m_BuildingDefinitions, m_BuildingDefinitions);
-    ResolveReferences_BuildingPrereqCivicReference(db, m_BuildingDefinitions, m_CivicDefinitions);
-    ResolveReferences_BuildingPrereqDistrictReference(db, m_BuildingDefinitions, m_DistrictDefinitions);
-    ResolveReferences_BuildingPrereqTechReference(db, m_BuildingDefinitions, m_TechnologyDefinitions);
-    ResolveReferences_BuildingPurchaseYieldReference(db, m_BuildingDefinitions, m_YieldDefinitions);
-    ResolveReferences_BuildingReplacedByCollection(db, m_BuildingDefinitions, m_BuildingReplaceDefinitions);
-    ResolveReferences_BuildingReplacesCollection(db, m_BuildingDefinitions, m_BuildingReplaceDefinitions);
-    ResolveReferences_BuildingRequiredFeatures(db, m_BuildingDefinitions, m_FeatureDefinitions);
-    ResolveReferences_BuildingStartingBuildingCollection(db, m_BuildingDefinitions, m_StartingBuildingDefinitions);
-    ResolveReferences_BuildingTraitReference(db, m_BuildingDefinitions, m_TraitDefinitions);
-    ResolveReferences_BuildingUnitsPermittedCollection(db, m_BuildingDefinitions, m_UnitDefinitions);
-    ResolveReferences_BuildingValidFeatures(db, m_BuildingDefinitions, m_FeatureDefinitions);
-    ResolveReferences_BuildingValidTerrains(db, m_BuildingDefinitions, m_TerrainDefinitions);
-    ResolveReferences_BuildingYieldChanges(db, m_BuildingDefinitions, m_Building_YieldChangeDefinitions);
-    ResolveReferences_BuildingYieldDistrictCopyReference(db, m_BuildingDefinitions, m_Building_YieldDistrictCopyDefinitions);
-    ResolveReferences_BuildingYieldsPerEra(db, m_BuildingDefinitions, m_Building_YieldPerEraDefinitions);
-    ResolveReferences_Building_CitizenYieldChangeYieldReference(db, m_Building_CitizenYieldChangeDefinitions, m_YieldDefinitions);
-    ResolveReferences_Building_GreatPersonPointBuildingReference(db, m_Building_GreatPersonPointDefinitions, m_BuildingDefinitions);
-    ResolveReferences_Building_GreatPersonPointGreatPersonClassReference(db, m_Building_GreatPersonPointDefinitions, m_GreatPersonClassDefinitions);
-    ResolveReferences_Building_GreatWorkValidObjectTypes(db, m_Building_GreatWorkDefinitions, m_GreatWorkObjectTypeDefinitions);
-    ResolveReferences_Building_ResourceCostBuildingReference(db, m_Building_ResourceCostDefinitions, m_BuildingDefinitions);
-    ResolveReferences_Building_ResourceCostResourceReference(db, m_Building_ResourceCostDefinitions, m_ResourceDefinitions);
-    ResolveReferences_Building_TourismBomb_XP2BuildingReference(db, m_Building_TourismBomb_XP2Definitions, m_BuildingDefinitions);
-    ResolveReferences_Building_XP2BuildingReference(db, m_Building_XP2Definitions, m_BuildingDefinitions);
-    ResolveReferences_Building_XP2ResourceTypeConvertedToPowerReference(db, m_Building_XP2Definitions, m_ResourceDefinitions);
-    ResolveReferences_Building_YieldChangeYieldReference(db, m_Building_YieldChangeDefinitions, m_YieldDefinitions);
-    ResolveReferences_Building_YieldChangeBonusWithPowerYieldReference(db, m_Building_YieldChangeBonusWithPowerDefinitions, m_YieldDefinitions);
-    ResolveReferences_Building_YieldDistrictCopyBuildingReference(db, m_Building_YieldDistrictCopyDefinitions, m_BuildingDefinitions);
-    ResolveReferences_Building_YieldDistrictCopyNewYieldTypeReference(db, m_Building_YieldDistrictCopyDefinitions, m_YieldDefinitions);
-    ResolveReferences_Building_YieldDistrictCopyOldYieldTypeReference(db, m_Building_YieldDistrictCopyDefinitions, m_YieldDefinitions);
-    ResolveReferences_BuildingConditionBuildingReference(db, m_BuildingConditionDefinitions, m_BuildingDefinitions);
-    ResolveReferences_BuildingPrereqBuildingReference(db, m_BuildingPrereqDefinitions, m_BuildingDefinitions);
-    ResolveReferences_BuildingPrereqPrereqBuildingReference(db, m_BuildingPrereqDefinitions, m_BuildingDefinitions);
-    ResolveReferences_BuildingReplaceBaseBuildingReference(db, m_BuildingReplaceDefinitions, m_BuildingDefinitions);
-    ResolveReferences_BuildingReplaceReplacementBuildingReference(db, m_BuildingReplaceDefinitions, m_BuildingDefinitions);
-    ResolveReferences_CivicBoostCollectionRef(db, m_CivicDefinitions, m_BoostDefinitions);
-    ResolveReferences_CivicBuildingCollectionReference(db, m_CivicDefinitions, m_BuildingDefinitions);
-    ResolveReferences_CivicDistrictCollectionReference(db, m_CivicDefinitions, m_DistrictDefinitions);
-    ResolveReferences_CivicEraReference(db, m_CivicDefinitions, m_EraDefinitions);
-    ResolveReferences_CivicGovernmentCollection(db, m_CivicDefinitions, m_GovernmentDefinitions);
-    ResolveReferences_CivicImprovementTourismCollection(db, m_CivicDefinitions, m_Improvement_TourismDefinitions);
-    ResolveReferences_CivicMandatoryObsoleteCivicCollection(db, m_CivicDefinitions, m_UnitDefinitions);
-    ResolveReferences_CivicObsoleteCivicCollection(db, m_CivicDefinitions, m_UnitDefinitions);
-    ResolveReferences_CivicPolicyCollection(db, m_CivicDefinitions, m_PolicyDefinitions);
-    ResolveReferences_CivicPrereqCivicCollection(db, m_CivicDefinitions, m_CivicPrereqDefinitions);
-    ResolveReferences_CivicStartingCivicCollection(db, m_CivicDefinitions, m_StartingCivicDefinitions);
-    ResolveReferences_CivicUnitCollection(db, m_CivicDefinitions, m_UnitDefinitions);
-    ResolveReferences_CivicPrereqCivicReference(db, m_CivicPrereqDefinitions, m_CivicDefinitions);
-    ResolveReferences_CivicPrereqPrereqCivicReference(db, m_CivicPrereqDefinitions, m_CivicDefinitions);
-    ResolveReferences_CivicRandomCostCivicReference(db, m_CivicRandomCostDefinitions, m_CivicDefinitions);
-    ResolveReferences_CivilizationCitizenNameCollection(db, m_CivilizationDefinitions, m_CivilizationCitizenNameDefinitions);
-    ResolveReferences_CivilizationCityNameCollection(db, m_CivilizationDefinitions, m_CityNameDefinitions);
-    ResolveReferences_CivilizationReligionCollection(db, m_CivilizationDefinitions, m_ReligionDefinitions);
-    ResolveReferences_CivilizationStartBiasFeatureCollection(db, m_CivilizationDefinitions, m_StartBiasFeatureDefinitions);
-    ResolveReferences_CivilizationStartBiasResourceCollection(db, m_CivilizationDefinitions, m_StartBiasResourceDefinitions);
-    ResolveReferences_CivilizationStartBiasRiverCollection(db, m_CivilizationDefinitions, m_StartBiasRiverDefinitions);
-    ResolveReferences_CivilizationStartBiasTerrainCollection(db, m_CivilizationDefinitions, m_StartBiasTerrainDefinitions);
-    ResolveReferences_CivilizationTraitCollection(db, m_CivilizationDefinitions, m_TraitDefinitions);
-    ResolveReferences_CivilizationLevelDiplomaticStartCollection(db, m_CivilizationLevelDefinitions, m_DiplomaticStartStateDefinitions);
-    ResolveReferences_CommemorationTypeCommemorationCollection(db, m_CommemorationTypeDefinitions, m_CommemorationModifiersDefinitions);
-    ResolveReferences_CommemorationTypeComplimentCollection(db, m_CommemorationTypeDefinitions, m_ComplimentModifiersDefinitions);
-    ResolveReferences_CommemorationTypeMaximumGameEraReference(db, m_CommemorationTypeDefinitions, m_EraDefinitions);
-    ResolveReferences_CommemorationTypeMinimumGameEraReference(db, m_CommemorationTypeDefinitions, m_EraDefinitions);
-    ResolveReferences_CongressAiChangeDiscussionReference(db, m_CongressAiChangeDefinitions, m_DiscussionDefinitions);
-    ResolveReferences_CongressAiChangePseudoYieldReference(db, m_CongressAiChangeDefinitions, m_PseudoYieldDefinitions);
-    ResolveReferences_CongressAiChangeResolutionReference(db, m_CongressAiChangeDefinitions, m_ResolutionDefinitions);
-    ResolveReferences_CongressAiChangeYieldReference(db, m_CongressAiChangeDefinitions, m_YieldDefinitions);
-    ResolveReferences_DiplomaticActionInitiatorObsoleteCivicReference(db, m_DiplomaticActionDefinitions, m_CivicDefinitions);
-    ResolveReferences_DiplomaticActionInitiatorPrereqCivicReference(db, m_DiplomaticActionDefinitions, m_CivicDefinitions);
-    ResolveReferences_DiplomaticActionInitiatorPrereqTechReference(db, m_DiplomaticActionDefinitions, m_TechnologyDefinitions);
-    ResolveReferences_DiplomaticActionTargetPrereqCivicReference(db, m_DiplomaticActionDefinitions, m_CivicDefinitions);
-    ResolveReferences_DiplomaticActionTargetPrereqTechReference(db, m_DiplomaticActionDefinitions, m_TechnologyDefinitions);
-    ResolveReferences_DiplomaticActionValidStates(db, m_DiplomaticActionDefinitions, m_DiplomaticStateDefinitions);
-    ResolveReferences_DiplomaticAction_XP1AllianceReference(db, m_DiplomaticAction_XP1Definitions, m_AllianceDefinitions);
-    ResolveReferences_DiplomaticAction_XP1RequiresGoldenAgeCommemorationTypeReference(db, m_DiplomaticAction_XP1Definitions, m_CommemorationTypeDefinitions);
-    ResolveReferences_DiplomaticStartStateDiplomaticStateReference(db, m_DiplomaticStartStateDefinitions, m_DiplomaticStateDefinitions);
-    ResolveReferences_DiplomaticStartStateOpponentCivLevelReference(db, m_DiplomaticStartStateDefinitions, m_CivilizationLevelDefinitions);
-    ResolveReferences_DiplomaticStartStatePlayerCivLevelReference(db, m_DiplomaticStartStateDefinitions, m_CivilizationLevelDefinitions);
-    ResolveReferences_DiplomaticStateTransitionActionCollection(db, m_DiplomaticStateDefinitions, m_DiplomaticStateActionDefinitions);
-    ResolveReferences_DiplomaticStateTransitionsOut(db, m_DiplomaticStateDefinitions, m_DiplomaticStateTransitionDefinitions);
-    ResolveReferences_DiplomaticStateValidActions(db, m_DiplomaticStateDefinitions, m_DiplomaticStateActionDefinitions);
-    ResolveReferences_DiplomaticStateActionDiplomaticActionReference(db, m_DiplomaticStateActionDefinitions, m_DiplomaticActionDefinitions);
-    ResolveReferences_DiplomaticStateActionTransitionStateReference(db, m_DiplomaticStateActionDefinitions, m_DiplomaticStateDefinitions);
-    ResolveReferences_DiplomaticStateTransitionBaseStateReference(db, m_DiplomaticStateTransitionDefinitions, m_DiplomaticStateDefinitions);
-    ResolveReferences_DiplomaticStateTransitionTransitionStateReference(db, m_DiplomaticStateTransitionDefinitions, m_DiplomaticStateDefinitions);
-    ResolveReferences_DiplomaticTriggerRequiredStateCollection(db, m_DiplomaticTriggerDefinitions, m_DiplomaticStateDefinitions);
-    ResolveReferences_DiplomaticTriggeredTransitionCivLevelReference(db, m_DiplomaticTriggeredTransitionDefinitions, m_CivilizationLevelDefinitions);
-    ResolveReferences_DiplomaticTriggeredTransitionOpponentCivLevelReference(db, m_DiplomaticTriggeredTransitionDefinitions, m_CivilizationLevelDefinitions);
-    ResolveReferences_DiplomaticTriggeredTransitionTransitionStateReference(db, m_DiplomaticTriggeredTransitionDefinitions, m_DiplomaticStateDefinitions);
-    ResolveReferences_DiplomaticTriggeredTransitionTriggerReference(db, m_DiplomaticTriggeredTransitionDefinitions, m_DiplomaticTriggerDefinitions);
-    ResolveReferences_DiplomaticTriggers_RequiredStateStateReference(db, m_DiplomaticTriggers_RequiredStateDefinitions, m_DiplomaticStateDefinitions);
-    ResolveReferences_DiplomaticVisibilitySourceGreatPersonIndividualReference(db, m_DiplomaticVisibilitySourceDefinitions, m_GreatPersonIndividualDefinitions);
-    ResolveReferences_DiplomaticVisibilitySourcePrereqTechReference(db, m_DiplomaticVisibilitySourceDefinitions, m_TechnologyDefinitions);
-    ResolveReferences_DiplomaticVisibilitySourceTraitReference(db, m_DiplomaticVisibilitySourceDefinitions, m_TraitDefinitions);
-    ResolveReferences_DiplomaticVisibilitySource_XP1TradePostTraitReference(db, m_DiplomaticVisibilitySource_XP1Definitions, m_TraitDefinitions);
-    ResolveReferences_DiscussionAiChangeCollectionReference(db, m_DiscussionDefinitions, m_CongressAiChangeDefinitions);
-    ResolveReferences_DiscussionEmergencyReference(db, m_DiscussionDefinitions, m_EmergencyAllianceDefinitions);
-    ResolveReferences_DistrictAdjacencyAppealYieldChanges(db, m_DistrictDefinitions, m_Adjacent_AppealYieldChangeDefinitions);
-    ResolveReferences_DistrictAdjacencyYieldChanges(db, m_DistrictDefinitions, m_District_AdjacencyDefinitions);
-    ResolveReferences_DistrictAppealHousingChangeReference(db, m_DistrictDefinitions, m_AppealHousingChangeDefinitions);
-    ResolveReferences_DistrictBuildingCollectionReference(db, m_DistrictDefinitions, m_BuildingDefinitions);
-    ResolveReferences_DistrictCitizenGreatPersonPointsReference(db, m_DistrictDefinitions, m_District_CitizenGreatPersonPointDefinitions);
-    ResolveReferences_DistrictCitizenYieldChangesReference(db, m_DistrictDefinitions, m_District_CitizenYieldChangeDefinitions);
-    ResolveReferences_DistrictExclusionReference(db, m_DistrictDefinitions, m_ExcludedDistrictDefinitions);
-    ResolveReferences_DistrictGreatPersonPointsReference(db, m_DistrictDefinitions, m_District_GreatPersonPointDefinitions);
-    ResolveReferences_DistrictMutuallyExclusiveDistrictReference(db, m_DistrictDefinitions, m_MutuallyExclusiveDistrictDefinitions);
-    ResolveReferences_DistrictPrereqCivicReference(db, m_DistrictDefinitions, m_CivicDefinitions);
-    ResolveReferences_DistrictPrereqTechReference(db, m_DistrictDefinitions, m_TechnologyDefinitions);
-    ResolveReferences_DistrictProjectCollection(db, m_DistrictDefinitions, m_ProjectDefinitions);
-    ResolveReferences_DistrictReplacedByCollection(db, m_DistrictDefinitions, m_DistrictReplaceDefinitions);
-    ResolveReferences_DistrictReplacesCollection(db, m_DistrictDefinitions, m_DistrictReplaceDefinitions);
-    ResolveReferences_DistrictRequiredFeatures(db, m_DistrictDefinitions, m_FeatureDefinitions);
-    ResolveReferences_DistrictStartingBuildingCollection(db, m_DistrictDefinitions, m_StartingBuildingDefinitions);
-    ResolveReferences_DistrictTradeRouteYieldChanges(db, m_DistrictDefinitions, m_District_TradeRouteYieldDefinitions);
-    ResolveReferences_DistrictTraitReference(db, m_DistrictDefinitions, m_TraitDefinitions);
-    ResolveReferences_DistrictValidTerrains(db, m_DistrictDefinitions, m_TerrainDefinitions);
-    ResolveReferences_District_AdjacencyYieldChangeReference(db, m_District_AdjacencyDefinitions, m_Adjacency_YieldChangeDefinitions);
-    ResolveReferences_District_CitizenGreatPersonPointDistrictReference(db, m_District_CitizenGreatPersonPointDefinitions, m_DistrictDefinitions);
-    ResolveReferences_District_CitizenGreatPersonPointGreatPersonClassReference(db, m_District_CitizenGreatPersonPointDefinitions, m_GreatPersonClassDefinitions);
-    ResolveReferences_District_CitizenYieldChangeDistrictReference(db, m_District_CitizenYieldChangeDefinitions, m_DistrictDefinitions);
-    ResolveReferences_District_CitizenYieldChangeYieldReference(db, m_District_CitizenYieldChangeDefinitions, m_YieldDefinitions);
-    ResolveReferences_District_GreatPersonPointDistrictReference(db, m_District_GreatPersonPointDefinitions, m_DistrictDefinitions);
-    ResolveReferences_District_GreatPersonPointGreatPersonClassReference(db, m_District_GreatPersonPointDefinitions, m_GreatPersonClassDefinitions);
-    ResolveReferences_District_TradeRouteYieldDistrictReference(db, m_District_TradeRouteYieldDefinitions, m_DistrictDefinitions);
-    ResolveReferences_District_TradeRouteYieldYieldReference(db, m_District_TradeRouteYieldDefinitions, m_YieldDefinitions);
-    ResolveReferences_DistrictReplaceBaseDistrictReference(db, m_DistrictReplaceDefinitions, m_DistrictDefinitions);
-    ResolveReferences_DistrictReplaceReplacementDistrictReference(db, m_DistrictReplaceDefinitions, m_DistrictDefinitions);
-    ResolveReferences_EmergencyAllianceEffects(db, m_EmergencyAllianceDefinitions, m_EmergencyBuffDefinitions);
-    ResolveReferences_EmergencyAllianceEmergencyTextBlock(db, m_EmergencyAllianceDefinitions, m_EmergencyTextDefinitions);
-    ResolveReferences_EmergencyAllianceGoalTextBlock(db, m_EmergencyAllianceDefinitions, m_EmergencyGoalTextDefinitions);
-    ResolveReferences_EmergencyAllianceRewards(db, m_EmergencyAllianceDefinitions, m_EmergencyRewardDefinitions);
-    ResolveReferences_EmergencyAlliance_XP2DiscussionCollectionReference(db, m_EmergencyAlliance_XP2Definitions, m_DiscussionDefinitions);
-    ResolveReferences_EmergencyAlliance_XP2EmergencyReference(db, m_EmergencyAlliance_XP2Definitions, m_EmergencyAllianceDefinitions);
-    ResolveReferences_EmergencyAlliance_XP2ScoreSources(db, m_EmergencyAlliance_XP2Definitions, m_EmergencyScoreSourceDefinitions);
-    ResolveReferences_EmergencyBuffEmergencyRef(db, m_EmergencyBuffDefinitions, m_EmergencyAllianceDefinitions);
-    ResolveReferences_EraBonusMinorStartingUnitCollection(db, m_EraDefinitions, m_BonusMinorStartingUnitDefinitions);
-    ResolveReferences_EraCivicCollectionReference(db, m_EraDefinitions, m_CivicDefinitions);
-    ResolveReferences_EraMajorStartingUnitCollection(db, m_EraDefinitions, m_MajorStartingUnitDefinitions);
-    ResolveReferences_EraStartingBuildingCollection(db, m_EraDefinitions, m_StartingBuildingDefinitions);
-    ResolveReferences_EraStartingCivicBoostedCollection(db, m_EraDefinitions, m_StartingBoostedCivicDefinitions);
-    ResolveReferences_EraStartingCivicCollection(db, m_EraDefinitions, m_StartingCivicDefinitions);
-    ResolveReferences_EraStartingEraCollection(db, m_EraDefinitions, m_StartEraDefinitions);
-    ResolveReferences_EraStartingGovernmentCollection(db, m_EraDefinitions, m_StartingGovernmentDefinitions);
-    ResolveReferences_EraStartingTechnologyBoostedCollection(db, m_EraDefinitions, m_StartingBoostedTechnologyDefinitions);
-    ResolveReferences_EraTechCollectionReference(db, m_EraDefinitions, m_TechnologyDefinitions);
-    ResolveReferences_ExcludedAdjacencyTraitReference(db, m_ExcludedAdjacencyDefinitions, m_TraitDefinitions);
-    ResolveReferences_ExcludedDistrictTraitReference(db, m_ExcludedDistrictDefinitions, m_TraitDefinitions);
-    ResolveReferences_ExcludedGreatPersonClassTraitReference(db, m_ExcludedGreatPersonClassDefinitions, m_TraitDefinitions);
-    ResolveReferences_ExclusiveAgendaAgendaOneReference(db, m_ExclusiveAgendaDefinitions, m_AgendaDefinitions);
-    ResolveReferences_ExclusiveAgendaAgendaTwoReference(db, m_ExclusiveAgendaDefinitions, m_AgendaDefinitions);
-    ResolveReferences_FeatureAddCivicReference(db, m_FeatureDefinitions, m_CivicDefinitions);
-    ResolveReferences_FeatureAdjacentFeatures(db, m_FeatureDefinitions, m_FeatureDefinitions);
-    ResolveReferences_FeatureAdjacentTerrains(db, m_FeatureDefinitions, m_TerrainDefinitions);
-    ResolveReferences_FeatureAdjacentYields(db, m_FeatureDefinitions, m_Feature_AdjacentYieldDefinitions);
-    ResolveReferences_FeatureFeatureRemoveCollection(db, m_FeatureDefinitions, m_Feature_RemoveDefinitions);
-    ResolveReferences_FeatureNotAdjacentTerrains(db, m_FeatureDefinitions, m_TerrainDefinitions);
-    ResolveReferences_FeatureNotNearFeatures(db, m_FeatureDefinitions, m_FeatureDefinitions);
-    ResolveReferences_FeatureRemoveTechReference(db, m_FeatureDefinitions, m_TechnologyDefinitions);
-    ResolveReferences_FeatureStartBiasFeatureCollection(db, m_FeatureDefinitions, m_StartBiasFeatureDefinitions);
-    ResolveReferences_FeatureUnitMovements(db, m_FeatureDefinitions, m_Feature_UnitMovementDefinitions);
-    ResolveReferences_FeatureValidTerrains(db, m_FeatureDefinitions, m_TerrainDefinitions);
-    ResolveReferences_FeatureYieldChanges(db, m_FeatureDefinitions, m_Feature_YieldChangeDefinitions);
-    ResolveReferences_Feature_AdjacentYieldYieldReference(db, m_Feature_AdjacentYieldDefinitions, m_YieldDefinitions);
-    ResolveReferences_Feature_RemoveFeatureReference(db, m_Feature_RemoveDefinitions, m_FeatureDefinitions);
-    ResolveReferences_Feature_RemoveYieldReference(db, m_Feature_RemoveDefinitions, m_YieldDefinitions);
-    ResolveReferences_Feature_YieldChangeYieldReference(db, m_Feature_YieldChangeDefinitions, m_YieldDefinitions);
-    ResolveReferences_GameSpeedGameSpeedScalingCollection(db, m_GameSpeedDefinitions, m_GameSpeed_ScalingDefinitions);
-    ResolveReferences_GameSpeedGameSpeedTurnCollection(db, m_GameSpeedDefinitions, m_GameSpeed_TurnDefinitions);
-    ResolveReferences_GameSpeed_ScalingGameSpeedDurationCollection(db, m_GameSpeed_ScalingDefinitions, m_GameSpeed_DurationDefinitions);
-    ResolveReferences_GameSpeed_TurnGameSpeedReference(db, m_GameSpeed_TurnDefinitions, m_GameSpeedDefinitions);
-    ResolveReferences_GoodyHutImprovementReference(db, m_GoodyHutDefinitions, m_ImprovementDefinitions);
-    ResolveReferences_GoodyHutSubTypeGoodyHutCollection(db, m_GoodyHutDefinitions, m_GoodyHutSubTypeDefinitions);
-    ResolveReferences_GovernmentGovernmentSlotsReference(db, m_GovernmentDefinitions, m_Government_SlotCountDefinitions);
-    ResolveReferences_GovernmentPolicyToUnlockReference(db, m_GovernmentDefinitions, m_PolicyDefinitions);
-    ResolveReferences_GovernmentPrereqCivicReference(db, m_GovernmentDefinitions, m_CivicDefinitions);
-    ResolveReferences_GovernmentStartingGovernmentCollection(db, m_GovernmentDefinitions, m_StartingGovernmentDefinitions);
-    ResolveReferences_Government_SlotCountGovernmentReference(db, m_Government_SlotCountDefinitions, m_GovernmentDefinitions);
-    ResolveReferences_Government_SlotCountSlotReference(db, m_Government_SlotCountDefinitions, m_GovernmentSlotDefinitions);
-    ResolveReferences_GovernmentTierGovernmentsOfTier(db, m_GovernmentTierDefinitions, m_GovernmentDefinitions);
-    ResolveReferences_GovernorPromotionCollection(db, m_GovernorDefinitions, m_GovernorPromotionDefinitions);
-    ResolveReferences_GovernorSecretSocietyCollection(db, m_GovernorDefinitions, m_SecretSocietyDefinitions);
-    ResolveReferences_GovernorPromotionGovernorCollection(db, m_GovernorPromotionDefinitions, m_GovernorDefinitions);
-    ResolveReferences_GovernorPromotionPrereqGovernorPromotions(db, m_GovernorPromotionDefinitions, m_GovernorPromotionDefinitions);
-    ResolveReferences_GovernorPromotionConditionEarliestGameEraReference(db, m_GovernorPromotionConditionDefinitions, m_EraDefinitions);
-    ResolveReferences_GovernorPromotionModifierGovernorPromotionReference(db, m_GovernorPromotionModifierDefinitions, m_GovernorPromotionDefinitions);
-    ResolveReferences_GovernorReplaceBaseGovernorReference(db, m_GovernorReplaceDefinitions, m_GovernorDefinitions);
-    ResolveReferences_GovernorReplaceReplacementGovernorReference(db, m_GovernorReplaceDefinitions, m_GovernorDefinitions);
-    ResolveReferences_GreatPersonClassDistrictReference(db, m_GreatPersonClassDefinitions, m_DistrictDefinitions);
-    ResolveReferences_GreatPersonClassExclusionReference(db, m_GreatPersonClassDefinitions, m_ExcludedGreatPersonClassDefinitions);
-    ResolveReferences_GreatPersonClassPseudoYieldReference(db, m_GreatPersonClassDefinitions, m_PseudoYieldDefinitions);
-    ResolveReferences_GreatPersonClassUnitReference(db, m_GreatPersonClassDefinitions, m_UnitDefinitions);
-    ResolveReferences_GreatPersonIndividualActionRequiresCityGreatWorkObjectTypeReference(db, m_GreatPersonIndividualDefinitions, m_GreatWorkObjectTypeDefinitions);
-    ResolveReferences_GreatPersonIndividualActionRequiresCompletedDistrictReference(db, m_GreatPersonIndividualDefinitions, m_DistrictDefinitions);
-    ResolveReferences_GreatPersonIndividualActionRequiresMissingBuildingTypeReference(db, m_GreatPersonIndividualDefinitions, m_BuildingDefinitions);
-    ResolveReferences_GreatPersonIndividualActionRequiresOnOrAdjacentFeatureTypeReference(db, m_GreatPersonIndividualDefinitions, m_FeatureDefinitions);
-    ResolveReferences_GreatPersonIndividualEraReference(db, m_GreatPersonIndividualDefinitions, m_EraDefinitions);
-    ResolveReferences_GreatPersonIndividualGreatPersonClassReference(db, m_GreatPersonIndividualDefinitions, m_GreatPersonClassDefinitions);
-    ResolveReferences_GreatPersonIndividualGreatWorkCollection(db, m_GreatPersonIndividualDefinitions, m_GreatWorkDefinitions);
-    ResolveReferences_GreatWorkBuildingCollection(db, m_GreatWorkDefinitions, m_BuildingDefinitions);
-    ResolveReferences_GreatWorkEraReference(db, m_GreatWorkDefinitions, m_EraDefinitions);
-    ResolveReferences_GreatWorkGreatPersonReference(db, m_GreatWorkDefinitions, m_GreatPersonIndividualDefinitions);
-    ResolveReferences_GreatWorkGreatWorkObjectReference(db, m_GreatWorkDefinitions, m_GreatWorkObjectTypeDefinitions);
-    ResolveReferences_GreatWorkYieldChanges(db, m_GreatWorkDefinitions, m_GreatWork_YieldChangeDefinitions);
-    ResolveReferences_GreatWork_ValidSubTypeObjectReference(db, m_GreatWork_ValidSubTypeDefinitions, m_GreatWorkObjectTypeDefinitions);
-    ResolveReferences_GreatWork_ValidSubTypeSlotReference(db, m_GreatWork_ValidSubTypeDefinitions, m_GreatWorkSlotTypeDefinitions);
-    ResolveReferences_GreatWork_YieldChangeYieldReference(db, m_GreatWork_YieldChangeDefinitions, m_YieldDefinitions);
-    ResolveReferences_GreatWorkObjectTypeBuildingCollection(db, m_GreatWorkObjectTypeDefinitions, m_BuildingDefinitions);
-    ResolveReferences_GreatWorkObjectTypePseudoYieldReference(db, m_GreatWorkObjectTypeDefinitions, m_PseudoYieldDefinitions);
-    ResolveReferences_HeroClassDiscoveryMinEraReference(db, m_HeroClassDefinitions, m_EraDefinitions);
-    ResolveReferences_HeroClassUnitReference(db, m_HeroClassDefinitions, m_UnitDefinitions);
-    ResolveReferences_HeroClassProgressionHeroClassReference(db, m_HeroClassProgressionDefinitions, m_HeroClassDefinitions);
-    ResolveReferences_HeroClassUnitCommandHeroClassReference(db, m_HeroClassUnitCommandDefinitions, m_HeroClassDefinitions);
-    ResolveReferences_HeroClassUnitCommandUnitCommandReference(db, m_HeroClassUnitCommandDefinitions, m_UnitCommandDefinitions);
-    ResolveReferences_ImprovementAdjacencyYieldChanges(db, m_ImprovementDefinitions, m_Improvement_AdjacencyDefinitions);
-    ResolveReferences_ImprovementBonusYieldChanges(db, m_ImprovementDefinitions, m_Improvement_BonusYieldChangeDefinitions);
-    ResolveReferences_ImprovementInvalidAdjacentFeature(db, m_ImprovementDefinitions, m_Improvement_InvalidAdjacentFeatureDefinitions);
-    ResolveReferences_ImprovementPrereqCivicReference(db, m_ImprovementDefinitions, m_CivicDefinitions);
-    ResolveReferences_ImprovementPrereqTechReference(db, m_ImprovementDefinitions, m_TechnologyDefinitions);
-    ResolveReferences_ImprovementTourismCollection(db, m_ImprovementDefinitions, m_Improvement_TourismDefinitions);
-    ResolveReferences_ImprovementTraitReference(db, m_ImprovementDefinitions, m_TraitDefinitions);
-    ResolveReferences_ImprovementValidAdjacentResources(db, m_ImprovementDefinitions, m_Improvement_ValidAdjacentResourceDefinitions);
-    ResolveReferences_ImprovementValidAdjacentTerrains(db, m_ImprovementDefinitions, m_Improvement_ValidAdjacentTerrainDefinitions);
-    ResolveReferences_ImprovementValidBuildUnits(db, m_ImprovementDefinitions, m_Improvement_ValidBuildUnitDefinitions);
-    ResolveReferences_ImprovementValidFeatures(db, m_ImprovementDefinitions, m_FeatureDefinitions);
-    ResolveReferences_ImprovementValidResources(db, m_ImprovementDefinitions, m_Improvement_ValidResourceDefinitions);
-    ResolveReferences_ImprovementValidTerrains(db, m_ImprovementDefinitions, m_TerrainDefinitions);
-    ResolveReferences_ImprovementYieldChanges(db, m_ImprovementDefinitions, m_Improvement_YieldChangeDefinitions);
-    ResolveReferences_ImprovementYieldFromAppealReference(db, m_ImprovementDefinitions, m_YieldDefinitions);
-    ResolveReferences_Improvement_AdjacencyYieldChangeReference(db, m_Improvement_AdjacencyDefinitions, m_Adjacency_YieldChangeDefinitions);
-    ResolveReferences_Improvement_BonusYieldChangeImprovementReference(db, m_Improvement_BonusYieldChangeDefinitions, m_ImprovementDefinitions);
-    ResolveReferences_Improvement_BonusYieldChangePrereqCivicReference(db, m_Improvement_BonusYieldChangeDefinitions, m_CivicDefinitions);
-    ResolveReferences_Improvement_BonusYieldChangePrereqTechReference(db, m_Improvement_BonusYieldChangeDefinitions, m_TechnologyDefinitions);
-    ResolveReferences_Improvement_BonusYieldChangeYieldReference(db, m_Improvement_BonusYieldChangeDefinitions, m_YieldDefinitions);
-    ResolveReferences_Improvement_InvalidAdjacentFeatureFeatureReference(db, m_Improvement_InvalidAdjacentFeatureDefinitions, m_FeatureDefinitions);
-    ResolveReferences_Improvement_InvalidAdjacentFeatureImprovementReference(db, m_Improvement_InvalidAdjacentFeatureDefinitions, m_ImprovementDefinitions);
-    ResolveReferences_Improvement_TourismImprovementReference(db, m_Improvement_TourismDefinitions, m_ImprovementDefinitions);
-    ResolveReferences_Improvement_TourismPrereqCivicReference(db, m_Improvement_TourismDefinitions, m_CivicDefinitions);
-    ResolveReferences_Improvement_TourismPrereqTechReference(db, m_Improvement_TourismDefinitions, m_TechnologyDefinitions);
-    ResolveReferences_Improvement_ValidAdjacentResourceImprovementReference(db, m_Improvement_ValidAdjacentResourceDefinitions, m_ImprovementDefinitions);
-    ResolveReferences_Improvement_ValidAdjacentResourceResourceReference(db, m_Improvement_ValidAdjacentResourceDefinitions, m_ResourceDefinitions);
-    ResolveReferences_Improvement_ValidAdjacentTerrainImprovementReference(db, m_Improvement_ValidAdjacentTerrainDefinitions, m_ImprovementDefinitions);
-    ResolveReferences_Improvement_ValidAdjacentTerrainTerrainReference(db, m_Improvement_ValidAdjacentTerrainDefinitions, m_TerrainDefinitions);
-    ResolveReferences_Improvement_ValidBuildUnitUnitReference(db, m_Improvement_ValidBuildUnitDefinitions, m_UnitDefinitions);
-    ResolveReferences_Improvement_ValidFeatureFeatureReference(db, m_Improvement_ValidFeatureDefinitions, m_FeatureDefinitions);
-    ResolveReferences_Improvement_ValidFeaturePrereqCivicReference(db, m_Improvement_ValidFeatureDefinitions, m_CivicDefinitions);
-    ResolveReferences_Improvement_ValidFeaturePrereqTechReference(db, m_Improvement_ValidFeatureDefinitions, m_TechnologyDefinitions);
-    ResolveReferences_Improvement_ValidResourceImprovementReference(db, m_Improvement_ValidResourceDefinitions, m_ImprovementDefinitions);
-    ResolveReferences_Improvement_ValidResourceResourceReference(db, m_Improvement_ValidResourceDefinitions, m_ResourceDefinitions);
-    ResolveReferences_Improvement_ValidTerrainImprovementReference(db, m_Improvement_ValidTerrainDefinitions, m_ImprovementDefinitions);
-    ResolveReferences_Improvement_ValidTerrainPrereqCivicReference(db, m_Improvement_ValidTerrainDefinitions, m_CivicDefinitions);
-    ResolveReferences_Improvement_ValidTerrainPrereqTechReference(db, m_Improvement_ValidTerrainDefinitions, m_TechnologyDefinitions);
-    ResolveReferences_Improvement_ValidTerrainTerrainReference(db, m_Improvement_ValidTerrainDefinitions, m_TerrainDefinitions);
-    ResolveReferences_Improvement_YieldChangeImprovementReference(db, m_Improvement_YieldChangeDefinitions, m_ImprovementDefinitions);
-    ResolveReferences_Improvement_YieldChangeYieldReference(db, m_Improvement_YieldChangeDefinitions, m_YieldDefinitions);
-    ResolveReferences_LeaderCivilizationCollection(db, m_LeaderDefinitions, m_CivilizationDefinitions);
-    ResolveReferences_LeaderInheritLeaderReference(db, m_LeaderDefinitions, m_LeaderDefinitions);
-    ResolveReferences_LeaderPreferredAgendaCollection(db, m_LeaderDefinitions, m_AgendaPreferredLeaderDefinitions);
-    ResolveReferences_LeaderReligionCollection(db, m_LeaderDefinitions, m_ReligionDefinitions);
-    ResolveReferences_LeaderTraitCollection(db, m_LeaderDefinitions, m_TraitDefinitions);
-    ResolveReferences_MajorStartingUnitDifficultyReference(db, m_MajorStartingUnitDefinitions, m_DifficultyDefinitions);
-    ResolveReferences_MajorStartingUnitEraReference(db, m_MajorStartingUnitDefinitions, m_EraDefinitions);
-    ResolveReferences_MajorStartingUnitUnitReference(db, m_MajorStartingUnitDefinitions, m_UnitDefinitions);
-    ResolveReferences_MapGreatPersonClassesReference(db, m_MapDefinitions, m_Map_GreatPersonClassDefinitions);
-    ResolveReferences_Map_GreatPersonClassGreatPersonClassReference(db, m_Map_GreatPersonClassDefinitions, m_GreatPersonClassDefinitions);
-    ResolveReferences_Map_GreatPersonClassMapSizeReference(db, m_Map_GreatPersonClassDefinitions, m_MapDefinitions);
-    ResolveReferences_MomentCommemorationReference(db, m_MomentDefinitions, m_CommemorationTypeDefinitions);
-    ResolveReferences_MomentMaximumGameEraReference(db, m_MomentDefinitions, m_EraDefinitions);
-    ResolveReferences_MomentMinimumGameEraReference(db, m_MomentDefinitions, m_EraDefinitions);
-    ResolveReferences_MomentObsoleteEraReference(db, m_MomentDefinitions, m_EraDefinitions);
-    ResolveReferences_MutuallyExclusiveBuildingBuildingReference(db, m_MutuallyExclusiveBuildingDefinitions, m_BuildingDefinitions);
-    ResolveReferences_MutuallyExclusiveBuildingMutuallyExclusiveBuildingReference(db, m_MutuallyExclusiveBuildingDefinitions, m_BuildingDefinitions);
-    ResolveReferences_MutuallyExclusiveDistrictDistrictReference(db, m_MutuallyExclusiveDistrictDefinitions, m_DistrictDefinitions);
-    ResolveReferences_MutuallyExclusiveDistrictMutuallyExclusiveDistrictReference(db, m_MutuallyExclusiveDistrictDefinitions, m_DistrictDefinitions);
-    ResolveReferences_NamedDesertDesertCivilizations(db, m_NamedDesertDefinitions, m_CivilizationDefinitions);
-    ResolveReferences_NamedDesertCivilizationNamedDesertReference(db, m_NamedDesertCivilizationDefinitions, m_NamedDesertDefinitions);
-    ResolveReferences_NamedLakeLakeCivilizations(db, m_NamedLakeDefinitions, m_CivilizationDefinitions);
-    ResolveReferences_NamedLakeCivilizationNamedLakeReference(db, m_NamedLakeCivilizationDefinitions, m_NamedLakeDefinitions);
-    ResolveReferences_NamedMountainMountainCivilizations(db, m_NamedMountainDefinitions, m_CivilizationDefinitions);
-    ResolveReferences_NamedMountainCivilizationNamedMountainReference(db, m_NamedMountainCivilizationDefinitions, m_NamedMountainDefinitions);
-    ResolveReferences_NamedOceanOceanCivilizations(db, m_NamedOceanDefinitions, m_CivilizationDefinitions);
-    ResolveReferences_NamedOceanCivilizationNamedOceanReference(db, m_NamedOceanCivilizationDefinitions, m_NamedOceanDefinitions);
-    ResolveReferences_NamedRiverRiverCivilizations(db, m_NamedRiverDefinitions, m_CivilizationDefinitions);
-    ResolveReferences_NamedRiverCivilizationNamedRiverReference(db, m_NamedRiverCivilizationDefinitions, m_NamedRiverDefinitions);
-    ResolveReferences_NamedSeaSeaCivilizations(db, m_NamedSeaDefinitions, m_CivilizationDefinitions);
-    ResolveReferences_NamedSeaCivilizationNamedSeaReference(db, m_NamedSeaCivilizationDefinitions, m_NamedSeaDefinitions);
-    ResolveReferences_NamedVolcanoVolcanoCivilizations(db, m_NamedVolcanoDefinitions, m_CivilizationDefinitions);
-    ResolveReferences_NamedVolcanoCivilizationNamedVolcanoReference(db, m_NamedVolcanoCivilizationDefinitions, m_NamedVolcanoDefinitions);
-    ResolveReferences_ObsoletePolicyObsoletePolicyReference(db, m_ObsoletePolicyDefinitions, m_PolicyDefinitions);
-    ResolveReferences_ObsoletePolicyPolicyReference(db, m_ObsoletePolicyDefinitions, m_PolicyDefinitions);
-    ResolveReferences_ObsoletePolicyRequiresAvailableGreatPersonClassReference(db, m_ObsoletePolicyDefinitions, m_GreatPersonClassDefinitions);
-    ResolveReferences_PolicyPolicyModifiers(db, m_PolicyDefinitions, m_PolicyModifierDefinitions);
-    ResolveReferences_PolicyPrereqCivicReference(db, m_PolicyDefinitions, m_CivicDefinitions);
-    ResolveReferences_PolicyPrereqTechReference(db, m_PolicyDefinitions, m_TechnologyDefinitions);
-    ResolveReferences_PolicySlotReference(db, m_PolicyDefinitions, m_GovernmentSlotDefinitions);
-    ResolveReferences_Policy_XP1MaximumGameEraReference(db, m_Policy_XP1Definitions, m_EraDefinitions);
-    ResolveReferences_Policy_XP1MinimumGameEraReference(db, m_Policy_XP1Definitions, m_EraDefinitions);
-    ResolveReferences_ProjectAntecedantProjectCollectionReference(db, m_ProjectDefinitions, m_ProjectPrereqDefinitions);
-    ResolveReferences_ProjectGreatPersonPointsReference(db, m_ProjectDefinitions, m_Project_GreatPersonPointDefinitions);
-    ResolveReferences_ProjectPrereqCivicReference(db, m_ProjectDefinitions, m_CivicDefinitions);
-    ResolveReferences_ProjectPrereqDistrictReference(db, m_ProjectDefinitions, m_DistrictDefinitions);
-    ResolveReferences_ProjectPrereqProjectCollectionReference(db, m_ProjectDefinitions, m_ProjectPrereqDefinitions);
-    ResolveReferences_ProjectPrereqResourceReference(db, m_ProjectDefinitions, m_ResourceDefinitions);
-    ResolveReferences_ProjectPrereqTechReference(db, m_ProjectDefinitions, m_TechnologyDefinitions);
-    ResolveReferences_ProjectRequiredBuildingReference(db, m_ProjectDefinitions, m_BuildingDefinitions);
-    ResolveReferences_ProjectVisualBuildingReference(db, m_ProjectDefinitions, m_BuildingDefinitions);
-    ResolveReferences_ProjectYieldConversionsCollectionReference(db, m_ProjectDefinitions, m_Project_YieldConversionDefinitions);
-    ResolveReferences_Project_BuildingCostConsumedBuildingReference(db, m_Project_BuildingCostDefinitions, m_BuildingDefinitions);
-    ResolveReferences_Project_BuildingCostProjectReference(db, m_Project_BuildingCostDefinitions, m_ProjectDefinitions);
-    ResolveReferences_Project_GreatPersonPointGreatPersonClassReference(db, m_Project_GreatPersonPointDefinitions, m_GreatPersonClassDefinitions);
-    ResolveReferences_Project_GreatPersonPointProjectReference(db, m_Project_GreatPersonPointDefinitions, m_ProjectDefinitions);
-    ResolveReferences_Project_ResourceCostProjectReference(db, m_Project_ResourceCostDefinitions, m_ProjectDefinitions);
-    ResolveReferences_Project_ResourceCostResourceReference(db, m_Project_ResourceCostDefinitions, m_ResourceDefinitions);
-    ResolveReferences_Project_XP2BuildingCostCollectionReference(db, m_Project_XP2Definitions, m_Project_BuildingCostDefinitions);
-    ResolveReferences_Project_XP2CreateBuildingReference(db, m_Project_XP2Definitions, m_BuildingDefinitions);
-    ResolveReferences_Project_XP2EmergencyScoreCollectionReference(db, m_Project_XP2Definitions, m_EmergencyScoreSourceDefinitions);
-    ResolveReferences_Project_XP2RequiredBuildingReference(db, m_Project_XP2Definitions, m_BuildingDefinitions);
-    ResolveReferences_Project_YieldConversionProjectReference(db, m_Project_YieldConversionDefinitions, m_ProjectDefinitions);
-    ResolveReferences_Project_YieldConversionYieldReference(db, m_Project_YieldConversionDefinitions, m_YieldDefinitions);
-    ResolveReferences_ProjectPrereqPrereqProjectReference(db, m_ProjectPrereqDefinitions, m_ProjectDefinitions);
-    ResolveReferences_ProjectPrereqProjectReference(db, m_ProjectPrereqDefinitions, m_ProjectDefinitions);
-    ResolveReferences_RandomAgendaAgendaReference(db, m_RandomAgendaDefinitions, m_AgendaDefinitions);
-    ResolveReferences_RandomAgendaLeaderCollection(db, m_RandomAgendaDefinitions, m_LeaderDefinitions);
-    ResolveReferences_RandomAgenda_XP2AgendaReference(db, m_RandomAgenda_XP2Definitions, m_AgendaDefinitions);
-    ResolveReferences_RandomAgenda_XP2RandomAgendaCollection(db, m_RandomAgenda_XP2Definitions, m_RandomAgendaDefinitions);
-    ResolveReferences_RandomAgendaForCivicAgendaTagCollection(db, m_RandomAgendaForCivicDefinitions, m_AgendaTagDefinitions);
-    ResolveReferences_RandomAgendaForCivicCivicReference(db, m_RandomAgendaForCivicDefinitions, m_CivicDefinitions);
-    ResolveReferences_RandomAgendaForCivicVisibilityReference(db, m_RandomAgendaForCivicDefinitions, m_VisibilityDefinitions);
-    ResolveReferences_RandomAgendaInEraAgendaTagCollection(db, m_RandomAgendaInEraDefinitions, m_AgendaTagDefinitions);
-    ResolveReferences_RandomAgendaInEraEraReference(db, m_RandomAgendaInEraDefinitions, m_EraDefinitions);
-    ResolveReferences_RandomAgendaInEraVisibilityReference(db, m_RandomAgendaInEraDefinitions, m_VisibilityDefinitions);
-    ResolveReferences_RandomEventDamageCollection(db, m_RandomEventDefinitions, m_RandomEvent_DamageDefinitions);
-    ResolveReferences_RandomEventFrequencyCollection(db, m_RandomEventDefinitions, m_RandomEvent_FrequencyDefinitions);
-    ResolveReferences_RandomEventNaturalWonderReference(db, m_RandomEventDefinitions, m_FeatureDefinitions);
-    ResolveReferences_RandomEventPillagedImprovementCollection(db, m_RandomEventDefinitions, m_RandomEvent_PillagedImprovementDefinitions);
-    ResolveReferences_RandomEventTerrainCollection(db, m_RandomEventDefinitions, m_RandomEvent_TerrainDefinitions);
-    ResolveReferences_RandomEventYieldCollection(db, m_RandomEventDefinitions, m_RandomEvent_YieldDefinitions);
-    ResolveReferences_RandomEvent_DamageRandomEventReference(db, m_RandomEvent_DamageDefinitions, m_RandomEventDefinitions);
-    ResolveReferences_ResolutionAiChangeCollectionReference(db, m_ResolutionDefinitions, m_CongressAiChangeDefinitions);
-    ResolveReferences_ResolutionEffects(db, m_ResolutionDefinitions, m_ResolutionEffectDefinitions);
-    ResolveReferences_ResourceHarvests(db, m_ResourceDefinitions, m_Resource_HarvestDefinitions);
-    ResolveReferences_ResourceImprovementAdjacentResourceCollection(db, m_ResourceDefinitions, m_Improvement_ValidAdjacentResourceDefinitions);
-    ResolveReferences_ResourceImprovementCollection(db, m_ResourceDefinitions, m_Improvement_ValidResourceDefinitions);
-    ResolveReferences_ResourcePrereqCivicReference(db, m_ResourceDefinitions, m_CivicDefinitions);
-    ResolveReferences_ResourcePrereqTechReference(db, m_ResourceDefinitions, m_TechnologyDefinitions);
-    ResolveReferences_ResourceResourceProjectCollection(db, m_ResourceDefinitions, m_ProjectDefinitions);
-    ResolveReferences_ResourceStartBiasResourceCollection(db, m_ResourceDefinitions, m_StartBiasResourceDefinitions);
-    ResolveReferences_ResourceStrategicUnitCollection(db, m_ResourceDefinitions, m_UnitDefinitions);
-    ResolveReferences_ResourceTradeRouteYieldChanges(db, m_ResourceDefinitions, m_Resource_TradeRouteYieldDefinitions);
-    ResolveReferences_ResourceValidTerrains(db, m_ResourceDefinitions, m_TerrainDefinitions);
-    ResolveReferences_ResourceYieldChangeCollection(db, m_ResourceDefinitions, m_Resource_YieldChangeDefinitions);
-    ResolveReferences_Resource_ConditionResourceReference(db, m_Resource_ConditionDefinitions, m_ResourceDefinitions);
-    ResolveReferences_Resource_ConsumptionResourceReference(db, m_Resource_ConsumptionDefinitions, m_ResourceDefinitions);
-    ResolveReferences_Resource_ConsumptionTechnologyReference(db, m_Resource_ConsumptionDefinitions, m_TechnologyDefinitions);
-    ResolveReferences_Resource_HarvestPrereqTechReference(db, m_Resource_HarvestDefinitions, m_TechnologyDefinitions);
-    ResolveReferences_Resource_HarvestYieldReference(db, m_Resource_HarvestDefinitions, m_YieldDefinitions);
-    ResolveReferences_Resource_TradeRouteYieldYieldReference(db, m_Resource_TradeRouteYieldDefinitions, m_YieldDefinitions);
-    ResolveReferences_Resource_YieldChangeYieldReference(db, m_Resource_YieldChangeDefinitions, m_YieldDefinitions);
-    ResolveReferences_RoutePrereqEraReference(db, m_RouteDefinitions, m_EraDefinitions);
-    ResolveReferences_RouteValidBuildUnits(db, m_RouteDefinitions, m_Route_ValidBuildUnitDefinitions);
-    ResolveReferences_Route_ResourceCostResourceReference(db, m_Route_ResourceCostDefinitions, m_ResourceDefinitions);
-    ResolveReferences_Route_ResourceCostRouteReference(db, m_Route_ResourceCostDefinitions, m_RouteDefinitions);
-    ResolveReferences_Route_ValidBuildUnitRouteReference(db, m_Route_ValidBuildUnitDefinitions, m_RouteDefinitions);
-    ResolveReferences_Route_ValidBuildUnitUnitReference(db, m_Route_ValidBuildUnitDefinitions, m_UnitDefinitions);
-    ResolveReferences_Route_XP2PrereqTechReference(db, m_Route_XP2Definitions, m_TechnologyDefinitions);
-    ResolveReferences_Route_XP2RouteReference(db, m_Route_XP2Definitions, m_RouteDefinitions);
-    ResolveReferences_ScoringCategoryScoringLineItemCollection(db, m_ScoringCategoryDefinitions, m_ScoringLineItemDefinitions);
-    ResolveReferences_ScoringLineItemCategoryReference(db, m_ScoringLineItemDefinitions, m_ScoringCategoryDefinitions);
-    ResolveReferences_SecretSocietyGovernorReference(db, m_SecretSocietyDefinitions, m_GovernorDefinitions);
-    ResolveReferences_StartBiasFeatureCivilizationReference(db, m_StartBiasFeatureDefinitions, m_CivilizationDefinitions);
-    ResolveReferences_StartBiasFeatureFeatureReference(db, m_StartBiasFeatureDefinitions, m_FeatureDefinitions);
-    ResolveReferences_StartBiasResourceCivilizationReference(db, m_StartBiasResourceDefinitions, m_CivilizationDefinitions);
-    ResolveReferences_StartBiasResourceResourceReference(db, m_StartBiasResourceDefinitions, m_ResourceDefinitions);
-    ResolveReferences_StartBiasRiverCivilizationReference(db, m_StartBiasRiverDefinitions, m_CivilizationDefinitions);
-    ResolveReferences_StartBiasTerrainCivilizationReference(db, m_StartBiasTerrainDefinitions, m_CivilizationDefinitions);
-    ResolveReferences_StartBiasTerrainTerrainReference(db, m_StartBiasTerrainDefinitions, m_TerrainDefinitions);
-    ResolveReferences_StartEraEraReference(db, m_StartEraDefinitions, m_EraDefinitions);
-    ResolveReferences_StartingBoostedCivicCivicReference(db, m_StartingBoostedCivicDefinitions, m_CivicDefinitions);
-    ResolveReferences_StartingBoostedCivicEraReference(db, m_StartingBoostedCivicDefinitions, m_EraDefinitions);
-    ResolveReferences_StartingBoostedTechnologyEraReference(db, m_StartingBoostedTechnologyDefinitions, m_EraDefinitions);
-    ResolveReferences_StartingBoostedTechnologyTechnologyReference(db, m_StartingBoostedTechnologyDefinitions, m_TechnologyDefinitions);
-    ResolveReferences_StartingBuildingBuildingReference(db, m_StartingBuildingDefinitions, m_BuildingDefinitions);
-    ResolveReferences_StartingBuildingDifficultyReference(db, m_StartingBuildingDefinitions, m_DifficultyDefinitions);
-    ResolveReferences_StartingBuildingDistrictReference(db, m_StartingBuildingDefinitions, m_DistrictDefinitions);
-    ResolveReferences_StartingBuildingEraReference(db, m_StartingBuildingDefinitions, m_EraDefinitions);
-    ResolveReferences_StartingCivicCivicReference(db, m_StartingCivicDefinitions, m_CivicDefinitions);
-    ResolveReferences_StartingCivicEraReference(db, m_StartingCivicDefinitions, m_EraDefinitions);
-    ResolveReferences_StartingGovernmentEraReference(db, m_StartingGovernmentDefinitions, m_EraDefinitions);
-    ResolveReferences_StartingGovernmentGovernmentReference(db, m_StartingGovernmentDefinitions, m_GovernmentDefinitions);
-    ResolveReferences_StrategyConditionCollection(db, m_StrategyDefinitions, m_StrategyConditionDefinitions);
-    ResolveReferences_StrategyPriorityCollection(db, m_StrategyDefinitions, m_Strategy_PriorityDefinitions);
-    ResolveReferences_StrategyVictoryReference(db, m_StrategyDefinitions, m_VictoryDefinitions);
-    ResolveReferences_StrategyYieldCollection(db, m_StrategyDefinitions, m_Strategy_YieldPriorityDefinitions);
-    ResolveReferences_Strategy_YieldPriorityPseudoYieldReference(db, m_Strategy_YieldPriorityDefinitions, m_PseudoYieldDefinitions);
-    ResolveReferences_Strategy_YieldPriorityYieldReference(db, m_Strategy_YieldPriorityDefinitions, m_YieldDefinitions);
-    ResolveReferences_StrategyConditionStrategyReference(db, m_StrategyConditionDefinitions, m_StrategyDefinitions);
-    ResolveReferences_TechnologyBoostCollectionReference(db, m_TechnologyDefinitions, m_BoostDefinitions);
-    ResolveReferences_TechnologyBuildingCollectionReference(db, m_TechnologyDefinitions, m_BuildingDefinitions);
-    ResolveReferences_TechnologyDistrictCollectionReference(db, m_TechnologyDefinitions, m_DistrictDefinitions);
-    ResolveReferences_TechnologyEmbarkUnitReference(db, m_TechnologyDefinitions, m_UnitDefinitions);
-    ResolveReferences_TechnologyEraReference(db, m_TechnologyDefinitions, m_EraDefinitions);
-    ResolveReferences_TechnologyImprovementCollection(db, m_TechnologyDefinitions, m_ImprovementDefinitions);
-    ResolveReferences_TechnologyImprovementTourismCollection(db, m_TechnologyDefinitions, m_Improvement_TourismDefinitions);
-    ResolveReferences_TechnologyMandatoryObsoleteTechCollection(db, m_TechnologyDefinitions, m_UnitDefinitions);
-    ResolveReferences_TechnologyObsoleteTechCollection(db, m_TechnologyDefinitions, m_UnitDefinitions);
-    ResolveReferences_TechnologyPolicyCollection(db, m_TechnologyDefinitions, m_PolicyDefinitions);
-    ResolveReferences_TechnologyPrereqTechCollection(db, m_TechnologyDefinitions, m_TechnologyPrereqDefinitions);
-    ResolveReferences_TechnologyProjectCollection(db, m_TechnologyDefinitions, m_ProjectDefinitions);
-    ResolveReferences_TechnologyUnitCollection(db, m_TechnologyDefinitions, m_UnitDefinitions);
-    ResolveReferences_TechnologyPrereqPrereqTechReference(db, m_TechnologyPrereqDefinitions, m_TechnologyDefinitions);
-    ResolveReferences_TechnologyPrereqTechnologyReference(db, m_TechnologyPrereqDefinitions, m_TechnologyDefinitions);
-    ResolveReferences_TechnologyRandomCostTechnologyReference(db, m_TechnologyRandomCostDefinitions, m_TechnologyDefinitions);
-    ResolveReferences_TerrainImprovementAdjacentTerrainCollection(db, m_TerrainDefinitions, m_Improvement_ValidAdjacentTerrainDefinitions);
-    ResolveReferences_TerrainImprovementCollection(db, m_TerrainDefinitions, m_Improvement_ValidTerrainDefinitions);
-    ResolveReferences_TerrainStartBiasTerrainCollection(db, m_TerrainDefinitions, m_StartBiasTerrainDefinitions);
-    ResolveReferences_TerrainTerrainClasses(db, m_TerrainDefinitions, m_TerrainClassDefinitions);
-    ResolveReferences_TerrainValidResources(db, m_TerrainDefinitions, m_ResourceDefinitions);
-    ResolveReferences_Terrain_YieldChangeYieldReference(db, m_Terrain_YieldChangeDefinitions, m_YieldDefinitions);
-    ResolveReferences_TerrainClassTerrains(db, m_TerrainClassDefinitions, m_TerrainDefinitions);
-    ResolveReferences_TraitModifierCollection(db, m_TraitDefinitions, m_TraitModifierDefinitions);
-    ResolveReferences_TriggeredBehaviorTreeEventReference(db, m_TriggeredBehaviorTreeDefinitions, m_AiEventDefinitions);
-    ResolveReferences_TriggeredBehaviorTreeTreeReference(db, m_TriggeredBehaviorTreeDefinitions, m_BehaviorTreeDefinitions);
-    ResolveReferences_TurnPhaseActiveSegment(db, m_TurnPhaseDefinitions, m_TurnSegmentDefinitions);
-    ResolveReferences_TurnPhaseInactiveSegment(db, m_TurnPhaseDefinitions, m_TurnSegmentDefinitions);
-    ResolveReferences_UnitAiInfoCollection(db, m_UnitDefinitions, m_UnitAiInfoDefinitions);
-    ResolveReferences_UnitBaseUnitCollection(db, m_UnitDefinitions, m_UnitUpgradeDefinitions);
-    ResolveReferences_UnitBonusMinorStartingUnitCollection(db, m_UnitDefinitions, m_BonusMinorStartingUnitDefinitions);
-    ResolveReferences_UnitCaptureCollection(db, m_UnitDefinitions, m_UnitCaptureDefinitions);
-    ResolveReferences_UnitMajorStartingUnitCollection(db, m_UnitDefinitions, m_MajorStartingUnitDefinitions);
-    ResolveReferences_UnitMandatoryObsoleteCivicReference(db, m_UnitDefinitions, m_CivicDefinitions);
-    ResolveReferences_UnitMandatoryObsoleteTechReference(db, m_UnitDefinitions, m_TechnologyDefinitions);
-    ResolveReferences_UnitObsoleteCivicReference(db, m_UnitDefinitions, m_CivicDefinitions);
-    ResolveReferences_UnitObsoleteTechReference(db, m_UnitDefinitions, m_TechnologyDefinitions);
-    ResolveReferences_UnitPrereqBuildingCollection(db, m_UnitDefinitions, m_BuildingDefinitions);
-    ResolveReferences_UnitPrereqCivicReference(db, m_UnitDefinitions, m_CivicDefinitions);
-    ResolveReferences_UnitPrereqDistrictReference(db, m_UnitDefinitions, m_DistrictDefinitions);
-    ResolveReferences_UnitPrereqTechReference(db, m_UnitDefinitions, m_TechnologyDefinitions);
-    ResolveReferences_UnitPromotionClassReference(db, m_UnitDefinitions, m_UnitPromotionClassDefinitions);
-    ResolveReferences_UnitPseudoYieldReference(db, m_UnitDefinitions, m_PseudoYieldDefinitions);
-    ResolveReferences_UnitReplacedByCollection(db, m_UnitDefinitions, m_UnitReplaceDefinitions);
-    ResolveReferences_UnitReplacesCollection(db, m_UnitDefinitions, m_UnitReplaceDefinitions);
-    ResolveReferences_UnitStrategicResourceReference(db, m_UnitDefinitions, m_ResourceDefinitions);
-    ResolveReferences_UnitTraitReference(db, m_UnitDefinitions, m_TraitDefinitions);
-    ResolveReferences_UnitUpgradeUnitCollection(db, m_UnitDefinitions, m_UnitUpgradeDefinitions);
-    ResolveReferences_UnitYieldReference(db, m_UnitDefinitions, m_YieldDefinitions);
-    ResolveReferences_Unit_BuildingPrereqPrereqBuildingReference(db, m_Unit_BuildingPrereqDefinitions, m_BuildingDefinitions);
-    ResolveReferences_Unit_BuildingPrereqUnitReference(db, m_Unit_BuildingPrereqDefinitions, m_UnitDefinitions);
-    ResolveReferences_Unit_XP2ResourceReference(db, m_Unit_XP2Definitions, m_ResourceDefinitions);
-    ResolveReferences_UnitAbilityUnitAbilityModifierCollection(db, m_UnitAbilityDefinitions, m_UnitAbilityModifierDefinitions);
-    ResolveReferences_UnitAiInfoUnitAiTypeReference(db, m_UnitAiInfoDefinitions, m_UnitAiTypeDefinitions);
-    ResolveReferences_UnitCaptureBecomeUnitReference(db, m_UnitCaptureDefinitions, m_UnitDefinitions);
-    ResolveReferences_UnitCommandPrereqCivicReference(db, m_UnitCommandDefinitions, m_CivicDefinitions);
-    ResolveReferences_UnitCommandPrereqTechReference(db, m_UnitCommandDefinitions, m_TechnologyDefinitions);
-    ResolveReferences_UnitOperationPrereqCivicReference(db, m_UnitOperationDefinitions, m_CivicDefinitions);
-    ResolveReferences_UnitOperationPrereqTechReference(db, m_UnitOperationDefinitions, m_TechnologyDefinitions);
-    ResolveReferences_UnitOperationTargetDistrictReference(db, m_UnitOperationDefinitions, m_DistrictDefinitions);
-    ResolveReferences_UnitPromotionPrereqUnitPromotionCollection(db, m_UnitPromotionDefinitions, m_UnitPromotionPrereqDefinitions);
-    ResolveReferences_UnitPromotionPromotionClassReference(db, m_UnitPromotionDefinitions, m_UnitPromotionClassDefinitions);
-    ResolveReferences_UnitPromotionClassPromotionCollection(db, m_UnitPromotionClassDefinitions, m_UnitPromotionDefinitions);
-    ResolveReferences_UnitPromotionClassUnitCollection(db, m_UnitPromotionClassDefinitions, m_UnitDefinitions);
-    ResolveReferences_UnitPromotionPrereqPrereqUnitPromotionReference(db, m_UnitPromotionPrereqDefinitions, m_UnitPromotionDefinitions);
-    ResolveReferences_UnitPromotionPrereqUnitPromotionReference(db, m_UnitPromotionPrereqDefinitions, m_UnitPromotionDefinitions);
-    ResolveReferences_UnitReplaceBaseUnitReference(db, m_UnitReplaceDefinitions, m_UnitDefinitions);
-    ResolveReferences_UnitReplaceReplacementUnitReference(db, m_UnitReplaceDefinitions, m_UnitDefinitions);
-    ResolveReferences_UnitUpgradeUnitReference(db, m_UnitUpgradeDefinitions, m_UnitDefinitions);
-    ResolveReferences_UnitUpgradeUpgradeUnitReference(db, m_UnitUpgradeDefinitions, m_UnitDefinitions);
-    ResolveReferences_YieldFeatureChange_Refs(db, m_YieldDefinitions, m_Feature_YieldChangeDefinitions);
-    ResolveReferences_YieldImprovementChange_Refs(db, m_YieldDefinitions, m_Improvement_BonusYieldChangeDefinitions);
-    ResolveReferences_YieldResourceChange_Refs(db, m_YieldDefinitions, m_Resource_YieldChangeDefinitions);
-    ResolveReferences_YieldTerrainChange_Refs(db, m_YieldDefinitions, m_Terrain_YieldChangeDefinitions);
+    Adjacency_YieldChangeDistrictReferencePropertyBuilder::ResolveReferences(db, m_Adjacency_YieldChangeDefinitions, m_DistrictDefinitions);
+    Adjacency_YieldChangeFeatureReferencePropertyBuilder::ResolveReferences(db, m_Adjacency_YieldChangeDefinitions, m_FeatureDefinitions);
+    Adjacency_YieldChangeImprovementReferencePropertyBuilder::ResolveReferences(db, m_Adjacency_YieldChangeDefinitions, m_ImprovementDefinitions);
+    Adjacency_YieldChangeObsoleteCivicReferencePropertyBuilder::ResolveReferences(db, m_Adjacency_YieldChangeDefinitions, m_CivicDefinitions);
+    Adjacency_YieldChangeObsoleteTechReferencePropertyBuilder::ResolveReferences(db, m_Adjacency_YieldChangeDefinitions, m_TechnologyDefinitions);
+    Adjacency_YieldChangePrereqCivicReferencePropertyBuilder::ResolveReferences(db, m_Adjacency_YieldChangeDefinitions, m_CivicDefinitions);
+    Adjacency_YieldChangePrereqTechReferencePropertyBuilder::ResolveReferences(db, m_Adjacency_YieldChangeDefinitions, m_TechnologyDefinitions);
+    Adjacency_YieldChangeTerrainReferencePropertyBuilder::ResolveReferences(db, m_Adjacency_YieldChangeDefinitions, m_TerrainDefinitions);
+    Adjacency_YieldChangeYieldTypeReferencePropertyBuilder::ResolveReferences(db, m_Adjacency_YieldChangeDefinitions, m_YieldDefinitions);
+    Adjacent_AppealYieldChangeYieldReferencePropertyBuilder::ResolveReferences(db, m_Adjacent_AppealYieldChangeDefinitions, m_YieldDefinitions);
+    AgendaFirstExclusionsPropertyBuilder::ResolveReferences(db, m_AgendaDefinitions, m_AgendaDefinitions);
+    AgendaRandomAgendaCollectionPropertyBuilder::ResolveReferences(db, m_AgendaDefinitions, m_RandomAgendaDefinitions);
+    AgendaSecondExclusionsPropertyBuilder::ResolveReferences(db, m_AgendaDefinitions, m_AgendaDefinitions);
+    AgendaTraitCollectionPropertyBuilder::ResolveReferences(db, m_AgendaDefinitions, m_TraitDefinitions);
+    AgendaPreferredLeaderLeaderReferencePropertyBuilder::ResolveReferences(db, m_AgendaPreferredLeaderDefinitions, m_LeaderDefinitions);
+    AgendaPreferredLeaderRandomAgendaReferencePropertyBuilder::ResolveReferences(db, m_AgendaPreferredLeaderDefinitions, m_RandomAgendaDefinitions);
+    AgendaTagRandomAgendaCollectionPropertyBuilder::ResolveReferences(db, m_AgendaTagDefinitions, m_AgendaDefinitions);
+    AiBuildSpecializationPriorityReferencePropertyBuilder::ResolveReferences(db, m_AiBuildSpecializationDefinitions, m_YieldDefinitions);
+    AiBuildSpecializationYieldReferencePropertyBuilder::ResolveReferences(db, m_AiBuildSpecializationDefinitions, m_YieldDefinitions);
+    AiListMaxDifficultyReferencePropertyBuilder::ResolveReferences(db, m_AiListDefinitions, m_DifficultyDefinitions);
+    AiListMinDifficultyReferencePropertyBuilder::ResolveReferences(db, m_AiListDefinitions, m_DifficultyDefinitions);
+    AllianceActionCollectionPropertyBuilder::ResolveReferences(db, m_AllianceDefinitions, m_DiplomaticActionDefinitions);
+    BarbarianAttackForceMaxDifficultyReferencePropertyBuilder::ResolveReferences(db, m_BarbarianAttackForceDefinitions, m_DifficultyDefinitions);
+    BarbarianAttackForceMinDifficultyReferencePropertyBuilder::ResolveReferences(db, m_BarbarianAttackForceDefinitions, m_DifficultyDefinitions);
+    BarbarianTribeAttackCollectionPropertyBuilder::ResolveReferences(db, m_BarbarianTribeDefinitions, m_BarbarianAttackForceDefinitions);
+    BarbarianTribeRequiredResourceReferencePropertyBuilder::ResolveReferences(db, m_BarbarianTribeDefinitions, m_ResourceDefinitions);
+    BarbarianTribeTribeNamesPropertyBuilder::ResolveReferences(db, m_BarbarianTribeDefinitions, m_BarbarianTribeNameDefinitions);
+    BarbarianTribe_MapConditionMapConditionSetTypeReferencePropertyBuilder::ResolveReferences(db, m_BarbarianTribe_MapConditionDefinitions, m_BarbarianTribe_MapConditionSetDefinitions);
+    BarbarianTribe_MapConditionSetTribeTypeReferencePropertyBuilder::ResolveReferences(db, m_BarbarianTribe_MapConditionSetDefinitions, m_BarbarianTribeDefinitions);
+    BarbarianTribeNameAttackCollectionPropertyBuilder::ResolveReferences(db, m_BarbarianTribeNameDefinitions, m_BarbarianAttackForceDefinitions);
+    BarbarianTribeNameTribeTypeReferencePropertyBuilder::ResolveReferences(db, m_BarbarianTribeNameDefinitions, m_BarbarianTribeDefinitions);
+    BehaviorTreeTriggerCollectionPropertyBuilder::ResolveReferences(db, m_BehaviorTreeDefinitions, m_TriggeredBehaviorTreeDefinitions);
+    BeliefBeliefClassTypeReferencePropertyBuilder::ResolveReferences(db, m_BeliefDefinitions, m_BeliefClassDefinitions);
+    BonusMinorStartingUnitDifficultyReferencePropertyBuilder::ResolveReferences(db, m_BonusMinorStartingUnitDefinitions, m_DifficultyDefinitions);
+    BonusMinorStartingUnitEraReferencePropertyBuilder::ResolveReferences(db, m_BonusMinorStartingUnitDefinitions, m_EraDefinitions);
+    BonusMinorStartingUnitUnitReferencePropertyBuilder::ResolveReferences(db, m_BonusMinorStartingUnitDefinitions, m_UnitDefinitions);
+    BoostBoostingCivicReferencePropertyBuilder::ResolveReferences(db, m_BoostDefinitions, m_CivicDefinitions);
+    BoostBoostingTechReferencePropertyBuilder::ResolveReferences(db, m_BoostDefinitions, m_TechnologyDefinitions);
+    BoostBoostReferencePropertyBuilder::ResolveReferences(db, m_BoostDefinitions, m_BoostNameDefinitions);
+    BoostBuildingReferencePropertyBuilder::ResolveReferences(db, m_BoostDefinitions, m_BuildingDefinitions);
+    BoostCivicReferencePropertyBuilder::ResolveReferences(db, m_BoostDefinitions, m_CivicDefinitions);
+    BoostDistrictReferencePropertyBuilder::ResolveReferences(db, m_BoostDefinitions, m_DistrictDefinitions);
+    BoostGovernmentTierReferencePropertyBuilder::ResolveReferences(db, m_BoostDefinitions, m_GovernmentTierDefinitions);
+    BoostImprovementReferencePropertyBuilder::ResolveReferences(db, m_BoostDefinitions, m_ImprovementDefinitions);
+    BoostResourceReferencePropertyBuilder::ResolveReferences(db, m_BoostDefinitions, m_ResourceDefinitions);
+    BoostTechnologyReferencePropertyBuilder::ResolveReferences(db, m_BoostDefinitions, m_TechnologyDefinitions);
+    BoostUnit1ReferencePropertyBuilder::ResolveReferences(db, m_BoostDefinitions, m_UnitDefinitions);
+    BoostUnit2ReferencePropertyBuilder::ResolveReferences(db, m_BoostDefinitions, m_UnitDefinitions);
+    BoostHandlerBoostTypeReferencePropertyBuilder::ResolveReferences(db, m_BoostHandlerDefinitions, m_BoostNameDefinitions);
+    BuildingAdjacentDistrictReferencePropertyBuilder::ResolveReferences(db, m_BuildingDefinitions, m_DistrictDefinitions);
+    BuildingAdjacentImprovementReferencePropertyBuilder::ResolveReferences(db, m_BuildingDefinitions, m_ImprovementDefinitions);
+    BuildingAdjacentResourceReferencePropertyBuilder::ResolveReferences(db, m_BuildingDefinitions, m_ResourceDefinitions);
+    BuildingCitizenYieldChangesReferencePropertyBuilder::ResolveReferences(db, m_BuildingDefinitions, m_Building_CitizenYieldChangeDefinitions);
+    BuildingCityAdjacentTerrainReferencePropertyBuilder::ResolveReferences(db, m_BuildingDefinitions, m_TerrainDefinitions);
+    BuildingDependentBuildingCollectionPropertyBuilder::ResolveReferences(db, m_BuildingDefinitions, m_BuildingDefinitions);
+    BuildingGreatPersonPointsReferencePropertyBuilder::ResolveReferences(db, m_BuildingDefinitions, m_Building_GreatPersonPointDefinitions);
+    BuildingGreatWorkCollectionPropertyBuilder::ResolveReferences(db, m_BuildingDefinitions, m_Building_GreatWorkDefinitions);
+    BuildingMutuallyExclusiveBuildingReferencePropertyBuilder::ResolveReferences(db, m_BuildingDefinitions, m_MutuallyExclusiveBuildingDefinitions);
+    BuildingPrereqBuildingCollectionPropertyBuilder::ResolveReferences(db, m_BuildingDefinitions, m_BuildingDefinitions);
+    BuildingPrereqCivicReferencePropertyBuilder::ResolveReferences(db, m_BuildingDefinitions, m_CivicDefinitions);
+    BuildingPrereqDistrictReferencePropertyBuilder::ResolveReferences(db, m_BuildingDefinitions, m_DistrictDefinitions);
+    BuildingPrereqTechReferencePropertyBuilder::ResolveReferences(db, m_BuildingDefinitions, m_TechnologyDefinitions);
+    BuildingPurchaseYieldReferencePropertyBuilder::ResolveReferences(db, m_BuildingDefinitions, m_YieldDefinitions);
+    BuildingReplacedByCollectionPropertyBuilder::ResolveReferences(db, m_BuildingDefinitions, m_BuildingReplaceDefinitions);
+    BuildingReplacesCollectionPropertyBuilder::ResolveReferences(db, m_BuildingDefinitions, m_BuildingReplaceDefinitions);
+    BuildingRequiredFeaturesPropertyBuilder::ResolveReferences(db, m_BuildingDefinitions, m_FeatureDefinitions);
+    BuildingStartingBuildingCollectionPropertyBuilder::ResolveReferences(db, m_BuildingDefinitions, m_StartingBuildingDefinitions);
+    BuildingTraitReferencePropertyBuilder::ResolveReferences(db, m_BuildingDefinitions, m_TraitDefinitions);
+    BuildingUnitsPermittedCollectionPropertyBuilder::ResolveReferences(db, m_BuildingDefinitions, m_UnitDefinitions);
+    BuildingValidFeaturesPropertyBuilder::ResolveReferences(db, m_BuildingDefinitions, m_FeatureDefinitions);
+    BuildingValidTerrainsPropertyBuilder::ResolveReferences(db, m_BuildingDefinitions, m_TerrainDefinitions);
+    BuildingYieldChangesPropertyBuilder::ResolveReferences(db, m_BuildingDefinitions, m_Building_YieldChangeDefinitions);
+    BuildingYieldDistrictCopyReferencePropertyBuilder::ResolveReferences(db, m_BuildingDefinitions, m_Building_YieldDistrictCopyDefinitions);
+    BuildingYieldsPerEraPropertyBuilder::ResolveReferences(db, m_BuildingDefinitions, m_Building_YieldPerEraDefinitions);
+    Building_CitizenYieldChangeYieldReferencePropertyBuilder::ResolveReferences(db, m_Building_CitizenYieldChangeDefinitions, m_YieldDefinitions);
+    Building_GreatPersonPointBuildingReferencePropertyBuilder::ResolveReferences(db, m_Building_GreatPersonPointDefinitions, m_BuildingDefinitions);
+    Building_GreatPersonPointGreatPersonClassReferencePropertyBuilder::ResolveReferences(db, m_Building_GreatPersonPointDefinitions, m_GreatPersonClassDefinitions);
+    Building_GreatWorkValidObjectTypesPropertyBuilder::ResolveReferences(db, m_Building_GreatWorkDefinitions, m_GreatWorkObjectTypeDefinitions);
+    Building_ResourceCostBuildingReferencePropertyBuilder::ResolveReferences(db, m_Building_ResourceCostDefinitions, m_BuildingDefinitions);
+    Building_ResourceCostResourceReferencePropertyBuilder::ResolveReferences(db, m_Building_ResourceCostDefinitions, m_ResourceDefinitions);
+    Building_TourismBomb_XP2BuildingReferencePropertyBuilder::ResolveReferences(db, m_Building_TourismBomb_XP2Definitions, m_BuildingDefinitions);
+    Building_XP2BuildingReferencePropertyBuilder::ResolveReferences(db, m_Building_XP2Definitions, m_BuildingDefinitions);
+    Building_XP2ResourceTypeConvertedToPowerReferencePropertyBuilder::ResolveReferences(db, m_Building_XP2Definitions, m_ResourceDefinitions);
+    Building_YieldChangeYieldReferencePropertyBuilder::ResolveReferences(db, m_Building_YieldChangeDefinitions, m_YieldDefinitions);
+    Building_YieldChangeBonusWithPowerYieldReferencePropertyBuilder::ResolveReferences(db, m_Building_YieldChangeBonusWithPowerDefinitions, m_YieldDefinitions);
+    Building_YieldDistrictCopyBuildingReferencePropertyBuilder::ResolveReferences(db, m_Building_YieldDistrictCopyDefinitions, m_BuildingDefinitions);
+    Building_YieldDistrictCopyNewYieldTypeReferencePropertyBuilder::ResolveReferences(db, m_Building_YieldDistrictCopyDefinitions, m_YieldDefinitions);
+    Building_YieldDistrictCopyOldYieldTypeReferencePropertyBuilder::ResolveReferences(db, m_Building_YieldDistrictCopyDefinitions, m_YieldDefinitions);
+    BuildingConditionBuildingReferencePropertyBuilder::ResolveReferences(db, m_BuildingConditionDefinitions, m_BuildingDefinitions);
+    BuildingPrereqBuildingReferencePropertyBuilder::ResolveReferences(db, m_BuildingPrereqDefinitions, m_BuildingDefinitions);
+    BuildingPrereqPrereqBuildingReferencePropertyBuilder::ResolveReferences(db, m_BuildingPrereqDefinitions, m_BuildingDefinitions);
+    BuildingReplaceBaseBuildingReferencePropertyBuilder::ResolveReferences(db, m_BuildingReplaceDefinitions, m_BuildingDefinitions);
+    BuildingReplaceReplacementBuildingReferencePropertyBuilder::ResolveReferences(db, m_BuildingReplaceDefinitions, m_BuildingDefinitions);
+    CivicBoostCollectionRefPropertyBuilder::ResolveReferences(db, m_CivicDefinitions, m_BoostDefinitions);
+    CivicBuildingCollectionReferencePropertyBuilder::ResolveReferences(db, m_CivicDefinitions, m_BuildingDefinitions);
+    CivicDistrictCollectionReferencePropertyBuilder::ResolveReferences(db, m_CivicDefinitions, m_DistrictDefinitions);
+    CivicEraReferencePropertyBuilder::ResolveReferences(db, m_CivicDefinitions, m_EraDefinitions);
+    CivicGovernmentCollectionPropertyBuilder::ResolveReferences(db, m_CivicDefinitions, m_GovernmentDefinitions);
+    CivicImprovementTourismCollectionPropertyBuilder::ResolveReferences(db, m_CivicDefinitions, m_Improvement_TourismDefinitions);
+    CivicMandatoryObsoleteCivicCollectionPropertyBuilder::ResolveReferences(db, m_CivicDefinitions, m_UnitDefinitions);
+    CivicObsoleteCivicCollectionPropertyBuilder::ResolveReferences(db, m_CivicDefinitions, m_UnitDefinitions);
+    CivicPolicyCollectionPropertyBuilder::ResolveReferences(db, m_CivicDefinitions, m_PolicyDefinitions);
+    CivicPrereqCivicCollectionPropertyBuilder::ResolveReferences(db, m_CivicDefinitions, m_CivicPrereqDefinitions);
+    CivicStartingCivicCollectionPropertyBuilder::ResolveReferences(db, m_CivicDefinitions, m_StartingCivicDefinitions);
+    CivicUnitCollectionPropertyBuilder::ResolveReferences(db, m_CivicDefinitions, m_UnitDefinitions);
+    CivicPrereqCivicReferencePropertyBuilder::ResolveReferences(db, m_CivicPrereqDefinitions, m_CivicDefinitions);
+    CivicPrereqPrereqCivicReferencePropertyBuilder::ResolveReferences(db, m_CivicPrereqDefinitions, m_CivicDefinitions);
+    CivicRandomCostCivicReferencePropertyBuilder::ResolveReferences(db, m_CivicRandomCostDefinitions, m_CivicDefinitions);
+    CivilizationCitizenNameCollectionPropertyBuilder::ResolveReferences(db, m_CivilizationDefinitions, m_CivilizationCitizenNameDefinitions);
+    CivilizationCityNameCollectionPropertyBuilder::ResolveReferences(db, m_CivilizationDefinitions, m_CityNameDefinitions);
+    CivilizationReligionCollectionPropertyBuilder::ResolveReferences(db, m_CivilizationDefinitions, m_ReligionDefinitions);
+    CivilizationStartBiasFeatureCollectionPropertyBuilder::ResolveReferences(db, m_CivilizationDefinitions, m_StartBiasFeatureDefinitions);
+    CivilizationStartBiasResourceCollectionPropertyBuilder::ResolveReferences(db, m_CivilizationDefinitions, m_StartBiasResourceDefinitions);
+    CivilizationStartBiasRiverCollectionPropertyBuilder::ResolveReferences(db, m_CivilizationDefinitions, m_StartBiasRiverDefinitions);
+    CivilizationStartBiasTerrainCollectionPropertyBuilder::ResolveReferences(db, m_CivilizationDefinitions, m_StartBiasTerrainDefinitions);
+    CivilizationTraitCollectionPropertyBuilder::ResolveReferences(db, m_CivilizationDefinitions, m_TraitDefinitions);
+    CivilizationLevelDiplomaticStartCollectionPropertyBuilder::ResolveReferences(db, m_CivilizationLevelDefinitions, m_DiplomaticStartStateDefinitions);
+    CommemorationTypeCommemorationCollectionPropertyBuilder::ResolveReferences(db, m_CommemorationTypeDefinitions, m_CommemorationModifiersDefinitions);
+    CommemorationTypeComplimentCollectionPropertyBuilder::ResolveReferences(db, m_CommemorationTypeDefinitions, m_ComplimentModifiersDefinitions);
+    CommemorationTypeMaximumGameEraReferencePropertyBuilder::ResolveReferences(db, m_CommemorationTypeDefinitions, m_EraDefinitions);
+    CommemorationTypeMinimumGameEraReferencePropertyBuilder::ResolveReferences(db, m_CommemorationTypeDefinitions, m_EraDefinitions);
+    CongressAiChangeDiscussionReferencePropertyBuilder::ResolveReferences(db, m_CongressAiChangeDefinitions, m_DiscussionDefinitions);
+    CongressAiChangePseudoYieldReferencePropertyBuilder::ResolveReferences(db, m_CongressAiChangeDefinitions, m_PseudoYieldDefinitions);
+    CongressAiChangeResolutionReferencePropertyBuilder::ResolveReferences(db, m_CongressAiChangeDefinitions, m_ResolutionDefinitions);
+    CongressAiChangeYieldReferencePropertyBuilder::ResolveReferences(db, m_CongressAiChangeDefinitions, m_YieldDefinitions);
+    DiplomaticActionInitiatorObsoleteCivicReferencePropertyBuilder::ResolveReferences(db, m_DiplomaticActionDefinitions, m_CivicDefinitions);
+    DiplomaticActionInitiatorPrereqCivicReferencePropertyBuilder::ResolveReferences(db, m_DiplomaticActionDefinitions, m_CivicDefinitions);
+    DiplomaticActionInitiatorPrereqTechReferencePropertyBuilder::ResolveReferences(db, m_DiplomaticActionDefinitions, m_TechnologyDefinitions);
+    DiplomaticActionTargetPrereqCivicReferencePropertyBuilder::ResolveReferences(db, m_DiplomaticActionDefinitions, m_CivicDefinitions);
+    DiplomaticActionTargetPrereqTechReferencePropertyBuilder::ResolveReferences(db, m_DiplomaticActionDefinitions, m_TechnologyDefinitions);
+    DiplomaticActionValidStatesPropertyBuilder::ResolveReferences(db, m_DiplomaticActionDefinitions, m_DiplomaticStateDefinitions);
+    DiplomaticAction_XP1AllianceReferencePropertyBuilder::ResolveReferences(db, m_DiplomaticAction_XP1Definitions, m_AllianceDefinitions);
+    DiplomaticAction_XP1RequiresGoldenAgeCommemorationTypeReferencePropertyBuilder::ResolveReferences(db, m_DiplomaticAction_XP1Definitions, m_CommemorationTypeDefinitions);
+    DiplomaticStartStateDiplomaticStateReferencePropertyBuilder::ResolveReferences(db, m_DiplomaticStartStateDefinitions, m_DiplomaticStateDefinitions);
+    DiplomaticStartStateOpponentCivLevelReferencePropertyBuilder::ResolveReferences(db, m_DiplomaticStartStateDefinitions, m_CivilizationLevelDefinitions);
+    DiplomaticStartStatePlayerCivLevelReferencePropertyBuilder::ResolveReferences(db, m_DiplomaticStartStateDefinitions, m_CivilizationLevelDefinitions);
+    DiplomaticStateTransitionActionCollectionPropertyBuilder::ResolveReferences(db, m_DiplomaticStateDefinitions, m_DiplomaticStateActionDefinitions);
+    DiplomaticStateTransitionsOutPropertyBuilder::ResolveReferences(db, m_DiplomaticStateDefinitions, m_DiplomaticStateTransitionDefinitions);
+    DiplomaticStateValidActionsPropertyBuilder::ResolveReferences(db, m_DiplomaticStateDefinitions, m_DiplomaticStateActionDefinitions);
+    DiplomaticStateActionDiplomaticActionReferencePropertyBuilder::ResolveReferences(db, m_DiplomaticStateActionDefinitions, m_DiplomaticActionDefinitions);
+    DiplomaticStateActionTransitionStateReferencePropertyBuilder::ResolveReferences(db, m_DiplomaticStateActionDefinitions, m_DiplomaticStateDefinitions);
+    DiplomaticStateTransitionBaseStateReferencePropertyBuilder::ResolveReferences(db, m_DiplomaticStateTransitionDefinitions, m_DiplomaticStateDefinitions);
+    DiplomaticStateTransitionTransitionStateReferencePropertyBuilder::ResolveReferences(db, m_DiplomaticStateTransitionDefinitions, m_DiplomaticStateDefinitions);
+    DiplomaticTriggerRequiredStateCollectionPropertyBuilder::ResolveReferences(db, m_DiplomaticTriggerDefinitions, m_DiplomaticStateDefinitions);
+    DiplomaticTriggeredTransitionCivLevelReferencePropertyBuilder::ResolveReferences(db, m_DiplomaticTriggeredTransitionDefinitions, m_CivilizationLevelDefinitions);
+    DiplomaticTriggeredTransitionOpponentCivLevelReferencePropertyBuilder::ResolveReferences(db, m_DiplomaticTriggeredTransitionDefinitions, m_CivilizationLevelDefinitions);
+    DiplomaticTriggeredTransitionTransitionStateReferencePropertyBuilder::ResolveReferences(db, m_DiplomaticTriggeredTransitionDefinitions, m_DiplomaticStateDefinitions);
+    DiplomaticTriggeredTransitionTriggerReferencePropertyBuilder::ResolveReferences(db, m_DiplomaticTriggeredTransitionDefinitions, m_DiplomaticTriggerDefinitions);
+    DiplomaticTriggers_RequiredStateStateReferencePropertyBuilder::ResolveReferences(db, m_DiplomaticTriggers_RequiredStateDefinitions, m_DiplomaticStateDefinitions);
+    DiplomaticVisibilitySourceGreatPersonIndividualReferencePropertyBuilder::ResolveReferences(db, m_DiplomaticVisibilitySourceDefinitions, m_GreatPersonIndividualDefinitions);
+    DiplomaticVisibilitySourcePrereqTechReferencePropertyBuilder::ResolveReferences(db, m_DiplomaticVisibilitySourceDefinitions, m_TechnologyDefinitions);
+    DiplomaticVisibilitySourceTraitReferencePropertyBuilder::ResolveReferences(db, m_DiplomaticVisibilitySourceDefinitions, m_TraitDefinitions);
+    DiplomaticVisibilitySource_XP1TradePostTraitReferencePropertyBuilder::ResolveReferences(db, m_DiplomaticVisibilitySource_XP1Definitions, m_TraitDefinitions);
+    DiscussionAiChangeCollectionReferencePropertyBuilder::ResolveReferences(db, m_DiscussionDefinitions, m_CongressAiChangeDefinitions);
+    DiscussionEmergencyReferencePropertyBuilder::ResolveReferences(db, m_DiscussionDefinitions, m_EmergencyAllianceDefinitions);
+    DistrictAdjacencyAppealYieldChangesPropertyBuilder::ResolveReferences(db, m_DistrictDefinitions, m_Adjacent_AppealYieldChangeDefinitions);
+    DistrictAdjacencyYieldChangesPropertyBuilder::ResolveReferences(db, m_DistrictDefinitions, m_District_AdjacencyDefinitions);
+    DistrictAppealHousingChangeReferencePropertyBuilder::ResolveReferences(db, m_DistrictDefinitions, m_AppealHousingChangeDefinitions);
+    DistrictBuildingCollectionReferencePropertyBuilder::ResolveReferences(db, m_DistrictDefinitions, m_BuildingDefinitions);
+    DistrictCitizenGreatPersonPointsReferencePropertyBuilder::ResolveReferences(db, m_DistrictDefinitions, m_District_CitizenGreatPersonPointDefinitions);
+    DistrictCitizenYieldChangesReferencePropertyBuilder::ResolveReferences(db, m_DistrictDefinitions, m_District_CitizenYieldChangeDefinitions);
+    DistrictExclusionReferencePropertyBuilder::ResolveReferences(db, m_DistrictDefinitions, m_ExcludedDistrictDefinitions);
+    DistrictGreatPersonPointsReferencePropertyBuilder::ResolveReferences(db, m_DistrictDefinitions, m_District_GreatPersonPointDefinitions);
+    DistrictMutuallyExclusiveDistrictReferencePropertyBuilder::ResolveReferences(db, m_DistrictDefinitions, m_MutuallyExclusiveDistrictDefinitions);
+    DistrictPrereqCivicReferencePropertyBuilder::ResolveReferences(db, m_DistrictDefinitions, m_CivicDefinitions);
+    DistrictPrereqTechReferencePropertyBuilder::ResolveReferences(db, m_DistrictDefinitions, m_TechnologyDefinitions);
+    DistrictProjectCollectionPropertyBuilder::ResolveReferences(db, m_DistrictDefinitions, m_ProjectDefinitions);
+    DistrictReplacedByCollectionPropertyBuilder::ResolveReferences(db, m_DistrictDefinitions, m_DistrictReplaceDefinitions);
+    DistrictReplacesCollectionPropertyBuilder::ResolveReferences(db, m_DistrictDefinitions, m_DistrictReplaceDefinitions);
+    DistrictRequiredFeaturesPropertyBuilder::ResolveReferences(db, m_DistrictDefinitions, m_FeatureDefinitions);
+    DistrictStartingBuildingCollectionPropertyBuilder::ResolveReferences(db, m_DistrictDefinitions, m_StartingBuildingDefinitions);
+    DistrictTradeRouteYieldChangesPropertyBuilder::ResolveReferences(db, m_DistrictDefinitions, m_District_TradeRouteYieldDefinitions);
+    DistrictTraitReferencePropertyBuilder::ResolveReferences(db, m_DistrictDefinitions, m_TraitDefinitions);
+    DistrictValidTerrainsPropertyBuilder::ResolveReferences(db, m_DistrictDefinitions, m_TerrainDefinitions);
+    District_AdjacencyYieldChangeReferencePropertyBuilder::ResolveReferences(db, m_District_AdjacencyDefinitions, m_Adjacency_YieldChangeDefinitions);
+    District_CitizenGreatPersonPointDistrictReferencePropertyBuilder::ResolveReferences(db, m_District_CitizenGreatPersonPointDefinitions, m_DistrictDefinitions);
+    District_CitizenGreatPersonPointGreatPersonClassReferencePropertyBuilder::ResolveReferences(db, m_District_CitizenGreatPersonPointDefinitions, m_GreatPersonClassDefinitions);
+    District_CitizenYieldChangeDistrictReferencePropertyBuilder::ResolveReferences(db, m_District_CitizenYieldChangeDefinitions, m_DistrictDefinitions);
+    District_CitizenYieldChangeYieldReferencePropertyBuilder::ResolveReferences(db, m_District_CitizenYieldChangeDefinitions, m_YieldDefinitions);
+    District_GreatPersonPointDistrictReferencePropertyBuilder::ResolveReferences(db, m_District_GreatPersonPointDefinitions, m_DistrictDefinitions);
+    District_GreatPersonPointGreatPersonClassReferencePropertyBuilder::ResolveReferences(db, m_District_GreatPersonPointDefinitions, m_GreatPersonClassDefinitions);
+    District_TradeRouteYieldDistrictReferencePropertyBuilder::ResolveReferences(db, m_District_TradeRouteYieldDefinitions, m_DistrictDefinitions);
+    District_TradeRouteYieldYieldReferencePropertyBuilder::ResolveReferences(db, m_District_TradeRouteYieldDefinitions, m_YieldDefinitions);
+    DistrictReplaceBaseDistrictReferencePropertyBuilder::ResolveReferences(db, m_DistrictReplaceDefinitions, m_DistrictDefinitions);
+    DistrictReplaceReplacementDistrictReferencePropertyBuilder::ResolveReferences(db, m_DistrictReplaceDefinitions, m_DistrictDefinitions);
+    EmergencyAllianceEffectsPropertyBuilder::ResolveReferences(db, m_EmergencyAllianceDefinitions, m_EmergencyBuffDefinitions);
+    EmergencyAllianceEmergencyTextBlockPropertyBuilder::ResolveReferences(db, m_EmergencyAllianceDefinitions, m_EmergencyTextDefinitions);
+    EmergencyAllianceGoalTextBlockPropertyBuilder::ResolveReferences(db, m_EmergencyAllianceDefinitions, m_EmergencyGoalTextDefinitions);
+    EmergencyAllianceRewardsPropertyBuilder::ResolveReferences(db, m_EmergencyAllianceDefinitions, m_EmergencyRewardDefinitions);
+    EmergencyAlliance_XP2DiscussionCollectionReferencePropertyBuilder::ResolveReferences(db, m_EmergencyAlliance_XP2Definitions, m_DiscussionDefinitions);
+    EmergencyAlliance_XP2EmergencyReferencePropertyBuilder::ResolveReferences(db, m_EmergencyAlliance_XP2Definitions, m_EmergencyAllianceDefinitions);
+    EmergencyAlliance_XP2ScoreSourcesPropertyBuilder::ResolveReferences(db, m_EmergencyAlliance_XP2Definitions, m_EmergencyScoreSourceDefinitions);
+    EmergencyBuffEmergencyRefPropertyBuilder::ResolveReferences(db, m_EmergencyBuffDefinitions, m_EmergencyAllianceDefinitions);
+    EraBonusMinorStartingUnitCollectionPropertyBuilder::ResolveReferences(db, m_EraDefinitions, m_BonusMinorStartingUnitDefinitions);
+    EraCivicCollectionReferencePropertyBuilder::ResolveReferences(db, m_EraDefinitions, m_CivicDefinitions);
+    EraMajorStartingUnitCollectionPropertyBuilder::ResolveReferences(db, m_EraDefinitions, m_MajorStartingUnitDefinitions);
+    EraStartingBuildingCollectionPropertyBuilder::ResolveReferences(db, m_EraDefinitions, m_StartingBuildingDefinitions);
+    EraStartingCivicBoostedCollectionPropertyBuilder::ResolveReferences(db, m_EraDefinitions, m_StartingBoostedCivicDefinitions);
+    EraStartingCivicCollectionPropertyBuilder::ResolveReferences(db, m_EraDefinitions, m_StartingCivicDefinitions);
+    EraStartingEraCollectionPropertyBuilder::ResolveReferences(db, m_EraDefinitions, m_StartEraDefinitions);
+    EraStartingGovernmentCollectionPropertyBuilder::ResolveReferences(db, m_EraDefinitions, m_StartingGovernmentDefinitions);
+    EraStartingTechnologyBoostedCollectionPropertyBuilder::ResolveReferences(db, m_EraDefinitions, m_StartingBoostedTechnologyDefinitions);
+    EraTechCollectionReferencePropertyBuilder::ResolveReferences(db, m_EraDefinitions, m_TechnologyDefinitions);
+    ExcludedAdjacencyTraitReferencePropertyBuilder::ResolveReferences(db, m_ExcludedAdjacencyDefinitions, m_TraitDefinitions);
+    ExcludedDistrictTraitReferencePropertyBuilder::ResolveReferences(db, m_ExcludedDistrictDefinitions, m_TraitDefinitions);
+    ExcludedGreatPersonClassTraitReferencePropertyBuilder::ResolveReferences(db, m_ExcludedGreatPersonClassDefinitions, m_TraitDefinitions);
+    ExclusiveAgendaAgendaOneReferencePropertyBuilder::ResolveReferences(db, m_ExclusiveAgendaDefinitions, m_AgendaDefinitions);
+    ExclusiveAgendaAgendaTwoReferencePropertyBuilder::ResolveReferences(db, m_ExclusiveAgendaDefinitions, m_AgendaDefinitions);
+    FeatureAddCivicReferencePropertyBuilder::ResolveReferences(db, m_FeatureDefinitions, m_CivicDefinitions);
+    FeatureAdjacentFeaturesPropertyBuilder::ResolveReferences(db, m_FeatureDefinitions, m_FeatureDefinitions);
+    FeatureAdjacentTerrainsPropertyBuilder::ResolveReferences(db, m_FeatureDefinitions, m_TerrainDefinitions);
+    FeatureAdjacentYieldsPropertyBuilder::ResolveReferences(db, m_FeatureDefinitions, m_Feature_AdjacentYieldDefinitions);
+    FeatureFeatureRemoveCollectionPropertyBuilder::ResolveReferences(db, m_FeatureDefinitions, m_Feature_RemoveDefinitions);
+    FeatureNotAdjacentTerrainsPropertyBuilder::ResolveReferences(db, m_FeatureDefinitions, m_TerrainDefinitions);
+    FeatureNotNearFeaturesPropertyBuilder::ResolveReferences(db, m_FeatureDefinitions, m_FeatureDefinitions);
+    FeatureRemoveTechReferencePropertyBuilder::ResolveReferences(db, m_FeatureDefinitions, m_TechnologyDefinitions);
+    FeatureStartBiasFeatureCollectionPropertyBuilder::ResolveReferences(db, m_FeatureDefinitions, m_StartBiasFeatureDefinitions);
+    FeatureUnitMovementsPropertyBuilder::ResolveReferences(db, m_FeatureDefinitions, m_Feature_UnitMovementDefinitions);
+    FeatureValidTerrainsPropertyBuilder::ResolveReferences(db, m_FeatureDefinitions, m_TerrainDefinitions);
+    FeatureYieldChangesPropertyBuilder::ResolveReferences(db, m_FeatureDefinitions, m_Feature_YieldChangeDefinitions);
+    Feature_AdjacentYieldYieldReferencePropertyBuilder::ResolveReferences(db, m_Feature_AdjacentYieldDefinitions, m_YieldDefinitions);
+    Feature_RemoveFeatureReferencePropertyBuilder::ResolveReferences(db, m_Feature_RemoveDefinitions, m_FeatureDefinitions);
+    Feature_RemoveYieldReferencePropertyBuilder::ResolveReferences(db, m_Feature_RemoveDefinitions, m_YieldDefinitions);
+    Feature_YieldChangeYieldReferencePropertyBuilder::ResolveReferences(db, m_Feature_YieldChangeDefinitions, m_YieldDefinitions);
+    GameSpeedGameSpeedScalingCollectionPropertyBuilder::ResolveReferences(db, m_GameSpeedDefinitions, m_GameSpeed_ScalingDefinitions);
+    GameSpeedGameSpeedTurnCollectionPropertyBuilder::ResolveReferences(db, m_GameSpeedDefinitions, m_GameSpeed_TurnDefinitions);
+    GameSpeed_ScalingGameSpeedDurationCollectionPropertyBuilder::ResolveReferences(db, m_GameSpeed_ScalingDefinitions, m_GameSpeed_DurationDefinitions);
+    GameSpeed_TurnGameSpeedReferencePropertyBuilder::ResolveReferences(db, m_GameSpeed_TurnDefinitions, m_GameSpeedDefinitions);
+    GoodyHutImprovementReferencePropertyBuilder::ResolveReferences(db, m_GoodyHutDefinitions, m_ImprovementDefinitions);
+    GoodyHutSubTypeGoodyHutCollectionPropertyBuilder::ResolveReferences(db, m_GoodyHutDefinitions, m_GoodyHutSubTypeDefinitions);
+    GovernmentGovernmentSlotsReferencePropertyBuilder::ResolveReferences(db, m_GovernmentDefinitions, m_Government_SlotCountDefinitions);
+    GovernmentPolicyToUnlockReferencePropertyBuilder::ResolveReferences(db, m_GovernmentDefinitions, m_PolicyDefinitions);
+    GovernmentPrereqCivicReferencePropertyBuilder::ResolveReferences(db, m_GovernmentDefinitions, m_CivicDefinitions);
+    GovernmentStartingGovernmentCollectionPropertyBuilder::ResolveReferences(db, m_GovernmentDefinitions, m_StartingGovernmentDefinitions);
+    Government_SlotCountGovernmentReferencePropertyBuilder::ResolveReferences(db, m_Government_SlotCountDefinitions, m_GovernmentDefinitions);
+    Government_SlotCountSlotReferencePropertyBuilder::ResolveReferences(db, m_Government_SlotCountDefinitions, m_GovernmentSlotDefinitions);
+    GovernmentTierGovernmentsOfTierPropertyBuilder::ResolveReferences(db, m_GovernmentTierDefinitions, m_GovernmentDefinitions);
+    GovernorPromotionCollectionPropertyBuilder::ResolveReferences(db, m_GovernorDefinitions, m_GovernorPromotionDefinitions);
+    GovernorSecretSocietyCollectionPropertyBuilder::ResolveReferences(db, m_GovernorDefinitions, m_SecretSocietyDefinitions);
+    GovernorPromotionGovernorCollectionPropertyBuilder::ResolveReferences(db, m_GovernorPromotionDefinitions, m_GovernorDefinitions);
+    GovernorPromotionPrereqGovernorPromotionsPropertyBuilder::ResolveReferences(db, m_GovernorPromotionDefinitions, m_GovernorPromotionDefinitions);
+    GovernorPromotionConditionEarliestGameEraReferencePropertyBuilder::ResolveReferences(db, m_GovernorPromotionConditionDefinitions, m_EraDefinitions);
+    GovernorPromotionModifierGovernorPromotionReferencePropertyBuilder::ResolveReferences(db, m_GovernorPromotionModifierDefinitions, m_GovernorPromotionDefinitions);
+    GovernorReplaceBaseGovernorReferencePropertyBuilder::ResolveReferences(db, m_GovernorReplaceDefinitions, m_GovernorDefinitions);
+    GovernorReplaceReplacementGovernorReferencePropertyBuilder::ResolveReferences(db, m_GovernorReplaceDefinitions, m_GovernorDefinitions);
+    GreatPersonClassDistrictReferencePropertyBuilder::ResolveReferences(db, m_GreatPersonClassDefinitions, m_DistrictDefinitions);
+    GreatPersonClassExclusionReferencePropertyBuilder::ResolveReferences(db, m_GreatPersonClassDefinitions, m_ExcludedGreatPersonClassDefinitions);
+    GreatPersonClassPseudoYieldReferencePropertyBuilder::ResolveReferences(db, m_GreatPersonClassDefinitions, m_PseudoYieldDefinitions);
+    GreatPersonClassUnitReferencePropertyBuilder::ResolveReferences(db, m_GreatPersonClassDefinitions, m_UnitDefinitions);
+    GreatPersonIndividualActionRequiresCityGreatWorkObjectTypeReferencePropertyBuilder::ResolveReferences(db, m_GreatPersonIndividualDefinitions, m_GreatWorkObjectTypeDefinitions);
+    GreatPersonIndividualActionRequiresCompletedDistrictReferencePropertyBuilder::ResolveReferences(db, m_GreatPersonIndividualDefinitions, m_DistrictDefinitions);
+    GreatPersonIndividualActionRequiresMissingBuildingTypeReferencePropertyBuilder::ResolveReferences(db, m_GreatPersonIndividualDefinitions, m_BuildingDefinitions);
+    GreatPersonIndividualActionRequiresOnOrAdjacentFeatureTypeReferencePropertyBuilder::ResolveReferences(db, m_GreatPersonIndividualDefinitions, m_FeatureDefinitions);
+    GreatPersonIndividualEraReferencePropertyBuilder::ResolveReferences(db, m_GreatPersonIndividualDefinitions, m_EraDefinitions);
+    GreatPersonIndividualGreatPersonClassReferencePropertyBuilder::ResolveReferences(db, m_GreatPersonIndividualDefinitions, m_GreatPersonClassDefinitions);
+    GreatPersonIndividualGreatWorkCollectionPropertyBuilder::ResolveReferences(db, m_GreatPersonIndividualDefinitions, m_GreatWorkDefinitions);
+    GreatWorkBuildingCollectionPropertyBuilder::ResolveReferences(db, m_GreatWorkDefinitions, m_BuildingDefinitions);
+    GreatWorkEraReferencePropertyBuilder::ResolveReferences(db, m_GreatWorkDefinitions, m_EraDefinitions);
+    GreatWorkGreatPersonReferencePropertyBuilder::ResolveReferences(db, m_GreatWorkDefinitions, m_GreatPersonIndividualDefinitions);
+    GreatWorkGreatWorkObjectReferencePropertyBuilder::ResolveReferences(db, m_GreatWorkDefinitions, m_GreatWorkObjectTypeDefinitions);
+    GreatWorkYieldChangesPropertyBuilder::ResolveReferences(db, m_GreatWorkDefinitions, m_GreatWork_YieldChangeDefinitions);
+    GreatWork_ValidSubTypeObjectReferencePropertyBuilder::ResolveReferences(db, m_GreatWork_ValidSubTypeDefinitions, m_GreatWorkObjectTypeDefinitions);
+    GreatWork_ValidSubTypeSlotReferencePropertyBuilder::ResolveReferences(db, m_GreatWork_ValidSubTypeDefinitions, m_GreatWorkSlotTypeDefinitions);
+    GreatWork_YieldChangeYieldReferencePropertyBuilder::ResolveReferences(db, m_GreatWork_YieldChangeDefinitions, m_YieldDefinitions);
+    GreatWorkObjectTypeBuildingCollectionPropertyBuilder::ResolveReferences(db, m_GreatWorkObjectTypeDefinitions, m_BuildingDefinitions);
+    GreatWorkObjectTypePseudoYieldReferencePropertyBuilder::ResolveReferences(db, m_GreatWorkObjectTypeDefinitions, m_PseudoYieldDefinitions);
+    HeroClassDiscoveryMinEraReferencePropertyBuilder::ResolveReferences(db, m_HeroClassDefinitions, m_EraDefinitions);
+    HeroClassUnitReferencePropertyBuilder::ResolveReferences(db, m_HeroClassDefinitions, m_UnitDefinitions);
+    HeroClassProgressionHeroClassReferencePropertyBuilder::ResolveReferences(db, m_HeroClassProgressionDefinitions, m_HeroClassDefinitions);
+    HeroClassUnitCommandHeroClassReferencePropertyBuilder::ResolveReferences(db, m_HeroClassUnitCommandDefinitions, m_HeroClassDefinitions);
+    HeroClassUnitCommandUnitCommandReferencePropertyBuilder::ResolveReferences(db, m_HeroClassUnitCommandDefinitions, m_UnitCommandDefinitions);
+    ImprovementAdjacencyYieldChangesPropertyBuilder::ResolveReferences(db, m_ImprovementDefinitions, m_Improvement_AdjacencyDefinitions);
+    ImprovementBonusYieldChangesPropertyBuilder::ResolveReferences(db, m_ImprovementDefinitions, m_Improvement_BonusYieldChangeDefinitions);
+    ImprovementInvalidAdjacentFeaturePropertyBuilder::ResolveReferences(db, m_ImprovementDefinitions, m_Improvement_InvalidAdjacentFeatureDefinitions);
+    ImprovementPrereqCivicReferencePropertyBuilder::ResolveReferences(db, m_ImprovementDefinitions, m_CivicDefinitions);
+    ImprovementPrereqTechReferencePropertyBuilder::ResolveReferences(db, m_ImprovementDefinitions, m_TechnologyDefinitions);
+    ImprovementTourismCollectionPropertyBuilder::ResolveReferences(db, m_ImprovementDefinitions, m_Improvement_TourismDefinitions);
+    ImprovementTraitReferencePropertyBuilder::ResolveReferences(db, m_ImprovementDefinitions, m_TraitDefinitions);
+    ImprovementValidAdjacentResourcesPropertyBuilder::ResolveReferences(db, m_ImprovementDefinitions, m_Improvement_ValidAdjacentResourceDefinitions);
+    ImprovementValidAdjacentTerrainsPropertyBuilder::ResolveReferences(db, m_ImprovementDefinitions, m_Improvement_ValidAdjacentTerrainDefinitions);
+    ImprovementValidBuildUnitsPropertyBuilder::ResolveReferences(db, m_ImprovementDefinitions, m_Improvement_ValidBuildUnitDefinitions);
+    ImprovementValidFeaturesPropertyBuilder::ResolveReferences(db, m_ImprovementDefinitions, m_FeatureDefinitions);
+    ImprovementValidResourcesPropertyBuilder::ResolveReferences(db, m_ImprovementDefinitions, m_Improvement_ValidResourceDefinitions);
+    ImprovementValidTerrainsPropertyBuilder::ResolveReferences(db, m_ImprovementDefinitions, m_TerrainDefinitions);
+    ImprovementYieldChangesPropertyBuilder::ResolveReferences(db, m_ImprovementDefinitions, m_Improvement_YieldChangeDefinitions);
+    ImprovementYieldFromAppealReferencePropertyBuilder::ResolveReferences(db, m_ImprovementDefinitions, m_YieldDefinitions);
+    Improvement_AdjacencyYieldChangeReferencePropertyBuilder::ResolveReferences(db, m_Improvement_AdjacencyDefinitions, m_Adjacency_YieldChangeDefinitions);
+    Improvement_BonusYieldChangeImprovementReferencePropertyBuilder::ResolveReferences(db, m_Improvement_BonusYieldChangeDefinitions, m_ImprovementDefinitions);
+    Improvement_BonusYieldChangePrereqCivicReferencePropertyBuilder::ResolveReferences(db, m_Improvement_BonusYieldChangeDefinitions, m_CivicDefinitions);
+    Improvement_BonusYieldChangePrereqTechReferencePropertyBuilder::ResolveReferences(db, m_Improvement_BonusYieldChangeDefinitions, m_TechnologyDefinitions);
+    Improvement_BonusYieldChangeYieldReferencePropertyBuilder::ResolveReferences(db, m_Improvement_BonusYieldChangeDefinitions, m_YieldDefinitions);
+    Improvement_InvalidAdjacentFeatureFeatureReferencePropertyBuilder::ResolveReferences(db, m_Improvement_InvalidAdjacentFeatureDefinitions, m_FeatureDefinitions);
+    Improvement_InvalidAdjacentFeatureImprovementReferencePropertyBuilder::ResolveReferences(db, m_Improvement_InvalidAdjacentFeatureDefinitions, m_ImprovementDefinitions);
+    Improvement_TourismImprovementReferencePropertyBuilder::ResolveReferences(db, m_Improvement_TourismDefinitions, m_ImprovementDefinitions);
+    Improvement_TourismPrereqCivicReferencePropertyBuilder::ResolveReferences(db, m_Improvement_TourismDefinitions, m_CivicDefinitions);
+    Improvement_TourismPrereqTechReferencePropertyBuilder::ResolveReferences(db, m_Improvement_TourismDefinitions, m_TechnologyDefinitions);
+    Improvement_ValidAdjacentResourceImprovementReferencePropertyBuilder::ResolveReferences(db, m_Improvement_ValidAdjacentResourceDefinitions, m_ImprovementDefinitions);
+    Improvement_ValidAdjacentResourceResourceReferencePropertyBuilder::ResolveReferences(db, m_Improvement_ValidAdjacentResourceDefinitions, m_ResourceDefinitions);
+    Improvement_ValidAdjacentTerrainImprovementReferencePropertyBuilder::ResolveReferences(db, m_Improvement_ValidAdjacentTerrainDefinitions, m_ImprovementDefinitions);
+    Improvement_ValidAdjacentTerrainTerrainReferencePropertyBuilder::ResolveReferences(db, m_Improvement_ValidAdjacentTerrainDefinitions, m_TerrainDefinitions);
+    Improvement_ValidBuildUnitUnitReferencePropertyBuilder::ResolveReferences(db, m_Improvement_ValidBuildUnitDefinitions, m_UnitDefinitions);
+    Improvement_ValidFeatureFeatureReferencePropertyBuilder::ResolveReferences(db, m_Improvement_ValidFeatureDefinitions, m_FeatureDefinitions);
+    Improvement_ValidFeaturePrereqCivicReferencePropertyBuilder::ResolveReferences(db, m_Improvement_ValidFeatureDefinitions, m_CivicDefinitions);
+    Improvement_ValidFeaturePrereqTechReferencePropertyBuilder::ResolveReferences(db, m_Improvement_ValidFeatureDefinitions, m_TechnologyDefinitions);
+    Improvement_ValidResourceImprovementReferencePropertyBuilder::ResolveReferences(db, m_Improvement_ValidResourceDefinitions, m_ImprovementDefinitions);
+    Improvement_ValidResourceResourceReferencePropertyBuilder::ResolveReferences(db, m_Improvement_ValidResourceDefinitions, m_ResourceDefinitions);
+    Improvement_ValidTerrainImprovementReferencePropertyBuilder::ResolveReferences(db, m_Improvement_ValidTerrainDefinitions, m_ImprovementDefinitions);
+    Improvement_ValidTerrainPrereqCivicReferencePropertyBuilder::ResolveReferences(db, m_Improvement_ValidTerrainDefinitions, m_CivicDefinitions);
+    Improvement_ValidTerrainPrereqTechReferencePropertyBuilder::ResolveReferences(db, m_Improvement_ValidTerrainDefinitions, m_TechnologyDefinitions);
+    Improvement_ValidTerrainTerrainReferencePropertyBuilder::ResolveReferences(db, m_Improvement_ValidTerrainDefinitions, m_TerrainDefinitions);
+    Improvement_YieldChangeImprovementReferencePropertyBuilder::ResolveReferences(db, m_Improvement_YieldChangeDefinitions, m_ImprovementDefinitions);
+    Improvement_YieldChangeYieldReferencePropertyBuilder::ResolveReferences(db, m_Improvement_YieldChangeDefinitions, m_YieldDefinitions);
+    LeaderCivilizationCollectionPropertyBuilder::ResolveReferences(db, m_LeaderDefinitions, m_CivilizationDefinitions);
+    LeaderInheritLeaderReferencePropertyBuilder::ResolveReferences(db, m_LeaderDefinitions, m_LeaderDefinitions);
+    LeaderPreferredAgendaCollectionPropertyBuilder::ResolveReferences(db, m_LeaderDefinitions, m_AgendaPreferredLeaderDefinitions);
+    LeaderReligionCollectionPropertyBuilder::ResolveReferences(db, m_LeaderDefinitions, m_ReligionDefinitions);
+    LeaderTraitCollectionPropertyBuilder::ResolveReferences(db, m_LeaderDefinitions, m_TraitDefinitions);
+    MajorStartingUnitDifficultyReferencePropertyBuilder::ResolveReferences(db, m_MajorStartingUnitDefinitions, m_DifficultyDefinitions);
+    MajorStartingUnitEraReferencePropertyBuilder::ResolveReferences(db, m_MajorStartingUnitDefinitions, m_EraDefinitions);
+    MajorStartingUnitUnitReferencePropertyBuilder::ResolveReferences(db, m_MajorStartingUnitDefinitions, m_UnitDefinitions);
+    MapGreatPersonClassesReferencePropertyBuilder::ResolveReferences(db, m_MapDefinitions, m_Map_GreatPersonClassDefinitions);
+    Map_GreatPersonClassGreatPersonClassReferencePropertyBuilder::ResolveReferences(db, m_Map_GreatPersonClassDefinitions, m_GreatPersonClassDefinitions);
+    Map_GreatPersonClassMapSizeReferencePropertyBuilder::ResolveReferences(db, m_Map_GreatPersonClassDefinitions, m_MapDefinitions);
+    MomentCommemorationReferencePropertyBuilder::ResolveReferences(db, m_MomentDefinitions, m_CommemorationTypeDefinitions);
+    MomentMaximumGameEraReferencePropertyBuilder::ResolveReferences(db, m_MomentDefinitions, m_EraDefinitions);
+    MomentMinimumGameEraReferencePropertyBuilder::ResolveReferences(db, m_MomentDefinitions, m_EraDefinitions);
+    MomentObsoleteEraReferencePropertyBuilder::ResolveReferences(db, m_MomentDefinitions, m_EraDefinitions);
+    MutuallyExclusiveBuildingBuildingReferencePropertyBuilder::ResolveReferences(db, m_MutuallyExclusiveBuildingDefinitions, m_BuildingDefinitions);
+    MutuallyExclusiveBuildingMutuallyExclusiveBuildingReferencePropertyBuilder::ResolveReferences(db, m_MutuallyExclusiveBuildingDefinitions, m_BuildingDefinitions);
+    MutuallyExclusiveDistrictDistrictReferencePropertyBuilder::ResolveReferences(db, m_MutuallyExclusiveDistrictDefinitions, m_DistrictDefinitions);
+    MutuallyExclusiveDistrictMutuallyExclusiveDistrictReferencePropertyBuilder::ResolveReferences(db, m_MutuallyExclusiveDistrictDefinitions, m_DistrictDefinitions);
+    NamedDesertDesertCivilizationsPropertyBuilder::ResolveReferences(db, m_NamedDesertDefinitions, m_CivilizationDefinitions);
+    NamedDesertCivilizationNamedDesertReferencePropertyBuilder::ResolveReferences(db, m_NamedDesertCivilizationDefinitions, m_NamedDesertDefinitions);
+    NamedLakeLakeCivilizationsPropertyBuilder::ResolveReferences(db, m_NamedLakeDefinitions, m_CivilizationDefinitions);
+    NamedLakeCivilizationNamedLakeReferencePropertyBuilder::ResolveReferences(db, m_NamedLakeCivilizationDefinitions, m_NamedLakeDefinitions);
+    NamedMountainMountainCivilizationsPropertyBuilder::ResolveReferences(db, m_NamedMountainDefinitions, m_CivilizationDefinitions);
+    NamedMountainCivilizationNamedMountainReferencePropertyBuilder::ResolveReferences(db, m_NamedMountainCivilizationDefinitions, m_NamedMountainDefinitions);
+    NamedOceanOceanCivilizationsPropertyBuilder::ResolveReferences(db, m_NamedOceanDefinitions, m_CivilizationDefinitions);
+    NamedOceanCivilizationNamedOceanReferencePropertyBuilder::ResolveReferences(db, m_NamedOceanCivilizationDefinitions, m_NamedOceanDefinitions);
+    NamedRiverRiverCivilizationsPropertyBuilder::ResolveReferences(db, m_NamedRiverDefinitions, m_CivilizationDefinitions);
+    NamedRiverCivilizationNamedRiverReferencePropertyBuilder::ResolveReferences(db, m_NamedRiverCivilizationDefinitions, m_NamedRiverDefinitions);
+    NamedSeaSeaCivilizationsPropertyBuilder::ResolveReferences(db, m_NamedSeaDefinitions, m_CivilizationDefinitions);
+    NamedSeaCivilizationNamedSeaReferencePropertyBuilder::ResolveReferences(db, m_NamedSeaCivilizationDefinitions, m_NamedSeaDefinitions);
+    NamedVolcanoVolcanoCivilizationsPropertyBuilder::ResolveReferences(db, m_NamedVolcanoDefinitions, m_CivilizationDefinitions);
+    NamedVolcanoCivilizationNamedVolcanoReferencePropertyBuilder::ResolveReferences(db, m_NamedVolcanoCivilizationDefinitions, m_NamedVolcanoDefinitions);
+    ObsoletePolicyObsoletePolicyReferencePropertyBuilder::ResolveReferences(db, m_ObsoletePolicyDefinitions, m_PolicyDefinitions);
+    ObsoletePolicyPolicyReferencePropertyBuilder::ResolveReferences(db, m_ObsoletePolicyDefinitions, m_PolicyDefinitions);
+    ObsoletePolicyRequiresAvailableGreatPersonClassReferencePropertyBuilder::ResolveReferences(db, m_ObsoletePolicyDefinitions, m_GreatPersonClassDefinitions);
+    PolicyPolicyModifiersPropertyBuilder::ResolveReferences(db, m_PolicyDefinitions, m_PolicyModifierDefinitions);
+    PolicyPrereqCivicReferencePropertyBuilder::ResolveReferences(db, m_PolicyDefinitions, m_CivicDefinitions);
+    PolicyPrereqTechReferencePropertyBuilder::ResolveReferences(db, m_PolicyDefinitions, m_TechnologyDefinitions);
+    PolicySlotReferencePropertyBuilder::ResolveReferences(db, m_PolicyDefinitions, m_GovernmentSlotDefinitions);
+    Policy_XP1MaximumGameEraReferencePropertyBuilder::ResolveReferences(db, m_Policy_XP1Definitions, m_EraDefinitions);
+    Policy_XP1MinimumGameEraReferencePropertyBuilder::ResolveReferences(db, m_Policy_XP1Definitions, m_EraDefinitions);
+    ProjectAntecedantProjectCollectionReferencePropertyBuilder::ResolveReferences(db, m_ProjectDefinitions, m_ProjectPrereqDefinitions);
+    ProjectGreatPersonPointsReferencePropertyBuilder::ResolveReferences(db, m_ProjectDefinitions, m_Project_GreatPersonPointDefinitions);
+    ProjectPrereqCivicReferencePropertyBuilder::ResolveReferences(db, m_ProjectDefinitions, m_CivicDefinitions);
+    ProjectPrereqDistrictReferencePropertyBuilder::ResolveReferences(db, m_ProjectDefinitions, m_DistrictDefinitions);
+    ProjectPrereqProjectCollectionReferencePropertyBuilder::ResolveReferences(db, m_ProjectDefinitions, m_ProjectPrereqDefinitions);
+    ProjectPrereqResourceReferencePropertyBuilder::ResolveReferences(db, m_ProjectDefinitions, m_ResourceDefinitions);
+    ProjectPrereqTechReferencePropertyBuilder::ResolveReferences(db, m_ProjectDefinitions, m_TechnologyDefinitions);
+    ProjectRequiredBuildingReferencePropertyBuilder::ResolveReferences(db, m_ProjectDefinitions, m_BuildingDefinitions);
+    ProjectVisualBuildingReferencePropertyBuilder::ResolveReferences(db, m_ProjectDefinitions, m_BuildingDefinitions);
+    ProjectYieldConversionsCollectionReferencePropertyBuilder::ResolveReferences(db, m_ProjectDefinitions, m_Project_YieldConversionDefinitions);
+    Project_BuildingCostConsumedBuildingReferencePropertyBuilder::ResolveReferences(db, m_Project_BuildingCostDefinitions, m_BuildingDefinitions);
+    Project_BuildingCostProjectReferencePropertyBuilder::ResolveReferences(db, m_Project_BuildingCostDefinitions, m_ProjectDefinitions);
+    Project_GreatPersonPointGreatPersonClassReferencePropertyBuilder::ResolveReferences(db, m_Project_GreatPersonPointDefinitions, m_GreatPersonClassDefinitions);
+    Project_GreatPersonPointProjectReferencePropertyBuilder::ResolveReferences(db, m_Project_GreatPersonPointDefinitions, m_ProjectDefinitions);
+    Project_ResourceCostProjectReferencePropertyBuilder::ResolveReferences(db, m_Project_ResourceCostDefinitions, m_ProjectDefinitions);
+    Project_ResourceCostResourceReferencePropertyBuilder::ResolveReferences(db, m_Project_ResourceCostDefinitions, m_ResourceDefinitions);
+    Project_XP2BuildingCostCollectionReferencePropertyBuilder::ResolveReferences(db, m_Project_XP2Definitions, m_Project_BuildingCostDefinitions);
+    Project_XP2CreateBuildingReferencePropertyBuilder::ResolveReferences(db, m_Project_XP2Definitions, m_BuildingDefinitions);
+    Project_XP2EmergencyScoreCollectionReferencePropertyBuilder::ResolveReferences(db, m_Project_XP2Definitions, m_EmergencyScoreSourceDefinitions);
+    Project_XP2RequiredBuildingReferencePropertyBuilder::ResolveReferences(db, m_Project_XP2Definitions, m_BuildingDefinitions);
+    Project_YieldConversionProjectReferencePropertyBuilder::ResolveReferences(db, m_Project_YieldConversionDefinitions, m_ProjectDefinitions);
+    Project_YieldConversionYieldReferencePropertyBuilder::ResolveReferences(db, m_Project_YieldConversionDefinitions, m_YieldDefinitions);
+    ProjectPrereqPrereqProjectReferencePropertyBuilder::ResolveReferences(db, m_ProjectPrereqDefinitions, m_ProjectDefinitions);
+    ProjectPrereqProjectReferencePropertyBuilder::ResolveReferences(db, m_ProjectPrereqDefinitions, m_ProjectDefinitions);
+    RandomAgendaAgendaReferencePropertyBuilder::ResolveReferences(db, m_RandomAgendaDefinitions, m_AgendaDefinitions);
+    RandomAgendaLeaderCollectionPropertyBuilder::ResolveReferences(db, m_RandomAgendaDefinitions, m_LeaderDefinitions);
+    RandomAgenda_XP2AgendaReferencePropertyBuilder::ResolveReferences(db, m_RandomAgenda_XP2Definitions, m_AgendaDefinitions);
+    RandomAgenda_XP2RandomAgendaCollectionPropertyBuilder::ResolveReferences(db, m_RandomAgenda_XP2Definitions, m_RandomAgendaDefinitions);
+    RandomAgendaForCivicAgendaTagCollectionPropertyBuilder::ResolveReferences(db, m_RandomAgendaForCivicDefinitions, m_AgendaTagDefinitions);
+    RandomAgendaForCivicCivicReferencePropertyBuilder::ResolveReferences(db, m_RandomAgendaForCivicDefinitions, m_CivicDefinitions);
+    RandomAgendaForCivicVisibilityReferencePropertyBuilder::ResolveReferences(db, m_RandomAgendaForCivicDefinitions, m_VisibilityDefinitions);
+    RandomAgendaInEraAgendaTagCollectionPropertyBuilder::ResolveReferences(db, m_RandomAgendaInEraDefinitions, m_AgendaTagDefinitions);
+    RandomAgendaInEraEraReferencePropertyBuilder::ResolveReferences(db, m_RandomAgendaInEraDefinitions, m_EraDefinitions);
+    RandomAgendaInEraVisibilityReferencePropertyBuilder::ResolveReferences(db, m_RandomAgendaInEraDefinitions, m_VisibilityDefinitions);
+    RandomEventDamageCollectionPropertyBuilder::ResolveReferences(db, m_RandomEventDefinitions, m_RandomEvent_DamageDefinitions);
+    RandomEventFrequencyCollectionPropertyBuilder::ResolveReferences(db, m_RandomEventDefinitions, m_RandomEvent_FrequencyDefinitions);
+    RandomEventNaturalWonderReferencePropertyBuilder::ResolveReferences(db, m_RandomEventDefinitions, m_FeatureDefinitions);
+    RandomEventPillagedImprovementCollectionPropertyBuilder::ResolveReferences(db, m_RandomEventDefinitions, m_RandomEvent_PillagedImprovementDefinitions);
+    RandomEventTerrainCollectionPropertyBuilder::ResolveReferences(db, m_RandomEventDefinitions, m_RandomEvent_TerrainDefinitions);
+    RandomEventYieldCollectionPropertyBuilder::ResolveReferences(db, m_RandomEventDefinitions, m_RandomEvent_YieldDefinitions);
+    RandomEvent_DamageRandomEventReferencePropertyBuilder::ResolveReferences(db, m_RandomEvent_DamageDefinitions, m_RandomEventDefinitions);
+    ResolutionAiChangeCollectionReferencePropertyBuilder::ResolveReferences(db, m_ResolutionDefinitions, m_CongressAiChangeDefinitions);
+    ResolutionEffectsPropertyBuilder::ResolveReferences(db, m_ResolutionDefinitions, m_ResolutionEffectDefinitions);
+    ResourceHarvestsPropertyBuilder::ResolveReferences(db, m_ResourceDefinitions, m_Resource_HarvestDefinitions);
+    ResourceImprovementAdjacentResourceCollectionPropertyBuilder::ResolveReferences(db, m_ResourceDefinitions, m_Improvement_ValidAdjacentResourceDefinitions);
+    ResourceImprovementCollectionPropertyBuilder::ResolveReferences(db, m_ResourceDefinitions, m_Improvement_ValidResourceDefinitions);
+    ResourcePrereqCivicReferencePropertyBuilder::ResolveReferences(db, m_ResourceDefinitions, m_CivicDefinitions);
+    ResourcePrereqTechReferencePropertyBuilder::ResolveReferences(db, m_ResourceDefinitions, m_TechnologyDefinitions);
+    ResourceResourceProjectCollectionPropertyBuilder::ResolveReferences(db, m_ResourceDefinitions, m_ProjectDefinitions);
+    ResourceStartBiasResourceCollectionPropertyBuilder::ResolveReferences(db, m_ResourceDefinitions, m_StartBiasResourceDefinitions);
+    ResourceStrategicUnitCollectionPropertyBuilder::ResolveReferences(db, m_ResourceDefinitions, m_UnitDefinitions);
+    ResourceTradeRouteYieldChangesPropertyBuilder::ResolveReferences(db, m_ResourceDefinitions, m_Resource_TradeRouteYieldDefinitions);
+    ResourceValidTerrainsPropertyBuilder::ResolveReferences(db, m_ResourceDefinitions, m_TerrainDefinitions);
+    ResourceYieldChangeCollectionPropertyBuilder::ResolveReferences(db, m_ResourceDefinitions, m_Resource_YieldChangeDefinitions);
+    Resource_ConditionResourceReferencePropertyBuilder::ResolveReferences(db, m_Resource_ConditionDefinitions, m_ResourceDefinitions);
+    Resource_ConsumptionResourceReferencePropertyBuilder::ResolveReferences(db, m_Resource_ConsumptionDefinitions, m_ResourceDefinitions);
+    Resource_ConsumptionTechnologyReferencePropertyBuilder::ResolveReferences(db, m_Resource_ConsumptionDefinitions, m_TechnologyDefinitions);
+    Resource_HarvestPrereqTechReferencePropertyBuilder::ResolveReferences(db, m_Resource_HarvestDefinitions, m_TechnologyDefinitions);
+    Resource_HarvestYieldReferencePropertyBuilder::ResolveReferences(db, m_Resource_HarvestDefinitions, m_YieldDefinitions);
+    Resource_TradeRouteYieldYieldReferencePropertyBuilder::ResolveReferences(db, m_Resource_TradeRouteYieldDefinitions, m_YieldDefinitions);
+    Resource_YieldChangeYieldReferencePropertyBuilder::ResolveReferences(db, m_Resource_YieldChangeDefinitions, m_YieldDefinitions);
+    RoutePrereqEraReferencePropertyBuilder::ResolveReferences(db, m_RouteDefinitions, m_EraDefinitions);
+    RouteValidBuildUnitsPropertyBuilder::ResolveReferences(db, m_RouteDefinitions, m_Route_ValidBuildUnitDefinitions);
+    Route_ResourceCostResourceReferencePropertyBuilder::ResolveReferences(db, m_Route_ResourceCostDefinitions, m_ResourceDefinitions);
+    Route_ResourceCostRouteReferencePropertyBuilder::ResolveReferences(db, m_Route_ResourceCostDefinitions, m_RouteDefinitions);
+    Route_ValidBuildUnitRouteReferencePropertyBuilder::ResolveReferences(db, m_Route_ValidBuildUnitDefinitions, m_RouteDefinitions);
+    Route_ValidBuildUnitUnitReferencePropertyBuilder::ResolveReferences(db, m_Route_ValidBuildUnitDefinitions, m_UnitDefinitions);
+    Route_XP2PrereqTechReferencePropertyBuilder::ResolveReferences(db, m_Route_XP2Definitions, m_TechnologyDefinitions);
+    Route_XP2RouteReferencePropertyBuilder::ResolveReferences(db, m_Route_XP2Definitions, m_RouteDefinitions);
+    ScoringCategoryScoringLineItemCollectionPropertyBuilder::ResolveReferences(db, m_ScoringCategoryDefinitions, m_ScoringLineItemDefinitions);
+    ScoringLineItemCategoryReferencePropertyBuilder::ResolveReferences(db, m_ScoringLineItemDefinitions, m_ScoringCategoryDefinitions);
+    SecretSocietyGovernorReferencePropertyBuilder::ResolveReferences(db, m_SecretSocietyDefinitions, m_GovernorDefinitions);
+    StartBiasFeatureCivilizationReferencePropertyBuilder::ResolveReferences(db, m_StartBiasFeatureDefinitions, m_CivilizationDefinitions);
+    StartBiasFeatureFeatureReferencePropertyBuilder::ResolveReferences(db, m_StartBiasFeatureDefinitions, m_FeatureDefinitions);
+    StartBiasResourceCivilizationReferencePropertyBuilder::ResolveReferences(db, m_StartBiasResourceDefinitions, m_CivilizationDefinitions);
+    StartBiasResourceResourceReferencePropertyBuilder::ResolveReferences(db, m_StartBiasResourceDefinitions, m_ResourceDefinitions);
+    StartBiasRiverCivilizationReferencePropertyBuilder::ResolveReferences(db, m_StartBiasRiverDefinitions, m_CivilizationDefinitions);
+    StartBiasTerrainCivilizationReferencePropertyBuilder::ResolveReferences(db, m_StartBiasTerrainDefinitions, m_CivilizationDefinitions);
+    StartBiasTerrainTerrainReferencePropertyBuilder::ResolveReferences(db, m_StartBiasTerrainDefinitions, m_TerrainDefinitions);
+    StartEraEraReferencePropertyBuilder::ResolveReferences(db, m_StartEraDefinitions, m_EraDefinitions);
+    StartingBoostedCivicCivicReferencePropertyBuilder::ResolveReferences(db, m_StartingBoostedCivicDefinitions, m_CivicDefinitions);
+    StartingBoostedCivicEraReferencePropertyBuilder::ResolveReferences(db, m_StartingBoostedCivicDefinitions, m_EraDefinitions);
+    StartingBoostedTechnologyEraReferencePropertyBuilder::ResolveReferences(db, m_StartingBoostedTechnologyDefinitions, m_EraDefinitions);
+    StartingBoostedTechnologyTechnologyReferencePropertyBuilder::ResolveReferences(db, m_StartingBoostedTechnologyDefinitions, m_TechnologyDefinitions);
+    StartingBuildingBuildingReferencePropertyBuilder::ResolveReferences(db, m_StartingBuildingDefinitions, m_BuildingDefinitions);
+    StartingBuildingDifficultyReferencePropertyBuilder::ResolveReferences(db, m_StartingBuildingDefinitions, m_DifficultyDefinitions);
+    StartingBuildingDistrictReferencePropertyBuilder::ResolveReferences(db, m_StartingBuildingDefinitions, m_DistrictDefinitions);
+    StartingBuildingEraReferencePropertyBuilder::ResolveReferences(db, m_StartingBuildingDefinitions, m_EraDefinitions);
+    StartingCivicCivicReferencePropertyBuilder::ResolveReferences(db, m_StartingCivicDefinitions, m_CivicDefinitions);
+    StartingCivicEraReferencePropertyBuilder::ResolveReferences(db, m_StartingCivicDefinitions, m_EraDefinitions);
+    StartingGovernmentEraReferencePropertyBuilder::ResolveReferences(db, m_StartingGovernmentDefinitions, m_EraDefinitions);
+    StartingGovernmentGovernmentReferencePropertyBuilder::ResolveReferences(db, m_StartingGovernmentDefinitions, m_GovernmentDefinitions);
+    StrategyConditionCollectionPropertyBuilder::ResolveReferences(db, m_StrategyDefinitions, m_StrategyConditionDefinitions);
+    StrategyPriorityCollectionPropertyBuilder::ResolveReferences(db, m_StrategyDefinitions, m_Strategy_PriorityDefinitions);
+    StrategyVictoryReferencePropertyBuilder::ResolveReferences(db, m_StrategyDefinitions, m_VictoryDefinitions);
+    StrategyYieldCollectionPropertyBuilder::ResolveReferences(db, m_StrategyDefinitions, m_Strategy_YieldPriorityDefinitions);
+    Strategy_YieldPriorityPseudoYieldReferencePropertyBuilder::ResolveReferences(db, m_Strategy_YieldPriorityDefinitions, m_PseudoYieldDefinitions);
+    Strategy_YieldPriorityYieldReferencePropertyBuilder::ResolveReferences(db, m_Strategy_YieldPriorityDefinitions, m_YieldDefinitions);
+    StrategyConditionStrategyReferencePropertyBuilder::ResolveReferences(db, m_StrategyConditionDefinitions, m_StrategyDefinitions);
+    TechnologyBoostCollectionReferencePropertyBuilder::ResolveReferences(db, m_TechnologyDefinitions, m_BoostDefinitions);
+    TechnologyBuildingCollectionReferencePropertyBuilder::ResolveReferences(db, m_TechnologyDefinitions, m_BuildingDefinitions);
+    TechnologyDistrictCollectionReferencePropertyBuilder::ResolveReferences(db, m_TechnologyDefinitions, m_DistrictDefinitions);
+    TechnologyEmbarkUnitReferencePropertyBuilder::ResolveReferences(db, m_TechnologyDefinitions, m_UnitDefinitions);
+    TechnologyEraReferencePropertyBuilder::ResolveReferences(db, m_TechnologyDefinitions, m_EraDefinitions);
+    TechnologyImprovementCollectionPropertyBuilder::ResolveReferences(db, m_TechnologyDefinitions, m_ImprovementDefinitions);
+    TechnologyImprovementTourismCollectionPropertyBuilder::ResolveReferences(db, m_TechnologyDefinitions, m_Improvement_TourismDefinitions);
+    TechnologyMandatoryObsoleteTechCollectionPropertyBuilder::ResolveReferences(db, m_TechnologyDefinitions, m_UnitDefinitions);
+    TechnologyObsoleteTechCollectionPropertyBuilder::ResolveReferences(db, m_TechnologyDefinitions, m_UnitDefinitions);
+    TechnologyPolicyCollectionPropertyBuilder::ResolveReferences(db, m_TechnologyDefinitions, m_PolicyDefinitions);
+    TechnologyPrereqTechCollectionPropertyBuilder::ResolveReferences(db, m_TechnologyDefinitions, m_TechnologyPrereqDefinitions);
+    TechnologyProjectCollectionPropertyBuilder::ResolveReferences(db, m_TechnologyDefinitions, m_ProjectDefinitions);
+    TechnologyUnitCollectionPropertyBuilder::ResolveReferences(db, m_TechnologyDefinitions, m_UnitDefinitions);
+    TechnologyPrereqPrereqTechReferencePropertyBuilder::ResolveReferences(db, m_TechnologyPrereqDefinitions, m_TechnologyDefinitions);
+    TechnologyPrereqTechnologyReferencePropertyBuilder::ResolveReferences(db, m_TechnologyPrereqDefinitions, m_TechnologyDefinitions);
+    TechnologyRandomCostTechnologyReferencePropertyBuilder::ResolveReferences(db, m_TechnologyRandomCostDefinitions, m_TechnologyDefinitions);
+    TerrainImprovementAdjacentTerrainCollectionPropertyBuilder::ResolveReferences(db, m_TerrainDefinitions, m_Improvement_ValidAdjacentTerrainDefinitions);
+    TerrainImprovementCollectionPropertyBuilder::ResolveReferences(db, m_TerrainDefinitions, m_Improvement_ValidTerrainDefinitions);
+    TerrainStartBiasTerrainCollectionPropertyBuilder::ResolveReferences(db, m_TerrainDefinitions, m_StartBiasTerrainDefinitions);
+    TerrainTerrainClassesPropertyBuilder::ResolveReferences(db, m_TerrainDefinitions, m_TerrainClassDefinitions);
+    TerrainValidResourcesPropertyBuilder::ResolveReferences(db, m_TerrainDefinitions, m_ResourceDefinitions);
+    Terrain_YieldChangeYieldReferencePropertyBuilder::ResolveReferences(db, m_Terrain_YieldChangeDefinitions, m_YieldDefinitions);
+    TerrainClassTerrainsPropertyBuilder::ResolveReferences(db, m_TerrainClassDefinitions, m_TerrainDefinitions);
+    TraitModifierCollectionPropertyBuilder::ResolveReferences(db, m_TraitDefinitions, m_TraitModifierDefinitions);
+    TriggeredBehaviorTreeEventReferencePropertyBuilder::ResolveReferences(db, m_TriggeredBehaviorTreeDefinitions, m_AiEventDefinitions);
+    TriggeredBehaviorTreeTreeReferencePropertyBuilder::ResolveReferences(db, m_TriggeredBehaviorTreeDefinitions, m_BehaviorTreeDefinitions);
+    TurnPhaseActiveSegmentPropertyBuilder::ResolveReferences(db, m_TurnPhaseDefinitions, m_TurnSegmentDefinitions);
+    TurnPhaseInactiveSegmentPropertyBuilder::ResolveReferences(db, m_TurnPhaseDefinitions, m_TurnSegmentDefinitions);
+    UnitAiInfoCollectionPropertyBuilder::ResolveReferences(db, m_UnitDefinitions, m_UnitAiInfoDefinitions);
+    UnitBaseUnitCollectionPropertyBuilder::ResolveReferences(db, m_UnitDefinitions, m_UnitUpgradeDefinitions);
+    UnitBonusMinorStartingUnitCollectionPropertyBuilder::ResolveReferences(db, m_UnitDefinitions, m_BonusMinorStartingUnitDefinitions);
+    UnitCaptureCollectionPropertyBuilder::ResolveReferences(db, m_UnitDefinitions, m_UnitCaptureDefinitions);
+    UnitMajorStartingUnitCollectionPropertyBuilder::ResolveReferences(db, m_UnitDefinitions, m_MajorStartingUnitDefinitions);
+    UnitMandatoryObsoleteCivicReferencePropertyBuilder::ResolveReferences(db, m_UnitDefinitions, m_CivicDefinitions);
+    UnitMandatoryObsoleteTechReferencePropertyBuilder::ResolveReferences(db, m_UnitDefinitions, m_TechnologyDefinitions);
+    UnitObsoleteCivicReferencePropertyBuilder::ResolveReferences(db, m_UnitDefinitions, m_CivicDefinitions);
+    UnitObsoleteTechReferencePropertyBuilder::ResolveReferences(db, m_UnitDefinitions, m_TechnologyDefinitions);
+    UnitPrereqBuildingCollectionPropertyBuilder::ResolveReferences(db, m_UnitDefinitions, m_BuildingDefinitions);
+    UnitPrereqCivicReferencePropertyBuilder::ResolveReferences(db, m_UnitDefinitions, m_CivicDefinitions);
+    UnitPrereqDistrictReferencePropertyBuilder::ResolveReferences(db, m_UnitDefinitions, m_DistrictDefinitions);
+    UnitPrereqTechReferencePropertyBuilder::ResolveReferences(db, m_UnitDefinitions, m_TechnologyDefinitions);
+    UnitPromotionClassReferencePropertyBuilder::ResolveReferences(db, m_UnitDefinitions, m_UnitPromotionClassDefinitions);
+    UnitPseudoYieldReferencePropertyBuilder::ResolveReferences(db, m_UnitDefinitions, m_PseudoYieldDefinitions);
+    UnitReplacedByCollectionPropertyBuilder::ResolveReferences(db, m_UnitDefinitions, m_UnitReplaceDefinitions);
+    UnitReplacesCollectionPropertyBuilder::ResolveReferences(db, m_UnitDefinitions, m_UnitReplaceDefinitions);
+    UnitStrategicResourceReferencePropertyBuilder::ResolveReferences(db, m_UnitDefinitions, m_ResourceDefinitions);
+    UnitTraitReferencePropertyBuilder::ResolveReferences(db, m_UnitDefinitions, m_TraitDefinitions);
+    UnitUpgradeUnitCollectionPropertyBuilder::ResolveReferences(db, m_UnitDefinitions, m_UnitUpgradeDefinitions);
+    UnitYieldReferencePropertyBuilder::ResolveReferences(db, m_UnitDefinitions, m_YieldDefinitions);
+    Unit_BuildingPrereqPrereqBuildingReferencePropertyBuilder::ResolveReferences(db, m_Unit_BuildingPrereqDefinitions, m_BuildingDefinitions);
+    Unit_BuildingPrereqUnitReferencePropertyBuilder::ResolveReferences(db, m_Unit_BuildingPrereqDefinitions, m_UnitDefinitions);
+    Unit_XP2ResourceReferencePropertyBuilder::ResolveReferences(db, m_Unit_XP2Definitions, m_ResourceDefinitions);
+    UnitAbilityUnitAbilityModifierCollectionPropertyBuilder::ResolveReferences(db, m_UnitAbilityDefinitions, m_UnitAbilityModifierDefinitions);
+    UnitAiInfoUnitAiTypeReferencePropertyBuilder::ResolveReferences(db, m_UnitAiInfoDefinitions, m_UnitAiTypeDefinitions);
+    UnitCaptureBecomeUnitReferencePropertyBuilder::ResolveReferences(db, m_UnitCaptureDefinitions, m_UnitDefinitions);
+    UnitCommandPrereqCivicReferencePropertyBuilder::ResolveReferences(db, m_UnitCommandDefinitions, m_CivicDefinitions);
+    UnitCommandPrereqTechReferencePropertyBuilder::ResolveReferences(db, m_UnitCommandDefinitions, m_TechnologyDefinitions);
+    UnitOperationPrereqCivicReferencePropertyBuilder::ResolveReferences(db, m_UnitOperationDefinitions, m_CivicDefinitions);
+    UnitOperationPrereqTechReferencePropertyBuilder::ResolveReferences(db, m_UnitOperationDefinitions, m_TechnologyDefinitions);
+    UnitOperationTargetDistrictReferencePropertyBuilder::ResolveReferences(db, m_UnitOperationDefinitions, m_DistrictDefinitions);
+    UnitPromotionPrereqUnitPromotionCollectionPropertyBuilder::ResolveReferences(db, m_UnitPromotionDefinitions, m_UnitPromotionPrereqDefinitions);
+    UnitPromotionPromotionClassReferencePropertyBuilder::ResolveReferences(db, m_UnitPromotionDefinitions, m_UnitPromotionClassDefinitions);
+    UnitPromotionClassPromotionCollectionPropertyBuilder::ResolveReferences(db, m_UnitPromotionClassDefinitions, m_UnitPromotionDefinitions);
+    UnitPromotionClassUnitCollectionPropertyBuilder::ResolveReferences(db, m_UnitPromotionClassDefinitions, m_UnitDefinitions);
+    UnitPromotionPrereqPrereqUnitPromotionReferencePropertyBuilder::ResolveReferences(db, m_UnitPromotionPrereqDefinitions, m_UnitPromotionDefinitions);
+    UnitPromotionPrereqUnitPromotionReferencePropertyBuilder::ResolveReferences(db, m_UnitPromotionPrereqDefinitions, m_UnitPromotionDefinitions);
+    UnitReplaceBaseUnitReferencePropertyBuilder::ResolveReferences(db, m_UnitReplaceDefinitions, m_UnitDefinitions);
+    UnitReplaceReplacementUnitReferencePropertyBuilder::ResolveReferences(db, m_UnitReplaceDefinitions, m_UnitDefinitions);
+    UnitUpgradeUnitReferencePropertyBuilder::ResolveReferences(db, m_UnitUpgradeDefinitions, m_UnitDefinitions);
+    UnitUpgradeUpgradeUnitReferencePropertyBuilder::ResolveReferences(db, m_UnitUpgradeDefinitions, m_UnitDefinitions);
+    YieldFeatureChange_RefsPropertyBuilder::ResolveReferences(db, m_YieldDefinitions, m_Feature_YieldChangeDefinitions);
+    YieldImprovementChange_RefsPropertyBuilder::ResolveReferences(db, m_YieldDefinitions, m_Improvement_BonusYieldChangeDefinitions);
+    YieldResourceChange_RefsPropertyBuilder::ResolveReferences(db, m_YieldDefinitions, m_Resource_YieldChangeDefinitions);
+    YieldTerrainChange_RefsPropertyBuilder::ResolveReferences(db, m_YieldDefinitions, m_Terrain_YieldChangeDefinitions);
 
     builder.ResolveProperties<Adjacency_YieldChangeCollectionBuilder>(m_Adjacency_YieldChangeDefinitions);
     builder.ResolveProperties<Adjacent_AppealYieldChangeCollectionBuilder>(m_Adjacent_AppealYieldChangeDefinitions);

@@ -9,7 +9,7 @@ namespace GameCore::Cache::Game {
 
 
 // Linux XP2 RVA 0x2746430
-void Culture::Initialize(const GameCore::Game::Culture* pkGame, bool) { Fill(pkGame, m_kValues, true); }
+void Culture::Initialize(const GameCore::Game::Culture* pkGame, bool) { Fill(pkGame, m_kValues, C6_CACHE_FULL); }
 
 // Linux XP2 RVA 0x2746440
 void Culture::Fill(const GameCore::Game::Culture* pkGame, Values& kValues, bool) {
@@ -35,7 +35,7 @@ void Culture::Uninitialize() {}
 // Linux XP2 RVA 0x2746520
 void Culture::Update(const GameCore::Game::Culture* pkGame, bool, bool bSyncCheck) {
     if (bSyncCheck) Check(pkGame, m_kValues);
-    Fill(pkGame, m_kValues, true);
+    Fill(pkGame, m_kValues, C6_CACHE_FULL);
 }
 
 

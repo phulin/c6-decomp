@@ -15,7 +15,7 @@ namespace GameCore::Cache::Game {
 
 
 // Linux XP2 RVA 0x2747190
-void DiplomaticRelations::Initialize(const GameCore::Game::DiplomaticRelations* pkGame, bool) { Fill(pkGame, m_kValues, true); }
+void DiplomaticRelations::Initialize(const GameCore::Game::DiplomaticRelations* pkGame, bool) { Fill(pkGame, m_kValues, C6_CACHE_FULL); }
 
 // Linux XP2 RVA 0x27471a0
 void DiplomaticRelations::Fill(const GameCore::Game::DiplomaticRelations* pkGame, Values& kValues, bool) {
@@ -43,13 +43,13 @@ void DiplomaticRelations::Uninitialize() {}
 // Linux XP2 RVA 0x27472c0
 void DiplomaticRelations::Update(const GameCore::Game::DiplomaticRelations* pkGame, bool, bool bSyncCheck) {
     if (bSyncCheck) Check(pkGame, m_kValues);
-    Fill(pkGame, m_kValues, true);
+    Fill(pkGame, m_kValues, C6_CACHE_FULL);
 }
 
 // Linux XP2 RVA 0x27472f0
 void DiplomaticRelations::Check(const GameCore::Game::DiplomaticRelations* pkGame, const Values&) {
     Values kValues;
-    Fill(pkGame, kValues, true);
+    Fill(pkGame, kValues, C6_CACHE_FULL);
 }
 
 } // namespace GameCore::Cache::Game

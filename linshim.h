@@ -16,3 +16,6 @@ template<class F, class G> inline decltype(auto) C6If(std::false_type, F&&, G&& 
 template<bool B> using C6Bool = std::integral_constant<bool, B>;
 namespace c6v { template<class T> constexpr bool is_trivially_copyable_v = std::is_trivially_copyable<T>::value; }
 #endif
+
+// Cache copies of game-wide state pass true on Windows and false on Linux; the callee does not read it.
+#define C6_CACHE_FULL false

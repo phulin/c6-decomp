@@ -26,3 +26,6 @@ namespace c6v { template<class T> constexpr bool is_trivially_copyable_v = std::
 #endif
 #include <malloc.h>
 #define __builtin_alloca _alloca
+
+// Cache copies of game-wide state pass true on Windows and false on Linux; the callee does not read it.
+#define C6_CACHE_FULL true

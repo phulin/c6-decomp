@@ -383,8 +383,8 @@ namespace GameCore::Cache::Map {
 // Linux XP2 RVA 0x27c3120
 void Instance::Initialize(const GameCore::Map::Instance* map, bool initializeChildren) {
     Fill(map, &m_kConstants);
-    Fill(map, &m_kCounts, true);
-    Fill(map, &m_kResources, true);
+    Fill(map, &m_kCounts, C6_CACHE_FULL);
+    Fill(map, &m_kResources, C6_CACHE_FULL);
     if (m_uiAllocatedGidSize != uint(m_kConstants.m_iGridSize) || !m_aPlots) {
         m_uiAllocatedGidSize = m_kConstants.m_iGridSize;
         delete[] m_aPlots;
@@ -415,8 +415,8 @@ void Instance::Initialize(const GameCore::Map::Instance* map, bool initializeChi
 
 // Linux XP2 RVA 0x27c3580
 void Instance::Update(const GameCore::Map::Instance * pkMap, bool bUpdateChildObjects, bool bSyncCheck) {
-    Fill(pkMap, &m_kCounts, true);
-    Fill(pkMap, &m_kResources, true);
+    Fill(pkMap, &m_kCounts, C6_CACHE_FULL);
+    Fill(pkMap, &m_kResources, C6_CACHE_FULL);
     if (bUpdateChildObjects) {
         for (int i = 0; i < m_kConstants.m_iGridSize; ++i)
             m_aPlots[i].Update(pkMap->GetPlot(i), true);

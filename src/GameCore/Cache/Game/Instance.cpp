@@ -303,7 +303,7 @@ Instance::Instance(GameCore::Cache::Context::Instance * pkParent)
 
 // Linux XP2 RVA 0x2763530
 void Instance::Update(const GameCore::Game::Instance * pkGame, bool bUpdateChildObjects, bool bSyncCheck) {
-    Fill(pkGame, &m_kValues.m_kVariants, true);
+    Fill(pkGame, &m_kValues.m_kVariants, C6_CACHE_FULL);
     Fill(pkGame, &m_kValues.m_kConstants);
     if (bUpdateChildObjects) {
         m_kPlayerManager.Update(&pkGame->GetPlayerManager(), bUpdateChildObjects, bSyncCheck);
