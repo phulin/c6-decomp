@@ -218,9 +218,8 @@ void Manager::AddRiverEdge(int iPlotIndex, DirectionTypes eDirection, int iRiver
 
 // Linux XP2 RVA 0x2de6e70
 void Manager::AddRiverEdge(PlotCoord kCoordA, PlotCoord kCoordB, int iRiverID) {
-    const int a = GetParent().GetPlotIndex(kCoordA);
     const int b = GetParent().GetPlotIndex(kCoordB);
-    AddRiverEdge(a, b, iRiverID);
+    AddRiverEdge(GetParent().GetPlotIndex(kCoordA), b, iRiverID);
 }
 
 
@@ -237,7 +236,8 @@ void Manager::UpdateFloods() {
 
 // Linux XP2 RVA 0x2de71d0
 void Manager::DiscoverRiver(int iPlotIndex, CivilizationTypes eDiscoveringCiv) {
-    for (auto id : GetRiverModel().m_aRiverPlots.get()[iPlotIndex]) {
+    for (auto it_ = GetRiverModel().m_aRiverPlots.get()[iPlotIndex].begin(); it_ != GetRiverModel().m_aRiverPlots.get()[iPlotIndex].end(); ++it_) {
+        auto id = *it_;
         auto* river = EditRiverByID(id);
         if (!river) continue;
         if (river->GetDiscoveringCiv() != static_cast<CivilizationTypes>(0) && river->GetType() != static_cast<NamedRiverTypes>(-1)) continue;
@@ -360,7 +360,7 @@ void Manager::DamageAllStructures(GameCore::NamedRiverTypes eRiver) {
     const auto & aPlots = pkRiver->m_aFloodplainIndices;
     auto itr = aPlots.begin();
     const auto end = aPlots.end();
-    while (end != itr) {
+    while (itr != end) {
         const int iPlotIndex = *itr;
         auto * pkPlot = GameCore::Context::Globals::EditMap()->EditPlot(iPlotIndex);
         if (pkPlot->GetDistrictType() != static_cast<GameCore::DistrictTypes>(-1))
@@ -457,11 +457,12 @@ Instance * Manager::AddRiver(int iRiverID) {
     InitializeModel();
     Instance * pkRiver = EditRiverByID(iRiverID);
     if (pkRiver) return pkRiver;
-    if (iRiverID >= EditRiverModel().m_NextRiverID.get()) EditRiverModel().m_NextRiverID = iRiverID + 1;
+    auto&& r_ = EditRiverModel();
+    if (iRiverID >= r_.m_NextRiverID.get()) r_.m_NextRiverID = iRiverID + 1;
     pkRiver = new (Platform::GetMemBlockType(),
         "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/XP2/XP2_Map_River_Manager.cpp",
         0x4c6, 0x33, 0) Instance();
-    EditRiverModel().m_aRivers.push_back(pkRiver);
+    r_.m_aRivers.push_back(pkRiver);
     pkRiver->m_uiDiscoveringCivHash = 0;
     pkRiver->m_eRiver = static_cast<GameCore::NamedRiverTypes>(-1);
     pkRiver->m_szCustomName = "";

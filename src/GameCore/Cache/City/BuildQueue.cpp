@@ -711,7 +711,9 @@ bool BuildQueue::CanProduce(uint eProductionHash, const ::Data::TypedVariantMap 
 // Linux XP2 RVA 0x270a530
 bool BuildQueue::CanProduce(uint eProductionHash, const ::Data::TypedVariantMap & kParameters, GameCore::City::Operations::ResultsType * pkResults) const {
     const auto* exclusionTest = GameCore::Utilities::FindVariant(kParameters, 0x9d2d8804u);
-    const bool isExclusionTest = exclusionTest ? static_cast<bool>(*exclusionTest) : false;
+    bool isExclusionTest;
+    if (exclusionTest) isExclusionTest = static_cast<bool>(*exclusionTest);
+    else isExclusionTest = false;
     ::Data::TypedVariantMap parameters;
     parameters = kParameters;
     parameters.SetVariant(0x053af4aeu, eProductionHash);

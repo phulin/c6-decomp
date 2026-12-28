@@ -211,7 +211,8 @@ bool RiverDataModel::HasWonderOnFloodplain(BuildingTypes eBuilding, NamedRiverTy
 
 // Linux XP2 RVA 0x2de5ee0
 bool RiverDataModel::AvoidsRandomEvent(int iPlotIndex, RandomEventTypes eEvent) const {
-    const auto * definition = GameCore::Definitions::GetRandomEventDefinitions().Find(static_cast<uint32_t>(eEvent));
+    auto&& v_ = GameCore::Definitions::GetRandomEventDefinitions();
+    const auto * definition = v_.Find(static_cast<uint32_t>(eEvent));
     if (!definition) return false;
 
     const auto * plot = GameCore::Context::Globals::GetMap()->GetPlot(iPlotIndex);

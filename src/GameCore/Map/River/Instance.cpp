@@ -112,16 +112,18 @@ int Instance::GetRiverEdgeIndex(int iPlotIndex1, int iPlotIndex2) const {
 
 // Linux XP2 RVA 0x2de4960
 bool Instance::InsertEdge(int iPlotIndex1, int iPlotIndex2, int iIndex) {
-    if (IsEdgeInRiver(iPlotIndex1, iPlotIndex2)) return false;
-    PlotCoord edge(iPlotIndex1, iPlotIndex2);
-    int index = m_aRiverEdgeList.size();
-    m_aRiverEdgeList.push_back(edge);
-    if (index > iIndex) {
-        for (; index > iIndex; --index) m_aRiverEdgeList[index] = m_aRiverEdgeList[index - 1];
-        m_aRiverEdgeList[iIndex] = edge;
+    if (!IsEdgeInRiver(iPlotIndex1, iPlotIndex2)) {
+        PlotCoord edge(iPlotIndex1, iPlotIndex2);
+        int index = m_aRiverEdgeList.size();
+        m_aRiverEdgeList.push_back(edge);
+        if (index > iIndex) {
+            for (; index > iIndex; --index) m_aRiverEdgeList[index] = m_aRiverEdgeList[index - 1];
+            m_aRiverEdgeList[iIndex] = edge;
+        }
+        RebuildPlotList();
+        return true;
     }
-    RebuildPlotList();
-    return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x2de4a90

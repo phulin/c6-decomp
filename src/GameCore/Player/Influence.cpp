@@ -161,8 +161,9 @@ void Influence::Reset() {
     m_aiLevyDiscountPercent.edit().clear();
     m_aiCopyLuxuriesCount.edit().clear();
     m_aiCopyLuxuriesCount.edit().resize(64, 0);
-    m_aiCopyStrategicsCount.edit().clear();
-    m_aiCopyStrategicsCount.edit().resize(64, 0);
+    auto&& r_ = m_aiCopyStrategicsCount.edit();
+    r_.clear();
+    r_.resize(64, 0);
     m_disallowTokensFrom.edit().clear();
     m_disallowTokensFrom.edit().resize(64, false);
 
@@ -738,7 +739,8 @@ void Influence::DoTurn() {
             auto * map = Context::Globals::GetMap();
             const auto * plot = map->GetPlot(capital->GetLocation().IsValid());
             if (plot) {
-                Context::Globals::EditPlayerVisibility().ChangeRadiusVisibilityCount(
+                auto&& v_ = Context::Globals::EditPlayerVisibility();
+                v_.ChangeRadiusVisibilityCount(
                     suzerain, plot->GetIndex(), 3, -m_iSuzerainVisibilityCounter.get());
                 m_iSuzerainVisibilityCounter = 0;
                 Map::Player::Visibility::Manager::GetInstance().AddOutgoingVisibility(
@@ -770,7 +772,8 @@ void Influence::IncrementLevyTurnCounter() {
     if (GetLevyTurnLimit() <= m_iLevyTurnCounter.get()) {
         const PlayerTypes suzerain = GetSuzerain();
         if (suzerain == PlayerTypes::NO_PLAYER) return;
-        Context::Globals::EditPlayer(suzerain).EditInfluence().ReturnLeviedMilitary(GetPlayer().GetID());
+        auto&& v_ = Context::Globals::EditPlayer(suzerain);
+        v_.EditInfluence().ReturnLeviedMilitary(GetPlayer().GetID());
     }
     Reporting::Event::Send(0xf2f69b23u, int(GetPlayer().GetID()));
 }
@@ -1026,7 +1029,8 @@ void Influence::OnCityLiberated(PlayerTypes liberator, const GameCore::City::Ins
         !GetPlayer().GetInfluence().CanReceiveInfluence() || !Context::Globals::GetGame()) return;
     const EraTypes era = Game::Eras::Get().GetCurrentEra();
     if (era == EraTypes::NO_ERA) return;
-    const auto * info = Definitions::GetEra_XP1Definitions().Find(unsigned(era));
+    auto&& v_ = Definitions::GetEra_XP1Definitions();
+    const auto * info = v_.Find(unsigned(era));
     SetTokensReceived(liberator, info->GetLiberatedEnvoys());
     EditPlayer().EditDiplomacy().MakePeaceWith(liberator, false);
 }

@@ -221,7 +221,7 @@ int32_t IGameEffects::lGetModifierArgumentString(lua_State* L) {
             }
         }
     });
-    if (!value.empty()) {
+    if (value.size() > 0) {
         lua_pushstring(L, value.c_str());
         return 1;
     }
@@ -454,7 +454,7 @@ int32_t IGameEffects::lGetModifierText(lua_State* L) {
             }
         }
     });
-    if (value.empty()) return 0;
+    if (value.size() <= 0) return 0;
     lua_pushstring(L, value.c_str());
     return 1;
 }
@@ -490,7 +490,7 @@ int32_t IGameEffects::lGetModifierTextKey(lua_State* L) {
             }
         }
     });
-    if (value.empty()) return 0;
+    if (value.size() <= 0) return 0;
     lua_pushstring(L, value.c_str());
     return 1;
 }
@@ -508,7 +508,7 @@ int32_t IGameEffects::lGetObjectName(lua_State* L) {
             if (object) value = object->GetName();
         }
     });
-    if (!value.empty()) {
+    if (value.size() > 0) {
         lua_pushstring(L, value.c_str());
         return 1;
     }
@@ -545,7 +545,7 @@ int32_t IGameEffects::lGetObjectType(lua_State* L) {
             if (object) value = object->GetTypeName();
         }
     });
-    if (!value.empty()) {
+    if (value.size() > 0) {
         lua_pushstring(L, value.c_str());
         return 1;
     }
@@ -588,7 +588,7 @@ int32_t IGameEffects::lGetObjectString(lua_State* L) {
             if (object) value = object->ToString();
         }
     });
-    if (!value.empty()) {
+    if (value.size() > 0) {
         lua_pushstring(L, value.c_str());
         return 1;
     }
@@ -759,7 +759,7 @@ int32_t IGameEffects::lGetRequirementState(lua_State* L) {
             }
         }
     });
-    if (!state.empty()) {
+    if (state.size() > 0) {
         lua_pushstring(L, state.c_str());
         return 1;
     }
@@ -864,7 +864,7 @@ int32_t IGameEffects::lGetRequirementText(lua_State* L) {
             }
         }
     });
-    if (value.empty()) return 0;
+    if (value.size() <= 0) return 0;
     lua_pushstring(L, value.c_str());
     return 1;
 }
@@ -900,7 +900,7 @@ int32_t IGameEffects::lGetRequirementTextKey(lua_State* L) {
             }
         }
     });
-    if (value.empty()) return 0;
+    if (value.size() <= 0) return 0;
     lua_pushstring(L, value.c_str());
     return 1;
 }
@@ -1059,7 +1059,7 @@ int32_t IGameEffects::lGetRequirementSetState(lua_State* L) {
             }
         }
     });
-    if (!state.empty()) {
+    if (state.size() > 0) {
         lua_pushstring(L, state.c_str());
         return 1;
     }
