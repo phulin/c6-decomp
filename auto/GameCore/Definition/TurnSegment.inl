@@ -151,9 +151,13 @@ inline uint32 TurnSegment::GetTurnSegmentTypeHash() const {
 }
 namespace GameCore::Definition {
 inline void TurnSegment::SetTurnSegmentType(const char * turnSegmentType) {
-    if (turnSegmentType) m_TurnSegmentType = turnSegmentType;
-    else m_TurnSegmentType.Empty();
-    m_TurnSegmentTypeHash = turnSegmentType ? GameCore::Utilities::MakeHash(turnSegmentType) : 0;
+    if (turnSegmentType) {
+        m_TurnSegmentType = turnSegmentType;
+        m_TurnSegmentTypeHash = GameCore::Utilities::MakeHash(turnSegmentType);
+    } else {
+        m_TurnSegmentType.Empty();
+        m_TurnSegmentTypeHash = 0;
+    }
 }
 }
 namespace GameCore::Definition {

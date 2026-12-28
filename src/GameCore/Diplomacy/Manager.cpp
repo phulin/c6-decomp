@@ -50,13 +50,15 @@ bool Manager::AddStatement(SessionID id, PlayerTypes eFromPlayer, Statement::Typ
 // Linux XP2 RVA 0x2912ae0
 bool Manager::AddResponse(SessionID id, PlayerTypes eFromPlayer, uint uiResponseKey, const Statement::ParameterMap* pkValues) {
     auto* session = FindOpenSession(id);
-    return session && session->AddResponse(eFromPlayer, uiResponseKey, pkValues);
+    if (session && session->AddResponse(eFromPlayer, uiResponseKey, pkValues)) return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x2912b10
 bool Manager::AddCommand(SessionID id, Session::CommandTypes::Type eCommand, PlayerTypes eFromPlayer, const Statement::ParameterMap* pkValues) {
     auto* session = FindOpenSession(id);
-    return session && session->AddCommand(eCommand, eFromPlayer, pkValues);
+    if (session && session->AddCommand(eCommand, eFromPlayer, pkValues)) return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x2913dd0
@@ -90,13 +92,12 @@ bool Manager::TestAction(PlayerTypes eFromPlayer, PlayerTypes eToPlayer, Action:
 // Linux XP2 RVA 0x2913b00
 bool Manager::SendAction(PlayerTypes eFromPlayer, PlayerTypes eToPlayer, Action::Types::Type eType, const ::Data::TypedVariantMap* pkValues) {
     auto* action = Create(eType);
-    if (action) {
-        action->SetFromPlayer(eFromPlayer);
-        action->SetToPlayer(eToPlayer);
-        if (pkValues) action->FromVariants(*pkValues);
-        return SendAction(action);
-    }
-    return false;
+    if (!action) return false;
+    action->SetFromPlayer(eFromPlayer);
+    action->SetToPlayer(eToPlayer);
+    if (pkValues) action->FromVariants(*pkValues);
+    return SendAction(action);
+
 }
 
 } // namespace GameCore::Diplomacy
@@ -171,8 +172,7 @@ const char * Manager::GetKeyName(uint hID) {
 // Linux XP2 RVA 0x29116f0
 Session::Instance * Manager::FindOpenSession(SessionID id) {
     auto it = ms_kOpenSessions.begin();
-    const auto end = ms_kOpenSessions.end();
-    while (it != end) {
+    while (it != ms_kOpenSessions.end()) {
         if ((*it)->GetID() == id) return it->get();
         ++it;
     }
@@ -199,7 +199,7 @@ bool Manager::HasOpenSession(PlayerControlTypes ePlayerControl) {
         const PlayerTypes from = (*it)->GetFromPlayer();
         if (players.IsValid(from) && players.GetPlayer(from).GetControlType() == ePlayerControl) return true;
         const PlayerTypes to = (*it)->GetToPlayer();
-        if (players.IsValid(to) && players.GetPlayer(to).GetControlType() == ePlayerControl) return true;
+        if (players.IsValid(to) && ePlayerControl == players.GetPlayer(to).GetControlType()) return true;
         ++it;
     }
     return false;
@@ -267,7 +267,7 @@ bool Manager::HasPendingSessionStatements(PlayerControlTypes ePlayerControl, Dip
     auto it = ms_kOpenSessions.begin();
     const auto end = ms_kOpenSessions.end();
     if (ePlayerControl == PlayerControlTypes::ANY_PLAYER_CONTROL) {
-        while (end != it) {
+        while (it != end) {
             if ((*it)->HasPendingStatement((*it)->GetFromPlayer(), eDirection) ||
                 (*it)->HasPendingStatement((*it)->GetToPlayer(), eDirection)) return true;
             ++it;
@@ -406,10 +406,7 @@ bool Manager::RequestSession(Statement::Instance * pkInitialStatement) {
     } else {
         const SessionID id = Session::MakeID(pkInitialStatement->GetFromPlayer(), pkInitialStatement->GetToPlayer());
         auto * session = FindOpenSession(id);
-        if (session) {
-            Log(pkInitialStatement, "Already has open session!");
-            delete pkInitialStatement;
-        } else {
+        if (!session) {
             session = new (Platform::GetMemBlockType(),
                 "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.cpp", 0x21a, 0x33, 0)
                 Session::Instance();
@@ -421,6 +418,9 @@ bool Manager::RequestSession(Statement::Instance * pkInitialStatement) {
                 pkInitialStatement->SetResponseType(Statement::ResponseTypes::Type(0x7e9d1c4a));
             session->Add(pkInitialStatement);
             return true;
+        } else {
+            Log(pkInitialStatement, "Already has open session!");
+            delete pkInitialStatement;
         }
     }
     return false;
@@ -514,11 +514,12 @@ bool Manager::AddStatement(SessionID id, Statement::Instance * pkStatement) {
 bool Manager::ProcessStatement(PlayerTypes ePlayer, PlayerTypes eOtherPlayer,
                                const Statement::ParameterMap & kValues) {
     if (!IsDiplomacyAllowed(CURRENT_GAME)) return false;
-    const auto type = static_cast<Statement::Types::Type>(static_cast<uint>(kValues.GetVariant(0xbaef29be)));
-    Statement::Instance * statement = Create(type);
-    if (!statement) return false;
-    statement->FromVariants(kValues);
-    return ProcessStatement(statement);
+    Statement::Instance * statement = Create(static_cast<Statement::Types::Type>(static_cast<uint>(kValues.GetVariant(0xbaef29be))));
+    if (statement) {
+        statement->FromVariants(kValues);
+        return ProcessStatement(statement);
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2912c30
@@ -545,9 +546,11 @@ bool Manager::ProcessSession(SessionID id, Session::CommandTypes::Type eCommand,
                              const Statement::ParameterMap & kValues) {
     if (eCommand == Session::CommandTypes::Type(0x1baabc8b)) return HandleCloseSession(id, eFromPlayer);
     Session::Instance * session = FindOpenSession(id);
-    if (!session) return false;
-    session->Process(eCommand, eFromPlayer, kValues);
-    return true;
+    if (session) {
+        session->Process(eCommand, eFromPlayer, kValues);
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2912eb0
@@ -735,7 +738,9 @@ void Manager::Process() {
             }
         }
     }
-    if (GetActiveSession() && GetActiveSession()->HasQueuedStatements()) GetActiveSession()->ProcessQueue();
+    if (GetActiveSession()) {
+        if (GetActiveSession()->HasQueuedStatements()) GetActiveSession()->ProcessQueue();
+    }
 }
 
 // Linux XP2 RVA 0x2913510
@@ -911,7 +916,7 @@ void Manager::ValidatePending(PlayerTypes ePlayer) {
 
 // Linux XP2 RVA 0x2914bd0
 void Manager::OnGameTurnEnded(uint currentTurn) {
-    if (ms_kOpenSessions.size() != 0) {
+    if (ms_kOpenSessions.size() > 0) {
         if (auto * log = Context::Globals::GetLogging()->GetLogFile(0x29df0af7u)) {
             if (log->IsEnabled()) {
                 log->Message("%d,,,,,,, Game Turn Ended: Close %i Open Sessions.\r\n",

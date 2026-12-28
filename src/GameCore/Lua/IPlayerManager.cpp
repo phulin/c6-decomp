@@ -93,7 +93,7 @@ Player::Manager* IPlayerManager::GetInstance(lua_State*, int) {
 // Linux XP2 RVA 0x2cdade0
 int32 IPlayerManager::lIsValid(lua_State* L) {
     bool result = false;
-    if (lua_gettop(L) > 0) {
+    if (lua_gettop(L) >= 1) {
         auto& manager = Player::Manager::GetInstance();
         if (manager.IsInitialized())
             result = manager.IsValid(PlayerTypes(lua_tointeger(L, 1)));
@@ -105,7 +105,7 @@ int32 IPlayerManager::lIsValid(lua_State* L) {
 // Linux XP2 RVA 0x2cdae40
 int32 IPlayerManager::lIsValidID(lua_State* L) {
     bool result = false;
-    if (lua_gettop(L) > 0) {
+    if (lua_gettop(L) >= 1) {
         auto& manager = Player::Manager::GetInstance();
         if (manager.IsInitialized())
             result = manager.IsValidRange(PlayerTypes(lua_tointeger(L, 1)));
@@ -117,7 +117,7 @@ int32 IPlayerManager::lIsValidID(lua_State* L) {
 // Linux XP2 RVA 0x2cdaea0
 int32 IPlayerManager::lIsAlive(lua_State* L) {
     bool result = false;
-    if (lua_gettop(L) > 0) {
+    if (lua_gettop(L) >= 1) {
         auto& manager = Player::Manager::GetInstance();
         if (manager.IsInitialized())
             result = manager.IsAlive(PlayerTypes(lua_tointeger(L, 1)));
@@ -129,7 +129,7 @@ int32 IPlayerManager::lIsAlive(lua_State* L) {
 // Linux XP2 RVA 0x2cdaf00
 int32 IPlayerManager::lWasEverAlive(lua_State* L) {
     bool result = false;
-    if (lua_gettop(L) > 0) {
+    if (lua_gettop(L) >= 1) {
         auto& manager = Player::Manager::GetInstance();
         if (manager.IsInitialized())
             result = manager.WasEverAlive(PlayerTypes(lua_tointeger(L, 1)));
@@ -140,13 +140,17 @@ int32 IPlayerManager::lWasEverAlive(lua_State* L) {
 
 // Linux XP2 RVA 0x2cdaf60
 int32 IPlayerManager::lGetPlayer(lua_State* L) {
-    if (lua_gettop(L) <= 0) return 0;
-    auto& manager = Player::Manager::GetInstance();
-    if (!manager.IsInitialized()) return 0;
-    const auto player = PlayerTypes(lua_tointeger(L, 1));
-    if (!manager.IsValid(player)) return 0;
-    IPlayer::PushPlayer(L, player);
-    return 1;
+    if (lua_gettop(L) >= 1) {
+        auto& manager = Player::Manager::GetInstance();
+        if (manager.IsInitialized()) {
+            const auto player = PlayerTypes(lua_tointeger(L, 1));
+            if (!manager.IsValid(player)) return 0;
+            IPlayer::PushPlayer(L, player);
+            return 1;
+        }
+        return 0;
+    }
+    return 0;
 }
 
 // Linux XP2 RVA 0x2cdafd0
@@ -319,7 +323,7 @@ int32 IPlayerManager::lGetProperty(lua_State* L) {
 int32 IPlayerManager::lGetDefaultProperty(lua_State* L) {
     auto& manager = Player::Manager::GetInstance();
     const int top = lua_gettop(L);
-    if (top > 0) {
+    if (top >= 1) {
         const auto key = Utility::GetNumberOrHash(L, 1);
         const Player::PropertyValue* value;
         if (top >= 3) {
@@ -344,7 +348,7 @@ int32 IPlayerManager::lSetProperty(lua_State* L) {
 
     const auto playerID = IPlayer::GetPlayerID(L, 1);
     auto* player = manager.EditValidPlayer(playerID);
-    if (top > 3) return 0;
+    if (top >= 4) return 0;
 
     uint key;
     const auto result = Utility::SetProperty(L, 2, player->EditDynamicProperties(), &key);

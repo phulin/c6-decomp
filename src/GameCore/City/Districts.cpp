@@ -144,7 +144,7 @@ GameCore::Player::Districts & Districts::EditOwnerDistricts() {
 // Linux XP2 RVA 0x2885620
 int Districts::GetNumAllowedDistricts() const {
     const int required = Context::Globals::GetParameters()->DISTRICT_POPULATION_REQUIRED_PER();
-    if (required <= 0) return 1;
+    if (required < 1) return 1;
     return (required + GetCity().GetPopulation() - 1) / required + m_iExtraDistricts;
 }
 
@@ -623,7 +623,7 @@ bool Districts::IsContaminated(GameCore::DistrictTypes eDistrictType) const {
 // Linux XP2 RVA 0x2886040
 bool Districts::IsOccupiedByEnemy(GameCore::DistrictTypes eDistrictType) const {
     const auto index = Types::GetIndex(eDistrictType);
-    if (index == DistrictTypes::NO_DISTRICT) return false;
+    if (DistrictTypes::NO_DISTRICT == index) return false;
     const auto* pkDistrict = GetDistrict(index, false);
     if (!pkDistrict) return false;
     auto& movement = Rules::Movement::Get();
@@ -632,8 +632,7 @@ bool Districts::IsOccupiedByEnemy(GameCore::DistrictTypes eDistrictType) const {
 
 // Linux XP2 RVA 0x28860b0
 bool Districts::IsOccupiedByEnemy(const GameCore::District::Instance * pkDistrict) const {
-    if (!pkDistrict) return false;
-    return Rules::Movement::Get().IsOccupiedByEnemy(pkDistrict->GetOwner(), pkDistrict->GetPlot()->GetIndex(), true);
+    return !pkDistrict ? false : Rules::Movement::Get().IsOccupiedByEnemy(pkDistrict->GetOwner(), pkDistrict->GetPlot()->GetIndex(), true);
 }
 
 } // namespace GameCore::City

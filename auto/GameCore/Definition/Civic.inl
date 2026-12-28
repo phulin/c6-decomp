@@ -95,9 +95,13 @@ inline const char * Civic::GetCivicType() const {
 }
 namespace GameCore::Definition {
 inline void Civic::SetCivicType(const char * civicType) {
-    if (civicType) m_CivicType = civicType;
-    else m_CivicType.Empty();
-    m_CivicTypeHash = civicType ? GameCore::Utilities::MakeHash(civicType) : 0;
+    if (civicType) {
+        m_CivicType = civicType;
+        m_CivicTypeHash = GameCore::Utilities::MakeHash(civicType);
+    } else {
+        m_CivicType.Empty();
+        m_CivicTypeHash = 0;
+    }
 }
 }
 namespace GameCore::Definition {

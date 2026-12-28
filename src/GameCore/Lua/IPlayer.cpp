@@ -416,8 +416,7 @@ int32 IPlayer::lGetEras(lua_State* L) {
 // Linux XP2 RVA 0x2cd2530
 int32 IPlayer::lGetID(lua_State* L) {
     auto* player = GetPlayerInstance(L);
-    int value = -1;
-    if (player) value = int(player->GetID());
+    int value = (player) ? int(player->GetID()) : -1;
     lua_pushinteger(L, value);
     return 1;
 }
@@ -425,8 +424,7 @@ int32 IPlayer::lGetID(lua_State* L) {
 // Linux XP2 RVA 0x2cd25a0
 int32 IPlayer::lGetTeam(lua_State* L) {
     auto* player = GetPlayerInstance(L);
-    int value = -1;
-    if (player) value = int(player->GetTeam());
+    int value = (player) ? int(player->GetTeam()) : -1;
     lua_pushinteger(L, value);
     return 1;
 }
@@ -483,8 +481,7 @@ int32 IPlayer::lGetScore(lua_State* L) {
 // Linux XP2 RVA 0x2cd2b80
 int32 IPlayer::lGetEra(lua_State* L) {
     auto* player = GetPlayerInstance(L);
-    int value = -1;
-    if (player) value = int(player->GetEra());
+    int value = (player) ? int(player->GetEra()) : -1;
     lua_pushinteger(L, value);
     return 1;
 }
@@ -567,14 +564,16 @@ Player::Instance* IPlayer::GetPlayerInstance(lua_State* L) {
 
 // Linux XP2 RVA 0x2cd3190
 const Player::Instance* IPlayer::GetPlayerInstance(lua_State* L, int index) {
-    if (!Player::Manager::GetInstance().IsInitialized()) return nullptr;
-    PlayerTypes id = PlayerTypes(-1);
-    if (CheckScopedInstanceType(L, index, GetTypeName()))
-        id = GetInstance(L, index, true)->m_id;
-    else if (lua_isnumber(L, index))
-        id = PlayerTypes(lua_tointeger(L, index));
-    if (!Player::Manager::GetInstance().IsValid(id)) return nullptr;
-    return &Player::Manager::GetInstance().GetPlayer(id);
+    if (Player::Manager::GetInstance().IsInitialized()) {
+        PlayerTypes id = PlayerTypes(-1);
+        if (CheckScopedInstanceType(L, index, GetTypeName()))
+            id = GetInstance(L, index, true)->m_id;
+        else if (lua_isnumber(L, index))
+            id = PlayerTypes(lua_tointeger(L, index));
+        if (!Player::Manager::GetInstance().IsValid(id)) return nullptr;
+        return &Player::Manager::GetInstance().GetPlayer(id);
+    }
+    return nullptr;
 }
 
 // Linux XP2 RVA 0x2cd2ed0

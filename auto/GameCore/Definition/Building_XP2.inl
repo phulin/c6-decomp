@@ -75,9 +75,13 @@ inline void Building_XP2::SetIsBridge(bool bridge) {
 }
 namespace GameCore::Definition {
 inline void Building_XP2::SetBuildingType(const char * buildingType) {
-    if (buildingType) m_BuildingType = buildingType;
-    else m_BuildingType.Empty();
-    m_BuildingTypeHash = buildingType ? GameCore::Utilities::MakeHash(buildingType) : 0;
+    if (buildingType) {
+        m_BuildingType = buildingType;
+        m_BuildingTypeHash = GameCore::Utilities::MakeHash(buildingType);
+    } else {
+        m_BuildingType.Empty();
+        m_BuildingTypeHash = 0;
+    }
 }
 }
 namespace GameCore::Definition {

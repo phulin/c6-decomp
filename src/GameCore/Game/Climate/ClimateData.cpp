@@ -299,7 +299,7 @@ uint ClimateData::GetStormPlots(const GameCore::Game::Climate::Storm & kStorm, G
             const auto * pRandomEvent = kRandomEventDefinitions.Find(static_cast<uint32>(kStorm.m_eStormType));
             if (pRandomEvent) {
                 const int iHexes = pRandomEvent->GetHexes();
-                if (iHexes >= 2) {
+                if (iHexes > 1) {
                     if (iHexes == 3) {
                         const auto * pPlot = pMap->GetAdjacentPlot(kLocation, static_cast<GameCore::DirectionTypes>(0));
                         if (pPlot) aReturnValue.push_back(pPlot->GetIndex());

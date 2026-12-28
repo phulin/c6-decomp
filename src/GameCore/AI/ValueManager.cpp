@@ -1059,8 +1059,8 @@ GameCore::FixedPoint ValueManager::HousingModifierValue(
             lostFood;
         bonusFood = NormalizeYields(bonusFood, GameCore::YIELD_FOOD, nullptr) *
                     GameCore::FixedPoint{2};
-        value += DiscountIncomeStream(bonusFood, discountRate, std::min(nextTurn, endTurn)) -
-                 DiscountIncomeStream(bonusFood, discountRate, std::max(turn, startTurn));
+        value += DiscountIncomeStream(bonusFood, discountRate, (nextTurn > endTurn ? endTurn : nextTurn)) -
+                 DiscountIncomeStream(bonusFood, discountRate, std::max(startTurn, turn));
         turn = nextTurn;
         lostFood = curLostFood;
         currentPopulation = nextPopulation;
@@ -1201,9 +1201,9 @@ GameCore::FixedPoint ValueManager::GainResourceValue(
                     GameCore::Rules::Economic::Get().GetHappinessInEra(resource, era);
                 const int nextHappiness =
                     GameCore::Rules::Economic::Get().GetHappinessInEra(resource, nextEra);
-                const int amenityDelta = std::max(0,
-                    GameCore::Rules::Economic::Get().GetHappinessInEra(
-                        resource, currentHappiness > nextHappiness ? era : nextEra));
+                const int amenityDelta = (0 < GameCore::Rules::Economic::Get().GetHappinessInEra(
+                        resource, currentHappiness > nextHappiness ? era : nextEra) ? GameCore::Rules::Economic::Get().GetHappinessInEra(
+                        resource, currentHappiness > nextHappiness ? era : nextEra) : 0);
 
                 struct CityHappinessSurplus {
                     unsigned int cityID;
@@ -1226,9 +1226,8 @@ GameCore::FixedPoint ValueManager::GainResourceValue(
                     const int count = static_cast<int>(cityHappiness.size());
                     if (count >= amenityDelta) firstIndex = count - amenityDelta;
                 }
-                const int lastIndex = addResource < 0 ? static_cast<int>(cityHappiness.size())
-                    : std::min(amenityDelta, static_cast<int>(cityHappiness.size()));
-                for (int i = firstIndex; i < lastIndex; ++i) {
+                for (int i = firstIndex; i < (addResource < 0 ? static_cast<int>(cityHappiness.size())
+                    : std::min(amenityDelta, static_cast<int>(cityHappiness.size()))); ++i) {
                     const auto * const & city =
                         player.GetCities().Find(cityHappiness[static_cast<unsigned>(i)].cityID);
                     amenities += AmenityValue(player, *city, 1, discountRate, startTurn, endTurn);
@@ -1390,7 +1389,7 @@ GameCore::FixedPoint ValueManager::NetValue(
 
     GameCore::AI::AiMapChanges changes;
     const GameCore::FixedPoint builderChargeCost{
-        player.GetUnits().GetCost(builder) / std::max(1, extraBuildCharges + 3)};
+        player.GetUnits().GetCost(builder) / std::max(extraBuildCharges + 3, 1)};
     net -= DiscountFixedAmount(
         NormalizeYields(builderChargeCost, GameCore::YIELD_PRODUCTION, nullptr),
         discountRate, startTurn);
@@ -1408,18 +1407,18 @@ GameCore::FixedPoint ValueManager::ModifierValue(
         GameCore::Context::Globals::GetGame()->GetGlobalAi().GetEffectAnalyzer();
     for (const auto & analyzer : mods) {
         GameCore::AI::GameModifierAnalysis tempAnalysis(modInfo);
-        if (effectAnalyzer.AnalyzeModifier(tempAnalysis, analyzer, changes)) {
-            if (tempAnalysis.Yield != static_cast<GameCore::YieldTypes>(-1)) {
-                modValue += NormalizeYields(
-                    GameCore::FixedPoint{tempAnalysis.ExpectedBonusValue}, tempAnalysis.Yield, nullptr);
-                tempAnalysis.Yield = static_cast<GameCore::YieldTypes>(-1);
-            } else {
-                int maxMag = tempAnalysis.ExpectedBonusValue;
-                if (maxMag < -0x7fffff) maxMag = -0x7fffff;
-                if (maxMag > 0x7fffff) maxMag = 0x7fffff;
-                modValue += GameCore::FixedPoint{maxMag};
-            }
+        if (!effectAnalyzer.AnalyzeModifier(tempAnalysis, analyzer, changes)) continue;
+        if (tempAnalysis.Yield != static_cast<GameCore::YieldTypes>(-1)) {
+            modValue += NormalizeYields(
+                GameCore::FixedPoint{tempAnalysis.ExpectedBonusValue}, tempAnalysis.Yield, nullptr);
+            tempAnalysis.Yield = static_cast<GameCore::YieldTypes>(-1);
+        } else {
+            int maxMag = tempAnalysis.ExpectedBonusValue;
+            if (maxMag < -0x7fffff) maxMag = -0x7fffff;
+            if (maxMag > 0x7fffff) maxMag = 0x7fffff;
+            modValue += GameCore::FixedPoint{maxMag};
         }
+    
     }
     return modValue;
 }
@@ -1490,9 +1489,9 @@ GameCore::FixedPoint ValueManager::AllianceValue(
     int currentAllianceLevel = player.GetDiplomacy().GetAllianceLevelWithPlayer(opponent);
     int myThreatLevel = playerDiplomacy.GetThreatRanking(static_cast<GameCore::PlayerTypes>(player.GetID()));
     int opponentThreatLevel = playerDiplomacy.GetThreatRanking(opponent);
-    if (myThreatLevel >= 2 && numCurrentAlliances < playerDiplomacy.GetNumMajorsMet() / 3)
+    if (myThreatLevel > 1 && numCurrentAlliances < playerDiplomacy.GetNumMajorsMet() / 3)
         worth *= GameCore::FixedPoint{2};
-    if (currentAllianceLevel >= 2 && opponentThreatLevel < myThreatLevel)
+    if (currentAllianceLevel > 1 && opponentThreatLevel < myThreatLevel)
         worth *= GameCore::FixedPoint{2};
     else
         worth *= GameCore::FixedPoint{
@@ -1560,8 +1559,7 @@ GameCore::FixedPoint ValueManager::InfluenceValue(
 GameCore::FixedPoint ValueManager::CultureBombValue(
     GameCore::FixedPoint discountRate, int startTurn, int,
     const GameCore::Map::Plot::Instance * plot, const GameCore::City::Instance & city) {
-    auto & playerManager = GameCore::Player::Manager::GetInstance();
-    auto & cityOwner = playerManager.GetPlayer(city.GetOwner());
+    auto & cityOwner = GameCore::Player::Manager::GetInstance().GetPlayer(city.GetOwner());
     const GameCore::PlayerTypes ownerId = cityOwner.GetID();
     const GameCore::PlotCoord cityLocation = city.GetLocation();
     const auto * map = GameCore::Context::Globals::GetMap();
@@ -1710,11 +1708,9 @@ GameCore::FixedPoint ValueManager::DiscountIncomeStream(
 GameCore::FixedPoint ValueManager::AmenityValue(
     const GameCore::Player::Instance & player, const GameCore::City::Instance & city,
     int addResource, GameCore::FixedPoint discountRate, int startTurn, int endTurn) {
-    GameCore::EraTypes era = player.GetEra();
-    GameCore::EraTypes nextEra = static_cast<GameCore::EraTypes>(
+    (void)player.GetEra();
+    (void)static_cast<GameCore::EraTypes>(
         Definitions::GetEraDefinitions().GetCount());
-    (void)era;
-    (void)nextEra;
 
     int happinessSurplus = city.GetGrowth().GetAmenities() -
         GameCore::Rules::Economic::Get().GetAmenitiesNeeded(city.GetPopulation());
@@ -1965,10 +1961,9 @@ GameCore::FixedPoint ValueManager::HarvestFeatureValue(
             static_cast<GameCore::CostProgressionModels>(1), yieldAmount,
             Context::Globals::GetParameters()->GAME_COST_ESCALATION(), percentComplete, &player);
         const int adjustedCost = Rules::Economic::Get().AdjustForGameSpeed(scaledCost);
-        const GameCore::YieldTypes yieldType = static_cast<GameCore::YieldTypes>(
-            yieldReference->GetCollectionIndex());
         totalValue += DiscountFixedAmount(
-            NormalizeYields(GameCore::FixedPoint{adjustedCost}, yieldType, nullptr),
+            NormalizeYields(GameCore::FixedPoint{adjustedCost}, static_cast<GameCore::YieldTypes>(
+            yieldReference->GetCollectionIndex()), nullptr),
             discountRate, startTurn);
     }
 
@@ -2970,7 +2965,7 @@ GameCore::FixedPoint ValueManager::Value(
             int count = 0;
             for (const auto & playerCity : player.GetCities().GetList())
                 count += playerCity.GetCityBuildAI().NumUnimprovedResources(resource);
-            if (0 < count) value += GainResourceValue(player, resource, 1,
+            if (count > 0) value += GainResourceValue(player, resource, 1,
                                                       discountRate, startTurn, endTurn);
         }
     }

@@ -49,9 +49,13 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x221e960
 void Unit_XP2::SetResourceMaintenanceType(const char * resourceMaintenanceType) {
-    if (resourceMaintenanceType) m_ResourceMaintenanceType = resourceMaintenanceType;
-    else m_ResourceMaintenanceType.Clear();
-    m_ResourceMaintenanceTypeHash = resourceMaintenanceType ? GameCore::Utilities::MakeHash(resourceMaintenanceType) : 0;
+    if (resourceMaintenanceType) {
+        m_ResourceMaintenanceType = resourceMaintenanceType;
+        m_ResourceMaintenanceTypeHash = GameCore::Utilities::MakeHash(resourceMaintenanceType);
+    } else {
+        m_ResourceMaintenanceType.Clear();
+        m_ResourceMaintenanceTypeHash = 0;
+    }
 }
 
 

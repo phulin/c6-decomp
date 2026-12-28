@@ -18,9 +18,13 @@ inline uint32 GameCore::Definition::Project_MODE::GetResourceTypeHash() const {
 }
 namespace GameCore::Definition {
 inline void Project_MODE::SetPrereqImprovement(const char * prereqImprovement) {
-    if (prereqImprovement) m_PrereqImprovement = prereqImprovement;
-    else m_PrereqImprovement.Clear();
-    m_PrereqImprovementHash = prereqImprovement ? GameCore::Utilities::MakeHash(prereqImprovement) : 0;
+    if (prereqImprovement) {
+        m_PrereqImprovement = prereqImprovement;
+        m_PrereqImprovementHash = GameCore::Utilities::MakeHash(prereqImprovement);
+    } else {
+        m_PrereqImprovement.Clear();
+        m_PrereqImprovementHash = 0;
+    }
 }
 }
 namespace GameCore::Definition {
@@ -36,9 +40,13 @@ inline void Project_MODE::SetProjectType(const char * projectType) {
 }
 namespace GameCore::Definition {
 inline void Project_MODE::SetResourceType(const char * resourceType) {
-    if (resourceType) m_ResourceType = resourceType;
-    else m_ResourceType.Clear();
-    m_ResourceTypeHash = resourceType ? GameCore::Utilities::MakeHash(resourceType) : 0;
+    if (resourceType) {
+        m_ResourceType = resourceType;
+        m_ResourceTypeHash = GameCore::Utilities::MakeHash(resourceType);
+    } else {
+        m_ResourceType.Clear();
+        m_ResourceTypeHash = 0;
+    }
 }
 }
 namespace GameCore::Definition {

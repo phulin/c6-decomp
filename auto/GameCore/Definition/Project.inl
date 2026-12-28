@@ -86,9 +86,13 @@ inline void Project::SetAmenitiesWhileActive(const GameCore::Optional<int> & ame
 }
 namespace GameCore::Definition {
 inline void Project::SetCostProgressionModel(const char * costProgressionModel) {
-    if (costProgressionModel) m_CostProgressionModel = costProgressionModel;
-    else m_CostProgressionModel.Empty();
-    m_CostProgressionModelHash = costProgressionModel ? GameCore::Utilities::MakeHash(costProgressionModel) : 0;
+    if (costProgressionModel) {
+        m_CostProgressionModel = costProgressionModel;
+        m_CostProgressionModelHash = GameCore::Utilities::MakeHash(costProgressionModel);
+    } else {
+        m_CostProgressionModel.Empty();
+        m_CostProgressionModelHash = 0;
+    }
 }
 }
 namespace GameCore::Definition {
@@ -129,9 +133,13 @@ inline const char * Project::GetProjectType() const {
 }
 namespace GameCore::Definition {
 inline void Project::SetProjectType(const char * projectType) {
-    if (projectType) m_ProjectType = projectType;
-    else m_ProjectType.Empty();
-    m_ProjectTypeHash = projectType ? GameCore::Utilities::MakeHash(projectType) : 0;
+    if (projectType) {
+        m_ProjectType = projectType;
+        m_ProjectTypeHash = GameCore::Utilities::MakeHash(projectType);
+    } else {
+        m_ProjectType.Empty();
+        m_ProjectTypeHash = 0;
+    }
 }
 }
 namespace GameCore::Definition {

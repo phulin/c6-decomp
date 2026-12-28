@@ -40,9 +40,13 @@ inline uint32 GameCore::Definition::BarbarianTribe_MapCondition::GetResourceType
 }
 namespace GameCore::Definition {
 inline void BarbarianTribe_MapCondition::SetFeatureType(const char * featureType) {
-    if (featureType) m_FeatureType = featureType;
-    else m_FeatureType.Clear();
-    m_FeatureTypeHash = featureType ? GameCore::Utilities::MakeHash(featureType) : 0;
+    if (featureType) {
+        m_FeatureType = featureType;
+        m_FeatureTypeHash = GameCore::Utilities::MakeHash(featureType);
+    } else {
+        m_FeatureType.Clear();
+        m_FeatureTypeHash = 0;
+    }
 }
 }
 namespace GameCore::Definition {
@@ -58,16 +62,24 @@ inline void BarbarianTribe_MapCondition::SetMapConditionSetType(const char * map
 }
 namespace GameCore::Definition {
 inline void BarbarianTribe_MapCondition::SetResourceType(const char * resourceType) {
-    if (resourceType) m_ResourceType = resourceType;
-    else m_ResourceType.Clear();
-    m_ResourceTypeHash = resourceType ? GameCore::Utilities::MakeHash(resourceType) : 0;
+    if (resourceType) {
+        m_ResourceType = resourceType;
+        m_ResourceTypeHash = GameCore::Utilities::MakeHash(resourceType);
+    } else {
+        m_ResourceType.Clear();
+        m_ResourceTypeHash = 0;
+    }
 }
 }
 namespace GameCore::Definition {
 inline void BarbarianTribe_MapCondition::SetTerrainType(const char * terrainType) {
-    if (terrainType) m_TerrainType = terrainType;
-    else m_TerrainType.Clear();
-    m_TerrainTypeHash = terrainType ? GameCore::Utilities::MakeHash(terrainType) : 0;
+    if (terrainType) {
+        m_TerrainType = terrainType;
+        m_TerrainTypeHash = GameCore::Utilities::MakeHash(terrainType);
+    } else {
+        m_TerrainType.Clear();
+        m_TerrainTypeHash = 0;
+    }
 }
 }
 namespace GameCore::Definition {

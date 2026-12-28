@@ -240,7 +240,8 @@ bool BuildQueue::HasBeenPlaced(GameCore::BuildingTypes eBuilding) const {
 int BuildQueue::GetConstructionPlot(GameCore::BuildingTypes eBuilding) const {
     const int index = static_cast<int>(GameCore::Types::GetIndex(eBuilding));
     const auto& plots = m_kValues.m_aiConstructionLoc;
-    return index < plots.size() ? plots[index] : -1;
+    if (index >= plots.size()) return -1;
+    return plots[index];
 }
 
 } // namespace GameCore::Cache::City
@@ -359,7 +360,7 @@ int BuildQueue::NumEntries(GameCore::UnitTypes eUnit) const {
     int count = 0;
     do {
         const auto* node = GetAt(i);
-        if (OrderTypes::ORDER_TRAIN == node->eDirective && node->GetUnitType() == index) ++count;
+        if (node->eDirective == OrderTypes::ORDER_TRAIN && node->GetUnitType() == index) ++count;
     } while (++i < GetSize());
     return count;
 }
@@ -734,16 +735,15 @@ bool BuildQueue::HasBeenPlaced(GameCore::DistrictTypes eDistrict) const {
 
 // Linux XP2 RVA 0x270aae0
 int BuildQueue::GetConstructionPlot(GameCore::HashID eProductionHash) const {
-    if (!eProductionHash.IsIndex()) {
-        const GameCore::BuildingTypes eBuilding = GameCore::Types::GetIndex(static_cast<GameCore::BuildingTypes>(eProductionHash.ID));
-        if (eBuilding != BuildingTypes::NO_BUILDING) return GetConstructionPlot(eBuilding);
-        GameCore::Context::Globals::GetEngineUtility()->GetGameCoreLock();
-        int result = -1;
-        if (const GameCore::City::Instance * pkCity = GameCore::City::CManager::GetCity(m_pkParent->GetComponentID())) result = pkCity->GetBuildQueue().GetConstructionPlot(eProductionHash);
-        GameCore::Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
-        return result;
-    }
-    return GetConstructionPlot(static_cast<GameCore::BuildingTypes>(eProductionHash.ID));
+    if (eProductionHash.IsIndex()) return GetConstructionPlot(static_cast<GameCore::BuildingTypes>(eProductionHash.ID));
+    const GameCore::BuildingTypes eBuilding = GameCore::Types::GetIndex(static_cast<GameCore::BuildingTypes>(eProductionHash.ID));
+    if (eBuilding != BuildingTypes::NO_BUILDING) return GetConstructionPlot(eBuilding);
+    GameCore::Context::Globals::GetEngineUtility()->GetGameCoreLock();
+    int result = -1;
+    if (const GameCore::City::Instance * pkCity = GameCore::City::CManager::GetCity(m_pkParent->GetComponentID())) result = pkCity->GetBuildQueue().GetConstructionPlot(eProductionHash);
+    GameCore::Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
+    return result;
+
 }
 
 // Linux XP2 RVA 0x270ab80
@@ -799,7 +799,7 @@ int BuildQueue::GetTurnsLeft(GameCore::HashID eProductionHash, uint eTypeModifie
         if (GameCore::City::BuildQueue::ProductionHashToOrderType(eProductionHash, &eOrder, &iType)) {
             switch (eOrder) {
             case OrderTypes::ORDER_TRAIN:
-                if (m_kValues.m_eCurrentProductionUnit == static_cast<GameCore::UnitTypes>(iType) && m_kValues.m_uiCurrentProductionTypeModifier == eTypeModifier) return m_kValues.m_iCurrentProductionTurnsLeft;
+                if (static_cast<GameCore::UnitTypes>(iType) == m_kValues.m_eCurrentProductionUnit && m_kValues.m_uiCurrentProductionTypeModifier == eTypeModifier) return m_kValues.m_iCurrentProductionTurnsLeft;
                 break;
             case OrderTypes::ORDER_CONSTRUCT:
                 if (static_cast<GameCore::BuildingTypes>(iType) == m_kValues.m_eCurrentProductionBuilding) return m_kValues.m_iCurrentProductionTurnsLeft;

@@ -745,7 +745,7 @@ int32 IMapPlot::lGetResourceTypeHash(lua_State* L) {
 // Linux XP2 RVA 0x2cc90b0
 bool IMapPlot::GetPlotIndex(lua_State* L, int * piPlotIndex, int iParamIndex, int iExtraParameters, int * piNextParamIndex) {
     const int count = lua_gettop(L) + 1 - iParamIndex - iExtraParameters;
-    if (count <= 0) {
+    if (count < 1) {
         if (piNextParamIndex) *piNextParamIndex = iParamIndex;
         return false;
     }
@@ -777,7 +777,7 @@ bool IMapPlot::GetPlotLocation(lua_State* L, GameCore::PlotCoord * pPlotLocation
                                int iParamIndex, int iExtraParameters,
                                int * piNextParamIndex) {
     const int count = lua_gettop(L) + 1 - iParamIndex - iExtraParameters;
-    if (count <= 0) {
+    if (count < 1) {
         if (piNextParamIndex) *piNextParamIndex = iParamIndex;
         return false;
     }

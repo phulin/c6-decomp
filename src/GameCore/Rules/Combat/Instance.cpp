@@ -966,11 +966,11 @@ FixedPoint Instance::GetTerritoryBonus(
                 if (pkResults && iReligiousCombatBonus > 0) {
                     szString = Localization::Lookup("LOC_COMBAT_PREVIEW_RELIGIOUS_CITY_BONUS");
                     szString << iReligiousCombatBonus;
-                    if (pkResults->GetUnit(::GameCore::Combat::MEMBER_ATTACKER) != pkUnit) {
-                        pkResults->AddPreviewText(::GameCore::Combat::MEMBER_DEFENDER,
+                    if (pkUnit == pkResults->GetUnit(::GameCore::Combat::MEMBER_ATTACKER)) {
+                        pkResults->AddPreviewText(::GameCore::Combat::MEMBER_ATTACKER,
                             ::GameCore::Combat::Member::PROMOTION, szString);
                     } else {
-                        pkResults->AddPreviewText(::GameCore::Combat::MEMBER_ATTACKER,
+                        pkResults->AddPreviewText(::GameCore::Combat::MEMBER_DEFENDER,
                             ::GameCore::Combat::Member::PROMOTION, szString);
                     }
                 }
@@ -1305,20 +1305,19 @@ FixedPoint Instance::GetCityCombatBonus(
     if (!pkCombatant) return FixedPoint(0);
     if (!pkDefensePlot) return FixedPoint(0);
 
-    const Map::Instance* pkMap = Context::Globals::GetMap();
-    const City::Instance* pkCity = pkMap->GetCityPlots().GetWorkingCity(
+    const City::Instance* pkCity = Context::Globals::GetMap()->GetCityPlots().GetWorkingCity(
         pkDefensePlot->GetLocation());
     if (pkCity && pkCity->GetOwner() == pkCombatant->GetOwner()) {
         const int iCityCombatBonus = pkCity->GetCombat().GetCityCombatBonus();
-        if (pkResults && iCityCombatBonus > 0) {
+        if (iCityCombatBonus > 0 && pkResults) {
             Localization::String szString = Localization::Lookup(
                 "LOC_COMBAT_PREVIEW_CITY_COMBAT_BONUS");
             szString << iCityCombatBonus;
-            if (pkCombatant->GetPlot() != pkDefensePlot) {
-                pkResults->AddPreviewText(::GameCore::Combat::MEMBER_ATTACKER,
+            if (pkCombatant->GetPlot() == pkDefensePlot) {
+                pkResults->AddPreviewText(::GameCore::Combat::MEMBER_DEFENDER,
                     ::GameCore::Combat::Member::MODIFIER, szString);
             } else {
-                pkResults->AddPreviewText(::GameCore::Combat::MEMBER_DEFENDER,
+                pkResults->AddPreviewText(::GameCore::Combat::MEMBER_ATTACKER,
                     ::GameCore::Combat::Member::MODIFIER, szString);
             }
         }
@@ -1372,11 +1371,11 @@ FixedPoint Instance::GetAdjacentLevyBonus(
                 Localization::String szString = Localization::Lookup(
                     "LOC_COMBAT_PREVIEW_ADJACENT_LEVIED_BONUS_DESC");
                 szString << xReturnValue.AsInt();
-                if (pkResults->GetUnit(::GameCore::Combat::MEMBER_ATTACKER) != pkUnit) {
-                    pkResults->AddPreviewText(::GameCore::Combat::MEMBER_DEFENDER,
+                if (pkResults->GetUnit(::GameCore::Combat::MEMBER_ATTACKER) == pkUnit) {
+                    pkResults->AddPreviewText(::GameCore::Combat::MEMBER_ATTACKER,
                         ::GameCore::Combat::Member::MODIFIER, szString);
                 } else {
-                    pkResults->AddPreviewText(::GameCore::Combat::MEMBER_ATTACKER,
+                    pkResults->AddPreviewText(::GameCore::Combat::MEMBER_DEFENDER,
                         ::GameCore::Combat::Member::MODIFIER, szString);
                 }
             }
@@ -1403,7 +1402,7 @@ FixedPoint Instance::GetNumberAlliesCombatBonus(
                 Localization::String szString = Localization::Lookup(
                     "LOC_COMBAT_PREVIEW_NUMBER_ALLIES_BONUS_DESC");
                 szString << xReturnValue.AsInt();
-                if (pkResults->GetUnit(::GameCore::Combat::MEMBER_ATTACKER) == pkUnit) {
+                if (pkUnit == pkResults->GetUnit(::GameCore::Combat::MEMBER_ATTACKER)) {
                     pkResults->AddPreviewText(::GameCore::Combat::MEMBER_ATTACKER,
                         ::GameCore::Combat::Member::MODIFIER, szString);
                 } else {
@@ -1503,11 +1502,11 @@ FixedPoint Instance::GetPlayerReligionSpecificReligionCombatBonus(
                 "LOC_WORLD_RELIGION_COMBAT_PREVIEW_DESCRIPTION");
             szString << iReligionStrength;
             if (pkResults) {
-                if (pkUnit != pkResults->GetUnit(::GameCore::Combat::MEMBER_ATTACKER)) {
-                    pkResults->AddPreviewText(::GameCore::Combat::MEMBER_DEFENDER,
+                if (pkUnit == pkResults->GetUnit(::GameCore::Combat::MEMBER_ATTACKER)) {
+                    pkResults->AddPreviewText(::GameCore::Combat::MEMBER_ATTACKER,
                         ::GameCore::Combat::Member::MODIFIER, szString);
                 } else {
-                    pkResults->AddPreviewText(::GameCore::Combat::MEMBER_ATTACKER,
+                    pkResults->AddPreviewText(::GameCore::Combat::MEMBER_DEFENDER,
                         ::GameCore::Combat::Member::MODIFIER, szString);
                 }
             }
@@ -1531,9 +1530,8 @@ FixedPoint Instance::GetFlankingBonus(
         pkAttacker->GetDomain() == DomainTypes::DOMAIN_AIR || !pkAttacker || !pkDefensePlot) return xReturnValue;
 
     int iFlankingCount = 0;
-    const Map::Instance* pkMap = Context::Globals::GetMap();
     for (int iDirection = 0; iDirection < 6; ++iDirection) {
-        const Map::Plot::Instance* pkAdjacentPlot = pkMap->GetAdjacentPlot(
+        const Map::Plot::Instance* pkAdjacentPlot = Context::Globals::GetMap()->GetAdjacentPlot(
             pkDefensePlot->GetLocation(), static_cast<DirectionTypes>(iDirection));
         if (!pkAdjacentPlot) continue;
 
@@ -2065,10 +2063,9 @@ FixedPoint Instance::GetAttackStrengthModifier(
         if (iStrengthReductionInsufficientFuel > 0) {
             xPenalty -= FixedPoint(iStrengthReductionInsufficientFuel);
             if (pkResults) {
-                const auto& pUnitInfo = Definitions::GetUnitDefinitions().At(
-                    static_cast<uint32>(pkAttacker->GetType()));
                 const auto* pUnitXP2Info = Definitions::GetUnit_XP2Definitions().Find(
-                    pUnitInfo->GetTypeHash());
+                    Definitions::GetUnitDefinitions().At(
+                    static_cast<uint32>(pkAttacker->GetType()))->GetTypeHash());
                 const auto* strategic = pUnitXP2Info
                     ? pUnitXP2Info->GetResourceReference() : nullptr;
                 if (strategic) {
@@ -2478,9 +2475,9 @@ bool Instance::CanBypassOuterDefenses(const District::Instance* pkDistrict,
     const auto* pkUnitDefinition = Definitions::GetUnitDefinitions().Find(
         static_cast<uint32_t>(pkUnit->GetType()));
     const auto* pkPromotionClass = pkUnitDefinition->GetPromotionClassReference();
-    const UnitPromotionClassTypes ePromotionClass = pkPromotionClass
-        ? static_cast<UnitPromotionClassTypes>(pkPromotionClass->GetTypeHash())
-        : UnitPromotionClassTypes::NO_PROMOTION_CLASS;
+    UnitPromotionClassTypes ePromotionClass = UnitPromotionClassTypes::NO_PROMOTION_CLASS;
+    if (pkPromotionClass) ePromotionClass = static_cast<UnitPromotionClassTypes>(pkPromotionClass->GetTypeHash())
+       ;
     const PlayerTypes eUnitOwner = pkUnit->GetOwner();
     const auto hasBypassWalls = [ePromotionClass](const Unit::Instance* pkCandidate) {
         if (!pkCandidate) return false;
@@ -2560,9 +2557,9 @@ bool Instance::CanMeleeAttackOuterDefenses(const District::Instance* pkDistrict,
     const auto* pkUnitDefinition = Definitions::GetUnitDefinitions().Find(
         static_cast<uint32_t>(pkUnit->GetType()));
     const auto* pkPromotionClass = pkUnitDefinition->GetPromotionClassReference();
-    const UnitPromotionClassTypes ePromotionClass = pkPromotionClass
-        ? static_cast<UnitPromotionClassTypes>(pkPromotionClass->GetTypeHash())
-        : UnitPromotionClassTypes::NO_PROMOTION_CLASS;
+    UnitPromotionClassTypes ePromotionClass = UnitPromotionClassTypes::NO_PROMOTION_CLASS;
+    if (pkPromotionClass) ePromotionClass = static_cast<UnitPromotionClassTypes>(pkPromotionClass->GetTypeHash())
+       ;
     const PlayerTypes eUnitOwner = pkUnit->GetOwner();
     const auto canAttackWalls = [ePromotionClass](const Unit::Instance* pkCandidate) {
         if (!pkCandidate) return false;

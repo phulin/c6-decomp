@@ -588,11 +588,10 @@ bool Buildings::IsBuildingThemedCorrectly(GameCore::BuildingTypes eBuilding) con
         // XP2 assumes a themed building has at least one filled slot and valid work definitions.
         if (kBuildingGreatWorkInfo.At(0)->IsThemingSameObjectType()) {
             if (gwList[uint(aWorks[0])].m_eType != GreatWorkTypes::NO_GREATWORK) {
-                const auto eObjectToMatch = GreatWorkObjectTypes(greatWorks.At(uint(gwList[uint(aWorks[0])].m_eType))
-                    ->GetGreatWorkObjectReference()->GetCollectionIndex());
                 for (int i = 1; i < static_cast<int>(aWorks.size()); ++i) {
                     if (gwList[uint(aWorks[i])].m_eType == GreatWorkTypes::NO_GREATWORK ||
-                        eObjectToMatch != GreatWorkObjectTypes(greatWorks.At(uint(gwList[uint(aWorks[i])].m_eType))
+                        GreatWorkObjectTypes(greatWorks.At(uint(gwList[uint(aWorks[0])].m_eType))
+                    ->GetGreatWorkObjectReference()->GetCollectionIndex()) != GreatWorkObjectTypes(greatWorks.At(uint(gwList[uint(aWorks[i])].m_eType))
                             ->GetGreatWorkObjectReference()->GetCollectionIndex()))
                         return false;
                 }

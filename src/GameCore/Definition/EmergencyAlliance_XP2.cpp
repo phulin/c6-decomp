@@ -28,9 +28,13 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21f6270
 void EmergencyAlliance_XP2::SetEmergencyType(const char * emergencyType) {
-    if (emergencyType) m_EmergencyType = emergencyType;
-    else m_EmergencyType.Clear();
-    m_EmergencyTypeHash = emergencyType ? GameCore::Utilities::MakeHash(emergencyType) : 0;
+    if (emergencyType) {
+        m_EmergencyType = emergencyType;
+        m_EmergencyTypeHash = GameCore::Utilities::MakeHash(emergencyType);
+    } else {
+        m_EmergencyType.Clear();
+        m_EmergencyTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x21f62f0
@@ -41,9 +45,13 @@ void EmergencyAlliance_XP2::SetUIBackgroundPrefix(const char * uIBackgroundPrefi
 
 // Linux XP2 RVA 0x21f6350
 void EmergencyAlliance_XP2::SetUIType(const char * uIType) {
-    if (uIType) m_UIType = uIType;
-    else m_UIType.Clear();
-    m_UITypeHash = uIType ? GameCore::Utilities::MakeHash(uIType) : 0;
+    if (uIType) {
+        m_UIType = uIType;
+        m_UITypeHash = GameCore::Utilities::MakeHash(uIType);
+    } else {
+        m_UIType.Clear();
+        m_UITypeHash = 0;
+    }
 }
 
 

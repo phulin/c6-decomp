@@ -1635,8 +1635,7 @@ void Manager::ScoreOnAttackedEnemyCity(const Combat::Results & kResults,
         const Definition::EmergencyScoreSourceReference & kScoreSource) {
     if (static_cast<uint>(kResults.GetVersusType()) != 0xc2f3d823) return;
     if (!kResults.GetDistrict(Combat::MEMBER_DEFENDER)->IsCityCenter()) return;
-    const auto attacker = kResults.GetUnit(Combat::MEMBER_ATTACKER)->GetOwner();
-    ChangePlayerScore(attacker, kResults.GetDistrict(Combat::MEMBER_DEFENDER)->GetOwner(), static_cast<EmergencyTypes>(kScoreSource->GetEmergencyTypeHash()),
+    ChangePlayerScore(kResults.GetUnit(Combat::MEMBER_ATTACKER)->GetOwner(), kResults.GetDistrict(Combat::MEMBER_DEFENDER)->GetOwner(), static_cast<EmergencyTypes>(kScoreSource->GetEmergencyTypeHash()),
         kScoreSource->GetScoreAmount());
 }
 
@@ -1768,11 +1767,9 @@ void Manager::ScoreOnGoldPerTurnReneged(PlayerTypes eSender, PlayerTypes eTarget
         turnsRemaining = kEmergency.GetTurnsRemaining();
     }
     turnsRemaining = std::min(turnsRemaining, dealItem.GetDuration());
-    const int amount = dealItem.GetAmount();
-    const int scoreAmount = kScoreSource->GetScoreAmount();
     turnsRemaining = -turnsRemaining;
     ChangePlayerScore(eSender, eTarget, emergencyType,
-        turnsRemaining * scoreAmount * amount);
+        turnsRemaining * kScoreSource->GetScoreAmount() * dealItem.GetAmount());
 }
 
 // Linux XP2 RVA 0x2932b20
@@ -1785,8 +1782,7 @@ void Manager::ScoreOnGoldFromDeal(PlayerTypes, PlayerTypes,
         if (dealItem->GetDuration() != 0) continue;
         const auto fromPlayer = dealItem->GetFromPlayer();
         const auto toPlayer = dealItem->GetToPlayer();
-        const auto emergencyType = static_cast<EmergencyTypes>(kScoreSource->GetEmergencyTypeHash());
-        ChangePlayerScore(fromPlayer, toPlayer, emergencyType,
+        ChangePlayerScore(fromPlayer, toPlayer, static_cast<EmergencyTypes>(kScoreSource->GetEmergencyTypeHash()),
             dealItem->GetAmount() * kScoreSource->GetScoreAmount());
     }
 }

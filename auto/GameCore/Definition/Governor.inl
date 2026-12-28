@@ -89,9 +89,13 @@ inline uint32 Governor::GetGovernorTypeHash() const {
 }
 namespace GameCore::Definition {
 inline void Governor::SetGovernorType(const char * governorType) {
-    if (governorType) m_GovernorType = governorType;
-    else m_GovernorType.Empty();
-    m_GovernorTypeHash = governorType ? GameCore::Utilities::MakeHash(governorType) : 0;
+    if (governorType) {
+        m_GovernorType = governorType;
+        m_GovernorTypeHash = GameCore::Utilities::MakeHash(governorType);
+    } else {
+        m_GovernorType.Empty();
+        m_GovernorTypeHash = 0;
+    }
 }
 }
 namespace GameCore::Definition {

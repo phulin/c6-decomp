@@ -44,25 +44,37 @@ void BoostHandler::SetLuaScript(const char * luaScript) {
 
 // Linux XP2 RVA 0x21ec190
 void BoostHandler::SetOperationName(const char * operationName) {
-    if (operationName) m_OperationName = operationName;
-    else m_OperationName.Clear();
-    m_OperationNameHash = operationName ? GameCore::Utilities::MakeHash(operationName) : 0;
+    if (operationName) {
+        m_OperationName = operationName;
+        m_OperationNameHash = GameCore::Utilities::MakeHash(operationName);
+    } else {
+        m_OperationName.Clear();
+        m_OperationNameHash = 0;
+    }
 }
 
 
 
 // Linux XP2 RVA 0x21ec230
 void BoostHandler::SetUniquenessTag(const char * uniquenessTag) {
-    if (uniquenessTag) m_UniquenessTag = uniquenessTag;
-    else m_UniquenessTag.Clear();
-    m_UniquenessTagHash = uniquenessTag ? GameCore::Utilities::MakeHash(uniquenessTag) : 0;
+    if (uniquenessTag) {
+        m_UniquenessTag = uniquenessTag;
+        m_UniquenessTagHash = GameCore::Utilities::MakeHash(uniquenessTag);
+    } else {
+        m_UniquenessTag.Clear();
+        m_UniquenessTagHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x21ec2b0
 void BoostHandler::SetWinnowFunction(const char * winnowFunction) {
-    if (winnowFunction) m_WinnowFunction = winnowFunction;
-    else m_WinnowFunction.Clear();
-    m_WinnowFunctionHash = winnowFunction ? GameCore::Utilities::MakeHash(winnowFunction) : 0;
+    if (winnowFunction) {
+        m_WinnowFunction = winnowFunction;
+        m_WinnowFunctionHash = GameCore::Utilities::MakeHash(winnowFunction);
+    } else {
+        m_WinnowFunction.Clear();
+        m_WinnowFunctionHash = 0;
+    }
 }
 
 

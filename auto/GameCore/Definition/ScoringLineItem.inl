@@ -122,9 +122,13 @@ inline void ScoringLineItem::SetIsGreatPeople(bool greatPeople) {
 }
 namespace GameCore::Definition {
 inline void ScoringLineItem::SetLineItemType(const char * lineItemType) {
-    if (lineItemType) m_LineItemType = lineItemType;
-    else m_LineItemType.Empty();
-    m_LineItemTypeHash = lineItemType ? GameCore::Utilities::MakeHash(lineItemType) : 0;
+    if (lineItemType) {
+        m_LineItemType = lineItemType;
+        m_LineItemTypeHash = GameCore::Utilities::MakeHash(lineItemType);
+    } else {
+        m_LineItemType.Empty();
+        m_LineItemTypeHash = 0;
+    }
 }
 }
 namespace GameCore::Definition {

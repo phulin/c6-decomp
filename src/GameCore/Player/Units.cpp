@@ -597,7 +597,7 @@ void Units::DelayedDestroy(Unit::Instance* unit) {
     Context::Globals::GetGame()->GetSignals().OnUnitDestroyed.Dispatch(unit);
 
     auto* formation = unit->EditFormation();
-    if (formation && formation->GetUnitCount() >= 2) {
+    if (formation && formation->GetUnitCount() > 1) {
         formation->RemoveUnit(unit->GetID());
         m_pkParent->EditFormations().Create(unit->GetID());
     }

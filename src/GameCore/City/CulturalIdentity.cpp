@@ -409,9 +409,9 @@ GameCore::FixedPoint CulturalIdentity::GetIdentityPerTurnFromReligion() const {
         Context::Globals::GetPlayer(GetCity().GetOwner());
     GameCore::ReligionTypes eCityOwnerFoundedReligion =
         kCityOwner.GetReligion().GetReligionTypeCreated();
-    if (static_cast<unsigned int>(eCityOwnerFoundedReligion) + 1u >= 2u) {
+    if (static_cast<unsigned int>(eCityOwnerFoundedReligion) + 1u > 1u) {
         GameCore::ReligionTypes eCityReligion = GetCity().GetReligion().GetMajorityReligion();
-        if (static_cast<unsigned int>(eCityReligion) + 1u >= 2u) {
+        if (static_cast<unsigned int>(eCityReligion) + 1u > 1u) {
             if (eCityOwnerFoundedReligion == eCityReligion)
                 xIdentityPerTurn += FixedPoint(
                     Context::Globals::GetParameters()->IDENTITY_PER_TURN_FROM_RELIGION_MATCHING_FOUNDED());
@@ -553,7 +553,7 @@ GameCore::FixedPoint CulturalIdentity::GetIdentityPressureFromOwnership(GameCore
         else
             xPressure += FixedPoint(Context::Globals::GetParameters()->OWNERSHIP_IDENTITY_PRESSURE_FROM_CITY_TO_DOMESTIC_CITY());
     }
-    return std::max(xPressure, FixedPoint(0));
+    return (xPressure < FixedPoint(0) ? FixedPoint(0) : xPressure);
 }
 
 // Linux XP2 RVA 0x28770a0
@@ -945,20 +945,21 @@ int CulturalIdentity::SpawnRebelPartisans(
             const GameCore::UnitTypes eUnit =
                 kCityOwner.GetGrandStrategicAI().GetUnitProduction().GetBestUnitWith(
                     desiredTags, forbiddenTags, kCityOwner.GetID());
-            if (eUnit == GameCore::UnitTypes::NO_UNIT) continue;
-            GameCore::Unit::Instance* pkUnit = GameCore::Unit::Manager::Edit().InitUnit(
-                kBarbs[0], eUnit, kLocation);
-            GameCore::PlotCoord kNewCoord;
-            const auto eResult = GameCore::Unit::Placement::IsValidLocation(
-                pkUnit, kLocation, 0x20, &kNewCoord, 4, {});
-            if (static_cast<int>(eResult) == 2) {
-                GameCore::Unit::Placement::Set(pkUnit, kNewCoord, 0, 0);
-                pkUnit->FinishMoves();
-                Context::Globals::GetGame()->GetSignals().OnUnitInitialized.Dispatch(pkUnit, nullptr);
-                ++iUnitsSpawned;
-            } else {
-                GameCore::Unit::Manager::Edit().Kill(
-                    pkUnit, false, static_cast<GameCore::PlayerTypes>(-1));
+            if (eUnit != GameCore::UnitTypes::NO_UNIT) {
+                GameCore::Unit::Instance* pkUnit = GameCore::Unit::Manager::Edit().InitUnit(
+                    kBarbs[0], eUnit, kLocation);
+                GameCore::PlotCoord kNewCoord;
+                const auto eResult = GameCore::Unit::Placement::IsValidLocation(
+                    pkUnit, kLocation, 0x20, &kNewCoord, 4, {});
+                if (static_cast<int>(eResult) == 2) {
+                    GameCore::Unit::Placement::Set(pkUnit, kNewCoord, 0, 0);
+                    pkUnit->FinishMoves();
+                    Context::Globals::GetGame()->GetSignals().OnUnitInitialized.Dispatch(pkUnit, nullptr);
+                    ++iUnitsSpawned;
+                } else {
+                    GameCore::Unit::Manager::Edit().Kill(
+                        pkUnit, false, static_cast<GameCore::PlayerTypes>(-1));
+                }
             }
         }
     }
@@ -1187,7 +1188,8 @@ GameCore::FixedPoint CulturalIdentity::GetIdentityPerTurnFromNearbyGreatWorks(
     if (pkSourcesList) pkSourcesList->clear();
     if (eCityPlayer == PlayerTypes::NO_PLAYER) return FixedPoint(0);
     const GameCore::Map::Instance* pkMap = Context::Globals::GetMap();
-    if (!pkMap || !kCityLocation.IsValid()) return FixedPoint(0);
+    if (!pkMap) return FixedPoint(0);
+    if (!kCityLocation.IsValid()) return FixedPoint(0);
     const auto calculate = [pkMap, eCityPlayer, kCityLocation, eCityLiberator, pkSourcesList](
                                GameCore::PlayerTypes ePlayer) {
         FixedPoint xIdentityPerTurn(0);

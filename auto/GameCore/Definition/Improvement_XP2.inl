@@ -77,9 +77,13 @@ inline uint32 Improvement_XP2::GetImprovementTypeHash() const {
 }
 namespace GameCore::Definition {
 inline void Improvement_XP2::SetImprovementType(const char * improvementType) {
-    if (improvementType) m_ImprovementType = improvementType;
-    else m_ImprovementType.Empty();
-    m_ImprovementTypeHash = improvementType ? GameCore::Utilities::MakeHash(improvementType) : 0;
+    if (improvementType) {
+        m_ImprovementType = improvementType;
+        m_ImprovementTypeHash = GameCore::Utilities::MakeHash(improvementType);
+    } else {
+        m_ImprovementType.Empty();
+        m_ImprovementTypeHash = 0;
+    }
 }
 }
 namespace GameCore::Definition {

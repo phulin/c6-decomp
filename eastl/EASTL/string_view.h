@@ -49,7 +49,7 @@ namespace eastl
         {
             const auto n1 = last1 - first1;
             const auto n2 = last2 - first2;
-            const int order = Compare(first1, first2, eastl::min_alt(n1, n2));
+            const int order = Compare(first1, first2, eastl::min(n1, n2));
             if (order) return order;
             return n1 < n2 ? -1 : n1 > n2;
         }

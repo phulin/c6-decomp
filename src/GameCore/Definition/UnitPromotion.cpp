@@ -32,9 +32,13 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x221d980
 void UnitPromotion::SetPromotionClass(const char * promotionClass) {
-    if (promotionClass) m_PromotionClass = promotionClass;
-    else m_PromotionClass.Clear();
-    m_PromotionClassHash = promotionClass ? GameCore::Utilities::MakeHash(promotionClass) : 0;
+    if (promotionClass) {
+        m_PromotionClass = promotionClass;
+        m_PromotionClassHash = GameCore::Utilities::MakeHash(promotionClass);
+    } else {
+        m_PromotionClass.Clear();
+        m_PromotionClassHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x221da00

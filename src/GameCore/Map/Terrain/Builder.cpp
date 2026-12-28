@@ -299,7 +299,7 @@ bool Builder::GetFeaturePlacementPlotList(const Map::Plot::Instance * pkPlot, Bu
     if (kFeature.eFeature != static_cast<FeatureTypes>(-1)) {
         const auto* feature = Definitions::GetFeatureDefinitions().Find(static_cast<uint>(kFeature.eFeature));
         if (!feature) return false;
-        if (feature->GetTiles() >= 2) return GetMultiTileFeaturePlotList(pkPlot, kFeature, kOptions, aPlots);
+        if (feature->GetTiles() > 1) return GetMultiTileFeaturePlotList(pkPlot, kFeature, kOptions, aPlots);
         aPlots.push_back(pkPlot->GetIndex());
         return true;
     }
@@ -394,69 +394,71 @@ bool Builder::CanPlayerRemoveFeature(const Map::Plot::Instance* pkPlot, const Ga
         Reporting::AddString(*pkResults, 0xa3540d8du, text);
         return false;
     }
-    if (!pkResults) return true;
-    pkResults->SetVariant(0x947248c1u, static_cast<uint>(eFeature));
-    Localization::String text;
-    const auto* const pkFeature = Definitions::GetFeatureDefinitions().At(static_cast<uint>(eFeature));
-    if (pkPlot->HasFeatureBeenAdded()) {
-        text = static_cast<const Localization::String&>(Localization::Lookup("LOC_OPERATION_REMOVE_FEATURE_SECOND_GROWTH"));
-        text << pkFeature->GetName();
+    if (pkResults) {
+        pkResults->SetVariant(0x947248c1u, static_cast<uint>(eFeature));
+        Localization::String text;
+        const auto* const pkFeature = Definitions::GetFeatureDefinitions().At(static_cast<uint>(eFeature));
+        if (pkPlot->HasFeatureBeenAdded()) {
+            text = static_cast<const Localization::String&>(Localization::Lookup("LOC_OPERATION_REMOVE_FEATURE_SECOND_GROWTH"));
+            text << pkFeature->GetName();
+            Reporting::AddString(*pkResults, 0xa3540d8du, text);
+            return true;
+        }
+
+        const auto& kFeatureRemoveCollection = pkFeature->GetFeatureRemoveCollection();
+        for (const auto* const& pkFeatureRemove : kFeatureRemoveCollection) {
+            if (!pkFeatureRemove->GetYieldReference()) continue;
+            const auto* const pYield = pkFeatureRemove->GetYieldReference();
+            int iValue = pkFeatureRemove->GetYield();
+            GameCore::YieldTypes eYield = static_cast<GameCore::YieldTypes>(pYield->GetCollectionIndex());
+            int iPercentResearched = std::max(kPlayer.GetTechs().GetPercentCompleteAllTechs(),
+                kPlayer.GetCulture().GetPercentCompleteAllCivics());
+            iValue = Rules::Economic::Get().ComputeCostEscalation(
+                CostProgressionModels::COST_PROGRESSION_GAME_PROGRESS, iValue,
+                Context::Globals::GetParameters()->GAME_COST_ESCALATION(), iPercentResearched, &kPlayer);
+            iValue = Rules::Economic::Get().AdjustForGameSpeed(iValue);
+            auto* pkCity = kPlayer.GetCities().FindClosest(pkPlot, true, kPlayer.GetID());
+            if (pkCity) {
+                int iBonusModifier = pkCity->GetResources().GetHarvestBonusModifier();
+                iValue = iValue * (100 + iBonusModifier) / 100;
+            }
+            if (eYield == GameCore::YIELD_CULTURE) {
+                text = static_cast<const Localization::String&>(Localization::Lookup("LOC_OPERATION_REMOVE_FEATURE_YIELDS_CULTURE_AMOUNT"));
+                text << iValue;
+                text << Definitions::GetYieldDefinitions().At(static_cast<uint>(eYield))->GetName();
+                Reporting::AddString(*pkResults, 0xa3540d8du, text);
+            } else if (eYield == GameCore::YIELD_FAITH) {
+                text = static_cast<const Localization::String&>(Localization::Lookup("LOC_OPERATION_REMOVE_FEATURE_YIELDS_FAITH_AMOUNT"));
+                text << iValue;
+                text << Definitions::GetYieldDefinitions().At(static_cast<uint>(eYield))->GetName();
+                Reporting::AddString(*pkResults, 0xa3540d8du, text);
+            } else if (eYield == GameCore::YIELD_FOOD) {
+                text = static_cast<const Localization::String&>(Localization::Lookup("LOC_OPERATION_REMOVE_FEATURE_YIELDS_FOOD_AMOUNT"));
+                text << iValue;
+                text << Definitions::GetYieldDefinitions().At(static_cast<uint>(eYield))->GetName();
+                Reporting::AddString(*pkResults, 0xa3540d8du, text);
+            } else if (eYield == GameCore::YIELD_GOLD) {
+                text = static_cast<const Localization::String&>(Localization::Lookup("LOC_OPERATION_REMOVE_FEATURE_YIELDS_GOLD_AMOUNT"));
+                text << iValue;
+                text << Definitions::GetYieldDefinitions().At(static_cast<uint>(eYield))->GetName();
+                Reporting::AddString(*pkResults, 0xa3540d8du, text);
+            } else if (eYield == GameCore::YIELD_PRODUCTION) {
+                text = static_cast<const Localization::String&>(Localization::Lookup("LOC_OPERATION_REMOVE_FEATURE_YIELDS_PRODUCTION_AMOUNT"));
+                text << iValue;
+                text << Definitions::GetYieldDefinitions().At(static_cast<uint>(eYield))->GetName();
+                Reporting::AddString(*pkResults, 0xa3540d8du, text);
+            } else if (eYield == GameCore::YIELD_SCIENCE) {
+                text = static_cast<const Localization::String&>(Localization::Lookup("LOC_OPERATION_REMOVE_FEATURE_YIELDS_SCIENCE_AMOUNT"));
+                text << iValue;
+                text << Definitions::GetYieldDefinitions().At(static_cast<uint>(eYield))->GetName();
+                Reporting::AddString(*pkResults, 0xa3540d8du, text);
+            }
+        }
+        text = static_cast<const Localization::String&>(Localization::Lookup("LOC_OPERATION_REMOVE_FEATURE_REMOVES_FEATURE"));
+        text << Definitions::GetFeatureDefinitions().At(static_cast<uint>(eFeature))->GetName();
         Reporting::AddString(*pkResults, 0xa3540d8du, text);
         return true;
     }
-
-    const auto& kFeatureRemoveCollection = pkFeature->GetFeatureRemoveCollection();
-    for (const auto* const& pkFeatureRemove : kFeatureRemoveCollection) {
-        if (!pkFeatureRemove->GetYieldReference()) continue;
-        const auto* const pYield = pkFeatureRemove->GetYieldReference();
-        int iValue = pkFeatureRemove->GetYield();
-        GameCore::YieldTypes eYield = static_cast<GameCore::YieldTypes>(pYield->GetCollectionIndex());
-        int iPercentResearched = std::max(kPlayer.GetTechs().GetPercentCompleteAllTechs(),
-            kPlayer.GetCulture().GetPercentCompleteAllCivics());
-        iValue = Rules::Economic::Get().ComputeCostEscalation(
-            CostProgressionModels::COST_PROGRESSION_GAME_PROGRESS, iValue,
-            Context::Globals::GetParameters()->GAME_COST_ESCALATION(), iPercentResearched, &kPlayer);
-        iValue = Rules::Economic::Get().AdjustForGameSpeed(iValue);
-        auto* pkCity = kPlayer.GetCities().FindClosest(pkPlot, true, kPlayer.GetID());
-        if (pkCity) {
-            int iBonusModifier = pkCity->GetResources().GetHarvestBonusModifier();
-            iValue = iValue * (100 + iBonusModifier) / 100;
-        }
-        if (eYield == GameCore::YIELD_CULTURE) {
-            text = static_cast<const Localization::String&>(Localization::Lookup("LOC_OPERATION_REMOVE_FEATURE_YIELDS_CULTURE_AMOUNT"));
-            text << iValue;
-            text << Definitions::GetYieldDefinitions().At(static_cast<uint>(eYield))->GetName();
-            Reporting::AddString(*pkResults, 0xa3540d8du, text);
-        } else if (eYield == GameCore::YIELD_FAITH) {
-            text = static_cast<const Localization::String&>(Localization::Lookup("LOC_OPERATION_REMOVE_FEATURE_YIELDS_FAITH_AMOUNT"));
-            text << iValue;
-            text << Definitions::GetYieldDefinitions().At(static_cast<uint>(eYield))->GetName();
-            Reporting::AddString(*pkResults, 0xa3540d8du, text);
-        } else if (eYield == GameCore::YIELD_FOOD) {
-            text = static_cast<const Localization::String&>(Localization::Lookup("LOC_OPERATION_REMOVE_FEATURE_YIELDS_FOOD_AMOUNT"));
-            text << iValue;
-            text << Definitions::GetYieldDefinitions().At(static_cast<uint>(eYield))->GetName();
-            Reporting::AddString(*pkResults, 0xa3540d8du, text);
-        } else if (eYield == GameCore::YIELD_GOLD) {
-            text = static_cast<const Localization::String&>(Localization::Lookup("LOC_OPERATION_REMOVE_FEATURE_YIELDS_GOLD_AMOUNT"));
-            text << iValue;
-            text << Definitions::GetYieldDefinitions().At(static_cast<uint>(eYield))->GetName();
-            Reporting::AddString(*pkResults, 0xa3540d8du, text);
-        } else if (eYield == GameCore::YIELD_PRODUCTION) {
-            text = static_cast<const Localization::String&>(Localization::Lookup("LOC_OPERATION_REMOVE_FEATURE_YIELDS_PRODUCTION_AMOUNT"));
-            text << iValue;
-            text << Definitions::GetYieldDefinitions().At(static_cast<uint>(eYield))->GetName();
-            Reporting::AddString(*pkResults, 0xa3540d8du, text);
-        } else if (eYield == GameCore::YIELD_SCIENCE) {
-            text = static_cast<const Localization::String&>(Localization::Lookup("LOC_OPERATION_REMOVE_FEATURE_YIELDS_SCIENCE_AMOUNT"));
-            text << iValue;
-            text << Definitions::GetYieldDefinitions().At(static_cast<uint>(eYield))->GetName();
-            Reporting::AddString(*pkResults, 0xa3540d8du, text);
-        }
-    }
-    text = static_cast<const Localization::String&>(Localization::Lookup("LOC_OPERATION_REMOVE_FEATURE_REMOVES_FEATURE"));
-    text << Definitions::GetFeatureDefinitions().At(static_cast<uint>(eFeature))->GetName();
-    Reporting::AddString(*pkResults, 0xa3540d8du, text);
     return true;
 }
 
@@ -668,8 +670,9 @@ ContinentTypes Builder::GetClosestContinentType(PlotCoord kLocation) const {
 // Linux XP2 RVA 0x2d17170
 PlotCoord Builder::GetClosestWater(PlotCoord kLocation, WaterSearchOptions eOptions, int iRange) const {
     const auto* pkMap = Context::Globals::GetMap();
-    const uint uiLargestDimension = pkMap->GetGridWidth() > pkMap->GetGridHeight()
-        ? pkMap->GetGridWidth() : pkMap->GetGridHeight();
+    uint uiLargestDimension;
+    if (pkMap->GetGridWidth() > pkMap->GetGridHeight()) uiLargestDimension = pkMap->GetGridWidth();
+    else uiLargestDimension = pkMap->GetGridHeight();
     uint uiRingCount = (uiLargestDimension & 1) + uiLargestDimension / 2;
     if (iRange > 0 && static_cast<uint>(iRange) < uiRingCount) uiRingCount = static_cast<uint>(iRange);
 
@@ -892,28 +895,30 @@ bool Builder::GetMultiTileFeaturePlotList(const Map::Plot::Instance* pkPlot, Fea
     const int iTiles = pkFeature->GetTiles();
     const auto* pkMap = Context::Globals::GetMap();
     kOptions.eCheckMultiTiled = false;
-    if (!CanHaveFeature(pkPlot, kFeature, kOptions)) return false;
-    aOutputPlots.push_back(pkPlot->GetIndex());
-    const char* szCustomPlacement = pkFeature->GetCustomPlacement();
-    if (kFeature.eDirection == static_cast<DirectionTypes>(-1) && szCustomPlacement &&
-        Context::Globals::GetConfiguration()->GetMapConfiguration().IsWorldBuilder()) {
-        const auto eResult = WorldBuilder::Terrain::GetCustomPlacementPlots(
-            pkMap, pkPlot, kFeature.eFeature, szCustomPlacement, &aOutputPlots, nullptr);
-        if (eResult != WorldBuilder::Terrain::PlacementResult::NO_CUSTOM_PLACEMENT_RULE)
-            return eResult == WorldBuilder::Terrain::PlacementResult::CUSTOM_PLACEMENT_RULE_SUCCEEDED;
-    }
-    const PlotCoord kThisPlotLocation = pkPlot->GetLocation();
-    if (iTiles == 2)
-        return GetMultiTileFeaturePlotList_Shape_TwoAdjacent(kThisPlotLocation, pkFeature, kFeature, kOptions, aOutputPlots);
-    if (iTiles == 3) {
-        if (szCustomPlacement && Platform::strcmp(szCustomPlacement, "PLACEMENT_ZHANGYE_DANXIA") == 0)
-            return GetMultiTileFeaturePlotList_Shape_ThreeAdjacent(kThisPlotLocation, pkFeature, kFeature, kOptions, aOutputPlots);
-        return GetMultiTileFeaturePlotList_Shape_ThreeTriangle(kThisPlotLocation, pkFeature, kFeature, kOptions, aOutputPlots);
-    }
-    if (iTiles == 4) {
-        if (szCustomPlacement && Platform::strcmp(szCustomPlacement, "PLACEMENT_RORAIMA") == 0)
-            return GetMultiTileFeaturePlotList_Shape_FourL(kThisPlotLocation, pkFeature, kFeature, kOptions, aOutputPlots);
-        return GetMultiTileFeaturePlotList_Shape_FourParallelogram(kThisPlotLocation, pkFeature, kFeature, kOptions, aOutputPlots);
+    if (CanHaveFeature(pkPlot, kFeature, kOptions)) {
+        aOutputPlots.push_back(pkPlot->GetIndex());
+        const char* szCustomPlacement = pkFeature->GetCustomPlacement();
+        if (kFeature.eDirection == static_cast<DirectionTypes>(-1) && szCustomPlacement &&
+            Context::Globals::GetConfiguration()->GetMapConfiguration().IsWorldBuilder()) {
+            const auto eResult = WorldBuilder::Terrain::GetCustomPlacementPlots(
+                pkMap, pkPlot, kFeature.eFeature, szCustomPlacement, &aOutputPlots, nullptr);
+            if (eResult != WorldBuilder::Terrain::PlacementResult::NO_CUSTOM_PLACEMENT_RULE)
+                return eResult == WorldBuilder::Terrain::PlacementResult::CUSTOM_PLACEMENT_RULE_SUCCEEDED;
+        }
+        const PlotCoord kThisPlotLocation = pkPlot->GetLocation();
+        if (iTiles == 2)
+            return GetMultiTileFeaturePlotList_Shape_TwoAdjacent(kThisPlotLocation, pkFeature, kFeature, kOptions, aOutputPlots);
+        if (iTiles == 3) {
+            if (szCustomPlacement && Platform::strcmp(szCustomPlacement, "PLACEMENT_ZHANGYE_DANXIA") == 0)
+                return GetMultiTileFeaturePlotList_Shape_ThreeAdjacent(kThisPlotLocation, pkFeature, kFeature, kOptions, aOutputPlots);
+            return GetMultiTileFeaturePlotList_Shape_ThreeTriangle(kThisPlotLocation, pkFeature, kFeature, kOptions, aOutputPlots);
+        }
+        if (iTiles == 4) {
+            if (szCustomPlacement && Platform::strcmp(szCustomPlacement, "PLACEMENT_RORAIMA") == 0)
+                return GetMultiTileFeaturePlotList_Shape_FourL(kThisPlotLocation, pkFeature, kFeature, kOptions, aOutputPlots);
+            return GetMultiTileFeaturePlotList_Shape_FourParallelogram(kThisPlotLocation, pkFeature, kFeature, kOptions, aOutputPlots);
+        }
+        return false;
     }
     return false;
 }
@@ -925,7 +930,7 @@ bool Builder::_SetFeatureType(Map::Plot::Instance* pkPlot, FeatureParam kFeature
         pkDefinition = Definitions::GetFeatureDefinitions().Find(static_cast<uint>(kFeature.eFeature));
         if (!pkDefinition) return false;
         kFeature.eFeature = FeatureTypes(static_cast<int>(pkDefinition->GetCollectionIndex()));
-        if (kFeature.eFeature != static_cast<FeatureTypes>(-1) && pkDefinition->GetTiles() >= 2 && !uiMultiTileIndex)
+        if (kFeature.eFeature != static_cast<FeatureTypes>(-1) && pkDefinition->GetTiles() > 1 && !uiMultiTileIndex)
             return SetMultiTiledFeatureType(pkPlot, kFeature);
     }
     if (kFeature.eFeature != static_cast<FeatureTypes>(-1) && pkDefinition->GetTiles() == 1 && pkDefinition->IsLake())

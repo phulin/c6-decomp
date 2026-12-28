@@ -27,9 +27,13 @@ inline int32 GameCore::Definition::BarbarianTribe_UnitCondition::GetMaxPerTribe(
 }
 namespace GameCore::Definition {
 inline void BarbarianTribe_UnitCondition::SetReplacesUnitType(const char * replacesUnitType) {
-    if (replacesUnitType) m_ReplacesUnitType = replacesUnitType;
-    else m_ReplacesUnitType.Clear();
-    m_ReplacesUnitTypeHash = replacesUnitType ? GameCore::Utilities::MakeHash(replacesUnitType) : 0;
+    if (replacesUnitType) {
+        m_ReplacesUnitType = replacesUnitType;
+        m_ReplacesUnitTypeHash = GameCore::Utilities::MakeHash(replacesUnitType);
+    } else {
+        m_ReplacesUnitType.Clear();
+        m_ReplacesUnitTypeHash = 0;
+    }
 }
 }
 namespace GameCore::Definition {

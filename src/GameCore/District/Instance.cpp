@@ -375,9 +375,9 @@ const GameCore::Unit::Instance * Instance::GetGarrisonedUnit() const {
 // Linux XP2 RVA 0x2920240
 bool Instance::IsBesieged() const {
     const GameCore::Map::Instance * pkMap = Context::Globals::GetMap();
+    bool bBesieged = true;
     const GameCore::Player::Instance & kOwner = Context::Globals::GetPlayer(GetOwner());
     const GameCore::City::Instance * pkCity = GetCity();
-    bool bBesieged = true;
     if (pkCity && pkCity->GetCombat().HasSiegeProtection()) return false;
 
     const GameCore::Unit::Instance * pkDefender = GameCore::Combat::Manager::GetBestDefender(
@@ -445,7 +445,7 @@ bool Instance::GetAirUnits(GameCore::District::Instance::ComponentIDArray & kUni
         if (pkUnit && pkUnit->GetDomain() == DomainTypes::DOMAIN_AIR)
             kUnitList.push_back(pkUnit->GetComponentID());
     }
-    return kUnitList.size() != 0;
+    return kUnitList.size() > 0;
 }
 
 // Linux XP2 RVA 0x2920ab0
@@ -813,13 +813,12 @@ GameCore::FixedPoint Instance::GetBaseDefenseStrengthModifiers(GameCore::Combat:
 
     FixedPoint xBonusFromDistricts(0);
     int iBonusFromDistricts = 0;
-    const GameCore::Definition::DistrictCollection & kDistricts = Definitions::GetDistrictDefinitions();
     const auto & kPlayerDistricts = Context::Globals::GetPlayer(GetOwner()).GetDistricts();
     const auto & kCityDistricts = GetCity()->GetDistricts();
     for (auto it = kCityDistricts.Begin(); it != kCityDistricts.End(); ++it) {
         auto * pkDistrict = kPlayerDistricts.Find(*it);
         if (!pkDistrict || !pkDistrict->IsComplete() || pkDistrict->IsPillaged()) continue;
-        const auto * pkDistrictDefinition = kDistricts.Find(pkDistrict->GetTypeHash());
+        const auto * pkDistrictDefinition = Definitions::GetDistrictDefinitions().Find(pkDistrict->GetTypeHash());
         iBonusFromDistricts += pkDistrictDefinition->GetCityStrengthModifier();
     }
     if (iBonusFromDistricts > 0) {

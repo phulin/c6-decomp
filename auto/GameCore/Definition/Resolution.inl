@@ -45,16 +45,24 @@ inline void Resolution::SetName(const char * name) {
 }
 namespace GameCore::Definition {
 inline void Resolution::SetResolutionType(const char * resolutionType) {
-    if (resolutionType) m_ResolutionType = resolutionType;
-    else m_ResolutionType.Empty();
-    m_ResolutionTypeHash = resolutionType ? GameCore::Utilities::MakeHash(resolutionType) : 0;
+    if (resolutionType) {
+        m_ResolutionType = resolutionType;
+        m_ResolutionTypeHash = GameCore::Utilities::MakeHash(resolutionType);
+    } else {
+        m_ResolutionType.Empty();
+        m_ResolutionTypeHash = 0;
+    }
 }
 }
 namespace GameCore::Definition {
 inline void Resolution::SetTargetKind(const char * targetKind) {
-    if (targetKind) m_TargetKind = targetKind;
-    else m_TargetKind.Empty();
-    m_TargetKindHash = targetKind ? GameCore::Utilities::MakeHash(targetKind) : 0;
+    if (targetKind) {
+        m_TargetKind = targetKind;
+        m_TargetKindHash = GameCore::Utilities::MakeHash(targetKind);
+    } else {
+        m_TargetKind.Empty();
+        m_TargetKindHash = 0;
+    }
 }
 }
 namespace GameCore::Definition {

@@ -264,20 +264,21 @@ void Graph::UpdatePaths(Vertex fromVertex, PlayerTypes fromPlayer) {
                         pkEdge = AddEdge(kOriginCityID, kDestinationCityID);
                         if (!pkEdge) continue;
                     }
-                    if (pkEdge->m_bHasActiveRoute.get()) continue;
-                    PathfinderCachingJob::WorkEntry kEntry;
-                    kEntry.m_eOriginPlayer = fromPlayer;
-                    kEntry.m_kOrigin = pkOriginCity->GetLocation();
-                    kEntry.m_kDestination = kDestinationCity.GetLocation();
-                    kEntry.m_pkEdge = pkEdge;
-                    if (uiPathFinderCount == 1) {
-                        MovementPathFinder * pkPathfinder = kTradeMovement.AcquirePathFinder();
-                        if (pkPathfinder) {
-                            kThisThreadJob.Execute(pkPathfinder, kEntry);
-                            pkPathfinder->ReleaseLock();
+                    if (!pkEdge->m_bHasActiveRoute.get()) {
+                        PathfinderCachingJob::WorkEntry kEntry;
+                        kEntry.m_eOriginPlayer = fromPlayer;
+                        kEntry.m_kOrigin = pkOriginCity->GetLocation();
+                        kEntry.m_kDestination = kDestinationCity.GetLocation();
+                        kEntry.m_pkEdge = pkEdge;
+                        if (uiPathFinderCount == 1) {
+                            MovementPathFinder * pkPathfinder = kTradeMovement.AcquirePathFinder();
+                            if (pkPathfinder) {
+                                kThisThreadJob.Execute(pkPathfinder, kEntry);
+                                pkPathfinder->ReleaseLock();
+                            }
+                        } else {
+                            aWorkEntries.push_back(kEntry);
                         }
-                    } else {
-                        aWorkEntries.push_back(kEntry);
                     }
                 }
             }

@@ -159,9 +159,13 @@ inline const char * DiplomaticAction::GetDiplomaticActionType() const {
 }
 namespace GameCore::Definition {
 inline void DiplomaticAction::SetDiplomaticActionType(const char * diplomaticActionType) {
-    if (diplomaticActionType) m_DiplomaticActionType = diplomaticActionType;
-    else m_DiplomaticActionType.Empty();
-    m_DiplomaticActionTypeHash = diplomaticActionType ? GameCore::Utilities::MakeHash(diplomaticActionType) : 0;
+    if (diplomaticActionType) {
+        m_DiplomaticActionType = diplomaticActionType;
+        m_DiplomaticActionTypeHash = GameCore::Utilities::MakeHash(diplomaticActionType);
+    } else {
+        m_DiplomaticActionType.Empty();
+        m_DiplomaticActionTypeHash = 0;
+    }
 }
 }
 namespace GameCore::Definition {

@@ -596,7 +596,7 @@ int32 IUnit::lGetExperience(lua_State* L) {
 int32 IUnit::lGetOperationType(lua_State* L) {
     auto* pkInstance = GetInstance(L, 1, true);
     const auto& queue = pkInstance->GetOperationQueue();
-    if (queue.GetSize())
+    if (queue.GetSize() > 0)
         lua_pushinteger(L, int(Types::GetHash(queue.Front()->eOperation)));
     else
         lua_pushinteger(L, -1);

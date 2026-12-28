@@ -244,7 +244,7 @@ const char* ChooseRailroadTarget::Log(const NodeData& data, ACTION_STATE, const 
 const char* FindAvailableUnitNode::Log(const NodeData& data, ACTION_STATE result, const BehaviorTree&, ::String::Basic& output) {
     const auto& myData = data.FindUnits;
     if (!myData.NeededUnits.Get()) return "";
-    if (myData.NeededUnits.Get()->size() != 0) {
+    if (myData.NeededUnits.Get()->size() > 0) {
         const uint unit = uint(myData.NeededUnits.Get()->at(0).Item);
         if (result == ACTION_STATE::BT_SUCCESS)
             output = "Found: ";
@@ -328,7 +328,7 @@ const char* MoveUnitNode::Log(const NodeData& data, ACTION_STATE result, const B
 // Linux XP2 RVA 0x26d8ee0
 const char* ProtectUnitNode::Log(const NodeData& data, ACTION_STATE result, const BehaviorTree&, ::String::Basic& output) {
     output = "";
-    if (result != ACTION_STATE::BT_READY && result != ACTION_STATE::BT_FAILURE)
+    if (result != ACTION_STATE::BT_FAILURE && result != ACTION_STATE::BT_READY)
         output.Format("Protecting %d units", data.ProtectUnit.NumUnitsToProtect);
     return output.c_str();
 }

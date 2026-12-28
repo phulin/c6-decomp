@@ -162,7 +162,7 @@ void Manager::Uninitialize() {
 
 // Linux XP2 RVA 0x2b51910
 void Manager::DeallocateInstance(PlayerTypes eID, Instance* pkInstance) {
-    if (eID == PlayerTypes::NO_PLAYER || !pkInstance) return;
+    if (!pkInstance || eID == PlayerTypes::NO_PLAYER) return;
     const int index = m_aIDToIndex[static_cast<int>(eID)];
     if (index >= 0) {
         m_aIndexToPlayer[static_cast<std::size_t>(index)] = nullptr;
@@ -173,7 +173,7 @@ void Manager::DeallocateInstance(PlayerTypes eID, Instance* pkInstance) {
     m_aIDToPlayer[static_cast<int>(eID)] = nullptr;
     m_aIDToIndex[static_cast<int>(eID)] = -1;
     m_aIDToID[static_cast<int>(eID)] = PlayerTypes::NO_PLAYER;
-    if (static_cast<int>(eID) <= 63) --m_uiPlayerCount;
+    if (static_cast<int>(eID) < 64) --m_uiPlayerCount;
 }
 
 // Linux XP2 RVA 0x2b519d0
@@ -202,7 +202,7 @@ Instance* Manager::AllocateInstance(PlayerTypes eID) {
     m_aIDToPlayer[id] = allocated;
     m_aIDToIndex[id] = iIndex;
     m_aIDToID[id] = eID;
-    if (id <= 63) ++m_uiPlayerCount;
+    if (id < 64) ++m_uiPlayerCount;
 
     if (allocated->GetComponentCount() == 0) {
         for (auto& component : m_kPlayerComponentRegistry)
@@ -256,10 +256,10 @@ void Manager::InitializeLists() {
                     GameCore::Player::List::base_type & teamMembers = EditTeamPlayers(team);
                     teamMembers.push_back(player);
                 }
-            } else if (!player->IsBarbarian() && !player->IsFreeCities()) {
-                static_cast<GameCore::Player::List::base_type&>(m_aWasEverAliveMinorCivs).push_back(player);
-                static_cast<GameCore::Player::List::base_type&>(m_aEditWasEverAliveMinorCivs).push_back(player);
-            }
+            } else if (player->IsBarbarian() || player->IsFreeCities()) continue;
+            static_cast<GameCore::Player::List::base_type&>(m_aWasEverAliveMinorCivs).push_back(player);
+            static_cast<GameCore::Player::List::base_type&>(m_aEditWasEverAliveMinorCivs).push_back(player);
+        
         }
     }
 }

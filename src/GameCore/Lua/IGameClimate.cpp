@@ -176,8 +176,8 @@ int32 IGameClimate::lGetNextSeaLevelRiseTurns(lua_State* L) {
 int32 IGameClimate::lGetPlayerResourceConsumption(lua_State* L) {
     const auto& model = GetSharedData(L);
     const bool lastTurn = lua_toboolean(L, 3);
-    const auto player = Utility::GetPlayerID(L, 1);
     const auto resource = ResourceTypes(Utility::GetNumberOrHash(L, 2));
+    const auto player = Utility::GetPlayerID(L, 1);
     lua_pushinteger(L, static_cast<const Game::Climate::ResourceModel&>(model).GetPlayerResourceConsumption(player, resource, lastTurn));
     return 1;
 }
@@ -186,8 +186,8 @@ int32 IGameClimate::lGetPlayerResourceConsumption(lua_State* L) {
 int32 IGameClimate::lGetPlayerRawResourceConsumption(lua_State* L) {
     const auto& model = GetSharedData(L);
     const bool lastTurn = lua_toboolean(L, 3);
-    const auto player = Utility::GetPlayerID(L, 1);
     const auto resource = ResourceTypes(Utility::GetNumberOrHash(L, 2));
+    const auto player = Utility::GetPlayerID(L, 1);
     lua_pushinteger(L, static_cast<const Game::Climate::ResourceModel&>(model).GetPlayerRawResourceConsumption(player, resource, lastTurn));
     return 1;
 }
@@ -196,8 +196,8 @@ int32 IGameClimate::lGetPlayerRawResourceConsumption(lua_State* L) {
 int32 IGameClimate::lGetPlayerResourceCO2Footprint(lua_State* L) {
     const auto& model = GetSharedData(L);
     const bool lastTurn = lua_toboolean(L, 3);
-    const auto player = Utility::GetPlayerID(L, 1);
     const auto resource = ResourceTypes(Utility::GetNumberOrHash(L, 2));
+    const auto player = Utility::GetPlayerID(L, 1);
     lua_pushinteger(L, static_cast<const Game::Climate::ResourceModel&>(model).GetPlayerResourceCO2Footprint(player, resource, lastTurn));
     return 1;
 }

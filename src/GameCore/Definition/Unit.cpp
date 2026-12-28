@@ -274,9 +274,13 @@ void Unit::SetPrereqTech(const char * prereqTech) {
 
 // Linux XP2 RVA 0x221b4f0
 void Unit::SetPromotionClass(const char * promotionClass) {
-    if (promotionClass) m_PromotionClass = promotionClass;
-    else m_PromotionClass.Clear();
-    m_PromotionClassHash = promotionClass ? GameCore::Utilities::MakeHash(promotionClass) : 0;
+    if (promotionClass) {
+        m_PromotionClass = promotionClass;
+        m_PromotionClassHash = GameCore::Utilities::MakeHash(promotionClass);
+    } else {
+        m_PromotionClass.Clear();
+        m_PromotionClassHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x221b570
@@ -287,9 +291,13 @@ void Unit::SetPseudoYieldType(const char * pseudoYieldType) {
 
 // Linux XP2 RVA 0x221b5e0
 void Unit::SetPurchaseYield(const char * purchaseYield) {
-    if (purchaseYield) m_PurchaseYield = purchaseYield;
-    else m_PurchaseYield.Clear();
-    m_PurchaseYieldHash = purchaseYield ? GameCore::Utilities::MakeHash(purchaseYield) : 0;
+    if (purchaseYield) {
+        m_PurchaseYield = purchaseYield;
+        m_PurchaseYieldHash = GameCore::Utilities::MakeHash(purchaseYield);
+    } else {
+        m_PurchaseYield.Clear();
+        m_PurchaseYieldHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x221b660

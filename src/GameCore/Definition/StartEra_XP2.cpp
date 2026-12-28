@@ -17,9 +17,13 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x22183e0
 void StartEra_XP2::SetEraType(const char * eraType) {
-    if (eraType) m_EraType = eraType;
-    else m_EraType.Clear();
-    m_EraTypeHash = eraType ? GameCore::Utilities::MakeHash(eraType) : 0;
+    if (eraType) {
+        m_EraType = eraType;
+        m_EraTypeHash = GameCore::Utilities::MakeHash(eraType);
+    } else {
+        m_EraType.Clear();
+        m_EraTypeHash = 0;
+    }
 }
 
 

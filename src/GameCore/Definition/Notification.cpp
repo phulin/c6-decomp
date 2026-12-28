@@ -46,9 +46,13 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x22048d0
 void Notification::SetGroupType(const char * groupType) {
-    if (groupType) m_GroupType = groupType;
-    else m_GroupType.Clear();
-    m_GroupTypeHash = groupType ? GameCore::Utilities::MakeHash(groupType) : 0;
+    if (groupType) {
+        m_GroupType = groupType;
+        m_GroupTypeHash = GameCore::Utilities::MakeHash(groupType);
+    } else {
+        m_GroupType.Clear();
+        m_GroupTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x2204950
@@ -67,16 +71,24 @@ void Notification::SetMessage(const char * message) {
 
 // Linux XP2 RVA 0x2204a50
 void Notification::SetSeverityType(const char * severityType) {
-    if (severityType) m_SeverityType = severityType;
-    else m_SeverityType.Clear();
-    m_SeverityTypeHash = severityType ? GameCore::Utilities::MakeHash(severityType) : 0;
+    if (severityType) {
+        m_SeverityType = severityType;
+        m_SeverityTypeHash = GameCore::Utilities::MakeHash(severityType);
+    } else {
+        m_SeverityType.Clear();
+        m_SeverityTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x2204ad0
 void Notification::SetSubType(const char * subType) {
-    if (subType) m_SubType = subType;
-    else m_SubType.Clear();
-    m_SubTypeHash = subType ? GameCore::Utilities::MakeHash(subType) : 0;
+    if (subType) {
+        m_SubType = subType;
+        m_SubTypeHash = GameCore::Utilities::MakeHash(subType);
+    } else {
+        m_SubType.Clear();
+        m_SubTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x2204b50

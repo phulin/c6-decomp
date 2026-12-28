@@ -155,9 +155,13 @@ inline uint32 UnitOperation::GetOperationTypeHash() const {
 }
 namespace GameCore::Definition {
 inline void UnitOperation::SetOperationType(const char * operationType) {
-    if (operationType) m_OperationType = operationType;
-    else m_OperationType.Empty();
-    m_OperationTypeHash = operationType ? GameCore::Utilities::MakeHash(operationType) : 0;
+    if (operationType) {
+        m_OperationType = operationType;
+        m_OperationTypeHash = GameCore::Utilities::MakeHash(operationType);
+    } else {
+        m_OperationType.Empty();
+        m_OperationTypeHash = 0;
+    }
 }
 }
 namespace GameCore::Definition {

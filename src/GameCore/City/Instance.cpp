@@ -1008,7 +1008,7 @@ void Instance::RemoveCityHappinessModifier(GameCore::HappinessTypes eHappiness, 
 
 // Linux XP2 RVA 0x2897f90
 void Instance::AddCityTerrainModifier(GameCore::TerrainTypes eTerrain, GameCore::ImprovementTypes eAdjacentImprovement, GameCore::YieldTypes eYield, int iYieldChange) {
-    if (int(eAdjacentImprovement) != -1 && iYieldChange > 0) {
+    if (iYieldChange > 0 && int(eAdjacentImprovement) != -1) {
         TerrainModifiers modifier;
         modifier.m_eTerrainType = eTerrain;
         modifier.m_eYieldType = eYield;
@@ -1063,7 +1063,7 @@ void Instance::RemoveCityValidTerrainImprovement(GameCore::ImprovementTypes eImp
 
 // Linux XP2 RVA 0x2898350
 void Instance::AddYieldPerTerrainClassCitiesImprovement(GameCore::YieldTypes eYield, GameCore::ImprovementTypes eImprovement, int iDelta) {
-    if (int(eYield) != -1 && int(eImprovement) != -1) {
+    if (int(eImprovement) != -1 && int(eYield) != -1) {
         TerrainClassYieldImprovementModifiers modifier;
         modifier.m_eYieldType = eYield;
         modifier.m_eImprovementType = eImprovement;
@@ -1214,9 +1214,7 @@ GameCore::City::DynamicBonusList Instance::GetDynamicAdjacencyBonuses(GameCore::
 
 // Linux XP2 RVA 0x2898d70
 void Instance::RemoveYieldPerTerrainType(GameCore::TerrainTypes eTerrain, GameCore::YieldTypes eYield, GameCore::FixedPoint xValue) {
-    auto first = m_aYieldPerTerrainType.edit().begin();
-    auto last = m_aYieldPerTerrainType.edit().end();
-    const auto newEnd = std::remove_if(first, last, [eTerrain, eYield, xValue](const YieldPerTerrainType& row) {
+    const auto newEnd = std::remove_if(m_aYieldPerTerrainType.edit().begin(), m_aYieldPerTerrainType.edit().end(), [eTerrain, eYield, xValue](const YieldPerTerrainType& row) {
         return row.m_eTerrainType == eTerrain && row.m_xAmount == xValue && row.m_eYieldType == eYield;
     });
     m_aYieldPerTerrainType.edit().erase(newEnd, m_aYieldPerTerrainType.edit().end());
@@ -1234,9 +1232,7 @@ void Instance::RemoveImprovementAdjacencyBonus(GameCore::DistrictTypes eDistrict
 
 // Linux XP2 RVA 0x2898910
 void Instance::RemoveDynamicAdjacencyBonus(GameCore::DistrictTypes eDistrict, GameCore::TerrainTypes eTerrain, GameCore::FeatureTypes eFeature, bool bIsRiver, int iAppeal, bool bAdjacentDistrict, GameCore::YieldTypes eYield) {
-    auto first = m_aDynamicBonuses.edit().begin();
-    auto last = m_aDynamicBonuses.edit().end();
-    const auto newEnd = std::remove_if(first, last,
+    const auto newEnd = std::remove_if(m_aDynamicBonuses.edit().begin(), m_aDynamicBonuses.edit().end(),
         [eDistrict, eFeature, eTerrain, bIsRiver, iAppeal, bAdjacentDistrict, eYield](const DynamicAdjacencyBonus& row) {
             return row.m_eDistrict == eDistrict && row.m_eFeatureType == eFeature &&
                    row.m_eTerrainType == eTerrain && row.m_bRiver == bIsRiver && row.m_iAppeal == iAppeal &&
@@ -1256,18 +1252,17 @@ void Instance::SetModifierObject(GameEffects::ModifierObjectReference o) const {
 
 // Linux XP2 RVA 0x2894ac0
 bool Instance::CanBuildUnitsOfDomain(GameCore::DomainTypes domain) const {
-    bool canBuild = true;
     if (!m_kDistricts.get().HasDistrictOfMilitaryDomain(domain)) {
         if (domain == DomainTypes::DOMAIN_SEA) {
             const auto* plot = GetPlot();
             if (!plot->HasCityAttributes() ||
                 !plot->GetCityAttributes().IsDomainValid(DomainMask::DOMAIN_MASK_SEA))
-                canBuild = false;
+                return false;
         } else if (domain != DomainTypes::DOMAIN_LAND) {
-            canBuild = false;
+            return false;
         }
     }
-    return canBuild;
+    return true;
 }
 
 // Linux XP2 RVA 0x2894cf0

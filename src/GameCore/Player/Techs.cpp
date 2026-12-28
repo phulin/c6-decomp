@@ -328,7 +328,7 @@ void Techs::SetResearchingTech(GameCore::TechTypes eTech, InsertMode eWhere) {
             m_kResearchQueue.edit().PushBack(eTech);
             bFrontChanged = bQueueChanged = true;
         }
-    } else if (eWhere == APPEND) {
+    } else if (APPEND == eWhere) {
         if (bCanSetResearch && !m_kResearchQueue.get().Contains(eTech)) {
             m_kResearchQueue.edit().PushBack(eTech);
             bQueueChanged = true;
@@ -704,8 +704,8 @@ void Techs::TriggerBoost(GameCore::TechTypes eTech, GameCore::BoostSource eSourc
     if (!Game::Techs::Get().HasTech(eTech) || HasBoostBeenTriggered(eTech) || HasTech(eTech)) return;
 
     m_abBoostTriggered.edit()[static_cast<std::ptrdiff_t>(eTech)] = true;
-    const auto& boosts = Definitions::GetBoostDefinitions();
     const auto& technologies = Definitions::GetTechnologyDefinitions();
+    const auto& boosts = Definitions::GetBoostDefinitions();
     GameCore::FixedPoint xProgress = GetResearchProgress(eTech);
     for (auto it = boosts.begin(); it != boosts.end(); ++it) {
         if (!(*it)->GetTechnologyReference() || std::strcmp((*it)->GetTechnologyType(),
@@ -791,7 +791,7 @@ void Techs::SetAllTechsByPreviousEra(GameCore::EraTypes eEraType) {
     auto* game = Context::Globals::GetGame();
     const auto* era = Definitions::GetEraDefinitions().At(static_cast<uint>(eEraType));
     Definitions::GetEraDefinitions();
-    if (era->GetChronologyIndex() < 2) return;
+    if (era->GetChronologyIndex() <= 1) return;
 
     const auto& gameTechs = Game::Techs::Get();
     const auto techEnd = gameTechs.end();
@@ -987,7 +987,7 @@ void Techs::SetNumFreeTechBoostOnNewEra(int numBoosts, bool applyImmediately) {
     m_iNumRandomTechBoostsOnNewEra += numBoosts;
     if (applyImmediately) {
         const auto ePlayerEra = m_pPlayer->GetEra();
-        if (numBoosts > 0 && ePlayerEra != GameCore::EraTypes::NO_ERA) {
+        if (ePlayerEra != GameCore::EraTypes::NO_ERA && numBoosts > 0) {
             GrantRandomBoostsByEra(numBoosts, m_pPlayer->GetEra(), m_pPlayer->GetEra());
         }
     }

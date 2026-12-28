@@ -80,9 +80,13 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21fb4c0
 void Governor::SetTraitType(const char * traitType) {
-    if (traitType) m_TraitType = ::String::Basic(traitType);
-    else m_TraitType.Clear();
-    m_TraitTypeHash = traitType ? GameCore::Utilities::MakeHash(traitType) : 0;
+    if (traitType) {
+        m_TraitType = ::String::Basic(traitType);
+        m_TraitTypeHash = GameCore::Utilities::MakeHash(traitType);
+    } else {
+        m_TraitType.Clear();
+        m_TraitTypeHash = 0;
+    }
 }
 
 

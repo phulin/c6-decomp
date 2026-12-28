@@ -985,7 +985,7 @@ int Diplomacy::GetMetTurn(PlayerTypes ePlayer) const {
 
 // Linux XP2 RVA 0x2aaa0b0
 EraTypes Diplomacy::GetMetEra(PlayerTypes ePlayer) const {
-    if (!Manager::GetInstance().IsValid(ePlayer) || GetPlayer().GetID() == ePlayer) return EraTypes(-1);
+    if (!Manager::GetInstance().IsValid(ePlayer) || ePlayer == GetPlayer().GetID()) return EraTypes(-1);
     return EraTypes(m_iEraPlayerMet.get()[static_cast<long long>(ePlayer)]);
 }
 
@@ -1080,7 +1080,7 @@ bool Diplomacy::IsDealItemValid(const GameCore::Diplomacy::Deal::Item::Instance&
                 recipient.GetDiplomacy().CanDeclareWarOn(opponent, WarTypes::JOINT_WAR, true, false, -1, nullptr)) {
                 return true;
             }
-        } else if (agreementType == ActionTypes::THIRD_PARTY_WAR) {
+        } else if (ActionTypes::THIRD_PARTY_WAR == agreementType) {
             const PlayerTypes opponent = static_cast<PlayerTypes>(
                 static_cast<uint>(kItem.GetValueType()));
             WarTypes warType = IsThirdPartyWarTypeAllowed(WarTypes::GOLDEN_AGE_WAR,
@@ -1117,11 +1117,9 @@ bool Diplomacy::IsDealItemValid(const GameCore::Diplomacy::Deal::Item::Instance&
             if (HasAllied(recipient.GetID())) return false;
             const AllianceTypes alliance = static_cast<AllianceTypes>(
                 static_cast<uint>(kItem.GetValueType()));
-            if (GetPlayerWithAllianceType(alliance) != PlayerTypes::NO_PLAYER ||
-                recipient.GetDiplomacy().GetPlayerWithAllianceType(alliance) != PlayerTypes::NO_PLAYER) {
-                return false;
-            }
-            return true;
+            if (!(GetPlayerWithAllianceType(alliance) != PlayerTypes::NO_PLAYER ||
+                recipient.GetDiplomacy().GetPlayerWithAllianceType(alliance) != PlayerTypes::NO_PLAYER)) return true;
+            return false;
         }
     }
     return false;
@@ -1517,23 +1515,24 @@ void Diplomacy::SetBlockedEntry(UnitTypes eUnit, bool bNewValue) {
     if (!bNewValue) return;
 
     for (auto* pkPlayer : Manager::GetInstance().EditAlive()) {
-        if (pkPlayer->GetID() == GetPlayer().GetID()) continue;
-        if (!pkPlayer->IsAlive()) continue;
+        if (pkPlayer->GetID() != GetPlayer().GetID()) {
+            if (!pkPlayer->IsAlive()) continue;
 
-        PlotCoord kExpelPlot;
-        const bool bExpelledOne = pkPlayer->EditDiplomacy().ExpelFromTerritory(
-            GetPlayer().GetID(), ExpelReason::POLICY_CHANGE, &kExpelPlot);
-        if (bExpelledOne) {
-            Localization::String szMessage, szSummary;
-            szSummary = Localization::Lookup(
-                "LOC_NOTIFICATION_ROCK_BANDS_PROHIBITED_SUMMARY");
-            szSummary << GetPlayer().GetName();
-            szMessage = Localization::Lookup(
-                "LOC_NOTIFICATION_ROCK_BANDS_PROHIBITED_MESSAGE");
-            szMessage << GetPlayer().GetName();
-            Reporting::Notification::Send(
-                pkPlayer->GetID(), 0x90fa1800u, kExpelPlot,
-                szMessage, szSummary);
+            PlotCoord kExpelPlot;
+            const bool bExpelledOne = pkPlayer->EditDiplomacy().ExpelFromTerritory(
+                GetPlayer().GetID(), ExpelReason::POLICY_CHANGE, &kExpelPlot);
+            if (bExpelledOne) {
+                Localization::String szMessage, szSummary;
+                szSummary = Localization::Lookup(
+                    "LOC_NOTIFICATION_ROCK_BANDS_PROHIBITED_SUMMARY");
+                szSummary << GetPlayer().GetName();
+                szMessage = Localization::Lookup(
+                    "LOC_NOTIFICATION_ROCK_BANDS_PROHIBITED_MESSAGE");
+                szMessage << GetPlayer().GetName();
+                Reporting::Notification::Send(
+                    pkPlayer->GetID(), 0x90fa1800u, kExpelPlot,
+                    szMessage, szSummary);
+            }
         }
     }
 }
@@ -1675,8 +1674,8 @@ eastl::vector<PlayerTypes, eastl::allocator> Diplomacy::GetJointWarPartners(
     PlayerTypes eJointWarBuffPlayer = PlayerTypes::NO_PLAYER;
     eastl::vector<PlayerTypes, eastl::allocator> aPartners;
     Manager& kPlayerManager = Manager::GetInstance();
-    if (!kPlayerManager.IsValid(eOpponent) || Context::Globals::GetPlayer(eOpponent).IsBarbarian())
-        return aPartners;
+    if (!kPlayerManager.IsValid(eOpponent)) return aPartners;
+    if (Context::Globals::GetPlayer(eOpponent).IsBarbarian()) return aPartners;
 
     for (auto* const& kPlayer : kPlayerManager.GetAliveMajors()) {
         if (!kPlayer->GetDiplomacy().IsAtWarWith(eOpponent)) continue;
@@ -1854,7 +1853,7 @@ int Diplomacy::GetNumMinorsMet() const {
 PlayerTypes Diplomacy::GetPlayerWithAllianceType(AllianceTypes eAlliance) const {
     const auto self = m_pPlayer->GetID();
     const auto& ids = Manager::GetInstance().GetAliveMajorIDs();
-    const auto begin = ids.begin();
+    const auto & begin = ids.begin();
     const auto end = ids.end();
     for (auto it = begin; it != end; ++it)
         if (*it != self && Game::DiplomaticRelations::Get().GetAllianceType(self, *it) == eAlliance) return *it;
@@ -1868,7 +1867,7 @@ int Diplomacy::GetNumAlliances() const {
     const auto& ids = Manager::GetInstance().GetAliveMajorIDs();
     const auto begin = ids.begin();
     const auto end = ids.end();
-    for (auto it = begin; it != end; ++it)
+    for (auto it = begin; end != it; ++it)
         if (*it != self && int(Game::DiplomaticRelations::Get().GetAllianceType(self, *it)) != -1) ++count;
     return count;
 }
@@ -2012,17 +2011,18 @@ void Diplomacy::SetCanEnforceBorders(bool value) {
     m_bCanEnforceBorders = value;
     for (auto* pkPlayer : Manager::GetInstance().EditAlive()) {
         const auto id = pkPlayer->GetID();
-        if (id == GetPlayer().GetID() || !pkPlayer->IsAlive()) continue;
-        PlotCoord kExpelPlot;
-        const bool bExpelledOne = pkPlayer->EditDiplomacy().ExpelFromTerritory(
-            GetPlayer().GetID(), ExpelReason::BORDER_CLOSED, &kExpelPlot);
-        if (bExpelledOne) {
-            Localization::String szMessage, szSummary;
-            szSummary = static_cast<const Localization::String&>(Localization::Lookup("LOC_NOTIFICATION_BORDERS_NOW_ENFORCED_SUMMARY"));
-            szSummary << GetPlayer().GetName();
-            szMessage = static_cast<const Localization::String&>(Localization::Lookup("LOC_NOTIFICATION_BORDERS_NOW_ENFORCED_MESSAGE"));
-            szMessage << GetPlayer().GetName();
-            Reporting::Notification::Send(pkPlayer->GetID(), 0x84ad28f0u, kExpelPlot, szMessage, szSummary);
+        if (id != GetPlayer().GetID() && pkPlayer->IsAlive()) {
+            PlotCoord kExpelPlot;
+            const bool bExpelledOne = pkPlayer->EditDiplomacy().ExpelFromTerritory(
+                GetPlayer().GetID(), ExpelReason::BORDER_CLOSED, &kExpelPlot);
+            if (bExpelledOne) {
+                Localization::String szMessage, szSummary;
+                szSummary = static_cast<const Localization::String&>(Localization::Lookup("LOC_NOTIFICATION_BORDERS_NOW_ENFORCED_SUMMARY"));
+                szSummary << GetPlayer().GetName();
+                szMessage = static_cast<const Localization::String&>(Localization::Lookup("LOC_NOTIFICATION_BORDERS_NOW_ENFORCED_MESSAGE"));
+                szMessage << GetPlayer().GetName();
+                Reporting::Notification::Send(pkPlayer->GetID(), 0x84ad28f0u, kExpelPlot, szMessage, szSummary);
+            }
         }
     }
     Reporting::Event::Send(0x52e2805cu, static_cast<int>(GetPlayer().GetID()), !value);
@@ -2104,20 +2104,20 @@ bool Diplomacy::ExpelFromTile(ExpelReason eReason, const PlotCoord kFromPlot,
     for (ComponentID kUnitID : aPlotUnits) {
         if (kUnitID.GetPlayer() != ePlayer) continue;
         Unit::Instance * pkUnit = kPlayerUnits.Find(kUnitID.GetID());
-        if (!pkUnit) continue;
+        if (pkUnit) {
+            PlotCoord alternateLocation;
+            if (Unit::Placement::IsValidLocation(
+                    pkUnit->GetFormation(), pkUnit->GetLocation(), 0x10, &alternateLocation,
+                    0x7fffffff, std::function<bool(const Map::Plot::Instance *,
+                                                   const Unit::Instance *,
+                                                   const Definition::Unit *)>()) != 2)
+                continue;
 
-        PlotCoord alternateLocation;
-        if (Unit::Placement::IsValidLocation(
-                pkUnit->GetFormation(), pkUnit->GetLocation(), 0x10, &alternateLocation,
-                0x7fffffff, std::function<bool(const Map::Plot::Instance *,
-                                               const Unit::Instance *,
-                                               const Definition::Unit *)>()) != 2)
-            continue;
-
-        Unit::Placement::Set(pkUnit->EditFormation(), alternateLocation, 1, 0);
-        if (pkFirstExpelPlot && !bExpelledOneUnit)
-            *pkFirstExpelPlot = alternateLocation;
-        bExpelledOneUnit = true;
+            Unit::Placement::Set(pkUnit->EditFormation(), alternateLocation, 1, 0);
+            if (!bExpelledOneUnit && pkFirstExpelPlot)
+                *pkFirstExpelPlot = alternateLocation;
+            bExpelledOneUnit = true;
+        }
     }
     return bExpelledOneUnit;
 }
@@ -2287,7 +2287,7 @@ void Diplomacy::RecheckVisibilityOnAll() {
 void Diplomacy::RecordVisibilityLevels() {
     for (auto* pkPlayer : Manager::GetInstance().GetAliveMajors()) {
         PlayerTypes ePlayer = pkPlayer->GetID();
-        if (GetPlayer().GetID() == ePlayer) continue;
+        if (ePlayer == GetPlayer().GetID()) continue;
         ePlayer = pkPlayer->GetID();
         if (!HasMet(ePlayer)) continue;
 
@@ -2708,9 +2708,9 @@ int Diplomacy::ComputeDOWWarmongerPoints(PlayerTypes warRecipient, WarTypes warT
         break;
     }
     int iMaxWarmongerPercent = GetMaxWarmongerPercent();
-    int iFinalPoints = iWarmongerPercent <= iMaxWarmongerPercent
-                           ? iWarmongerPercent
-                           : iMaxWarmongerPercent;
+    int iFinalPoints = iMaxWarmongerPercent;
+    if (iWarmongerPercent <= iMaxWarmongerPercent) iFinalPoints = iWarmongerPercent
+                          ;
     return iFinalPoints;
 }
 
@@ -2725,7 +2725,7 @@ bool Diplomacy::IsOccupyingOriginalCapital(PlayerTypes player) const {
 
 // Linux XP2 RVA 0x2aac450
 bool Diplomacy::CanLiberateCityTo(PlayerTypes player) const {
-    if (m_pPlayer->GetID() == player || IsAtWarWith(player)) return false;
+    if (player == m_pPlayer->GetID() || IsAtWarWith(player)) return false;
 
     auto& recipient = Manager::GetInstance().GetPlayer(player);
     if (!recipient.IsMajor() && !recipient.IsMinor()) return false;
@@ -2759,10 +2759,8 @@ void Diplomacy::AddEspionageIncursion(PlayerTypes otherPlayer) {
     const int turn = Context::Globals::GetGame()->GetCurrentGameTurn();
     AddIncursionData(otherPlayer, promiseType, turn);
 
-    auto& onSpyDetected = Context::Globals::GetGame()->GetSignals().OnSpyDetected;
-    const auto* player = &GetPlayer();
     const auto* other = &Manager::GetInstance().GetPlayer(otherPlayer);
-    onSpyDetected.Dispatch(player, other);
+    Context::Globals::GetGame()->GetSignals().OnSpyDetected.Dispatch(&GetPlayer(), other);
 }
 
 // Linux XP2 RVA 0x2aaf540
@@ -2798,10 +2796,11 @@ int Diplomacy::GetCurrentDiplomaticMovementModifier() const {
             break;
         case DiplomaticYieldSources::PROTECTORATE_WAR_INITIATED:
             lastTurn = m_iTurnLastProtectorateWarInitiated.get();
-            if (lastTurn <= 0) continue;
-            break;
-        default:
-            continue;
+            if (lastTurn >= 1) {
+                break;
+            default:
+                continue;
+            }
         }
         if (lastTurn + modifier.m_iTurnsActive >= currentTurn)
             modifierTotal += modifier.m_iExtraMoves;
@@ -2928,7 +2927,7 @@ void Diplomacy::ResetOccupiedCities(PlayerTypes opponent) {
 
 // Linux XP2 RVA 0x2aa6e90
 void Diplomacy::ChangeWarWearinessFrom(PlayerTypes player, int delta, const char* reason) {
-    if (static_cast<unsigned>(player) > 63u) return;
+    if (static_cast<unsigned>(player) >= 64u) return;
 
     m_iWarWeariness.edit()[static_cast<long long>(player)] += delta;
     if (m_iWarWeariness.edit()[static_cast<long long>(player)] < 0)
@@ -3075,7 +3074,7 @@ void Diplomacy::DoTurn() {
         }
     }
 
-    if (m_heldMessages.get().size() != 0) {
+    if (m_heldMessages.get().size() > 0) {
         ::Types::Vector<MessageData, ::Types::LinearAlloc::Default<1, 0>> copiedList(
             m_heldMessages.get());
         m_heldMessages.edit().clear();
@@ -3201,7 +3200,7 @@ void Diplomacy::OnLastCityOccupied(PlayerTypes oldOwner, const City::Instance* c
             !Context::Globals::GetPlayer(oldOwner).IsFreeCities()) {
             const int grievances =
                 Context::Globals::GetParameters()->GRIEVANCES_ALL_PLAYERS_CITY_STATE_CONQUEST();
-            if (grievances != 0 && HasMet(oldOwner)) {
+            if (grievances > 0 && HasMet(oldOwner)) {
                 ApplyGrievancesFromPlayer(city->GetOwner(), grievances,
                                           "LOC_DIPLO_GRIEVANCE_LOG_CITY_STATE_CONQUERED",
                                           city->GetName(), false);
@@ -3425,7 +3424,7 @@ void Diplomacy::SendWarningTo(GameCore::PlayerTypes player, uint warningHash,
 void Diplomacy::OnPlayersMet(GameCore::Player::Instance* player1,
                              GameCore::Player::Instance* player2) {
     const GameCore::Player::Instance* thisPlayer = m_pPlayer.get();
-    if (!player2 || player1 != thisPlayer) return;
+    if (player1 != thisPlayer || !player2) return;
 
     m_iEraPlayerMet.edit()[static_cast<long long>(player2->GetID())] =
         static_cast<int>(m_pPlayer->GetEras().GetEra());

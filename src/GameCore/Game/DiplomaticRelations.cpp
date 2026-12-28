@@ -252,8 +252,8 @@ int DiplomaticRelations::GetAlliancePointsPerTurn(GameCore::PlayerTypes a, GameC
     const GameCore::Game::GlobalParameters * const & globals =
         GameCore::Context::Globals::GetParameters();
     const GameCore::Player::Instance & player1 = GameCore::Player::Manager::GetInstance().GetPlayer(a);
-    const GameCore::Player::Diplomacy & pDiplomacy1 = player1.GetDiplomacy();
     const GameCore::Player::Instance & player2 = GameCore::Player::Manager::GetInstance().GetPlayer(b);
+    const GameCore::Player::Diplomacy & pDiplomacy1 = player1.GetDiplomacy();
     const GameCore::Player::Diplomacy & pDiplomacy2 = player2.GetDiplomacy();
     int multiplier = globals->ALLIANCE_POINTS_MULTIPLIER();
     int points = globals->ALLIANCE_POINTS_MULTIPLIER();
@@ -520,8 +520,7 @@ void DiplomaticRelations::SetPermanentAlliance(GameCore::PlayerTypes a, GameCore
     auto & relationship = GetSymmetricDeal(a, b, m_isPermanentlyAllied.edit());
     relationship.Value = true;
     relationship.GameTurn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
-    auto & signals = GameCore::Context::Globals::GetGame()->GetSignals();
-    signals.OnAllianceDeclared.Dispatch(
+    GameCore::Context::Globals::GetGame()->GetSignals().OnAllianceDeclared.Dispatch(
         &GameCore::Player::Manager::GetInstance().GetPlayer(a),
         &GameCore::Player::Manager::GetInstance().GetPlayer(b), AllianceTypes::NO_ALLIANCE);
     LogDiplomaticEvent(a, b, "Permanently Allied", "");
@@ -1077,8 +1076,8 @@ void DiplomaticRelations::GetAllianceTypeLevelEffectText(
 
     for (auto & kModifierInfo : kModifiers) {
         ::String::Basic sModifierText(kTextProvider.GetSummary(kModifierInfo->GetId()).toUTF8());
-        if (sModifierText.GetLength()) {
-            if (sText.GetLength())
+        if (sModifierText.GetLength() > 0) {
+            if (sText.GetLength() > 0)
                 sText += "[NEWLINE]";
             sText += sModifierText;
         }

@@ -81,9 +81,13 @@ inline uint32 Resource_Consumption::GetResourceTypeHash() const {
 }
 namespace GameCore::Definition {
 inline void Resource_Consumption::SetResourceType(const char * resourceType) {
-    if (resourceType) m_ResourceType = resourceType;
-    else m_ResourceType.Empty();
-    m_ResourceTypeHash = resourceType ? GameCore::Utilities::MakeHash(resourceType) : 0;
+    if (resourceType) {
+        m_ResourceType = resourceType;
+        m_ResourceTypeHash = GameCore::Utilities::MakeHash(resourceType);
+    } else {
+        m_ResourceType.Empty();
+        m_ResourceTypeHash = 0;
+    }
 }
 }
 namespace GameCore::Definition {

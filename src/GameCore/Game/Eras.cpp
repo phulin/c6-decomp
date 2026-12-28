@@ -352,9 +352,8 @@ void Eras::UncommemorateAll(GameCore::PlayerTypes ePlayer) {
 void Eras::ComplimentPrideMoment(GameCore::PlayerTypes ePlayer, int iMomentID) {
     const int iPlayer = static_cast<int>(ePlayer);
     if (iPlayer == -1 || iPlayer >= static_cast<int>(m_vCurrentChoices.get().size())) return;
-    const auto& vChoices = m_vCurrentChoices.get()[iPlayer].vComplimentOptions;
     bool bValidMoment = false;
-    for (int iValidID : vChoices) {
+    for (int iValidID : m_vCurrentChoices.get()[iPlayer].vComplimentOptions) {
         if (iValidID == iMomentID) {
             bValidMoment = true;
             break;
@@ -993,17 +992,16 @@ void Eras::Reset() {
 
 // Linux XP2 RVA 0x2996430
 int Eras::GetCurrentEraMinimumEndTurn() const {
-    int endTurn = 0;
     if (GetCurrentEraStartTurn() >= 0) {
         const auto* era = Definitions::GetEraDefinitions().At(static_cast<unsigned>(GetCurrentEra()));
         if (era) {
             const auto* xp1 = Definitions::GetEra_XP1Definitions().Find(era->GetEraTypeHash());
             if (xp1 && xp1->GetGameEraMinimumTurns().IsValid()) {
-                endTurn = GetCurrentEraStartTurn() + Rules::Economic::Get().AdjustForGameSpeed(xp1->GetGameEraMinimumTurns().Get());
+                return GetCurrentEraStartTurn() + Rules::Economic::Get().AdjustForGameSpeed(xp1->GetGameEraMinimumTurns().Get());
             }
         }
     }
-    return endTurn;
+    return 0;
 }
 
 // Linux XP2 RVA 0x29964f0

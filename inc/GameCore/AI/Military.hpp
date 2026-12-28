@@ -41,6 +41,7 @@ namespace Serialization { class OStream; }
 #include "Types/LinearAlloc/DefaultInline.hpp"
 #include "Types/Vector.hpp"
 #include "uint.hpp"
+#include "GameCore/Definition/AiScoutUse.hpp"
 
 namespace GameCore::AI { class Military; }
 namespace Serialization {

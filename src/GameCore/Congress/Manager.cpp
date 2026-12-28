@@ -582,8 +582,8 @@ bool Manager::CanCallSpecialSession() const {
 
 // Linux XP2 RVA 0x2c4e060
 int Manager::GetTurnsUntilNextNormalSession() const {
-    const int turnsBetweenSessions = Rules::Diplomacy::Get().GetWorldCongressTurnsBetweenSessions();
     const int lastSessionTurn = GetLastCongressTurn();
+    const int turnsBetweenSessions = Rules::Diplomacy::Get().GetWorldCongressTurnsBetweenSessions();
     if (lastSessionTurn == -1) {
         if (m_iEstablishedTurns.get() < turnsBetweenSessions)
             return turnsBetweenSessions - m_iEstablishedTurns.get();
@@ -948,21 +948,24 @@ bool Manager::SubmitVotes(PlayerTypes votingPlayer, const Policy& rvotedOption, 
     Policy* pVotedOption = EditPolicy(rvotedOption);
     if (!pVotedOption) return false;
     auto& pPlayerManager = Player::Manager::GetInstance();
-    if (!Player::Manager::HasInstance()) return false;
-    Interfaces::ILogFile1* log = Context::Globals::GetLogging()->GetLogFile(0xab763662);
-    if (!pPlayerManager.EditValidPlayer(votingPlayer)) return false;
-    auto& ourPlayerCongress = Player::Congress::Edit(votingPlayer);
-    uint maxVotes = static_cast<uint>(
-        Rules::Economic::Get().GetMaxVoteswithFavor(ourPlayerCongress.GetDiplomaticFavor()));
-    uint absVotes = static_cast<uint>(numVotes < 0 ? -numVotes : numVotes);
-    uint ourVotes = static_cast<uint>(eastl::min<int>(
-        static_cast<int>(maxVotes), static_cast<int>(absVotes)));
-    const int finalVotes = numVotes < 0 ? -static_cast<int>(ourVotes) : static_cast<int>(ourVotes);
-    if (!pVotedOption->IsVotingAllowed() || !pVotedOption->SetPlayerVotes(votingPlayer, finalVotes)) return false;
-    ourPlayerCongress.ChangeDiplomaticFavor(-Rules::Economic::Get().GetFavorCostOfVotes(ourVotes),
-        static_cast<FavorChangeReason>(2));
-    pVotedOption->LogVotes(log, votingPlayer, finalVotes);
-    return true;
+    if (Player::Manager::HasInstance()) {
+        Interfaces::ILogFile1* log = Context::Globals::GetLogging()->GetLogFile(0xab763662);
+        if (!pPlayerManager.EditValidPlayer(votingPlayer)) return false;
+        auto& ourPlayerCongress = Player::Congress::Edit(votingPlayer);
+        uint maxVotes = static_cast<uint>(
+            Rules::Economic::Get().GetMaxVoteswithFavor(ourPlayerCongress.GetDiplomaticFavor()));
+        uint absVotes = static_cast<uint>(numVotes < 0 ? -numVotes : numVotes);
+        uint ourVotes = static_cast<uint>(eastl::min<int>(
+            static_cast<int>(maxVotes), static_cast<int>(absVotes)));
+        int finalVotes = static_cast<int>(ourVotes);
+        if (numVotes < 0) finalVotes = -static_cast<int>(ourVotes);
+        if (!pVotedOption->IsVotingAllowed() || !pVotedOption->SetPlayerVotes(votingPlayer, finalVotes)) return false;
+        ourPlayerCongress.ChangeDiplomaticFavor(-Rules::Economic::Get().GetFavorCostOfVotes(ourVotes),
+            static_cast<FavorChangeReason>(2));
+        pVotedOption->LogVotes(log, votingPlayer, finalVotes);
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2c4d2f0
@@ -1096,9 +1099,8 @@ void Manager::OnPlayerTurnStarted(PlayerTypes pP) {
             Reporting::Notification::Send(pP, 0x7179594d);
         }
     } else {
-        const int currentTurn = Game::GetInstance().GetCurrentGameTurn();
         const int minimum = Context::Globals::GetParameters()->WORLD_CONGRESS_MIN_TIME_BETWEEN_SPECIAL_SESSIONS();
-        if ((currentTurn - m_iLastSpecialSession.get()) - minimum == 1) {
+        if ((Game::GetInstance().GetCurrentGameTurn() - m_iLastSpecialSession.get()) - minimum == 1) {
             TargetVector<DiscussionTypes> outputVec;
             TargetVector<PlayerTypes> targetsVec;
             TargetVector<ProposalRestrictionReasons> alreadySuggested;
@@ -1151,7 +1153,7 @@ void Manager::FindDiscussionInjections() {
                 static_cast<DiscussionTypes>(kDiscussion->GetDiscussionTypeHash()));
         }
     }
-    if (newDiscussion.vPossibleDiscussions.size() > 0) {
+    if (newDiscussion.vPossibleDiscussions.size() != 0) {
         const auto chosen = wvDiscussions.RemoveAtRandom(&fastdelegate::MakeDelegate(
         Context::Globals::GetGame(), &Game::Instance::GetRandNum), "World Congress Resolutions");
         newDiscussion.eDiscussionPoint = chosen;
@@ -1212,13 +1214,13 @@ void Manager::ApplyResolution(Resolution& resolution) {
 void Manager::ApplyDiscussion(Discussion& pPolicy) {
     pPolicy.iActivatedTurn = GetParent()->GetCurrentGameTurn();
     int iTotalVotes = 0;
-    for (uint i = 0; pPolicy.iPlayerVotes.size() > i; ++i) iTotalVotes += pPolicy.iPlayerVotes[i];
-    const Emergency::Instance* pEmergency = DiscussionToEmergency(pPolicy);
+    for (uint i = 0; i < pPolicy.iPlayerVotes.size(); ++i) iTotalVotes += pPolicy.iPlayerVotes[i];
     int iMemberVotes = 0;
+    const Emergency::Instance* pEmergency = DiscussionToEmergency(pPolicy);
     if (pEmergency) {
         for (const PlayerTypes* eMember = pEmergency->GetMemberPlayers();
              eMember != pEmergency->GetMemberPlayersEnd(); ++eMember)
-            iMemberVotes += std::max(0, pPolicy.iPlayerVotes[static_cast<int>(*eMember)]);
+            iMemberVotes += std::max(pPolicy.iPlayerVotes[static_cast<int>(*eMember)], 0);
     }
     if (iTotalVotes <= 0 || iMemberVotes == 0) {
         pPolicy.ePassed = 0;
@@ -1252,7 +1254,7 @@ void Manager::ApplyDiscussion(Discussion& pPolicy) {
 void Manager::RefundVotes(Discussion& pPolicy) {
     auto& pPlayerManager = Player::Manager::GetInstance();
     for (auto ePlayer : pPlayerManager.GetAliveMajorIDs()) {
-        if ((pPolicy.ePassed && pPolicy.GetPlayerVotes(ePlayer) > 0) ||
+        if ((pPolicy.ePassed && pPolicy.GetPlayerVotes(ePlayer) >= 1) ||
             (!pPolicy.ePassed && pPolicy.GetPlayerVotes(ePlayer) < 0)) continue;
         Player::Congress::Edit(ePlayer).ChangeDiplomaticFavor(
             Rules::Economic::Get().GetFavorCostOfVotes(pPolicy.GetPlayerVotes(ePlayer)), FavorChangeReason::REFUND);

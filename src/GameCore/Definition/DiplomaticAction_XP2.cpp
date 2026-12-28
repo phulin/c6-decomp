@@ -35,16 +35,24 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21f3020
 void DiplomaticAction_XP2::SetPromiseType(const char * promiseType) {
-    if (promiseType) m_PromiseType = promiseType;
-    else m_PromiseType.Clear();
-    m_PromiseTypeHash = promiseType ? GameCore::Utilities::MakeHash(promiseType) : 0;
+    if (promiseType) {
+        m_PromiseType = promiseType;
+        m_PromiseTypeHash = GameCore::Utilities::MakeHash(promiseType);
+    } else {
+        m_PromiseType.Clear();
+        m_PromiseTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x21f30a0
 void DiplomaticAction_XP2::SetRequiredPromise(const char * requiredPromise) {
-    if (requiredPromise) m_RequiredPromise = requiredPromise;
-    else m_RequiredPromise.Clear();
-    m_RequiredPromiseHash = requiredPromise ? GameCore::Utilities::MakeHash(requiredPromise) : 0;
+    if (requiredPromise) {
+        m_RequiredPromise = requiredPromise;
+        m_RequiredPromiseHash = GameCore::Utilities::MakeHash(requiredPromise);
+    } else {
+        m_RequiredPromise.Clear();
+        m_RequiredPromiseHash = 0;
+    }
 }
 
 

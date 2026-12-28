@@ -36,9 +36,13 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2218d70
 void StrategyCondition::SetConditionFunction(const char * conditionFunction) {
-    if (conditionFunction) m_ConditionFunction = conditionFunction;
-    else m_ConditionFunction.Clear();
-    m_ConditionFunctionHash = conditionFunction ? GameCore::Utilities::MakeHash(conditionFunction) : 0;
+    if (conditionFunction) {
+        m_ConditionFunction = conditionFunction;
+        m_ConditionFunctionHash = GameCore::Utilities::MakeHash(conditionFunction);
+    } else {
+        m_ConditionFunction.Clear();
+        m_ConditionFunctionHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x2218df0

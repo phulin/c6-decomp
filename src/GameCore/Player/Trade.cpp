@@ -803,7 +803,7 @@ void Trade::CheckCapacityNotification() {
     const int capacity = GetOutgoingRouteCapacity();
     const int previous = m_iNotifiedOutgoingRouteCapacity.get();
     if (capacity == previous) return;
-    if (capacity > 0 && capacity > previous && capacity > CountOutgoingRoutes())
+    if (capacity > previous && capacity > 0 && capacity > CountOutgoingRoutes())
         Reporting::Notification::Send(GetPlayer().GetID(), 0xcce487d2u);
     m_iNotifiedOutgoingRouteCapacity = GetOutgoingRouteCapacity();
 }

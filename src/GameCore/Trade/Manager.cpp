@@ -147,8 +147,8 @@ void Manager::CleanupRemovedRoute(const CityRouteInfo & removedRoute, bool reloc
 
     Context::Globals::GetGame()->GetSignals().OnResourceTraded.Dispatch(
         removedRoute.m_kRoute.GetResourceTypeAttached(), destinationCity, originCity);
-    const Map::Instance & kMap = Map::GetInstance();
     const Player::UnitID traderUnit = removedRoute.m_kRoute.GetTraderUnit();
+    const Map::Instance & kMap = Map::GetInstance();
     PlotCoord originalTraderLocation;
     originalTraderLocation.SetInvalid();
     Unit::Instance * pTraderUnit = pOwner->GetUnits().Find(traderUnit.GetID());
@@ -391,10 +391,9 @@ void Manager::PlaceRoadAlongPath(const PlotIndexArray & pathPlots, PlayerTypes t
         Map::Route::Connections nConnectivityMask =
             Map::EditInstance().GetRouteBuilder().CalculateRouteConnectivity(pPlot, 0x3f);
         Reporting::Event::Type eventType(0x7b65ff2eu, 0xa5eea1c0u);
-        const PlotCoord location = pPlot->GetLocation();
         const int highBits = nConnectivityMask.GetHighBits();
         const int lowBits = nConnectivityMask.GetLowBits();
-        Reporting::Event::Send(eventType, location, highBits, lowBits);
+        Reporting::Event::Send(eventType, pPlot->GetLocation(), highBits, lowBits);
     }
 }
 
@@ -407,9 +406,7 @@ bool Manager::IsRouteAllowed(Player::CityID originCity, Player::CityID destinati
     Player::Instance & originPlayer = Context::Globals::GetPlayer(originCity.GetPlayer());
     Player::Instance & destinationPlayer = Context::Globals::GetPlayer(destinationCity.GetPlayer());
 
-    if (originCity.GetPlayer() == destinationCity.GetPlayer()) {
-        if (originPlayer.GetTrade().IsDomesticTradeDisabled()) return false;
-    } else {
+    if (originCity.GetPlayer() != destinationCity.GetPlayer()) {
         if (!originPlayer.GetDiplomacy().HasMet(destinationCity.GetPlayer())) return false;
         if (originPlayer.IsAtWarWith(destinationCity.GetPlayer())) return false;
         const bool bMajorCivInvolved = originPlayer.IsMajor() || destinationPlayer.IsMajor();
@@ -420,6 +417,8 @@ bool Manager::IsRouteAllowed(Player::CityID originCity, Player::CityID destinati
         if (bMinorCivInvolved &&
             (originPlayer.GetTrade().IsInternationalMinorsTradeDisabled() ||
              destinationPlayer.GetTrade().IsInternationalMinorsTradeDisabled())) return false;
+    } else {
+        if (originPlayer.GetTrade().IsDomesticTradeDisabled()) return false;
     }
 
     const Map::Player::Visibility::Instance & visibility =
@@ -537,8 +536,8 @@ void Manager::CountTransportationFeaturesAlongPath(const PlotIndexArray & pathPl
         if (pPlot->IsCity()) {
             const City::Instance * pCity = City::CManager::GetCityAt(static_cast<unsigned>(plotIndex));
             if (pCity && pCity->GetTrade().HasActiveTradingPost(tradePlayer)) {
-                if (pCity->GetOwner() == tradePlayer) ++transportationFeatures.ownTradingPosts;
-                else ++transportationFeatures.foreignTradingPosts;
+                if (pCity->GetOwner() != tradePlayer) ++transportationFeatures.foreignTradingPosts;
+                else ++transportationFeatures.ownTradingPosts;
             }
         } else {
             if (pPlot->HasCityAttributes() &&
@@ -546,9 +545,9 @@ void Manager::CountTransportationFeaturesAlongPath(const PlotIndexArray & pathPl
                 pPlot->GetCityAttributes().IsDomainValid(DomainTypes(0)))
                 ++transportationFeatures.multipleDomainFeatures;
         }
-        if (i > 0) {
+        if (i >= 1) {
             const Map::Plot::Instance * pPreviousPlot = pMap->GetPlot(pathPlots[static_cast<unsigned>(i - 1)]);
-            if (pPreviousPlot && pMap->GetPlotDistance(pPreviousPlot->GetLocation(), pPlot->GetLocation()) >= 2)
+            if (pPreviousPlot && pMap->GetPlotDistance(pPreviousPlot->GetLocation(), pPlot->GetLocation()) > 1)
                 ++transportationFeatures.portalUses;
         }
         if (pPlot->IsRoute() && !pPlot->IsRoutePillaged()) {
@@ -641,7 +640,7 @@ void Manager::CalculateOriginYieldsFromPath(Player::CityID originCity,
             originPlayerTrade.GetYieldPerPathTile(yield) * FixedPoint(pathLength);
         valueFromPathLength += originPlayerTrade.GetYieldPerPathTile(yield) / FixedPoint(2);
         (*paYields)[uiYield] += FixedPoint(valueFromPathLength.Floor());
-        if (pathLength > 0 && yield == YIELD_GOLD) {
+        if (yield == YIELD_GOLD && pathLength > 0) {
             int transportationEfficiencyScore = transportationFeatures.CalculateTransportationEfficiencyScore();
             FixedPoint transportationEfficiencyRatio = FixedPoint(transportationEfficiencyScore) / FixedPoint(pathLength);
             transportationEfficiencyRatio =
@@ -1340,7 +1339,7 @@ bool Manager::IsWaterRouteAllowed(PlayerTypes originPlayer) const {
 // Linux XP2 RVA 0x2c08510
 bool Manager::IsLandRouteAllowed(PlayerTypes originPlayer, int iX, int iY) const {
     const auto* plot = Context::Globals::GetMap()->GetPlot(iX, iY);
-    if (originPlayer == PlayerTypes::NO_PLAYER || !plot) return false;
+    if (!plot || originPlayer == PlayerTypes::NO_PLAYER) return false;
     const auto& player = Context::Globals::GetPlayer(originPlayer);
     if (plot->GetOwner() == originPlayer) return !player.GetTrade().IsForbidLandRouteDomestic();
     return !player.GetTrade().IsForbidLandRouteInternational();
@@ -1576,9 +1575,9 @@ int Manager::CheckRoadAlongPath(const PlotIndexArray & pathPlots) const {
     if (pathPlots.empty()) return 0;
     const auto* map = Context::Globals::GetMap();
     if (!map) return 0;
-    const auto& routes = Definitions::GetRouteDefinitions();
     int minimum = 0;
     bool found = false;
+    const auto& routes = Definitions::GetRouteDefinitions();
     for (int index : pathPlots) {
         const auto* plot = map->GetPlot(index);
         if (!plot) return 0;
@@ -1590,9 +1589,9 @@ int Manager::CheckRoadAlongPath(const PlotIndexArray & pathPlots) const {
         if (!found) {
             minimum = value;
             found = true;
-        } else if (value < minimum) {
-            minimum = value;
-        }
+        } else if (value >= minimum) continue;
+        minimum = value;
+    
     }
     return minimum;
 }
@@ -1611,7 +1610,7 @@ int Manager::CountOutgoingRoutesTo(PlayerTypes originPlayer, PlayerTypes destina
     const auto& destination = Context::Globals::GetGame()->GetPlayer(destinationPlayer);
     int count = 0;
     for (auto from = origin.GetCities().Begin(); from != origin.GetCities().End(); ++from)
-        for (auto to = destination.GetCities().Begin(); destination.GetCities().End() != to; ++to)
+        for (auto to = destination.GetCities().Begin(); to != destination.GetCities().End(); ++to)
             if (HasOutgoingRoute(from->GetComponentID(), to->GetComponentID())) ++count;
     return count;
 }
@@ -1636,7 +1635,7 @@ int Manager::CountOutgoingRoutes(PlayerTypes originPlayer) const {
 
 // Linux XP2 RVA 0x2c0bb80
 int Manager::CountOutgoingMajorTradingPartners(PlayerTypes originPlayer) const {
-    if (originPlayer == PlayerTypes::NO_PLAYER) return 0;
+    if (PlayerTypes::NO_PLAYER == originPlayer) return 0;
     int count = 0;
     for (auto other : Player::Manager::GetInstance().GetAliveMajorIDs())
         if (other != originPlayer && CountOutgoingRoutesTo(originPlayer, other) > 0) ++count;

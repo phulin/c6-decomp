@@ -143,9 +143,13 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21f8940
 void Feature::SetAddCivic(const char * addCivic) {
-    if (addCivic) m_AddCivic = ::String::Basic(addCivic);
-    else m_AddCivic.Clear();
-    m_AddCivicHash = addCivic ? GameCore::Utilities::MakeHash(addCivic) : 0;
+    if (addCivic) {
+        m_AddCivic = ::String::Basic(addCivic);
+        m_AddCivicHash = GameCore::Utilities::MakeHash(addCivic);
+    } else {
+        m_AddCivic.Clear();
+        m_AddCivicHash = 0;
+    }
 }
 
 
@@ -270,9 +274,13 @@ void Feature::SetQuoteAudio(const char * quoteAudio) {
 
 // Linux XP2 RVA 0x21f8bc0
 void Feature::SetRemoveTech(const char * removeTech) {
-    if (removeTech) m_RemoveTech = ::String::Basic(removeTech);
-    else m_RemoveTech.Clear();
-    m_RemoveTechHash = removeTech ? GameCore::Utilities::MakeHash(removeTech) : 0;
+    if (removeTech) {
+        m_RemoveTech = ::String::Basic(removeTech);
+        m_RemoveTechHash = GameCore::Utilities::MakeHash(removeTech);
+    } else {
+        m_RemoveTech.Clear();
+        m_RemoveTechHash = 0;
+    }
 }
 
 

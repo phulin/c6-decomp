@@ -109,9 +109,13 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21ec670
 void Building::SetAdjacentDistrict(const char * adjacentDistrict) {
-    if (adjacentDistrict) m_AdjacentDistrict = adjacentDistrict;
-    else m_AdjacentDistrict.Clear();
-    m_AdjacentDistrictHash = adjacentDistrict ? GameCore::Utilities::MakeHash(adjacentDistrict) : 0;
+    if (adjacentDistrict) {
+        m_AdjacentDistrict = adjacentDistrict;
+        m_AdjacentDistrictHash = GameCore::Utilities::MakeHash(adjacentDistrict);
+    } else {
+        m_AdjacentDistrict.Clear();
+        m_AdjacentDistrictHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x21ec6f0
@@ -176,9 +180,13 @@ void Building::SetPrereqTech(const char * prereqTech) {
 
 // Linux XP2 RVA 0x21ecb60
 void Building::SetPurchaseYield(const char * purchaseYield) {
-    if (purchaseYield) m_PurchaseYield = purchaseYield;
-    else m_PurchaseYield.Clear();
-    m_PurchaseYieldHash = purchaseYield ? GameCore::Utilities::MakeHash(purchaseYield) : 0;
+    if (purchaseYield) {
+        m_PurchaseYield = purchaseYield;
+        m_PurchaseYieldHash = GameCore::Utilities::MakeHash(purchaseYield);
+    } else {
+        m_PurchaseYield.Clear();
+        m_PurchaseYieldHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x21ecbe0

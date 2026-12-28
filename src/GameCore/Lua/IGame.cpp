@@ -291,7 +291,7 @@ int32 IGame::lSetWinningTeam(lua_State* L) {
 int32 IGame::lGetProperty(lua_State* L) {
     const auto& properties = GetInstance(L, 1)->GetDynamicProperties();
     const int top = lua_gettop(L);
-    if (top > 0) return Utility::GetProperty(L, top == 1 ? 1 : 2, properties);
+    if (top >= 1) return Utility::GetProperty(L, top == 1 ? 1 : 2, properties);
     return 0;
 }
 

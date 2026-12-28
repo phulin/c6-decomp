@@ -383,7 +383,7 @@ int32_t IGameEffects::lGetModifierTrackedObjects(lua_State* L) {
             }
         }
     });
-    if (objects.size() >= 2) {
+    if (objects.size() > 1) {
         lua_createtable(L, static_cast<int>(objects.size()), 0);
         const int top = lua_gettop(L);
         int index = 1;

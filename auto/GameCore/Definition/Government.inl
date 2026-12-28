@@ -77,9 +77,13 @@ inline uint32 Government::GetGovernmentTypeHash() const {
 }
 namespace GameCore::Definition {
 inline void Government::SetGovernmentType(const char * governmentType) {
-    if (governmentType) m_GovernmentType = governmentType;
-    else m_GovernmentType.Empty();
-    m_GovernmentTypeHash = governmentType ? GameCore::Utilities::MakeHash(governmentType) : 0;
+    if (governmentType) {
+        m_GovernmentType = governmentType;
+        m_GovernmentTypeHash = GameCore::Utilities::MakeHash(governmentType);
+    } else {
+        m_GovernmentType.Empty();
+        m_GovernmentTypeHash = 0;
+    }
 }
 }
 namespace GameCore::Definition {

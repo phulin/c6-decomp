@@ -35,18 +35,26 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2207020
 void Project_XP2::SetCreateBuilding(const char * createBuilding) {
-    if (createBuilding) m_CreateBuilding = createBuilding;
-    else m_CreateBuilding.Clear();
-    m_CreateBuildingHash = createBuilding ? GameCore::Utilities::MakeHash(createBuilding) : 0;
+    if (createBuilding) {
+        m_CreateBuilding = createBuilding;
+        m_CreateBuildingHash = GameCore::Utilities::MakeHash(createBuilding);
+    } else {
+        m_CreateBuilding.Clear();
+        m_CreateBuildingHash = 0;
+    }
 }
 
 
 
 // Linux XP2 RVA 0x22070e0
 void Project_XP2::SetRequiredBuilding(const char * requiredBuilding) {
-    if (requiredBuilding) m_RequiredBuilding = requiredBuilding;
-    else m_RequiredBuilding.Clear();
-    m_RequiredBuildingHash = requiredBuilding ? GameCore::Utilities::MakeHash(requiredBuilding) : 0;
+    if (requiredBuilding) {
+        m_RequiredBuilding = requiredBuilding;
+        m_RequiredBuildingHash = GameCore::Utilities::MakeHash(requiredBuilding);
+    } else {
+        m_RequiredBuilding.Clear();
+        m_RequiredBuildingHash = 0;
+    }
 }
 
 

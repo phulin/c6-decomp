@@ -254,9 +254,13 @@ inline const char * Resource::GetResourceClassType() const {
 }
 namespace GameCore::Definition {
 inline void Resource::SetResourceClassType(const char * resourceClassType) {
-    if (resourceClassType) m_ResourceClassType = resourceClassType;
-    else m_ResourceClassType.Empty();
-    m_ResourceClassTypeHash = resourceClassType ? GameCore::Utilities::MakeHash(resourceClassType) : 0;
+    if (resourceClassType) {
+        m_ResourceClassType = resourceClassType;
+        m_ResourceClassTypeHash = GameCore::Utilities::MakeHash(resourceClassType);
+    } else {
+        m_ResourceClassType.Empty();
+        m_ResourceClassTypeHash = 0;
+    }
 }
 }
 namespace GameCore::Definition {
@@ -266,9 +270,13 @@ inline const char * Resource::GetResourceType() const {
 }
 namespace GameCore::Definition {
 inline void Resource::SetResourceType(const char * resourceType) {
-    if (resourceType) m_ResourceType = resourceType;
-    else m_ResourceType.Empty();
-    m_ResourceTypeHash = resourceType ? GameCore::Utilities::MakeHash(resourceType) : 0;
+    if (resourceType) {
+        m_ResourceType = resourceType;
+        m_ResourceTypeHash = GameCore::Utilities::MakeHash(resourceType);
+    } else {
+        m_ResourceType.Empty();
+        m_ResourceTypeHash = 0;
+    }
 }
 }
 namespace GameCore::Definition {

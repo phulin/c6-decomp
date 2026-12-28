@@ -665,7 +665,7 @@ void Religion::ChangeNumBeliefsEarned(int iNewValue) {
         const int iReligionBeliefs = pReligion->GetNumBeliefs();
         if (iReligionBeliefs > m_iNumBeliefsEarned.get())
             m_iNumBeliefsEarned = iReligionBeliefs;
-        else if (iNewValue > 0)
+        else if (iNewValue >= 1)
             for (uint i = 0; i < iNewValue; ++i)
                 m_pPlayer->GetSignals().OnReligiousBeliefAdded.Dispatch();
     } else if (0 < iNewValue) {

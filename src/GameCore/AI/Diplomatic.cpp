@@ -527,7 +527,7 @@ GameCore::AI::CityDisposition Diplomatic::DisposeOfCapturedCity(const GameCore::
     const int MINIMUM_LOYALTY_TO_KEEP = -10;
     CityDisposition defaultAction = static_cast<CityDisposition>(0);
     if (Rules::Players::Get().CanRaze(capturedCity, m_pPlayer->GetID()) &&
-        m_pPlayer->GetCities().GetCount() >= 3) {
+        m_pPlayer->GetCities().GetCount() > 2) {
         if (City::CulturalIdentity::CalculateLoyaltyPerTurnAtPlot(
                 m_pPlayer->GetID(), capturedCity->GetLocation(), true) < MINIMUM_LOYALTY_TO_KEEP)
             defaultAction = static_cast<CityDisposition>(3);
@@ -1029,7 +1029,7 @@ bool Diplomatic::ReceiveContract(GameCore::AI::Control::Handle & contract) {
 // Linux XP2 RVA 0x2063120
 GameCore::FixedPoint Diplomatic::PseudoYieldBonus(GameCore::PseudoYieldTypes yield, GameCore::PlayerTypes opponent) const {
     const auto index = static_cast<int>(opponent);
-    if (index == -1 || yield != GameCore::PSEUDOYIELD_DIPLOMATIC_BONUS)
+    if (yield != GameCore::PSEUDOYIELD_DIPLOMATIC_BONUS || index == -1)
         return FixedPoint(0);
     if (m_diplomaticStates.get()[index].IsValid())
         return m_diplomaticStates.get()[index].GetDiplomaticBonus();
@@ -1095,7 +1095,7 @@ void Diplomatic::AdjustBaseDiplomacy(GameCore::PlayerTypes player, int amount) {
 // Linux XP2 RVA 0x2062c10
 void Diplomatic::AdjustDiplomaticScore(GameCore::FixedPoint adjustment, GameCore::PlayerTypes player, GameCore::DiplomaticVisibilityTypes visibility) {
     m_diplomaticScores.edit()[int(player)] += adjustment;
-    for (int i = int(visibility); i <= 4; ++i)
+    for (int i = int(visibility); i < 5; ++i)
         m_visibleScores.edit()[i][int(player)] += adjustment;
 }
 
@@ -1544,10 +1544,9 @@ void Diplomatic::OnEmergencyAllianceStarted(GameCore::PlayerTypes target, GameCo
                 const auto* operationType = Definitions::GetAiOperationTypeDefinitions().Find(
                     Utilities::MakeHash("CITY_ASSAULT"));
                 if (operationType) {
-                    auto& military = m_pPlayer->GetMilitaryAI();
                     const auto operationTypeHash = operationType->GetValue();
                     const String::Basic targetType{"WAR"};
-                    military.StartEmergencyOperation(operationTypeHash, targetType, target,
+                    m_pPlayer->GetMilitaryAI().StartEmergencyOperation(operationTypeHash, targetType, target,
                                                      city->GetLocation(), city->GetLocation());
                 }
             }
@@ -1714,8 +1713,8 @@ void Diplomatic::AdjustAllianceCosts() {
                     const FixedPoint desire = actionHandler.Desirability(
                         actionIndex, nullptr, nullptr, static_cast<DealDirection>(0));
                     if (desire > bestAllianceValue) {
-                        bestAllianceValue = desire;
                         favoredAllianceAction = actionIndex;
+                        bestAllianceValue = desire;
                     }
                 }
             }
@@ -1902,15 +1901,13 @@ GameCore::AI::TradeItemDesirability Diplomatic::EvaluateDealItemDesirability(con
                    ->GetDefaultValue();
         break;
     case static_cast<uint>(Item::Types::GOLD): {
-        const auto& rows = Definitions::GetYieldDefinitions();
-        const FixedPoint goldValue{rows.At(static_cast<uint>(YIELD_GOLD))->GetDefaultValue()};
+        const FixedPoint goldValue{Definitions::GetYieldDefinitions().At(static_cast<uint>(YIELD_GOLD))->GetDefaultValue()};
         base = ValueManager::DiscountTimedIncomeStream(
             goldValue * FixedPoint{item.GetAmount()}, discount, 0, item.GetDuration());
         break;
     }
     case static_cast<uint>(Item::Types::GREATWORK): {
-        const auto& rows = Definitions::GetYieldDefinitions();
-        const FixedPoint culture{rows.At(static_cast<uint>(YIELD_CULTURE))->GetDefaultValue()};
+        const FixedPoint culture{Definitions::GetYieldDefinitions().At(static_cast<uint>(YIELD_CULTURE))->GetDefaultValue()};
         const FixedPoint tourism{Definitions::GetPseudoYieldDefinitions()
                                      .At(static_cast<uint>(PSEUDOYIELD_TOURISM))
                                      ->GetDefaultValue()};
@@ -1953,12 +1950,12 @@ GameCore::Diplomacy::Deal::ItemArray Diplomatic::GetGoldToBalance(GameCore::Play
     bool hasItemFromOpponent = false;
     bool dealHasDuration = false;
     for (const auto& item : currentDeal.GetItems()) {
-        if (item->GetType() == static_cast<uint>(Deal::Item::Types::GOLD)) {
-            goldNeeded += EvaluateDealItem(*item, isEmergency);
-        } else {
+        if (item->GetType() != static_cast<uint>(Deal::Item::Types::GOLD)) {
             if (item->GetFromPlayer() == owner) hasItemFromOwner = true;
             else if (item->GetFromPlayer() == opponent) hasItemFromOpponent = true;
             if (item->GetDuration() > 0) dealHasDuration = true;
+        } else {
+            goldNeeded += EvaluateDealItem(*item, isEmergency);
         }
     }
     if (hasItemFromOpponent && !hasItemFromOwner) {
@@ -2019,7 +2016,7 @@ GameCore::Diplomacy::Deal::ItemArray Diplomatic::GetGoldToBalance(GameCore::Play
                     possibleValue = 0;
                 } else if (amount.Round() > 0 || (!hasAnyItem && requireItem)) {
                     if (amount < FixedPoint{item->GetAmount()})
-                        item->SetAmount(std::max(1, amount.Round()));
+                        item->SetAmount(std::max(amount.Round(), 1));
                     possibleValue = EvaluateDealItem(*item, false);
                     if (!possibleValue.IsPositive()) possibleValue *= FixedPoint{-1};
                     hasAnyItem = true;

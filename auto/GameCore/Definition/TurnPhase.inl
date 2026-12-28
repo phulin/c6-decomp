@@ -71,9 +71,13 @@ inline uint32 TurnPhase::GetActiveSegmentTypeHash() const {
 }
 namespace GameCore::Definition {
 inline void TurnPhase::SetActiveSegmentType(const char * activeSegmentType) {
-    if (activeSegmentType) m_ActiveSegmentType = activeSegmentType;
-    else m_ActiveSegmentType.Empty();
-    m_ActiveSegmentTypeHash = activeSegmentType ? GameCore::Utilities::MakeHash(activeSegmentType) : 0;
+    if (activeSegmentType) {
+        m_ActiveSegmentType = activeSegmentType;
+        m_ActiveSegmentTypeHash = GameCore::Utilities::MakeHash(activeSegmentType);
+    } else {
+        m_ActiveSegmentType.Empty();
+        m_ActiveSegmentTypeHash = 0;
+    }
 }
 }
 namespace GameCore::Definition {
@@ -98,9 +102,13 @@ inline uint32 TurnPhase::GetTurnModeHash() const {
 }
 namespace GameCore::Definition {
 inline void TurnPhase::SetTurnMode(const char * turnMode) {
-    if (turnMode) m_TurnMode = turnMode;
-    else m_TurnMode.Empty();
-    m_TurnModeHash = turnMode ? GameCore::Utilities::MakeHash(turnMode) : 0;
+    if (turnMode) {
+        m_TurnMode = turnMode;
+        m_TurnModeHash = GameCore::Utilities::MakeHash(turnMode);
+    } else {
+        m_TurnMode.Empty();
+        m_TurnModeHash = 0;
+    }
 }
 }
 namespace GameCore::Definition {
@@ -110,9 +118,13 @@ inline uint32 TurnPhase::GetTurnPhaseTypeHash() const {
 }
 namespace GameCore::Definition {
 inline void TurnPhase::SetTurnPhaseType(const char * turnPhaseType) {
-    if (turnPhaseType) m_TurnPhaseType = turnPhaseType;
-    else m_TurnPhaseType.Empty();
-    m_TurnPhaseTypeHash = turnPhaseType ? GameCore::Utilities::MakeHash(turnPhaseType) : 0;
+    if (turnPhaseType) {
+        m_TurnPhaseType = turnPhaseType;
+        m_TurnPhaseTypeHash = GameCore::Utilities::MakeHash(turnPhaseType);
+    } else {
+        m_TurnPhaseType.Empty();
+        m_TurnPhaseTypeHash = 0;
+    }
 }
 }
 namespace GameCore::Definition {

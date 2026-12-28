@@ -159,9 +159,13 @@ void Improvement::SetDescription(const char * description) {
 
 // Linux XP2 RVA 0x21ff130
 void Improvement::SetImprovementOnRemove(const char * improvementOnRemove) {
-    if (improvementOnRemove) m_ImprovementOnRemove = improvementOnRemove;
-    else m_ImprovementOnRemove.Clear();
-    m_ImprovementOnRemoveHash = improvementOnRemove ? GameCore::Utilities::MakeHash(improvementOnRemove) : 0;
+    if (improvementOnRemove) {
+        m_ImprovementOnRemove = improvementOnRemove;
+        m_ImprovementOnRemoveHash = GameCore::Utilities::MakeHash(improvementOnRemove);
+    } else {
+        m_ImprovementOnRemove.Clear();
+        m_ImprovementOnRemoveHash = 0;
+    }
 }
 
 
@@ -199,9 +203,13 @@ void Improvement::SetTraitType(const char * traitType) {
 
 // Linux XP2 RVA 0x21ff3a0
 void Improvement::SetYieldFromAppeal(const char * yieldFromAppeal) {
-    if (yieldFromAppeal) m_YieldFromAppeal = yieldFromAppeal;
-    else m_YieldFromAppeal.Clear();
-    m_YieldFromAppealHash = yieldFromAppeal ? GameCore::Utilities::MakeHash(yieldFromAppeal) : 0;
+    if (yieldFromAppeal) {
+        m_YieldFromAppeal = yieldFromAppeal;
+        m_YieldFromAppealHash = GameCore::Utilities::MakeHash(yieldFromAppeal);
+    } else {
+        m_YieldFromAppeal.Clear();
+        m_YieldFromAppealHash = 0;
+    }
 }
 
 

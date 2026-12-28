@@ -27,16 +27,24 @@ inline void GreatWork_ImprovementType::SetGreatWorkType(const char * greatWorkTy
 }
 namespace GameCore::Definition {
 inline void GreatWork_ImprovementType::SetImprovementType(const char * improvementType) {
-    if (improvementType) m_ImprovementType = improvementType;
-    else m_ImprovementType.Clear();
-    m_ImprovementTypeHash = improvementType ? GameCore::Utilities::MakeHash(improvementType) : 0;
+    if (improvementType) {
+        m_ImprovementType = improvementType;
+        m_ImprovementTypeHash = GameCore::Utilities::MakeHash(improvementType);
+    } else {
+        m_ImprovementType.Clear();
+        m_ImprovementTypeHash = 0;
+    }
 }
 }
 namespace GameCore::Definition {
 inline void GreatWork_ImprovementType::SetResourceType(const char * resourceType) {
-    if (resourceType) m_ResourceType = resourceType;
-    else m_ResourceType.Clear();
-    m_ResourceTypeHash = resourceType ? GameCore::Utilities::MakeHash(resourceType) : 0;
+    if (resourceType) {
+        m_ResourceType = resourceType;
+        m_ResourceTypeHash = GameCore::Utilities::MakeHash(resourceType);
+    } else {
+        m_ResourceType.Clear();
+        m_ResourceTypeHash = 0;
+    }
 }
 }
 namespace GameCore::Definition {

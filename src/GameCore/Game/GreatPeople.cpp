@@ -188,7 +188,7 @@ void GreatPeople::GetActionEffectText(GreatPersonIndividualTypes eIndividual, St
             const auto* object = work->GetGreatWorkObjectReference();
             if (!object) continue;
 
-            if (sText.GetLength()) sText += "[NEWLINE]";
+            if (sText.GetLength() > 0) sText += "[NEWLINE]";
             auto text = Localization::Lookup("LOC_GREATPERSON_ACTION_EFFECT_GREAT_WORK_OBJECT");
             text << work->GetName();
             text << object->GetIconString();
@@ -198,12 +198,11 @@ void GreatPeople::GetActionEffectText(GreatPersonIndividualTypes eIndividual, St
     }
 
     auto& provider = effects->GetTextProvider();
-    auto& database = effects->GetDatabaseUtility();
     const char* query = GameEffects::DatabaseUtility::GetGreatPersonIndividualActionModifiersSql();
-    auto modifiers = database.GetModifierDefinitions(query, individual->GetGreatPersonIndividualType());
+    auto modifiers = effects->GetDatabaseUtility().GetModifierDefinitions(query, individual->GetGreatPersonIndividualType());
     for (const auto& modifier : modifiers) {
         String::Basic summary(provider.GetSummary(modifier->GetId()).toUTF8());
-        if (summary.GetLength()) {
+        if (summary.GetLength() > 0) {
             if (sText.GetLength()) sText += " ";
             sText += summary;
         }
@@ -231,8 +230,8 @@ void GreatPeople::GetPassiveEffectText(GreatPersonIndividualTypes eIndividual, S
     auto modifiers = effects->GetDatabaseUtility().GetModifierDefinitions(query, individual->GetGreatPersonIndividualType());
     for (const auto& modifier : modifiers) {
         String::Basic summary(provider.GetSummary(modifier->GetId()).toUTF8());
-        if (summary.GetLength()) {
-            if (sText.GetLength()) sText += " ";
+        if (summary.GetLength() > 0) {
+            if (sText.GetLength() > 0) sText += " ";
             sText += summary;
         }
     }
@@ -372,7 +371,7 @@ void GreatPeople::RecruitPerson(GameCore::PlayerTypes ePlayer,
     NewPersonInitializationParameters kParams;
     if (!GrantPerson(*pEntry, ePlayer, kParams)) return;
     GameCore::FixedPoint xPointsChange(-iRecruitCost);
-    if (0 < kPlayer.GetGreatPeoplePoints().GetPointsRefundPercent())
+    if (kPlayer.GetGreatPeoplePoints().GetPointsRefundPercent() > 0)
         xPointsChange += GameCore::FixedPoint(static_cast<float>(
             kPlayer.GetGreatPeoplePoints().GetPointsRefundPercent() * iRecruitCost) / 100.0f);
     kPlayer.EditGreatPeoplePoints().ChangePointsTotal(eClass, xPointsChange);
@@ -941,11 +940,9 @@ bool GreatPeople::CanPatronizePerson(GameCore::PlayerTypes ePlayer,
 
     if (eYield == GameCore::YIELD_GOLD) {
         const auto& kPlayer = GameCore::Context::Globals::GetPlayer(ePlayer);
-        if (kPlayer.GetTreasury().GetGoldBalance() <
+        return kPlayer.GetTreasury().GetGoldBalance() <
                 GameCore::FixedPoint(GetPatronizeCost(ePlayer, eIndividual, eYield)) ||
-            kPlayer.GetGreatPeoplePoints().IsNoPatronageWith(GameCore::YIELD_GOLD))
-            return false;
-        return true;
+            kPlayer.GetGreatPeoplePoints().IsNoPatronageWith(GameCore::YIELD_GOLD) ? false : true;
     }
     if (eYield == GameCore::YIELD_FAITH) {
         const auto& kPlayer = GameCore::Context::Globals::GetPlayer(ePlayer);
@@ -1278,14 +1275,13 @@ void GreatPeople::CheckGuarantees(GameCore::EraTypes eNewEra,
 void GreatPeople::RejectPerson(GameCore::PlayerTypes ePlayer,
                                GameCore::GreatPersonIndividualTypes eIndividual) {
     if (CanRejectPerson(ePlayer, eIndividual)) {
-        GameCore::Player::Instance & kPlayer = GameCore::Context::Globals::GetPlayer(ePlayer);
         const GameCore::GreatPersonClassTypes eClass = GetClassOfIndividual(eIndividual);
         TimelineEntry *const pEntry = EditAvailablePerson(eIndividual);
         if (!pEntry || !pEntry->IsValid()) return;
         const int iCost = GetRejectCost(ePlayer, eIndividual);
         pEntry->m_eClaimant = GameCore::PlayerTypes::NO_PLAYER;
         m_vRejectionList.edit().push_back(RejectionEntry(eIndividual, ePlayer));
-        kPlayer.EditGreatPeoplePoints().ChangePointsTotal(eClass, GameCore::FixedPoint(-iCost));
+        GameCore::Context::Globals::GetPlayer(ePlayer).EditGreatPeoplePoints().ChangePointsTotal(eClass, GameCore::FixedPoint(-iCost));
         pEntry->m_iCost = std::max(0, pEntry->m_iCost - iCost);
         GameCore::PlayerTypes eBestPlayer = GameCore::PlayerTypes::NO_PLAYER;
         GameCore::FixedPoint xBestPoints(-1);
@@ -1336,7 +1332,7 @@ void GreatPeople::PatronizePerson(GameCore::PlayerTypes ePlayer,
     NewPersonInitializationParameters kParams;
     kParams.bDepleteMovement = true;
     kParams.ePatronageYield = eYield;
-    if (0 != iRecruitCost)
+    if (iRecruitCost != 0)
         kParams.iPatronagePercent =
             (GameCore::FixedPoint(iRecruitCost - iBalance) /
              GameCore::FixedPoint(iRecruitCost) * GameCore::FixedPoint(100)).AsInt();

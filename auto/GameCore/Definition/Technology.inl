@@ -157,9 +157,13 @@ inline const char * Technology::GetTechnologyType() const {
 }
 namespace GameCore::Definition {
 inline void Technology::SetTechnologyType(const char * technologyType) {
-    if (technologyType) m_TechnologyType = technologyType;
-    else m_TechnologyType.Empty();
-    m_TechnologyTypeHash = technologyType ? GameCore::Utilities::MakeHash(technologyType) : 0;
+    if (technologyType) {
+        m_TechnologyType = technologyType;
+        m_TechnologyTypeHash = GameCore::Utilities::MakeHash(technologyType);
+    } else {
+        m_TechnologyType.Empty();
+        m_TechnologyTypeHash = 0;
+    }
 }
 }
 namespace GameCore::Definition {

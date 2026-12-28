@@ -22,9 +22,13 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2217ac0
 void SettlementPreference::SetPreferenceType(const char * preferenceType) {
-    if (preferenceType) m_PreferenceType = preferenceType;
-    else m_PreferenceType.Clear();
-    m_PreferenceTypeHash = preferenceType ? GameCore::Utilities::MakeHash(preferenceType) : 0;
+    if (preferenceType) {
+        m_PreferenceType = preferenceType;
+        m_PreferenceTypeHash = GameCore::Utilities::MakeHash(preferenceType);
+    } else {
+        m_PreferenceType.Clear();
+        m_PreferenceTypeHash = 0;
+    }
 }
 
 

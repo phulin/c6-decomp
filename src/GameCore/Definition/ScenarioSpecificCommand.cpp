@@ -15,9 +15,13 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2216fc0
 void ScenarioSpecificCommand::SetTargetHeuristic(const char * targetHeuristic) {
-    if (targetHeuristic) m_TargetHeuristic = targetHeuristic;
-    else m_TargetHeuristic.Clear();
-    m_TargetHeuristicHash = targetHeuristic ? GameCore::Utilities::MakeHash(targetHeuristic) : 0;
+    if (targetHeuristic) {
+        m_TargetHeuristic = targetHeuristic;
+        m_TargetHeuristicHash = GameCore::Utilities::MakeHash(targetHeuristic);
+    } else {
+        m_TargetHeuristic.Clear();
+        m_TargetHeuristicHash = 0;
+    }
 }
 
 

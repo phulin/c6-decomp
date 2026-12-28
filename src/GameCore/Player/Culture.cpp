@@ -692,8 +692,8 @@ bool Culture::CanChangeGovernmentAtAll() const {
     for (const auto* government : Definitions::GetGovernmentDefinitions()) {
         any += CanChangeGovernment(GovernmentTypes(government->GetCollectionIndex()));
     }
-    if (any == 0) return false;
-    return true;
+    if (any != 0) return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x2a74880
@@ -1389,10 +1389,12 @@ void Culture::SetProgressingCivic(GameCore::CivicTypes eCivic, InsertMode eWhere
             bFrontChanged = bQueueChanged = true;
         }
     } else if (eWhere == APPEND) {
-        if (bCanSetProgressing && !m_kCivicQueue.get().Contains(eCivic)) {
-            m_kCivicQueue.edit().PushBack(eCivic);
-            bQueueChanged = true;
-            bFrontChanged = m_kCivicQueue.get().GetSize() == 1;
+        if (bCanSetProgressing) {
+            if (!m_kCivicQueue.get().Contains(eCivic)) {
+                m_kCivicQueue.edit().PushBack(eCivic);
+                bQueueChanged = true;
+                bFrontChanged = m_kCivicQueue.get().GetSize() == 1;
+            }
         }
     } else if (eWhere == PREPEND && bCanSetProgressing) {
         if (!m_kCivicQueue.get().IsEmpty()) {
@@ -1885,10 +1887,8 @@ int Culture::GetCostToUnlockPolicies() const {
     const GameCore::Definition::GameSpeed*const definition = definitions.Find(
         static_cast<unsigned int>(gameSpeed));
     if (definition) {
-        const int iTechPercent = GetPlayer().GetTechs().GetPercentCompleteAllTechs();
-        const int iCivicPercent = GetPlayer().GetCulture().GetPercentCompleteAllCivics();
         int iPercentResearched;
-        if (iTechPercent > iCivicPercent)
+        if (GetPlayer().GetTechs().GetPercentCompleteAllTechs() > GetPlayer().GetCulture().GetPercentCompleteAllCivics())
             iPercentResearched = GetPlayer().GetTechs().GetPercentCompleteAllTechs();
         else
             iPercentResearched = GetPlayer().GetCulture().GetPercentCompleteAllCivics();
@@ -1930,10 +1930,10 @@ void Culture::SetAllCivicsByPreviousEra(GameCore::EraTypes eEraType) {
         static_cast<unsigned int>(eEraType));
     const auto& kEras = GameCore::Definitions::GetEraDefinitions();
     static_cast<void>(kEras);
-    if (eraRef->GetChronologyIndex() < 2) return;
+    if (eraRef->GetChronologyIndex() <= 1) return;
     const auto& gameCulture = GameCore::Game::Culture::Get();
-    auto civic = gameCulture.begin();
     const auto civicEnd = gameCulture.end();
+    auto civic = gameCulture.begin();
     if (civic == civicEnd) return;
     GameCore::CivicTypes lastCivicAdded = GameCore::CivicTypes(-1);
     for (; civic != civicEnd; ++civic) {
@@ -2102,8 +2102,8 @@ void Culture::GrantRandomBoostsByEra(int iNumFreeBoosts, GameCore::EraTypes eSta
 // Linux XP2 RVA 0x2a779e0
 void Culture::GrantRandomBoostGoodyHut(int iNumFreeBoosts, GameCore::BoostSource eSource) {
     GameCore::Utilities::WeightedVector<GameCore::CivicTypes, 1> civics;
-    const auto& eraDefinitions = GameCore::Definitions::GetEraDefinitions();
     const auto& gameCivics = GameCore::Game::Culture::Get();
+    const auto& eraDefinitions = GameCore::Definitions::GetEraDefinitions();
     const GameCore::Definition::Era* earliestEra = nullptr;
     for (GameCore::CivicTypes eCivic : gameCivics) {
         const auto* const civic = GameCore::Definitions::GetCivicDefinitions().Find(
@@ -2117,7 +2117,7 @@ void Culture::GrantRandomBoostGoodyHut(int iNumFreeBoosts, GameCore::BoostSource
 
     if (earliestEra) {
         for (auto* const& era : eraDefinitions) {
-            if (era->GetChronologyIndex() != earliestEra->GetChronologyIndex()) continue;
+            if (earliestEra->GetChronologyIndex() != era->GetChronologyIndex()) continue;
             for (const auto* const& civic : era->GetCivicCollectionReference()) {
                 if (!civic || !GameCore::Boost::Manager::HasBoost(civic)) continue;
                 auto eCivic = static_cast<GameCore::CivicTypes>(
@@ -2466,7 +2466,7 @@ GameCore::Player::GovernmentSlot Culture::GetAppropriatePreviousGovernmentPolicy
 
 // Linux XP2 RVA 0x2a745e0
 void Culture::StorePreviousGovernmentPolicies() {
-    if (m_aActivePolicies.edit().size() != 0) {
+    if (m_aActivePolicies.edit().size() > 0) {
         m_aPreviousGovernmentPolicies.edit().clear();
     }
     const auto& activePolicies = m_aActivePolicies.get();
@@ -2839,7 +2839,7 @@ int Culture::GetTurnsUntilVictory() const {
         const auto eOtherPlayer = (*player)->GetID();
         if (eTeam != (*player)->GetTeam()) {
             const int iTurnsUntilDominant = GetTurnsUntilDominant(eOtherPlayer);
-            iTurns = iTurnsUntilDominant < iTurns ? iTurns : iTurnsUntilDominant;
+            iTurns = std::max(iTurns, iTurnsUntilDominant);
             if (iTurnsUntilDominant == -1) return -1;
         }
     }
@@ -2877,8 +2877,7 @@ void Culture::OnPlayerBuildingDestroyed(GameCore::City::Instance * pCity,
     }
     const char* tierRequirement = pBuilding->GetGovernmentTierRequirement();
     if (!tierRequirement) return;
-    const auto& governmentTiers = GameCore::Definitions::GetGovernmentTierDefinitions();
-    const auto* governmentTier = governmentTiers.Find(GameCore::Utilities::MakeHash(
+    const auto* governmentTier = GameCore::Definitions::GetGovernmentTierDefinitions().Find(GameCore::Utilities::MakeHash(
         pBuilding->GetGovernmentTierRequirement()));
     const auto& governments = governmentTier->GetGovernmentsOfTier();
     auto government = governments.begin();
@@ -2915,8 +2914,8 @@ void Culture::OnPlayerCivicCulturevated(GameCore::Player::Instance * pPlayer,
     const int iAliveMajors = GameCore::Player::Manager::GetInstance().GetAliveMajorsCount();
     int iRequiredMajors = (iAliveMajors * 50 + 50) / 100;
     if (iRequiredMajors < 1) iRequiredMajors = 1;
-    const auto& aliveMajors = GameCore::Player::Manager::GetInstance().GetAliveMajors();
     int iKnownMajors = 0;
+    const auto& aliveMajors = GameCore::Player::Manager::GetInstance().GetAliveMajors();
     auto major = aliveMajors.begin();
     const auto majorEnd = aliveMajors.end();
     for (; major != majorEnd; ++major) {
@@ -2943,50 +2942,51 @@ void Culture::CheckForDominance() {
         const int iStaycationers = majorCiv->GetCulture().GetStaycationers();
         if (iTourists > iStaycationers) {
             SetTurnsUntilDominant(eOtherPlayer, 0);
-            if (IsDominantOver(eOtherPlayer)) continue;
-            SetDominantOver(eOtherPlayer, true);
+            if (!IsDominantOver(eOtherPlayer)) {
+                SetDominantOver(eOtherPlayer, true);
 
-            Localization::String szMessage;
-            Localization::String szSummary;
-            {
-                const auto lookup = Localization::Lookup(
-                    "LOC_NOTIFICATION_MY_DOMINANT_CULTURE_MESSAGE");
-                szMessage = lookup;
-            }
-            {
-                const auto lookup = Localization::Lookup(
-                    "LOC_NOTIFICATION_MY_DOMINANT_CULTURE_SUMMARY");
-                szSummary = lookup;
-            }
-            szSummary << GameCore::Context::Globals::GetConfiguration()->
-                GetPlayerConfiguration(static_cast<unsigned int>(eOtherPlayer)).
-                GetCivilizationShortDescription();
-            GameCore::Reporting::Notification::Send(
-                ePlayer, 0xf813f600u,
-                GameCore::PlotCoord(), szMessage, szSummary);
+                Localization::String szMessage;
+                Localization::String szSummary;
+                {
+                    const auto lookup = Localization::Lookup(
+                        "LOC_NOTIFICATION_MY_DOMINANT_CULTURE_MESSAGE");
+                    szMessage = lookup;
+                }
+                {
+                    const auto lookup = Localization::Lookup(
+                        "LOC_NOTIFICATION_MY_DOMINANT_CULTURE_SUMMARY");
+                    szSummary = lookup;
+                }
+                szSummary << GameCore::Context::Globals::GetConfiguration()->
+                    GetPlayerConfiguration(static_cast<unsigned int>(eOtherPlayer)).
+                    GetCivilizationShortDescription();
+                GameCore::Reporting::Notification::Send(
+                    ePlayer, 0xf813f600u,
+                    GameCore::PlotCoord(), szMessage, szSummary);
 
-            {
-                const auto lookup = Localization::Lookup(
-                    "LOC_NOTIFICATION_OTHER_DOMINANT_CULTURE_MESSAGE");
-                szMessage = lookup;
+                {
+                    const auto lookup = Localization::Lookup(
+                        "LOC_NOTIFICATION_OTHER_DOMINANT_CULTURE_MESSAGE");
+                    szMessage = lookup;
+                }
+                {
+                    const auto lookup = Localization::Lookup(
+                        "LOC_NOTIFICATION_OTHER_DOMINANT_CULTURE_SUMMARY");
+                    szSummary = lookup;
+                }
+                szSummary << GameCore::Context::Globals::GetConfiguration()->
+                    GetPlayerConfiguration(static_cast<unsigned int>(ePlayer)).
+                    GetCivilizationShortDescription();
+                GameCore::Reporting::Notification::Send(
+                    eOtherPlayer, 0x14b5c70du,
+                    GameCore::PlotCoord(), szMessage, szSummary);
             }
-            {
-                const auto lookup = Localization::Lookup(
-                    "LOC_NOTIFICATION_OTHER_DOMINANT_CULTURE_SUMMARY");
-                szSummary = lookup;
-            }
-            szSummary << GameCore::Context::Globals::GetConfiguration()->
-                GetPlayerConfiguration(static_cast<unsigned int>(ePlayer)).
-                GetCivilizationShortDescription();
-            GameCore::Reporting::Notification::Send(
-                eOtherPlayer, 0x14b5c70du,
-                GameCore::PlotCoord(), szMessage, szSummary);
-        } else if (iTourists < iStaycationers) {
-            SetDominantOver(eOtherPlayer, false);
-            const int iTurnsUntilDominant = ComputeTurnsUntilDominant(eOtherPlayer);
-            SetTurnsUntilDominant(eOtherPlayer,
-                iTurnsUntilDominant < -1 ? -1 : iTurnsUntilDominant);
-        }
+        } else if (iTourists >= iStaycationers) continue;
+        SetDominantOver(eOtherPlayer, false);
+        const int iTurnsUntilDominant = ComputeTurnsUntilDominant(eOtherPlayer);
+        SetTurnsUntilDominant(eOtherPlayer,
+            iTurnsUntilDominant < -1 ? -1 : iTurnsUntilDominant);
+    
     }
 
     auto* pGame = GameCore::Context::Globals::GetGame();
@@ -3096,8 +3096,8 @@ int Culture::GetTheoreticalTouristsFrom(const GameCore::Player::Instance * pkPla
         GameCore::Player::Manager::GetInstance().GetWasEverAliveMajorsCount();
     if (iWasEverAliveMajors <= 0) return 0;
     const auto& aliveMajors = GameCore::Player::Manager::GetInstance().GetAliveMajors();
-    auto major = aliveMajors.begin();
     const auto majorEnd = aliveMajors.end();
+    auto major = aliveMajors.begin();
     for (; majorEnd != major; ++major) {
         const int iTourismToMoveCitizen =
             GameCore::Context::Globals::GetParameters()->TOURISM_TOURISM_TO_MOVE_CITIZEN();
@@ -3132,7 +3132,7 @@ int Culture::ComputeTouristsFrom(const GameCore::Player::Instance * pkPlayer) co
         / GameCore::Context::Globals::GetParameters()->TOURISM_TOURISM_TO_MOVE_CITIZEN()
         / iWasEverAliveMajorsAgain;
     if (iCitizens < iTheoreticalTourists) {
-        return iTourists * iCitizens / std::max(1, iTheoreticalTourists);
+        return iTourists * iCitizens / std::max(iTheoreticalTourists, 1);
     }
     return iTourists;
 }
@@ -3274,11 +3274,11 @@ bool Culture::SetCulturalProgress(GameCore::CivicTypes eCivic, GameCore::FixedPo
         m_xLifetimeCulture += xDelta;
         const int iTourismGlobal =
             GameCore::Context::Globals::GetParameters()->TOURISM_CULTURE_PER_CITIZEN();
-        if (iTourismGlobal > 0) {
+        if (iTourismGlobal <= 0) {
+            m_iStaycationers = 0;
+        } else {
             int iExpectedStaycationers = m_xLifetimeCulture.get().AsInt() / iTourismGlobal;
             m_iStaycationers = iExpectedStaycationers - GetTotalTouristsFromMyCiv();
-        } else {
-            m_iStaycationers = 0;
         }
     }
 
@@ -3340,8 +3340,8 @@ void Culture::RecordTourism() {
 void Culture::ApplyTourism() {
     GetPlayer().GetReligion().GetReligionTypeCreated();
     const auto& aliveMajors = GameCore::Player::Manager::GetInstance().GetAliveMajors();
-    auto major = aliveMajors.begin();
     const auto majorEnd = aliveMajors.end();
+    auto major = aliveMajors.begin();
     for (; majorEnd != major; ++major) {
         if (!GetPlayer().GetDiplomacy().HasMet((*major)->GetID())) continue;
         m_axCachedAllianceTourismBonus.edit() = GetPlayer().GetDiplomacy().GetTourismFromAlliances();

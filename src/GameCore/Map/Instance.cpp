@@ -209,8 +209,8 @@ void Instance::Reset(const InitializationParameters & kParams) {
     m_iNaturalWonderCount = 0;
     m_kConstants.m_iTopLatitude = kParams.m_iTopLatitude;
     m_kConstants.m_iBottomLatitude = kParams.m_iBottomLatitude;
-    m_kConstants.m_iTopLatitude = std::max(-90, std::min(90, m_kConstants.m_iTopLatitude));
-    m_kConstants.m_iBottomLatitude = std::max(-90, std::min(90, m_kConstants.m_iBottomLatitude));
+    m_kConstants.m_iTopLatitude = std::max(-90, (90 > m_kConstants.m_iTopLatitude ? m_kConstants.m_iTopLatitude : 90));
+    m_kConstants.m_iBottomLatitude = std::max(-90, (90 > m_kConstants.m_iBottomLatitude ? m_kConstants.m_iBottomLatitude : 90));
     m_kConstants.m_eMapSizeType = kParams.m_eMapSize;
     m_kConstants.m_bWrapX = kParams.m_bWrapX;
     m_kConstants.m_bWrapY = kParams.m_bWrapY;
@@ -273,7 +273,7 @@ int Instance::GetFeatureCount(GameCore::FeatureTypes eFeature) const {
     int count = 0;
     if (featureType != GameCore::FeatureTypes(-1)) {
         const int plotCount = GetPlotCount();
-        if (!plotCount) return count;
+        if (plotCount <= 0) return count;
         for (int plotIndex = 0; plotIndex != plotCount; ++plotIndex) {
             const Feature::Instance feature = GetPlotUnchecked(plotIndex)->GetFeature();
             if (feature.GetType() != featureType) continue;
@@ -591,8 +591,8 @@ GameCore::Map::Plot::Instance * Instance::EditPlot(int iX, int iY) {
     if (iX == PlotCoord::INVALID_COORD || iY == PlotCoord::INVALID_COORD) return nullptr;
     const int x = CoordRange(iX, GetGridWidth(), IsWrapX());
     const int y = CoordRange(iY, GetGridHeight(), IsWrapY());
-    if (!IsPlot(x, y)) return nullptr;
-    return &m_aPlots.edit()[GetPlotIndex(x, y)];
+    if (IsPlot(x, y)) return &m_aPlots.edit()[GetPlotIndex(x, y)];
+    return nullptr;
 }
 
 // Linux XP2 RVA 0x2a48a30
@@ -677,8 +677,8 @@ void Instance::ChangeNaturalWonderCount(int iChange) {
 // Linux XP2 RVA 0x2a48ae0
 GameCore::Map::Plot::Instance * Instance::EditPlot(const GameCore::PlotCoord & kLocation) {
     if (kLocation.x == PlotCoord::INVALID_COORD || kLocation.y == PlotCoord::INVALID_COORD) return nullptr;
-    const int y = CoordRange(kLocation.y, GetGridHeight(), IsWrapY());
     const int x = CoordRange(kLocation.x, GetGridWidth(), IsWrapX());
+    const int y = CoordRange(kLocation.y, GetGridHeight(), IsWrapY());
     if (!IsPlot(x, y)) return nullptr;
     return &m_aPlots.edit()[GetPlotIndex(x, y)];
 }

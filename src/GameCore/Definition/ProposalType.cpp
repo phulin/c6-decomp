@@ -28,9 +28,13 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x22076a0
 void ProposalType::SetProposalType(const char * proposalType) {
-    if (proposalType) m_ProposalType = proposalType;
-    else m_ProposalType.Clear();
-    m_ProposalTypeHash = proposalType ? GameCore::Utilities::MakeHash(proposalType) : 0;
+    if (proposalType) {
+        m_ProposalType = proposalType;
+        m_ProposalTypeHash = GameCore::Utilities::MakeHash(proposalType);
+    } else {
+        m_ProposalType.Clear();
+        m_ProposalTypeHash = 0;
+    }
 }
 
 

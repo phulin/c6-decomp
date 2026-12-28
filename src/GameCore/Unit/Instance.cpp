@@ -1087,7 +1087,7 @@ bool Instance::ChangeAbilityCount(UnitAbilityTypes eAbility, int iDelta) {
     int iCount = m_aiAbilitiesPossessed.get()[iIndex];
     bool bGainingAbility = false;
     bool bLosingAbility = false;
-    if (iDelta > 0 && iCount == 0) {
+    if (iDelta != 0 && iCount == 0) {
         bGainingAbility = true;
         if (!CanHaveAbility(ability)) return false;
     } else {

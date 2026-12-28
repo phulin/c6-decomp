@@ -26,16 +26,24 @@ void Resolution::SetAILuaTargetChooser(const char * aILuaTargetChooser) {
 
 // Linux XP2 RVA 0x22149e0
 void Resolution::SetAITargetChooser(const char * aITargetChooser) {
-    if (aITargetChooser) m_AITargetChooser = ::String::Basic(aITargetChooser);
-    else m_AITargetChooser.Clear();
-    m_AITargetChooserHash = aITargetChooser ? GameCore::Utilities::MakeHash(aITargetChooser) : 0;
+    if (aITargetChooser) {
+        m_AITargetChooser = ::String::Basic(aITargetChooser);
+        m_AITargetChooserHash = GameCore::Utilities::MakeHash(aITargetChooser);
+    } else {
+        m_AITargetChooser.Clear();
+        m_AITargetChooserHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x2214a60
 void Resolution::SetEarliestEra(const char * earliestEra) {
-    if (earliestEra) m_EarliestEra = ::String::Basic(earliestEra);
-    else m_EarliestEra.Clear();
-    m_EarliestEraHash = earliestEra ? GameCore::Utilities::MakeHash(earliestEra) : 0;
+    if (earliestEra) {
+        m_EarliestEra = ::String::Basic(earliestEra);
+        m_EarliestEraHash = GameCore::Utilities::MakeHash(earliestEra);
+    } else {
+        m_EarliestEra.Clear();
+        m_EarliestEraHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x280cd60
@@ -64,9 +72,13 @@ void Resolution::SetEffect2Description(const char * effect2Description) {
 
 // Linux XP2 RVA 0x2214bb0
 void Resolution::SetLatestEra(const char * latestEra) {
-    if (latestEra) m_LatestEra = ::String::Basic(latestEra);
-    else m_LatestEra.Clear();
-    m_LatestEraHash = latestEra ? GameCore::Utilities::MakeHash(latestEra) : 0;
+    if (latestEra) {
+        m_LatestEra = ::String::Basic(latestEra);
+        m_LatestEraHash = GameCore::Utilities::MakeHash(latestEra);
+    } else {
+        m_LatestEra.Clear();
+        m_LatestEraHash = 0;
+    }
 }
 
 

@@ -74,9 +74,13 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2208540
 void RandomEvent::SetEffectOperatorType(const char * effectOperatorType) {
-    if (effectOperatorType) m_EffectOperatorType = effectOperatorType;
-    else m_EffectOperatorType.Clear();
-    m_EffectOperatorTypeHash = effectOperatorType ? GameCore::Utilities::MakeHash(effectOperatorType) : 0;
+    if (effectOperatorType) {
+        m_EffectOperatorType = effectOperatorType;
+        m_EffectOperatorTypeHash = GameCore::Utilities::MakeHash(effectOperatorType);
+    } else {
+        m_EffectOperatorType.Clear();
+        m_EffectOperatorTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x22085c0

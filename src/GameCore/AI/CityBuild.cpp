@@ -204,7 +204,7 @@ void CityBuild::Write(Serialization::OStream& stream) const {
 
     const size_t evaluationCount = m_buildingEvaluations.get().size();
     const int buildingCount = static_cast<int>(Definitions::GetBuildingDefinitions().GetCount());
-    const int numPlots = static_cast<int>(evaluationCount / (buildingCount > 0 ? buildingCount : 1));
+    const int numPlots = static_cast<int>(evaluationCount / (buildingCount >= 1 ? buildingCount : 1));
     stream << numPlots;
     for (int i = 0; i < numPlots; ++i) {
         Serialization::WriteIndexHashArray(stream,
@@ -293,7 +293,7 @@ void CityBuild::Initialize(GameCore::City::Instance* pCity, bool bIsPreUnseriali
 
 // Linux XP2 RVA 0x1fe0940
 GameCore::FixedPoint CityBuild::BestExpectedYieldFor(GameCore::BuildingTypes building) const {
-    if (!m_plotEvaluations.size()) return ValueManager::INVALID_PV;
+    if (m_plotEvaluations.size() <= 0) return ValueManager::INVALID_PV;
     const GameCore::AI::CityPlotInfo& evaluation = m_plotEvaluations[0].GetEvaluation();
     return evaluation.BuildingAdjacencyBonuses[static_cast<int>(building)];
 }
@@ -1262,7 +1262,6 @@ GameCore::AI::Control::ControlPriority CityBuild::CalculateIsUnderThreat() {
                 ? GameCore::FixedPoint(5)
                 : std::max(GameCore::FixedPoint(20),
                     m_pCity->GetDistrict().GetBaseDefenseStrengthModifiers(nullptr, false));
-            int rangeNeeded = Player::Manager::GetInstance().GetPlayer(player).IsMajor() ? 5 : 3;
             const int CLOSE_RANGE = 5;
             if (!((opponent.IsMajor() || opponent.IsBarbarian() || atWar) &&
                   ((district.GetDamage(
@@ -1271,7 +1270,7 @@ GameCore::AI::Control::ControlPriority CityBuild::CalculateIsUnderThreat() {
                 continue;
             }
 
-            if (knowledge.GetArmyAt(player, m_pCity->GetLocation(), rangeNeeded, armyInfo,
+            if (knowledge.GetArmyAt(player, m_pCity->GetLocation(), (Player::Manager::GetInstance().GetPlayer(player).IsMajor() ? 5 : 3), armyInfo,
                                     0, 2, false) > 0) {
                 GameCore::FixedPoint armyStrength(0);
                 int numUnitsClose = 0;
@@ -1361,7 +1360,7 @@ void CityBuild::InitializePostLoad() {
 
 // Linux XP2 RVA 0x1fded00
 GameCore::FixedPoint CityBuild::CachedPresentValueOf(GameCore::UnitTypes unit) const {
-    if (!m_plotEvaluations.size()) return ValueManager::INVALID_PV;
+    if (m_plotEvaluations.size() <= 0) return ValueManager::INVALID_PV;
     GameCore::FixedPoint value(0);
     if (unit != GameCore::UnitTypes(-1))
         value = m_cachedUnitEvaluations.get().at(static_cast<std::size_t>(static_cast<int>(unit)));
@@ -1372,17 +1371,16 @@ GameCore::FixedPoint CityBuild::CachedPresentValueOf(GameCore::UnitTypes unit) c
 bool CityBuild::DefensiveBuildsOnly() const {
     const GameCore::Player::Instance& owner =
         GameCore::Player::Manager::GetInstance().GetPlayer(m_pCity->GetOwner());
-    if (owner.GetMilitaryAI().IsOnWarFooting()) return true;
-    return IsUnderThreat() &&
+    return !owner.GetMilitaryAI().IsOnWarFooting() ? IsUnderThreat() &&
         (m_pCity->GetDistrict().GetDamage(GameCore::DefenseTypes::DISTRICT_DEFENSE_GARRISON) > 0 ||
-         m_underAttack.get());
+         m_underAttack.get()) : true;
 }
 
 // Linux XP2 RVA 0x1fdb2e0
 GameCore::FixedPoint CityBuild::PresentValueOf(GameCore::UnitTypes unit) const {
     if (!m_plotEvaluations.size()) return ValueManager::INVALID_PV;
     GameCore::FixedPoint value(0);
-    if (GameCore::UnitTypes(-1) != unit)
+    if (unit != GameCore::UnitTypes(-1))
         value = m_plotEvaluations[0].GetEvaluation().UnitPresentValue[static_cast<int>(unit)];
     return value;
 }
@@ -1486,7 +1484,7 @@ bool CityBuild::BuildProject(GameCore::ProjectTypes project, GameCore::FixedPoin
 
 // Linux XP2 RVA 0x1fda0f0
 GameCore::ProjectTypes CityBuild::GetBestProject(GameCore::FixedPoint& presentValue) const {
-    if (!m_plotEvaluations.size()) return GameCore::ProjectTypes(-1);
+    if (m_plotEvaluations.size() <= 0) return GameCore::ProjectTypes(-1);
     const GameCore::AI::CityPlotInfo& evaluation = m_plotEvaluations[0].GetEvaluation();
     if (!evaluation.ProjectPresentValue) return GameCore::ProjectTypes(-1);
     const uint numProjects = Definitions::GetProjectDefinitions().GetCount();
@@ -1583,10 +1581,9 @@ GameCore::FixedPoint CityBuild::PresentValueOf(
     GameCore::FixedPoint best = ValueManager::INVALID_PV;
     if (improvement == GameCore::ImprovementTypes(-1)) return best;
     if (plot) {
-        GameCore::PlotCoord location = plot->GetLocation();
         for (const GameCore::AI::CityPlotEvaluation& evaluation : m_plotEvaluations) {
             const GameCore::AI::CityPlotInfo& info = evaluation.GetEvaluation();
-            if (info.Location == location)
+            if (info.Location == plot->GetLocation())
                 return info.ImprovementPresentValue[static_cast<int>(improvement)];
         }
         return best;
@@ -1690,11 +1687,10 @@ const GameCore::Map::Plot::Instance* CityBuild::GetBestLocationFor(
         if (resource != GameCore::ResourceTypes(-1) && info.Resource != resource) continue;
         if (bestLocation.IsValid() && !(info.ImprovementPresentValue[index] > bestValue)) continue;
         if (checkResource) {
-            const auto& builder = Context::Globals::GetMap()->GetImprovementBuilder();
             const GameCore::Map::Plot::Instance* const plot =
                 Context::Globals::GetMap()->GetPlot(info.Location);
             if (info.Resource == GameCore::ResourceTypes(-1) ||
-                !builder.CanHaveImprovement(plot, improvement, m_pCity->GetOwner(), false))
+                !Context::Globals::GetMap()->GetImprovementBuilder().CanHaveImprovement(plot, improvement, m_pCity->GetOwner(), false))
                 continue;
         }
         bestLocation = info.Location;
@@ -1761,9 +1757,8 @@ void CityBuild::CheckForThreat() {
         m_eventHandles.get().at(5).IsEmpty())
         return;
     GameCore::Player::Instance& player = Context::Globals::GetPlayer(m_pCity->GetOwner());
-    GameCore::AI::Military& military = player.GetMilitaryAI();
     GameCore::AI::Operation::Operation* operation =
-        military.StartMilitaryOperation(GameCore::Utilities::MakeHash(m_eventHandles.get().at(5).c_str()), m_pCity->GetLocation(), true);
+        player.GetMilitaryAI().StartMilitaryOperation(GameCore::Utilities::MakeHash(m_eventHandles.get().at(5).c_str()), m_pCity->GetLocation(), true);
     if (!operation) return;
     operation->SetTargetAndRallyPoints(m_pCity->GetLocation(), m_pCity->GetLocation());
     m_eventTrees.edit()[5] = operation->GetTreeManagerId();
@@ -1970,8 +1965,8 @@ void CityBuild::CheckForUnitOrBuilding() {
     GameCore::Player::Instance& player = Context::Globals::GetPlayer(m_pCity->GetOwner());
     GameCore::FixedPoint bestBuildingValue(0);
     GameCore::FixedPoint bestUnitValue(0);
-    GameCore::BuildingTypes bestBuilding = GetBestBuilding(bestBuildingValue, false, false);
     GameCore::UnitTypes bestUnit = GetBestUnit(bestUnitValue, false, true);
+    GameCore::BuildingTypes bestBuilding = GetBestBuilding(bestBuildingValue, false, false);
 
     GameCore::TechTypes technology = static_cast<GameCore::TechTypes>(-1);
     GameCore::CivicTypes civic = static_cast<GameCore::CivicTypes>(-1);
@@ -2013,74 +2008,74 @@ void CityBuild::CheckForUnitOrBuilding() {
 
 // Linux XP2 RVA 0x1fdcbe0
 void CityBuild::CheckForWonder() {
-    if (m_eventTrees.get().at(4) != GameCore::INVALID_ID || m_eventHandles.get().at(4).IsEmpty()) return;
+    if (m_eventTrees.get().at(4) == GameCore::INVALID_ID && !m_eventHandles.get().at(4).IsEmpty()) {
+        GameCore::Player::Instance& player = Context::Globals::GetPlayer(m_pCity->GetOwner());
+        GameCore::BuildingTypes bestWonder = static_cast<GameCore::BuildingTypes>(-1);
+        GameCore::PlotCoord wonderLocation;
+        GameCore::FixedPoint curBestWonderValue(0);
+        const auto& buildings = Definitions::GetBuildingDefinitions();
+        for (uint bldg = 0; bldg < m_numBuildings.get(); ++bldg) {
+            const GameCore::BuildingTypes building = GameCore::BuildingTypes(static_cast<int>(bldg));
+            const GameCore::Definition::Building* definition = buildings.At(bldg);
+            if (!definition->IsIsWonder()) continue;
 
-    GameCore::Player::Instance& player = Context::Globals::GetPlayer(m_pCity->GetOwner());
-    GameCore::BuildingTypes bestWonder = static_cast<GameCore::BuildingTypes>(-1);
-    GameCore::PlotCoord wonderLocation;
-    GameCore::FixedPoint curBestWonderValue(0);
-    const auto& buildings = Definitions::GetBuildingDefinitions();
-    for (uint bldg = 0; bldg < m_numBuildings.get(); ++bldg) {
-        const GameCore::BuildingTypes building = GameCore::BuildingTypes(static_cast<int>(bldg));
-        const GameCore::Definition::Building* definition = buildings.At(bldg);
-        if (!definition->IsIsWonder()) continue;
-
-        GameCore::FixedPoint bestValue = ValueManager::INVALID_PV;
-        GameCore::PlotCoord bestLocation;
-        const GameCore::FixedPoint* valueIt = m_buildingEvaluations.get().begin() + bldg;
-        if (valueIt < m_buildingEvaluations.get().end()) {
-            int evalIndex = 0;
-            do {
-                if (*valueIt > bestValue) {
-                    const GameCore::AI::CityPlotInfo& plotEval = m_plotEvaluations[evalIndex].GetEvaluation();
-                    if (plotEval.Owned && plotEval.CanPlaceBuilding &&
-                        !IsValidReservation(*plotEval.Reservation)) {
-                        bestValue = *valueIt;
-                        bestLocation = plotEval.Location;
+            GameCore::FixedPoint bestValue = ValueManager::INVALID_PV;
+            GameCore::PlotCoord bestLocation;
+            const GameCore::FixedPoint* valueIt = m_buildingEvaluations.get().begin() + bldg;
+            if (valueIt < m_buildingEvaluations.get().end()) {
+                int evalIndex = 0;
+                do {
+                    if (*valueIt > bestValue) {
+                        const GameCore::AI::CityPlotInfo& plotEval = m_plotEvaluations[evalIndex].GetEvaluation();
+                        if (plotEval.Owned && plotEval.CanPlaceBuilding &&
+                            !IsValidReservation(*plotEval.Reservation)) {
+                            bestValue = *valueIt;
+                            bestLocation = plotEval.Location;
+                        }
                     }
-                }
-                ++evalIndex;
-                valueIt += m_numBuildings.get();
-            } while (valueIt < m_buildingEvaluations.get().end());
-        }
+                    ++evalIndex;
+                    valueIt += m_numBuildings.get();
+                } while (valueIt < m_buildingEvaluations.get().end());
+            }
 
-        if (bestValue >= curBestWonderValue) {
-            if (m_cityPlanner->GetWonderPreference(building) == GameCore::AI::BuildingPreference(1)) {
-                bestWonder = building;
-                wonderLocation = bestLocation;
-                curBestWonderValue = bestValue;
-            } else if (m_cityPlanner->GetWonderPreference(building) != GameCore::AI::BuildingPreference(-1)) {
-                if (bestValue > curBestWonderValue &&
-                    !player.GetTargets().GetKnowledgeBase().IsAnyoneBuilding(building, true)) {
+            if (bestValue >= curBestWonderValue) {
+                if (m_cityPlanner->GetWonderPreference(building) == GameCore::AI::BuildingPreference(1)) {
                     bestWonder = building;
                     wonderLocation = bestLocation;
                     curBestWonderValue = bestValue;
+                } else if (m_cityPlanner->GetWonderPreference(building) != GameCore::AI::BuildingPreference(-1)) {
+                    if (bestValue > curBestWonderValue &&
+                        !player.GetTargets().GetKnowledgeBase().IsAnyoneBuilding(building, true)) {
+                        bestWonder = building;
+                        wonderLocation = bestLocation;
+                        curBestWonderValue = bestValue;
+                    }
                 }
             }
         }
+        if (bestWonder == GameCore::BuildingTypes(-1)) return;
+
+        GameCore::AI::GameModifierAnalysis trigger;
+        trigger.Building = bestWonder;
+        trigger.Plot = Context::Globals::GetMap()->GetPlot(wonderLocation);
+        trigger.City = m_pCity;
+        trigger.Count = curBestWonderValue.AsInt();
+        const auto& prereqTech = buildings.At(static_cast<unsigned>(bestWonder))->GetPrereqTechReference();
+        if (prereqTech && !player.GetTechs().HasTech(GameCore::TechTypes(prereqTech->GetCollectionIndex())))
+            trigger.Technology = GameCore::TechTypes(prereqTech->GetCollectionIndex());
+        const auto& prereqCivic = buildings.At(static_cast<unsigned>(bestWonder))->GetPrereqCivicReference();
+        if (prereqCivic && !player.GetCulture().HasCivic(GameCore::CivicTypes(prereqCivic->GetCollectionIndex())))
+            trigger.Civic = GameCore::CivicTypes(prereqCivic->GetCollectionIndex());
+
+        String::BasicT<::Platform::StaticHeapAllocator<5, 0>, String::ASCII> cityName;
+        cityName.Format("City %s", m_pCity->GetName());
+        GameCore::AI::BehaviorTree::BehaviorTree* tree = player.GetBehaviorTreeManager().CreateOneUseBehaviorTree(
+            m_eventHandles.get().at(4).c_str(), cityName.c_str());
+        if (!tree) return;
+        tree->AddToAiControl(player, m_priority.get());
+        m_eventTrees.edit()[4] = tree->GetTreeId();
+        tree->AssignTrigger(trigger);
     }
-    if (bestWonder == GameCore::BuildingTypes(-1)) return;
-
-    GameCore::AI::GameModifierAnalysis trigger;
-    trigger.Building = bestWonder;
-    trigger.Plot = Context::Globals::GetMap()->GetPlot(wonderLocation);
-    trigger.City = m_pCity;
-    trigger.Count = curBestWonderValue.AsInt();
-    const auto& prereqTech = buildings.At(static_cast<unsigned>(bestWonder))->GetPrereqTechReference();
-    if (prereqTech && !player.GetTechs().HasTech(GameCore::TechTypes(prereqTech->GetCollectionIndex())))
-        trigger.Technology = GameCore::TechTypes(prereqTech->GetCollectionIndex());
-    const auto& prereqCivic = buildings.At(static_cast<unsigned>(bestWonder))->GetPrereqCivicReference();
-    if (prereqCivic && !player.GetCulture().HasCivic(GameCore::CivicTypes(prereqCivic->GetCollectionIndex())))
-        trigger.Civic = GameCore::CivicTypes(prereqCivic->GetCollectionIndex());
-
-    String::BasicT<::Platform::StaticHeapAllocator<5, 0>, String::ASCII> cityName;
-    cityName.Format("City %s", m_pCity->GetName());
-    GameCore::AI::BehaviorTree::BehaviorTree* tree = player.GetBehaviorTreeManager().CreateOneUseBehaviorTree(
-        m_eventHandles.get().at(4).c_str(), cityName.c_str());
-    if (!tree) return;
-    tree->AddToAiControl(player, m_priority.get());
-    m_eventTrees.edit()[4] = tree->GetTreeId();
-    tree->AssignTrigger(trigger);
 }
 
 // Linux XP2 RVA 0x1fdf910
@@ -2137,34 +2132,34 @@ void CityBuild::GetBestImprovements(int numBestImprovements, GameCore::FixedPoin
                 }
             }
             if (bestImprovement == GameCore::ImprovementTypes(-1)) continue;
-            if (bestCurrentScore > currentMinScore ||
-                (scores.size() < static_cast<unsigned>(currentMaxIndex) && bestCurrentScore > minScore)) {
-                if (scores.size() < static_cast<unsigned>(currentMaxIndex)) {
-                    currentMinScore = scores.size() ? std::min(bestCurrentScore, currentMinScore)
-                                                    : bestCurrentScore;
-                    const GameCore::Map::Plot::Instance* const resultPlot =
-                        map->GetPlot(evaluation.GetEvaluation().Location);
-                    locations.push_back(resultPlot->GetIndex());
-                    improvementHashes.push_back(Definitions::GetImprovementDefinitions().At(
-                        static_cast<unsigned>(bestImprovement))->GetImprovementTypeHash());
-                    scores.push_back(bestCurrentScore.AsInt());
-                } else if (bestCurrentScore > currentMinScore) {
-                    int* currentLowValue = std::min(&scores.at(currentStartIndex),
-                                                    &scores.at(currentMaxIndex - 1));
-                    int currentLowIndex = static_cast<int>(
-                        std::distance(&scores.at(currentStartIndex), currentLowValue));
-                    const GameCore::Map::Plot::Instance* const resultPlot =
-                        map->GetPlot(evaluation.GetEvaluation().Location);
-                    locations[currentStartIndex + currentLowIndex] = resultPlot->GetIndex();
-                    improvementHashes[currentStartIndex + currentLowIndex] =
-                        Definitions::GetImprovementDefinitions().At(
-                            static_cast<unsigned>(bestImprovement))->GetImprovementTypeHash();
-                    scores[currentStartIndex + currentLowIndex] = bestCurrentScore.AsInt();
-                    currentLowValue = std::min(&scores.at(currentStartIndex),
-                                               &scores.at(currentMaxIndex - 1));
-                    currentMinScore = *currentLowValue;
-                }
+            if (bestCurrentScore <= currentMinScore ||
+                (scores.size() < static_cast<unsigned>(currentMaxIndex) && bestCurrentScore > minScore)) continue;
+            if (scores.size() < static_cast<unsigned>(currentMaxIndex)) {
+                currentMinScore = scores.size() ? std::min(bestCurrentScore, currentMinScore)
+                                                : bestCurrentScore;
+                const GameCore::Map::Plot::Instance* const resultPlot =
+                    map->GetPlot(evaluation.GetEvaluation().Location);
+                locations.push_back(resultPlot->GetIndex());
+                improvementHashes.push_back(Definitions::GetImprovementDefinitions().At(
+                    static_cast<unsigned>(bestImprovement))->GetImprovementTypeHash());
+                scores.push_back(bestCurrentScore.AsInt());
+            } else if (bestCurrentScore > currentMinScore) {
+                int* currentLowValue = std::min(&scores.at(currentStartIndex),
+                                                &scores.at(currentMaxIndex - 1));
+                int currentLowIndex = static_cast<int>(
+                    std::distance(&scores.at(currentStartIndex), currentLowValue));
+                const GameCore::Map::Plot::Instance* const resultPlot =
+                    map->GetPlot(evaluation.GetEvaluation().Location);
+                locations[currentStartIndex + currentLowIndex] = resultPlot->GetIndex();
+                improvementHashes[currentStartIndex + currentLowIndex] =
+                    Definitions::GetImprovementDefinitions().At(
+                        static_cast<unsigned>(bestImprovement))->GetImprovementTypeHash();
+                scores[currentStartIndex + currentLowIndex] = bestCurrentScore.AsInt();
+                currentLowValue = std::min(&scores.at(currentStartIndex),
+                                           &scores.at(currentMaxIndex - 1));
+                currentMinScore = *currentLowValue;
             }
+        
         }
         currentStartIndex = static_cast<int>(scores.size());
         currentMaxIndex = currentStartIndex + numBestImprovements;

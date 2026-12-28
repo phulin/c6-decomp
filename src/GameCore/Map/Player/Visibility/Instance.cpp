@@ -383,8 +383,8 @@ bool Instance::Initialize(GameCore::Map::Player::Visibility::Manager * pkParent,
                             : ~0u);
     m_pkParent = pkParent;
     m_ePlayer = ePlayer;
-    m_uiCachedNumRevealedHexes = 0;
     m_bCachedNumRevealedHexesOld = false;
+    m_uiCachedNumRevealedHexes = 0;
     CopyAssignment(m_uiPlotCount, uiPlotCount);
     CopyAssignment(m_uiGridWidth, uiGridWidth);
     CopyAssignment(m_uiGridHeight, uiGridHeight);
@@ -504,7 +504,7 @@ bool Instance::IsVisible(const Unit::Instance * pkUnit) const {
             if (pkUnit->GetOwner() == m_ePlayer || !pkUnit->HasHiddenVisibility() ||
                 IsLayerVisible(kLocation, m_pkParent->GetHiddenVisibilityLayerID(static_cast<HiddenVisibilityTypes>(0)))) {
                 const auto* pUnitDef = pkUnit->GetDefinition();
-                if (pUnitDef) {
+                if (pUnitDef > 0) {
                     if (pkUnit->GetDefinition()->IsTeamVisibility()) {
                         if (pkUnit->GetOwner() != m_ePlayer) return false;
                     }

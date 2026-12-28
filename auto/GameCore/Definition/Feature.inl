@@ -237,9 +237,13 @@ inline const char * Feature::GetFeatureType() const {
 }
 namespace GameCore::Definition {
 inline void Feature::SetFeatureType(const char * featureType) {
-    if (featureType) m_FeatureType = featureType;
-    else m_FeatureType.Empty();
-    m_FeatureTypeHash = featureType ? GameCore::Utilities::MakeHash(featureType) : 0;
+    if (featureType) {
+        m_FeatureType = featureType;
+        m_FeatureTypeHash = GameCore::Utilities::MakeHash(featureType);
+    } else {
+        m_FeatureType.Empty();
+        m_FeatureTypeHash = 0;
+    }
 }
 }
 namespace GameCore::Definition {

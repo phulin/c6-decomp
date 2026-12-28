@@ -65,9 +65,13 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x221a720
 void TurnPhase::SetInactiveSegmentType(const char * inactiveSegmentType) {
-    if (inactiveSegmentType) m_InactiveSegmentType = ::String::Basic(inactiveSegmentType);
-    else m_InactiveSegmentType.Clear();
-    m_InactiveSegmentTypeHash = inactiveSegmentType ? GameCore::Utilities::MakeHash(inactiveSegmentType) : 0;
+    if (inactiveSegmentType) {
+        m_InactiveSegmentType = ::String::Basic(inactiveSegmentType);
+        m_InactiveSegmentTypeHash = GameCore::Utilities::MakeHash(inactiveSegmentType);
+    } else {
+        m_InactiveSegmentType.Clear();
+        m_InactiveSegmentTypeHash = 0;
+    }
 }
 
 

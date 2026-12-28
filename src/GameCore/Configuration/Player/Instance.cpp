@@ -114,7 +114,7 @@ void Instance::Initialize(GameCore::Configuration::Game::Instance* pkParentManag
     m_pkParent = &kParent;
 
     unsigned key;
-    if (static_cast<unsigned>(eID) <= 63) {
+    if (static_cast<unsigned>(eID) < 64) {
         key = Key_Players[static_cast<unsigned>(eID)].GetKey();
     } else {
         key = Utilities::MakeHash("NO_PLAYER");
@@ -555,7 +555,7 @@ void Instance::SetStartingPosition(PlotCoord kLocation) {
 // Linux XP2 RVA 0x28ebae0
 bool Instance::SetLeaderDefaults() {
     const LeaderTypes leaderType = GetLeaderTypeID();
-    if (static_cast<unsigned>(leaderType) + 1u >= 2u) {
+    if (static_cast<unsigned>(leaderType) + 1u > 1u) {
         const auto* leader = Definitions::GetLeaderDefinitions().Find(static_cast<unsigned>(leaderType));
         if (leader) {
             const char* name = m_pkVariants->GetVariant(Key_LeaderName);

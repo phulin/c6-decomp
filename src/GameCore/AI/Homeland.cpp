@@ -1109,7 +1109,7 @@ bool Homeland::IsValidExplorerEndTurnPlot(
     if (storm.GetActiveStormAtPlot(plot->GetIndex())) return false;
     if (unit->GetLocation() == plot->GetLocation()) return false;
     if (!visibility.IsRevealed(plot->GetLocation())) return false;
-    if (plot->IsOwned() && player->GetID() != plot->GetOwner()) {
+    if (plot->IsOwned() && plot->GetOwner() != player->GetID()) {
         if (player->IsAtWarWith(plot->GetOwner())) return released;
         if (!player->GetDiplomacy().HasOpenBordersFrom(plot->GetOwner()) &&
             !player->GetDiplomacy().HasAllied(plot->GetOwner())) return false;
@@ -1677,28 +1677,29 @@ void Homeland::PlotRockbandMoves() {
         for (const GameCore::AI::RockBandAnalysis & dest : destinations) {
             if (dest.BestUnit() == unit->GetID()) destination = dest.Location();
         }
-        if (!destination.IsValid()) continue;
-        GameCore::AI::HomelandUnit order;
-        order.SetID(unit->GetID());
-        order.SetMarkComplete(false);
-        order.SetUnitOrder(GameCore::Unit::Operations::MoveTo::MakeRequest(
-            destination.x, destination.y, 0x1000));
-        m_currentMoves.push_back(order);
-        GameCore::AI::HomelandUnit command;
-        command.SetID(unit->GetID());
-        command.SetMarkComplete(true);
-        command.SetUnitOrder(GameCore::Unit::Operations::XP2::TourismBomb::MakeRequest(destination));
-        m_currentMoves.push_back(command);
-        if (log && log->IsEnabled()) {
-            log->Message("%d, %d, %s, , , %s (%d), Move: %d %d -> %d %d",
-                GameCore::Context::Globals::GetGame()->GetCurrentGameTurn(),
-                m_pPlayer->GetID(), "HL: Rock Band Move",
-                GameCore::Definitions::GetUnitDefinitions().At(
-                    static_cast<unsigned int>(unit->GetType()))->GetUnitType(),
-                unit->GetID(), unit->GetLocation().x, unit->GetLocation().y,
-                destination.x, destination.y);
+        if (destination.IsValid()) {
+            GameCore::AI::HomelandUnit order;
+            order.SetID(unit->GetID());
+            order.SetMarkComplete(false);
+            order.SetUnitOrder(GameCore::Unit::Operations::MoveTo::MakeRequest(
+                destination.x, destination.y, 0x1000));
+            m_currentMoves.push_back(order);
+            GameCore::AI::HomelandUnit command;
+            command.SetID(unit->GetID());
+            command.SetMarkComplete(true);
+            command.SetUnitOrder(GameCore::Unit::Operations::XP2::TourismBomb::MakeRequest(destination));
+            m_currentMoves.push_back(command);
+            if (log && log->IsEnabled()) {
+                log->Message("%d, %d, %s, , , %s (%d), Move: %d %d -> %d %d",
+                    GameCore::Context::Globals::GetGame()->GetCurrentGameTurn(),
+                    m_pPlayer->GetID(), "HL: Rock Band Move",
+                    GameCore::Definitions::GetUnitDefinitions().At(
+                        static_cast<unsigned int>(unit->GetType()))->GetUnitType(),
+                    unit->GetID(), unit->GetLocation().x, unit->GetLocation().y,
+                    destination.x, destination.y);
+            }
+            (void)map;
         }
-        (void)map;
     }
     ExecuteCurrentMoves();
 }

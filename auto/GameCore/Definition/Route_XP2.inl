@@ -70,9 +70,13 @@ inline void Route_XP2::SetBuildWithUnitChargeCost(int32 buildWithUnitChargeCost)
 }
 namespace GameCore::Definition {
 inline void Route_XP2::SetRouteType(const char * routeType) {
-    if (routeType) m_RouteType = routeType;
-    else m_RouteType.Empty();
-    m_RouteTypeHash = routeType ? GameCore::Utilities::MakeHash(routeType) : 0;
+    if (routeType) {
+        m_RouteType = routeType;
+        m_RouteTypeHash = GameCore::Utilities::MakeHash(routeType);
+    } else {
+        m_RouteType.Empty();
+        m_RouteTypeHash = 0;
+    }
 }
 }
 namespace GameCore::Definition {

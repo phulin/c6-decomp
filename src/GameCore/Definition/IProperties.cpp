@@ -7,18 +7,12 @@
 #include "au/GameCore/Definition/IProperties.cpp.h"
 
 #include <cstring>
+#include "String/Buffer.inl"
 
 namespace Platform {
 int strcmp(const char*, const char*);
 double strtod(const char*, char**);
 long strtol(const char*, char**, int);
-}
-
-namespace String {
-// Linux XP2 RVA 0x2641500
-static uint32 Length(const char* text) {
-    return static_cast<uint32>(std::strlen(text));
-}
 }
 
 namespace GameCore::Definition {

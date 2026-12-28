@@ -165,11 +165,11 @@ Stats::Stats(const GameCore::Player::Instance* player)
 // Linux XP2 RVA 0x2b7f6a0
 void Stats::Initialize(GameCore::Player::Instance* pkPlayer) {
     m_pPlayer = pkPlayer;
-    if (pkPlayer->IsScratch()) {
-        m_syncArchive.SetID(0xffffffffu);
-    } else {
+    if (!pkPlayer->IsScratch()) {
         const ComponentID id(GetPlayer().GetID(), 0, ComponentID::PLAYER_STATS);
         m_syncArchive.SetID(id.GetBits());
+    } else {
+        m_syncArchive.SetID(0xffffffffu);
     }
     m_aRemovedFeatureCounts.edit().assign(64, 0);
     m_aNationalParkCounts.edit().assign(64, 0);
@@ -610,14 +610,13 @@ int Stats::GetMilitaryStrength(DomainTypes eDomain, bool includeGold) const {
     if (eDomain == DomainTypes::DOMAIN_SEA) {
         return m_iNavalMilitaryStrength.get();
     } else {
-        if (eDomain != DomainTypes::DOMAIN_AIR) {
-            if (eDomain == DomainTypes::DOMAIN_LAND) return m_iLandMilitaryStrength.get();
-        } else {
+        if (eDomain == DomainTypes::DOMAIN_AIR) {
             return m_iAirMilitaryStrength.get();
+        } else {
+            if (eDomain == DomainTypes::DOMAIN_LAND) return m_iLandMilitaryStrength.get();
         }
     }
-    uint strengthFromGold = 0;
-    if (!includeGold) strengthFromGold = static_cast<uint>(m_iMilitaryStrengthFromGold.get());
+    uint strengthFromGold = (!includeGold) ? static_cast<uint>(m_iMilitaryStrengthFromGold.get()) : 0;
     return static_cast<int>(static_cast<uint>(m_iMilitaryStrength.get()) - strengthFromGold);
 }
 
@@ -1286,13 +1285,13 @@ int Stats::CalculateImprovedTilePercentage() const {
         for (const int kCityPlot : kPlots) {
             const auto* district = cityDistricts.GetDistrictAt(kCityPlot);
             const auto* pkPlot = kMap->GetPlot(kCityPlot);
-            if (district || pkPlot->IsNaturalWonder() || pkPlot->IsMountain()) {
-                numPlots = numPlots - GameCore::FixedPoint(1);
-            } else {
+            if (!district && !pkPlot->IsNaturalWonder() && !pkPlot->IsMountain()) {
                 const ImprovementTypes improvtype = pkPlot->GetImprovementType();
-                if (ImprovementTypes::NO_IMPROVEMENT != improvtype) {
+                if (improvtype != ImprovementTypes::NO_IMPROVEMENT) {
                     numImprovedPlots = numImprovedPlots + GameCore::FixedPoint(1);
                 }
+            } else {
+                numPlots = numPlots - GameCore::FixedPoint(1);
             }
         }
     }
@@ -1365,7 +1364,7 @@ int Stats::GetNumUnitsOfType(GameCore::UnitTypes eUnit, GameCore::MilitaryFormat
         if (unit->GetType() != eUnit || unit->IsDelayedDeath()) continue;
         if (!bIncludeLevied && unit->IsLevied()) continue;
         const auto formation = unit->GetMilitaryFormation();
-        if (!static_cast<int>(eMilitaryFormation) && static_cast<int>(formation) == -1) {
+        if (static_cast<int>(formation) == -1 && !static_cast<int>(eMilitaryFormation)) {
             ++count;
         } else if (unit->GetMilitaryFormation() == eMilitaryFormation) {
             ++count;
@@ -1433,8 +1432,8 @@ GameCore::UnitTypes Stats::GetBestUnitOfPromotionClass(GameCore::UnitPromotionCl
     UnitTypes eReturnUnit = UnitTypes(-1);
     int iMaxStrength = 0;
     const auto& unitDefinitions = Definitions::GetUnitDefinitions();
-    auto it = unitDefinitions.begin();
     const auto end = unitDefinitions.end();
+    auto it = unitDefinitions.begin();
     for (; end != it; ++it) {
         if (!m_pPlayer->GetUnits().CanEverTrain(
                 static_cast<UnitTypes>((*it)->GetCollectionIndex())) || (*it)->IsMustPurchase()) continue;
@@ -1458,8 +1457,8 @@ GameCore::UnitTypes Stats::GetBestUnitOfDomain(GameCore::DomainTypes eDomain) co
     UnitTypes eReturnUnit = UnitTypes(-1);
     int iMaxStrength = 0;
     const auto& unitDefinitions = Definitions::GetUnitDefinitions();
-    auto it = unitDefinitions.begin();
     const auto end = unitDefinitions.end();
+    auto it = unitDefinitions.begin();
     for (; end != it; ++it) {
         if (!m_pPlayer->GetUnits().CanEverTrain(
                 static_cast<UnitTypes>((*it)->GetCollectionIndex())) || (*it)->IsMustPurchase()) continue;

@@ -514,7 +514,7 @@ void Resources::DoTurnDeactivate() {
         if (!pkConsumption->IsAccumulate()) continue;
         const ResourceTypes resource = static_cast<ResourceTypes>(pkResourceInfo->GetCollectionIndex());
         const int amount = GetResourceAmount(resource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true);
-        if (0 >= amount) continue;
+        if (amount <= 0) continue;
         const int cap = GetResourceStockpileCap(resource);
         if (amount > cap) ChangeResourceAmount(resource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, cap - amount);
     }
@@ -533,7 +533,7 @@ void Resources::CheckNotifications() {
     for (const auto * const resourceInfo : resources) {
         const auto * const consumption = GameCore::Definitions::GetResource_ConsumptionDefinitions().Find(
             resourceInfo->GetTypeHash());
-        if (nullptr == consumption || !consumption->IsAccumulate()) continue;
+        if (consumption == nullptr || !consumption->IsAccumulate()) continue;
         const ResourceTypes resource = static_cast<ResourceTypes>(resourceInfo->GetCollectionIndex());
         (void)IsObsolete(resource);
         const FixedPoint demand = GetUnitResourceDemandPerTurn(resource) + GetPowerResourceDemandPerTurn(resource);
@@ -865,14 +865,14 @@ Resources::ConvertResourceResults Resources::ConvertAvailableResourceToPowerCity
         if (pkResourceInfo != nullptr) {
             const auto * const pkResourceConsumptionInfo =
                 GameCore::Definitions::GetResource_ConsumptionDefinitions().Find(pkResourceInfo->GetResourceTypeHash());
-            if (pkResourceConsumptionInfo != nullptr && pkResourceConsumptionInfo->GetPowerProvided() > 0) {
+            if (pkResourceConsumptionInfo != nullptr && 0 < pkResourceConsumptionInfo->GetPowerProvided()) {
                 if (kCityToPower.GetPower().GetMissingPower() > FixedPoint(0) &&
                     xExtraPowerAvailable > FixedPoint(0)) {
                     const FixedPoint xExtraPowerToUse = xExtraPowerAvailable <
                         kCityToPower.GetPower().GetMissingPower()
                         ? xExtraPowerAvailable : kCityToPower.GetPower().GetMissingPower();
                     kCityToPower.EditPower().ChangeTemporaryPower(
-                        xExtraPowerToUse, eResource, FixedPoint(0), kCityToConvertResource.GetComponentID(), kLocation);
+                        xExtraPowerToUse, eResource, 0, kCityToConvertResource.GetComponentID(), kLocation);
                     xExtraPowerAvailable -= xExtraPowerToUse;
                 }
                 if (kCityToPower.GetPower().GetMissingPower() > FixedPoint(0)) {
@@ -925,7 +925,7 @@ void Resources::PayResourceMaintenanceCosts() {
         const auto & costs = GameCore::Definitions::GetBuilding_ResourceCostDefinitions();
         for (const auto * const pkBuildingResourceCostInfo : costs) {
             if (pkBuildingResourceCostInfo == nullptr) continue;
-            if (nullptr == pkBuildingResourceCostInfo->GetBuildingReference()) continue;
+            if (pkBuildingResourceCostInfo->GetBuildingReference() == nullptr) continue;
             const BuildingTypes eBuilding = static_cast<BuildingTypes>(
                 pkBuildingResourceCostInfo->GetBuildingReference()->GetCollectionIndex());
             if (eBuilding == BuildingTypes(-1) || !kCity.GetBuildings().HasBuilding(eBuilding) ||
@@ -958,7 +958,7 @@ void Resources::OnImprovementConstructed(GameCore::Map::Plot::Instance * plot, c
 
 // Linux XP2 RVA 0x2b708c0
 void Resources::HandleResourceChangeOnTile(const GameCore::Map::Plot::Instance * plot, ResourceTypes oldResource, ResourceTypes newResource) {
-    if (plot == nullptr || oldResource == newResource || (oldResource != ResourceTypes(-1) && newResource != ResourceTypes(-1))) return;
+    if (oldResource == newResource || plot == nullptr || (oldResource != ResourceTypes(-1) && newResource != ResourceTypes(-1))) return;
     if (oldResource == ResourceTypes(-1) && newResource != ResourceTypes(-1)) {
         const auto * const pkResourceInfo = GameCore::Definitions::GetResourceDefinitions().Find(static_cast<uint>(newResource));
         if (pkResourceInfo == nullptr) return;
@@ -1200,7 +1200,7 @@ int Resources::GetExtraAmenitiesPerOwnedBonusResource() const {
 
 // Linux XP2 RVA 0x2b6cf50
 bool Resources::HasResource(GameCore::ResourceTypes resource, GameCore::ResourceOwnershipTypes ownership) const {
-    return 0 < GetResourceAmount(resource, ownership, true);
+    return GetResourceAmount(resource, ownership, true) > 0;
 }
 
 // Linux XP2 RVA 0x2b6eeb0

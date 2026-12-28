@@ -1175,19 +1175,20 @@ Unit::Instance* Manager::GetBestDefender(const PlotCoord& kLocation, PlayerTypes
         if (unit->GetOwner() == eAttackingPlayer) continue;
         if (eAttackingPlayer != PlayerTypes::NO_PLAYER && (uiOptions & MUST_BE_AT_WAR) &&
             !IsEnemy(unit->GetOwner(), eAttackingPlayer)) continue;
-        if ((!(uiOptions & CAN_BE_NON_COMBAT) && !((uiOptions & BYPASS_COMBAT_UNIT) && canBypassCombatUnits) &&
-             !unit->IsCombat()) || unit == pkAttackingUnit) continue;
-        if (visibility && !IsUnitVisible(eAttackingPlayer, unit, uiOptions)) continue;
-        if ((uiOptions & MUST_BE_ABLE_TO_MOVE) && (!unit->CanMove() || unit->IsCargo())) continue;
-        if ((uiOptions & MUST_NOT_BE_AIR_UNIT) && unit->GetDomain() == DomainTypes::DOMAIN_AIR) continue;
-        if (pkAttackingUnit) {
-            if (pkAttackingUnit->GetReligion().GetReligiousStrength() > 0 &&
-                unit->GetReligion().GetReligiousStrength() > 0) return unit;
-            if ((uiOptions & BYPASS_COMBAT_UNIT) && canBypassCombatUnits &&
-                (unit->GetFormationClass() == FormationClassTypes::FORMATION_CLASS_SUPPORT ||
-                 (unit->IsEmbarked() && !unit->GetCombatModifiers().CanFightWhileEmbarked()))) return unit;
+        if (((uiOptions & CAN_BE_NON_COMBAT) || ((uiOptions & BYPASS_COMBAT_UNIT) && canBypassCombatUnits) &&
+             !unit->IsCombat()) && unit != pkAttackingUnit) {
+            if (visibility && !IsUnitVisible(eAttackingPlayer, unit, uiOptions)) continue;
+            if ((uiOptions & MUST_BE_ABLE_TO_MOVE) && (!unit->CanMove() || unit->IsCargo())) continue;
+            if ((uiOptions & MUST_NOT_BE_AIR_UNIT) && unit->GetDomain() == DomainTypes::DOMAIN_AIR) continue;
+            if (pkAttackingUnit) {
+                if (pkAttackingUnit->GetReligion().GetReligiousStrength() > 0 &&
+                    unit->GetReligion().GetReligiousStrength() > 0) return unit;
+                if ((uiOptions & BYPASS_COMBAT_UNIT) && canBypassCombatUnits &&
+                    (unit->GetFormationClass() == FormationClassTypes::FORMATION_CLASS_SUPPORT ||
+                     (unit->IsEmbarked() && !unit->GetCombatModifiers().CanFightWhileEmbarked()))) return unit;
+            }
+            if (Rules::Combat::Get().IsBetterDefenderThan(unit, best, pkAttackingUnit)) best = unit;
         }
-        if (Rules::Combat::Get().IsBetterDefenderThan(unit, best, pkAttackingUnit)) best = unit;
     }
     return best;
 }
@@ -1244,7 +1245,7 @@ Unit::Instance* Manager::GetBestInterceptor(const PlotCoord& kLocation, const Un
         if ((!(uiOptions & CAN_BE_NON_COMBAT) && !unit->IsCombat()) || unit == pkAttacker) continue;
         if (visibility && !visibility->IsVisible(unit)) continue;
         if ((uiOptions & MUST_BE_ABLE_TO_MOVE) && (!unit->CanMove() || unit->IsCargo())) continue;
-        if (Rules::Combat::Get().IsBetterInterceptorThan(unit, best, pkAttacker) && unit != pkDefender)
+        if (Rules::Combat::Get().IsBetterInterceptorThan(unit, best, pkAttacker) && pkDefender != unit)
             best = unit;
     }
     if (best) return best;
@@ -1263,7 +1264,7 @@ Unit::Instance* Manager::GetBestInterceptor(const PlotCoord& kLocation, const Un
             if ((!(uiOptions & CAN_BE_NON_COMBAT) && !unit->IsCombat()) || unit == pkAttacker) continue;
             if (visibility && !visibility->IsVisible(unit)) continue;
             if ((uiOptions & MUST_BE_ABLE_TO_MOVE) && (!unit->CanMove() || unit->IsCargo())) continue;
-            if (Rules::Combat::Get().IsBetterInterceptorThan(unit, best, pkAttacker) && unit != pkDefender)
+            if (Rules::Combat::Get().IsBetterInterceptorThan(unit, best, pkAttacker) && pkDefender != unit)
                 best = unit;
         }
     }
@@ -1473,7 +1474,7 @@ void Manager::ResolveRangedUnitVsDistrictCombat(const Results& kResults, uint ui
     Unit::Instance* pkAttacker = kResults.GetUnit(CombatMemberTypes::MEMBER_ATTACKER);
     District::Instance* pkDefender = kResults.GetDistrict(CombatMemberTypes::MEMBER_DEFENDER);
     const Map::Plot::Instance* pkTargetPlot = Context::Globals::GetMap()->GetPlot(kResults.GetLocation());
-    if (pkDefender && !pkTargetPlot)
+    if (!pkTargetPlot && pkDefender)
         pkTargetPlot = Context::Globals::GetMap()->GetPlot(pkDefender->GetLocation());
     if (!pkAttacker || !pkDefender || !pkTargetPlot) return;
 
@@ -1494,8 +1495,7 @@ void Manager::ResolveRangedUnitVsDistrictCombat(const Results& kResults, uint ui
             DefenseTypes::DISTRICT_DEFENSE_GARRISON, pkAttacker->GetOwner());
 
         {
-            const Localization::String szLookup = Localization::Lookup("LOC_COMBAT_YOUR_UNIT_ATTACKED_ENEMY_DISTRICT_DEFENSES");
-            szString = szLookup;
+            szString = Localization::Lookup("LOC_COMBAT_YOUR_UNIT_ATTACKED_ENEMY_DISTRICT_DEFENSES");
         }
         szString << Unit::CManager::GetTypeName(pkAttacker)
             << City::CManager::GetTypeName(pkDefender)
@@ -1503,8 +1503,7 @@ void Manager::ResolveRangedUnitVsDistrictCombat(const Results& kResults, uint ui
         Reporting::Status::Send(uiEventID, pkAttacker->GetOwner(), szString);
 
         {
-            const Localization::String szLookup = Localization::Lookup("LOC_COMBAT_YOUR_DISTRICT_DEFENSE_WAS_ATTACKED_BY_ENEMY");
-            szString = szLookup;
+            szString = Localization::Lookup("LOC_COMBAT_YOUR_DISTRICT_DEFENSE_WAS_ATTACKED_BY_ENEMY");
         }
         szString << City::CManager::GetTypeName(pkDefender)
             << Unit::CManager::GetTypeName(pkAttacker)
@@ -1515,8 +1514,7 @@ void Manager::ResolveRangedUnitVsDistrictCombat(const Results& kResults, uint ui
             DefenseTypes::DISTRICT_DEFENSE_GARRISON, pkAttacker->GetOwner());
 
         {
-            const Localization::String szLookup = Localization::Lookup("LOC_COMBAT_YOUR_UNIT_ATTACKED_ENEMY_DISTRICT");
-            szString = szLookup;
+            szString = Localization::Lookup("LOC_COMBAT_YOUR_UNIT_ATTACKED_ENEMY_DISTRICT");
         }
         szString << Unit::CManager::GetTypeName(pkAttacker)
             << City::CManager::GetTypeName(pkDefender) << iDamageToDistrict;
@@ -1607,7 +1605,7 @@ void Manager::ResolveRangedUnitVsUnitCombat(const Results& kResults, uint uiPare
     Unit::Instance* pkAttacker = kResults.GetUnit(CombatMemberTypes::MEMBER_ATTACKER);
     Unit::Instance* pkDefender = kResults.GetUnit(CombatMemberTypes::MEMBER_DEFENDER);
     const Map::Plot::Instance* pkTargetPlot = Context::Globals::GetMap()->GetPlot(kResults.GetLocation());
-    if (pkDefender && !pkTargetPlot)
+    if (!pkTargetPlot && pkDefender)
         pkTargetPlot = Context::Globals::GetMap()->GetPlot(pkDefender->GetLocation());
     if (!pkAttacker || !pkDefender || !pkTargetPlot) return;
 
@@ -2016,7 +2014,7 @@ void Manager::ResolveAirUnitVsUnitCombat(const Results& kResults, uint uiParentE
     Unit::Instance* pkAntiAir = kResults.GetUnit(MEMBER_ANTI_AIR);
     const Map::Plot::Instance* pkTargetPlot =
         Context::Globals::GetMap()->GetPlot(kResults.GetLocation());
-    if (pkDefender && !pkTargetPlot)
+    if (!pkTargetPlot && pkDefender)
         pkTargetPlot = Context::Globals::GetMap()->GetPlot(pkDefender->GetLocation());
     if (!pkAttacker || !pkDefender || !pkTargetPlot) return;
 
@@ -2516,7 +2514,7 @@ void Manager::ResolveAirUnitVsDistrictCombat(const Results& kResults, uint uiPar
     Unit::Instance* pkAntiAir = kResults.GetUnit(MEMBER_ANTI_AIR);
     const Map::Plot::Instance* pkTargetPlot =
         Context::Globals::GetMap()->GetPlot(kResults.GetLocation());
-    if (pkDefender && !pkTargetPlot)
+    if (!pkTargetPlot && pkDefender)
         pkTargetPlot = Context::Globals::GetMap()->GetPlot(pkDefender->GetLocation());
     if (!pkAttacker || !pkDefender || !pkTargetPlot) return;
 
@@ -2763,13 +2761,13 @@ void Manager::ResolveDistrictICBMCombat(const Results& kResults, uint uiParentEv
     const auto* plot = Context::Globals::GetMap()->GetPlot(kResults.GetLocation());
     if (!district || !plot) return;
     const PlayerTypes eDefendingPlayer = district->GetOwner();
-    if (kResults.GetWMDStatus() != WMD_OK) {
+    if (kResults.GetWMDStatus() == WMD_OK) {
+        DetonateWMD(eDefendingPlayer, kResults.GetWMDType(), kResults.GetLocation());
+    } else {
         Context::Globals::GetPlayer(eDefendingPlayer).EditWMDs().ChangeWeaponCount(kResults.GetWMDType(), -1);
         auto message = Localization::Lookup("LOC_COMBAT_ICBM_DESTROYED");
         Reporting::Event::Send(0x45b517d6u, district->GetComponentID(),
                               plot->GetLocation(), message);
-    } else {
-        DetonateWMD(eDefendingPlayer, kResults.GetWMDType(), kResults.GetLocation());
     }
 }
 
@@ -3067,18 +3065,18 @@ bool Manager::GenerateUnitICBMCombatResults(Results* pkCombatResults, bool bUseA
         const auto antiAirHandle = combatProposals.ProposeCombat(antiAirCombat);
         FixedPoint antiAirStrength(antiAir->GetAntiAirCombat());
         FixedPoint antiAirStrengthModifier;
-        if (bAbridgedResults) {
-            attackerStrengthModifier = Rules::Combat::Get().GetAttackStrengthModifier(attacker,
-                pkCombatResults->GetLocation(), antiAir, CombatTypes::COMBAT_RANGED,
-                antiAirHandle, nullptr, true);
-            antiAirStrengthModifier = Rules::Combat::Get().GetDefenseStrengthModifier(antiAir, plot,
-                attacker, CombatTypes::COMBAT_RANGED, antiAirHandle, nullptr, MEMBER_DEFENDER);
-        } else {
+        if (!bAbridgedResults) {
             attackerStrengthModifier = Rules::Combat::Get().GetAttackStrengthModifier(attacker,
                 pkCombatResults->GetLocation(), antiAir, CombatTypes::COMBAT_RANGED,
                 antiAirHandle, pkCombatResults, true);
             antiAirStrengthModifier = Rules::Combat::Get().GetDefenseStrengthModifier(antiAir, plot,
                 attacker, CombatTypes::COMBAT_RANGED, antiAirHandle, pkCombatResults, MEMBER_DEFENDER);
+        } else {
+            attackerStrengthModifier = Rules::Combat::Get().GetAttackStrengthModifier(attacker,
+                pkCombatResults->GetLocation(), antiAir, CombatTypes::COMBAT_RANGED,
+                antiAirHandle, nullptr, true);
+            antiAirStrengthModifier = Rules::Combat::Get().GetDefenseStrengthModifier(antiAir, plot,
+                attacker, CombatTypes::COMBAT_RANGED, antiAirHandle, nullptr, MEMBER_DEFENDER);
         }
         damageToAttacker = Rules::Combat::Get().CalculateUnitVsUnitDamage(attackerStrength,
             attackerStrengthModifier, antiAirStrength, antiAirStrengthModifier, bUseAverageDamage);
@@ -3117,13 +3115,13 @@ bool Manager::GenerateCityICBMCombatResults(Results* pkCombatResults, bool bUseA
         auto antiAirHandle = combatProposals.ProposeCombat(antiAirCombat);
         FixedPoint antiAirStrength(antiAir->GetAntiAirCombat());
         FixedPoint antiAirStrengthModifier;
-        if (bAbridgedResults) {
+        if (!bAbridgedResults) {
             antiAirStrengthModifier = Rules::Combat::Get().GetDefenseStrengthModifier(antiAir,
-                targetPlot, attacker, CombatTypes::COMBAT_RANGED, antiAirHandle, nullptr,
+                targetPlot, attacker, CombatTypes::COMBAT_RANGED, antiAirHandle, pkCombatResults,
                 MEMBER_DEFENDER);
         } else {
             antiAirStrengthModifier = Rules::Combat::Get().GetDefenseStrengthModifier(antiAir,
-                targetPlot, attacker, CombatTypes::COMBAT_RANGED, antiAirHandle, pkCombatResults,
+                targetPlot, attacker, CombatTypes::COMBAT_RANGED, antiAirHandle, nullptr,
                 MEMBER_DEFENDER);
         }
         damageToAttacker = Rules::Combat::Get().CalculateUnitVsUnitDamage(attackerStrength,
@@ -3153,19 +3151,19 @@ bool Manager::GenerateReligiousUnitVsUnitCombatResults(Results* pkCombatResults,
         CombatTypes::COMBAT_RELIGIOUS);
     auto handle = combatProposals.ProposeCombat(combat);
 
-    if (bAbridgedResults) {
-        xAttackerStrengthModifier = Rules::Combat::Get().GetAttackStrengthModifier(pkAttacker,
-            pkCombatResults->GetLocation(), pkDefender, CombatTypes::COMBAT_RELIGIOUS, handle,
-            nullptr, true);
-        xDefenseStrengthModifier = Rules::Combat::Get().GetDefenseStrengthModifier(pkDefender,
-            pkPlot, pkAttacker, CombatTypes::COMBAT_RELIGIOUS, handle, nullptr, MEMBER_DEFENDER);
-    } else {
+    if (!bAbridgedResults) {
         xAttackerStrengthModifier = Rules::Combat::Get().GetAttackStrengthModifier(pkAttacker,
             pkCombatResults->GetLocation(), pkDefender, CombatTypes::COMBAT_RELIGIOUS, handle,
             pkCombatResults, true);
         xDefenseStrengthModifier = Rules::Combat::Get().GetDefenseStrengthModifier(pkDefender,
             pkPlot, pkAttacker, CombatTypes::COMBAT_RELIGIOUS, handle, pkCombatResults,
             MEMBER_DEFENDER);
+    } else {
+        xAttackerStrengthModifier = Rules::Combat::Get().GetAttackStrengthModifier(pkAttacker,
+            pkCombatResults->GetLocation(), pkDefender, CombatTypes::COMBAT_RELIGIOUS, handle,
+            nullptr, true);
+        xDefenseStrengthModifier = Rules::Combat::Get().GetDefenseStrengthModifier(pkDefender,
+            pkPlot, pkAttacker, CombatTypes::COMBAT_RELIGIOUS, handle, nullptr, MEMBER_DEFENDER);
     }
     combatProposals.ForgetCombat(handle);
 
@@ -3203,7 +3201,7 @@ bool Manager::GenerateReligiousUnitVsUnitCombatResults(Results* pkCombatResults,
     pkCombatResults->SetMaxHitPoints(MEMBER_ATTACKER, pkAttacker->GetMaxDamage());
     pkCombatResults->SetMaxHitPoints(MEMBER_DEFENDER, pkDefender->GetMaxDamage());
     bool bAdvance = true;
-    if (GetDefenderCount(pkCombatResults->GetLocation(), pkDefender->GetOwner(), true) >= 2)
+    if (GetDefenderCount(pkCombatResults->GetLocation(), pkDefender->GetOwner(), true) > 1)
         bAdvance = false;
     pkCombatResults->SetAttackerAdvances(bAdvance);
     pkCombatResults->SetDefenderRetaliates(true);
@@ -3214,8 +3212,8 @@ bool Manager::GenerateReligiousUnitVsUnitCombatResults(Results* pkCombatResults,
 bool Manager::GenerateMeleeUnitVsUnitCombatResults(Results* pkCombatResults,
         bool bUseAverageDamage, bool bAbridgedResults) {
     auto* pkAttacker = pkCombatResults->GetUnit(MEMBER_ATTACKER);
-    auto* pkDefender = pkCombatResults->GetUnit(MEMBER_DEFENDER);
     auto* pkPlot = Context::Globals::GetMap()->GetPlot(pkCombatResults->GetLocation());
+    auto* pkDefender = pkCombatResults->GetUnit(MEMBER_DEFENDER);
     FixedPoint xReturnValue(0);
     bool bAmphibiousAttack = false;
     if (pkAttacker->IsEmbarked() && pkPlot)
@@ -3237,19 +3235,19 @@ bool Manager::GenerateMeleeUnitVsUnitCombatResults(Results* pkCombatResults,
         GameEffects::ProposedCombat combat(pkAttacker, pkDefender, pkPlot,
             CombatTypes::COMBAT_MELEE);
         const auto handle = combatProposals.ProposeCombat(combat);
-        if (bAbridgedResults) {
-            xAttackerStrengthModifier = Rules::Combat::Get().GetAttackStrengthModifier(pkAttacker,
-                pkCombatResults->GetLocation(), pkDefender, CombatTypes::COMBAT_MELEE, handle,
-                nullptr, true);
-            xDefenseStrengthModifier = Rules::Combat::Get().GetDefenseStrengthModifier(pkDefender,
-                pkPlot, pkAttacker, CombatTypes::COMBAT_MELEE, handle, nullptr, MEMBER_DEFENDER);
-        } else {
+        if (!bAbridgedResults) {
             xAttackerStrengthModifier = Rules::Combat::Get().GetAttackStrengthModifier(pkAttacker,
                 pkCombatResults->GetLocation(), pkDefender, CombatTypes::COMBAT_MELEE, handle,
                 pkCombatResults, true);
             xDefenseStrengthModifier = Rules::Combat::Get().GetDefenseStrengthModifier(pkDefender,
                 pkPlot, pkAttacker, CombatTypes::COMBAT_MELEE, handle, pkCombatResults,
                 MEMBER_DEFENDER);
+        } else {
+            xAttackerStrengthModifier = Rules::Combat::Get().GetAttackStrengthModifier(pkAttacker,
+                pkCombatResults->GetLocation(), pkDefender, CombatTypes::COMBAT_MELEE, handle,
+                nullptr, true);
+            xDefenseStrengthModifier = Rules::Combat::Get().GetDefenseStrengthModifier(pkDefender,
+                pkPlot, pkAttacker, CombatTypes::COMBAT_MELEE, handle, nullptr, MEMBER_DEFENDER);
         }
 
         iDamageToDefender = Rules::Combat::Get().CalculateUnitVsUnitDamage(xDefenderStrength,
@@ -3283,11 +3281,10 @@ bool Manager::GenerateMeleeUnitVsUnitCombatResults(Results* pkCombatResults,
             }
 
             if (iTotalDamageToAttacker >= pkAttacker->GetMaxDamage()) {
-                const int attackerExcessDamage = iTotalDamageToAttacker -
-                    pkAttacker->GetMaxDamage();
                 const int defenderExcessDamage = iTotalDamageToDefender -
                     pkDefender->GetMaxDamage();
-                if (attackerExcessDamage > defenderExcessDamage) {
+                if (iTotalDamageToAttacker -
+                    pkAttacker->GetMaxDamage() > defenderExcessDamage) {
                     iDamageToDefender = pkDefender->GetMaxDamage() - pkDefender->GetDamage() - 1;
                     iTotalDamageToDefender = pkDefender->GetDamage() + iDamageToDefender;
                 } else {
@@ -3462,19 +3459,19 @@ bool Manager::GenerateRangedUnitVsUnitCombatResults(Results* pkCombatResults,
     GameEffects::ProposedCombat combat(pkAttacker, pkDefender, pkPlot,
         CombatTypes::COMBAT_RANGED);
     unsigned int handle = combatProposals.ProposeCombat(combat);
-    if (bAbridgedResults) {
-        xAttackerStrengthModifier = Rules::Combat::Get().GetAttackStrengthModifier(pkAttacker,
-            pkCombatResults->GetLocation(), pkDefender, CombatTypes::COMBAT_RANGED, handle,
-            nullptr, true);
-        xDefenseStrengthModifier = Rules::Combat::Get().GetDefenseStrengthModifier(pkDefender,
-            pkPlot, pkAttacker, CombatTypes::COMBAT_RANGED, handle, nullptr, MEMBER_DEFENDER);
-    } else {
+    if (!bAbridgedResults) {
         xAttackerStrengthModifier = Rules::Combat::Get().GetAttackStrengthModifier(pkAttacker,
             pkCombatResults->GetLocation(), pkDefender, CombatTypes::COMBAT_RANGED, handle,
             pkCombatResults, true);
         xDefenseStrengthModifier = Rules::Combat::Get().GetDefenseStrengthModifier(pkDefender,
             pkPlot, pkAttacker, CombatTypes::COMBAT_RANGED, handle, pkCombatResults,
             MEMBER_DEFENDER);
+    } else {
+        xAttackerStrengthModifier = Rules::Combat::Get().GetAttackStrengthModifier(pkAttacker,
+            pkCombatResults->GetLocation(), pkDefender, CombatTypes::COMBAT_RANGED, handle,
+            nullptr, true);
+        xDefenseStrengthModifier = Rules::Combat::Get().GetDefenseStrengthModifier(pkDefender,
+            pkPlot, pkAttacker, CombatTypes::COMBAT_RANGED, handle, nullptr, MEMBER_DEFENDER);
     }
     int iDamageToDefender = Rules::Combat::Get().CalculateUnitVsUnitDamage(
         xDefenderStrength, xDefenseStrengthModifier, xAttackerStrength,
@@ -3537,20 +3534,20 @@ bool Manager::GenerateRangedUnitVsDistrictCombatResults(Results* pkCombatResults
     GameEffects::ProposedCombat combat(pkAttacker, pkDefender, pkPlot,
         CombatTypes::COMBAT_RANGED);
     unsigned int handle = combatProposals.ProposeCombat(combat);
-    if (bAbridgedResults) {
-        xAttackerStrengthModifier = Rules::Combat::Get().GetAttackStrengthModifier(pkAttacker,
-            pkCombatResults->GetLocation(), pkDefender, eDefenseType, CombatTypes::COMBAT_RANGED,
-            handle, nullptr, true);
-        xDefenseStrengthModifier += Rules::Combat::Get().GetDefenseStrengthModifier(
-            pkDefender, eDefenseType, pkAttacker, CombatTypes::COMBAT_RANGED, handle, nullptr,
-            MEMBER_DEFENDER);
-    } else {
+    if (!bAbridgedResults) {
         xAttackerStrengthModifier = Rules::Combat::Get().GetAttackStrengthModifier(pkAttacker,
             pkCombatResults->GetLocation(), pkDefender, eDefenseType, CombatTypes::COMBAT_RANGED,
             handle, pkCombatResults, true);
         xDefenseStrengthModifier += Rules::Combat::Get().GetDefenseStrengthModifier(
             pkDefender, eDefenseType, pkAttacker, CombatTypes::COMBAT_RANGED, handle,
             pkCombatResults, MEMBER_DEFENDER);
+    } else {
+        xAttackerStrengthModifier = Rules::Combat::Get().GetAttackStrengthModifier(pkAttacker,
+            pkCombatResults->GetLocation(), pkDefender, eDefenseType, CombatTypes::COMBAT_RANGED,
+            handle, nullptr, true);
+        xDefenseStrengthModifier += Rules::Combat::Get().GetDefenseStrengthModifier(
+            pkDefender, eDefenseType, pkAttacker, CombatTypes::COMBAT_RANGED, handle, nullptr,
+            MEMBER_DEFENDER);
     }
     combatProposals.ForgetCombat(handle);
 
@@ -3619,17 +3616,17 @@ bool Manager::GenerateRangedDistrictVsUnitCombatResults(Results* pkCombatResults
     GameEffects::ProposedCombat combat(pkAttacker, pkDefender, pkPlot,
         CombatTypes::COMBAT_RANGED);
     unsigned int handle = combatProposals.ProposeCombat(combat);
-    if (bAbridgedResults) {
-        xAttackerStrengthModifier = Rules::Combat::Get().GetAttackStrengthModifier(pkAttacker,
-            pkDefender, CombatTypes::COMBAT_RANGED, handle, nullptr, true);
-        xDefenseStrengthModifier = Rules::Combat::Get().GetDefenseStrengthModifier(pkDefender,
-            pkPlot, pkAttacker, CombatTypes::COMBAT_RANGED, handle, nullptr, MEMBER_DEFENDER);
-    } else {
+    if (!bAbridgedResults) {
         xAttackerStrengthModifier = Rules::Combat::Get().GetAttackStrengthModifier(pkAttacker,
             pkDefender, CombatTypes::COMBAT_RANGED, handle, pkCombatResults, true);
         xDefenseStrengthModifier = Rules::Combat::Get().GetDefenseStrengthModifier(pkDefender,
             pkPlot, pkAttacker, CombatTypes::COMBAT_RANGED, handle, pkCombatResults,
             MEMBER_DEFENDER);
+    } else {
+        xAttackerStrengthModifier = Rules::Combat::Get().GetAttackStrengthModifier(pkAttacker,
+            pkDefender, CombatTypes::COMBAT_RANGED, handle, nullptr, true);
+        xDefenseStrengthModifier = Rules::Combat::Get().GetDefenseStrengthModifier(pkDefender,
+            pkPlot, pkAttacker, CombatTypes::COMBAT_RANGED, handle, nullptr, MEMBER_DEFENDER);
     }
     combatProposals.ForgetCombat(handle);
 
@@ -3748,20 +3745,20 @@ bool Manager::GenerateBombardUnitVsDistrictCombatResults(Results* pkCombatResult
     GameEffects::ProposedCombat combat(pkAttacker, pkDefender, pkPlot,
         CombatTypes::COMBAT_BOMBARD);
     unsigned int handle = combatProposals.ProposeCombat(combat);
-    if (bAbridgedResults) {
-        xAttackerStrengthModifier = Rules::Combat::Get().GetAttackStrengthModifier(pkAttacker,
-            pkCombatResults->GetLocation(), pkDefender, eDefenseType, CombatTypes::COMBAT_BOMBARD,
-            handle, nullptr, true);
-        xDefenseStrengthModifier += Rules::Combat::Get().GetDefenseStrengthModifier(
-            pkDefender, eDefenseType, pkAttacker, CombatTypes::COMBAT_BOMBARD, handle, nullptr,
-            MEMBER_DEFENDER);
-    } else {
+    if (!bAbridgedResults) {
         xAttackerStrengthModifier = Rules::Combat::Get().GetAttackStrengthModifier(pkAttacker,
             pkCombatResults->GetLocation(), pkDefender, eDefenseType, CombatTypes::COMBAT_BOMBARD,
             handle, pkCombatResults, true);
         xDefenseStrengthModifier += Rules::Combat::Get().GetDefenseStrengthModifier(
             pkDefender, eDefenseType, pkAttacker, CombatTypes::COMBAT_BOMBARD, handle,
             pkCombatResults, MEMBER_DEFENDER);
+    } else {
+        xAttackerStrengthModifier = Rules::Combat::Get().GetAttackStrengthModifier(pkAttacker,
+            pkCombatResults->GetLocation(), pkDefender, eDefenseType, CombatTypes::COMBAT_BOMBARD,
+            handle, nullptr, true);
+        xDefenseStrengthModifier += Rules::Combat::Get().GetDefenseStrengthModifier(
+            pkDefender, eDefenseType, pkAttacker, CombatTypes::COMBAT_BOMBARD, handle, nullptr,
+            MEMBER_DEFENDER);
     }
     combatProposals.ForgetCombat(handle);
 
@@ -4048,8 +4045,8 @@ bool Manager::GenerateAirUnitVsUnitCombatResults(Results* pkCombatResults,
 
     FixedPoint xAttackerStrength(pkAttacker->GetCombat(true));
     FixedPoint xDefenderStrength(pkDefender->GetCombat(bIgnoreDefenderEmbarked));
-    FixedPoint xAttackerStrengthModifier(0);
     FixedPoint xDefenseStrengthModifier(0);
+    FixedPoint xAttackerStrengthModifier(0);
     FixedPoint xDefenseAntiAir(pkDefender->GetAntiAirCombat());
     if (!bDefenderCausesDamage && xDefenseAntiAir > FixedPoint(0)) {
         xDefenderStrength = xDefenseAntiAir;
@@ -4151,11 +4148,10 @@ bool Manager::GenerateAirUnitVsUnitCombatResults(Results* pkCombatResults,
         if (!bAbridgedResults) {
             int iPercentDamaged = (pkAttacker->GetDamage() + iDamageToAttacker) * 100 /
                 Context::Globals::GetParameters()->COMBAT_MAX_HIT_POINTS();
-            FixedPoint xAntiAirDamagePenalty = Rules::Combat::Get().GetStrengthReductionForDamage(iPercentDamaged,
-                pkAttacker->GetCombatModifiers().GetStrengthReductionForDamageModifier(), -1,
-                nullptr);
             auto szString = Localization::Lookup("LOC_COMBAT_PREVIEW_DAMAGE_FROM_ANTI_AIR");
-            szString << (xAntiAirDamagePenalty - xInterceptorDamagePenalty).Round();
+            szString << (Rules::Combat::Get().GetStrengthReductionForDamage(iPercentDamaged,
+                pkAttacker->GetCombatModifiers().GetStrengthReductionForDamageModifier(), -1,
+                nullptr) - xInterceptorDamagePenalty).Round();
             pkCombatResults->AddPreviewText(MEMBER_ATTACKER, Member::ANTI_AIR, szString);
         }
         pkCombatResults->SetDamageFrom(MEMBER_ANTI_AIR, iDamageToAttackerFromAA);
@@ -4222,12 +4218,11 @@ bool Manager::GenerateAirUnitVsUnitCombatResults(Results* pkCombatResults,
         iDamageToAttacker += iDamageFromDefender;
         pkCombatResults->SetDamageFrom(MEMBER_DEFENDER, iDamageFromDefender);
     }
-    int iTotalDamageToAttacker = pkAttacker->GetDamage() + iDamageToAttacker;
     pkCombatResults->SetType(CombatTypes::COMBAT_AIR);
     pkCombatResults->SetDamageTo(MEMBER_DEFENDER, iDamageToDefender);
     pkCombatResults->SetFinalDamageTo(MEMBER_DEFENDER, iTotalDamageToDefender);
     pkCombatResults->SetDamageTo(MEMBER_ATTACKER, iDamageToAttacker);
-    pkCombatResults->SetFinalDamageTo(MEMBER_ATTACKER, iTotalDamageToAttacker);
+    pkCombatResults->SetFinalDamageTo(MEMBER_ATTACKER, (pkAttacker->GetDamage() + iDamageToAttacker));
     pkCombatResults->SetCombatStrength(MEMBER_ATTACKER, xAttackerStrength.AsInt());
     pkCombatResults->SetCombatStrength(MEMBER_DEFENDER, xDefenderStrength.AsInt());
     pkCombatResults->SetStrengthModifier(MEMBER_ATTACKER, xAttackerStrengthModifier.Round());
@@ -4511,7 +4506,6 @@ void Manager::ApplyWarWeariness(const Results& kResults) {
             iAttackerWeariness += Context::Globals::GetParameters()->WAR_WEARINESS_PER_WMD_LAUNCHED();
 
         auto& kDiplomacy = Context::Globals::EditPlayer(eAttackingPlayer).EditDiplomacy();
-        const auto& kOpponentDiplomacy = Context::Globals::GetPlayer(eDefendingPlayer).GetDiplomacy();
         const auto warType = Game::DiplomaticRelations::Get().GetWarType(eAttackingPlayer,
             eDefendingPlayer);
         int iMultiplierFromWar = kDiplomacy.ComputeDOWWarmongerPoints(eDefendingPlayer, warType);
@@ -4524,7 +4518,7 @@ void Manager::ApplyWarWeariness(const Results& kResults) {
         iMultiplierFromWar += Context::Globals::GetParameters()->WAR_WEARINESS_WARMONGER_BASE();
         iAttackerWeariness *= iMultiplierFromWar;
         int iModifiers = kDiplomacy.GetOverallWarWearinessMultiplier() +
-            kOpponentDiplomacy.GetEnemyWarWearinessMultiplier();
+            Context::Globals::GetPlayer(eDefendingPlayer).GetDiplomacy().GetEnemyWarWearinessMultiplier();
         if (bDomestic) iModifiers += kDiplomacy.GetDomesticWarWearinessMultiplier();
         if (iModifiers > -100) {
             iAttackerWeariness = iAttackerWeariness * (100 + iModifiers) / 100;
@@ -4911,7 +4905,7 @@ CaptureResultTypes Manager::TryCaptureUnit(Unit::Instance* pkUnit,
         return CaptureResultTypes::CAPTURE_RESULT_RETREATED;
     }
 
-    if (pkCapturingUnit->GetFormationUnitCount() >= 2) {
+    if (pkCapturingUnit->GetFormationUnitCount() > 1) {
         if (!pkCapturingUnit->GetFormation()->CanAddUnit(pkUnit))
             return CaptureResultTypes::CAPTURE_RESULT_FAILED;
     }
@@ -5311,7 +5305,7 @@ int Manager::GetAdditionalPlunderAmounts(const Unit::Instance* pkUnit, const Plo
             amounts = player.GetAdditionalPillagingAmountDistrict(district, ePlunderType);
         else
             amounts = player.GetAdditionalPillagingAmountImprovement(improvement, ePlunderType);
-        for (std::size_t i = 0; i < amounts.size(); ++i) {
+        for (int i = 0; i < amounts.size(); ++i) {
             if (bAdjustForGameSpeedAndTechProgression)
                 total += Rules::Combat::Get().CalculateAdditionalPlunder(pkUnit, improvement, amounts[i]);
             else

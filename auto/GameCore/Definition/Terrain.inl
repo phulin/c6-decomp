@@ -274,9 +274,13 @@ inline uint32 Terrain::GetTerrainTypeHash() const {
 }
 namespace GameCore::Definition {
 inline void Terrain::SetTerrainType(const char * terrainType) {
-    if (terrainType) m_TerrainType = terrainType;
-    else m_TerrainType.Empty();
-    m_TerrainTypeHash = terrainType ? GameCore::Utilities::MakeHash(terrainType) : 0;
+    if (terrainType) {
+        m_TerrainType = terrainType;
+        m_TerrainTypeHash = GameCore::Utilities::MakeHash(terrainType);
+    } else {
+        m_TerrainType.Empty();
+        m_TerrainTypeHash = 0;
+    }
 }
 }
 namespace GameCore::Definition {

@@ -95,9 +95,13 @@ inline void GameSpeed::SetCostMultiplier(int32 costMultiplier) {
 }
 namespace GameCore::Definition {
 inline void GameSpeed::SetGameSpeedType(const char * gameSpeedType) {
-    if (gameSpeedType) m_GameSpeedType = gameSpeedType;
-    else m_GameSpeedType.Empty();
-    m_GameSpeedTypeHash = gameSpeedType ? GameCore::Utilities::MakeHash(gameSpeedType) : 0;
+    if (gameSpeedType) {
+        m_GameSpeedType = gameSpeedType;
+        m_GameSpeedTypeHash = GameCore::Utilities::MakeHash(gameSpeedType);
+    } else {
+        m_GameSpeedType.Empty();
+        m_GameSpeedTypeHash = 0;
+    }
 }
 }
 namespace GameCore::Definition {

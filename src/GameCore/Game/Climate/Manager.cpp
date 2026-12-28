@@ -217,9 +217,8 @@ void Manager::ConsumeResource(GameCore::PlayerTypes ePlayer, GameCore::ResourceT
     if (xPowerCreated > GameCore::FixedPoint(0)) {
         xCO2Footprint = xPowerCreated * GameCore::FixedPoint(pkResourceConsumptionInfo->GetCO2perkWh());
         xCO2Footprint = GameCore::Rules::Economic::Get().AdjustForGameSpeedInverted(xCO2Footprint);
-        int iCO2Footprint = xCO2Footprint.AsInt();
         auto & co2ByUsage = m_kValues.EditValues().m_aCO2ByUsageType.edit();
-        co2ByUsage[static_cast<uint>(eUsageType)] += iCO2Footprint;
+        co2ByUsage[static_cast<uint>(eUsageType)] += xCO2Footprint.AsInt();
     }
 }
 
@@ -1120,7 +1119,7 @@ void Manager::ApplyStormEffects(GameCore::Game::Climate::Storm & kStorm, int iTu
                         if (pkYieldInfo) {
                             const auto eYield = static_cast<GameCore::YieldTypes>(pkYieldInfo->GetCollectionIndex());
                             const int iDiceRoll = GameCore::Context::Globals::GetGame()->GetRandNum(100, "Boosted Yield Chance");
-                            if (iPercentChance > iDiceRoll) {
+                            if (iDiceRoll < iPercentChance) {
                                 auto* pkPlot = GameCore::Context::Globals::EditMap()->EditPlot(iPlotIndex);
                                 kFeatureManager.AddPlotYield(iPlotIndex, eYield, pkYield->GetAmount());
                                 ++iFertilityAdded;
@@ -1319,7 +1318,7 @@ void Manager::ApplyOneOffEffects(const GameCore::Game::Climate::OneOff & kOneOff
                 iPercentChance = pkDamage->GetCoastalLowlandPercentage().Get();
             }
             const int iDiceRoll = GameCore::Context::Globals::GetGame()->GetRandNum(100, "Pillage Improvement Chance");
-            if (iPercentChance > iDiceRoll) {
+            if (iDiceRoll < iPercentChance) {
                 kRandomEvents.DealEventDamage(pkDamage->GetCollectionIndex(), iPlotIndex, allDamageDealt);
             }
         }
@@ -1522,11 +1521,8 @@ bool Manager::IsValidOneOffTile(GameCore::RandomEventTypes eEventType,
     if (pkEvent->IsTargetCities() && !pkCandidatePlot->GetCityAttributes().IsCity()) {
         return false;
     }
-    if (!IsTerrainValid(eEventType, pkCandidatePlot->GetTerrainType()) ||
-        !IsFeatureValid(eEventType, pkCandidatePlot->GetFeatureType())) {
-        return false;
-    }
-    return !pkCandidatePlot->IsImpassable();
+    return !IsTerrainValid(eEventType, pkCandidatePlot->GetTerrainType()) ||
+        !IsFeatureValid(eEventType, pkCandidatePlot->GetFeatureType()) ? false : !pkCandidatePlot->IsImpassable();
 }
 
 // Linux XP2 RVA 0x296f010
@@ -1898,7 +1894,7 @@ int Manager::PopulatePossibleEvents(GameCore::RealismSettingTypes eRealism,
     const auto & pRandomEvents = GameCore::Definitions::GetRandomEventDefinitions();
     const GameCore::Definition::RandomEvent * pkEvent =
         pRandomEvents.Find(static_cast<uint>(eEvent));
-    if (fOccurrences > 0.0f && pkEvent != nullptr) {
+    if (pkEvent != nullptr && fOccurrences > 0.0f) {
         GameCore::Game::PossibleEvent kNewEvent;
         kNewEvent.m_eRandomEvent = eEvent;
         kNewEvent.m_eRiver = static_cast<GameCore::NamedRiverTypes>(-1);

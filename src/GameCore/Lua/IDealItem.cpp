@@ -37,7 +37,7 @@ int32 IDealItem::lSetValueType(lua_State* L) {
 // Linux XP2 RVA 0x2caa720
 int32 IDealItem::lIsValid(lua_State* L) {
     auto* item = GetInstance(L, 1, true);
-    const bool hasDeal = lua_gettop(L) >= 2 && CheckScopedInstanceType(L, 2, IDeal::GetTypeName());
+    const bool hasDeal = lua_gettop(L) > 1 && CheckScopedInstanceType(L, 2, IDeal::GetTypeName());
     const int index = hasDeal ? 3 : 2;
     auto* deal = hasDeal ? IDeal::GetInstance(L, 2, true) : nullptr;
     const bool details = lua_gettop(L) >= index && lua_toboolean(L, index);
@@ -57,7 +57,6 @@ int32 IDealItem::lIsValid(lua_State* L) {
 
 // Linux XP2 RVA 0x2caaab0
 int32 IDealItem::lGetParameterValue(lua_State* L) {
-    int32 result = 0;
     const auto* item = GetInstance(L, 1, true);
     if (item) {
         const auto& parameters = item->GetParameters();
@@ -66,11 +65,11 @@ int32 IDealItem::lGetParameterValue(lua_State* L) {
             const auto* value = parameters.FindVariant(key);
             if (value) {
                 Context::Globals::GetScriptSystem()->PushDataVariantValue(L, *value);
-                result = 1;
+                return 1;
             }
         }
     }
-    return result;
+    return 0;
 }
 
 // Linux XP2 RVA 0x2caab30

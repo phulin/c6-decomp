@@ -69,15 +69,10 @@ bool ArgumentProcessor::TryGetValue(ArgumentName name, bool& out_value) const {
 // Linux XP2 RVA 0x23263f0
 bool ArgumentProcessor::Parse(const ArgumentString& from, bool& to) {
     if (from.empty()) return false;
-    const auto first = static_cast<unsigned char>(from.front());
-    switch (first) {
-        case '0': case 'F': to = false; return true;
-        case '1': case 'T': to = true; return true;
-        default:
-            if (first == 'f') { to = false; return true; }
-            if (first == 't') { to = true; return true; }
-            return false;
-    }
+    const char first = from.front();
+    if (first == '1' || first == 't' || first == 'T') { to = true; return true; }
+    if (first == '0' || first == 'f' || first == 'F') { to = false; return true; }
+    return false;
 }
 
 // Linux XP2 RVA 0x2326460
@@ -98,10 +93,11 @@ bool ArgumentProcessor::Parse(const ArgumentString& from, ArgumentNumeric& to) {
     using LexicalConversion::LexicalType;
     const auto type = LexicalConversion::GetLexicalType(from);
     if (type == LexicalType::Integer || type == LexicalType::Real) {
-        float value = 0;
-        LexicalConversion::Convert(from, value);
-        to = value;
-        return true;
+        float value;
+        if (LexicalConversion::Convert(from, value)) {
+            to = value;
+            return true;
+        }
     }
     return false;
 }

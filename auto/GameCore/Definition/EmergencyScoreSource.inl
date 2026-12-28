@@ -108,9 +108,13 @@ inline uint32 GameCore::Definition::EmergencyScoreSource::GetFromDistrictHash() 
 }
 namespace GameCore::Definition {
 inline void EmergencyScoreSource::SetEmergencyType(const char * emergencyType) {
-    if (emergencyType) m_EmergencyType = emergencyType;
-    else m_EmergencyType.Empty();
-    m_EmergencyTypeHash = emergencyType ? GameCore::Utilities::MakeHash(emergencyType) : 0;
+    if (emergencyType) {
+        m_EmergencyType = emergencyType;
+        m_EmergencyTypeHash = GameCore::Utilities::MakeHash(emergencyType);
+    } else {
+        m_EmergencyType.Empty();
+        m_EmergencyTypeHash = 0;
+    }
 }
 }
 namespace GameCore::Definition {

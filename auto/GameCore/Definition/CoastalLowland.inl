@@ -23,9 +23,13 @@ inline uint32 GameCore::Definition::CoastalLowland::GetSubmergedEventHash() cons
 }
 namespace GameCore::Definition {
 inline void CoastalLowland::SetCoastalLowlandType(const char * coastalLowlandType) {
-    if (coastalLowlandType) m_CoastalLowlandType = coastalLowlandType;
-    else m_CoastalLowlandType.Empty();
-    m_CoastalLowlandTypeHash = coastalLowlandType ? GameCore::Utilities::MakeHash(coastalLowlandType) : 0;
+    if (coastalLowlandType) {
+        m_CoastalLowlandType = coastalLowlandType;
+        m_CoastalLowlandTypeHash = GameCore::Utilities::MakeHash(coastalLowlandType);
+    } else {
+        m_CoastalLowlandType.Empty();
+        m_CoastalLowlandTypeHash = 0;
+    }
 }
 }
 namespace GameCore::Definition {
@@ -36,9 +40,13 @@ inline void CoastalLowland::SetDescription(const char * description) {
 }
 namespace GameCore::Definition {
 inline void CoastalLowland::SetFloodedEvent(const char * floodedEvent) {
-    if (floodedEvent) m_FloodedEvent = floodedEvent;
-    else m_FloodedEvent.Empty();
-    m_FloodedEventHash = floodedEvent ? GameCore::Utilities::MakeHash(floodedEvent) : 0;
+    if (floodedEvent) {
+        m_FloodedEvent = floodedEvent;
+        m_FloodedEventHash = GameCore::Utilities::MakeHash(floodedEvent);
+    } else {
+        m_FloodedEvent.Empty();
+        m_FloodedEventHash = 0;
+    }
 }
 }
 namespace GameCore::Definition {
@@ -49,9 +57,13 @@ inline void CoastalLowland::SetName(const char * name) {
 }
 namespace GameCore::Definition {
 inline void CoastalLowland::SetSubmergedEvent(const char * submergedEvent) {
-    if (submergedEvent) m_SubmergedEvent = submergedEvent;
-    else m_SubmergedEvent.Empty();
-    m_SubmergedEventHash = submergedEvent ? GameCore::Utilities::MakeHash(submergedEvent) : 0;
+    if (submergedEvent) {
+        m_SubmergedEvent = submergedEvent;
+        m_SubmergedEventHash = GameCore::Utilities::MakeHash(submergedEvent);
+    } else {
+        m_SubmergedEvent.Empty();
+        m_SubmergedEventHash = 0;
+    }
 }
 }
 namespace GameCore::Definition {

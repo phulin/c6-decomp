@@ -41,9 +41,13 @@ void Gossip::SetDescription(const char * description) {
 
 // Linux XP2 RVA 0x21fa720
 void Gossip::SetGroupType(const char * groupType) {
-    if (groupType) m_GroupType = groupType;
-    else m_GroupType.Clear();
-    m_GroupTypeHash = groupType ? GameCore::Utilities::MakeHash(groupType) : 0;
+    if (groupType) {
+        m_GroupType = groupType;
+        m_GroupTypeHash = GameCore::Utilities::MakeHash(groupType);
+    } else {
+        m_GroupType.Clear();
+        m_GroupTypeHash = 0;
+    }
 }
 
 

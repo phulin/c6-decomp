@@ -622,7 +622,7 @@ void Achievements::OnPlotAcquiredFromCultureBomb(PlayerTypes eAcquiringPlayer, c
         const auto* plot = Globals::GetMap()->GetPlot(kStealerLocation);
         const auto sheepHash = Utilities::MakeHash("RESOURCE_SHEEP");
         const auto* sheep = Definitions::GetResourceDefinitions().Find(sheepHash);
-        if (plot && sheep && plot->GetResourceType() == static_cast<ResourceTypes>(sheep->GetCollectionIndex()) &&
+        if (sheep && plot && plot->GetResourceType() == static_cast<ResourceTypes>(sheep->GetCollectionIndex()) &&
             static_cast<ImprovementTypes>(mill->GetCollectionIndex()) == eStolenImprovement) {
             UnlockAchievement(eAcquiringPlayer, "DLC3_ACHIEVEMENT_02");
         }
@@ -893,38 +893,38 @@ void Achievements::Check_ExtraLongCanalAchievement(const Map::Plot::Instance* pP
     const auto* canal = districts.Find("DISTRICT_CANAL");
     const auto* cityCenter = districts.Find("DISTRICT_CITY_CENTER");
     const auto* panamaCanal = buildings.Find("BUILDING_PANAMA_CANAL");
-    if (!canal || !panamaCanal || !cityCenter) return;
-
-    // City centers, canals and Panama Canals joined to the plot.
-    using Canal = std::tuple<int, int, int>;
-    const int cityCenterType = cityCenter->GetCollectionIndex();
-    const int canalType = canal->GetCollectionIndex();
-    const int panamaCanalType = panamaCanal->GetCollectionIndex();
-    std::function<void(const Map::Plot::Instance*, IntSet&, Canal&)> visit;
-    visit = [&](const Map::Plot::Instance* plot, IntSet& visited, Canal& found) {
-            if (!visited.emplace(plot->GetIndex()).second) return;
-            const auto district = static_cast<int>(plot->GetDistrictType());
-            const auto wonder = static_cast<int>(plot->GetCityAttributes().GetWonderType());
-            if (district == cityCenterType) {
-                ++std::get<0>(found);
-            } else if (district == canalType) {
-                ++std::get<1>(found);
-            } else if (wonder == panamaCanalType) {
-                ++std::get<2>(found);
-            } else {
-                return;
-            }
-            for (int direction = 0; direction < 6; ++direction) {
-                const auto* adjacent = plot->GetMap().GetAdjacentPlot(plot->GetLocation(),
-                                                                       static_cast<DirectionTypes>(direction));
-                if (adjacent) visit(adjacent, visited, found);
-            }
-        };
-    IntSet visited;
-    Canal found(0, 0, 0);
-    visit(pPlot, visited, found);
-    if (std::get<0>(found) >= 2 && std::get<1>(found) >= 4 && std::get<2>(found) > 0) {
-        UnlockAchievement(pPlot->GetOwner(), "VSV_ACHIEVEMENT_12");
+    if (canal && panamaCanal && cityCenter) {
+        // City centers, canals and Panama Canals joined to the plot.
+        using Canal = std::tuple<int, int, int>;
+        const int cityCenterType = cityCenter->GetCollectionIndex();
+        const int canalType = canal->GetCollectionIndex();
+        const int panamaCanalType = panamaCanal->GetCollectionIndex();
+        std::function<void(const Map::Plot::Instance*, IntSet&, Canal&)> visit;
+        visit = [&](const Map::Plot::Instance* plot, IntSet& visited, Canal& found) {
+                if (!visited.emplace(plot->GetIndex()).second) return;
+                const auto district = static_cast<int>(plot->GetDistrictType());
+                const auto wonder = static_cast<int>(plot->GetCityAttributes().GetWonderType());
+                if (district == cityCenterType) {
+                    ++std::get<0>(found);
+                } else if (district == canalType) {
+                    ++std::get<1>(found);
+                } else if (wonder == panamaCanalType) {
+                    ++std::get<2>(found);
+                } else {
+                    return;
+                }
+                for (int direction = 0; direction < 6; ++direction) {
+                    const auto* adjacent = plot->GetMap().GetAdjacentPlot(plot->GetLocation(),
+                                                                           static_cast<DirectionTypes>(direction));
+                    if (adjacent) visit(adjacent, visited, found);
+                }
+            };
+        IntSet visited;
+        Canal found(0, 0, 0);
+        visit(pPlot, visited, found);
+        if (std::get<0>(found) >= 2 && std::get<1>(found) >= 4 && std::get<2>(found) > 0) {
+            UnlockAchievement(pPlot->GetOwner(), "VSV_ACHIEVEMENT_12");
+        }
     }
 }
 
@@ -1217,8 +1217,7 @@ void Achievements::Check_VictoryUniqueAchievements(PlayerTypes player, VictoryTy
                     break;
                 }
             }
-            const auto& leaders = Definitions::GetLeaderDefinitions();
-            const auto* leaderDefinition = leaders.Find(static_cast<uint>(winner.GetLeaderTypeID()));
+            const auto* leaderDefinition = Definitions::GetLeaderDefinitions().Find(static_cast<uint>(winner.GetLeaderTypeID()));
             if (leaderDefinition && Platform::strcmp(leaderDefinition->GetLeaderType(), "LEADER_GENGHIS_KHAN") == 0) {
                 UnlockAchievement(player, "RAF_ACHIEVEMENT_12");
             }
@@ -1295,8 +1294,7 @@ void Achievements::Check_VictoryUniqueAchievements(PlayerTypes player, VictoryTy
         if (m_aiCitiesConquered[static_cast<int>(player)] > 4) UnlockAchievement(player, "VSV_ACHIEVEMENT_41");
     } else if (IsRuleset("RULESET_SCENARIO_WARMACHINE")) {
         const auto& configuration = m_Context->GetConfiguration().GetPlayerConfiguration(static_cast<uint>(player));
-        const auto& leaders = Definitions::GetLeaderDefinitions();
-        const auto* leader = leaders.Find(static_cast<uint>(configuration.GetLeaderTypeID()));
+        const auto* leader = Definitions::GetLeaderDefinitions().Find(static_cast<uint>(configuration.GetLeaderTypeID()));
         if (leader && Platform::strcmp(leader->GetLeaderType(), "LEADER_WARMACHINE_SCENARIO_GERMANY") == 0
             && Globals::GetGame()->GetCurrentGameTurn() < 26) {
             UnlockAchievement(player, "VSV_ACHIEVEMENT_46");
@@ -1877,7 +1875,7 @@ void Achievements::OnUnitCreated(Unit::Instance* pUnit, const City::Instance*) {
             }
         }
     }
-    if (player.GetStats().GetNumArmy() > 0 && player.GetStats().GetNumArmada() >= 2) {
+    if (player.GetStats().GetNumArmy() >= 1 && player.GetStats().GetNumArmada() >= 2) {
         UnlockAchievement(pUnit->GetOwner(), "NEW_ACHIEVEMENT_3_24");
     }
 }
@@ -1911,7 +1909,7 @@ void Achievements::OnUnitArmyFormed(const Unit::Instance* pkUnit) {
     if (!CanUnlockAchievements()) return;
     if (pkUnit->GetOwner() == PlayerTypes::NO_PLAYER) return;
     const auto& player = Globals::GetPlayer(pkUnit->GetOwner());
-    if (player.GetStats().GetNumArmy() > 0 && player.GetStats().GetNumArmada() >= 2) {
+    if (player.GetStats().GetNumArmy() >= 1 && player.GetStats().GetNumArmada() >= 2) {
         UnlockAchievement(pkUnit->GetOwner(), "NEW_ACHIEVEMENT_3_24");
     }
 }
@@ -2196,7 +2194,6 @@ void Achievements::OnGameTurnStarted(uint) {
         }
         if (civilization && Platform::strcmp("CIVILIZATION_SWEDEN", civilization->GetCivilizationType()) == 0) {
             const auto* map = Globals::GetMap();
-            const auto& cityPlots = map->GetCityPlots();
             const auto* museum = Definitions::GetImprovementDefinitions().Find(Utilities::MakeHash("IMPROVEMENT_OPEN_AIR_MUSEUM"));
             if (museum) {
                 // The search below stops before the two water terrains.
@@ -2208,12 +2205,12 @@ void Achievements::OnGameTurnStarted(uint) {
                     int seen[5] = {};
                     for (auto city = major->GetCities().Begin(); city != major->GetCities().End(); ++city) {
                         Map::CityPlotArray plots;
-                        cityPlots.GetPurchasedPlots(city->GetComponentID(), plots);
+                        map->GetCityPlots().GetPurchasedPlots(city->GetComponentID(), plots);
                         for (const auto index : plots) {
                             if (map->GetPlot(index)->GetImprovementType() != museumType) continue;
                             cityPlot = map->GetPlot(city->GetLocation());
                             if (cityPlot) {
-                                for (uint i = 0; i < 15; ++i) {
+                                for (int i = 0; i < 15; ++i) {
                                     if (static_cast<int>(cityPlot->GetTerrainType()) == Terrains[i] && seen[i / 3] == 0) {
                                         seen[i / 3] = 1;
                                         ++distinct;
@@ -2258,16 +2255,16 @@ void Achievements::OnCapitalCityChanged(const City::Instance* pkCity) {
         static_cast<uint>(pkCity->GetOwner()));
     const auto continent = static_cast<uint>(plot->GetContinentType());
     const auto* leader = Definitions::GetLeaderDefinitions().Find(static_cast<uint>(configuration.GetLeaderTypeID()));
-    if (0 != Platform::strcmp("LEADER_DIDO", leader->GetLeaderType())) return;
+    if (Platform::strcmp("LEADER_DIDO", leader->GetLeaderType()) != 0) return;
     bool seen = false;
-    for (uint i = 0; 5 > i; ++i) {
+    for (int i = 0; i < 5; ++i) {
         if (m_DidoMoveContinents[i] == continent) {
             seen = true;
             break;
         }
     }
     if (!seen) {
-        for (uint i = 0; i < 5; ++i) {
+        for (int i = 0; i < 5; ++i) {
             if (m_DidoMoveContinents[i] == static_cast<uint>(-1)) {
                 m_DidoMoveContinents[i] = continent;
                 if (i >= 3) UnlockAchievement(player.GetID(), "VSV_ACHIEVEMENT_27");
@@ -2635,8 +2632,7 @@ void Achievements::OnNationalParkConstructed(PlayerTypes ePlayer, PlotCoord) {
     for (int i = 0; i < map->GetPlotCount(); ++i) {
         const auto* plot = Globals::GetMap()->GetPlot(i);
         if (!plot || plot->GetOwner() != ePlayer) continue;
-        const auto& parks = Game::NationalParks::Get();
-        if (!parks.IsNationalPark(plot->GetLocation())) continue;
+        if (!Game::NationalParks::Get().IsNationalPark(plot->GetLocation())) continue;
         const auto feature = plot->GetFeatureType();
         if (feature == FeatureTypes::NO_FEATURE) continue;
         if (std::strcmp(Definitions::GetFeatureDefinitions().At(static_cast<uint>(feature))->GetTypeName(),
@@ -2846,7 +2842,7 @@ void Achievements::OnDistrictConstructed(District::Instance* pDistrict) {
                         ++districts;
                     }
                 });
-                const bool isMeijiRestoration = districts >= 7;
+                const bool isMeijiRestoration = districts > 6;
                 if (isMeijiRestoration) UnlockAchievement(pDistrict->GetOwner(), "NEW_ACHIEVEMENT_3_15");
             }
         }
@@ -3501,7 +3497,7 @@ void Achievements::OnUnitTourismBomb(const Unit::Instance* pkUnit, const PlotCoo
     if (pa && unitPlot) {
         const auto& map = unitPlot->GetMap();
         const auto paType = static_cast<ImprovementTypes>(pa->GetCollectionIndex());
-        for (uint direction = 0; direction < 6; ++direction) {
+        for (int direction = 0; direction < 6; ++direction) {
             const auto* adjacent = map.GetAdjacentPlot(plot, static_cast<DirectionTypes>(direction));
             if (adjacent && adjacent->GetImprovementType() == paType) {
                 UnlockAchievement(pkUnit->GetOwner(), "VSV_ACHIEVEMENT_17");
@@ -3558,7 +3554,7 @@ void Achievements::OnUnitMoved(Unit::Instance* pUnit, const PlotCoord& before, c
     const auto* to = map->GetPlot(after);
     if (from && to && from->GetOwner() != to->GetOwner() &&
         Globals::GetPlayer(pUnit->GetOwner()).GetDiplomacy().IsAtWarWith(to->GetOwner()) &&
-        map->GetPlotDistance(before, after) >= 2) {
+        map->GetPlotDistance(before, after) > 1) {
         UnlockAchievement(pUnit->GetOwner(), "VSV_ACHIEVEMENT_16");
     }
 }
