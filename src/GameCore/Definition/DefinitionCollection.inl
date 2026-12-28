@@ -89,14 +89,11 @@ const T* DefinitionCollection<T>::At(uint32_t index) const {
 template<class T>
 const T* DefinitionCollection<T>::AtRow(int32_t rowid) const {
     const T* result = nullptr;
-    auto row = m_Definitions.begin();
-    const auto end = m_Definitions.end();
-    while (row != end) {
-        if ((*row)->GetDatabaseRowId() == rowid) {
-            result = *row;
+    for (const auto* row : m_Definitions) {
+        if (row->GetDatabaseRowId() == rowid) {
+            result = row;
             break;
         }
-        ++row;
     }
     return result;
 }
