@@ -111,3 +111,34 @@ inline void Techs::OnBuildingConstructed(GameCore::City::Instance* city, GameCor
     GrantRandomBoostsByEra(GetFreeTechBoostWonderEra(), era, era);
 }
 }
+namespace GameCore::Player {
+inline const GameCore::Player::Instance & Techs::GetPlayer() const {
+    return *m_pPlayer;
+}
+}
+namespace GameCore::Player {
+inline GameCore::Player::Instance & Techs::EditPlayer() {
+    return *m_pPlayer;
+}
+}
+namespace GameCore::Player {
+inline GameCore::FixedPoint Techs::GetScienceRateChange() const {
+    return m_xScienceRateChange.get();
+}
+}
+namespace GameCore::Player {
+inline int Techs::GetModifiedBoost() const {
+    return m_iModifiedBoost.get();
+}
+}
+namespace GameCore::Player {
+inline int Techs::GetFreeTechBoostWonderEra() const {
+    return m_iFreeTechBoostWonderEra.get();
+}
+}
+namespace GameCore::Player {
+inline void Techs::NotifyIfTechChange() const {
+    GameCore::Reporting::Notification::Send(
+        GetPlayer().GetID(), 0x592df4c8u);
+}
+}

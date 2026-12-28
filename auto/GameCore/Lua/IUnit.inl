@@ -67,3 +67,8 @@ inline int32 IUnit::lGetHeroClassType(lua_State* L) {
 namespace GameCore::Lua {
 inline const char * IUnit::GetTypeName() { return "Unit"; }
 }
+namespace GameCore::Lua {
+inline int32 IUnit::lChangeMovesRemaining(lua_State* L) {
+    return BasicLuaMethod(L, &Unit::Instance::ChangeMovesRemaining);
+}
+}

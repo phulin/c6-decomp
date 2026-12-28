@@ -119,3 +119,26 @@ inline const GreatWorkList & Culture::GetGreatWorks() const {
     return m_kGreatWorks.get();
 }
 }
+namespace GameCore::Game {
+inline void Culture::InitializeNewGame() {
+    BuildCivics();
+}
+}
+namespace GameCore::Game {
+inline const CivicList & Culture::GetActiveCivics() const {
+    return m_vActiveCivics.get();
+}
+}
+namespace GameCore::Game {
+inline int Culture::FindOrAddGreatWork(GreatWorkTypes eGreatWorkType) {
+    int i;
+    for (i = 0; i < static_cast<int>(m_kGreatWorks.get().size()); ++i) {
+        if (m_kGreatWorks.get()[static_cast<uint>(i)].m_eType == eGreatWorkType) return i;
+    }
+    GreatWork kWork;
+    kWork.m_eType = eGreatWorkType;
+    kWork.m_iTurnCreated = Game::Instance::Get().GetCurrentGameTurn();
+    m_kGreatWorks.edit().push_back(kWork);
+    return static_cast<int>(m_kGreatWorks.edit().size()) - 1;
+}
+}

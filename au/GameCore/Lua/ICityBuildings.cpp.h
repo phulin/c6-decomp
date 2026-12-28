@@ -42,3 +42,6 @@
 #if AU < 3
 #include "auto/GameCore/City/Buildings.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Lua/ICityBuildings.inl"
+#endif

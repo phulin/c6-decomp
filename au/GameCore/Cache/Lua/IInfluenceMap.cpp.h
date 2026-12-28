@@ -13,3 +13,6 @@
 #include "Types/VectorCapacity.inl"
 #include "Types/ptr64.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Cache/Lua/IInfluenceMap.inl"
+#endif

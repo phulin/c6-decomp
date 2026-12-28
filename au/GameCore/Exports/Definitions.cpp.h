@@ -226,3 +226,6 @@
 #include "auto/GameCore/Utilities/Functions.inl"
 #include "auto/Types/Functions.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Exports/Definitions.inl"
+#endif

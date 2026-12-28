@@ -83,3 +83,18 @@ inline bool StormModel::HasHexSufferedStorm(int iPlotIndex) const {
     return ClimateData::HasHexSufferedStorm(iPlotIndex);
 }
 }
+namespace GameCore::Game::Climate {
+inline GameCore::StormID StormModel::GetNextActiveStorm(const GameCore::StormID kID) const {
+    return ClimateData::GetNextActiveStorm(kID);
+}
+}
+namespace GameCore::Game::Climate {
+inline int StormModel::GetNumStorms(GameCore::RandomEventTypes eEvent, GameCore::RandomEventSeverityTypes eSeverity) const {
+    return ClimateData::GetNumStorms(eEvent, eSeverity);
+}
+}
+namespace GameCore::Game::Climate {
+inline int StormModel::GetNumActiveStorms(GameCore::RandomEventTypes eEvent, GameCore::RandomEventSeverityTypes eSeverity) const {
+    return ClimateData::GetNumActiveStorms(eEvent, eSeverity);
+}
+}

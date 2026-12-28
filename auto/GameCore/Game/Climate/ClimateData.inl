@@ -101,3 +101,65 @@ inline bool ClimateData::HaveActiveDrought() const {
     return m_aActiveDroughts.size() != 0;
 }
 }
+#include "GameCore/OneOffID.inl"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Configuration/Game/Instance.hpp"
+#include "GameCore/Configuration/Map/Instance.hpp"
+#include "GameCore/Game/Instance.inl"
+#include "GameCore/Map/Player/Visibility/Instance.hpp"
+#include "GameCore/Map/Player/Visibility/Instance.inl"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Game/Climate/Drought.inl"
+#include "GameCore/DroughtID.inl"
+namespace GameCore::Game::Climate {
+inline bool ClimateData::IsOneOffRevealed(const GameCore::OneOffID kID, GameCore::PlayerTypes ePlayer) const {
+    const GameCore::Game::Climate::OneOff * kOneOff = GetOneOffByID(kID);
+    return kOneOff && IsOneOffRevealed(*kOneOff, ePlayer);
+}
+}
+namespace GameCore::Game::Climate {
+inline bool ClimateData::IsOneOffRevealed(const GameCore::Game::Climate::OneOff & kOneOff, GameCore::PlayerTypes ePlayer) const {
+    const GameCore::Player::Instance & kPlayer = GameCore::Context::Globals::GetPlayer(ePlayer);
+    GameCore::Game::Climate::PlotIndexVector kPlots;
+    GetOneOffPlots(kOneOff, kPlots);
+    for (int iPlotIndex : kPlots)
+        if (kPlayer.GetVisibility().IsRevealed(static_cast<uint>(iPlotIndex))) return true;
+    return false;
+}
+}
+namespace GameCore::Game::Climate {
+inline const GameCore::Game::Climate::Drought * ClimateData::GetDroughtByIndex(int iDroughtIndex) const {
+    if (iDroughtIndex < 0 || iDroughtIndex >= static_cast<int>(m_aDroughts.get().size())) return nullptr;
+    return &m_aDroughts.get()[iDroughtIndex];
+}
+}
+namespace GameCore::Game::Climate {
+inline GameCore::DroughtID ClimateData::GetFirstActiveDrought() const {
+    return HaveActiveDrought() ? m_aActiveDroughts[0] : DroughtID();
+}
+}
+namespace GameCore::Game::Climate {
+inline GameCore::DroughtID ClimateData::GetNextActiveDrought(const GameCore::DroughtID kID) const {
+    for (auto it = m_aActiveDroughts.begin(); it != m_aActiveDroughts.end(); ++it) {
+        if (*it == kID) {
+            if (++it != m_aActiveDroughts.end()) return *it;
+            break;
+        }
+    }
+    return DroughtID();
+}
+}
+namespace GameCore::Game::Climate {
+inline bool ClimateData::IsDroughtActive(const GameCore::DroughtID kID) const {
+    const auto* drought = GetDroughtByID(kID);
+    return drought && drought->IsActive();
+}
+}
+namespace GameCore::Game::Climate {
+inline const GameCore::Game::Climate::OneOff * ClimateData::GetOneOffByIndex(int iOneOffIndex) const {
+    if (iOneOffIndex < 0 || iOneOffIndex >= static_cast<int>(m_aOneOffs.get().size())) return nullptr;
+    return &m_aOneOffs.get()[iOneOffIndex];
+}
+}

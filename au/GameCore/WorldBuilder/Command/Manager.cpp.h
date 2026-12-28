@@ -32,3 +32,7 @@
 #include "auto/GameCore/Map/StartPosInfo.inl"
 #include "auto/GameCore/Player/ComponentID.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/WorldBuilder/Command/Manager.inl"
+#include "auto/GameCore/WorldBuilder/Manager.inl"
+#endif

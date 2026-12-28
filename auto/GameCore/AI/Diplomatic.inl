@@ -276,3 +276,47 @@ inline GameCore::FixedPoint Diplomatic::GetTradeDiscountValue(GameCore::PlayerTy
         FixedPoint(3) - GetTrustValue(opponent) * FixedPoint(0.05f), FixedPoint(1));
 }
 }
+namespace GameCore::AI {
+inline void Diplomatic::ClearExcludedItem(GameCore::PlayerTypes otherPlayer, uint itemType, uint itemSubtype) {
+    m_excludedItems.edit().erase(
+        std::remove_if(m_excludedItems.edit().begin(), m_excludedItems.edit().end(),
+                       // Linux XP2 RVA 0x2069920
+                       [=](const TradeItem& item) {
+                           return item.OtherPlayer == otherPlayer && item.ItemType == itemType &&
+                                  item.ItemSubType == itemSubtype;
+                       }),
+        m_excludedItems.edit().end());
+}
+}
+namespace GameCore::AI {
+inline void Diplomatic::PostAutoArchiveCreate(GameCore::Player::Instance * owner) {
+    InitArchive();
+    m_pPlayer = owner;
+}
+}
+inline int GameCore::AI::Diplomatic::GetFavorTradedThisTurn() const { return m_favorTradedThisTurn.get(); }
+namespace GameCore::AI {
+inline bool Diplomatic::WantsToBefriend(GameCore::PlayerTypes player) const {
+    return player == m_bestPotentialFriend.get();
+}
+}
+namespace GameCore::AI {
+inline GameCore::FixedPoint Diplomatic::GetMinimalForceStrengthToWatch() const {
+    return m_minForceToNotice.get();
+}
+}
+namespace GameCore::AI {
+inline GameCore::FixedPoint Diplomatic::GetMinimalForceStrengthToWorry() const {
+    return m_minTroublingForce.get();
+}
+}
+namespace GameCore::AI {
+inline int Diplomatic::GetDiplomaticScore(GameCore::PlayerTypes player) const {
+    return m_diplomaticScores.get()[int(player)].AsInt();
+}
+}
+namespace GameCore::AI {
+inline int Diplomatic::GetKnownDiplomaticScore(GameCore::PlayerTypes player, GameCore::DiplomaticVisibilityTypes vis) const {
+    return m_visibleScores.get()[int(vis)][int(player)].AsInt();
+}
+}

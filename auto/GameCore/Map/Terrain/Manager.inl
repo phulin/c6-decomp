@@ -60,3 +60,49 @@ inline void Manager::ClearCoastalFlooding(const GameCore::Player::CityID kCityID
     EditCoastalLowlands().ClearCoastalFlooding(kCityID);
 }
 }
+#include "FAutoVariableAccess.inl"
+#include "GameCore/Map/IInstance.hpp"
+#include "GameCore/Map/IInstance.inl"
+inline void GameCore::Map::Terrain::Manager::Uninitialize() {
+}
+namespace GameCore::Map {
+inline const GameCore::Map::Terrain::Manager & Terrain::Manager::Get(const GameCore::Map::IInstance * pkParent) {
+    return *static_cast<const Terrain::Manager*>(pkParent->GetComponentByIndex(ms_uiComponentIndex));
+}
+}
+namespace GameCore::Map {
+inline const GameCore::Map::Terrain::Manager & Terrain::Manager::Get(const GameCore::Map::IInstance & kParent) {
+    return *static_cast<const Terrain::Manager*>(kParent.GetComponentByIndex(ms_uiComponentIndex));
+}
+}
+namespace GameCore::Map {
+inline GameCore::Map::Terrain::Manager & Terrain::Manager::Edit(GameCore::Map::IInstance * pkParent) {
+    return *static_cast<Terrain::Manager*>(pkParent->EditComponentByIndex(ms_uiComponentIndex));
+}
+}
+namespace GameCore::Map {
+inline GameCore::Map::Terrain::Manager & Terrain::Manager::Edit(GameCore::Map::IInstance & kParent) {
+    return *static_cast<Terrain::Manager*>(kParent.EditComponentByIndex(ms_uiComponentIndex));
+}
+}
+namespace GameCore::Map::Terrain {
+inline const XP2::Map::Instance & Manager::GetParent() const {
+    return *static_cast<const XP2::Map::Instance*>(m_pkParent);
+}
+}
+namespace GameCore::Map::Terrain {
+inline bool Manager::IsDesertInGame(NamedDesertTypes eDesert) const {
+    auto current = m_aDeserts.get().begin();
+    for (; current != m_aDeserts.get().end(); ++current)
+        if (current->m_eDesert == eDesert) return true;
+    return false;
+}
+}
+namespace GameCore::Map::Terrain {
+inline bool Manager::IsMountainInGame(NamedMountainTypes eMountain) const {
+    auto current = m_aMountainRanges.get().begin();
+    for (; current != m_aMountainRanges.get().end(); ++current)
+        if (current->m_eMountainRange == eMountain) return true;
+    return false;
+}
+}

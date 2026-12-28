@@ -88,3 +88,19 @@ inline void Operation::InitArchive() {
     m_syncArchive.SetID(key.GetBits());
 }
 }
+namespace GameCore::AI::Operation {
+inline void Operation::ForceReadiness() {
+    m_forceReady = true;
+}
+}
+namespace GameCore::AI::Operation {
+inline void Operation::SetControlId(GameCore::IDType id) {
+    m_controlId = id;
+    InitArchive();
+}
+}
+namespace GameCore::AI::Operation {
+inline bool Operation::HasBackupTarget() const {
+    return m_backupTarget.get().Location.IsValid() && m_backupTarget.get().TargetType == m_target.get().TargetType;
+}
+}

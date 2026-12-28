@@ -11,3 +11,11 @@ inline void IHistoricMomentDispatcher::HandleMoment(GameCore::Game::History::Mom
     }
 }
 }
+namespace GameCore::Game::History {
+inline void IHistoricMomentDispatcher::Shutdown() {
+    for (auto& handle : m_Handles) handle.Unsubscribe();
+}
+}
+namespace GameCore::Game::History {
+inline IHistoricMomentDispatcher::~IHistoricMomentDispatcher() = default;
+}

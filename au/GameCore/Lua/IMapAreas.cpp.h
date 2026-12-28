@@ -108,3 +108,7 @@
 #include "auto/GameCore/Player/ComponentID.inl"
 #include "auto/fastdelegate/DelegateMemento.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Lua/IMapAreas.inl"
+#include "auto/GameCore/Map/Area/Container.inl"
+#endif

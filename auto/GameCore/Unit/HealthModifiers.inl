@@ -44,3 +44,13 @@ inline void HealthModifiers::ChangeUniversalHealing(int iChange) {
 }
 inline bool GameCore::Unit::HealthModifiers::CanHealAfterAction() const { return m_bCanHealAfterAction; }
 inline void GameCore::Unit::HealthModifiers::SetHealAfterAction(bool value) { this->m_bCanHealAfterAction = value; }
+#include "AutoVariableString.hpp"
+namespace GameCore::Unit {
+inline AutoVariableString HealthModifiers::toString() const {
+    AutoVariableString text;
+    text.reserve(0x80);
+    text.sprintf("m_iExtraEnemyHeal: %i, m_iExtraNeutralHeal: %i, m_iExtraFriendlyHeal: %i, m_bCanHealAfterAction: %i",
+        m_iExtraEnemyHeal, m_iExtraNeutralHeal, m_iExtraFriendlyHeal, m_bCanHealAfterAction);
+    return text;
+}
+}

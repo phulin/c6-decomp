@@ -11,3 +11,7 @@
 #include "auto/Serialization/OStream.inl"
 #include "auto/fastdelegate/DelegateMemento.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Rules/Religions/Instance.inl"
+#include "auto/GameCore/Rules/Religions/Shared/Instance.inl"
+#endif

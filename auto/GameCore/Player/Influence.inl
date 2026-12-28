@@ -195,3 +195,85 @@ inline void Influence::GrantPlayerSuzerainship(PlayerTypes fromPlayer) {
     SetTokensReceived(fromPlayer, tokensRequired);
 }
 }
+namespace GameCore::Player {
+inline int Influence::GetDuplicateFirstTokens() const {
+    return m_iDuplicateFirstTokens.get();
+}
+}
+namespace GameCore::Player {
+inline int Influence::GetDuplicateTokensWhenRivalGovernment() const {
+    return m_iDuplicateTokensWhenRivalGovernment.get();
+}
+}
+namespace GameCore::Player {
+inline int Influence::GetDuplicateTokensWhenTradeRouteTo() const {
+    return m_iDuplicateTokensWhenTradeRouteTo.get();
+}
+}
+namespace GameCore::Player {
+inline int Influence::GetTokensOnFirstToMeet() const {
+    return m_iTokensOnFirstToMeet.get();
+}
+}
+namespace GameCore::Player {
+inline int Influence::GetTokensOnTradeRouteStarted() const {
+    return m_iTokensOnTradeRouteStarted.get();
+}
+}
+namespace GameCore::Player {
+inline void Influence::ChangePointsThreshold(int change) {
+    SetPointsThreshold(GetPointsThreshold() + change);
+}
+}
+namespace GameCore::Player {
+inline void Influence::ChangeTokensPerThreshold(int change) {
+    SetTokensPerThreshold(GetTokensPerThreshold() + change);
+}
+}
+namespace GameCore::Player {
+inline void Influence::ChangeBasePointsPerTurn(FixedPoint change) {
+    SetBasePointsPerTurn(m_xBasePointsPerTurn.get() + change);
+}
+}
+namespace GameCore::Player {
+inline void Influence::ChangePointsEarned(FixedPoint change) {
+    SetPointsEarned(GetPointsEarned() + change);
+}
+}
+namespace GameCore::Player {
+inline void Influence::ManageIndividualLevies() {
+    eastl::vector<GameCore::Player::UnitID, eastl::allocator> unitsToReturn;
+    for (const auto & unit : GetPlayer().GetUnits().GetList()) {
+        if (unit.IsLevied() && !unit.IsDelayedDeath() && unit.GetOriginalOwner() != unit.GetOwner()) {
+            const auto * pLevyTurn = unit.GetDynamicProperties().FindVariant(0xa61b2d8cu);
+            const auto * pLevyDuration = unit.GetDynamicProperties().FindVariant(0x22d3a66au);
+            if (pLevyTurn && pLevyDuration &&
+                static_cast<int>(*pLevyTurn) + static_cast<int>(*pLevyDuration) <=
+                    Context::Globals::GetGame()->GetCurrentGameTurn())
+                unitsToReturn.push_back(unit.GetComponentID());
+        }
+    }
+    for (GameCore::Player::UnitID id : unitsToReturn) {
+        if (auto * unit = Unit::CManager::EditUnit(id)) {
+            if (Context::Globals::IsPlayerAlive(unit->GetOriginalOwner()))
+                Unit::Manager::Edit().ChangeOwner(unit, unit->GetOriginalOwner(), false, true, nullptr);
+            else
+                Unit::Manager::Edit().Kill(unit, true, PlayerTypes::NO_PLAYER);
+        }
+    }
+    Reporting::Event::Send(0xf2f69b23u, int(GetPlayer().GetID()));
+}
+}
+namespace GameCore::Player {
+inline void Influence::OnTradeRouteStarted(GameCore::Player::CityID origin,
+                                    GameCore::Player::CityID destination) {
+    if (!origin.IsValid() || !destination.IsValid()) return;
+    auto & owner = Manager::Edit().EditPlayer(origin.GetOwner());
+    auto & recipient = Manager::Edit().EditPlayer(destination.GetOwner());
+    if (owner.GetID() != GetPlayer().GetID() || !owner.GetInfluence().CanGiveInfluence() ||
+        !recipient.GetInfluence().CanReceiveInfluenceFrom(owner.GetID())) return;
+    if (owner.GetInfluence().GetTokensOnTradeRouteStarted() < 0) return;
+    for (int i = 0; i < owner.GetInfluence().GetTokensOnTradeRouteStarted(); ++i)
+        owner.EditInfluence().GiveFreeTokenToPlayer(recipient.GetID());
+}
+}

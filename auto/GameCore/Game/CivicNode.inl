@@ -63,3 +63,6 @@ inline AutoVariableString CivicNode::toString() const {
     return text;
 }
 }
+namespace GameCore::Game {
+inline CivicNode::CivicNode() : m_eType(CivicTypes::NO_CIVIC), m_bActive(true), m_xCost(-1) {}
+}

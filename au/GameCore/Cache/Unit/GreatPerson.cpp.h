@@ -165,3 +165,6 @@
 #include "auto/GameCore/Unit/Trade.inl"
 #include "auto/fastdelegate/DelegateMemento.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Cache/Unit/GreatPerson.inl"
+#endif

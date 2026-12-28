@@ -18,3 +18,11 @@ inline void Edge::AddNewPath(const PlotIndexArray & pathPlots) {
     m_vMostRecentPath = pathPlots;
 }
 }
+namespace GameCore::Trade {
+inline GameCore::Trade::Edge & Edge::operator=(const GameCore::Trade::Edge & other) { return Assign(other); }
+}
+namespace GameCore::Trade {
+inline bool Edge::IsValid() const {
+    return m_iID != -1 && m_kFromVertex.get().IsValid() && m_kToVertex.get().IsValid();
+}
+}

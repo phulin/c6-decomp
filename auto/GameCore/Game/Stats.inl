@@ -52,3 +52,23 @@ inline int Stats::GetNumUnitsConstructed(GameCore::UnitTypes eUnit) const {
     return m_aiNumUnitsConstructed.get()[static_cast<uint>(eUnit)];
 }
 }
+inline void GameCore::Game::Stats::DoTurn() {
+}
+namespace GameCore::Game {
+inline GameCore::Game::Instance & Stats::EditParent() {
+    return *static_cast<Game::Instance*>(m_pkParent);
+}
+}
+inline int GameCore::Game::Stats::GetTotalAlliancesFormed() const { return m_TotalAlliancesFormed.get(); }
+inline int GameCore::Game::Stats::GetTotalEmergencyAlliances() const { return m_TotalEmergencyAlliancesFormed.get(); }
+inline int GameCore::Game::Stats::GetTotalFreeCities() const { return m_TotalFreeCities.get(); }
+inline int GameCore::Game::Stats::GetSmallestEmergencyAllianceSize() const { return m_SmallestEmergencyAllianceSize.get(); }
+inline int GameCore::Game::Stats::GetLargestEmergencyAllianceSize() const { return m_LargestEmergencyAllianceSize.get(); }
+inline float GameCore::Game::Stats::GetAverageEmergencyAllianceSize() const {
+    return m_AverageEmergencyAllianceSize.get();
+}
+namespace GameCore::Game {
+inline void Stats::UnitConstructed(const Unit::Instance* unit) {
+    if (unit) IncrementNumUnitsConstructed(unit->GetType());
+}
+}

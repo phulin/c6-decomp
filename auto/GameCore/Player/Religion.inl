@@ -264,3 +264,33 @@ inline void Religion::ChangeEnableWallAttackWholeGameSameReligionPromotionClass(
     m_aiEnableWallAttackWholeGameSameReligionPromotionClass.edit()[uint(ePromotionClass)] += iDelta;
 }
 }
+namespace GameCore::Player {
+inline GameCore::Player::Instance & Religion::EditPlayer() {
+    return *m_pPlayer;
+}
+}
+namespace GameCore::Player {
+inline GameCore::FixedPoint Religion::GetFaithRateChange() const {
+    return m_xFaithRateChange.get();
+}
+}
+namespace GameCore::Player {
+inline bool Religion::CanAffordPlot(uint uiCityID, GameCore::PlotCoord & location) const {
+    return false;
+}
+}
+namespace GameCore::Player {
+inline int Religion::GetReligiousPressurePerGreatPersonActivated() {
+    return m_iReligiousPressurePerGreatPersonActivated.get();
+}
+}
+namespace GameCore::Player {
+inline int Religion::GetSpreadDistance() const {
+    return m_iSpreadDistance.get();
+}
+}
+namespace GameCore::Player {
+inline int Religion::GetCombatLoss() const {
+    return m_iCombatLoss.get();
+}
+}

@@ -89,3 +89,7 @@
 #include "auto/Types/Functions.inl"
 #include "auto/fastdelegate/DelegateMemento.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Cache/City/BuildQueue.inl"
+#include "auto/GameCore/Exports/CityBuildQueue.inl"
+#endif

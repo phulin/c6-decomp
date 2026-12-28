@@ -33,3 +33,21 @@ inline void TargetList::push_back(GameCore::AI::AiTarget & target) {
     m_targets.push_back(target);
 }
 }
+#include "AutoVariable/ToString.inl"
+#include "GameCore/Player/ComponentID.inl"
+#include "Types/Vector.inl"
+#include "AutoVariableString.hpp"
+namespace GameCore::AI {
+inline TargetList::TargetList(GameCore::AI::TargetList && rhs) {
+    *this = std::move(rhs);
+}
+}
+namespace GameCore::AI {
+inline AutoVariableString TargetList::toString() const {
+    AutoVariableString text;
+    text.reserve(0x40);
+    text.sprintf("%d targets: ", m_targets.size());
+    text << m_targets;
+    return text;
+}
+}

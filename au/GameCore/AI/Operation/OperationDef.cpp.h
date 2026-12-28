@@ -14,3 +14,6 @@
 #include "auto/GameCore/AI/Operation/TeamDefinition.inl"
 #include "auto/GameCore/AI/Operation/TeamRequirement.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/AI/Operation/OperationDef.inl"
+#endif

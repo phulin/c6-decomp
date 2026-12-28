@@ -169,3 +169,6 @@
 #include "auto/GameEffects/TextProvider.inl"
 #include "auto/fastdelegate/DelegateMemento.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Unit/Operations/Retrain.inl"
+#endif

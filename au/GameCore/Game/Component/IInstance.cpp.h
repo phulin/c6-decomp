@@ -12,3 +12,6 @@
 #if AU < 3
 #include "auto/GameCore/Interfaces/ICore.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Game/Component/IInstance.inl"
+#endif

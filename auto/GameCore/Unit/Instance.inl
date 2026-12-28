@@ -408,3 +408,51 @@ inline bool Instance::IsFormationMemberReadyToMove(const GameCore::Unit::Instanc
     return true;
 }
 }
+inline int GameCore::Unit::Instance::GetNoDefensiveBonusCount() const {
+    return 0;
+}
+namespace GameCore::Unit {
+inline void Instance::SetImmobile(bool bValue) {
+    m_bImmobile = bValue;
+}
+}
+namespace GameCore::Unit {
+inline bool Instance::CanAttack() const {
+    if (!IsCombat() && GetReligion().GetReligiousStrength() <= 0) return false;
+    return !GetCombatModifiers().IsCannotAttack();
+}
+}
+namespace GameCore::Unit {
+inline bool Instance::MovementDisabledThisTurn() const {
+    if (HasAttacked()) return !GetCanMoveAfterAttacking();
+    return false;
+}
+}
+namespace GameCore::Unit {
+inline Instance::TerrainTypesVector Instance::GetInvalidTerrains() const {
+    TerrainTypesVector terrains;
+    const int size = static_cast<int>(m_abInvalidTerrainTypes.get().size());
+    for (int i = 0; i < size; ++i) {
+        const GameCore::TerrainTypes eTerrain = static_cast<GameCore::TerrainTypes>(i);
+        if (m_abInvalidTerrainTypes.get()[static_cast<std::size_t>(i)]) {
+            terrains.push_back(eTerrain);
+        }
+    }
+    return terrains;
+}
+}
+namespace GameCore::Unit {
+inline bool Instance::IsEverFortifyable() const {
+    if (!IsCombat() || NoDefensiveBonus()) return false;
+    if (GetDomain() != GameCore::DomainTypes::DOMAIN_LAND &&
+        GetDomain() != GameCore::DomainTypes::DOMAIN_IMMOBILE) return false;
+    return true;
+}
+}
+namespace GameCore::Unit {
+inline void Instance::ChangeUpgradeDiscount(int iDiscount) {
+    m_iUpgradeDiscount += iDiscount;
+    if (m_iUpgradeDiscount.get() < 0) m_iUpgradeDiscount = 0;
+}
+}
+inline int GameCore::Unit::Instance::GetOperationTimer() const { return m_iOperationTimer.get(); }

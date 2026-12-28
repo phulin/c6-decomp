@@ -113,3 +113,21 @@ inline const int Resources::GetExtraAccumulationSpecificResourceModifier(GameCor
     return m_aiExtraAccumulationSpecificResourceModifier[static_cast<int>(eResource)];
 }
 }
+namespace GameCore::City {
+inline int Resources::GetResourceYieldByCount(GameCore::YieldTypes eYield) const {
+    return m_aResourceYieldByCount[int(eYield)];
+}
+}
+namespace GameCore::City {
+inline int Resources::GetYieldByNumberOfResources(GameCore::YieldTypes eYield) const {
+    return m_aYieldByNumberOfResources[int(eYield)];
+}
+}
+inline void GameCore::City::Resources::Uninitialize() {}
+namespace GameCore::City {
+inline AutoVariableString Resources::toString() const {
+    AutoVariableString text;
+    text += "";
+    return text;
+}
+}

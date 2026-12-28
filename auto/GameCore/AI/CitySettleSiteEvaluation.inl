@@ -8,3 +8,12 @@ inline bool CitySettleSiteEvaluation::operator<(const CitySettleSiteEvaluation& 
     return Score > other.Score;
 }
 }
+#include "AutoVariableString.hpp"
+namespace GameCore::AI {
+inline AutoVariableString CitySettleSiteEvaluation::toString() const {
+    AutoVariableString text;
+    text.reserve(0x18);
+    text.sprintf("Plot %d,%d, Score %d", Location.x, Location.y, Score.AsInt());
+    return text;
+}
+}

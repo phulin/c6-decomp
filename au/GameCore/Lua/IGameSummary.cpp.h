@@ -37,3 +37,6 @@
 #include "auto/GameCore/GameSummary/InternedString.inl"
 #include "auto/GameCore/Player/ComponentID.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Lua/IGameSummary.inl"
+#endif

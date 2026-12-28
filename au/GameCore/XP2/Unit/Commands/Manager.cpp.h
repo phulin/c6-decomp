@@ -127,3 +127,7 @@
 #include "auto/GameCore/Unit/Operations/PreOperationState.inl"
 #include "auto/fastdelegate/DelegateMemento.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Unit/Commands/Unlevy.inl"
+#include "auto/GameCore/XP2/Unit/Commands/Manager.inl"
+#endif

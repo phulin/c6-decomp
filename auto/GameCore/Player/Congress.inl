@@ -131,3 +131,18 @@ inline void Congress::StoreDiplomaticFavorEnteringCongress() {
     CopyAssignment(m_iPlayerFavorEnteringCongress, m_iPlayerFavor.get());
 }
 }
+namespace GameCore::Player {
+inline int Congress::GetDiplomaticFavorEnteringCongress() const {
+    return m_iPlayerFavorEnteringCongress.get();
+}
+}
+namespace GameCore::Player {
+inline int Congress::GetExtraFavorPerTurn() const {
+    return m_iExtraFavorPerTurn.get();
+}
+}
+namespace GameCore::Player {
+inline int Congress::GetFavorFromGovernmentSlots(GameCore::GovernmentSlotTypes eSlot) const {
+    return m_iFavorFromGovernmentSlots.get()[static_cast<size_t>(eSlot)];
+}
+}

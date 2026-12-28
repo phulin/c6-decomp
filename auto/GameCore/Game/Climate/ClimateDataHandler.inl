@@ -62,3 +62,27 @@ inline GameCore::Game::Climate::OneOff * ClimateDataHandler::EditOneOffByID(cons
     return &m_aOneOffs.edit()[kID.GetID()];
 }
 }
+namespace GameCore::Game::Climate {
+inline GameCore::Game::Climate::Storm * ClimateDataHandler::EditStormByIndex(int iStormIndex) {
+    if (iStormIndex < 0 || iStormIndex >= static_cast<int>(m_aStorms.get().size())) return nullptr;
+    return &m_aStorms.edit()[iStormIndex];
+}
+}
+namespace GameCore::Game::Climate {
+inline GameCore::Game::Climate::Storm * ClimateDataHandler::EditActiveStormByIndex(int iStormIndex) {
+    if (static_cast<uint>(iStormIndex) >= m_aActiveStorms.size()) return nullptr;
+    return EditStormByID(m_aActiveStorms[iStormIndex]);
+}
+}
+namespace GameCore::Game::Climate {
+inline GameCore::Game::Climate::Drought * ClimateDataHandler::EditDroughtByIndex(int iDroughtIndex) {
+    if (iDroughtIndex < 0 || iDroughtIndex >= static_cast<int>(m_aDroughts.get().size())) return nullptr;
+    return &m_aDroughts.edit()[iDroughtIndex];
+}
+}
+namespace GameCore::Game::Climate {
+inline GameCore::Game::Climate::Drought * ClimateDataHandler::EditActiveDroughtByIndex(int iDroughtIndex) {
+    if (static_cast<uint>(iDroughtIndex) >= m_aActiveDroughts.size()) return nullptr;
+    return EditDroughtByID(m_aActiveDroughts[iDroughtIndex]);
+}
+}

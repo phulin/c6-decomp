@@ -139,43 +139,43 @@ namespace GameCore::Cache::Player {
 
 // Linux XP2 RVA 0x27e7f50
 int Resources::GetBonusResourcePerTurn(GameCore::ResourceTypes resource) const {
-    return m_kValues.m_aBonusResourcePerTurn[static_cast<unsigned long>(GameCore::Types::GetIndex(resource))];
+    return m_kValues.m_aBonusResourcePerTurn[static_cast<size_t>(GameCore::Types::GetIndex(resource))];
 }
 
 // Linux XP2 RVA 0x27e8020
 int Resources::GetExportedResourceAmount(GameCore::ResourceTypes resource) const {
-    return m_kValues.m_aiExportedResources[static_cast<unsigned long>(GameCore::Types::GetIndex(resource))];
+    return m_kValues.m_aiExportedResources[static_cast<size_t>(GameCore::Types::GetIndex(resource))];
 }
 
 // Linux XP2 RVA 0x27e7fb0
 int Resources::GetPowerResourceDemandPerTurn(GameCore::ResourceTypes resource) const {
     m_pkPlayer->GetID();
-    return m_kValues.m_aPowerResourceDemandPerTurn[static_cast<unsigned long>(GameCore::Types::GetIndex(resource))];
+    return m_kValues.m_aPowerResourceDemandPerTurn[static_cast<size_t>(GameCore::Types::GetIndex(resource))];
 }
 
 // Linux XP2 RVA 0x27e7ef0
 int Resources::GetReservedResourceAmount(GameCore::ResourceTypes resource) const {
-    return m_kValues.m_aiReservedResources[static_cast<unsigned long>(GameCore::Types::GetIndex(resource))];
+    return m_kValues.m_aiReservedResources[static_cast<size_t>(GameCore::Types::GetIndex(resource))];
 }
 
 // Linux XP2 RVA 0x27e7f10
 int Resources::GetResourceAccumulationPerTurn(GameCore::ResourceTypes resource) const {
-    return m_kValues.m_aAccumulatedResourcePerTurn[static_cast<unsigned long>(GameCore::Types::GetIndex(resource))];
+    return m_kValues.m_aAccumulatedResourcePerTurn[static_cast<size_t>(GameCore::Types::GetIndex(resource))];
 }
 
 // Linux XP2 RVA 0x27e7ec0
 int Resources::GetResourceAmount(GameCore::ResourceTypes resource) const {
-    return m_kValues.m_aiResources[static_cast<unsigned long>(GameCore::Types::GetIndex(resource))];
+    return m_kValues.m_aiResources[static_cast<size_t>(GameCore::Types::GetIndex(resource))];
 }
 
 // Linux XP2 RVA 0x27e7ff0
 int Resources::GetResourceStockpileCap(GameCore::ResourceTypes eResource) const {
-    return m_kValues.m_aiResourceStockpileCap[static_cast<unsigned long>(GameCore::Types::GetIndex(eResource))];
+    return m_kValues.m_aiResourceStockpileCap[static_cast<size_t>(GameCore::Types::GetIndex(eResource))];
 }
 
 // Linux XP2 RVA 0x27e7f80
 int Resources::GetUnitResourceDemandPerTurn(GameCore::ResourceTypes resource) const {
-    return m_kValues.m_aUnitResourceDemandPerTurn[static_cast<unsigned long>(GameCore::Types::GetIndex(resource))];
+    return m_kValues.m_aUnitResourceDemandPerTurn[static_cast<size_t>(GameCore::Types::GetIndex(resource))];
 }
 
 } // namespace GameCore::Cache::Player

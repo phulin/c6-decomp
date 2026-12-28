@@ -69,3 +69,7 @@
 #include "auto/Types/Functions.inl"
 #include "auto/fastdelegate/DelegateMemento.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Cache/Player/Trade.inl"
+#include "auto/GameCore/Exports/PlayerTrade.inl"
+#endif

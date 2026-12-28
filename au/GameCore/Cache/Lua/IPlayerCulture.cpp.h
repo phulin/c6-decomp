@@ -51,3 +51,7 @@
 #include "auto/TrackedValue.inl"
 #include "auto/fastdelegate/DelegateMemento.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Cache/Lua/IPlayerCulture.inl"
+#include "auto/GameCore/Cache/Player/Culture.inl"
+#endif

@@ -15,3 +15,17 @@ inline void Instance::DisplaceSpiesOnAlliance(const City::Instance* city, Player
         DisplacePlayerSpiesFromCity(city, ally, EspionageCityDisplacementReasonTypes::DISPLACEMENT_REASON_ALLIANCE);
 }
 }
+#include "GameCore/Player/Espionage.hpp"
+#include "GameCore/Unit/Espionage.hpp"
+#include "Serialization/OStream.hpp"
+inline void GameCore::Rules::Espionage::Instance::InitializePostLoad() {
+}
+namespace GameCore::Rules::Espionage {
+inline void Instance::Write(::Serialization::OStream &) {}
+}
+namespace GameCore::Rules::Espionage {
+inline uint Instance::GetID() const { return 0x34668093; }
+}
+namespace GameCore::Rules::Espionage {
+inline Instance::Instance() : m_uiLastReadVersion(0) {}
+}

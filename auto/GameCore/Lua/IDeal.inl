@@ -20,3 +20,23 @@ inline int32 IDeal::lSetUnacceptableItemByID(lua_State* L) {
 namespace GameCore::Lua {
 inline const char * IDeal::GetTypeName() { return "DiplomacyDeal"; }
 }
+namespace GameCore::Lua {
+inline int32 IDeal::lHasUnacceptableItems(lua_State * L) {
+    return BasicLuaMethod(L, &Diplomacy::Deal::Instance::HasUnacceptableItems);
+}
+}
+namespace GameCore::Lua {
+inline int32 IDeal::lIsDemand(lua_State * L) {
+    return BasicLuaMethod(L, &Diplomacy::Deal::Instance::IsDemand);
+}
+}
+namespace GameCore::Lua {
+inline int32 IDeal::lIsGift(lua_State * L) {
+    return BasicLuaMethod(L, &Diplomacy::Deal::Instance::IsGift);
+}
+}
+namespace GameCore::Lua {
+inline int32 IDeal::lRemoveItemByID(lua_State* L) {
+    return BasicLuaMethod(L, &Diplomacy::Deal::Instance::RemoveItemByID);
+}
+}

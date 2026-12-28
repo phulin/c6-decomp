@@ -27,3 +27,36 @@ inline bool Instance::IsEnacted() const { return m_iEnactTurn >= 0; }
 namespace GameCore::Diplomacy::Deal::Item {
 inline int Instance::GetEndTurn() const { return m_iEnactTurn + m_iDuration; }
 }
+namespace GameCore::Diplomacy::Deal::Item {
+inline void Instance::SetSubType(uint uiSubType) { m_uiSubType = uiSubType; }
+}
+namespace GameCore::Diplomacy::Deal::Item {
+inline void Instance::SetAmount(int iAmount) {}
+}
+namespace GameCore::Diplomacy::Deal::Item {
+inline void Instance::PostEnact(uint dealId) {}
+}
+namespace GameCore::Diplomacy::Deal::Item {
+inline bool Instance::IsLocked() const { return m_bIsLocked; }
+}
+namespace GameCore::Diplomacy::Deal::Item {
+inline void Instance::SetLocked(bool bState) { m_bIsLocked = bState; }
+}
+namespace GameCore::Diplomacy::Deal::Item {
+inline void Instance::OnRemoveFromDeal(Deal::Instance* pkParentDeal) {}
+}
+namespace GameCore::Diplomacy::Deal::Item {
+inline bool Instance::IsUnacceptable() const { return m_bIsUnacceptable; }
+}
+namespace GameCore::Diplomacy::Deal::Item {
+inline void Instance::SetUnacceptable(bool bState) { m_bIsUnacceptable = bState; }
+}
+namespace GameCore::Diplomacy::Deal::Item {
+inline void Instance::SetParent(const Instance* pkParent) { m_uiParentID = pkParent ? pkParent->GetID() : 0; }
+}
+namespace GameCore::Diplomacy::Deal::Item {
+inline const Instance* Instance::GetParent() const { return m_uiParentID && m_pkParentDeal ? m_pkParentDeal->GetItemByID(m_uiParentID) : nullptr; }
+}
+namespace GameCore::Diplomacy::Deal::Item {
+inline Instance* Instance::EditParent() { return m_uiParentID && m_pkParentDeal ? m_pkParentDeal->EditItemByID(m_uiParentID) : nullptr; }
+}

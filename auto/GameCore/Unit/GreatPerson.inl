@@ -74,3 +74,12 @@ inline bool GreatPerson::HasUsedActionCharges() const {
     return false;
 }
 }
+namespace GameCore::Unit {
+inline AutoVariableString GreatPerson::toString() const {
+    AutoVariableString text;
+    text.reserve(0x200);
+    text.sprintf("m_eIndividual: %i, m_eClass: %i, m_iActionCharges: %i",
+        m_eIndividual, m_eClass, m_iActionCharges);
+    return text;
+}
+}

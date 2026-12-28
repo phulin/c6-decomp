@@ -1158,3 +1158,6 @@ inline int GameCore::Game::GlobalParameters::TECH_COST_PERCENT_CHANGE_BEFORE_GAM
 inline int GameCore::Game::GlobalParameters::AI_TURNS_BETWEEN_FRIENDSHIP_OFFERS() const {
     return m_AI_TURNS_BETWEEN_FRIENDSHIP_OFFERS;
 }
+inline int GameCore::Game::GlobalParameters::THRESHOLD_SHIFT_PER_ANARCHY() const {
+    return m_THRESHOLD_SHIFT_PER_ANARCHY;
+}

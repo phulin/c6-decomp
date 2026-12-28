@@ -150,3 +150,15 @@ inline const char* Manager::GetCivilizationName(PlayerTypes ePlayer) const {
     return "Unknown Civ";
 }
 }
+inline void GameCore::Player::Manager::CreateComponents() {}
+namespace GameCore::Player {
+inline List & Manager::EditTeamPlayers(TeamTypes eTeam) {
+    return m_aTeamPlayersMap[eTeam];
+}
+}
+namespace GameCore::Player {
+inline bool Manager::SetLocalPlayerToObserver() {
+    if (m_eLocalPlayer != PlayerTypes::NO_PLAYER) SetAsAI(m_eLocalPlayer);
+    return true;
+}
+}

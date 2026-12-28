@@ -108,3 +108,6 @@
 #include "auto/GameCore/Player/ComponentID.inl"
 #include "auto/fastdelegate/DelegateMemento.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Lua/IWorldBuilderPlayerManager.inl"
+#endif

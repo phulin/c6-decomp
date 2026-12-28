@@ -19,3 +19,6 @@
 #include "auto/GameCore/WorldBuilder/Mod/MapSettings.inl"
 #include "auto/GameCore/WorldBuilder/Mod/MetaData.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Lua/IWorldBuilderModManager.inl"
+#endif

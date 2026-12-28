@@ -437,3 +437,7 @@
 #include "auto/TrackedValue.inl"
 #include "auto/fastdelegate/DelegateMemento.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Rules/Yields/Instance.inl"
+#include "auto/GameCore/Rules/Yields/Shared/Instance.inl"
+#endif

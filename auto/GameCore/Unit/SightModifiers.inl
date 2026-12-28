@@ -21,3 +21,12 @@ inline void SightModifiers::Reset() {
     m_eCanSeeHiddenType = HiddenVisibilityTypes::NO_HIDDEN_VISIBILITY;
 }
 }
+#include "AutoVariableString.hpp"
+namespace GameCore::Unit {
+inline AutoVariableString SightModifiers::toString() const {
+    AutoVariableString text;
+    text.reserve(0x40);
+    text.sprintf("m_iSightRange: %i, m_eCanSeeHiddenType: %i", m_iSightRange, m_eCanSeeHiddenType);
+    return text;
+}
+}

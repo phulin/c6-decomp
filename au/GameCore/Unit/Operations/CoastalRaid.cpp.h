@@ -302,3 +302,6 @@
 #include "auto/TrackedValue.inl"
 #include "auto/fastdelegate/DelegateMemento.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Unit/Operations/CoastalRaid.inl"
+#endif

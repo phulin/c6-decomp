@@ -1,3 +1,6 @@
+#include "auto/GameCore/Player/Districts.inl"
+#include "auto/GameCore/District/Instance.inl"
+#include "GameCore/Player/Functions.hpp"
 #include "Platform/Memory.hpp"
 #include "ReflectedIDContainer.inl"
 #include "GameCore/Cache/District/Instance.hpp"
@@ -10,11 +13,14 @@
 namespace GameCore::Cache::Player {
 
 // Linux XP2 RVA 0x27d13f0
-void Districts::Initialize(const GameCore::Player::Districts* pkSource, bool bInitializeChildObjects) {
-    const auto itEnd = pkSource->End();
-    for (auto it = pkSource->Begin(); it != itEnd; ++it) {
-        const auto& kDistrict = *it;
-        m_kDistricts.AddAt(kDistrict.GetID())->Initialize(&kDistrict, bInitializeChildObjects);
+void Districts::Initialize(const GameCore::Player::Districts * pkPlayerDistricts, bool bInitailizeChildObjects) {
+    auto end = pkPlayerDistricts->End();
+    auto begin = pkPlayerDistricts->Begin();
+    while (begin != end) {
+        auto& value = *begin;
+        auto* addAt = m_kDistricts.AddAt(value.GetID());
+        addAt->Initialize(&value, bInitailizeChildObjects);
+        ++begin;
     }
 }
 

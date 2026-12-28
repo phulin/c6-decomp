@@ -130,3 +130,39 @@ inline void Gold::SetBuildingFaithPurchaseEnabled(GameCore::BuildingTypes buildi
     count = value;
 }
 }
+namespace GameCore::City {
+inline const GameCore::City::Instance & Gold::GetCity() const {
+    return *m_pCity;
+}
+}
+inline void GameCore::City::Gold::DoFoundCity() {
+}
+namespace GameCore::City {
+inline int Gold::GetUnitCostModifier(GameCore::UnitTypes eUnit) const {
+    return m_aiUnitCostModifier[int(eUnit)];
+}
+}
+namespace GameCore::City {
+inline int Gold::GetBuildingCostModifier(GameCore::BuildingTypes eBuilding) const {
+    return m_aiBuildingCostModifier[int(eBuilding)];
+}
+}
+namespace GameCore::City {
+inline int Gold::GetDistrictCostModifier(GameCore::DistrictTypes eDistrict) const {
+    return m_aiDistrictCostModifier[int(eDistrict)];
+}
+}
+inline int GameCore::City::Gold::GetPlotCostModifier() const { return m_iPlotCostModifier; }
+namespace GameCore::City {
+inline int Gold::GetPlotCostTerrainModifier(GameCore::TerrainTypes eTerrain) const {
+    return m_aiPlotCostTerrainModifier[static_cast<std::uint64_t>(eTerrain)];
+}
+}
+namespace GameCore::City {
+inline AutoVariableString Gold::toString() const {
+    AutoVariableString text;
+    text.reserve(0x20);
+    text.sprintf("m_iPlotCostModifier=%i", m_iPlotCostModifier);
+    return text;
+}
+}

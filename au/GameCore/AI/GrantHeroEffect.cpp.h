@@ -54,3 +54,6 @@
 #include "auto/GameCore/Utilities/Functions.inl"
 #include "auto/GameEffects/ArgumentProcessor.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/AI/GrantHeroEffect.inl"
+#endif

@@ -76,3 +76,26 @@ inline void Power::InitializeLists() {
     m_vGeneratedPowerSources.clear();
 }
 }
+#include "FAutoVariableAccess.inl"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/Instance.inl"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Instance.inl"
+#include "GameCore/Map/Instance.hpp"
+namespace GameCore::City {
+inline const GameCore::City::Instance & Power::GetCity() const {
+    return *m_pCity;
+}
+}
+namespace GameCore::City {
+inline GameCore::City::Instance & Power::EditCity() {
+    return *m_pCity.edit();
+}
+}
+namespace GameCore::City {
+inline void Power::ResetRequiredPower() {
+    m_xRequiredPowerTotal = 0;
+    m_vRequiredPowerSources.clear();
+}
+}

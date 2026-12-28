@@ -99,3 +99,6 @@
 #include "auto/GameCore/Unit/Archaeology.inl"
 #include "auto/fastdelegate/DelegateMemento.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Cache/Map/Player/Visibility/Manager.inl"
+#endif

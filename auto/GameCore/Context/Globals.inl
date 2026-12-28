@@ -21,3 +21,9 @@ inline bool Globals::IsPlayerAlive(PlayerTypes ePlayer) {
     return ms_pkCurrentGame->GetPlayer(ePlayer).IsAlive();
 }
 }
+#include "Database/IDatabaseConnection1.hpp"
+namespace GameCore::Context {
+inline ::Database::IDatabaseConnection1 * Globals::GetConfigurationDatabase() {
+    return GetContext()->GetConfigurationDatabase();
+}
+}

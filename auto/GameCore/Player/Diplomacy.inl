@@ -435,3 +435,156 @@ inline int Diplomacy::GetJointWarPlunderMultiplier() const {
     return m_iJointWarPlunderMultiplier.get();
 }
 }
+namespace GameCore::Player {
+inline GameCore::AI::DiplomaticStates Diplomacy::GetDiplomaticState(GameCore::PlayerTypes eOtherPlayer) const {
+    return static_cast<AI::DiplomaticStates>(m_pPlayer->GetDiplomaticAI().GetDiplomaticStateIndex(eOtherPlayer));
+}
+}
+namespace GameCore::Player {
+inline int Diplomacy::GetGrievanceGenerationModifier() const {
+    return m_iGrievanceGenerationModifier.get();
+}
+}
+namespace GameCore::Player {
+inline int Diplomacy::GetMaxWarmongerPercent() const {
+    return m_iMaxWarmongerPercent.get();
+}
+}
+namespace GameCore::Player {
+inline void Diplomacy::SetVisibilitySource(GameCore::PlayerTypes player, int newSrc) {
+    m_visibilitySource.edit()[static_cast<size_t>(player)] = static_cast<DiplomaticVisibilitySources>(newSrc);
+}
+}
+namespace GameCore::Player {
+inline GameCore::DiplomaticVisibilitySources Diplomacy::GetVisibilitySource(GameCore::PlayerTypes player) const {
+    return m_visibilitySource.get()[static_cast<size_t>(player)];
+}
+}
+namespace GameCore::Player {
+inline int Diplomacy::GetFavorPerDelegation() const {
+    return m_iFavorPerDelegation.get();
+}
+}
+namespace GameCore::Player {
+inline int Diplomacy::GetFavorPerEmbassy() const {
+    return m_iFavorPerEmbassy.get();
+}
+}
+namespace GameCore::Player {
+inline void Diplomacy::NeverMakePeaceWith(GameCore::PlayerTypes eRecipient) {
+    EditPlayer().GetDiplomaticAI().SetExcludedItem(eRecipient, 0x8bbf84ccu, 0x209afa81u);
+}
+}
+namespace GameCore::Player {
+inline bool Diplomacy::IsDiplomaticActionValidIgnoringNotifications(GameCore::AI::DiplomaticActions action, GameCore::PlayerTypes eTargetPlayer, bool forcePathUpdate, bool assumeDenouncement, bool assumeCorrectState, ::Data::TypedVariantMap * pkResults) const {
+    return IsDiplomaticActionValid(action, eTargetPlayer, false, assumeDenouncement, assumeCorrectState, pkResults, false);
+}
+}
+namespace GameCore::Player {
+inline void Diplomacy::RemoveDynamicVisibility(DiplomaticVisibilitySources source) {
+    eastl::vector<DiploVisibilityAddition, eastl::allocator> dynamicBonuses;
+    dynamicBonuses = m_aDynamicBonuses.get();
+    m_aDynamicBonuses.edit().clear();
+    auto bonus = dynamicBonuses.begin();
+    while (bonus != dynamicBonuses.end()) {
+        if (bonus->m_eSource != source) m_aDynamicBonuses.edit().push_back(*bonus);
+        ++bonus;
+    }
+}
+}
+namespace GameCore::Player {
+inline int Diplomacy::GetYieldPerEmbassy(YieldTypes eYield) const {
+    if (int(eYield) == -1) return 0;
+    const auto* yield = Definitions::GetYieldDefinitions().Find(unsigned(eYield));
+    const int index = yield->GetCollectionIndex();
+    return m_aYieldPerEmbassy.get()[index];
+}
+}
+namespace GameCore::Player {
+inline int Diplomacy::GetYieldPerDelegation(YieldTypes eYield) const {
+    if (int(eYield) == -1) return 0;
+    const auto* yield = Definitions::GetYieldDefinitions().Find(unsigned(eYield));
+    const int index = yield->GetCollectionIndex();
+    return m_aYieldPerDelegation.get()[index];
+}
+}
+namespace GameCore::Player {
+inline int Diplomacy::GetNumPlayersMet() const {
+    int count = 0;
+    for (const auto* player : Manager::GetInstance().GetAlive())
+        if (player->GetID() != GetPlayer().GetID() && HasMet(player->GetID()) && !player->IsBarbarian()) ++count;
+    return count;
+}
+}
+namespace GameCore::Player {
+inline int Diplomacy::CalculateYieldPerEmbassy(YieldTypes eYield) const {
+    if (int(eYield) == -1) return 0;
+    const int index = Definitions::GetYieldDefinitions().Find(unsigned(eYield))->GetCollectionIndex();
+    const int rate = GetYieldPerEmbassy(YieldTypes(index));
+    if (rate <= 0) return 0;
+    int count = 0;
+    const auto& players = Manager::GetInstance().GetAliveMajors();
+    const auto begin = players.begin();
+    const auto end = players.end();
+    for (auto it = begin; it != end; ++it)
+        if ((*it)->GetID() != GetPlayer().GetID() && (*it)->GetDiplomacy().HasEmbassyAt(GetPlayer().GetID()))
+            ++count;
+    return count * rate;
+}
+}
+namespace GameCore::Player {
+inline int Diplomacy::CalculateFavorPerEmbassy() const {
+    const int rate = GetFavorPerEmbassy();
+    if (rate <= 0) return 0;
+    int count = 0;
+    const auto& players = Manager::GetInstance().GetAliveMajors();
+    const auto begin = players.begin();
+    const auto end = players.end();
+    for (auto it = begin; it != end; ++it)
+        if ((*it)->GetID() != GetPlayer().GetID() && (*it)->GetDiplomacy().HasEmbassyAt(GetPlayer().GetID()))
+            ++count;
+    return count * rate;
+}
+}
+namespace GameCore::Player {
+inline int Diplomacy::CalculateYieldPerDelegation(YieldTypes eYield) const {
+    if (int(eYield) == -1) return 0;
+    const int index = Definitions::GetYieldDefinitions().Find(unsigned(eYield))->GetCollectionIndex();
+    const int rate = GetYieldPerDelegation(YieldTypes(index));
+    if (rate <= 0) return 0;
+    int count = 0;
+    const auto& players = Manager::GetInstance().GetAliveMajors();
+    const auto begin = players.begin();
+    const auto end = players.end();
+    for (auto it = begin; it != end; ++it)
+        if ((*it)->GetID() != GetPlayer().GetID() && (*it)->GetDiplomacy().HasDelegationAt(GetPlayer().GetID()))
+            ++count;
+    return count * rate;
+}
+}
+namespace GameCore::Player {
+inline int Diplomacy::CalculateFavorPerDelegation() const {
+    const int rate = GetFavorPerDelegation();
+    if (rate <= 0) return 0;
+    int count = 0;
+    const auto& players = Manager::GetInstance().GetAliveMajors();
+    const auto begin = players.begin();
+    const auto end = players.end();
+    for (auto it = begin; it != end; ++it)
+        if ((*it)->GetID() != GetPlayer().GetID() && (*it)->GetDiplomacy().HasDelegationAt(GetPlayer().GetID()))
+            ++count;
+    return count * rate;
+}
+}
+namespace GameCore::Player {
+inline bool Diplomacy::GetDiploActionPrereqOverride(AI::DiplomaticActions action,
+                                             CivicTypes& civic, TechTypes& technology) const {
+    for (const auto& override : m_aDiploActionOverrides.get()) {
+        if (override.m_eDiploAction != action) continue;
+        civic = override.m_eCivicType;
+        technology = override.m_eTechType;
+        return true;
+    }
+    return false;
+}
+}

@@ -81,3 +81,44 @@ inline int Member::GetExperience() const { return m_iExperienceChange; }
 namespace GameCore::Combat {
 inline void Member::SetExperience(int iExperience) { m_iExperienceChange = static_cast<int16>(iExperience); }
 }
+#include "Localization/String.hpp"
+inline GameCore::CombatSubTypes GameCore::Combat::Member::GetCombatSubType() const { return m_eCombatSubType; }
+inline void GameCore::Combat::Member::SetCombatSubType(GameCore::CombatSubTypes value) { this->m_eCombatSubType = value; }
+inline GameCore::EraTypes GameCore::Combat::Member::GetEra() const { return m_eEra; }
+namespace GameCore::Combat {
+inline void Member::SetID(const Player::ComponentID& id) { m_ID = id; }
+}
+namespace GameCore::Combat {
+inline void Member::SetID(const Player::ComponentID* pid) { if (pid) m_ID = *pid; }
+}
+namespace GameCore::Combat {
+inline void Member::SetLocation(const PlotCoord& kLocation) { m_kLocation = kLocation; }
+}
+namespace GameCore::Combat {
+inline void Member::SetLocation(const PlotCoord* pkLocation) { if (pkLocation) m_kLocation = *pkLocation; }
+}
+namespace GameCore::Combat {
+inline Member::PreviewText* Member::FindPreviewText(Member::PreviewTextType eType) {
+    for (auto& group : m_CombatPreviewText)
+        if (group.eType == eType) return &group;
+    return nullptr;
+}
+}
+namespace GameCore::Combat {
+inline int Member::GetFinalDefenseDamageTo() const { return m_iFinalDefenseDamageTo; }
+}
+namespace GameCore::Combat {
+inline int Member::GetMaxDefenseHitPoints() const { return m_iMaxDefenseHitPoints; }
+}
+namespace GameCore::Combat {
+inline void Member::AddPreviewText(PreviewTextType type, const Localization::String& str) {
+    if (str.IsEmpty()) return;
+    if (auto* group = FindPreviewText(type)) {
+        group->aTextStrings.push_back(str);
+        return;
+    }
+
+    m_CombatPreviewText.push_back(static_cast<const PreviewText&>(PreviewText(type)));
+    m_CombatPreviewText.back().aTextStrings.push_back(str);
+}
+}

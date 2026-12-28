@@ -29,3 +29,17 @@ namespace GameCore::AI {
 inline BarbarianKnowledge::BarbarianKnowledge(const GameCore::Map::Plot::Instance & plot)
     : m_campLocation(plot.GetLocation()), m_turnsSinceObservation(0), m_guard(UnitTypes::NO_UNIT) {}
 }
+#include "AutoVariableString.hpp"
+namespace GameCore::AI {
+inline void BarbarianKnowledge::IncrementTurn() {
+    m_turnsSinceObservation = int(unsigned(m_turnsSinceObservation) + 1);
+}
+}
+namespace GameCore::AI {
+inline AutoVariableString BarbarianKnowledge::toString() const {
+    AutoVariableString text;
+    text.sprintf("Loc %d %d, Last Seen %d, Guard %d",
+        m_campLocation.x, m_campLocation.y, m_turnsSinceObservation, m_guard);
+    return text;
+}
+}

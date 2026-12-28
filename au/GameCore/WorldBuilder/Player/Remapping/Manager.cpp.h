@@ -32,3 +32,6 @@
 #include "auto/GameCore/Configuration/Game/Instance.inl"
 #include "auto/GameCore/Configuration/Map/Instance.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/WorldBuilder/Player/Remapping/RemapList.inl"
+#endif

@@ -76,3 +76,53 @@ inline bool Districts::AreAnyPillaged(GameCore::DistrictTypes eDistrictType) con
     return false;
 }
 }
+namespace GameCore::City {
+inline const GameCore::City::Instance & Districts::GetCity() const {
+    return *m_pCity;
+}
+}
+namespace GameCore::City {
+inline GameCore::City::Instance & Districts::EditCity() {
+    return *m_pCity;
+}
+}
+namespace GameCore::City {
+inline Districts& Districts::operator=(Districts&& other) {
+    m_pCity = other.m_pCity;
+    m_kDistricts.operator=(std::move(other.m_kDistricts));
+    m_iExtraDistricts = other.m_iExtraDistricts;
+    return *this;
+}
+}
+namespace GameCore::City {
+inline const GameCore::Player::Instance & Districts::GetPlayer() const {
+    return Player::Manager::Get().GetPlayer(GetCity().GetOwner());
+}
+}
+namespace GameCore::City {
+inline const GameCore::Player::Districts & Districts::GetOwnerDistricts() const {
+    return GetPlayer().GetDistricts();
+}
+}
+namespace GameCore::City {
+inline GameCore::Player::Districts & Districts::EditOwnerDistricts() {
+    return EditPlayer().EditDistricts();
+}
+}
+namespace GameCore::City {
+inline GameCore::City::Districts::MatchNextFunction Districts::GetMatchContaminated() const {
+    return [this](const District::Instance* district) { return IsContaminated(district); };
+}
+}
+namespace GameCore::City {
+inline GameCore::City::Districts::MatchNextFunction Districts::GetMatchOccupiedByEnemy() const {
+    return [this](const District::Instance* district) { return IsOccupiedByEnemy(district); };
+}
+}
+namespace GameCore::City {
+inline AutoVariableString Districts::toString() const {
+    AutoVariableString text("m_kDistricts=");
+    text << m_kDistricts;
+    return text;
+}
+}

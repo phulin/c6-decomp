@@ -6,3 +6,6 @@
 #include "auto/GameCore/Cache/Game/Techs.inl"
 #include "auto/Lua/Table.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Cache/Lua/IGameTechs.inl"
+#endif

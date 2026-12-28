@@ -44,3 +44,6 @@
 #include "auto/GameCore/Player/TourismIntoFavor.inl"
 #include "auto/fastdelegate/DelegateMemento.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Lua/XP1/IPlayerCulture.inl"
+#endif

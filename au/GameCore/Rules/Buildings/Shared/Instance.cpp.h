@@ -34,3 +34,6 @@
 #include "auto/GameCore/Interfaces/ICore.inl"
 #include "auto/GameCore/Utilities/Functions.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Rules/Buildings/Shared/Instance.inl"
+#endif

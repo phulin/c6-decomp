@@ -20,3 +20,6 @@
 #if AU < 3
 #include "auto/Lua/Table.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Cache/Lua/IGameHistoryManager.inl"
+#endif

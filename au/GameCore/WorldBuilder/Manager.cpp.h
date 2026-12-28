@@ -91,3 +91,9 @@
 #include "auto/GameCore/WorldBuilder/Mod/MapSettings.inl"
 #include "auto/GameCore/WorldBuilder/Mod/MetaData.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/WorldBuilder/Command/Manager.inl"
+#include "auto/GameCore/WorldBuilder/Mod/Manager.inl"
+#include "auto/GameCore/WorldBuilder/Player/Manager.inl"
+#include "auto/GameCore/WorldBuilder/Unit/Manager.inl"
+#endif

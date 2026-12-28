@@ -5,3 +5,6 @@
 #if AU < 3
 #include "auto/GameCore/Cache/Game/Gossip/OccurrenceStringList.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Cache/Lua/IGameGossipManager.inl"
+#endif

@@ -21,3 +21,7 @@
 #include "auto/GameCore/Map/Route/Portal/AreaInstance.inl"
 #include "auto/GameCore/Map/Route/Portal/Instance.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Lua/IMapRoutes.inl"
+#include "auto/GameCore/Map/Route/Manager.inl"
+#endif

@@ -41,3 +41,6 @@
 #include "auto/GameCore/Player/Reflection/Constants1.inl"
 #include "auto/fastdelegate/DelegateMemento.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Cache/AI/InfluenceMap.inl"
+#endif

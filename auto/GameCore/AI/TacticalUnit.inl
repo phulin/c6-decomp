@@ -41,3 +41,12 @@ inline bool TacticalUnit::operator<(const GameCore::AI::TacticalUnit & unit) con
     return GetMovesToTarget() < unit.GetMovesToTarget();
 }
 }
+inline void GameCore::AI::TacticalUnit::SetExpectedTargetDamage(int damage) {
+    this->m_expectedTargetDamage = damage;
+}
+inline void GameCore::AI::TacticalUnit::SetExpectedSelfDamage(int damage) {
+    this->m_expectedSelfDamage = damage;
+}
+inline int GameCore::AI::TacticalUnit::GetMovesToTarget() const {
+    return m_iMovesToTarget;
+}

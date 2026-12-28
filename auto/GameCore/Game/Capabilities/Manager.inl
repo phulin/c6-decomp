@@ -21,3 +21,8 @@ inline bool Manager::HasInstance() {
     return context && context->GetCapabilities();
 }
 }
+namespace GameCore::Game::Capabilities {
+inline const Manager& Manager::GetInstance() {
+    return Get();
+}
+}

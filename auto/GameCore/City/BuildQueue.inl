@@ -333,3 +333,136 @@ inline bool BuildQueue::IsBuildingQueued(GameCore::BuildingTypes eBuilding) cons
     return false;
 }
 }
+inline void GameCore::City::BuildQueue::DoFoundCity() {
+}
+inline void GameCore::City::BuildQueue::RestoreVisibility() {
+}
+namespace GameCore::City {
+inline bool BuildQueue::IsEmpty() {
+    return GetQueue().IsEmpty();
+}
+}
+namespace GameCore::City {
+inline GameCore::FixedPoint BuildQueue::GetBuildingNonWonderProductionModifier() const {
+    return m_xBuildingNonWonderProductionModifier;
+}
+}
+namespace GameCore::City {
+inline GameCore::FixedPoint BuildQueue::GetAdjacentCityRiverBuildingProductionMultiplier() const {
+    return m_xAdjacentCityRiverBuildingProductionMultiplier;
+}
+}
+namespace GameCore::City {
+inline GameCore::FixedPoint BuildQueue::GetAdjacentCityRiverDistrictProductionMultiplier() const {
+    return m_xAdjacentCityRiverDistrictProductionMultiplier;
+}
+}
+namespace GameCore::City {
+inline void BuildQueue::ChangeProductionModifier(GameCore::BuildingTypes eBuilding, int iDelta) {
+    m_axBuildingProductionMultiplier[int(eBuilding)] += FixedPoint(iDelta * 0.01f);
+}
+}
+namespace GameCore::City {
+inline void BuildQueue::ChangeProductionModifier(GameCore::UnitTypes eUnit, int iDelta) {
+    m_axUnitProductionMultiplier[int(eUnit)] += FixedPoint(iDelta * 0.01f);
+}
+}
+namespace GameCore::City {
+inline void BuildQueue::ChangeProductionModifier(GameCore::DistrictTypes eDistrict, int iDelta) {
+    m_axDistrictProductionMultiplier[int(eDistrict)] += FixedPoint(iDelta * 0.01f);
+}
+}
+namespace GameCore::City {
+inline void BuildQueue::ChangeProductionModifier(GameCore::ProjectTypes eProject, int iDelta) {
+    if (eProject == ProjectTypes::NO_PROJECT) return;
+    m_axProjectProductionMultiplier[int(eProject)] += FixedPoint(iDelta * 0.01f);
+}
+}
+namespace GameCore::City {
+inline GameCore::FixedPoint BuildQueue::GetBuildingProductionMultiplier(GameCore::BuildingTypes eBuilding) const {
+    return m_axBuildingProductionMultiplier[int(eBuilding)];
+}
+}
+namespace GameCore::City {
+inline GameCore::FixedPoint BuildQueue::GetDistrictProductionMultiplier(GameCore::DistrictTypes eDistrict) const {
+    return m_axDistrictProductionMultiplier[int(eDistrict)];
+}
+}
+namespace GameCore::City {
+inline void BuildQueue::SetConstructionPlot(GameCore::BuildingTypes eBuilding, int plotID) {
+    if (static_cast<uint>(eBuilding) < m_aiConstructionPlot.size())
+        m_aiConstructionPlot[int(eBuilding)] = static_cast<short>(plotID);
+}
+}
+namespace GameCore::City {
+inline void BuildQueue::SetZoningPlot(GameCore::DistrictTypes eDistrict, int plotID) {
+    if (static_cast<uint>(eDistrict) < m_aiZoningPlot.size())
+        m_aiZoningPlot[int(eDistrict)] = static_cast<short>(plotID);
+}
+}
+namespace GameCore::City {
+inline GameCore::FixedPoint BuildQueue::GetCorpsArmiesProductionDiscount(GameCore::UnitTypes eUnit) const {
+    return m_axCorpsArmyDiscount[int(eUnit)];
+}
+}
+namespace GameCore::City {
+inline GameCore::City::FeatureOverrideList BuildQueue::GetModifierValidFeatureDistricts() const {
+    return m_aFeatureOverrides;
+}
+}
+namespace GameCore::City {
+inline bool BuildQueue::CheckIfBuildFinished(GameCore::City::BuildQueue::BuildProgressStatus & kCompletetionStatus) {
+    const auto* node = Front();
+    if (!node) return false;
+    switch (node->eDirective) {
+    case OrderTypes::ORDER_TRAIN: return CheckIfUnitFinished(node, kCompletetionStatus);
+    case OrderTypes::ORDER_CONSTRUCT: return CheckIfBuildingFinished(node, kCompletetionStatus);
+    case OrderTypes::ORDER_ZONE: return CheckIfDistrictFinished(node, kCompletetionStatus);
+    case OrderTypes::ORDER_ADVANCE: return CheckIfProjectFinished(node, kCompletetionStatus);
+    default: break;
+    }
+    return false;
+}
+}
+namespace GameCore::City {
+inline GameCore::FixedPoint BuildQueue::GetUnitProductionMultiplier(GameCore::UnitTypes eUnit) const {
+    const auto base = Context::Globals::GetPlayer(GetCity().GetOwner()).GetUnits().GetUnitProductionMultiplier(eUnit);
+    return base + m_axUnitProductionMultiplier[int(eUnit)];
+}
+}
+namespace GameCore::City {
+inline GameCore::FixedPoint BuildQueue::GetProductionYield(GameCore::City::ProductionKind eProductionKind) const {
+    return GetCity().GetYield(m_eYield, eProductionKind);
+}
+}
+namespace GameCore::City {
+inline GameCore::DistrictTypes BuildQueue::GetRequiredDistrict(GameCore::BuildingTypes eBuildingType) {
+    const auto* def = Definitions::GetBuildingDefinitions().At(uint(eBuildingType));
+    const auto* district = def ? def->GetPrereqDistrictReference() : nullptr;
+    return district ? DistrictTypes(district->GetCollectionIndex()) : DistrictTypes::NO_DISTRICT;
+}
+}
+namespace GameCore::City {
+inline void BuildQueue::PushFront(const GameCore::City::Operations::Operation & kNode) {
+    OnRemoveFrontEntry();
+    BuildQueueNode node;
+    CopyFromOperationNode(node, kNode);
+    GetQueue().PushFront(node);
+    m_bRequiresFrontCheck = true;
+    DoNewFrontCheck();
+}
+}
+namespace GameCore::City {
+inline void BuildQueue::CopyFromOperationNode(GameCore::City::BuildQueueNode & kDestNode, const GameCore::City::Operations::Operation & kSourceNode) {
+    const auto* params = Operations::Build::GetParameters(kSourceNode);
+    kDestNode.eDirective = OrderTypes(kSourceNode.eDirective);
+    kDestNode.eUnitType = params->eUnitType;
+    kDestNode.eBuildingType = params->eBuildingType;
+    kDestNode.eDistrictType = params->eDistrictType;
+    kDestNode.eProjectType = params->eProjectType;
+    kDestNode.eMilitaryFormationType = params->eMilitaryFormationType;
+    kDestNode.uiModifiers = params->uiModifiers;
+    kDestNode.kLocation = params->kLocation;
+}
+}
+inline void GameCore::City::BuildQueue::RestoreVisualState() {}

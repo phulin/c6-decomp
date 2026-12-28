@@ -28,3 +28,9 @@ inline void Manager::Fill(const GameCore::Game::Economic::Manager* pkEconomicMan
     pkEconomicManager->GetPlayerCorporations(kValues.m_aPlayerCorporations);
 }
 }
+namespace GameCore::Cache::Game::Economic {
+inline void Manager::Initialize(const GameCore::Game::Economic::Manager* pkParent, bool) {
+    m_pkParent = pkParent;
+    Update(pkParent, false, false);
+}
+}

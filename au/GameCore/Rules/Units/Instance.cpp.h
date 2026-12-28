@@ -499,3 +499,7 @@
 #include "auto/Serialization/OStream.inl"
 #include "auto/fastdelegate/DelegateMemento.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Barbarian/Instance.inl"
+#include "auto/GameCore/Rules/Units/Instance.inl"
+#endif

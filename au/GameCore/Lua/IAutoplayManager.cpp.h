@@ -5,3 +5,6 @@
 #if AU < 3
 #include "auto/GameCore/Game/Autoplay/Manager.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Lua/IAutoplayManager.inl"
+#endif

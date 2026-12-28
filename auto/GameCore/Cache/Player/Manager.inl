@@ -47,3 +47,10 @@ inline bool Manager::ObserverCanSeePlayer(PlayerTypes ePlayer) const {
     return GetLocalObserver() == ePlayer || GetLocalObserver() == static_cast<PlayerTypes>(1000);
 }
 }
+#include "auto/GameCore/Player/Manager.inl"
+#include "GameCore/Cache/Map/Player/Visibility/Manager.hpp"
+namespace GameCore::Cache::Player {
+inline bool Manager::IsInitialized() const {
+    return m_bIsInitialized;
+}
+}

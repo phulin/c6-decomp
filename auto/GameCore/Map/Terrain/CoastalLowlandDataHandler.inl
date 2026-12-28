@@ -46,3 +46,8 @@ inline const GameCore::Map::Terrain::CoastalLowlandDataHandler::HandlerParentTyp
     return *static_cast<HandlerParentType*>(m_pkParent);
 }
 }
+namespace GameCore::Map {
+inline GameCore::Map::Terrain::CoastalLowlandDataHandler::HandlerParentType & Terrain::CoastalLowlandDataHandler::EditParent() {
+    return *static_cast<HandlerParentType*>(m_pkParent);
+}
+}

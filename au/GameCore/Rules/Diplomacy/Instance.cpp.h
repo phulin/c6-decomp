@@ -312,3 +312,7 @@
 #include "auto/Serialization/OStream.inl"
 #include "auto/fastdelegate/DelegateMemento.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Rules/Diplomacy/Instance.inl"
+#include "auto/GameCore/Rules/Diplomacy/Shared/Instance.inl"
+#endif

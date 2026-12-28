@@ -35,3 +35,11 @@ inline AutoVariableString SecretSociety::toString() const {
     return text;
 }
 }
+namespace GameCore::Game {
+inline SecretSociety::SecretSociety()
+    : m_eType(static_cast<GameCore::SecretSocietyTypes>(-1)), m_iLevel(0), m_iTurnFounded(-1) {
+    m_kLocationFounded.SetInvalid();
+    m_vMemberPlayers.clear();
+    m_vAwarePlayers.clear();
+}
+}

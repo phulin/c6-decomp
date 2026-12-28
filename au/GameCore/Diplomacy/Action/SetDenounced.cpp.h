@@ -107,3 +107,6 @@
 #include "auto/GameCore/Player/StartingValues.inl"
 #include "auto/fastdelegate/DelegateMemento.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Diplomacy/Action/SetDenounced.inl"
+#endif

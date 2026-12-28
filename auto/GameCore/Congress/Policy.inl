@@ -19,3 +19,6 @@ inline int Policy::GetPlayerVotes(PlayerTypes player) const {
     return iPlayerVotes[index];
 }
 }
+namespace GameCore::Congress {
+inline CongressPolicyTypes Policy::GetPolicyType() const { return CongressPolicyTypes::NO_POLICYTYPE; }
+}

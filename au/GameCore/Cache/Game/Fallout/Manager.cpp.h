@@ -175,3 +175,6 @@
 #include "auto/GameCore/Random.inl"
 #include "auto/fastdelegate/DelegateMemento.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Cache/Game/Fallout/Manager.inl"
+#endif

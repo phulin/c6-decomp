@@ -16,3 +16,8 @@ inline int ResourceModel::GetPlayerResourceCO2Footprint(GameCore::PlayerTypes eP
     return ClimateData::GetPlayerResourceCO2Footprint(ePlayer, eResource, bLastTurn);
 }
 }
+namespace GameCore::Game::Climate {
+inline int ResourceModel::GetPlayerCarbonSequestered(GameCore::PlayerTypes ePlayer) const {
+    return ClimateData::GetPlayerCarbonSequestered(ePlayer);
+}
+}

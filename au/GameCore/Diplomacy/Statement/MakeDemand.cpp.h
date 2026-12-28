@@ -16,3 +16,6 @@
 #include "auto/GameCore/Diplomacy/Statement/Instance.inl"
 #include "auto/GameCore/Diplomacy/Statement/MakeDeal.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Diplomacy/Statement/MakeDemand.inl"
+#endif

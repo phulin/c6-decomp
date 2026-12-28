@@ -49,3 +49,6 @@
 #if AU < 3
 #include "auto/GameCore/Combat/Manager.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Lua/ICombatManager.inl"
+#endif

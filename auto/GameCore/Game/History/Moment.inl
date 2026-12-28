@@ -27,3 +27,11 @@ inline GameCore::LocalizationString Moment::GetCityName() const {
     return m_kCityName;
 }
 }
+inline void GameCore::Game::History::Moment::SetHasEverBeenCommemorated(bool bEverCommemorated) {
+    this->m_bHasEverBeenCommemorated = bEverCommemorated;
+}
+namespace GameCore::Game::History {
+inline void Moment::SetEraScore(int iEraScore) {
+    m_iEraScore = iEraScore;
+}
+}

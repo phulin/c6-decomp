@@ -78,3 +78,116 @@ inline void GameCore::City::Growth::ChangeAmenitiesFromTraits(int value) { this-
 inline void GameCore::City::Growth::ChangeAddAmenityPerAdjacentLuxury(int value) { this->m_iAddAmenityPerAdjacentLuxury += value; }
 inline void GameCore::City::Growth::ChangeAmenitiesFromReligionAmenitiesFollowers(int value) { this->m_iAmenitiesFromReligionFollowers += value; }
 inline void GameCore::City::Growth::ChangeAmenitiesFromReligionMinimumFollowers(int value) { this->m_iAmenitiesFromReligionMinimumFollowers += value; }
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Rules/Economic/Instance.hpp"
+#include "GameCore/District/Instance.hpp"
+#include "GameCore/Rules/Appeal/Instance.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Context/Instance.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "AutoVariable/ToString.inl"
+#include "GameCore/Definition/ImprovementBuild.inl"
+#include "Types/VectorLifetime.inl"
+#include "GameCore/City/GrowthCity.inl"
+#include "GameCore/ParentPtr.inl"
+#include "FixedPointT.inl"
+#include "FAutoVariableAccess.inl"
+#include "GameCore/Game/GlobalParameters.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Rules/Economic/Functions.hpp"
+#include "FAutoVariable.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/BuildQueue.hpp"
+#include "GameCore/City/Buildings.hpp"
+#include "GameCore/City/Citizens.hpp"
+#include "GameCore/City/Power.hpp"
+#include "GameCore/Definition/BuildingRegionalRange.inl"
+#include "GameCore/Definition/Building_XP2.hpp"
+#include "GameCore/Definition/Feature.hpp"
+#include "GameCore/Definition/IProperties.hpp"
+#include "GameCore/Definition/Project.hpp"
+#include "GameCore/Definition/Resource.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Player/Resources.hpp"
+#include "GameCore/Player/Treasury.hpp"
+#include "AutoVariableString.hpp"
+#include "GameCore/City/FeatureAppealModifier.hpp"
+#include "GameCore/City/CManager.hpp"
+#include "GameCore/City/CityHexspace.hpp"
+#include "GameCore/City/Districts.hpp"
+#include "GameCore/City/Religion.hpp"
+#include "GameCore/City/Resources.hpp"
+#include "GameCore/PlotCoord.hpp"
+#include "GameCore/Definition/AppealHousingChange.hpp"
+#include "GameCore/Definition/District.hpp"
+#include "GameCore/Definition/District_XP2.hpp"
+#include "GameCore/Definition/Improvement.hpp"
+#include "GameCore/Definition/Improvement_XP2.hpp"
+#include "GameCore/Definition/LoyaltyLevel.hpp"
+#include "GameCore/Definition/Religion.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Game/Capabilities/Manager.hpp"
+#include "GameCore/Map/CityPlots.hpp"
+#include "GameCore/Map/IInstance.hpp"
+#include "GameCore/Map/Plot/CityAttributes.hpp"
+#include "GameCore/Player/Cities.hpp"
+#include "GameCore/Player/Districts.hpp"
+#include "GameCore/Player/Initializer.hpp"
+#include "GameCore/Player/ComponentID.hpp"
+#include "GameCore/Player/DistrictID.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Reporting/Event/Type.inl"
+#include "GameCore/Reporting/Notification/Functions.hpp"
+#include "GameCore/Reporting/Notification/Type.inl"
+#include "Localization/Functions.hpp"
+#include "Platform/Functions.hpp"
+#include "Platform/Math.inl"
+#include "GameCore/Optional.inl"
+namespace GameCore::City {
+inline GameCore::City::Instance & Growth::EditCity() {
+    return *m_pCity;
+}
+}
+inline void GameCore::City::Growth::DoFoundCity() {
+}
+namespace GameCore::City {
+inline FeatureAppealModifierArray::iterator Growth::FindUpdateFeatureAppealModifier(GameCore::FeatureTypes eFeature) {
+    auto it = m_aFeatureAppealModifiers.end();
+    it = m_aFeatureAppealModifiers.begin();
+    while (it != m_aFeatureAppealModifiers.end() && it->m_eFeature != eFeature) ++it;
+    return it;
+}
+}
+inline int GameCore::City::Growth::GetAmenitiesFromReligionAmenitiesFollowers() const { return m_iAmenitiesFromReligionFollowers; }
+inline int GameCore::City::Growth::GetAmenitiesFromReligionMinimumFollowers() const { return m_iAmenitiesFromReligionMinimumFollowers; }
+namespace GameCore::City {
+inline void Growth::BroadcastPopulationChange() {
+    GameCore::Reporting::Event::Send(
+        0x10419f1fu, GetCity().GetComponentID(), GetCity().GetPopulation());
+}
+}
+namespace GameCore::City {
+inline bool Growth::GetNoFreshWaterHousing() const {
+    return m_iNoFreshWaterHousing > 0;
+}
+}
+namespace GameCore::City {
+inline bool Growth::GetAddAmenityPerAdjacentLuxury() const {
+    return m_iAddAmenityPerAdjacentLuxury > 0;
+}
+}
+namespace GameCore::City {
+inline AutoVariableString Growth::toString() const {
+    AutoVariableString text;
+    text.reserve(0x40);
+    text.sprintf("m_xFood=%i, m_iOtherGrowthModifier=%i",
+        m_xFood.AsInt(), (m_xOtherGrowthModifier * 100).AsInt());
+    text += ", m_aFeatureAppealModifiers=";
+    text << m_aFeatureAppealModifiers;
+    return text;
+}
+}

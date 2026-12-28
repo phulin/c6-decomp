@@ -48,3 +48,6 @@
 #include "auto/GameCore/Definitions/Functions.inl"
 #include "auto/GameCore/Utilities/Functions.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Player/PreviousGovernmentPolicySort.inl"
+#endif

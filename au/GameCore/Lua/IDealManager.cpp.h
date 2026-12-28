@@ -18,3 +18,6 @@
 #if AU < 3
 #include "auto/GameCore/Diplomacy/Deal/Manager.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Lua/IDealManager.inl"
+#endif

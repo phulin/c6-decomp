@@ -17,3 +17,12 @@ inline GameCore::FixedPoint PolicyAnalysis::Value() const {
     return m_value;
 }
 }
+#include "AutoVariableString.hpp"
+namespace GameCore::AI {
+inline AutoVariableString PolicyAnalysis::toString() const {
+    AutoVariableString text;
+    text.reserve(0x80);
+    text.sprintf("Policy %d, %3.1f value", m_policy, m_value.AsFloat());
+    return text;
+}
+}

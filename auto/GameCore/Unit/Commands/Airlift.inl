@@ -49,3 +49,33 @@ inline Airlift::ClassParameters* Airlift::EditParameters(SharedParameters::Insta
     return static_cast<ClassParameters*>(pkParameters.get());
 }
 }
+namespace GameCore::Unit::Commands {
+inline Airlift* Airlift::Create() {
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_Airlift.cpp",
+        38, 51, 0) Airlift();
+}
+}
+namespace GameCore::Unit::Commands {
+inline Airlift::Airlift() {
+    m_uiCommandTypeHash = Types::AIRLIFT;
+}
+}
+namespace GameCore::Unit::Commands {
+inline GameCore::UnitCommandTypes Airlift::GetCommandType() {
+    return Manager::Get().GetHandlerIDFromHash(Types::AIRLIFT);
+}
+}
+namespace GameCore::Unit::Commands {
+inline bool Airlift::MakeRequests(const GameCore::PlotCoord& kLocation, Request* request) {
+    request->eCommand = Manager::Get().GetHandlerIDFromHash(Types::AIRLIFT);
+    Manager::Get().MakeParameters(request);
+    EditParameters(request->pkParameters)->SetAsLocation(kLocation);
+    return true;
+}
+}
+namespace GameCore::Unit::Commands {
+inline const Airlift::ClassParameters* Airlift::GetParameters(const SharedParameters::InstanceRef pkParameters) {
+    return static_cast<const ClassParameters*>(pkParameters.get());
+}
+}

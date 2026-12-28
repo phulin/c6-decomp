@@ -64,3 +64,19 @@
 #include "auto/GameCore/Unit/Experience.inl"
 #include "auto/fastdelegate/DelegateMemento.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Game/History/InquisitionLaunchedMomentDispatcher.inl"
+#include "auto/GameCore/Game/History/NationalParkCreatedDispatcher.inl"
+#include "auto/GameCore/Game/History/RandomEventSeaLevelDispatcher.inl"
+#include "auto/GameCore/Game/History/ReligionFoundedMomentDispatcher.inl"
+#include "auto/GameCore/Game/History/ResourceMonopolyGained.inl"
+#include "auto/GameCore/Game/History/RiverFloodMitigated.inl"
+#include "auto/GameCore/Game/History/TechCompletedMomentDispatcher.inl"
+#include "auto/GameCore/Game/History/TradingPostChangedDispatcher.inl"
+#include "auto/GameCore/Game/History/UnitArmyFormedMomentDispatcher.inl"
+#include "auto/GameCore/Game/History/UnitCorpsFormedMomentDispatcher.inl"
+#include "auto/GameCore/Game/History/UnitCreatedMomentDispatcher.inl"
+#include "auto/GameCore/Game/History/UnitTourismBombMomentDispatcher.inl"
+#include "auto/GameCore/Game/History/WorldCongressResolutionBidSuccessful.inl"
+#include "auto/GameCore/Game/History/WorldCongressResolutionVoteSuccessful.inl"
+#endif

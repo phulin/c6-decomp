@@ -25,3 +25,6 @@
 #if AU < 3
 #include "auto/GameCore/Player/ComponentID.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/AI/AllianceTradeRoutesAnalyzer.inl"
+#endif

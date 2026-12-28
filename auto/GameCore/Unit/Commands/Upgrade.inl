@@ -51,3 +51,18 @@ inline Upgrade::ClassParameters* Upgrade::EditParameters(SharedParameters::Insta
     return static_cast<ClassParameters*>(pkParameters.get());
 }
 }
+namespace GameCore::Unit::Commands {
+inline GameCore::Unit::Commands::Upgrade * Upgrade::Create() {
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_Upgrade.cpp",
+        34, 51, 0) Upgrade();
+}
+}
+namespace GameCore::Unit::Commands {
+inline bool Upgrade::MakeRequests(const GameCore::PlotCoord& kLocation, Request* request) {
+    request->eCommand = Manager::Get().GetHandlerIDFromHash(Types::UPGRADE);
+    Manager::Get().MakeParameters(request);
+    EditParameters(request->pkParameters)->SetAsLocation(kLocation);
+    return true;
+}
+}

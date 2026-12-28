@@ -52,3 +52,17 @@ inline void MilitaryDefense::Initialize(const GameCore::City::Instance * city) {
     m_desiredNumUnits = 1;
 }
 }
+namespace GameCore::AI {
+inline MilitaryDefense& MilitaryDefense::operator=(MilitaryDefense&& other) {
+    std::swap(m_player, other.m_player);
+    std::swap(m_type, other.m_type);
+    std::swap(m_subject, other.m_subject);
+    std::swap(m_desiredNumUnits, other.m_desiredNumUnits);
+    std::swap(m_currentNumUnits, other.m_currentNumUnits);
+    std::swap(m_assignments, other.m_assignments);
+    return *this;
+}
+}
+namespace GameCore::AI {
+inline MilitaryDefense::~MilitaryDefense() = default;
+}

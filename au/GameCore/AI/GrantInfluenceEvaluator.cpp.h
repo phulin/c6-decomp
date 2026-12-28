@@ -212,3 +212,6 @@
 #include "auto/Platform/JobID.inl"
 #include "auto/fastdelegate/DelegateMemento.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/AI/GrantInfluenceEvaluator.inl"
+#endif

@@ -43,3 +43,10 @@ inline AutoVariableString TechTreeAnalysis::toString() const {
     return text;
 }
 }
+namespace GameCore::AI {
+inline void TechTreeAnalysis::Reset() {
+    m_turnsToResearch = -1;
+    m_units.clear();
+    m_buildings.clear();
+}
+}

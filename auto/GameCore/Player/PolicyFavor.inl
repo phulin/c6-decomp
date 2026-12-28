@@ -4,3 +4,12 @@ namespace GameCore::Player {
 inline PolicyFavor::PolicyFavor()
     : m_ePolicy(PolicyTypes(-1)), m_iFavorPerTurn(0) {}
 }
+#include "AutoVariableString.hpp"
+namespace GameCore::Player {
+inline AutoVariableString PolicyFavor::toString() const {
+    AutoVariableString text;
+    text.reserve(0x100);
+    text.sprintf("m_ePolicy: %i, m_iFavorPerTurn: %i", m_ePolicy, m_iFavorPerTurn);
+    return text;
+}
+}

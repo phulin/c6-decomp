@@ -18,3 +18,6 @@
 #include "auto/Data/ArrayVariant.inl"
 #include "auto/Data/TypedVariant.inl"
 #endif
+#if AU < 3
+#include "auto/Data/TypedVariantVectorMap.inl"
+#endif

@@ -7,3 +7,6 @@ inline void Techs::Check(const GameCore::Game::Techs* pkGame, const Values&) {
     Fill(pkGame, kValues, false);
 }
 }
+namespace GameCore::Cache::Game {
+inline void Techs::Uninitialize() {}
+}

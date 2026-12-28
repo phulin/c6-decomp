@@ -292,3 +292,14 @@
 #include "auto/TrackedValue.inl"
 #include "auto/fastdelegate/DelegateMemento.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/AI/DeclareFriendEvaluator.inl"
+#include "auto/GameCore/AI/DefensivePactEvaluator.inl"
+#include "auto/GameCore/AI/DemandTributeEvaluator.inl"
+#include "auto/GameCore/AI/DiploActions/Functions.inl"
+#include "auto/GameCore/AI/DiplomaticDelegationEvaluator.inl"
+#include "auto/GameCore/AI/DiplomaticEmbassyEvaluator.inl"
+#include "auto/GameCore/AI/MakeAllianceEvaluator.inl"
+#include "auto/GameCore/AI/OpenBordersEvaluator.inl"
+#include "auto/GameCore/AI/ResearchAgreementEvaluator.inl"
+#endif

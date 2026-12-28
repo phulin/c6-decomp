@@ -19,3 +19,23 @@ inline bool TwoLayer::GeneratePathTo(const GameCore::Formation::Instance* pkForm
     return GeneratePath(pkFormation, iXstart, iYstart, iXdest, iYdest, iInfo, bReuse);
 }
 }
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Pathfinder/WorkingNode.hpp"
+namespace GameCore::Pathfinder {
+inline const GameCore::Map::Plot::Instance* TwoLayer::GetPathEndTurnPlot() const {
+    const WorkingNode* node = m_pBest;
+    if (!node) return nullptr;
+    if (node->m_pParent && node->m_iData2 != 1) {
+        for (;;) {
+            const WorkingNode* parent = node->m_pParent;
+            if (!parent) return nullptr;
+            if (parent->m_iData2 == 1) {
+                return GameCore::Context::Globals::GetMap()->GetPlotUnchecked(
+                    node->m_pParent->m_iX, node->m_pParent->m_iY);
+            }
+            node = parent;
+        }
+    }
+    return GameCore::Context::Globals::GetMap()->GetPlotUnchecked(node->m_iX, node->m_iY);
+}
+}

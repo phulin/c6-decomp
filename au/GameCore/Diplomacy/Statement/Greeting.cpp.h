@@ -21,3 +21,6 @@
 #include "auto/GameCore/Diplomacy/Statement/Instance.inl"
 #include "auto/GameCore/Utilities/Functions.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Diplomacy/Statement/Greeting.inl"
+#endif

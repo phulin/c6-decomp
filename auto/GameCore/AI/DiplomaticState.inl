@@ -32,3 +32,7 @@ inline const GameCore::AI::ActionList & DiplomaticState::GetResponseActions() co
     return m_responseActions;
 }
 }
+#include "GameCore/AI/Diplomatic.hpp"
+namespace GameCore::AI {
+inline void DiplomaticState::InitializeSignals(GameCore::AI::Diplomatic *) {}
+}

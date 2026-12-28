@@ -14,3 +14,8 @@ inline GameCore::Pathfinder::Instance * Area::Builder::GetPathfinder() {
     return m_pkAreaFinder;
 }
 }
+namespace GameCore::Map::Area {
+inline Builder::~Builder() {
+    delete m_pkAreaFinder;
+}
+}

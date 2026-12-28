@@ -315,3 +315,6 @@
 #include "auto/GameCore/Utilities/Functions.inl"
 #include "auto/fastdelegate/DelegateMemento.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Unit/Upgrade/Manager.inl"
+#endif

@@ -148,3 +148,76 @@ inline GameCore::FixedPoint Espionage::GetCounterSpyYieldAwardPerLevel(GameCore:
     return result;
 }
 }
+namespace GameCore::Player {
+inline const GameCore::Player::Instance & Espionage::GetPlayer() const {
+    return *m_pPlayer;
+}
+}
+namespace GameCore::Player {
+inline GameCore::Player::Instance & Espionage::EditPlayer() {
+    return *m_pPlayer;
+}
+}
+namespace GameCore::Player {
+inline const GameCore::Player::MissionHistoryList & Espionage::GetMissionHistories() const {
+    return m_MissionHistories.get();
+}
+}
+namespace GameCore::Player {
+inline int Espionage::GetNumSpiesCaptured() const {
+    return m_CapturedSpies.get().size();
+}
+}
+namespace GameCore::Player {
+inline void Espionage::RemoveCounterSpyYieldAwardPerLevel(GameCore::YieldTypes eYield, int iAmount,
+                                                    int iPerXAmount) {
+    const GameCore::YieldTypes yield = GameCore::Types::GetIndex(eYield);
+    eastl::vector<GameCore::Player::CounterSpyYieldAward, eastl::allocator> aTemp;
+    aTemp = m_aCounterSpyYieldAward.get();
+    m_aCounterSpyYieldAward.edit().clear();
+    bool removed = false;
+    for (auto it = aTemp.begin(); it != aTemp.end(); ++it) {
+        if (!removed && (it->m_eYieldType == yield || it->m_iAmount == iAmount ||
+                         it->m_iPerXLevel == iPerXAmount)) {
+            removed = true;
+        } else {
+            m_aCounterSpyYieldAward.edit().push_back(*it);
+        }
+    }
+}
+}
+namespace GameCore::Player {
+inline void Espionage::ChangeTargetCitySpyYieldPercent(GameCore::YieldTypes eYield, int iPercent) {
+    if (eYield == static_cast<GameCore::YieldTypes>(-1)) return;
+    const GameCore::YieldTypes yield = GameCore::Types::GetIndex(eYield);
+    GameCore::Player::TargetCitySpyYieldPercent * found = eastl::find_if(
+        m_aTargetCitySpyYieldPercent.edit().begin(), m_aTargetCitySpyYieldPercent.edit().end(),
+        [yield](const GameCore::Player::TargetCitySpyYieldPercent & row) {
+            return row.m_eYieldType == yield;
+        });
+    if (found) {
+        if (found != m_aTargetCitySpyYieldPercent.get().end()) {
+            found->m_iPercent += iPercent;
+            return;
+        }
+    }
+    GameCore::Player::TargetCitySpyYieldPercent k;
+    k.m_eYieldType = yield;
+    k.m_iPercent = iPercent;
+    m_aTargetCitySpyYieldPercent.edit().push_back(k);
+}
+}
+namespace GameCore::Player {
+inline int Espionage::GetTargetCitySpyYieldPercent(GameCore::YieldTypes eYield) const {
+    if (eYield == static_cast<GameCore::YieldTypes>(-1)) return 0;
+    const GameCore::YieldTypes yield = GameCore::Types::GetIndex(eYield);
+    const auto & entries = m_aTargetCitySpyYieldPercent.get();
+    auto it = eastl::find_if(
+        entries.begin(), entries.end(), [yield](const GameCore::Player::TargetCitySpyYieldPercent & row) {
+            return row.m_eYieldType == yield;
+        });
+    if (!it) return 0;
+    if (it == entries.end()) return 0;
+    return it->m_iPercent;
+}
+}

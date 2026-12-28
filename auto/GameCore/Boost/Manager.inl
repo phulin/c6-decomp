@@ -108,3 +108,144 @@ inline void Manager::CheckNumCorps(const GameCore::Unit::Instance* unit,
     if (player.GetStats().GetNumCorps() >= kBoost->GetNumItems()) TriggerBoost(kBoost, &player);
 }
 }
+namespace GameCore::Boost {
+inline const Manager& Manager::Get() {
+    return *static_cast<const Manager*>(Game::GetInstance().GetComponentByIndex(ms_uiComponentIndex));
+}
+}
+namespace GameCore::Boost {
+inline const Game::Instance& Manager::GetParent() const {
+    return *static_cast<const Game::Instance*>(m_pkParent);
+}
+}
+namespace GameCore::Boost {
+inline Game::Instance& Manager::EditParent() {
+    return *static_cast<Game::Instance*>(m_pkParent);
+}
+}
+namespace GameCore::Boost {
+inline void Manager::CheckCoastalCity(const GameCore::City::Instance* city, bool bCopiedCity,
+                               const GameCore::Definition::BoostReference& kBoost) {
+    if (bCopiedCity) return;
+    auto& player = Context::Globals::GetPlayer(city->GetOwner());
+    if (city->GetPlot()->IsCoastalLand(-1)) TriggerBoost(kBoost, &player);
+}
+}
+namespace GameCore::Boost {
+inline void Manager::CheckNumPolicies(GameCore::Player::Instance* player,
+                               const GameCore::Definition::BoostReference& kBoost) {
+    if (!player) return;
+    if (player->GetCulture().GetNumPolicySlots() >= kBoost->GetNumItems()) TriggerBoost(kBoost, player);
+}
+}
+namespace GameCore::Boost {
+inline void Manager::CheckNumThemedBuildings(const GameCore::City::Instance* city, BuildingTypes,
+                                      const GameCore::Definition::BoostReference& kBoost) {
+    auto& player = Context::Globals::GetPlayer(city->GetOwner());
+    if (player.GetStats().GetNumThemedBuildings() >= kBoost->GetNumItems()) TriggerBoost(kBoost, &player);
+}
+}
+namespace GameCore::Boost {
+inline void Manager::CheckNumWonders(const GameCore::City::Instance* city, BuildingTypes,
+                              const GameCore::Definition::BoostReference& kBoost) {
+    auto& player = Context::Globals::GetPlayer(city->GetOwner());
+    if (player.GetStats().GetNumWonders() >= kBoost->GetNumItems()) TriggerBoost(kBoost, &player);
+}
+}
+namespace GameCore::Boost {
+inline void Manager::CheckNumCityStatesSuzerain(GameCore::Player::Instance* player,
+                                         const GameCore::Definition::BoostReference& kBoost) {
+    if (player && player->GetInfluence().CountTributaries() >= kBoost->GetNumItems()) TriggerBoost(kBoost, player);
+}
+}
+namespace GameCore::Boost {
+inline void Manager::CheckUniqueSpecialtyDistricts(PlayerTypes ePlayer,
+                                            const GameCore::Definition::BoostReference& kBoost) {
+    const int iNumRequired = kBoost->GetNumItems();
+    auto& player = Context::Globals::GetPlayer(ePlayer);
+    const int iUniqueNum = player.GetStats().GetNumUniqueDistrictsCompleted(true);
+    if (iUniqueNum >= iNumRequired) TriggerBoost(kBoost, &player);
+}
+}
+namespace GameCore::Boost {
+inline void Manager::CheckNationalPark(PlayerTypes ePlayer, PlotCoord,
+                                const GameCore::Definition::BoostReference& kBoost) {
+    TriggerBoost(kBoost, &Context::Globals::GetPlayer(ePlayer));
+}
+}
+namespace GameCore::Boost {
+inline void Manager::CheckTurnNumber(const GameCore::Player::Instance* player,
+                              const GameCore::Definition::BoostReference& kBoost) {
+    const int iTurnRequired = kBoost->GetNumItems();
+    const int iCurrentTurn = GetParent().GetCurrentGameTurn();
+    if (iCurrentTurn >= iTurnRequired) TriggerBoost(kBoost, &Context::Globals::GetPlayer(player->GetID()));
+}
+}
+namespace GameCore::Boost {
+inline void Manager::OnCampDestroyed(ImprovementTypes camp, const GameCore::Unit::Instance* unit,
+                              const GameCore::Definition::BoostReference& kBoost) {
+    const auto barbarianCamp = Context::Globals::GetMap()->GetImprovementBuilder().GetBarbarianCampImprovement();
+    if (camp != barbarianCamp) return;
+    TriggerBoost(kBoost, &Context::Globals::GetPlayer(unit->GetOwner()));
+}
+}
+namespace GameCore::Boost {
+inline void Manager::OnCivsMet(GameCore::Player::Instance* first, GameCore::Player::Instance* second,
+                        const GameCore::Definition::BoostReference& kBoost) {
+    if (!first->IsMajor() || !second->IsMajor()) return;
+    TriggerBoost(kBoost, first);
+    TriggerBoost(kBoost, second);
+}
+}
+namespace GameCore::Boost {
+inline void Manager::OnResearchedTech(PlayerTypes player, TechTypes tech,
+                               const GameCore::Definition::BoostReference& kBoost) {
+    if (!kBoost->GetBoostingTechReference() || kBoost->GetBoostingTechReference()->GetCollectionIndex() != static_cast<uint32_t>(tech)) return;
+    TriggerBoost(kBoost, &Context::Globals::GetPlayer(player));
+}
+}
+namespace GameCore::Boost {
+inline void Manager::OnCulturvatedCivic(PlayerTypes player, CivicTypes civic,
+                                 const GameCore::Definition::BoostReference& kBoost) {
+    if (!kBoost->GetBoostingCivicReference() || kBoost->GetBoostingCivicReference()->GetCollectionIndex() != static_cast<uint32_t>(civic)) return;
+    TriggerBoost(kBoost, &Context::Globals::GetPlayer(player));
+}
+}
+namespace GameCore::Boost {
+inline void Manager::TriggerFromPlayer(PlayerTypes ePlayer, const GameCore::Definition::BoostReference& kBoost) {
+    TriggerBoost(kBoost, &Context::Globals::GetPlayer(ePlayer));
+}
+}
+namespace GameCore::Boost {
+inline void Manager::TriggerFromPlot(const GameCore::Map::Plot::Instance* plot,
+                              const GameCore::Definition::BoostReference& kBoost) {
+    if (plot->GetOwner() == PlayerTypes(-1)) return;
+    TriggerBoost(kBoost, &Context::Globals::GetPlayer(plot->GetOwner()));
+}
+}
+namespace GameCore::Boost {
+inline void Manager::TriggerFromUnit(const GameCore::Unit::Instance* unit,
+                              const GameCore::Definition::BoostReference& kBoost) {
+    TriggerBoost(kBoost, &Context::Globals::GetPlayer(unit->GetOwner()));
+}
+}
+namespace GameCore::Boost {
+inline void Manager::OnArtifactExtracted(GameCore::Unit::Instance* unit,
+                                  const GameCore::Definition::BoostReference& kBoost) {
+    TriggerBoost(kBoost, &Context::Globals::GetPlayer(unit->GetOwner()));
+}
+}
+namespace GameCore::Boost {
+inline void Manager::OnHaveMajorityReligion(GameCore::City::Instance* city, ReligionTypes,
+                                     const GameCore::Definition::BoostReference& kBoost) {
+    auto& player = Context::Globals::GetPlayer(city->GetOwner());
+    if (player.GetReligion().GetReligionInMajorityOfCities() != ReligionTypes(-1)) TriggerBoost(kBoost, &player);
+}
+}
+namespace GameCore::Boost {
+inline void Manager::OnContinentDiscovered(PlayerTypes player, ContinentTypes,
+                                    const GameCore::Definition::BoostReference& kBoost) {
+    auto& current = Context::Globals::EditPlayer(player);
+    if (current.HasFoundAnyNewContinent()) TriggerBoost(kBoost, &current);
+}
+}

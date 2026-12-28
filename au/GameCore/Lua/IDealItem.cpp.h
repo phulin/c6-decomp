@@ -44,3 +44,6 @@
 #include "auto/GameCore/Lua/IDeal.inl"
 #include "auto/GameCore/Lua/IDealItem.inl"
 #endif
+#if AU < 3
+#include "auto/Data/VariantType.inl"
+#endif

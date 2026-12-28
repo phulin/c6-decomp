@@ -75,3 +75,43 @@ inline GameCore::FixedPoint Treasury::GetGoldDispersalForImprovmenet(GameCore::I
     return m_axGoldDispersalChange.get().at(static_cast<size_t>(improvement));
 }
 }
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/City/Instance.inl"
+#include "GameCore/Context/Instance.hpp"
+#include "GameCore/Diplomacy/Deal/Item/Instance.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/Instance.inl"
+#include "GameCore/Player/Instance.inl"
+#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/Instance.inl"
+namespace GameCore::Player {
+inline GameCore::Player::Instance & Treasury::EditPlayer() {
+    return *m_pPlayer;
+}
+}
+namespace GameCore::Player {
+inline void Treasury::SetUnitUpgradeDiscountPercent(int iNewValue) {
+    m_iUnitUpgradeDiscountPercent.edit() = iNewValue;
+}
+}
+namespace GameCore::Player {
+inline void Treasury::SetMaintDiscountPerUnit(int iNewValue) {
+    m_iMaintDiscountPerUnit.edit() = iNewValue;
+}
+}
+namespace GameCore::Player {
+inline void Treasury::SetLeviedUnitUpgradeDiscountPercent(int iNewValue) {
+    m_iLeviedUnitUpgradeDiscountPercent.edit() = iNewValue;
+}
+}
+namespace GameCore::Player {
+inline GameCore::FixedPoint Treasury::GetGoldRateChange() const {
+    return m_xGoldRateChange.get();
+}
+}
+namespace GameCore::Player {
+inline GameCore::FixedPoint Treasury::GetGoldInterestPercent() const {
+    return m_xGoldInterestPercent.get();
+}
+}

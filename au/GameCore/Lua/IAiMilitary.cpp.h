@@ -59,3 +59,6 @@
 #include "auto/GameCore/Message/Handle.inl"
 #include "auto/fastdelegate/DelegateMemento.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Lua/IAiMilitary.inl"
+#endif

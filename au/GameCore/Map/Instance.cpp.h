@@ -240,3 +240,8 @@
 #include "auto/TrackedValue.inl"
 #include "auto/fastdelegate/DelegateMemento.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Map/CityContainer.inl"
+#include "auto/GameCore/Map/FeaturePlots.inl"
+#include "auto/GameCore/Map/Landmass/Builder.inl"
+#endif

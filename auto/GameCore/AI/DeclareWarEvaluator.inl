@@ -21,3 +21,10 @@ inline GameCore::FixedPoint DeclareWarEvaluator::Cost(const GameCore::Player::In
     return 0;
 }
 }
+namespace GameCore::AI {
+inline GameCore::FixedPoint DeclareWarEvaluator::EvaluateDeal(
+    const GameCore::Player::Instance &, const GameCore::Player::Instance &, int &, uint &,
+    GameCore::AI::DealDirection) {
+    return 0;
+}
+}

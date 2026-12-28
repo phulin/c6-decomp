@@ -19,3 +19,6 @@
 #include "auto/Types/Functions.inl"
 #include "auto/fastdelegate/DelegateMemento.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Exports/DiplomacyManager.inl"
+#endif

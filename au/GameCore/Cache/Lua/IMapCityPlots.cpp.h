@@ -12,3 +12,6 @@
 #include "auto/GameCore/Player/CityID.inl"
 #include "auto/GameCore/Player/ComponentID.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Cache/Lua/IMapCityPlots.inl"
+#endif

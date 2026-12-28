@@ -251,3 +251,6 @@
 #include "auto/GameCore/Player/Treasury.inl"
 #include "auto/fastdelegate/DelegateMemento.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Analysis/Economy.inl"
+#endif

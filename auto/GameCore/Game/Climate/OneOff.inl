@@ -33,3 +33,19 @@ inline const char * OneOff::GetName() const {
     return m_szName.c_str();
 }
 }
+#include "AutoVariableString.hpp"
+namespace GameCore::Game::Climate {
+inline OneOff::OneOff(const OneOff&) = default;
+}
+namespace GameCore::Game::Climate {
+inline OneOff::OneOff(OneOff&&) = default;
+}
+namespace GameCore::Game::Climate {
+inline AutoVariableString OneOff::toString() const {
+    AutoVariableString text;
+    text.reserve(0x100);
+    text.sprintf("m_eEventType=%i, m_iStartTurn=%i, m_eSeverity=%i, m_szName=%s",
+        m_eEventType, m_iStartTurn, m_eSeverity, m_szName.c_str());
+    return text;
+}
+}

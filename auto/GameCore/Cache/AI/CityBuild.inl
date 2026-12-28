@@ -36,3 +36,5 @@ inline const ::Types::Vector<unsigned int, ::Types::LinearAlloc::Default<1, 0> >
     return m_kValues.m_kVariants.BuildRecommendationHashes;
 }
 }
+inline void GameCore::Cache::AI::CityBuild::Uninitialize() {
+}

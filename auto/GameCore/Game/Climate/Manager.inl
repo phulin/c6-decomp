@@ -74,3 +74,53 @@ inline void Manager::PostUnserialize() {
     InitializeLists();
 }
 }
+#include "Localization/String.hpp"
+#include "GameCore/Game/Climate/SeaLevelModel.hpp"
+inline void GameCore::Game::Climate::Manager::Uninitialize() {
+}
+namespace GameCore::Game::Climate {
+inline void Manager::InitializeLists() {
+    m_kValues.EditValues().InitializeLists();
+}
+}
+namespace GameCore::Game::Climate {
+inline ::String::Basic Manager::GetOneOffName(int iPlotIndex) {
+    return GetDroughtName(iPlotIndex);
+}
+}
+namespace GameCore::Game::Climate {
+inline bool Manager::HaltStormFertility() const {
+    return m_kValues.HaltStormFertility();
+}
+}
+namespace GameCore::Game::Climate {
+inline const GameCore::Game::Climate::SeaLevelModel & Manager::GetSeaLevelModel() const { return m_kValues; }
+}
+namespace GameCore::Game::Climate {
+inline int Manager::GetClimateChangeFromRealism() const {
+    return m_kValues.GetClimateChangeFromRealism();
+}
+}
+namespace GameCore::Game::Climate {
+inline void Manager::SetClimateChangeForLastSeaLevelEvent(int iLevel) {
+    m_kValues.SetClimateChangeForLastSeaLevelEvent(iLevel);
+}
+}
+namespace GameCore::Game::Climate {
+inline int Manager::GetSeverityForLastSeaLevelEvent() const {
+    return m_kValues.GetSeverityForLastSeaLevelEvent();
+}
+}
+namespace GameCore::Game::Climate {
+inline void Manager::SetSeverityForLastSeaLevelEvent(int iLevel) {
+    m_kValues.SetSeverityForLastSeaLevelEvent(iLevel);
+}
+}
+namespace GameCore::Game::Climate {
+inline int Manager::GetFertilityRemovalChance() const {
+    return m_kValues.GetFertilityRemovalChance();
+}
+}
+namespace GameCore::Game::Climate {
+inline Manager::~Manager() {}
+}

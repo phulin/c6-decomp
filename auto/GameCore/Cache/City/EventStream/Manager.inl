@@ -46,3 +46,5 @@ inline void Manager::PublishDestroy(uint event, const GameCore::Player::Componen
         event, GameCore::Events::CacheEventStreamID(0xe431107f, idInStream));
 }
 }
+inline void GameCore::Cache::City::EventStream::Manager::UnregisterEvents() {
+}

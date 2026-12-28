@@ -128,3 +128,6 @@
 #include "auto/Lua/Table.inl"
 #include "auto/fastdelegate/DelegateMemento.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Lua/XP2/IGameFalloutManager.inl"
+#endif

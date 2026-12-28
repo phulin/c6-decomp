@@ -51,3 +51,8 @@ inline void Religious::InitializeArchive() {
         : UINT32_MAX);
 }
 }
+namespace GameCore::AI {
+inline void Religious::SetFavoredReligion(GameCore::ReligionTypes rel) {
+    m_favoredReligion = rel;
+}
+}

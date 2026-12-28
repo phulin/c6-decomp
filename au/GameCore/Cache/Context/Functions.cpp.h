@@ -130,3 +130,6 @@
 #include "auto/GameCore/Player/ComponentID.inl"
 #include "auto/GameCore/Player/Reflection/Constants1.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Cache/Context/Functions.inl"
+#endif

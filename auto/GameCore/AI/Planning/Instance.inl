@@ -52,3 +52,34 @@ inline bool GameCore::AI::Planning::Instance::HasPotentialKill() const {
 inline bool GameCore::AI::Planning::Instance::GetsCombatInfo() const {
     return true;
 }
+#include "AutoVariableString.hpp"
+#include "GameCore/Definition/Unit.hpp"
+namespace GameCore::AI::Planning {
+inline AutoVariableString Instance::toString() const {
+    AutoVariableString text;
+    text.reserve(0x200);
+    text.sprintf("Unit %i:%i, %i plots, %i targets",
+        m_unit->GetType(), m_unit->GetID(), m_availablePlots.size(), m_availableTargets.size());
+    return text;
+}
+}
+namespace GameCore::AI::Planning {
+inline Instance::~Instance() {
+    m_availablePlots.clear();
+}
+}
+namespace GameCore::AI::Planning {
+inline void Instance::Reinitialize(const GameCore::AI::Targets & targets, int) {
+    // XP2 retains the original search horizon and allocation.
+    m_availablePlots.clear();
+    SetupTargets(targets);
+}
+}
+namespace GameCore::AI::Planning {
+inline const GameCore::Unit::Instance * Instance::GetUnit() const { return m_unit; }
+}
+namespace GameCore::AI::Planning {
+inline bool Instance::IsUnit(GameCore::IDType id) const {
+    return m_unit->GetID() == id;
+}
+}

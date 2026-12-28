@@ -32,3 +32,80 @@ inline HeroCompleteDistrict* HeroCompleteDistrict::Create() {
         34, 51, 0) HeroCompleteDistrict();
 }
 }
+namespace GameCore::Unit::Commands {
+inline HeroCompleteDistrict::HeroCompleteDistrict() {
+    m_uiCommandTypeHash = Types::COMPLETE_DISTRICT;
+    m_iChargesRequired = 2;
+    Initialize();
+}
+}
+namespace GameCore::Unit::Commands {
+inline bool HeroCompleteDistrict::CanStart(const GameCore::Unit::Instance* pkUnit, const Command& kRequest,
+                                    bool bIsExclusionTest, ResultsType* pkResults) {
+    if (!HeroBaseHandler::CanStart(pkUnit, kRequest, bIsExclusionTest, pkResults)) return false;
+
+    bool bValidTarget = false;
+    eastl::vector<Localization::String> errors;
+    const GameCore::PlotCoord location(pkUnit->GetLocation());
+    if (!location.IsValid()) return false;
+
+    const auto* map = GameCore::Context::Globals::GetMap();
+    if (!map) return false;
+
+    const auto* plot = map->GetPlot(location);
+    if (!plot) return false;
+
+    const auto& kPlayer = GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner());
+    if (kPlayer.GetDiplomacy().IsAtWarWith(plot->GetOwner())) {
+        Localization::String error("LOC_UNITCOMMAND_FAILURE_HERO_DISTRICT_AT_WAR");
+        errors.push_back(error);
+    } else {
+        const auto* district = GameCore::City::CManager::GetDistrictAt(plot->GetLocation());
+        if (district == nullptr || district->IsComplete()) {
+            Localization::String error("LOC_UNITCOMMAND_FAILURE_HERO_NOT_ON_INCOMPLETE_DISTRICT");
+            errors.push_back(error);
+        } else {
+            bValidTarget = true;
+        }
+    }
+
+    if (!bValidTarget && pkResults) {
+        if (errors.size() > 0) {
+            for (Localization::String text : errors) {
+                GameCore::Reporting::AddString(*pkResults, 0x87150719u, text);
+            }
+        }
+    }
+
+    return bValidTarget || bIsExclusionTest;
+}
+}
+namespace GameCore::Unit::Commands {
+inline void HeroCompleteDistrict::Start(GameCore::Unit::Instance* pkUnit, const Command& kCommand) {
+    if (!pkUnit) return;
+
+    const GameCore::PlotCoord location(pkUnit->GetLocation());
+    if (!location.IsValid()) return;
+
+    const auto* map = GameCore::Context::Globals::GetMap();
+    if (!map) return;
+
+    const auto* plot = map->GetPlot(location);
+    if (!plot) return;
+
+    auto* city = GameCore::City::CManager::EditCity(plot->GetCityAttributes().GetOwningCity());
+    if (!city) return;
+
+    const auto* district = GameCore::City::CManager::GetDistrictAt(plot->GetLocation());
+    if (!district) return;
+
+    if (district->GetType() == static_cast<GameCore::DistrictTypes>(-1)) return;
+
+    city->EditBuildQueue().CreateDistrict(district->GetType(), location, 100);
+
+    GameCore::Reporting::Event::Send(
+        0x81748a58u, pkUnit->GetComponentID(),
+        pkUnit->GetLocation(), pkUnit->GetX(), pkUnit->GetY());
+    HeroBaseHandler::Start(pkUnit, kCommand);
+}
+}

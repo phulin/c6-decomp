@@ -6,3 +6,7 @@ inline ConvertCapitalToReligion::~ConvertCapitalToReligion() {
     m_OnCityChangesReligionHandle.Unsubscribe();
 }
 }
+#include "GameCore/Quests/QuestData.hpp"
+namespace GameCore::Quests::Logic {
+inline void ConvertCapitalToReligion::CancelQuest_Impl(GameCore::Quests::QuestData &) {}
+}

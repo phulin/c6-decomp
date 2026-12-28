@@ -206,3 +206,6 @@
 #include "auto/Serialization/OStream.inl"
 #include "auto/fastdelegate/DelegateMemento.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Unit/Commands/NameUnit.inl"
+#endif

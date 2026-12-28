@@ -41,3 +41,6 @@
 #if AU < 3
 #include "auto/GameCore/Map/Player/Visibility/Manager.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Lua/IPlayerVisibilityManager.inl"
+#endif

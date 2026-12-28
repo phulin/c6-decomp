@@ -47,3 +47,6 @@
 #include "auto/GameCore/Scripting/Manager.inl"
 #include "auto/fastdelegate/DelegateMemento.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Lua/IGameRandomEvents.inl"
+#endif

@@ -211,3 +211,8 @@
 #include "auto/GameCore/Utilities/Functions.inl"
 #include "auto/fastdelegate/DelegateMemento.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Unit/Operations/Manager.inl"
+#include "auto/GameCore/Unit/Operations/ProcessingData.inl"
+#include "auto/GameCore/Unit/Operations/StartData.inl"
+#endif

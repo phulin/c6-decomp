@@ -26,3 +26,7 @@ inline bool GameCore::Unit::Placement::CanShareLocation(
     const GameCore::Unit::Instance* first, const GameCore::Unit::Instance* second) {
     return false;
 }
+inline GameCore::Unit::Placement::PLACEMENT_RESULT GameCore::Unit::Placement::Validate(
+    const GameCore::Unit::Instance*, bool) {
+    return VALID_LOCATION;
+}

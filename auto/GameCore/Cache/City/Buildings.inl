@@ -24,3 +24,15 @@ inline bool Buildings::GetBuildingNameOverride(GameCore::BuildingTypes eBuilding
     return false;
 }
 }
+namespace GameCore::Cache::City {
+inline int Buildings::GetNumBuildingsAtLocation(int plot) const {
+    auto it = m_kValues.m_aiBuildingLoc.begin();
+    auto end = m_kValues.m_aiBuildingLoc.end();
+    int count = 0;
+    while (it != end) {
+        if (*it == plot) ++count;
+        ++it;
+    }
+    return count;
+}
+}

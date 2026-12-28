@@ -7,3 +7,7 @@ inline void Culture::Check(const GameCore::Game::Culture* pkGame, const Values&)
     Fill(pkGame, kValues, false);
 }
 }
+#include "auto/GameCore/Game/Culture.inl"
+namespace GameCore::Cache::Game {
+inline void Culture::Uninitialize() {}
+}

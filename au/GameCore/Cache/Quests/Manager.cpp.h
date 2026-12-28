@@ -9,3 +9,6 @@
 #include "Types/Ptr64Support/Storage.inl"
 #include "Types/ptr64.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Cache/Quests/Manager.inl"
+#endif

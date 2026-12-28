@@ -19,3 +19,6 @@
 #include "auto/GameCore/Context/Globals.inl"
 #include "auto/GameCore/Interfaces/ICvUnknown.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/DatabaseLogger.inl"
+#endif

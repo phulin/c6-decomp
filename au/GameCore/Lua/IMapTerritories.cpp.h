@@ -11,3 +11,6 @@
 #if AU < 3
 #include "auto/GameCore/Map/Territory/Container.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Lua/IMapTerritories.inl"
+#endif

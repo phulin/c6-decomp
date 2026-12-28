@@ -684,3 +684,8 @@
 #include "auto/TrackedValue.inl"
 #include "auto/fastdelegate/DelegateMemento.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/AI/BehaviorTree/BehaviorTreeControlCallbacks.inl"
+#include "auto/GameCore/AI/BehaviorTree/NotifyOwnerNode.inl"
+#include "auto/GameCore/AI/BehaviorTree/UseScriptedCommand.inl"
+#endif

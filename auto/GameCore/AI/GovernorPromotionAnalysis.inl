@@ -24,3 +24,12 @@ inline GovernorPromotionAnalysis::GovernorPromotionAnalysis()
       m_forGovernors(),
       m_value(0) {}
 }
+#include "AutoVariableString.hpp"
+namespace GameCore::AI {
+inline AutoVariableString GovernorPromotionAnalysis::toString() const {
+    AutoVariableString text;
+    text.reserve(0x40);
+    text.sprintf("Gov Promotion Analysis %d value %d", m_promotion, m_value.AsInt());
+    return text;
+}
+}

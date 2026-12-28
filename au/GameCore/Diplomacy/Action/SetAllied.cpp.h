@@ -16,3 +16,6 @@
 #include "auto/GameCore/Diplomacy/AI/AiStateInformation.inl"
 #include "auto/GameCore/Diplomacy/Action/Instance.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Diplomacy/Action/SetAllied.inl"
+#endif

@@ -45,3 +45,8 @@ inline Localization::String BaseHandler::GetCommandHelpText(
     return text;
 }
 }
+namespace GameCore::Unit::Commands {
+inline uint BaseHandler::GetHash() const {
+    return m_uiCommandTypeHash;
+}
+}

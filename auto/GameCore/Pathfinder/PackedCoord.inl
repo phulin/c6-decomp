@@ -10,3 +10,9 @@ inline PlotCoord PackedCoord::GetCoord() {
     return {static_cast<int>(GetX()), static_cast<int>(GetY())};
 }
 }
+namespace GameCore::Pathfinder {
+inline unsigned PackedCoord::GetX() { return m_data >> 8; }
+}
+namespace GameCore::Pathfinder {
+inline unsigned PackedCoord::GetY() { return m_data & 0xff; }
+}

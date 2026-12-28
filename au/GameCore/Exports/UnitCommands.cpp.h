@@ -23,3 +23,6 @@
 #if AU < 3
 #include "auto/GameCore/Interfaces/ICvUnknown.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Exports/UnitCommands.inl"
+#endif

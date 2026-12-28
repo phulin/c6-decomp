@@ -137,3 +137,95 @@ inline int Eras::GetPlayerEraScorePerCurrentCivic(GameCore::PlayerTypes ePlayer)
     return m_vCurrentScores.get()[index].iEraScorePerCurrentCivic;
 }
 }
+namespace GameCore::Game {
+inline int Eras::GetPlayerPreviousScore(GameCore::PlayerTypes ePlayer) const {
+    const int iPlayer = static_cast<int>(ePlayer);
+    if (iPlayer == -1 || iPlayer >= static_cast<int>(m_vPreviousScores.get().size())) return 0;
+    return m_vPreviousScores.get()[iPlayer].GetTotalScore();
+}
+}
+namespace GameCore::Game {
+inline void Eras::GetPlayerActiveCommemorations(GameCore::PlayerTypes ePlayer, ActiveCommemorations& vCommemorations) const {
+    vCommemorations.clear();
+    const int iPlayer = static_cast<int>(ePlayer);
+    if (iPlayer == -1 || iPlayer >= static_cast<int>(m_vCurrentChoices.get().size())) return;
+    vCommemorations = m_vCurrentChoices.get()[iPlayer].vActiveCommemorations;
+}
+}
+namespace GameCore::Game {
+inline int Eras::GetPlayerDarkAgeThreshold(GameCore::PlayerTypes ePlayer) const {
+    const int iPlayer = static_cast<int>(ePlayer);
+    if (iPlayer != -1 && iPlayer < static_cast<int>(m_vCurrentThresholds.get().size()))
+        return m_vCurrentThresholds.get()[iPlayer].GetDarkAgeThreshold();
+    return Context::Globals::GetParameters()->DARK_AGE_SCORE_BASE_THRESHOLD();
+}
+}
+namespace GameCore::Game {
+inline int Eras::GetPlayerPreviousGoldenAgeThreshold(GameCore::PlayerTypes ePlayer) const {
+    const int iPlayer = static_cast<int>(ePlayer);
+    if (iPlayer != -1 && iPlayer < static_cast<int>(m_vPreviousThresholds.get().size()))
+        return m_vPreviousThresholds.get()[iPlayer].GetGoldenAgeThreshold();
+    return Context::Globals::GetParameters()->GOLDEN_AGE_SCORE_BASE_THRESHOLD();
+}
+}
+namespace GameCore::Game {
+inline int Eras::GetPlayerPreviousDarkAgeThreshold(GameCore::PlayerTypes ePlayer) const {
+    const int iPlayer = static_cast<int>(ePlayer);
+    if (iPlayer != -1 && iPlayer < static_cast<int>(m_vPreviousThresholds.get().size()))
+        return m_vPreviousThresholds.get()[iPlayer].GetDarkAgeThreshold();
+    return Context::Globals::GetParameters()->DARK_AGE_SCORE_BASE_THRESHOLD();
+}
+}
+namespace GameCore::Game {
+inline void Eras::GetPlayerComplimentChoices(PlayerTypes player, eastl::vector<int>& choices) const {
+    choices.clear();
+    const int index = static_cast<int>(player);
+    if (index == -1 || index >= static_cast<int>(m_vCurrentChoices.get().size())) return;
+    choices = m_vCurrentChoices.get()[index].vComplimentOptions;
+}
+}
+namespace GameCore::Game {
+inline const GameCore::Game::Instance * Eras::GetParent() const {
+    return static_cast<Game::Instance*>(m_pkParent);
+}
+}
+namespace GameCore::Game {
+inline GameCore::Game::Instance * Eras::EditParent() {
+    return static_cast<Game::Instance*>(m_pkParent);
+}
+}
+namespace GameCore::Game {
+inline int Eras::GetPlayerEraScorePerCorpsKilled(GameCore::PlayerTypes ePlayer) const {
+    const int index = static_cast<int>(ePlayer);
+    if (index == -1 || index >= static_cast<int>(m_vCurrentScores.get().size())) return 0;
+    return m_vCurrentScores.get()[index].iEraScorePerCorpsKilled;
+}
+}
+namespace GameCore::Game {
+inline int Eras::GetPlayerEraScorePerArmyKilled(GameCore::PlayerTypes ePlayer) const {
+    const int index = static_cast<int>(ePlayer);
+    if (index == -1 || index >= static_cast<int>(m_vCurrentScores.get().size())) return 0;
+    return m_vCurrentScores.get()[index].iEraScorePerArmyKilled;
+}
+}
+namespace GameCore::Game {
+inline int Eras::GetPlayerEraScorePerNonBarbarianUnitSeaKilled(GameCore::PlayerTypes ePlayer) const {
+    const int index = static_cast<int>(ePlayer);
+    if (index == -1 || index >= static_cast<int>(m_vCurrentScores.get().size())) return 0;
+    return m_vCurrentScores.get()[index].iEraScorePerNonBarbarianUnitSeaKilled;
+}
+}
+namespace GameCore::Game {
+inline int Eras::GetPlayerEraScorePerNonBarbarianUnitKilledByGDR(GameCore::PlayerTypes ePlayer) const {
+    const int index = static_cast<int>(ePlayer);
+    if (index == -1 || index >= static_cast<int>(m_vCurrentScores.get().size())) return 0;
+    return m_vCurrentScores.get()[index].iEraScorePerNonBarbarianUnitKilledByGDR;
+}
+}
+namespace GameCore::Game {
+inline int Eras::GetPlayerEraScorePerUnitPromotionEarned(GameCore::PlayerTypes ePlayer) const {
+    const int index = static_cast<int>(ePlayer);
+    if (index == -1 || index >= static_cast<int>(m_vCurrentScores.get().size())) return 0;
+    return m_vCurrentScores.get()[index].iEraScorePerUnitPromotionEarned;
+}
+}

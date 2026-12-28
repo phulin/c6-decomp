@@ -73,3 +73,62 @@ inline bool Instance::IsPlotFloodable(int plotIndex) const {
     return it != m_aFloodplainIndices.end();
 }
 }
+namespace GameCore::Map {
+inline GameCore::Map::River::PlotIndexVector & River::Instance::EditPlots() {
+    return m_aPlotIndices;
+}
+}
+namespace GameCore::Map {
+inline int River::Instance::GetEdgeCount() const {
+    return m_aRiverEdgeList.size();
+}
+}
+namespace GameCore::Map::River {
+inline bool Instance::AddPlot(int iPlotIndex) {
+    auto it = eastl::find(m_aPlotIndices.begin(), m_aPlotIndices.end(), iPlotIndex);
+    if (it != m_aPlotIndices.end()) return false;
+    m_aPlotIndices.push_back(iPlotIndex);
+    return true;
+}
+}
+namespace GameCore::Map::River {
+inline bool Instance::RemovePlot(int iPlotIndex) {
+    auto it = eastl::find(m_aPlotIndices.begin(), m_aPlotIndices.end(), iPlotIndex);
+    if (it == m_aPlotIndices.end()) return false;
+    m_aPlotIndices.erase(it);
+    return true;
+}
+}
+namespace GameCore::Map::River {
+inline void Instance::SetFlooded(const Flood& kFlood) {
+    m_aFloods.push_back(kFlood);
+    if (Context::Globals::IsGenerating()) return;
+
+    const auto& map = Map::GetInstance();
+    for (const int plot : m_aFloodplainIndices) {
+        Reporting::Event::Send(Reporting::Event::Type(0xfc5eac6eu, 0x1c8fa8d7u),
+            Reporting::Value(0x8c468e3cu, map.GetPlotXY(plot)),
+            Reporting::Value(0x15808e44u, true),
+            Reporting::Value(0xf36f4928u, static_cast<int>(Context::Globals::GetMap()->GetPlayerVisibility()
+                .GetVisibility(Context::Globals::GetLocalObserver()).GetRevealedState(plot))),
+            Reporting::Value(0x892b274au, static_cast<int>(kFlood.m_bMitigated)));
+    }
+}
+}
+namespace GameCore::Map::River {
+inline void Instance::DoTurn(int iCurrentTurn) {
+    if (m_aFloods.empty()) return;
+    const auto& flood = m_aFloods.back();
+    if (flood.m_iTurn + flood.m_iDuration != iCurrentTurn) return;
+
+    const auto& map = Map::GetInstance();
+    for (const int plot : m_aFloodplainIndices) {
+        Reporting::Event::Send(Reporting::Event::Type(0xfc5eac6eu, 0x1c8fa8d7u),
+            Reporting::Value(0x8c468e3cu, map.GetPlotXY(plot)),
+            Reporting::Value(0x15808e44u, false),
+            Reporting::Value(0xf36f4928u, static_cast<int>(Context::Globals::GetMap()
+                ->GetPlayerVisibility().GetVisibility(Context::Globals::GetLocalObserver())
+                .GetRevealedState(plot))));
+    }
+}
+}

@@ -53,3 +53,6 @@
 #include "auto/GameCore/HashID.inl"
 #include "auto/Lua/Table.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Cache/City/BuildQueue.inl"
+#endif

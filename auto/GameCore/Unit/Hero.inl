@@ -76,3 +76,11 @@ inline Hero::Hero() : m_pUnit(nullptr), m_eClass(HeroClassTypes::NO_HERO_CLASS) 
     Reset();
 }
 }
+namespace GameCore::Unit {
+inline AutoVariableString Hero::toString() const {
+    AutoVariableString text;
+    text.reserve(0x200);
+    text.sprintf("m_eClass: %i", m_eClass);
+    return text;
+}
+}

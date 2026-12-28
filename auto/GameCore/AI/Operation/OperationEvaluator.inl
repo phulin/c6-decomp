@@ -21,3 +21,12 @@ inline const GameCore::AI::Operation::OperationDef * OperationEvaluator::GetOp()
 }
 inline const GameCore::PlotCoord & GameCore::AI::Operation::OperationEvaluator::GetTarget() const { return m_target; }
 inline const GameCore::PlotCoord & GameCore::AI::Operation::OperationEvaluator::GetRally() const { return m_rally; }
+inline void GameCore::AI::Operation::OperationEvaluator::StartupGame() {
+}
+namespace GameCore::AI::Operation {
+inline void OperationEvaluator::Reset() {
+    m_operation = nullptr;
+    m_enemy = nullptr;
+    m_operationBackupId = UINT32_MAX;
+}
+}

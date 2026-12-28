@@ -46,3 +46,38 @@ inline HeroResourceInspire::HeroResourceInspire() {
     Initialize();
 }
 }
+namespace GameCore::Unit::Commands {
+inline HeroResourceInspire* HeroResourceInspire::Create() {
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_Hero_ResourceInspire.cpp",
+        34, 51, 0) HeroResourceInspire();
+}
+}
+namespace GameCore::Unit::Commands {
+inline bool HeroResourceInspire::CanStart(const GameCore::Unit::Instance* pkUnit, const Command& kRequest,
+                                   bool bIsExclusionTest, ResultsType* pkResults) {
+    if (!HeroBaseHandler::CanStart(pkUnit, kRequest, bIsExclusionTest, pkResults)) return false;
+
+    const GameCore::PlotCoord location(pkUnit->GetLocation());
+    if (!location.IsValid()) return false;
+
+    const auto* map = Context::Globals::GetMap();
+    if (!map) return false;
+
+    const auto* plot = map->GetPlot(location);
+    if (!plot) return false;
+
+    return PlotHasValidTarget(pkUnit, *plot, pkResults) || bIsExclusionTest;
+}
+}
+namespace GameCore::Unit::Commands {
+inline Localization::String HeroResourceInspire::GetCommandHelpText(
+    GameCore::PlayerTypes ePlayer, const GameCore::Unit::Instance * pkUnit) const {
+    const int iScience = GetCurrentScaledValue(ePlayer, m_iRewardScience, true);
+    const int iCulture = GetCurrentScaledValue(ePlayer, m_iRewardCulture, true);
+    Localization::String text = BaseHandler::GetCommandHelpText(ePlayer, pkUnit);
+    text << iScience;
+    text << iCulture;
+    return text;
+}
+}

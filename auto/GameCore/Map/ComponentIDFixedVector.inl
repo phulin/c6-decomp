@@ -21,3 +21,14 @@ inline void ComponentIDFixedVector::Add(const GameCore::Player::ComponentID & id
     if (!Find(id)) push_back(id);
 }
 }
+namespace GameCore::Map {
+inline bool ComponentIDFixedVector::Remove(const GameCore::Player::ComponentID & id) {
+    for (auto* entry = begin(); entry != end(); ++entry) {
+        if (*entry == id) {
+            erase(entry);
+            return true;
+        }
+    }
+    return false;
+}
+}

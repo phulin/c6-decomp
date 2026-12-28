@@ -44,3 +44,9 @@ inline bool HeroCreateRandomResource::ResourceIsValidAtTarget(const Definition::
         plot, static_cast<ResourceTypes>(resource->GetCollectionIndex()), false);
 }
 }
+namespace GameCore::Unit::Commands {
+inline HeroCreateRandomResource::HeroCreateRandomResource() {
+    m_uiCommandTypeHash = Types::CREATE_RANDOM_RESOURCE;
+    Initialize();
+}
+}

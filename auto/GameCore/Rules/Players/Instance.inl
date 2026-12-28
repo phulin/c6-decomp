@@ -63,3 +63,12 @@ inline void Instance::PlayerIntroduced(GameCore::PlayerTypes ePlayer, GameCore::
     }
 }
 }
+inline void GameCore::Rules::Players::Instance::InitializePostLoad() {
+}
+namespace GameCore::Rules::Players {
+inline Instance::Instance() : m_uiLastReadVersion(0) {}
+}
+inline void GameCore::Rules::Players::Instance::Write(::Serialization::OStream &) {}
+namespace GameCore::Rules::Players {
+inline uint Instance::GetID() const { return 0xe6f44243; }
+}

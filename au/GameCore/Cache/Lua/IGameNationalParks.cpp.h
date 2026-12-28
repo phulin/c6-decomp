@@ -21,3 +21,6 @@
 #include "auto/GameCore/NationalParkID.inl"
 #include "auto/GameCore/Player/ComponentID.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Cache/Lua/IGameNationalParks.inl"
+#endif

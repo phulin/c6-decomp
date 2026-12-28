@@ -69,3 +69,13 @@ inline int DroughtModel::GetPreviousDroughtDistanceFromPlot(int iPlotIndex) cons
     return ClimateData::GetPreviousDroughtDistanceFromPlot(iPlotIndex);
 }
 }
+namespace GameCore::Game::Climate {
+inline uint DroughtModel::GetDroughtPlots(const GameCore::DroughtID kID, GameCore::Game::Climate::PlotIndexVector & kPlots) const {
+    return ClimateData::GetDroughtPlots(kID, kPlots);
+}
+}
+namespace GameCore::Game::Climate {
+inline uint DroughtModel::GetDroughtPlots(const GameCore::Game::Climate::Drought & kDrought, GameCore::Game::Climate::PlotIndexVector & kPlots) const {
+    return ClimateData::GetDroughtPlots(kDrought, kPlots);
+}
+}

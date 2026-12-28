@@ -28,3 +28,9 @@ inline bool AreaInstance::LinksAnyArea(const AreaArray& other) const {
     return false;
 }
 }
+namespace GameCore::Map::Route::Portal {
+inline void AreaInstance::AddArea(const GameCore::Map::Area::Instance* area) {
+    AreaArray::base_type& areas = m_kAreas;
+    areas.push_back(area);
+}
+}

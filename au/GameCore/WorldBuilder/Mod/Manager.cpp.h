@@ -38,3 +38,10 @@
 #include "auto/GameCore/WorldBuilder/Mod/MetaData.inl"
 #include "auto/Types/Functions.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/WorldBuilder/Mod/LocalizationLanguageTable.inl"
+#include "auto/GameCore/WorldBuilder/Mod/LocalizationPair.inl"
+#include "auto/GameCore/WorldBuilder/Mod/LocalizationStringTable.inl"
+#include "auto/GameCore/WorldBuilder/Mod/Manager.inl"
+#include "auto/GameCore/WorldBuilder/Mod/WorldBuilderSettings.inl"
+#endif

@@ -22,3 +22,17 @@ inline void ActionEvalVector::Uninitialize() {
     m_isUpdated = false;
 }
 }
+#include "AutoVariable/ToString.inl"
+#include "Types/VectorLifetime.inl"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "AutoVariableString.hpp"
+namespace GameCore::AI {
+inline AutoVariableString ActionEvalVector::toString() const {
+    AutoVariableString text;
+    text.reserve(0x80);
+    text.sprintf("Updated=%i, Actions=", m_isUpdated);
+    text << m_actions;
+    return text;
+}
+}

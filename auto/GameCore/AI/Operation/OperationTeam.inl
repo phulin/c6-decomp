@@ -110,3 +110,8 @@ inline bool OperationTeam::DoesUnitNeedFormation(GameCore::IDType unit, GameCore
     return false;
 }
 }
+namespace GameCore::AI::Operation {
+inline const GameCore::PlotCoord & OperationTeam::GetUnitListLocation(uint list) const {
+    return m_memberStorageLocation[list < m_memberStorageLocation.size() ? list : 0];
+}
+}

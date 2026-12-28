@@ -462,3 +462,9 @@
 #include "auto/Types/Functions.inl"
 #include "auto/fastdelegate/DelegateMemento.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Tag/Repository.inl"
+#include "auto/GameCore/Tutorial/Instance.inl"
+#include "auto/GameCore/WorldBuilder/Player/Manager.inl"
+#include "auto/GameCore/WorldBuilder/Unit/Manager.inl"
+#endif

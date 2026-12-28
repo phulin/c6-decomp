@@ -6,3 +6,8 @@ inline const GameCore::Map::Terrain::CoastalLowlandList & Terrain::CoastalLowlan
     return m_aCoastalLowlands.get();
 }
 }
+namespace GameCore::Map {
+inline const GameCore::Map::Terrain::CoastalLowlandDataModel::ParentType & Terrain::CoastalLowlandDataModel::GetParent() const {
+    return *m_pkParent;
+}
+}

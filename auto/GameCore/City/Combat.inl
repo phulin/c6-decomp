@@ -76,3 +76,31 @@ inline int Combat::GetCityFriendlyCombatBonus() const {
     return m_iCityFriendlyCombatBonus;
 }
 }
+#include "GameCore/District/Instance.hpp"
+#include "GameCore/FreeCities/Instance.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "AutoVariableString.hpp"
+namespace GameCore::City {
+inline GameCore::City::Instance & Combat::EditCity() {
+    return *m_pkCity;
+}
+}
+namespace GameCore::City {
+inline const GameCore::City::Instance & Combat::GetCity() const {
+    return *m_pkCity;
+}
+}
+inline int GameCore::City::Combat::GetHitPointsModifier() const {
+    return m_iHitPointsModifier;
+}
+namespace GameCore::City {
+inline AutoVariableString Combat::toString() const {
+    AutoVariableString text;
+    text.reserve(0x80);
+    text.sprintf("m_iOuterDefenseStrengthModifier=%i, m_iInnerDefenseStrengthModifier=%i, m_iRangedStrikeStrengthModifier=%i, m_bSiegeProtection=%i",
+        m_iOuterDefenseStrengthModifier, m_iInnerDefenseStrengthModifier,
+        m_iRangedStrikeStrengthModifier, m_bSiegeProtection);
+    return text;
+}
+}

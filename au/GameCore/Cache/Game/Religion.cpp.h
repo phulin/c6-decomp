@@ -45,3 +45,6 @@
 #include "auto/GameCore/Game/ReligionData.inl"
 #include "auto/fastdelegate/DelegateMemento.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Cache/Game/Religion.inl"
+#endif

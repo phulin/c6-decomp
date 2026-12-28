@@ -158,3 +158,7 @@
 #include "auto/TrackedValue.inl"
 #include "auto/fastdelegate/DelegateMemento.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Analysis/Economy.inl"
+#include "auto/GameCore/Analysis/Manager.inl"
+#endif

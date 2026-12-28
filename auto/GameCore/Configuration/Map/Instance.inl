@@ -7,3 +7,10 @@ inline const Data::TypedVariantMap& Instance::GetValues() const {
     return *m_pkVariants;
 }
 }
+namespace GameCore::Configuration::Map {
+inline void Instance::Reset() {
+    if (!m_pkVariants) return;
+    m_pkVariants->Clear(nullptr);
+    BindEntries();
+}
+}

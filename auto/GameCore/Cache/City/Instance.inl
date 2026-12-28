@@ -201,3 +201,13 @@ inline const GameCore::City::Instance::BuildingYields * Instance::GetBuildingYie
     return nullptr;
 }
 }
+namespace GameCore::Cache::City {
+inline GameCore::Cache::City::CulturalIdentity & Instance::EditCulturalIdentity() {
+    return m_kCulturalIdentity;
+}
+}
+namespace GameCore::Cache::City {
+inline GameCore::Cache::City::Power & Instance::EditPower() {
+    return m_kPower;
+}
+}

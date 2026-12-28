@@ -198,3 +198,7 @@
 #include "auto/GameEffects/TextProvider.inl"
 #include "auto/fastdelegate/DelegateMemento.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Lua/ICityBuildings.inl"
+#include "auto/GameCore/Lua/ICityDistricts.inl"
+#endif

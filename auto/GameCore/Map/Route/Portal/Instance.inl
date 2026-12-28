@@ -30,3 +30,53 @@ inline GameCore::PlotCoord Route::Portal::Instance::GetEntrancePlotLocation() co
     return Map::GetInstance().GetPlotXY(m_iEntrancePlotIndex);
 }
 }
+namespace GameCore::Map {
+inline const GameCore::Map::Plot::Instance * Route::Portal::Instance::GetEntrancePlot() const {
+    return Map::GetInstance().GetPlot(m_iEntrancePlotIndex);
+}
+}
+namespace GameCore::Map {
+inline int Route::Portal::Instance::GetExitPlotIndex(uint uiExitIndex) const {
+    return m_aExitPlots[uiExitIndex];
+}
+}
+namespace GameCore::Map {
+inline const GameCore::Map::Plot::Instance * Route::Portal::Instance::GetExitPlot(uint uiExitIndex) const {
+    if (uiExitIndex >= m_aExitPlots.size()) return nullptr;
+    return Map::GetInstance().GetPlot(m_aExitPlots[uiExitIndex]);
+}
+}
+namespace GameCore::Map {
+inline void Route::Portal::Instance::RemoveExitAt(int iExitPlotIndex) {
+    for (auto it = m_aExitPlots.begin(); it != m_aExitPlots.end(); ++it) {
+        if (*it != iExitPlotIndex) continue;
+        m_aExitPlots.erase(it);
+        return;
+    }
+}
+}
+namespace GameCore::Map {
+inline void Route::Portal::Instance::RemoveExitAt(int iX, int iY) {
+    RemoveExitAt(Map::GetInstance().GetPlotIndex(iX, iY));
+}
+}
+namespace GameCore::Map {
+inline void Route::Portal::Instance::RemoveExitAt(const GameCore::PlotCoord & kLocation) {
+    RemoveExitAt(Map::GetInstance().GetPlotIndex(kLocation));
+}
+}
+namespace GameCore::Map {
+inline bool Route::Portal::Instance::HasSourceAt(int iSourcePlot) const {
+    return std::find(m_aSourcePlots.begin(), m_aSourcePlots.end(), iSourcePlot) != m_aSourcePlots.end();
+}
+}
+namespace GameCore::Map {
+inline bool Route::Portal::Instance::HasSourceAt(int iX, int iY) const {
+    return HasSourceAt(Map::GetInstance().GetPlotIndex(iX, iY));
+}
+}
+namespace GameCore::Map {
+inline bool Route::Portal::Instance::HasSourceAt(const GameCore::PlotCoord & kLocation) const {
+    return HasSourceAt(Map::GetInstance().GetPlotIndex(kLocation));
+}
+}

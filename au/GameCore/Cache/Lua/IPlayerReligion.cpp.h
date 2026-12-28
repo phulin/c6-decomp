@@ -25,3 +25,6 @@
 #include "auto/GameCore/Player/ComponentID.inl"
 #include "auto/TrackedValue.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Cache/Lua/IPlayerReligion.inl"
+#endif

@@ -118,3 +118,19 @@
 #include "auto/TrackedValue.inl"
 #include "auto/fastdelegate/DelegateMemento.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Cache/AI/Diplomatic.inl"
+#include "auto/GameCore/Cache/AI/GrandStrategic.inl"
+#include "auto/GameCore/Cache/AI/InfluenceMap.inl"
+#include "auto/GameCore/Cache/Player/Diplomacy.inl"
+#include "auto/GameCore/Cache/Player/GreatPeoplePoints.inl"
+#include "auto/GameCore/Cache/Player/Improvements.inl"
+#include "auto/GameCore/Cache/Player/Influence.inl"
+#include "auto/GameCore/Cache/Player/Religion.inl"
+#include "auto/GameCore/Cache/Player/Stats.inl"
+#include "auto/GameCore/Cache/Player/Techs.inl"
+#include "auto/GameCore/Cache/Player/Trade.inl"
+#include "auto/GameCore/Cache/Player/Treasury.inl"
+#include "auto/GameCore/Cache/Player/WMDs.inl"
+#include "auto/GameCore/Player/Congress.inl"
+#endif

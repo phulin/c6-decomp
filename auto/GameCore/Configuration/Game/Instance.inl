@@ -17,3 +17,16 @@ inline Instance::MapType& Instance::EditRootValues() {
     return *m_pkRootVariants;
 }
 }
+namespace GameCore::Configuration::Game {
+inline bool Instance::IsTeamInUse(GameCore::TeamTypes team) const {
+    for (const auto& player : m_aPlayerConfigurations) {
+        if (player.IsParticipant() && player.GetTeam() == team) return true;
+    }
+    return false;
+}
+}
+namespace GameCore::Configuration::Game {
+inline const Instance::MapType& Instance::GetRootValues() const {
+    return *m_pkRootVariants;
+}
+}

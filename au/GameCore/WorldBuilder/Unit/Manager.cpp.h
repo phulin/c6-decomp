@@ -35,3 +35,6 @@
 #include "auto/GameCore/Player/ComponentID.inl"
 #include "auto/GameCore/Player/UnitID.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/WorldBuilder/Unit/Manager.inl"
+#endif

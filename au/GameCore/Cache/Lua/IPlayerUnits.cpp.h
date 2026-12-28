@@ -14,3 +14,7 @@
 #include "Types/VectorCapacity.inl"
 #include "Types/ptr64.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Cache/Lua/IPlayerUnits.inl"
+#include "auto/GameCore/Cache/Player/Units.inl"
+#endif

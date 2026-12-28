@@ -347,3 +347,6 @@
 #include "auto/Serialization/OStream.inl"
 #include "auto/fastdelegate/DelegateMemento.inl"
 #endif
+#if AU < 3
+#include "auto/Data/TypedVariantMap.inl"
+#endif

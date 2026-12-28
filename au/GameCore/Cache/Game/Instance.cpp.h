@@ -189,3 +189,16 @@
 #include "auto/Platform/JobID.inl"
 #include "auto/fastdelegate/DelegateMemento.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Cache/Emergency/Manager.inl"
+#include "auto/GameCore/Cache/Game/DiplomaticRelations.inl"
+#include "auto/GameCore/Cache/Game/Eras.inl"
+#include "auto/GameCore/Cache/Game/GreatPeople.inl"
+#include "auto/GameCore/Cache/Game/History/Manager.inl"
+#include "auto/GameCore/Cache/Game/NationalParks.inl"
+#include "auto/GameCore/Cache/Game/Religion.inl"
+#include "auto/GameCore/Cache/Game/VictoryManager.inl"
+#include "auto/GameCore/Cache/ObjectPairing/Manager.inl"
+#include "auto/GameCore/Cache/Quests/Manager.inl"
+#include "auto/GameCore/Cache/Trade/Manager.inl"
+#endif

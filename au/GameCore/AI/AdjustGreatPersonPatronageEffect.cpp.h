@@ -164,3 +164,6 @@
 #include "auto/GameEffects/ArgumentProcessor.inl"
 #include "auto/fastdelegate/DelegateMemento.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/AI/AdjustGreatPersonPatronageEffect.inl"
+#endif

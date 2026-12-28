@@ -110,3 +110,49 @@ inline GameCore::Game::GameID Instance::GetComponentID() const {
     return GameCore::Game::GameID(GameCore::PlayerTypes(-1), 0, GameCore::Player::ComponentID::GAME);
 }
 }
+namespace GameCore::Game {
+inline const GameCore::Analysis::Manager & Instance::GetAnalysisManager() const {
+    return *m_pkAnalysisManager;
+}
+}
+namespace GameCore::Game {
+inline const GameEffects::Instance * Instance::GetGameEffects() const {
+    return m_GameEffects.get();
+}
+}
+namespace GameCore::Game {
+inline const GameCore::Context::Instance & Instance::GetParent() const {
+    return *m_pkParent;
+}
+}
+inline void GameCore::Game::Instance::DoBeginTurn() {}
+inline void GameCore::Game::Instance::OnMapInitialized(GameCore::Map::Instance *) {}
+namespace GameCore::Game {
+inline GameCore::IntRange Instance::GetRandNum(GameCore::IntRange iNum, const char * pszLog) {
+    return m_kSyncRandom.edit().Get(iNum, pszLog);
+}
+}
+namespace GameCore::Game {
+inline int Instance::GetNumPlayersAlive() const {
+    int count = 0;
+    for (auto * player : GameCore::Player::Manager::GetInstance().GetAlive()) {
+        count += player->IsBarbarian();
+    }
+    return count;
+}
+}
+namespace GameCore::Game {
+inline void Instance::SetCurrentGameTurn(int iTurn) {
+    CopyAssignment(m_iCurrentTurn, iTurn);
+}
+}
+namespace GameCore::Game {
+inline GameCore::Random::SeedType Instance::GetRandomSeed() const {
+    return m_kSyncRandom.get().GetSeed();
+}
+}
+namespace GameCore::Game {
+inline void Instance::SetRandomSeed(GameCore::Random::SeedType newSeed) {
+    m_kSyncRandom.edit().Reseed(newSeed);
+}
+}

@@ -148,3 +148,9 @@ inline void Homeland::InitArchive() {
         : UINT32_MAX);
 }
 }
+inline bool GameCore::AI::Homeland::IsInitialized() const {
+    return m_Initialized;
+}
+namespace GameCore::AI {
+inline void Homeland::EstablishPriorities() { m_prioritizedMoves.edit().Update(); }
+}

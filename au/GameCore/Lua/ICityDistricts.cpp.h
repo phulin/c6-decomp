@@ -53,3 +53,6 @@
 #include "auto/GameCore/City/Districts.inl"
 #include "auto/GameCore/Player/ComponentID.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Lua/ICityDistricts.inl"
+#endif

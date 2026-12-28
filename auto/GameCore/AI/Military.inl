@@ -43,3 +43,15 @@ inline GameCore::FixedPoint Military::PseudoYieldBonus(GameCore::PseudoYieldType
 }
 inline const ::Types::Vector<FixedPointT<8>, ::Types::LinearAlloc::Default<1, 0> > & GameCore::AI::Military::GetLevyCosts() const { return m_levyMilitaryCost.get(); }
 inline const ::Types::Vector<FixedPointT<8>, ::Types::LinearAlloc::Default<1, 0> > & GameCore::AI::Military::GetLevyValues() const { return m_levyMilitaryValue.get(); }
+namespace GameCore::AI {
+inline void Military::AllowUnitConstruction(bool allow) {
+    m_allowUnitConstruction = allow;
+}
+}
+namespace GameCore::AI {
+inline bool Military::NeedsMoreMilitary() const {
+    if (!m_player) return false;
+    const int own = m_regionalCombatStrength.get();
+    return own + 20 < m_regionalEnemyStrength.get() || own + 60 < m_regionalOtherStrength.get();
+}
+}

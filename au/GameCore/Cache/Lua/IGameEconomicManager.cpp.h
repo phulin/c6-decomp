@@ -30,3 +30,6 @@
 #include "auto/GameCore/Game/Economic/PlayerIndustry.inl"
 #include "auto/GameCore/Game/Economic/ResourceMonopolySummary.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Cache/Lua/IGameEconomicManager.inl"
+#endif

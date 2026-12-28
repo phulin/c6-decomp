@@ -22,3 +22,6 @@
 #include "auto/GameCore/City/Religion.inl"
 #include "auto/GameCore/City/ReligionInCity.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Lua/ICityReligion.inl"
+#endif

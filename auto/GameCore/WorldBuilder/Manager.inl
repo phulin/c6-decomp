@@ -18,3 +18,13 @@ inline GameCore::WorldBuilder::Map::Manager & Manager::GetMapManager() {
     return m_kMapManager;
 }
 }
+namespace GameCore::WorldBuilder {
+inline GameCore::WorldBuilder::Command::Manager & Manager::GetCommandManager() {
+    return m_kCommandManager;
+}
+}
+namespace GameCore::WorldBuilder {
+inline void Manager::StartupGame() {
+    return;
+}
+}

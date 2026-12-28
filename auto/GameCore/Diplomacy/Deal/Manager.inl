@@ -51,3 +51,27 @@
 namespace GameCore::Diplomacy::Deal {
 inline void Manager::ClearWorkingDeal(Direction eDirection, PlayerTypes eThisPlayer, PlayerTypes eOtherPlayer) { if (auto* deal = GetWorkingDeal(eDirection, eThisPlayer, eOtherPlayer)) deal->ClearItems(); }
 }
+namespace GameCore::Diplomacy::Deal {
+inline bool Manager::PlayersHaveDeal(PlayerTypes ePlayer, PlayerTypes otherPlayer) {
+    const DealArray& deals = GetPlayerDeals(ePlayer);
+    for (const Instance* kPlayerDeal : deals) {
+        if (kPlayerDeal->GetOtherPlayer(ePlayer) == otherPlayer) return true;
+    }
+    return false;
+}
+}
+namespace GameCore::Diplomacy::Deal {
+inline void Manager::RemoveDeal(Instance* pkDeal) {
+    _INTERNAL::RemoveDeal(pkDeal);
+}
+}
+namespace GameCore::Diplomacy::Deal {
+inline ProposalAction Manager::CreateDiplomacySession(ProposalAction eAction, const Instance& kDeal,
+                                               PlayerTypes eFromPlayer, PlayerTypes eToPlayer) {
+    Statement::MakeDeal* pkStatement = Statement::MakeDeal::Create(eFromPlayer, eToPlayer, kDeal, eAction, ProposalAction::NONE);
+    if (!Diplomacy::Manager::RequestSession(pkStatement))
+        Reporting::Event::Send(0x34ef1bb7, static_cast<int>(eFromPlayer),
+                              static_cast<int>(eToPlayer), static_cast<int>(eAction));
+    return ProposalAction::PENDING;
+}
+}

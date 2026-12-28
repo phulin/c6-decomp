@@ -4,3 +4,6 @@
 #if AU < 3
 #include "auto/Data/ArrayVariant.inl"
 #endif
+#if AU < 3
+#include "auto/Data/VariantMap.inl"
+#endif

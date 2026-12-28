@@ -29,3 +29,7 @@
 #include "auto/GameCore/PlayerTechs/Reflection/Variants1.inl"
 #include "auto/TrackedValue.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Cache/Lua/IPlayerTechs.inl"
+#include "auto/GameCore/Cache/Player/Techs.inl"
+#endif

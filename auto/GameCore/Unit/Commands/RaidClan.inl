@@ -46,3 +46,33 @@ inline Request RaidClan::MakeRequest() {
     return request;
 }
 }
+namespace GameCore::Unit::Commands {
+inline RaidClan::RaidClan() {
+    m_uiCommandTypeHash = Types::TREAT_WITH_CLAN_RAID;
+    m_eBarbCampImprovement = Context::Globals::GetMap()->GetImprovementBuilder().GetBarbarianCampImprovement();
+}
+}
+namespace GameCore::Unit::Commands {
+inline Localization::String RaidClan::GetCommandHelpText(
+    GameCore::PlayerTypes ePlayer, const GameCore::Unit::Instance * pkUnit) const {
+    Localization::String text = BaseHandler::GetCommandHelpText(ePlayer, pkUnit);
+    const GameCore::PlotCoord kLocation = pkUnit->GetLocation();
+    if (kLocation.IsValid()) {
+        auto & barbarians = Barbarian::Manager::Edit();
+        if (const Barbarian::Instance * pkTribe = barbarians.GetTribeByCampLocation(kLocation)) {
+            const auto * pkDefinition = Definitions::GetBarbarianTribeDefinitions().At(
+                static_cast<uint>(pkTribe->GetTribeType()));
+            if (pkDefinition) {
+                int iInterval, iPoints;
+                iInterval = pkDefinition->GetProperty(0xbe5fbb29u);
+                iPoints = pkDefinition->GetProperty(0xcce287cbu);
+                const int iGold = barbarians.GetClansManager().GetRaidClanGoldReward(pkTribe->GetTribeIndex(), ePlayer);
+                text << iGold;
+                text << std::abs(iPoints);
+                text << iInterval;
+            }
+        }
+    }
+    return text;
+}
+}

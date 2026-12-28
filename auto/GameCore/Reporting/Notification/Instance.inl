@@ -48,3 +48,20 @@ inline bool Instance::IsTargetValid() const {
     return m_kTarget.IsValid();
 }
 }
+#include "auto/GameCore/Definition/Notification.inl"
+#include "GameCore/Reporting/Notification/PoolType.hpp"
+inline void GameCore::Reporting::Notification::Instance::ExpireIfSupersededBy(const GameCore::Reporting::Notification::Instance &) {}
+inline void GameCore::Reporting::Notification::Instance::OnAdd() {}
+namespace GameCore::Reporting::Notification {
+inline void Instance::SetPool(PoolType* pkPool) { m_pkParent = pkPool; }
+}
+namespace GameCore::Reporting::Notification {
+inline void Instance::SetLocation(const PlotCoord& kLocation) {
+    m_kLocation = kLocation;
+}
+}
+namespace GameCore::Reporting::Notification {
+inline void Instance::SetTarget(const Player::ComponentID& kTarget) {
+    m_kTarget = kTarget;
+}
+}

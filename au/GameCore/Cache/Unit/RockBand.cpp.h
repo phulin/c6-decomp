@@ -64,3 +64,6 @@
 #include "auto/GameCore/Unit/Archaeology.inl"
 #include "auto/GameCore/Unit/RockBand.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Cache/Unit/RockBand.inl"
+#endif

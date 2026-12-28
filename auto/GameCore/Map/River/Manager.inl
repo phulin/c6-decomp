@@ -96,3 +96,140 @@ inline bool Manager::AvoidsRandomEvent(int iPlotIndex, GameCore::RandomEventType
     return GetRiverModel().RiverDataModel::AvoidsRandomEvent(iPlotIndex, eEvent);
 }
 }
+#include "GameCore/Map/IInstance.inl"
+#include "Localization/String.hpp"
+#include "GameCore/PlotCoord.hpp"
+#include "GameCore/Context/Logging.inl"
+#include "GameCore/Player/AliveIDs.inl"
+#include "GameCore/Definition/DefinitionCollection.inl"
+#include "FAutoVariableCopy.inl"
+#include "FAutoArchiveClassContainer.inl"
+#include "Serialization/FieldStreams.inl"
+#include "GameCore/Game/Climate/AtmosphereModel.hpp"
+#include "GameCore/Game/GlobalParameters.hpp"
+#include "GameCore/Game/PlayerRandomDamageArray.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/Building.hpp"
+#include "GameCore/Definition/District.hpp"
+#include "GameCore/Definition/RandomEvent.inl"
+#include "GameCore/Definition/Building_XP2.hpp"
+#include "GameCore/Definition/District_XP2.hpp"
+#include "GameCore/Definition/Civilization.inl"
+#include "GameCore/Definition/NamedRiver.inl"
+#include "GameCore/Definition/NamedRiverCivilization.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "GameCore/Definition/Feature_Floodplain.hpp"
+#include "GameCore/Definition/Feature.hpp"
+#include "GameCore/Definition/RandomEvent_Damage.inl"
+#include "GameCore/Definition/RandomEvent_Yield.hpp"
+#include "GameCore/Definition/Yield.hpp"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Game/HistoricalEvent.hpp"
+#include "GameCore/Game/PossibleEvent.inl"
+#include "GameCore/Game/RandomEvents.hpp"
+#include "GameCore/Interfaces/ILogFile1.hpp"
+#include "GameCore/Interfaces/ILoggingManager1.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Reporting/Event/Type.inl"
+#include "GameCore/Reporting/Notification/Functions.hpp"
+#include "GameCore/Reporting/Notification/Type.inl"
+#include "GameCore/Reporting/Value.hpp"
+#include "Localization/Functions.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameCore/Types/Functions.hpp"
+#include "AutoVariable/Functions.hpp"
+#include "GameCore/Map/River/Flood.hpp"
+#include "GameCore/Map/Terrain/Builder.hpp"
+#include "GameCore/Utilities/WeightedVector.hpp"
+#include "GameCore/Utilities/WeightedVector.inl"
+#include "fastdelegate/MakeDelegate.inl"
+#include "Platform/Memory.hpp"
+#include "Serialization/IStream.hpp"
+#include "Serialization/OStream.hpp"
+#include "GameCore/Map/Functions.hpp"
+inline void GameCore::Map::River::Manager::Uninitialize() {
+}
+namespace GameCore::Map::River {
+inline const GameCore::Map::River::Instance * Manager::GetRiverByIndex(uint i) const {
+    return GetRiverModel().GetRiverByIndex(i);
+}
+}
+namespace GameCore::Map {
+inline int River::Manager::GetDefaultFloodDuration(GameCore::RandomEventSeverityTypes eSeverity) {
+    return 1;
+}
+}
+namespace GameCore::Map {
+inline const GameCore::Map::River::Manager & River::Manager::Get(const GameCore::Map::IInstance * pkParent) {
+    return *static_cast<const River::Manager*>(pkParent->GetComponentByIndex(ms_uiComponentIndex));
+}
+}
+namespace GameCore::Map {
+inline const GameCore::Map::River::Manager & River::Manager::Get(const GameCore::Map::IInstance & kParent) {
+    return *static_cast<const River::Manager*>(kParent.GetComponentByIndex(ms_uiComponentIndex));
+}
+}
+namespace GameCore::Map {
+inline GameCore::Map::River::Manager & River::Manager::Edit(GameCore::Map::IInstance * pkParent) {
+    return *static_cast<River::Manager*>(pkParent->EditComponentByIndex(ms_uiComponentIndex));
+}
+}
+namespace GameCore::Map {
+inline GameCore::Map::River::Manager & River::Manager::Edit(GameCore::Map::IInstance & kParent) {
+    return *static_cast<River::Manager*>(kParent.EditComponentByIndex(ms_uiComponentIndex));
+}
+}
+namespace GameCore::Map {
+inline GameCore::Map::River::Instance * River::Manager::EditRiverByID(GameCore::Map::River::RiverID riverID) {
+    return EditRiverModel().EditRiverByID(riverID);
+}
+}
+namespace GameCore::Map {
+inline const GameCore::Map::River::Instance * River::Manager::GetRiverAtEdge(int iPlotIndex, GameCore::DirectionTypes eEdgeDirection) const {
+    return GetRiverModel().GetRiverAtEdge(iPlotIndex, eEdgeDirection);
+}
+}
+namespace GameCore::Map {
+inline GameCore::Map::River::Instance * River::Manager::EditRiverAtEdge(int iPlotIndex, GameCore::DirectionTypes eEdgeDirection) {
+    return EditRiverModel().EditRiverAtEdge(iPlotIndex, eEdgeDirection);
+}
+}
+namespace GameCore::Map {
+inline Localization::String River::Manager::GetRiverName(GameCore::NamedRiverTypes eRiver) const {
+    return GetRiverModel().GameCore::Map::River::RiverDataModel::GetRiverName(eRiver);
+}
+}
+namespace GameCore::Map {
+inline GameCore::PlotCoord River::Manager::GetFloodplainLocation(GameCore::NamedRiverTypes eRiver) const {
+    return GetRiverModel().GameCore::Map::River::RiverDataModel::GetFloodplainLocation(eRiver);
+}
+}
+namespace GameCore::Map {
+inline bool River::Manager::IsRiverInGame(GameCore::NamedRiverTypes eRiver) const {
+    return GetRiverModel().GameCore::Map::River::RiverDataModel::IsRiverInGame(eRiver);
+}
+}
+namespace GameCore::Map::River {
+inline const XP2::Map::Instance & Manager::GetParent() const {
+    return *static_cast<const XP2::Map::Instance*>(m_pkParent);
+}
+}
+namespace GameCore::Map::River {
+inline GameCore::FeatureTypes Manager::HasFloodplainFeature(int iPlotIndex) const {
+    const GameCore::Map::Instance & kMap = GameCore::Map::GetInstance();
+    const GameCore::Map::Plot::Instance * pkPlot = kMap.GetPlot(iPlotIndex);
+    if (pkPlot) {
+        GameCore::FeatureTypes eFeature = pkPlot->GetFeatureType();
+        if (eFeature != static_cast<GameCore::FeatureTypes>(-1)) {
+            const uint uiFeatureHash = GameCore::Types::GetHash(eFeature);
+            const auto * pkFloodplainInfo =
+                GameCore::Definitions::GetFeature_FloodplainDefinitions().Find(uiFeatureHash);
+            if (pkFloodplainInfo) return eFeature;
+        }
+    }
+    return static_cast<GameCore::FeatureTypes>(-1);
+}
+}

@@ -8,3 +8,6 @@
 #if AU < 3
 #include "auto/GameCore/WorldBuilder/ChangedObjects.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Lua/IWorldBuilderMapManager.inl"
+#endif

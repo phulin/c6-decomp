@@ -256,3 +256,8 @@
 #include "auto/GameCore/WorldBuilder/ChangedObjects.inl"
 #include "auto/fastdelegate/DelegateMemento.inl"
 #endif
+#if AU < 3
+#include "auto/Data/VariantType.inl"
+#include "auto/GameCore/WorldBuilder/City/Functions.inl"
+#include "auto/GameCore/WorldBuilder/City/Serializer.inl"
+#endif

@@ -16,3 +16,6 @@
 #if AU < 3
 #include "auto/GameCore/Context/Globals.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Lua/Args/Handle.inl"
+#endif

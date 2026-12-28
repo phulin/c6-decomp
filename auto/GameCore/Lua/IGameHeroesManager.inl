@@ -17,3 +17,18 @@ inline void IGameHeroesManager::Register(lua_State* L) {
     }
 }
 }
+namespace GameCore::Lua {
+inline void IGameHeroesManager::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+}
+namespace GameCore::Lua {
+inline void IGameHeroesManager::PushMethods(lua_State* L, int t) {
+    hks_pushnamedcclosure(L, lSetHeroDiscovered, 0, "lSetHeroDiscovered", 0);
+    lua_setfield(L, t, "SetHeroDiscovered");
+    hks_pushnamedcclosure(L, lIsHeroDiscovered, 0, "lIsHeroDiscovered", 0);
+    lua_setfield(L, t, "IsHeroDiscovered");
+    hks_pushnamedcclosure(L, lCreateHero, 0, "lCreateHero", 0);
+    lua_setfield(L, t, "CreateHero");
+    hks_pushnamedcclosure(L, lPlayerDiscoverNextHero, 0, "lPlayerDiscoverNextHero", 0);
+    lua_setfield(L, t, "PlayerDiscoverNextHero");
+}
+}

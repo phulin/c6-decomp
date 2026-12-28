@@ -38,3 +38,6 @@
 #include "auto/GameCore/Map/Territory/Instance.inl"
 #include "auto/GameCore/Scripting/Manager.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Lua/IMapTerritory.inl"
+#endif

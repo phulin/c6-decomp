@@ -19,3 +19,14 @@ inline void StateVector::Uninitialize() {
     m_isUpdated = false;
 }
 }
+#include "AutoVariable/ToString.inl"
+#include "Types/VectorLifetime.inl"
+#include "AutoVariableString.hpp"
+namespace GameCore::AI {
+inline AutoVariableString StateVector::toString() const {
+    AutoVariableString text;
+    text.reserve(0x80);
+    text << m_states;
+    return text;
+}
+}

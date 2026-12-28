@@ -82,3 +82,58 @@ inline GameCore::Player::ComponentID Instance::GetComponentID() const {
     return Player::ComponentID(m_eOwner.get(), m_id.get(), Player::ComponentID::FORMATION);
 }
 }
+namespace GameCore::Formation {
+inline GameCore::IDType Instance::GetUnitID(uint uiIndex) const {
+    const auto & kUnitIDList = m_kUnitIDList.get();
+    return uiIndex < kUnitIDList.size() ? kUnitIDList[uiIndex] : GameCore::Player::ComponentID::INVALID_ID;
+}
+}
+namespace GameCore::Formation {
+inline const GameCore::Unit::Instance * Instance::GetCombatUnit() const {
+    const GameCore::Unit::Instance* pkUnit = nullptr;
+    const GameCore::Player::Units & kUnits = m_pPlayer->GetUnits();
+    for (auto it = m_kUnitIDList.get().begin(); it != m_kUnitIDList.get().end(); ++it) {
+        pkUnit = kUnits.Find(*it);
+        if (pkUnit->IsCombat()) break;
+    }
+    return pkUnit;
+}
+}
+namespace GameCore::Formation {
+inline bool Instance::IncludesReligiousCombatUnits() const {
+    const GameCore::Player::Units & kUnits = m_pPlayer->GetUnits();
+    for (auto it = m_kUnitIDList.get().begin(); it != m_kUnitIDList.get().end(); ++it) {
+        auto * pkUnit = kUnits.Find(*it);
+        if (pkUnit && pkUnit->GetReligion().GetReligiousStrength() > 0) return true;
+    }
+    return false;
+}
+}
+namespace GameCore::Formation {
+inline bool Instance::GetIgnoreCost() const {
+    bool ignoreCost = true;
+    const GameCore::Player::Units & kUnits = m_pPlayer->GetUnits();
+    for (auto it = m_kUnitIDList.get().begin(); it != m_kUnitIDList.get().end(); ++it) {
+        const auto * pkUnit = kUnits.Find(*it);
+        if (!pkUnit) continue;
+        if (!pkUnit->GetIgnoreTerrainCost()) ignoreCost = false;
+        else if (pkUnit->GetMovementModifiers().HasEscortMobility()) return true;
+    }
+    return ignoreCost;
+}
+}
+namespace GameCore::Formation {
+inline const GameCore::Map::Plot::Instance * Instance::GetPathLastPlot() const {
+    if (!m_kLastPath.get().size()) return nullptr;
+    const auto & kNode = m_kLastPath.get().front();
+    return GameCore::Context::Globals::GetMap()->GetPlotCheckInvalid(kNode.m_iX, kNode.m_iY);
+}
+}
+namespace GameCore::Formation {
+inline const GameCore::Formation::PathNode * Instance::GetPathLastNode() const {
+    if (!m_kLastPath.get().size()) return nullptr;
+    return static_cast<const PathNode *>(&m_kLastPath.get().front());
+}
+}
+inline bool GameCore::Formation::Instance::IncludesRangedCombatUnits() const { return m_bIsRangedCombat.get(); }
+inline const GameCore::Pathfinder::ResultNodeArray & GameCore::Formation::Instance::GetPathNodeArray() const { return m_kLastPath.get(); }

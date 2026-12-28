@@ -135,3 +135,6 @@
 #include "auto/GameCore/WorldBuilder/Mod/MetaData.inl"
 #include "auto/fastdelegate/DelegateMemento.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Game/History/OnPlayersMet/Functions.inl"
+#endif

@@ -190,3 +190,52 @@ inline int Resources::CalculateExcessLuxuries() const {
     return excess < 0 ? 0 : excess;
 }
 }
+namespace GameCore::Player {
+inline void Resources::GetImportedResourcesPerTurn(::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0> > & amounts) const {
+    amounts.clear();
+    amounts.resize(GameCore::Definitions::GetResourceDefinitions().GetCount(), 0);
+    for (const auto * const pkResourceInfo : GameCore::Definitions::GetResourceDefinitions()) {
+        if (pkResourceInfo == nullptr) continue;
+        const ResourceTypes resource = static_cast<ResourceTypes>(pkResourceInfo->GetCollectionIndex());
+        amounts[static_cast<int>(resource)] += GetResourceImportedExtracted(resource);
+    }
+}
+}
+namespace GameCore::Player {
+inline int Resources::GetExtraAmenitiesPerOwnedLuxuryResource() const {
+    return m_iExtraAmenitiesPerOwnedLuxuryResource.get();
+}
+}
+namespace GameCore::Player {
+inline int Resources::GetExtraAmenitiesPerOwnedBonusResource() const {
+    return m_iExtraAmenitiesPerOwnedBonusResource.get();
+}
+}
+namespace GameCore::Player {
+inline int Resources::GetExtraAccumulationModifier(GameCore::ResourceTypes eResource) const {
+    return eResource == ResourceTypes::NO_RESOURCE ? 0 : m_aiExtraAccumulationModifier.get()[static_cast<uint>(eResource)];
+}
+}
+namespace GameCore::Player {
+inline int Resources::GetResourceExportedExtracted(ResourceTypes resource) const {
+    if (resource == ResourceTypes(-1)) return 0;
+    const auto index = Definitions::GetResourceDefinitions().FindIndex(static_cast<uint>(resource));
+    return m_iExportResourceExtracted.get()[index];
+}
+}
+namespace GameCore::Player {
+inline void Resources::ChangeExportResourceExtracted(ResourceTypes resource, int amount) {
+    if (resource == ResourceTypes(-1)) return;
+    const auto index = Definitions::GetResourceDefinitions().FindIndex(static_cast<uint>(resource));
+    auto& value = m_iExportResourceExtracted.edit()[index];
+    value = static_cast<int>(static_cast<uint>(value) + amount);
+}
+}
+namespace GameCore::Player {
+inline int Resources::GetReservedResourceAmount(ResourceTypes eResource) const {
+    const int index = static_cast<int>(eResource);
+    if (index < 0) return 0;
+    const auto& resources = m_aiReservedResources.get();
+    return static_cast<uint>(index) < resources.size() ? resources[index] : 0;
+}
+}

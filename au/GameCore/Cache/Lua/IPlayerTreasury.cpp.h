@@ -15,3 +15,6 @@
 #include "auto/GameAttribute.inl"
 #include "auto/TrackedValue.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Cache/Lua/IPlayerTreasury.inl"
+#endif

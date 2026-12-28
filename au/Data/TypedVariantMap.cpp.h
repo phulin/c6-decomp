@@ -29,3 +29,6 @@
 #include "auto/GameCore/Player/ComponentID.inl"
 #include "auto/GameCore/Player/DistrictID.inl"
 #endif
+#if AU < 3
+#include "auto/Data/TypedVariantMap.inl"
+#endif

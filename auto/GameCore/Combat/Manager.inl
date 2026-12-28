@@ -174,3 +174,134 @@ inline bool Manager::IsEnemyDefensibleDistrict(const PlotCoord& kLocation, Playe
     return district && district->IsDefensible();
 }
 }
+inline void GameCore::Combat::Manager::Uninitialize() {
+}
+namespace GameCore::Combat {
+inline bool Manager::AttackInto(Unit::Instance* pkAttacker, const PlotCoord& kLocation,
+        bool* bAttackerTeleported) {
+    bool bResult = false;
+    bool bDoCombat = false;
+    Results kCombatResults;
+    CombatTypes eCombatType = CombatTypes::COMBAT_MELEE;
+    Unit::Instance* pkDefender = nullptr;
+
+    if (pkAttacker->GetReligion().GetReligiousStrength() > 0) {
+        pkDefender = GetBestReligiousDefender(kLocation, PlayerTypes::NO_PLAYER,
+            pkAttacker->GetOwner(), pkAttacker, CAN_BE_NON_COMBAT);
+        eCombatType = CombatTypes::COMBAT_RELIGIOUS;
+    } else {
+        auto* pkDistrict = GetEnemyDefensibleDistrict(kLocation, pkAttacker->GetOwner());
+        if (pkDistrict) {
+            bDoCombat = GenerateCombatResults(eCombatType, pkAttacker, pkDistrict, &kCombatResults, 0);
+        } else {
+            uint uiOptions = MUST_BE_AT_WAR | CAN_BE_NON_COMBAT;
+            if (!Rules::Combat::Get().CanAttackDomain(pkAttacker, DomainTypes::DOMAIN_AIR, 0))
+                uiOptions |= MUST_NOT_BE_AIR_UNIT;
+            pkDefender = GetBestDefender(kLocation, PlayerTypes::NO_PLAYER, pkAttacker->GetOwner(),
+                pkAttacker, uiOptions);
+        }
+    }
+
+    if (pkDefender) {
+        Unit::Operations::Manager::Edit().SetAutomateType(pkDefender, UnitAutomateTypes::NO_AUTOMATE);
+        if (GenerateCombatResults(eCombatType, pkAttacker, pkDefender, &kCombatResults, 0)) {
+            if (!pkDefender->IsCombat() && eCombatType != CombatTypes::COMBAT_RELIGIOUS) {
+                pkAttacker->SetFortifyTurns(0);
+                Unit::Operations::Manager::Edit().SetAutomateType(pkAttacker, UnitAutomateTypes::NO_AUTOMATE);
+                if (TryCaptureUnit(pkDefender, pkAttacker, kLocation, UnitTypes::NO_UNIT,
+                        false, Player::CityID()) == CaptureResultTypes::CAPTURE_RESULT_FAILED) {
+                    const RelicSource eRelicSource = pkDefender->GetReligion().IsRelicUponDeath();
+                    if (eRelicSource == RelicSource::RELIC_SOURCE_GOVERNOR)
+                        Context::Globals::EditPlayer(pkDefender->GetOwner()).EditReligion().CreateRelic(
+                            pkDefender->GetLocation(), eRelicSource);
+                    Unit::Manager::Edit().ChangeDamage(pkDefender,
+                        Context::Globals::GetParameters()->COMBAT_MAX_HIT_POINTS(), pkAttacker->GetOwner());
+                    const uint uiEventID = Reporting::Event::Send(0x754cbd1bu,
+                        pkDefender->GetComponentID(), pkAttacker->GetComponentID());
+                    Localization::String szMessage;
+                    szMessage = Localization::Lookup("LOC_COMBAT_YOUR_UNIT_DESTROYED_ENEMY");
+                    szMessage << Unit::CManager::GetTypeName(pkAttacker) << 0 << Unit::CManager::GetTypeName(pkDefender);
+                    Reporting::Status::Send(uiEventID, pkAttacker->GetOwner(), szMessage);
+                    szMessage = Localization::Lookup("LOC_COMBAT_YOUR_UNIT_DIED_DEFENDING");
+                    szMessage << Unit::CManager::GetOwnerCivilizationAdjective(pkDefender)
+                              << Unit::CManager::GetTypeName(pkDefender);
+                    szMessage << Unit::CManager::GetOwnerCivilizationAdjective(pkAttacker)
+                              << Unit::CManager::GetTypeName(pkAttacker);
+                    szMessage << 0;
+                    Reporting::Status::Send(uiEventID, pkDefender->GetOwner(), szMessage);
+                    SendUnitDeathNotification(pkDefender, pkAttacker, kCombatResults.GetLocation(), szMessage);
+                    AwardPostCombatEffects(kCombatResults);
+                }
+                const bool bAdvance = Unit::Placement::IsValidLocation(pkAttacker->GetFormation(), kLocation,
+                    1, nullptr, INT_MAX, {}) == 1;
+                (void)bAdvance;
+                if (!Unit::Placement::HasVisibleEnemyUnit(pkAttacker->GetFormation(),
+                        Context::Globals::GetMap()->GetUnits().GetUnits(kLocation, pkAttacker->GetLocationLayer())))
+                    Formation::Movement::MoveTo(pkAttacker->EditFormation(), kLocation, 0);
+                bResult = true;
+            } else {
+                bDoCombat = true;
+            }
+        }
+    }
+
+    if (bDoCombat) {
+        pkAttacker->SetFortifyTurns(0);
+        Unit::Operations::Manager::Edit().SetAutomateType(pkAttacker, UnitAutomateTypes::NO_AUTOMATE);
+        Unit::Placement::CompleteMovement(pkAttacker);
+        ResolveCombat(kCombatResults);
+        const auto* attackerMember = kCombatResults.GetCombatMember(MEMBER_ATTACKER);
+        if (bAttackerTeleported && attackerMember &&
+            attackerMember->GetFlag(Member::FLAG_WOULD_HAVE_DIED))
+            *bAttackerTeleported = true;
+        bResult = true;
+    }
+    return bResult;
+}
+}
+namespace GameCore::Combat {
+inline bool Manager::AttackInto(Unit::Instance* pkUnit, int iX, int iY, bool* bAttackerTeleported) {
+    return AttackInto(pkUnit, PlotCoord(iX, iY), bAttackerTeleported);
+}
+}
+namespace GameCore::Combat {
+inline bool Manager::AttackInto(Unit::Instance* pkUnit, const Map::Plot::Instance* pkPlot, bool* bAttackerTeleported) {
+    return pkPlot && AttackInto(pkUnit, pkPlot->GetLocation(), bAttackerTeleported);
+}
+}
+namespace GameCore::Combat {
+inline void Manager::ResolveReligiousCombat(const Results& kResults, uint uiParentEventID) {
+    switch (kResults.GetVersusType()) {
+    case CombatVersusTypes::COMBAT_UNIT_VS_UNIT:
+        ResolveReligiousUnitVsUnitCombat(kResults, uiParentEventID);
+        return;
+    default: return;
+    }
+}
+}
+namespace GameCore::Combat {
+inline District::Instance* Manager::GetEnemyDefensibleDistrict(const PlotCoord& kLocation, PlayerTypes ePlayer) {
+    auto* district = GetEnemyDistrict(kLocation, ePlayer);
+    if (district) {
+        if (district->IsDefensible()) return district;
+    }
+    return nullptr;
+}
+}
+namespace GameCore::Combat {
+inline bool Manager::HasReligiousDefender(const Map::ComponentIDFixedVector& kPlotUnits, PlayerTypes eDefendingPlayer,
+        PlayerTypes eAttackingPlayer, uint uiOptions) {
+    const auto* visibility = eAttackingPlayer == PlayerTypes::NO_PLAYER
+        ? nullptr : &Context::Globals::GetPlayerVisibility(eAttackingPlayer);
+    for (auto it = kPlotUnits.begin(); it != kPlotUnits.end(); ++it) {
+        auto* unit = Unit::CManager::EditUnit(*it);
+        if (!unit || unit->IsDelayedDeath() || unit->GetOwner() == eAttackingPlayer) continue;
+        if (eDefendingPlayer != PlayerTypes::NO_PLAYER && unit->GetOwner() != eDefendingPlayer) continue;
+        if (visibility && !visibility->IsVisible(unit)) continue;
+        if ((uiOptions & MUST_BE_ABLE_TO_MOVE) && (!unit->CanMove() || unit->IsCargo())) continue;
+        if (unit->GetReligion().GetReligiousStrength() <= 0) continue;
+        return true;
+    }
+    return false;
+}
+}

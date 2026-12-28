@@ -7,3 +7,7 @@ inline TriggerTechBoost::~TriggerTechBoost() {
     m_OnTechnologyBoosted.Unsubscribe();
 }
 }
+#include "GameCore/Quests/QuestData.hpp"
+namespace GameCore::Quests::Logic {
+inline void TriggerTechBoost::CancelQuest_Impl(GameCore::Quests::QuestData &) {}
+}

@@ -110,3 +110,6 @@
 #include "auto/GameCore/Context/Instance.inl"
 #include "auto/GameCore/Utilities/Functions.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Lua/IMapConfiguration.inl"
+#endif

@@ -240,3 +240,57 @@ inline void Trade::ChangeTradeRouteCapacityIncreaseOnMeeting(int iChange) {
     m_iTradeRouteCapacityIncreaseOnMeeting.edit() += iChange;
 }
 }
+namespace GameCore::Player {
+inline int Trade::GetFreeTechBoostFirstTradingPostEachCiv() const {
+    return m_iFreeTechBoostFirstTradingPostEachCiv.get();
+}
+}
+namespace GameCore::Player {
+inline int Trade::GetFreeCivicBoostFirstTradingPostEachCiv() const {
+    return m_iFreeCivicBoostFirstTradingPostEachCiv.get();
+}
+}
+namespace GameCore::Player {
+inline void Trade::ChangeFlatYieldBonusForCulturalDominance(YieldTypes eYield, FixedPoint xChange) {
+    const auto index = static_cast<unsigned>(eYield);
+    if (index < m_axFlatYieldBonusForCulturalDominance.get().size())
+        m_axFlatYieldBonusForCulturalDominance.edit()[index] = m_axFlatYieldBonusForCulturalDominance.get()[index] + xChange;
+}
+}
+namespace GameCore::Player {
+inline void Trade::ChangeFlatYieldBonusToOthers(YieldTypes eYield, FixedPoint xChange) {
+    const auto index = static_cast<unsigned>(eYield);
+    if (index < m_axFlatYieldBonusToOthers.get().size())
+        m_axFlatYieldBonusToOthers.edit()[index] = m_axFlatYieldBonusToOthers.get()[index] + xChange;
+}
+}
+namespace GameCore::Player {
+inline FixedPoint Trade::GetYieldForPlayer(YieldTypes eYield, PlayerTypes eTradingPartner) const {
+    const auto index = static_cast<unsigned>(eYield);
+    const auto row = static_cast<unsigned>(eTradingPartner);
+    if (row < m_axFlatYieldBonusPerPlayer.get().size() && index < Definitions::GetYieldDefinitions().GetCount()) return m_axFlatYieldBonusPerPlayer.get()[row][index];
+    return FixedPoint(0);
+}
+}
+namespace GameCore::Player {
+inline void Trade::ChangeYieldForPlayer(YieldTypes eYield, PlayerTypes eTradingPartner, FixedPoint xChange) {
+    const auto index = static_cast<unsigned>(eYield);
+    const auto row = static_cast<unsigned>(eTradingPartner);
+    if (row < m_axFlatYieldBonusPerPlayer.get().size() && index < Definitions::GetYieldDefinitions().GetCount())
+        m_axFlatYieldBonusPerPlayer.edit()[row][index] += xChange;
+}
+}
+namespace GameCore::Player {
+inline void Trade::ChangeExtraRouteRange(int iChange) {
+    if (!iChange) return;
+    m_iExtraRouteRange = static_cast<int>(static_cast<unsigned>(m_iExtraRouteRange.get()) + iChange);
+    Reporting::Event::Send(0x39a17bf7u, static_cast<int>(GetPlayer().GetID()));
+}
+}
+namespace GameCore::Player {
+inline void Trade::ChangeExtraLandRangeRefuel(int iChange) {
+    if (!iChange) return;
+    m_iExtraLandRangeRefuel = static_cast<int>(static_cast<unsigned>(m_iExtraLandRangeRefuel.get()) + iChange);
+    Reporting::Event::Send(0x39a17bf7u, static_cast<int>(GetPlayer().GetID()));
+}
+}

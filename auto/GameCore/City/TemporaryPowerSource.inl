@@ -8,3 +8,13 @@ namespace GameCore::City {
 inline TemporaryPowerSource::TemporaryPowerSource()
     : TemporaryPowerSource(FixedPoint(0), ResourceTypes::NO_RESOURCE, Player::CityID()) {}
 }
+#include "AutoVariableString.hpp"
+namespace GameCore::City {
+inline AutoVariableString TemporaryPowerSource::toString() const {
+    AutoVariableString text;
+    text.reserve(0x80);
+    text.sprintf("m_xAmount=%d, m_eSource=%d, m_kFromCity.GetPlayer()=%d, m_kFromCity.GetID()=%d",
+        m_xAmount.AsFloat(), m_eSource, m_kFromCity.GetPlayer(), m_kFromCity.GetID());
+    return text;
+}
+}

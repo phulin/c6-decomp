@@ -39,3 +39,8 @@
 #include "auto/GameCore/WorldBuilder/Mod/MapSettings.inl"
 #include "auto/GameCore/WorldBuilder/Mod/MetaData.inl"
 #endif
+#if AU < 3
+#include "auto/Data/VariantType.inl"
+#include "auto/GameCore/WorldBuilder/ChangedObjectEntry.inl"
+#include "auto/GameCore/WorldBuilder/ValueEntry.inl"
+#endif

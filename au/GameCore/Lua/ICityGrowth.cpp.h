@@ -22,3 +22,6 @@
 #if AU < 3
 #include "auto/GameCore/City/Growth.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Lua/ICityGrowth.inl"
+#endif

@@ -18,3 +18,6 @@
 #include "auto/GameCore/Requirements/Results.inl"
 #include "auto/GameCore/WorldBuilder/ChangedObjects.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Lua/IWorldBuilderCityManager.inl"
+#endif

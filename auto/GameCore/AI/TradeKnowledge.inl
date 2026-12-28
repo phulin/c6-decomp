@@ -17,3 +17,18 @@ inline void TradeKnowledge::IncrementTurn() {
 }
 namespace GameCore::AI {
 }
+namespace GameCore::AI {
+inline void TradeKnowledge::Uninitialize() {
+    m_owner = static_cast<PlayerTypes>(-1);
+}
+}
+namespace GameCore::AI {
+inline void TradeKnowledge::DoTurnActivate() {
+    CalculateBestTradeRouteValue();
+}
+}
+namespace GameCore::AI {
+inline void TradeKnowledge::Reset() {
+    m_bestTradeCity.Clear();
+}
+}

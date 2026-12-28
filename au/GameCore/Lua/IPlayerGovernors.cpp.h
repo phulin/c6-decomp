@@ -40,3 +40,6 @@
 #include "auto/GameCore/Player/Governors.inl"
 #include "auto/fastdelegate/DelegateMemento.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Lua/IPlayerGovernors.inl"
+#endif

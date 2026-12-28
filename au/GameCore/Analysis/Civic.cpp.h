@@ -34,3 +34,6 @@
 #include "auto/GameCore/Game/GreatWork.inl"
 #include "auto/fastdelegate/DelegateMemento.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Analysis/Civic.inl"
+#endif

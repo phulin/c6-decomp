@@ -23,3 +23,13 @@ inline GameCore::BeliefClassTypes BeliefAnalysis::GetBeliefClass() const {
 namespace GameCore::AI {
 inline GameCore::AI::BeliefAnalysis & BeliefAnalysis::operator=(const GameCore::AI::BeliefAnalysis & rhs) = default;
 }
+#include "AutoVariableString.hpp"
+namespace GameCore::AI {
+inline AutoVariableString BeliefAnalysis::toString() const {
+    AutoVariableString text;
+    text.reserve(0x40);
+    text.sprintf("Belief %d, Player %d, Taken: %d, Value %3.1f",
+        m_belief, m_player, m_isTaken, m_expectedBonusValue.AsFloat());
+    return text;
+}
+}

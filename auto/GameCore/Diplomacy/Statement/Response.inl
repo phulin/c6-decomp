@@ -1,0 +1,13 @@
+#pragma once
+#include "GameCore/Diplomacy/Statement/Response.hpp"
+#include "GameCore/Diplomacy/Statement/Instance.inl"
+namespace GameCore::Diplomacy::Statement {
+inline void Response::Process(Session::Instance* pkSession) {}
+}
+namespace GameCore::Diplomacy::Statement {
+inline Action::Types::Type Response::GetActionType() const { return Action::Types::Type::NO_DIPLOMACY_ACTION_TYPE; }
+}
+namespace GameCore::Diplomacy::Statement {
+inline Response::Response(Types::Type eType)
+    : Instance(eType) {}
+}

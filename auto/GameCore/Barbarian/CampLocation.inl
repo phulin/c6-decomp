@@ -17,3 +17,12 @@ inline CampLocation& CampLocation::operator=(const CampLocation&) = default;
 namespace GameCore::Barbarian {
 inline CampLocation& CampLocation::operator=(CampLocation&&) = default;
 }
+#include "AutoVariableString.hpp"
+namespace GameCore::Barbarian {
+inline AutoVariableString CampLocation::toString() const {
+    AutoVariableString text;
+    text.reserve(0x100);
+    text.sprintf("m_iPlotIndex=%i", m_iPlotIndex);
+    return text;
+}
+}

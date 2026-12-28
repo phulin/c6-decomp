@@ -255,3 +255,6 @@
 #include "auto/Serialization/IStream.inl"
 #include "auto/fastdelegate/DelegateMemento.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Unit/Manager.inl"
+#endif

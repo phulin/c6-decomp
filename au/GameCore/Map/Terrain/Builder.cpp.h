@@ -393,3 +393,10 @@
 #include "auto/Platform/Functions.inl"
 #include "auto/fastdelegate/DelegateMemento.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Map/Terrain/Builder.inl"
+#include "auto/GameCore/Map/Terrain/CoastalLowland.inl"
+#include "auto/GameCore/Map/Terrain/Desert.inl"
+#include "auto/GameCore/Map/Terrain/MountainRange.inl"
+#include "auto/GameCore/Map/Terrain/NamedTerritory.inl"
+#endif

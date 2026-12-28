@@ -169,61 +169,61 @@ namespace GameCore::Cache::Player {
 
 // Linux XP2 RVA 0x27ce720
 bool Diplomacy::CanDeclareWarOn(GameCore::PlayerTypes ePlayer) const {
-    if (GameCore::Cache::Player::Manager::GetInstance().IsValid(ePlayer)) return m_kValues.m_bCanDeclareWarOn[static_cast<unsigned long>(ePlayer)];
+    if (GameCore::Cache::Player::Manager::GetInstance().IsValid(ePlayer)) return m_kValues.m_bCanDeclareWarOn[static_cast<size_t>(ePlayer)];
     return false;
 }
 
 // Linux XP2 RVA 0x27ce760
 bool Diplomacy::CanLiberateCityTo(GameCore::PlayerTypes ePlayer) const {
-    if (GameCore::Cache::Player::Manager::GetInstance().IsValid(ePlayer)) return m_kValues.m_bCanLiberateCityTo[static_cast<unsigned long>(ePlayer)];
+    if (GameCore::Cache::Player::Manager::GetInstance().IsValid(ePlayer)) return m_kValues.m_bCanLiberateCityTo[static_cast<size_t>(ePlayer)];
     return false;
 }
 
 // Linux XP2 RVA 0x27ce7a0
 bool Diplomacy::CanMakePeaceWith(GameCore::PlayerTypes ePlayer) const {
-    if (GameCore::Cache::Player::Manager::GetInstance().IsValid(ePlayer)) return m_kValues.m_bCanMakePeaceWith[static_cast<unsigned long>(ePlayer)];
+    if (GameCore::Cache::Player::Manager::GetInstance().IsValid(ePlayer)) return m_kValues.m_bCanMakePeaceWith[static_cast<size_t>(ePlayer)];
     return false;
 }
 
 // Linux XP2 RVA 0x27ceb50
 int Diplomacy::GetAllianceLevel(GameCore::PlayerTypes ePlayer) const {
-    if (GameCore::Cache::Player::Manager::GetInstance().IsValid(ePlayer)) return m_kValues.m_iAllianceLevel[static_cast<unsigned long>(ePlayer)];
+    if (GameCore::Cache::Player::Manager::GetInstance().IsValid(ePlayer)) return m_kValues.m_iAllianceLevel[static_cast<size_t>(ePlayer)];
     return -1;
 }
 
 // Linux XP2 RVA 0x27cec50
 int Diplomacy::GetAlliancePointsPerTurn(GameCore::PlayerTypes ePlayer) const {
-    if (GameCore::Cache::Player::Manager::GetInstance().IsValid(ePlayer)) return m_kValues.m_iAlliancePointsPerTurn[static_cast<unsigned long>(ePlayer)];
+    if (GameCore::Cache::Player::Manager::GetInstance().IsValid(ePlayer)) return m_kValues.m_iAlliancePointsPerTurn[static_cast<size_t>(ePlayer)];
     return -1;
 }
 
 // Linux XP2 RVA 0x27cec10
 int Diplomacy::GetAllianceTurnsThisLevel(GameCore::PlayerTypes ePlayer) const {
-    if (GameCore::Cache::Player::Manager::GetInstance().IsValid(ePlayer)) return m_kValues.m_iAlliancePoints[static_cast<unsigned long>(ePlayer)];
+    if (GameCore::Cache::Player::Manager::GetInstance().IsValid(ePlayer)) return m_kValues.m_iAlliancePoints[static_cast<size_t>(ePlayer)];
     return -1;
 }
 
 // Linux XP2 RVA 0x27cebd0
 int Diplomacy::GetAllianceTurnsToNextLevel(GameCore::PlayerTypes ePlayer) const {
-    if (GameCore::Cache::Player::Manager::GetInstance().IsValid(ePlayer)) return m_kValues.m_iAlliancePointsForLevel[static_cast<unsigned long>(ePlayer)];
+    if (GameCore::Cache::Player::Manager::GetInstance().IsValid(ePlayer)) return m_kValues.m_iAlliancePointsForLevel[static_cast<size_t>(ePlayer)];
     return -1;
 }
 
 // Linux XP2 RVA 0x27ced30
 int Diplomacy::GetAllianceTurnsUntilExpiration(GameCore::PlayerTypes ePlayer) const {
-    if (GameCore::Cache::Player::Manager::GetInstance().IsValid(ePlayer)) return m_kValues.m_iAllianceTurnsToExpiration[static_cast<unsigned long>(ePlayer)];
+    if (GameCore::Cache::Player::Manager::GetInstance().IsValid(ePlayer)) return m_kValues.m_iAllianceTurnsToExpiration[static_cast<size_t>(ePlayer)];
     return -1;
 }
 
 // Linux XP2 RVA 0x27ceb90
 int Diplomacy::GetAllianceType(GameCore::PlayerTypes ePlayer) const {
-    if (GameCore::Cache::Player::Manager::GetInstance().IsValid(ePlayer)) return m_kValues.m_iAllianceType[static_cast<unsigned long>(ePlayer)];
+    if (GameCore::Cache::Player::Manager::GetInstance().IsValid(ePlayer)) return m_kValues.m_iAllianceType[static_cast<size_t>(ePlayer)];
     return -1;
 }
 
 // Linux XP2 RVA 0x27ce9a0
 int Diplomacy::GetAtWarChangeTurn(GameCore::PlayerTypes ePlayer) const {
-    if (GameCore::Cache::Player::Manager::GetInstance().IsValid(ePlayer)) return m_kValues.m_iAtWarChangeTurn[static_cast<unsigned long>(ePlayer)];
+    if (GameCore::Cache::Player::Manager::GetInstance().IsValid(ePlayer)) return m_kValues.m_iAtWarChangeTurn[static_cast<size_t>(ePlayer)];
     return -1;
 }
 
@@ -234,13 +234,13 @@ int Diplomacy::GetCountSpyMissions() const {
 
 // Linux XP2 RVA 0x27cecf0
 int Diplomacy::GetGrievancesWithPlayer(GameCore::PlayerTypes ePlayer) const {
-    if (GameCore::Cache::Player::Manager::GetInstance().IsValid(ePlayer)) return m_kValues.m_iGrievances[static_cast<unsigned long>(ePlayer)];
+    if (GameCore::Cache::Player::Manager::GetInstance().IsValid(ePlayer)) return m_kValues.m_iGrievances[static_cast<size_t>(ePlayer)];
     return -1;
 }
 
 // Linux XP2 RVA 0x27cea80
 int Diplomacy::GetMetTurn(GameCore::PlayerTypes ePlayer) const {
-    if (GameCore::Cache::Player::Manager::GetInstance().IsValid(ePlayer)) return m_kValues.m_iMetTurn[static_cast<unsigned long>(ePlayer)];
+    if (GameCore::Cache::Player::Manager::GetInstance().IsValid(ePlayer)) return m_kValues.m_iMetTurn[static_cast<size_t>(ePlayer)];
     return -1;
 }
 
@@ -262,25 +262,25 @@ int Diplomacy::GetNumSpiesCaptured() const {
 
 // Linux XP2 RVA 0x27ced70
 GameCore::DiplomaticVisibilityTypes Diplomacy::GetVisibilityOn(GameCore::PlayerTypes ePlayer) const {
-    if (GameCore::Cache::Player::Manager::GetInstance().IsValid(ePlayer)) return m_kValues.m_diplomaticVisibility[static_cast<unsigned long>(ePlayer)];
+    if (GameCore::Cache::Player::Manager::GetInstance().IsValid(ePlayer)) return m_kValues.m_diplomaticVisibility[static_cast<size_t>(ePlayer)];
     return static_cast<GameCore::DiplomaticVisibilityTypes>(-1);
 }
 
 // Linux XP2 RVA 0x27cea40
 bool Diplomacy::HasMet(GameCore::PlayerTypes ePlayer) const {
-    if (GameCore::Cache::Player::Manager::GetInstance().IsValid(ePlayer)) return m_kValues.m_iMetTurn[static_cast<unsigned long>(ePlayer)] != -1;
+    if (GameCore::Cache::Player::Manager::GetInstance().IsValid(ePlayer)) return m_kValues.m_iMetTurn[static_cast<size_t>(ePlayer)] != -1;
     return false;
 }
 
 // Linux XP2 RVA 0x27ce6e0
 bool Diplomacy::IsAtWarWith(GameCore::PlayerTypes ePlayer) const {
-    if (GameCore::Cache::Player::Manager::GetInstance().IsValid(ePlayer)) return m_kValues.m_bAtWarWith[static_cast<unsigned long>(ePlayer)];
+    if (GameCore::Cache::Player::Manager::GetInstance().IsValid(ePlayer)) return m_kValues.m_bAtWarWith[static_cast<size_t>(ePlayer)];
     return false;
 }
 
 // Linux XP2 RVA 0x27ce7e0
 bool Diplomacy::IsEnforcingBorders(GameCore::PlayerTypes ePlayer) const {
-    if (GameCore::Cache::Player::Manager::GetInstance().IsValid(ePlayer)) return m_kValues.m_bIsEnforcingBorders[static_cast<unsigned long>(ePlayer)];
+    if (GameCore::Cache::Player::Manager::GetInstance().IsValid(ePlayer)) return m_kValues.m_bIsEnforcingBorders[static_cast<size_t>(ePlayer)];
     return false;
 }
 

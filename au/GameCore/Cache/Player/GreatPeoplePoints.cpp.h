@@ -53,3 +53,6 @@
 #include "auto/GameCore/Player/YieldChangePerEarnedGreatPersonClassOnResourceType.inl"
 #include "auto/fastdelegate/DelegateMemento.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Cache/Player/GreatPeoplePoints.inl"
+#endif

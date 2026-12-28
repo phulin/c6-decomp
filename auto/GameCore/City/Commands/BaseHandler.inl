@@ -10,3 +10,8 @@ inline GameCore::CityCommandTypes BaseHandler::GetType() const {
 }
 namespace GameCore::City::Commands {
 }
+namespace GameCore::City::Commands {
+inline uint BaseHandler::GetHash() const {
+    return m_uiCommandTypeHash;
+}
+}

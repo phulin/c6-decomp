@@ -31,3 +31,7 @@ inline bool DealItemEval::operator>(const GameCore::AI::DealItemEval & rhs) cons
     return DealItemValue > rhs.DealItemValue;
 }
 }
+namespace GameCore::AI {
+inline DealItemEval::DealItemEval(int itemIndex, GameCore::FixedPoint val)
+    : DealItemIndex(itemIndex), DealItemValue(val), NumItems(1) {}
+}

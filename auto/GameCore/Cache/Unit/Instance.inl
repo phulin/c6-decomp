@@ -295,3 +295,33 @@ inline GameCore::Player::ComponentID::IDType Instance::GetArchaeologyHomeCity() 
     return m_kVariants.m_idArchaeologyHomeCity;
 }
 }
+namespace GameCore::Cache::Unit {
+inline int Instance::GetActivityType() const {
+    return static_cast<int>(m_kVariants.m_eActivity);
+}
+}
+namespace GameCore::Cache::Unit {
+inline const GameCore::Cache::Unit::RockBand & Instance::GetRockBand() const {
+    return m_kRockBand;
+}
+}
+namespace GameCore::Cache::Unit {
+inline GameCore::ResourceTypes Instance::GetUpgradeResource() const {
+    return m_kVariants.m_eUpgradeResourceType;
+}
+}
+namespace GameCore::Cache::Unit {
+inline int Instance::GetUpgradeResourceCost() const {
+    return m_kVariants.m_iUpgradeResourceCost;
+}
+}
+namespace GameCore::Cache::Unit {
+inline GameCore::UnitTypes Instance::GetType() const {
+    return m_kConstants.m_eTypeIndex;
+}
+}
+namespace GameCore::Cache::Unit {
+inline bool Instance::IsCombat() const {
+    return m_kVariants.m_iCombat > 0 || m_kVariants.m_iRangedCombat > 0 || m_kVariants.m_iBombardCombat > 0;
+}
+}

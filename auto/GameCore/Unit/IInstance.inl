@@ -55,3 +55,8 @@ inline void IInstance::InitializeDefinition(UnitTypes eUnitType) {
     m_eTypeIndex.edit() = static_cast<UnitTypes>(collectionIndex);
 }
 }
+namespace GameCore::Unit {
+inline bool IInstance::IsAI() const {
+    return !Player::Manager::GetInstance().GetPlayer(m_eOwner.get()).IsHuman();
+}
+}

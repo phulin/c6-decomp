@@ -291,3 +291,6 @@
 #include "auto/GameCore/Unit/Trade.inl"
 #include "auto/fastdelegate/DelegateMemento.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Unit/Operations/SpyGainSources.inl"
+#endif

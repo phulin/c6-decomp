@@ -139,3 +139,69 @@ inline void Governors::ChangeNeutralizedIndefinitely(int delta) {
     }
 }
 }
+inline void GameCore::Player::Governors::Uninitialize() {
+}
+namespace GameCore::Player {
+inline bool Governors::IsGovernorEstablished(GameCore::Governor::Instance * governor) {
+    return governor && governor->IsEstablished();
+}
+}
+namespace GameCore::Player {
+inline GameCore::GovernorTypes Governors::GetTargetGovernor() {
+    return m_eFavoredGovernor.get();
+}
+}
+namespace GameCore::Player {
+inline int Governors::GetDiplomaticFavor() {
+    return m_iDiplomaticFavor.get();
+}
+}
+namespace GameCore::Player {
+inline bool Governors::HaveIdleGovernors() const {
+    const int cities = static_cast<int>(m_pPlayer->GetCities().GetCount());
+    int assigned = 0;
+    bool idle = false;
+    auto envoy = GovernorTypes::NO_GOVERNOR;
+    for (auto it = m_aPlayerGovernors.Begin(); it != m_aPlayerGovernors.End(); ++it) {
+        if (const auto* city = it->GetAssignedCity()) {
+            const auto owner = city->GetOwner();
+            if (owner == m_pPlayer->GetID()) ++assigned;
+        } else if (it->GetNeutralizedTurns() <= 0) {
+            idle = true;
+            if (it->IsGovernCityState()) envoy = it->GetType();
+        }
+    }
+    if (idle && cities > assigned) return true;
+    if (envoy == GovernorTypes::NO_GOVERNOR) return false;
+    for (auto* const& minor : Manager::GetInstance().GetAliveMinors()) {
+        if (!minor->GetInfluence().CanReceiveInfluence() ||
+            !m_pPlayer->GetDiplomacy().HasMet(minor->GetID())) continue;
+        for (const auto& city : minor->GetCities())
+            if (CanAssignGovernor(envoy, city.GetComponentID(), nullptr)) return true;
+    }
+    return false;
+}
+}
+namespace GameCore::Player {
+inline bool Governors::IsAwareOfSecretSociety(GameCore::SecretSocietyTypes eSecretSociety) const {
+    return GameCore::Game::SecretSocietyManager::Get().IsAware(m_pPlayer->GetID(), eSecretSociety);
+}
+}
+namespace GameCore::Player {
+inline GameCore::SecretSocietyTypes Governors::GetSecretSociety() const {
+    return GameCore::Game::SecretSocietyManager::Get().GetSocietyMembership(m_pPlayer->GetID());
+}
+}
+namespace GameCore::Player {
+inline const bool Governors::CanPromoteGovernor(GameCore::GovernorTypes eGovernor) const {
+    if (!CanPromote()) return false;
+    const GameCore::Definition::Governor * const pkGovernorInfo =
+        Definitions::GetGovernorDefinitions().Find(static_cast<uint>(eGovernor));
+    if (!pkGovernorInfo) return false;
+    for (const auto & promotion : pkGovernorInfo->GetPromotionCollection()) {
+        if (promotion && CanEarnPromotion(eGovernor,
+            static_cast<GameCore::GovernorPromotionTypes>(promotion->GetCollectionIndex()))) return true;
+    }
+    return false;
+}
+}

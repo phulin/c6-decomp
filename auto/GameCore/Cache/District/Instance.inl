@@ -66,3 +66,13 @@ inline GameCore::Player::DistrictID Instance::GetComponentID() const {
     return GameCore::Player::DistrictID(m_kVariants.m_eOwner, m_kConstants.m_id);
 }
 }
+namespace GameCore::Cache::District {
+inline void Instance::Uninitialize() {
+    m_kVariants.m_aChildUnits.clear();
+}
+}
+namespace GameCore::Cache::District {
+inline bool Instance::IsCityCenter() const {
+    return m_kConstants.m_bIsCityCenter;
+}
+}

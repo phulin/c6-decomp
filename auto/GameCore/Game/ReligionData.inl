@@ -71,3 +71,10 @@ inline void ReligionData::SetAwardsEnvoyReligiousPressure(int iNewValue) {
     m_iAwardsEnvoyReligiousPressure = static_cast<int>(static_cast<uint>(m_iAwardsEnvoyReligiousPressure) + iNewValue);
 }
 }
+namespace GameCore::Game {
+inline ReligionData::ReligionData(GameCore::ReligionTypes eReligion, GameCore::PlayerTypes eFounder, bool bPantheon) : m_eReligion(eReligion), m_eFounder(eFounder),
+      m_iAnyoneCondemnsFavor(0), m_bCondemnProhibited(false), m_bAutoSpreadsToNewCities(false),
+      m_bAwardsEnvoy(false), m_iAwardsEnvoyReligiousPressure(0) {
+    m_iTurnFounded = Context::Globals::GetGame()->GetCurrentGameTurn();
+}
+}

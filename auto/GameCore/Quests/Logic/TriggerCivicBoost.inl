@@ -7,3 +7,7 @@ inline TriggerCivicBoost::~TriggerCivicBoost() {
     m_OnCivicBoosted.Unsubscribe();
 }
 }
+#include "GameCore/Quests/QuestData.hpp"
+namespace GameCore::Quests::Logic {
+inline void TriggerCivicBoost::CancelQuest_Impl(GameCore::Quests::QuestData &) {}
+}

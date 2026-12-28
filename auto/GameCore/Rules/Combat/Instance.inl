@@ -145,3 +145,39 @@ inline FixedPoint Instance::GetGovernorAgainstDistrictCombatBonus(
     return FixedPoint(iCombat);
 }
 }
+namespace GameCore::Rules::Combat {
+inline void Instance::Write(::Serialization::OStream &) {}
+}
+inline void GameCore::Rules::Combat::Instance::InitializePostLoad() {}
+namespace GameCore::Rules::Combat {
+inline Instance::Instance() : m_uiLastReadVersion(0) {}
+}
+namespace GameCore::Rules::Combat {
+inline uint Instance::GetID() const { return 0x8256dbe1; }
+}
+namespace GameCore::Rules::Combat {
+inline FixedPoint Instance::GetDistrictStrengthReductionForDamage(
+    int iPercentDamaged, int iStrengthReductionModifier, ::GameCore::Combat::Results* pkResults) {
+    return GetStrengthReductionForDamage(
+        iPercentDamaged, iStrengthReductionModifier,
+        Context::Globals::GetParameters()->COMBAT_WOUNDED_DISTRICT_DAMAGE_MULTIPLIER(), pkResults);
+}
+}
+namespace GameCore::Rules::Combat {
+inline FixedPoint Instance::GetPopulationDefenseBoost(int iPopulation) {
+    FixedPoint xReturnValue(0);
+    int iPopulationPerStrengthBoost =
+        Context::Globals::GetParameters()->COMBAT_POPULATION_PER_STRENGTH();
+    if (iPopulationPerStrengthBoost != 0) {
+        xReturnValue = iPopulation;
+        xReturnValue = ::ceilf(
+            (xReturnValue / FixedPoint(iPopulationPerStrengthBoost)).AsFloat());
+    }
+    return xReturnValue;
+}
+}
+namespace GameCore::Rules::Combat {
+inline bool Instance::CanWMDStrikePlayer(PlayerTypes eAttackingPlayer, PlayerTypes eDefendingPlayer) {
+    return CanAttackPlayer(eAttackingPlayer, eDefendingPlayer, CombatTypes::NO_COMBAT);
+}
+}

@@ -19,3 +19,29 @@ inline bool Experience::GetPromoteNoFinishMoves() const {
 }
 }
 inline void GameCore::Unit::Experience::ChangeStoredPromotions(int value) { this->m_iStoredPromotions += value; }
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Barbarian/Manager.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Reporting/Notification/Instance.hpp"
+#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Reporting/Notification/Manager.hpp"
+#include "GameCore/Rules/Combat/Instance.hpp"
+#include "GameCore/Unit/Instance.inl"
+#include "GameCore/Player/Instance.inl"
+namespace GameCore::Unit {
+inline const GameCore::Player::Instance& Experience::GetPlayer() const {
+    return GameCore::Player::Manager::Get().GetPlayer(m_pUnit->GetOwner());
+}
+}
+namespace GameCore::Unit {
+inline GameCore::Player::Instance& Experience::EditPlayer() {
+    return GameCore::Player::Manager::Edit().EditPlayer(m_pUnit->GetOwner());
+}
+}
+namespace GameCore::Unit {
+inline int Experience::GetExperiencePoints() const {
+    return m_iExperience;
+}
+}

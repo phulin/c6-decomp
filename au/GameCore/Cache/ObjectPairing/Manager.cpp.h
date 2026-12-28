@@ -36,3 +36,6 @@
 #include "auto/GameCore/Player/ComponentID.inl"
 #include "auto/fastdelegate/DelegateMemento.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Cache/ObjectPairing/Manager.inl"
+#endif

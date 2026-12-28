@@ -6,3 +6,6 @@
 #if AU < 3
 #include "auto/GameCore/Game/Capabilities/Manager.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Game/Capabilities/Functions.inl"
+#endif

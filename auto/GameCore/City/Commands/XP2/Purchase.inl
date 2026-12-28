@@ -1,0 +1,60 @@
+#pragma once
+#include "GameCore/City/Commands/XP2/Purchase.hpp"
+#include "GameCore/City/Commands/Manager.hpp"
+#include "GameCore/City/Commands/Command.hpp"
+#include "GameCore/City/BuildQueue.hpp"
+#include "GameCore/City/Buildings.hpp"
+#include "GameCore/City/Districts.hpp"
+#include "GameCore/City/Gold.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Context/Instance.hpp"
+#include "GameCore/Definition/Building_ResourceCost.inl"
+#include "GameCore/Definition/Building.hpp"
+#include "GameCore/Definition/DistrictReference.hpp"
+#include "GameCore/Definition/DefinitionCollection.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definition/Resource.hpp"
+#include "GameCore/Definition/ResourceReference.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definition/UnitReference.hpp"
+#include "GameCore/Definition/Unit_XP2.hpp"
+#include "GameCore/Definition/Utility.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/District/Instance.hpp"
+#include "GameCore/Game/Capabilities/Manager.hpp"
+#include "GameCore/Game/Climate/Manager.hpp"
+#include "GameCore/Governor/Instance.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Player/ComponentID.hpp"
+#include "GameCore/Player/ComponentID.inl"
+#include "GameCore/Player/Governors.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Religion.hpp"
+#include "GameCore/Player/Resources.hpp"
+#include "GameCore/Player/Treasury.hpp"
+#include "GameCore/Player/Units.hpp"
+#include "GameCore/ResourceOwnershipTypes.hpp"
+#include "GameCore/ResourceUsageType.hpp"
+#include "GameCore/Rules/Economic/Functions.hpp"
+#include "GameCore/Rules/Economic/Instance.hpp"
+#include "GameCore/YieldTypes.hpp"
+#include "Localization/Functions.hpp"
+#include "Platform/Memory.hpp"
+#include "GameCore/Reporting/Functions.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Reporting/Event/Type.inl"
+#include "String/Basic.hpp"
+#include "String/Functions.hpp"
+#include "FixedPointT.inl"
+namespace GameCore::City::Commands::XP2 {
+inline GameCore::City::Commands::XP2::Purchase * Purchase::Create() {
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/XP2/CItyCommands/XP2_City_Commands_Purchase.cpp",
+        47, 51, 0) Purchase();
+}
+}
+namespace GameCore::City::Commands::XP2 {
+inline Purchase::Purchase() = default;
+}

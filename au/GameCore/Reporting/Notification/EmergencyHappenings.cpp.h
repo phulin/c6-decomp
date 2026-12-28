@@ -36,3 +36,6 @@
 #include "auto/GameCore/Player/NotificationID.inl"
 #include "auto/GameCore/Reporting/Notification/Instance.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Reporting/Notification/EmergencyHappenings.inl"
+#endif

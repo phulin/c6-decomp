@@ -166,3 +166,6 @@
 #include "auto/Lua/Table.inl"
 #include "auto/fastdelegate/DelegateMemento.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Lua/IMapTerrainBuilder.inl"
+#endif

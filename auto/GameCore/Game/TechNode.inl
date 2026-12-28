@@ -64,3 +64,6 @@ inline AutoVariableString TechNode::toString() const {
     return text;
 }
 }
+namespace GameCore::Game {
+inline TechNode::TechNode() : m_eType(TechTypes::NO_TECH), m_bActive(true), m_xCost(-1) {}
+}

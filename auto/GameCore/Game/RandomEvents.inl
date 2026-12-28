@@ -30,3 +30,5 @@ inline GameCore::FixedPoint RandomEvents::GetEruptionClimateIncreasedChance() co
 namespace GameCore::Game {
 inline GameCore::FixedPoint RandomEvents::GetFireClimateIncreasedChance() const { return m_xFireClimateIncreasedChance; }
 }
+inline void GameCore::Game::RandomEvents::Uninitialize() {
+}

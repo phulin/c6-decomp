@@ -26,3 +26,6 @@
 #include "auto/GameCore/Interfaces/ICvUnknown.inl"
 #include "auto/GameCore/Interfaces/IEngineUtility1.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/LocalOptions/Functions.inl"
+#endif

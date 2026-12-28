@@ -32,3 +32,6 @@
 #include "auto/GameCore/Player/WMDs.inl"
 #include "auto/fastdelegate/DelegateMemento.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Cache/Player/WMDs.inl"
+#endif

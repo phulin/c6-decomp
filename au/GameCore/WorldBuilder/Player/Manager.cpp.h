@@ -35,3 +35,6 @@
 #include "auto/Data/TypedVariant.inl"
 #include "auto/GameCore/Player/ComponentID.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/WorldBuilder/Player/Manager.inl"
+#endif

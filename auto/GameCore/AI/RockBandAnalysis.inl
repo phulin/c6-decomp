@@ -51,3 +51,13 @@ inline const GameCore::IDType & RockBandAnalysis::BestUnit() const {
     return m_bestUnit;
 }
 }
+#include "AutoVariableString.hpp"
+namespace GameCore::AI {
+inline AutoVariableString RockBandAnalysis::toString() const {
+    AutoVariableString text;
+    text.reserve(0x80);
+    text.sprintf("Rockband %d, %d:%d, %3.1f value, district %d, improve %d",
+        m_player, m_location.x, m_location.y, m_baseValue.AsFloat(), m_district, m_improvement);
+    return text;
+}
+}

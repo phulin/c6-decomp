@@ -119,3 +119,18 @@ inline void Initializer::PlaceOnSameTeam(GameCore::PlayerTypes ePlayer1, GameCor
     kPlayer2.EditDiplomacy().RecheckVisibilityOn(kPlayer1.GetID());
 }
 }
+namespace GameCore::Game {
+inline void Initializer::CloseWorldBuilderMap() {
+    GameCore::WorldBuilder::Manager::GetInstance().CloseSerializationDatabase();
+}
+}
+namespace GameCore::Game {
+inline void Initializer::InitializePlayerHistoricalAgendas() {
+    for (GameCore::Player::Instance* const& pkPlayer :
+         GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
+        const GameCore::AgendaTypes eAgenda = GameCore::AI::GlobalAi::GetHistoricalAgenda(pkPlayer);
+        if (eAgenda != static_cast<GameCore::AgendaTypes>(-1))
+            pkPlayer->AddAgenda(eAgenda, static_cast<GameCore::DiplomaticVisibilityTypes>(0));
+    }
+}
+}

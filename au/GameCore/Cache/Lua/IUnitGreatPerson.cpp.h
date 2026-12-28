@@ -51,3 +51,6 @@
 #include "auto/GameCore/Player/ComponentID.inl"
 #include "auto/GameCore/Unit/Archaeology.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Cache/Unit/GreatPerson.inl"
+#endif

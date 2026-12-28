@@ -31,3 +31,6 @@
 #include "auto/GameCore/Interfaces/IEngineUtility1.inl"
 #include "auto/GameCore/Reporting/ConfigurationEvent/Type.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Reporting/ConfigurationEvent/Functions.inl"
+#endif

@@ -201,3 +201,6 @@
 #include "auto/Platform/Functions.inl"
 #include "auto/fastdelegate/DelegateMemento.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/FreeCities/Manager.inl"
+#endif

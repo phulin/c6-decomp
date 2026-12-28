@@ -15,3 +15,8 @@ inline uint GameCore::Map::SparseComponentIDGrid::GetHeight() const {
 namespace GameCore::Map {
 inline SparseComponentIDGrid::~SparseComponentIDGrid() { Destroy(); }
 }
+namespace GameCore::Map {
+inline SparseComponentIDGrid::SparseComponentIDGrid()
+    : m_uiWidth(0), m_uiHeight(0), m_uiMaxIndex(0), m_uiNumAllocated(0),
+      m_paEntries(nullptr), m_pkAllocator(nullptr) {}
+}

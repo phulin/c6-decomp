@@ -53,3 +53,8 @@
 #include "auto/Types/Functions.inl"
 #include "auto/fastdelegate/DelegateMemento.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Cache/Map/Player/Visibility/Instance.inl"
+#include "auto/GameCore/Cache/Map/Player/Visibility/Manager.inl"
+#include "auto/GameCore/Exports/PlayerVisibilityManager.inl"
+#endif

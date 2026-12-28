@@ -284,3 +284,6 @@
 #include "auto/GameCore/Utilities/Functions.inl"
 #include "auto/fastdelegate/DelegateMemento.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/City/Commands/XP2/Purchase.inl"
+#endif

@@ -16,3 +16,10 @@ inline void SurpriseWarEvaluator::TakeAction(
             GameCore::WarTypes::SURPRISE_WAR, false));
 }
 }
+namespace GameCore::AI {
+inline GameCore::FixedPoint SurpriseWarEvaluator::EvaluateDeal(
+    const GameCore::Player::Instance &, const GameCore::Player::Instance &, int &, uint &,
+    GameCore::AI::DealDirection) {
+    return 0;
+}
+}

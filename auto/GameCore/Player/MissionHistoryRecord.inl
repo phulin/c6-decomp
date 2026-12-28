@@ -8,3 +8,14 @@ inline MissionHistoryRecord::MissionHistoryRecord()
       m_eEscapeResult(Rules::EspionageResultTypes::NO_ESPIONAGE_RESULT),
       m_iLevelAfterMission(1), m_iLootInfo(-1) {}
 }
+#include "AutoVariableString.hpp"
+namespace GameCore::Player {
+inline AutoVariableString MissionHistoryRecord::toString() const {
+    AutoVariableString text;
+    text.reserve(0x100);
+    text.sprintf("m_iNameIndex=%i, m_eOperation=%i, m_uiTargetCityID=%i, m_eTargetPlayer=%i, m_iTargetPlotIndex=%i, m_iCompletionTurn=%i, m_eInitialResult=%i, m_eEscapeResult=%i, m_iLevelAfterMission=%i, m_iLootInfo=%i",
+        m_iNameIndex, m_eOperation, m_uiTargetCityID, m_eTargetPlayer, m_iTargetPlotIndex,
+        m_iCompletionTurn, m_eInitialResult, m_eEscapeResult, m_iLevelAfterMission, m_iLootInfo);
+    return text;
+}
+}

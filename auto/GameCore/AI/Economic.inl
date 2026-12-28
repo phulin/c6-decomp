@@ -121,3 +121,55 @@ inline GameCore::FixedPoint Economic::YieldBonus(GameCore::YieldTypes yield) con
     return m_yieldPriorityBoost.get()[static_cast<int>(yield)];
 }
 }
+inline bool GameCore::AI::Economic::IsInitialized() const {
+    return m_Initialized;
+}
+namespace GameCore::AI {
+inline void Economic::PayOffTribes() {
+    bool hasCityUnderThreat = false;
+    for (const GameCore::City::Instance & city : m_player->GetCities()) {
+        if (city.GetCityBuildAI().IsUnderThreat()) {
+            hasCityUnderThreat = true;
+            break;
+        }
+    }
+    if (!hasCityUnderThreat) return;
+
+    const GameCore::Map::Instance * const map = Context::Globals::GetMap();
+    const GameCore::Barbarian::Manager & barbManager = GameCore::Barbarian::Manager::Get();
+    const GameCore::Barbarian::Instance * const attackingTribe =
+        barbManager.GetAttackingTribe(m_player->GetID());
+    if (attackingTribe) {
+        const int tribePlotIndex = map->GetPlotIndex(attackingTribe->GetCampLocation());
+        GameCore::Player::Operations::Request bribeRequest;
+        GameCore::Player::Operations::ParameterMap tribeData;
+        tribeData.SetVariant(0xd893a64u, tribePlotIndex);
+        GameCore::Player::Operations::Manager::MakeRequest(
+            m_player->GetID(), GameCore::Player::Operations::Types::BRIBE_CLAN,
+            tribeData, &bribeRequest);
+        if (GameCore::Player::Operations::Manager::CanStart(
+                m_player->GetID(), bribeRequest, false, nullptr)) {
+            GameCore::Messages::PlayerOperation bribeOp(m_player->GetID(), bribeRequest);
+            bribeOp.Execute();
+            return;
+        }
+    }
+
+    const GameCore::Barbarian::Instance * const raidingTribe =
+        barbManager.GetRaidingTribe(m_player->GetID());
+    if (raidingTribe) {
+        const int tribePlotIndex = map->GetPlotIndex(raidingTribe->GetCampLocation());
+        GameCore::Player::Operations::Request bribeRequest;
+        GameCore::Player::Operations::ParameterMap tribeData;
+        tribeData.SetVariant(0xd893a64u, tribePlotIndex);
+        GameCore::Player::Operations::Manager::MakeRequest(
+            m_player->GetID(), GameCore::Player::Operations::Types::BRIBE_CLAN,
+            tribeData, &bribeRequest);
+        if (GameCore::Player::Operations::Manager::CanStart(
+                m_player->GetID(), bribeRequest, false, nullptr)) {
+            GameCore::Messages::PlayerOperation bribeOp(m_player->GetID(), bribeRequest);
+            bribeOp.Execute();
+        }
+    }
+}
+}

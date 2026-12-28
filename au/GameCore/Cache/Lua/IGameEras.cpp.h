@@ -63,3 +63,7 @@
 #include "auto/GameCore/Message/Handle.inl"
 #include "auto/fastdelegate/DelegateMemento.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Cache/Game/Eras.inl"
+#include "auto/GameCore/Cache/Lua/IGameEras.inl"
+#endif

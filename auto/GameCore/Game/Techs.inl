@@ -82,3 +82,13 @@ inline TechList::const_iterator Techs::end() const {
     return m_vActiveTechs.get().end();
 }
 }
+namespace GameCore::Game {
+inline void Techs::InitializeNewGame() {
+    BuildTechs();
+}
+}
+namespace GameCore::Game {
+inline const TechList& Techs::GetActiveTechs() const {
+    return m_vActiveTechs.get();
+}
+}
