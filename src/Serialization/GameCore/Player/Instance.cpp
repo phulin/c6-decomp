@@ -41,11 +41,11 @@
 
 namespace Serialization {
 
-static const int CurrentVersion = 47;
+static const int CurrentVersion_Player_Instance = 47;
 
 // Linux XP2 RVA 0x2b4ee00
 OStream& operator<<(OStream& stream, const GameCore::Player::Instance& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Player_Instance;
     stream << value.m_id;
     stream << value.m_kStartingValues.GetLocation();
     stream << value.m_iScore;

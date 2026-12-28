@@ -8,11 +8,11 @@
 
 namespace Serialization {
 
-static const int CurrentVersion = 6;
+static const int CurrentVersion_Game_Culture = 6;
 
 // Linux XP2 RVA 0x2977030
 OStream& operator<<(OStream& stream, const GameCore::Game::Culture& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Game_Culture;
     stream << value.m_vCivicNodes;
     stream << value.m_vActiveCivics;
     stream << value.m_kGreatWorks;

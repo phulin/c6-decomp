@@ -28,11 +28,11 @@
 
 namespace Serialization {
 
-static const int CurrentVersion = 6;
+static const int CurrentVersion_Game_Gossip_OccurrenceHandlers = 6;
 
 // Linux XP2 RVA 0x29b5e30
 OStream& operator<<(OStream& stream, const GameCore::Game::Gossip::AnarchyData& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Game_Gossip_OccurrenceHandlers;
     stream << value.eOldGov;
     stream << value.eNewGov;
     stream << value.iTurns;
@@ -51,7 +51,7 @@ IStream& operator>>(IStream& stream, GameCore::Game::Gossip::AnarchyData& value)
 
 // Linux XP2 RVA 0x29b5ed0
 OStream& operator<<(OStream& stream, const GameCore::Game::Gossip::ArtifactData& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Game_Gossip_OccurrenceHandlers;
     stream << value.eGreatWork;
     return stream;
 }
@@ -66,7 +66,7 @@ IStream& operator>>(IStream& stream, GameCore::Game::Gossip::ArtifactData& value
 
 // Linux XP2 RVA 0x29b5f30
 OStream& operator<<(OStream& stream, const GameCore::Game::Gossip::CityData& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Game_Gossip_OccurrenceHandlers;
     stream << value.cityID;
     return stream;
 }
@@ -81,7 +81,7 @@ IStream& operator>>(IStream& stream, GameCore::Game::Gossip::CityData& value) {
 
 // Linux XP2 RVA 0x29b5f90
 OStream& operator<<(OStream& stream, const GameCore::Game::Gossip::CityBuildingData& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Game_Gossip_OccurrenceHandlers;
     stream << value.cityID;
     stream << value.eBuilding;
     return stream;
@@ -98,7 +98,7 @@ IStream& operator>>(IStream& stream, GameCore::Game::Gossip::CityBuildingData& v
 
 // Linux XP2 RVA 0x29b6010
 OStream& operator<<(OStream& stream, const GameCore::Game::Gossip::CityDistrictData& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Game_Gossip_OccurrenceHandlers;
     stream << value.cityID;
     stream << value.eDistrict;
     return stream;
@@ -115,7 +115,7 @@ IStream& operator>>(IStream& stream, GameCore::Game::Gossip::CityDistrictData& v
 
 // Linux XP2 RVA 0x29b6090
 OStream& operator<<(OStream& stream, const GameCore::Game::Gossip::CityStateData& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Game_Gossip_OccurrenceHandlers;
     stream << value.eCityState;
     stream << value.iInfluenceAdded;
     return stream;
@@ -132,7 +132,7 @@ IStream& operator>>(IStream& stream, GameCore::Game::Gossip::CityStateData& valu
 
 // Linux XP2 RVA 0x29b6110
 OStream& operator<<(OStream& stream, const GameCore::Game::Gossip::ConquerCityData& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Game_Gossip_OccurrenceHandlers;
     stream << value.eOldOwner;
     stream << value.newCityID;
     return stream;
@@ -149,7 +149,7 @@ IStream& operator>>(IStream& stream, GameCore::Game::Gossip::ConquerCityData& va
 
 // Linux XP2 RVA 0x29b6190
 OStream& operator<<(OStream& stream, const GameCore::Game::Gossip::GovernmentData& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Game_Gossip_OccurrenceHandlers;
     stream << value.eGovernment;
     return stream;
 }
@@ -164,7 +164,7 @@ IStream& operator>>(IStream& stream, GameCore::Game::Gossip::GovernmentData& val
 
 // Linux XP2 RVA 0x29b61f0
 OStream& operator<<(OStream& stream, const GameCore::Game::Gossip::GreatPersonData& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Game_Gossip_OccurrenceHandlers;
     stream << value.eUnitType;
     stream << value.eGreatPersonClassType;
     stream << value.eGreatPersonIndividualType;
@@ -183,7 +183,7 @@ IStream& operator>>(IStream& stream, GameCore::Game::Gossip::GreatPersonData& va
 
 // Linux XP2 RVA 0x29b6290
 OStream& operator<<(OStream& stream, const GameCore::Game::Gossip::OtherPlayerData& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Game_Gossip_OccurrenceHandlers;
     stream << value.eOtherPlayer;
     return stream;
 }
@@ -198,7 +198,7 @@ IStream& operator>>(IStream& stream, GameCore::Game::Gossip::OtherPlayerData& va
 
 // Linux XP2 RVA 0x29b62f0
 OStream& operator<<(OStream& stream, const GameCore::Game::Gossip::PlayerBeliefData& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Game_Gossip_OccurrenceHandlers;
     stream << value.eBelief;
     return stream;
 }
@@ -213,7 +213,7 @@ IStream& operator>>(IStream& stream, GameCore::Game::Gossip::PlayerBeliefData& v
 
 // Linux XP2 RVA 0x29b6350
 OStream& operator<<(OStream& stream, const GameCore::Game::Gossip::PlayerCivicData& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Game_Gossip_OccurrenceHandlers;
     stream << value.eCivic;
     return stream;
 }
@@ -228,7 +228,7 @@ IStream& operator>>(IStream& stream, GameCore::Game::Gossip::PlayerCivicData& va
 
 // Linux XP2 RVA 0x29b63b0
 OStream& operator<<(OStream& stream, const GameCore::Game::Gossip::PlayerEraData& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Game_Gossip_OccurrenceHandlers;
     stream << value.eOldEra;
     stream << value.eNewEra;
     return stream;
@@ -245,7 +245,7 @@ IStream& operator>>(IStream& stream, GameCore::Game::Gossip::PlayerEraData& valu
 
 // Linux XP2 RVA 0x29b6430
 OStream& operator<<(OStream& stream, const GameCore::Game::Gossip::PlayerFeatureData& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Game_Gossip_OccurrenceHandlers;
     stream << value.eFeature;
     return stream;
 }
@@ -260,7 +260,7 @@ IStream& operator>>(IStream& stream, GameCore::Game::Gossip::PlayerFeatureData& 
 
 // Linux XP2 RVA 0x29b6490
 OStream& operator<<(OStream& stream, const GameCore::Game::Gossip::PlayerReligionData& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Game_Gossip_OccurrenceHandlers;
     stream << value.eReligion;
     return stream;
 }
@@ -275,7 +275,7 @@ IStream& operator>>(IStream& stream, GameCore::Game::Gossip::PlayerReligionData&
 
 // Linux XP2 RVA 0x29b64f0
 OStream& operator<<(OStream& stream, const GameCore::Game::Gossip::PlayerTechData& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Game_Gossip_OccurrenceHandlers;
     stream << value.eTech;
     return stream;
 }
@@ -290,7 +290,7 @@ IStream& operator>>(IStream& stream, GameCore::Game::Gossip::PlayerTechData& val
 
 // Linux XP2 RVA 0x29b6550
 OStream& operator<<(OStream& stream, const GameCore::Game::Gossip::PlotData& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Game_Gossip_OccurrenceHandlers;
     stream << value.kCoord;
     return stream;
 }
@@ -305,7 +305,7 @@ IStream& operator>>(IStream& stream, GameCore::Game::Gossip::PlotData& value) {
 
 // Linux XP2 RVA 0x29b65b0
 OStream& operator<<(OStream& stream, const GameCore::Game::Gossip::PolicyData& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Game_Gossip_OccurrenceHandlers;
     stream << value.ePolicy;
     return stream;
 }
@@ -320,7 +320,7 @@ IStream& operator>>(IStream& stream, GameCore::Game::Gossip::PolicyData& value) 
 
 // Linux XP2 RVA 0x29b6690
 OStream& operator<<(OStream& stream, const GameCore::Game::Gossip::RandomEventData& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Game_Gossip_OccurrenceHandlers;
     stream << value.eEvent;
     return stream;
 }
@@ -335,7 +335,7 @@ IStream& operator>>(IStream& stream, GameCore::Game::Gossip::RandomEventData& va
 
 // Linux XP2 RVA 0x29b67b0
 OStream& operator<<(OStream& stream, const GameCore::Game::Gossip::SpyData& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Game_Gossip_OccurrenceHandlers;
     stream << value.eSpyPlayer;
     stream << value.cityID;
     stream << value.bDetected;
@@ -354,7 +354,7 @@ IStream& operator>>(IStream& stream, GameCore::Game::Gossip::SpyData& value) {
 
 // Linux XP2 RVA 0x29b68e0
 OStream& operator<<(OStream& stream, const GameCore::Game::Gossip::WMDData& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Game_Gossip_OccurrenceHandlers;
     stream << value.count;
     return stream;
 }
@@ -369,7 +369,7 @@ IStream& operator>>(IStream& stream, GameCore::Game::Gossip::WMDData& value) {
 
 // Linux XP2 RVA 0x29b6940
 OStream& operator<<(OStream& stream, const GameCore::Game::Gossip::WMDStrikeData& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Game_Gossip_OccurrenceHandlers;
     stream << value.eWMD;
     return stream;
 }
@@ -384,7 +384,7 @@ IStream& operator>>(IStream& stream, GameCore::Game::Gossip::WMDStrikeData& valu
 
 // Linux XP2 RVA 0x29b69a0
 OStream& operator<<(OStream& stream, const GameCore::Game::Gossip::UnitData& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Game_Gossip_OccurrenceHandlers;
     stream << value.eUnit;
     return stream;
 }
@@ -399,7 +399,7 @@ IStream& operator>>(IStream& stream, GameCore::Game::Gossip::UnitData& value) {
 
 // Linux XP2 RVA 0x29b6a00
 OStream& operator<<(OStream& stream, const GameCore::Game::Gossip::UnitImprovementData& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Game_Gossip_OccurrenceHandlers;
     stream << value.eUnit;
     stream << value.eImprovement;
     return stream;
@@ -416,7 +416,7 @@ IStream& operator>>(IStream& stream, GameCore::Game::Gossip::UnitImprovementData
 
 // Linux XP2 RVA 0x29b6be0
 OStream& operator<<(OStream& stream, const GameCore::Game::Gossip::UnitPromotionData& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Game_Gossip_OccurrenceHandlers;
     stream << value.eUnit;
     stream << value.ePromotion;
     return stream;

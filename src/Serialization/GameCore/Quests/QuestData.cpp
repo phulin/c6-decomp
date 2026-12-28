@@ -5,11 +5,11 @@
 
 namespace Serialization {
 
-static const int CurrentVersion = 2;
+static const int CurrentVersion_Quests_QuestData = 2;
 
 // Linux XP2 RVA 0x2c9a940
 OStream& operator<<(OStream& stream, const GameCore::Quests::QuestData& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Quests_QuestData;
     EnumToStream(stream, value.m_eState);
     stream << value.m_eClient;
     stream << value.m_eActor;

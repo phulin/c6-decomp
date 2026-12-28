@@ -56,11 +56,11 @@ namespace GameCore { extern YieldTypes YIELD_GOLD, YIELD_FAITH; }
 
 namespace GameCore::City::Commands {
 
-static const int CurrentVersion = 1;
+static const int CurrentVersion_GameCore_City_Commands_Purchase = 1;
 
 // Linux XP2 RVA 0x281c990
 bool Purchase::ClassParameters::Write(Serialization::OStream& saveTo) const {
-    saveTo << CurrentVersion;
+    saveTo << CurrentVersion_GameCore_City_Commands_Purchase;
     saveTo << uiModifiers;
     saveTo << eDirective;
     if (eDirective != 0) {

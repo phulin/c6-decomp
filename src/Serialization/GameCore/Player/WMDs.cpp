@@ -9,11 +9,11 @@
 
 namespace Serialization {
 
-static const int CurrentVersion = 1;
+static const int CurrentVersion_Player_WMDs = 1;
 
 // Linux XP2 RVA 0x2bc5fb0
 OStream& operator<<(OStream& stream, const GameCore::Player::WMDs& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Player_WMDs;
     WriteIndexHashArray(stream, &value.m_aiWMDs.get().front(),
                         GameCore::Definitions::GetWMDDefinitions());
     return stream;

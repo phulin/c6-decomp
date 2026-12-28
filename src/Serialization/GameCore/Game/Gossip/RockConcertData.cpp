@@ -4,11 +4,11 @@
 
 namespace Serialization {
 
-static const int CurrentVersion = 6;
+static const int CurrentVersion_Game_Gossip_RockConcertData = 6;
 
 // Linux XP2 RVA 0x29b66f0
 OStream& operator<<(OStream& stream, const GameCore::Game::Gossip::RockConcertData& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Game_Gossip_RockConcertData;
     stream << value.eBandPlayer;
     stream << value.cityID;
     stream << value.szBandName;

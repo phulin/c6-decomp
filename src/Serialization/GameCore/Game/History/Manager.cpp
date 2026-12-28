@@ -4,11 +4,11 @@
 
 namespace Serialization {
 
-static const int CurrentVersion = 2;
+static const int CurrentVersion_Game_History_Manager = 2;
 
 // Linux XP2 RVA 0x29d9e40
 OStream& operator<<(OStream& stream, const GameCore::Game::History::Manager& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Game_History_Manager;
     stream << value.m_vkMomentList;
     stream << value.m_iTotalMomentsRecorded;
     return stream;

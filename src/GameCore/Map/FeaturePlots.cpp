@@ -32,7 +32,7 @@ namespace GameCore::Map {
 namespace GameCore::Map {
 
 static FeatureLayoutCache ms_kFeatureLayoutCache;
-static const int CurrentVersion = 1;
+static const int CurrentVersion_GameCore_Map_FeaturePlots = 1;
 
 // Linux XP2 RVA 0x2a428c0
 FeaturePlots::FeaturePlots(Map::Instance* parent) : m_bInitialized(false), m_pkParent(parent) {
@@ -96,7 +96,7 @@ const GameCore::Map::FeatureLayout * FeaturePlots::GetLayoutIndex(uint uiIndex) 
 
 // Linux XP2 RVA 0x2a427c0
 void FeaturePlots::Write(Serialization::OStream& out) const {
-    out << CurrentVersion;
+    out << CurrentVersion_GameCore_Map_FeaturePlots;
     out << ms_kFeatureLayoutCache;
 }
 

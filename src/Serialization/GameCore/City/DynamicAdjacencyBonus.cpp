@@ -11,11 +11,11 @@
 
 namespace Serialization {
 
-static const int CurrentVersion = 51;
+static const int CurrentVersion_City_DynamicAdjacencyBonus = 51;
 
 // Linux XP2 RVA 0x2890910
 OStream& operator<<(OStream& stream, const GameCore::City::DynamicAdjacencyBonus& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_City_DynamicAdjacencyBonus;
     WriteIndexToHash(stream, static_cast<unsigned int>(value.m_eDistrict), GameCore::Definitions::GetDistrictDefinitions());
     WriteIndexToHash(stream, static_cast<unsigned int>(value.m_eFeatureType), GameCore::Definitions::GetFeatureDefinitions());
     WriteIndexToHash(stream, static_cast<unsigned int>(value.m_eTerrainType), GameCore::Definitions::GetTerrainDefinitions());

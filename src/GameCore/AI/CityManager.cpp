@@ -61,7 +61,7 @@
 
 namespace GameCore::AI {
 
-static const int CurrentVersion = 2;
+static const int CurrentVersion_GameCore_AI_CityManager = 2;
 
 // Linux XP2 RVA 0x1fcf640
 CityManager::CityManager(GameCore::Player::Instance * pkPlayer)
@@ -150,7 +150,7 @@ void CityManager::DoTurnDeactivate(GameCore::AI::Control::ControlPriority priori
 
 // Linux XP2 RVA 0x1fcf530
 void CityManager::Write(::Serialization::OStream & stream) const {
-    stream << CurrentVersion;
+    stream << CurrentVersion_GameCore_AI_CityManager;
     GameCore::PlayerTypes playerId = m_pkPlayer->GetID();
     stream << playerId;
     stream << m_cityAis;

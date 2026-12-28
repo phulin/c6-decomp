@@ -11,11 +11,11 @@
 
 namespace Serialization {
 
-static const int CurrentVersion = 2;
+static const int CurrentVersion_Map_Area_Instance = 2;
 
 // Linux XP2 RVA 0x2d00dc0
 OStream& operator<<(OStream& saveTo, const GameCore::Map::Area::Instance& readFrom) {
-    saveTo << CurrentVersion;
+    saveTo << CurrentVersion_Map_Area_Instance;
     saveTo << readFrom.m_iID;
     saveTo << readFrom.m_iPlotCount;
     saveTo << readFrom.m_iCoastalPlotCount;

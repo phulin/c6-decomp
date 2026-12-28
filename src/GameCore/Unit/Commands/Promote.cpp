@@ -42,7 +42,7 @@
 
 namespace GameCore::Unit::Commands {
 
-static const int CurrentVersion = 1;
+static const int CurrentVersion_GameCore_Unit_Commands_Promote = 1;
 
 
 
@@ -55,7 +55,7 @@ bool Promote::ClassParameters::Read(const ::Data::TypedVariantMap& kParameters) 
 
 // Linux XP2 RVA 0x2d8f9d0
 bool Promote::ClassParameters::Write(Serialization::OStream& saveTo) const {
-    saveTo << CurrentVersion;
+    saveTo << CurrentVersion_GameCore_Unit_Commands_Promote;
     saveTo << uiModifiers;
     Serialization::operator<<(saveTo, ePromotion);
     return true;

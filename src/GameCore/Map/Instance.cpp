@@ -76,7 +76,7 @@
 
 
 namespace GameCore::Map {
-const int CurrentVersion = 4;
+const int CurrentVersion_GameCore_Map_Instance = 4;
 }
 
 namespace GameCore::Map {
@@ -110,7 +110,7 @@ Instance::~Instance() {
 
 // Linux XP2 RVA 0x2a46df0
 bool Instance::Write(Serialization::OStream & saveTo) const {
-    saveTo << CurrentVersion;
+    saveTo << CurrentVersion_GameCore_Map_Instance;
     saveTo << GetGridWidth();
     saveTo << GetGridHeight();
     saveTo << GetTopLatitude();

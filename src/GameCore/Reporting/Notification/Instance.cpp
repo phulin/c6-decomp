@@ -79,7 +79,7 @@ bool GameCore::Reporting::Notification::Instance::CanUserDismiss() const { retur
 namespace GameCore::Reporting::Notification {
 
 static PoolType ms_InstancePool;
-static const int CurrentVersion = 5;
+static const int CurrentVersion_GameCore_Reporting_Notification_Instance = 5;
 
 // Linux XP2 RVA 0x2d2d6a0
 Instance::Instance(Notifications::Types eType) : m_eType(eType), m_eSeverity(Notifications::Severity::Types::LOW),
@@ -418,7 +418,7 @@ bool Instance::Read(Serialization::IStream& loadFrom) {
 
 // Linux XP2 RVA 0x2d2e0b0
 bool Instance::Write(Serialization::OStream& writeTo) const {
-    writeTo << CurrentVersion;
+    writeTo << CurrentVersion_GameCore_Reporting_Notification_Instance;
     writeTo << m_ID;
     writeTo << m_eType;
     writeTo << m_eSeverity;

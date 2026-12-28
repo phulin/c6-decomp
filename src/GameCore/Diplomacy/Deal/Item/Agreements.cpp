@@ -161,7 +161,7 @@ bool Agreements::ValidateAssociated(Instance& other) const {
 
 namespace GameCore::Diplomacy::Deal::Item {
 
-const int CurrentVersion = 2;
+const int CurrentVersion_GameCore_Diplomacy_Deal_Item_Agreements = 2;
 const int CurrentParameterVersion = 1;
 
 // Linux XP2 RVA 0x2c6b280
@@ -374,7 +374,7 @@ void Agreements::Read(Serialization::IStream& kLoadFrom) {
 // Linux XP2 RVA 0x2c6bdc0
 void Agreements::Write(Serialization::OStream& kSaveTo) {
     Instance::Write(kSaveTo);
-    kSaveTo << CurrentVersion;
+    kSaveTo << CurrentVersion_GameCore_Diplomacy_Deal_Item_Agreements;
 }
 
 // Linux XP2 RVA 0x2c6bde0

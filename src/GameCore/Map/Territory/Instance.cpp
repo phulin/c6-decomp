@@ -24,7 +24,7 @@
 
 namespace GameCore::Map::Territory {
 
-const int CurrentVersion = 2;
+const int CurrentVersion_GameCore_Map_Territory_Instance = 2;
 
 
 
@@ -84,7 +84,7 @@ namespace GameCore::Map::Territory {
 
 // Linux XP2 RVA 0x2d03e90
 bool Instance::Write(Serialization::OStream& out) const {
-    out << CurrentVersion;
+    out << CurrentVersion_GameCore_Map_Territory_Instance;
     out << m_iID;
     out << m_ePrimaryTerrainClass;
     out << m_iPlotCount;

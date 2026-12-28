@@ -33,11 +33,11 @@ void RemapSymmetricDeal(const T& from, uint fromSize, T& to, uint) {
 
 namespace Serialization {
 
-static const int CurrentVersion = 16;
+static const int CurrentVersion_Game_DiplomaticRelations = 16;
 
 // Linux XP2 RVA 0x29807b0
 OStream& operator<<(OStream& stream, const GameCore::Game::DiplomaticRelations& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Game_DiplomaticRelations;
     stream << value.m_maxNumPlayers;
     stream << value.m_hasMet;
     stream << value.m_hasDeclaredFriendship;

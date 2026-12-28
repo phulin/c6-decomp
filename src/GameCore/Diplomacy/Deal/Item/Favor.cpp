@@ -14,7 +14,7 @@
 #include <algorithm>
 
 namespace GameCore::Diplomacy::Deal::Item {
-const int CurrentVersion = 1;
+const int CurrentVersion_GameCore_Diplomacy_Deal_Item_Favor = 1;
 }
 
 // Linux XP2 RVA 0x2c70310
@@ -64,7 +64,7 @@ void Favor::Read(Serialization::IStream& stream) {
 // Linux XP2 RVA 0x2c70110
 void Favor::Write(Serialization::OStream& stream) {
     Instance::Write(stream);
-    stream << CurrentVersion;
+    stream << CurrentVersion_GameCore_Diplomacy_Deal_Item_Favor;
     stream << m_iAmount;
 }
 

@@ -35,11 +35,11 @@ IStream& operator>>(IStream& stream,
 
 namespace Serialization {
 
-static const int CurrentVersion = 50;
+static const int CurrentVersion_Player_Diplomacy = 50;
 
 // Linux XP2 RVA 0x2a9bca0
 OStream& operator<<(OStream& stream, const GameCore::Player::DiploVisibilityAddition& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Player_Diplomacy;
     stream << value.m_iAmount;
     stream << value.m_eSource;
     stream << value.m_eSourceType;
@@ -58,7 +58,7 @@ IStream& operator>>(IStream& stream, GameCore::Player::DiploVisibilityAddition& 
 
 // Linux XP2 RVA 0x2a9be20
 OStream& operator<<(OStream& stream, const GameCore::Player::PromiseData& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Player_Diplomacy;
     stream << value.m_TurnMade;
     stream << value.m_bPromiseSkipped;
     stream << value.m_bPromiseBroken;
@@ -70,7 +70,7 @@ OStream& operator<<(OStream& stream, const GameCore::Player::PromiseData& value)
 
 // Linux XP2 RVA 0x2a9bf60
 OStream& operator<<(OStream& stream, const GameCore::Player::CasusBelliData& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Player_Diplomacy;
     stream << value.m_bColonialWar;
     stream << value.m_bHolyWar;
     stream << value.m_bLiberationWar;
@@ -85,7 +85,7 @@ OStream& operator<<(OStream& stream, const GameCore::Player::CasusBelliData& val
 
 // Linux XP2 RVA 0x2a9c520
 OStream& operator<<(OStream& stream, const GameCore::Player::Diplomacy& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Player_Diplomacy;
     stream << value.m_bHadFriendlyMeeting;
     stream << value.m_bHasDelegation;
     stream << value.m_bHasEmbassy;

@@ -26,7 +26,7 @@
 
 namespace GameCore::City::Commands {
 
-static const int CurrentVersion = 1;
+static const int CurrentVersion_GameCore_City_Commands_SetFocus = 1;
 
 
 
@@ -35,7 +35,7 @@ SetFocus::ClassParameters::ClassParameters() : eDirective(0), eYield(YieldTypes:
 
 // Linux XP2 RVA 0x2819510
 bool SetFocus::ClassParameters::Write(Serialization::OStream& saveTo) const {
-    saveTo << CurrentVersion;
+    saveTo << CurrentVersion_GameCore_City_Commands_SetFocus;
     saveTo << uiModifiers;
     saveTo << eDirective;
     Serialization::EnumToStream(saveTo, eYield);

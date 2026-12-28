@@ -10,11 +10,11 @@
 
 namespace Serialization {
 
-static const int CurrentVersion = 17;
+static const int CurrentVersion_Player_Espionage = 17;
 
 // Linux XP2 RVA 0x2af0150
 OStream& operator<<(OStream& stream, const GameCore::Player::CityWithSources& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Player_Espionage;
     stream << value.m_ePlayer;
     stream << value.m_uiID;
     stream << value.m_iExpireTurn;
@@ -33,7 +33,7 @@ IStream& operator>>(IStream& stream, GameCore::Player::CityWithSources& value) {
 
 // Linux XP2 RVA 0x2af03a0
 OStream& operator<<(OStream& stream, const GameCore::Player::CounterSpyYieldAward& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Player_Espionage;
     stream << value.m_eYieldType;
     stream << value.m_iAmount;
     stream << value.m_iPerXLevel;
@@ -52,7 +52,7 @@ IStream& operator>>(IStream& stream, GameCore::Player::CounterSpyYieldAward& val
 
 // Linux XP2 RVA 0x2af0440
 OStream& operator<<(OStream& stream, const GameCore::Player::TargetCitySpyYieldPercent& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Player_Espionage;
     stream << value.m_eYieldType;
     stream << value.m_iPercent;
     return stream;
@@ -73,7 +73,7 @@ namespace Serialization {
 
 // Linux XP2 RVA 0x2af04c0
 OStream& operator<<(OStream& stream, const GameCore::Player::Espionage& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Player_Espionage;
     stream << value.m_iSpyCapacity;
     stream << value.m_CapturedSpies;
     stream << value.m_OffMapSpies;

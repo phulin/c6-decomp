@@ -6,11 +6,11 @@
 
 namespace Serialization {
 
-static const int CurrentVersion = 5;
+static const int CurrentVersion_City_Religion = 5;
 
 // Linux XP2 RVA 0x28c2810
 OStream& operator<<(OStream& stream, const GameCore::City::ReligionInCity& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_City_Religion;
     stream << value.m_eReligion;
     stream << value.m_iFollowers;
     stream << value.m_xPressure;
@@ -24,7 +24,7 @@ namespace Serialization {
 
 // Linux XP2 RVA 0x28c28e0
 OStream& operator<<(OStream& stream, const GameCore::City::Religion& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_City_Religion;
     stream << value.m_eMajorityReligion;
     stream << value.m_ReligionStatus;
     stream << value.m_eNextReligion;

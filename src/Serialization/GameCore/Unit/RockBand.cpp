@@ -10,11 +10,11 @@
 
 namespace Serialization {
 
-static const int CurrentVersion = 10;
+static const int CurrentVersion_Unit_RockBand = 10;
 
 // Linux XP2 RVA 0x2c44af0
 OStream& operator<<(OStream& stream, const GameCore::Unit::RockBand& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Unit_RockBand;
     stream << value.m_bMaxLevel;
     stream << value.m_bMaxPromotions;
     stream << value.m_iLevel;

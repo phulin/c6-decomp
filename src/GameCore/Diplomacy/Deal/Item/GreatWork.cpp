@@ -36,7 +36,7 @@
 #include <utility>
 
 namespace GameCore::Diplomacy::Deal::Item {
-const int CurrentVersion = 1;
+const int CurrentVersion_GameCore_Diplomacy_Deal_Item_GreatWork = 1;
 }
 
 // Linux XP2 RVA 0x2c71ce0
@@ -165,7 +165,7 @@ void GreatWork::Read(Serialization::IStream& stream) {
 // Linux XP2 RVA 0x2c71760
 void GreatWork::Write(Serialization::OStream& stream) {
     Instance::Write(stream);
-    stream << CurrentVersion;
+    stream << CurrentVersion_GameCore_Diplomacy_Deal_Item_GreatWork;
 }
 
 // Linux XP2 RVA 0x2c71780

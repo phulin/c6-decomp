@@ -4,11 +4,11 @@
 
 namespace Serialization {
 
-static const int CurrentVersion = 1;
+static const int CurrentVersion_Map_Area_Container = 1;
 
 // Linux XP2 RVA 0x2cec530
 OStream& operator<<(OStream& stream, const GameCore::Map::Area::Container& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Map_Area_Container;
     stream << value.m_kAreas;
     return stream;
 }

@@ -7,11 +7,11 @@
 
 namespace Serialization {
 
-static const int CurrentVersion = 8;
+static const int CurrentVersion_Game_History_Moment = 8;
 
 // Linux XP2 RVA 0x29df6f0
 OStream& operator<<(OStream& stream, const GameCore::Game::History::Moment& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Game_History_Moment;
     EnumToStream(stream, value.m_eTypeHash);
     stream << value.m_iTurn;
     stream << value.m_kActionPlot;

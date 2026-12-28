@@ -9,11 +9,11 @@
 
 namespace Serialization {
 
-static const int CurrentVersion = 6;
+static const int CurrentVersion_Game_Gossip_UnitImprovementBuildingData = 6;
 
 // Linux XP2 RVA 0x29b6a80
 OStream& operator<<(OStream& stream, const GameCore::Game::Gossip::UnitImprovementBuildingData& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Game_Gossip_UnitImprovementBuildingData;
     stream << value.eUnit;
     WriteIndexToHash(stream, static_cast<unsigned int>(value.eImprovement), GameCore::Definitions::GetImprovementDefinitions());
     WriteIndexToHash(stream, static_cast<unsigned int>(value.eBuilding), GameCore::Definitions::GetBuildingDefinitions());

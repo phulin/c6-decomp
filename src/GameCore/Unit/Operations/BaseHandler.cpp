@@ -46,7 +46,7 @@ bool GameCore::Unit::Operations::BaseHandler::CanBeInterrupted() const {
 
 namespace GameCore::Unit::Operations {
 
-static const int CurrentVersion = 2;
+static const int CurrentVersion_GameCore_Unit_Operations_BaseHandler = 2;
 static const int EmptyParameterVersion = 0;
 
 // Linux XP2 RVA 0x2d96520
@@ -99,7 +99,7 @@ bool BaseHandler::Deactivate(Unit::Instance * pkUnit, const Node & kNode) {
 
 // Linux XP2 RVA 0x2d965a0
 bool BaseHandler::Write(Serialization::OStream & saveTo, const Node & kOperation) const {
-    saveTo << CurrentVersion;
+    saveTo << CurrentVersion_GameCore_Unit_Operations_BaseHandler;
     Serialization::operator<<(saveTo, kOperation.eDirective);
     saveTo << kOperation.iFlags;
     saveTo << kOperation.iPushTurn;

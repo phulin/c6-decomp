@@ -8,11 +8,11 @@
 
 namespace Serialization {
 
-static const int CurrentVersion = 17;
+static const int CurrentVersion_Player_MissionHistoryRecord = 17;
 
 // Linux XP2 RVA 0x2af01f0
 OStream& operator<<(OStream& stream, const GameCore::Player::MissionHistoryRecord& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Player_MissionHistoryRecord;
     stream << value.m_iNameIndex;
     WriteIndexToHash(stream, static_cast<unsigned int>(value.m_eOperation), GameCore::Definitions::GetUnitOperationDefinitions());
     stream << value.m_uiTargetCityID;

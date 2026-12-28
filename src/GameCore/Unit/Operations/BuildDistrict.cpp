@@ -38,7 +38,7 @@
 
 namespace GameCore::Unit::Operations {
 
-static const int CurrentVersion = 1;
+static const int CurrentVersion_GameCore_Unit_Operations_BuildDistrict = 1;
 
 
 
@@ -48,7 +48,7 @@ static const int CurrentVersion = 1;
 
 // Linux XP2 RVA 0x2d96940
 bool BuildDistrict::ClassParameters::Write(Serialization::OStream & saveTo) const {
-    saveTo << CurrentVersion;
+    saveTo << CurrentVersion_GameCore_Unit_Operations_BuildDistrict;
     saveTo << uiModifiers;
     saveTo << eDistrictType;
     return true;

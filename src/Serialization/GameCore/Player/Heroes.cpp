@@ -11,11 +11,11 @@
 
 namespace Serialization {
 
-static const int CurrentVersion = 6;
+static const int CurrentVersion_Player_Heroes = 6;
 
 // Linux XP2 RVA 0x269b4c0
 OStream& operator<<(OStream& stream, const GameCore::Player::HeroDiscoveryWeightData& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Player_Heroes;
     stream << value.m_eHeroClass;
     stream << value.m_iWeight;
     return stream;
@@ -32,7 +32,7 @@ IStream& operator>>(IStream& stream, GameCore::Player::HeroDiscoveryWeightData& 
 
 // Linux XP2 RVA 0x269b540
 OStream& operator<<(OStream& stream, const GameCore::Player::HeroClaimData& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Player_Heroes;
     stream << value.m_eHeroClass;
     stream << value.m_eClaimEra;
     stream << value.m_iClaimTurn;
@@ -42,7 +42,7 @@ OStream& operator<<(OStream& stream, const GameCore::Player::HeroClaimData& valu
 
 // Linux XP2 RVA 0x269b310
 OStream& operator<<(OStream& stream, const GameCore::Player::Heroes& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Player_Heroes;
     WriteIndexHashArray(stream, value.m_abHeroesDiscovered.get().data(),
                         GameCore::Definitions::GetHeroClassDefinitions());
     stream << value.m_iGoodyHutDiscoveryChance;

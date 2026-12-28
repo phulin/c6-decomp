@@ -4,11 +4,11 @@
 
 namespace Serialization {
 
-static const int CurrentVersion = 1;
+static const int CurrentVersion_Map_Continent = 1;
 
 // Linux XP2 RVA 0x2d01750
 OStream& operator<<(OStream& stream, const GameCore::Map::Continent::Instance& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Map_Continent;
     stream << value.m_iID;
     stream << value.m_eContinentType;
     stream << value.m_iNumPlots;

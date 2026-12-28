@@ -16,11 +16,11 @@ static constexpr bool operator==(UnitTypes id, int value) { return static_cast<i
 
 namespace Serialization {
 
-static const int CurrentVersion = 7;
+static const int CurrentVersion_Game_ReligionData = 7;
 
 // Linux XP2 RVA 0x2a15560
 OStream& operator<<(OStream& stream, const GameCore::Game::ReligionData& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Game_ReligionData;
     stream << value.m_eReligion;
     stream << value.m_eFounder;
     stream << value.m_iTurnFounded;

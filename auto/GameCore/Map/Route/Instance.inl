@@ -17,11 +17,11 @@ inline Route::Connections Route::Instance::GetExplicitConnections() const {
 }
 namespace GameCore::Map {
 inline const GameCore::Map::Route::Instance::PropertyMap & Route::Instance::GetProperties() const {
-    return m_pkOwner->GetDynamicProperties(Properties::Route);
+    return m_pkOwner->GetDynamicProperties(GameCore::Map::Properties::Route);
 }
 }
 namespace GameCore::Map {
 inline GameCore::Map::Route::Instance::PropertyMap & Route::Instance::EditProperties() {
-    return m_pkOwner->EditDynamicProperties(Properties::Route);
+    return m_pkOwner->EditDynamicProperties(GameCore::Map::Properties::Route);
 }
 }

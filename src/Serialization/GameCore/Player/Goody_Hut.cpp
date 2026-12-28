@@ -9,11 +9,11 @@
 
 namespace Serialization {
 
-static const int CurrentVersion = 1;
+static const int CurrentVersion_Player_Goody_Hut = 1;
 
 // Linux XP2 RVA 0x2b06130
 OStream& operator<<(OStream& stream, const GameCore::Player::Goody_Hut& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Player_Goody_Hut;
     WriteIndexHashArray(stream, &value.m_aiPlayerGoodies.get().front(),
                         GameCore::Definitions::GetGoodyHutDefinitions());
     return stream;

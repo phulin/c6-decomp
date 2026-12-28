@@ -27,7 +27,7 @@
 
 namespace GameCore::City::Commands {
 
-static const int CurrentVersion = 1;
+static const int CurrentVersion_GameCore_City_Commands_Destroy = 1;
 
 
 
@@ -36,7 +36,7 @@ Destroy::ClassParameters::ClassParameters() : eDirective(0) {}
 
 // Linux XP2 RVA 0x2819b80
 bool Destroy::ClassParameters::Write(Serialization::OStream& saveTo) const {
-    saveTo << CurrentVersion;
+    saveTo << CurrentVersion_GameCore_City_Commands_Destroy;
     saveTo << uiModifiers;
     saveTo << eDirective;
     return true;

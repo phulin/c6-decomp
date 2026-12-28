@@ -7,11 +7,11 @@
 
 namespace Serialization {
 
-static const int CurrentVersion = 6;
+static const int CurrentVersion_Game_GreatWork = 6;
 
 // Linux XP2 RVA 0x2976ee0
 OStream& operator<<(OStream& stream, const GameCore::Game::GreatWork& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Game_GreatWork;
     WriteIndexToHash(stream, static_cast<unsigned int>(value.m_eType), GameCore::Definitions::GetGreatWorkDefinitions());
     stream << value.m_ePlayer;
     stream << value.m_iTurnCreated;

@@ -6,11 +6,11 @@
 
 namespace Serialization {
 
-static const int CurrentVersion = 4;
+static const int CurrentVersion_Game_Fallout_Manager = 4;
 
 // Linux XP2 RVA 0x29a8130
 OStream& operator<<(OStream& stream, const GameCore::Game::Fallout::Manager& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Game_Fallout_Manager;
     stream << value.m_Plots;
     stream << value.m_aNuclearReactors;
     stream << value.m_damageOverride;

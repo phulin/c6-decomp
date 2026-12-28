@@ -11,11 +11,11 @@ namespace GameCore { extern YieldTypes YIELD_FOOD; }
 
 namespace Serialization {
 
-static const int CurrentVersion = 17;
+static const int CurrentVersion_City_Culture = 17;
 
 // Linux XP2 RVA 0x287f7d0
 OStream& operator<<(OStream& stream, const GameCore::City::TourismModifier& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_City_Culture;
     stream << value.m_eImprovement;
     stream << value.m_eGreatWorkObject;
     stream << value.m_bAffectsWonder;
@@ -27,7 +27,7 @@ OStream& operator<<(OStream& stream, const GameCore::City::TourismModifier& valu
 
 // Linux XP2 RVA 0x287f8f0
 OStream& operator<<(OStream& stream, const GameCore::City::GreatWorkYieldModifier& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_City_Culture;
     stream << value.m_eGreatWorkObject;
     stream << value.m_eYield;
     stream << value.m_iYieldChange;
@@ -86,7 +86,7 @@ namespace Serialization {
 
 // Linux XP2 RVA 0x287f9e0
 OStream& operator<<(OStream& stream, const GameCore::City::Culture& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_City_Culture;
     stream << value.m_xCulture;
     stream << value.m_iPlotsAcquired;
     stream << value.m_iBorderExpansionModifier;

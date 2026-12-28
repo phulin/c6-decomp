@@ -7,11 +7,11 @@
 
 namespace Serialization {
 
-static const int CurrentVersion = 15;
+static const int CurrentVersion_District_AppealYieldChange = 15;
 
 // Linux XP2 RVA 0x291ccd0
 OStream& operator<<(OStream& stream, const GameCore::District::AppealYieldChange& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_District_AppealYieldChange;
     WriteIndexToHash(stream, static_cast<unsigned int>(value.m_eYield), GameCore::Definitions::GetYieldDefinitions());
     stream << value.m_iRequiredAppeal;
     stream << value.m_iYieldChange;

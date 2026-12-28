@@ -11,11 +11,11 @@
 
 namespace Serialization {
 
-static const int CurrentVersion = 12;
+static const int CurrentVersion_Player_Congress = 12;
 
 // Linux XP2 RVA 0x2a653e0
 OStream& operator<<(OStream& stream, const GameCore::Player::ResolutionEffectRefund& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Player_Congress;
     stream << value.eResolution;
     stream << value.iWhichEffect;
     stream << value.iRefundPercent;
@@ -34,7 +34,7 @@ IStream& operator>>(IStream& stream, GameCore::Player::ResolutionEffectRefund& v
 
 // Linux XP2 RVA 0x2a65480
 OStream& operator<<(OStream& stream, const GameCore::Player::Congress& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Player_Congress;
     stream << value.m_iPlayerFavor;
     stream << value.m_iLifetimeFavor;
     stream << value.m_iPlayerFavorEnteringCongress;

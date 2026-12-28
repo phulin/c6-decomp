@@ -29,11 +29,11 @@ IStream& operator>>(IStream& stream, GameCore::Unit::InitiationYieldPopulation& 
 
 namespace Serialization {
 
-static const int CurrentVersion = 8;
+static const int CurrentVersion_Unit_Religion = 8;
 
 // Linux XP2 RVA 0x2c43ad0
 OStream& operator<<(OStream& stream, const GameCore::Unit::Religion& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Unit_Religion;
     stream << value.m_iReligiousStrength;
     stream << value.m_eReligionType;
     stream << value.m_iSpreadCharges;

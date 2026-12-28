@@ -6,11 +6,11 @@
 
 namespace Serialization {
 
-static const int CurrentVersion = 1;
+static const int CurrentVersion_Trade_Graph = 1;
 
 // Linux XP2 RVA 0x2bf7fe0
 OStream& operator<<(OStream& stream, const GameCore::Trade::Graph& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Trade_Graph;
     stream << value.m_iTotalEdgesCreated;
     stream << static_cast<int>(value.m_kOriginMap.size());
 

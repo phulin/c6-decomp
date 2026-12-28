@@ -28,12 +28,12 @@ OStream& operator<<(OStream&, const GameCore::Utilities::WeightedVector<T, N>&);
 
 namespace Serialization {
 
-static const int CurrentVersion = 15;
+static const int CurrentVersion_Barbarian_Instance = 15;
 
 // Linux XP2 RVA 0x2825230
 OStream& operator<<(OStream& stream,
                     const GameCore::Barbarian::Instance::ClanPlayerStats& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Barbarian_Instance;
     stream << value.m_iRaidCount;
     stream << value.m_iHireCount;
     stream << value.m_iBribeCount;
@@ -69,7 +69,7 @@ IStream& operator>>(IStream& stream,
 
 // Linux XP2 RVA 0x2824c40
 OStream& operator<<(OStream& stream, const GameCore::Barbarian::Instance& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Barbarian_Instance;
     stream << value.m_player->GetID();
     WriteIndexToHash(stream, static_cast<unsigned int>(value.m_tribeName),
                      GameCore::Definitions::GetBarbarianTribeNameDefinitions());

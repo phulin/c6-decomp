@@ -5,11 +5,11 @@
 
 namespace Serialization {
 
-static const int CurrentVersion = 2;
+static const int CurrentVersion_Game_ArchaeologicalRecord = 2;
 
 // Linux XP2 RVA 0x295ea00
 OStream& operator<<(OStream& stream, const GameCore::Game::ArchaeologicalRecord& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Game_ArchaeologicalRecord;
     EnumToStream(stream, value.m_eType);
     stream << value.m_kActionPlot;
     stream << value.m_eActingPlayerID;

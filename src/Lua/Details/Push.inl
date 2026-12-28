@@ -39,6 +39,6 @@ static inline void Push(lua_State* L, bool value) {
 }
 
 template<class T>
-using LuaAnalog = std::conditional_t<std::is_same<T, unsigned int>::value, lua_Number, T>;
+using LuaAnalog_ = std::conditional_t<std::is_same<T, unsigned int>::value, lua_Number, T>;
 
 } // namespace Lua::Details

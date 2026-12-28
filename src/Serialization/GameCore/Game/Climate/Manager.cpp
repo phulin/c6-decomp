@@ -6,11 +6,11 @@
 
 namespace Serialization {
 
-static const int CurrentVersion = 28;
+static const int CurrentVersion_Game_Climate_Manager = 28;
 
 // Linux XP2 RVA 0x2967140
 OStream& operator<<(OStream& saveTo, const GameCore::Game::Climate::Manager& readFrom) {
-    saveTo << CurrentVersion;
+    saveTo << CurrentVersion_Game_Climate_Manager;
     saveTo << readFrom.GetValues().m_aResourcesExpended;
     saveTo << readFrom.GetValues().m_aCO2ByUsageType;
     saveTo << readFrom.GetValues().m_aCarbonSequestered;

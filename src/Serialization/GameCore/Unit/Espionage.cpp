@@ -8,11 +8,11 @@
 
 namespace Serialization {
 
-static const int CurrentVersion = 7;
+static const int CurrentVersion_Unit_Espionage = 7;
 
 // Linux XP2 RVA 0x2c15aa0
 OStream& operator<<(OStream& stream, const GameCore::Unit::EspionageBonus& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Unit_Espionage;
     stream << value.m_eOperationType;
     stream << value.m_bOffensive;
     stream << value.m_iAmount;
@@ -31,7 +31,7 @@ IStream& operator>>(IStream& stream, GameCore::Unit::EspionageBonus& value) {
 
 // Linux XP2 RVA 0x2c15b40
 OStream& operator<<(OStream& stream, const GameCore::Unit::EspionageTimeReduction& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Unit_Espionage;
     stream << value.m_eOperationType;
     stream << value.m_iReductionPercent;
     return stream;
@@ -52,7 +52,7 @@ namespace Serialization {
 
 // Linux XP2 RVA 0x2c15bc0
 OStream& operator<<(OStream& stream, const GameCore::Unit::Espionage& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Unit_Espionage;
     stream << value.m_aEspionageBonuses;
     stream << value.m_aEspionageTimeReductions;
     stream << value.m_eOperation;

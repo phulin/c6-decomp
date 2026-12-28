@@ -62,7 +62,7 @@
 
 namespace GameCore::Rules::Placement {
 
-static const uint CurrentVersion = 1;
+static const uint CurrentVersion_GameCore_Rules_Placement_Instance = 1;
 
 // Linux XP2 RVA 0x2bef0f0
 bool Instance::IsKindOf(uint type) const {
@@ -251,7 +251,7 @@ void Instance::Read(::Serialization::IStream& stream) { stream >> m_uiLastReadVe
 // Linux XP2 RVA 0x2bef160
 void Instance::Write(::Serialization::OStream& stream) {
     stream << GetID();
-    stream << CurrentVersion;
+    stream << CurrentVersion_GameCore_Rules_Placement_Instance;
 }
 
 // Linux XP2 RVA 0x2bef1a0

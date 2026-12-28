@@ -8,11 +8,11 @@
 
 namespace Serialization {
 
-static const int CurrentVersion = 3;
+static const int CurrentVersion_Game_Gossip_Manager = 3;
 
 // Linux XP2 RVA 0x29b1160
 OStream& operator<<(OStream& stream, const GameCore::Game::Gossip::Manager& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Game_Gossip_Manager;
     stream << value.m_gossipItems;
     stream << value.m_turnVisibilities;
     stream << value.m_queuedGossips;

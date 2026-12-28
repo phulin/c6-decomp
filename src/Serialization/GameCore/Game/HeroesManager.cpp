@@ -8,11 +8,11 @@
 
 namespace Serialization {
 
-static const int CurrentVersion = 3;
+static const int CurrentVersion_Game_HeroesManager = 3;
 
 // Linux XP2 RVA 0x2654a30
 OStream& operator<<(OStream& stream, const GameCore::Game::HeroesManager& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Game_HeroesManager;
     WriteIndexHashArray(stream, value.m_abHeroClaimPlayers.get().data(),
                         GameCore::Definitions::GetHeroClassDefinitions());
     WriteIndexHashArray(stream, value.m_abValidHeroClasses.get().data(),

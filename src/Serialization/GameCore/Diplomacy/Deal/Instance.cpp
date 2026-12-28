@@ -6,11 +6,11 @@
 
 namespace Serialization {
 
-static const int CurrentVersion = 5;
+static const int CurrentVersion_Diplomacy_Deal_Instance = 5;
 
 // Linux XP2 RVA 0x2c67c20
 OStream& operator<<(OStream& stream, const GameCore::Diplomacy::Deal::Instance& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Diplomacy_Deal_Instance;
     stream << value.m_id;
     stream << value.m_ePlayer1;
     stream << value.m_ePlayer2;

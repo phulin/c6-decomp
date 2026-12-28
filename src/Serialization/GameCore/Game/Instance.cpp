@@ -69,11 +69,11 @@
 
 namespace Serialization {
 
-static const int CurrentVersion = 22;
+static const int CurrentVersion_Game_Instance = 22;
 
 // Linux XP2 RVA 0x2d7a7c0
 OStream& operator<<(OStream& saveTo, const GameCore::Game::Instance& readFrom) {
-    saveTo << CurrentVersion;
+    saveTo << CurrentVersion_Game_Instance;
     GameCore::Rules::Manager::Get().Write(saveTo);
     GameCore::Game::Processor::Write(saveTo);
     saveTo << readFrom.m_iCurrentTurn;

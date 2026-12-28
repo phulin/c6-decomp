@@ -83,7 +83,7 @@ inline bool operator==(int iValue, ImprovementTypes eValue) {
 
 namespace GameCore::Unit::Operations::XP2 {
 
-static const int CurrentVersion = 1;
+static const int CurrentVersion_GameCore_Unit_Operations_XP2_BuildImprovementAdjacent = 1;
 
 // Linux XP2 RVA 0x2dc4690
 static const GameCore::Definition::Improvement * GetImprovementReference(
@@ -108,7 +108,7 @@ void BuildImprovementAdjacent::Register() {
 
 // Linux XP2 RVA 0x2dc3b50
 bool BuildImprovementAdjacent::ClassParameters::Write(Serialization::OStream & saveTo) const {
-    saveTo << CurrentVersion;
+    saveTo << CurrentVersion_GameCore_Unit_Operations_XP2_BuildImprovementAdjacent;
     saveTo << uiModifiers;
     saveTo << eImprovementType;
     saveTo << kLocation0;

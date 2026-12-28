@@ -19,11 +19,11 @@
 
 namespace Serialization {
 
-static const int CurrentVersion = 16;
+static const int CurrentVersion_City_BuildQueue = 16;
 
 // Linux XP2 RVA 0x284c120
 OStream& operator<<(OStream& stream, const GameCore::City::FeatureOverride& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_City_BuildQueue;
     stream << value.eDistrict;
     stream << value.eFeature;
     return stream;
@@ -40,7 +40,7 @@ IStream& operator>>(IStream& stream, GameCore::City::FeatureOverride& value) {
 
 // Linux XP2 RVA 0x284c1a0
 OStream& operator<<(OStream& stream, const GameCore::City::DistrictBuildingProductionModifier& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_City_BuildQueue;
     stream << value.m_eDistrict;
     stream << value.m_iModifier;
     return stream;
@@ -58,7 +58,7 @@ IStream& operator>>(IStream& stream, GameCore::City::DistrictBuildingProductionM
 // Linux XP2 RVA 0x284c220
 OStream& operator<<(OStream& stream, const GameCore::City::BuildQueue& value) {
     (void)GameCore::Definitions::GetUnitDefinitions();
-    stream << CurrentVersion;
+    stream << CurrentVersion_City_BuildQueue;
 
     const uint count = value.GetSize();
     stream << count;
@@ -238,12 +238,12 @@ IStream& operator>>(IStream& stream, GameCore::City::BuildQueue& value) {
 
 namespace GameCore::City {
 
-static const int CurrentVersion = 2;
+static const int CurrentVersion_City_BuildQueue = 2;
 
 // Linux XP2 RVA 0x284c5d0
 bool BuildQueue::Write(::Serialization::OStream & saveTo,
                        const GameCore::City::BuildQueueNode & kNode) const {
-    saveTo << CurrentVersion;
+    saveTo << CurrentVersion_City_BuildQueue;
     saveTo << static_cast<Operations::Types::TypeHash>(0x2c0f4a46u);
     ::Serialization::operator<<(saveTo, kNode.eDirective);
     saveTo << kNode.iFlags;

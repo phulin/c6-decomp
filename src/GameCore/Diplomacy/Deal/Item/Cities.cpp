@@ -47,7 +47,7 @@
 #include "au/GameCore/Diplomacy/Deal/Item/Cities.cpp.h"
 
 namespace GameCore::Diplomacy::Deal::Item {
-const int CurrentVersion = 1;
+const int CurrentVersion_GameCore_Diplomacy_Deal_Item_Cities = 1;
 }
 
 // Linux XP2 RVA 0x2c6fe80
@@ -172,7 +172,7 @@ void Cities::Read(Serialization::IStream& kLoadFrom) {
 // Linux XP2 RVA 0x2c6ece0
 void Cities::Write(Serialization::OStream& kSaveTo) {
     Instance::Write(kSaveTo);
-    kSaveTo << CurrentVersion;
+    kSaveTo << CurrentVersion_GameCore_Diplomacy_Deal_Item_Cities;
 }
 
 // Linux XP2 RVA 0x2c6ed00

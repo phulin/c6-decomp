@@ -21,11 +21,11 @@ using TradeYields = GameCore::IndexList<FixedPointT<8>,
     GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>,
     &GameCore::Definitions::GetYieldDefinitions, void>;
 
-static const int CurrentVersion = 35;
+static const int CurrentVersion_Player_Trade = 35;
 
 // Linux XP2 RVA 0x2b92910
 OStream& operator<<(OStream& stream, const GameCore::Player::Trade& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Player_Trade;
 
     const GameCore::PlayerTypes player = value.m_pPlayer != nullptr
         ? value.GetPlayer().GetID() : static_cast<GameCore::PlayerTypes>(-1);

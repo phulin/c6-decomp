@@ -26,7 +26,7 @@
 
 namespace GameCore::Unit::Commands {
 
-static const int CurrentVersion = 1;
+static const int CurrentVersion_GameCore_Unit_Commands_NameUnit = 1;
 
 
 
@@ -42,7 +42,7 @@ NameUnit::NameUnit() {
 
 // Linux XP2 RVA 0x2d8ca70
 bool NameUnit::ClassParameters::Write(Serialization::OStream& saveTo) const {
-    saveTo << CurrentVersion;
+    saveTo << CurrentVersion_GameCore_Unit_Commands_NameUnit;
     saveTo << uiModifiers;
     Serialization::operator<<(saveTo, sName);
     return true;

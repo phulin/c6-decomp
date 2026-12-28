@@ -7,11 +7,11 @@
 
 namespace Serialization {
 
-static const int CurrentVersion = 6;
+static const int CurrentVersion_Game_Gossip_StrategyData = 6;
 
 // Linux XP2 RVA 0x29b6850
 OStream& operator<<(OStream& stream, const GameCore::Game::Gossip::StrategyData& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Game_Gossip_StrategyData;
     WriteIndexToHash(stream, static_cast<unsigned int>(value.iStrategy), GameCore::Definitions::GetStrategyDefinitions());
     stream << value.bStarted;
     return stream;

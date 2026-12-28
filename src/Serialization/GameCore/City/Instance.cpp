@@ -9,11 +9,11 @@
 
 namespace Serialization {
 
-static const int CurrentVersion = 51;
+static const int CurrentVersion_City_Instance = 51;
 
 // Linux XP2 RVA 0x2890f30
 OStream& operator<<(OStream& stream, const GameCore::City::Instance& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_City_Instance;
     stream << value.m_id;
     stream << value.m_kLocation;
     stream << value.m_eOwner;

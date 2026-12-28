@@ -24,7 +24,7 @@
 
 namespace GameCore::Map::Territory {
 
-const int CurrentVersion = 1;
+const int CurrentVersion_GameCore_Map_Territory_Container = 1;
 
 // Linux XP2 RVA 0x2d1e300
 GameCore::Map::Territory::Container * Container::CreateComponent(GameCore::Map::IInstance * owner) {
@@ -187,7 +187,7 @@ void Container::SetAtPlot(const GameCore::PlotCoord & kLocation, GameCore::Map::
 
 // Linux XP2 RVA 0x2d1ea10
 bool Container::Write(Serialization::OStream& out) const {
-    out << CurrentVersion;
+    out << CurrentVersion_GameCore_Map_Territory_Container;
     out << m_kTerritories;
     out << m_kPlotTerritories;
     return true;

@@ -5,11 +5,11 @@
 
 namespace Serialization {
 
-static const int CurrentVersion = 7;
+static const int CurrentVersion_City_Combat = 7;
 
 // Linux XP2 RVA 0x2871980
 OStream& operator<<(OStream& stream, const GameCore::City::Combat& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_City_Combat;
     stream << value.m_iOuterDefenseStrengthModifier;
     stream << value.m_iInnerDefenseStrengthModifier;
     stream << value.m_iRangedStrikeStrengthModifier;

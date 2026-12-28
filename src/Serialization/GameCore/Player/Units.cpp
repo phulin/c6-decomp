@@ -25,11 +25,11 @@
 
 namespace Serialization {
 
-static const int CurrentVersion = 22;
+static const int CurrentVersion_Player_Units = 22;
 
 // Linux XP2 RVA 0x2ba1a80
 OStream& operator<<(OStream& stream, const GameCore::Player::Units& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Player_Units;
     stream << value.m_kUnits;
     WriteIndexHashArray(stream, value.m_aCurrentUnitCost.get().data(),
                         GameCore::Definitions::GetUnitDefinitions());
@@ -280,7 +280,7 @@ IStream& operator>>(IStream& stream, GameCore::Player::Units& value) {
 
 // Linux XP2 RVA 0x2ba18e0
 OStream& operator<<(OStream& stream, const GameCore::Player::RandomPromotionSelection& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Player_Units;
     stream << value.m_ePromotion;
     stream << value.m_iTimesSelected;
     return stream;
@@ -297,7 +297,7 @@ IStream& operator>>(IStream& stream, GameCore::Player::RandomPromotionSelection&
 
 // Linux XP2 RVA 0x2ba1960
 OStream& operator<<(OStream& stream, const GameCore::Player::ProposedPromotion& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Player_Units;
     stream << value.m_ePromotion;
     stream << value.m_iUnitID;
     return stream;
@@ -314,7 +314,7 @@ IStream& operator>>(IStream& stream, GameCore::Player::ProposedPromotion& value)
 
 // Linux XP2 RVA 0x2ba19e0
 OStream& operator<<(OStream& stream, const GameCore::Player::BasePromotion& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Player_Units;
     stream << value.m_eUnit;
     stream << value.m_ePromotion;
     stream << value.m_iCount;

@@ -4,11 +4,11 @@
 
 namespace Serialization {
 
-static const int CurrentVersion = 1;
+static const int CurrentVersion_Game_SecretSociety = 1;
 
 // Linux XP2 RVA 0x2dcbba0
 OStream& operator<<(OStream& stream, const GameCore::Game::SecretSociety& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Game_SecretSociety;
     stream << value.m_eType;
     stream << value.m_iLevel;
     stream << value.m_iTurnFounded;

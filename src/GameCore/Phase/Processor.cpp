@@ -32,7 +32,7 @@
 
 namespace GameCore::Phase {
 
-static const int CurrentVersion = 3;
+static const int CurrentVersion_GameCore_Phase_Processor = 3;
 static int ms_currentPhase = -1;
 static GameCore::TurnSegmentTypes ms_lastValidPhase = static_cast<GameCore::TurnSegmentTypes>(-1);
 static GameCore::IndexList<bool,
@@ -75,7 +75,7 @@ void Processor::InitializeTurnPhaseData() {
 
 // Linux XP2 RVA 0x2a547c0
 void Processor::Write(::Serialization::OStream& stream) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_GameCore_Phase_Processor;
     stream << ms_currentPhase;
     stream << ms_phaseTimeLimit;
     stream << ms_TurnSegmentsDisabled;

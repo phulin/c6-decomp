@@ -4,11 +4,11 @@
 
 namespace Serialization {
 
-static const int CurrentVersion = 7;
+static const int CurrentVersion_Game_Religion = 7;
 
 // Linux XP2 RVA 0x2a157c0
 OStream& operator<<(OStream& stream, const GameCore::Game::Religion& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Game_Religion;
     stream << value.m_nextPantheonFounder;
     stream << value.m_iMinimumFaithForNextPantheon;
     stream << value.m_kReligions;

@@ -42,7 +42,7 @@
 
 namespace GameCore::Unit::Operations {
 
-static const int CurrentVersion = 1;
+static const int CurrentVersion_GameCore_Unit_Operations_WMDStrike = 1;
 
 // Linux XP2 RVA 0x2db93b0
 void WMDStrike::Register() {
@@ -66,7 +66,7 @@ SharedParameters::InstanceRef WMDStrike::MakeParameters() const {
 
 // Linux XP2 RVA 0x2db9450
 bool WMDStrike::ClassParameters::Write(Serialization::OStream & saveTo) const {
-    saveTo << CurrentVersion;
+    saveTo << CurrentVersion_GameCore_Unit_Operations_WMDStrike;
     saveTo << uiModifiers;
     saveTo << eWMDType;
     saveTo << kLocation0;

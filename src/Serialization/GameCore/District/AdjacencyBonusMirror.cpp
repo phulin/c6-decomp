@@ -7,11 +7,11 @@
 
 namespace Serialization {
 
-static const int CurrentVersion = 15;
+static const int CurrentVersion_District_AdjacencyBonusMirror = 15;
 
 // Linux XP2 RVA 0x291cc10
 OStream& operator<<(OStream& stream, const GameCore::District::AdjacencyBonusMirror& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_District_AdjacencyBonusMirror;
     WriteIndexToHash(stream, static_cast<unsigned int>(value.m_eYieldToMirror), GameCore::Definitions::GetYieldDefinitions());
     WriteIndexToHash(stream, static_cast<unsigned int>(value.m_eYieldToGrant), GameCore::Definitions::GetYieldDefinitions());
     stream << value.m_iMirrorCount;

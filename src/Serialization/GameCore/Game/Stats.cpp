@@ -8,11 +8,11 @@
 
 namespace Serialization {
 
-static const int CurrentVersion = 4;
+static const int CurrentVersion_Game_Stats = 4;
 
 // Linux XP2 RVA 0x2a1b4b0
 OStream& operator<<(OStream& stream, const GameCore::Game::Stats& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Game_Stats;
     WriteIndexHashArray(stream, &value.m_aiNumUnitsConstructed.get().front(),
                         GameCore::Definitions::GetUnitDefinitions());
     stream << value.m_wondersBuilt;

@@ -16,12 +16,12 @@ extern template bool& Types::Vector<bool, Types::LinearAlloc::Default<1, 0>>::op
 
 namespace Serialization {
 
-static const int CurrentVersion = 4;
+static const int CurrentVersion_City_Districts = 4;
 
 // Linux XP2 RVA 0x2884a40
 OStream& operator<<(OStream& stream, const GameCore::City::Districts& value) {
     GameCore::Definitions::GetDistrictDefinitions();
-    stream << CurrentVersion;
+    stream << CurrentVersion_City_Districts;
     stream << value.m_kDistricts;
     stream << value.m_iExtraDistricts;
     return stream;

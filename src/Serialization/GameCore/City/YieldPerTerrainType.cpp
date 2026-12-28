@@ -8,11 +8,11 @@
 
 namespace Serialization {
 
-static const int CurrentVersion = 51;
+static const int CurrentVersion_City_YieldPerTerrainType = 51;
 
 // Linux XP2 RVA 0x2890bf0
 OStream& operator<<(OStream& stream, const GameCore::City::YieldPerTerrainType& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_City_YieldPerTerrainType;
     WriteIndexToHash(stream, static_cast<unsigned int>(value.m_eTerrainType), GameCore::Definitions::GetTerrainDefinitions());
     WriteIndexToHash(stream, static_cast<unsigned int>(value.m_eYieldType), GameCore::Definitions::GetYieldDefinitions());
     stream << value.m_xAmount;

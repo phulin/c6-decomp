@@ -10,11 +10,11 @@
 
 namespace Serialization {
 
-static const int CurrentVersion = 6;
+static const int CurrentVersion_Player_Techs = 6;
 
 // Linux XP2 RVA 0x2b89f90
 OStream& operator<<(OStream& stream, const GameCore::Player::Techs& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Player_Techs;
     stream << value.m_kResearchQueue;
     stream << value.m_xResearchOverflow;
     stream << value.m_xScienceRateChange;

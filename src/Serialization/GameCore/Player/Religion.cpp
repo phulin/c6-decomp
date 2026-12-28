@@ -11,11 +11,11 @@
 
 namespace Serialization {
 
-static const int CurrentVersion = 20;
+static const int CurrentVersion_Player_Religion = 20;
 
 // Linux XP2 RVA 0x2b5d020
 OStream& operator<<(OStream& stream, const GameCore::Player::BeliefYield& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Player_Religion;
     stream << value.m_eBeliefYield;
     stream << value.m_eYield;
     stream << value.m_iAmount;
@@ -26,7 +26,7 @@ OStream& operator<<(OStream& stream, const GameCore::Player::BeliefYield& value)
 
 // Linux XP2 RVA 0x2b5d100
 OStream& operator<<(OStream& stream, const GameCore::Player::ReligionBuildingYieldModifier& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Player_Religion;
     stream << value.m_eYield;
     stream << value.m_iMultiplier;
     stream << value.m_bFounderOnly;
@@ -45,7 +45,7 @@ IStream& operator>>(IStream& stream, GameCore::Player::ReligionBuildingYieldModi
 
 // Linux XP2 RVA 0x2b5d1a0
 OStream& operator<<(OStream& stream, const GameCore::Player::Religion& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Player_Religion;
     stream << value.m_xFaithBalance;
     stream << value.m_xFaithRateChange;
     stream << value.m_ePantheonType;

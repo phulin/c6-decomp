@@ -93,7 +93,7 @@
 
 namespace GameCore::Unit::Operations::XP2 {
 
-static const int CurrentVersion = 1;
+static const int CurrentVersion_GameCore_Unit_Operations_XP2_BuildImprovement = 1;
 
 // Linux XP2 RVA 0x2dc3150
 static const GameCore::Definition::Improvement * GetImprovementReference(GameCore::ImprovementTypes improvement) {
@@ -142,7 +142,7 @@ SharedParameters::InstanceRef BuildImprovement::MakeParameters() const {
 
 // Linux XP2 RVA 0x2dc20c0
 bool BuildImprovement::ClassParameters::Write(Serialization::OStream & saveTo) const {
-    saveTo << CurrentVersion;
+    saveTo << CurrentVersion_GameCore_Unit_Operations_XP2_BuildImprovement;
     saveTo << uiModifiers;
     saveTo << eImprovementType;
     return true;

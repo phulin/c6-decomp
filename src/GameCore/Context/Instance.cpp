@@ -120,7 +120,7 @@ void GUIDToString(char*, unsigned int, const ::Types::GUID&, bool);
 void FAutoArchive_ShutdownClassNameMap();
 
 namespace GameCore::Context {
-static const int CurrentVersion = 5;
+static const int CurrentVersion_GameCore_Context_Instance = 5;
 }
 
 // Linux XP2 RVA 0x290c000
@@ -214,7 +214,7 @@ GameCore::Game::Capabilities::Manager * Instance::EditCapabilities() {
 
 // Linux XP2 RVA 0x290bbf0
 GameCore::Serializer::Result Instance::Write(::Serialization::OStream& saveTo) const {
-    saveTo << CurrentVersion;
+    saveTo << CurrentVersion_GameCore_Context_Instance;
     ::Data::TypedVariantMap metaData;
     MakeMetaData(metaData);
     ::Data::operator<<(saveTo, metaData);

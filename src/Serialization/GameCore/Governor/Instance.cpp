@@ -10,11 +10,11 @@
 
 namespace Serialization {
 
-static const int CurrentVersion = 16;
+static const int CurrentVersion_Governor_Instance = 16;
 
 // Linux XP2 RVA 0x2a36430
 OStream& operator<<(OStream& stream, const GameCore::Governor::Instance& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Governor_Instance;
     stream << value.m_iGovernorID;
     stream << value.m_eGovernorType;
     stream << value.m_sGovernorName;

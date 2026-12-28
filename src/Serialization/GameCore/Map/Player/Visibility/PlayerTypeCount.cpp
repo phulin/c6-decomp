@@ -5,11 +5,11 @@
 
 namespace Serialization {
 
-static const int CurrentVersion = 6;
+static const int CurrentVersion_Map_Player_Visibility_PlayerTypeCount = 6;
 
 // Linux XP2 RVA 0x2bba610
 OStream& operator<<(OStream& stream, const GameCore::Map::Player::Visibility::PlayerTypeCount& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Map_Player_Visibility_PlayerTypeCount;
     EnumToStream(stream, value.ePlayer);
     stream << value.uCount;
     return stream;

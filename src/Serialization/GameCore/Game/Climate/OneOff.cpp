@@ -5,11 +5,11 @@
 
 namespace Serialization {
 
-static const int CurrentVersion = 28;
+static const int CurrentVersion_Game_Climate_OneOff = 28;
 
 // Linux XP2 RVA 0x2966e00
 OStream& operator<<(OStream& stream, const GameCore::Game::Climate::OneOff& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Game_Climate_OneOff;
     stream << value.m_eEventType;
     EnumToStream(stream, value.m_eSeverity);
     stream << value.m_iStartTurn;

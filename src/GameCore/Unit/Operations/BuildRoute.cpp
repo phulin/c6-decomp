@@ -31,7 +31,7 @@
 
 namespace GameCore::Unit::Operations {
 
-static const int CurrentVersion = 1;
+static const int CurrentVersion_GameCore_Unit_Operations_BuildRoute = 1;
 
 
 
@@ -46,7 +46,7 @@ BuildRoute::BuildRoute() {
 
 // Linux XP2 RVA 0x2d98d30
 bool BuildRoute::ClassParameters::Write(Serialization::OStream & saveTo) const {
-    saveTo << CurrentVersion;
+    saveTo << CurrentVersion_GameCore_Unit_Operations_BuildRoute;
     saveTo << uiModifiers;
     saveTo << eRouteType;
     return true;

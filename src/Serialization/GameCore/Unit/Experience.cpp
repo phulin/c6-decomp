@@ -9,11 +9,11 @@
 
 namespace Serialization {
 
-static const int CurrentVersion = 7;
+static const int CurrentVersion_Unit_Experience = 7;
 
 // Linux XP2 RVA 0x2c17db0
 OStream& operator<<(OStream& stream, const GameCore::Unit::Experience& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Unit_Experience;
     stream << value.m_bCanPromote;
     stream << value.m_bExperienceLocked;
     stream << value.m_iExperience;

@@ -4,11 +4,11 @@
 
 namespace Serialization {
 
-static const int CurrentVersion = 1;
+static const int CurrentVersion_Player_Improvements = 1;
 
 // Linux XP2 RVA 0x2b1cd70
 OStream& operator<<(OStream& stream, const GameCore::Player::Improvements& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Player_Improvements;
     stream << value.m_aiImprovements;
     stream << value.m_uiImprovementArraySize;
     return stream;

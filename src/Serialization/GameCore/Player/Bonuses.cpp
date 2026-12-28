@@ -9,11 +9,11 @@
 
 namespace Serialization {
 
-static const int CurrentVersion = 4;
+static const int CurrentVersion_Player_Bonuses = 4;
 
 // Linux XP2 RVA 0x2a562e0
 OStream& operator<<(OStream& stream, const GameCore::Player::Bonuses& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Player_Bonuses;
     WriteIndexHashArray(stream, &value.m_iFlatBonuses.get().front(),
                         GameCore::Definitions::GetGovernmentBonusNameDefinitions());
     return stream;

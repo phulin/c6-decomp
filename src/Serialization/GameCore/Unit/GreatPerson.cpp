@@ -4,11 +4,11 @@
 
 namespace Serialization {
 
-static const int CurrentVersion = 1;
+static const int CurrentVersion_Unit_GreatPerson = 1;
 
 // Linux XP2 RVA 0x2c194b0
 OStream& operator<<(OStream& stream, const GameCore::Unit::GreatPerson& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Unit_GreatPerson;
     stream << value.m_eIndividual;
     stream << value.m_eClass;
     stream << value.m_iActionCharges;

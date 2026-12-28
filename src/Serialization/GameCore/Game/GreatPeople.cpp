@@ -8,11 +8,11 @@
 
 namespace Serialization {
 
-static const int CurrentVersion = 5;
+static const int CurrentVersion_Game_GreatPeople = 5;
 
 // Linux XP2 RVA 0x29cdd50
 OStream& operator<<(OStream& stream, const GameCore::Game::GreatPeople::TimelineEntry& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Game_GreatPeople;
     stream << value.m_eIndividual;
     stream << value.m_eClass;
     stream << value.m_eEra;
@@ -37,7 +37,7 @@ IStream& operator>>(IStream& stream, GameCore::Game::GreatPeople::TimelineEntry&
 
 // Linux XP2 RVA 0x29cde50
 OStream& operator<<(OStream& stream, const GameCore::Game::GreatPeople::RejectionEntry& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Game_GreatPeople;
     stream << value.m_eIndividual;
     stream << value.m_eRejectingPlayer;
     return stream;
@@ -54,7 +54,7 @@ IStream& operator>>(IStream& stream, GameCore::Game::GreatPeople::RejectionEntry
 
 // Linux XP2 RVA 0x29cded0
 OStream& operator<<(OStream& stream, const GameCore::Game::GreatPeople::GuaranteeEntry& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Game_GreatPeople;
     stream << value.m_eClass;
     stream << value.m_ePlayer;
     stream << value.m_eEra;
@@ -73,7 +73,7 @@ IStream& operator>>(IStream& stream, GameCore::Game::GreatPeople::GuaranteeEntry
 
 // Linux XP2 RVA 0x29cdf90
 OStream& operator<<(OStream& stream, const GameCore::Game::GreatPeople& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Game_GreatPeople;
     stream << value.m_bTimelineInitialized;
     stream << value.m_vPastTimeline;
     WriteIndexHashArray(stream, value.m_vPresentTimeline.get().begin(),

@@ -7,11 +7,11 @@
 
 namespace Serialization {
 
-static const int CurrentVersion = 1;
+static const int CurrentVersion_Unit_Operations_OperationQueue = 1;
 
 // Linux XP2 RVA 0x2da66b0
 OStream& operator<<(OStream& saveTo, const GameCore::Unit::Operations::OperationQueue& readFrom) {
-    saveTo << CurrentVersion;
+    saveTo << CurrentVersion_Unit_Operations_OperationQueue;
 
     const uint uiQueueLength = readFrom.GetSize();
     saveTo << uiQueueLength;

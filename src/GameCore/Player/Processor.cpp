@@ -71,7 +71,7 @@ static ::Types::StaticArray<uint, 64> ms_AIUpdatesThisTurn;
 static uint ms_uiActiveCount;
 static bool ms_humanFirstActivated;
 static PlayerTypes ms_ePlayerProcessingAutomation;
-static const int CurrentVersion = 2;
+static const int CurrentVersion_GameCore_Player_Processor = 2;
 
 // Linux XP2 RVA 0x27a9f20
 Processor::UnitCounts::UnitCounts() {
@@ -512,7 +512,7 @@ void Processor::Read(::Serialization::IStream & stream) {
 
 // Linux XP2 RVA 0x2b5a6f0
 void Processor::Write(::Serialization::OStream & stream) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_GameCore_Player_Processor;
     Serialization::operator<<<bool, 64>(stream, ms_abNeedsTurnActivateEvent);
     Serialization::operator<<<bool, 64>(stream, ms_abNeedsFirstTurnActivate);
     Serialization::operator<<<bool, 64>(stream, ms_abNeedsTurnActivate);

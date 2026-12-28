@@ -6,11 +6,11 @@
 
 namespace Serialization {
 
-static const int CurrentVersion = 2;
+static const int CurrentVersion_Quests_Manager = 2;
 
 // Linux XP2 RVA 0x26a6c00
 OStream& operator<<(OStream& saveTo, const GameCore::Quests::Manager& readFrom) {
-    saveTo << CurrentVersion;
+    saveTo << CurrentVersion_Quests_Manager;
     saveTo << readFrom.m_iNumQuestsEverAssigned;
     saveTo << readFrom.m_vCurrentQuestData;
     saveTo << readFrom.m_vCompletedQuestData;
@@ -38,7 +38,7 @@ IStream& operator>>(IStream& loadFrom, GameCore::Quests::Manager& writeTo) {
     loadFrom >> writeTo.m_vCurrentQuestData;
     loadFrom >> writeTo.m_vCompletedQuestData;
 
-    if (iVersion >= CurrentVersion) {
+    if (iVersion >= CurrentVersion_Quests_Manager) {
         for (auto& currentData : writeTo.m_vCurrentQuestData.edit()) {
             if (currentData.m_eType != GameCore::QuestTypes(-1)) {
                 writeTo.m_vpQuestLogic[static_cast<int>(currentData.m_eType)]->ReadParameterData(

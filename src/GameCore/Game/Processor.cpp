@@ -55,7 +55,7 @@ static bool ms_bTurnComplete;
 static bool ms_bAdvanceTurn;
 static bool ms_bNewGame;
 static bool ms_bNeedsUpdate;
-static const int CurrentVersion = 2;
+static const int CurrentVersion_GameCore_Game_Processor = 2;
 
 // Linux XP2 RVA 0x2a0b120
 void Processor::Read(::Serialization::IStream & stream) {
@@ -77,7 +77,7 @@ void Processor::Read(::Serialization::IStream & stream) {
 
 // Linux XP2 RVA 0x2a0b1c0
 void Processor::Write(::Serialization::OStream & stream) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_GameCore_Game_Processor;
     Serialization::operator<<<int, 64>(stream, ms_aiLastTurnInitialAIProcessed);
     Serialization::operator<<<int, 64>(stream, ms_aiTurnOrder);
     stream << ms_iLastTurnAIProcessed;

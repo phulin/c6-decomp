@@ -6,11 +6,11 @@
 
 namespace Serialization {
 
-static const int CurrentVersion = 1;
+static const int CurrentVersion_Map_Player_Visibility_Manager = 1;
 
 // Linux XP2 RVA 0x2bc0f50
 OStream& operator<<(OStream& stream, const GameCore::Map::Player::Visibility::Manager& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Map_Player_Visibility_Manager;
     stream << value.m_uiPlayerCount;
     for (unsigned i = 0; i < value.m_uiPlayerCount; ++i) {
         EnumToStream(stream, value.GetVisibilityByIndex(i).GetPlayerID());

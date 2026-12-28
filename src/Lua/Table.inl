@@ -52,7 +52,7 @@ template<class Key>
 Table::Field::Field(const Table& table, Key key) : m_kTable(const_cast<Table&>(table)) {
     Details::LockAccess();
     if (auto* L = table.GetLuaState()) {
-        using Analog = Details::LuaAnalog<Key>;
+        using Analog = Details::LuaAnalog_<Key>;
         auto converted = Details::ToLuaAnalog<Analog>::Convert(key);
         if (L->m_apistack.top + 1 > L->m_apistack.alloc_top)
             L->m_callStack.growApiStack(L, 1);
@@ -94,7 +94,7 @@ void Table::SetField(int index, T value) {
     Details::LockAccess();
     if (Push()) {
         auto* L = m_kLuaVal.GetLuaState();
-        using Analog = Details::LuaAnalog<T>;
+        using Analog = Details::LuaAnalog_<T>;
         Analog converted = Details::ToLuaAnalog<Analog>::Convert(value);
         if (L->m_apistack.top + 1 > L->m_apistack.alloc_top)
             L->m_callStack.growApiStack(L, 1);
@@ -134,7 +134,7 @@ void Table::SetField(const Value& key, T value) {
             lua_pop(L, 1);
             Details::Error("nil key sent to Lua::Table::SetField");
         } else {
-            using Analog = Details::LuaAnalog<T>;
+            using Analog = Details::LuaAnalog_<T>;
             Analog converted = Details::ToLuaAnalog<Analog>::Convert(value);
             if (L->m_apistack.top + 1 > L->m_apistack.alloc_top)
                 L->m_callStack.growApiStack(L, 1);

@@ -5,11 +5,11 @@
 
 namespace Serialization {
 
-static const int CurrentVersion = 2;
+static const int CurrentVersion_Game_EconomicManager = 2;
 
 // Linux XP2 RVA 0x2646140
 OStream& operator<<(OStream& stream, const GameCore::Game::Economic::ResourceMonopolySummary& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Game_EconomicManager;
     stream << value.m_ePlayer;
     stream << value.m_iResourceAmount;
     return stream;
@@ -26,7 +26,7 @@ IStream& operator>>(IStream& stream, GameCore::Game::Economic::ResourceMonopolyS
 
 // Linux XP2 RVA 0x26461c0
 OStream& operator<<(OStream& stream, const GameCore::Game::Economic::PlayerIndustry& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Game_EconomicManager;
     stream << value.m_ePlayer;
     stream << value.m_eResource;
     stream << value.m_bDisabled;

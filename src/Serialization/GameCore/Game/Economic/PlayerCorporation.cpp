@@ -5,11 +5,11 @@
 
 namespace Serialization {
 
-static const int CurrentVersion = 2;
+static const int CurrentVersion_Game_Economic_PlayerCorporation = 2;
 
 // Linux XP2 RVA 0x2646280
 OStream& operator<<(OStream& stream, const GameCore::Game::Economic::PlayerCorporation& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Game_Economic_PlayerCorporation;
     stream << value.m_ePlayer;
     stream << value.m_eResource;
     stream << value.m_bDisabled;

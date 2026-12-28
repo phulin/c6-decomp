@@ -13,11 +13,11 @@
 
 namespace Serialization {
 
-static const int CurrentVersion = 16;
+static const int CurrentVersion_Player_Resources = 16;
 
 // Linux XP2 RVA 0x2b6b0f0
 OStream& operator<<(OStream& stream, const GameCore::Player::Resources& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Player_Resources;
     WriteIndexHashArray(stream, value.m_aFreeResourceVisibility.get().begin(),
                         GameCore::Definitions::GetResourceDefinitions());
     stream << value.m_iExtraAmenitiesPerOwnedLuxuryResource;

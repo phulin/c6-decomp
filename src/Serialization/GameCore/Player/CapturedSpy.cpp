@@ -4,11 +4,11 @@
 
 namespace Serialization {
 
-static const int CurrentVersion = 17;
+static const int CurrentVersion_Player_CapturedSpy = 17;
 
 // Linux XP2 RVA 0x2aefe20
 OStream& operator<<(OStream& stream, const GameCore::Player::CapturedSpy& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Player_CapturedSpy;
     stream << value.m_eOwningPlayer;
     stream << value.m_eUnitTypeHash;
     stream << value.m_iNameIndex;

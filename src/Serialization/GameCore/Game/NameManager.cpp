@@ -4,11 +4,11 @@
 
 namespace Serialization {
 
-static const unsigned int CurrentVersion = 1;
+static const unsigned int CurrentVersion_Game_NameManager = 1;
 
 // Linux XP2 RVA 0x29ff7f0
 OStream& operator<<(OStream& stream, const GameCore::Game::NameManager& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Game_NameManager;
     stream << value.m_UsedCityNames;
     return stream;
 }

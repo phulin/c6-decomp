@@ -17,11 +17,11 @@
 
 namespace Serialization {
 
-static const int CurrentVersion = 13;
+static const int CurrentVersion_Player_GreatPeoplePoints = 13;
 
 // Linux XP2 RVA 0x2b10b30
 OStream& operator<<(OStream& stream, const GameCore::Player::YieldChangePerEarnedGreatPersonClassOnResourceType& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Player_GreatPeoplePoints;
     stream << value.m_eYield;
     stream << value.m_eGreatPersonClass;
     stream << value.m_eResource;
@@ -42,7 +42,7 @@ IStream& operator>>(IStream& stream, GameCore::Player::YieldChangePerEarnedGreat
 
 // Linux XP2 RVA 0x2b10bf0
 OStream& operator<<(OStream& stream, const GameCore::Player::GreatPersonEarnedBoost& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Player_GreatPeoplePoints;
     stream << value.m_eGreatPersonClass;
     stream << value.m_bTechBoost;
     stream << value.m_bOtherPlayers;
@@ -51,7 +51,7 @@ OStream& operator<<(OStream& stream, const GameCore::Player::GreatPersonEarnedBo
 
 // Linux XP2 RVA 0x2b10cb0
 OStream& operator<<(OStream& stream, const GameCore::Player::GreatPeoplePoints& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Player_GreatPeoplePoints;
 
     const GameCore::PlayerTypes player = value.m_pPlayer != nullptr
         ? value.GetPlayer().GetID() : GameCore::PlayerTypes::NO_PLAYER;

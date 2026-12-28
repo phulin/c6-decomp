@@ -8,7 +8,7 @@
 
 namespace Serialization {
 
-static const int CurrentVersion = 6;
+static const int CurrentVersion_Player_Governors = 6;
 
 template<class T>
 void SkipEASTLArrayOf(IStream& stream);
@@ -30,7 +30,7 @@ void SkipEASTLArrayOf<GameCore::GovernorTypes>(IStream& stream) {
 
 // Linux XP2 RVA 0x2b09260
 OStream& operator<<(OStream& stream, const GameCore::Player::Governors& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Player_Governors;
     stream << value.m_iGovernorPoints;
     stream << value.m_aPlayerGovernors;
     stream << value.m_iNeutralizedIndefinitely;

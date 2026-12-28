@@ -8,11 +8,11 @@
 
 namespace Serialization {
 
-static const int CurrentVersion = 14;
+static const int CurrentVersion_City_CulturalIdentity = 14;
 
 // Linux XP2 RVA 0x2872120
 OStream& operator<<(OStream& stream, const GameCore::City::PlayerIdentityPresence& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_City_CulturalIdentity;
     stream << value.ePlayer;
     stream << value.xIdentityTotal;
     stream << value.bRejectedCity;
@@ -43,7 +43,7 @@ namespace Serialization {
 
 // Linux XP2 RVA 0x2872220
 OStream& operator<<(OStream& stream, const GameCore::City::CulturalIdentity& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_City_CulturalIdentity;
     stream << value.m_xLoyalty;
     stream << value.m_xLastLoyaltyChange;
     stream << value.m_aIdentitiesPresent;

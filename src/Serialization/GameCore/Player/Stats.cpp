@@ -14,11 +14,11 @@
 
 namespace Serialization {
 
-static const int CurrentVersion = 27;
+static const int CurrentVersion_Player_Stats = 27;
 
 // Linux XP2 RVA 0x2b7c710
 OStream& operator<<(OStream& stream, const GameCore::Player::Stats& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Player_Stats;
     stream << value.m_iMaxMeleeStrengthTrained;
     stream << value.m_iMaxRangedStrengthTrained;
     stream << value.m_iMaxBombardStrengthTrained;

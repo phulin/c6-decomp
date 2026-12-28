@@ -53,7 +53,7 @@ extern YieldTypes YIELD_GOLD;
 
 namespace GameCore::City::Commands::XP1 {
 
-static const int CurrentVersion = 1;
+static const int CurrentVersion_GameCore_City_Commands_XP1_Purchase = 1;
 
 
 
@@ -92,7 +92,7 @@ void Purchase::SetParameters(GameCore::DistrictTypes eDistrictType, const GameCo
 
 // Linux XP2 RVA 0x2820720
 bool Purchase::ClassParameters::Write(Serialization::OStream& saveTo) const {
-    saveTo << CurrentVersion;
+    saveTo << CurrentVersion_GameCore_City_Commands_XP1_Purchase;
     saveTo << uiModifiers;
     saveTo << eDirective;
     switch (eDirective) {

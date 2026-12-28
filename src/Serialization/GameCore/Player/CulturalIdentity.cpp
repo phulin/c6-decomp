@@ -6,11 +6,11 @@
 
 namespace Serialization {
 
-static const int CurrentVersion = 10;
+static const int CurrentVersion_Player_CulturalIdentity = 10;
 
 // Linux XP2 RVA 0x2a6b4b0
 OStream& operator<<(OStream& stream, const GameCore::Player::CulturalIdentity& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Player_CulturalIdentity;
     stream << value.m_iExtraCapitalPressureRadius;
     stream << value.m_xIdentityPerTurnForDomesticTradeRouteOrigin;
     stream << value.m_iMartialLawModifier;

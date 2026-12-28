@@ -6,11 +6,11 @@
 
 namespace Serialization {
 
-static const int CurrentVersion = 13;
+static const int CurrentVersion_Player_DiplomaticModifierTracker = 13;
 
 // Linux XP2 RVA 0x2ada7c0
 OStream& operator<<(OStream& stream, const GameCore::Player::DiplomaticModifierTracker& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Player_DiplomaticModifierTracker;
     stream << value.m_isActive;
     stream << value.m_currentValue;
     stream << value.m_initialValue;

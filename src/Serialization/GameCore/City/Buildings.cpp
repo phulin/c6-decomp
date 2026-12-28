@@ -19,11 +19,11 @@
 
 namespace Serialization {
 
-static const int CurrentVersion = 10;
+static const int CurrentVersion_City_Buildings = 10;
 
 // Linux XP2 RVA 0x2862690
 OStream& operator<<(OStream& stream, const GameCore::City::GreatWorkSlot& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_City_Buildings;
     stream << value.m_eSlotType;
     stream << value.m_eGreatWorkIndex;
     return stream;
@@ -46,7 +46,7 @@ IStream& operator>>(IStream& stream, GameCore::City::GreatWorkSlot& value) {
 
 // Linux XP2 RVA 0x2862740
 OStream& operator<<(OStream& stream, const GameCore::City::YieldChangeFromFeatures& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_City_Buildings;
     stream << value.m_eFeature;
     stream << value.m_eYield;
     stream << value.m_iAmount;
@@ -65,7 +65,7 @@ IStream& operator>>(IStream& stream, GameCore::City::YieldChangeFromFeatures& va
 
 // Linux XP2 RVA 0x28627e0
 OStream& operator<<(OStream& stream, const GameCore::City::BuildingName& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_City_Buildings;
     stream << value.m_eBuilding;
     stream << value.m_sNameLocString;
     return stream;
@@ -85,7 +85,7 @@ OStream& operator<<(OStream& stream, const GameCore::City::Buildings& value) {
     const auto& buildingDefinitions = GameCore::Definitions::GetBuildingDefinitions();
     GameCore::Definitions::GetYieldDefinitions();
 
-    stream << CurrentVersion;
+    stream << CurrentVersion_City_Buildings;
     WriteIndexHashArray(stream, &value.m_aiBuildingLoc.front(), buildingDefinitions);
     WriteIndexHashArray(stream, &value.m_abPillaged.front(), buildingDefinitions);
     WriteIndexHashArray(stream, &value.m_aeEraCreated.front(), buildingDefinitions);

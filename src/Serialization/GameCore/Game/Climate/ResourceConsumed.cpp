@@ -5,11 +5,11 @@
 
 namespace Serialization {
 
-static const int CurrentVersion = 28;
+static const int CurrentVersion_Game_Climate_ResourceConsumed = 28;
 
 // Linux XP2 RVA 0x2966f40
 OStream& operator<<(OStream& stream, const GameCore::Game::Climate::ResourceConsumed& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Game_Climate_ResourceConsumed;
     EnumToStream(stream, value.m_ePlayer);
     stream << value.m_eResource;
     stream << value.m_xAmount;

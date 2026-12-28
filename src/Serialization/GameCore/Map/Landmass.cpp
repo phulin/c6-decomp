@@ -4,11 +4,11 @@
 
 namespace Serialization {
 
-static const int CurrentVersion = 1;
+static const int CurrentVersion_Map_Landmass = 1;
 
 // Linux XP2 RVA 0x2d025c0
 OStream& operator<<(OStream& stream, const GameCore::Map::Landmass::Instance& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Map_Landmass;
     stream << value.m_iID;
     stream << value.m_iNumPlots;
     stream << value.m_bWater;

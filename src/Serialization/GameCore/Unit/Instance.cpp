@@ -40,7 +40,7 @@ static const int HealthReligionModifiers_CurrentVersion = 1;
 static const int MovementModifiers_CurrentVersion = 8;
 static const int SightModifiers_CurrentVersion = 1;
 static const int AttackRangeModifiers_CurrentVersion = 1;
-static const int CurrentVersion = 28;
+static const int CurrentVersion_Unit_Instance = 28;
 
 template<class T>
 OStream& operator<<(OStream&, const ::Types::HashTable<T, 1, 0>&);
@@ -118,7 +118,7 @@ IStream& operator>>(IStream& stream, GameCore::Unit::AttackRangeModifiers& value
 
 // Linux XP2 RVA 0x2c22d00
 OStream& operator<<(OStream& stream, const GameCore::Unit::Instance& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Unit_Instance;
     stream << value.m_id;
     stream << value.m_eTypeIndex;
     stream << value.m_eAIType;

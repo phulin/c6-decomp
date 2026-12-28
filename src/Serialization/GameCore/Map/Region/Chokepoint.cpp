@@ -4,11 +4,11 @@
 
 namespace Serialization {
 
-static const int CurrentVersion = 1;
+static const int CurrentVersion_Map_Region_Chokepoint = 1;
 
 // Linux XP2 RVA 0x2d028a0
 OStream& operator<<(OStream& stream, const GameCore::Map::Region::Chokepoint& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Map_Region_Chokepoint;
     stream << value.m_id;
     stream << value.m_initialized;
     stream << value.m_endPoints;

@@ -15,11 +15,11 @@
 
 namespace Serialization {
 
-static const int CurrentVersion = 10;
+static const int CurrentVersion_City_Resources = 10;
 
 // Linux XP2 RVA 0x28c6190
 OStream& operator<<(OStream& stream, const GameCore::City::Resources& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_City_Resources;
     stream << value.GetCity().GetComponentID();
     stream << value.m_HarvestBonusModifier;
     stream << value.m_aResourceYieldByCount;

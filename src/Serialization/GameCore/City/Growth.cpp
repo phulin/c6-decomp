@@ -12,13 +12,13 @@
 
 namespace Serialization {
 
-static const int CurrentVersion = 23;
+static const int CurrentVersion_City_Growth = 23;
 
 // Linux XP2 RVA 0x2889970
 OStream& operator<<(OStream& stream, const GameCore::City::Growth& value) {
     const auto& features = GameCore::Definitions::GetFeatureDefinitions();
 
-    stream << CurrentVersion;
+    stream << CurrentVersion_City_Growth;
     stream << value.m_xFood;
     stream << value.m_xOtherGrowthModifier;
     stream << value.m_iHousingFromWaterModifier;

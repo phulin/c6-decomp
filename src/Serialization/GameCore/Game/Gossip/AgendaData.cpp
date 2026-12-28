@@ -4,11 +4,11 @@
 
 namespace Serialization {
 
-static const int CurrentVersion = 6;
+static const int CurrentVersion_Game_Gossip_AgendaData = 6;
 
 // Linux XP2 RVA 0x29b5d30
 OStream& operator<<(OStream& stream, const GameCore::Game::Gossip::AgendaData& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Game_Gossip_AgendaData;
     stream << static_cast<int>(value.eAgendaLeader);
     stream << static_cast<int>(value.eOtherLeader);
     stream << static_cast<int>(value.eOtherPlayer);

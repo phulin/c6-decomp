@@ -46,7 +46,7 @@ bool GameCore::Unit::Operations::MakeTradeRoute::CanBeInterrupted() const {
 
 namespace GameCore::Unit::Operations {
 
-static const int CurrentVersion = 1;
+static const int CurrentVersion_GameCore_Unit_Operations_MakeTradeRoute = 1;
 
 
 
@@ -94,7 +94,7 @@ MakeTradeRoute::ClassParameters::ClassParameters() : eResource(ResourceTypes::NO
 
 // Linux XP2 RVA 0x2da04c0
 bool MakeTradeRoute::ClassParameters::Write(Serialization::OStream & saveTo) const {
-    saveTo << CurrentVersion;
+    saveTo << CurrentVersion_GameCore_Unit_Operations_MakeTradeRoute;
     saveTo << uiModifiers;
     saveTo << kLocation0;
     saveTo << kLocation1;

@@ -12,11 +12,11 @@
 
 namespace Serialization {
 
-static const int CurrentVersion = 11;
+static const int CurrentVersion_City_Gold = 11;
 
 // Linux XP2 RVA 0x2887340
 OStream& operator<<(OStream& stream, const GameCore::City::Gold& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_City_Gold;
     stream << value.m_iPlotCostModifier;
     WriteIndexHashArray(stream, value.m_aiUnitCostModifier.data(),
                         GameCore::Definitions::GetUnitDefinitions());

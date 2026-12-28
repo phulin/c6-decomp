@@ -25,11 +25,11 @@
 
 namespace Serialization {
 
-static const int CurrentVersion = 45;
+static const int CurrentVersion_Player_Culture = 45;
 
 // Linux XP2 RVA 0x2a6dd90
 OStream& operator<<(OStream& stream, const GameCore::Player::GovernmentSlotReplacement& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Player_Culture;
     stream << value.m_eReplacedSlotType;
     stream << value.m_eAddedSlotType;
     stream << value.m_bReplacesAll;
@@ -38,7 +38,7 @@ OStream& operator<<(OStream& stream, const GameCore::Player::GovernmentSlotRepla
 
 // Linux XP2 RVA 0x2a6de50
 OStream& operator<<(OStream& stream, const GameCore::Player::GovernmentTypeSlotModifier& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Player_Culture;
     stream << value.m_eGovernmentType;
     stream << value.m_eSlotType;
     stream << value.m_iDelta;
@@ -57,7 +57,7 @@ IStream& operator>>(IStream& stream, GameCore::Player::GovernmentTypeSlotModifie
 
 // Linux XP2 RVA 0x2a6dfd0
 OStream& operator<<(OStream& stream, const GameCore::Player::CultureBombTrigger& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Player_Culture;
     stream << value.m_eBuilding;
     stream << value.m_eDistrict;
     stream << value.m_eImprovement;
@@ -67,7 +67,7 @@ OStream& operator<<(OStream& stream, const GameCore::Player::CultureBombTrigger&
 
 // Linux XP2 RVA 0x2a6e090
 OStream& operator<<(OStream& stream, const GameCore::Player::FeatureUnlock& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Player_Culture;
     stream << value.m_eFeature;
     stream << value.m_eCivic;
     return stream;
@@ -84,7 +84,7 @@ IStream& operator>>(IStream& stream, GameCore::Player::FeatureUnlock& value) {
 
 // Linux XP2 RVA 0x2a6e110
 OStream& operator<<(OStream& stream, const GameCore::Player::TourismIntoFavor& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Player_Culture;
     stream << value.m_iTourism;
     stream << value.m_iFavor;
     return stream;
@@ -101,7 +101,7 @@ IStream& operator>>(IStream& stream, GameCore::Player::TourismIntoFavor& value) 
 
 // Linux XP2 RVA 0x2a6e190
 OStream& operator<<(OStream& stream, const GameCore::Player::GreatWorkObjectTourismModifier& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Player_Culture;
     stream << value.m_eGreatWorkObjectType;
     stream << value.m_iTourismMod;
     stream << value.m_bNoTourism;
@@ -120,7 +120,7 @@ IStream& operator>>(IStream& stream, GameCore::Player::GreatWorkObjectTourismMod
 
 // Linux XP2 RVA 0x2a6e230
 OStream& operator<<(OStream& stream, const GameCore::Player::PolicyFavor& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Player_Culture;
     stream << value.m_ePolicy;
     stream << value.m_iFavorPerTurn;
     return stream;
@@ -137,7 +137,7 @@ IStream& operator>>(IStream& stream, GameCore::Player::PolicyFavor& value) {
 
 // Linux XP2 RVA 0x2a6e2b0
 OStream& operator<<(OStream& stream, const GameCore::Player::BuildingFavor& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Player_Culture;
     stream << value.m_eBuilding;
     stream << value.m_iFavorPerTurn;
     return stream;
@@ -166,7 +166,7 @@ IStream& operator>>(IStream& stream, GameCore::Player::CultureBombTrigger& value
 
 // Linux XP2 RVA 0x2a6e330
 OStream& operator<<(OStream& stream, const GameCore::Player::Culture& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Player_Culture;
     stream << value.m_eCurrentGovernment;
     stream << value.m_ePostAnarchyGovernment;
     stream << value.m_iAnarchyEndTurn;

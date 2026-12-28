@@ -10,11 +10,11 @@
 
 namespace Serialization {
 
-static const int CurrentVersion = 10;
+static const int CurrentVersion_City_Power = 10;
 
 // Linux XP2 RVA 0x28bdf70
 OStream& operator<<(OStream& stream, const GameCore::City::FreePowerSource& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_City_Power;
     stream << value.m_xAmount;
     stream << value.m_eSource;
     stream << value.m_iNumUniqueSources;
@@ -24,7 +24,7 @@ OStream& operator<<(OStream& stream, const GameCore::City::FreePowerSource& valu
 
 // Linux XP2 RVA 0x28be070
 OStream& operator<<(OStream& stream, const GameCore::City::TemporaryPowerSource& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_City_Power;
     stream << value.m_xAmount;
     stream << value.m_eSource;
     stream << value.m_kFromCity;
@@ -33,7 +33,7 @@ OStream& operator<<(OStream& stream, const GameCore::City::TemporaryPowerSource&
 
 // Linux XP2 RVA 0x28be120
 OStream& operator<<(OStream& stream, const GameCore::City::RequiredPowerSource& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_City_Power;
     stream << value.m_xAmount;
     stream << value.m_eBuildingSource;
     stream << value.m_eProjectSource;
@@ -52,7 +52,7 @@ IStream& operator>>(IStream& stream, GameCore::City::RequiredPowerSource& value)
 
 // Linux XP2 RVA 0x28be1c0
 OStream& operator<<(OStream& stream, const GameCore::City::GeneratedPowerSource& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_City_Power;
     stream << value.m_xAmount;
     stream << value.m_eSource;
     stream << value.m_xSourceConsumed;
@@ -90,7 +90,7 @@ namespace Serialization {
 
 // Linux XP2 RVA 0x28be2d0
 OStream& operator<<(OStream& stream, const GameCore::City::Power& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_City_Power;
     stream << value.m_xFreePower;
     stream << value.m_xTemporaryPower;
     stream << value.m_xRequiredPowerTotal;

@@ -5,11 +5,11 @@
 
 namespace Serialization {
 
-static const int CurrentVersion = 16;
+static const int CurrentVersion_Game_GrievanceLogItem = 16;
 
 // Linux XP2 RVA 0x29806c0
 OStream& operator<<(OStream& stream, const GameCore::Game::GrievanceLogItem& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Game_GrievanceLogItem;
     stream << value.m_eTarget;
     stream << value.m_eInitiator;
     stream << value.m_iAmount;

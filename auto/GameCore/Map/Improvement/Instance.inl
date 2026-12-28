@@ -7,6 +7,6 @@ inline Instance::Instance(GameCore::Map::Plot::Instance * pkOwner)
 }
 namespace GameCore::Map {
 inline GameCore::Map::Improvement::Instance::PropertyMap & Improvement::Instance::EditProperties() {
-    return m_pkOwner->EditDynamicProperties(Properties::Improvement);
+    return m_pkOwner->EditDynamicProperties(GameCore::Map::Properties::Improvement);
 }
 }

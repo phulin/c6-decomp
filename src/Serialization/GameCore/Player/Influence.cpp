@@ -14,11 +14,11 @@
 
 namespace Serialization {
 
-static const int CurrentVersion = 22;
+static const int CurrentVersion_Player_Influence = 22;
 
 // Linux XP2 RVA 0x2b1ed50
 OStream& operator<<(OStream& stream, const GameCore::Player::Influence& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Player_Influence;
 
     const GameCore::PlayerTypes player = value.m_pPlayer != nullptr
         ? value.GetPlayer().GetID() : static_cast<GameCore::PlayerTypes>(-1);

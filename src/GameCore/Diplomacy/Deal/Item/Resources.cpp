@@ -55,7 +55,7 @@ bool GameCore::Diplomacy::Deal::Item::Resources::HasPossibleAmounts() const {
 
 namespace GameCore::Diplomacy::Deal::Item {
 
-const int CurrentVersion = 2;
+const int CurrentVersion_GameCore_Diplomacy_Deal_Item_Resources = 2;
 const int CurrentParameterVersion = 1;
 
 
@@ -165,7 +165,7 @@ void Resources::Read(Serialization::IStream & kLoadFrom) {
 // Linux XP2 RVA 0x2c732c0
 void Resources::Write(Serialization::OStream & kSaveTo) {
     Instance::Write(kSaveTo);
-    kSaveTo << CurrentVersion;
+    kSaveTo << CurrentVersion_GameCore_Diplomacy_Deal_Item_Resources;
     kSaveTo << m_iAmount;
 }
 

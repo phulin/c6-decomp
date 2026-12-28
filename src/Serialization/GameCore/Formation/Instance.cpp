@@ -8,11 +8,11 @@
 
 namespace Serialization {
 
-static const int CurrentVersion = 1;
+static const int CurrentVersion_Formation_Instance = 1;
 
 // Linux XP2 RVA 0x293b440
 OStream& operator<<(OStream& stream, const GameCore::Formation::Instance& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Formation_Instance;
     stream << value.m_id;
     stream << value.m_kLocation;
     stream << value.m_eOwner;

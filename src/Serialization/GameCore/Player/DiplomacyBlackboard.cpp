@@ -20,11 +20,11 @@ template<class Key, class Value>
 IStream& operator>>(IStream& stream,
                     eastl::map<Key, Value, eastl::less<Key>, eastl::allocator>& value);
 
-static const int CurrentVersion = 13;
+static const int CurrentVersion_Player_DiplomacyBlackboard = 13;
 
 // Linux XP2 RVA 0x2ada390
 OStream& operator<<(OStream& stream, const GameCore::Player::DiplomacyBlackboard& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Player_DiplomacyBlackboard;
     stream << value.m_fixedPointArrays;
     stream << value.m_uintArrays;
     stream << value.m_boolArrays;

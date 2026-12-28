@@ -7,11 +7,11 @@
 
 namespace Serialization {
 
-static const int CurrentVersion = 3;
+static const int CurrentVersion_Game_Gossip_TurnVisibility = 3;
 
 // Linux XP2 RVA 0x29b0fb0
 OStream& operator<<(OStream& stream, const GameCore::Game::Gossip::TurnVisibility& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Game_Gossip_TurnVisibility;
     stream << value.GetTurn();
     stream << value.GetViewingPlayer();
     stream << value.GetViewedPlayer();

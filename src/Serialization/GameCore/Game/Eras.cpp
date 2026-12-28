@@ -5,11 +5,11 @@
 
 namespace Serialization {
 
-static const int CurrentVersion = 30;
+static const int CurrentVersion_Game_Eras = 30;
 
 // Linux XP2 RVA 0x2993570
 OStream& operator<<(OStream& stream, const GameCore::Game::Eras::PlayerScores& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Game_Eras;
     stream << value.vEraScores;
     stream << value.iEraScorePerCityReligionConversion;
     stream << value.iEraScorePerTechBoost;
@@ -73,7 +73,7 @@ IStream& operator>>(IStream& stream, GameCore::Game::Eras::PlayerScores& value) 
 
 // Linux XP2 RVA 0x2993ae0
 OStream& operator<<(OStream& stream, const GameCore::Game::Eras::PlayerChoices& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Game_Eras;
     stream << value.vCommemorateOptions;
     stream << value.vComplimentOptions;
     stream << value.vActiveCommemorations;
@@ -103,7 +103,7 @@ IStream& operator>>(IStream& stream, GameCore::Game::Eras::PlayerChoices& value)
 
 // Linux XP2 RVA 0x2993c70
 OStream& operator<<(OStream& stream, const GameCore::Game::Eras::PlayerThresholds& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Game_Eras;
     stream << value.iGoldenAgeBaseThreshold;
     stream << value.iDarkAgeBaseThreshold;
     stream << value.iBaseline;
@@ -125,7 +125,7 @@ IStream& operator>>(IStream& stream, GameCore::Game::Eras::PlayerThresholds& val
 
 // Linux XP2 RVA 0x2993d70
 OStream& operator<<(OStream& stream, const GameCore::Game::Eras& value) {
-    stream << CurrentVersion;
+    stream << CurrentVersion_Game_Eras;
     stream << value.m_eCurrentGameEra;
     stream << value.m_iCurrentEraStartTurn;
     stream << value.m_iNextEraCountdown;
