@@ -557,8 +557,7 @@ bool Operation::IsTargetValid(bool checkForBlocked) const {
             const int blockedTurnsForInvalid = 2;
             if (mapUnits.GetUnitCount(m_target.get().Location) > 0) {
                 for (const auto unitId : mapUnits.GetUnits(m_target.get().Location, uint{0})) {
-                    const auto * unit = GameCore::Unit::CManager::GetUnit(unitId);
-                    if (m_player->GetID() != unit->GetOwner() && !m_player->IsAtWarWith(unit->GetOwner())) {
+                    if (m_player->GetID() != GameCore::Unit::CManager::GetUnit(unitId)->GetOwner() && !m_player->IsAtWarWith(GameCore::Unit::CManager::GetUnit(unitId)->GetOwner())) {
                         if (m_blockedTurns.get() > blockedTurnsForInvalid || checkForBlocked) return false;
                         break;
                     }

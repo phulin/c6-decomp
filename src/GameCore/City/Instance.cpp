@@ -806,9 +806,10 @@ GameCore::FixedPoint Instance::GetYieldFromPopulation(GameCore::YieldTypes eYiel
 // Linux XP2 RVA 0x2896100
 TrackedValue Instance::CalculateYieldFromDistricts(GameCore::YieldTypes eYield, bool bIncludeSteps) const {
     TrackedValue tv(bIncludeSteps, FixedPoint(0));
-    auto it = m_kDistricts.get().Begin();
-    while (it != m_kDistricts.get().End()) {
-        const GameCore::District::Instance* pkDistrict = m_kDistricts.get().Find(*it);
+    auto&& r_ = m_kDistricts.get();
+    auto it = r_.Begin();
+    while (it != r_.End()) {
+        const GameCore::District::Instance* pkDistrict = r_.Find(*it);
         if (pkDistrict && pkDistrict->IsComplete()) {
             const int iYield = pkDistrict->GetYield(eYield);
             tv.AddStep(FixedPoint(iYield), "LOC_CITY_YIELD_FROM_DISTRICTS_TOOLTIP", pkDistrict->GetName());
@@ -1138,9 +1139,8 @@ int Instance::GetYieldPerTerrainClassCitiesImprovement(GameCore::YieldTypes eYie
 
 // Linux XP2 RVA 0x2898fb0
 bool Instance::GetCityAllowedImprovement(GameCore::ImprovementTypes eImprovement) const {
-    const auto& allowed = m_aAllowedImprovements.get();
-    auto iter = allowed.begin();
-    while (iter != allowed.end()) {
+    auto iter = m_aAllowedImprovements.get().begin();
+    while (iter != m_aAllowedImprovements.get().end()) {
         if (*iter == eImprovement) return true;
         ++iter;
     }
@@ -1151,11 +1151,10 @@ bool Instance::GetCityAllowedImprovement(GameCore::ImprovementTypes eImprovement
 void Instance::RemoveCityAllowedImprovement(GameCore::ImprovementTypes eImprovement) {
     ::Types::Vector<ImprovementTypes, ::Types::LinearAlloc::Default<1, 0>> kept;
     bool removed = false;
-    const auto& allowed = m_aAllowedImprovements.get();
-    auto iter = allowed.begin();
-    while (iter != allowed.end()) {
+    auto iter = m_aAllowedImprovements.get().begin();
+    while (iter != m_aAllowedImprovements.get().end()) {
         const auto type = *iter;
-        if (!removed && type == eImprovement) {
+        if (type == eImprovement && !removed) {
             removed = true;
         } else {
             kept.push_back(type);
@@ -1490,7 +1489,7 @@ const GameCore::LocalizationString& GameCore::City::Instance::GetLocalizedName()
 bool GameCore::City::Instance::RestoreVisualState() {
     Reporting::Event::Send(0xfa5b1159u, GetComponentID(), GetLocation());
     const int state = static_cast<int>(Context::Globals::GetLocalPlayerVisibility().GetRevealedState(GetLocation()));
-    if (state)
+    if (state == true)
         Reporting::Event::Send(0x1d355e83u, GetComponentID(), state);
     EditGrowth().RestoreVisualState();
     auto& districts = EditDistricts();

@@ -92,11 +92,10 @@ void Cities::SetPopulationAfterConquest(int iPercent) {
 // Linux XP2 RVA 0x2a5a740
 void Cities::SetDistrictBuildingBanned(DistrictTypes eDistrict, bool bBan) {
     if (eDistrict == DistrictTypes(-1)) return;
-    auto& entries = m_bannedDistrictBuildings.edit();
     if (bBan) {
-        entries.push_back(eDistrict);
+        m_bannedDistrictBuildings.edit().push_back(eDistrict);
     } else {
-        for (auto it = entries.begin(); it != m_bannedDistrictBuildings.edit().end(); ++it) {
+        for (auto it = m_bannedDistrictBuildings.edit().begin(); it != m_bannedDistrictBuildings.edit().end(); ++it) {
             if (*it == eDistrict) {
                 m_bannedDistrictBuildings.edit().erase(it);
                 break;
@@ -120,8 +119,7 @@ void Cities::DoTurnDeactivate() {
 
 // Linux XP2 RVA 0x2a5af10
 bool Cities::HasCityOnContinent(ContinentTypes continent) const {
-    const auto& entries = m_aeSettledContinents.get();
-    return std::find(entries.begin(), entries.end(), continent) != entries.end();
+    return std::find(m_aeSettledContinents.get().begin(), m_aeSettledContinents.get().end(), continent) != m_aeSettledContinents.get().end();
 }
 
 // Linux XP2 RVA 0x2a5b570
@@ -761,7 +759,7 @@ void Cities::SetCanEverConstruct() {
             bool bOsbolete = GameCore::Player::Initializer::ObsoleteWonders(
                 kGameConfig, pkPlayer,
                 static_cast<GameCore::BuildingTypes>(bldgDef->GetCollectionIndex()));
-            if (bOsbolete) {
+            if (bOsbolete == true) {
                 m_buildingBuildMap.edit()[static_cast<uint>(bldgDef->GetCollectionIndex())] =
                     GameCore::BuildingTypes(-1);
             } else {

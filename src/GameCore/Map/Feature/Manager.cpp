@@ -472,11 +472,12 @@ void Manager::SetVolcanoActive(bool bMustBeNamed) {
 
 // Linux XP2 RVA 0x2dd45d0
 void Manager::SetVolcanoInactive(bool bMustBeNamed) {
-    const int iGameTurn = GameCore::Game::GetInstance().GetCurrentGameTurn();
+    auto&& r_ = GameCore::Game::GetInstance();
+    const int iGameTurn = r_.GetCurrentGameTurn();
     const int iTotalVolcanoes = GetNumNormalVolcanoes(bMustBeNamed);
     const int iActiveVolcanoes = GetNumActiveVolcanoes();
     if (iActiveVolcanoes <= 0) return;
-    const int iDieRoll = GameCore::Game::GetInstance().GetRandNum(
+    const int iDieRoll = r_.GetRandNum(
         static_cast<unsigned short>(iActiveVolcanoes), "Choose Inactive Volcano Roll");
     int iCount = 0;
     for (auto it = m_aVolcanoes.edit().begin();
@@ -619,10 +620,11 @@ void Manager::EruptVolcanoNaturalWonders(GameCore::FeatureTypes eFeature,
                     const int iPercentChance = kDamage->GetPercentage();
                     const GameCore::Map::Instance * pkMap = GameCore::Context::Globals::GetMap();
                     for (uint iI = 0; iI < 6; ++iI) {
-                        const GameCore::Map::Plot::Instance * pAdjacentPlot = pkMap->GetAdjacentPlot(
-                            kLocation, static_cast<GameCore::DirectionTypes>(iI));
-                        if (!pAdjacentPlot || pAdjacentPlot->IsImpassable()) continue;
-                        const GameCore::FeatureTypes eFeature = pAdjacentPlot->GetFeatureType();
+                        if (!pkMap->GetAdjacentPlot(
+                            kLocation, static_cast<GameCore::DirectionTypes>(iI)) || pkMap->GetAdjacentPlot(
+                            kLocation, static_cast<GameCore::DirectionTypes>(iI))->IsImpassable()) continue;
+                        const GameCore::FeatureTypes eFeature = pkMap->GetAdjacentPlot(
+                            kLocation, static_cast<GameCore::DirectionTypes>(iI))->GetFeatureType();
                         if (eFeature != static_cast<GameCore::FeatureTypes>(-1)) {
                             const auto & pkFeatures = GameCore::Definitions::GetFeatureDefinitions();
                             const auto & pkFeaturesXP2 = GameCore::Definitions::GetFeature_XP2Definitions();
@@ -634,11 +636,12 @@ void Manager::EruptVolcanoNaturalWonders(GameCore::FeatureTypes eFeature,
                                 } else if (!pFeature->IsRemovable()) continue;
                             }
                         }
-                        const int iPlotIndex = pAdjacentPlot->GetIndex();
+                        const int iPlotIndex = pkMap->GetAdjacentPlot(
+                            kLocation, static_cast<GameCore::DirectionTypes>(iI))->GetIndex();
                         RemoveBonusResource(iPlotIndex);
                         const int iDiceRoll = GameCore::Context::Globals::GetGame()->GetRandNum(
                             100, "Pillage Improvement Chance");
-                        if (iPercentChance > iDiceRoll)
+                        if (iDiceRoll < iPercentChance)
                             kRandEvts.DealEventDamage(kDamage->GetCollectionIndex(), iPlotIndex,
                                                       allDamageDealt);
                     }
@@ -675,9 +678,8 @@ int Manager::PopulatePossibleEvents(
     int & iClimateIncreasedWeight) {
     int iWeightAllocated = 0;
     const auto & pRandomEvents = GameCore::Definitions::GetRandomEventDefinitions();
-    const auto * pkEvent = pRandomEvents.Find(static_cast<uint>(eEvent));
-    if (pkEvent && pkEvent->GetEffectOperatorTypeHash() == 0x31fbdf53u && fOccurrences > 0.0f) {
-        const int iSeverity = pkEvent->GetSeverity();
+    if (pRandomEvents.Find(static_cast<uint>(eEvent)) && pRandomEvents.Find(static_cast<uint>(eEvent))->GetEffectOperatorTypeHash() == 0x31fbdf53u && fOccurrences > 0.0f) {
+        const int iSeverity = pRandomEvents.Find(static_cast<uint>(eEvent))->GetSeverity();
         const auto & volcanoes = m_aVolcanoes.get();
         for (auto it = volcanoes.begin(); it != volcanoes.end(); ++it) {
             if (it->IsActive() && it->m_eVolcano != static_cast<NamedVolcanoTypes>(-1)) {
@@ -695,7 +697,7 @@ int Manager::PopulatePossibleEvents(
                 int iWeight = (iPreviousOccurrences > 0 ? 100 : iFirstTimeOccurrenceBoost + 100) *
                     static_cast<int>(fOccurrences * 10.0f) / 100;
                 const int iThisClimateBoost = static_cast<int>(
-                    static_cast<float>(iWeight) * static_cast<float>(pkEvent->GetChanceIncreasePerDegree()) *
+                    static_cast<float>(iWeight) * static_cast<float>(pRandomEvents.Find(static_cast<uint>(eEvent))->GetChanceIncreasePerDegree()) *
                     GameCore::Game::Climate::Manager::Get().GetTemperatureChange()) / 100;
                 iWeight += iThisClimateBoost;
                 GameCore::Game::PossibleEvent * pkMostRecentEvent = &pkEventList->back();
@@ -1458,8 +1460,7 @@ const Volcano * Manager::GetVolcano(NamedVolcanoTypes volcano) const {
 
 // Linux XP2 RVA 0x2dd5e00
 NamedVolcanoTypes Manager::GetVolcanoTypeAtIndex(uint uiIndex) const {
-    const auto& sites = m_aVolcanoes.get();
-    return uiIndex < sites.size() ? sites[uiIndex].m_eVolcano : static_cast<NamedVolcanoTypes>(-1);
+    return uiIndex < m_aVolcanoes.get().size() ? m_aVolcanoes.get()[uiIndex].m_eVolcano : static_cast<NamedVolcanoTypes>(-1);
 }
 
 // Linux XP2 RVA 0x2dd5e50
@@ -1529,8 +1530,7 @@ int Manager::GetNumNormalVolcanoes(bool bMustBeNamed) const {
 // Linux XP2 RVA 0x2dd65d0
 int Manager::GetNumEruptions() const {
     uint count = 0;
-    const auto& volcanoes = m_aVolcanoes.get();
-    for (auto it = volcanoes.begin(); it != volcanoes.end(); ++it) count += it->m_aEruptions.size();
+    for (auto it = m_aVolcanoes.get().begin(); it != m_aVolcanoes.get().end(); ++it) count += it->m_aEruptions.size();
     const auto& naturalWonderVolcanoes = m_aNaturalWonderVolcanoes.get();
     for (auto it = naturalWonderVolcanoes.begin(); it != naturalWonderVolcanoes.end(); ++it)
         count += it->m_aEruptions.size();

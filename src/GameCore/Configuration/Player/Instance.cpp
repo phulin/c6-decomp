@@ -410,7 +410,8 @@ bool Instance::IsObserver() const {
 
 // Linux XP2 RVA 0x28ec2a0
 bool Instance::IsHidden() const {
-    return IsParticipant() && bool(m_pkVariants->GetVariant(Key_IsHidden));
+    if (!IsParticipant()) return false;
+    return bool(m_pkVariants->GetVariant(Key_IsHidden));
 }
 
 // Linux XP2 RVA 0x28ec2d0

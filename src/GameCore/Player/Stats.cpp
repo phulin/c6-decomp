@@ -203,7 +203,8 @@ void Stats::OnRandomEventDamage(GameCore::RandomEventTypes eEvent,
     const GameCore::Game::PlayerRandomDamageArray& damages) {
     if (!GetPlayer().WasEverAlive() || GetPlayer().IsScratch()) return;
     const auto playerID = GetPlayer().GetID();
-    const auto* event = Definitions::GetRandomEventDefinitions().Find(static_cast<uint>(eEvent));
+    const auto& defs_ = Definitions::GetRandomEventDefinitions();
+    const auto* event = defs_.Find(static_cast<uint>(eEvent));
     if (!event) return;
 
     switch (event->GetEffectOperatorTypeHash()) {
@@ -661,8 +662,7 @@ int Stats::GetNumUnitsConstructed(UnitTypes eUnit) const {
     const int index = static_cast<int>(eUnit);
     int count = 0;
     if (index >= 0) {
-        const auto& counts = m_aiNumUnitsConstructed.get();
-        if (index < static_cast<int>(counts.size())) count = counts[static_cast<uint>(index)];
+        if (index < static_cast<int>(m_aiNumUnitsConstructed.get().size())) count = m_aiNumUnitsConstructed.get()[static_cast<uint>(index)];
     }
     return count;
 }
@@ -672,8 +672,7 @@ int Stats::GetNumProjectsAdvanced(ProjectTypes eProject) const {
     const int index = static_cast<int>(eProject);
     int count = 0;
     if (index >= 0) {
-        const auto& counts = m_aiNumProjectsAdvanced.get();
-        if (index < static_cast<int>(counts.size())) count = counts[static_cast<uint>(index)];
+        if (index < static_cast<int>(m_aiNumProjectsAdvanced.get().size())) count = m_aiNumProjectsAdvanced.get()[static_cast<uint>(index)];
     }
     return count;
 }

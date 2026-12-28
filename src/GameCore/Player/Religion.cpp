@@ -344,7 +344,7 @@ GameCore::ReligionTypes Religion::GetReligionInMajorityOfCities() const {
 void Religion::SpreadReligionFromOneCity(GameCore::ReligionTypes eReligion,
                                           GameCore::City::Instance* pkCity) {
     if (!pkCity) return;
-    for (auto* pkLoopPlayer : GameCore::Player::Manager::GetInstance().GetWasEverAlive()) {
+    for (auto* pkLoopPlayer : GameCore::Player::Manager::GetInstance().EditWasEverAlive()) {
         auto& kPlayerCities = pkLoopPlayer->EditCities();
         for (auto city = kPlayerCities.Begin(); city != kPlayerCities.End(); ++city) {
             if (city->GetLocation().x == pkCity->GetLocation().x &&
@@ -594,7 +594,7 @@ void Religion::SpreadReligiousPressure(GameCore::ReligionTypes eWinningReligion,
                                         int iPressure,
                                         GameCore::FixedPoint xPressureRemoved,
                                         int iRange) {
-    for (auto* pkLoopPlayer : GameCore::Player::Manager::GetInstance().GetWasEverAlive()) {
+    for (auto* pkLoopPlayer : GameCore::Player::Manager::GetInstance().EditWasEverAlive()) {
         const auto ePlayersReligion = pkLoopPlayer->GetReligion().GetReligionTypeCreated();
         auto& kPlayerCities = pkLoopPlayer->EditCities();
         for (auto city = kPlayerCities.Begin(); city != kPlayerCities.End(); ++city) {

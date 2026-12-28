@@ -293,6 +293,9 @@ inline void hks_obj_newnil(HksObject* object) {
 }
 
 // Linux XP2 RVA 0x276db30
+inline void popref_(lua_State* L, int count) {
+    HksObject*& top = L->m_apistack.top; top -= count;
+}
 inline void hksi_lua_pop(lua_State* L, int count) {
     L->m_apistack.top -= count;
 }
@@ -420,14 +423,15 @@ inline void hksi_lua_getglobal(lua_State* L, const char* name) {
 // Linux XP2 RVA 0x2770000
 inline void hksi_lua_rawset(lua_State* L, int index) {
     hks_obj_rawset(L, GetObject(L, index), L->m_apistack.top - 2, L->m_apistack.top - 1);
-    hksi_lua_pop(L, 2);
+    popref_(L, 2);
 }
 
 // Linux XP2 RVA 0x27700c0
 inline int hksi_lua_setmetatable(lua_State* L, int index) {
     HksObject* object;
+    HksObject*& top_ = L->m_apistack.top;
     if (LookUp(L, index, object)) {
-        hks_obj_setmetatable(L, object, L->m_apistack.top - 1);
+        hks_obj_setmetatable(L, object, top_ - 1);
         hksi_lua_pop(L, 1);
     }
     return 1;

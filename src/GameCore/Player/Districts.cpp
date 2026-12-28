@@ -257,8 +257,7 @@ int Districts::GetDistrictCreationYield(YieldTypes& yield, DistrictTypes distric
                                          const Map::Plot::Instance* plot) const {
     const auto improvement = plot->GetImprovementType();
     yield = YieldTypes::NO_YIELD;
-    const auto& entries = m_aCreationYields.get();
-    for (auto it = entries.begin(); it != entries.end(); ++it) {
+    for (auto it = m_aCreationYields.get().begin(); it != m_aCreationYields.get().end(); ++it) {
         if (district != it->m_eDistrict ||
             (it->m_bMustReplaceImprovement && improvement != it->m_eImprovement)) continue;
         int scale = 1;
@@ -883,7 +882,7 @@ void Districts::OnBuildingConstructed(GameCore::City::Instance* city,
     const auto* prereqDistrict = buildingInfo->GetPrereqDistrictReference();
     if (!prereqDistrict) return;
     const auto district = GetBuildDistrict(GameCore::DistrictTypes(prereqDistrict->GetCollectionIndex()));
-    if (originalConstruction)
+    if (originalConstruction == true)
         CreateDistrictAndBuildingsCreateUnitWithAbilityByClass(district, city);
 }
 

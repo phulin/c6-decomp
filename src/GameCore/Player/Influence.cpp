@@ -525,7 +525,7 @@ int Influence::GetTotalTokensReceived() const {
 int Influence::GetEnemyNonVirtualTokensReceived(PlayerTypes ePlayer) const {
     int total = 0;
     for (auto id : Context::Globals::GetPlayerManager().GetAliveIDs())
-        if (ePlayer != id) total += GetTokensReceived(id) - GetVirtualTokensReceived(id);
+        if (id != ePlayer) total += GetTokensReceived(id) - GetVirtualTokensReceived(id);
     return total;
 }
 
@@ -541,8 +541,7 @@ int Influence::GetMostTokensReceived() const {
 
 // Linux XP2 RVA 0x2b21a40
 FixedPoint Influence::GetYieldPerGivenToken(YieldTypes yield) const {
-    const auto& values = m_axYieldPerGivenToken.get();
-    return unsigned(yield) < values.size() ? values[unsigned(yield)] : FixedPoint(0);
+    return unsigned(yield) < m_axYieldPerGivenToken.get().size() ? m_axYieldPerGivenToken.get()[unsigned(yield)] : FixedPoint(0);
 }
 
 // Linux XP2 RVA 0x2b21a90
@@ -557,7 +556,7 @@ void Influence::SetYieldPerGivenToken(YieldTypes yield, FixedPoint value) {
 FixedPoint Influence::GetYieldFromGivenTokens(YieldTypes yield) const {
     FixedPoint result(0);
     const auto rate = GetYieldPerGivenToken(yield);
-    if (rate > FixedPoint(0)) {
+    if (FixedPoint(0) < rate) {
         const int count = CountTokensGivenToAnyPlayer();
         if (count > 0) result += rate * FixedPoint(count);
     }
@@ -566,8 +565,7 @@ FixedPoint Influence::GetYieldFromGivenTokens(YieldTypes yield) const {
 
 // Linux XP2 RVA 0x2b21b70
 FixedPoint Influence::GetYieldPerTributary(YieldTypes yield) const {
-    const auto& values = m_axYieldPerTributary.get();
-    return unsigned(yield) < values.size() ? values[unsigned(yield)] : FixedPoint(0);
+    return unsigned(yield) < m_axYieldPerTributary.get().size() ? m_axYieldPerTributary.get()[unsigned(yield)] : FixedPoint(0);
 }
 
 // Linux XP2 RVA 0x2b21bc0
@@ -582,7 +580,7 @@ void Influence::SetYieldPerTributary(YieldTypes yield, FixedPoint value) {
 FixedPoint Influence::GetYieldFromTributaries(YieldTypes yield) const {
     FixedPoint result(0);
     const auto rate = GetYieldPerTributary(yield);
-    if (rate > FixedPoint(0)) {
+    if (FixedPoint(0) < rate) {
         const int count = CountTributaries();
         if (count > 0) result += rate * FixedPoint(count);
     }
@@ -591,8 +589,7 @@ FixedPoint Influence::GetYieldFromTributaries(YieldTypes yield) const {
 
 // Linux XP2 RVA 0x2b21ca0
 FixedPoint Influence::GetYieldModifierPerTributary(YieldTypes yield) const {
-    const auto& values = m_axYieldModifierPerTributary.get();
-    return unsigned(yield) < values.size() ? values[unsigned(yield)] : FixedPoint(0);
+    return unsigned(yield) < m_axYieldModifierPerTributary.get().size() ? m_axYieldModifierPerTributary.get()[unsigned(yield)] : FixedPoint(0);
 }
 
 // Linux XP2 RVA 0x2b21cf0
@@ -607,7 +604,7 @@ void Influence::SetYieldModifierPerTributary(YieldTypes yield, FixedPoint value)
 FixedPoint Influence::GetYieldModifierFromTributaries(YieldTypes yield) const {
     FixedPoint result(0);
     const auto rate = GetYieldModifierPerTributary(yield);
-    if (rate > FixedPoint(0)) {
+    if (FixedPoint(0) < rate) {
         const int count = CountTributaries();
         if (count > 0) result += rate * FixedPoint(count);
     }
@@ -1352,9 +1349,9 @@ void Influence::UpdateSuzerain() {
     for (const auto * resourceInfo : Definitions::GetResourceDefinitions()) {
         if (!resourceInfo) continue;
         const ResourceTypes resource = ResourceTypes(resourceInfo->GetCollectionIndex());
-        const auto * consumption = Definitions::GetResource_ConsumptionDefinitions().Find(
-            resourceInfo->GetTypeHash());
-        if (consumption && consumption->IsAccumulate()) continue;
+        if (Definitions::GetResource_ConsumptionDefinitions().Find(
+            resourceInfo->GetTypeHash()) && Definitions::GetResource_ConsumptionDefinitions().Find(
+            resourceInfo->GetTypeHash())->IsAccumulate()) continue;
         if (oldSuzerain != PlayerTypes::NO_PLAYER) {
             auto & oldPlayer = Context::Globals::EditPlayer(oldSuzerain);
             const int owned = GetPlayer().GetResources().GetResourceAmount(

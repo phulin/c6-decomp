@@ -779,11 +779,10 @@ int Units::RecomputeResourceCost(UnitTypes eUnit) {
 
 // Linux XP2 RVA 0x2ba5980
 int Units::RecomputeCost(UnitTypes eUnit) {
-    const Definition::UnitCollection& units = Definitions::GetUnitDefinitions();
-    const Definition::UnitReference kUnitInfo = units.At(static_cast<uint>(eUnit));
+    const Definition::UnitReference kUnitInfo = Definitions::GetUnitDefinitions().At(static_cast<uint>(eUnit));
     CostProgressionModels eModel = Definition::Utility::NameToCostProgressionModel(
         kUnitInfo->GetCostProgressionModelHash());
-    int iBaseCost = units.At(static_cast<uint>(eUnit))->GetCost();
+    int iBaseCost = Definitions::GetUnitDefinitions().At(static_cast<uint>(eUnit))->GetCost();
     int iUpdatedCost = iBaseCost;
     int iParam1 = kUnitInfo->GetCostProgressionParam1();
 
@@ -1014,17 +1013,16 @@ void Units::SetBannedProductionYield(YieldTypes eNewYield) {
 // Linux XP2 RVA 0x2ba6af0
 const UnitHashCountHashMap* Units::GetAddOnDistrictFounding(
     uint32 districtHash, uint32* foundDistrictHash) const {
-    const auto& addOnDistrictFounding = m_aiAddOnDistrictFounding.get();
-    auto found = addOnDistrictFounding.find(districtHash);
-    if (found != addOnDistrictFounding.end()) {
+    auto found = m_aiAddOnDistrictFounding.get().find(districtHash);
+    if (found != m_aiAddOnDistrictFounding.get().end()) {
         if (foundDistrictHash) *foundDistrictHash = districtHash;
         return &found->second;
     }
     const auto* districtReplace = Definitions::GetDistrictReplaceDefinitions().Find(districtHash);
     if (districtReplace) {
         const uint baseDistrictHash = Utilities::MakeHash(districtReplace->GetReplacesDistrictType());
-        found = addOnDistrictFounding.find(baseDistrictHash);
-        if (found != addOnDistrictFounding.end()) {
+        found = m_aiAddOnDistrictFounding.get().find(baseDistrictHash);
+        if (found != m_aiAddOnDistrictFounding.get().end()) {
             if (foundDistrictHash) *foundDistrictHash = baseDistrictHash;
             return &found->second;
         }

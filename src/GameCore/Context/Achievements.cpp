@@ -1275,7 +1275,7 @@ void Achievements::Check_VictoryUniqueAchievements(PlayerTypes player, VictoryTy
         }
 
         Globals::GetGame();
-        if (Game::Eras::Get().HasDarkAge(player)) UnlockAchievement(player, "RAF_ACHIEVEMENT_33");
+        if (Game::Eras::Get().HasDarkAge(player) == true) UnlockAchievement(player, "RAF_ACHIEVEMENT_33");
 
         if (Game::Economic::Manager::Get().IsAllowedToUse(player)) {
             const auto size = m_Context->GetConfiguration().GetMapConfiguration().GetMapSize();
@@ -1515,7 +1515,7 @@ void Achievements::OnGreatPersonActivated(Unit::Instance* pkUnit, GreatPersonInd
                                   [&nearGalapagos, galapagosType](const Map::Plot::Instance* plot) {
                                       if (plot) nearGalapagos |= plot->GetFeatureType() == galapagosType;
                                   });
-            if (nearGalapagos) UnlockAchievement(pkUnit->GetOwner(), "NEW_ACHIEVEMENT_3_23");
+            if (nearGalapagos == true) UnlockAchievement(pkUnit->GetOwner(), "NEW_ACHIEVEMENT_3_23");
         }
         m_bDarwin = true;
     }
@@ -2027,13 +2027,13 @@ void Achievements::OnUnitKilledInCombat(const Unit::Instance* pkUnit, const Unit
     if (leader && Platform::strcmp("LEADER_MATTHIAS_CORVINUS", leader->GetLeaderType()) == 0 &&
         configuration.IsHuman()) {
         const auto& killer = Globals::GetPlayer(pkKiller->GetOwner());
-        if (killer.GetReligion().HasCreatedReligion()) {
+        if (killer.GetReligion().HasCreatedReligion() == true) {
             const auto religionType = killer.GetReligion().GetReligionTypeCreated();
             const auto* religion = Definitions::GetReligionDefinitions().Find(static_cast<uint>(religionType));
             if (Platform::strcmp(religion->GetReligionType(), "RELIGION_CATHOLICISM") == 0 ||
                 Platform::strcmp(religion->GetReligionType(), "RELIGION_PROTESTANTISM") == 0) {
                 const auto& killed = Globals::GetPlayer(pkUnit->GetOwner());
-                if (killed.GetReligion().HasCreatedReligion()) {
+                if (killed.GetReligion().HasCreatedReligion() == true) {
                     const auto otherType = killed.GetReligion().GetReligionTypeCreated();
                     const auto* other = Definitions::GetReligionDefinitions().Find(static_cast<uint>(otherType));
                     if (Platform::strcmp(other->GetReligionType(), "RELIGION_CATHOLICISM") != 0 &&
@@ -2255,7 +2255,7 @@ void Achievements::OnCapitalCityChanged(const City::Instance* pkCity) {
         static_cast<uint>(pkCity->GetOwner()));
     const auto continent = static_cast<uint>(plot->GetContinentType());
     const auto* leader = Definitions::GetLeaderDefinitions().Find(static_cast<uint>(configuration.GetLeaderTypeID()));
-    if (Platform::strcmp("LEADER_DIDO", leader->GetLeaderType()) != 0) return;
+    if (0 != Platform::strcmp("LEADER_DIDO", leader->GetLeaderType())) return;
     bool seen = false;
     for (int i = 0; i < 5; ++i) {
         if (m_DidoMoveContinents[i] == continent) {
@@ -2563,13 +2563,13 @@ void Achievements::OnCityBuilt(City::Instance* pCity, bool) {
         }
     }
     const auto mayaType = player.GetCivilizationType();
-    const auto* maya = Definitions::GetCivilizationDefinitions().Find(static_cast<uint>(mayaType));
+    const auto& defs_ = Definitions::GetCivilizationDefinitions();
+    const auto* maya = defs_.Find(static_cast<uint>(mayaType));
     if (maya && Platform::strcmp(maya->GetCivilizationType(), "CIVILIZATION_MAYA") == 0) {
         const auto* map = Globals::GetMap();
         int luxuries = 0;
         for (int direction = 0; direction < 6; ++direction) {
-            const auto* plot = map->GetAdjacentPlot(pCity->GetX(), pCity->GetY(), static_cast<DirectionTypes>(direction));
-            if (plot && Definition::Utility::IsResourceLuxury(plot->GetResourceType())) ++luxuries;
+            if (map->GetAdjacentPlot(pCity->GetX(), pCity->GetY(), static_cast<DirectionTypes>(direction)) && Definition::Utility::IsResourceLuxury(map->GetAdjacentPlot(pCity->GetX(), pCity->GetY(), static_cast<DirectionTypes>(direction))->GetResourceType())) ++luxuries;
         }
         if (luxuries >= 4) UnlockAchievement(player.GetID(), "STK1_ACHIEVEMENT_03");
     }
@@ -2706,11 +2706,10 @@ void Achievements::OnBuildingConstructed(City::Instance* pCity, BuildingTypes eB
         }
     }
     const auto alhambraHash = Utilities::MakeHash("BUILDING_ALHAMBRA");
-    const auto* alhambra = buildings.Find(alhambraHash);
     const auto* map = Globals::GetMap();
-    if (alhambra && map) {
+    if (buildings.Find(alhambraHash) && map) {
         const auto* plot = map->GetPlot(iLocation);
-        const auto alhambraType = static_cast<BuildingTypes>(alhambra->GetCollectionIndex());
+        const auto alhambraType = static_cast<BuildingTypes>(buildings.Find(alhambraHash)->GetCollectionIndex());
         if (plot && alhambraType == eBuilding &&
             HasWorldWonderAndImprovementInProximity(plot, 2, plot->GetOwner(), "BUILDING_ALHAMBRA",
                                                     "IMPROVEMENT_ALCAZAR")) {
@@ -2721,7 +2720,8 @@ void Achievements::OnBuildingConstructed(City::Instance* pCity, BuildingTypes eB
     for (const auto& id : pCity->GetDistricts()) {
         const auto* district = pCity->GetDistricts().GetDistrictByID(id);
         if (!district) continue;
-        const auto* definition = Definitions::GetDistrictDefinitions().At(static_cast<uint>(district->GetType()));
+        const auto& defs_ = Definitions::GetDistrictDefinitions();
+        const auto* definition = defs_.At(static_cast<uint>(district->GetType()));
         if (definition && !definition->IsInternalOnly() && !definition->IsCityCenter()) ++districts;
     }
     if (districts >= 12) {
@@ -2808,7 +2808,7 @@ void Achievements::OnCityBesieged(City::Instance* pCity) {
                 }
             }
         });
-        if (besieging) UnlockAchievement(player->GetID(), "NEW_ACHIEVEMENT_4_17");
+        if (besieging == true) UnlockAchievement(player->GetID(), "NEW_ACHIEVEMENT_4_17");
     }
 }
 
@@ -2893,7 +2893,8 @@ void Achievements::OnDistrictConstructed(District::Instance* pDistrict) {
     }
     const auto aerodromeHash = Utilities::MakeHash("DISTRICT_AERODROME");
     const auto volcanoHash = Utilities::MakeHash("FEATURE_EYJAFJALLAJOKULL");
-    const auto* aerodrome = Definitions::GetDistrictDefinitions().Find(aerodromeHash);
+    const auto& defs_ = Definitions::GetDistrictDefinitions();
+    const auto* aerodrome = defs_.Find(aerodromeHash);
     const auto* volcano = Definitions::GetFeatureDefinitions().Find(volcanoHash);
     const auto* map = Globals::GetMap();
     if (aerodrome && volcano && map) {
@@ -3333,7 +3334,7 @@ void Achievements::OnCityReligionChanged(PlayerTypes, Player::Instance& pPlayer2
         for (Player::Instance* const& minor : Globals::GetGame()->GetPlayerManager().GetAliveMinors()) {
             if (minor->GetReligion().GetReligionInMajorityOfCities() != eMajority) everyCityState = false;
         }
-        if (everyCityState) UnlockAchievement(major->GetID(), "RAF_ACHIEVEMENT_19");
+        if (everyCityState == true) UnlockAchievement(major->GetID(), "RAF_ACHIEVEMENT_19");
     }
 }
 

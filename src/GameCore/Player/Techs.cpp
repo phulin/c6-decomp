@@ -317,7 +317,7 @@ void Techs::SetResearchingTech(GameCore::TechTypes eTech, InsertMode eWhere) {
                 m_kResearchQueue.edit().PushBack(eTech);
                 bFrontChanged = bQueueChanged = true;
             }
-        } else if (*m_kResearchQueue.get().GetAt(0) == eTech) {
+        } else if (eTech == *m_kResearchQueue.get().GetAt(0)) {
             if (m_kResearchQueue.get().GetSize() != 1) {
                 m_kResearchQueue.edit().Clear();
                 m_kResearchQueue.edit().PushBack(eTech);
@@ -458,7 +458,7 @@ void Techs::SetTech(GameCore::TechTypes eTech, bool bValue) {
     EditPlayer().EditDistricts().RecomputeAllCosts();
     m_pPlayer->EditDiplomacy().CheckForEarlyResearchAgreementTrigger(eTech);
 
-    for (GameCore::Player::Instance* const otherPlayer : Context::Globals::GetPlayerManager().GetAliveMajors()) {
+    for (GameCore::Player::Instance* const otherPlayer : Context::Globals::GetPlayerManager().EditAliveMajors()) {
         if (otherPlayer->GetID() == m_pPlayer->GetID() ||
             otherPlayer->GetTeam() != m_pPlayer->GetTeam()) continue;
         if (!otherPlayer->GetTechs().HasBoostBeenTriggered(eTech)) {
@@ -701,54 +701,53 @@ bool Techs::CanTriggerBoost(GameCore::TechTypes eTech) const {
 // Linux XP2 RVA 0x2b8c1c0
 
 void Techs::TriggerBoost(GameCore::TechTypes eTech, GameCore::BoostSource eSource) {
-    if (!Game::Techs::Get().HasTech(eTech) || HasBoostBeenTriggered(eTech) || HasTech(eTech)) return;
+    if (Game::Techs::Get().HasTech(eTech) && !HasBoostBeenTriggered(eTech) && !HasTech(eTech)) {
+        m_abBoostTriggered.edit()[static_cast<std::ptrdiff_t>(eTech)] = true;
+        const auto& technologies = Definitions::GetTechnologyDefinitions();
+        GameCore::FixedPoint xProgress = GetResearchProgress(eTech);
+        for (auto it = Definitions::GetBoostDefinitions().begin(); it != Definitions::GetBoostDefinitions().end(); ++it) {
+            if (!(*it)->GetTechnologyReference() || std::strcmp((*it)->GetTechnologyType(),
+                            technologies.At(static_cast<uint>(eTech))->GetTechnologyType()) != 0) continue;
 
-    m_abBoostTriggered.edit()[static_cast<std::ptrdiff_t>(eTech)] = true;
-    const auto& technologies = Definitions::GetTechnologyDefinitions();
-    const auto& boosts = Definitions::GetBoostDefinitions();
-    GameCore::FixedPoint xProgress = GetResearchProgress(eTech);
-    for (auto it = boosts.begin(); it != boosts.end(); ++it) {
-        if (!(*it)->GetTechnologyReference() || std::strcmp((*it)->GetTechnologyType(),
-                        technologies.At(static_cast<uint>(eTech))->GetTechnologyType()) != 0) continue;
+            GameCore::Reporting::Event::Send(
+                GameCore::Reporting::Event::Type(0xbf48fda8u, static_cast<uint>(eTech)),
+                static_cast<int>(GetPlayer().GetID()), xProgress.AsInt(), static_cast<int>(eSource));
 
-        GameCore::Reporting::Event::Send(
-            GameCore::Reporting::Event::Type(0xbf48fda8u, static_cast<uint>(eTech)),
-            static_cast<int>(GetPlayer().GetID()), xProgress.AsInt(), static_cast<int>(eSource));
+            {
+                Data::TypedVariantVectorMap variables;
+                variables.SetVariant(0x772a31a3u, static_cast<int>(eTech));
+                variables.SetVariant(0xf9eab12fu, xProgress.AsInt());
+                variables.SetVariant(0xb5a70b6cu, static_cast<int>(eSource));
+                Localization::String summary;
+                Localization::String message;
+                message = Localization::Lookup("LOC_NOTIFICATION_TECH_BOOST_MESSAGE");
+                summary = Localization::Lookup("LOC_NOTIFICATION_TECH_BOOST_SUMMARY");
+                summary << technologies.At(static_cast<uint>(eTech))->GetName();
+                summary << (*it)->GetBoost();
+                GameCore::Reporting::Notification::Send(
+                    GetPlayer().GetID(), 0x223fbe46u,
+                    message, summary, variables);
+            }
 
-        {
-            Data::TypedVariantVectorMap variables;
-            variables.SetVariant(0x772a31a3u, static_cast<int>(eTech));
-            variables.SetVariant(0xf9eab12fu, xProgress.AsInt());
-            variables.SetVariant(0xb5a70b6cu, static_cast<int>(eSource));
-            Localization::String summary;
-            Localization::String message;
-            message = Localization::Lookup("LOC_NOTIFICATION_TECH_BOOST_MESSAGE");
-            summary = Localization::Lookup("LOC_NOTIFICATION_TECH_BOOST_SUMMARY");
-            summary << technologies.At(static_cast<uint>(eTech))->GetName();
-            summary << (*it)->GetBoost();
-            GameCore::Reporting::Notification::Send(
-                GetPlayer().GetID(), 0x223fbe46u,
-                message, summary, variables);
+            if (auto* game = Context::Globals::EditGame()) {
+                game->GetSignals().OnTechnologyBoostTriggered.Dispatch(m_pPlayer.edit(), eTech);
+            }
+
+            GameCore::FixedPoint xCost(GetResearchCost(eTech));
+            if (xCost > GameCore::FixedPoint(0)) {
+                GameCore::FixedPoint xBoostPercent =
+                    GameCore::FixedPoint(GameCore::Boost::Manager::GetBoostValue(*it)) / xCost
+                    * GameCore::FixedPoint(100) + GameCore::FixedPoint(GetModifiedBoost());
+                const int iMaximumBoost = xCost.ScaleByPercentage(xBoostPercent, nullptr).AsInt();
+                GameCore::FixedPoint xResearchLeft = xCost - xProgress;
+                GameCore::FixedPoint xBoostAmount = xResearchLeft <= GameCore::FixedPoint(iMaximumBoost)
+                    ? xResearchLeft : GameCore::FixedPoint(iMaximumBoost);
+                ChangeResearchProgress(eTech, xBoostAmount);
+            }
+            break;
         }
-
-        if (auto* game = Context::Globals::EditGame()) {
-            game->GetSignals().OnTechnologyBoostTriggered.Dispatch(m_pPlayer.edit(), eTech);
-        }
-
-        GameCore::FixedPoint xCost(GetResearchCost(eTech));
-        if (xCost > GameCore::FixedPoint(0)) {
-            GameCore::FixedPoint xBoostPercent =
-                GameCore::FixedPoint(GameCore::Boost::Manager::GetBoostValue(*it)) / xCost
-                * GameCore::FixedPoint(100) + GameCore::FixedPoint(GetModifiedBoost());
-            const int iMaximumBoost = xCost.ScaleByPercentage(xBoostPercent, nullptr).AsInt();
-            GameCore::FixedPoint xResearchLeft = xCost - xProgress;
-            GameCore::FixedPoint xBoostAmount = xResearchLeft <= GameCore::FixedPoint(iMaximumBoost)
-                ? xResearchLeft : GameCore::FixedPoint(iMaximumBoost);
-            ChangeResearchProgress(eTech, xBoostAmount);
-        }
-        break;
+        m_pPlayer->EditDiplomacy().CheckForEarlyResearchAgreementTrigger(eTech);
     }
-    m_pPlayer->EditDiplomacy().CheckForEarlyResearchAgreementTrigger(eTech);
 }
 
 // Linux XP2 RVA 0x2b8c170

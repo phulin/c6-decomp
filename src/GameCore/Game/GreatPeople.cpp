@@ -292,13 +292,14 @@ void GreatPeople::ClaimPerson(GameCore::PlayerTypes ePlayer,
                               GameCore::GreatPersonIndividualTypes eIndividual) {
     if (!CanClaimPerson(ePlayer, eIndividual)) return;
     TimelineEntry *const pEntry = EditAvailablePerson(eIndividual);
-    if (!pEntry || !pEntry->IsValid()) return;
-    pEntry->m_eClaimant = ePlayer;
-    GameCore::Reporting::Notification::Send(ePlayer,
-        0xeb9cfe56);
-    if (!GameCore::Context::Globals::GetPlayer(ePlayer).IsHuman())
-        RecruitPerson(ePlayer, eIndividual);
-    GameCore::Reporting::Event::Send(0x49ebbfc5);
+    if (pEntry && pEntry->IsValid()) {
+        pEntry->m_eClaimant = ePlayer;
+        GameCore::Reporting::Notification::Send(ePlayer,
+            0xeb9cfe56);
+        if (!GameCore::Context::Globals::GetPlayer(ePlayer).IsHuman())
+            RecruitPerson(ePlayer, eIndividual);
+        GameCore::Reporting::Event::Send(0x49ebbfc5);
+    }
 }
 
 // Linux XP2 RVA 0x29cfb30
@@ -1265,7 +1266,7 @@ void GreatPeople::CheckGuarantees(GameCore::EraTypes eNewEra,
                 }
             }
         }
-        if (bKeepInList) {
+        if (bKeepInList == true) {
             m_vGuaranteeList.edit().push_back(kGuarantee);
         }
     }
@@ -1286,7 +1287,7 @@ void GreatPeople::RejectPerson(GameCore::PlayerTypes ePlayer,
         GameCore::PlayerTypes eBestPlayer = GameCore::PlayerTypes::NO_PLAYER;
         GameCore::FixedPoint xBestPoints(-1);
         for (const GameCore::Player::Instance *const pCandidate :
-                GameCore::Context::Globals::GetPlayerManager().GetAlive()) {
+                GameCore::Context::Globals::GetPlayerManager().EditAlive()) {
             if (!pCandidate || !CanClaimPerson(pCandidate->GetID(), eIndividual)) continue;
             const GameCore::FixedPoint xPoints =
                 pCandidate->GetGreatPeoplePoints().GetPointsTotal(eClass);
@@ -1332,7 +1333,7 @@ void GreatPeople::PatronizePerson(GameCore::PlayerTypes ePlayer,
     NewPersonInitializationParameters kParams;
     kParams.bDepleteMovement = true;
     kParams.ePatronageYield = eYield;
-    if (iRecruitCost != 0)
+    if (0 != iRecruitCost)
         kParams.iPatronagePercent =
             (GameCore::FixedPoint(iRecruitCost - iBalance) /
              GameCore::FixedPoint(iRecruitCost) * GameCore::FixedPoint(100)).AsInt();

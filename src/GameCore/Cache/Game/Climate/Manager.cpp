@@ -179,8 +179,7 @@ void ClimateDataHandler::Fill(ClimateEventUpdateData* pkBuffer) const {
 void ClimateDataHandler::Fill(ResourceConsumedUpdateData* pkBuffer) const {
     const auto& values = GameCore::Game::Climate::Manager::Get().GetClimateModel().GetValues();
     if (pkBuffer) {
-        const auto& entries = values.m_aResourcesExpended.get();
-        if (!entries.empty()) *pkBuffer = entries.back();
+        if (!values.m_aResourcesExpended.get().empty()) *pkBuffer = values.m_aResourcesExpended.get().back();
     }
 }
 
@@ -188,13 +187,12 @@ void ClimateDataHandler::Fill(ResourceConsumedUpdateData* pkBuffer) const {
 void ClimateDataHandler::Fill(StormUpdateData* pkBuffer) const {
     const auto& values = GameCore::Game::Climate::Manager::Get().GetClimateModel().GetValues();
     if (pkBuffer) {
-        const auto& entries = values.m_aStorms.get();
-        if (!entries.empty()) {
+        if (!values.m_aStorms.get().empty()) {
             if (pkBuffer->m_uiID == ~0u) {
-                pkBuffer->m_uiID = entries.size() - 1;
-                pkBuffer->m_kStorm = entries.back();
-            } else if (pkBuffer->m_uiID < entries.size()) {
-                pkBuffer->m_kStorm = entries[pkBuffer->m_uiID];
+                pkBuffer->m_uiID = values.m_aStorms.get().size() - 1;
+                pkBuffer->m_kStorm = values.m_aStorms.get().back();
+            } else if (pkBuffer->m_uiID < values.m_aStorms.get().size()) {
+                pkBuffer->m_kStorm = values.m_aStorms.get()[pkBuffer->m_uiID];
             } else {
                 pkBuffer->m_uiID = ~0u;
             }
@@ -206,13 +204,12 @@ void ClimateDataHandler::Fill(StormUpdateData* pkBuffer) const {
 void ClimateDataHandler::Fill(DroughtUpdateData* pkBuffer) const {
     const auto& values = GameCore::Game::Climate::Manager::Get().GetClimateModel().GetValues();
     if (pkBuffer) {
-        const auto& entries = values.m_aDroughts.get();
-        if (!entries.empty()) {
+        if (!values.m_aDroughts.get().empty()) {
             if (pkBuffer->m_uiID == ~0u) {
-                pkBuffer->m_uiID = entries.size() - 1;
-                pkBuffer->m_kDrought = entries.back();
-            } else if (pkBuffer->m_uiID < entries.size()) {
-                pkBuffer->m_kDrought = entries[pkBuffer->m_uiID];
+                pkBuffer->m_uiID = values.m_aDroughts.get().size() - 1;
+                pkBuffer->m_kDrought = values.m_aDroughts.get().back();
+            } else if (pkBuffer->m_uiID < values.m_aDroughts.get().size()) {
+                pkBuffer->m_kDrought = values.m_aDroughts.get()[pkBuffer->m_uiID];
             } else {
                 pkBuffer->m_uiID = ~0u;
             }
@@ -224,8 +221,7 @@ void ClimateDataHandler::Fill(DroughtUpdateData* pkBuffer) const {
 void ClimateDataHandler::Fill(CarbonSequesteredUpdateData* pkBuffer) const {
     const auto& values = GameCore::Game::Climate::Manager::Get().GetClimateModel().GetValues();
     if (pkBuffer) {
-        const auto& entries = values.m_aCarbonSequestered.get();
-        if (!entries.empty()) *pkBuffer = entries.back();
+        if (!values.m_aCarbonSequestered.get().empty()) *pkBuffer = values.m_aCarbonSequestered.get().back();
     }
 }
 
@@ -233,8 +229,7 @@ void ClimateDataHandler::Fill(CarbonSequesteredUpdateData* pkBuffer) const {
 void ClimateDataHandler::Fill(OneOffUpdateData* pkBuffer) const {
     const auto& values = GameCore::Game::Climate::Manager::Get().GetClimateModel().GetValues();
     if (pkBuffer) {
-        const auto& entries = values.m_aOneOffs.get();
-        if (!entries.empty()) *pkBuffer = entries.back();
+        if (!values.m_aOneOffs.get().empty()) *pkBuffer = values.m_aOneOffs.get().back();
     }
 }
 
