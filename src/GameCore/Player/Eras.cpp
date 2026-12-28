@@ -1,3 +1,7 @@
+#include "GameCore/Definition/Discussion.hpp"
+#include "GameCore/Definition/PseudoYield.hpp"
+#include "GameCore/Definition/Resolution.hpp"
+#include "GameCore/Definition/UnitOperation.hpp"
 #include <climits>
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/ParentPtr.inl"

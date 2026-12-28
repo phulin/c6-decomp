@@ -1,3 +1,8 @@
+#include "GameCore/Definition/Discussion.hpp"
+#include "GameCore/Definition/Project.hpp"
+#include "GameCore/Definition/PseudoYield.hpp"
+#include "GameCore/Definition/Resolution.hpp"
+#include "GameCore/Definition/UnitOperation.hpp"
 #include "FAutoVariableAccess.inl"
 #include "GameCore/Map/Player/Visibility/PlayerTypeCount.hpp"
 #include "FAutoVariableConstructor.inl"
