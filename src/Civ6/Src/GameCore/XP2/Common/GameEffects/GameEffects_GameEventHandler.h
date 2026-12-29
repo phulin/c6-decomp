@@ -1,6 +1,10 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <functional>
+#include <map>
+#include <memory>
+#include <utility>
+#include <vector>
 
 namespace GameCore::City { class Instance; }
 namespace GameCore::Governor { class Instance; }

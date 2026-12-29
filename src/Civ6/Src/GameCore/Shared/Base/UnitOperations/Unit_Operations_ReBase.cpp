@@ -1,3 +1,4 @@
+#include <EASTL/vector.h>
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_ReBase.h"
 #include "CivTech/Libs/DataVariant/Data_Variant.h"

@@ -4,7 +4,7 @@
 
 #include "Civ6/Src/GameCore/XP2/Target/Target_Map_Instance.h"
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <EASTL/vector.h>
 
 namespace GameCore::Map::Reflection { struct RiverFlood1; }
 

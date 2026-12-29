@@ -1,3 +1,5 @@
+#include <EASTL/fixed_vector.h>
+#include <EASTL/vector.h>
 #include "CivTech/Libs/Platform/Common/Platform_String.h"
 #include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Terrain_Manager.h"
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"

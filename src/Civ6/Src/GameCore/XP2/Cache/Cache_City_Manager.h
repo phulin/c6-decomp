@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 namespace Data { class TypedVariantMap; }
 namespace GameCore::Cache::City { class Instance; }
 namespace GameCore::Cache::District { class Instance; }

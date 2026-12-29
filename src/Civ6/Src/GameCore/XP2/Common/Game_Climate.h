@@ -1,6 +1,7 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <functional>
+#include <EASTL/vector.h>
 
 namespace GameCore::Game::Climate {
 

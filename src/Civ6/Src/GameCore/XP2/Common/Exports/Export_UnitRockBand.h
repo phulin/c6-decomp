@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <cstddef>
 
 namespace GameCore::Unit { class RockBand; }
 namespace GameCore::UnitRockBand::Reflection { struct Variants1; }

@@ -1,4 +1,8 @@
-#include "Reconstruction/inc/Libraries.hpp"
+#include <cstdint>
+#include <string>
+#include <utility>
+#include <vector>
+#include <EASTL/vector.h>
 
 namespace GameCore::AI { struct DealItemEval; }
 

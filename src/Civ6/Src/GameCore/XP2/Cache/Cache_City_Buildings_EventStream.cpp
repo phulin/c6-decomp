@@ -64,7 +64,6 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
 
-#include "Reconstruction/inc/Libraries.hpp"
 
 namespace GameCore::Cache::CityBuildings::EventStream { class Entry; }
 

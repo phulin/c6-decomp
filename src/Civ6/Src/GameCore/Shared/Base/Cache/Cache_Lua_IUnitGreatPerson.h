@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 namespace GameCore::Cache::Unit { class GreatPerson; }
 struct lua_State;
 

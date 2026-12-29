@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 #include "CivTech/Libs/Types/Types_Vector.h"
 
 namespace GameCore {

@@ -1,6 +1,8 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <cstddef>
+#include <memory>
+#include <EASTL/vector.h>
 
 namespace GameCore::Player { class Instance; }
 namespace Serialization { class IStream; }

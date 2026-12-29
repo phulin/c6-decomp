@@ -1,6 +1,7 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <cstdarg>
+#include <cstddef>
 
 namespace String::Details { struct BasicStringHeader; }
 

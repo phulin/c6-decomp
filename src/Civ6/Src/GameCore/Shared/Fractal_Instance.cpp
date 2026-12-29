@@ -21,7 +21,6 @@ GameCore::DirectionTypes EstimateDirection(int iDX, int iDY) {
 
 #include "Civ6/Src/GameCore/Shared/Fractal_Instance.h"
 
-#include "Reconstruction/inc/Libraries.hpp"
 
 namespace GameCore::Fractal {
 

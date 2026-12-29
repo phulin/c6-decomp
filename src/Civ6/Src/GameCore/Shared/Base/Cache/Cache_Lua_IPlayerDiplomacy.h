@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 namespace GameCore::Cache::Player { class Diplomacy; }
 namespace GameCore::Player { struct MissionHistoryRecord; }
 struct lua_State;

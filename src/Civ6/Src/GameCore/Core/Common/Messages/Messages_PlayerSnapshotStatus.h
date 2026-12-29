@@ -1,7 +1,7 @@
 #pragma once
 
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
-#include "Reconstruction/inc/Libraries.hpp"
+#include <cstddef>
 
 namespace Serialization { class IStream; }
 namespace Serialization { class OStream; }

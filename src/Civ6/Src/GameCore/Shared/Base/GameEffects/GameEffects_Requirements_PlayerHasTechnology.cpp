@@ -2,7 +2,10 @@
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <cstdint>
+#include <functional>
+#include <memory>
+#include <type_traits>
 
 struct TechTypesHash {
     // XP2 declaration 0x252b1b0

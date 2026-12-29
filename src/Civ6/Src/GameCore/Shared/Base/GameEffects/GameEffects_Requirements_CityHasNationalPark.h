@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 namespace GameCore { struct PlotCoord; }
 namespace GameEffects { struct RequirementParameters; }
 namespace GameEffects { class TypeInfo; }

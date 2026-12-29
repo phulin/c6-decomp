@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 namespace GameCore::Diplomacy::Deal { class Instance; }
 struct lua_State;
 

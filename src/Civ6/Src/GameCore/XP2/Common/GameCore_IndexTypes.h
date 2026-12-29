@@ -1,6 +1,7 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <type_traits>
+#include <utility>
 
 #include "Civ6/Src/GameCore/Interfaces/GameCore_FixedPoint.h"
 #include "CivTech/Libs/Types/Types_Vector.h"

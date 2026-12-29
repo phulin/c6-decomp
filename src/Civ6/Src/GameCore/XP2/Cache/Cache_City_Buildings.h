@@ -1,7 +1,6 @@
 #pragma once
 namespace GameCore::Cache::CityBuildings::EventStream { class Manager; }
 
-#include "Reconstruction/inc/Libraries.hpp"
 
 namespace GameCore::Cache::City { class Instance; }
 namespace GameCore::Cache::CityBuildings::EventStream { class Entry; }

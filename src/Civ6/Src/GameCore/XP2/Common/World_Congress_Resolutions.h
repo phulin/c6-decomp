@@ -1,6 +1,8 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <cstddef>
+#include <cstdint>
+#include <memory>
 
 namespace Serialization { class IStream; }
 namespace Serialization { class OStream; }

@@ -1,4 +1,6 @@
-#include "Reconstruction/inc/Libraries.hpp"
+#include <memory>
+#include <vector>
+#include <EASTL/vector.h>
 
 namespace GameCore::WorldBuilder::Rivers { struct RiverLocation; }
 

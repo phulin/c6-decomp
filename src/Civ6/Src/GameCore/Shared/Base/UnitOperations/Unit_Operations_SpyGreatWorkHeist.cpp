@@ -1,3 +1,4 @@
+#include <EASTL/vector.h>
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_SpyGreatWorkHeist.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"

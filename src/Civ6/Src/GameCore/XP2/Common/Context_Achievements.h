@@ -1,6 +1,9 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <functional>
+#include <map>
+#include <memory>
+#include <utility>
 
 #include "CivTech/Libs/Types/Types_Vector.h"
 

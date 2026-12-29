@@ -5,7 +5,8 @@
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.h"
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Utility.h"
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <memory>
+#include <EASTL/utility.h>
 
 namespace GameCore::Configuration::Game::Resolver {
 

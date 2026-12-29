@@ -1,6 +1,12 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <cstdint>
+#include <deque>
+#include <functional>
+#include <memory>
+#include <set>
+#include <string>
+#include <utility>
 
 namespace GameCore::GameSummary {
 

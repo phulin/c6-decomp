@@ -1,3 +1,4 @@
+#include <EASTL/vector.h>
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Governor.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernorPromotion.h"
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Context_Instance.h"

@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 namespace Database { class IDatabaseFunctionContext1; }
 
 #include "CivTech/Libs/Database/include/Database_Interfaces.h"

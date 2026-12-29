@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 namespace GameCore::Combat { class Results; }
 namespace GameEffects { struct CollectionParameters; }
 namespace GameEffects { class TypeInfo; }

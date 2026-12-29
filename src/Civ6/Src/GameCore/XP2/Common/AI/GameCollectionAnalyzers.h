@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 namespace GameCore::AI { struct GameModifierAnalysis; }
 
 #include "Civ6/Src/GameCore/XP2/Common/AI/GameEffects.h"

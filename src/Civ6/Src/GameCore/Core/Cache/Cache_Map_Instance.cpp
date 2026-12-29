@@ -1,3 +1,4 @@
+#include "Civ6/Src/GameCore/Core/Cache/Cache_Map_Utility.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
@@ -396,5 +397,3 @@ GameCore::Cache::Game::Instance & Instance::EditParent() {
 }
 
 } // namespace GameCore::Cache::Map
-
-#include "Civ6/Src/GameCore/Core/Cache/Cache_Map_Utility.h"

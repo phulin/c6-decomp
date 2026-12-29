@@ -1,3 +1,4 @@
+#include <EASTL/vector.h>
 #include "Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_Hero_RestoreUnitMoves.h"
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitCommand.h"

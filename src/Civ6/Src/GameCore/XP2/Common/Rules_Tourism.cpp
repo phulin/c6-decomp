@@ -1,3 +1,4 @@
+#include <EASTL/vector.h>
 #include <algorithm>
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit_RockbandResult_XP2.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_FixedPoint.h"

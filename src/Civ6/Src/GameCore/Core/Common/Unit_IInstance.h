@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 namespace GameCore::Unit {
 
 enum TemplateType { NO_TEMPLATE = -1, };

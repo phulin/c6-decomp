@@ -1,3 +1,4 @@
+#include <EASTL/vector.h>
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_CityReligion_Reflection.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Religion.h"

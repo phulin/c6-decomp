@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 namespace GameCore::AI { struct SettleScoreInformation; }
 
 #include "CivTech/Libs/Types/Types_Vector.h"

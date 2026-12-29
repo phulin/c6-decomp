@@ -1,6 +1,7 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <memory>
+#include <vector>
 
 namespace Data { class TypedVariantMap; }
 namespace GameCore::Definition { class Yield; }

@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 namespace GameCore::City::Operations::Types {
 
 enum TypeHash { INVALID = 0, BUILD = 739199558, };

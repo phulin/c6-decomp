@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 namespace GameCore::Barbarian { class Instance; }
 namespace GameCore::City { class Instance; }
 namespace GameCore::Combat { class Results; }

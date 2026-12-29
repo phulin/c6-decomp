@@ -1,7 +1,7 @@
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Context_Instance.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Player_Reflection.h"
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <string>
 
 namespace GameCore::Cache::Player { class Instance; }
 

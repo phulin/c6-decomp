@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <cstddef>
 
 namespace GameCore::Cache::Game { class Culture; }
 namespace GameCore::Game { class Culture; }

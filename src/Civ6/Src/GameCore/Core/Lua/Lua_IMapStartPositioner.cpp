@@ -1,3 +1,4 @@
+#include <EASTL/vector.h>
 #include "Civ6/Src/GameCore/Core/Lua/Lua_IMapStartPositioner.h"
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"

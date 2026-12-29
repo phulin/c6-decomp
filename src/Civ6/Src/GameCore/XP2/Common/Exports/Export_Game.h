@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <cstddef>
 
 namespace Data { class TypedVariantMap; }
 namespace GameCore::Cache::Game { class Instance; }

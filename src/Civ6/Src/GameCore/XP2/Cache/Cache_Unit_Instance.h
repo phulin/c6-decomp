@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <EASTL/vector.h>
 
 namespace GameCore::Cache::Game::EventStream { class GamePauseEntry; }
 namespace GameCore::Cache::Unit::EventStream { class Entry; }

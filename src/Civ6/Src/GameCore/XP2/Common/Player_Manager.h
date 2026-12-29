@@ -1,6 +1,10 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <memory>
+#include <vector>
+#include <EASTL/fixed_vector.h>
+#include <EASTL/hash_map.h>
+#include "CivTech/SDKSources/EASTL/EASTL/functional.h"
 
 namespace GameCore::Player { class Instance; }
 

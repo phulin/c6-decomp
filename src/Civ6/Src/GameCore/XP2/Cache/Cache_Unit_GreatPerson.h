@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 namespace GameCore::Cache::Unit { class Instance; }
 namespace GameCore::Cache::UnitGreatPerson::EventStream { class Entry; }
 namespace GameCore::Unit { class GreatPerson; }

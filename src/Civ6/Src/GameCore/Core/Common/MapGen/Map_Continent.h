@@ -1,18 +1,12 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 namespace Serialization { class IStream; }
 namespace Serialization { class OStream; }
 
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-namespace GameCore::Map::Continent {
-class Instance;
-using ContVector = eastl::vector<Instance, eastl::allocator>;
-} // namespace GameCore::Map::Continent
-
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Area.h"
 
+namespace GameCore::Map::Continent { class Instance; }
 namespace Serialization {
 Serialization::OStream & operator<<(Serialization::OStream &, const GameCore::Map::Continent::Instance &);
 Serialization::IStream & operator>>(Serialization::IStream &, GameCore::Map::Continent::Instance &);

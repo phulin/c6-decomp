@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <memory>
 
 namespace Database { class IDatabaseQuery1; }
 namespace GameCore::AI::BehaviorTree { class BehaviorTree; }

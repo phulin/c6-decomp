@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 namespace GameCore::Rules::Religions {
 
 enum InstanceKind { RELIGIONS = 1682059607, };

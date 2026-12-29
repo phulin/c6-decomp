@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
 #include "CivTech/Libs/Types/Types_Vector.h"
 

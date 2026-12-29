@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 namespace GameCore::Player { class Instance; }
 
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"

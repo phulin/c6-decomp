@@ -1,6 +1,12 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <array>
+#include <cstdint>
+#include <iterator>
+#include <memory>
+#include <string>
+#include <vector>
+#include <EASTL/string_view.h>
 
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
 

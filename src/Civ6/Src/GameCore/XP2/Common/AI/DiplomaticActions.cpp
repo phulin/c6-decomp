@@ -1,4 +1,6 @@
-#include "Reconstruction/inc/Libraries.hpp"
+#include <cstddef>
+#include <utility>
+#include <EASTL/algorithm.h>
 
 namespace GameCore::AI::DiploActions {
 

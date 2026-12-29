@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 #include "Civ6/Src/GameCore/Core/Common/Notifications/Notification_Manager.h"
 
 namespace GameCore::XP2::Reporting::Notification {

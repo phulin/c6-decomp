@@ -1,6 +1,7 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <cstddef>
+#include <type_traits>
 
 using capacity_type = unsigned short;
 

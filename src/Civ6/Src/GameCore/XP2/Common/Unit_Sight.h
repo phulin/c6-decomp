@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 class AutoVariableString;
 
 #include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"

@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 namespace GameCore::WorldBuilder::Mod { class Manager; }
 struct lua_State;
 

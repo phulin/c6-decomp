@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 namespace GameCore::Lua { class PlayerReference; }
 namespace GameCore::Player { class Instance; }
 struct lua_State;

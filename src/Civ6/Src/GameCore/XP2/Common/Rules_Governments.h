@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 namespace GameCore::Rules::Governments {
 
 enum InstanceKind { GOVERNMENTS = -1081117306, };

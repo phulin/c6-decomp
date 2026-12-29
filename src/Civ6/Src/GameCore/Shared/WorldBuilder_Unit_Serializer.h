@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 namespace GameCore::Player { class UnitID; }
 namespace GameCore::WorldBuilder::Player::Remapping { class RemapList; }
 

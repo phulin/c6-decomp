@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 #include "CivTech/Libs/Database/include/Database_Interfaces.h"
 #include "CivTech/Libs/Database/include/Database_Prototypes.h"
 

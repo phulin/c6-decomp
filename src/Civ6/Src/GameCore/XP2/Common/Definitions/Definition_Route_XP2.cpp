@@ -15,7 +15,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_Trade.h"
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_Fortify.h"
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_Pillage.h"
-#include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 
 namespace GameCore::Definition {

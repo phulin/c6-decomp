@@ -1,5 +1,3 @@
-#include "Reconstruction/inc/Libraries.hpp"
-
 namespace GameCore::Cache::GameHeroesManager::EventStream { struct Entry; }
 
 #include "Civ6/Src/GameCore/Core/Common/Cache_EventStreamNodePolicy.h"

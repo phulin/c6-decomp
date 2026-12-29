@@ -1,6 +1,12 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <cstdint>
+#include <functional>
+#include <map>
+#include <memory>
+#include <utility>
+#include <vector>
+#include <EASTL/vector.h>
 
 namespace GameCore::Player { class ComponentID; }
 namespace GameEffects { class IModifierObject; }

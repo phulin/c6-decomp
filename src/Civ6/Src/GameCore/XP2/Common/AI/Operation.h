@@ -1,6 +1,8 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <functional>
+#include <EASTL/hash_map.h>
+#include "CivTech/SDKSources/EASTL/EASTL/functional.h"
 
 namespace GameCore::AI::Operation {
 

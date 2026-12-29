@@ -1,6 +1,7 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <memory>
+#include <vector>
 #include "Civ6/Src/GameCore/Core/Common/Formation_MovementPathFinder.h"
 
 #include "Civ6/Src/GameCore/Interfaces/GameCore_FixedPoint.h"

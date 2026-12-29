@@ -1,4 +1,6 @@
-#include "Reconstruction/inc/Libraries.hpp"
+#include <EASTL/hash_map.h>
+#include <EASTL/utility.h>
+#include "CivTech/SDKSources/EASTL/EASTL/functional.h"
 
 namespace Data { class TypedVariantKeyedContainer; }
 namespace GameCore::Reporting::Notification { class Instance; }
@@ -12,7 +14,6 @@ using NotificationCreatorMap = eastl::hash_map<unsigned int, GameCore::Reporting
 
 } // namespace GameCore::Reporting::Notification
 
-#include <EASTL/hash_map.h>
 #include "Civ6/Src/GameCore/Core/Common/Notifications/Notification_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.h"
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Player.h"

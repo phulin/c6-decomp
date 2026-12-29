@@ -1,5 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <cstdint>
 
 using eastl_size_t = uint32_t;

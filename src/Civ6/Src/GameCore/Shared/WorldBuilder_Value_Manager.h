@@ -1,6 +1,10 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <cstdint>
+#include <functional>
+#include <list>
+#include <memory>
+#include <utility>
 
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
 #include "CivTech/Libs/String/Common/String_Basic.h"

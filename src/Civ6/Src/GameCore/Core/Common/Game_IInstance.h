@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 namespace GameCore::Game::Component { class IInstance; }
 
 #include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"

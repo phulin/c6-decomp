@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <cstddef>
 
 namespace GameCore::Cache::Player { class Culture; }
 namespace GameCore { class HashID; }

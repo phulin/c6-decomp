@@ -123,7 +123,6 @@
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.h"
 
-#include "Reconstruction/inc/Libraries.hpp"
 
 namespace GameCore::Cache::City::EventStream { class Entry; }
 

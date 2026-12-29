@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <cstddef>
 
 namespace GameCore::Cache::Map { class CityPlots; }
 namespace GameCore::Map { class CityPlots; }

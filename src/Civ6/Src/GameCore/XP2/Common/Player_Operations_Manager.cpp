@@ -6,7 +6,10 @@
 #include "Civ6/Src/GameCore/Shared/Base/Player_Operations_BribeClan.h"
 #include "Civ6/Src/GameCore/Core/Common/Player_Operations_ExecuteScript.h"
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <cstring>
+#include <EASTL/functional.h>
+#include <EASTL/map.h>
+#include <EASTL/utility.h>
 
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerOperations.h"
 #include "CivTech/Libs/String/Common/String_Basic.h"

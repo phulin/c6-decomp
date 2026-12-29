@@ -1,6 +1,9 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <functional>
+#include <memory>
+#include <utility>
+#include <vector>
 
 namespace GameCore::WorldBuilder::Map {
 

@@ -1,3 +1,4 @@
+#include <EASTL/vector.h>
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
 #include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
@@ -325,7 +326,10 @@
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
 #include "CivTech/Libs/Platform/Common/Platform_JobManager.h"
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <cstddef>
+#include <cstdlib>
+#include <utility>
+#include <EASTL/fixed_vector.h>
 
 namespace GameCore::Player { class GovernmentSlot; }
 

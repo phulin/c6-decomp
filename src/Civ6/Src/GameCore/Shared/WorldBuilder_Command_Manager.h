@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Command_Instance.h"
 
 #include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"

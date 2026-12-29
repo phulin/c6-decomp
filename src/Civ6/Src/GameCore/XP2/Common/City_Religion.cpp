@@ -1,3 +1,4 @@
+#include <EASTL/vector.h>
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
 #include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"

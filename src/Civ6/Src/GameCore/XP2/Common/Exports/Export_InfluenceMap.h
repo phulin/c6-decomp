@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <cstddef>
 
 namespace GameCore::AI { class InfluenceMap; }
 namespace GameCore::Cache::AI { class InfluenceMap; }

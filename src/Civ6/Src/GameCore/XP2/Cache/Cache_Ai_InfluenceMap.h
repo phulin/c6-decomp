@@ -1,7 +1,6 @@
 #pragma once
 namespace GameCore::Exports { class InfluenceMap; }
 
-#include "Reconstruction/inc/Libraries.hpp"
 
 namespace GameCore::AI { class InfluenceMap; }
 namespace GameCore::Cache::Player { class Instance; }

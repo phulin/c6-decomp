@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 namespace GameCore::Messages { class BaseMessage; }
 
 #include "CivTech/Libs/Types/Types_FastDelegate.h"

@@ -1,3 +1,4 @@
+#include <EASTL/vector.h>
 #include "Civ6/Src/GameCore/XP2/Common/UnitCommands/Unit_Commands_Jump.h"
 #include "Civ6/Src/GameCore/Core/Common/UnitCommands/Unit_Commands_Request.h"
 #include "Civ6/Src/GameCore/Shared/SharedParameters.h"

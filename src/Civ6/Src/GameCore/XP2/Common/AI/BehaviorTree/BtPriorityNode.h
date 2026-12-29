@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 namespace GameCore::AI::BehaviorTree { struct DecisionState; }
 namespace GameCore::AI::BehaviorTree { union NodeData; }
 

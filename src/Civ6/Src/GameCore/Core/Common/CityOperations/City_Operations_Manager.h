@@ -1,6 +1,8 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <EASTL/functional.h>
+#include <EASTL/map.h>
+#include <EASTL/vector.h>
 
 namespace Data { class TypedVariantMap; }
 namespace GameCore::City { class Instance; }

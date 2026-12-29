@@ -1,6 +1,7 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <memory>
+#include <vector>
 
 namespace GameCore::Cache::Map::Player::Visibility { class Instance; }
 namespace GameCore::Cache::Unit { class Instance; }

@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 namespace GameCore::Diplomacy::Statement { class Instance; }
 namespace Localization { class String; }
 

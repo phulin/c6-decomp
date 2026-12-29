@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 namespace GameCore::Requirements { struct Results; }
 namespace GameCore::WorldBuilder::City { class Manager; }
 struct lua_State;

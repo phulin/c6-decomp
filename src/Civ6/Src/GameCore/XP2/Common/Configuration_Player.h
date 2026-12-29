@@ -1,6 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
 
 namespace Data { class TypedVariantMap; }

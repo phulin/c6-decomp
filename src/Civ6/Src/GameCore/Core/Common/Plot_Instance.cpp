@@ -49,7 +49,6 @@
 static constexpr const char* kSourceFile = C6_GAME_FILE(R"(Core\Common\Plot_Instance.cpp)", "Core/Common/Plot_Instance.cpp");
 
 
-#include "Reconstruction/inc/Libraries.hpp"
 
 namespace Serialization { class IStream; }
 namespace Serialization { class OStream; }

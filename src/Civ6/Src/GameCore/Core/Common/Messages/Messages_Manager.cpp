@@ -1,6 +1,12 @@
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_Manager.h"
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <cstddef>
+#include <cstdint>
+#include <cstring>
+#include <EASTL/functional.h>
+#include <EASTL/list.h>
+#include <EASTL/map.h>
+#include <EASTL/vector.h>
 
 namespace GameCore::Messages { class BaseMessage; }
 

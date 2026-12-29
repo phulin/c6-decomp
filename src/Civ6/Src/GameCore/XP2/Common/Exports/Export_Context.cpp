@@ -1,4 +1,6 @@
-#include "Reconstruction/inc/Libraries.hpp"
+#include <EASTL/vector.h>
+#include <cstddef>
+#include <EASTL/algorithm.h>
 
 namespace GameCore::Exports { class Context; }
 
@@ -833,7 +835,6 @@ Interfaces::IScriptSystemUtility1* Context::GetScriptSystemUtility() {
 
 } // namespace GameCore::Exports
 
-#include <EASTL/vector.h>
 
 extern "C" {
 __declspec(dllimport) int __stdcall HeapDestroy(void*);

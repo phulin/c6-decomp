@@ -2,7 +2,8 @@
 
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <cstdint>
+#include <EASTL/vector.h>
 
 namespace Serialization { class IStream; }
 namespace Serialization { class OStream; }

@@ -1,3 +1,4 @@
+#include <EASTL/fixed_vector.h>
 #include "CivTech/Libs/Types/Types_Array.h"
 #include "CivTech/Libs/Types/Types_Vector.h"
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"

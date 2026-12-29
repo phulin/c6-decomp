@@ -1,6 +1,8 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <cstddef>
+#include <cstdint>
+#include <utility>
 
 class GameAttribute;
 namespace GameCore::Player { class Instance; }

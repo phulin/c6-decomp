@@ -50,7 +50,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Sight.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.h"
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <cstdint>
 
 namespace GameCore::AI::Planning {
 

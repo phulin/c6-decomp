@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 namespace GameCore::Game { class Instance; }
 
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"

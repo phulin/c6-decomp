@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <cstddef>
 
 namespace Database { class IDatabaseConnection1; }
 namespace GameCore::WorldBuilder { class Manager; }

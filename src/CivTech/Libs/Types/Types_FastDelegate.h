@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <type_traits>
 
 namespace fastdelegate::detail {
 

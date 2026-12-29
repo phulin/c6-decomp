@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <cstddef>
 
 namespace GameCore::Game { class GreatPeople; }
 namespace GameCore::GameGreatPeople::Reflection { struct TimelineEntry1; }

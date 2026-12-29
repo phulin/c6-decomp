@@ -13,7 +13,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_StartBiasRiver.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_StartBiasTerrain.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Trait.h"
-#include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
 
 namespace GameCore::Definition {

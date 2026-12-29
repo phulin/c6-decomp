@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 namespace GameCore::AI::BehaviorTree { class BehaviorTree; }
 namespace GameCore::AI::BehaviorTree { class Manager; }
 namespace GameCore::AI::BehaviorTree { union NodeData; }

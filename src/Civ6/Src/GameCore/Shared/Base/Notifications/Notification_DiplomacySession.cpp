@@ -1,3 +1,4 @@
+#include <EASTL/list.h>
 #include "Civ6/Src/GameCore/Core/Common/Notifications/Notification_Instance.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
 #include "Civ6/Src/GameCore/Shared/Base/Notifications/Notification_DiplomacySession.h"

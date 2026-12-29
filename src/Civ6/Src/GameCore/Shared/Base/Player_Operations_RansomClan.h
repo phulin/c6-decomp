@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 namespace GameCore::Barbarian { class Instance; }
 namespace GameCore::Player::Operations { struct Request; }
 namespace Localization { class String; }

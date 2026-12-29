@@ -1,6 +1,10 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <cstddef>
+#include <cstdint>
+#include <cstring>
+#include <type_traits>
+#include <EASTL/string.h>
 
 class AutoVariableString;
 class FAutoArchive;

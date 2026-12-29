@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <cstdint>
 
 #include "CivTech/Libs/Database/include/Database_Prototypes.h"
 

@@ -1,3 +1,5 @@
+#include <EASTL/fixed_vector.h>
+#include <EASTL/vector.h>
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"

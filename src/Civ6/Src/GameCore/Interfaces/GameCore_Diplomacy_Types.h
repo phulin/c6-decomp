@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 namespace GameCore::Diplomacy {
 
 enum DiplomacyDirection { INCOMING = 0, OUTGOING = 1, ANY_DIRECTION = 2, };

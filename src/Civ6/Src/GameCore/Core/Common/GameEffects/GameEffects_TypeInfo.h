@@ -1,6 +1,7 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <string>
+#include <vector>
 
 namespace GameEffects {
 

@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 namespace GameCore::CityCitizens::Reflection { struct Constants1; }
 namespace GameCore::CityCitizens::Reflection { struct Variants1; }
 namespace GameCore { struct PlotCoord; }

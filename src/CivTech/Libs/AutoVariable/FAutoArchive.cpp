@@ -1,3 +1,5 @@
+#include <EASTL/hash_map.h>
+#include <EASTL/vector.h>
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
 #include "CivTech/Libs/AutoVariable/FAutoVariableBase.h"

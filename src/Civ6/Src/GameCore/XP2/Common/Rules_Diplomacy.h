@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 namespace GameCore::Rules::Diplomacy {
 
 enum InstanceKind { DIPLOMACY = -59564507, };

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <utility>
 
 namespace Database { class IDatabaseQuery1; }
 namespace GameCore::Definition { class Improvement; }

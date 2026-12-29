@@ -38,7 +38,7 @@
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Landmass.h"
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <algorithm>
 
 namespace GameCore::Map { class Instance; }
 

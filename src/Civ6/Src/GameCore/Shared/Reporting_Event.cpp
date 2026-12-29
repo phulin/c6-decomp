@@ -1,4 +1,5 @@
-#include "Reconstruction/inc/Libraries.hpp"
+#include "EASTL/vector.h"
+#include <utility>
 
 namespace GameCore::Reporting::Event {
 
@@ -15,7 +16,6 @@ using BlockTypes = eastl::vector<unsigned int, eastl::allocator>;
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Civ6/Src/GameCore/Shared/Reporting_Event.h"
 #include "Civ6/Src/GameCore/Shared/Reporting_Value.h"
-#include "EASTL/vector.h"
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Continent.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Types.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"

@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 namespace GameCore::Map::Landmass { class Instance; }
 
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"

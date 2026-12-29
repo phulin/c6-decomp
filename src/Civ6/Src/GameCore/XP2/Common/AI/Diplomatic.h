@@ -1,6 +1,9 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <memory>
+#include <utility>
+#include <vector>
+#include <EASTL/vector.h>
 
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
@@ -48,6 +51,7 @@ namespace Serialization { class OStream; }
 
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticAction.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_DealTypes.h"
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Instance.h"
 

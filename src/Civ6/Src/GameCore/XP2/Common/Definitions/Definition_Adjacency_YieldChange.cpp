@@ -47,7 +47,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District_Adjacency.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_Adjacency.h"
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
-#include "Reconstruction/inc/Libraries.hpp"
 
 namespace GameCore::Definition {
 

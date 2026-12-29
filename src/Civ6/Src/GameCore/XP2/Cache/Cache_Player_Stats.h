@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <string>
 
 namespace GameCore::Cache::Player { class Instance; }
 namespace GameCore::Cache::PlayerStats::EventStream { class Entry; }

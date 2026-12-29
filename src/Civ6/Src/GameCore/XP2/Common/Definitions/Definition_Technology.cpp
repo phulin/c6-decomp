@@ -31,7 +31,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Boost.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TechnologyPrereq.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TechnologyRandomCost.h"
-#include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
 
 namespace GameCore::Definition {

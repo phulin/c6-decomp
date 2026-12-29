@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 #include "CivTech/Libs/Platform/Common/Platform_MemoryBuffer.h"
 #include "CivTech/Libs/String/Common/String_Basic.h"
 

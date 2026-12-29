@@ -1,3 +1,4 @@
+#include <EASTL/vector.h>
 #include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Instance.h"

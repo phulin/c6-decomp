@@ -1,6 +1,9 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <cstdint>
+#include <memory>
+#include <tuple>
+#include <vector>
 
 namespace Database { class IDatabaseConnection1; }
 namespace GameCore::Game { class IInstance; }

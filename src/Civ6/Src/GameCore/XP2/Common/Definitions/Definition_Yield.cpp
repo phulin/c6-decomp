@@ -10,7 +10,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_BonusYieldChange.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource_YieldChange.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Terrain_YieldChange.h"
-#include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
 
 namespace GameCore::Definition {

@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 namespace GameCore::Rules::Civics {
 
 enum InstanceKind { CIVICS = 705291807, };

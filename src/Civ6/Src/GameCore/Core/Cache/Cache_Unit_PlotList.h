@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 #include "Civ6/Src/GameCore/Core/Common/Unit_Movement_PlotList.h"
 
 namespace GameCore::Cache::Unit {

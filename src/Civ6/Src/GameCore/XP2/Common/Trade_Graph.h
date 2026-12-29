@@ -1,6 +1,11 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <cstddef>
+#include <cstdint>
+#include <functional>
+#include <EASTL/hash_map.h>
+#include <EASTL/vector.h>
+#include "CivTech/SDKSources/EASTL/EASTL/functional.h"
 
 class AutoVariableString;
 namespace GameCore::Player { class CityID; }

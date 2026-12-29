@@ -1,6 +1,7 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <memory>
+#include <string>
 
 namespace GameEffects { struct RequirementSetParameters; }
 

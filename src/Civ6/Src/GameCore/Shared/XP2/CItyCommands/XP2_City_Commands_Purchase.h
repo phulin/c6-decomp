@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 namespace GameCore::City::Commands { struct Command; }
 namespace GameCore::City { class Instance; }
 namespace GameCore::District { class Instance; }

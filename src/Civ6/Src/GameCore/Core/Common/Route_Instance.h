@@ -5,7 +5,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <EASTL/fixed_vector.h>
 
 namespace Data { class TypedVariantKeyedContainer; }
 namespace GameCore::Map::Plot { class Instance; }

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <EASTL/vector.h>
 
 namespace GameCore::Cache::Game::Economic::EventStream { struct Entry; }
 namespace GameCore::Game::Economic { class Manager; }

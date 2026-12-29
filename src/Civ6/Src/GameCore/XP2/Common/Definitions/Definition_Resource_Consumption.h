@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 namespace Database { class IDatabaseQuery1; }
 namespace GameCore::Definition { class Resource; }
 namespace GameCore::Definition { class Technology; }

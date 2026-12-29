@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 namespace GameCore::Diplomacy::Statement { class Instance; }
 
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Diplomacy_Types.h"

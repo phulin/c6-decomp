@@ -166,7 +166,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Terrain.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_StartBiasFeature.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature_UnitMovement.h"
-#include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
 
 namespace GameCore::Definition {

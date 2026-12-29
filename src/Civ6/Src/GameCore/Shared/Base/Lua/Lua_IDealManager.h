@@ -1,7 +1,6 @@
 #pragma once
 namespace GameCore::Cache::Lua { class IDealManager; }
 
-#include "Reconstruction/inc/Libraries.hpp"
 
 namespace GameCore::Diplomacy::Deal { class Manager; }
 struct lua_State;

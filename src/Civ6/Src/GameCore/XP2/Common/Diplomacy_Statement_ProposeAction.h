@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 namespace GameCore::Diplomacy::Action { class Instance; }
 namespace GameCore::Diplomacy::Session { class Instance; }
 

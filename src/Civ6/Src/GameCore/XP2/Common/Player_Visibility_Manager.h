@@ -1,6 +1,7 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <memory>
+#include <vector>
 
 class AutoVariableString;
 namespace GameCore::Map::Player::Visibility { class Instance; }

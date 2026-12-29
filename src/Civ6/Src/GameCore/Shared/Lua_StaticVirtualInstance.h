@@ -1,7 +1,7 @@
 #pragma once
 
 #include "CivTech/Libs/Lua/Lua_Common.h"
-#include "Reconstruction/inc/Libraries.hpp"
+#include <memory>
 
 struct lua_State;
 

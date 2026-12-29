@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <EASTL/vector.h>
 
 namespace GameCore::Map::Reflection { struct CoastalLowLand1; }
 namespace GameCore::Map::Reflection { struct CoastalLowLandProtection1; }

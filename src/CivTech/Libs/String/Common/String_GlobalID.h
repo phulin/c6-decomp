@@ -1,7 +1,7 @@
 #pragma once
 
 #include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
-#include "Reconstruction/inc/Libraries.hpp"
+#include <cstddef>
 
 namespace String { class Global; }
 

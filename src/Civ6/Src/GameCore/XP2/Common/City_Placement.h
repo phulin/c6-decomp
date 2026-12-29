@@ -4,7 +4,6 @@ namespace GameCore::Cache::Lua { class IMap; }
 namespace GameCore::Cache::Map::Plot { class Instance; }
 namespace GameCore::Lua { class IMap; }
 
-#include "Reconstruction/inc/Libraries.hpp"
 
 namespace GameCore::City { class Instance; }
 namespace GameCore::District { class Instance; }

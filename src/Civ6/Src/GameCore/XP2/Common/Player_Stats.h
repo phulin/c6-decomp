@@ -1,6 +1,8 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <cstddef>
+#include <string>
+#include <EASTL/vector.h>
 
 class GameAttribute;
 namespace GameCore::Cache::Player { class Stats; }

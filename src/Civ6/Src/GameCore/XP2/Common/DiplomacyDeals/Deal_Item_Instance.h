@@ -1,6 +1,8 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <cstddef>
+#include <memory>
+#include <EASTL/vector.h>
 
 namespace Data { class TypedVariantMap; }
 

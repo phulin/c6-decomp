@@ -1,3 +1,4 @@
+#include <EASTL/fixed_vector.h>
 #include "CivTech/Libs/Localization/include/Localization.h"
 #include "CivTech/Libs/Lua/Lua_Types.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <string>
 
 namespace GameCore { struct PlotCoord; }
 namespace GameCore::Unit { class Instance; }

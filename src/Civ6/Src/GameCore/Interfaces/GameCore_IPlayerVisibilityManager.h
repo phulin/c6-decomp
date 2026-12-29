@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 namespace GameCore::Interfaces { class IPlayerVisibility1; }
 namespace GameCore { struct PlotCoord; }
 

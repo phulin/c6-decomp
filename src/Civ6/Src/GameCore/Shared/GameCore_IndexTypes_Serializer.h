@@ -5,7 +5,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
 
-#include "Reconstruction/inc/Libraries.hpp"
 
 namespace Serialization { class IStream; }
 namespace Serialization { class OStream; }

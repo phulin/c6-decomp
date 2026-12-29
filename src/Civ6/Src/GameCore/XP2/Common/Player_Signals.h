@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <functional>
 
 namespace GameCore::AI::Control { class Handle; }
 namespace GameCore::AI { struct GameModifierAnalysis; }

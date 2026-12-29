@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <cstddef>
 
 namespace GameCore::Diplomacy::Statement { class Instance; }
 namespace Serialization { class IStream; }

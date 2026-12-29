@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 namespace GameCore::Map::Player::Visibility { class Instance; }
 namespace GameCore::Map::Plot { class Instance; }
 namespace GameCore { struct PlotCoord; }

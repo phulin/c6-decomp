@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 namespace GameCore::Player { class UnitID; }
 namespace GameCore::Unit::Commands { struct Command; }
 namespace GameCore::Unit::Commands { struct Request; }

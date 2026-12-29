@@ -1,3 +1,4 @@
+#include <EASTL/allocator.h>
 #include "CivTech/Libs/Serialization/Common/Serialization_HeapStreams.h"
 #include "Civ6/Src/GameCore/XP2/Common/World_Congress.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"

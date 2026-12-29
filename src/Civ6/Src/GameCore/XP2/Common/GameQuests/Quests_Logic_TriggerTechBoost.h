@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 namespace GameCore::Player { class Instance; }
 namespace GameCore::Quests { class QuestData; }
 namespace Serialization { class IStream; }

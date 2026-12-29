@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 class AutoVariableString;
 namespace GameCore { struct PlotCoord; }
 namespace GameCore::Requirements { struct Results; }

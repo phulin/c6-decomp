@@ -1,3 +1,4 @@
+#include "EASTL/vector.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IUtility.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
@@ -247,7 +248,6 @@ bool Governors::CanPromoteGovernor(HashID hash) const {
 } // namespace GameCore::Cache::Player
 #endif
 
-#include "EASTL/vector.h"
 #include "Civ6/Src/GameCore/XP2/Common/Governor_Instance.h"
 
 namespace GameCore::Cache::Player {

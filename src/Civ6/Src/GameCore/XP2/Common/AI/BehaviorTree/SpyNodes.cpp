@@ -11,7 +11,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTree.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeData.h"
 
-#include "Reconstruction/inc/Libraries.hpp"
 
 namespace GameCore::Unit { class Instance; }
 

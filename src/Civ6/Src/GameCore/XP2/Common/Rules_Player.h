@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 namespace GameCore::Rules::Players {
 
 enum InstanceKind { PLAYERS = -420199869, };

@@ -1,6 +1,7 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <EASTL/utility.h>
+#include <EASTL/vector.h>
 
 class AutoVariableString;
 namespace GameCore::Cache::Game::History { class Manager; }

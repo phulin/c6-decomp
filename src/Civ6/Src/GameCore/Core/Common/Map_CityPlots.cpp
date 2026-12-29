@@ -3,7 +3,6 @@
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
 
-#include "Reconstruction/inc/Libraries.hpp"
 
 namespace GameCore::Map::Plot { class CityAttributes; }
 

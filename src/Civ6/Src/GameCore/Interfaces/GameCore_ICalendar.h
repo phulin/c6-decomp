@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 namespace Localization { class String; }
 
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"

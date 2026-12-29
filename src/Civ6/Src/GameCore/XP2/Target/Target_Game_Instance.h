@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 namespace GameCore::Context { class Instance; }
 namespace GameCore::Map { class Instance; }
 namespace GameCore::Player { class Manager; }

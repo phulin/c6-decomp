@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <cstddef>
 
 namespace GameCore::Cache::Map::Terrain { class Manager; }
 namespace GameCore::Map::Reflection { struct CoastalLowLand1; }

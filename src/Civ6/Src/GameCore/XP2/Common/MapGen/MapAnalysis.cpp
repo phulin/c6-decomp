@@ -4,7 +4,10 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ILogging.h"
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Area.h"
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <cstddef>
+#include <functional>
+#include <utility>
+#include <EASTL/fixed_vector.h>
 
 namespace GameCore { struct PlotCoord; }
 

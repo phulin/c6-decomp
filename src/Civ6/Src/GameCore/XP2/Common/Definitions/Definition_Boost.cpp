@@ -118,7 +118,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_Trade.h"
 #include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
 #include "CivTech/Libs/Platform/Common/Platform_JobManager.h"
-#include "Reconstruction/inc/Libraries.hpp"
 
 namespace GameCore::Definition {
 

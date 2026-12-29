@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 namespace GameCore::AI::Operation { class Operation; }
 namespace GameCore::AI::Operation { struct OperationDef; }
 namespace GameCore::Player { class Instance; }

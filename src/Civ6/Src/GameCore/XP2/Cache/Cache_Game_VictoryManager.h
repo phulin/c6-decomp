@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 #include "Civ6/Src/GameCore/XP2/Common/Game_VictoryManager.h"
 
 namespace GameCore::Cache::Game {

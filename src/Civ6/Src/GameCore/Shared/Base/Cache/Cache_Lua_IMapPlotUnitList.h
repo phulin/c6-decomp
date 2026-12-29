@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 namespace GameCore::Map { class ComponentIDFixedVector; }
 struct lua_State;
 

@@ -1,6 +1,7 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <cstdint>
+#include <memory>
 
 class AutoVariableString;
 namespace GameCore::AI { class GlobalAi; }

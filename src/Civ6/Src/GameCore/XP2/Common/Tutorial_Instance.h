@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 namespace GameCore::Tutorial {
 
 enum TutorialResults { TUTORIAL_NO_ACTION = 0, TUTORIAL_CANCEL_MOVEMENT = 1, };

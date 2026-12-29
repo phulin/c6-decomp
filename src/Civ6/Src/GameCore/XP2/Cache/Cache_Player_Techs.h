@@ -1,7 +1,9 @@
 #pragma once
 namespace GameCore::Exports { class PlayerTechs; }
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <memory>
+#include <string>
+#include <vector>
 
 namespace GameCore::Cache::Player { class Instance; }
 namespace GameCore::Cache::PlayerTechs::EventStream { class Entry; }

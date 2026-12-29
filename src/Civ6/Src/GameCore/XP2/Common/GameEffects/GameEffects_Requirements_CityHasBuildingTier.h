@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <cstdint>
 
 namespace GameCore::City { class Instance; }
 namespace GameEffects { struct RequirementParameters; }

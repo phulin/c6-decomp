@@ -2,7 +2,7 @@
 
 #include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <EASTL/vector.h>
 
 namespace GameCore::Map {
 

@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 namespace GameCore::AI { class CityBuild; }
 namespace GameCore::AI { class CityKnowledge; }
 namespace GameCore::AI { struct GameModifierAnalysis; }

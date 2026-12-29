@@ -34,7 +34,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Government.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_CivicPrereq.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_CivicRandomCost.h"
-#include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
 
 namespace GameCore::Definition {

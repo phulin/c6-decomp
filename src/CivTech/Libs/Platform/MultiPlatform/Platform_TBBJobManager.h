@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 #include "CivTech/Libs/Platform/Common/Platform_JobManager.h"
 
 namespace Platform {

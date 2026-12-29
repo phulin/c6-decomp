@@ -1,4 +1,9 @@
-#include "Reconstruction/inc/Libraries.hpp"
+#include <cstdint>
+#include <cstring>
+#include <EASTL/hash_map.h>
+#include <EASTL/map.h>
+#include <EASTL/string.h>
+#include "CivTech/SDKSources/EASTL/EASTL/functional.h"
 #include <cassert>
 
 int main() {

@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 namespace Database { class IDatabaseQuery1; }
 
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"

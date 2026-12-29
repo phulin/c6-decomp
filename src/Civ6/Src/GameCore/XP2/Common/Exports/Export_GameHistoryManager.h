@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <cstddef>
 
 namespace GameCore::Game::History { class Manager; }
 namespace GameCore::Game::History { class Moment; }

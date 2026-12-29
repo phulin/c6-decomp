@@ -15,7 +15,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_StartingGovernment.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_StartingBoostedTechnology.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.h"
-#include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
 
 namespace GameCore::Definition {

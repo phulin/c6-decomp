@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <cstddef>
 
 namespace GameCore::Cache::Map { class UnitContainer; }
 namespace GameCore::Map { class ComponentIDFixedVector; }

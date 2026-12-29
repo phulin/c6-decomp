@@ -6,7 +6,6 @@
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_ScoringCategory.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
-#include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 
 namespace GameCore::Definition {

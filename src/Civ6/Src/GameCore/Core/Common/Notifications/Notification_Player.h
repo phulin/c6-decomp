@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <EASTL/fixed_list.h>
 
 namespace GameCore::Player { class ComponentID; }
 namespace GameCore::Reporting::Notification { class Instance; }

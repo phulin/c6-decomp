@@ -1,6 +1,8 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <EASTL/hash_set.h>
+#include <EASTL/utility.h>
+#include "CivTech/SDKSources/EASTL/EASTL/functional.h"
 
 namespace GameCore::City { class Instance; }
 namespace GameCore::Map { class Instance; }

@@ -1,6 +1,12 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <cstddef>
+#include <list>
+#include <memory>
+#include <sstream>
+#include <string>
+#include <EASTL/fixed_vector.h>
+#include <EASTL/string_view.h>
 
 namespace Database { class IDatabaseConnection1; }
 namespace Database { class QueryCache; }

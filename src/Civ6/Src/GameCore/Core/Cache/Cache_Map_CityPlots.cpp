@@ -1,5 +1,3 @@
-#include "Reconstruction/inc/Libraries.hpp"
-
 namespace GameCore::Map::Plot { class CityAttributes; }
 
 #include "CivTech/Libs/Types/Types_Vector.h"

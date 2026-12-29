@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 namespace Data { class TypedVariantMap; }
 namespace GameCore::Player { class UnitID; }
 namespace GameCore::Unit::Commands { struct Command; }

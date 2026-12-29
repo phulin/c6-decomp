@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 namespace GameCore::Cache::Map::Hexspace {
 
 // XP2 declaration 0x278b0c0
@@ -36,6 +34,7 @@ public:
 } // namespace GameCore::Cache::Map::Hexspace
 
 #ifdef _MSC_VER
+#include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
 namespace GameCore::Cache::Map {
 
 inline PlotCoord GetAdjacentPlotCoord(const PlotCoord& location, DirectionTypes direction,

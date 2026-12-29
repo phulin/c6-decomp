@@ -1,3 +1,4 @@
+#include <EASTL/vector.h>
 #include "Civ6/Src/GameCore/Shared/Lua_ScopedInstanceHelpers.h"
 #include "CivTech/SDKSources/HavokScript/source/lua.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/lua_impl.inl"

@@ -66,7 +66,9 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <cstdint>
+#include <functional>
+#include <EASTL/utility.h>
 
 namespace GameCore::Map::Plot { class Instance; }
 namespace GameCore::Unit { class Instance; }

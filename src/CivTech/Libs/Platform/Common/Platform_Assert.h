@@ -4,7 +4,6 @@ namespace Platform {
 inline void AssertEnable(bool) {}
 } // namespace Platform
 
-#include "Reconstruction/inc/Libraries.hpp"
 
 namespace Platform {
 

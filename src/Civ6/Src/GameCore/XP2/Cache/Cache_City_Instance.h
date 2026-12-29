@@ -1,7 +1,7 @@
 #pragma once
 namespace GameCore::Cache::Lua { class ICities; }
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <string>
 
 namespace GameCore::Cache::City::EventStream { class Entry; }
 namespace GameCore::Cache::CityBuildQueue::EventStream { class Entry; }

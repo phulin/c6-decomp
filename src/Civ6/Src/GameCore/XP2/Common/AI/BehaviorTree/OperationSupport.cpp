@@ -5,7 +5,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeData.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTree.h"
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <iterator>
 
 namespace GameCore::AI::Operation { class Operation; }
 namespace GameCore::Unit { class Instance; }

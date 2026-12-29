@@ -1,7 +1,6 @@
 #pragma once
 namespace GameCore::Cache::Lua::XP1 { class IPlayerDiplomacy; }
 
-#include "Reconstruction/inc/Libraries.hpp"
 
 namespace Data { class TypedVariantMap; }
 namespace GameCore::Cache::Player { class Instance; }

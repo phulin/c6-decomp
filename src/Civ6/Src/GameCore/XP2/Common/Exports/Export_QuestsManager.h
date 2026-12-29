@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <cstddef>
 
 namespace GameCore::Quests { class Manager; }
 namespace GameCore::QuestsManager::Reflection { struct Constants1; }

@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 namespace GameCore::Trade { class Route; }
 namespace GameEffects { struct EffectParameters; }
 namespace GameEffects { class TypeInfo; }

@@ -1,6 +1,9 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <cstddef>
+#include <EASTL/utility.h>
+#include <EASTL/vector.h>
+#include "CivTech/SDKSources/EASTL/EASTL/functional.h"
 
 namespace Serialization { class OStream; }
 

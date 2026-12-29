@@ -1,7 +1,9 @@
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_PlayerHasCivic.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <functional>
+#include <memory>
+#include <type_traits>
 
 struct CivicTypesHash {
     // XP2 declaration 0x2520560

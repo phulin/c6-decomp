@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 namespace GameCore::LocalOptions::Category {
 
 enum Type { Debugging = -1492586335, Performance = -72030551, };

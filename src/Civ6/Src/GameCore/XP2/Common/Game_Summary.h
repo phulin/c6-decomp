@@ -1,6 +1,8 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <memory>
+#include <string>
+#include <vector>
 
 namespace GameCore::City { class Instance; }
 namespace GameCore::Combat { class Results; }

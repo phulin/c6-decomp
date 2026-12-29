@@ -1,6 +1,8 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <cstdint>
+#include <memory>
+#include <EASTL/vector.h>
 
 class AutoVariableString;
 

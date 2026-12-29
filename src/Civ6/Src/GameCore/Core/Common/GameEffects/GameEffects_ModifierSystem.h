@@ -1,6 +1,10 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <functional>
+#include <map>
+#include <memory>
+#include <string>
+#include <utility>
 
 class FAutoArchive;
 class FAutoArchiveHeader;

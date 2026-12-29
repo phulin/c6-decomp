@@ -144,7 +144,9 @@
 #include <algorithm>
 #include <cstring>
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <cstdint>
+#include <utility>
+#include <EASTL/vector.h>
 
 namespace GameCore::Events::BuildingEvent { struct BuildingVisState1; }
 

@@ -97,7 +97,13 @@ static constexpr const char* kSourceFile = C6_GAME_FILE(R"(XP2\Common\Diplomacy_
 #include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <list>
+#include <memory>
+#include <EASTL/hash_map.h>
+#include <EASTL/map.h>
+#include <EASTL/utility.h>
+#include <EASTL/vector.h>
+#include "CivTech/SDKSources/EASTL/EASTL/functional.h"
 
 #include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 

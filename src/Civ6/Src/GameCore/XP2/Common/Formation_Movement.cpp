@@ -10,7 +10,7 @@
 #include "Civ6/Src/GameCore/Core/Common/Pathfinder_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Pathfinder_Node.h"
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <utility>
 
 namespace GameCore::Map::Player::Visibility { class Instance; }
 namespace GameCore::Map::Plot { class Instance; }

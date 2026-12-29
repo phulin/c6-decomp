@@ -1,6 +1,7 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <cstdint>
+#include <tuple>
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
 
 namespace GameEffects {

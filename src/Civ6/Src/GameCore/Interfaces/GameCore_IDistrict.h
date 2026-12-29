@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 namespace GameCore::District::Reflection { struct Constants1; }
 namespace GameCore::District::Reflection { struct Variants1; }
 namespace GameCore::Player { class CityID; }

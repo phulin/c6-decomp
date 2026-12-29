@@ -1,6 +1,7 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <EASTL/list.h>
+#include <EASTL/vector.h>
 
 namespace GameCore::Reflection { struct ReflectionEntry; }
 namespace GameCore::Reflection { struct ReflectionFieldEntry; }

@@ -1,3 +1,4 @@
+#include <EASTL/string.h>
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
 #include "CivTech/Libs/AutoVariable/FAutoVariableBase.h"
 

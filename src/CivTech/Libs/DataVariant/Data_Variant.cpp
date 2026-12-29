@@ -1,3 +1,4 @@
+#include <EASTL/utility.h>
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
 #include "CivTech/Libs/Platform/Common/Platform_String.h"
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"

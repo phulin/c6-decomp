@@ -1,4 +1,8 @@
-#include "Reconstruction/inc/Libraries.hpp"
+#include <EASTL/hash_map.h>
+#include <cstdint>
+#include <limits>
+#include <EASTL/vector.h>
+#include "CivTech/SDKSources/EASTL/EASTL/functional.h"
 
 namespace GameCore::Utilities {
 
@@ -38,7 +42,6 @@ using AliasMap = eastl::hash_map<unsigned int, eastl::vector<unsigned int, eastl
 #include "CivTech/Libs/Types/Types_Pair.h"
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
-#include <EASTL/hash_map.h>
 
 namespace GameCore::Utilities {
 

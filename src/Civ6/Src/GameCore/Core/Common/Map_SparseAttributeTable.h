@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <EASTL/vector.h>
 
 #include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 

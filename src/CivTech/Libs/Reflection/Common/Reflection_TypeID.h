@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 namespace Reflection { struct TypeInfo; }
 
 namespace Reflection {

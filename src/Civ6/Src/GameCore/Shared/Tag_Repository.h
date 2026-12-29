@@ -1,6 +1,9 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <memory>
+#include <string>
+#include <tuple>
+#include <vector>
 
 namespace Database { class IDatabaseConnection1; }
 

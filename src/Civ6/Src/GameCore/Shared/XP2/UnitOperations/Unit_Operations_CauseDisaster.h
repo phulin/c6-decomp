@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 namespace GameCore::Game { struct PossibleEvent; }
 namespace GameCore::Map::Plot { class Instance; }
 namespace GameCore::Player { class UnitID; }

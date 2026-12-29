@@ -71,7 +71,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Targets.h"
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <cstdint>
 
 namespace GameCore::Unit { class Instance; }
 

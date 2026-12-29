@@ -1,6 +1,7 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <memory>
+#include <vector>
 
 namespace GameCore::AI { class PlayerComponent; }
 namespace GameCore::Player::Component { class IInstance; }

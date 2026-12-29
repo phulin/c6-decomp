@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 namespace GameCore::Rules::Improvements {
 
 enum InstanceKind { IMPROVEMENT = -767798966, };

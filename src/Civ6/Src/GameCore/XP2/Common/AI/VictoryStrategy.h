@@ -1,6 +1,9 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <cstdint>
+#include <functional>
+#include <EASTL/hash_map.h>
+#include "CivTech/SDKSources/EASTL/EASTL/functional.h"
 
 class AutoVariableString;
 namespace GameCore::Definition { class Strategy; }

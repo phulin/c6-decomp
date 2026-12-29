@@ -29,7 +29,8 @@
 #include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
 #include "Civ6/Src/GameCore/Core/Common/Route_Instance.h"
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <algorithm>
+#include <utility>
 
 namespace GameCore::Map::Player::Visibility { class Instance; }
 namespace GameCore::Pathfinder { class WorkingNode; }

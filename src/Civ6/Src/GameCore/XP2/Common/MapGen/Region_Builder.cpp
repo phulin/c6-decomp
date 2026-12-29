@@ -1,3 +1,4 @@
+#include <EASTL/sort.h>
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Region_Builder.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "CivTech/Libs/Math/Common/Math_Hex.h"
@@ -10,7 +11,8 @@
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.h"
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <cstddef>
+#include <cstring>
 
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IDType.h"
 #include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
@@ -128,7 +130,6 @@ private:
 
 } // namespace GameCore::Map::Region
 
-#include <EASTL/sort.h>
 
 namespace GameCore::Map::Region {
 
@@ -525,7 +526,6 @@ inline void RegionSplitter::BuildContinentFromMark(
 }
 
 #include <algorithm>
-#include <EASTL/sort.h>
 #include <utility>
 
 namespace GameCore::Map::Region {

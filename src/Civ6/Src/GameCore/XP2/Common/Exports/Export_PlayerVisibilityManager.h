@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <cstddef>
 
 namespace GameCore::Cache::Map::Player::Visibility { class Manager; }
 namespace GameCore::Interfaces { class IPlayerVisibility1; }

@@ -1,6 +1,11 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <functional>
+#include <map>
+#include <memory>
+#include <tuple>
+#include <utility>
+#include <vector>
 
 namespace GameEffects { class IModifierObject; }
 namespace Types { struct guid_t; }

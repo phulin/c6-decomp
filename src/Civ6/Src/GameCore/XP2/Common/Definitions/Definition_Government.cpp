@@ -12,7 +12,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_Influence.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Government_SlotCount.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_StartingGovernment.h"
-#include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
 
 namespace GameCore::Definition {

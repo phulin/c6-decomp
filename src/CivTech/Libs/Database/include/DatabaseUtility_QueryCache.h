@@ -1,6 +1,9 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <functional>
+#include <memory>
+#include <string>
+#include <utility>
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_map"
 
 namespace Database { class IDatabaseConnection1; }

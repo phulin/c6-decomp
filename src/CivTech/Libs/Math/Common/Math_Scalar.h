@@ -14,7 +14,6 @@ inline unsigned char count_bits_set(unsigned int v) {
 
 } // namespace Math
 
-#include "Reconstruction/inc/Libraries.hpp"
 
 namespace Math {
 

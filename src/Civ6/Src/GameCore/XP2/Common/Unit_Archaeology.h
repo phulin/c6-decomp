@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 class AutoVariableString;
 namespace GameCore::Cache::Unit { class Archaeology; }
 namespace GameCore::City { class Instance; }

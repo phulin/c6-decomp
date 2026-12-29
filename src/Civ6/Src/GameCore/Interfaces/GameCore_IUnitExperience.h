@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 namespace GameCore::UnitExperience::Reflection { struct Variants1; }
 
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"

@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 struct lua_State;
 
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/Memory/MemoryChunk.h"

@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 namespace GameCore::Map { class Instance; }
 namespace GameCore::Map::Landmass { class Instance; }
 namespace GameCore::Pathfinder { class Instance; }

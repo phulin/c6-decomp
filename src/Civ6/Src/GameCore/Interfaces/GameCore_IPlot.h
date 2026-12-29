@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 namespace Data { class TypedVariantKeyedContainer; }
 namespace GameCore::Interfaces { class IFeatureLayout1; }
 namespace GameCore::Interfaces { class IMapFeature1; }

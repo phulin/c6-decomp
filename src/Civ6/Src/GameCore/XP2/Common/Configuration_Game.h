@@ -1,6 +1,9 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <memory>
+#include <utility>
+#include <vector>
+#include <EASTL/fixed_vector.h>
 
 namespace GameCore::Configuration::Player { class Instance; }
 

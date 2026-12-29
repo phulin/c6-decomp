@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 namespace GameCore::AI { struct CityPlotReservationInfo; }
 
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"

@@ -1,6 +1,7 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <functional>
+#include <utility>
 
 class AutoVariableString;
 namespace GameCore::City { class Instance; }

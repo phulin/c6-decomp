@@ -1,6 +1,7 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <cstddef>
+#include <type_traits>
 
 #include "CivTech/Libs/Types/Types_ptr64.h"
 

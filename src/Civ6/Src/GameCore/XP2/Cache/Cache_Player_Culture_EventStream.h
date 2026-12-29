@@ -1,6 +1,7 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <memory>
+#include <vector>
 
 #include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 

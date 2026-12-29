@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 namespace Data { class TypedVariantVectorMap; }
 
 namespace GameCore::Cache::Diplomacy {

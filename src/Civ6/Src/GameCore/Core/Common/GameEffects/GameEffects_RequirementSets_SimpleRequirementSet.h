@@ -1,6 +1,7 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <string>
+#include <vector>
 
 namespace GameCore::Message { class Handle; }
 namespace GameEffects { struct RequirementSetParameters; }

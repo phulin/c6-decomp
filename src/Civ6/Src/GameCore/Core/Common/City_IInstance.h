@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 namespace GameCore::City { struct IInitializationParameters; }
 namespace GameCore::City { class Placement; }
 namespace GameCore::Map::Plot { class Instance; }

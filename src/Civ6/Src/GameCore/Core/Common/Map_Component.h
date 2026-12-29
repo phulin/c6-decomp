@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 namespace GameCore::Map { class IInstance; }
 namespace Serialization { class IStream; }
 namespace Serialization { class OStream; }

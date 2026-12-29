@@ -1,3 +1,4 @@
+#include <EASTL/vector.h>
 #include "CivTech/Libs/Types/Types_Vector.h"
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
 #include "CivTech/Libs/DataVariant/Data_Variant.h"

@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 namespace GameCore::Rules::Civilizations {
 
 enum InstanceKind { CIVILIZATIONS = 782656021, };

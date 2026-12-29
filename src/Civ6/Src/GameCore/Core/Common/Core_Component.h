@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 template<class IParentType>
 class CoreComponent {
 protected:

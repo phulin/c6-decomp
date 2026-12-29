@@ -1,3 +1,4 @@
+#include <EASTL/vector.h>
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Climate.h"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"

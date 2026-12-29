@@ -2,7 +2,9 @@
 
 #include "Civ6/Src/GameCore/XP2/Target/Target_Map_Instance.h"
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <EASTL/functional.h>
+#include <EASTL/map.h>
+#include <EASTL/vector.h>
 
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 

@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 namespace GameEffects { struct CollectionParameters; }
 namespace GameEffects { class IModifierCollection; }
 namespace GameEffects { class TypeInfo; }

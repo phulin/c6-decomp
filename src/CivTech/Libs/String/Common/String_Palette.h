@@ -1,6 +1,8 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <cstddef>
+#include <EASTL/functional.h>
+#include <EASTL/map.h>
 
 #include "CivTech/Libs/Platform/Common/Platform_Atomics.h"
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"

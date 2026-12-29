@@ -3,7 +3,7 @@
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
 #include "CivTech/Libs/String/Common/String_Buffer.h"
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <cstdint>
 
 #include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 

@@ -1,6 +1,7 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <memory>
+#include <EASTL/fixed_vector.h>
 
 namespace Data { class TypedVariantKeyedContainer; }
 namespace GameCore::Reporting::Notification { class Instance; }

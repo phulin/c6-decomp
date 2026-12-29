@@ -1,3 +1,4 @@
+#include <EASTL/vector.h>
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ConfigurationKeys_Game.h"
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.h"

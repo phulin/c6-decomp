@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <functional>
 
 namespace GameCore::Definition { class Unit; }
 namespace GameCore::Formation { class Instance; }

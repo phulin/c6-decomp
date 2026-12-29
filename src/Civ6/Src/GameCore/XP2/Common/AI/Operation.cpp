@@ -62,7 +62,12 @@
 #include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.h"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <cmath>
+#include <cstdint>
+#include <iterator>
+#include <memory>
+#include <utility>
+#include <vector>
 
 namespace Database { class IDatabaseQuery1; }
 

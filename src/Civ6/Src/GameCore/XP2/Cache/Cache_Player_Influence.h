@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 namespace GameCore::Cache::Player { class Instance; }
 namespace GameCore::Cache::PlayerInfluence::EventStream { class Entry; }
 namespace GameCore::Player { class Influence; }

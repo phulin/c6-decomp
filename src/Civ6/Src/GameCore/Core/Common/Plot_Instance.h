@@ -2,7 +2,6 @@
 
 #include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
 
-#include "Reconstruction/inc/Libraries.hpp"
 
 #include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 

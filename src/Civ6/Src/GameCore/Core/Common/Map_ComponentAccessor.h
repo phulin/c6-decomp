@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <functional>
 
 namespace GameCore::Map::Component { class IInstance; }
 namespace GameCore::Map { class IInstance; }

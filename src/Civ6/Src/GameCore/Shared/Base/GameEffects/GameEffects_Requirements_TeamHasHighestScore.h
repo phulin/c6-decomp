@@ -1,6 +1,8 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <memory>
+#include <tuple>
+#include <vector>
 
 namespace GameEffects { struct RequirementParameters; }
 namespace GameEffects { class TypeInfo; }

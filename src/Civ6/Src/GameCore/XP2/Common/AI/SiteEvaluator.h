@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <functional>
 
 class AutoVariableString;
 namespace GameCore::Definition { class Terrain; }

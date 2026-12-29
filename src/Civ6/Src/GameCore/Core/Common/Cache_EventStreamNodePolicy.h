@@ -1,6 +1,7 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <EASTL/allocator.h>
+#include <EASTL/functional.h>
 
 #include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 

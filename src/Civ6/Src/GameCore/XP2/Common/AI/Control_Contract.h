@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 class AutoVariableString;
 namespace GameCore::AI::Control { class Contract; }
 namespace Serialization { class IStream; }

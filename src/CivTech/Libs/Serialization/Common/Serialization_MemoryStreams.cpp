@@ -1,3 +1,4 @@
+#include <algorithm>
 #include "CivTech/Libs/Serialization/Common/Serialization_MemoryStreams.h"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 

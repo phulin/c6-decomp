@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 #include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Feature_Manager.h"
 
 namespace GameCore::Cache::Map::Feature {

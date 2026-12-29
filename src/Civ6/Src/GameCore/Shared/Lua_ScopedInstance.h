@@ -1,7 +1,6 @@
 #pragma once
 
 #include "Civ6/Src/GameCore/Shared/Lua_ScopedInstanceHelpers.h"
-#include "Reconstruction/inc/Libraries.hpp"
 
 struct lua_State;
 

@@ -1,6 +1,7 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <memory>
+#include <EASTL/list.h>
 
 namespace GameCore::Game::Gossip { struct Occurrence; }
 

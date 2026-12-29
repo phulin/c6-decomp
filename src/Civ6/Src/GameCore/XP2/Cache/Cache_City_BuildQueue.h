@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 namespace GameCore::City { struct BuildQueueNode; }
 
 namespace GameCore::Cache::City {

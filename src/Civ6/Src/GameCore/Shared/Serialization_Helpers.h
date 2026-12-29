@@ -159,7 +159,11 @@ IStream& ReadVersioned(IStream&, T&, int, int&&, Default&&);
 
 } // namespace Serialization
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <cstddef>
+#include <memory>
+#include <string>
+#include <EASTL/functional.h>
+#include <EASTL/vector.h>
 #include "CivTech/SDKSources/EASTL/EASTL/vector_map.h"
 
 namespace GameCore::AI { class ActionEvalVector; }

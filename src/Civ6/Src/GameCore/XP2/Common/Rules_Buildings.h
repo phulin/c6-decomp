@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 namespace GameCore::Rules::Buildings {
 
 enum InstanceKind { BUILDINGS = 560748471, };

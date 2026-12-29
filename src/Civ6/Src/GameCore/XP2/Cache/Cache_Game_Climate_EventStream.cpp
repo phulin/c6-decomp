@@ -23,7 +23,6 @@
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
 #include "CivTech/Libs/Types/Types_Array.h"
 
-#include "Reconstruction/inc/Libraries.hpp"
 
 namespace GameCore::Cache::Game::Climate::EventStream { class ClimateEventEntry; }
 

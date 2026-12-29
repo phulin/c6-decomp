@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 struct lua_State;
 
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_IGameDiplomacy.h"

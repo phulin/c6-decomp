@@ -1,6 +1,8 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <functional>
+#include <memory>
+#include <type_traits>
 
 namespace Database { class IDatabaseQuery1; }
 

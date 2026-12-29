@@ -1,6 +1,8 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <cstdint>
+#include <memory>
+#include <EASTL/list.h>
 
 #include "Civ6/Src/GameCore/XP2/Common/Game_Gossip_Occurrence.h"
 

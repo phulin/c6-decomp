@@ -1,6 +1,8 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <memory>
+#include <vector>
+#include <EASTL/fixed_vector.h>
 
 #include "Civ6/Src/GameCore/Core/Common/Player_Lists.h"
 

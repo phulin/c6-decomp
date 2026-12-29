@@ -1,6 +1,9 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <cstddef>
+#include <cstdint>
+#include <EASTL/functional.h>
+#include <EASTL/map.h>
 
 class AutoVariableString;
 namespace Serialization { class IStream; }

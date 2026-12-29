@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 namespace GameCore::Pathfinder { class InitializationParameters; }
 namespace GameCore::Trade { class Movement; }
 

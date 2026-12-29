@@ -1,6 +1,8 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <memory>
+#include <tuple>
+#include <vector>
 
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 

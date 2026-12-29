@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <cstddef>
 
 #include "CivTech/Libs/Platform/Common/Platform_MemoryBuffer.h"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"

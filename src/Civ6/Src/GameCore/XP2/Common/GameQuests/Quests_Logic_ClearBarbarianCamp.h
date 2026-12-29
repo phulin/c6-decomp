@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 namespace GameCore { struct PlotCoord; }
 namespace GameCore::Quests { class QuestData; }
 namespace GameCore::Unit { class Instance; }

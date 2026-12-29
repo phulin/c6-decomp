@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 #include "Civ6/Src/GameCore/Core/Common/Pathfinder_Node.h"
 
 namespace GameCore::Cache::Unit {

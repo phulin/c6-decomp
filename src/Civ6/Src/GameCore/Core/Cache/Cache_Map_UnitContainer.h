@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 namespace GameCore::Map { class ComponentIDFixedVector; }
 
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"

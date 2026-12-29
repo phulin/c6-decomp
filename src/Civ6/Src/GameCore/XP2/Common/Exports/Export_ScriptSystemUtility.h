@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <cstddef>
 
 namespace GameCore::Interfaces { class ICity1; }
 namespace GameCore::Interfaces { class IDistrict1; }

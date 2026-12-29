@@ -1,6 +1,8 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <memory>
+#include <utility>
+#include <vector>
 
 namespace GameCore::AI { class Diplomatic; }
 namespace GameCore::Cache::Player { class Instance; }

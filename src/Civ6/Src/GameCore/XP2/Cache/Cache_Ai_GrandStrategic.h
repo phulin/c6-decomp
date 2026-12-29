@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 namespace GameCore::AI { class CultureAi; }
 namespace GameCore::AI { class GrandStrategic; }
 namespace GameCore::AI { class Research; }

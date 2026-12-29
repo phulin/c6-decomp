@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <string>
 
 namespace GameCore::Player { class ComponentID; }
 

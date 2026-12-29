@@ -3,7 +3,10 @@
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ILogging.h"
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <memory>
+#include <EASTL/hash_map.h>
+#include <EASTL/vector.h>
+#include "CivTech/SDKSources/EASTL/EASTL/functional.h"
 
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Instance.h"
 

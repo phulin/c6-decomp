@@ -9,7 +9,6 @@ inline int float_to_int(float value) {
 
 } // namespace Math
 
-#include "Reconstruction/inc/Libraries.hpp"
 
 namespace Math {
 

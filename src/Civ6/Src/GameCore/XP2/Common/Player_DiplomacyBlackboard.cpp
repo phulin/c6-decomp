@@ -1,3 +1,6 @@
+#include <EASTL/list.h>
+#include <EASTL/map.h>
+#include <EASTL/vector.h>
 #include "CivTech/Libs/Types/Types_Vector.h"
 #include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.h"
 #include "CivTech/Libs/AutoVariable/ToString_CommonTypes.h"

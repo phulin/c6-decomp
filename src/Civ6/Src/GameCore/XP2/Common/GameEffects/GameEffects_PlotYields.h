@@ -1,6 +1,9 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <cstdint>
+#include <memory>
+#include <tuple>
+#include <vector>
 
 namespace GameCore::City { class Instance; }
 namespace GameCore::Map::Plot { class Instance; }

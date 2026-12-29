@@ -2,7 +2,6 @@
 
 #include "CivTech/Libs/Platform/Common/Platform_Assert.h"
 
-#include "Reconstruction/inc/Libraries.hpp"
 
 namespace Platform {
 

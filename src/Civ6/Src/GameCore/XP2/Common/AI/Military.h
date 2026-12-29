@@ -1,6 +1,7 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <cstddef>
+#include <cstdint>
 
 namespace GameCore::AI { class Military; }
 namespace GameCore::City { class Instance; }

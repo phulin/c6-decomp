@@ -1,6 +1,7 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <cstddef>
+#include <iterator>
 
 class AutoVariableString;
 class FAutoVariableBase;

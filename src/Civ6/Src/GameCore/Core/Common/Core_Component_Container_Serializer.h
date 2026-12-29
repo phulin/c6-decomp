@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 namespace Serialization { class IStream; }
 
 template<class IComponentContainer, unsigned int HEADER_VERSION, unsigned int MAX_NAME_SIZE>

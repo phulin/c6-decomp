@@ -1,5 +1,10 @@
 #include "CivTech/Libs/Platform/Common/Platform_String.h"
-#include "Reconstruction/inc/Libraries.hpp"
+#include <cstddef>
+#include <cstdint>
+#include <functional>
+#include <sstream>
+#include <utility>
+#include <EASTL/vector.h>
 
 namespace GameCore::Game {
 

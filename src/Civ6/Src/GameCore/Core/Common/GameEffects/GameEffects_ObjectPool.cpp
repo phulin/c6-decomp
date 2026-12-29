@@ -1,4 +1,5 @@
-#include "Reconstruction/inc/Libraries.hpp"
+#include <memory>
+#include <vector>
 
 // XP2 declaration 0x2335000
 bool HasNoOutstandingReferences(const std::vector<std::tuple<int, std::weak_ptr<GameEffects::IModifierObject> >, std::allocator<std::tuple<int, std::weak_ptr<GameEffects::IModifierObject> > > > & objects);

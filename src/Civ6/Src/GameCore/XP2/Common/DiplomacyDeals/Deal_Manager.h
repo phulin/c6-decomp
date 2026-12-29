@@ -1,6 +1,7 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <memory>
+#include <EASTL/vector.h>
 
 namespace GameCore::Diplomacy::Deal { class Instance; }
 

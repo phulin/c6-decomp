@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 namespace GameCore { struct PlotCoord; }
 
 namespace GameCore::Map::Hexspace {
@@ -49,8 +47,6 @@ public:
 
 } // namespace GameCore::Map::Hexspace
 
-#include "Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.h"
-
 namespace GameCore::Interfaces { class ICore; }
 namespace GameCore::Map { class IInstance; }
 namespace GameCore::Map { class Instance; }
@@ -58,7 +54,6 @@ namespace GameCore { struct PlotCoord; }
 struct HEXVec;
 
 #include "Civ6/Src/GameCore/Interfaces/GameCore_FixedPoint.h"
-#include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.h"
 #include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 namespace GameCore::Map {
@@ -92,6 +87,8 @@ int WrapCoordDifference(int iDiff, uint uiRange, bool bWrap);
 
 } // namespace GameCore::Map
 
+#include "Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.h"
+#include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
 
 namespace GameCore::Map {

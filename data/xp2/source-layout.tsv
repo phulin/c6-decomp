@@ -9520,7 +9520,6 @@ inc/IndexContainer.hpp	src/Civ6/Src/GameCore/Core/Common/Map_SparseAttributeTabl
 inc/IndexType.hpp	src/Civ6/Src/GameCore/Core/Common/Map_SparseAttributeTable.h	Civ6/Src/GameCore/Core/Common/Map_SparseAttributeTable.h	30	type
 inc/KeyType.hpp	src/Civ6/Src/GameCore/Core/Common/Cache_EventStreamNodePolicy.h	Civ6/Src/GameCore/Core/Common/Cache_EventStreamNodePolicy.h	35	type
 inc/LPVOID.hpp	src/CivTech/Libs/Platform/Windows/Platform_BaseTypes.h		0	inferred
-inc/Libraries.hpp	src/Reconstruction/inc/Libraries.hpp		0	unknown
 inc/Localization/ParameterArgument.hpp	src/CivTech/Libs/Localization/include/Localization.h	CivTech/Libs/Localization/include/Localization.h	63	type
 inc/Localization/String.hpp	src/CivTech/Libs/Localization/include/Localization.h		0	inferred
 inc/Lua/Details/ArgValidator.hpp	src/CivTech/Libs/Lua/Lua_Common.h	CivTech/Libs/Lua/Lua_Common.h	457	type

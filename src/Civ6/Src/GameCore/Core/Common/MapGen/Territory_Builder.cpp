@@ -15,7 +15,9 @@
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Territory_Container.h"
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Territory.h"
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <cstddef>
+#include <cstdint>
+#include <cstring>
 
 namespace GameCore::Map { class IInstance; }
 namespace GameCore::Map::Territory { class Builder; }

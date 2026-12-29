@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 namespace GameCore::Rules::Yields {
 
 enum InstanceKind { YIELDS = -2090701889, };

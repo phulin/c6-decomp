@@ -1,6 +1,7 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <cstdint>
+#include <string>
 
 namespace GameEffects { struct EffectParameters; }
 namespace GameEffects { class TypeInfo; }

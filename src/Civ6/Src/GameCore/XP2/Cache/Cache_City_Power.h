@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <EASTL/fixed_vector.h>
 
 namespace GameCore::Cache::City::EventStream { class Entry; }
 namespace GameCore::Cache::City { class Instance; }

@@ -1,3 +1,4 @@
+#include <EASTL/vector.h>
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IScriptSystem.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Diplomacy.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"

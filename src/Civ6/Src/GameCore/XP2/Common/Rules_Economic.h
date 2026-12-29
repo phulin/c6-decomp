@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 namespace GameCore::Rules::Economic {
 
 enum InstanceKind { ECONOMIC = -489328652, };

@@ -1,6 +1,10 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <cstddef>
+#include <cstdint>
+#include <EASTL/functional.h>
+#include <EASTL/map.h>
+#include <EASTL/vector.h>
 #include "CivTech/SDKSources/EASTL/EASTL/vector_map.h"
 
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"

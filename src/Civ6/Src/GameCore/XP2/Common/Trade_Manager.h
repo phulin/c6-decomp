@@ -1,6 +1,9 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <cstddef>
+#include <functional>
+#include <memory>
+#include <vector>
 
 namespace GameCore::Trade {
 

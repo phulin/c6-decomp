@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 namespace GameCore::Game { class InitialItemsOverrides; }
 namespace GameCore::Map { class InitializationParameters; }
 namespace GameCore { class Random; }

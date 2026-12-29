@@ -1,7 +1,9 @@
 #pragma once
 namespace GameCore::Exports { class Unit; }
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <algorithm>
+#include <cstddef>
+#include <cstdint>
 
 namespace Data { class TypedVariantMap; }
 namespace Data { class VariantMap; }

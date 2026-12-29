@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 namespace GameCore::Interfaces { class ICity1; }
 namespace GameCore::Interfaces { class IDistrict1; }
 namespace GameCore::Interfaces { class IPlayer1; }

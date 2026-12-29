@@ -6,7 +6,6 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IScriptSystem.h"
 #include "CivTech/SDKSources/HavokScript/source/lua.h"
 
-#include "Reconstruction/inc/Libraries.hpp"
 
 namespace GameCore::Game { class InitialItemsOverrides; }
 namespace GameCore::Interfaces { class IScriptSystem1; }

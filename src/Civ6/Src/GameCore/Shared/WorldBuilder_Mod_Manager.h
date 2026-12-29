@@ -1,6 +1,7 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <list>
+#include <memory>
 
 #include "CivTech/Libs/String/Common/String_Basic.h"
 

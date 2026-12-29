@@ -1,5 +1,3 @@
-#include "Reconstruction/inc/Libraries.hpp"
-
 namespace GameCore::Messages { class BaseMessage; }
 
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_GenericUnit.h"

@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 #include "Civ6/Src/GameCore/Core/Common/City_IInitializationParameters.h"
 #include "Civ6/Src/GameCore/Shared/GameCore_InternalTypes.h"
 #include "CivTech/Libs/String/Common/String_Basic.h"

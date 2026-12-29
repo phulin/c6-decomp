@@ -2,7 +2,6 @@
 
 #include "CivTech/Libs/Types/Types_GUID.h"
 
-#include "Reconstruction/inc/Libraries.hpp"
 
 namespace GameCore { struct PlotCoord; }
 

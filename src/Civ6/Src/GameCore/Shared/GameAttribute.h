@@ -1,6 +1,9 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <cstdint>
+#include <memory>
+#include <string>
+#include <vector>
 
 class AutoVariableString;
 namespace Localization { class String; }

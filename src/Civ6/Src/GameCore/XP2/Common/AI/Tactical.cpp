@@ -35,7 +35,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/AI/InfluenceMap.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/UnitPlanning_Manager.h"
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <algorithm>
 
 namespace GameCore::Unit { class Instance; }
 

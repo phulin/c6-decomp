@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <memory>
 
 namespace Data { class TypedVariantKeyedContainer; }
 namespace GameCore::Diplomacy::Statement { class Instance; }

@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 namespace GameCore::AI { class CityBuild; }
 namespace GameCore::AI::Control { class Factory; }
 namespace GameCore::AI::Control { class Handle; }

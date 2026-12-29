@@ -51,7 +51,6 @@
 #include "Civ6/Src/GameCore/Core/Common/Context_Instance.h"
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
-#include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 
 namespace GameCore::Definition {

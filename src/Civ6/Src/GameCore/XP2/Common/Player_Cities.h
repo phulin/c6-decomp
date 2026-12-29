@@ -1,6 +1,7 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <EASTL/utility.h>
+#include <EASTL/vector.h>
 
 namespace GameCore::City { struct InitializationParameters; }
 namespace GameCore::City { class Instance; }

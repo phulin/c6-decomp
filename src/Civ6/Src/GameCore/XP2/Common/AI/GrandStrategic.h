@@ -1,6 +1,9 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <algorithm>
+#include <cstdint>
+#include <functional>
+#include <memory>
 
 class AutoVariableString;
 

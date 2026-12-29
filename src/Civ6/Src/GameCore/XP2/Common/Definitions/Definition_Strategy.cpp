@@ -9,7 +9,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_StrategyCondition.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Strategy_Priority.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Strategy_YieldPriority.h"
-#include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
 
 namespace GameCore::Definition {

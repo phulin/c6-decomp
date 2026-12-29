@@ -1,5 +1,10 @@
+#include <EASTL/vector.h>
+#include <EASTL/map.h>
+#include <EASTL/hash_map.h>
 #include "CivTech/Libs/String/Common/String_PlatformFunctions.h"
-#include "Reconstruction/inc/Libraries.hpp"
+#include <memory>
+#include <EASTL/utility.h>
+#include "CivTech/SDKSources/EASTL/EASTL/functional.h"
 
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
@@ -93,9 +98,6 @@ using EntryArray = eastl::vector<GameCore::Cache::Entry, eastl::allocator>;
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ILogging.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Instance.h"
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
-#include <EASTL/hash_map.h>
-#include <EASTL/map.h>
-#include <EASTL/vector.h>
 #include <cstring>
 #include <list>
 #include <utility>

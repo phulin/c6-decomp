@@ -1,8 +1,17 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <functional>
+#include <memory>
+#include <vector>
+#include <EASTL/vector.h>
 
 #include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
+
+namespace GameCore::Map::Area { class Container; }
+namespace GameCore::Map::Continent {
+class Instance;
+using ContVector = eastl::vector<Instance, eastl::allocator>;
+} // namespace GameCore::Map::Continent
 
 namespace GameCore::Map {
 
@@ -31,7 +40,6 @@ namespace Serialization { class OStream; }
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
-#include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Continent.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_ComponentAccessor.h"
 
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Map_Reflection.h"

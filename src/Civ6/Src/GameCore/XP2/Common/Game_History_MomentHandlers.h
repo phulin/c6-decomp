@@ -1,6 +1,7 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <memory>
+#include <vector>
 
 namespace GameCore::Game::History { class Moment; }
 namespace GameCore::Message { class Handle; }

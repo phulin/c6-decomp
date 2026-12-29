@@ -1,3 +1,4 @@
+#include <EASTL/vector.h>
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Eras.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Eras_EventStream.h"

@@ -2,7 +2,8 @@
 
 #include "Civ6/Src/GameCore/XP2/Target/Target_Map_Instance.h"
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <functional>
+#include <EASTL/vector.h>
 
 class AutoVariableString;
 

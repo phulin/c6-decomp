@@ -1,6 +1,9 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <cstdint>
+#include <list>
+#include <memory>
+#include <vector>
 
 #include "Civ6/Src/GameCore/Interfaces/GameCore_OwnershipTypes.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"

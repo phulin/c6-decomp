@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 namespace GameCore::Interfaces { class IScriptSystemArgs1; }
 
 #include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"

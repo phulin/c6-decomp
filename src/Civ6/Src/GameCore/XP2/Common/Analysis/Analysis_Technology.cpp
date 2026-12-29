@@ -1,3 +1,4 @@
+#include <EASTL/vector.h>
 #include "Civ6/Src/GameCore/XP2/Common/Analysis/Analysis_Technology.h"
 
 #include "Civ6/Src/GameCore/XP2/Common/Game_Techs.h"

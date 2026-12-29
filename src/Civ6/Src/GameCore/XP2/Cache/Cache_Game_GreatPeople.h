@@ -1,7 +1,7 @@
 #pragma once
 namespace GameCore::Cache::Lua { class IGameGreatPeople; }
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <EASTL/vector.h>
 
 namespace GameCore::Game { class GreatPeople; }
 

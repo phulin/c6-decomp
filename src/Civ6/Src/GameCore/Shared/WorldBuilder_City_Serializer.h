@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 namespace GameCore::City { class Instance; }
 namespace GameCore::Player { class CityID; }
 namespace GameCore::Player { class ComponentID; }

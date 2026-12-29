@@ -61,7 +61,11 @@
 #include "Civ6/Src/GameCore/XP2/Common/AI/GrandStrategic.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.h"
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <array>
+#include <cmath>
+#include <cstdint>
+#include <memory>
+#include <EASTL/vector.h>
 
 namespace GameCore::AI { struct CitySiteEvaluation; }
 namespace GameCore::AI { struct PlotEvaluation; }

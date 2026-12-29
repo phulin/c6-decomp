@@ -136,7 +136,8 @@ IStream& operator>>(IStream& stream, GameCore::City::Citizens& value) {
 #include "CivTech/Libs/Platform/MultiPlatform/Platform_TBBJobManager.h"
 #include "CivTech/Libs/Platform/Common/Platform_JobManager.h"
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <cstddef>
+#include <cstdint>
 
 namespace GameCore::Map::Plot { class Instance; }
 

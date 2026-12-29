@@ -136,7 +136,6 @@
 #include "Civ6/Src/GameCore/Core/Common/UnitCommands/Unit_Commands_Manager.h"
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_SkipTurn.h"
 #include "Civ6/Src/GameCore/Shared/Base/BarbarianClans_Manager.h"
-#include "Reconstruction/inc/Libraries.hpp"
 
 namespace GameCore::Definition {
 

@@ -1,5 +1,6 @@
 // XP2 compares float values without a separate unordered branch.
 #pragma float_control(precise, off, push)
+#include <EASTL/utility.h>
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
 #include "CivTech/Libs/Platform/Common/Platform_String.h"
 

@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 namespace GameCore::Game::Climate { class ClimateData; }
 
 namespace GameCore::Cache::Game::Climate {

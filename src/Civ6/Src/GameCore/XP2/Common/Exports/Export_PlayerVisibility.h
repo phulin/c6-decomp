@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <cstddef>
 
 namespace GameCore::Cache::Map::Player::Visibility { class Instance; }
 namespace GameCore::Map::Player::Visibility { class Instance; }

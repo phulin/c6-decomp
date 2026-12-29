@@ -2,7 +2,7 @@
 
 #include "Civ6/Src/GameCore/Core/Common/Context_Instance.h"
 
-#include "Reconstruction/inc/Libraries.hpp"
+#include <cstddef>
 
 namespace Data { class TypedVariant; }
 namespace Data { class TypedVariantKeyedContainer; }

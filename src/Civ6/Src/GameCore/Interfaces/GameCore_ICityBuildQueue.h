@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 namespace Data { class TypedVariantMap; }
 namespace GameCore::CityBuildQueue::Reflection { struct Constants1; }
 namespace GameCore::CityBuildQueue::Reflection { struct Variants1; }

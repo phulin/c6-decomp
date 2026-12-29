@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Reconstruction/inc/Libraries.hpp"
-
 struct lua_State;
 
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_GreatPeople.h"
