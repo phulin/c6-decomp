@@ -69,73 +69,65 @@ int MapRiverManager::GetNumFloods() const {
 
 namespace GameCore::Exports {
 
-// Windows calls the concrete model directly. The cached model always uses
-// virtual dispatch, as do both models in the Linux build.
-#ifdef _WIN32
-#define C6_RIVER_METHOD(name) RiverDataModel::name
-#else
-#define C6_RIVER_METHOD(name) name
-#endif
-
 // Linux XP2 RVA 0x2c8bbe0
 bool MapRiverManager::CanBeFlooded(int iPlotIndex) const {
-    if (m_pkMapRiverManager) return m_pkMapRiverManager->GetRiverModel().C6_RIVER_METHOD(CanBeFlooded)(iPlotIndex);
+    if (m_pkMapRiverManager) return m_pkMapRiverManager->GetRiverModel().RiverDataModel::CanBeFlooded(iPlotIndex);
     if (m_pkCacheMapRiverManager) return m_pkCacheMapRiverManager->GetRiverModel().CanBeFlooded(iPlotIndex);
     return false;
 }
 
 // Linux XP2 RVA 0x2c8bab0
 GameCore::PlotCoord MapRiverManager::GetFloodplainLocation(GameCore::NamedRiverTypes eRiver) const {
-    if (m_pkMapRiverManager) return m_pkMapRiverManager->GetRiverModel().C6_RIVER_METHOD(GetFloodplainLocation)(eRiver);
+    if (m_pkMapRiverManager) return m_pkMapRiverManager->GetRiverModel().RiverDataModel::GetFloodplainLocation(eRiver);
     if (m_pkCacheMapRiverManager) return m_pkCacheMapRiverManager->GetRiverModel().GetFloodplainLocation(eRiver);
     return GameCore::PlotCoord();
 }
 
 // Linux XP2 RVA 0x2c8bb10
 int MapRiverManager::GetNumFloodableRivers() const {
-    if (m_pkMapRiverManager) return m_pkMapRiverManager->GetRiverModel().C6_RIVER_METHOD(GetNumFloodableRivers)();
+    if (m_pkMapRiverManager) return m_pkMapRiverManager->GetRiverModel().RiverDataModel::GetNumFloodableRivers();
     if (m_pkCacheMapRiverManager) return m_pkCacheMapRiverManager->GetRiverModel().GetNumFloodableRivers();
     return 0;
 }
 
 // Linux XP2 RVA 0x2c8b900
 uint MapRiverManager::GetNumRivers() const {
-    if (m_pkMapRiverManager) return m_pkMapRiverManager->GetRiverModel().C6_RIVER_METHOD(GetNumRivers)();
+    if (m_pkMapRiverManager) return m_pkMapRiverManager->GetRiverModel().RiverDataModel::GetNumRivers();
     if (m_pkCacheMapRiverManager) return m_pkCacheMapRiverManager->GetRiverModel().GetNumRivers();
     return 0;
 }
 
 // Linux XP2 RVA 0x2c8bb90
 GameCore::NamedRiverTypes MapRiverManager::GetRiverForFloodplain(int iPlotIndex) const {
-    if (m_pkMapRiverManager) return m_pkMapRiverManager->GetRiverModel().C6_RIVER_METHOD(GetRiverForFloodplain)(iPlotIndex);
+    if (m_pkMapRiverManager) return m_pkMapRiverManager->GetRiverModel().RiverDataModel::GetRiverForFloodplain(iPlotIndex);
     if (m_pkCacheMapRiverManager) return m_pkCacheMapRiverManager->GetRiverModel().GetRiverForFloodplain(iPlotIndex);
     return static_cast<GameCore::NamedRiverTypes>(-1);
 }
 
 // Linux XP2 RVA 0x2c8ba50
 Localization::String MapRiverManager::GetRiverName(GameCore::NamedRiverTypes eRiver) const {
-    if (m_pkMapRiverManager) return m_pkMapRiverManager->GetRiverModel().C6_RIVER_METHOD(GetRiverName)(eRiver);
+    if (m_pkMapRiverManager) return m_pkMapRiverManager->GetRiverModel().RiverDataModel::GetRiverName(eRiver);
     if (m_pkCacheMapRiverManager) return m_pkCacheMapRiverManager->GetRiverModel().GetRiverName(eRiver);
     return Localization::String();
 }
 
 // Linux XP2 RVA 0x2c8b9f0
 Localization::String MapRiverManager::GetRiverNameString(int iPlotIndex) const {
-    if (m_pkMapRiverManager) return m_pkMapRiverManager->GetRiverModel().C6_RIVER_METHOD(GetRiverNameString)(iPlotIndex);
+    if (m_pkMapRiverManager) return m_pkMapRiverManager->GetRiverModel().RiverDataModel::GetRiverNameString(iPlotIndex);
     if (m_pkCacheMapRiverManager) return m_pkCacheMapRiverManager->GetRiverModel().GetRiverNameString(iPlotIndex);
     return Localization::String();
 }
 
 // Linux XP2 RVA 0x2c8b940
 GameCore::NamedRiverTypes MapRiverManager::GetRiverTypeAtIndex(uint uiIndex) const {
-    if (m_pkMapRiverManager) return m_pkMapRiverManager->GetRiverModel().C6_RIVER_METHOD(GetRiverTypeAtIndex)(uiIndex);
+    if (m_pkMapRiverManager) return m_pkMapRiverManager->GetRiverModel().RiverDataModel::GetRiverTypeAtIndex(uiIndex);
     if (m_pkCacheMapRiverManager) return m_pkCacheMapRiverManager->GetRiverModel().GetRiverTypeAtIndex(uiIndex);
     return static_cast<GameCore::NamedRiverTypes>(-1);
 }
 
 // Linux XP2 RVA 0x2c8bc30
 bool MapRiverManager::IsFlooded(int iPlotIndex, GameCore::Map::Reflection::RiverFlood1 * pkFloodInfo) const {
-    if (m_pkMapRiverManager) return m_pkMapRiverManager->GetRiverModel().C6_RIVER_METHOD(IsFlooded)(iPlotIndex, pkFloodInfo);
+    if (m_pkMapRiverManager) return m_pkMapRiverManager->GetRiverModel().RiverDataModel::IsFlooded(iPlotIndex, pkFloodInfo);
     if (m_pkCacheMapRiverManager) return m_pkCacheMapRiverManager->GetRiverModel().IsFlooded(iPlotIndex, pkFloodInfo);
     return false;
 }
@@ -145,11 +137,9 @@ bool MapRiverManager::IsFlooded(int iPlotIndex, GameCore::Map::Reflection::River
 namespace GameCore::Exports {
 
 GameCore::Map::River::NamedRiverTypesVector MapRiverManager::GetRiverTypes(int iPlotIndex) const {
-    if (m_pkMapRiverManager) return m_pkMapRiverManager->GetRiverModel().C6_RIVER_METHOD(GetRiverTypes)(iPlotIndex);
+    if (m_pkMapRiverManager) return m_pkMapRiverManager->GetRiverModel().RiverDataModel::GetRiverTypes(iPlotIndex);
     if (m_pkCacheMapRiverManager) return m_pkCacheMapRiverManager->GetRiverModel().GetRiverTypes(iPlotIndex);
     return GameCore::Map::River::NamedRiverTypesVector();
 }
 
 } // namespace GameCore::Exports
-
-#undef C6_RIVER_METHOD

@@ -135,13 +135,7 @@ const GameCore::Map::Player::Visibility::Instance& Globals::GetLocalPlayerVisibi
 
 // Linux XP2 RVA 0x290ba40
 const GameCore::Map::Player::Visibility::Instance& Globals::GetLocalObserverVisibility() {
-#ifdef _WIN32
-    const auto observer = GetLocalObserver();
-    return GetMap()->GetPlayerVisibility(observer);
-#else
-    const auto* map = GetMap();
-    return map->GetPlayerVisibility(GetLocalObserver());
-#endif
+    return GetMap()->GetPlayerVisibility(GetLocalObserver());
 }
 
 // Linux XP2 RVA 0x290ba60

@@ -194,47 +194,51 @@ const GameCore::Interfaces::ICvUnknown * Game::GetComponent(::Types::GUID guidIn
 
 // Linux XP2 RVA 0x2c86740
 GameCore::Interfaces::IGameSummary1 * Game::GetGameSummary() {
-    if (m_pkGame) return new GameCore::Exports::GameSummary(&m_pkGame->GetGameSummary());
+    if (m_pkGame) {
+        auto& value = m_pkGame->GetGameSummary();
+        return new GameSummary(&value);
+    }
     return nullptr;
 }
 
 // Linux XP2 RVA 0x2c86790
 const GameCore::Interfaces::IGameSummary1 * Game::GetGameSummary() const {
-    if (m_pkGame) return new GameCore::Exports::GameSummary(&m_pkGame->GetGameSummary());
+    if (m_pkGame) {
+        auto& value = m_pkGame->GetGameSummary();
+        return new GameSummary(&value);
+    }
     return nullptr;
-}
-
-// The Windows build retrieves the component before allocating the wrapper.
-template<class Wrapper, class Component>
-static __attribute__((always_inline)) inline Wrapper* ExportComponent() {
-#ifdef _WIN32
-    auto& component = Component::Edit();
-    return new Wrapper(&component);
-#else
-    return new Wrapper(&Component::Edit());
-#endif
 }
 
 // Linux XP2 RVA 0x2c86410
 const GameCore::Interfaces::IGameGreatPeople1 * Game::GetGreatPeople() const {
-    return ExportComponent<GameGreatPeople, GameCore::Game::GreatPeople>();
+    auto& component = GameCore::Game::GreatPeople::Edit();
+    return new GameGreatPeople(&component);
 }
 
 // Linux XP2 RVA 0x2c86550
 GameCore::Interfaces::IMap1 * Game::GetMap() {
-    if (m_pkGame) return new GameCore::Exports::Map(&m_pkGame->GetMap());
+    if (m_pkGame) {
+        auto& value = m_pkGame->GetMap();
+        return new Map(&value);
+    }
     return nullptr;
 }
 
 // Linux XP2 RVA 0x2c865a0
 const GameCore::Interfaces::IMap1 * Game::GetMap() const {
-    if (m_pkGame) return new GameCore::Exports::Map(&m_pkGame->GetMap());
-    return new GameCore::Exports::Map(&m_pkCacheGame->GetMap());
+    if (m_pkGame) {
+        auto& value = m_pkGame->GetMap();
+        return new Map(&value);
+    }
+    auto& map = m_pkCacheGame->GetMap();
+    return new Map(&map);
 }
 
 // Linux XP2 RVA 0x2c86460
 const GameCore::Interfaces::IGameNationalParks1 * Game::GetNationalParks() const {
-    return ExportComponent<GameNationalParks, GameCore::Game::NationalParks>();
+    auto& component = GameCore::Game::NationalParks::Edit();
+    return new GameNationalParks(&component);
 }
 
 // Linux XP2 RVA 0x2c86690
@@ -258,17 +262,20 @@ GameCore::Interfaces::IPlayer1 * Game::GetPlayer(GameCore::PlayerTypes ePlayer) 
 
 // Linux XP2 RVA 0x2c864b0
 const GameCore::Interfaces::IQuestsManager1 * Game::GetQuestsManager() const {
-    return ExportComponent<QuestsManager, GameCore::Quests::Manager>();
+    auto& component = GameCore::Quests::Manager::Edit();
+    return new QuestsManager(&component);
 }
 
 // Linux XP2 RVA 0x2c86500
 const GameCore::Interfaces::IGameReligion1 * Game::GetReligion() const {
-    return ExportComponent<GameReligion, GameCore::Game::Religion>();
+    auto& component = GameCore::Game::Religion::Edit();
+    return new GameReligion(&component);
 }
 
 // Linux XP2 RVA 0x2c863c0
 const GameCore::Interfaces::ITradeManager1 * Game::GetTradeManager() const {
-    return ExportComponent<TradeManager, GameCore::Trade::Manager>();
+    auto& component = GameCore::Trade::Manager::Edit();
+    return new TradeManager(&component);
 }
 
 // Linux XP2 RVA 0x2c863a0
