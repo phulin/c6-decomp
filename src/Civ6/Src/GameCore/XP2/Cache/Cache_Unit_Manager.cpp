@@ -422,7 +422,7 @@ void Manager::GetUnitAbilitySummaries(UnitAbilityTypes type,
                                                       ability->GetUnitAbilityType());
     for (const auto& modifier : modifiers) {
         ::String::Basic line(text.GetSummary(modifier->GetId()).toUTF8());
-        if (line.GetLength()) lines.push_back(line);
+        if (line.GetLength() > 0) lines.push_back(line);
     }
 }
 

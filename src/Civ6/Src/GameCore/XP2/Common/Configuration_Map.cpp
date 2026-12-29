@@ -69,7 +69,7 @@ bool Instance::IsRandomMapScript() const {
 // Linux XP2 RVA 0x28ea400
 bool Instance::HasScript() const {
     const auto& script = m_pkVariants->GetVariant(Key_MapScript);
-    return script.IsArray() ? script.GetElementCount() &&
+    return script.IsArray() ? script.GetElementCount() > 0 &&
            (script.GetType() == Data::VariantValueType::dvt_char8 ||
             script.GetType() == Data::VariantValueType::dvt_char16) : false;
 }

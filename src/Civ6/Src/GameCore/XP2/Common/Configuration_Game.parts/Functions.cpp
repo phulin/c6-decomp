@@ -33,7 +33,7 @@ Instance& EditInstance() {
 
     uint uiCount;
     loadFrom >> uiCount;
-    if (uiCount) {
+    if (uiCount > 0) {
         for (auto& kPlayerConfig : writeTo.m_aPlayerConfigurations) {
             loadFrom >> kPlayerConfig;
             if (--uiCount == 0) break;

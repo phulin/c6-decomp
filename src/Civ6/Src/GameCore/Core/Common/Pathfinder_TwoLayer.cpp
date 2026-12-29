@@ -96,7 +96,7 @@ static void LogPathGeneration(const GameCore::Formation::Instance* formation, co
             ? L"AStar_GC.log" : L"AStar_APP.log",
         0, "Game Turn, Player, Unit, From X, From Y, To X, To Y, Info, Checksum");
     if (!logFile || !logFile->IsEnabled()) return;
-    if (formation->GetUnitCount() != 0
+    if (formation->GetUnitCount() > 0
         && GameCore::Player::Manager::GetInstance().IsValid(formation->GetOwner())) {
         if (const auto* unit = GameCore::Unit::CManager::GetUnit(
                 GameCore::Player::UnitID(formation->GetOwner(), formation->GetUnitID(0)))) {
