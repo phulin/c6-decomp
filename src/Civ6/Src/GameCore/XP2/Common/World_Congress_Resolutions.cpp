@@ -228,9 +228,6 @@ void Resolution::Copy(const GameCore::Congress::Resolution & other) {
     m_target = other.m_target;
 }
 
-template<class T>
-using TargetVector = ::Types::Vector<T, ::Types::LinearAlloc::Default<1, 0>>;
-
 // Linux XP2 RVA 0x2c56520
 Resolution::Resolution() {
     eResolution = ResolutionTypes::NO_RESOLUTION;
@@ -2795,9 +2792,6 @@ template Serialization::IStream& Serialization::operator>><int, 5ul>(Serializati
 template Serialization::IStream& Serialization::operator>><unsigned int, 64ul>(Serialization::IStream&, Types::StaticArray<unsigned int, 64ul>&);
 
 namespace GameCore::Congress {
-
-template<class T>
-using TargetVector = ::Types::Vector<T, ::Types::LinearAlloc::Default<1, 0>>;
 
 // Linux XP2 RVA 0x2c61e70
 template void ResolutionTarget::SubmitTarget<ReligionTypes>(PlayerTypes, const ReligionTypes&);

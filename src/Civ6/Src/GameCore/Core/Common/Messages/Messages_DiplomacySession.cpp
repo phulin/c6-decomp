@@ -1,4 +1,4 @@
-#include "Reconstruction/src/Platform/String.hpp"
+#include "CivTech/Libs/Platform/Common/Platform_String.h"
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_DiplomacySession.h"
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_BaseMessage.h"
 #include "Reconstruction/src/Platform/Memory.hpp"

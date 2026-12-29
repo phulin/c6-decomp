@@ -4,7 +4,7 @@
 #include "Reconstruction/inc/FGameSyncInterface.hpp"
 #include "Reconstruction/src/Platform/Logging.hpp"
 #include "Reconstruction/src/Platform/Memory.hpp"
-#include "Reconstruction/src/Platform/String.hpp"
+#include "CivTech/Libs/Platform/Common/Platform_String.h"
 #include "CivTech/Libs/AutoVariable/FAutoVariableTypes.h"
 #include <algorithm>
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"

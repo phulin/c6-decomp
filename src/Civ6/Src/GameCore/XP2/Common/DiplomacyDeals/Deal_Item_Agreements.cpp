@@ -23,7 +23,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
 #include "Reconstruction/inc/Platform/Functions.hpp"
 #include "Reconstruction/src/Platform/Memory.hpp"
-#include "Reconstruction/src/Platform/String.hpp"
+#include "CivTech/Libs/Platform/Common/Platform_String.h"
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 #include "CivTech/Libs/String/Common/String_Buffer.h"

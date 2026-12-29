@@ -5,7 +5,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.h"
 #include "Reconstruction/inc/GameCore/Diplomacy/Session/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Session.h"
-#include "Reconstruction/src/Platform/String.hpp"
+#include "CivTech/Libs/Platform/Common/Platform_String.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"

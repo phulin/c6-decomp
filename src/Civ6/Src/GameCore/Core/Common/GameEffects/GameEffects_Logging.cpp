@@ -1,5 +1,5 @@
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
-#include "Reconstruction/src/Platform/String.hpp"
+#include "CivTech/Libs/Platform/Common/Platform_String.h"
 #include "CivTech/Libs/Types/Types_GUID.h"
 #include "Reconstruction/inc/GameCore/Interfaces/ILogFile1.hpp"
 #include "Reconstruction/inc/GameCore/Interfaces/ILoggingManager1.hpp"

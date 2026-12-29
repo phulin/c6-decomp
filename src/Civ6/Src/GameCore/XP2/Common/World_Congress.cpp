@@ -794,9 +794,6 @@ template const int& FAutoVariable<int, GameCore::Player::Congress>::get() const;
 
 namespace GameCore::Congress {
 
-template<class T>
-using TargetVector = ::Types::Vector<T, ::Types::LinearAlloc::Default<1, 0>>;
-
 // Linux XP2 RVA 0x2c49cc0
 const Manager& Manager::Get() {
     return *static_cast<const Manager*>(Game::GetInstance().GetComponentByIndex(ms_uiComponentIndex));

@@ -17,7 +17,7 @@
 #include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
 #include "CivTech/Libs/Types/Types_Vector.h"
-#include "Reconstruction/src/Platform/String.hpp"
+#include "CivTech/Libs/Platform/Common/Platform_String.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_CityOperation.h"
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_BaseMessage.h"

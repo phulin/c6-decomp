@@ -26,7 +26,7 @@
 #include "Reconstruction/inc/Platform/Functions.hpp"
 #include "Reconstruction/src/Platform/Logging.hpp"
 #include "Reconstruction/src/Platform/Memory.hpp"
-#include "Reconstruction/src/Platform/String.hpp"
+#include "CivTech/Libs/Platform/Common/Platform_String.h"
 #include "Reconstruction/inc/Serialization/Functions.hpp"
 #include "Reconstruction/src/Serialization/ContainerStreams.hpp"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"

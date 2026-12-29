@@ -2,7 +2,21 @@
 
 #include "Reconstruction/inc/Libraries.hpp"
 
+#include <cstring>
+
 namespace Platform {
+
+namespace Details {
+template<class T> std::size_t impl_strlen(const T*);
+}
+
+int sprintf(char* destination, const char* format, ...);
+int vscprintf_dargs(const char* format, ...);
+int snprintf(char* destination, std::size_t size, const char* format, ...);
+int strcpy_s(char* destination, std::size_t size, const char* source);
+char* strncpy(char* destination, const char* source, std::size_t count);
+char* strncat(char* destination, const char* source, std::size_t count);
+int _strnicmp(const char* left, const char* right, std::size_t count);
 
 enum ConvertStringResult { ConvertString_OK = 0, ConvertString_CalcLength = 1, ConvertString_Partial = 2, ConvertString_InvalidChar = 3, ConvertString_InvalidArg = 4, ConvertString_UnknownError = 5, };
 

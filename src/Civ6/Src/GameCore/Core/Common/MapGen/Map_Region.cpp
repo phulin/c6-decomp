@@ -52,9 +52,6 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
 
-// Imported from the host at XP2 PLT 0x1e4ef90.
-namespace Math { float round(float); }
-
 namespace Serialization {
 
 static const int CurrentVersion = 1;

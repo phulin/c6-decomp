@@ -1,5 +1,5 @@
 #include "CivTech/Libs/Platform/Windows/Platform_CriticalSection.h"
-#include "Reconstruction/src/Platform/JobManager.hpp"
+
 #include "CivTech/Libs/Platform/MultiPlatform/Platform_TBBJobManager.h"
 #include "Reconstruction/src/Platform/Logging.hpp"
 #include "CivTech/Libs/Platform/Common/Platform_JobManager.h"

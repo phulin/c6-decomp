@@ -330,9 +330,9 @@
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Movement.h"
 #include "Civ6/Src/GameCore/Shared/Base/Trade_MovementPathfinder.h"
 #include "Reconstruction/src/Platform/Logging.hpp"
-#include "Reconstruction/src/Platform/String.hpp"
+#include "CivTech/Libs/Platform/Common/Platform_String.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_SparseAttributeTable.h"
-#include "Reconstruction/src/Platform/JobManager.hpp"
+
 #include "Reconstruction/src/Platform/CompareExchange.hpp"
 
 namespace GameCore::Trade {

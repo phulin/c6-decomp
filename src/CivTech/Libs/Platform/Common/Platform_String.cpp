@@ -1,5 +1,3 @@
-#include "Reconstruction/src/Platform/String.hpp"
-
 #include <cctype>
 #include <cstdarg>
 #include <cstdio>

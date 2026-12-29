@@ -52,7 +52,7 @@ protected:
 #include "Civ6/Src/GameCore/XP2/Common/Exports/Export_DiplomacyManager.h"
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
 #include "Reconstruction/src/Platform/Logging.hpp"
-#include "Reconstruction/src/Platform/String.hpp"
+#include "CivTech/Libs/Platform/Common/Platform_String.h"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 

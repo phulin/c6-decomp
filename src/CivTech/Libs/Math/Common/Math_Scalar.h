@@ -2,6 +2,9 @@
 
 namespace Math {
 
+// Imported from the host at XP2 PLT 0x1e4ef90.
+float round(float);
+
 inline unsigned char count_bits_set(unsigned int v) {
     v -= (v >> 1) & 0x55555555u;
     v = (v & 0x33333333u) + ((v >> 2) & 0x33333333u);

@@ -1,5 +1,5 @@
 #include "Reconstruction/inc/GameEffects/LexicalConversion/Functions.hpp"
-#include "Reconstruction/src/Platform/String.hpp"
+#include "CivTech/Libs/Platform/Common/Platform_String.h"
 
 namespace GameEffects::LexicalConversion {
 

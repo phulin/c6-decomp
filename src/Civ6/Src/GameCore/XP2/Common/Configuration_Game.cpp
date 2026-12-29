@@ -51,7 +51,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_StartEra.h"
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "Reconstruction/src/Platform/Logging.hpp"
-#include "Reconstruction/src/Platform/String.hpp"
+#include "CivTech/Libs/Platform/Common/Platform_String.h"
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
 #include "CivTech/Libs/Localization/include/Localization.h"
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Graph.h"

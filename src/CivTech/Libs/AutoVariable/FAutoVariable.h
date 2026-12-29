@@ -12012,7 +12012,7 @@ FAutoVariable<T, Owner>& FAutoVariable<T, Owner>::operator=(T&& rhs) {
 #include "CivTech/Libs/AutoVariable/ToString_CommonTypes.h"
 #include "CivTech/Libs/Platform/Common/Platform_Time.h"
 #include "Reconstruction/src/Platform/Logging.hpp"
-#include "Reconstruction/src/Platform/String.hpp"
+#include "CivTech/Libs/Platform/Common/Platform_String.h"
 #include <Reconstruction/src/Platform/Memory.hpp>
 #include "Reconstruction/src/Platform/AllocationSites.hpp"
 

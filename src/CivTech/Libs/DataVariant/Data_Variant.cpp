@@ -10,7 +10,7 @@
 
 #ifdef _MSC_VER
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantValueType.hpp"
-#include "Reconstruction/src/Platform/String.hpp"
+#include "CivTech/Libs/Platform/Common/Platform_String.h"
 #endif
 
 namespace Data {

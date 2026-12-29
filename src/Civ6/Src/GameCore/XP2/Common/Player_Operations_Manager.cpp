@@ -1,5 +1,5 @@
 #include "CivTech/Libs/String/Common/String_Buffer.h"
-#include "Reconstruction/src/Platform/String.hpp"
+#include "CivTech/Libs/Platform/Common/Platform_String.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Operations_Manager.h"
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"

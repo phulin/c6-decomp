@@ -63,7 +63,7 @@ protected:
 } // namespace GameCore::Messages
 
 #include "Civ6/Src/GameCore/Shared/Base/Notifications/Notification_DiplomacySession.h"
-#include "Reconstruction/src/Platform/String.hpp"
+#include "CivTech/Libs/Platform/Common/Platform_String.h"
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Action_RenewAlliance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Action_SetAllied.h"

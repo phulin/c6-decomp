@@ -46,7 +46,7 @@ protected:
 
 } // namespace GameCore::Messages
 
-#include "Reconstruction/src/Platform/String.hpp"
+#include "CivTech/Libs/Platform/Common/Platform_String.h"
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
 #include "CivTech/Libs/Serialization/Common/Serialization_MemoryStreams.h"

@@ -198,7 +198,7 @@ Instance& Instance::operator=(const Instance& rhs) {
 #include "Reconstruction/inc/GameCore/Reporting/Functions.hpp"
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_MakeTradeRoute.h"
 #include "Reconstruction/src/Localization/Functions.hpp"
-#include "Reconstruction/src/Platform/String.hpp"
+#include "CivTech/Libs/Platform/Common/Platform_String.h"
 #include "CivTech/Libs/String/Common/String_Buffer.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"

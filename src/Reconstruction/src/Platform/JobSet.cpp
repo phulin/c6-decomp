@@ -1,7 +1,6 @@
 #include "CivTech/Libs/Platform/MultiPlatform/Platform_TBBJobManager.h"
 #include "CivTech/Libs/Platform/Common/Platform_JobManager.h"
 
-#include "Reconstruction/src/Platform/JobManager.hpp"
 #ifdef _MSC_VER
 #include "Reconstruction/src/Platform/Host.hpp"
 #endif

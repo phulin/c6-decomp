@@ -15579,7 +15579,7 @@ src/Platform/HeapAllocator.inl	src/CivTech/Libs/Platform/Common/Platform_Allocat
 src/Platform/Host.hpp	src/Reconstruction/src/Platform/Host.hpp		0	unknown
 src/Platform/Job.cpp	src/CivTech/Libs/Platform/Common/Platform_JobManager.cpp		0	windows map
 src/Platform/JobID.cpp	src/CivTech/Libs/Platform/Common/Platform_JobManager.h		0	includes
-src/Platform/JobManager.hpp	src/Reconstruction/src/Platform/JobManager.hpp		0	unknown
+src/Platform/JobManager.hpp	src/CivTech/Libs/Platform/Common/Platform_JobManager.h	CivTech/Libs/Platform/Common/Platform_JobManager.h	0	owner
 src/Platform/JobSet.cpp	src/Reconstruction/src/Platform/JobSet.cpp	CivTech/Libs/Platform/MultiPlatform/Platform_TBBJobManager.h	49	definition
 src/Platform/JobSet.inl	src/CivTech/Libs/Platform/MultiPlatform/Platform_TBBJobManager.h	CivTech/Libs/Platform/MultiPlatform/Platform_TBBJobManager.h	48	definition
 src/Platform/Logging.hpp	src/Reconstruction/src/Platform/Logging.hpp		0	unknown
@@ -15592,8 +15592,8 @@ src/Platform/SourcePaths.hpp	src/Reconstruction/src/Platform/SourcePaths.hpp		0	
 src/Platform/StaticHeapAllocator.cpp	src/Reconstruction/src/Platform/StaticHeapAllocator.cpp		0	unknown
 src/Platform/StaticHeapAllocator.inl	src/CivTech/Libs/Platform/Common/Platform_Allocators.h	CivTech/Libs/Platform/Common/Platform_Allocators.h	157	definition
 src/Platform/String.cpp	src/CivTech/Libs/Platform/Common/Platform_String.cpp		0	windows map
-src/Platform/String.hpp	src/Reconstruction/src/Platform/String.hpp		0	unknown
-src/Platform/StringLength.inl	src/Reconstruction/src/Platform/String.hpp		0	owner
+src/Platform/String.hpp	src/CivTech/Libs/Platform/Common/Platform_String.h	CivTech/Libs/Platform/Common/Platform_String.h	0	owner
+src/Platform/StringLength.inl	src/CivTech/Libs/Platform/Common/Platform_String.h	CivTech/Libs/Platform/Common/Platform_String.h	0	owner
 src/Platform/Time.hpp	src/Reconstruction/src/Platform/Time.hpp		0	unknown
 src/RecycledIDContainer.inl	src/Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h	Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h	245	definition
 src/RecycledIDFreeList.inl	src/Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h	Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h	709	definition

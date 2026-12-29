@@ -1444,6 +1444,9 @@ namespace GameCore::Congress {
 template<class T>
 void ResolutionTarget::SubmitTarget(PlayerTypes, const T&) {}
 
+template<class T>
+using TargetVector = ::Types::Vector<T, ::Types::LinearAlloc::Default<1, 0>>;
+
 // Linux XP2 RVA 0x2c614b0
 inline const TargetVector<PlayerTypes>& ResolutionTarget::GetPossibleResolutionTargetsFor(PlayerTypes player, PlayerTypes value) {
     return GetPossibleResolutionTargetsFor<PlayerTypes>(player, value);

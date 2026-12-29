@@ -1,5 +1,7 @@
 #pragma once
 
+#include "CivTech/Libs/Math/Common/Math_Scalar.h"
+
 #include "Reconstruction/inc/Libraries.hpp"
 
 struct FGXVector3;

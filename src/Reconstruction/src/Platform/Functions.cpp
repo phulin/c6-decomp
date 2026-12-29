@@ -3,8 +3,8 @@
 
 #ifdef _MSC_VER
 #include "Reconstruction/src/Platform/GUID.hpp"
-#include "Reconstruction/src/Platform/String.hpp"
-#include "Reconstruction/src/Platform/String.hpp"
+#include "CivTech/Libs/Platform/Common/Platform_String.h"
+#include "CivTech/Libs/Platform/Common/Platform_String.h"
 #include <cstring>
 
 extern "C" __declspec(dllimport) long __stdcall CoCreateGuid(Types::guid_t*);

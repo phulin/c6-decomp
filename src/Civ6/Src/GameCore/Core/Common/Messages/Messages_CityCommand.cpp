@@ -1,4 +1,4 @@
-#include "Reconstruction/src/Platform/String.hpp"
+#include "CivTech/Libs/Platform/Common/Platform_String.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_CityCommand.h"
 #include "Reconstruction/src/Platform/Memory.hpp"

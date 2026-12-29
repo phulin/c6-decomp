@@ -513,7 +513,7 @@ TypedVariant* TypedVariantMap::SetVariant(unsigned key, const T* values, unsigne
 
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantKeyPairArray.hpp"
 #include "Reconstruction/inc/Data/VariantManager.hpp"
-#include "Reconstruction/src/Platform/String.hpp"
+#include "CivTech/Libs/Platform/Common/Platform_String.h"
 
 namespace Data {
 
