@@ -49,6 +49,8 @@ private:
     public:
         // XP2 declaration 0x2027340
         CollectorVector();
+        // Linux XP2 RVA 0x2027460 (implicit ~CollectorVector)
+
         // XP2 declaration 0x2027350
         const CollectorResult & Result();
         // XP2 declaration 0x2027470
@@ -122,8 +124,6 @@ bool Signals::CollectorFirstValid<T>::operator()(T res) {
     return true;
 }
 
-// The implicit destructor releases the ::Types::Vector member.
-// Linux XP2 RVA 0x2027460
 // Linux XP2 RVA 0x2027340
 template<class T>
 Signals::CollectorVector<T>::CollectorVector() = default;

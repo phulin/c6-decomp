@@ -265,9 +265,7 @@ void GreatPersonIndividual::SetBirthNameTextOverride(const char * birthNameTextO
     }
 }
 
-// Linux XP2 RVA 0x227cc60
-// Linux XP2 RVA 0x227cd50
-
+// Linux XP2 RVA 0x21fcc30
 void GreatPersonIndividual::SetGreatPersonIndividualType(const char * greatPersonIndividualType) {
     if (greatPersonIndividualType) {
         m_GreatPersonIndividualType = greatPersonIndividualType;

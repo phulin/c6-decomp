@@ -401,9 +401,7 @@ void District::SetTraitType(const char * traitType) {
     else m_TraitType.Clear();
 }
 
-// Linux XP2 RVA 0x227ad20
-// Linux XP2 RVA 0x227ae70
-
+// Linux XP2 RVA 0x21f4a20
 void District::SetPlunderType(const char * plunderType) {
     if (plunderType) {
         m_PlunderType = plunderType;

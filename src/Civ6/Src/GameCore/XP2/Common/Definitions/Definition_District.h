@@ -90,8 +90,9 @@ class District final : public GameCore::Definition::IProperties {
 public:
     // XP2 declaration 0x222e470
     District() = default;
-    // XP2 declaration 0x227ad20
-    // XP2 declaration 0x227ae70
+    // Linux XP2 RVA 0x227ad20 (implicit ~District)
+    // Linux XP2 RVA 0x227ae70 (deleting ~District)
+
     District(const GameCore::Definition::District &);
     District(GameCore::Definition::District &&);
     GameCore::Definition::District & operator=(const GameCore::Definition::District &);

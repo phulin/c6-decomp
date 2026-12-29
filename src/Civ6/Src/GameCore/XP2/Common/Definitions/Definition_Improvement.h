@@ -95,8 +95,9 @@ class Improvement final : public GameCore::Definition::IProperties {
 public:
     // XP2 declaration 0x223a0a0
     Improvement() = default;
-    // XP2 declaration 0x227d350
-    // XP2 declaration 0x227d480
+    // Linux XP2 RVA 0x227d350 (implicit ~Improvement)
+    // Linux XP2 RVA 0x227d480 (deleting ~Improvement)
+
     Improvement(const GameCore::Definition::Improvement &);
     Improvement(GameCore::Definition::Improvement &&);
     GameCore::Definition::Improvement & operator=(const GameCore::Definition::Improvement &);

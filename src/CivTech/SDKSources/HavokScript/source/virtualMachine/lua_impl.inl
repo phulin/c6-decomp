@@ -295,10 +295,11 @@ inline void hksi_lua_pushlstring(lua_State* L, const char* text, std::size_t len
     L->m_apistack.top = top + 1;
 }
 
-// Linux XP2 RVA 0x276db30
 inline void popref_(lua_State* L, int count) {
     HksObject*& top = L->m_apistack.top; top -= count;
 }
+
+// Linux XP2 RVA 0x276db30
 inline void hksi_lua_pop(lua_State* L, int count) {
     L->m_apistack.top -= count;
 }

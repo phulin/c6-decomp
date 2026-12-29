@@ -14,13 +14,14 @@ class HeapMemoryOStream : public ::Serialization::MemoryOStream {
 public:
     // XP2 declaration 0x2bfd0b0
     HeapMemoryOStream();
+    // Linux XP2 RVA 0x2c02570 (implicit deleting ~HeapMemoryOStream)
+
     void SetBufferSize(size_t);
 private:
     HeapMemoryOStream(const HeapMemoryOStream &);
     HeapMemoryOStream & operator=(const HeapMemoryOStream &);
 };
 
-// Linux XP2 RVA 0x2c02570 (implicit deleting destructor)
 // Linux XP2 RVA 0x2bfd0b0
 template<Platform::eMPoolType Pool, unsigned Tag, std::size_t InitialSize>
 HeapMemoryOStream<Pool, Tag, InitialSize>::HeapMemoryOStream() {

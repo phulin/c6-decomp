@@ -354,9 +354,7 @@ void Improvement::SetYieldFromAppeal(const char * yieldFromAppeal) {
     }
 }
 
-// Linux XP2 RVA 0x227d350
-// Linux XP2 RVA 0x227d480
-
+// Linux XP2 RVA 0x21ff1b0
 void Improvement::SetImprovementType(const char * improvementType) {
     if (improvementType) {
         m_ImprovementType = improvementType;

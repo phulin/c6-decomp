@@ -584,7 +584,6 @@ Out horrible_cast(const In input) {
     return u.out;
 }
 
-// Linux XP2 RVA 0x20536f0
 template<class M, class Bound, class C>
 __forceinline GenericClass* C6Convert(std::integral_constant<int, 8>, C* object, M method, Bound& bound) {
     bound = reinterpret_cast<Bound>(method);
@@ -623,6 +622,7 @@ inline GenericClass* C6Convert(std::integral_constant<int, 16>, C* object, M met
 }
 #endif
 
+// Linux XP2 RVA 0x20536f0
 template<int N>
 template<class C, class M, class Bound>
 GenericClass* SimplifyMemFunc<N>::Convert(C* object, M method, Bound& bound) {
