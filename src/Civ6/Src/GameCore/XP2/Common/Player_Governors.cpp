@@ -536,6 +536,20 @@ bool Governors::PromoteGovernor(GameCore::GovernorTypes eGovernor, GameCore::Gov
     return false;
 }
 
+// Linux XP2 RVA 0x2b0af80
+const bool Governors::CanPromoteGovernor(GameCore::GovernorTypes eGovernor) const {
+    if (CanPromote()) {
+        const auto* governor = Definitions::GetGovernorDefinitions().Find(static_cast<uint>(eGovernor));
+        if (governor) {
+            for (const auto& promotion : governor->GetPromotionCollection()) {
+                if (promotion && CanEarnPromotion(eGovernor,
+                    static_cast<GameCore::GovernorPromotionTypes>(promotion->GetCollectionIndex()))) return true;
+            }
+        }
+    }
+    return false;
+}
+
 // Linux XP2 RVA 0x2b0b020
 const bool Governors::CanEarnPromotion(GameCore::GovernorTypes eGovernor, GameCore::GovernorPromotionTypes ePromotion) const {
     if (eGovernor == GameCore::GovernorTypes(-1) || ePromotion == GameCore::GovernorPromotionTypes(-1))

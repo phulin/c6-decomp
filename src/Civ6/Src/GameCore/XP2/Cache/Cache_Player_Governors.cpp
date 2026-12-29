@@ -219,8 +219,10 @@ namespace GameCore::Cache::Player {
 
 bool Governors::CanPromoteGovernor(HashID hash) const {
     GameCore::Context::Globals::GetEngineUtility()->GetGameCoreLock();
+    bool result = false;
     const auto type = GameCore::Types::GetIndexT<GovernorTypes>(hash);
-    const bool result = GameCore::Player::Governors::Get(m_pkPlayer->GetID()).CanPromoteGovernor(type);
+    const auto& player = GameCore::Player::Manager::GetInstance().GetPlayer(m_pkPlayer->GetID());
+    if (GameCore::Player::Governors::Get(player).CanPromoteGovernor(type)) result = true;
     GameCore::Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
     return result;
 }

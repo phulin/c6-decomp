@@ -195,16 +195,3 @@ inline GameCore::SecretSocietyTypes Governors::GetSecretSociety() const {
     return GameCore::Game::SecretSocietyManager::Get().GetSocietyMembership(m_pPlayer->GetID());
 }
 }
-namespace GameCore::Player {
-inline const bool Governors::CanPromoteGovernor(GameCore::GovernorTypes eGovernor) const {
-    if (!CanPromote()) return false;
-    const GameCore::Definition::Governor * const pkGovernorInfo =
-        Definitions::GetGovernorDefinitions().Find(static_cast<uint>(eGovernor));
-    if (!pkGovernorInfo) return false;
-    for (const auto & promotion : pkGovernorInfo->GetPromotionCollection()) {
-        if (promotion && CanEarnPromotion(eGovernor,
-            static_cast<GameCore::GovernorPromotionTypes>(promotion->GetCollectionIndex()))) return true;
-    }
-    return false;
-}
-}
