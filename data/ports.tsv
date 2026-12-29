@@ -26606,7 +26606,7 @@ rva	output	evidence	linkage
 0x28ce960	src/Civ6/Src/GameCore/XP2/Common/Combat_Manager.cpp	native	_ZN8GameCore6Combat7Manager13WMDStrikeIntoEPNS_4Unit8InstanceEiiNS_8WMDTypesE
 0x28ce990	src/Civ6/Src/GameCore/XP2/Common/Combat_Manager.cpp	native	_ZN8GameCore6Combat7Manager13WMDStrikeIntoEPNS_4Unit8InstanceEPKNS_3Map4Plot8InstanceENS_8WMDTypesE
 0x28ce9d0	src/Civ6/Src/GameCore/XP2/Common/Combat_Manager.cpp	native	_ZN8GameCore6Combat7Manager9IsEnemyAtEPKNS_4Unit8InstanceERKNS_9PlotCoordE
-0x28cea90	src/Civ6/Src/GameCore/XP2/Common/Combat_Manager.cpp	native	_ZN8GameCore6Combat7Manager9IsEnemyAtEPKNS_4Unit8InstanceEii
+0x28cea90	src/Civ6/Src/GameCore/XP2/Common/Combat_Manager.cpp	inline	_ZN8GameCore6Combat7Manager9IsEnemyAtEPKNS_4Unit8InstanceEii
 0x28ceac0	src/Civ6/Src/GameCore/XP2/Common/Combat_Manager.cpp	native	_ZN8GameCore6Combat7Manager9IsEnemyAtEPKNS_4Unit8InstanceEPKNS_3Map4Plot8InstanceE
 0x28ceb00	src/Civ6/Src/GameCore/XP2/Common/Combat_Manager.cpp	native	_ZN8GameCore6Combat7Manager12IsEnemyOrZOCENS_11PlayerTypesERKNS_9PlotCoordE
 0x28ceba0	src/Civ6/Src/GameCore/XP2/Common/Combat_Manager.cpp	native	_ZN8GameCore6Combat7Manager16GetDefenderCountERKNS_9PlotCoordENS_11PlayerTypesEb
@@ -30572,7 +30572,7 @@ rva	output	evidence	linkage
 0x2a474e0	src/Reconstruction/src/GameCore/Map/Functions.cpp	source	_ZN8GameCore3Map3GetEv
 0x2a474f0	src/Reconstruction/src/GameCore/Map/Functions.cpp	native	_ZN8GameCore3Map11GetInstanceEPKNS_10Interfaces5ICoreE
 0x2a47510	src/Reconstruction/src/GameCore/Map/Functions.cpp	native	_ZN8GameCore3Map3GetEPKNS_10Interfaces5ICoreE
-0x2a47530	src/Reconstruction/src/GameCore/Map/Functions.cpp	native	_ZN8GameCore3Map11GetInstanceERKNS_10Interfaces5ICoreE
+0x2a47530	src/Civ6/Src/GameCore/Core/Common/City_CManager.cpp	included	_ZN8GameCore3Map11GetInstanceERKNS_10Interfaces5ICoreE
 0x2a47550	src/Reconstruction/src/GameCore/Map/Functions.cpp	native	_ZN8GameCore3Map3GetERKNS_10Interfaces5ICoreE
 0x2a47570	src/Reconstruction/src/GameCore/Map/Functions.cpp	source	_ZN8GameCore3Map12EditInstanceEv
 0x2a47580	src/Reconstruction/src/GameCore/Map/Functions.cpp	source	_ZN8GameCore3Map4EditEv
@@ -39640,11 +39640,11 @@ rva	output	evidence	linkage
 0x2d4cdd0	src/Civ6/Src/GameCore/Shared/Reporting_Value.cpp	native	_ZN8GameCore9Reporting5ValueC2EjRKNS_9PlotCoordE
 0x2d4ce30	src/Civ6/Src/GameCore/Shared/Reporting_Value.cpp	native	_ZN8GameCore9Reporting5ValueC2EjRKN4Data12TypedVariantE
 0x2d4ce80	src/Civ6/Src/GameCore/Shared/Reporting_Value.cpp	native	_ZN8GameCore9Reporting5ValueC2EjPN4Data12TypedVariantE
-0x2d4cee0	src/Reconstruction/src/Data/TypedVariant.cpp	native	_ZN4Data12TypedVariant3SetEl
-0x2d4cef0	src/Reconstruction/src/Data/TypedVariant.cpp	native	_ZN4Data12TypedVariant3SetEm
+0x2d4cee0	src/Civ6/Src/GameCore/Shared/Reporting_Value.cpp	included	_ZN4Data12TypedVariant3SetEl
+0x2d4cef0	src/Civ6/Src/GameCore/Shared/Reporting_Value.cpp	included	_ZN4Data12TypedVariant3SetEm
 0x2d4cf00	src/Civ6/Src/GameCore/Shared/Reporting_Value.cpp	included	_ZN4Data12TypedVariant3SetEPKc
-0x2d4cf20	src/Reconstruction/src/Data/ArrayVariant.cpp	native	_ZN4Data12ArrayVariant3SetEl
-0x2d4cf40	src/Reconstruction/src/Data/ArrayVariant.cpp	native	_ZN4Data12ArrayVariant3SetEm
+0x2d4cf20	src/Civ6/Src/GameCore/Shared/Reporting_Value.cpp	included	_ZN4Data12ArrayVariant3SetEl
+0x2d4cf40	src/Civ6/Src/GameCore/Shared/Reporting_Value.cpp	included	_ZN4Data12ArrayVariant3SetEm
 0x2d4cf60	src/Reconstruction/src/Data/ArrayVariant.cpp	native	_ZN4Data12ArrayVariant3SetEPKcj
 0x2d4d000	src/Reconstruction/src/Data/ArrayVariant.cpp	inline	_ZN4Data12ArrayVariant3SetEjjPvj
 0x2d4d020	src/Reconstruction/src/Data/ArrayVariant.cpp	inline	_ZN4Data12ArrayVariant8SetFlagsENS0_12ElementFlagsE

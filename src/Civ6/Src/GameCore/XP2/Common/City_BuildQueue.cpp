@@ -4936,3 +4936,85 @@ AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Cit
     saveTo += readFrom.toString();
     return saveTo;
 }
+
+namespace GameCore::City {
+
+// Linux XP2 RVA 0x284dd50
+void BuildQueue::PushFront(const GameCore::City::Operations::Operation & kNode) {
+    OnRemoveFrontEntry();
+    BuildQueueNode node;
+    CopyFromOperationNode(node, kNode);
+    GetQueue().PushFront(node);
+    m_bRequiresFrontCheck = true;
+    DoNewFrontCheck();
+}
+
+// Linux XP2 RVA 0x285a4b0
+int BuildQueue::NumEntries(GameCore::UnitTypes eUnit) const {
+    const auto index = Types::GetIndex(eUnit);
+    if (GetSize() == 0) return 0;
+    uint i = 0;
+    int count = 0;
+    do {
+        const auto* node = GetAt(i);
+        if (node->eDirective == OrderTypes::ORDER_TRAIN && node->GetUnitType() == index) ++count;
+        ++i;
+    } while (i < GetSize());
+    return count;
+}
+
+// Linux XP2 RVA 0x285a5b0
+int BuildQueue::NumEntries(GameCore::DistrictTypes eDistrict) const {
+    const auto index = Types::GetIndex(eDistrict);
+    if (GetSize() == 0) return 0;
+    uint i = 0;
+    int count = 0;
+    do {
+        const auto* node = GetAt(i);
+        if (node->eDirective == OrderTypes::ORDER_ZONE && node->GetDistrictType() == index) ++count;
+        ++i;
+    } while (i < GetSize());
+    return count;
+}
+
+// Linux XP2 RVA 0x285a630
+int BuildQueue::NumEntries(GameCore::ProjectTypes eProject) const {
+    const auto index = Types::GetIndex(eProject);
+    if (GetSize() == 0) return 0;
+    uint i = 0;
+    int count = 0;
+    do {
+        const auto* node = GetAt(i);
+        if (node->eDirective == OrderTypes::ORDER_ADVANCE && node->GetProjectType() == index) ++count;
+        ++i;
+    } while (i < GetSize());
+    return count;
+}
+
+// Linux XP2 RVA 0x285a6b0
+int BuildQueue::NumEntries(GameCore::HashID eProductionHash) const {
+    if (!eProductionHash.IsHash()) return 0;
+    if (const auto* def = Definitions::GetBuildingDefinitions().Find(eProductionHash))
+        return NumEntries(BuildingTypes(def->GetCollectionIndex()));
+    if (const auto* def = Definitions::GetUnitDefinitions().Find(eProductionHash))
+        return NumEntries(UnitTypes(def->GetCollectionIndex()));
+    if (const auto* def = Definitions::GetDistrictDefinitions().Find(eProductionHash))
+        return NumEntries(DistrictTypes(def->GetCollectionIndex()));
+    if (const auto* def = Definitions::GetProjectDefinitions().Find(eProductionHash))
+        return NumEntries(ProjectTypes(def->GetCollectionIndex()));
+    return 0;
+}
+
+// Linux XP2 RVA 0x285c180
+GameCore::City::FeatureOverrideList BuildQueue::GetModifierValidFeatureDistricts() const {
+    return m_aFeatureOverrides;
+}
+
+// Linux XP2 RVA 0x285cd30
+GameCore::DistrictTypes BuildQueue::GetRequiredDistrict(GameCore::BuildingTypes eBuildingType) {
+    const auto* def = Definitions::GetBuildingDefinitions().At(uint(eBuildingType));
+    const auto* district = def ? def->GetPrereqDistrictReference() : nullptr;
+    return district ? DistrictTypes(district->GetCollectionIndex()) : DistrictTypes::NO_DISTRICT;
+}
+
+} // namespace GameCore::City

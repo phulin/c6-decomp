@@ -718,3 +718,13 @@ const PropertyValue ms_kEmptyValue{};
 
 } // namespace GameCore::Player
 #endif
+
+namespace GameCore::Player {
+
+// Linux XP2 RVA 0x2b52c60
+bool Manager::SetLocalPlayerToObserver() {
+    if (m_eLocalPlayer != PlayerTypes::NO_PLAYER) SetAsAI(m_eLocalPlayer);
+    return true;
+}
+
+} // namespace GameCore::Player

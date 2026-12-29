@@ -5324,3 +5324,115 @@ Unit::Instance* Manager::GetBestAntiAir(const PlotCoord& kLocation, const Unit::
 
 void GameCore::Combat::Manager::Uninitialize() {
 }
+
+namespace GameCore::Combat {
+
+// Linux XP2 RVA 0x28cc2b0
+bool Manager::AttackInto(Unit::Instance* pkUnit, int iX, int iY, bool* bAttackerTeleported) {
+    return AttackInto(pkUnit, PlotCoord(iX, iY), bAttackerTeleported);
+}
+
+// Linux XP2 RVA 0x28cc2f0
+bool Manager::AttackInto(Unit::Instance* pkUnit, const Map::Plot::Instance* pkPlot, bool* bAttackerTeleported) {
+    return pkPlot && AttackInto(pkUnit, pkPlot->GetLocation(), bAttackerTeleported);
+}
+
+// Linux XP2 RVA 0x28cca30
+bool Manager::RangedAttackInto(Unit::Instance* pkUnit, int iX, int iY) {
+    return RangedAttackInto(pkUnit, PlotCoord(iX, iY));
+}
+
+// Linux XP2 RVA 0x28cca60
+bool Manager::RangedAttackInto(Unit::Instance* pkUnit, const Map::Plot::Instance* pkPlot) {
+    return pkPlot && RangedAttackInto(pkUnit, pkPlot->GetLocation());
+}
+
+// Linux XP2 RVA 0x28cca90
+bool Manager::RangedAttackInto(District::Instance* pkDistrict, int iX, int iY) {
+    return RangedAttackInto(pkDistrict, PlotCoord(iX, iY));
+}
+
+// Linux XP2 RVA 0x28ccac0
+bool Manager::RangedAttackInto(District::Instance* pkDistrict, const Map::Plot::Instance* pkPlot) {
+    return pkPlot && RangedAttackInto(pkDistrict, pkPlot->GetLocation());
+}
+
+// Linux XP2 RVA 0x28cd070
+bool Manager::TestRangedAttackInto(const Unit::Instance* pkUnit, int iX, int iY) {
+    return TestRangedAttackInto(pkUnit, PlotCoord(iX, iY));
+}
+
+// Linux XP2 RVA 0x28cd0a0
+bool Manager::TestRangedAttackInto(const Unit::Instance* pkUnit, const Map::Plot::Instance* pkPlot) {
+    if (!pkPlot) return false;
+    const int x = pkPlot->GetX();
+    return TestRangedAttackInto(pkUnit, x, pkPlot->GetY());
+}
+
+// Linux XP2 RVA 0x28cd0e0
+bool Manager::TestRangedAttackInto(const District::Instance* pkDistrict, int iX, int iY) {
+    return TestRangedAttackInto(pkDistrict, PlotCoord(iX, iY));
+}
+
+// Linux XP2 RVA 0x28cd110
+bool Manager::TestRangedAttackInto(const District::Instance* pkDistrict, const Map::Plot::Instance* pkPlot) {
+    if (!pkPlot) return false;
+    const int x = pkPlot->GetX();
+    return TestRangedAttackInto(pkDistrict, x, pkPlot->GetY());
+}
+
+// Linux XP2 RVA 0x28ce200
+bool Manager::AirAttackInto(Unit::Instance* pkUnit, int iX, int iY) {
+    return AirAttackInto(pkUnit, PlotCoord(iX, iY));
+}
+
+// Linux XP2 RVA 0x28ce230
+bool Manager::AirAttackInto(Unit::Instance* pkUnit, const Map::Plot::Instance* pkPlot) {
+    return pkPlot && AirAttackInto(pkUnit, pkPlot->GetLocation());
+}
+
+// Linux XP2 RVA 0x28ce3a0
+bool Manager::TestAirAttackInto(const Unit::Instance* pkUnit, int iX, int iY) {
+    return TestAirAttackInto(pkUnit, PlotCoord(iX, iY));
+}
+
+// Linux XP2 RVA 0x28ce3d0
+bool Manager::TestAirAttackInto(const Unit::Instance* pkUnit, const Map::Plot::Instance* pkPlot) {
+    return pkPlot && TestAirAttackInto(pkUnit, pkPlot->GetLocation());
+}
+
+// Linux XP2 RVA 0x28ce960
+bool Manager::WMDStrikeInto(Unit::Instance* pkUnit, int iX, int iY, WMDTypes eWMD) {
+    return WMDStrikeInto(pkUnit, PlotCoord(iX, iY), eWMD);
+}
+
+// Linux XP2 RVA 0x28ce990
+bool Manager::WMDStrikeInto(Unit::Instance* pkUnit, const Map::Plot::Instance* pkPlot, WMDTypes eWMD) {
+    return pkPlot && WMDStrikeInto(pkUnit, pkPlot->GetLocation(), eWMD);
+}
+
+// Linux XP2 RVA 0x28ceac0
+bool Manager::IsEnemyAt(const Unit::Instance* pkUnit, const Map::Plot::Instance* pkPlot) {
+    if (!pkPlot) return false;
+    const int x = pkPlot->GetX();
+    return IsEnemyAt(pkUnit, x, pkPlot->GetY());
+}
+
+// Linux XP2 RVA 0x28cedf0
+bool Manager::HasReligiousDefender(const Map::ComponentIDFixedVector& kPlotUnits, PlayerTypes eDefendingPlayer,
+        PlayerTypes eAttackingPlayer, uint uiOptions) {
+    const auto* visibility = eAttackingPlayer == PlayerTypes::NO_PLAYER
+        ? nullptr : &Context::Globals::GetPlayerVisibility(eAttackingPlayer);
+    for (auto it = kPlotUnits.begin(); it != kPlotUnits.end(); ++it) {
+        auto* unit = Unit::CManager::EditUnit(*it);
+        if (!unit || unit->IsDelayedDeath() || unit->GetOwner() == eAttackingPlayer) continue;
+        if (eDefendingPlayer != PlayerTypes::NO_PLAYER && unit->GetOwner() != eDefendingPlayer) continue;
+        if (visibility && !visibility->IsVisible(unit)) continue;
+        if ((uiOptions & MUST_BE_ABLE_TO_MOVE) && (!unit->CanMove() || unit->IsCargo())) continue;
+        if (unit->GetReligion().GetReligiousStrength() <= 0) continue;
+        return true;
+    }
+    return false;
+}
+
+} // namespace GameCore::Combat

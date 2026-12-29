@@ -23,17 +23,6 @@ const T* ReflectedIDContainer<T, N, B>::NextIndex(int* index) const {
     return nullptr;
 }
 
-template<class T, unsigned N, unsigned B>
-T* RecycledIDContainer<T, N, B>::EndIndex(int* index) {
-    *index = GetLastIndex();
-    return PrevIndex(index);
-}
-
-template<class T, unsigned N, unsigned B>
-T* RecycledIDContainer<T, N, B>::PrevIndex(int* index) {
-    return const_cast<T*>(static_cast<const RecycledIDContainer&>(*this).PrevIndex(index));
-}
-
 using Territory = GameCore::Map::Territory::Instance;
 template Territory* RecycledIDContainer<Territory, 8, 16>::EndIndex(int*);
 template Territory* RecycledIDContainer<Territory, 8, 16>::PrevIndex(int*);

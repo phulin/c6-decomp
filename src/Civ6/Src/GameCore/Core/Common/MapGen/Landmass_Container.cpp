@@ -59,4 +59,62 @@ GameCore::Map::Landmass::Instance * Container::Add() {
     return entry;
 }
 
+// Linux XP2 RVA 0x2ceebd0
+int Container::GetCountOfSize(int iPlotCount, bool bMustBeLand) const {
+    int count = 0;
+    for (auto mass : m_kLandmasses)
+        if (mass.GetPlotCount() >= iPlotCount && (!bMustBeLand || !mass.IsWater())) ++count;
+    return count;
+}
+
 } // namespace GameCore::Map::Landmass
+
+namespace GameCore::Map {
+
+// Linux XP2 RVA 0x2ceecb0
+int Landmass::Container::GetSizeNthSmallest(int n, bool bMustBeLand) const {
+    if (static_cast<int>(m_kLandmasses.Size()) < n) return -1;
+
+    eastl::vector<int> sizes;
+    for (const auto& landmass : m_kLandmasses) {
+        if (!bMustBeLand || !landmass.IsWater()) sizes.push_back(landmass.GetPlotCount());
+    }
+    if (static_cast<int>(sizes.size()) < n) return -1;
+
+    ASL::StdLib::Sort::sort(sizes.begin(), sizes.end(),
+        // Linux XP2 RVA 0x2cef3e0
+        [](int a, int b) { return a > b; });
+    return sizes[n - 1];
+}
+
+// Linux XP2 RVA 0x2ceee20
+GameCore::Map::Landmass::Instance * Landmass::Container::Get(int iID) {
+    return m_kLandmasses.Find(iID);
+}
+
+// Linux XP2 RVA 0x2ceee60
+void Landmass::Container::Remove(int iID) {
+    m_kLandmasses.Remove(iID);
+}
+
+// Linux XP2 RVA 0x2ceee70
+const GameCore::Map::Landmass::Instance * Landmass::Container::First(int * pIterIdx, bool bRev) const {
+    return bRev ? m_kLandmasses.EndIndex(pIterIdx) : m_kLandmasses.BeginIndex(pIterIdx);
+}
+
+// Linux XP2 RVA 0x2ceee90
+GameCore::Map::Landmass::Instance * Landmass::Container::First(int * pIterIdx, bool bRev) {
+    return bRev ? m_kLandmasses.EndIndex(pIterIdx) : m_kLandmasses.BeginIndex(pIterIdx);
+}
+
+// Linux XP2 RVA 0x2ceeeb0
+const GameCore::Map::Landmass::Instance * Landmass::Container::Next(int * pIterIdx, bool bRev) const {
+    return bRev ? m_kLandmasses.PrevIndex(pIterIdx) : m_kLandmasses.NextIndex(pIterIdx);
+}
+
+// Linux XP2 RVA 0x2ceeed0
+GameCore::Map::Landmass::Instance * Landmass::Container::Next(int * pIterIdx, bool bRev) {
+    return bRev ? m_kLandmasses.PrevIndex(pIterIdx) : m_kLandmasses.NextIndex(pIterIdx);
+}
+
+} // namespace GameCore::Map

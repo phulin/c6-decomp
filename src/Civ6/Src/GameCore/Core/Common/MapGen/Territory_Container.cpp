@@ -178,3 +178,94 @@ namespace GameCore::Map::Territory {
 uint Container::ms_uiComponentIndex = ~0u;
 
 } // namespace GameCore::Map::Territory
+
+namespace GameCore::Map {
+
+// Linux XP2 RVA 0x2d1e1d0
+const GameCore::Map::Territory::Container & Territory::Container::Get() {
+    return *static_cast<const Territory::Container*>(Map::GetInstance().GetComponentByIndex(ms_uiComponentIndex));
+}
+
+// Linux XP2 RVA 0x2d1e1f0
+const GameCore::Map::Territory::Container & Territory::Container::Get(const GameCore::Map::IInstance * pkParent) {
+    return *static_cast<const Territory::Container*>(pkParent->GetComponentByIndex(ms_uiComponentIndex));
+}
+
+// Linux XP2 RVA 0x2d1e5c0
+const GameCore::Map::Territory::Instance * Territory::Container::Get(GameCore::Map::Territory::IDType iID) const {
+    return m_kTerritories.Find(iID);
+}
+
+// Linux XP2 RVA 0x2d1e610
+void Territory::Container::Remove(GameCore::Map::Territory::IDType iID) {
+    m_kTerritories.Remove(iID);
+}
+
+// Linux XP2 RVA 0x2d1e620
+const GameCore::Map::Territory::Instance * Territory::Container::First(int * pIterIdx, bool bRev) const {
+    return bRev ? m_kTerritories.EndIndex(pIterIdx) : m_kTerritories.BeginIndex(pIterIdx);
+}
+
+// Linux XP2 RVA 0x2d1e660
+const GameCore::Map::Territory::Instance * Territory::Container::Next(int * pIterIdx, bool bRev) const {
+    return bRev ? m_kTerritories.PrevIndex(pIterIdx) : m_kTerritories.NextIndex(pIterIdx);
+}
+
+} // namespace GameCore::Map
+
+namespace GameCore::Map::Territory {
+
+// Linux XP2 RVA 0x2d1e430
+int Container::GetLandCount() const {
+    const auto water = Types::GetIndex(TerrainClassTypes::TERRAIN_CLASS_WATER);
+    int count = 0;
+    for (auto it = m_kTerritories.Begin(); it != m_kTerritories.End(); ++it)
+        if (!((*it).GetPrimaryTerrainClass() == water)) ++count;
+    return count;
+}
+
+// Linux XP2 RVA 0x2d1e4e0
+int Container::GetCountOfSize(int iPlotCount, bool bMustBeLand) const {
+    const auto water = Types::GetIndex(TerrainClassTypes::TERRAIN_CLASS_WATER);
+    int count = 0;
+    for (auto territory : m_kTerritories)
+        if (territory.GetPlotCount() >= iPlotCount && (!bMustBeLand || territory.GetPrimaryTerrainClass() != water))
+            ++count;
+    return count;
+}
+
+// Linux XP2 RVA 0x2d1e6a0
+const GameCore::Map::Territory::Instance * Container::FindLargest(bool bCheckWater) const {
+    const auto water = Types::GetIndex(TerrainClassTypes::TERRAIN_CLASS_WATER);
+    const Instance* largest = nullptr;
+    int size = 0;
+    for (auto it = m_kTerritories.Begin(); it != m_kTerritories.End(); ++it) {
+        const Instance& territory = *it;
+        if ((territory.GetPrimaryTerrainClass() == water) != bCheckWater) continue;
+        const int plots = territory.GetPlotCount();
+        largest = plots > size ? &territory : largest;
+        size = plots > size ? plots : size;
+    }
+    return largest;
+}
+
+// Linux XP2 RVA 0x2d1e770
+int Container::GetSizeNthSmallest(int n, bool bMustBeLand) {
+    if (static_cast<int>(m_kTerritories.Size()) < n) return -1;
+
+    eastl::vector<int> sizes;
+    sizes.reserve(m_kTerritories.Size());
+    const auto water = Types::GetIndex(TerrainClassTypes::TERRAIN_CLASS_WATER);
+    for (const auto& territory : m_kTerritories) {
+        if (bMustBeLand && territory.GetPrimaryTerrainClass() != water) continue;
+        sizes.push_back(territory.GetPlotCount());
+    }
+    if (static_cast<int>(sizes.size()) < n) return -1;
+
+    ASL::StdLib::Sort::sort(sizes.begin(), sizes.end(),
+        // Linux XP2 RVA 0x2d1f0a0
+        [](int a, int b) { return a > b; });
+    return sizes[n - 1];
+}
+
+} // namespace GameCore::Map::Territory

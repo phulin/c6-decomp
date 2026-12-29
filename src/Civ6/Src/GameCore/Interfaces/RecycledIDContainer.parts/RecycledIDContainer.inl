@@ -101,6 +101,17 @@ T* RecycledIDContainer<T, N, B>::NextIndex(int* i) {
     return nullptr;
 }
 
+template<class T, unsigned N, unsigned B>
+T* RecycledIDContainer<T, N, B>::EndIndex(int* index) {
+    *index = GetLastIndex();
+    return PrevIndex(index);
+}
+
+template<class T, unsigned N, unsigned B>
+T* RecycledIDContainer<T, N, B>::PrevIndex(int* index) {
+    return const_cast<T*>(static_cast<const RecycledIDContainer&>(*this).PrevIndex(index));
+}
+
 // Linux XP2 RVA 0x2cedac0
 template<class T, unsigned N, unsigned B>
 const T* RecycledIDContainer<T, N, B>::EndIndex(int* i) const {

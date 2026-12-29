@@ -287,29 +287,6 @@ inline void Manager::RecalculateValues() {
 }
 }
 namespace GameCore::Game::Economic {
-inline bool Manager::HasResourceMonopoly(GameCore::PlayerTypes player) const {
-    if (player == GameCore::PlayerTypes::NO_PLAYER) return false;
-    const eastl::vector<eastl::vector<int, eastl::allocator>, eastl::allocator> & controlled =
-        m_aPlayerControlledResources.get();
-    const unsigned int playerIndex = static_cast<unsigned int>(player);
-    if (playerIndex >= controlled.size()) return false;
-    const eastl::vector<int, eastl::allocator> & resources = controlled[playerIndex];
-    for (unsigned int i = 0; i < resources.size(); ++i) {
-        if (i >= m_aMapResources.get().size()) continue;
-        const FixedPointT<8> worldAmount(m_aMapResources.get()[i]);
-        if (!(worldAmount > FixedPointT<8>(0))) continue;
-        int requiredAmount = 1;
-        if (worldAmount > FixedPointT<8>(1)) {
-            const float requiredPercent = static_cast<float>(
-                Context::Globals::GetParameters()->MONOPOLY_REQUIRED_RESOURCE_CONTROL_PERCENTAGE()) * 0.01f;
-            requiredAmount = (worldAmount * FixedPointT<8>(requiredPercent)).AsInt();
-        }
-        if (resources[i] >= requiredAmount) return true;
-    }
-    return false;
-}
-}
-namespace GameCore::Game::Economic {
 inline bool Manager::HasResourceMonopolyOf(GameCore::PlayerTypes player,
                                     GameCore::ResourceTypes resource) const {
     if (player == GameCore::PlayerTypes::NO_PLAYER) return false;
@@ -341,20 +318,6 @@ inline bool Manager::HasResourceMonopolyOf(GameCore::PlayerTypes player,
 }
 }
 namespace GameCore::Game::Economic {
-inline bool Manager::IsResourceMonopoly(GameCore::ResourceTypes resource) {
-    const int index = static_cast<int>(resource);
-    return index < m_aResourceMonopolies.get().size() &&
-        m_aResourceMonopolies.get()[index].m_ePlayer != GameCore::PlayerTypes::NO_PLAYER;
-}
-}
-namespace GameCore::Game::Economic {
-inline GameCore::PlayerTypes Manager::GetResourceMonopolyPlayer(GameCore::ResourceTypes resource) {
-    const int index = static_cast<int>(resource);
-    return index < m_aResourceMonopolies.get().size()
-        ? m_aResourceMonopolies.get()[index].m_ePlayer : GameCore::PlayerTypes::NO_PLAYER;
-}
-}
-namespace GameCore::Game::Economic {
 inline void Manager::GetPlayerControlledResources(PlayerResourceArray & buffer) const {
     buffer.clear();
     const eastl::vector<eastl::vector<int, eastl::allocator>, eastl::allocator> & controlled =
@@ -379,22 +342,6 @@ inline void Manager::GetPlayerCorporations(PlayerCorporationArray & buffer) cons
         corp.m_sName = itr.m_sName;
         buffer.push_back(corp);
     }
-}
-}
-namespace GameCore::Game::Economic {
-inline bool Manager::HasIndustry(GameCore::PlayerTypes player) const {
-    if (player == GameCore::PlayerTypes::NO_PLAYER) return false;
-    for (const PlayerIndustry & industry : m_aPlayerIndustries.get())
-        if (industry.m_ePlayer == player) return true;
-    return false;
-}
-}
-namespace GameCore::Game::Economic {
-inline bool Manager::HasCorporation(GameCore::PlayerTypes player) const {
-    if (player == GameCore::PlayerTypes::NO_PLAYER) return false;
-    for (const PlayerCorporation & corporation : m_aPlayerCorporations.get())
-        if (corporation.m_ePlayer == player) return true;
-    return false;
 }
 }
 namespace GameCore::Game::Economic {
@@ -455,16 +402,6 @@ inline int Manager::GetTourismFromMonopolies(GameCore::PlayerTypes player) const
         tourismAmount += amount * foreignCivs;
     }
     return tourismAmount;
-}
-}
-namespace GameCore::Game::Economic {
-inline const ::String::BasicU8 Manager::GetCorporationName(GameCore::PlayerTypes player,
-                                                    GameCore::ResourceTypes resource) const {
-    for (PlayerCorporation corporation : m_aPlayerCorporations.get())
-        if (corporation.m_ePlayer == player && corporation.m_eResource == resource &&
-            corporation.m_sName != String::Base<String::UTF8>::EmptyString)
-            return corporation.m_sName;
-    return ::String::BasicU8(String::Base<String::UTF8>::EmptyString);
 }
 }
 namespace GameCore::Game::Economic {
@@ -599,40 +536,6 @@ inline void Manager::OnCityTransferred(const GameCore::City::Instance * city,
                 GameCore::ImprovementTypes::NO_IMPROVEMENT, player,
                 GameCore::DirectionTypes::NO_DIRECTION, false);
     }
-}
-}
-namespace GameCore::Game::Economic {
-inline void Manager::OnPlotAnnexed(GameCore::PlayerTypes player, GameCore::City::Instance *,
-                            GameCore::Map::Plot::Instance * plot, GameCore::Player::CityID) {
-    if (player == GameCore::PlayerTypes::NO_PLAYER || !plot) return;
-    const GameCore::Player::CityID owningCity = plot->GetCityAttributes().GetOwningCity();
-    if (owningCity.GetPlayer() == player) return;
-    const GameCore::ImprovementTypes improvementType = plot->GetImprovementType();
-    if (improvementType == GameCore::ImprovementTypes::NO_IMPROVEMENT) return;
-    const GameCore::Definition::Improvement * improvement =
-        Definitions::GetImprovementDefinitions().At(static_cast<unsigned int>(improvementType));
-    const GameCore::Definition::Improvement_MODE * mode =
-        Definitions::GetImprovement_MODEDefinitions().Find(improvement->GetTypeHash());
-    if (!mode || !mode->IsIndustry() || !HasIndustryOf(player, plot->GetResourceType())) return;
-    return Context::Globals::EditMap()->GetImprovementBuilder().SetImprovementType(
-        plot->GetLocation().x, plot->GetLocation().y,
-        GameCore::ImprovementTypes::NO_IMPROVEMENT, player,
-        GameCore::DirectionTypes::NO_DIRECTION, false);
-}
-}
-namespace GameCore::Game::Economic {
-inline bool Manager::CityHasImprovementType(const GameCore::City::Instance * city,
-                                     GameCore::ImprovementTypes improvement) const {
-    const int count = static_cast<int>(GameCore::City::CityHexspace::GetNumPlots());
-    for (int i = 0; i < count; ++i) {
-        const GameCore::Map::Plot::Instance * plot =
-            GameCore::City::CityHexspace::GetPlotFromCityIndex(city, i);
-        if (!plot) continue;
-        const GameCore::ImprovementTypes plotImprovement = plot->GetImprovementType();
-        if (plotImprovement == improvement)
-            if (plotImprovement != GameCore::ImprovementTypes::NO_IMPROVEMENT) return true;
-    }
-    return false;
 }
 }
 namespace GameCore::Game::Economic {
