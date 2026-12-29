@@ -3,6 +3,7 @@ import argparse
 import csv
 from pathlib import Path
 
+import ports
 import track
 
 
@@ -23,14 +24,19 @@ def compare_windows(before, after, focused, destination):
             extra = {row['2024 RVA'] for row in csv.DictReader(stream)}
     gained, lost = windows_delta(before, after, extra)
     print(f"Windows {len(after['matches']):,} / {len(after['scope']):,} (+{len(gained)} -{len(lost)})")
+    reg_gained, reg_lost = ports.windows_delta(before, after)
+    if 'registered' in after:
+        current = sum(ok for _, ok in after['registered'].values())
+        delta = f' (+{len(reg_gained)} -{len(reg_lost)})' if 'registered' in before else ''
+        print(f"Windows registered {current:,} / {len(after['registered']):,}{delta}")
     with destination.open('w', newline='') as stream:
         writer = csv.writer(stream)
         writer.writerow(['Change', '2024 RVA', 'Previous match'])
-        for kind, addresses in [('lost', lost), ('gained', gained)]:
+        for kind, addresses in [('lost', lost), ('gained', gained), ('registered loss', reg_lost - lost)]:
             for address in sorted(addresses, key=lambda key: int(key, 16)):
                 source = 'full' if address in before['matches'] else ('focused' if address in extra else '')
                 writer.writerow([kind, address, source])
-    return bool(lost)
+    return bool(lost or reg_lost)
 
 
 def main():

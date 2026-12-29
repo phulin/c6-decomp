@@ -1,15 +1,19 @@
 """Check selected VS2015 objects against XP2 without rebuilding the project."""
 import argparse
+import re
 from collections import ChainMap, Counter, defaultdict
 from pathlib import Path
 
 import cmp
 import track
+import ports
 import winbindings as wb
 import wincoverage as wc
 import winevidence as we
 import winsymbols
 from winnames import LAMBDA
+
+ANONYMOUS = re.compile(r'\?A0x[0-9a-f]{8}')
 
 
 def load():
@@ -56,14 +60,38 @@ def lambda_ids(before, after):
     return {old[sig]: new[sig] for sig in old.keys() & new.keys() if old[sig] != new[sig]}
 
 
+def anonymous_ids(before, after):
+    """MSVC encodes the path in the name of an anonymous namespace.
+
+    Require a unique pairing by the complete set of decorated definitions
+    and references in one compilation unit. Code and targets are still
+    compared separately, including any changed definitions.
+    """
+    def index(bodies):
+        symbols = defaultdict(set)
+        for name, _, refs, _ in bodies:
+            for symbol in (name, *(r[2] for r in refs)):
+                for key in ANONYMOUS.findall(symbol):
+                    symbols[key].add(cmp.norm(symbol))
+        groups = defaultdict(set)
+        for key, names in symbols.items():
+            groups[frozenset(names)].add(key)
+        return wb.unique(groups)
+
+    old, new = index(before), index(after)
+    return {old[s]: new[s] for s in old.keys() & new.keys() if old[s] != new[s]}
+
+
 def renamed_candidates(objects, names, known, layout, local):
-    """Preserve independently known positions when MSVC changes a closure ID."""
+    """Preserve independently known positions when MSVC changes a generated ID."""
     possible = defaultdict(set)
     for path in objects:
         original = Path('obj6') / path.name
         if original.is_file() and not path.samefile(original):
-            for old, new in lambda_ids(cmp.objfuncs(original)[1], cmp.objfuncs(path)[1]).items():
-                possible[old].add(new)
+            before, after = cmp.objfuncs(original)[1], cmp.objfuncs(path)[1]
+            for pair in (lambda_ids, anonymous_ids):
+                for old, new in pair(before, after).items():
+                    possible[old].add(new)
     ids = wb.unique(possible)
     counts = Counter(ids.values())
     if not ids:
@@ -73,10 +101,10 @@ def renamed_candidates(objects, names, known, layout, local):
         def sub(match):
             new = ids.get(match[0])
             return new if new and counts[new] == 1 else match[0]
-        return LAMBDA.sub(sub, symbol)
+        return ANONYMOUS.sub(sub, LAMBDA.sub(sub, symbol))
 
     for n, a in list(known.items()):
-        if '<lambda_' in n and not n.startswith('??_R0'):
+        if ('<lambda_' in n or '?A0x' in n) and not n.startswith('??_R0'):
             new = translate(n)
             if new != n and new not in known:
                 known[new] = a
@@ -84,7 +112,7 @@ def renamed_candidates(objects, names, known, layout, local):
                     layout.add(new)
     for a, candidates in names.items():
         for n in list(candidates):
-            if '<lambda_' not in n:
+            if '<lambda_' not in n and '?A0x' not in n:
                 continue
             new = translate(n)
             if new != n:
@@ -93,7 +121,7 @@ def renamed_candidates(objects, names, known, layout, local):
                     local.setdefault((a, new), {translate(t): p for t, p in local[a, n].items()})
 
 
-def check(image, tls, mapping, rows, names, known, layout, local, funcs, pools):
+def check(image, tls, mapping, rows, names, known, layout, local, funcs, pools, verified_objects=None):
     ends = dict(zip(mapping,list(mapping)[1:]+[len(image)]))
 
     def matches():
@@ -132,6 +160,8 @@ def check(image, tls, mapping, rows, names, known, layout, local, funcs, pools):
     cleanups.update(wb.cleanup_registrations(image,tls,mapping,funcs,pools,names,known,wc.check_body))
     hits = dict(cleanups)
     for a,n,code,rs,obj in matches():
+        if verified_objects is not None:
+            verified_objects[a, n].add(obj)
         hits.setdefault(a,(obj,n,len(code),len(rs)))
     return hits
 
@@ -158,7 +188,8 @@ def main():
     _, _, _, rows, names, known, layout, local = data
     renamed_candidates(args.objects, names, known, layout, local)
     funcs,pools = we.definitions(args.objects)
-    hits = check(*data,funcs,pools)
+    verified_objects = defaultdict(set)
+    hits = check(*data,funcs,pools,verified_objects)
     gains = [(hex(a),*hits[a]) for a in sorted(hits) if rows[a][1]!='match']
     missing = [a for a,r in rows.items() if r[1]=='match' and r[5] in pools and r[6] and a not in hits]
     print(f'{len(hits)} matches in selected objects, {len(gains)} new addresses, '
@@ -172,6 +203,7 @@ def main():
         raise SystemExit('Previously matched in these objects: '+' '.join(hex(a) for a in missing))
     if args.snapshot:
         result = snapshot(track.match_linux.sha(Path(cmp.DLL['new'])), rows, hits)
+        ports.record_windows(result, rows.values(), verified_objects, pools)
         track.save(args.snapshot, result)
         print(f"{len(result['matches']):,} of {len(rows):,} including the selected objects")
 

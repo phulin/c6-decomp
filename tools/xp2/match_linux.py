@@ -25,7 +25,7 @@ def sha(path):
         return hashlib.file_digest(f, 'sha256').hexdigest()
 
 
-def inspect(path):
+def read_object(path):
     # Avoid materializing hundreds of MB of DWARF relocations in Python.
     with tempfile.TemporaryDirectory(dir=CACHE) as tmp:
         code = Path(tmp) / 'code.o'
@@ -33,6 +33,11 @@ def inspect(path):
         with code.open('rb') as f:
             extended = f.read(64)[60:62] == b'\0\0'
         obj = ExtendedObject(code) if extended else Object(code)
+    return obj
+
+
+def inspect(path):
+    obj = read_object(path)
     rows = []
     for name, copies in obj.functions.items():
         targets = _image.functions.get(name)

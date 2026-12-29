@@ -63,6 +63,48 @@ python3 -B tools/xp2/xp2.py winnames --build
 python3 -B tools/xp2/xp2.py wincoverage --prepare-focus
 ~~~
 
+## Registered functions
+
+[Linux](../../data/ports.tsv) and [Windows](../../data/xp2/windows-ports.tsv)
+each record an address, an emitting source, the evidence for that source
+and the exact compiler symbol. Each address and each symbol occur once
+per platform. A registration says which definition to check. It stays in
+the count when the compiler omits it or the generated code differs.
+
+Linux keeps the original 42,127 address and symbol pairs. When several
+files compile together, the source identifies their shared object. For an
+inline definition, prefer its existing object if it still emits the symbol.
+Otherwise use the strong definition or the first weak copy in link order.
+Within a group, follow calls from known sources to identify a consumer
+where possible. The source can represent the group when callers are
+ambiguous. The optimized check uses the original Linux comparison rules,
+including a second compilation of affected units for short jumps.
+
+Windows uses the in-scope 2024 address assignments and emitted VS2015
+symbols. The DLL has no complete symbol table, so some assignments are
+estimates. Check the name evidence in `matches/current-report/coverage.csv`.
+Ordinary external functions qualify when the assignment and emitting
+object agree. For inline and defaulted methods also require a unique
+registered C++ signature in the shared sources. Compiler-generated code,
+imports and unresolved aliases stay outside this list. The broader DLL
+report continues to check those addresses.
+
+Run these commands after building the objects and preparing the Windows
+report. Add `--write` to install the changes after reviewing them. Use
+`--focus focus/Player_Influence.cpp.obj` with `ports windows` for a
+replacement object. Regenerating the files does not compile the project.
+
+~~~sh
+python3 -B tools/xp2/xp2.py ports linux
+python3 -B tools/xp2/xp2.py ports windows
+python3 -B tools/xp2/xp2.py registered --save matches/linux-rows.gz
+~~~
+
+`track` reports Linux registrations alongside whole-library results.
+`wincoverage` and `winfocus --snapshot` record Windows registrations.
+`compare --fail-on-regression` checks both address sets independently.
+A change to registered addresses or symbols requires a new baseline.
+
 ## Full comparisons
 
 On a fresh checkout, build the address correspondence, compile both

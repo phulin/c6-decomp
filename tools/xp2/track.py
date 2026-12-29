@@ -14,6 +14,7 @@ import cmp
 import link_xp2
 import match_linux
 import match_windows
+import registered
 
 REPORTS = Path('matches')
 WINDOWS_TARGET = 'new'
@@ -48,7 +49,7 @@ def read(path):
 
 def inputs():
     """Detect edits while the two toolchains are running."""
-    sources = [Path(f) for f in ('linux-units.json', 'units.json', 'windows-effects.txt',
+    sources = [Path(f) for f in ('../../data/ports.tsv', 'linux-units.json', 'units.json', 'windows-effects.txt',
                                   'shim.h', 'linshim.h', 'lin.py', 'run.py')]
     for folder in ('src', 'au', 'stl', 'eastl', 'eabase'):
         sources.extend(p for p in Path(folder).rglob('*') if p.is_file()
@@ -62,7 +63,9 @@ def run_target(platform, jobs):
         units = build_linux.build(jobs)
         paths = [build_linux.BUILD / (key + '.o') for key in units]
         refs = [match_linux.IMAGE, match_linux.IMAGE.parent / 'Civ6']
-        tools = ['match_linux.py', 'extended_elf.py', 'linmatch.py', match_linux.tools / 'reconstruction/match_elf.py']
+        tools = ['match_linux.py', 'extended_elf.py', 'linmatch.py', 'registered.py', 'build_linux.py',
+                 'linux-units.json', '../../data/ports.tsv', match_linux.tools / 'reconstruction/match.py',
+                 match_linux.tools / 'reconstruction/match_elf.py']
         products = ['XP2.a', 'libGameCore_XP2.so', 'extra-imports.txt']
     else:
         paths = build_windows.build(jobs)
@@ -82,7 +85,8 @@ def run_target(platform, jobs):
             return previous
     if linux:
         unresolved = link_xp2.linux(paths)
-        results = {'linux': match_linux.measure(paths, min(6, jobs))}
+        results = {'registered': registered.measure(build_linux.BUILD, jobs),
+                   'linux': match_linux.measure(paths, min(6, jobs))}
     else:
         unresolved = link_xp2.windows(paths)
         results = {WINDOWS_TARGET: match_windows.measure(paths, WINDOWS_TARGET)}
@@ -98,7 +102,7 @@ def metrics(target, rows):
         return {key for key, row in rows.items() if test(row)}
 
     scores = {'present': addresses(lambda r: r[0] != 'missing')}
-    if target == 'linux':
+    if target in ('linux', 'registered'):
         scores['matched'] = addresses(lambda r: r[0] in ('exact', 'relocated'))
     else:
         scores['candidate'] = addresses(lambda r: r[0] not in ('missing', 'different'))
@@ -110,6 +114,8 @@ def metrics(target, rows):
 def changes(target, old, new):
     if old.keys() != new.keys():
         raise ValueError(f'{target} reference addresses changed')
+    if target == 'registered' and any(old[a][1] != new[a][1] for a in old):
+        raise ValueError('Linux registration symbols changed')
     previous = metrics(target, old)
     for metric, now in metrics(target, new).items():
         yield metric, len(now), sorted(now - previous[metric]), sorted(previous[metric] - now)
@@ -156,9 +162,19 @@ def report(data, baseline):
         losses |= bool(new - old)
         details = [f'new link issue\t{s}' for s in sorted(new - old)]
         details += [f'resolved link issue\t{s}' for s in sorted(old - new)]
+        if 'registered' in before['results'] and 'registered' not in run['results']:
+            raise ValueError('Linux registration results missing')
         for target, rows in run['results'].items():
+            if target == 'registered':
+                matched = metrics(target, rows)['matched']
+                moved = sum(1 for r in rows.values() if r[0] == 'missing' and len(r) > 3 and r[3])
+                print(f'Linux registered {len(matched):,} / {len(rows):,}, {moved:,} emitted elsewhere')
+                if target not in before['results']:
+                    print('Previous snapshot predates registration tracking')
+                    continue
             prev = before['results'][target]
-            print(target, len(rows), 'addresses', dict(Counter(r[0] for r in rows.values())))
+            label = 'Linux whole library' if target == 'linux' else target
+            print(label, len(rows), 'addresses', dict(Counter(r[0] for r in rows.values())))
             for metric, count, gained, lost in changes(target, prev, rows):
                 print(f'  {metric} {count:,} (+{len(gained)} -{len(lost)})')
                 losses |= bool(lost)

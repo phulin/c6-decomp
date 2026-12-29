@@ -41,14 +41,16 @@ def update(path, contents):
         path.write_text(contents)
 
 
-def build(jobs, selected=()):
+def build(jobs, selected=(), *, common_text=False):
     units = groups()
     if selected:
         missing = set(selected) - units.keys()
         if missing:
             raise ValueError(f'unknown Linux units: {sorted(missing)}')
-    BUILD.mkdir(parents=True, exist_ok=True)
-    command = shlex.join(FLAGS).replace('$', '$$')
+    output = BUILD.with_name('common') if common_text else BUILD
+    output.mkdir(parents=True, exist_ok=True)
+    flags = [f for f in FLAGS if not common_text or f != '-ffunction-sections']
+    command = shlex.join(flags).replace('$', '$$')
     lines = [
         'rule clang6',
         f'  command = {command} -MD -MF $out.d -c $in -o $out',
@@ -60,10 +62,10 @@ def build(jobs, selected=()):
         # Top-level sources may share the wrapper's basename. Skip the
         # wrapper directory when looking these up.
         includes = [f'#include "{p}"\n' if '/' in p else f'#include <{p}>\n' for p in members]
-        update(BUILD / (name + '.cpp'), ''.join(includes))
+        update(output / (name + '.cpp'), ''.join(includes))
         lines.append(f'build {name}.o: clang6 {name}.cpp | {lin.B[0]}')
-    update(BUILD / 'build.ninja', '\n'.join(lines) + '\n')
-    subprocess.run(['ninja', '-k', '0', '-j', str(jobs), *(n + '.o' for n in selected)], cwd=BUILD, check=True)
+    update(output / 'build.ninja', '\n'.join(lines) + '\n')
+    subprocess.run(['ninja', '-k', '0', '-j', str(jobs), *(n + '.o' for n in selected)], cwd=output, check=True)
     return units
 
 

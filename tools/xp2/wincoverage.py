@@ -8,6 +8,7 @@ import sys
 
 import cmp
 import track
+import ports
 import winbindings
 import winevidence
 import winimports
@@ -219,7 +220,7 @@ def measure(focus=None):
                                          names, known, guards, check_body)
     print('Local static and cleanup bindings verified together',len(locals_))
     known.update(locals_)
-    pools = winbindings.notification_pools(image, tls, mapping, paths, names, known)
+    pools = winbindings.notification_pools(image, tls, mapping, paths, names, known, literals, check_body)
     known.update(winbindings.folded_stubs(image,mapping,funcs,names,known,layout))
     getters = {a for a,(_,_,_,size) in mapping.items() if size in (4,7)
                and any(known.get(n)==a and n not in layout and (image[a:a+size],()) in funcs.get(n,{})
@@ -233,6 +234,15 @@ def measure(focus=None):
     known.update(interfaces)
     winbindings.compiled_slots(image, base, sections, mapping, tables, names, known, layout)
     winbindings.folded_destructors(image, tls, mapping, funcs, literals, names, known, layout, check_body)
+    # Include the actual COFF definitions of weak aliases when following
+    # calls from virtual methods, just as in the final comparison below.
+    for candidates in names.values():
+        candidates.update({aliases[n] for n in candidates if n in aliases})
+    # Newly identified tables and globals can disambiguate callees that
+    # were indistinguishable before the table pass.
+    winbindings.shared_references(image, tls, mapping, funcs, literals, names, known)
+    winbindings.body_addresses(image, tls, mapping, funcs, literals, names, known, layout)
+    known.update(winbindings.control_blocks(image, base, tls, rdata, mapping, funcs, tables, aliases, known))
     initializers = winbindings.scoped_initializers(image, tls, mapping, funcs, literals, names, known)
     cleanups = winbindings.cleanup_registrations(image,tls,mapping,funcs,literals,names,known,check_body)
     print('Additional verified cleanup registrations',len(cleanups.keys()-initializers.keys()))
@@ -312,11 +322,13 @@ def main():
           f'and {imports:,} linker-generated jumps')
     print(dict(Counter(row[1] for row in rows)))
     snapshot = dict(dll=digest, scope=[r[0] for r in rows], matches=sorted(hits))
+    ports.record_windows(snapshot, rows, {})
     if args.baseline:
         before = track.read(args.baseline)
         if before['dll'] != digest or before['scope'] != snapshot['scope']:
             raise ValueError('changed DLL or scope, review before comparing')
-        lost = set(before['matches']) - hits
+        _, reg_lost = ports.windows_delta(before, snapshot)
+        lost = (set(before['matches']) - hits) | reg_lost
         print(f"+{len(hits-set(before['matches']))} -{len(lost)}")
         if lost:
             raise SystemExit('Lost addresses ' + ' '.join(sorted(lost)))

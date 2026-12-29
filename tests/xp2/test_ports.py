@@ -1,0 +1,88 @@
+"""Keep source registration independent of whether a body matches."""
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+
+import compare
+import ports
+import registered
+import track
+import winfocus
+
+
+class RegistrationTests(unittest.TestCase):
+    def setUp(self):
+        self.row = dict(rva='0x10', output='src/a.cpp', evidence='native', linkage='f')
+        self.units = {'a': ['a.cpp'], 'b': ['b.cpp'], 'c': ['c.cpp']}
+
+    def test_missing_stays_registered_and_weak_copies_use_link_order(self):
+        def owner(copies):
+            return next(ports.linux_rows([self.row], self.units, {'f': copies}))
+        self.assertEqual(owner([]), self.row)
+        moved = owner([('W', 'c'), ('W', 'b')])
+        self.assertEqual(moved, dict(self.row, output='src/c.cpp', evidence='included'))
+        self.assertEqual(owner([('W', 'c'), ('W', 'a')])['output'], 'src/a.cpp')
+        self.assertEqual(owner([('W', 'a'), ('T', 'b')])['output'], 'src/b.cpp')
+        self.assertEqual(ports.extend([self.row], []), [self.row])
+        with self.assertRaises(ValueError):
+            ports.extend([self.row], [dict(self.row, linkage='g')])
+
+    def test_nested_inline_caller_and_cycle(self):
+        edges = {'a': ['b'], 'b': ['c'], 'c': ['b', 'd']}
+        self.assertEqual(ports.caller_sources({'a': 'a.cpp', 'd': 'd.cpp'}, edges),
+                         {'a': 'a.cpp', 'b': 'a.cpp', 'c': 'a.cpp', 'd': 'd.cpp'})
+
+    def test_duplicate_names_and_addresses_rejected(self):
+        for change in (dict(rva='0x20'), dict(linkage='g')):
+            rows = [self.row, dict(self.row, **change)]
+            with self.assertRaises(ValueError):
+                ports.render(rows)
+            with self.assertRaises(ValueError):
+                registered.group_rows(self.units, rows)
+        with self.assertRaises(ValueError):
+            list(track.changes('registered', {'a': ['exact', 'f']}, {'a': ['exact', 'g']}))
+
+    @patch('winsymbols.demangle', return_value={'f': 'void __cdecl A::f(int)', 'g': 'void __cdecl B::g()'})
+    def test_windows_different_code_counts_but_ambiguous_addresses_do_not(self, _):
+        rows = [['0x10', 'different code', '', '', '', 'a', 'f']]
+        defs = {'f': {'a': False}, 'g': {'b': False}}
+        def candidates(names, sources=None):
+            return list(ports.windows_rows(rows, names, {}, defs, self.units, sources or {}))
+        self.assertEqual(candidates({}), [self.row])
+        self.assertFalse(candidates({16: {'g'}}))
+        rows.append(['0x20', 'match', '', '', '', 'a', 'f'])
+        self.assertFalse(candidates({}))
+        rows.pop()
+        defs['f']['a'] = True
+        self.assertFalse(candidates({}, {'A::f(float)': ['a.cpp']}))
+        self.assertEqual(candidates({}, {'A::f(int)': ['a.cpp']})[0]['evidence'], 'inline')
+
+    def test_windows_uses_registered_symbol_and_object(self):
+        rows = [['0x10', 'match', '', '', '', 'a', 'f']]
+        def matched(hits, selected):
+            return ports.windows_results(rows, hits, [self.row], self.units, selected)['0x10'][1]
+        self.assertTrue(matched({}, []))
+        self.assertTrue(matched({(16, 'g'): {'b'}}, ['b']))
+        self.assertFalse(matched({(16, 'g'): {'a'}}, ['a']))
+        self.assertFalse(matched({(16, 'f'): {'b'}}, ['a', 'b']))
+        self.assertTrue(matched({(16, 'f'): {'a'}}, ['a']))
+
+    def test_registered_loss_detected_even_when_whole_dll_is_unchanged(self):
+        old = dict(dll='hash', scope=['0x10'], matches=['0x10'], registered={'0x10': ['f', True]})
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / 'delta.csv'
+            new = dict(old, registered={'0x10': ['f', False]})
+            self.assertTrue(compare.compare_windows(old, new, None, path))
+            self.assertIn('registered loss,0x10', path.read_text())
+            with self.assertRaises(ValueError):
+                compare.compare_windows(old, dict(old, registered={}), None, path)
+
+    def test_anonymous_namespace_requires_the_same_symbol_set(self):
+        def body(name):
+            return (name, b'x', [], '.text')
+        old, new = '?A0xaabbeeff', '?A0x11223344'
+        uses = [body('?f@' + old), body('?g@' + old)]
+        after = [body('?f@' + new), body('?g@' + new)]
+        self.assertEqual(winfocus.anonymous_ids(uses, after), {old: new})
+        self.assertFalse(winfocus.anonymous_ids(uses, after[:1]))

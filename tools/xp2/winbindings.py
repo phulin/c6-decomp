@@ -466,7 +466,7 @@ def control_blocks(image, base, tls, rdata, mapping, funcs, tables, aliases, kno
     return found
 
 
-def notification_pools(image, tls, mapping, paths, names, known):
+def notification_pools(image, tls, mapping, paths, names, known, literals, check_body):
     """Resolve file-local notification pools without merging identical COFF names.
 
     Require the factory and unregister routine in the same object to agree.
@@ -486,7 +486,7 @@ def notification_pools(image, tls, mapping, paths, names, known):
     for a, (_, _, _, length) in mapping.items():
         by_size[length].add(a)
         for n in names.get(a, ()):
-            if n.startswith(('?Create@','?Unregister@')) and '@Notification@Reporting@' in n:
+            if n.startswith(('?Create@','?Unregister@','?UnregisterDefault@')) and '@Notification@Reporting@' in n:
                 by_symbol[n].add(a)
     proposals = defaultdict(list)
     for path in paths:
@@ -507,11 +507,15 @@ def notification_pools(image, tls, mapping, paths, names, known):
                 p = winsymbols.decode(image,a,c,refs[0],tls).address
                 if p % 8 or not 0 < p < len(image):
                     continue
-                if winreplay.bind(c,rs,a,tls,{**known,pool:p}) == image[a:a+len(c)]:
+                # The default factory also references its source path.
+                # Verify it in the same object as the pool and the teardown.
+                if check_body(image, a, mapping[a][-1], bounds[a], n, c, rs,
+                              literals[path.name], {**known, pool:p}, tls)[0] == 'match':
                     sites[p].add((a,n,len(c),len(rs)))
         if len(sites) == 1 and cleanup in records and init in records:
             p, = sites
-            if {n.split('@',1)[0] for _,n,_,_ in sites[p]} == {'?Create','?Unregister'}:
+            roles = {n.split('@',1)[0] for _,n,_,_ in sites[p]}
+            if '?Create' in roles and roles & {'?Unregister','?UnregisterDefault'}:
                 proposals[p].append((path.name, sites[p], records))
     results = {}
     for p, options in proposals.items():
@@ -936,7 +940,9 @@ def callback_tables(image, base, tls, sections, mapping, funcs, tables, names, k
             else:
                 for (_,n),a in zip(rows,slots):
                     names[a].add(n)
-                for i in (0,1):
+                # A captured object may restore its table during deletion too.
+                # Keep the address local to the fully checked table methods.
+                for i in (0,1,4):
                     local_tables[slots[i],rows[i][1]] = targets.maps[0]
                 if clone:
                     names[targets[clone]].add(clone)
@@ -950,7 +956,8 @@ def callback_tables(image, base, tls, sections, mapping, funcs, tables, names, k
             # handler's own name or unique outgoing calls predict its RVA.
             # Check that prediction together with all four other methods.
             handler = None
-            if installed.get(table)==p or constructors.get(table)==p:
+            if (installed.get(table)==p or constructors.get(table)==p
+                    or traced.get(table)==p or groups.get(table)==p):
                 handler = callback_handler(*bodies[2],known,layout,handlers,sequences)
             targets = ChainMap({table:p},known)
             if handler:
