@@ -87,15 +87,15 @@
 namespace GameCore::Cache::Lua {
 
 // Linux XP2 RVA 0x277c620
-static GameCore::Player::ComponentID GetTargetID(lua_State * L) {
+static GameCore::Player::ComponentID GetComponentID(lua_State* L, int iStackPosition) {
     const int count = lua_gettop(L);
     GameCore::Player::ComponentID id;
-    if (count > 0) {
-        if (GameCore::Lua::CheckScopedInstanceType(L, 1, ICity::GetTypeName())) {
-            const auto* city = ICity::GetInstance(L, 1, true);
+    if (count >= iStackPosition) {
+        if (GameCore::Lua::CheckScopedInstanceType(L, iStackPosition, ICity::GetTypeName())) {
+            const auto* city = ICity::GetInstance(L, iStackPosition, true);
             if (city) id = city->GetComponentID();
-        } else if (GameCore::Lua::CheckScopedInstanceType(L, 1, IDistrict::GetTypeName())) {
-            const auto* district = IDistrict::GetInstance(L, 1, true);
+        } else if (GameCore::Lua::CheckScopedInstanceType(L, iStackPosition, IDistrict::GetTypeName())) {
+            const auto* district = IDistrict::GetInstance(L, iStackPosition, true);
             if (district) id = district->GetComponentID();
         }
     }
@@ -198,7 +198,7 @@ int32 ICityManager::lGetCity(lua_State * L) {
 namespace GameCore::Cache::Lua {
 
 int32 ICityManager::lCanStartCommand(lua_State* L) {
-    const auto id = GetTargetID(L);
+    const auto id = GetComponentID(L, 1);
     if (!id.IsValid()) return Action::Invalid(L);
     const auto type = Action::ReadType<GameCore::City::Commands::Types::TypeHash>(L);
     return Action::CanStart(L, 3, true, false, [&](const ::Data::TypedVariantMap& params, bool exclusion,
@@ -208,7 +208,7 @@ int32 ICityManager::lCanStartCommand(lua_State* L) {
 }
 
 int32 ICityManager::lCanStartOperation(lua_State* L) {
-    const auto id = GetTargetID(L);
+    const auto id = GetComponentID(L, 1);
     if (!id.IsValid()) return Action::Invalid(L);
     const auto type = Action::ReadType<GameCore::City::Operations::Types::TypeHash>(L);
     return Action::CanStart(L, 3, false, false, [&](const ::Data::TypedVariantMap& params, bool exclusion,
@@ -218,7 +218,7 @@ int32 ICityManager::lCanStartOperation(lua_State* L) {
 }
 
 int32 ICityManager::lGetCommandTargets(lua_State* L) {
-    const auto id = GetTargetID(L);
+    const auto id = GetComponentID(L, 1);
     if (!id.IsValid()) return 0;
     const auto type = Action::ReadType<GameCore::City::Commands::Types::TypeHash>(L);
     return Action::Targets(L, [&](const ::Data::TypedVariantMap& params, bool exclusion,
@@ -228,7 +228,7 @@ int32 ICityManager::lGetCommandTargets(lua_State* L) {
 }
 
 int32 ICityManager::lGetOperationTargets(lua_State* L) {
-    const auto id = GetTargetID(L);
+    const auto id = GetComponentID(L, 1);
     if (!id.IsValid()) return 0;
     const auto type = Action::ReadType<GameCore::City::Operations::Types::TypeHash>(L);
     return Action::Targets(L, [&](const ::Data::TypedVariantMap& params, bool exclusion,
@@ -238,7 +238,7 @@ int32 ICityManager::lGetOperationTargets(lua_State* L) {
 }
 
 int32 ICityManager::lRequestCommand(lua_State* L) {
-    const auto id = GetTargetID(L);
+    const auto id = GetComponentID(L, 1);
     if (!id.IsValid()) return 0;
     const auto type = Action::ReadType<GameCore::City::Commands::Types::TypeHash>(L);
     return Action::Request(L, [&](const ::Data::TypedVariantMap& params) {
@@ -247,7 +247,7 @@ int32 ICityManager::lRequestCommand(lua_State* L) {
 }
 
 int32 ICityManager::lRequestOperation(lua_State* L) {
-    const auto id = GetTargetID(L);
+    const auto id = GetComponentID(L, 1);
     if (!id.IsValid()) return 0;
     const auto type = Action::ReadType<GameCore::City::Operations::Types::TypeHash>(L);
     return Action::Request(L, [&](const ::Data::TypedVariantMap& params) {

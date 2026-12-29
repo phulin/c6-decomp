@@ -18,11 +18,15 @@
 namespace GameCore::Cache::Lua {
 
 // Linux XP2 RVA 0x27ac480
-static void GetRouteCities(lua_State * L, GameCore::Player::ComponentID & origin, GameCore::Player::ComponentID & destination) {
-    const auto originPlayer = static_cast<GameCore::PlayerTypes>(lua_tointeger(L, 2));
-    origin.Set(originPlayer, lua_tointeger(L, 3));
-    const auto destinationPlayer = static_cast<GameCore::PlayerTypes>(lua_tointeger(L, 4));
-    destination.Set(destinationPlayer, lua_tointeger(L, 5));
+static void GetOriginAndDestination(lua_State* L, int iFromIndex,
+                                    GameCore::Player::CityID& kOrigin,
+                                    GameCore::Player::CityID& kDestination) {
+    const auto eOriginPlayer = static_cast<GameCore::PlayerTypes>(lua_tointeger(L, iFromIndex));
+    const int iOriginCityID = lua_tointeger(L, iFromIndex + 1);
+    kOrigin.ComponentID::Set(eOriginPlayer, iOriginCityID);
+    const auto eDestinationPlayer = static_cast<GameCore::PlayerTypes>(lua_tointeger(L, iFromIndex + 2));
+    const int iDestinationCityID = lua_tointeger(L, iFromIndex + 3);
+    kDestination.ComponentID::Set(eDestinationPlayer, iDestinationCityID);
 }
 
 // Linux XP2 RVA 0x27ab340
@@ -176,7 +180,7 @@ namespace {
 template<class Calculate>
 int32 PushRouteYields(lua_State* L, Calculate calculate) {
     GameCore::Player::CityID origin, destination;
-    GetRouteCities(L, origin, destination);
+    GetOriginAndDestination(L, 2, origin, destination);
     const uint count = Definitions::GetYieldDefinitions().GetCount();
     auto* storage = static_cast<FixedPoint*>(__builtin_alloca(sizeof(FixedPoint) * count));
     FixedPointBufferVector yields(storage, count);
