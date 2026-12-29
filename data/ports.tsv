@@ -32382,7 +32382,7 @@ rva	output	evidence	linkage
 0x2b52ff0	src/Civ6/Src/GameCore/XP2/Common/Player_Manager.cpp	native	_ZN8GameCore6Player7Manager17RegisterComponentEPKcNSt3__18functionIFPNS0_9Component9IInstanceEvEEE
 0x2b53120	src/Civ6/Src/GameCore/XP2/Common/Player_Manager.cpp	native	_ZN8GameCore6Player7Manager19RegisterAIComponentEPKcNSt3__18functionIFPNS_2AI15PlayerComponentEvEEE
 0x2b53250	src/Civ6/Src/GameCore/XP2/Common/Player_Manager.cpp	native	_ZN8GameCore6Player7Manager16CreateComponentsEv
-0x2b53260	src/Civ6/Src/GameCore/XP2/Common/AI/AIGlobals.cpp	included	_ZN8GameCore6Player7Manager11GetInstanceEv
+0x2b53260	src/Civ6/Src/GameCore/XP2/Common/Player_Manager.cpp	native	_ZN8GameCore6Player7Manager11GetInstanceEv
 0x2b53270	src/Civ6/Src/GameCore/XP2/Common/Player_Manager.cpp	native	_ZN8GameCore6Player7Manager3GetEv
 0x2b53280	src/Civ6/Src/GameCore/XP2/Common/Player_Manager.cpp	native	_ZN8GameCore6Player7Manager12EditInstanceEv
 0x2b53290	src/Civ6/Src/GameCore/XP2/Common/Player_Manager.cpp	native	_ZN8GameCore6Player7Manager4EditEv

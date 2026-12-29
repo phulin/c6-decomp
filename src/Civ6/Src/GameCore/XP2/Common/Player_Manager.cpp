@@ -185,20 +185,20 @@ Manager::Manager() : m_Initialized(false), m_uiPlayerCount(0) { ClearLists(); }
 
 // Linux XP2 RVA 0x2b51570
 void Manager::ClearLists() {
-    m_aAlivePlayers.Clear();
+    m_aAlivePlayers.clear();
     m_aAlivePlayerIDs.clear();
-    m_aWasEverAlivePlayers.Clear();
+    m_aWasEverAlivePlayers.clear();
     m_aWasEverAlivePlayerIDs.clear();
-    m_aAliveMajorCivs.Clear();
+    m_aAliveMajorCivs.clear();
     m_aAliveMajorCivIDs.clear();
-    m_aWasEverAliveMajorCivs.Clear();
+    m_aWasEverAliveMajorCivs.clear();
     m_aWasEverAliveMajorCivIDs.clear();
-    m_aAliveMinorCivs.Clear();
+    m_aAliveMinorCivs.clear();
     m_aAliveMinorCivIDs.clear();
-    m_aWasEverAliveMinorCivs.Clear();
-    m_aAliveFreeCityCivs.Clear();
+    m_aWasEverAliveMinorCivs.clear();
+    m_aAliveFreeCityCivs.clear();
     m_aAliveFreeCityCivIDs.clear();
-    m_aAliveBarbarianCivs.Clear();
+    m_aAliveBarbarianCivs.clear();
     m_aAliveBarbarianCivIDs.clear();
     m_aTeamPlayersMap.clear();
 }
@@ -302,36 +302,35 @@ void Manager::InitializeLists() {
         Instance* player = m_aIndexToPlayer[index];
         if (!player) continue;
         if (player->IsAlive()) {
-            m_aAlivePlayers.Add(player);
-            static_cast<GameCore::Player::IDList::base_type&>(m_aAlivePlayerIDs).push_back(player->GetID());
+            m_aAlivePlayers.push_back(player);
+            m_aAlivePlayerIDs.push_back(player->GetID());
             if (player->IsMajor()) {
-                m_aAliveMajorCivs.Add(player);
-                static_cast<GameCore::Player::IDList::base_type&>(m_aAliveMajorCivIDs).push_back(player->GetID());
+                m_aAliveMajorCivs.push_back(player);
+                m_aAliveMajorCivIDs.push_back(player->GetID());
             } else if (player->IsBarbarian()) {
-                m_aAliveBarbarianCivs.Add(player);
-                static_cast<GameCore::Player::IDList::base_type&>(m_aAliveBarbarianCivIDs).push_back(player->GetID());
+                m_aAliveBarbarianCivs.push_back(player);
+                m_aAliveBarbarianCivIDs.push_back(player->GetID());
             } else if (player->IsFreeCities()) {
-                m_aAliveFreeCityCivs.Add(player);
-                static_cast<GameCore::Player::IDList::base_type&>(m_aAliveFreeCityCivIDs).push_back(player->GetID());
+                m_aAliveFreeCityCivs.push_back(player);
+                m_aAliveFreeCityCivIDs.push_back(player->GetID());
             } else {
-                m_aAliveMinorCivs.Add(player);
-                static_cast<GameCore::Player::IDList::base_type&>(m_aAliveMinorCivIDs).push_back(player->GetID());
+                m_aAliveMinorCivs.push_back(player);
+                m_aAliveMinorCivIDs.push_back(player->GetID());
             }
         }
         if (player->WasEverAlive()) {
-            m_aWasEverAlivePlayers.Add(player);
-            static_cast<GameCore::Player::IDList::base_type&>(m_aWasEverAlivePlayerIDs).push_back(player->GetID());
+            m_aWasEverAlivePlayers.push_back(player);
+            m_aWasEverAlivePlayerIDs.push_back(player->GetID());
             if (player->IsMajor()) {
-                m_aWasEverAliveMajorCivs.Add(player);
-                static_cast<GameCore::Player::IDList::base_type&>(m_aWasEverAliveMajorCivIDs).push_back(player->GetID());
-                TeamTypes team = player->GetTeam();
+                m_aWasEverAliveMajorCivs.push_back(player);
+                m_aWasEverAliveMajorCivIDs.push_back(player->GetID());
+                const TeamTypes team = player->GetTeam();
                 if (team != TeamTypes::NO_TEAM) {
-                    GameCore::Player::List::base_type & teamMembers = EditTeamPlayers(team);
-                    teamMembers.push_back(player);
+                    EditTeamPlayers(team).push_back(player);
                 }
-            } else if (player->IsBarbarian() || player->IsFreeCities()) continue;
-            m_aWasEverAliveMinorCivs.Add(player);
-
+            } else if (!player->IsBarbarian() && !player->IsFreeCities()) {
+                m_aWasEverAliveMinorCivs.push_back(player);
+            }
         }
     }
 }
@@ -655,7 +654,7 @@ uint Manager::RegisterAIComponent(const char* pszComponentName, CreateAIComponen
     return static_cast<uint>(-1);
 }
 
-Manager* Manager::ms_pkInstance;
+static Manager* ms_pkInstance;
 
 // Linux XP2 RVA 0x2b51640
 Manager::~Manager() {
@@ -697,6 +696,11 @@ PlayerTypes Manager::GetFirstTurnActiveHuman() const {
 // Linux XP2 RVA 0x2b52fe0
 Manager::PropertyMap & Manager::EditDefaultProperties() {
     return m_kDefaultProperties;
+}
+
+// Linux XP2 RVA 0x2b53260
+Manager & Manager::GetInstance() {
+    return *ms_pkInstance;
 }
 
 // Linux XP2 RVA 0x2b53270
@@ -826,8 +830,6 @@ const char* Manager::GetCivilizationName(PlayerTypes ePlayer) const {
 void GameCore::Player::Manager::CreateComponents() {}
 
 namespace GameCore::Player {
-
-GameCore::Player::Manager & Manager::GetInstance() { return Edit(); }
 
 void Manager::ReleaseScratchPlayer() {
     if (m_aIDToPlayer[static_cast<int>(PlayerTypes::SCRATCH_PLAYER)])

@@ -74,26 +74,26 @@ protected:
     GameCore::Player::Manager::PlayerReferenceVector m_aIndexToPlayer;
     GameCore::Player::Manager::PlayerReferenceVector m_aIDToPlayer;
     GameCore::Player::Manager::PlayerInstanceVector m_aAllocatedPlayers;
-    // The 2024 game keeps a second list for the Edit accessors.
-    // In the Linux release both access paths use the same list.
-    struct PlayerList {
-        List players;
 #ifdef _MSC_VER
+    // The 2024 game keeps a second list for the Edit accessors.
+    struct PlayerList : List {
         List editable;
-        const List& Edit() const { return editable; }
-        void Clear() { players.clear(); editable.clear(); }
-        void Add(Instance* player) {
-            static_cast<List::base_type&>(players).push_back(player);
-            static_cast<List::base_type&>(editable).push_back(player);
+
+        void clear() {
+            List::clear();
+            editable.clear();
         }
-#else
-        const List& Edit() const { return players; }
-        void Clear() { players.clear(); }
-        void Add(Instance* player) {
-            static_cast<List::base_type&>(players).push_back(player);
+        void push_back(Instance* player) {
+            List::push_back(player);
+            editable.push_back(player);
         }
-#endif
     };
+    static const List& Editable(const PlayerList& list) { return list.editable; }
+#else
+    using PlayerList = List;
+    static const List& Editable(const List& list) { return list; }
+#endif
+
     PlayerList m_aAlivePlayers;
     GameCore::Player::IDList m_aAlivePlayerIDs;
     PlayerList m_aWasEverAlivePlayers;
@@ -166,40 +166,40 @@ public:
     GameCore::Player::Instance * EditValidPlayer(GameCore::PlayerTypes ePlayer);
     // XP2 declaration 0x206d900
     const GameCore::Player::List & GetAlive() const;
-    const GameCore::Player::List & EditAlive() const { return m_aAlivePlayers.Edit(); }
+    const GameCore::Player::List & EditAlive() const { return Editable(m_aAlivePlayers); }
     // XP2 declaration 0x1fe5640
     const GameCore::Player::IDList & GetAliveIDs() const;
     // XP2 declaration 0x24273f0
     const GameCore::Player::List & GetWasEverAlive() const;
-    const GameCore::Player::List & EditWasEverAlive() const { return m_aWasEverAlivePlayers.Edit(); }
+    const GameCore::Player::List & EditWasEverAlive() const { return Editable(m_aWasEverAlivePlayers); }
     // XP2 declaration 0x26a8ed0
     const GameCore::Player::IDList & GetWasEverAliveIDs() const;
     // XP2 declaration 0x206deb0
     const GameCore::Player::List & GetAliveMajors() const;
-    const GameCore::Player::List & EditAliveMajors() const { return m_aAliveMajorCivs.Edit(); }
+    const GameCore::Player::List & EditAliveMajors() const { return Editable(m_aAliveMajorCivs); }
     // XP2 declaration 0x2004210
     const GameCore::Player::IDList & GetAliveMajorIDs() const;
     // XP2 declaration 0x263d5d0
     const GameCore::Player::List & GetWasEverAliveMajors() const;
-    const GameCore::Player::List & EditWasEverAliveMajors() const { return m_aWasEverAliveMajorCivs.Edit(); }
+    const GameCore::Player::List & EditWasEverAliveMajors() const { return Editable(m_aWasEverAliveMajorCivs); }
     // XP2 declaration 0x2423740
     const GameCore::Player::IDList & GetWasEverAliveMajorIDs() const;
     // XP2 declaration 0x20a0d40
     const GameCore::Player::List & GetAliveMinors() const;
-    const GameCore::Player::List & EditAliveMinors() const { return m_aAliveMinorCivs.Edit(); }
+    const GameCore::Player::List & EditAliveMinors() const { return Editable(m_aAliveMinorCivs); }
     // XP2 declaration 0x208ea10
     const GameCore::Player::IDList & GetAliveMinorIDs() const;
     // XP2 declaration 0x242d200
     const GameCore::Player::List & GetWasEverAliveMinors() const;
-    const GameCore::Player::List & EditWasEverAliveMinors() const { return m_aWasEverAliveMinorCivs.Edit(); }
+    const GameCore::Player::List & EditWasEverAliveMinors() const { return Editable(m_aWasEverAliveMinorCivs); }
     // XP2 declaration 0x20b9e20
     const GameCore::Player::List & GetAliveFreeCities() const;
-    const GameCore::Player::List & EditAliveFreeCities() const { return m_aAliveFreeCityCivs.Edit(); }
+    const GameCore::Player::List & EditAliveFreeCities() const { return Editable(m_aAliveFreeCityCivs); }
     // XP2 declaration 0x28205f0
     const GameCore::Player::IDList & GetAliveFreeCityIDs() const;
     // XP2 declaration 0x20b9e30
     const GameCore::Player::List & GetAliveBarbarians() const;
-    const GameCore::Player::List & EditAliveBarbarians() const { return m_aAliveBarbarianCivs.Edit(); }
+    const GameCore::Player::List & EditAliveBarbarians() const { return Editable(m_aAliveBarbarianCivs); }
     // XP2 declaration 0x20dfd50
     const GameCore::Player::IDList & GetAliveBarbarianIDs() const;
     // XP2 declaration 0x2b52940
@@ -285,7 +285,6 @@ public:
     // XP2 declaration 0x2b52fe0
     GameCore::Player::Manager::PropertyMap & EditDefaultProperties();
     // XP2 declaration 0x2b53260
-    static GameCore::Player::Manager * ms_pkInstance;
     static GameCore::Player::Manager & GetInstance();
     // XP2 declaration 0x2b53270
     static const GameCore::Player::Manager & Get();
@@ -309,7 +308,7 @@ protected:
 };
 
 // Linux XP2 RVA 0x263d5d0
-inline const GameCore::Player::List & Manager::GetWasEverAliveMajors() const { return m_aWasEverAliveMajorCivs.players; }
+inline const GameCore::Player::List & Manager::GetWasEverAliveMajors() const { return m_aWasEverAliveMajorCivs; }
 
 // Linux XP2 RVA 0x2004210
 inline const GameCore::Player::IDList & Manager::GetAliveMajorIDs() const { return m_aAliveMajorCivIDs; }
@@ -320,18 +319,18 @@ inline bool Manager::IsValidRange(PlayerTypes ePlayer) const {
 }
 
 // Linux XP2 RVA 0x206d900
-inline const GameCore::Player::List & Manager::GetAlive() const { return m_aAlivePlayers.players; }
+inline const GameCore::Player::List & Manager::GetAlive() const { return m_aAlivePlayers; }
 
 // Linux XP2 RVA 0x206deb0
 inline const GameCore::Player::List & Manager::GetAliveMajors() const {
-    return m_aAliveMajorCivs.players;
+    return m_aAliveMajorCivs;
 }
 
 // Linux XP2 RVA 0x24273f0
-inline const GameCore::Player::List & Manager::GetWasEverAlive() const { return m_aWasEverAlivePlayers.players; }
+inline const GameCore::Player::List & Manager::GetWasEverAlive() const { return m_aWasEverAlivePlayers; }
 
 // Linux XP2 RVA 0x20a0d40
-inline const GameCore::Player::List & Manager::GetAliveMinors() const { return m_aAliveMinorCivs.players; }
+inline const GameCore::Player::List & Manager::GetAliveMinors() const { return m_aAliveMinorCivs; }
 
 // Linux XP2 RVA 0x28205f0
 inline const GameCore::Player::IDList & Manager::GetAliveFreeCityIDs() const { return m_aAliveFreeCityCivIDs; }
@@ -364,9 +363,9 @@ inline GameCore::PlayerTypes Manager::GetLocalObserver() const {
 }
 inline const GameCore::Player::IDList & GameCore::Player::Manager::GetWasEverAliveIDs() const { return m_aWasEverAlivePlayerIDs; }
 inline const GameCore::Player::IDList & GameCore::Player::Manager::GetWasEverAliveMajorIDs() const { return m_aWasEverAliveMajorCivIDs; }
-inline const GameCore::Player::List & GameCore::Player::Manager::GetWasEverAliveMinors() const { return m_aWasEverAliveMinorCivs.players; }
-inline const GameCore::Player::List & GameCore::Player::Manager::GetAliveFreeCities() const { return m_aAliveFreeCityCivs.players; }
-inline const GameCore::Player::List & GameCore::Player::Manager::GetAliveBarbarians() const { return m_aAliveBarbarianCivs.players; }
+inline const GameCore::Player::List & GameCore::Player::Manager::GetWasEverAliveMinors() const { return m_aWasEverAliveMinorCivs; }
+inline const GameCore::Player::List & GameCore::Player::Manager::GetAliveFreeCities() const { return m_aAliveFreeCityCivs; }
+inline const GameCore::Player::List & GameCore::Player::Manager::GetAliveBarbarians() const { return m_aAliveBarbarianCivs; }
 
 namespace GameCore::Player {
 inline const Instance * Manager::GetValidPlayer(PlayerTypes ePlayer) const {
@@ -396,7 +395,7 @@ inline bool Manager::IsValid(PlayerTypes ePlayer) const {
 
 namespace GameCore::Player {
 inline int Manager::GetAliveMajorsCount() const {
-    return static_cast<int>(m_aAliveMajorCivs.players.size());
+    return static_cast<int>(m_aAliveMajorCivs.size());
 }
 }
 namespace GameCore::Player {
@@ -406,22 +405,22 @@ inline int Manager::GetWasEverAliveCount() const {
 }
 namespace GameCore::Player {
 inline int Manager::GetAliveMinorsCount() const {
-    return static_cast<int>(m_aAliveMinorCivs.players.size());
+    return static_cast<int>(m_aAliveMinorCivs.size());
 }
 }
 namespace GameCore::Player {
 inline int Manager::GetWasEverAliveMajorsCount() const {
-    return static_cast<int>(m_aWasEverAliveMajorCivs.players.size());
+    return static_cast<int>(m_aWasEverAliveMajorCivs.size());
 }
 }
 namespace GameCore::Player {
 inline int Manager::GetWasEverAliveMinorsCount() const {
-    return static_cast<int>(m_aWasEverAliveMinorCivs.players.size());
+    return static_cast<int>(m_aWasEverAliveMinorCivs.size());
 }
 }
 namespace GameCore::Player {
 inline int Manager::GetAliveBarbariansCount() const {
-    return static_cast<int>(m_aAliveBarbarianCivs.players.size());
+    return static_cast<int>(m_aAliveBarbarianCivs.size());
 }
 }
 
