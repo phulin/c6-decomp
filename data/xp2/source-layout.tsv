@@ -2064,6 +2064,7 @@ auto/GameCore/Map/FeatureLayout.inl	src/Civ6/Src/GameCore/Core/Common/Map_Featur
 auto/GameCore/Map/FeaturePlots.inl	src/Civ6/Src/GameCore/Core/Common/Map_FeaturePlots.h	Civ6/Src/GameCore/Core/Common/Map_FeaturePlots.h	0	owner
 auto/GameCore/Map/Functions.inl	src/Reconstruction/auto/GameCore/Map/Functions.inl		0	unknown
 auto/GameCore/Map/Hexspace/Direction.inl	src/Civ6/Src/GameCore/Core/Common/Map_Utility.parts/Direction.auto.inl	Civ6/Src/GameCore/Core/Common/Map_Utility.h	155	owner
+auto/GameCore/Map/IInstance.inl	src/Civ6/Src/GameCore/Core/Common/Map_IInstance.inl	Civ6/Src/GameCore/Core/Common/Map_IInstance.inl	69	definition
 auto/GameCore/Map/IInstance.inl	src/Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.auto.inl	Civ6/Src/GameCore/Core/Common/Map_IInstance.h	112	owner
 auto/GameCore/Map/Improvement/Builder.inl	src/Civ6/Src/GameCore/XP2/Common/Improvement_Builder.inl	Civ6/Src/GameCore/XP2/Common/Improvement_Builder.h	31	owner
 auto/GameCore/Map/Improvement/Instance.inl	src/Civ6/Src/GameCore/Core/Common/Improvement_Instance.parts/Instance.auto.inl	Civ6/Src/GameCore/Core/Common/Improvement_Instance.h	31	owner
@@ -9291,7 +9292,10 @@ inc/Lua/Details/Functions.hpp	src/Reconstruction/inc/Lua/Details/Functions.hpp		
 inc/Lua/Details/LuaAnalog.hpp	src/CivTech/Libs/Lua/Lua_Common.h	CivTech/Libs/Lua/Lua_Common.h	232	type
 inc/Lua/Details/PushAnalog.hpp	src/CivTech/Libs/Lua/Lua_Common.h	CivTech/Libs/Lua/Lua_Common.h	1028	type
 inc/Lua/Details/ToLuaAnalog.hpp	src/CivTech/Libs/Lua/Lua_Common.h	CivTech/Libs/Lua/Lua_Common.h	554	type
-inc/Lua/HavokInline.hpp	src/Reconstruction/inc/Lua/HavokInline.hpp		0	unknown
+inc/Lua/HavokInline.hpp	src/CivTech/SDKSources/HavokScript/source/Platform/String/hksString.h	CivTech/SDKSources/HavokScript/source/Platform/String/hksString.h	56	definition
+inc/Lua/HavokInline.hpp	src/CivTech/SDKSources/HavokScript/source/virtualMachine/UserData.h	CivTech/SDKSources/HavokScript/source/virtualMachine/UserData.h	38	definition
+inc/Lua/HavokInline.hpp	src/CivTech/SDKSources/HavokScript/source/virtualMachine/hksObject.inl	CivTech/SDKSources/HavokScript/source/virtualMachine/hksObject.inl	21	definition
+inc/Lua/HavokInline.hpp	src/CivTech/SDKSources/HavokScript/source/virtualMachine/lua_impl.inl	CivTech/SDKSources/HavokScript/source/virtualMachine/lua_impl.inl	142	definition
 inc/Lua/StackValue.hpp	src/CivTech/Libs/Lua/Lua_Common.h	CivTech/Libs/Lua/Lua_Common.h	938	type
 inc/Lua/String.hpp	src/CivTech/Libs/Lua/Lua_Types.h	CivTech/Libs/Lua/Lua_Types.h	165	type
 inc/Lua/Table.hpp	src/CivTech/Libs/Lua/Lua_Types.h	CivTech/Libs/Lua/Lua_Types.h	218	type
@@ -9526,8 +9530,8 @@ src/AutoVariable/Functions.cpp	src/Civ6/Src/GameCore/Core/Common/AutoVariable_Sy
 src/AutoVariable/ToString.inl	src/Reconstruction/src/AutoVariable/ToString.inl		0	multiple
 src/AutoVariableString.cpp	src/Civ6/Src/GameCore/Interfaces/GameCore_FixedPoint.cpp	Civ6/Src/GameCore/Interfaces/GameCore_FixedPoint.cpp	12	definition
 src/AutoVariableString.cpp	src/Civ6/Src/GameCore/Shared/GameCore_InternalTypes.cpp	Civ6/Src/GameCore/Shared/GameCore_InternalTypes.cpp	11	definition
-src/AutoVariableString.cpp	src/Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.cpp	Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.cpp	7168	definition
 src/AutoVariableString.cpp	src/Civ6/Src/GameCore/Shared/ToString_Helpers.cpp	Civ6/Src/GameCore/Shared/ToString_Helpers.cpp	10	mixed
+src/AutoVariableString.cpp	src/Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.cpp	Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.cpp	7168	definition
 src/Collection/UnsortedUnique.inl	src/Civ6/Src/GameCore/XP2/Common/Game_NameManager.parts/UnsortedUnique.inl	Civ6/Src/GameCore/XP2/Common/Game_NameManager.cpp	32	definition
 src/CoreComponent.inl	src/Civ6/Src/GameCore/Core/Common/Core_Component.inl	Civ6/Src/GameCore/Core/Common/Core_Component.h	7	definition
 src/CoreComponentContainer.inl	src/Civ6/Src/GameCore/Core/Common/Core_Component_Container.parts/CoreComponentContainer.inl	Civ6/Src/GameCore/Core/Common/Core_Component_Container.h	33	definition
@@ -9576,8 +9580,8 @@ src/FAutoVariableText.inl	src/CivTech/Libs/AutoVariable/FAutoVariable.parts/FAut
 src/FixedPointT.cpp	src/Reconstruction/src/FixedPointT.cpp		0	unknown
 src/FixedPointT.inl	src/CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl	CivTech/Libs/Math/Common/Math_FixedPointT.h	36	definition
 src/FixedPointTCopy.inl	src/Reconstruction/src/FixedPointTCopy.inl		0	unknown
-src/Functions.cpp	src/Civ6/Src/GameCore/XP2/Common/Game_GossipManager.cpp	Civ6/Src/GameCore/XP2/Common/Game_GossipManager.cpp	610	definition
 src/Functions.cpp	src/Civ6/Src/GameCore/XP2/Common/Configuration_Player.cpp	Civ6/Src/GameCore/XP2/Common/Configuration_Player.cpp	20	definition
+src/Functions.cpp	src/Civ6/Src/GameCore/XP2/Common/Game_GossipManager.cpp	Civ6/Src/GameCore/XP2/Common/Game_GossipManager.cpp	610	definition
 src/GameAttribute.cpp	src/Civ6/Src/GameCore/Shared/GameAttribute.parts/GameAttributeModifier.inl		0	includes
 src/GameAttribute.inl	src/Civ6/Src/GameCore/Shared/GameAttribute.parts/GameAttribute.inl	Civ6/Src/GameCore/Shared/GameAttribute.h	474	definition
 src/GameAttributeModifier.inl	src/Civ6/Src/GameCore/Shared/GameAttribute.parts/GameAttributeModifier.inl	Civ6/Src/GameCore/Shared/GameAttribute.h	477	definition
@@ -9848,6 +9852,7 @@ src/GameCore/AI/BehaviorTree/NodeLogs.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/Be
 src/GameCore/AI/BehaviorTree/NodeLogs.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BtAddGoalTech.cpp	Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BtAddGoalTech.cpp	384	definition
 src/GameCore/AI/BehaviorTree/NodeLogs.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BtBuildImprovement.cpp	Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BtBuildImprovement.cpp	152	definition
 src/GameCore/AI/BehaviorTree/NodeLogs.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BtChooseCityForBuilding.cpp	Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BtChooseCityForBuilding.cpp	162	definition
+src/GameCore/AI/BehaviorTree/NodeLogs.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BtFindAvailableUnit.cpp	Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BtFindAvailableUnit.cpp	261	definition
 src/GameCore/AI/BehaviorTree/NodeLogs.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BtMoveUnit.cpp	Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BtMoveUnit.cpp	201	definition
 src/GameCore/AI/BehaviorTree/NodeLogs.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BtNotDecorator.cpp	Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BtNotDecorator.cpp	124	definition
 src/GameCore/AI/BehaviorTree/NodeLogs.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BtRunBehaviorTree.cpp	Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BtRunBehaviorTree.cpp	80	definition
@@ -9863,7 +9868,6 @@ src/GameCore/AI/BehaviorTree/NodeLogs.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/Be
 src/GameCore/AI/BehaviorTree/NodeLogs.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/OperationCityAttack.cpp	Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/OperationCityAttack.cpp	87	definition
 src/GameCore/AI/BehaviorTree/NodeLogs.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/OperationSupport.cpp	Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/OperationSupport.cpp	184	definition
 src/GameCore/AI/BehaviorTree/NodeLogs.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/SpyNodes.cpp	Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/SpyNodes.cpp	150	definition
-src/GameCore/AI/BehaviorTree/NodeLogs.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BtFindAvailableUnit.cpp	Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BtFindAvailableUnit.cpp	261	definition
 src/GameCore/AI/BehaviorTree/NodeTypes.hpp	src/Reconstruction/src/GameCore/AI/BehaviorTree/NodeTypes.hpp		0	unknown
 src/GameCore/AI/BehaviorTree/NotNode.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BtNotDecorator.cpp	Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BtNotDecorator.cpp	25	definition
 src/GameCore/AI/BehaviorTree/NotifyOwnerNode.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BarbarianManagement.cpp	Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BarbarianManagement.cpp	46	definition
@@ -9926,8 +9930,8 @@ src/GameCore/AI/CityKnowledge.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/CivKnowled
 src/GameCore/AI/CityKnowledge.inl	src/Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.parts/CityKnowledge.inl	Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.h	97	definition
 src/GameCore/AI/CityKnowledgeOwner.inl	src/Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.parts/CityKnowledgeOwner.inl	Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.h	91	definition
 src/GameCore/AI/CityKnowledgeText.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.cpp	Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.cpp	298	definition
-src/GameCore/AI/CityManager.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/CityBuild.cpp	Civ6/Src/GameCore/XP2/Common/AI/CityBuild.cpp	1906	definition
 src/GameCore/AI/CityManager.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/CityAIManager.cpp	Civ6/Src/GameCore/XP2/Common/AI/CityAIManager.cpp	38	definition
+src/GameCore/AI/CityManager.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/CityBuild.cpp	Civ6/Src/GameCore/XP2/Common/AI/CityBuild.cpp	1906	definition
 src/GameCore/AI/CityPlanner.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/GrandStrategic.cpp	Civ6/Src/GameCore/XP2/Common/AI/GrandStrategic.cpp	203	definition
 src/GameCore/AI/CityPlotEvaluation.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/CityBuild.cpp	Civ6/Src/GameCore/XP2/Common/AI/CityBuild.cpp	221	definition
 src/GameCore/AI/CityPlotEvaluation.inl	src/Civ6/Src/GameCore/XP2/Common/AI/CityBuild.parts/CityPlotEvaluation.inl	Civ6/Src/GameCore/XP2/Common/AI/CityBuild.h	88	definition
@@ -9957,8 +9961,8 @@ src/GameCore/AI/Control/CivicResearchContract.cpp	src/Civ6/Src/GameCore/XP2/Comm
 src/GameCore/AI/Control/Contract.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/Control_Contract.cpp	Civ6/Src/GameCore/XP2/Common/AI/Control_Contract.cpp	19	mixed
 src/GameCore/AI/Control/Contract.inl	src/Civ6/Src/GameCore/XP2/Common/AI/Control_Contract.parts/Contract.inl	Civ6/Src/GameCore/XP2/Common/AI/Control_Contract.h	108	definition
 src/GameCore/AI/Control/ContractText.cpp	src/Civ6/Src/GameCore/Shared/ToString_Helpers.cpp	Civ6/Src/GameCore/Shared/ToString_Helpers.cpp	56	definition
-src/GameCore/AI/Control/ContractText.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/Control_Manager.cpp	Civ6/Src/GameCore/XP2/Common/AI/Control_Manager.cpp	60	definition
 src/GameCore/AI/Control/ContractText.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/Control_Contract.cpp	Civ6/Src/GameCore/XP2/Common/AI/Control_Contract.cpp	207	definition
+src/GameCore/AI/Control/ContractText.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/Control_Manager.cpp	Civ6/Src/GameCore/XP2/Common/AI/Control_Manager.cpp	60	definition
 src/GameCore/AI/Control/DiplomaticActionContract.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/Contracts.cpp	Civ6/Src/GameCore/XP2/Common/AI/Contracts.cpp	950	definition
 src/GameCore/AI/Control/Factory.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/Control_Factory.cpp	Civ6/Src/GameCore/XP2/Common/AI/Control_Factory.cpp	43	definition
 src/GameCore/AI/Control/Functions.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/AIGlobals.cpp	Civ6/Src/GameCore/XP2/Common/AI/AIGlobals.cpp	203	definition
@@ -9984,8 +9988,8 @@ src/GameCore/AI/DiplomaticActionHandler.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/
 src/GameCore/AI/DiplomaticActionHandler.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/DiplomaticActions.cpp	Civ6/Src/GameCore/XP2/Common/AI/DiplomaticActions.cpp	837	definition
 src/GameCore/AI/DiplomaticActionHandler.inl	src/Civ6/Src/GameCore/XP2/Common/AI/DiplomaticActions.parts/DiplomaticActionHandler.inl	Civ6/Src/GameCore/XP2/Common/AI/DiplomaticActions.h	192	definition
 src/GameCore/AI/DiplomaticActionHandlerText.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/DiplomaticActions.cpp	Civ6/Src/GameCore/XP2/Common/AI/DiplomaticActions.cpp	164	definition
-src/GameCore/AI/DiplomaticActions.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/DiplomaticState.cpp	Civ6/Src/GameCore/XP2/Common/AI/DiplomaticState.cpp	35	definition
 src/GameCore/AI/DiplomaticActions.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/DiplomaticActions.cpp	Civ6/Src/GameCore/XP2/Common/AI/DiplomaticActions.cpp	468	mixed
+src/GameCore/AI/DiplomaticActions.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/DiplomaticState.cpp	Civ6/Src/GameCore/XP2/Common/AI/DiplomaticState.cpp	35	definition
 src/GameCore/AI/DiplomaticEvaluators.inl	src/Civ6/Src/GameCore/XP2/Common/AI/Diplomatic.parts/DiplomaticEvaluators.inl	Civ6/Src/GameCore/XP2/Common/AI/Diplomatic.h	134	definition
 src/GameCore/AI/DiplomaticRatings.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/Diplomatic.cpp	Civ6/Src/GameCore/XP2/Common/AI/Diplomatic.cpp	1639	definition
 src/GameCore/AI/DiplomaticState.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/DiplomaticState.cpp	Civ6/Src/GameCore/XP2/Common/AI/DiplomaticState.cpp	432	definition
@@ -9995,9 +9999,9 @@ src/GameCore/AI/DiplomaticSupport.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/Diplom
 src/GameCore/AI/DiplomaticTransition.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/DiplomaticState.cpp	Civ6/Src/GameCore/XP2/Common/AI/DiplomaticState.cpp	230	definition
 src/GameCore/AI/DisableGrievanceDecayEffect.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp	Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp	5863	definition
 src/GameCore/AI/DistrictMatchesRequirement.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/GameRequirementAnalyzers.cpp	Civ6/Src/GameCore/XP2/Common/AI/GameRequirementAnalyzers.cpp	837	definition
+src/GameCore/AI/Economic.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/Economic.cpp	Civ6/Src/GameCore/XP2/Common/AI/Economic.cpp	77	definition
 src/GameCore/AI/Economic.cpp	src/Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Instance.cpp	Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Instance.cpp	1458	definition
 src/GameCore/AI/Economic.cpp	src/Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Manager.cpp	Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Manager.cpp	396	definition
-src/GameCore/AI/Economic.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/Economic.cpp	Civ6/Src/GameCore/XP2/Common/AI/Economic.cpp	77	definition
 src/GameCore/AI/EnableUnitFaithPurchaseEffect.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp	Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp	5903	definition
 src/GameCore/AI/Espionage.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/Espionage.cpp	Civ6/Src/GameCore/XP2/Common/AI/Espionage.cpp	451	definition
 src/GameCore/AI/EspionageAnalyzer.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/Espionage.cpp	Civ6/Src/GameCore/XP2/Common/AI/Espionage.cpp	183	definition
@@ -10009,8 +10013,8 @@ src/GameCore/AI/ExplorationInfo.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/Targets.
 src/GameCore/AI/ExploreMapEffect.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp	Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp	5932	definition
 src/GameCore/AI/FeatureAdjacencyEffect.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp	Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp	5952	definition
 src/GameCore/AI/FlavorManager.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/FlavorManager.cpp	Civ6/Src/GameCore/XP2/Common/AI/FlavorManager.cpp	44	definition
-src/GameCore/AI/Functions.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/DiplomaticActions.cpp	Civ6/Src/GameCore/XP2/Common/AI/DiplomaticActions.cpp	1351	definition
 src/GameCore/AI/Functions.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/AIGlobals.cpp	Civ6/Src/GameCore/XP2/Common/AI/AIGlobals.cpp	20	definition
+src/GameCore/AI/Functions.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/DiplomaticActions.cpp	Civ6/Src/GameCore/XP2/Common/AI/DiplomaticActions.cpp	1351	definition
 src/GameCore/AI/GameEffectAnalysis.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp	Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp	0	unit
 src/GameCore/AI/GameEffectAnalysis.inl	src/Civ6/Src/GameCore/XP2/Common/AI/GameEffects.parts/GameEffectAnalysis.inl	Civ6/Src/GameCore/XP2/Common/AI/GameEffects.h	110	definition
 src/GameCore/AI/GameEffectAnalyzer.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/GameEffects.cpp	Civ6/Src/GameCore/XP2/Common/AI/GameEffects.cpp	363	definition
@@ -10069,8 +10073,8 @@ src/GameCore/AI/HomelandAiControlCallbacks.cpp	src/Civ6/Src/GameCore/XP2/Common/
 src/GameCore/AI/HomelandAiRecruiter.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/Homeland.cpp	Civ6/Src/GameCore/XP2/Common/AI/Homeland.cpp	260	definition
 src/GameCore/AI/HomelandUnit.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/Homeland.parts/HomelandUnit.inl		0	includes
 src/GameCore/AI/HomelandUnit.inl	src/Civ6/Src/GameCore/XP2/Common/AI/Homeland.parts/HomelandUnit.inl	Civ6/Src/GameCore/XP2/Common/AI/Homeland.h	50	definition
-src/GameCore/AI/InfluenceMap.cpp	src/Civ6/Src/GameCore/XP2/Common/Formation_Movement.cpp	Civ6/Src/GameCore/XP2/Common/Formation_Movement.cpp	248	definition
 src/GameCore/AI/InfluenceMap.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/InfluenceMap.cpp	Civ6/Src/GameCore/XP2/Common/AI/InfluenceMap.cpp	61	definition
+src/GameCore/AI/InfluenceMap.cpp	src/Civ6/Src/GameCore/XP2/Common/Formation_Movement.cpp	Civ6/Src/GameCore/XP2/Common/Formation_Movement.cpp	248	definition
 src/GameCore/AI/IsMetRequirement.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/GameRequirementAnalyzers.cpp	Civ6/Src/GameCore/XP2/Common/AI/GameRequirementAnalyzers.h	31	definition
 src/GameCore/AI/IsNotMetRequirement.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/GameRequirementAnalyzers.cpp	Civ6/Src/GameCore/XP2/Common/AI/GameRequirementAnalyzers.h	38	definition
 src/GameCore/AI/JointWarEvaluator.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/DiplomaticActions.cpp	Civ6/Src/GameCore/XP2/Common/AI/DiplomaticActions.cpp	286	definition
@@ -10105,8 +10109,8 @@ src/GameCore/AI/Operation/OperationEnemyPlayer.inl	src/Civ6/Src/GameCore/XP2/Com
 src/GameCore/AI/Operation/OperationEvaluator.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/OperationEvaluator.cpp	Civ6/Src/GameCore/XP2/Common/AI/OperationEvaluator.cpp	53	definition
 src/GameCore/AI/Operation/OperationTarget.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/Operation.cpp	Civ6/Src/GameCore/XP2/Common/AI/Operation.cpp	348	definition
 src/GameCore/AI/Operation/OperationTargetPoint.inl	src/Civ6/Src/GameCore/XP2/Common/AI/Operation.parts/OperationTargetPoint.inl	Civ6/Src/GameCore/XP2/Common/AI/Operation.h	288	definition
-src/GameCore/AI/Operation/OperationTeam.cpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Repository.cpp	Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Repository.cpp	1359	definition
 src/GameCore/AI/Operation/OperationTeam.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/Operation.cpp	Civ6/Src/GameCore/XP2/Common/AI/Operation.cpp	349	definition
+src/GameCore/AI/Operation/OperationTeam.cpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Repository.cpp	Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Repository.cpp	1359	definition
 src/GameCore/AI/Operation/OperationTeam.inl	src/Civ6/Src/GameCore/XP2/Common/AI/Operation.parts/OperationTeam.inl	Civ6/Src/GameCore/XP2/Common/AI/Operation.h	174	definition
 src/GameCore/AI/Operation/OperationTeamIterators.inl	src/Civ6/Src/GameCore/XP2/Common/AI/Operation.parts/OperationTeamIterators.inl	Civ6/Src/GameCore/XP2/Common/AI/Operation.h	195	definition
 src/GameCore/AI/Operation/OperationTeamMovement.inl	src/Civ6/Src/GameCore/XP2/Common/AI/Operation.parts/OperationTeamMovement.inl	Civ6/Src/GameCore/XP2/Common/AI/Operation.h	166	definition
@@ -10175,8 +10179,8 @@ src/GameCore/AI/PlotResourceTagRequirement.cpp	src/Civ6/Src/GameCore/XP2/Common/
 src/GameCore/AI/PlotResourceTypeRequirement.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/GameRequirementAnalyzers.cpp	Civ6/Src/GameCore/XP2/Common/AI/GameRequirementAnalyzers.cpp	1598	definition
 src/GameCore/AI/PlotResourceVisibleRequirement.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/GameRequirementAnalyzers.cpp	Civ6/Src/GameCore/XP2/Common/AI/GameRequirementAnalyzers.cpp	1645	definition
 src/GameCore/AI/PlotTerrainMatchRequirement.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/GameRequirementAnalyzers.cpp	Civ6/Src/GameCore/XP2/Common/AI/GameRequirementAnalyzers.cpp	1659	definition
-src/GameCore/AI/PolicyAnalysis.cpp	src/Civ6/Src/GameCore/XP2/Common/Player_Eras.cpp	Civ6/Src/GameCore/XP2/Common/Player_Eras.cpp	151	definition
 src/GameCore/AI/PolicyAnalysis.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/CultureAi.cpp	Civ6/Src/GameCore/XP2/Common/AI/CultureAi.cpp	360	definition
+src/GameCore/AI/PolicyAnalysis.cpp	src/Civ6/Src/GameCore/XP2/Common/Player_Eras.cpp	Civ6/Src/GameCore/XP2/Common/Player_Eras.cpp	151	definition
 src/GameCore/AI/PolicyAnalyzer.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/CultureAi.cpp	Civ6/Src/GameCore/XP2/Common/AI/CultureAi.cpp	779	definition
 src/GameCore/AI/ProposeAllianceEvaluator.cpp	src/Civ6/Src/GameCore/Shared/XP1/Game_SecretSocietyManager.cpp	Civ6/Src/GameCore/Shared/XP1/Game_SecretSocietyManager.cpp	97	definition
 src/GameCore/AI/ProposeAllianceEvaluator.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/DiplomaticActions.cpp	Civ6/Src/GameCore/XP2/Common/AI/DiplomaticActions.cpp	324	definition
@@ -10244,9 +10248,9 @@ src/GameCore/AI/UnitProduction.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/UnitProdu
 src/GameCore/AI/UnitPromotionClassMatchesRequirement.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/GameRequirementAnalyzers.cpp	Civ6/Src/GameCore/XP2/Common/AI/GameRequirementAnalyzers.cpp	1720	definition
 src/GameCore/AI/UnitTagRequirement.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/GameRequirementAnalyzers.cpp	Civ6/Src/GameCore/XP2/Common/AI/GameRequirementAnalyzers.cpp	1761	definition
 src/GameCore/AI/UnitTypeRequirement.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/GameRequirementAnalyzers.cpp	Civ6/Src/GameCore/XP2/Common/AI/GameRequirementAnalyzers.cpp	1797	definition
+src/GameCore/AI/ValueManager.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.cpp	Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.cpp	141	definition
 src/GameCore/AI/ValueManager.cpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Converter.cpp	Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Converter.cpp	432	definition
 src/GameCore/AI/ValueManager.cpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Repository.cpp	Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Repository.cpp	1339	definition
-src/GameCore/AI/ValueManager.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.cpp	Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.cpp	141	definition
 src/GameCore/AI/VictoryStrategy.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/VictoryStrategy.cpp	Civ6/Src/GameCore/XP2/Common/AI/VictoryStrategy.cpp	100	definition
 src/GameCore/AI/VictorySupportFunctions.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/VictoryStrategy.cpp	Civ6/Src/GameCore/XP2/Common/AI/VictoryStrategy.cpp	589	definition
 src/GameCore/AI/WarKnowledge.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.cpp	Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.cpp	889	definition
@@ -10259,13 +10263,13 @@ src/GameCore/Analysis/Technology.cpp	src/Civ6/Src/GameCore/XP2/Common/Analysis/A
 src/GameCore/AutoRegister.inl	src/Civ6/Src/GameCore/Core/Common/StaticRegistry.inl	Civ6/Src/GameCore/Core/Common/StaticRegistry.h	36	owner
 src/GameCore/Barbarian/CampLocation.cpp	src/Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Manager.cpp	Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Manager.cpp	1348	definition
 src/GameCore/Barbarian/CampLocationEvaluation.cpp	src/Civ6/Src/GameCore/Shared/Base/BarbarianClans_Manager.cpp		0	includes
+src/GameCore/Barbarian/ClansManager.cpp	src/Civ6/Src/GameCore/Shared/Base/BarbarianClans_Manager.cpp	Civ6/Src/GameCore/Shared/Base/BarbarianClans_Manager.cpp	265	definition
 src/GameCore/Barbarian/ClansManager.cpp	src/Civ6/Src/GameCore/Shared/Base/Rules_Units_Shared.cpp	Civ6/Src/GameCore/Shared/Base/Rules_Units_Shared.cpp	97	definition
 src/GameCore/Barbarian/ClansManager.cpp	src/Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_DisperseClan.cpp	Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_DisperseClan.cpp	125	definition
 src/GameCore/Barbarian/ClansManager.cpp	src/Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Instance.cpp	Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Instance.cpp	1060	definition
 src/GameCore/Barbarian/ClansManager.cpp	src/Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Manager.cpp	Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Manager.cpp	340	definition
 src/GameCore/Barbarian/ClansManager.cpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Repository.cpp	Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Repository.cpp	1556	definition
 src/GameCore/Barbarian/ClansManager.cpp	src/Civ6/Src/GameCore/XP2/Common/Rules_Player.cpp	Civ6/Src/GameCore/XP2/Common/Rules_Player.cpp	405	definition
-src/GameCore/Barbarian/ClansManager.cpp	src/Civ6/Src/GameCore/Shared/Base/BarbarianClans_Manager.cpp	Civ6/Src/GameCore/Shared/Base/BarbarianClans_Manager.cpp	265	definition
 src/GameCore/Barbarian/Instance.cpp	src/Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Instance.cpp	Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Instance.cpp	219	mixed
 src/GameCore/Barbarian/Instance.inl	src/Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Instance.parts/Instance.inl	Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Instance.h	88	definition
 src/GameCore/Barbarian/Manager.cpp	src/Civ6/Src/GameCore/Shared/Base/BarbarianClans_Manager.cpp	Civ6/Src/GameCore/Shared/Base/BarbarianClans_Manager.cpp	242	definition
@@ -10294,8 +10298,8 @@ src/GameCore/Cache/City/CityIndex.cpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_City
 src/GameCore/Cache/City/CulturalIdentity.cpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_City_CulturalIdentity.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_City_CulturalIdentity.cpp	17	definition
 src/GameCore/Cache/City/Culture.cpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_City_Culture.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_City_Culture.cpp	14	definition
 src/GameCore/Cache/City/Districts.cpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_City_Districts.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_City_Districts.cpp	32	definition
-src/GameCore/Cache/City/EventStream/Entries.cpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_City_Gold.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_City_Gold.cpp	42	definition
 src/GameCore/Cache/City/EventStream/Entries.cpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_City_EventStream.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_City_EventStream.cpp	50	definition
+src/GameCore/Cache/City/EventStream/Entries.cpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_City_Gold.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_City_Gold.cpp	42	definition
 src/GameCore/Cache/City/EventStream/Entry.cpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_City_EventStream.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_City_EventStream.h	44	definition
 src/GameCore/Cache/City/EventStream/Manager.cpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_City_EventStream.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_City_EventStream.cpp	42	definition
 src/GameCore/Cache/City/Gold.cpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_City_Gold.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_City_Gold.cpp	15	definition
@@ -10356,6 +10360,7 @@ src/GameCore/Cache/Game/Instance.cpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Game_
 src/GameCore/Cache/Game/Instance.cpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Game_Eras.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Game_Eras.cpp	42	definition
 src/GameCore/Cache/Game/Instance.cpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Game_GreatPeople.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Game_GreatPeople.cpp	35	definition
 src/GameCore/Cache/Game/Instance.cpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Game_History_Manager.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Game_History_Manager.cpp	33	definition
+src/GameCore/Cache/Game/Instance.cpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Game_Instance.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Game_Instance.cpp	52	mixed
 src/GameCore/Cache/Game/Instance.cpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Game_NationalParks.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Game_NationalParks.cpp	35	definition
 src/GameCore/Cache/Game/Instance.cpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Game_Religion.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Game_Religion.cpp	35	definition
 src/GameCore/Cache/Game/Instance.cpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Game_Techs.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Game_Techs.cpp	35	definition
@@ -10363,7 +10368,6 @@ src/GameCore/Cache/Game/Instance.cpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Game_
 src/GameCore/Cache/Game/Instance.cpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_ObjectPairingManager.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_ObjectPairingManager.cpp	38	definition
 src/GameCore/Cache/Game/Instance.cpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Quests_Manager.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Quests_Manager.cpp	32	definition
 src/GameCore/Cache/Game/Instance.cpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Trade_Manager.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Trade_Manager.cpp	48	definition
-src/GameCore/Cache/Game/Instance.cpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Game_Instance.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Game_Instance.cpp	52	mixed
 src/GameCore/Cache/Game/InstanceValues.cpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Game_Instance.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Game_Instance.cpp	155	definition
 src/GameCore/Cache/Game/NationalParks.cpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Game_NationalParks.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Game_NationalParks.cpp	28	definition
 src/GameCore/Cache/Game/Players.cpp	src/Civ6/Src/GameCore/Core/Cache/Cache_Map_Instance.cpp		0	includes
@@ -10438,8 +10442,8 @@ src/GameCore/Cache/Lua/IPlayerReligion.cpp	src/Civ6/Src/GameCore/Shared/Base/Cac
 src/GameCore/Cache/Lua/IPlayerResources.cpp	src/Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IPlayerResources.cpp	Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IPlayerResources.cpp	28	definition
 src/GameCore/Cache/Lua/IPlayerStats.cpp	src/Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IPlayerStats.cpp	Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IPlayerStats.cpp	27	definition
 src/GameCore/Cache/Lua/IPlayerTechs.cpp	src/Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IPlayerTechs.cpp	Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IPlayerTechs.cpp	31	mixed
-src/GameCore/Cache/Lua/IPlayerTrade.cpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_Trade.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Player_Trade.cpp	88	definition
 src/GameCore/Cache/Lua/IPlayerTrade.cpp	src/Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IPlayerTrade.cpp	Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IPlayerTrade.cpp	27	mixed
+src/GameCore/Cache/Lua/IPlayerTrade.cpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_Trade.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Player_Trade.cpp	88	definition
 src/GameCore/Cache/Lua/IPlayerTreasury.cpp	src/Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IPlayerTreasury.cpp	Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IPlayerTreasury.cpp	27	definition
 src/GameCore/Cache/Lua/IPlayerUnits.cpp	src/Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IPlayerUnits.cpp	Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IPlayerUnits.cpp	33	definition
 src/GameCore/Cache/Lua/IPlayerVisibility.cpp	src/Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IPlayerVisibility.cpp	Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IPlayerVisibility.cpp	63	definition
@@ -10448,8 +10452,8 @@ src/GameCore/Cache/Lua/IPlayerVisibilityManager.cpp	src/Civ6/Src/GameCore/Shared
 src/GameCore/Cache/Lua/IPlayerWMDs.cpp	src/Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IPlayerWMDs.cpp	Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IPlayerWMDs.cpp	27	definition
 src/GameCore/Cache/Lua/IQuestsManager.cpp	src/Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IQuestsManager.cpp	Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IQuestsManager.cpp	25	definition
 src/GameCore/Cache/Lua/ITradeManager.cpp	src/Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_ITradeManager.cpp	Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_ITradeManager.cpp	27	definition
-src/GameCore/Cache/Lua/IUnit.cpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Instance.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Instance.cpp	255	definition
 src/GameCore/Cache/Lua/IUnit.cpp	src/Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IUnit.cpp	Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IUnit.cpp	38	definition
+src/GameCore/Cache/Lua/IUnit.cpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Instance.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Instance.cpp	255	definition
 src/GameCore/Cache/Lua/IUnitAbility.cpp	src/Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IUnitAbility.cpp	Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IUnitAbility.cpp	25	definition
 src/GameCore/Cache/Lua/IUnitArchaeology.cpp	src/Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IUnitArchaeology.cpp	Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IUnitArchaeology.cpp	27	definition
 src/GameCore/Cache/Lua/IUnitExperience.cpp	src/Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IUnitExperience.cpp	Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IUnitExperience.cpp	26	definition
@@ -10496,6 +10500,7 @@ src/GameCore/Cache/Map/EventStream/PlotPropertiesEntry.cpp	src/Civ6/Src/GameCore
 src/GameCore/Cache/Map/Feature/Manager.cpp	src/Civ6/Src/GameCore/Shared/XP2/Cache/XP2_Cache_Map_Feature_Manager.cpp	Civ6/Src/GameCore/Shared/XP2/Cache/XP2_Cache_Map_Feature_Manager.cpp	18	definition
 src/GameCore/Cache/Map/Functions.cpp	src/Civ6/Src/GameCore/Core/Cache/Cache_Map_Instance.cpp	Civ6/Src/GameCore/Core/Cache/Cache_Map_Instance.cpp	314	definition
 src/GameCore/Cache/Map/Instance.cpp	src/Civ6/Src/GameCore/Core/Cache/Cache_Map_Instance.cpp	Civ6/Src/GameCore/Core/Cache/Cache_Map_Instance.cpp	27	mixed
+src/GameCore/Cache/Map/Instance.cpp	src/Civ6/Src/GameCore/Core/Common/Map_Instance.inl	Civ6/Src/GameCore/Core/Common/Map_Instance.inl	16	definition
 src/GameCore/Cache/Map/Player/Visibility/Instance.cpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_Visibility_Instance.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Player_Visibility_Instance.cpp	19	mixed
 src/GameCore/Cache/Map/Player/Visibility/Manager.cpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_Visibility_Manager.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Player_Visibility_Manager.cpp	24	definition
 src/GameCore/Cache/Map/Player/Visibility/Manager.inl	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_Visibility_Manager.parts/Manager.inl	Civ6/Src/GameCore/XP2/Cache/Cache_Player_Visibility_Manager.h	44	definition
@@ -10587,8 +10592,8 @@ src/GameCore/Cache/Unit/InstanceOwner.inl	src/Civ6/Src/GameCore/XP2/Cache/Cache_
 src/GameCore/Cache/Unit/InstanceUpdate.cpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Instance.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Instance.cpp	34	definition
 src/GameCore/Cache/Unit/Manager.cpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Manager.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Manager.cpp	84	definition
 src/GameCore/Cache/Unit/MovementNode.cpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Manager.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Manager.cpp	52	definition
-src/GameCore/Cache/Unit/MovementNodeArray.cpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Manager.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Manager.cpp	58	definition
 src/GameCore/Cache/Unit/MovementNodeArray.cpp	src/Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IUnitManager.cpp	Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IUnitManager.cpp	0	unit
+src/GameCore/Cache/Unit/MovementNodeArray.cpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Manager.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Manager.cpp	58	definition
 src/GameCore/Cache/Unit/MovementNodeArray.inl	src/Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Manager.parts/MovementNodeArray.inl	Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Manager.h	43	definition
 src/GameCore/Cache/Unit/RockBand.cpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Unit_RockBand.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Unit_RockBand.cpp	20	definition
 src/GameCore/Cache/Unit/RockBandUpdate.cpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Unit_RockBand.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Unit_RockBand.cpp	26	definition
@@ -10605,8 +10610,8 @@ src/GameCore/City/Advisor.cpp	src/Civ6/Src/GameCore/XP2/Common/City_Advisor.cpp	
 src/GameCore/City/BuildQueue.cpp	src/Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.cpp	Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.cpp	716	definition
 src/GameCore/City/BuildQueue.cpp	src/Civ6/Src/GameCore/Shared/Base/Game_HeroesManager.cpp	Civ6/Src/GameCore/Shared/Base/Game_HeroesManager.cpp	1737	definition
 src/GameCore/City/BuildQueue.cpp	src/Civ6/Src/GameCore/Shared/Base/Rules_Economic_Shared.cpp	Civ6/Src/GameCore/Shared/Base/Rules_Economic_Shared.cpp	74	definition
-src/GameCore/City/BuildQueue.cpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Repository.cpp	Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Repository.cpp	1750	definition
 src/GameCore/City/BuildQueue.cpp	src/Civ6/Src/GameCore/XP2/Common/City_BuildQueue.cpp	Civ6/Src/GameCore/XP2/Common/City_BuildQueue.cpp	410	mixed
+src/GameCore/City/BuildQueue.cpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Repository.cpp	Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Repository.cpp	1750	definition
 src/GameCore/City/BuildQueue.inl	src/Civ6/Src/GameCore/XP2/Common/City_BuildQueue.parts/BuildQueue.inl	Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h	468	definition
 src/GameCore/City/BuildQueueCity.inl	src/Civ6/Src/GameCore/XP2/Common/City_BuildQueue.parts/BuildQueueCity.inl	Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h	136	definition
 src/GameCore/City/BuildQueueNode.cpp	src/Civ6/Src/GameCore/XP2/Common/City_BuildQueue.cpp	Civ6/Src/GameCore/XP2/Common/City_BuildQueue.cpp	356	definition
@@ -10617,8 +10622,8 @@ src/GameCore/City/BuildingYields.cpp	src/Civ6/Src/GameCore/XP2/Common/City_Insta
 src/GameCore/City/Buildings.cpp	src/Civ6/Src/GameCore/XP2/Common/City_Buildings.cpp	Civ6/Src/GameCore/XP2/Common/City_Buildings.cpp	447	definition
 src/GameCore/City/Buildings.inl	src/Civ6/Src/GameCore/XP2/Common/City_Buildings.parts/Buildings.inl	Civ6/Src/GameCore/XP2/Common/City_Buildings.h	138	definition
 src/GameCore/City/CInstance.cpp	src/Civ6/Src/GameCore/Core/Common/City_CInstance.cpp	Civ6/Src/GameCore/Core/Common/City_CInstance.cpp	19	definition
-src/GameCore/City/CManager.cpp	src/Civ6/Src/GameCore/Core/Common/Map_Instance.cpp	Civ6/Src/GameCore/Core/Common/Map_Instance.cpp	175	definition
 src/GameCore/City/CManager.cpp	src/Civ6/Src/GameCore/Core/Common/City_CManager.cpp	Civ6/Src/GameCore/Core/Common/City_CManager.cpp	26	definition
+src/GameCore/City/CManager.cpp	src/Civ6/Src/GameCore/Core/Common/Map_Instance.cpp	Civ6/Src/GameCore/Core/Common/Map_Instance.cpp	175	definition
 src/GameCore/City/Citizens.cpp	src/Civ6/Src/GameCore/XP2/Common/City_Citizens.cpp	Civ6/Src/GameCore/XP2/Common/City_Citizens.cpp	83	definition
 src/GameCore/City/CityHexspace.cpp	src/Civ6/Src/GameCore/Core/Common/City_Utility.cpp	Civ6/Src/GameCore/Core/Common/City_Utility.cpp	62	definition
 src/GameCore/City/CityHexspace.inl	src/Civ6/Src/GameCore/Core/Common/City_Utility.inl	Civ6/Src/GameCore/Core/Common/City_Utility.h	38	definition
@@ -10640,11 +10645,11 @@ src/GameCore/City/Commands/WMDStrike.cpp	src/Civ6/Src/GameCore/Shared/Base/CityC
 src/GameCore/City/Commands/XP1/Destroy.cpp	src/Civ6/Src/GameCore/Shared/XP1/CityCommands/XP1_City_Commands_Destroy.cpp	Civ6/Src/GameCore/Shared/XP1/CityCommands/XP1_City_Commands_Destroy.cpp	27	definition
 src/GameCore/City/Commands/XP1/Purchase.cpp	src/Civ6/Src/GameCore/Shared/XP1/CityCommands/XP1_City_Commands_Purchase.cpp	Civ6/Src/GameCore/Shared/XP1/CityCommands/XP1_City_Commands_Purchase.cpp	47	definition
 src/GameCore/City/Commands/XP2/Purchase.cpp	src/Civ6/Src/GameCore/Shared/XP2/CItyCommands/XP2_City_Commands_Purchase.cpp	Civ6/Src/GameCore/Shared/XP2/CItyCommands/XP2_City_Commands_Purchase.cpp	47	definition
-src/GameCore/City/CulturalIdentity.cpp	src/Civ6/Src/GameCore/XP2/Common/Player_CulturalIdentity.cpp	Civ6/Src/GameCore/XP2/Common/Player_CulturalIdentity.cpp	172	definition
 src/GameCore/City/CulturalIdentity.cpp	src/Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.cpp	Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.cpp	156	definition
+src/GameCore/City/CulturalIdentity.cpp	src/Civ6/Src/GameCore/XP2/Common/Player_CulturalIdentity.cpp	Civ6/Src/GameCore/XP2/Common/Player_CulturalIdentity.cpp	172	definition
 src/GameCore/City/CulturalIdentity/Trade.cpp	src/Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.cpp	Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.cpp	844	definition
-src/GameCore/City/Culture.cpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Repository.cpp	Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Repository.cpp	1366	definition
 src/GameCore/City/Culture.cpp	src/Civ6/Src/GameCore/XP2/Common/City_Culture.cpp	Civ6/Src/GameCore/XP2/Common/City_Culture.cpp	191	mixed
+src/GameCore/City/Culture.cpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Repository.cpp	Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Repository.cpp	1366	definition
 src/GameCore/City/CultureTourism.inl	src/Civ6/Src/GameCore/XP2/Common/City_Culture.parts/CultureTourism.inl	Civ6/Src/GameCore/XP2/Common/City_Culture.h	123	definition
 src/GameCore/City/Districts.cpp	src/Civ6/Src/GameCore/XP2/Common/City_Districts.cpp	Civ6/Src/GameCore/XP2/Common/City_Districts.cpp	97	definition
 src/GameCore/City/DistrictsIterators.inl	src/Civ6/Src/GameCore/XP2/Common/City_Districts.parts/DistrictsIterators.inl	Civ6/Src/GameCore/XP2/Common/City_Districts.h	96	definition
@@ -10670,10 +10675,10 @@ src/GameCore/City/IInstanceID.inl	src/Civ6/Src/GameCore/Core/Common/City_IInstan
 src/GameCore/City/ImprovementValidTerrain.cpp	src/Civ6/Src/GameCore/XP2/Common/City_Instance.cpp	Civ6/Src/GameCore/XP2/Common/City_Instance.cpp	2466	definition
 src/GameCore/City/InitializationParameters.cpp	src/Civ6/Src/GameCore/XP2/Common/City_InitializationParameters.h		0	includes
 src/GameCore/City/Instance.cpp	src/Civ6/Src/GameCore/XP2/Common/City_BuildQueue.cpp	Civ6/Src/GameCore/XP2/Common/City_BuildQueue.cpp	7302	definition
+src/GameCore/City/Instance.cpp	src/Civ6/Src/GameCore/XP2/Common/City_Instance.cpp	Civ6/Src/GameCore/XP2/Common/City_Instance.cpp	581	definition
 src/GameCore/City/Instance.cpp	src/Civ6/Src/GameCore/XP2/Common/City_Religion.cpp	Civ6/Src/GameCore/XP2/Common/City_Religion.cpp	162	definition
 src/GameCore/City/Instance.cpp	src/Civ6/Src/GameCore/XP2/Common/City_Resources.cpp	Civ6/Src/GameCore/XP2/Common/City_Resources.cpp	147	definition
 src/GameCore/City/Instance.cpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Repository.cpp	Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Repository.cpp	1376	definition
-src/GameCore/City/Instance.cpp	src/Civ6/Src/GameCore/XP2/Common/City_Instance.cpp	Civ6/Src/GameCore/XP2/Common/City_Instance.cpp	581	definition
 src/GameCore/City/Instance.inl	src/Civ6/Src/GameCore/XP2/Common/City_Instance.parts/Instance.inl	Civ6/Src/GameCore/XP2/Common/City_Instance.h	210	definition
 src/GameCore/City/InstanceCulturalIdentity.inl	src/Civ6/Src/GameCore/XP2/Common/City_Instance.parts/InstanceCulturalIdentity.inl	Civ6/Src/GameCore/XP2/Common/City_Instance.h	454	definition
 src/GameCore/City/InstanceFounded.inl	src/Civ6/Src/GameCore/XP2/Common/City_Instance.parts/InstanceFounded.inl	Civ6/Src/GameCore/XP2/Common/City_Instance.h	498	definition
@@ -10691,8 +10696,8 @@ src/GameCore/City/Operations/XP2/Build.cpp	src/Civ6/Src/GameCore/Shared/XP2/City
 src/GameCore/City/Placement.cpp	src/Civ6/Src/GameCore/XP2/Common/City_BuildQueue.cpp	Civ6/Src/GameCore/XP2/Common/City_BuildQueue.cpp	621	definition
 src/GameCore/City/Placement.cpp	src/Civ6/Src/GameCore/XP2/Common/City_Buildings.cpp	Civ6/Src/GameCore/XP2/Common/City_Buildings.cpp	565	definition
 src/GameCore/City/Placement.cpp	src/Civ6/Src/GameCore/XP2/Common/City_Growth.cpp	Civ6/Src/GameCore/XP2/Common/City_Growth.cpp	235	definition
-src/GameCore/City/Placement.cpp	src/Civ6/Src/GameCore/XP2/Common/City_TurnManager.cpp	Civ6/Src/GameCore/XP2/Common/City_TurnManager.cpp	29	definition
 src/GameCore/City/Placement.cpp	src/Civ6/Src/GameCore/XP2/Common/City_Placement.cpp	Civ6/Src/GameCore/XP2/Common/City_Placement.cpp	46	definition
+src/GameCore/City/Placement.cpp	src/Civ6/Src/GameCore/XP2/Common/City_TurnManager.cpp	Civ6/Src/GameCore/XP2/Common/City_TurnManager.cpp	29	definition
 src/GameCore/City/Placement.inl	src/Civ6/Src/GameCore/XP2/Common/City_Placement.h	Civ6/Src/GameCore/XP2/Common/City_Placement.h	0	owner
 src/GameCore/City/PlayerIdentityPresence.cpp	src/Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.cpp	Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.cpp	2030	definition
 src/GameCore/City/Population.inl	src/Civ6/Src/GameCore/XP2/Common/City_Instance.parts/Population.inl	Civ6/Src/GameCore/XP2/Common/City_Instance.h	229	definition
@@ -10718,8 +10723,8 @@ src/GameCore/City/UrbanDefenses.inl	src/Civ6/Src/GameCore/XP2/Common/City_Instan
 src/GameCore/City/YieldPerTerrainType.cpp	src/Civ6/Src/GameCore/XP2/Common/City_Instance.cpp	Civ6/Src/GameCore/XP2/Common/City_Instance.cpp	2463	definition
 src/GameCore/Combat/AttackType.inl	src/Civ6/Src/GameCore/XP2/Common/Combat_Results.parts/AttackType.inl	Civ6/Src/GameCore/XP2/Common/Combat_Results.h	291	definition
 src/GameCore/Combat/Functions.cpp	src/Civ6/Src/GameCore/XP2/Common/Combat_Manager.cpp	Civ6/Src/GameCore/XP2/Common/Combat_Manager.cpp	98	definition
-src/GameCore/Combat/Manager.cpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Repository.cpp	Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Repository.cpp	1524	definition
 src/GameCore/Combat/Manager.cpp	src/Civ6/Src/GameCore/XP2/Common/Combat_Manager.cpp	Civ6/Src/GameCore/XP2/Common/Combat_Manager.cpp	116	definition
+src/GameCore/Combat/Manager.cpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Repository.cpp	Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Repository.cpp	1524	definition
 src/GameCore/Combat/Member.cpp	src/Civ6/Src/GameCore/XP2/Common/Combat_Results.cpp	Civ6/Src/GameCore/XP2/Common/Combat_Results.cpp	22	definition
 src/GameCore/Combat/Member.inl	src/Civ6/Src/GameCore/XP2/Common/Combat_Results.parts/Member.inl	Civ6/Src/GameCore/XP2/Common/Combat_Results.h	122	definition
 src/GameCore/Combat/MemberDamage.inl	src/Civ6/Src/GameCore/XP2/Common/Combat_Results.parts/MemberDamage.inl	Civ6/Src/GameCore/XP2/Common/Combat_Results.h	180	definition
@@ -10734,6 +10739,9 @@ src/GameCore/Configuration/Game/Instance.inl	src/Civ6/Src/GameCore/XP2/Common/Co
 src/GameCore/Configuration/Game/MapAccess.inl	src/Civ6/Src/GameCore/XP2/Common/Configuration_Game.parts/MapAccess.inl	Civ6/Src/GameCore/XP2/Common/Configuration_Game.h	151	definition
 src/GameCore/Configuration/Game/PlayerAccess.inl	src/Civ6/Src/GameCore/XP2/Common/Configuration_Game.parts/PlayerAccess.inl	Civ6/Src/GameCore/XP2/Common/Configuration_Game.h	196	definition
 src/GameCore/Configuration/Game/Resolver/Functions.cpp	src/Civ6/Src/GameCore/XP2/Common/Configuration_Game_Resolver.cpp	Civ6/Src/GameCore/XP2/Common/Configuration_Game_Resolver.cpp	38	definition
+src/GameCore/Configuration/Keys.cpp#Game	src/Civ6/Src/GameCore/Interfaces/GameCore_ConfigurationKeys_Game.h	Civ6/Src/GameCore/Interfaces/GameCore_ConfigurationKeys_Game.h	22	variable
+src/GameCore/Configuration/Keys.cpp#Map	src/Civ6/Src/GameCore/Interfaces/GameCore_ConfigurationKeys_Map.h	Civ6/Src/GameCore/Interfaces/GameCore_ConfigurationKeys_Map.h	22	variable
+src/GameCore/Configuration/Keys.cpp#Player	src/Civ6/Src/GameCore/Interfaces/GameCore_ConfigurationKeys_Player.h	Civ6/Src/GameCore/Interfaces/GameCore_ConfigurationKeys_Player.h	22	variable
 src/GameCore/Configuration/Map/Functions.cpp	src/Civ6/Src/GameCore/XP2/Common/Configuration_Map.cpp	Civ6/Src/GameCore/XP2/Common/Configuration_Map.cpp	263	definition
 src/GameCore/Configuration/Map/Instance.cpp	src/Civ6/Src/GameCore/XP2/Common/Configuration_Map.cpp	Civ6/Src/GameCore/XP2/Common/Configuration_Map.cpp	22	definition
 src/GameCore/Configuration/MapParameterID.cpp	src/Civ6/Src/GameCore/Shared/WorldBuilder_Configuration_Manager.cpp	Civ6/Src/GameCore/Shared/WorldBuilder_Configuration_Manager.cpp	0	unit
@@ -11028,15 +11036,15 @@ src/GameCore/Definition/CivicImprovementTourismCollectionPropertyBuilder.cpp	src
 src/GameCore/Definition/CivicMandatoryObsoleteCivicCollectionPropertyBuilder.cpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.cpp	Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.cpp	260	definition
 src/GameCore/Definition/CivicObsoleteCivicCollectionPropertyBuilder.cpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.cpp	Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.cpp	274	definition
 src/GameCore/Definition/CivicPolicyCollectionPropertyBuilder.cpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.cpp	Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.cpp	288	definition
-src/GameCore/Definition/CivicPrereq.cpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_CivicPrereq.cpp	Civ6/Src/GameCore/XP2/Common/Definitions/Definition_CivicPrereq.cpp	19	definition
 src/GameCore/Definition/CivicPrereq.cpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.cpp		0	includes
+src/GameCore/Definition/CivicPrereq.cpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_CivicPrereq.cpp	Civ6/Src/GameCore/XP2/Common/Definitions/Definition_CivicPrereq.cpp	19	definition
 src/GameCore/Definition/CivicPrereq.inl	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_CivicPrereq.h	Civ6/Src/GameCore/XP2/Common/Definitions/Definition_CivicPrereq.h	49	definition
 src/GameCore/Definition/CivicPrereqCivicCollectionPropertyBuilder.cpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.cpp	Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.cpp	302	definition
 src/GameCore/Definition/CivicPrereqCivicReferencePropertyBuilder.cpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_CivicPrereq.cpp	Civ6/Src/GameCore/XP2/Common/Definitions/Definition_CivicPrereq.cpp	74	definition
 src/GameCore/Definition/CivicPrereqCollectionBuilder.cpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_CivicPrereq.cpp	Civ6/Src/GameCore/XP2/Common/Definitions/Definition_CivicPrereq.cpp	46	definition
 src/GameCore/Definition/CivicPrereqPrereqCivicReferencePropertyBuilder.cpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_CivicPrereq.cpp	Civ6/Src/GameCore/XP2/Common/Definitions/Definition_CivicPrereq.cpp	88	definition
-src/GameCore/Definition/CivicRandomCost.cpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_CivicRandomCost.cpp	Civ6/Src/GameCore/XP2/Common/Definitions/Definition_CivicRandomCost.cpp	19	definition
 src/GameCore/Definition/CivicRandomCost.cpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.cpp		0	includes
+src/GameCore/Definition/CivicRandomCost.cpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_CivicRandomCost.cpp	Civ6/Src/GameCore/XP2/Common/Definitions/Definition_CivicRandomCost.cpp	19	definition
 src/GameCore/Definition/CivicRandomCost.inl	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_CivicRandomCost.h	Civ6/Src/GameCore/XP2/Common/Definitions/Definition_CivicRandomCost.h	43	definition
 src/GameCore/Definition/CivicRandomCostCivicReferencePropertyBuilder.cpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_CivicRandomCost.cpp	Civ6/Src/GameCore/XP2/Common/Definitions/Definition_CivicRandomCost.cpp	62	definition
 src/GameCore/Definition/CivicRandomCostCollectionBuilder.cpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_CivicRandomCost.cpp	Civ6/Src/GameCore/XP2/Common/Definitions/Definition_CivicRandomCost.cpp	34	definition
@@ -11211,8 +11219,8 @@ src/GameCore/Definition/DistrictTravel.inl	src/Civ6/Src/GameCore/XP2/Common/Defi
 src/GameCore/Definition/DistrictTypeHash.inl	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.parts/DistrictTypeHash.inl	Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h	42	definition
 src/GameCore/Definition/DistrictValidTerrainsPropertyBuilder.cpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.cpp	Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.cpp	572	definition
 src/GameCore/Definition/DistrictValue.inl	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.parts/DistrictValue.inl	Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h	57	definition
-src/GameCore/Definition/District_Adjacency.cpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District_Adjacency.cpp	Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District_Adjacency.cpp	19	definition
 src/GameCore/Definition/District_Adjacency.cpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Adjacency_YieldChange.cpp		0	includes
+src/GameCore/Definition/District_Adjacency.cpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District_Adjacency.cpp	Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District_Adjacency.cpp	19	definition
 src/GameCore/Definition/District_Adjacency.inl	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District_Adjacency.parts/District_Adjacency.inl	Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District_Adjacency.h	46	definition
 src/GameCore/Definition/District_AdjacencyCollectionBuilder.cpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District_Adjacency.cpp	Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District_Adjacency.cpp	46	definition
 src/GameCore/Definition/District_AdjacencyYieldChangeReferencePropertyBuilder.cpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District_Adjacency.cpp	Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District_Adjacency.cpp	74	definition
@@ -11398,8 +11406,8 @@ src/GameCore/Definition/GovernorPromotionCondition.cpp	src/Civ6/Src/GameCore/XP2
 src/GameCore/Definition/GovernorPromotionConditionCollectionBuilder.cpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernorPromotionCondition.cpp	Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernorPromotionCondition.cpp	49	definition
 src/GameCore/Definition/GovernorPromotionConditionEarliestGameEraReferencePropertyBuilder.cpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernorPromotionCondition.cpp	Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernorPromotionCondition.cpp	85	definition
 src/GameCore/Definition/GovernorPromotionGovernorCollectionPropertyBuilder.cpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernorPromotion.cpp	Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernorPromotion.cpp	98	definition
-src/GameCore/Definition/GovernorPromotionModifier.cpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernorPromotionModifier.cpp	Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernorPromotionModifier.cpp	19	definition
 src/GameCore/Definition/GovernorPromotionModifier.cpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernorPromotion.cpp		0	includes
+src/GameCore/Definition/GovernorPromotionModifier.cpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernorPromotionModifier.cpp	Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernorPromotionModifier.cpp	19	definition
 src/GameCore/Definition/GovernorPromotionModifier.inl	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernorPromotionModifier.h	Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernorPromotionModifier.h	46	definition
 src/GameCore/Definition/GovernorPromotionModifierCollectionBuilder.cpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernorPromotionModifier.cpp	Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernorPromotionModifier.cpp	46	definition
 src/GameCore/Definition/GovernorPromotionModifierGovernorPromotionReferencePropertyBuilder.cpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernorPromotionModifier.cpp	Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernorPromotionModifier.cpp	74	definition
@@ -11514,8 +11522,8 @@ src/GameCore/Definition/ImprovementValidResourcesPropertyBuilder.cpp	src/Civ6/Sr
 src/GameCore/Definition/ImprovementValidTerrainsPropertyBuilder.cpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.cpp	Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.cpp	523	definition
 src/GameCore/Definition/ImprovementYieldChangesPropertyBuilder.cpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.cpp	Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.cpp	537	definition
 src/GameCore/Definition/ImprovementYieldFromAppealReferencePropertyBuilder.cpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.cpp	Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.cpp	551	definition
-src/GameCore/Definition/Improvement_Adjacency.cpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_Adjacency.cpp	Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_Adjacency.cpp	19	definition
 src/GameCore/Definition/Improvement_Adjacency.cpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Adjacency_YieldChange.cpp		0	includes
+src/GameCore/Definition/Improvement_Adjacency.cpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_Adjacency.cpp	Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_Adjacency.cpp	19	definition
 src/GameCore/Definition/Improvement_Adjacency.inl	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_Adjacency.parts/Improvement_Adjacency.inl	Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_Adjacency.h	46	definition
 src/GameCore/Definition/Improvement_AdjacencyCollectionBuilder.cpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_Adjacency.cpp	Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_Adjacency.cpp	46	definition
 src/GameCore/Definition/Improvement_AdjacencyYieldChangeReferencePropertyBuilder.cpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_Adjacency.cpp	Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_Adjacency.cpp	74	definition
@@ -11810,8 +11818,8 @@ src/GameCore/Definition/RandomEventPillagedImprovementCollectionPropertyBuilder.
 src/GameCore/Definition/RandomEventTerrainCollectionPropertyBuilder.cpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomEvent.cpp	Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomEvent.cpp	308	definition
 src/GameCore/Definition/RandomEventTypeHash.inl	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomEvent.parts/RandomEventTypeHash.inl	Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomEvent.h	42	definition
 src/GameCore/Definition/RandomEventYieldCollectionPropertyBuilder.cpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomEvent.cpp	Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomEvent.cpp	322	definition
-src/GameCore/Definition/RandomEvent_Damage.cpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomEvent_Damage.cpp	Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomEvent_Damage.cpp	20	definition
 src/GameCore/Definition/RandomEvent_Damage.cpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomEvent.cpp		0	includes
+src/GameCore/Definition/RandomEvent_Damage.cpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomEvent_Damage.cpp	Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomEvent_Damage.cpp	20	definition
 src/GameCore/Definition/RandomEvent_Damage.inl	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomEvent_Damage.h	Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomEvent_Damage.h	39	definition
 src/GameCore/Definition/RandomEvent_DamageCollectionBuilder.cpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomEvent_Damage.cpp	Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomEvent_Damage.cpp	51	definition
 src/GameCore/Definition/RandomEvent_DamageRandomEventReferencePropertyBuilder.cpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomEvent_Damage.cpp	Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomEvent_Damage.cpp	113	definition
@@ -12202,16 +12210,16 @@ src/GameCore/Definition/TechnologyImprovementTourismCollectionPropertyBuilder.cp
 src/GameCore/Definition/TechnologyMandatoryObsoleteTechCollectionPropertyBuilder.cpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.cpp	Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.cpp	276	definition
 src/GameCore/Definition/TechnologyObsoleteTechCollectionPropertyBuilder.cpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.cpp	Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.cpp	290	definition
 src/GameCore/Definition/TechnologyPolicyCollectionPropertyBuilder.cpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.cpp	Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.cpp	304	definition
-src/GameCore/Definition/TechnologyPrereq.cpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TechnologyPrereq.cpp	Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TechnologyPrereq.cpp	19	definition
 src/GameCore/Definition/TechnologyPrereq.cpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.cpp		0	includes
+src/GameCore/Definition/TechnologyPrereq.cpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TechnologyPrereq.cpp	Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TechnologyPrereq.cpp	19	definition
 src/GameCore/Definition/TechnologyPrereq.inl	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TechnologyPrereq.h	Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TechnologyPrereq.h	46	definition
 src/GameCore/Definition/TechnologyPrereqCollectionBuilder.cpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TechnologyPrereq.cpp	Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TechnologyPrereq.cpp	46	definition
 src/GameCore/Definition/TechnologyPrereqPrereqTechReferencePropertyBuilder.cpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TechnologyPrereq.cpp	Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TechnologyPrereq.cpp	74	definition
 src/GameCore/Definition/TechnologyPrereqTechCollectionPropertyBuilder.cpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.cpp	Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.cpp	318	definition
 src/GameCore/Definition/TechnologyPrereqTechnologyReferencePropertyBuilder.cpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TechnologyPrereq.cpp	Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TechnologyPrereq.cpp	88	definition
 src/GameCore/Definition/TechnologyProjectCollectionPropertyBuilder.cpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.cpp	Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.cpp	332	definition
-src/GameCore/Definition/TechnologyRandomCost.cpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TechnologyRandomCost.cpp	Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TechnologyRandomCost.cpp	19	definition
 src/GameCore/Definition/TechnologyRandomCost.cpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.cpp		0	includes
+src/GameCore/Definition/TechnologyRandomCost.cpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TechnologyRandomCost.cpp	Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TechnologyRandomCost.cpp	19	definition
 src/GameCore/Definition/TechnologyRandomCost.inl	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TechnologyRandomCost.h	Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TechnologyRandomCost.h	40	definition
 src/GameCore/Definition/TechnologyRandomCostCollectionBuilder.cpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TechnologyRandomCost.cpp	Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TechnologyRandomCost.cpp	34	definition
 src/GameCore/Definition/TechnologyRandomCostTechnologyReferencePropertyBuilder.cpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TechnologyRandomCost.cpp	Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TechnologyRandomCost.cpp	62	definition
@@ -12611,9 +12619,9 @@ src/GameCore/Game/DiplomaticDeals.inl	src/Civ6/Src/GameCore/XP2/Common/Game_Dipl
 src/GameCore/Game/DiplomaticRelations.cpp	src/Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.cpp	Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.cpp	256	definition
 src/GameCore/Game/DiplomaticRelationship.inl	src/Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.parts/DiplomaticRelationship.inl	Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h	73	owner
 src/GameCore/Game/DistrictPopulationParameters.inl	src/Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.parts/DistrictPopulationParameters.inl	Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.h	208	definition
+src/GameCore/Game/Economic/Manager.cpp	src/Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.cpp	Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.cpp	154	definition
 src/GameCore/Game/Economic/Manager.cpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Repository.cpp	Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Repository.cpp	1679	definition
 src/GameCore/Game/Economic/Manager.cpp	src/Civ6/Src/GameCore/XP2/Common/Player_Manager.cpp	Civ6/Src/GameCore/XP2/Common/Player_Manager.cpp	853	definition
-src/GameCore/Game/Economic/Manager.cpp	src/Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.cpp	Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.cpp	154	definition
 src/GameCore/Game/Economic/PlayerCorporation.cpp	src/Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.cpp	Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.cpp	2163	definition
 src/GameCore/Game/Economic/PlayerIndustry.cpp	src/Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.cpp	Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.cpp	2162	definition
 src/GameCore/Game/Economic/ResourceMonopolySummary.cpp	src/Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.cpp	Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.cpp	2161	definition
@@ -12659,12 +12667,12 @@ src/GameCore/Game/GreatWork.cpp	src/Civ6/Src/GameCore/XP2/Common/Game_Culture.cp
 src/GameCore/Game/GrievanceLogItem.cpp	src/Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.cpp	Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.cpp	1771	definition
 src/GameCore/Game/GrievanceParameters.inl	src/Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.parts/GrievanceParameters.inl	Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.h	279	definition
 src/GameCore/Game/HeroTrackingData.inl	src/Civ6/Src/GameCore/Shared/Base/Game_HeroesManager.inl	Civ6/Src/GameCore/Shared/Base/Game_HeroesManager.h	56	definition
+src/GameCore/Game/HeroesManager.cpp	src/Civ6/Src/GameCore/Shared/Base/Game_HeroesManager.cpp	Civ6/Src/GameCore/Shared/Base/Game_HeroesManager.cpp	103	definition
 src/GameCore/Game/HeroesManager.cpp	src/Civ6/Src/GameCore/XP2/Common/City_Buildings.cpp	Civ6/Src/GameCore/XP2/Common/City_Buildings.cpp	2819	definition
 src/GameCore/Game/HeroesManager.cpp	src/Civ6/Src/GameCore/XP2/Common/City_Gold.cpp	Civ6/Src/GameCore/XP2/Common/City_Gold.cpp	292	definition
 src/GameCore/Game/HeroesManager.cpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Repository.cpp	Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Repository.cpp	1689	definition
 src/GameCore/Game/HeroesManager.cpp	src/Civ6/Src/GameCore/XP2/Common/Game_Archaeology.cpp	Civ6/Src/GameCore/XP2/Common/Game_Archaeology.cpp	185	definition
 src/GameCore/Game/HeroesManager.cpp	src/Civ6/Src/GameCore/XP2/Common/Unit_Hero.cpp	Civ6/Src/GameCore/XP2/Common/Unit_Hero.cpp	116	definition
-src/GameCore/Game/HeroesManager.cpp	src/Civ6/Src/GameCore/Shared/Base/Game_HeroesManager.cpp	Civ6/Src/GameCore/Shared/Base/Game_HeroesManager.cpp	103	definition
 src/GameCore/Game/HeroesManager.inl	src/Civ6/Src/GameCore/Shared/Base/Game_HeroesManager.inl	Civ6/Src/GameCore/Shared/Base/Game_HeroesManager.h	107	definition
 src/GameCore/Game/HistoricalEvent.cpp	src/Civ6/Src/GameCore/XP2/Common/Game_RandomEvents.h		0	includes
 src/GameCore/Game/History/ArtifactExtracted.cpp	src/Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.cpp	Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.cpp	717	definition
@@ -12893,16 +12901,16 @@ src/GameCore/Lua/ICityGrowth.cpp	src/Civ6/Src/GameCore/Shared/Base/Lua/Lua_ICity
 src/GameCore/Lua/ICityManager.cpp	src/Civ6/Src/GameCore/Shared/Base/Lua/Lua_ICityManager.cpp	Civ6/Src/GameCore/Shared/Base/Lua/Lua_ICityManager.cpp	32	definition
 src/GameCore/Lua/ICityReligion.cpp	src/Civ6/Src/GameCore/Shared/Base/Lua/Lua_ICityReligion.cpp	Civ6/Src/GameCore/Shared/Base/Lua/Lua_ICityReligion.cpp	28	definition
 src/GameCore/Lua/ICombatManager.cpp	src/Civ6/Src/GameCore/XP2/Common/Lua/Lua_ICombatManager.cpp	Civ6/Src/GameCore/XP2/Common/Lua/Lua_ICombatManager.cpp	37	definition
-src/GameCore/Lua/IDeal.cpp	src/Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Instance.cpp	Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Instance.cpp	808	definition
 src/GameCore/Lua/IDeal.cpp	src/Civ6/Src/GameCore/Shared/Base/Lua/Lua_IDeal.cpp	Civ6/Src/GameCore/Shared/Base/Lua/Lua_IDeal.cpp	32	definition
+src/GameCore/Lua/IDeal.cpp	src/Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Instance.cpp	Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Instance.cpp	808	definition
 src/GameCore/Lua/IDealItem.cpp	src/Civ6/Src/GameCore/Shared/Base/Lua/Lua_IDealItem.cpp	Civ6/Src/GameCore/Shared/Base/Lua/Lua_IDealItem.cpp	48	definition
 src/GameCore/Lua/IDealManager.cpp	src/Civ6/Src/GameCore/Shared/Base/Lua/Lua_IDealManager.cpp	Civ6/Src/GameCore/Shared/Base/Lua/Lua_IDealManager.cpp	37	definition
 src/GameCore/Lua/IDistrict.cpp	src/Civ6/Src/GameCore/Shared/Base/Lua/Lua_IDistrict.cpp	Civ6/Src/GameCore/Shared/Base/Lua/Lua_IDistrict.cpp	25	definition
 src/GameCore/Lua/IEnums.cpp	src/Civ6/Src/GameCore/XP2/Common/Lua/Lua_IEnums.cpp	Civ6/Src/GameCore/XP2/Common/Lua/Lua_IEnums.cpp	44	definition
 src/GameCore/Lua/IFractal.cpp	src/Civ6/Src/GameCore/Shared/Base/Lua/Lua_IFractal.cpp	Civ6/Src/GameCore/Shared/Base/Lua/Lua_IFractal.cpp	46	definition
 src/GameCore/Lua/IFreeCities.cpp	src/Civ6/Src/GameCore/Shared/XP1/Lua/Lua_IFreeCities.cpp	Civ6/Src/GameCore/Shared/XP1/Lua/Lua_IFreeCities.cpp	34	definition
-src/GameCore/Lua/IGame.cpp	src/Civ6/Src/GameCore/Shared/Base/Lua/Lua_IGameHeroesManager.cpp	Civ6/Src/GameCore/Shared/Base/Lua/Lua_IGameHeroesManager.cpp	35	definition
 src/GameCore/Lua/IGame.cpp	src/Civ6/Src/GameCore/Shared/Base/Lua/Lua_IGame.cpp	Civ6/Src/GameCore/Shared/Base/Lua/Lua_IGame.cpp	57	definition
+src/GameCore/Lua/IGame.cpp	src/Civ6/Src/GameCore/Shared/Base/Lua/Lua_IGameHeroesManager.cpp	Civ6/Src/GameCore/Shared/Base/Lua/Lua_IGameHeroesManager.cpp	35	definition
 src/GameCore/Lua/IGameCapabilities.cpp	src/Civ6/Src/GameCore/Shared/Lua_IGameCapabilities.cpp	Civ6/Src/GameCore/Shared/Lua_IGameCapabilities.cpp	30	definition
 src/GameCore/Lua/IGameClimate.cpp	src/Civ6/Src/GameCore/XP2/Common/Lua/Lua_IGameClimate.cpp	Civ6/Src/GameCore/XP2/Common/Lua/Lua_IGameClimate.cpp	34	definition
 src/GameCore/Lua/IGameConfiguration.cpp	src/Civ6/Src/GameCore/Shared/Base/Lua/Lua_IGameConfiguration.cpp	Civ6/Src/GameCore/Shared/Base/Lua/Lua_IGameConfiguration.cpp	42	definition
@@ -12942,8 +12950,8 @@ src/GameCore/Lua/IPlayer.cpp	src/Civ6/Src/GameCore/Shared/Base/Lua/Lua_IPlayer.c
 src/GameCore/Lua/IPlayerCities.cpp	src/Civ6/Src/GameCore/Shared/Base/Lua/Lua_IPlayerCities.cpp	Civ6/Src/GameCore/Shared/Base/Lua/Lua_IPlayerCities.cpp	31	definition
 src/GameCore/Lua/IPlayerConfiguration.cpp	src/Civ6/Src/GameCore/Shared/Base/Lua/Lua_IPlayerConfiguration.cpp	Civ6/Src/GameCore/Shared/Base/Lua/Lua_IPlayerConfiguration.cpp	21	definition
 src/GameCore/Lua/IPlayerCulture.cpp	src/Civ6/Src/GameCore/Shared/Base/Lua/Lua_IPlayerCulture.cpp	Civ6/Src/GameCore/Shared/Base/Lua/Lua_IPlayerCulture.cpp	27	definition
-src/GameCore/Lua/IPlayerDiplomacy.cpp	src/Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.cpp	Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.cpp	1977	definition
 src/GameCore/Lua/IPlayerDiplomacy.cpp	src/Civ6/Src/GameCore/Shared/Base/Lua/Lua_IPlayerDiplomacy.cpp	Civ6/Src/GameCore/Shared/Base/Lua/Lua_IPlayerDiplomacy.cpp	28	mixed
+src/GameCore/Lua/IPlayerDiplomacy.cpp	src/Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.cpp	Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.cpp	1977	definition
 src/GameCore/Lua/IPlayerDistricts.cpp	src/Civ6/Src/GameCore/Shared/Base/Lua/Lua_IPlayerDistricts.cpp	Civ6/Src/GameCore/Shared/Base/Lua/Lua_IPlayerDistricts.cpp	27	definition
 src/GameCore/Lua/IPlayerEras.cpp	src/Civ6/Src/GameCore/Shared/Base/Lua/Lua_IPlayerEras.cpp	Civ6/Src/GameCore/Shared/Base/Lua/Lua_IPlayerEras.cpp	28	definition
 src/GameCore/Lua/IPlayerGovernors.cpp	src/Civ6/Src/GameCore/Shared/XP1/Lua/Lua_IPlayerGovernors.cpp	Civ6/Src/GameCore/Shared/XP1/Lua/Lua_IPlayerGovernors.cpp	24	definition
@@ -12991,8 +12999,8 @@ src/GameCore/Lua/TradeArguments.inl	src/Civ6/Src/GameCore/Shared/Base/Lua/Lua_IT
 src/GameCore/Lua/TypeNames.cpp	src/Civ6/Src/GameCore/XP2/Common/Lua/Lua_IUnitRockBand.cpp	Civ6/Src/GameCore/XP2/Common/Lua/Lua_IUnitRockBand.cpp	0	unit
 src/GameCore/Lua/Utility/Events.hpp	src/Reconstruction/src/GameCore/Lua/Utility/Events.hpp		0	unknown
 src/GameCore/Lua/Utility/Functions.cpp	src/Civ6/Src/GameCore/Core/Lua/Lua_DynamicPropertiesHelpers.cpp	Civ6/Src/GameCore/Core/Lua/Lua_DynamicPropertiesHelpers.cpp	17	definition
-src/GameCore/Lua/Utility/Functions.cpp	src/Civ6/Src/GameCore/XP2/Common/Lua/Lua_Utility_ScriptRegistration.cpp	Civ6/Src/GameCore/XP2/Common/Lua/Lua_Utility_ScriptRegistration.cpp	102	definition
 src/GameCore/Lua/Utility/Functions.cpp	src/Civ6/Src/GameCore/Core/Lua/Lua_Utility.cpp	Civ6/Src/GameCore/Core/Lua/Lua_Utility.cpp	191	mixed
+src/GameCore/Lua/Utility/Functions.cpp	src/Civ6/Src/GameCore/XP2/Common/Lua/Lua_Utility_ScriptRegistration.cpp	Civ6/Src/GameCore/XP2/Common/Lua/Lua_Utility_ScriptRegistration.cpp	102	definition
 src/GameCore/Lua/XP1/ICity.cpp	src/Civ6/Src/GameCore/Shared/XP1/Lua/XP1_Lua_ICity.cpp	Civ6/Src/GameCore/Shared/XP1/Lua/XP1_Lua_ICity.cpp	28	definition
 src/GameCore/Lua/XP1/ICityManager.cpp	src/Civ6/Src/GameCore/Shared/XP1/Lua/XP1_Lua_ICityManager.cpp	Civ6/Src/GameCore/Shared/XP1/Lua/XP1_Lua_ICityManager.cpp	23	definition
 src/GameCore/Lua/XP1/IGame.cpp	src/Civ6/Src/GameCore/Shared/XP1/Lua/XP1_Lua_IGame.cpp	Civ6/Src/GameCore/Shared/XP1/Lua/XP1_Lua_IGame.cpp	22	definition
@@ -13029,8 +13037,8 @@ src/GameCore/Map/FeatureLayout.cpp	src/Civ6/Src/GameCore/Core/Common/Map_Feature
 src/GameCore/Map/FeaturePlots.cpp	src/Civ6/Src/GameCore/Core/Common/Map_FeaturePlots.cpp	Civ6/Src/GameCore/Core/Common/Map_FeaturePlots.cpp	41	definition
 src/GameCore/Map/Functions.cpp	src/Civ6/Src/GameCore/Core/Common/Map_Instance.cpp	Civ6/Src/GameCore/Core/Common/Map_Instance.cpp	141	definition
 src/GameCore/Map/Functions.cpp	src/Civ6/Src/GameCore/Core/Common/Map_Utility.cpp	Civ6/Src/GameCore/Core/Common/Map_Utility.cpp	61	definition
-src/GameCore/Map/Functions.cpp	src/Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.cpp	Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.cpp	1145	definition
 src/GameCore/Map/Functions.cpp	src/Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.cpp	Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.cpp	42	definition
+src/GameCore/Map/Functions.cpp	src/Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.cpp	Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.cpp	1145	definition
 src/GameCore/Map/Functions.inl	src/Civ6/Src/GameCore/Core/Common/Map_Utility.parts/Functions.inl	Civ6/Src/GameCore/Core/Common/Map_Utility.h	300	definition
 src/GameCore/Map/Generator.cpp	src/Civ6/Src/GameCore/XP2/Common/MapGen/Map_Generator.cpp	Civ6/Src/GameCore/XP2/Common/MapGen/Map_Generator.cpp	42	definition
 src/GameCore/Map/Generator.inl	src/Civ6/Src/GameCore/XP2/Common/MapGen/Map_Generator.inl	Civ6/Src/GameCore/XP2/Common/MapGen/Map_Generator.h	48	definition
@@ -13050,8 +13058,9 @@ src/GameCore/Map/Improvement/Instance.inl	src/Civ6/Src/GameCore/Core/Common/Impr
 src/GameCore/Map/Improvement/Manager.cpp	src/Civ6/Src/GameCore/Core/Common/Improvement_Instance.cpp	Civ6/Src/GameCore/Core/Common/Improvement_Instance.cpp	97	definition
 src/GameCore/Map/Improvement/Yields.cpp	src/Civ6/Src/GameCore/XP2/Common/Improvement_Yields.cpp	Civ6/Src/GameCore/XP2/Common/Improvement_Yields.cpp	54	definition
 src/GameCore/Map/InitializationParameters.inl	src/Civ6/Src/GameCore/Core/Common/Map_Instance.parts/InitializationParameters.inl	Civ6/Src/GameCore/Core/Common/Map_Instance.h	102	definition
-src/GameCore/Map/Instance.cpp	src/Civ6/Src/GameCore/XP2/Common/MapGen/Landmass_Builder.cpp	Civ6/Src/GameCore/XP2/Common/MapGen/Landmass_Builder.cpp	27	definition
 src/GameCore/Map/Instance.cpp	src/Civ6/Src/GameCore/Core/Common/Map_Instance.cpp	Civ6/Src/GameCore/Core/Common/Map_Instance.cpp	211	mixed
+src/GameCore/Map/Instance.cpp	src/Civ6/Src/GameCore/Core/Common/Map_Instance.inl	Civ6/Src/GameCore/Core/Common/Map_Instance.inl	16	definition
+src/GameCore/Map/Instance.cpp	src/Civ6/Src/GameCore/XP2/Common/MapGen/Landmass_Builder.cpp	Civ6/Src/GameCore/XP2/Common/MapGen/Landmass_Builder.cpp	27	definition
 src/GameCore/Map/InstanceValues.cpp	src/Civ6/Src/GameCore/Core/Common/Map_Instance.cpp	Civ6/Src/GameCore/Core/Common/Map_Instance.cpp	125	definition
 src/GameCore/Map/Landmass/Builder.cpp	src/Civ6/Src/GameCore/XP2/Common/MapGen/Landmass_Builder.cpp	Civ6/Src/GameCore/XP2/Common/MapGen/Landmass_Builder.cpp	19	definition
 src/GameCore/Map/Landmass/Container.cpp	src/Civ6/Src/GameCore/Core/Common/MapGen/Landmass_Container.cpp	Civ6/Src/GameCore/Core/Common/MapGen/Landmass_Container.cpp	45	definition
@@ -13088,6 +13097,7 @@ src/GameCore/Map/Plot/TerrainAccess.inl	src/Civ6/Src/GameCore/Core/Common/Plot_I
 src/GameCore/Map/Plot/UnitCount.inl	src/Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/UnitCount.inl	Civ6/Src/GameCore/Core/Common/Plot_Instance.h	198	definition
 src/GameCore/Map/PlotCoord.inl	src/Reconstruction/src/GameCore/Map/PlotCoord.inl		0	unknown
 src/GameCore/Map/PlotDistance.inl	src/Civ6/Src/GameCore/Core/Common/Map_IInstance.inl	Civ6/Src/GameCore/Core/Common/Map_IInstance.inl	293	definition
+src/GameCore/Map/PlotIndex.inl	src/Civ6/Src/GameCore/Core/Common/Map_IInstance.inl	Civ6/Src/GameCore/Core/Common/Map_IInstance.inl	10	definition
 src/GameCore/Map/PlotIndex.inl	src/Reconstruction/src/GameCore/Map/PlotIndex.inl		0	multiple
 src/GameCore/Map/Region/Builder.cpp	src/Civ6/Src/GameCore/XP2/Common/MapGen/Region_Builder.cpp	Civ6/Src/GameCore/XP2/Common/MapGen/Region_Builder.cpp	25	definition
 src/GameCore/Map/Region/Chokepoint.cpp	src/Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.cpp	Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.cpp	182	definition
@@ -13134,8 +13144,8 @@ src/GameCore/Map/Terrain/CoastalLowlandFlooding.cpp	src/Civ6/Src/GameCore/Shared
 src/GameCore/Map/Terrain/FeatureCheckOptions.inl	src/Civ6/Src/GameCore/XP2/Common/MapGen/Terrain_Builder.inl	Civ6/Src/GameCore/XP2/Common/MapGen/Terrain_Builder.h	70	definition
 src/GameCore/Map/Terrain/Manager.cpp	src/Civ6/Src/GameCore/Shared/XP2/XP2_Map_Terrain_Manager.cpp	Civ6/Src/GameCore/Shared/XP2/XP2_Map_Terrain_Manager.cpp	278	definition
 src/GameCore/Map/Territory/Boundaries.cpp	src/Civ6/Src/GameCore/Core/Common/MapGen/Map_Territory.h		0	includes
-src/GameCore/Map/Territory/Builder.cpp	src/Civ6/Src/GameCore/Core/Common/Map_Instance.cpp	Civ6/Src/GameCore/Core/Common/Map_Instance.cpp	942	definition
 src/GameCore/Map/Territory/Builder.cpp	src/Civ6/Src/GameCore/Core/Common/MapGen/Territory_Builder.cpp	Civ6/Src/GameCore/Core/Common/MapGen/Territory_Builder.cpp	28	definition
+src/GameCore/Map/Territory/Builder.cpp	src/Civ6/Src/GameCore/Core/Common/Map_Instance.cpp	Civ6/Src/GameCore/Core/Common/Map_Instance.cpp	942	definition
 src/GameCore/Map/Territory/Builder.inl	src/Civ6/Src/GameCore/Core/Common/MapGen/Territory_Builder.h	Civ6/Src/GameCore/Core/Common/MapGen/Territory_Builder.h	40	definition
 src/GameCore/Map/Territory/Container.cpp	src/Civ6/Src/GameCore/Core/Common/MapGen/Territory_Container.cpp	Civ6/Src/GameCore/Core/Common/MapGen/Territory_Container.cpp	19	definition
 src/GameCore/Map/Territory/Instance.cpp	src/Civ6/Src/GameCore/Core/Common/MapGen/Map_Territory.cpp	Civ6/Src/GameCore/Core/Common/MapGen/Map_Territory.cpp	57	definition
@@ -13191,8 +13201,8 @@ src/GameCore/Pathfinder/ResultNodeArray.cpp	src/Civ6/Src/GameCore/Core/Common/Pa
 src/GameCore/Pathfinder/ResultNodeArray.cpp	src/Civ6/Src/GameCore/Core/Common/Pathfinder_Node.cpp	Civ6/Src/GameCore/Core/Common/Pathfinder_Node.cpp	11	definition
 src/GameCore/Pathfinder/ResultNodeText.cpp	src/Civ6/Src/GameCore/Core/Common/Pathfinder_Node.cpp	Civ6/Src/GameCore/Core/Common/Pathfinder_Node.cpp	10	definition
 src/GameCore/Pathfinder/ScratchPointers.inl	src/Civ6/Src/GameCore/Core/Common/Pathfinder_Instance.parts/ScratchPointers.inl	Civ6/Src/GameCore/Core/Common/Pathfinder_Instance.h	209	definition
-src/GameCore/Pathfinder/TwoLayer.cpp	src/Civ6/Src/GameCore/Shared/Utilities.cpp	Civ6/Src/GameCore/Shared/Utilities.cpp	61	definition
 src/GameCore/Pathfinder/TwoLayer.cpp	src/Civ6/Src/GameCore/Core/Common/Pathfinder_TwoLayer.cpp	Civ6/Src/GameCore/Core/Common/Pathfinder_TwoLayer.cpp	27	definition
+src/GameCore/Pathfinder/TwoLayer.cpp	src/Civ6/Src/GameCore/Shared/Utilities.cpp	Civ6/Src/GameCore/Shared/Utilities.cpp	61	definition
 src/GameCore/Pathfinder/WorkingNode.cpp	src/Civ6/Src/GameCore/Core/Common/Pathfinder_Node.h		0	includes
 src/GameCore/Pathfinder/WorkingNodeCacheData.cpp	src/Civ6/Src/GameCore/Core/Common/Pathfinder_Node.h		0	includes
 src/GameCore/Phase/Processor.cpp	src/Civ6/Src/GameCore/Core/Common/Phase_Processor.cpp	Civ6/Src/GameCore/Core/Common/Phase_Processor.cpp	60	definition
@@ -13227,16 +13237,16 @@ src/GameCore/Player/ComponentIDFromPointer.inl	src/Civ6/Src/GameCore/Interfaces/
 src/GameCore/Player/ComponentIDInvalid.inl	src/Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDInvalid.inl	Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h	235	definition
 src/GameCore/Player/ComponentIDNotEqual.inl	src/Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDNotEqual.inl	Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h	162	definition
 src/GameCore/Player/ComponentIDValue.inl	src/Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDValue.inl	Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h	229	definition
-src/GameCore/Player/Congress.cpp	src/Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.cpp	Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.cpp	7081	definition
 src/GameCore/Player/Congress.cpp	src/Civ6/Src/GameCore/XP2/Common/Player_Congress.cpp	Civ6/Src/GameCore/XP2/Common/Player_Congress.cpp	120	definition
+src/GameCore/Player/Congress.cpp	src/Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.cpp	Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.cpp	7081	definition
 src/GameCore/Player/Congress.inl	src/Civ6/Src/GameCore/XP2/Common/Player_Congress.parts/Congress.inl	Civ6/Src/GameCore/XP2/Common/Player_Congress.h	65	definition
 src/GameCore/Player/CounterSpyYieldAward.cpp	src/Civ6/Src/GameCore/XP2/Common/Player_Espionage.cpp	Civ6/Src/GameCore/XP2/Common/Player_Espionage.cpp	1011	definition
 src/GameCore/Player/CulturalIdentity.cpp	src/Civ6/Src/GameCore/XP2/Common/Player_CulturalIdentity.cpp	Civ6/Src/GameCore/XP2/Common/Player_CulturalIdentity.cpp	73	definition
 src/GameCore/Player/CulturalIdentity.inl	src/Civ6/Src/GameCore/XP2/Common/Player_CulturalIdentity.parts/CulturalIdentity.inl	Civ6/Src/GameCore/XP2/Common/Player_CulturalIdentity.h	69	definition
 src/GameCore/Player/Culture.cpp	src/Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.cpp	Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.cpp	1340	definition
 src/GameCore/Player/Culture.cpp	src/Civ6/Src/GameCore/XP2/Common/City_Power.cpp	Civ6/Src/GameCore/XP2/Common/City_Power.cpp	247	definition
-src/GameCore/Player/Culture.cpp	src/Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.cpp	Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.cpp	6565	definition
 src/GameCore/Player/Culture.cpp	src/Civ6/Src/GameCore/XP2/Common/Player_Culture.cpp	Civ6/Src/GameCore/XP2/Common/Player_Culture.cpp	546	definition
+src/GameCore/Player/Culture.cpp	src/Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.cpp	Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.cpp	6565	definition
 src/GameCore/Player/Culture.inl	src/Civ6/Src/GameCore/XP2/Common/Player_Culture.parts/Culture.inl	Civ6/Src/GameCore/XP2/Common/Player_Culture.h	290	definition
 src/GameCore/Player/CultureAccess.inl	src/Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/CultureAccess.inl	Civ6/Src/GameCore/XP2/Common/Player_Instance.h	293	definition
 src/GameCore/Player/CultureBombTrigger.cpp	src/Civ6/Src/GameCore/XP2/Common/Player_Culture.cpp	Civ6/Src/GameCore/XP2/Common/Player_Culture.cpp	5256	definition
@@ -13266,9 +13276,9 @@ src/GameCore/Player/ErasAccess.inl	src/Civ6/Src/GameCore/XP2/Common/Player_Insta
 src/GameCore/Player/Espionage.cpp	src/Civ6/Src/GameCore/XP2/Common/Player_Espionage.cpp	Civ6/Src/GameCore/XP2/Common/Player_Espionage.cpp	287	definition
 src/GameCore/Player/EspionageAccess.inl	src/Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/EspionageAccess.inl	Civ6/Src/GameCore/XP2/Common/Player_Instance.h	296	definition
 src/GameCore/Player/EventManager.cpp	src/Civ6/Src/GameCore/XP2/Common/Player_Culture.cpp	Civ6/Src/GameCore/XP2/Common/Player_Culture.cpp	4081	definition
+src/GameCore/Player/EventManager.cpp	src/Civ6/Src/GameCore/XP2/Common/Player_EventManager.cpp	Civ6/Src/GameCore/XP2/Common/Player_EventManager.cpp	40	definition
 src/GameCore/Player/EventManager.cpp	src/Civ6/Src/GameCore/XP2/Common/Player_GreatPeoplePoints.cpp	Civ6/Src/GameCore/XP2/Common/Player_GreatPeoplePoints.cpp	731	definition
 src/GameCore/Player/EventManager.cpp	src/Civ6/Src/GameCore/XP2/Common/Player_Techs.cpp	Civ6/Src/GameCore/XP2/Common/Player_Techs.cpp	1423	definition
-src/GameCore/Player/EventManager.cpp	src/Civ6/Src/GameCore/XP2/Common/Player_EventManager.cpp	Civ6/Src/GameCore/XP2/Common/Player_EventManager.cpp	40	definition
 src/GameCore/Player/FeatureUnlock.cpp	src/Civ6/Src/GameCore/XP2/Common/Player_Culture.cpp	Civ6/Src/GameCore/XP2/Common/Player_Culture.cpp	5257	definition
 src/GameCore/Player/Formations.cpp	src/Civ6/Src/GameCore/XP2/Common/Player_Formations.cpp	Civ6/Src/GameCore/XP2/Common/Player_Formations.cpp	42	definition
 src/GameCore/Player/FormationsAccess.inl	src/Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/FormationsAccess.inl	Civ6/Src/GameCore/XP2/Common/Player_Instance.h	312	definition
@@ -13287,8 +13297,8 @@ src/GameCore/Player/GrievanceDecay.inl	src/Civ6/Src/GameCore/XP2/Common/Player_D
 src/GameCore/Player/HeroClaimData.cpp	src/Civ6/Src/GameCore/Shared/Base/Player_Heroes.cpp	Civ6/Src/GameCore/Shared/Base/Player_Heroes.cpp	1224	definition
 src/GameCore/Player/HeroDiscoverySourceData.cpp	src/Civ6/Src/GameCore/Shared/Base/Player_Heroes.cpp	Civ6/Src/GameCore/Shared/Base/Player_Heroes.cpp	0	unit
 src/GameCore/Player/HeroDiscoveryWeightData.cpp	src/Civ6/Src/GameCore/Shared/Base/Player_Heroes.cpp	Civ6/Src/GameCore/Shared/Base/Player_Heroes.cpp	1215	definition
-src/GameCore/Player/Heroes.cpp	src/Civ6/Src/GameCore/Shared/Base/Rules_Units_Shared.cpp	Civ6/Src/GameCore/Shared/Base/Rules_Units_Shared.cpp	75	definition
 src/GameCore/Player/Heroes.cpp	src/Civ6/Src/GameCore/Shared/Base/Player_Heroes.cpp	Civ6/Src/GameCore/Shared/Base/Player_Heroes.cpp	145	definition
+src/GameCore/Player/Heroes.cpp	src/Civ6/Src/GameCore/Shared/Base/Rules_Units_Shared.cpp	Civ6/Src/GameCore/Shared/Base/Rules_Units_Shared.cpp	75	definition
 src/GameCore/Player/HeroesAccess.inl	src/Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/HeroesAccess.inl	Civ6/Src/GameCore/XP2/Common/Player_Instance.h	341	definition
 src/GameCore/Player/HeroesLogging.cpp	src/Civ6/Src/GameCore/Shared/Base/Player_Heroes.cpp	Civ6/Src/GameCore/Shared/Base/Player_Heroes.cpp	352	definition
 src/GameCore/Player/IInstance.cpp	src/Civ6/Src/GameCore/Core/Common/Player_IInstance.cpp	Civ6/Src/GameCore/Core/Common/Player_IInstance.cpp	25	definition
@@ -13301,9 +13311,9 @@ src/GameCore/Player/Initializer.cpp	src/Civ6/Src/GameCore/XP2/Common/Player_Init
 src/GameCore/Player/Instance.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/Targets.cpp	Civ6/Src/GameCore/XP2/Common/AI/Targets.cpp	375	definition
 src/GameCore/Player/Instance.cpp	src/Civ6/Src/GameCore/XP2/Common/Player_Eras.cpp	Civ6/Src/GameCore/XP2/Common/Player_Eras.cpp	96	definition
 src/GameCore/Player/Instance.cpp	src/Civ6/Src/GameCore/XP2/Common/Player_EventManager.cpp	Civ6/Src/GameCore/XP2/Common/Player_EventManager.cpp	89	definition
+src/GameCore/Player/Instance.cpp	src/Civ6/Src/GameCore/XP2/Common/Player_Instance.cpp	Civ6/Src/GameCore/XP2/Common/Player_Instance.cpp	142	definition
 src/GameCore/Player/Instance.cpp	src/Civ6/Src/GameCore/XP2/Common/Player_Quests.cpp	Civ6/Src/GameCore/XP2/Common/Player_Quests.cpp	72	definition
 src/GameCore/Player/Instance.cpp	src/Civ6/Src/GameCore/XP2/Common/Player_TurnManager.cpp	Civ6/Src/GameCore/XP2/Common/Player_TurnManager.cpp	83	definition
-src/GameCore/Player/Instance.cpp	src/Civ6/Src/GameCore/XP2/Common/Player_Instance.cpp	Civ6/Src/GameCore/XP2/Common/Player_Instance.cpp	142	definition
 src/GameCore/Player/Instance.inl	src/Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/Instance.inl	Civ6/Src/GameCore/XP2/Common/Player_Instance.h	285	definition
 src/GameCore/Player/InstanceCultureAI.inl	src/Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/InstanceCultureAI.inl	Civ6/Src/GameCore/XP2/Common/Player_Instance.h	504	definition
 src/GameCore/Player/InstanceEditDiplomacy.inl	src/Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/InstanceEditDiplomacy.inl	Civ6/Src/GameCore/XP2/Common/Player_Instance.h	289	definition
@@ -13326,8 +13336,8 @@ src/GameCore/Player/OffMapSpy.cpp	src/Civ6/Src/GameCore/XP2/Common/Player_Espion
 src/GameCore/Player/OffMapSpy.inl	src/Civ6/Src/GameCore/XP2/Common/Player_Espionage.parts/OffMapSpy.inl	Civ6/Src/GameCore/XP2/Common/Player_Espionage.h	75	definition
 src/GameCore/Player/OldPromiseData_Do_Not_Use.cpp	src/Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h		0	includes
 src/GameCore/Player/Operations/BaseHandler.cpp	src/Civ6/Src/GameCore/Core/Common/Player_Operations_BaseHandler.cpp	Civ6/Src/GameCore/Core/Common/Player_Operations_BaseHandler.cpp	14	mixed
-src/GameCore/Player/Operations/BribeClan.cpp	src/Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Instance.cpp	Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Instance.cpp	1423	definition
 src/GameCore/Player/Operations/BribeClan.cpp	src/Civ6/Src/GameCore/Shared/Base/Player_Operations_BribeClan.cpp	Civ6/Src/GameCore/Shared/Base/Player_Operations_BribeClan.cpp	199	method
+src/GameCore/Player/Operations/BribeClan.cpp	src/Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Instance.cpp	Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Instance.cpp	1423	definition
 src/GameCore/Player/Operations/BribeClan.inl	src/Civ6/Src/GameCore/Shared/Base/Player_Operations_BribeClan.inl	Civ6/Src/GameCore/Shared/Base/Player_Operations_BribeClan.h	22	owner
 src/GameCore/Player/Operations/ExecuteScript.cpp	src/Civ6/Src/GameCore/Core/Common/Player_Operations_ExecuteScript.cpp	Civ6/Src/GameCore/Core/Common/Player_Operations_ExecuteScript.cpp	23	definition
 src/GameCore/Player/Operations/ExecuteScript.inl	src/Civ6/Src/GameCore/Core/Common/Player_Operations_ExecuteScript.parts/ExecuteScript.inl	Civ6/Src/GameCore/Core/Common/Player_Operations_ExecuteScript.h	22	owner
@@ -13335,8 +13345,8 @@ src/GameCore/Player/Operations/HandlerEntry.cpp	src/Civ6/Src/GameCore/XP2/Common
 src/GameCore/Player/Operations/HireClan.cpp	src/Civ6/Src/GameCore/Shared/Base/BarbarianClans_Manager.cpp	Civ6/Src/GameCore/Shared/Base/BarbarianClans_Manager.cpp	1487	definition
 src/GameCore/Player/Operations/HireClan.cpp	src/Civ6/Src/GameCore/Shared/Base/Player_Operations_HireClan.cpp	Civ6/Src/GameCore/Shared/Base/Player_Operations_HireClan.cpp	119	definition
 src/GameCore/Player/Operations/HireClan.inl	src/Civ6/Src/GameCore/Shared/Base/Player_Operations_HireClan.inl	Civ6/Src/GameCore/Shared/Base/Player_Operations_HireClan.h	23	owner
-src/GameCore/Player/Operations/InciteClan.cpp	src/Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Instance.cpp	Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Instance.cpp	1044	definition
 src/GameCore/Player/Operations/InciteClan.cpp	src/Civ6/Src/GameCore/Shared/Base/Player_Operations_InciteClan.cpp	Civ6/Src/GameCore/Shared/Base/Player_Operations_InciteClan.cpp	38	definition
+src/GameCore/Player/Operations/InciteClan.cpp	src/Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Instance.cpp	Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Instance.cpp	1044	definition
 src/GameCore/Player/Operations/InciteClan.inl	src/Civ6/Src/GameCore/Shared/Base/Player_Operations_InciteClan.inl	Civ6/Src/GameCore/Shared/Base/Player_Operations_InciteClan.h	29	owner
 src/GameCore/Player/Operations/Manager.cpp	src/Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.cpp	Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.cpp	2079	definition
 src/GameCore/Player/Operations/Manager.cpp	src/Civ6/Src/GameCore/XP2/Common/Player_Operations_Manager.cpp	Civ6/Src/GameCore/XP2/Common/Player_Operations_Manager.cpp	80	definition
@@ -13385,8 +13395,8 @@ src/GameCore/Player/TreeManagement.cpp	src/Civ6/Src/GameCore/XP2/Common/Player_T
 src/GameCore/Player/TurnManager.cpp	src/Civ6/Src/GameCore/Shared/Base/Player_Heroes.cpp	Civ6/Src/GameCore/Shared/Base/Player_Heroes.cpp	217	definition
 src/GameCore/Player/TurnManager.cpp	src/Civ6/Src/GameCore/XP2/Common/Player_Cities.cpp	Civ6/Src/GameCore/XP2/Common/Player_Cities.cpp	1149	definition
 src/GameCore/Player/TurnManager.cpp	src/Civ6/Src/GameCore/XP2/Common/Player_Quests.cpp	Civ6/Src/GameCore/XP2/Common/Player_Quests.cpp	77	definition
-src/GameCore/Player/TurnManager.cpp	src/Civ6/Src/GameCore/XP2/Common/Rules_Improvement.cpp	Civ6/Src/GameCore/XP2/Common/Rules_Improvement.cpp	555	definition
 src/GameCore/Player/TurnManager.cpp	src/Civ6/Src/GameCore/XP2/Common/Player_TurnManager.cpp	Civ6/Src/GameCore/XP2/Common/Player_TurnManager.cpp	64	definition
+src/GameCore/Player/TurnManager.cpp	src/Civ6/Src/GameCore/XP2/Common/Rules_Improvement.cpp	Civ6/Src/GameCore/XP2/Common/Rules_Improvement.cpp	555	definition
 src/GameCore/Player/UnitID.cpp	src/Civ6/Src/GameCore/Shared/Lua_IWorldBuilderUnitManager.cpp	Civ6/Src/GameCore/Shared/Lua_IWorldBuilderUnitManager.cpp	0	unit
 src/GameCore/Player/Units.cpp	src/Civ6/Src/GameCore/XP2/Common/Player_Units.cpp	Civ6/Src/GameCore/XP2/Common/Player_Units.cpp	391	definition
 src/GameCore/Player/Units.inl	src/Civ6/Src/GameCore/XP2/Common/Player_Units.parts/Units.inl	Civ6/Src/GameCore/XP2/Common/Player_Units.h	270	definition
@@ -13423,6 +13433,7 @@ src/GameCore/Quests/Logic/TriggerTechBoost.cpp	src/Civ6/Src/GameCore/XP2/Common/
 src/GameCore/Quests/Logic/TriggerTechBoost.inl	src/Civ6/Src/GameCore/XP2/Common/GameQuests/Quests_Logic_TriggerTechBoost.h	Civ6/Src/GameCore/XP2/Common/GameQuests/Quests_Logic_TriggerTechBoost.h	28	definition
 src/GameCore/Quests/Logic/ZoneDistrictType.cpp	src/Civ6/Src/GameCore/XP2/Common/GameQuests/Quests_Logic_ZoneDistrictType.cpp	Civ6/Src/GameCore/XP2/Common/GameQuests/Quests_Logic_ZoneDistrictType.cpp	37	definition
 src/GameCore/Quests/Logic/ZoneDistrictType.inl	src/Civ6/Src/GameCore/XP2/Common/GameQuests/Quests_Logic_ZoneDistrictType.h	Civ6/Src/GameCore/XP2/Common/GameQuests/Quests_Logic_ZoneDistrictType.h	28	definition
+src/GameCore/Quests/Manager.cpp	src/Civ6/Src/GameCore/Shared/Base/Quests_Manager.cpp	Civ6/Src/GameCore/Shared/Base/Quests_Manager.cpp	107	mixed
 src/GameCore/Quests/Manager.cpp	src/Civ6/Src/GameCore/XP2/Common/GameQuests/Quests_Logic_ClearBarbarianCamp.cpp	Civ6/Src/GameCore/XP2/Common/GameQuests/Quests_Logic_ClearBarbarianCamp.cpp	49	definition
 src/GameCore/Quests/Manager.cpp	src/Civ6/Src/GameCore/XP2/Common/GameQuests/Quests_Logic_ConvertCapitalToReligion.cpp	Civ6/Src/GameCore/XP2/Common/GameQuests/Quests_Logic_ConvertCapitalToReligion.cpp	91	definition
 src/GameCore/Quests/Manager.cpp	src/Civ6/Src/GameCore/XP2/Common/GameQuests/Quests_Logic_RecruitGreatPersonClass.cpp	Civ6/Src/GameCore/XP2/Common/GameQuests/Quests_Logic_RecruitGreatPersonClass.cpp	107	definition
@@ -13430,7 +13441,6 @@ src/GameCore/Quests/Manager.cpp	src/Civ6/Src/GameCore/XP2/Common/GameQuests/Ques
 src/GameCore/Quests/Manager.cpp	src/Civ6/Src/GameCore/XP2/Common/GameQuests/Quests_Logic_TriggerCivicBoost.cpp	Civ6/Src/GameCore/XP2/Common/GameQuests/Quests_Logic_TriggerCivicBoost.cpp	109	definition
 src/GameCore/Quests/Manager.cpp	src/Civ6/Src/GameCore/XP2/Common/GameQuests/Quests_Logic_TriggerTechBoost.cpp	Civ6/Src/GameCore/XP2/Common/GameQuests/Quests_Logic_TriggerTechBoost.cpp	109	definition
 src/GameCore/Quests/Manager.cpp	src/Civ6/Src/GameCore/XP2/Common/GameQuests/Quests_Logic_ZoneDistrictType.cpp	Civ6/Src/GameCore/XP2/Common/GameQuests/Quests_Logic_ZoneDistrictType.cpp	109	definition
-src/GameCore/Quests/Manager.cpp	src/Civ6/Src/GameCore/Shared/Base/Quests_Manager.cpp	Civ6/Src/GameCore/Shared/Base/Quests_Manager.cpp	107	mixed
 src/GameCore/Quests/Manager.inl	src/Civ6/Src/GameCore/Shared/Base/Quests_Manager.parts/Manager.inl	Civ6/Src/GameCore/Shared/Base/Quests_Manager.h	77	definition
 src/GameCore/Quests/ManagerAccess.cpp	src/Civ6/Src/GameCore/Shared/Base/Quests_Manager.cpp	Civ6/Src/GameCore/Shared/Base/Quests_Manager.cpp	105	definition
 src/GameCore/Quests/ManagerAccess.inl	src/Civ6/Src/GameCore/Shared/Base/Quests_Manager.parts/ManagerAccess.inl	Civ6/Src/GameCore/Shared/Base/Quests_Manager.h	57	definition
@@ -13470,14 +13480,14 @@ src/GameCore/Reporting/Notification/ConsiderRazeCity.cpp	src/Civ6/Src/GameCore/S
 src/GameCore/Reporting/Notification/DedicationQuest.cpp	src/Civ6/Src/GameCore/XP2/Common/Notifications/Notification_DedicationQuest.cpp	Civ6/Src/GameCore/XP2/Common/Notifications/Notification_DedicationQuest.cpp	31	definition
 src/GameCore/Reporting/Notification/DiplomacySession.cpp	src/Civ6/Src/GameCore/Shared/Base/Notifications/Notification_DiplomacySession.cpp	Civ6/Src/GameCore/Shared/Base/Notifications/Notification_DiplomacySession.cpp	43	definition
 src/GameCore/Reporting/Notification/EmergencyHappenings.cpp	src/Civ6/Src/GameCore/XP2/Common/Notifications/Notification_EmergencyHappenings.cpp	Civ6/Src/GameCore/XP2/Common/Notifications/Notification_EmergencyHappenings.cpp	32	definition
-src/GameCore/Reporting/Notification/FillCivicSlot.cpp	src/Civ6/Src/GameCore/XP2/Common/Player_Culture.cpp	Civ6/Src/GameCore/XP2/Common/Player_Culture.cpp	1727	definition
 src/GameCore/Reporting/Notification/FillCivicSlot.cpp	src/Civ6/Src/GameCore/Shared/Base/Notifications/Notification_FillCivicSlot.cpp	Civ6/Src/GameCore/Shared/Base/Notifications/Notification_FillCivicSlot.cpp	31	definition
+src/GameCore/Reporting/Notification/FillCivicSlot.cpp	src/Civ6/Src/GameCore/XP2/Common/Player_Culture.cpp	Civ6/Src/GameCore/XP2/Common/Player_Culture.cpp	1727	definition
 src/GameCore/Reporting/Notification/ForeignCityBecameFreeCity.cpp	src/Civ6/Src/GameCore/XP2/Common/Notifications/Notification_ForeignCityBecameFreeCity.cpp	Civ6/Src/GameCore/XP2/Common/Notifications/Notification_ForeignCityBecameFreeCity.cpp	27	definition
 src/GameCore/Reporting/Notification/Functions.cpp	src/Civ6/Src/GameCore/Shared/Reporting_Notification.cpp	Civ6/Src/GameCore/Shared/Reporting_Notification.cpp	20	definition
 src/GameCore/Reporting/Notification/GiveInfluenceToken.cpp	src/Civ6/Src/GameCore/Shared/Base/Notifications/Notification_GiveInfluenceToken.cpp	Civ6/Src/GameCore/Shared/Base/Notifications/Notification_GiveInfluenceToken.cpp	28	definition
 src/GameCore/Reporting/Notification/GovernorAppointment.cpp	src/Civ6/Src/GameCore/XP2/Common/Notifications/Notification_GovernorAppointment.cpp	Civ6/Src/GameCore/XP2/Common/Notifications/Notification_GovernorAppointment.cpp	28	definition
-src/GameCore/Reporting/Notification/GovernorIdleNotification.cpp	src/Civ6/Src/GameCore/XP2/Common/Player_Governors.cpp	Civ6/Src/GameCore/XP2/Common/Player_Governors.cpp	1169	definition
 src/GameCore/Reporting/Notification/GovernorIdleNotification.cpp	src/Civ6/Src/GameCore/XP2/Common/Notifications/Notification_GovernorIdle.cpp	Civ6/Src/GameCore/XP2/Common/Notifications/Notification_GovernorIdle.cpp	64	definition
+src/GameCore/Reporting/Notification/GovernorIdleNotification.cpp	src/Civ6/Src/GameCore/XP2/Common/Player_Governors.cpp	Civ6/Src/GameCore/XP2/Common/Player_Governors.cpp	1169	definition
 src/GameCore/Reporting/Notification/GovernorOpportunity.cpp	src/Civ6/Src/GameCore/XP2/Common/Notifications/Notification_GovernorOpportunity.cpp	Civ6/Src/GameCore/XP2/Common/Notifications/Notification_GovernorOpportunity.cpp	28	definition
 src/GameCore/Reporting/Notification/GovernorPromotionNotification.cpp	src/Civ6/Src/GameCore/XP2/Common/Notifications/Notification_GovernorPromotion.cpp	Civ6/Src/GameCore/XP2/Common/Notifications/Notification_GovernorPromotion.cpp	28	definition
 src/GameCore/Reporting/Notification/Instance.cpp	src/Civ6/Src/GameCore/Core/Common/Notifications/Notification_Instance.cpp	Civ6/Src/GameCore/Core/Common/Notifications/Notification_Instance.cpp	82	mixed
@@ -13619,9 +13629,9 @@ src/GameCore/Unit/Commands/HarvestWonder.cpp	src/Civ6/Src/GameCore/Shared/Base/U
 src/GameCore/Unit/Commands/HeroAreaDamageHeal.cpp	src/Civ6/Src/GameCore/Core/Common/UnitCommands/Unit_Commands_BaseHandler.cpp	Civ6/Src/GameCore/Core/Common/UnitCommands/Unit_Commands_BaseHandler.cpp	64	definition
 src/GameCore/Unit/Commands/HeroAreaDamageHeal.cpp	src/Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_Hero_AreaDamageHeal.cpp	Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_Hero_AreaDamageHeal.cpp	87	definition
 src/GameCore/Unit/Commands/HeroBaseHandler.cpp	src/Civ6/Src/GameCore/Shared/Base/Game_HeroesManager.cpp	Civ6/Src/GameCore/Shared/Base/Game_HeroesManager.cpp	1939	definition
+src/GameCore/Unit/Commands/HeroBaseHandler.cpp	src/Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_Hero_BaseHandler.cpp	Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_Hero_BaseHandler.cpp	30	method
 src/GameCore/Unit/Commands/HeroBaseHandler.cpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Repository.cpp	Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Repository.cpp	1361	definition
 src/GameCore/Unit/Commands/HeroBaseHandler.cpp	src/Civ6/Src/GameCore/XP2/Common/Unit_Instance.cpp	Civ6/Src/GameCore/XP2/Common/Unit_Instance.cpp	1886	definition
-src/GameCore/Unit/Commands/HeroBaseHandler.cpp	src/Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_Hero_BaseHandler.cpp	Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_Hero_BaseHandler.cpp	30	method
 src/GameCore/Unit/Commands/HeroBaseHandler.inl	src/Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_Hero_BaseHandler.inl	Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_Hero_BaseHandler.h	26	owner
 src/GameCore/Unit/Commands/HeroCompleteDistrict.cpp	src/Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_Hero_CompleteDistrict.cpp	Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_Hero_CompleteDistrict.cpp	104	method
 src/GameCore/Unit/Commands/HeroCreateRandomResource.cpp	src/Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_Hero_CreateRandomResource.cpp	Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_Hero_CreateRandomResource.cpp	44	definition
@@ -13697,8 +13707,8 @@ src/GameCore/Unit/Movement/PlotEntry.cpp	src/Civ6/Src/GameCore/Core/Common/Unit_
 src/GameCore/Unit/Movement/PlotEntry.inl	src/Civ6/Src/GameCore/Core/Common/Unit_Movement_PlotList.inl	Civ6/Src/GameCore/Core/Common/Unit_Movement_PlotList.h	25	definition
 src/GameCore/Unit/MovementModifiers.cpp	src/Civ6/Src/GameCore/XP2/Common/Unit_Instance.cpp	Civ6/Src/GameCore/XP2/Common/Unit_Instance.cpp	2539	definition
 src/GameCore/Unit/MovementNode.cpp	src/Civ6/Src/GameCore/Shared/Base/Unit_Manager.h		0	includes
-src/GameCore/Unit/MovementNodeArray.cpp	src/Civ6/Src/GameCore/Shared/Base/Unit_Manager.cpp	Civ6/Src/GameCore/Shared/Base/Unit_Manager.cpp	64	definition
 src/GameCore/Unit/MovementNodeArray.cpp	src/Civ6/Src/GameCore/Shared/Base/Lua/Lua_IUnitManager.cpp	Civ6/Src/GameCore/Shared/Base/Lua/Lua_IUnitManager.cpp	0	unit
+src/GameCore/Unit/MovementNodeArray.cpp	src/Civ6/Src/GameCore/Shared/Base/Unit_Manager.cpp	Civ6/Src/GameCore/Shared/Base/Unit_Manager.cpp	64	definition
 src/GameCore/Unit/MovementNodeArray.inl	src/Civ6/Src/GameCore/Shared/Base/Unit_Manager.parts/MovementNodeArray.inl	Civ6/Src/GameCore/Shared/Base/Unit_Manager.h	52	definition
 src/GameCore/Unit/Operations/AirAttack.cpp	src/Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_AirAttack.cpp	Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_AirAttack.cpp	27	definition
 src/GameCore/Unit/Operations/AirAttack.inl	src/Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_AirAttack.parts/AirAttack.inl	Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_AirAttack.h	23	definition
@@ -13710,9 +13720,9 @@ src/GameCore/Unit/Operations/BaseHandler.cpp	src/Civ6/Src/GameCore/Core/Common/U
 src/GameCore/Unit/Operations/BaseHandler.inl	src/Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_BaseHandler.parts/BaseHandler.inl	Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_BaseHandler.h	71	definition
 src/GameCore/Unit/Operations/BuildDistrict.cpp	src/Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_BuildDistrict.cpp	Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_BuildDistrict.cpp	47	definition
 src/GameCore/Unit/Operations/BuildDistrict.inl	src/Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_BuildDistrict.inl	Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_BuildDistrict.h	23	definition
+src/GameCore/Unit/Operations/BuildImprovement.cpp	src/Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_BuildImprovement.cpp	Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_BuildImprovement.cpp	58	definition
 src/GameCore/Unit/Operations/BuildImprovement.cpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Repository.cpp	Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Repository.cpp	1792	definition
 src/GameCore/Unit/Operations/BuildImprovement.cpp	src/Civ6/Src/GameCore/XP2/Common/Unit_GreatPerson.cpp	Civ6/Src/GameCore/XP2/Common/Unit_GreatPerson.cpp	108	definition
-src/GameCore/Unit/Operations/BuildImprovement.cpp	src/Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_BuildImprovement.cpp	Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_BuildImprovement.cpp	58	definition
 src/GameCore/Unit/Operations/BuildImprovement.inl	src/Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_BuildImprovement.parts/BuildImprovement.inl	Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_BuildImprovement.h	23	definition
 src/GameCore/Unit/Operations/BuildRoute.cpp	src/Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_BuildRoute.cpp	Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_BuildRoute.cpp	35	definition
 src/GameCore/Unit/Operations/BuildRoute.inl	src/Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_BuildRoute.parts/BuildRoute.inl	Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_BuildRoute.h	23	definition
@@ -13859,8 +13869,8 @@ src/GameCore/Unit/Operations/XP1/SpyTravelNewCity.cpp	src/Civ6/Src/GameCore/Shar
 src/GameCore/Unit/Operations/XP1/SpyTravelNewCity.inl	src/Civ6/Src/GameCore/Shared/XP1/UnitOperations/XP1_Unit_Operations_SpyTravelNewCity.parts/SpyTravelNewCity.inl	Civ6/Src/GameCore/Shared/XP1/UnitOperations/XP1_Unit_Operations_SpyTravelNewCity.h	29	definition
 src/GameCore/Unit/Operations/XP1/TeleportToCity.cpp	src/Civ6/Src/GameCore/Shared/XP1/UnitOperations/XP1_Unit_Operations_TeleportToCity.cpp	Civ6/Src/GameCore/Shared/XP1/UnitOperations/XP1_Unit_Operations_TeleportToCity.cpp	43	definition
 src/GameCore/Unit/Operations/XP1/TeleportToCity.inl	src/Civ6/Src/GameCore/Shared/XP1/UnitOperations/XP1_Unit_Operations_TeleportToCity.inl	Civ6/Src/GameCore/Shared/XP1/UnitOperations/XP1_Unit_Operations_TeleportToCity.h	26	definition
-src/GameCore/Unit/Operations/XP2/BuildImprovement.cpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Repository.cpp	Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Repository.cpp	1463	definition
 src/GameCore/Unit/Operations/XP2/BuildImprovement.cpp	src/Civ6/Src/GameCore/Shared/XP2/UnitOperations/XP2_Unit_Operations_BuildImprovement.cpp	Civ6/Src/GameCore/Shared/XP2/UnitOperations/XP2_Unit_Operations_BuildImprovement.cpp	56	definition
+src/GameCore/Unit/Operations/XP2/BuildImprovement.cpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Repository.cpp	Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Repository.cpp	1463	definition
 src/GameCore/Unit/Operations/XP2/BuildImprovement.inl	src/Civ6/Src/GameCore/Shared/XP2/UnitOperations/XP2_Unit_Operations_BuildImprovement.parts/BuildImprovement.inl	Civ6/Src/GameCore/Shared/XP2/UnitOperations/XP2_Unit_Operations_BuildImprovement.h	25	definition
 src/GameCore/Unit/Operations/XP2/BuildImprovementAdjacent.cpp	src/Civ6/Src/GameCore/Shared/XP2/UnitOperations/XP2_Unit_Operations_BuildImprovementAdjacent.cpp	Civ6/Src/GameCore/Shared/XP2/UnitOperations/XP2_Unit_Operations_BuildImprovementAdjacent.cpp	49	definition
 src/GameCore/Unit/Operations/XP2/BuildImprovementAdjacent.inl	src/Civ6/Src/GameCore/Shared/XP2/UnitOperations/XP2_Unit_Operations_BuildImprovementAdjacent.parts/BuildImprovementAdjacent.inl	Civ6/Src/GameCore/Shared/XP2/UnitOperations/XP2_Unit_Operations_BuildImprovementAdjacent.h	25	definition
@@ -14354,8 +14364,8 @@ src/GameEffects/Effects/AdjustPlayerBuffUnitProductionYield.cpp	src/Civ6/Src/Gam
 src/GameEffects/Effects/AdjustPlayerBuildingFavor.cpp	src/Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Effects_AdjustPlayerBuildingFavor.cpp	Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Effects_AdjustPlayerBuildingFavor.cpp	21	definition
 src/GameEffects/Effects/AdjustPlayerCapital.cpp	src/Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Effects_AdjustPlayerCapital.cpp	Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Effects_AdjustPlayerCapital.cpp	18	definition
 src/GameEffects/Effects/AdjustPlayerCityTiles.cpp	src/Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_AdjustPlayerCityTiles.cpp	Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_AdjustPlayerCityTiles.cpp	16	definition
-src/GameEffects/Effects/AdjustPlayerCounterSpyYieldAwardPerLevel.cpp	src/Civ6/Src/GameCore/XP2/Common/Player_Espionage.cpp	Civ6/Src/GameCore/XP2/Common/Player_Espionage.cpp	732	definition
 src/GameEffects/Effects/AdjustPlayerCounterSpyYieldAwardPerLevel.cpp	src/Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_AdjustPlayerCounterSpyYieldAwardPerLevel.cpp	Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_AdjustPlayerCounterSpyYieldAwardPerLevel.cpp	18	definition
+src/GameEffects/Effects/AdjustPlayerCounterSpyYieldAwardPerLevel.cpp	src/Civ6/Src/GameCore/XP2/Common/Player_Espionage.cpp	Civ6/Src/GameCore/XP2/Common/Player_Espionage.cpp	732	definition
 src/GameEffects/Effects/AdjustPlayerCulturalIdentityPressureRadiusFromCapital.cpp	src/Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Effects_AdjustPlayerCulturalIdentityPressureRadiusFromCapital.cpp	Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Effects_AdjustPlayerCulturalIdentityPressureRadiusFromCapital.cpp	21	definition
 src/GameEffects/Effects/AdjustPlayerDiplomaticVP.cpp	src/Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Effects_AdjustPlayerDiplomaticVP.cpp	Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Effects_AdjustPlayerDiplomaticVP.cpp	18	definition
 src/GameEffects/Effects/AdjustPlayerEmbarkUnitPass.cpp	src/Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_AdjustPlayerEmbarkUnitPass.cpp	Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_AdjustPlayerEmbarkUnitPass.cpp	18	definition
@@ -14399,8 +14409,8 @@ src/GameEffects/Effects/AdjustPlayerIdentityPerTurnForDomesticTradeRouteOrigin.c
 src/GameEffects/Effects/AdjustPlayerImmediateTradingPost.cpp	src/Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Effects_AdjustPlayerImmediateTradingPost.cpp	Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Effects_AdjustPlayerImmediateTradingPost.cpp	19	definition
 src/GameEffects/Effects/AdjustPlayerImprovedRouteLevel.cpp	src/Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_AdjustPlayerImprovedRouteLevel.cpp	Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_AdjustPlayerImprovedRouteLevel.cpp	19	definition
 src/GameEffects/Effects/AdjustPlayerInternationalTradeRouteYieldModifier.cpp	src/Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_AdjustPlayerInternationalTradeRouteYieldModifier.cpp	Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_AdjustPlayerInternationalTradeRouteYieldModifier.cpp	18	definition
-src/GameEffects/Effects/AdjustPlayerInternationalTradeRouteYieldPerImprovementInOriginCity.cpp	src/Civ6/Src/GameCore/XP2/Common/Player_Trade.cpp	Civ6/Src/GameCore/XP2/Common/Player_Trade.cpp	1124	definition
 src/GameEffects/Effects/AdjustPlayerInternationalTradeRouteYieldPerImprovementInOriginCity.cpp	src/Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_AdjustPlayerInternationalTradeRouteYieldPerImprovementInOriginCity.cpp	Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_AdjustPlayerInternationalTradeRouteYieldPerImprovementInOriginCity.cpp	19	definition
+src/GameEffects/Effects/AdjustPlayerInternationalTradeRouteYieldPerImprovementInOriginCity.cpp	src/Civ6/Src/GameCore/XP2/Common/Player_Trade.cpp	Civ6/Src/GameCore/XP2/Common/Player_Trade.cpp	1124	definition
 src/GameEffects/Effects/AdjustPlayerJointWarExperience.cpp	src/Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_AdjustPlayerJointWarExperience.cpp	Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_AdjustPlayerJointWarExperience.cpp	18	definition
 src/GameEffects/Effects/AdjustPlayerJointWarPlunder.cpp	src/Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_AdjustPlayerJointWarPlunder.cpp	Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_AdjustPlayerJointWarPlunder.cpp	18	definition
 src/GameEffects/Effects/AdjustPlayerLeviedUnitUpgradeDiscountPercent.cpp	src/Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Effects_AdjustPlayerLeviedUnitUpgradeDiscountPercent.cpp	Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Effects_AdjustPlayerLeviedUnitUpgradeDiscountPercent.cpp	20	definition
@@ -14471,8 +14481,8 @@ src/GameEffects/Effects/AdjustPlayerValidUnitBuild.cpp	src/Civ6/Src/GameCore/Sha
 src/GameEffects/Effects/AdjustPlayerWMDCount.cpp	src/Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_AdjustPlayerWMDCount.cpp	Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_AdjustPlayerWMDCount.cpp	23	definition
 src/GameEffects/Effects/AdjustPlayerWarmongerMultiplier.cpp	src/Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Effects_AdjustPlayerWarmongerMultiplier.cpp	Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Effects_AdjustPlayerWarmongerMultiplier.cpp	20	definition
 src/GameEffects/Effects/AdjustPlayerYieldChange.cpp	src/Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_AdjustPlayerYieldChange.cpp	Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_AdjustPlayerYieldChange.cpp	18	definition
-src/GameEffects/Effects/AdjustPlayerYieldChangePerEarnedGreatPersonClassOnResource.cpp	src/Civ6/Src/GameCore/XP2/Common/Player_GreatPeoplePoints.cpp	Civ6/Src/GameCore/XP2/Common/Player_GreatPeoplePoints.cpp	652	definition
 src/GameEffects/Effects/AdjustPlayerYieldChangePerEarnedGreatPersonClassOnResource.cpp	src/Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_AdjustPlayerYieldChangePerEarnedGreatPersonClassOnResource.cpp	Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_AdjustPlayerYieldChangePerEarnedGreatPersonClassOnResource.cpp	21	definition
+src/GameEffects/Effects/AdjustPlayerYieldChangePerEarnedGreatPersonClassOnResource.cpp	src/Civ6/Src/GameCore/XP2/Common/Player_GreatPeoplePoints.cpp	Civ6/Src/GameCore/XP2/Common/Player_GreatPeoplePoints.cpp	652	definition
 src/GameEffects/Effects/AdjustPlayerYieldChangePerTributary.cpp	src/Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_AdjustPlayerYieldChangePerTributary.cpp	Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_AdjustPlayerYieldChangePerTributary.cpp	20	definition
 src/GameEffects/Effects/AdjustPlayerYieldChangePerUsedInfluenceToken.cpp	src/Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_AdjustPlayerYieldChangePerUsedInfluenceToken.cpp	Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_AdjustPlayerYieldChangePerUsedInfluenceToken.cpp	20	definition
 src/GameEffects/Effects/AdjustPlayerYieldModifierPerEarnedGreatPerson.cpp	src/Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_AdjustPlayerYieldModifierPerEarnedGreatPerson.cpp	Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_AdjustPlayerYieldModifierPerEarnedGreatPerson.cpp	20	definition
@@ -14682,16 +14692,16 @@ src/GameEffects/Effects/AttachModifierToPlayerType.cpp	src/Civ6/Src/GameCore/XP2
 src/GameEffects/Effects/AttachUnitModifier.cpp	src/Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Effects_AttachUnitModifier.cpp	Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Effects_AttachUnitModifier.cpp	20	definition
 src/GameEffects/Effects/BaseEffect.cpp	src/Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Effects_BaseEffect.cpp	Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Effects_BaseEffect.cpp	12	definition
 src/GameEffects/Effects/BaseEffect/Lifetime.cpp	src/Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.cpp		0	includes
-src/GameEffects/Effects/BecomeCitySuzerain.cpp	src/Civ6/Src/GameCore/XP2/Common/Player_Influence.cpp	Civ6/Src/GameCore/XP2/Common/Player_Influence.cpp	1868	definition
 src/GameEffects/Effects/BecomeCitySuzerain.cpp	src/Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_BecomeCitySuzerain.cpp	Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_BecomeCitySuzerain.cpp	20	definition
+src/GameEffects/Effects/BecomeCitySuzerain.cpp	src/Civ6/Src/GameCore/XP2/Common/Player_Influence.cpp	Civ6/Src/GameCore/XP2/Common/Player_Influence.cpp	1868	definition
 src/GameEffects/Effects/BeliefEffect.cpp	src/Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_BeliefEffect.cpp	Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_BeliefEffect.cpp	13	definition
 src/GameEffects/Effects/BeliefEffect.inl	src/Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_BeliefEffect.h	Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_BeliefEffect.h	24	definition
 src/GameEffects/Effects/ChangeUnitOperationAvailable.cpp	src/Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Effects_ChangeUnitOperationAvailable.cpp	Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Effects_ChangeUnitOperationAvailable.cpp	20	definition
 src/GameEffects/Effects/CityAdjustBuildingFeatureYieldChange.cpp	src/Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_CityAdjustBuildingFeatureYieldChange.cpp	Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_CityAdjustBuildingFeatureYieldChange.cpp	19	definition
 src/GameEffects/Effects/CityEffect.cpp	src/Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_CityEffect.cpp	Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_CityEffect.cpp	13	definition
 src/GameEffects/Effects/CityEffect.inl	src/Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_CityEffect.h	Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_CityEffect.h	24	definition
-src/GameEffects/Effects/CityGrantHero.cpp	src/Civ6/Src/GameCore/Shared/Base/Game_HeroesManager.cpp	Civ6/Src/GameCore/Shared/Base/Game_HeroesManager.cpp	99	definition
 src/GameEffects/Effects/CityGrantHero.cpp	src/Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_CityGrantHero.cpp	Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_CityGrantHero.cpp	23	definition
+src/GameEffects/Effects/CityGrantHero.cpp	src/Civ6/Src/GameCore/Shared/Base/Game_HeroesManager.cpp	Civ6/Src/GameCore/Shared/Base/Game_HeroesManager.cpp	99	definition
 src/GameEffects/Effects/CityGrantRandomResourceProduct.cpp	src/Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_CityGrantRandomResourceProduct.cpp	Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_CityGrantRandomResourceProduct.cpp	21	definition
 src/GameEffects/Effects/CityLevyUnitsInTerritory.cpp	src/Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_CityLevyUnitsInTerritory.cpp	Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_CityLevyUnitsInTerritory.cpp	24	definition
 src/GameEffects/Effects/CityModifiers.cpp	src/Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_AdjustActiveBuildingProduction.cpp	Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_AdjustActiveBuildingProduction.cpp	37	definition
@@ -14854,15 +14864,15 @@ src/GameEffects/Effects/GrantRandomCivicBoostByEra.cpp	src/Civ6/Src/GameCore/Sha
 src/GameEffects/Effects/GrantRandomCivicBoostsOnNewEra.cpp	src/Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_GrantRandomCivicBoostsOnNewEra.cpp	Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_GrantRandomCivicBoostsOnNewEra.cpp	18	definition
 src/GameEffects/Effects/GrantRandomTechnologyBoostByEra.cpp	src/Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_GrantRandomTechnologyBoostByEra.cpp	Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_GrantRandomTechnologyBoostByEra.cpp	18	definition
 src/GameEffects/Effects/GrantRandomTechnologyBoostsOnNewEra.cpp	src/Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_GrantRandomTechnologyBoostsOnNewEra.cpp	Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_GrantRandomTechnologyBoostsOnNewEra.cpp	18	definition
-src/GameEffects/Effects/GrantRelic.cpp	src/Civ6/Src/GameCore/XP2/Common/Player_Religion.cpp	Civ6/Src/GameCore/XP2/Common/Player_Religion.cpp	1113	definition
 src/GameEffects/Effects/GrantRelic.cpp	src/Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_GrantRelic.cpp	Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_GrantRelic.cpp	19	definition
+src/GameEffects/Effects/GrantRelic.cpp	src/Civ6/Src/GameCore/XP2/Common/Player_Religion.cpp	Civ6/Src/GameCore/XP2/Common/Player_Religion.cpp	1113	definition
 src/GameEffects/Effects/GrantReligiousPressureVersusEmergencyMembers.cpp	src/Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Effects_GrantReligiousPressureAgainstEmergencyMembers.cpp	Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Effects_GrantReligiousPressureAgainstEmergencyMembers.cpp	27	definition
 src/GameEffects/Effects/GrantRouteInRadius.cpp	src/Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Effects_GrantRouteInRadius.cpp	Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Effects_GrantRouteInRadius.cpp	20	definition
 src/GameEffects/Effects/GrantRouteInRadius.inl	src/Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Effects_GrantRouteInRadius.h	Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Effects_GrantRouteInRadius.h	29	definition
 src/GameEffects/Effects/GrantSpy.cpp	src/Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_GrantSpy.cpp	Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_GrantSpy.cpp	17	definition
 src/GameEffects/Effects/GrantStrengthPerAdjacentUnitType.cpp	src/Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_GrantStrengthPerAdjacentUnitType.cpp	Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_GrantStrengthPerAdjacentUnitType.cpp	30	mixed
-src/GameEffects/Effects/GrantTourismPerExcessLuxuries.cpp	src/Civ6/Src/GameCore/XP2/Common/Player_Resources.cpp	Civ6/Src/GameCore/XP2/Common/Player_Resources.cpp	2092	definition
 src/GameEffects/Effects/GrantTourismPerExcessLuxuries.cpp	src/Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_GrantTourismPerExcessLuxuries.cpp	Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_GrantTourismPerExcessLuxuries.cpp	21	definition
+src/GameEffects/Effects/GrantTourismPerExcessLuxuries.cpp	src/Civ6/Src/GameCore/XP2/Common/Player_Resources.cpp	Civ6/Src/GameCore/XP2/Common/Player_Resources.cpp	2092	definition
 src/GameEffects/Effects/GrantUnitByClassAndApplyAbility.cpp	src/Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_GrantUnitByClassAndApplyAbility.cpp	Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_GrantUnitByClassAndApplyAbility.cpp	28	definition
 src/GameEffects/Effects/GrantUnitFeatureYield.cpp	src/Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_GrantUnitFeatureYield.cpp	Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_GrantUnitFeatureYield.cpp	23	definition
 src/GameEffects/Effects/GrantUnitInEachDistrict.cpp	src/Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_GrantUnitInEachDistrict.cpp	Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_GrantUnitInEachDistrict.cpp	27	definition
@@ -14898,10 +14908,6 @@ src/GameEffects/Effects/PlayerDistrictCreateUnit.cpp	src/Civ6/Src/GameCore/Share
 src/GameEffects/Effects/PlayerDistrictCreateYield.cpp	src/Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_PlayerDistrictCreateYield.cpp	Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_PlayerDistrictCreateYield.cpp	20	definition
 src/GameEffects/Effects/PlayerEffect.cpp	src/Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_PlayerEffect.cpp	Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_PlayerEffect.cpp	13	definition
 src/GameEffects/Effects/PlayerEffect.inl	src/Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_PlayerEffect.h	Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_PlayerEffect.h	25	definition
-src/GameEffects/Effects/PlayerModifiers.cpp	src/Civ6/Src/GameCore/XP2/Common/City_Buildings.cpp	Civ6/Src/GameCore/XP2/Common/City_Buildings.cpp	835	definition
-src/GameEffects/Effects/PlayerModifiers.cpp	src/Civ6/Src/GameCore/XP2/Common/Game_Eras.cpp	Civ6/Src/GameCore/XP2/Common/Game_Eras.cpp	1034	definition
-src/GameEffects/Effects/PlayerModifiers.cpp	src/Civ6/Src/GameCore/XP2/Common/Player_Cities.cpp	Civ6/Src/GameCore/XP2/Common/Player_Cities.cpp	942	definition
-src/GameEffects/Effects/PlayerModifiers.cpp	src/Civ6/Src/GameCore/XP2/Common/Player_Influence.cpp	Civ6/Src/GameCore/XP2/Common/Player_Influence.cpp	527	definition
 src/GameEffects/Effects/PlayerModifiers.cpp	src/Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_AddDiploVisibility.cpp	Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_AddDiploVisibility.cpp	39	definition
 src/GameEffects/Effects/PlayerModifiers.cpp	src/Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_AdjustCorpsArmyPrereq.cpp	Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_AdjustCorpsArmyPrereq.cpp	42	definition
 src/GameEffects/Effects/PlayerModifiers.cpp	src/Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_AdjustDuplicateFirstInfluenceToken.cpp	Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_AdjustDuplicateFirstInfluenceToken.cpp	34	definition
@@ -14961,6 +14967,7 @@ src/GameEffects/Effects/PlayerModifiers.cpp	src/Civ6/Src/GameCore/Shared/XP1/Gam
 src/GameEffects/Effects/PlayerModifiers.cpp	src/Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Effects_AlliancePlayerYieldIncomeFromAllyReligion.cpp	Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Effects_AlliancePlayerYieldIncomeFromAllyReligion.cpp	39	definition
 src/GameEffects/Effects/PlayerModifiers.cpp	src/Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Effects_PlayerUnitBuildDisabled.cpp	Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Effects_PlayerUnitBuildDisabled.cpp	40	definition
 src/GameEffects/Effects/PlayerModifiers.cpp	src/Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Effects_ReplaceGovernmentSlotType.cpp	Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Effects_ReplaceGovernmentSlotType.cpp	48	definition
+src/GameEffects/Effects/PlayerModifiers.cpp	src/Civ6/Src/GameCore/XP2/Common/City_Buildings.cpp	Civ6/Src/GameCore/XP2/Common/City_Buildings.cpp	835	definition
 src/GameEffects/Effects/PlayerModifiers.cpp	src/Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Effects_AddSequesteredCarbon.cpp	Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Effects_AddSequesteredCarbon.cpp	38	definition
 src/GameEffects/Effects/PlayerModifiers.cpp	src/Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Effects_AdjustAutoThemedBuildingsWithXSlots.cpp	Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Effects_AdjustAutoThemedBuildingsWithXSlots.cpp	36	definition
 src/GameEffects/Effects/PlayerModifiers.cpp	src/Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Effects_AdjustBannedDiplomaticActions.cpp	Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Effects_AdjustBannedDiplomaticActions.cpp	37	definition
@@ -14990,6 +14997,9 @@ src/GameEffects/Effects/PlayerModifiers.cpp	src/Civ6/Src/GameCore/XP2/Common/Gam
 src/GameEffects/Effects/PlayerModifiers.cpp	src/Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Effects_AdjustRandomEventNoUnitDamage.cpp	Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Effects_AdjustRandomEventNoUnitDamage.cpp	38	definition
 src/GameEffects/Effects/PlayerModifiers.cpp	src/Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Effects_AdjustUnitEnableWallAttackWholeGame.cpp	Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Effects_AdjustUnitEnableWallAttackWholeGame.cpp	34	definition
 src/GameEffects/Effects/PlayerModifiers.cpp	src/Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Effects_AdjustUnitIgnoreStrategicResourceLevied.cpp	Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Effects_AdjustUnitIgnoreStrategicResourceLevied.cpp	37	definition
+src/GameEffects/Effects/PlayerModifiers.cpp	src/Civ6/Src/GameCore/XP2/Common/Game_Eras.cpp	Civ6/Src/GameCore/XP2/Common/Game_Eras.cpp	1034	definition
+src/GameEffects/Effects/PlayerModifiers.cpp	src/Civ6/Src/GameCore/XP2/Common/Player_Cities.cpp	Civ6/Src/GameCore/XP2/Common/Player_Cities.cpp	942	definition
+src/GameEffects/Effects/PlayerModifiers.cpp	src/Civ6/Src/GameCore/XP2/Common/Player_Influence.cpp	Civ6/Src/GameCore/XP2/Common/Player_Influence.cpp	527	definition
 src/GameEffects/Effects/PlayerSendOutGoldToEmergenciesOfType.cpp	src/Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Effects_PlayerSendGoldToEmergenciesOfType.cpp	Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Effects_PlayerSendGoldToEmergenciesOfType.cpp	20	definition
 src/GameEffects/Effects/PlayerUnitBuildDisabled.cpp	src/Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Effects_PlayerUnitBuildDisabled.cpp	Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Effects_PlayerUnitBuildDisabled.cpp	20	definition
 src/GameEffects/Effects/PlayerUnitsGrantRandomBasePromotion.cpp	src/Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_PlayerUnitsGrantRandomBasePromotion.cpp	Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_PlayerUnitsGrantRandomBasePromotion.cpp	18	definition
@@ -15088,8 +15098,8 @@ src/GameEffects/Modifiers/DynamicModifier.cpp	src/Civ6/Src/GameCore/Core/Common/
 src/GameEffects/Modifiers/DynamicModifierArchive.inl	src/Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Modifiers_DynamicModifier.parts/DynamicModifierArchive.inl	Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Modifiers_DynamicModifier.h	111	definition
 src/GameEffects/Modifiers/DynamicModifierComparator.cpp	src/Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.cpp		0	includes
 src/GameEffects/Modifiers/TrackedSubject.cpp	src/Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Modifiers_DynamicModifier.cpp	Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Modifiers_DynamicModifier.cpp	32	definition
-src/GameEffects/ObjectPool.cpp	src/Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_ExternalTypes.cpp	Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_ExternalTypes.cpp	45	definition
 src/GameEffects/ObjectPool.cpp	src/Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ObjectPool.cpp	Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ObjectPool.cpp	48	mixed
+src/GameEffects/ObjectPool.cpp	src/Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_ExternalTypes.cpp	Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_ExternalTypes.cpp	45	definition
 src/GameEffects/Objects/Alliance.cpp	src/Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Alliance.cpp	Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Alliance.cpp	25	definition
 src/GameEffects/Objects/ArtifactExtraction.cpp	src/Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Objects_ArtifactExtraction.cpp	Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Objects_ArtifactExtraction.cpp	40	definition
 src/GameEffects/Objects/Belief.cpp	src/Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Belief.cpp	Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Belief.cpp	24	definition
@@ -15185,8 +15195,8 @@ src/GameEffects/Requirements/CombatOtherPlayerIsHuman.cpp	src/Civ6/Src/GameCore/
 src/GameEffects/Requirements/CombatOtherPlayerIsHuman.inl	src/Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_CombatOtherPlayerIsHuman.cpp	Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_CombatOtherPlayerIsHuman.cpp	33	definition
 src/GameEffects/Requirements/CombatResultsAttackingUnitHasTag.cpp	src/Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_CombatResultsAttackingUnitHasTag.cpp	Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_CombatResultsAttackingUnitHasTag.cpp	22	definition
 src/GameEffects/Requirements/CombatResultsDefenderIsDistrict.cpp	src/Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_CombatResultsDefenderIsDistrict.cpp	Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_CombatResultsDefenderIsDistrict.cpp	20	definition
-src/GameEffects/Requirements/CombatResultsUnitDied.cpp	src/Civ6/Src/GameCore/XP2/Common/Player_Manager.cpp	Civ6/Src/GameCore/XP2/Common/Player_Manager.cpp	560	definition
 src/GameEffects/Requirements/CombatResultsUnitDied.cpp	src/Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Requirements_CombatResultsUnitDied.cpp	Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Requirements_CombatResultsUnitDied.cpp	20	definition
+src/GameEffects/Requirements/CombatResultsUnitDied.cpp	src/Civ6/Src/GameCore/XP2/Common/Player_Manager.cpp	Civ6/Src/GameCore/XP2/Common/Player_Manager.cpp	560	definition
 src/GameEffects/Requirements/CombatTypeMatches.cpp	src/Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_CombatTypeMatches.cpp	Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_CombatTypeMatches.cpp	18	definition
 src/GameEffects/Requirements/CombatVersusTypeMatches.cpp	src/Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Requirements_CombatVersusTypeMatches.cpp	Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Requirements_CombatVersusTypeMatches.cpp	18	definition
 src/GameEffects/Requirements/ConstRequirement.cpp	src/Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Requirements_ConstRequirement.cpp	Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Requirements_ConstRequirement.cpp	17	definition
@@ -15537,10 +15547,10 @@ src/RecycledIDContainer.inl	src/Civ6/Src/GameCore/Interfaces/RecycledIDContainer
 src/RecycledIDFreeList.inl	src/Civ6/Src/GameCore/Interfaces/RecycledIDContainer.parts/RecycledIDFreeList.inl	Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h	709	definition
 src/ReflectedIDContainer.inl	src/Civ6/Src/GameCore/XP2/Cache/ReflectedIDContainer.inl	Civ6/Src/GameCore/XP2/Cache/ReflectedIDContainer.h	41	definition
 src/RequestStreams.cpp	src/Civ6/Src/GameCore/Core/Common/Messages/Messages_CityCommand.cpp	Civ6/Src/GameCore/Core/Common/Messages/Messages_CityCommand.cpp	20	definition
+src/RequestStreams.cpp	src/Civ6/Src/GameCore/Core/Common/Messages/Messages_CityOperation.cpp	Civ6/Src/GameCore/Core/Common/Messages/Messages_CityOperation.cpp	19	definition
 src/RequestStreams.cpp	src/Civ6/Src/GameCore/Core/Common/Messages/Messages_PlayerOperations.cpp	Civ6/Src/GameCore/Core/Common/Messages/Messages_PlayerOperations.cpp	13	definition
 src/RequestStreams.cpp	src/Civ6/Src/GameCore/Core/Common/Messages/Messages_UnitCommands.cpp	Civ6/Src/GameCore/Core/Common/Messages/Messages_UnitCommands.cpp	21	definition
 src/RequestStreams.cpp	src/Civ6/Src/GameCore/Core/Common/Messages/Messages_UnitOperation.cpp	Civ6/Src/GameCore/Core/Common/Messages/Messages_UnitOperation.cpp	20	definition
-src/RequestStreams.cpp	src/Civ6/Src/GameCore/Core/Common/Messages/Messages_CityOperation.cpp	Civ6/Src/GameCore/Core/Common/Messages/Messages_CityOperation.cpp	19	definition
 src/Serialization/AIContainerInstances.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.cpp	CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.h	134	definition
 src/Serialization/Array.cpp	src/Civ6/Src/GameCore/Shared/Serialization_Helpers.cpp	Civ6/Src/GameCore/Shared/Serialization_Helpers.cpp	514	definition
 src/Serialization/Array.inl	src/Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.parts/Array.inl	Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h	238	definition
@@ -15556,6 +15566,7 @@ src/Serialization/Enum.inl	src/CivTech/Libs/Serialization/Common/Serialization_I
 src/Serialization/FieldStreams.inl	src/Civ6/Src/GameCore/Shared/Serialization_Helpers.h	Civ6/Src/GameCore/Shared/Serialization_Helpers.h	370	definition
 src/Serialization/FixedPoint.cpp	src/Civ6/Src/GameCore/Interfaces/GameCoreTypesSerialization.cpp	Civ6/Src/GameCore/Interfaces/GameCoreTypesSerialization.cpp	207	definition
 src/Serialization/Functions.cpp	src/Civ6/Src/GameCore/Core/Common/MapGen/Map_Territory.cpp	Civ6/Src/GameCore/Core/Common/MapGen/Map_Territory.cpp	23	definition
+src/Serialization/Functions.cpp	src/Civ6/Src/GameCore/Interfaces/GameCoreTypesSerialization.cpp	Civ6/Src/GameCore/Interfaces/GameCoreTypesSerialization.cpp	16	definition
 src/Serialization/Functions.cpp	src/Civ6/Src/GameCore/Shared/Serialization_STL.cpp	Civ6/Src/GameCore/Shared/Serialization_STL.cpp	12	definition
 src/Serialization/Functions.cpp	src/Civ6/Src/GameCore/Shared/XP2/XP2_Map_River_Manager.cpp	Civ6/Src/GameCore/Shared/XP2/XP2_Map_River_Manager.cpp	81	definition
 src/Serialization/Functions.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Blackboard.cpp	Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Blackboard.cpp	18	definition
@@ -15563,7 +15574,6 @@ src/Serialization/Functions.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/CityAIManage
 src/Serialization/Functions.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/DiplomaticActions.cpp	Civ6/Src/GameCore/XP2/Common/AI/DiplomaticActions.cpp	73	definition
 src/Serialization/Functions.cpp	src/Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Serialization.cpp	Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Serialization.cpp	723	definition
 src/Serialization/Functions.cpp	src/Civ6/Src/GameCore/XP2/Common/Trade_Graph.cpp	Civ6/Src/GameCore/XP2/Common/Trade_Graph.cpp	43	definition
-src/Serialization/Functions.cpp	src/Civ6/Src/GameCore/Interfaces/GameCoreTypesSerialization.cpp	Civ6/Src/GameCore/Interfaces/GameCoreTypesSerialization.cpp	16	definition
 src/Serialization/GameContainerInstances.cpp	src/Civ6/Src/GameCore/XP2/Common/Player_DiplomacyBlackboard.cpp		0	multiple
 src/Serialization/GameContainers.inl	src/Reconstruction/src/Serialization/GameContainers.inl		0	multiple
 src/Serialization/GameCore/AI.cpp	src/Civ6/Src/GameCore/Shared/Serialization_Helpers.cpp	Civ6/Src/GameCore/Shared/Serialization_Helpers.cpp	481	definition
@@ -15572,6 +15582,7 @@ src/Serialization/GameCore/AI.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/BehaviorTr
 src/Serialization/GameCore/AI.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Manager.cpp	Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Manager.cpp	38	definition
 src/Serialization/GameCore/AI.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/NodeDataStructs.cpp	Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/NodeDataStructs.cpp	24	definition
 src/Serialization/GameCore/AI.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/CityBuild.cpp	Civ6/Src/GameCore/XP2/Common/AI/CityBuild.cpp	91	definition
+src/Serialization/GameCore/AI.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.cpp	Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.cpp	51	definition
 src/Serialization/GameCore/AI.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/Control_Contract.cpp	Civ6/Src/GameCore/XP2/Common/AI/Control_Contract.cpp	31	definition
 src/Serialization/GameCore/AI.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/Control_Factory.cpp	Civ6/Src/GameCore/XP2/Common/AI/Control_Factory.cpp	21	definition
 src/Serialization/GameCore/AI.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/Control_Instance.cpp	Civ6/Src/GameCore/XP2/Common/AI/Control_Instance.cpp	14	definition
@@ -15589,7 +15600,6 @@ src/Serialization/GameCore/AI.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/Research.c
 src/Serialization/GameCore/AI.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/Tactical.cpp	Civ6/Src/GameCore/XP2/Common/AI/Tactical.cpp	92	definition
 src/Serialization/GameCore/AI.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/Targets.cpp	Civ6/Src/GameCore/XP2/Common/AI/Targets.cpp	79	definition
 src/Serialization/GameCore/AI.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/Trade.cpp	Civ6/Src/GameCore/XP2/Common/AI/Trade.cpp	47	definition
-src/Serialization/GameCore/AI.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.cpp	Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.cpp	51	definition
 src/Serialization/GameCore/AI/ActionEvalVector.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/DiplomaticActions.cpp	Civ6/Src/GameCore/XP2/Common/AI/DiplomaticActions.cpp	141	definition
 src/Serialization/GameCore/AI/AiTarget.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/Targets.cpp	Civ6/Src/GameCore/XP2/Common/AI/Targets.cpp	46	definition
 src/Serialization/GameCore/AI/ArmyKnowledge.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.cpp	Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.cpp	136	definition
@@ -15602,8 +15612,8 @@ src/Serialization/GameCore/AI/CitySiteEvaluation.cpp	src/Civ6/Src/GameCore/XP2/C
 src/Serialization/GameCore/AI/CivicAnalysis.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/CultureAi.cpp	Civ6/Src/GameCore/XP2/Common/AI/CultureAi.cpp	83	definition
 src/Serialization/GameCore/AI/CultureAi.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/CultureAi.cpp	Civ6/Src/GameCore/XP2/Common/AI/CultureAi.cpp	279	definition
 src/Serialization/GameCore/AI/CultureAi_GreatWorks.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/Culture_GreatWorks.cpp	Civ6/Src/GameCore/XP2/Common/AI/Culture_GreatWorks.cpp	41	definition
-src/Serialization/GameCore/AI/Diplomatic.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/DiplomaticState.cpp	Civ6/Src/GameCore/XP2/Common/AI/DiplomaticState.cpp	534	definition
 src/Serialization/GameCore/AI/Diplomatic.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/Diplomatic.cpp	Civ6/Src/GameCore/XP2/Common/AI/Diplomatic.cpp	131	definition
+src/Serialization/GameCore/AI/Diplomatic.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/DiplomaticState.cpp	Civ6/Src/GameCore/XP2/Common/AI/DiplomaticState.cpp	534	definition
 src/Serialization/GameCore/AI/DiplomaticActionHandler.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/DiplomaticActions.cpp	Civ6/Src/GameCore/XP2/Common/AI/DiplomaticActions.cpp	87	definition
 src/Serialization/GameCore/AI/DiplomaticActions.cpp	src/Civ6/Src/GameCore/Shared/Serialization_Helpers.cpp	Civ6/Src/GameCore/Shared/Serialization_Helpers.cpp	469	definition
 src/Serialization/GameCore/AI/DiplomaticState.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/DiplomaticState.cpp	Civ6/Src/GameCore/XP2/Common/AI/DiplomaticState.cpp	168	definition
@@ -15788,9 +15798,9 @@ src/Serialization/GameCore/HiddenVisibilityTypes.cpp	src/Civ6/Src/GameCore/Share
 src/Serialization/GameCore/IdentityConversionOutcome.cpp	src/Civ6/Src/GameCore/XP2/Common/Serialization_Helpers_XP1.cpp	Civ6/Src/GameCore/XP2/Common/Serialization_Helpers_XP1.cpp	16	definition
 src/Serialization/GameCore/ImprovementTypes.cpp	src/Civ6/Src/GameCore/Shared/Serialization_Helpers.cpp	Civ6/Src/GameCore/Shared/Serialization_Helpers.cpp	449	definition
 src/Serialization/GameCore/LoyaltyLevels.cpp	src/Civ6/Src/GameCore/XP2/Common/Serialization_Helpers_XP1.cpp	Civ6/Src/GameCore/XP2/Common/Serialization_Helpers_XP1.cpp	20	definition
+src/Serialization/GameCore/Map.cpp	src/Civ6/Src/GameCore/Core/Common/Map_Instance.cpp	Civ6/Src/GameCore/Core/Common/Map_Instance.cpp	45	definition
 src/Serialization/GameCore/Map.cpp	src/Civ6/Src/GameCore/Core/Common/Plot_Instance.cpp	Civ6/Src/GameCore/Core/Common/Plot_Instance.cpp	76	definition
 src/Serialization/GameCore/Map.cpp	src/Civ6/Src/GameCore/Shared/XP2/XP2_Map_Feature_Manager.cpp	Civ6/Src/GameCore/Shared/XP2/XP2_Map_Feature_Manager.cpp	61	definition
-src/Serialization/GameCore/Map.cpp	src/Civ6/Src/GameCore/Core/Common/Map_Instance.cpp	Civ6/Src/GameCore/Core/Common/Map_Instance.cpp	45	definition
 src/Serialization/GameCore/Map/Area/Container.cpp	src/Civ6/Src/GameCore/Core/Common/MapGen/Area_Container.cpp	Civ6/Src/GameCore/Core/Common/MapGen/Area_Container.cpp	19	definition
 src/Serialization/GameCore/Map/Area/Instance.cpp	src/Civ6/Src/GameCore/Core/Common/MapGen/Map_Area.cpp	Civ6/Src/GameCore/Core/Common/MapGen/Map_Area.cpp	24	definition
 src/Serialization/GameCore/Map/Continent.cpp	src/Civ6/Src/GameCore/Core/Common/MapGen/Map_Continent.cpp	Civ6/Src/GameCore/Core/Common/MapGen/Map_Continent.cpp	20	definition
@@ -15828,10 +15838,10 @@ src/Serialization/GameCore/OrderTypes.cpp	src/Civ6/Src/GameCore/Shared/Serializa
 src/Serialization/GameCore/Pathfinder.cpp	src/Civ6/Src/GameCore/Core/Common/Pathfinder_NodeSerialization.cpp	Civ6/Src/GameCore/Core/Common/Pathfinder_NodeSerialization.cpp	16	definition
 src/Serialization/GameCore/Pathfinder/ResultNodeArray.cpp	src/Civ6/Src/GameCore/Core/Common/Pathfinder_NodeSerialization.cpp	Civ6/Src/GameCore/Core/Common/Pathfinder_NodeSerialization.cpp	43	definition
 src/Serialization/GameCore/Player.cpp	src/Civ6/Src/GameCore/XP2/Common/Player_Culture.cpp	Civ6/Src/GameCore/XP2/Common/Player_Culture.cpp	92	definition
+src/Serialization/GameCore/Player.cpp	src/Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.cpp	Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.cpp	152	definition
 src/Serialization/GameCore/Player.cpp	src/Civ6/Src/GameCore/XP2/Common/Player_Instance_Serialization.cpp	Civ6/Src/GameCore/XP2/Common/Player_Instance_Serialization.cpp	108	definition
 src/Serialization/GameCore/Player.cpp	src/Civ6/Src/GameCore/XP2/Common/Player_Resources.cpp	Civ6/Src/GameCore/XP2/Common/Player_Resources.cpp	140	definition
 src/Serialization/GameCore/Player.cpp	src/Civ6/Src/GameCore/XP2/Common/Player_Tree.cpp	Civ6/Src/GameCore/XP2/Common/Player_Tree.cpp	26	definition
-src/Serialization/GameCore/Player.cpp	src/Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.cpp	Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.cpp	152	definition
 src/Serialization/GameCore/Player/BeliefYield.cpp	src/Civ6/Src/GameCore/XP2/Common/Player_Religion.cpp	Civ6/Src/GameCore/XP2/Common/Player_Religion.cpp	80	definition
 src/Serialization/GameCore/Player/Bonuses.cpp	src/Civ6/Src/GameCore/XP2/Common/Player_Bonuses.cpp	Civ6/Src/GameCore/XP2/Common/Player_Bonuses.cpp	24	definition
 src/Serialization/GameCore/Player/CapturedSpy.cpp	src/Civ6/Src/GameCore/XP2/Common/Player_Espionage.cpp	Civ6/Src/GameCore/XP2/Common/Player_Espionage.cpp	48	definition
@@ -16051,6 +16061,3 @@ src/fastdelegate/detail/ClosurePtr.inl	src/CivTech/Libs/Types/Types_FastDelegate
 src/fastdelegate/detail/HorribleCast.inl	src/CivTech/Libs/Types/Types_FastDelegate.parts/HorribleCast.inl	CivTech/Libs/Types/Types_FastDelegate.h	177	definition
 src/fastdelegate/detail/ImplicitCast.inl	src/CivTech/Libs/Types/Types_FastDelegate.parts/ImplicitCast.inl	CivTech/Libs/Types/Types_FastDelegate.h	156	definition
 src/fastdelegate/detail/SimplifyMemFunc.inl	src/CivTech/Libs/Types/Types_FastDelegate.parts/SimplifyMemFunc.inl	CivTech/Libs/Types/Types_FastDelegate.h	309	definition
-src/GameCore/Configuration/Keys.cpp#Game	src/Civ6/Src/GameCore/Interfaces/GameCore_ConfigurationKeys_Game.h	Civ6/Src/GameCore/Interfaces/GameCore_ConfigurationKeys_Game.h	22	variable
-src/GameCore/Configuration/Keys.cpp#Map	src/Civ6/Src/GameCore/Interfaces/GameCore_ConfigurationKeys_Map.h	Civ6/Src/GameCore/Interfaces/GameCore_ConfigurationKeys_Map.h	22	variable
-src/GameCore/Configuration/Keys.cpp#Player	src/Civ6/Src/GameCore/Interfaces/GameCore_ConfigurationKeys_Player.h	Civ6/Src/GameCore/Interfaces/GameCore_ConfigurationKeys_Player.h	22	variable

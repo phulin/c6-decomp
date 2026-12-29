@@ -25,3 +25,8 @@ public:
 };
 
 } // namespace hks
+
+// Linux XP2 RVA 0x276df70
+inline void* hks::UserData::getData() {
+    return m_data;
+}

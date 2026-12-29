@@ -51,7 +51,6 @@ inline void lua_rawgeti(lua_State*, int, int);
 inline int lua_istable(lua_State*, int);
 inline int lua_setmetatable(lua_State*, int);
 int luaL_error(lua_State*, const char*, ...);
-HksObject hks_obj_newlstringhashed(lua_State*, const char*, std::size_t, unsigned int);
 void hks_pushnamedcclosure(lua_State*, lua_CFunction, int, const char*, int);
 
 namespace Lua::Details {
@@ -72,4 +71,4 @@ static constexpr int table = 5;
 }
 }
 
-#include "Reconstruction/inc/Lua/HavokInline.hpp"
+#include "CivTech/SDKSources/HavokScript/source/virtualMachine/lua_impl.inl"

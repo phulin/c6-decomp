@@ -798,78 +798,10 @@ const GameCore::Map::Improvement::Yields & Instance::GetImprovementYields() cons
     return m_pkValues->m_kImprovementYields;
 }
 
-// Linux XP2 RVA 0x2a48980
-GameCore::Map::Plot::Instance * Instance::EditPlot(int iX, int iY) {
-    if (iX == PlotCoord::INVALID_COORD || iY == PlotCoord::INVALID_COORD) return nullptr;
-    const int x = CoordRange(iX, GetGridWidth(), IsWrapX());
-    const int y = CoordRange(iY, GetGridHeight(), IsWrapY());
-    if (IsPlot(x, y) == true) return &m_aPlots.edit()[GetPlotIndex(x, y)];
-    return nullptr;
-}
+static PlotVector& EditPlots(FAutoVariable<PlotVector, void>& plots) { return plots.edit(); }
+static const PlotVector& GetPlots(const FAutoVariable<PlotVector, void>& plots) { return plots.get(); }
 
-// Linux XP2 RVA 0x2a48a30
-const GameCore::Map::Plot::Instance * Instance::GetPlot(int iX, int iY) const {
-    if (iX == PlotCoord::INVALID_COORD || iY == PlotCoord::INVALID_COORD) return nullptr;
-    const int x = CoordRange(iX, GetGridWidth(), IsWrapX());
-    const int y = CoordRange(iY, GetGridHeight(), IsWrapY());
-    if (!IsPlot(x, y)) return nullptr;
-    return &m_aPlots.get()[GetPlotIndex(x, y)];
-}
-
-// Linux XP2 RVA 0x2a48ba0
-const GameCore::Map::Plot::Instance * Instance::GetPlot(const GameCore::PlotCoord & kLocation) const {
-    if (kLocation.x == PlotCoord::INVALID_COORD || kLocation.y == PlotCoord::INVALID_COORD) return nullptr;
-    const int x = CoordRange(kLocation.x, GetGridWidth(), IsWrapX());
-    const int y = CoordRange(kLocation.y, GetGridHeight(), IsWrapY());
-    if (!IsPlot(x, y)) return nullptr;
-    return &m_aPlots.get()[GetPlotIndex(x, y)];
-}
-
-// Linux XP2 RVA 0x2a48c50
-GameCore::Map::Plot::Instance * Instance::EditPlotCheckInvalid(int iX, int iY) {
-    if (iX == PlotCoord::INVALID_COORD || iY == PlotCoord::INVALID_COORD) return nullptr;
-    return &m_aPlots.edit()[GetPlotIndex(iX, iY)];
-}
-
-// Linux XP2 RVA 0x2a48ca0
-const GameCore::Map::Plot::Instance * Instance::GetPlotCheckInvalid(int iX, int iY) const {
-    if (iX == PlotCoord::INVALID_COORD) return nullptr;
-    if (iY == PlotCoord::INVALID_COORD) return nullptr;
-    return &m_aPlots.get()[GetPlotIndex(iX, iY)];
-}
-
-// Linux XP2 RVA 0x2a48cd0
-GameCore::Map::Plot::Instance * Instance::EditPlotCheckInvalid(const GameCore::PlotCoord & kLocation) {
-    if (kLocation.x == PlotCoord::INVALID_COORD || kLocation.y == PlotCoord::INVALID_COORD) return nullptr;
-    return &m_aPlots.edit()[GetPlotIndex(kLocation.x, kLocation.y)];
-}
-
-// Linux XP2 RVA 0x2a48d20
-const GameCore::Map::Plot::Instance * Instance::GetPlotCheckInvalid(const GameCore::PlotCoord & kLocation) const {
-    if (kLocation.x == PlotCoord::INVALID_COORD) return nullptr;
-    if (kLocation.y == PlotCoord::INVALID_COORD) return nullptr;
-    return &m_aPlots.get()[GetPlotIndex(kLocation.x, kLocation.y)];
-}
-
-// Linux XP2 RVA 0x2a48d60
-GameCore::Map::Plot::Instance * Instance::EditPlotUnchecked(int iX, int iY) {
-    return &m_aPlots.edit()[GetPlotIndex(iX, iY)];
-}
-
-// Linux XP2 RVA 0x2a48db0
-const GameCore::Map::Plot::Instance * Instance::GetPlotUnchecked(int iX, int iY) const {
-    return &m_aPlots.get()[GetPlotIndex(iX, iY)];
-}
-
-// Linux XP2 RVA 0x2a48dd0
-GameCore::Map::Plot::Instance * Instance::EditPlotUnchecked(const GameCore::PlotCoord & kLocation) {
-    return &m_aPlots.edit()[GetPlotIndex(kLocation.x, kLocation.y)];
-}
-
-// Linux XP2 RVA 0x2a48e10
-const GameCore::Map::Plot::Instance * Instance::GetPlotUnchecked(const GameCore::PlotCoord & kLocation) const {
-    return &m_aPlots.get()[GetPlotIndex(kLocation.x, kLocation.y)];
-}
+#include "Civ6/Src/GameCore/Core/Common/Map_Instance.inl"
 
 // Linux XP2 RVA 0x2a48250
 void Instance::ChangeLandPlotCount(int iChange) {
@@ -879,15 +811,6 @@ void Instance::ChangeLandPlotCount(int iChange) {
 // Linux XP2 RVA 0x2a48290
 void Instance::ChangeNaturalWonderCount(int iChange) {
     m_iNaturalWonderCount += iChange;
-}
-
-// Linux XP2 RVA 0x2a48ae0
-GameCore::Map::Plot::Instance * Instance::EditPlot(const GameCore::PlotCoord & kLocation) {
-    if (kLocation.x == PlotCoord::INVALID_COORD || kLocation.y == PlotCoord::INVALID_COORD) return nullptr;
-    const int x = CoordRange(kLocation.x, GetGridWidth(), IsWrapX());
-    const int y = CoordRange(kLocation.y, GetGridHeight(), IsWrapY());
-    if (IsPlot(x, y) == false) return nullptr;
-    return &m_aPlots.edit()[GetPlotIndex(x, y)];
 }
 
 // Linux XP2 RVA 0x2a47a70

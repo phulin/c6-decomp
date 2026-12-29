@@ -6,6 +6,7 @@
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/Kernel/Closure.h"
 
 #include <cstring>
+#include "CivTech/SDKSources/HavokScript/source/virtualMachine/hksObject.inl"
 
 // The parts of the Havok Script C API that its headers define inline, which the
 // game library compiles for itself. The engine behind them belongs to the host.
@@ -16,6 +17,7 @@ void hks_obj_rawseti(lua_State*, const HksObject*, int, const HksObject*);
 void hks_obj_rawgeti(lua_State*, const HksObject*, int, HksObject*);
 void hks_obj_next(lua_State*, const HksObject*, HksObject*, HksObject*);
 int hks_obj_setmetatable(lua_State*, const HksObject*, const HksObject*);
+HksObject hks_obj_newlstringhashed(lua_State*, const char*, std::size_t, unsigned int);
 HksObject hks_obj_getfield(lua_State*, HksObject, HksObject);
 int hks_obj_isnumber(lua_State*, const HksObject*);
 lua_Number hks_obj_tonumber(lua_State*, const HksObject*);
@@ -110,7 +112,6 @@ inline int hksi_lua_next(lua_State* L, int index);
 
 namespace {
 
-constexpr hksUint32 TYPE_MASK = 15;
 constexpr int LUA_REGISTRYINDEX = -10000;
 constexpr int LUA_ENVIRONINDEX = -10001;
 constexpr int LUA_GLOBALSINDEX = -10002;
@@ -234,6 +235,8 @@ __forceinline hksUint32 HashString(const char* text, std::size_t length) {
 
 } // namespace
 
+#include "CivTech/SDKSources/HavokScript/source/Platform/String/hksString.h"
+
 // Linux XP2 RVA 0x276d700
 inline void hksi_lua_setfield(lua_State* L, int index, const char* name) {
     if (L->m_apistack.top + 2 > L->m_apistack.alloc_top) L->m_callStack.growApiStack(L, 2);
@@ -292,16 +295,6 @@ inline void hksi_lua_pushlstring(lua_State* L, const char* text, std::size_t len
     L->m_apistack.top = top + 1;
 }
 
-// Linux XP2 RVA 0x276db10
-inline std::size_t hkss_stringLength(const char* text) {
-    return std::strlen(text);
-}
-
-// Linux XP2 RVA 0x276db20
-inline void hks_obj_newnil(HksObject* object) {
-    object->t = TNIL;
-}
-
 // Linux XP2 RVA 0x276db30
 inline void popref_(lua_State* L, int count) {
     HksObject*& top = L->m_apistack.top; top -= count;
@@ -315,12 +308,6 @@ inline void hksi_lua_pushinteger(lua_State* L, lua_Integer value) {
     HksObject* const top = L->m_apistack.top;
     hks_obj_newinteger(value, top);
     L->m_apistack.top = top + 1;
-}
-
-// Linux XP2 RVA 0x276db70
-inline void hks_obj_newinteger(int value, HksObject* object) {
-    object->v.number = value;
-    object->t = TNUMBER;
 }
 
 // Linux XP2 RVA 0x276db80
@@ -341,12 +328,6 @@ inline int hksi_lua_type(lua_State* L, int index) {
     return hks_obj_type(object);
 }
 
-// Linux XP2 RVA 0x276dd80
-inline int hks_obj_type(const HksObject* object) {
-    const hksUint32 type = object->t & TYPE_MASK;
-    return type == TIFUNCTION || type == TCFUNCTION ? LUA_TFUNCTION : static_cast<int>(type);
-}
-
 // Linux XP2 RVA 0x276dda0
 inline void hksi_lua_getfield(lua_State* L, int index, const char* name) {
     const HksObject table = *GetObject(L, index);
@@ -363,19 +344,6 @@ inline void*hksi_lua_touserdata(lua_State* L, int index) {
     HksObject* object;
     if (!LookUp(L, index, object)) return nullptr;
     return hks_obj_touserdata(object);
-}
-
-// Linux XP2 RVA 0x276df50
-inline void*hks_obj_touserdata(const HksObject* object) {
-    const hksUint32 type = object->t & TYPE_MASK;
-    if (type == TUSERDATA) return object->v.userData->getData();
-    if (type == TLIGHTUSERDATA) return object->v.ptr;
-    return nullptr;
-}
-
-// Linux XP2 RVA 0x276df70
-inline void* hks::UserData::getData() {
-    return m_data;
 }
 
 // Linux XP2 RVA 0x276df80
@@ -407,22 +375,11 @@ inline void hksi_lua_pushboolean(lua_State* L, int value) {
     L->m_apistack.top = top + 1;
 }
 
-// Linux XP2 RVA 0x276efb0
-inline void hks_obj_newboolean(int value, HksObject* object) {
-    object->v.boolean = value != 0;
-    object->t = TBOOLEAN;
-}
-
 // Linux XP2 RVA 0x276fe50
 inline int hksi_lua_isnil(lua_State* L, int index) {
     HksObject* object;
     if (!LookUp(L, index, object)) return 0;
     return hks_obj_isnil(object);
-}
-
-// Linux XP2 RVA 0x276ff20
-inline int hks_obj_isnil(const HksObject* object) {
-    return (object->t & TYPE_MASK) == TNIL;
 }
 
 // Linux XP2 RVA 0x276fff0
@@ -472,12 +429,6 @@ inline void hksi_lua_pushlightuserdata(lua_State* L, void* pointer) {
     L->m_apistack.top = top + 1;
 }
 
-// Linux XP2 RVA 0x2770340
-inline void hks_obj_newlightuserdata(void* pointer, HksObject* object) {
-    object->v.ptr = pointer;
-    object->t = TLIGHTUSERDATA;
-}
-
 // Linux XP2 RVA 0x2770350
 inline void hksi_lua_remove(lua_State* L, int index) {
     HksObject* const top = L->m_apistack.top;
@@ -503,15 +454,6 @@ inline int hksi_lua_isstring(lua_State* L, int index) {
     return hks_obj_isstring(object);
 }
 
-// Linux XP2 RVA 0x2773c20
-inline int hks_obj_isstring(const HksObject* object) {
-    switch (object->t & TYPE_MASK) {
-    case TNUMBER:
-    case TSTRING: return 1;
-    default: return 0;
-    }
-}
-
 // Linux XP2 RVA 0x2773c40
 inline const char*hksi_lua_tostring(lua_State* L, int index) {
     HksObject* object;
@@ -524,12 +466,6 @@ inline void hksi_lua_pushnumber(lua_State* L, lua_Number value) {
     HksObject* const top = L->m_apistack.top;
     hks_obj_newnumber(value, top);
     L->m_apistack.top = top + 1;
-}
-
-// Linux XP2 RVA 0x2773d40
-inline void hks_obj_newnumber(lua_Number value, HksObject* object) {
-    object->v.number = value;
-    object->t = TNUMBER;
 }
 
 // Linux XP2 RVA 0x2773d50
@@ -546,25 +482,11 @@ inline int hksi_lua_istable(lua_State* L, int index) {
     return hks_obj_istable(object);
 }
 
-// Linux XP2 RVA 0x2775680
-inline int hks_obj_istable(const HksObject* object) {
-    switch (object->t & TYPE_MASK) {
-    case TTABLE:
-    case TSTRUCT: return 1;
-    default: return 0;
-    }
-}
-
 // Linux XP2 RVA 0x27756a0
 inline int hksi_lua_isboolean(lua_State* L, int index) {
     HksObject* object;
     if (!LookUp(L, index, object)) return 0;
     return hks_obj_isboolean(object);
-}
-
-// Linux XP2 RVA 0x2775770
-inline int hks_obj_isboolean(const HksObject* object) {
-    return (object->t & TYPE_MASK) == TBOOLEAN;
 }
 
 // Linux XP2 RVA 0x278af90
@@ -594,12 +516,6 @@ inline int hksi_lua_isfunction(lua_State* L, int index) {
     HksObject* object;
     if (!LookUp(L, index, object)) return 0;
     return hks_obj_isfunction(object);
-}
-
-// Linux XP2 RVA 0x2d024b0
-inline int hks_obj_isfunction(const HksObject* object) {
-    const hksUint32 type = object->t & TYPE_MASK;
-    return type == TIFUNCTION || type == TCFUNCTION;
 }
 
 // Linux XP2 RVA 0x2d024e0

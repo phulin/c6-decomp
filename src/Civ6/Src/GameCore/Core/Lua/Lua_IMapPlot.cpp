@@ -1,5 +1,5 @@
 #include "Reconstruction/src/GameCore/Lua/API.hpp"
-#include "Reconstruction/inc/Lua/HavokInline.hpp"
+#include "CivTech/SDKSources/HavokScript/source/virtualMachine/lua_impl.inl"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.h"
 #include "Reconstruction/auto/GameCore/Map/Functions.inl"
 #include "Reconstruction/inc/GameCore/Map/Functions.hpp"
