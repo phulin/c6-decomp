@@ -42,8 +42,13 @@ class SourceLayoutTests(unittest.TestCase):
 
     def test_all_source_fragments_are_merged(self):
         source = ROOT / 'src'
-        self.assertFalse(list((source / 'Reconstruction').rglob('Functions.hpp')))
-        self.assertFalse(list(source.glob('**/*.parts/*.hpp')))
+        for path in source.rglob('*'):
+            if not path.is_file():
+                continue
+            name = path.relative_to(source)
+            self.assertNotIn(name.parts[0], ('Reconstruction', 'au'), name)
+            self.assertNotIn('.parts/', name.as_posix())
+            self.assertNotRegex(path.read_bytes(), rb'(?m)^\s*#\s*include\s*["<](?:Reconstruction|au)/', name)
 
     def test_river_utilities_belong_to_both_game_builds(self):
         river = 'Civ6/Src/GameCore/Shared/WorldBuilder_RiverUtilities.cpp'
@@ -59,11 +64,8 @@ class SourceLayoutTests(unittest.TestCase):
 
     def test_no_reconstructed_source_fragments(self):
         for path in build_linux.sources():
-            self.assertNotIn('.parts/', path)
-            self.assertFalse(path.startswith('Reconstruction/Includes/'), path)
             source = (ROOT / 'src' / path).read_text()
             self.assertNotRegex(source, r'(?m)^\s*#\s*include\s*["<].*\.cpp[">]')
-            self.assertNotIn('#include "au/', source)
 
     def test_both_manifests_cover_the_shared_sources_once(self):
         units = build_linux.groups()

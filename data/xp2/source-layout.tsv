@@ -9537,6 +9537,8 @@ inc/Lua/String.hpp	src/CivTech/Libs/Lua/Lua_Types.h	CivTech/Libs/Lua/Lua_Types.h
 inc/Lua/Table.hpp	src/CivTech/Libs/Lua/Lua_Types.h	CivTech/Libs/Lua/Lua_Types.h	218	type
 inc/Lua/Type.hpp	src/CivTech/Libs/Lua/Lua_Common.h	CivTech/Libs/Lua/Lua_Common.h	36	type
 inc/Lua/Value.hpp	src/CivTech/Libs/Lua/Lua_Types.h	CivTech/Libs/Lua/Lua_Types.h	53	type
+inc/MSVC2012.hpp	src/WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_map		0	inferred
+inc/MSVC2012.hpp	src/WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_set		0	inferred
 inc/MSVC2012.hpp	src/WIP/ASL.Shared/Public/Emu/MSVC/ASL.MSVCXhash2012.h		0	inferred
 inc/Math/Functions.hpp	src/CivTech/Libs/Math/Common/Math_Scalar.h	CivTech/Libs/Math/Common/Math_Scalar.h	0	declaration
 inc/Math/Functions.hpp	src/CivTech/Libs/Math/SSE/Math_Scalar_SSE.h	CivTech/Libs/Math/SSE/Math_Scalar_SSE.h	0	declaration
@@ -13128,6 +13130,10 @@ src/GameCore/Interfaces/IYieldManager1.cpp	src/Civ6/Src/GameCore/Interfaces/Game
 src/GameCore/InvalidID.hpp	src/Civ6/Src/GameCore/Interfaces/GameCoreTypes.h		0	inferred
 src/GameCore/LayeredPlotCoord.cpp	src/Civ6/Src/GameCore/Interfaces/GameCoreTypes.h		0	includes
 src/GameCore/LocalOptions/Functions.cpp	src/Civ6/Src/GameCore/Core/Common/LocalOptions.cpp	Civ6/Src/GameCore/Core/Common/LocalOptions.cpp	22	definition
+src/GameCore/Lua/API.hpp	src/Civ6/Src/GameCore/Shared/Lua_ScopedInstanceHelpers.h		0	inferred
+src/GameCore/Lua/API.hpp	src/CivTech/Libs/Lua/Lua_Common.h		0	inferred
+src/GameCore/Lua/API.hpp	src/CivTech/Libs/Platform/Common/Platform_String.h		0	inferred
+src/GameCore/Lua/API.hpp	src/CivTech/SDKSources/HavokScript/source/virtualMachine/hksExtendedApi.h		0	inferred
 src/GameCore/Lua/API.hpp	src/CivTech/SDKSources/HavokScript/source/lua.h		0	inferred
 src/GameCore/Lua/Args/Functions.inl	src/Civ6/Src/GameCore/Shared/Lua_Args_Templates.h	Civ6/Src/GameCore/Shared/Lua_Args_Templates.h	0	owner
 src/GameCore/Lua/Args/Handle.cpp	src/Civ6/Src/GameCore/Shared/Lua_Args_Handle.cpp	Civ6/Src/GameCore/Shared/Lua_Args_Handle.cpp	13	definition
