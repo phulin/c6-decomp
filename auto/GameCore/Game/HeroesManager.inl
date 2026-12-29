@@ -104,8 +104,12 @@
 #include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/Player/UnitID.hpp"
 namespace GameCore::Game {
+#ifdef _MSC_VER
+__declspec(noinline)
+#endif
 inline bool HeroesManager::IsActive() {
-    return Capabilities::Manager::Get().HasCapability(0x82ef2304u);
+    const auto& capabilities = Capabilities::Manager::Get();
+    return capabilities.HasCapability(0x82ef2304u) != false;
 }
 }
 namespace GameCore::Game {
@@ -119,14 +123,21 @@ inline PlayerTypes HeroesManager::GetHeroClaimPlayer(const HeroClassTypes eHeroC
 }
 }
 namespace GameCore::Game {
+#ifdef _MSC_VER
+__declspec(noinline)
+#endif
 inline HeroClassTypes HeroesManager::GetUnitHeroClassType(const UnitTypes eUnitType) {
     if (eUnitType == UnitTypes(-1))
         return HeroClassTypes(-1);
     const auto& heroClasses = Definitions::GetHeroClassDefinitions();
+#ifdef _MSC_VER
+    for (const auto* heroClass : heroClasses) {
+#else
     const auto begin = heroClasses.begin();
     const auto end = heroClasses.end();
     for (auto it = begin; it != end; ++it) {
         const auto* heroClass = *it;
+#endif
         const auto* unit = heroClass->GetUnitReference();
         if (unit && unit->GetCollectionIndex() == static_cast<uint>(eUnitType))
             return HeroClassTypes(heroClass->GetCollectionIndex());
@@ -248,6 +259,9 @@ inline bool HeroesManager::IsHeroUnitSpawnAtHolySite(GameCore::UnitTypes) const 
 }
 }
 namespace GameCore::Game {
+#ifdef _MSC_VER
+__declspec(noinline)
+#endif
 inline const GameCore::Game::HeroesManager & HeroesManager::Get() {
     return *static_cast<const HeroesManager*>(Game::GetInstance().GetComponentByIndex(ms_uiComponentIndex));
 }

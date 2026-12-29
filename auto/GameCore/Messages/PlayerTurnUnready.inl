@@ -35,7 +35,7 @@ inline const char * PlayerTurnUnready::GetInstanceName() { return ms_szIntanceNa
 namespace GameCore::Messages {
 inline BaseMessage* PlayerTurnUnready::CreateMessage() {
     return new (Platform::GetMemBlockType(),
-                "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Messages/Messages_PlayerTurnUnready.h",
+                C6_SRC_CORE_COMMON_MESSAGES("Messages_PlayerTurnUnready.h"),
                 28, 51, 0) PlayerTurnUnready();
 }
 }

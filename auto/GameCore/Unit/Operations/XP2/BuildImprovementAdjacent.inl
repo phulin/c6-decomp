@@ -77,7 +77,7 @@
 namespace GameCore::Unit::Operations::XP2 {
 inline BuildImprovementAdjacent * BuildImprovementAdjacent::Create() {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/XP2/UnitOperations/XP2_Unit_Operations_BuildImprovementAdjacent.cpp",
+        C6_SRC_SHARED_XP2_UNIT_OPERATIONS("XP2_Unit_Operations_BuildImprovementAdjacent.cpp"),
         49, 51, 0) BuildImprovementAdjacent();
 }
 }

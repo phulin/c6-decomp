@@ -180,11 +180,11 @@ uint32 Instance::GetSyncRandomSeed() const {
             const uint uiTotalLength = uiFullLength + 1;
             char* szHeapTmp = static_cast<char*>(Platform::Malloc(
                 uiTotalLength,
-                "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Configuration_Game.cpp",
+                C6_SRC_XP2_COMMON("Configuration_Game.cpp"),
                 0xa9, 3, 0));
             char* szHeapTmp2 = static_cast<char*>(Platform::Malloc(
                 uiTotalLength,
-                "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Configuration_Game.cpp",
+                C6_SRC_XP2_COMMON("Configuration_Game.cpp"),
                 0xa9, 3, 0));
             Platform::memset(szHeapTmp, 0, uiTotalLength);
             Platform::memset(szHeapTmp2, 0, uiTotalLength);
@@ -363,8 +363,7 @@ bool Instance::IsNetworkMultiplayer() const {
 // Linux XP2 RVA 0x28e4d70
 bool Instance::IsHotseat() const {
     const auto mode = GameModeTypes(uint(m_pkGameVariants->GetVariant(Key_GameMode)));
-    if (mode == GameModeTypes::HOTSEAT) return true;
-    return false;
+    return mode == GameModeTypes::HOTSEAT;
 }
 
 // Linux XP2 RVA 0x28e4d20
@@ -450,7 +449,7 @@ void Instance::InitializeGameVariants() {
         return;
     }
     m_pkGameVariants = new (Platform::GetMemBlockType(),
-                            "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Configuration_Game.cpp",
+                            C6_SRC_XP2_COMMON("Configuration_Game.cpp"),
                             483, 51, 0) MapType;
     m_pkRootVariants->SetVariant(Key_Game, m_pkGameVariants);
 }
@@ -459,7 +458,7 @@ void Instance::InitializeGameVariants() {
 void Instance::AllocateMap() {
     if (m_pkRootVariants) return;
     m_pkRootVariants = new (Platform::GetMemBlockType(),
-                            "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Configuration_Game.cpp",
+                            C6_SRC_XP2_COMMON("Configuration_Game.cpp"),
                             448, 51, 0) MapType;
     m_bOwnsValues = true;
 }

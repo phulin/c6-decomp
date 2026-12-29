@@ -46,7 +46,7 @@ void IPlayerManager::RegisterMembers(lua_State * L) {
 void IPlayerManager::Register(lua_State* L) {
     if (!ms_pkInitializer) {
         ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
-            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IPlayerManager.cpp",
+            C6_SRC_SHARED_BASE_CACHE("Cache_Lua_IPlayerManager.cpp"),
             29, 51, 0) IPlayerManager());
     }
     RegisterMethods(L);
@@ -170,6 +170,13 @@ namespace GameCore::Cache::Lua {
 int32 IPlayerManager::lGetAlive(lua_State * L) {
     auto& instance = GameCore::Cache::Player::Manager::GetInstance();
     lua_createtable(L, instance.GetAlive().size(), 0);
+#ifdef _MSC_VER
+    int index = 1;
+    for (auto* player : instance.GetAlive()) {
+        IPlayer::PushPlayer(L, player->GetID());
+        lua_rawseti(L, -2, index++);
+    }
+#else
     auto& alive = instance.GetAlive();
     auto* begin2 = alive.begin();
     auto* end2 = alive.end();
@@ -181,6 +188,7 @@ int32 IPlayerManager::lGetAlive(lua_State * L) {
         ++it2;
         ++i2;
     }
+#endif
     return 1;
 }
 
@@ -188,6 +196,13 @@ int32 IPlayerManager::lGetAlive(lua_State * L) {
 int32 IPlayerManager::lGetAliveBarbarians(lua_State * L) {
     auto& instance = GameCore::Cache::Player::Manager::GetInstance();
     lua_createtable(L, instance.GetAliveBarbarians().size(), 0);
+#ifdef _MSC_VER
+    int index = 1;
+    for (auto* player : instance.GetAliveBarbarians()) {
+        IPlayer::PushPlayer(L, player->GetID());
+        lua_rawseti(L, -2, index++);
+    }
+#else
     auto& aliveBarbarians = instance.GetAliveBarbarians();
     auto* begin2 = aliveBarbarians.begin();
     auto* end2 = aliveBarbarians.end();
@@ -199,6 +214,7 @@ int32 IPlayerManager::lGetAliveBarbarians(lua_State * L) {
         ++it2;
         ++i2;
     }
+#endif
     return 1;
 }
 
@@ -206,6 +222,13 @@ int32 IPlayerManager::lGetAliveBarbarians(lua_State * L) {
 int32 IPlayerManager::lGetAliveMajors(lua_State * L) {
     auto& instance = GameCore::Cache::Player::Manager::GetInstance();
     lua_createtable(L, instance.GetAliveMajors().size(), 0);
+#ifdef _MSC_VER
+    int index = 1;
+    for (auto* player : instance.GetAliveMajors()) {
+        IPlayer::PushPlayer(L, player->GetID());
+        lua_rawseti(L, -2, index++);
+    }
+#else
     auto& aliveMajors = instance.GetAliveMajors();
     auto* begin2 = aliveMajors.begin();
     auto* end2 = aliveMajors.end();
@@ -217,6 +240,7 @@ int32 IPlayerManager::lGetAliveMajors(lua_State * L) {
         ++it2;
         ++i2;
     }
+#endif
     return 1;
 }
 
@@ -224,6 +248,13 @@ int32 IPlayerManager::lGetAliveMajors(lua_State * L) {
 int32 IPlayerManager::lGetAliveMinors(lua_State * L) {
     auto& instance = GameCore::Cache::Player::Manager::GetInstance();
     lua_createtable(L, instance.GetAliveMinors().size(), 0);
+#ifdef _MSC_VER
+    int index = 1;
+    for (auto* player : instance.GetAliveMinors()) {
+        IPlayer::PushPlayer(L, player->GetID());
+        lua_rawseti(L, -2, index++);
+    }
+#else
     auto& aliveMinors = instance.GetAliveMinors();
     auto* begin2 = aliveMinors.begin();
     auto* end2 = aliveMinors.end();
@@ -235,6 +266,7 @@ int32 IPlayerManager::lGetAliveMinors(lua_State * L) {
         ++it2;
         ++i2;
     }
+#endif
     return 1;
 }
 
@@ -242,6 +274,13 @@ int32 IPlayerManager::lGetAliveMinors(lua_State * L) {
 int32 IPlayerManager::lGetWasEverAlive(lua_State * L) {
     auto& instance = GameCore::Cache::Player::Manager::GetInstance();
     lua_createtable(L, instance.GetWasEverAlive().size(), 0);
+#ifdef _MSC_VER
+    int index = 1;
+    for (auto* player : instance.GetWasEverAlive()) {
+        IPlayer::PushPlayer(L, player->GetID());
+        lua_rawseti(L, -2, index++);
+    }
+#else
     auto& wasEverAlive = instance.GetWasEverAlive();
     auto* begin2 = wasEverAlive.begin();
     auto* end2 = wasEverAlive.end();
@@ -253,6 +292,7 @@ int32 IPlayerManager::lGetWasEverAlive(lua_State * L) {
         ++it2;
         ++i2;
     }
+#endif
     return 1;
 }
 
@@ -260,6 +300,13 @@ int32 IPlayerManager::lGetWasEverAlive(lua_State * L) {
 int32 IPlayerManager::lGetWasEverAliveMajors(lua_State * L) {
     auto& instance = GameCore::Cache::Player::Manager::GetInstance();
     lua_createtable(L, instance.GetWasEverAliveMajors().size(), 0);
+#ifdef _MSC_VER
+    int index = 1;
+    for (auto* player : instance.GetWasEverAliveMajors()) {
+        IPlayer::PushPlayer(L, player->GetID());
+        lua_rawseti(L, -2, index++);
+    }
+#else
     auto& wasEverAliveMajors = instance.GetWasEverAliveMajors();
     auto* begin2 = wasEverAliveMajors.begin();
     auto* end2 = wasEverAliveMajors.end();
@@ -271,6 +318,7 @@ int32 IPlayerManager::lGetWasEverAliveMajors(lua_State * L) {
         ++it2;
         ++i2;
     }
+#endif
     return 1;
 }
 

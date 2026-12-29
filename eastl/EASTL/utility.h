@@ -489,12 +489,17 @@ namespace eastl
 
 
 		#if EASTL_MOVE_SEMANTICS_ENABLED
+			#ifdef _MSC_VER
+			// XP2 moves trivial key/value pairs as a single object during vector erasure.
+			pair& operator=(pair&&) = default;
+			#else
 			pair& operator=(pair&& p) EA_NOEXCEPT_IF(eastl::is_nothrow_move_assignable<T1>::value && eastl::is_nothrow_move_assignable<T2>::value)
 			{
 				first  = eastl::forward<T1>(p.first);
 				second = eastl::forward<T2>(p.second);
 				return *this;
 			}
+			#endif
 
 		  #if defined(EA_COMPILER_NO_FUNCTION_TEMPLATE_DEFAULT_ARGS)
 			template <typename U, typename V>

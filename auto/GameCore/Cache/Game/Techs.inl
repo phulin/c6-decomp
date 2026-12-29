@@ -4,7 +4,7 @@
 namespace GameCore::Cache::Game {
 inline void Techs::Check(const GameCore::Game::Techs* pkGame, const Values&) {
     Values kValues;
-    Fill(pkGame, kValues, false);
+    Fill(pkGame, kValues, C6_CACHE_FULL);
 }
 }
 namespace GameCore::Cache::Game {

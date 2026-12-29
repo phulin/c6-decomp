@@ -44,7 +44,11 @@ bool PlayerHasDistrict::OnInitialize(const GameEffects::RequirementParameters & 
     m_OnDistrictConstructedHandle = signals.OnDistrictConstructed.Subscribe(
         // Linux XP2 RVA 0x2413fa0
         [this](const GameCore::District::Instance* district, bool) {
+#ifdef _MSC_VER
+            OnDistrictCompleted(district, true);
+#else
             OnDistrictCompleted(district, false);
+#endif
         });
     return true;
 }

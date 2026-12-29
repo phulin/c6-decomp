@@ -10,7 +10,7 @@ namespace GameCore::Cache::Lua::XP1 {
 void ICityGrowth::Register(lua_State* L) {
     if (!ms_pkInitializer) {
         ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
-            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/XP1/Cache/XP1_Cache_Lua_ICityGrowth.cpp",
+            C6_SRC_SHARED_XP1_CACHE("XP1_Cache_Lua_ICityGrowth.cpp"),
             20, 51, 0) ICityGrowth());
     }
 }

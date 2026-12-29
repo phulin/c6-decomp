@@ -22,7 +22,7 @@
 namespace GameCore::Unit::Operations {
 inline EvangelizeBelief * EvangelizeBelief::Create() {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_EvangelizeBelief.cpp",
+        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_EvangelizeBelief.cpp"),
         32, 51, 0) EvangelizeBelief();
 }
 }

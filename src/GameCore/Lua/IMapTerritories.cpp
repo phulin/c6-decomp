@@ -86,3 +86,21 @@ GameCore::Map::Territory::Container * IMapTerritories::GetInstance(lua_State * a
 }
 
 } // namespace GameCore::Lua
+
+#ifdef _MSC_VER
+
+namespace GameCore::Lua {
+
+int32 IMapTerritories::lMembersAux(lua_State* L) {
+    const bool next = lua_type(L, 2) > 0;
+    int index = next ? lua_tointeger(L, 2) : 0;
+    auto& collection = *GetInstance(L, 1);
+    auto* member = next ? collection.Next(&index, false) : collection.First(&index, false);
+    if (!member) return 0;
+    lua_pushinteger(L, index);
+    IMapTerritory::Push(L, const_cast<Map::Territory::Instance*>(member));
+    return 2;
+}
+
+} // namespace GameCore::Lua
+#endif

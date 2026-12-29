@@ -836,9 +836,10 @@ void Achievements::UnlockAchievement(PlayerTypes player, const char* achievement
     if (!utility) return;
     auto* achievements = utility->GetAchievements();
     if (!achievements) return;
-    if (Globals::GetLocalPlayer() == player
-        || (Globals::GetConfiguration()->IsHotseat()
-            && m_Context->GetConfiguration().GetPlayerConfiguration(static_cast<uint>(player)).IsHuman())) {
+    if (player == Globals::GetLocalPlayer()) {
+        achievements->Unlock(achievement);
+    } else if (Globals::GetConfiguration()->IsHotseat()
+        && m_Context->GetConfiguration().GetPlayerConfiguration(static_cast<uint>(player)).IsHuman()) {
         achievements->Unlock(achievement);
     }
 }

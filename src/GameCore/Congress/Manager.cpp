@@ -133,7 +133,7 @@ void Manager::RegisterComponent(const char* name, Game::CreateComponentFunc fact
 // Linux XP2 RVA 0x2c49d80
 Manager* Manager::CreateComponent() {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/World_Congress.cpp",
+        C6_SRC_XP2_COMMON("World_Congress.cpp"),
         0xcd, 0x33, 0) Manager();
 }
 
@@ -1092,8 +1092,9 @@ void Manager::FindDiscussionInjections() {
         }
     }
     if (newDiscussion.vPossibleDiscussions.size() != 0) {
-        const auto chosen = wvDiscussions.RemoveAtRandom(&fastdelegate::MakeDelegate(
-        Context::Globals::GetGame(), &Game::Instance::GetRandNum), "World Congress Resolutions");
+        auto random = fastdelegate::MakeDelegate(
+            Context::Globals::GetGame(), &Game::Instance::GetRandNum);
+        const auto chosen = wvDiscussions.RemoveAtRandom(&random, "World Congress Resolutions");
         newDiscussion.eDiscussionPoint = chosen;
         m_Discussions.edit().push_back(newDiscussion);
     }

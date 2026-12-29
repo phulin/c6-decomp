@@ -63,7 +63,7 @@ void SetEmbassy::Process() {
 // Linux XP2 RVA 0x290f6b0
 Instance * SetEmbassy::Create(Types::Type eStatementTypeID) {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Diplomacy_Action_SetEmbassy.cpp",
+        C6_SRC_XP2_COMMON("Diplomacy_Action_SetEmbassy.cpp"),
         111, 51, 0) SetEmbassy(eStatementTypeID);
 }
 
@@ -71,7 +71,7 @@ Instance * SetEmbassy::Create(Types::Type eStatementTypeID) {
 SetEmbassy * SetEmbassy::Create(PlayerTypes eFromPlayer,
                                 PlayerTypes eToPlayer, bool bState) {
     SetEmbassy * action = new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Diplomacy_Action_SetEmbassy.cpp",
+        C6_SRC_XP2_COMMON("Diplomacy_Action_SetEmbassy.cpp"),
         119, 51, 0) SetEmbassy(Types::Type::SET_EMBASSY);
     action->SetFromPlayer(eFromPlayer);
     action->SetToPlayer(eToPlayer);

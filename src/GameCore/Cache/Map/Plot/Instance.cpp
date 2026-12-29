@@ -527,3 +527,26 @@ void Instance::Fill(GameCore::Map::Plot::Reflection::CacheVariants1 * pkData) co
 }
 
 } // namespace GameCore::Cache::Map::Plot
+
+#ifdef _MSC_VER
+
+namespace GameCore::Cache::Map::Plot {
+
+void Instance::Fill(GameCore::Map::Plot::Reflection::CityAttributes1* data, bool) const {
+    *data = GetCityAttributes().m_kValues;
+}
+
+} // namespace GameCore::Cache::Map::Plot
+#endif
+
+#ifdef _MSC_VER
+#include "Host/Windows/PlotProperties.inl"
+namespace GameCore::Cache::Map::Plot {
+
+void Instance::SetCachedProperties(uint key, const ::Data::VariantContainer& source) {
+    if (!m_pkCachedProperties) m_pkCachedProperties = new ::Data::TypedVariantVectorMap;
+    ::Data::CopyPlotProperty(*m_pkCachedProperties, key, source);
+}
+
+} // namespace GameCore::Cache::Map::Plot
+#endif

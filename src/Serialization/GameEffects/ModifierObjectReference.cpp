@@ -1,3 +1,4 @@
+#include "GameCore/Map/Plot/Instance.hpp"
 #include "Serialization/Functions.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"

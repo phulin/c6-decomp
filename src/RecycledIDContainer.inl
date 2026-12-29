@@ -2,6 +2,7 @@
 
 #include "RecycledIDFreeList.inl"
 #include "Platform/Memory.hpp"
+#include "Platform/AllocationSites.hpp"
 #include <new>
 
 // Linux XP2 template RecycledIDContainer.RecycledIDContainer
@@ -135,7 +136,7 @@ void RecycledIDContainer<T, N, B>::AddBlock() {
     if (first >= IndexBitsMask + 1) return;
     // The payload array directly follows the header in the same allocation.
     void* data = Platform::Malloc(sizeof(BlockHeader) + sizeof(T) * N,
-        "../../../Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h", 740, 1, 0);
+        Platform::AllocationSites::RecycledIDContainer, 740, 1, 0);
     auto* block = static_cast<BlockHeader*>(data);
     if (!block) return;
     ::new (block) BlockHeader;

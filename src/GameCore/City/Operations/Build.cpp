@@ -476,7 +476,7 @@ bool Build::Read(::Serialization::IStream & loadFrom, Operation & kOperation) {
 // Linux XP2 RVA 0x28228c0
 GameCore::SharedParameters::InstanceRef Build::MakeParameters() const {
     return GameCore::SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.cpp",
+        C6_SRC_SHARED_BASE_CITY_OPERATIONS("City_Operations_Build.cpp"),
         645, 51, 0) ClassParameters());
 }
 

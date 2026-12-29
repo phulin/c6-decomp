@@ -108,11 +108,11 @@ void Manager::Initialize(const GameCore::Map::Player::Visibility::Manager& manag
 
     const uint layers = manager.GetLayerCount();
     m_pkNoVisibility.reset(new (Platform::GetMemBlockType(),
-                                "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Cache/Cache_Player_Visibility_Manager.cpp",
+                                C6_SRC_XP2_CACHE("Cache_Player_Visibility_Manager.cpp"),
                                 62, 51, 0) Instance);
     m_pkNoVisibility->Initialize(m_uiPlotCount, m_uiGridWidth);
     m_pkAllVisibility.reset(new (Platform::GetMemBlockType(),
-                                 "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Cache/Cache_Player_Visibility_Manager.cpp",
+                                 C6_SRC_XP2_CACHE("Cache_Player_Visibility_Manager.cpp"),
                                  65, 51, 0) Instance);
     m_pkAllVisibility->Initialize(m_uiPlotCount, m_uiGridWidth);
     for (uint i = 0; i < layers; ++i)
@@ -136,7 +136,7 @@ void Manager::InitializePlayer(PlayerTypes player, bool initializeChildren) {
     if (m_aAllocatedPlayerVisibility.size() <= std::size_t(index))
         m_aAllocatedPlayerVisibility.resize(std::size_t(index) + 1);
     auto* visibility = new (Platform::GetMemBlockType(),
-                            "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Cache/Cache_Player_Visibility_Manager.cpp",
+                            C6_SRC_XP2_CACHE("Cache_Player_Visibility_Manager.cpp"),
                             107, 51, 0) Instance;
     m_aAllocatedPlayerVisibility[index].reset(visibility);
     if (!visibility) return;

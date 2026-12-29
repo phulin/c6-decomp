@@ -1,3 +1,6 @@
+#include "GameCore/Cache/Player/Religion.hpp"
+#include "GameCore/Interfaces/IEngineUtility1.hpp"
+#include "GameCore/Cache/Player/Instance.hpp"
 #include "GameCore/Cache/EventStreamPolicy.hpp"
 #include "GameCore/Cache/KeyedBlockContainer.hpp"
 #include "GameCore/Cache/BlockAllocatorEventStreamNodePolicy.hpp"
@@ -37,7 +40,7 @@ namespace GameCore::Cache::PlayerReligion::EventStream {
 // Linux XP2 RVA 0x27e5b20
 void Manager::Initialize() {
     Dispatcher::Register(new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Cache/Cache_Player_Religion_EventStream.cpp",
+        C6_SRC_XP2_CACHE("Cache_Player_Religion_EventStream.cpp"),
         32, 51, 0) Manager);
     Dispatcher::RegisterEntryType("PLAYER_RELIGION");
     RegisterEvents();
@@ -190,3 +193,23 @@ void Manager::Destroy(uint uiID) {
 }
 
 } // namespace GameCore::Cache::PlayerReligion::EventStream
+
+#ifdef _MSC_VER
+#include "GameCore/Player/Instance.inl"
+#include "GameCore/Player/Religion.hpp"
+#include "GameCore/Cache/Player/Religion.hpp"
+
+namespace GameCore::Cache::PlayerReligion::EventStream {
+
+uint Manager::Add(const GameCore::Player::Instance* player, bool) {
+    const auto id = ms_aEventInstances.Alloc();
+    auto& entry = ms_aEventInstances[id].data;
+    const auto& religion = player->GetReligion();
+    entry.m_ePlayer = player->GetID();
+    entry.m_FaithYield = religion.CalculateFaithYield(true);
+    Player::Religion::Fill(&religion, &entry.m_kVariants);
+    return id;
+}
+
+} // namespace GameCore::Cache::PlayerReligion::EventStream
+#endif

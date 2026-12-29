@@ -44,3 +44,7 @@ bool AdjustUnitIgnoreRangedVsDistrictPenalty::Remove(GameEffects::UnitReference 
 namespace {
 GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustUnitIgnoreRangedVsDistrictPenalty>> autoregAdjustUnitIgnoreRangedVsDistrictPenalty;
 }
+
+#ifdef _WIN32
+#include "GameEffects/Effects/AdjustUnitNoBarbXPLimit.inl"
+#endif

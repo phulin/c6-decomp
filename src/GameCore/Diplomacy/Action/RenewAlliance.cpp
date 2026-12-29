@@ -94,7 +94,7 @@ bool RenewAlliance::IsValid() const {
 // Linux XP2 RVA 0x290e770
 Instance* RenewAlliance::Create(Types::Type eStatementTypeID) {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Diplomacy_Action_RenewAlliance.cpp",
+        C6_SRC_XP2_COMMON("Diplomacy_Action_RenewAlliance.cpp"),
         128, 51, 0) RenewAlliance(eStatementTypeID);
 }
 
@@ -102,7 +102,7 @@ Instance* RenewAlliance::Create(Types::Type eStatementTypeID) {
 RenewAlliance* RenewAlliance::Create(PlayerTypes eFromPlayer,
                                      PlayerTypes eToPlayer, bool bState) {
     auto* action = new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Diplomacy_Action_RenewAlliance.cpp",
+        C6_SRC_XP2_COMMON("Diplomacy_Action_RenewAlliance.cpp"),
         136, 51, 0) RenewAlliance(Types::Type::RENEW_ALLIANCE);
     action->SetFromPlayer(eFromPlayer);
     action->SetToPlayer(eToPlayer);

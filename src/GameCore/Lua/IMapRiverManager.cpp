@@ -13,10 +13,16 @@
 #include "GameCore/Map/River/RiverDataModel.hpp"
 #include "GameCore/Cache/Map/River/Manager.hpp"
 #include "GameCore/Cache/Map/River/RiverDataModel.hpp"
+#ifdef _MSC_VER
+#include "GameCore/Cache/Map/River/Manager.inl"
+#endif
 
 namespace GameCore::Lua {
 
 // Linux XP2 RVA 0x2ccb9c0
+#ifdef _MSC_VER
+__forceinline
+#endif
 static const Map::River::IRiverDataModel & GetRiverModel(lua_State * L) {
     if (Scripting::Manager::GetInstance().IsGameCoreState(L)) return Map::River::Manager::Get().GetRiverModel();
     return Cache::Map::River::Manager::Get().GetRiverModel();
@@ -150,3 +156,157 @@ int32 IMapRiverManager::lGetRiverTypeAtIndex(lua_State * L) {
 }
 
 } // namespace GameCore::Lua
+
+#ifdef _MSC_VER
+#include "GameCore/Map/Reflection/RiverFlood1.hpp"
+#include "GameCore/Game/Functions.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Cache/Game/Functions.hpp"
+#include "GameCore/Cache/Game/Instance.hpp"
+#include "Lua/Table.inl"
+
+namespace GameCore::Lua {
+
+static ::Lua::Table RiverPlots(lua_State* L, Map::River::PlotIndexVectorPtr plots) {
+    auto table = ::Lua::Table::Create(L, plots->size(), 0);
+    int index = 1;
+    for (int plot : *plots) table.SetField<int>(index++, plot);
+    return table;
+}
+
+static ::Lua::Table RiverEdges(lua_State* L, Map::River::PlotIndexPairVectorPtr edges) {
+    auto table = ::Lua::Table::Create(L, edges->size(), 0);
+    int index = 1;
+    for (const auto& edge : *edges) {
+        auto pair = ::Lua::Table::Create(L, 2, 0);
+        pair.SetField<int>(1, edge.x);
+        pair.SetField<int>(2, edge.y);
+        table.SetField<::Lua::Table>(index++, pair);
+    }
+    return table;
+}
+
+int32 IMapRiverManager::lEnumerateRivers(lua_State* L) {
+    const auto& model = GetRiverModel(L);
+    ::Lua::Table table;
+    int next = 1;
+    auto append = [&](NamedRiverTypes type) {
+        if (static_cast<int>(type) == -1) return;
+        auto edges = model.GetRiverEdges(type);
+        auto name = model.GetRiverName(type);
+        if (!edges || edges->empty()) return;
+        auto pairs = RiverEdges(L, edges);
+        auto river = ::Lua::Table::Create(L, 0, 4);
+        river["Name"] = name.toUTF8();
+        river["TypeID"] = static_cast<int>(type);
+        river["Edges"] = pairs;
+        table.SetField<::Lua::Table>(next++, river);
+    };
+    int plot;
+    if (Utility::GetPlotIndex(L, &plot, 1, 0, nullptr)) {
+        auto types = model.GetRiverTypes(plot);
+        if (types.empty()) {
+            lua_pushnil(L);
+            return 1;
+        }
+        table = ::Lua::Table::Create(L, types.size(), 0);
+        for (auto type : types) append(type);
+    } else {
+        const uint count = model.GetNumRivers();
+        table = ::Lua::Table::Create(L, count, 0);
+        for (uint i = 0; i < count; ++i) append(model.GetRiverTypeAtIndex(i));
+    }
+    table.Push();
+    return 1;
+}
+
+static int PushRiverInfo(lua_State* L, uint index) {
+    const auto& model = GetRiverModel(L);
+    const auto count = model.GetNumRivers();
+    const bool edges = Utility::AnyStringParamEquals(L, 2, "edges", false);
+    const bool plots = Utility::AnyStringParamEquals(L, 2, "plots", false);
+    const bool floodplain = Utility::AnyStringParamEquals(L, 2, "floodplain", false);
+    if (index >= count) return 0;
+    auto river = ::Lua::Table::Create(L, 0, 3);
+    const auto type = model.GetRiverTypeAtIndex(index);
+    auto name = model.GetRiverName(type);
+    river["ID"] = static_cast<int>(model.GetRiverIDAtIndex(index));
+    river["Name"] = name.toUTF8();
+    river["TypeID"] = static_cast<int>(type);
+    const auto pairs = model.GetRiverEdgesAtIndex(index);
+    if (edges && pairs) river["Edges"] = RiverEdges(L, pairs);
+    const auto path = model.GetRiverPlotsAtIndex(index);
+    if (plots && path) river["Plots"] = RiverPlots(L, path);
+    const auto flood = model.GetFloodplainPlotsAtIndex(index);
+    if (floodplain && flood) river["Floodplain"] = RiverPlots(L, flood);
+    river.Push();
+    return 1;
+}
+
+int32 IMapRiverManager::lGetRiverByID(lua_State* L) {
+    const auto& model = GetRiverModel(L);
+    const auto count = static_cast<int>(model.GetNumRivers());
+    const int index = model.GetRiverIndexByID(static_cast<Map::River::RiverID>(lua_tointeger(L, 1)));
+    return index < count ? PushRiverInfo(L, index) : 0;
+}
+
+int32 IMapRiverManager::lGetRiverByIndex(lua_State* L) {
+    // XP2 selects the state-specific manager before reading the index.
+    GetRiverModel(L);
+    return PushRiverInfo(L, lua_tointeger(L, 1));
+}
+
+int32 IMapRiverManager::lGetFloodplainPlots(lua_State* L) {
+    const auto type = static_cast<NamedRiverTypes>(lua_tointeger(L, 1));
+    auto plots = GetRiverModel(L).GetFloodplainPlots(type);
+    if (plots && !plots->empty()) RiverPlots(L, plots).Push();
+    else lua_pushnil(L);
+    return 1;
+}
+
+int32 IMapRiverManager::lGetRiverType(lua_State* L) {
+    int plot;
+    if (Utility::GetPlotIndex(L, &plot, 1, 0, nullptr)) {
+        auto types = GetRiverModel(L).GetRiverTypes(plot);
+        if (!types.empty()) {
+            lua_pushinteger(L, static_cast<int>(types.front()));
+            return 1;
+        }
+    }
+    lua_pushinteger(L, -1);
+    return 1;
+}
+
+int32 IMapRiverManager::lGetRiverTypes(lua_State* L) {
+    int plot;
+    if (!Utility::GetPlotIndex(L, &plot, 1, 0, nullptr)) return 0;
+    auto types = GetRiverModel(L).GetRiverTypes(plot);
+    if (types.empty()) return 0;
+    lua_createtable(L, types.size(), 0);
+    int index = 1;
+    for (auto type : types) {
+        lua_pushinteger(L, static_cast<int>(type));
+        lua_rawseti(L, -2, index++);
+    }
+    return 1;
+}
+
+int32 IMapRiverManager::lIsFlooded(lua_State* L) {
+    int plot;
+    Map::River::FloodInfo info;
+    if (Utility::GetPlotIndex(L, &plot, 1, 0, nullptr) && GetRiverModel(L).IsFlooded(plot, &info)) {
+        lua_pushboolean(L, 1);
+        lua_pushinteger(L, static_cast<int>(info.m_eSeverity));
+        const int turn = Scripting::Manager::GetInstance().IsGameCoreState(L)
+            ? Game::GetInstance().GetCurrentGameTurn() : Cache::Game::GetInstance().GetCurrentGameTurn();
+        lua_pushinteger(L, info.m_iTurn + info.m_iDuration - turn);
+        lua_pushboolean(L, info.m_bMitigated);
+        // The shipped binding returns only the last three stack entries.
+        return 3;
+    }
+    lua_pushboolean(L, 0);
+    return 1;
+}
+
+} // namespace GameCore::Lua
+#endif

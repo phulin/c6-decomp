@@ -1,3 +1,4 @@
+#include "Localization/Functions.hpp"
 #include "Localization/String.hpp"
 #include "GameCore/CalendarTypes.hpp"
 #include "GameCore/Functions.hpp"
@@ -233,3 +234,67 @@ void Calendar::MakeYearStr(Localization::String & strString, int iGameTurn, Game
 }
 
 } // namespace GameCore::Game
+
+#ifdef _MSC_VER
+#include "GameCore/Definition/Month.hpp"
+#include "GameCore/Definition/Season.hpp"
+namespace GameCore::Game {
+
+void Calendar::MakeDateStr(Localization::String& out, int turn, CalendarTypes calendar,
+                           GameSpeedTypes speed, EraTypes era, bool save) {
+    Localization::String year;
+    MakeYearStr(year, turn, calendar, speed, era, save);
+    const auto& months = Definitions::GetMonthDefinitions();
+    const auto& seasons = Definitions::GetSeasonDefinitions();
+    const int monthCount = months.GetCount() > 0 ? months.GetCount() : 1;
+    const int seasonCount = seasons.GetCount() > 0 ? seasons.GetCount() : 1;
+    const int current = turn > 0 ? turn : 1;
+    switch (calendar) {
+    case CalendarTypes::CALENDAR_BI_YEARLY:
+    case CalendarTypes::CALENDAR_YEARS:
+        out = year;
+        break;
+    case CalendarTypes::CALENDAR_DEFAULT:
+    case CalendarTypes::CALENDAR_STANDARD:
+    case CalendarTypes::CALENDAR_STANDARD_FROM_START_ERA: {
+        int start = GetTurnMonthForGame(current, calendar, speed, era);
+        int next = GetTurnMonthForGame(current + 1, calendar, speed, era);
+        if ((next - start) % monthCount == 0) {
+            out = year;
+            break;
+        }
+        const auto* month = months.At((current - 1) % monthCount);
+        if (!month) out = year.toUTF8();
+        else if (save) {
+            out = year;
+            auto name = Localization::Lookup(month->GetDescription());
+            out << name.toUTF8();
+        } else {
+            out = month->GetDescription();
+            out << ", " << year.toUTF8();
+        }
+        break;
+    }
+    case CalendarTypes::CALENDAR_MONTHS:
+    case CalendarTypes::CALENDAR_SEASONS: {
+        const char* key = nullptr;
+        if (calendar == CalendarTypes::CALENDAR_MONTHS) {
+            const auto* month = months.At((current - 1) % monthCount);
+            if (month) key = month->GetDescription();
+        } else {
+            const auto* season = seasons.At((current - 1) % seasonCount);
+            if (season) key = season->GetDescription();
+        }
+        if (!key) out = year.toUTF8();
+        else {
+            out = Localization::Lookup(save ? "LOC_TIME_MONTH_SAVE" : "LOC_TIME_MONTH");
+            auto name = Localization::Lookup(key);
+            out << year.toUTF8() << name.toUTF8();
+        }
+        break;
+    }
+    }
+}
+
+} // namespace GameCore::Game
+#endif

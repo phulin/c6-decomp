@@ -35,7 +35,7 @@
 namespace GameCore::Unit::Operations::XP3 {
 inline XP3::CauseDisaster * CauseDisaster::Create() {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/XP2/UnitOperations/Unit_Operations_CauseDisaster.cpp",
+        C6_SRC_SHARED_XP2_UNIT_OPERATIONS("Unit_Operations_CauseDisaster.cpp"),
         39, 51, 0) CauseDisaster();
 }
 }

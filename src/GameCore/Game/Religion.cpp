@@ -100,7 +100,7 @@ uint Religion::ms_uiComponentID = 0;
 // Linux XP2 RVA 0x2a15cf0
 Religion * Religion::CreateComponent() {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Game_Religion.cpp",
+        C6_SRC_XP2_COMMON("Game_Religion.cpp"),
         216, 51, 0) Religion();
 }
 

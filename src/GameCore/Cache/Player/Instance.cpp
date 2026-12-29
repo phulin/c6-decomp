@@ -373,3 +373,32 @@ bool Instance::IsTurnActiveComplete() const {
 }
 
 } // namespace GameCore::Cache::Player
+
+#ifdef _MSC_VER
+#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Player/Instance.inl"
+#include "auto/GameCore/Player/CulturalIdentity.inl"
+#include "auto/GameCore/Cache/Player/Instance.inl"
+
+namespace GameCore::Cache::Player {
+
+FixedPoint Instance::GetCivilianLoyalty() const {
+    auto& players = GameCore::Player::Manager::GetInstance();
+    if (!players.IsValid(GetID())) return FixedPoint(0);
+    return players.GetPlayer(GetID()).GetCulturalIdentity().GetCivWideLoyaltyPerCivilian();
+}
+
+} // namespace GameCore::Cache::Player
+#endif
+
+#ifdef _MSC_VER
+#include "GameCore/Player/Congress.hpp"
+namespace GameCore::Cache::Player {
+
+std::string Instance::GetFavorPerTurnToolTip() const {
+    if (!GameCore::Player::Manager::GetInstance().IsValid(m_kConstant.m_id)) return "";
+    return GameCore::Player::Congress::Get(m_kConstant.m_id).GetDiplomaticFavorPerTurn(true).GenerateToolTip();
+}
+
+} // namespace GameCore::Cache::Player
+#endif

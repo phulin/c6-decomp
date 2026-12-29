@@ -175,3 +175,18 @@ const GameCore::Cache::District::Instance * Manager::GetDistrict(const GameCore:
 }
 
 } // namespace GameCore::Cache::City
+
+#ifdef _MSC_VER
+#include "GameCore/Map/Plot/CityAttributes.inl"
+#include "GameCore/Cache/Map/Plot/Instance.hpp"
+
+namespace GameCore::Cache::City {
+
+const Map::Plot::CityAttributes& Manager::GetAttributes(const Map::Plot::Instance* plot) {
+    if (plot) return plot->GetCityAttributes();
+    static const Map::Plot::CityAttributes empty;
+    return empty;
+}
+
+} // namespace GameCore::Cache::City
+#endif

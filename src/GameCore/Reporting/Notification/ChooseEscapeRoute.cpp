@@ -43,7 +43,7 @@ Instance* ChooseEscapeRoute::Create(Notifications::Types eType, PlayerTypes ePla
     const ::Data::TypedVariantKeyedContainer*) {
     return Instance::Create([](Notifications::Types) -> Instance* {
         return new (Platform::GetMemBlockType(),
-            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Notifications/Notification_ChooseEscapeRoute.cpp",
+            C6_SRC_SHARED_BASE_NOTIFICATIONS("Notification_ChooseEscapeRoute.cpp"),
             67, 51, 0) ChooseEscapeRoute();
     },
         &ms_InstancePool, eType, ePlayer, bIsAuto, nullptr);

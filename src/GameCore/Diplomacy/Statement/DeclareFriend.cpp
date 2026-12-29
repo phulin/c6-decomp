@@ -14,14 +14,14 @@ bool DeclareFriend::GetNotificationText(Localization::String& kMessage, Localiza
 // Linux XP2 RVA 0x2918d40
 Instance* DeclareFriend::Create(Types::Type eStatementTypeID) {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_DeclareFriend.cpp",
+        C6_SRC_XP2_COMMON("Diplomacy_Statement_DeclareFriend.cpp"),
         61, 51, 0) DeclareFriend(eStatementTypeID);
 }
 
 // Linux XP2 RVA 0x2918db0
 DeclareFriend* DeclareFriend::Create(PlayerTypes eFromPlayer, PlayerTypes eToPlayer) {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_DeclareFriend.cpp",
+        C6_SRC_XP2_COMMON("Diplomacy_Statement_DeclareFriend.cpp"),
         69, 51, 0) DeclareFriend(Types::Type::DECLARE_FRIEND, eFromPlayer, eToPlayer);
 }
 

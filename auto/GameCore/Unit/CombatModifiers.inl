@@ -28,6 +28,9 @@ inline void CombatModifiers::Reset() {
     m_eCapturedCombatUnitType = UnitTypes::NO_UNIT;
     m_iBonusAttacks = 0;
     m_bCanForceRetreat = false;
+#ifdef _WIN32
+    m_bNoBarbXPLimit = false;
+#endif
     m_bIgnoreRangedVsDistrictPenalty = false;
     m_bFightWhileEmbarked = false;
     m_iCombatStrengthModifier = 0;

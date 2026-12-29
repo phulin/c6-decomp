@@ -126,10 +126,10 @@ void Processor::SetTurnActive(Instance & kPlayer, bool bState) {
             const uint allocationSize = combinedLength + 1;
             const std::uint64_t bufferSize = allocationSize;
             char* event = static_cast<char*>(Platform::Malloc(
-                bufferSize, "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Player_Processor.cpp",
+                bufferSize, C6_SRC_CORE_COMMON("Player_Processor.cpp"),
                 0x144, 3, 0));
             char* fullMessage = static_cast<char*>(Platform::Malloc(
-                bufferSize, "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Player_Processor.cpp",
+                bufferSize, C6_SRC_CORE_COMMON("Player_Processor.cpp"),
                 0x144, 3, 0));
             Platform::memset(event, 0, bufferSize);
             Platform::memset(fullMessage, 0, bufferSize);
@@ -404,11 +404,11 @@ void Processor::DoAutomation(Instance & kPlayer) {
                     const std::uint64_t bufferSize = allocationSize;
                     char* event = static_cast<char*>(Platform::Malloc(
                         bufferSize,
-                        "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Player_Processor.cpp",
+                        C6_SRC_CORE_COMMON("Player_Processor.cpp"),
                         0x300, 3, 0));
                     char* fullMessage = static_cast<char*>(Platform::Malloc(
                         bufferSize,
-                        "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Player_Processor.cpp",
+                        C6_SRC_CORE_COMMON("Player_Processor.cpp"),
                         0x300, 3, 0));
                     Platform::memset(event, 0, bufferSize);
                     Platform::memset(fullMessage, 0, bufferSize);
@@ -635,10 +635,10 @@ bool Processor::RequestTurnUnready(PlayerTypes ePlayer, Events::TurnRequest::Req
             const uint allocationSize = combinedLength + 1;
             const std::uint64_t bufferSize = allocationSize;
             char * event = static_cast<char *>(Platform::Malloc(
-                bufferSize, "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Player_Processor.cpp",
+                bufferSize, C6_SRC_CORE_COMMON("Player_Processor.cpp"),
                 0x186, 3, 0));
             char * fullMessage = static_cast<char *>(Platform::Malloc(
-                bufferSize, "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Player_Processor.cpp",
+                bufferSize, C6_SRC_CORE_COMMON("Player_Processor.cpp"),
                 0x186, 3, 0));
             Platform::memset(event, 0, bufferSize);
             Platform::memset(fullMessage, 0, bufferSize);

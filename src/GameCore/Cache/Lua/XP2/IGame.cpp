@@ -21,7 +21,7 @@ void IGame::RegisterMembers(lua_State * L) {
 void IGame::Register(lua_State* L) {
     if (!ms_pkInitializer) {
         ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
-            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/XP2/Cache/XP2_Cache_Lua_IGame.cpp",
+            C6_SRC_SHARED_XP2_CACHE("XP2_Cache_Lua_IGame.cpp"),
             20, 51, 0) IGame());
     }
     RegisterMethods(L);

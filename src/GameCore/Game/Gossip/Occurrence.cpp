@@ -7,6 +7,9 @@
 #include "GameCore/Game/Gossip/OccurrenceInstance.inl"
 #include "String/BasicT.inl"
 #include "Types/ptr64.inl"
+#ifdef _MSC_VER
+#include "GameCore/Game/Gossip/Descriptions.inl"
+#endif
 #include "GameCore/Game/Gossip/OccurrenceFactories.inl"
 #include "au/GameCore/Game/Gossip/Occurrence.cpp.h"
 

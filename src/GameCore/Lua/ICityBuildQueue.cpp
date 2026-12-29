@@ -250,3 +250,42 @@ int32 ICityBuildQueue::lRemoveDistrict(lua_State * L) {
 }
 
 } // namespace GameCore::Lua
+
+#ifdef _MSC_VER
+#include "GameCore/City/BuildQueueNode.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definition/Building.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definition/District.hpp"
+#include "GameCore/Definition/Project.hpp"
+#include "auto/GameCore/City/Operations/Build.inl"
+namespace GameCore::Lua {
+
+int32 ICityBuildQueue::lCurrentlyBuilding(lua_State* L) {
+    const auto* order = GetInstance(L, 1, true)->Front();
+    if (!order) {
+        lua_pushstring(L, "NONE");
+        return 1;
+    }
+    switch (order->eDirective) {
+    case OrderTypes::ORDER_TRAIN:
+        lua_pushstring(L, Definitions::GetUnitDefinitions().At(static_cast<uint>(order->GetUnitType()))->GetUnitType());
+        break;
+    case OrderTypes::ORDER_CONSTRUCT:
+        lua_pushstring(L, Definitions::GetBuildingDefinitions().At(static_cast<uint>(order->GetBuildingType()))->GetBuildingType());
+        break;
+    case OrderTypes::ORDER_ZONE:
+        lua_pushstring(L, Definitions::GetDistrictDefinitions().At(static_cast<uint>(order->GetDistrictType()))->GetDistrictType());
+        break;
+    case OrderTypes::ORDER_ADVANCE:
+        lua_pushstring(L, Definitions::GetProjectDefinitions().At(static_cast<uint>(order->GetProjectType()))->GetProjectType());
+        break;
+    default:
+        break;
+    }
+    return 1;
+}
+
+} // namespace GameCore::Lua
+#endif

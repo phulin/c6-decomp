@@ -1,3 +1,6 @@
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Definition/EraCollection.hpp"
+#include "GameCore/Definition/Era.hpp"
 #include "GameCore/CalendarTypes.hpp"
 #include "GameCore/Functions.hpp"
 #include "GameCore/GameSpeedTypes.hpp"
@@ -82,6 +85,23 @@ void Calendar::MakeDateStr(Localization::String & szString, int iGameTurn, GameC
 // Linux XP2 RVA 0x2c78820
 void Calendar::MakeYearStr(Localization::String & szString, int iGameTurn, GameCore::CalendarTypes eCalendar, GameCore::GameSpeedTypes eSpeed, GameCore::EraTypes eStartEra, bool bSave) {
     GameCore::Game::Calendar::MakeYearStr(szString, iGameTurn, eCalendar, eSpeed, eStartEra, bSave);
+}
+
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+uint Calendar::GetEraOrder(uint * puiEras, uint uiCount) const {
+    uint count = 0;
+    const auto & definitions = GameCore::Definitions::GetEraDefinitions();
+    if (definitions.size() != 0) {
+        eastl::vector<const GameCore::Definition::Era *, eastl::allocator> eras;
+        eras.resize(definitions.size());
+        for (const auto * era : definitions) eras[count++] = era;
+        std::sort(eras.begin(), eras.end(), [](const GameCore::Definition::Era * a, const GameCore::Definition::Era * b) { return a->GetChronologyIndex() < b->GetChronologyIndex(); });
+        for (uint i = 0; i < uiCount && i < eras.size(); ++i) puiEras[i] = eras[i]->GetEraTypeHash();
+    }
+    return count;
 }
 
 } // namespace GameCore::Exports

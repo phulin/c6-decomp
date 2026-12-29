@@ -133,3 +133,14 @@ const GameCore::Cache::Game::History::Manager::Moment * Manager::GetMoment(int i
 }
 
 } // namespace GameCore::Cache::Game::History
+
+namespace GameCore::Cache::Game::History {
+
+// Linux XP2 RVA 0x275deb0
+GameCore::MomentTypes Manager::GetMomentType(int iID) const {
+    const auto* moment = GetMoment(iID);
+    if (moment) return moment->m_eTypeHash;
+    return static_cast<GameCore::MomentTypes>(-1);
+}
+
+} // namespace GameCore::Cache::Game::History

@@ -1,3 +1,4 @@
+#include "GameCore/Interfaces/IEngineUtility1.hpp"
 #include "GameCore/Cache/EventStreamPolicy.hpp"
 #include "GameCore/Cache/KeyedBlockContainer.hpp"
 #include "GameCore/Cache/BlockAllocatorEventStreamNodePolicy.hpp"
@@ -38,7 +39,7 @@ namespace GameCore::Cache::Game::Fallout::EventStream {
 // Linux XP2 RVA 0x2752e20
 void Manager::Initialize() {
     Dispatcher::Register(new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Cache/Cache_Game_Fallout_Manager_EventStream.cpp",
+        C6_SRC_XP2_CACHE("Cache_Game_Fallout_Manager_EventStream.cpp"),
         34, 51, 0) Manager);
     Dispatcher::RegisterEntryType("GAME_FALLOUT_MANAGER");
     Dispatcher::RegisterEntryType("GAME_REACTOR_MANAGER");
@@ -181,6 +182,17 @@ void Manager::PublishReactorUpdate(uint hEvent, int iPlotID) {
     const auto addReactorEntry = AddReactorEntry(iPlotID);
     auto* engineUtility = GameCore::Context::Globals::GetEngineUtility();
     engineUtility->SendCacheUpdate(hEvent, GameCore::Events::CacheEventStreamID(0xf39b08f7, addReactorEntry));
+}
+
+} // namespace GameCore::Cache::Game::Fallout::EventStream
+
+namespace GameCore::Cache::Game::Fallout::EventStream {
+
+// Linux XP2 RVA 0x27530a0
+uint Manager::AddReactorEntry(int iPlotID) {
+    const auto id = ms_aReactorEventInstances.Alloc();
+    ms_aReactorEventInstances[id].data.m_iPlotID = iPlotID;
+    return id;
 }
 
 } // namespace GameCore::Cache::Game::Fallout::EventStream

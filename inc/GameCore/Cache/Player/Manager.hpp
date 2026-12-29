@@ -87,35 +87,35 @@ public:
     // XP2 declaration 0x2717a60
     const GameCore::Cache::Player::IDList & GetAliveIDs() const;
     // XP2 declaration 0x278a3d0
-    const GameCore::Cache::Player::List & GetWasEverAlive() const;
+    const GameCore::Cache::Player::List & GetWasEverAlive() const { return m_aWasEverAlivePlayers; }
     // XP2 declaration 0x27a3090
     const GameCore::Cache::Player::IDList & GetWasEverAliveIDs() const;
     // XP2 declaration 0x27a6480
-    const GameCore::Cache::Player::List & GetAliveMajors() const;
+    const GameCore::Cache::Player::List & GetAliveMajors() const { return m_aAliveMajorCivs; }
     // XP2 declaration 0x27a6490
     const GameCore::Cache::Player::IDList & GetAliveMajorIDs() const;
     // XP2 declaration 0x27a64a0
-    const GameCore::Cache::Player::List & GetWasEverAliveMajors() const;
+    const GameCore::Cache::Player::List & GetWasEverAliveMajors() const { return m_aWasEverAliveMajorCivs; }
     // XP2 declaration 0x27a64b0
     const GameCore::Cache::Player::IDList & GetWasEverAliveMajorIDs() const;
     // XP2 declaration 0x27a64c0
-    const GameCore::Cache::Player::List & GetAliveMinors() const;
+    const GameCore::Cache::Player::List & GetAliveMinors() const { return m_aAliveMinorCivs; }
     // XP2 declaration 0x27a64d0
     const GameCore::Cache::Player::IDList & GetAliveMinorIDs() const;
     // XP2 declaration 0x27a64e0
-    const GameCore::Cache::Player::List & GetAliveBarbarians() const;
+    const GameCore::Cache::Player::List & GetAliveBarbarians() const { return m_aAliveBarbarianCivs; }
     // XP2 declaration 0x27a64f0
     const GameCore::Cache::Player::IDList & GetAliveBarbarianIDs() const;
     // XP2 declaration 0x27a6570
-    int GetAliveMajorsCount() const;
+    int GetAliveMajorsCount() const { return m_aAliveMajorCivs.size(); }
     // XP2 declaration 0x27a6590
-    int GetAliveMinorsCount() const;
+    int GetAliveMinorsCount() const { return m_aAliveMinorCivs.size(); }
     // XP2 declaration 0x27a65a0
-    int GetAliveBarbariansCount() const;
+    int GetAliveBarbariansCount() const { return m_aAliveBarbarianCivs.size(); }
     // XP2 declaration 0x27a6580
-    int GetWasEverAliveMajorsCount() const;
+    int GetWasEverAliveMajorsCount() const { return m_aWasEverAliveMajorCivs.size(); }
     // XP2 declaration 0x27a6560
-    int GetWasEverAliveCount() const;
+    int GetWasEverAliveCount() const { return m_aWasEverAlivePlayerIDs.size(); }
     // XP2 declaration 0x27f5e50
     const int * GetPlayerToIndex() const;
     // XP2 declaration 0x279b5c0

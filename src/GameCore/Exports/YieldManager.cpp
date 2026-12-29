@@ -73,3 +73,37 @@ int YieldManager::GetYieldFrom(GameCore::DistrictTypes eDistrict, GameCore::Yiel
 }
 
 } // namespace GameCore::Exports
+
+#ifdef _MSC_VER
+#include "GameCore/Interfaces/YieldContributions/Keys.hpp"
+#include "Data/VariantValueType.hpp"
+#include "Data/TypedVariant.hpp"
+#include "Data/TypedVariantMap.hpp"
+#include "Data/TypedVariantVector.hpp"
+#include "Data/TypedVariantVectorMap.hpp"
+
+namespace GameCore::Exports {
+
+int YieldManager::GetPlayerYieldFrom(PlayerTypes player, ImprovementTypes improvement, YieldTypes yield,
+                                     uint plotIndex, Interfaces::YieldContributions::Container* output) {
+    if (!m_pkYieldManager) return 0;
+    GameCore::Map::Improvement::Yields::YieldContributionsList contributions;
+    const auto* plot = GameCore::Map::GetInstance().GetPlot(plotIndex);
+    const int value = m_pkYieldManager->GetPlayerYieldFrom(player, improvement, yield, plot, &contributions);
+    if (output && !contributions.empty()) {
+        using namespace Interfaces::YieldContributions;
+        using ::Data::VariantValueType;
+        output->SetVariant(Version, 1);
+        ::Data::TypedVariantVector* list = *output->CreateVariantType(List, VariantValueType::dvt_TypedVariantVector);
+        for (const auto& item : contributions) {
+            ::Data::TypedVariantVectorMap* record = *list->AddVariantType(VariantValueType::dvt_TypedVariantVectorMap);
+            record->SetVariant(YieldChangeType, item.uiAdjacencyYieldChangeType);
+            ::Data::TypedVariantVector* plots = *record->CreateVariantType(Plots, VariantValueType::dvt_TypedVariantVector);
+            for (auto index : item.kPlots) plots->AddVariant(index);
+        }
+    }
+    return value;
+}
+
+} // namespace GameCore::Exports
+#endif

@@ -1051,7 +1051,7 @@ int Instance::GetWorkerCount() const {
 Instance::PropertyMap& Instance::EditDynamicProperties() {
     if (!m_pkProperties) {
         m_pkProperties = new (Platform::GetMemBlockType(),
-            "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Plot_Instance.cpp",
+            C6_SRC_CORE_COMMON("Plot_Instance.cpp"),
             0x659, 0x33, 0) Data::TypedVariantMap();
     }
     return *m_pkProperties;
@@ -1064,7 +1064,7 @@ Instance::PropertyMap& Instance::EditDynamicProperties(GameCore::Map::Properties
     if (!pkPropertiesValue) {
         pkPropertiesValue = EditDynamicProperties().SetVariant(static_cast<uint>(eType),
             new (Platform::GetMemBlockType(),
-                 "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Plot_Instance.cpp",
+                 C6_SRC_CORE_COMMON("Plot_Instance.cpp"),
                  0x666, 0x33, 0) Data::TypedVariantMap(
                      GameCore::Map::GetInstance().GetPropertyValueManager()));
     }
@@ -1088,11 +1088,3 @@ AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Map
     saveTo += readFrom.toString();
     return saveTo;
 }
-
-namespace GameCore::Map {
-
-GameCore::PlotCoord Plot::Instance::GetLocation() const {
-    return PlotCoord(m_kConstants.m_iX, m_kConstants.m_iY);
-}
-
-} // namespace GameCore::Map

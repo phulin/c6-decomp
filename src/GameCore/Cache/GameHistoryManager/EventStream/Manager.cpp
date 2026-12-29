@@ -1,3 +1,4 @@
+#include "GameCore/Interfaces/IEngineUtility1.hpp"
 #include "GameCore/Cache/EventStreamPolicy.hpp"
 #include "GameCore/Cache/KeyedBlockContainer.hpp"
 #include "GameCore/Cache/BlockAllocatorEventStreamNodePolicy.hpp"
@@ -37,7 +38,7 @@ namespace GameCore::Cache::GameHistoryManager::EventStream {
 // Linux XP2 RVA 0x275f9b0
 void Manager::Initialize() {
     Dispatcher::Register(new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Cache/Cache_Game_History_Manager_EventStream.cpp",
+        C6_SRC_XP2_CACHE("Cache_Game_History_Manager_EventStream.cpp"),
         35, 51, 0) Manager);
     Dispatcher::RegisterEntryType("GAME_HISTORY_REBUILD");
     Dispatcher::RegisterEntryType("GAME_HISTORY_MOMENT");

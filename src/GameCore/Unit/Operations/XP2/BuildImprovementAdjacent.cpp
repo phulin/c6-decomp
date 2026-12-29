@@ -510,7 +510,7 @@ bool BuildImprovementAdjacent::MakeRequest(ImprovementTypes eImprovement,
 // Linux XP2 RVA 0x2dc4c60
 SharedParameters::InstanceRef BuildImprovementAdjacent::MakeParameters() const {
     return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/XP2/UnitOperations/XP2_Unit_Operations_BuildImprovementAdjacent.cpp",
+        C6_SRC_SHARED_XP2_UNIT_OPERATIONS("XP2_Unit_Operations_BuildImprovementAdjacent.cpp"),
         556, 51, 0) ClassParameters());
 }
 

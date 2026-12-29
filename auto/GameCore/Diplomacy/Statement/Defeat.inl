@@ -15,7 +15,7 @@ inline Defeat::Defeat(Types::Type eType)
 namespace GameCore::Diplomacy::Statement {
 inline Defeat* Defeat::Create(PlayerTypes eFromPlayer, PlayerTypes eToPlayer, const AI::AiStateInformation* pkAiState) {
     auto* statement = new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_Defeat.cpp",
+        C6_SRC_XP2_COMMON("Diplomacy_Statement_Defeat.cpp"),
         83, 51, 0) Defeat(Types::Type::DEFEAT);
     statement->SetFromPlayer(eFromPlayer);
     statement->SetToPlayer(eToPlayer);

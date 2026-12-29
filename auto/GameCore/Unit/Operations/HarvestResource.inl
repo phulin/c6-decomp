@@ -46,7 +46,7 @@
 namespace GameCore::Unit::Operations {
 inline HarvestResource * HarvestResource::Create() {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_HarvestResource.cpp",
+        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_HarvestResource.cpp"),
         46, 51, 0) HarvestResource();
 }
 }

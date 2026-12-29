@@ -152,3 +152,13 @@ bool MapRiverManager::IsFlooded(int iPlotIndex, GameCore::Map::Reflection::River
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+GameCore::Map::River::NamedRiverTypesVector MapRiverManager::GetRiverTypes(int iPlotIndex) const {
+    if (m_pkMapRiverManager) return m_pkMapRiverManager->GetRiverModel().GetRiverTypes(iPlotIndex);
+    if (m_pkCacheMapRiverManager) return m_pkCacheMapRiverManager->GetRiverModel().GetRiverTypes(iPlotIndex);
+    return GameCore::Map::River::NamedRiverTypesVector();
+}
+
+} // namespace GameCore::Exports

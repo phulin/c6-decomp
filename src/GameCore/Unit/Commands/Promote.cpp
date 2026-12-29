@@ -80,7 +80,7 @@ void Promote::Register() {
 // Linux XP2 RVA 0x2d8ff70
 SharedParameters::InstanceRef Promote::MakeParameters() const {
     return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_Promote.cpp",
+        C6_SRC_SHARED_BASE_UNIT_COMMANDS("Unit_Commands_Promote.cpp"),
         182, 51, 0) ClassParameters());
 }
 

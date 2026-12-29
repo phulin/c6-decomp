@@ -38,7 +38,7 @@ inline Jump::ClassParameters* Jump::EditParameters(SharedParameters::InstanceRef
 namespace GameCore::Unit::Commands {
 inline Jump* Jump::Create() {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/UnitCommands/Unit_Commands_Jump.cpp",
+        C6_SRC_XP2_COMMON_UNIT_COMMANDS("Unit_Commands_Jump.cpp"),
         37, 51, 0) Jump();
 }
 }

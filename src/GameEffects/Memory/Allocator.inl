@@ -2,6 +2,7 @@
 
 #include "GameEffects/Memory/Allocator.hpp"
 #include "Platform/Memory.hpp"
+#include "Platform/AllocationSites.hpp"
 
 #include <new>
 #include <utility>
@@ -34,7 +35,7 @@ template<class T>
 typename Allocator<T>::pointer Allocator<T>::allocate(size_type n, const void*) {
     C6_ASSERT(alignof(T) <= alignof(std::max_align_t));
     return static_cast<pointer>(Platform::Malloc(n * sizeof(T),
-        "../../../Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h",
+        Platform::AllocationSites::GameEffectsMemory,
         57, 51, 0x7ad33f55));
 }
 

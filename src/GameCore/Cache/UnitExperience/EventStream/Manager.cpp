@@ -41,7 +41,7 @@ namespace GameCore::Cache::UnitExperience::EventStream {
 // Linux XP2 RVA 0x28016e0
 void Manager::Initialize() {
     Dispatcher::Register(new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Experience_EventStream.cpp",
+        C6_SRC_XP2_CACHE("Cache_Unit_Experience_EventStream.cpp"),
         30, 51, 0) Manager);
     Dispatcher::RegisterEntryType("UNIT_EXPERIENCE");
     RegisterEvents();

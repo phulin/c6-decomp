@@ -221,7 +221,7 @@ void DiplomaticRelations::Uninitialize() {
 // Linux XP2 RVA 0x2980fd0
 DiplomaticRelations * DiplomaticRelations::CreateComponent() {
     return new (Platform::GetMemBlockType(),
-                "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.cpp",
+                C6_SRC_XP2_COMMON("Game_Diplomacy.cpp"),
                 0x102, 0x33, 0) DiplomaticRelations();
 }
 
@@ -1371,3 +1371,16 @@ void DiplomaticRelations::LogTeamWarDeclaration(const Player::Instance* initiato
 namespace GameCore::Game {
 DiplomaticRelations::~DiplomaticRelations() = default;
 }
+
+#ifdef _MSC_VER
+
+namespace GameCore::Game {
+
+::String::Basic DiplomaticRelations::GetGrievanceChangeTooltip(PlayerTypes target, PlayerTypes initiator) {
+    ::String::Basic text;
+    ComputeGrievanceChangePerTurn(target, initiator, &text);
+    return text;
+}
+
+} // namespace GameCore::Game
+#endif

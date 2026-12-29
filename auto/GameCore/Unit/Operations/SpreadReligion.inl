@@ -51,7 +51,7 @@ inline const SpreadReligion::ClassParameters * SpreadReligion::GetParameters(con
 namespace GameCore::Unit::Operations {
 inline SpreadReligion * SpreadReligion::Create() {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_SpreadReligion.cpp",
+        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_SpreadReligion.cpp"),
         34, 51, 0) SpreadReligion();
 }
 }

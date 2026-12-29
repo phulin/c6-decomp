@@ -105,13 +105,20 @@
 #include "Types/Vector.inl"
 #include "fastdelegate/MakeDelegate.inl"
 namespace GameCore::Game::Economic {
+#ifdef _MSC_VER
+__declspec(noinline)
+#endif
 inline const GameCore::Game::Economic::Manager & Manager::Get() {
     return *static_cast<const Manager*>(Game::GetInstance().GetComponentByIndex(ms_uiComponentIndex));
 }
 }
 namespace GameCore::Game::Economic {
+#ifdef _MSC_VER
+__declspec(noinline)
+#endif
 inline bool Manager::IsActive() const {
-    return Capabilities::Manager::Get().HasCapability(0x10c40410u);
+    const auto& capabilities = Capabilities::Manager::Get();
+    return capabilities.HasCapability(0x10c40410u) != false;
 }
 }
 namespace GameCore::Game::Economic {
@@ -128,6 +135,15 @@ inline int Manager::GetNumResourceType(GameCore::ResourceTypes resource) const {
 namespace GameCore::Game::Economic {
 inline void Manager::GetPlayerIndustries(PlayerIndustryArray & buffer) const {
     buffer.clear();
+#ifdef _MSC_VER
+    for (PlayerIndustry source : m_aPlayerIndustries.get()) {
+        PlayerIndustry industry;
+        industry.m_ePlayer = source.m_ePlayer;
+        industry.m_eResource = source.m_eResource;
+        industry.m_bDisabled = source.m_bDisabled;
+        buffer.push_back(industry);
+    }
+#else
     for (const PlayerIndustry & source : m_aPlayerIndustries.get()) {
         const GameCore::PlayerTypes player = source.m_ePlayer;
         const GameCore::ResourceTypes resource = source.m_eResource;
@@ -139,6 +155,7 @@ inline void Manager::GetPlayerIndustries(PlayerIndustryArray & buffer) const {
         *reinterpret_cast<unsigned char *>(&industry.m_bDisabled) = disabled;
         buffer.push_back(industry);
     }
+#endif
 }
 }
 namespace GameCore::Game::Economic {

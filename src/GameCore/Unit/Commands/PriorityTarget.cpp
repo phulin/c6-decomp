@@ -137,7 +137,7 @@ void PriorityTarget::Start(GameCore::Unit::Instance* pkUnit, const Command& kCom
 // Linux XP2 RVA 0x2d8f120
 SharedParameters::InstanceRef PriorityTarget::MakeParameters() const {
     return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/UnitCommands/Unit_Commands_PriorityTarget.cpp",
+        C6_SRC_XP2_COMMON_UNIT_COMMANDS("Unit_Commands_PriorityTarget.cpp"),
         185, 51, 0) ClassParameters());
 }
 

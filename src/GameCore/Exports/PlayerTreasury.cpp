@@ -1,3 +1,4 @@
+#include "GameCore/Types/Functions.inl"
 #include "auto/GameCore/HashID.inl"
 #include "GameCore/MilitaryFormationTypes.hpp"
 #include "GameCore/Functions.hpp"

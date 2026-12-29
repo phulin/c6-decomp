@@ -200,7 +200,7 @@ void MayhemTracker::LogDeath(const GameCore::District::Instance * attacker,
 
     GameCore::Interfaces::ILogFile1 * log =
         Context::Globals::GetLogging()->GetLogFile(AI_MAYHEM_TRACKER);
-    if (log > 0) {
+    if (log) {
         log->Message("%d, %s, %d, %s, %d, %s, %2.1f, %3.1f",
             Context::Globals::GetGame()->GetCurrentGameTurn(), "Death",
             attacker->GetOwner(),

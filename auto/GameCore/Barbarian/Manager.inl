@@ -161,6 +161,9 @@ inline const GameCore::Barbarian::ClansManager & GameCore::Barbarian::Manager::G
 #include "GameCore/Definition/AiScoutUse.hpp"
 #include "AutoVariableBodies.hpp"
 namespace GameCore::Barbarian {
+#ifdef _MSC_VER
+__declspec(noinline)
+#endif
 inline const Instance * Manager::GetTribeByCampLocation(PlotCoord kLocation) const {
     if (!kLocation.IsValid()) return nullptr;
     for (auto& tribe : m_tribes.get())

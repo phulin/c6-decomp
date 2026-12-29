@@ -230,7 +230,7 @@ Instance* Instance::Create(Notifications::Types eType, PlayerTypes ePlayer, bool
     const ::Data::TypedVariantKeyedContainer* pkParameters) {
     return Create([](Notifications::Types eNewType) -> Instance* {
         return new (Platform::GetMemBlockType(),
-            "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Notifications/Notification_Instance.cpp",
+            C6_SRC_CORE_COMMON_NOTIFICATIONS("Notification_Instance.cpp"),
             744, 51, 0) Instance(eNewType);
     },
         &ms_InstancePool, eType, ePlayer, bIsAuto, pkParameters);

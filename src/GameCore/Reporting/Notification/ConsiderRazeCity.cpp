@@ -52,7 +52,7 @@ Instance* ConsiderRazeCity::Create(Notifications::Types eType, PlayerTypes ePlay
     const ::Data::TypedVariantKeyedContainer*) {
     return Instance::Create([](Notifications::Types) -> Instance* {
         return new (Platform::GetMemBlockType(),
-            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Notifications/Notification_ConsiderRazeCity.cpp",
+            C6_SRC_SHARED_BASE_NOTIFICATIONS("Notification_ConsiderRazeCity.cpp"),
             66, 51, 0) ConsiderRazeCity();
     },
         &ms_InstancePool, eType, ePlayer, bIsAuto, nullptr);

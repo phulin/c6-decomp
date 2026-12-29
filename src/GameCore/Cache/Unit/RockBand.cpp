@@ -55,3 +55,26 @@ void RockBand::GetActivationPlots(GameCore::Cache::Unit::PlotList & kPlots, int 
 }
 
 } // namespace GameCore::Cache::Unit
+
+#ifdef _MSC_VER
+#include "GameCore/Cache/Context/Functions.hpp"
+#include "GameCore/Cache/Map/Instance.hpp"
+#include "GameCore/Cache/Map/Plot/Instance.hpp"
+#include "GameCore/Unit/Movement/PlotEntry.inl"
+namespace GameCore::Cache::Unit {
+
+void RockBand::GetAreaHighlightPlots(PlotList& plots) const {
+    if (!GetUnit()) return;
+    plots.clear();
+    const auto& map = Context::GetMap();
+    const int radius = GetUnit()->GetMaxMoves();
+    for (int dx = -radius; dx <= radius; ++dx) {
+        for (int dy = -radius; dy <= radius; ++dy) {
+            if (const auto* plot = map.GetPlotFromDeltaWithRangeCheck(GetUnit()->GetLocation(), dx, dy, radius))
+                plots.push_back(GameCore::Unit::Movement::PlotEntry(plot->GetIndex()));
+        }
+    }
+}
+
+} // namespace GameCore::Cache::Unit
+#endif

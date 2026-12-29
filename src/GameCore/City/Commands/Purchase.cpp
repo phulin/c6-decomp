@@ -126,7 +126,7 @@ Purchase::Purchase() {
 // Linux XP2 RVA 0x281d580
 SharedParameters::InstanceRef Purchase::MakeParameters() const {
     return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/CityCommands/City_Commands_Purchase.cpp",
+        C6_SRC_SHARED_BASE_CITY_COMMANDS("City_Commands_Purchase.cpp"),
         411, 51, 0) ClassParameters());
 }
 

@@ -107,14 +107,14 @@ void ProposeAction::ToVariants(ParameterMap& kMap, const Session::Instance* pkSe
     Instance::ToVariants(kMap, pkSession);
     if (m_pkProposedAction) {
         auto* actionMap = new (Platform::GetMemBlockType(),
-            "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_ProposeAction.cpp",
+            C6_SRC_XP2_COMMON("Diplomacy_Statement_ProposeAction.cpp"),
             160, 51, 0) Data::TypedVariantMap;
         m_pkProposedAction->ToVariants(*actionMap);
         kMap.SetVariant(0x88916b23u, actionMap);
     }
     if (m_pkCounterAction) {
         auto* actionMap = new (Platform::GetMemBlockType(),
-            "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_ProposeAction.cpp",
+            C6_SRC_XP2_COMMON("Diplomacy_Statement_ProposeAction.cpp"),
             167, 51, 0) Data::TypedVariantMap;
         m_pkCounterAction->ToVariants(*actionMap);
         kMap.SetVariant(0x88916b23u, actionMap);

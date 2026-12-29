@@ -1,3 +1,5 @@
+#include "GameCore/PlotCoord.hpp"
+#include "Localization/String.hpp"
 #include "GameCore/PlayerTypes.hpp"
 #include "GameCore/Functions.hpp"
 #include "GameCore/BarbarianNameTypes.hpp"
@@ -82,6 +84,19 @@ int32 IBarbarians::lGetTribeConversionDisabledHelp(lua_State * L) {
 // Linux XP2 RVA 0x276f400
 int32 IBarbarians::lGetTribeInciteTargets(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
+#ifdef _MSC_VER
+    const int tribeIndex = lua_tointeger(L, 2);
+    auto player = GameCore::PlayerTypes::NO_PLAYER;
+    if (!lua_isnil(L, 3)) player = static_cast<GameCore::PlayerTypes>(lua_tointeger(L, 3));
+    const auto targets = instance->GetTribeInciteTargets(tribeIndex, player);
+    lua_createtable(L, targets.size(), 0);
+    int i = 1;
+    const auto end = targets.end();
+    for (auto it = targets.begin(); it != end; ++it) {
+        lua_pushinteger(L, static_cast<int>(*it));
+        lua_rawseti(L, -2, i++);
+    }
+#else
     auto tribeInciteTargets = instance->GetTribeInciteTargets(lua_tointeger(L, 2), static_cast<GameCore::PlayerTypes>((lua_isnil(L, 3) == 0 ? lua_tointeger(L, 3) : -1)));
     lua_createtable(L, tribeInciteTargets.size(), 0);
     auto* begin2 = tribeInciteTargets.begin();
@@ -94,13 +109,19 @@ int32 IBarbarians::lGetTribeInciteTargets(lua_State * L) {
         ++i2;
         ++it2;
     }
+#endif
     return 1;
 }
 
 // Linux XP2 RVA 0x276f500
 int32 IBarbarians::lGetTribeRansomUnit(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
+#ifdef _MSC_VER
+    const int tribeIndex = lua_tointeger(L, 2);
+    auto* tribeRansomUnit = instance->GetTribeRansomUnit(tribeIndex, static_cast<GameCore::PlayerTypes>(lua_tointeger(L, 3)));
+#else
     auto* tribeRansomUnit = instance->GetTribeRansomUnit(lua_tointeger(L, 2), static_cast<GameCore::PlayerTypes>(lua_tointeger(L, 3)));
+#endif
     if (tribeRansomUnit) {
         GameCore::Cache::Lua::IUnit::Push(L, const_cast<GameCore::Cache::Unit::Instance *>(tribeRansomUnit));
         return 1;

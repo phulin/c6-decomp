@@ -16,7 +16,7 @@ namespace GameCore::Lua {
 void IGameDiplomacy::Register(lua_State* L) {
     if (!ms_pkInitializer) {
         ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
-            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Lua/Lua_IGameDiplomacy.cpp",
+            C6_SRC_SHARED_BASE_LUA("Lua_IGameDiplomacy.cpp"),
             26, 51, 0) IGameDiplomacy());
     }
 }

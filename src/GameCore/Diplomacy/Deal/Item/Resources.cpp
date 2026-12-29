@@ -191,7 +191,7 @@ void Resources::WriteParameters(Serialization::OStream & kSaveTo) {
 // Linux XP2 RVA 0x2c73410
 Resources * Resources::Create() {
     return new (Platform::GetMemBlockType(),
-                "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Resources.cpp",
+                C6_SRC_XP2_COMMON_DIPLOMACY_DEALS("Deal_Item_Resources.cpp"),
                 0x103, 0x33, 0) Resources();
 }
 
@@ -297,7 +297,7 @@ int Resources::GetMaxAmount() const {
 
 // Linux XP2 RVA 0x2c72f50
 const char* Resources::ItemDescription(char* pszBuffer, size_t uiBufferSize) const {
-    if (pszBuffer > 0) {
+    if (reinterpret_cast<std::uintptr_t>(pszBuffer) > 0) {
         *pszBuffer = '\0';
         const auto resource = GetResource();
         if (Definitions::GetResourceDefinitions().Find(static_cast<uint>(resource))) {
@@ -314,7 +314,7 @@ const char* Resources::ItemDescription(char* pszBuffer, size_t uiBufferSize) con
 
 // Linux XP2 RVA 0x2c73780
 const char* Resources::GetValueTypeID(char* pszBuffer, size_t uiBufferSize) {
-    if (pszBuffer > 0) {
+    if (reinterpret_cast<std::uintptr_t>(pszBuffer) > 0) {
         *pszBuffer = '\0';
         const char* pszName = GameCore::Types::GetName(GetResource());
         if (pszName) Platform::strcpy_s(pszBuffer, uiBufferSize, pszName);
@@ -325,7 +325,7 @@ const char* Resources::GetValueTypeID(char* pszBuffer, size_t uiBufferSize) {
 
 // Linux XP2 RVA 0x2c737c0
 const char* Resources::GetValueTypeNameID(char* pszBuffer, size_t uiBufferSize) {
-    if (pszBuffer > 0) {
+    if (reinterpret_cast<std::uintptr_t>(pszBuffer) > 0) {
         *pszBuffer = '\0';
         const char* pszName = GameCore::Types::GetDisplayName(GetResource());
         if (pszName) Platform::strcpy_s(pszBuffer, uiBufferSize, pszName);

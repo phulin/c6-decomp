@@ -91,7 +91,7 @@ Localization::String RiverDataModel::GetRiverNameString(int iPlotIndex) const {
                 if (!pkRiver) continue;
                 Localization::String szNextName;
                 if (pkRiver->GetType() == static_cast<NamedRiverTypes>(-1)) continue;
-                if (pkRiver->GetCustomName().GetLength()) {
+                if (pkRiver->GetCustomName().GetLength() > 0) {
                     szNextName = pkRiver->GetCustomName().c_str();
                 } else {
                     const auto * pkRiverDef = kRivers.Find(static_cast<uint32_t>(pkRiver->GetType()));
@@ -121,7 +121,7 @@ Localization::String RiverDataModel::GetRiverName(NamedRiverTypes eRiver) const 
     Localization::String szReturnValue;
     for (const Instance * pkRiver : m_aRivers) {
         if (pkRiver->GetType() == eRiver) {
-            if (pkRiver->GetCustomName().GetLength()) {
+            if (pkRiver->GetCustomName().GetLength() > 0) {
                 szReturnValue = pkRiver->GetCustomName().c_str();
             } else {
                 const auto & kRivers = GameCore::Definitions::GetNamedRiverDefinitions();

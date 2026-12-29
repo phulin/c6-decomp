@@ -80,7 +80,7 @@ void SetPromise::Process() {
 GameCore::Diplomacy::Action::Instance * SetPromise::Create(
     Types::Type eStatementTypeID) {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Diplomacy_Action_SetPromise.cpp",
+        C6_SRC_XP2_COMMON("Diplomacy_Action_SetPromise.cpp"),
         136, 51, 0) SetPromise(eStatementTypeID);
 }
 
@@ -90,7 +90,7 @@ SetPromise * SetPromise::Create(GameCore::PlayerTypes from,
                                 GameCore::PromiseTypes promise, int turn,
                                 bool refused) {
     SetPromise * action = new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Diplomacy_Action_SetPromise.cpp",
+        C6_SRC_XP2_COMMON("Diplomacy_Action_SetPromise.cpp"),
         144, 51, 0) SetPromise(Types::Type::MAKE_PROMISE);
     action->SetFromPlayer(from);
     action->SetToPlayer(to);

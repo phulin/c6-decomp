@@ -37,7 +37,7 @@
 namespace GameCore::Unit::Commands {
 inline FormCorps* FormCorps::Create() {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_FormCorps.cpp",
+        C6_SRC_SHARED_BASE_UNIT_COMMANDS("Unit_Commands_FormCorps.cpp"),
         33, 51, 0) FormCorps();
 }
 }

@@ -16,7 +16,7 @@ namespace GameCore::Lua {
 void IPlayerGovernors::Register(lua_State* L) {
     if (!ms_pkInitializer) {
         ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
-            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/XP1/Lua/Lua_IPlayerGovernors.cpp",
+            C6_SRC_SHARED_XP1_LUA("Lua_IPlayerGovernors.cpp"),
             24, 51, 0) IPlayerGovernors());
     }
 }

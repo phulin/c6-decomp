@@ -63,7 +63,7 @@ static const int CurrentVersion_GameCore_City_Commands_XP1_Purchase = 1;
 // Linux XP2 RVA 0x2821220
 SharedParameters::InstanceRef Purchase::MakeParameters() const {
     return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/XP1/CityCommands/XP1_City_Commands_Purchase.cpp",
+        C6_SRC_SHARED_XP1_CITY_COMMANDS("XP1_City_Commands_Purchase.cpp"),
         371, 51, 0) ClassParameters());
 }
 

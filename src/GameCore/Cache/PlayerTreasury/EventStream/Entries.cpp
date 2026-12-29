@@ -48,3 +48,20 @@ void Manager::Uninitialize() {
 }
 
 } // namespace GameCore::Cache::PlayerTreasury::EventStream
+
+#ifdef _MSC_VER
+#include "GameCore/Cache/System/EventStream/EntryStatus.hpp"
+
+namespace GameCore::Cache::PlayerTreasury::EventStream {
+
+void Manager::GetStatus(System::EventStream::EntryStatusList& list) const {
+    list.push_back(System::EventStream::EntryStatus());
+    list.back().m_hType = 0xcdf04e2f;
+    list.back().m_uiAllocated = ms_aEventInstances.size();
+    list.back().m_uiReserved = ms_aEventInstances.capacity();
+    list.back().m_uiNodeSize = ms_aEventInstances.entry_size();
+    list.back().m_uiMaxAllocated = ms_aEventInstances.max_allocated();
+}
+
+} // namespace GameCore::Cache::PlayerTreasury::EventStream
+#endif

@@ -104,7 +104,7 @@ inline void Eras::ChangePlayerEraScorePerCurrentTech(GameCore::PlayerTypes ePlay
     const int index = static_cast<int>(ePlayer);
     if (index == -1 || index >= static_cast<int>(m_vCurrentScores.get().size())) return;
     m_vCurrentScores.edit()[index].iEraScorePerCurrentTech += iAmount;
-    Reporting::Event::Send(Reporting::Event::Type(0x788b7534u), index, iAmount);
+    Reporting::Event::Send(0x788b7534u, index, iAmount);
 }
 }
 namespace GameCore::Game {
@@ -112,7 +112,7 @@ inline void Eras::ChangePlayerEraScorePerCurrentCivic(GameCore::PlayerTypes ePla
     const int index = static_cast<int>(ePlayer);
     if (index == -1 || index >= static_cast<int>(m_vCurrentScores.get().size())) return;
     m_vCurrentScores.edit()[index].iEraScorePerCurrentCivic += iAmount;
-    Reporting::Event::Send(Reporting::Event::Type(0x788b7534u), index, iAmount);
+    Reporting::Event::Send(0x788b7534u, index, iAmount);
 }
 }
 namespace GameCore::Game {
@@ -120,7 +120,7 @@ inline void Eras::ChangePlayerEraScorePerUnitPromotionEarned(GameCore::PlayerTyp
     const int index = static_cast<int>(ePlayer);
     if (index == -1 || index >= static_cast<int>(m_vCurrentScores.get().size())) return;
     m_vCurrentScores.edit()[index].iEraScorePerUnitPromotionEarned += iAmount;
-    Reporting::Event::Send(Reporting::Event::Type(0x788b7534u), index, iAmount);
+    Reporting::Event::Send(0x788b7534u, index, iAmount);
 }
 }
 namespace GameCore::Game {

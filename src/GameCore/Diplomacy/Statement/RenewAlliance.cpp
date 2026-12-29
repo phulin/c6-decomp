@@ -14,14 +14,14 @@ bool RenewAlliance::GetNotificationText(Localization::String& kMessage, Localiza
 // Linux XP2 RVA 0x291bf00
 Instance* RenewAlliance::Create(Types::Type eStatementTypeID) {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_RenewAlliance.cpp",
+        C6_SRC_XP2_COMMON("Diplomacy_Statement_RenewAlliance.cpp"),
         61, 51, 0) RenewAlliance(eStatementTypeID);
 }
 
 // Linux XP2 RVA 0x291bf70
 RenewAlliance* RenewAlliance::Create(PlayerTypes eFromPlayer, PlayerTypes eToPlayer) {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_RenewAlliance.cpp",
+        C6_SRC_XP2_COMMON("Diplomacy_Statement_RenewAlliance.cpp"),
         69, 51, 0) RenewAlliance(Types::Type::RENEW_ALLIANCE, eFromPlayer, eToPlayer);
 }
 

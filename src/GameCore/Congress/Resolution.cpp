@@ -115,7 +115,7 @@ void Resolution::InitializeTarget(uint hash) {
         if (eResolution == ResolutionTypes::NO_RESOLUTION) return;
         hash = Definitions::GetResolutionDefinitions().At(static_cast<uint>(eResolution))->GetTargetKindHash();
     }
-    const char* const source = "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/World_Congress_Resolutions.cpp";
+    const char* const source = C6_SRC_XP2_COMMON("World_Congress_Resolutions.cpp");
     switch (hash) {
     case 0x971e421c: m_target.reset(new (Platform::GetMemBlockType(), source, 0xb5, 51, 0) ResolutionPlayerTarget()); break;
     case 0x2999974a: m_target.reset(new (Platform::GetMemBlockType(), source, 0xb8, 51, 0) ResolutionReligionTarget()); break;
@@ -593,3 +593,19 @@ void Resolution::GetChosenTargetsForUI(::Types::StaticArray<::String::BasicT<::P
 }
 
 } // namespace GameCore::Congress
+
+#ifdef _MSC_VER
+
+namespace GameCore::Congress {
+
+// Linux XP2 RVA 0x2c4f950
+String::Basic Resolution::GetTargetTypeString() const {
+    return m_target ? m_target->GetTargetTypeString() : String::Basic();
+}
+
+String::Basic Resolution::GetTargetStringForUI() const {
+    return m_target ? m_target->GetTargetStringForUI() : String::Basic();
+}
+
+} // namespace GameCore::Congress
+#endif

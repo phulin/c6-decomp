@@ -16,7 +16,7 @@
 
 namespace GameCore::Cache::Game::Gossip {
 
-constexpr auto SOURCE_FILE = "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Cache/Cache_Game_Gossip_Manager.cpp";
+constexpr auto SOURCE_FILE = C6_SRC_XP2_CACHE("Cache_Game_Gossip_Manager.cpp");
 
 // Linux XP2 RVA 0x2756000
 Manager::Manager() {
@@ -28,7 +28,7 @@ Manager::Manager() {
 // Linux XP2 RVA 0x2756130
 void Manager::Initialize(const GameCore::Game::Gossip::Manager* pkParent) {
     m_pkParent = pkParent;
-    Update(pkParent, false, false);
+    Update(pkParent, C6_CACHE_FULL, false);
 }
 
 // Linux XP2 RVA 0x2756140
@@ -88,3 +88,73 @@ GameCore::Cache::Game::Gossip::OccurrenceStringList & Manager::GetVisibleGossipS
 }
 
 } // namespace GameCore::Cache::Game::Gossip
+
+#ifdef _MSC_VER
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definition/Gossip.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Cache/Game/Gossip/VisibleOccurrencEntry.hpp"
+#include "auto/GameCore/Cache/Game/Gossip/OccurrenceStringList.inl"
+namespace GameCore::Cache::Game::Gossip {
+
+TurnVisibilityRef Manager::GetVisibilityForTurn(int turn, PlayerTypes viewer, PlayerTypes viewed) const {
+    if (viewer != viewed && viewer != PlayerTypes::NO_PLAYER && viewed != PlayerTypes::NO_PLAYER) {
+        for (auto it = m_turnVisibilities.rbegin(); it != m_turnVisibilities.rend(); ++it) {
+            const auto& record = *it;
+            if (record->GetTurn() <= turn && record->GetViewingPlayer() == viewer &&
+                record->GetViewedPlayer() == viewed) return record;
+        }
+    }
+    return m_pkEmptyVisibility;
+}
+
+void Manager::GetVisibleGossip(PlayerTypes viewer, PlayerTypes viewed, VisibleOccurrencList& result) {
+    const auto& definitions = Definitions::GetGossipDefinitions();
+    for (auto it = m_gossipItems.rbegin(); it != m_gossipItems.rend(); ++it) {
+        const auto& item = *it;
+        if (viewed != PlayerTypes::NO_PLAYER && item->m_eViewedPlayer != viewed) continue;
+        auto visibility = GetVisibilityForTurn(item->m_iGameTurn, viewer, item->m_eViewedPlayer);
+        auto* definition = definitions.Find(static_cast<unsigned>(item->m_eType));
+        if (definition && visibility->GetVisibility() >= definition->GetVisibilityLevel()) {
+            VisibleOccurrencEntry entry;
+            entry.m_pkOccurrence = item;
+            entry.m_pkVisibility = visibility;
+            result.push_back(entry);
+        }
+    }
+}
+
+VisibleOccurrencEntry::VisibleOccurrencEntry() = default;
+
+void Manager::PopulateVisibileGossipStringList(OccurrenceStringList& strings) {
+    if (strings.GetViewingPlayer() == PlayerTypes::NO_PLAYER) return;
+    VisibleOccurrencList visible;
+    GetVisibleGossip(strings.GetViewingPlayer(), strings.GetViewedPlayer(), visible);
+    if (visible.size() <= strings.size()) return;
+    auto count = visible.size() - strings.size();
+    auto position = strings.begin();
+    for (auto it = visible.begin(); count && it != visible.end(); --count, ++it) {
+        Localization::String message;
+        const auto& item = it->m_pkOccurrence;
+        if (!m_pkParent->FormatGossip(message, item, *it->m_pkVisibility)) continue;
+        position = strings.insert(position, OccurenceString());
+        position->m_String = message;
+        position->m_uiTurn = item->m_iGameTurn;
+        position->m_eOtherPlayer = item->m_eViewedPlayer;
+        position->m_eType = item->m_eType;
+        ++position;
+    }
+}
+
+} // namespace GameCore::Cache::Game::Gossip
+#endif
+
+#ifdef _MSC_VER
+
+namespace GameCore::Cache::Game::Gossip {
+
+PlayerTypes OccurrenceStringList::GetViewedPlayer() const { return m_eViewedPlayer; }
+PlayerTypes OccurrenceStringList::GetViewingPlayer() const { return m_eViewingPlayer; }
+
+} // namespace GameCore::Cache::Game::Gossip
+#endif

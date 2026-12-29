@@ -46,7 +46,7 @@
 namespace GameCore::Unit::Operations {
 inline RemoveFeature * RemoveFeature::Create() {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_RemoveFeature.cpp",
+        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_RemoveFeature.cpp"),
         44, 51, 0) RemoveFeature();
 }
 }

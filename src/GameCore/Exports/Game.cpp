@@ -340,3 +340,35 @@ void Game::UninitializeCache() {
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c86330
+void Game::UpdateCache(bool bUpdateChildObjects, bool bSyncCheck) {
+    if (m_pkCacheGame) const_cast<GameCore::Cache::Game::Instance*>(m_pkCacheGame)->Update(GameCore::Context::Globals::GetGame(), bUpdateChildObjects, bSyncCheck);
+}
+
+} // namespace GameCore::Exports
+
+#ifdef _MSC_VER
+#include "Data/TypedVariantMap.hpp"
+#include "Types/GUID.hpp"
+namespace GameCore::Exports {
+
+// Windows XP2 0x59eda0 exposes no editable component through this interface.
+Interfaces::ICvUnknown* Game::EditComponent(::Types::GUID) {
+    return nullptr;
+}
+
+::Data::TypedVariantMap& Game::EditDynamicProperties() {
+    if (m_pkGame) return m_pkGame->EditDynamicProperties();
+    static ::Data::TypedVariantMap empty;
+    return empty;
+}
+
+void Game::FillCache(GameCore::Game::Reflection::Variants1* data, bool) const {
+    data->m_iCurrentTurn = m_pkGame->GetCurrentGameTurn();
+}
+
+} // namespace GameCore::Exports
+#endif

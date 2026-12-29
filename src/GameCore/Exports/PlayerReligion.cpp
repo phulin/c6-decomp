@@ -89,3 +89,20 @@ GameCore::FixedPoint PlayerReligion::GetFaithYield() const {
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+bool PlayerReligion::CanAfford(uint uiCityID, uint uiTypeHash, GameCore::MilitaryFormationTypes eFormation) const {
+    if (m_pkPlayerReligion) {
+        const auto & buildings = GameCore::Definitions::GetBuildingDefinitions();
+        auto building = std::find_if(buildings.begin(), buildings.end(), [&](const GameCore::Definition::Building * pkBuilding) { return pkBuilding->GetTypeHash() == uiTypeHash; });
+        if (building != buildings.end()) return m_pkPlayerReligion->CanAffordBuilding(uiCityID, static_cast<GameCore::BuildingTypes>((*building)->GetCollectionIndex()));
+        const auto & units = GameCore::Definitions::GetUnitDefinitions();
+        auto unit = std::find_if(units.begin(), units.end(), [&](const GameCore::Definition::Unit * pkUnit) { return pkUnit->GetTypeHash() == uiTypeHash; });
+        if (unit != units.end()) return m_pkPlayerReligion->CanAffordUnit(uiCityID, static_cast<GameCore::UnitTypes>((*unit)->GetCollectionIndex()), eFormation);
+        return false;
+    }
+    return m_pkCachePlayerReligion->CanAfford(uiCityID, uiTypeHash, eFormation);
+}
+
+} // namespace GameCore::Exports

@@ -103,7 +103,7 @@ static Instance* ms_pkInstance = nullptr;
 IInstance* Create() {
     if (!ms_pkInstance) {
         ms_pkInstance = new (Platform::GetMemBlockType(),
-            "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Rules_Combat.cpp",
+            C6_SRC_XP2_COMMON("Rules_Combat.cpp"),
             68, 51, 0) Instance;
     }
     return ms_pkInstance;
@@ -333,10 +333,18 @@ int Instance::CalculateExperienceEarned(bool bComputeForAttacker,
                 const int iMaxPromotedExperienceFromBarbs =
                     Context::Globals::GetParameters()->EXPERIENCE_BARB_SOFT_CAP();
                 if (bComputeForAttacker && (kDefendingPlayer.IsBarbarian() || kDefendingPlayer.IsFreeCities())) {
-                    if (pkAttacker->GetExperience().GetLevel() >= iMaxBarbLevel)
+                    if (
+#ifdef _WIN32
+                        !pkAttacker->GetCombatModifiers().m_bNoBarbXPLimit &&
+#endif
+                        pkAttacker->GetExperience().GetLevel() >= iMaxBarbLevel)
                         return iMaxPromotedExperienceFromBarbs;
                 } else if (!bComputeForAttacker && (kAttackingPlayer.IsBarbarian() || kAttackingPlayer.IsFreeCities())) {
-                    if (pkDefender->GetExperience().GetLevel() >= iMaxBarbLevel)
+                    if (
+#ifdef _WIN32
+                        !pkDefender->GetCombatModifiers().m_bNoBarbXPLimit &&
+#endif
+                        pkDefender->GetExperience().GetLevel() >= iMaxBarbLevel)
                         return iMaxPromotedExperienceFromBarbs;
                 }
             }

@@ -19,7 +19,7 @@
 namespace GameCore::City::Commands {
 inline GameCore::City::Commands::NameCity * NameCity::Create() {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/CityCommands/City_Commands_NameCity.cpp",
+        C6_SRC_SHARED_BASE_CITY_COMMANDS("City_Commands_NameCity.cpp"),
         21, 51, 0) NameCity();
 }
 }

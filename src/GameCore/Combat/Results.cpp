@@ -183,25 +183,25 @@ void Results::Write(::Data::TypedVariantMap& kTo) {
     kTo.SetVariant(0x2a10b898, static_cast<int>(m_eWMDStatus));
 
     auto* attacker = new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Combat_Results.cpp", 323, 51, 0)
+        C6_SRC_XP2_COMMON("Combat_Results.cpp"), 323, 51, 0)
         Data::TypedVariantMap;
     m_kCombatMembers[MEMBER_ATTACKER].Write(*attacker);
     kTo.SetVariant(0x55592f25, attacker);
 
     auto* defender = new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Combat_Results.cpp", 327, 51, 0)
+        C6_SRC_XP2_COMMON("Combat_Results.cpp"), 327, 51, 0)
         Data::TypedVariantMap;
     m_kCombatMembers[MEMBER_DEFENDER].Write(*defender);
     kTo.SetVariant(0x9eb82c8b, defender);
 
     auto* interceptor = new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Combat_Results.cpp", 331, 51, 0)
+        C6_SRC_XP2_COMMON("Combat_Results.cpp"), 331, 51, 0)
         Data::TypedVariantMap;
     m_kCombatMembers[MEMBER_INTERCEPTOR].Write(*interceptor);
     kTo.SetVariant(0x2eea931f, interceptor);
 
     auto* antiAir = new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Combat_Results.cpp", 335, 51, 0)
+        C6_SRC_XP2_COMMON("Combat_Results.cpp"), 335, 51, 0)
         Data::TypedVariantMap;
     m_kCombatMembers[MEMBER_ANTI_AIR].Write(*antiAir);
     kTo.SetVariant(0x1d6a8599, antiAir);

@@ -166,14 +166,14 @@ namespace GameCore::Player {
 inline void Influence::SetPointsThreshold(int value) {
     if (value < 0) value = 0;
     m_iPointsThreshold = value;
-    Reporting::Event::Send(Reporting::Event::Type(0xd35e571du), int(GetPlayer().GetID()));
+    Reporting::Event::Send(0xd35e571du, int(GetPlayer().GetID()));
 }
 }
 namespace GameCore::Player {
 inline void Influence::SetTokensPerThreshold(int value) {
     if (value < 0) value = 0;
     m_iTokensPerThreshold = value;
-    Reporting::Event::Send(Reporting::Event::Type(0xd35e571du), int(GetPlayer().GetID()));
+    Reporting::Event::Send(0xd35e571du, int(GetPlayer().GetID()));
 }
 }
 namespace GameCore::Player {

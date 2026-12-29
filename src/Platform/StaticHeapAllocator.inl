@@ -2,6 +2,7 @@
 
 #include "Platform/StaticHeapAllocator.hpp"
 #include "Platform/Memory.hpp"
+#include "Platform/AllocationSites.hpp"
 
 namespace Platform {
 
@@ -11,7 +12,7 @@ namespace Platform {
 template<int Pool, int Tag>
 void* StaticHeapAllocator<Pool, Tag>::StaticAlloc(size_t bytes, size_t alignment) {
     return MallocAligned(bytes, alignment,
-        "../../../CivTech/Libs/Platform/Common/Platform_Allocators.h", 159, Pool, Tag);
+        Platform::AllocationSites::PlatformAllocators, 159, Pool, Tag);
 }
 
 // Linux XP2 RVA 0x1fcd9f0
@@ -26,7 +27,7 @@ void StaticHeapAllocator<Pool, Tag>::StaticFree(void* data) {
 template<int Pool, int Tag>
 void* StaticHeapAllocator<Pool, Tag>::LocalAlloc(size_t bytes, size_t alignment) {
     return MallocAligned(bytes, alignment,
-        "../../../CivTech/Libs/Platform/Common/Platform_Allocators.h", 171, Pool, Tag);
+        Platform::AllocationSites::PlatformAllocators, 171, Pool, Tag);
 }
 
 // Linux XP2 RVA 0x2724ca0

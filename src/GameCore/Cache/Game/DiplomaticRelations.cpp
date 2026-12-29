@@ -89,3 +89,24 @@ int DiplomaticRelations::GetMinPeaceDuration() {
 }
 
 } // namespace GameCore::Cache::Game
+
+#ifdef _MSC_VER
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/GlobalParameters.hpp"
+namespace GameCore::Cache::Game {
+
+::String::Basic DiplomaticRelations::GetAllianceBenefitsString(AllianceTypes type, int level, bool previous) const {
+    const int levels = GameCore::Context::Globals::GetParameters()->ALLIANCE_LEVEL_COUNT();
+    if (static_cast<int>(type) < 0 || level < 1 || level > levels) return {};
+    const uint index = static_cast<uint>(type) * levels + level - 1;
+    if (index >= m_kValues.m_vkCurrentCache.size()) return {};
+    const auto& entry = m_kValues.m_vkCurrentCache.at(index);
+    return previous ? entry.m_sAllEffectsText : entry.m_sSingleEffectsText;
+}
+
+::String::Basic DiplomaticRelations::GetGrievanceChangeTooltip(PlayerTypes target, PlayerTypes initiator) {
+    return GameCore::Game::DiplomaticRelations::Edit().GetGrievanceChangeTooltip(target, initiator);
+}
+
+} // namespace GameCore::Cache::Game
+#endif

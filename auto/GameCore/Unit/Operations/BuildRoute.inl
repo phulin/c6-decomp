@@ -36,7 +36,7 @@ inline void BuildRoute::Register() {
 namespace GameCore::Unit::Operations {
 inline BuildRoute * BuildRoute::Create() {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_BuildRoute.cpp",
+        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_BuildRoute.cpp"),
         30, 51, 0) BuildRoute();
 }
 }

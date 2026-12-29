@@ -316,7 +316,7 @@ namespace GameCore::Player {
 inline void Culture::OnBuildingConstructed(GameCore::City::Instance * pCity,
         GameCore::BuildingTypes eBuilding, int, bool bOriginalConstruction) {
     const auto eOwner = pCity->GetOwner();
-    if (eOwner != GetPlayer().GetID() || !bOriginalConstruction) return;
+    if (eOwner != GetPlayer().GetID() || bOriginalConstruction != true) return;
     if (GetFreeCivicBoostWonderEra() <= 0) return;
     const auto* pBuilding = GameCore::Definitions::GetBuildingDefinitions().Find(
         static_cast<unsigned int>(eBuilding));

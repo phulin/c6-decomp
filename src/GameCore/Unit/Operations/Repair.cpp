@@ -173,7 +173,7 @@ bool Repair::MakeRequest(ImprovementTypes improvement, Request * pkRequest) {
 // Linux XP2 RVA 0x2daa660
 SharedParameters::InstanceRef Repair::MakeParameters() const {
     return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_Repair.cpp",
+        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_Repair.cpp"),
         242, 51, 0) ClassParameters());
 }
 

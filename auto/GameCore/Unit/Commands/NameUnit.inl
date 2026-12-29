@@ -23,7 +23,7 @@
 namespace GameCore::Unit::Commands {
 inline GameCore::Unit::Commands::NameUnit * NameUnit::Create() {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_NameUnit.cpp",
+        C6_SRC_SHARED_BASE_UNIT_COMMANDS("Unit_Commands_NameUnit.cpp"),
         24, 51, 0) NameUnit();
 }
 }

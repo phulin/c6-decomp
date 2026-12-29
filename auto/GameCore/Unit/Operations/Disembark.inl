@@ -13,7 +13,7 @@
 namespace GameCore::Unit::Operations {
 inline GameCore::Unit::Operations::Disembark * Disembark::Create() {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_Disembark.cpp",
+        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_Disembark.cpp"),
         17, 51, 0) Disembark();
 }
 }

@@ -20,7 +20,7 @@ bool ChooseCivic::IsExpired() const {
     const auto& player = GetPlayer();
     const auto& culture = player.GetCulture();
     const auto civic = culture.GetProgressingCivic();
-    if (player.GetCities().GetCount() && culture.MoreCivics() &&
+    if (player.GetCities().GetCount() > 0 && culture.MoreCivics() &&
         (civic == CivicTypes(-1) || !culture.CanProgress(civic))) {
         return false;
     }
@@ -58,7 +58,7 @@ Instance* ChooseCivic::Create(Notifications::Types eType, PlayerTypes ePlayer, b
     const ::Data::TypedVariantKeyedContainer*) {
     return Instance::Create([](Notifications::Types) -> Instance* {
         return new (Platform::GetMemBlockType(),
-            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Notifications/Notification_ChooseCivic.cpp",
+            C6_SRC_SHARED_BASE_NOTIFICATIONS("Notification_ChooseCivic.cpp"),
             65, 51, 0) ChooseCivic();
     },
         &ms_InstancePool, eType, ePlayer, bIsAuto, nullptr);

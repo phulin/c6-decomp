@@ -83,7 +83,7 @@ void NameCity::Start(GameCore::City::Instance* pkCity,
 // Linux XP2 RVA 0x281c690
 SharedParameters::InstanceRef NameCity::MakeParameters() const {
     return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/CityCommands/City_Commands_NameCity.cpp",
+        C6_SRC_SHARED_BASE_CITY_COMMANDS("City_Commands_NameCity.cpp"),
         128, 51, 0) ClassParameters());
 }
 

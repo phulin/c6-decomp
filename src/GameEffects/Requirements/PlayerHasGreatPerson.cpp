@@ -106,3 +106,7 @@ RequirementState PlayerHasGreatPerson::Test() {
 namespace {
 GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::PlayerHasGreatPerson>> autoregPlayerHasGreatPerson;
 }
+
+#ifdef _WIN32
+#include "GameEffects/Requirements/PlayerHasGreatPersonClass.inl"
+#endif

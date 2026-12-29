@@ -19,7 +19,7 @@ bool Response::IsValid() const { return true; }
 // Linux XP2 RVA 0x291c0b0
 Instance* Response::Create(Types::Type eStatementTypeID) {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_Response.cpp",
+        C6_SRC_XP2_COMMON("Diplomacy_Statement_Response.cpp"),
         58, 51, 0) Response(eStatementTypeID);
 }
 

@@ -44,7 +44,7 @@ Player::ComponentID Send(PlayerTypes eToPlayer, Type kEvent,
     Localization::String& szMessage, Localization::String& szSummary) {
     if (Manager::Edit().AcceptsNotifications(eToPlayer)) {
         auto* entry = Manager::Edit().Create(Notifications::Types(kEvent.m_hType), eToPlayer, false, nullptr);
-        if (0 < entry) {
+        if (entry) {
             entry->SetTarget(kID);
             entry->SetLocation(kLocation);
             entry->SetMessage(szMessage);

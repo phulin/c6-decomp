@@ -299,7 +299,7 @@ bool MoveTo::ChangeSelectionCycle(Unit::Instance * pkUnit) {
 // Linux XP2 RVA 0x2da4d30
 SharedParameters::InstanceRef MoveTo::MakeParameters() const {
     return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_MoveTo.cpp",
+        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_MoveTo.cpp"),
         374, 51, 0) ClassParameters());
 }
 

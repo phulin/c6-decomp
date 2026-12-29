@@ -13,7 +13,7 @@ namespace GameCore::Cache::Lua::XP2 {
 void ICity::Register(lua_State* L) {
     if (!ms_pkInitializer) {
         ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
-            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/XP2/Cache/XP2_Cache_Lua_ICity.cpp",
+            C6_SRC_SHARED_XP2_CACHE("XP2_Cache_Lua_ICity.cpp"),
             23, 51, 0) ICity());
     }
 }
@@ -38,3 +38,16 @@ int32 ICity::lGetPower(lua_State * L) {
 }
 
 } // namespace GameCore::Cache::Lua::XP2
+
+#ifdef _MSC_VER
+
+namespace GameCore::Cache::Lua::XP2 {
+
+int32 ICity::lGetPowerAdvice(lua_State* L) {
+    auto* instance = GetInstance(L, 1, true);
+    lua_pushstring(L, instance->GetPowerAdvice().c_str());
+    return 1;
+}
+
+} // namespace GameCore::Cache::Lua::XP2
+#endif

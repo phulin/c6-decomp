@@ -1,3 +1,4 @@
+#include "GameCore/PlotCoord.hpp"
 #include "GameCore/Cache/Map/Functions.hpp"
 #include "GameCore/Functions.hpp"
 #include "Types/Vector.inl"
@@ -6,7 +7,6 @@
 #include "GameCore/Cache/Map/Player/Visibility/Instance.hpp"
 #include "GameCore/Cache/Unit/Instance.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.inl"
-#include "GameCore/PlotCoord.hpp"
 #include "Platform/Memory.hpp"
 #include "au/GameCore/Cache/Map/Player/Visibility/Instance.cpp.h"
 
@@ -34,7 +34,7 @@ void Instance::Layer::Initialize(uint uiPlotCount, uint uiGridWidth) {
     if (!uiPlotCount) return;
     if (!m_pCount) {
         m_pCount = new (Platform::GetMemBlockType(),
-            "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Cache/Cache_Player_Visibility_Instance.cpp",
+            C6_SRC_XP2_CACHE("Cache_Player_Visibility_Instance.cpp"),
             89, 51, 0) EntryType[uiPlotCount];
     }
     Platform::memset(m_pCount, 0, uiPlotCount * sizeof(EntryType));
@@ -67,7 +67,7 @@ void Instance::Initialize(uint uiPlotCount, uint uiGridWidth) {
     m_pkPlotVisibilityLayer = &GetLayer(0x11351026);
     if (m_uiPlotCount) {
         if (!m_pbRevealed) m_pbRevealed = new (Platform::GetMemBlockType(),
-            "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Cache/Cache_Player_Visibility_Instance.cpp",
+            C6_SRC_XP2_CACHE("Cache_Player_Visibility_Instance.cpp"),
             131, 51, 0) bool[uiPlotCount];
         Platform::memset(m_pbRevealed, 0, uiPlotCount * sizeof(bool));
     }

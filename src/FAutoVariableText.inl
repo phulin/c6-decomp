@@ -9,6 +9,7 @@
 #include "Platform/String.hpp"
 #include "Serialization/MemoryOStream.hpp"
 #include <Platform/Memory.hpp>
+#include "Platform/AllocationSites.hpp"
 
 namespace Platform { int memcmp(const void*, const void*, std::uint64_t); }
 
@@ -32,7 +33,7 @@ namespace Platform { int memcmp(const void*, const void*, std::uint64_t); }
         uint uiTotalLength = uiTimestampLength + uiLen; \
         const uint uiFullLength = uiTotalLength + 1; \
         if (uiTotalLength > uiMaxBufferSize) { \
-            const char* const file = "../../../CivTech/Libs/AutoVariable/FAutoVariable.h"; \
+            const char* const file = Platform::AllocationSites::AutoVariable; \
             char* szHeapTmp = static_cast<char*>(Platform::Malloc(uiFullLength, file, line, 3, 0)); \
             char* szHeapTmp2 = static_cast<char*>(Platform::Malloc(uiFullLength, file, line, 3, 0)); \
             Platform::memset(szHeapTmp, 0, uiFullLength); \

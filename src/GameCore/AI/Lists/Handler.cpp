@@ -242,8 +242,8 @@ void Handler<T>::Initialize(const char* table, const char* column, const T&& ini
     };
     m_modValueFcn = [](::Database::IDatabaseQuery1* query, T& value_, bool remove) {
         C6If(std::is_same<T, FixedPointT<8>>(), [&](auto id) { auto& value = id(value_);
-            if (remove) value -= T(GetQueryVal<int>(query) * 0.01f);
-            else value += T(GetQueryVal<int>(query) * 0.01f);
+            if (remove) value -= FixedPointT<8>(GetQueryVal<int>(query) * 0.01f);
+            else value += FixedPointT<8>(GetQueryVal<int>(query) * 0.01f);
         }, [&](auto) { C6If(std::is_same<T, int>(), [&](auto id) { auto& value = id(value_);
             const unsigned delta = GetQueryVal<int>(query);
             value += remove ? -delta : delta;
@@ -273,8 +273,8 @@ void Handler<T>::Initialize(const char* table, const char* column, const char* s
     };
     m_modValueFcn = [](::Database::IDatabaseQuery1* query, T& value_, bool remove) {
         C6If(std::is_same<T, FixedPointT<8>>(), [&](auto id) { auto& value = id(value_);
-            if (remove) value -= T(GetQueryVal<int>(query) * 0.01f);
-            else value += T(GetQueryVal<int>(query) * 0.01f);
+            if (remove) value -= FixedPointT<8>(GetQueryVal<int>(query) * 0.01f);
+            else value += FixedPointT<8>(GetQueryVal<int>(query) * 0.01f);
         }, [&](auto) { C6If(std::is_same<T, int>(), [&](auto id) { auto& value = id(value_);
             const unsigned delta = GetQueryVal<int>(query);
             value += remove ? -delta : delta;

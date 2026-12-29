@@ -51,7 +51,7 @@ void FormCorps::Register() {
 // Linux XP2 RVA 0x2d827e0
 SharedParameters::InstanceRef FormCorps::MakeParameters() const {
     return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_FormCorps.cpp",
+        C6_SRC_SHARED_BASE_UNIT_COMMANDS("Unit_Commands_FormCorps.cpp"),
         231, 51, 0) ClassParameters());
 }
 

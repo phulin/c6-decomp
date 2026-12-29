@@ -134,3 +134,114 @@ bool Repository::SetDataSetValue(const char * szDataSet, int objectId, int x, in
 
 
 } // namespace GameCore::GameSummary
+
+#ifdef _MSC_VER
+#include "GameCore/Optional.inl"
+#include "GameCore/Player/ComponentIDEquality.inl"
+
+namespace GameCore::GameSummary {
+
+void Repository::AddRulesetType(const char* type, const char* kind, const char* name, const char* icon) {
+    if (!type || !kind || !name) return;
+    for (auto& item : m_RulesetTypes) {
+        if (item.Type.matches(type)) {
+            item.Kind = PoolString(kind);
+            item.Name = PoolString(name);
+            item.Icon = PoolString(icon);
+            return;
+        }
+    }
+    RulesetType item;
+    item.Type = PoolString(type);
+    item.Kind = PoolString(kind);
+    item.Name = PoolString(name);
+    item.Icon = PoolString(icon);
+    m_RulesetTypes.push_back(item);
+}
+
+int Repository::FindObjectId(const char* type, PlayerTypes owner, const char*,
+                             Player::ComponentID component, int plot, const char* extra) {
+    for (const auto& object : m_Objects) {
+        if (object.OwnerPlayer == owner && object.ComponentId == component && object.PlotIndex == plot &&
+            object.Type.matches(type) && object.ExtraData.matches(extra))
+            return object.Id;
+    }
+    return Object::InvalidId;
+}
+
+int Repository::FindFirstObjectId(const char* type, PlayerTypes owner,
+                                  Player::ComponentID component, const char* extra) {
+    for (const auto& object : m_Objects) {
+        if (object.OwnerPlayer == owner && object.ComponentId == component &&
+            object.Type.matches(type) && object.ExtraData.matches(extra))
+            return object.Id;
+    }
+    return Object::InvalidId;
+}
+
+Optional<std::pair<int, DataPoint*>> Repository::FindDataPoint(const char* name, int objectId) {
+    for (int i = 0; i < static_cast<int>(m_DataPoints.size()); ++i) {
+        auto* point = GetDataPoint(i);
+        if (point && point->ObjectId == objectId && point->Id.matches(name))
+            return std::make_pair(i, point);
+    }
+    return nullptr;
+}
+
+Optional<std::pair<int, DataPoint*>> Repository::FindDataPoint(const char* name, int objectId, const char* type) {
+    for (int i = 0; i < static_cast<int>(m_DataPoints.size()); ++i) {
+        auto* point = GetDataPoint(i);
+        if (point && point->ObjectId == objectId && point->Id.matches(name) && point->ValueType.matches(type))
+            return std::make_pair(i, point);
+    }
+    return nullptr;
+}
+
+Optional<std::pair<int, DataSet*>> Repository::FindDataSet(const char* name, int objectId, const char* type) {
+    for (int i = 0; i < static_cast<int>(m_DataSets.size()); ++i) {
+        auto* data = GetDataSet(i);
+        if (data && data->ObjectId == objectId && data->Id.matches(name) && data->Type.matches(type))
+            return std::make_pair(i, data);
+    }
+    return nullptr;
+}
+
+std::pair<int, DataPoint*> Repository::GetOrCreateDataPoint(const char* name, int objectId) {
+    auto match = FindDataPoint(name, objectId);
+    if (match.IsValid()) return match.Get();
+    DataPoint point;
+    point.Id = PoolString(name);
+    point.ObjectId = objectId;
+    point.ValueObjectId = 0;
+    const auto index = static_cast<int>(m_DataPoints.size());
+    m_DataPoints.emplace_back(point);
+    return std::make_pair(index, &m_DataPoints.back().Get());
+}
+
+std::pair<int, DataPoint*> Repository::GetOrCreateDataPoint(const char* name, int objectId, const char* type) {
+    auto match = FindDataPoint(name, objectId, type);
+    if (match.IsValid()) return match.Get();
+    DataPoint point;
+    point.Id = PoolString(name);
+    point.ObjectId = objectId;
+    point.ValueObjectId = 0;
+    point.ValueType = PoolString(type);
+    const auto index = static_cast<int>(m_DataPoints.size());
+    m_DataPoints.emplace_back(point);
+    return std::make_pair(index, &m_DataPoints.back().Get());
+}
+
+std::pair<int, DataSet*> Repository::GetOrCreateDataSet(const char* name, int objectId, const char* type) {
+    auto match = FindDataSet(name, objectId, type);
+    if (match.IsValid()) return match.Get();
+    DataSet data;
+    data.Id = PoolString(name);
+    data.ObjectId = objectId;
+    data.Type = PoolString(type);
+    const auto index = static_cast<int>(m_DataSets.size());
+    m_DataSets.emplace_back(data);
+    return std::make_pair(index, &m_DataSets.back().Get());
+}
+
+} // namespace GameCore::GameSummary
+#endif

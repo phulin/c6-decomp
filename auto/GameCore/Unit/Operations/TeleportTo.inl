@@ -33,7 +33,7 @@
 namespace GameCore::Unit::Operations {
 inline TeleportTo * TeleportTo::Create() {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_TeleportTo.cpp",
+        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_TeleportTo.cpp"),
         34, 51, 0) TeleportTo();
 }
 }

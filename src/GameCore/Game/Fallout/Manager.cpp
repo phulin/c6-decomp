@@ -1,3 +1,4 @@
+#include "Platform/SourcePaths.hpp"
 #include "GameEffects/Memory/Allocator.inl"
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "c6elems.hpp"
@@ -216,7 +217,7 @@ void Manager::DoTurn() {
 // Linux XP2 RVA 0x29a82d0
 Manager* Manager::CreateComponent() {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Game_FalloutManager.cpp",
+        C6_SRC_XP2_COMMON("Game_FalloutManager.cpp"),
         135, 51, 0) Manager();
 }
 

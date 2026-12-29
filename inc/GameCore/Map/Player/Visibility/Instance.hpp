@@ -114,10 +114,14 @@ protected:
     FAutoVariable<unsigned int, GameCore::Map::Player::Visibility::Instance> m_uiPlotCount;
     FAutoVariable<unsigned int, GameCore::Map::Player::Visibility::Instance> m_uiGridWidth;
     FAutoVariable<unsigned int, GameCore::Map::Player::Visibility::Instance> m_uiGridHeight;
+#ifndef _WIN32 // the Windows library counts them on every call
     FAutoVariable<unsigned int, GameCore::Map::Player::Visibility::Instance> m_uiCachedNumRevealedHexes;
+#endif
     FAutoVariable<bool, GameCore::Map::Player::Visibility::Instance> m_bWrapX;
     FAutoVariable<bool, GameCore::Map::Player::Visibility::Instance> m_bWrapY;
+#ifndef _WIN32
     FAutoVariable<bool, GameCore::Map::Player::Visibility::Instance> m_bCachedNumRevealedHexesOld;
+#endif
     GameCore::Map::Player::Visibility::Instance::Layer * m_aPlotVisibilityLayers[2];
     FAutoVariable<::Types::Vector<bool, ::Types::LinearAlloc::Default<1, 0> >, GameCore::Map::Player::Visibility::Instance> m_pbPlayerRevealed;
     FAutoVariable<::Types::Vector<GameCore::Map::Player::Visibility::Instance::Layer, ::Types::LinearAlloc::DefaultInline<GameCore::Map::Player::Visibility::Instance::Layer, 8, 51, 0> >, GameCore::Map::Player::Visibility::Instance> m_aExplicitLayers;

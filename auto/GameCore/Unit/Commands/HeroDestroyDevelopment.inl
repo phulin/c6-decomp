@@ -30,7 +30,7 @@ inline void HeroDestroyDevelopment::Register() {
 namespace GameCore::Unit::Commands {
 inline HeroDestroyDevelopment* HeroDestroyDevelopment::Create() {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_Hero_DestroyDevelopment.cpp",
+        C6_SRC_SHARED_BASE_UNIT_COMMANDS("Unit_Commands_Hero_DestroyDevelopment.cpp"),
         36, 51, 0) HeroDestroyDevelopment();
 }
 }

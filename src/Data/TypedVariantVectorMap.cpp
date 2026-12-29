@@ -2,13 +2,17 @@
 #include "GameCore/PlotCoord.hpp"
 #include "au/Data/TypedVariantVectorMap.cpp.h"
 
+#ifdef _MSC_VER
+#include "Data/VariantContainerTypes.hpp"
+#endif
+
 namespace Data {
 
-
-
-
-
-
+#ifdef _MSC_VER
+VariantContainerTypes TypedVariantVectorMap::GetType() const {
+    return VariantContainerTypes::TYPED_VARIANT_VECTOR_MAP;
+}
+#endif
 
 // Linux XP2 RVA 0x291a370
 template<class T>

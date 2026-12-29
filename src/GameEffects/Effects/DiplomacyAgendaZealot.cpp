@@ -38,7 +38,7 @@ bool DiplomacyAgendaZealot::DiplomacySimpleEffect_Initialize(const GameEffects::
 // Linux XP2 RVA 0x2365b20
 bool DiplomacyAgendaZealot::Apply(const GameEffects::PlayerReference & object, int modifierId) {
     int value = 0;
-    if (object->IsMajor() && GetOwner()->GetCities().GetCount()) {
+    if (object->IsMajor() && GetOwner()->GetCities().GetCount() > 0) {
         const auto founded = GetOwner()->GetReligion().GetReligionTypeCreated();
         if (int(founded) > 0) {
             const auto majority = object->GetReligion().GetReligionInMajorityOfCities();

@@ -68,3 +68,58 @@ int32 IPlayer::lGetFavorPerTurn(lua_State * L) {
 }
 
 } // namespace GameCore::Cache::Lua::XP2
+
+#ifdef _MSC_VER
+
+namespace GameCore::Cache::Lua::XP2 {
+
+int32 IPlayer::lGetFavorPerTurnToolTip(lua_State* L) {
+    auto* player = GetPlayerInstance(L);
+    if (!player) return 0;
+    lua_pushstring(L, player->GetFavorPerTurnToolTip().c_str());
+    return 1;
+}
+
+} // namespace GameCore::Cache::Lua::XP2
+#endif
+
+#ifdef _MSC_VER
+
+namespace GameCore::Cache::Lua::XP2 {
+
+int32 IPlayer::lGetAgendasAndVisibilities(lua_State* L) {
+    auto* player = GetPlayerInstance(L);
+    const auto& agendas = player->GetAgendas();
+    const auto& visibility = player->GetAgendaVisibilities();
+    if (agendas.size() != visibility.size()) return 0;
+    lua_createtable(L, agendas.size(), 0);
+    int next = 1;
+    for (uint i = 0; i < agendas.size(); ++i) {
+        if (static_cast<int>(agendas[i]) == -1) continue;
+        lua_createtable(L, 0, 2);
+        lua_pushinteger(L, static_cast<int>(agendas[i]));
+        lua_setfield(L, -2, "Agenda");
+        lua_pushinteger(L, static_cast<int>(visibility[i]));
+        lua_setfield(L, -2, "Visibility");
+        lua_rawseti(L, -2, next++);
+    }
+    return 1;
+}
+
+} // namespace GameCore::Cache::Lua::XP2
+#endif
+
+#ifdef _MSC_VER
+#include "Platform/Memory.hpp"
+namespace GameCore::Cache::Lua::XP2 {
+
+void IPlayer::Register(lua_State* L) {
+    if (!ms_pkInitializer)
+        ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
+            C6_SRC_SHARED_XP2_CACHE("XP2_Cache_Lua_IPlayer.cpp"),
+            26, 51, 0) IPlayer());
+    XP1::IPlayer::Register(L);
+}
+
+} // namespace GameCore::Cache::Lua::XP2
+#endif

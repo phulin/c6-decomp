@@ -107,7 +107,7 @@ void Movement::Initialize(GameCore::Map::Instance * pkParent) {
 
         while (m_kPathFinders.size() < m_uiMaxPathFinders) {
             MovementPathFinderPtr pkPathfinder(new (Platform::GetMemBlockType(),
-                "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Trade_Movement.cpp",
+                C6_SRC_XP2_COMMON("Trade_Movement.cpp"),
                 0x6a, 0x33, 0) MovementPathFinder());
             pkPathfinder->Initialize(kParams);
             pkPathfinder->SetScratchPointer1(nullptr);
@@ -461,10 +461,14 @@ bool Movement::TestPath(MovementPathFinder * pkPathFinder, PlayerTypes ePlayer, 
 
 // Linux XP2 RVA 0x2c0f8c0
 int Movement::PathDest(int iToX, int iToY, const void * pointer, Pathfinder::Instance * pkFinder) {
+#ifdef _MSC_VER
+    return iToX == pkFinder->GetDestX() && iToY == pkFinder->GetDestY();
+#else
     if (pkFinder->GetDestX() == iToX) {
         if (pkFinder->GetDestY() == iToY) return 1;
     }
     return 0;
+#endif
 }
 
 

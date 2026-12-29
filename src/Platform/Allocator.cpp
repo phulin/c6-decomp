@@ -15,6 +15,32 @@ void* Platform::memset(void* dest, int value, std::size_t bytes) {
     return std::memset(dest, value, bytes);
 }
 
+#ifdef _MSC_VER
+namespace Platform {
+
+int memcmp(const void* a, const void* b, std::size_t bytes) {
+    return std::memcmp(a, b, bytes);
+}
+
+void* memcpy(void* dest, const void* source, std::size_t bytes) {
+    return std::memcpy(dest, source, bytes);
+}
+
+void* memmove(void* dest, const void* source, std::size_t bytes) {
+    return std::memmove(dest, source, bytes);
+}
+
+unsigned int memhash(const void* data, std::size_t bytes) {
+    const auto* p = static_cast<const unsigned char*>(data);
+    // FNV-1a over the raw bytes.
+    unsigned int hash = 2166136261u;
+    while (bytes--) hash = (hash ^ *p++) * 16777619u;
+    return hash;
+}
+
+} // namespace Platform
+#endif
+
 namespace {
 // The host rounds up before allocating on its 16-byte aligned heap. It returns
 // null for zero bytes, which the first empty map asks for.
@@ -57,13 +83,23 @@ void Platform::Free(void* data) { std::free(data); }
 
 void* Platform::MallocAligned(std::size_t bytes, std::size_t alignment, const char*, int, int, int) {
     void* data;
-    data = _aligned_malloc(bytes, std::max(alignment, sizeof(void*)));
-    if (!data)
-        throw std::bad_alloc();
+    alignment = std::max(alignment, sizeof(void*));
+#ifdef _WIN32
+    data = _aligned_malloc(bytes, alignment);
+    if (!data) throw std::bad_alloc();
+#else
+    if (posix_memalign(&data, alignment, bytes) != 0) throw std::bad_alloc();
+#endif
     return data;
 }
 
-void Platform::FreeAligned(void* data) noexcept { std::free(data); }
+void Platform::FreeAligned(void* data) noexcept {
+#ifdef _WIN32
+    _aligned_free(data);
+#else
+    std::free(data);
+#endif
+}
 
 namespace Platform {
 // The generated class uses implicit default and copy constructors.

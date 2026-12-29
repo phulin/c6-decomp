@@ -37,7 +37,7 @@ void DesignatePark::Register() {
 // Linux XP2 RVA 0x2d9c920
 SharedParameters::InstanceRef DesignatePark::MakeParameters() const {
     return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_DesignatePark.cpp",
+        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_DesignatePark.cpp"),
         138, 51, 0) ClassParameters());
 }
 

@@ -70,7 +70,7 @@ void ConvertCapitalToReligion::StartQuest_Impl(Quests::QuestData & kQuestData, P
 void ConvertCapitalToReligion::OnCityChangesReligion(const City::Instance * pCity, ReligionTypes eOldReligion, ReligionTypes eNewReligion) {
     for (auto& q : Manager::Edit().GetCurrentQuestData()) {
         if (q.m_eType == GetType() && pCity->GetOwner() == q.m_eClient && pCity->IsCapital() &&
-            q.m_iPrimaryParameter == int(eNewReligion))
+            int(eNewReligion) == q.m_iPrimaryParameter)
             CompleteQuest(q);
     }
 }

@@ -24,7 +24,7 @@
 namespace GameCore::Unit::Operations {
 inline ConvertBarbarians * ConvertBarbarians::Create() {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_ConvertBarbarians.cpp",
+        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_ConvertBarbarians.cpp"),
         28, 51, 0) ConvertBarbarians();
 }
 }

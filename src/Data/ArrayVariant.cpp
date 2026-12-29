@@ -50,7 +50,7 @@ namespace Data {
 void ArrayVariant::Set(const char* value, uint flags) {
     if (HasFlag(ElementFlags::OwnsMemory) || !value || !*value) return;
     const uint count = static_cast<uint>(String::SafeLength(value)) + 1;
-    void* buffer = Platform::Malloc(count, "../../../CivTech/Libs/DataVariant/Data_Variant.h",
+    void* buffer = Platform::Malloc(count, C6_SRC_DATA_VARIANT("Data_Variant.h"),
                                     392, 1, 0);
     if (!buffer) return;
     Set(sizeof(char), count, buffer, flags | static_cast<uint>(ElementFlags::OwnsMemory));

@@ -1,4 +1,4 @@
-#include "GameCore/Types/Functions.hpp"
+#include "GameCore/Types/Functions.inl"
 #include "GameCore/GovernorPromotionTypes.hpp"
 #include "GameCore/Player/ComponentIDValue.inl"
 #include "GameCore/Player/ComponentIDAccess.inl"

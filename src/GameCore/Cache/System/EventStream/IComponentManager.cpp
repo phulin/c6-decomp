@@ -1,3 +1,4 @@
+#include "GameCore/Cache/System/EventStream/EntryStatus.hpp"
 #include "GameCore/Cache/System/EventStream/EntryStatusList.hpp"
 #include "GameCore/Interfaces/ILogFile1.hpp"
 #include "GameCore/Functions.hpp"

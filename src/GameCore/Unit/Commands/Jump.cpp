@@ -154,7 +154,7 @@ void Jump::Start(GameCore::Unit::Instance* pkUnit, const Command& kCommand) {
 // Linux XP2 RVA 0x2d8b120
 SharedParameters::InstanceRef Jump::MakeParameters() const {
     return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/UnitCommands/Unit_Commands_Jump.cpp",
+        C6_SRC_XP2_COMMON_UNIT_COMMANDS("Unit_Commands_Jump.cpp"),
         235, 51, 0) ClassParameters());
 }
 

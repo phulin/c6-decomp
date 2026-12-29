@@ -54,7 +54,7 @@ bool AdjustGlobalWMDStockpile::Apply(GameEffects::PlayerReference object) {
                 object->GetID(), 0xcbdbd67bu);
         }
     } else {
-        const auto & players = GameCore::Player::Manager::GetInstance().GetAliveMajors();
+        const auto & players = GameCore::Player::Manager::GetInstance().EditAliveMajors();
         for (auto * player : players) {
             auto & inventory = player->EditWMDs();
             const auto counts = inventory.GetWMDs();

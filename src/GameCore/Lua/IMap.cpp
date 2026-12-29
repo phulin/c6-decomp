@@ -484,3 +484,73 @@ int32 IMap::lGetContinentPlotsWaterAvailability(lua_State * L) {
 }
 
 } // namespace GameCore::Lua
+
+#ifdef _MSC_VER
+#include "Host/Windows/PushNeighborPlot.inl"
+
+namespace GameCore::Lua {
+
+int32 IMap::lGetNeighborPlots(lua_State* L) {
+    const int x = lua_tointeger(L, 1);
+    const int y = lua_tointeger(L, 2);
+    const int range = lua_tointeger(L, 3);
+    lua_createtable(L, 0, 0);
+    Context::Globals::GetMap()->IterateNeighbors(x, y, range, GameCore::Lua::PushNeighborPlot{L});
+    return 1;
+}
+
+} // namespace GameCore::Lua
+#endif
+
+#ifdef _MSC_VER
+
+namespace GameCore::Lua {
+
+int32 IMap::lGetRingPlots(lua_State* L) {
+    const int x = lua_tointeger(L, 1);
+    const int y = lua_tointeger(L, 2);
+    const int range = lua_tointeger(L, 3);
+    lua_createtable(L, 0, 0);
+    Context::Globals::GetMap()->IterateRing(x, y, range, GameCore::Lua::PushNeighborPlot{L});
+    return 1;
+}
+
+} // namespace GameCore::Lua
+#endif
+
+#ifdef _MSC_VER
+#include "GameCore/Map/Continent/Instance.hpp"
+#include "auto/GameCore/Map/Continent/Instance.inl"
+namespace GameCore::Lua {
+
+int32 IMap::lGetContinentCoastalPlots(lua_State* L) {
+    const auto type = ContinentTypes(lua_tointeger(L, 1));
+    const int range = lua_tointeger(L, 2);
+    const auto* map = Context::Globals::GetMap();
+    for (const auto& continent : map->GetContinents()) {
+        if (continent.GetContinentType() != type) continue;
+        const auto& b = continent.GetBoundaries();
+        const int width = map->GetPlotDistance(b.m_iWestEdge, b.m_iNorthEdge, b.m_iEastEdge, b.m_iNorthEdge);
+        const int height = map->GetPlotDistance(b.m_iWestEdge, b.m_iSouthEdge, b.m_iWestEdge, b.m_iNorthEdge);
+        lua_createtable(L, (width + 1) * (height + 1), 0);
+        const PlotCoord origin(b.m_iWestEdge, b.m_iSouthEdge);
+        int index = 1;
+        for (int y = 0; y <= height; ++y) {
+            for (int x = 0; x <= width; ++x) {
+                auto* plot = map->GetPlotFromDelta(origin, x, y);
+                if (plot && plot->IsWater() && !plot->IsLake() &&
+                    plot->GetTerrainType() == TerrainTypes::TERRAIN_COAST &&
+                    map->IsNearContinent(plot, type, range)) {
+                    lua_pushinteger(L, plot->GetIndex());
+                    lua_rawseti(L, -2, index++);
+                }
+            }
+        }
+        return 1;
+    }
+    lua_createtable(L, 0, 0);
+    return 1;
+}
+
+} // namespace GameCore::Lua
+#endif

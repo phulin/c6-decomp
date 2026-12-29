@@ -236,7 +236,7 @@ GameCore::City::BuildQueue & GameCore::City::BuildQueue::operator=(GameCore::Cit
 // Linux XP2 RVA 0x284de20
 void GameCore::City::BuildQueue::Clear() {
     OnRemoveFrontEntry();
-    if (!GetQueue().GetSize()) return;
+    if (GetQueue().GetSize() <= 0) return;
     GetQueue().Clear();
     Reporting::Event::Send(0x92492f56, GetCity().GetComponentID(), 0x6f471c0c);
 }
@@ -765,7 +765,7 @@ void BuildQueue::UpdateUnitProgress(const GameCore::City::BuildQueueNode * pFron
             Definitions::GetUnitDefinitions().At(uint(eUnitType));
         if (kPlayer.IsMajor() && !bHasProgress && !CanIgnoreStrategicResourceRequirements() && pUnitInfo) {
             const auto* pResourceInfo = pUnitInfo->GetStrategicResourceReference();
-            if (pResourceInfo > 0) {
+            if (pResourceInfo) {
                 auto& kPlayerResources = kPlayer.EditResources();
                 int iRequiredResourceAmount = GetUnitResourceCost(eUnitType, eMilitaryFormation);
                 kPlayerResources.ChangeReservedResourceAmount(
@@ -1044,7 +1044,7 @@ bool BuildQueue::OnNewFrontUnit() {
                         kPlayerResources.ChangeReservedResourceAmount(eResource, iRequiredResourceAmount);
                     } else {
                         GetQueue().PopFront();
-                        if (GetQueue().GetSize()) m_bRequiresFrontCheck = true;
+                        if (GetQueue().GetSize() > 0) m_bRequiresFrontCheck = true;
                         bResult = false;
                     }
                 }
@@ -3824,7 +3824,7 @@ void BuildQueue::ChangeExtraUnitCopyTag(std::string sTag, int iChange) {
 void BuildQueue::JustPopFront() {
     OnRemoveFrontEntry();
     GetQueue().PopFront();
-    if (GetQueue().GetSize()) m_bRequiresFrontCheck = true;
+    if (GetQueue().GetSize() > 0) m_bRequiresFrontCheck = true;
 }
 
 // Linux XP2 RVA 0x284dff0
@@ -4143,7 +4143,11 @@ bool BuildQueue::CheckIfProjectFinished(const GameCore::City::BuildQueueNode * p
                 m_axProjectProgress[int(eProject)] = 0;
                 JustPopFront();
                 m_uiPreviousProductionTypeHash = pProjectInfo->GetTypeHash();
+#ifdef _MSC_VER
+                PostCreateProject(*pProjectInfo, true);
+#else
                 PostCreateProject(*pProjectInfo, false);
+#endif
             }
         }
     }

@@ -1,3 +1,4 @@
+#include "Platform/SourcePaths.hpp"
 #include "GameCore/Game/Climate/ManagerResourceModel.inl"
 #include "GameCore/Definition/RandomEventTypeHash.inl"
 #include "GameCore/Definition/RandomEventIndex.inl"
@@ -163,7 +164,7 @@ void RandomEvents::Initialize(Game::IInstance* parent) {
 // Linux XP2 RVA 0x2a0f040
 RandomEvents* RandomEvents::CreateComponent() {
     return new (Platform::GetMemBlockType(),
-                "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Game_RandomEvents.cpp",
+                C6_SRC_XP2_COMMON("Game_RandomEvents.cpp"),
                 190, 0x33, 0) RandomEvents();
 }
 

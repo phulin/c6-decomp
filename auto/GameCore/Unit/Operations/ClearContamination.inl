@@ -23,7 +23,7 @@
 namespace GameCore::Unit::Operations {
 inline ClearContamination * ClearContamination::Create() {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_ClearContamination.cpp",
+        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_ClearContamination.cpp"),
         33, 51, 0) ClearContamination();
 }
 }

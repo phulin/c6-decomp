@@ -29,10 +29,7 @@
 #include "Types/Vector.inl"
 #include "au/GameEffects/Effects/KillEmergencyTargetSpyInCity.cpp.h"
 
-// XP2 reads the unit owner and iterates the component IDs without
-// additional cleanup edges in Apply.
-template const GameCore::PlayerTypes& FAutoVariable<GameCore::PlayerTypes, GameCore::Unit::IInstance>::get() const;
-// (conversion instantiation removed)
+#include "GameCore/Unit/ArchivedOwner.inl"
 
 // Linux XP2 RVA 0x23aec70
 bool GameEffects::Effects::KillEmergencyTargetSpyInCity::SupportsRemove() const {

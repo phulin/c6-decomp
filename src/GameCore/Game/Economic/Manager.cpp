@@ -158,7 +158,7 @@ namespace GameCore::Game::Economic {
 // Linux XP2 RVA 0x2646520
 Manager * Manager::CreateComponent() {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.cpp",
+        C6_SRC_SHARED_BASE("Game_EconomicManager.cpp"),
         156, 51, 0) Manager();
 }
 

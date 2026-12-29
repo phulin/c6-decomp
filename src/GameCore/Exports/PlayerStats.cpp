@@ -157,3 +157,9 @@ unsigned int PlayerStats::IncrementReference() {
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+PlayerStats::PlayerStats(const GameCore::Player::Stats & stats) : m_uiRefCount(1), m_Stats(stats) {}
+
+} // namespace GameCore::Exports

@@ -64,17 +64,31 @@
 
 #include <algorithm>
 
-namespace Platform {
+#include "Platform/JobManager.hpp"
 
-class JobManager {
-public:
-    static JobListHandle CreateJobList();
-    static void FreeJobList(JobListHandle);
-    static void PushJobOntoList(JobListHandle, Job *, JobSet *, JobID);
-    static void SpawnList(JobListHandle);
-};
+#ifdef _MSC_VER
+namespace Types {
 
-} // namespace Platform
+// Linux XP2 0x2c04380. Preserve the probe sequence, including empty slots.
+// The graph owns the edges, so copies of the index share their edge pointers.
+template<>
+HashMap<GameCore::Trade::Vertex, GameCore::Trade::Edge*, VertexToIndex, 51, 0>::HashMap(
+    const HashMap& rhs) : BASE_TYPE(), m_fMaxLoadFactor(rhs.m_fMaxLoadFactor) {
+    m_nCapacity = rhs.m_nCapacity;
+    m_nElements = rhs.m_nElements;
+    m_nMaxProbe = rhs.m_nMaxProbe;
+    if (!m_nCapacity) return;
+    const char* file = C6_SRC_TYPES("Types_HashTable.h");
+    std::unique_ptr<INTERNAL_VALUE_T[]> values(new (Platform::GetMemBlockType(), file,
+        1793, 51, 0) INTERNAL_VALUE_T[m_nCapacity]);
+    m_pHashes = new (Platform::GetMemBlockType(), file, 1794, 51, 0) uint[m_nCapacity];
+    m_pValues = values.release();
+    for (uint j = 0; j < m_nCapacity; ++j) m_pHashes[j] = rhs.m_pHashes[j];
+    for (uint j = 0; j < m_nCapacity; ++j) m_pValues[j] = rhs.m_pValues[j];
+}
+
+} // namespace Types
+#endif
 
 namespace GameCore::Trade {
 
@@ -419,10 +433,10 @@ void Graph::EdgeVertexesChanged(FAutoVariableBase * desyncedVariableBase) {
             const uint uiTotalLength = uiFullLength + 1;
             const std::uint64_t bufferSize = uiTotalLength;
             char * szHeapTmp = static_cast<char *>(Platform::Malloc(
-                bufferSize, "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Trade_Graph.cpp",
+                bufferSize, C6_SRC_XP2_COMMON("Trade_Graph.cpp"),
                 0x3e3, 3, 0));
             char * szHeapTmp2 = static_cast<char *>(Platform::Malloc(
-                bufferSize, "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Trade_Graph.cpp",
+                bufferSize, C6_SRC_XP2_COMMON("Trade_Graph.cpp"),
                 0x3e3, 3, 0));
             Platform::memset(szHeapTmp, 0, bufferSize);
             Platform::memset(szHeapTmp2, 0, bufferSize);

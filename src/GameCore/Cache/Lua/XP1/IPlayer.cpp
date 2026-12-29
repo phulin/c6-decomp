@@ -72,3 +72,18 @@ int32 IPlayer::lGetCivilianLoyalty(lua_State * L) {
 }
 
 } // namespace GameCore::Cache::Lua::XP1
+
+#ifdef _MSC_VER
+#include "Platform/Memory.hpp"
+namespace GameCore::Cache::Lua::XP1 {
+
+void IPlayer::Register(lua_State* L) {
+    if (!ms_pkInitializer)
+        ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
+            C6_SRC_SHARED_XP1_CACHE("XP1_Cache_Lua_IPlayer.cpp"),
+            27, 51, 0) IPlayer());
+    GameCore::Cache::Lua::IPlayer::Register(L);
+}
+
+} // namespace GameCore::Cache::Lua::XP1
+#endif

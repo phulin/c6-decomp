@@ -1,3 +1,4 @@
+#include "GameCore/Interfaces/IScriptSystem1.hpp"
 #include "auto/GameCore/Map/Instance.inl"
 #include "auto/GameCore/Map/Improvement/Builder.inl"
 #include "auto/GameCore/Map/Functions.inl"

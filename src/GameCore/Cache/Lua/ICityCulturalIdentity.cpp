@@ -30,7 +30,7 @@ namespace GameCore::Cache::Lua {
 void ICityCulturalIdentity::Register(lua_State* L) {
     if (!ms_pkInitializer) {
         ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
-            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/XP1/Cache/Cache_Lua_ICityCulturalIdentity.cpp",
+            C6_SRC_SHARED_XP1_CACHE("Cache_Lua_ICityCulturalIdentity.cpp"),
             31, 51, 0) ICityCulturalIdentity());
     }
 }
@@ -178,3 +178,35 @@ int32 ICityCulturalIdentity::lGetPlayerIdentitiesInCity(lua_State * L) {
 }
 
 } // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x2776dc0
+int32 ICityCulturalIdentity::lGetLoyaltyPerTurnStatus(lua_State * L) {
+    const auto outcome = GetInstance(L, 1, true)->GetConversionOutcome();
+    if (outcome == static_cast<GameCore::IdentityConversionOutcome>(1)) {
+        lua_pushstring(L, "LOC_LOYALTY_PER_TURN_STATUS_LOSING");
+    } else if (outcome == static_cast<GameCore::IdentityConversionOutcome>(2)) {
+        lua_pushstring(L, "LOC_LOYALTY_PER_TURN_STATUS_GAINING");
+    } else {
+        lua_pushstring(L, "LOC_LOYALTY_PER_TURN_STATUS_STABLE");
+    }
+    return 1;
+}
+
+} // namespace GameCore::Cache::Lua
+
+#ifdef _MSC_VER
+#include "Host/Windows/Identity.inl"
+namespace GameCore::Cache::Lua {
+
+int32 ICityCulturalIdentity::lGetIdentitySourcesBreakdown(lua_State* L) {
+    return IdentitySources(L, *GetInstance(L, 1, true), false, false);
+}
+
+int32 ICityCulturalIdentity::lGetIdentitySourcesDetailedBreakdown(lua_State* L) {
+    return IdentitySources(L, *GetInstance(L, 1, true), true, false);
+}
+
+} // namespace GameCore::Cache::Lua
+#endif

@@ -200,7 +200,7 @@ void Instance::Layer::Initialize(uint uiPlotCount, uint uiGridWidth) {
     m_uiGridWidth = uiGridWidth;
     if (!m_pCount && uiPlotCount) {
         m_pCount = new (Platform::GetMemBlockType(),
-            "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.cpp",
+            C6_SRC_XP2_COMMON("Player_Visibility_Instance.cpp"),
             206, 51, 0) EntryType[uiPlotCount];
         Platform::memset(m_pCount, 0, uiPlotCount * sizeof(EntryType));
     }
@@ -250,10 +250,14 @@ Instance::Instance()
       m_uiPlotCount(AutoVariableString("m_uiPlotCount"), m_syncArchive, uint(0), false),
       m_uiGridWidth(AutoVariableString("m_uiGridWidth"), m_syncArchive, uint(0), false),
       m_uiGridHeight(AutoVariableString("m_uiGridHeight"), m_syncArchive, uint(0), false),
+#ifndef _WIN32
       m_uiCachedNumRevealedHexes(AutoVariableString("m_uiCachedNumRevealedHexes"), m_syncArchive, uint(0), false),
+#endif
       m_bWrapX(AutoVariableString("m_bWrapX"), m_syncArchive, false, false),
       m_bWrapY(AutoVariableString("m_bWrapY"), m_syncArchive, false, false),
+#ifndef _WIN32
       m_bCachedNumRevealedHexesOld(AutoVariableString("m_bCachedNumRevealedHexesOld"), m_syncArchive, false, false),
+#endif
       m_pbPlayerRevealed(AutoVariableString("m_pbPlayerRevealed"), m_syncArchive),
       m_aExplicitLayers(AutoVariableString("m_aExplicitLayers"), m_syncArchive),
       m_aCombinedLayers(AutoVariableString("m_aCombinedLayers"), m_syncArchive),
@@ -285,8 +289,10 @@ bool Instance::Initialize(GameCore::Map::Player::Visibility::Manager * pkParent,
                             : ~0u);
     m_pkParent = pkParent;
     m_ePlayer = ePlayer;
+#ifndef _WIN32
     m_bCachedNumRevealedHexesOld = false;
     m_uiCachedNumRevealedHexes = 0;
+#endif
     CopyAssignment(m_uiPlotCount, uiPlotCount);
     CopyAssignment(m_uiGridWidth, uiGridWidth);
     CopyAssignment(m_uiGridHeight, uiGridHeight);
@@ -390,7 +396,7 @@ bool Instance::IsVisible(const Unit::Instance * pkUnit) const {
             if (pkUnit->GetOwner() == m_ePlayer || !pkUnit->HasHiddenVisibility() ||
                 IsLayerVisible(kLocation, m_pkParent->GetHiddenVisibilityLayerID(static_cast<HiddenVisibilityTypes>(0)))) {
                 const auto* pUnitDef = pkUnit->GetDefinition();
-                if (pUnitDef > 0) {
+                if (pUnitDef != nullptr) {
                     if (pkUnit->GetDefinition()->IsTeamVisibility()) {
                         if (pkUnit->GetOwner() != m_ePlayer) return false;
                     }
@@ -415,6 +421,7 @@ RevealedState Instance::GetRevealedState(const Unit::Instance * pkUnit) const {
     return RevealedState::HIDDEN;
 }
 
+#ifndef _WIN32
 // Linux XP2 RVA 0x2bbbb30
 uint Instance::GetNumRevealedHexes() {
     if (m_bCachedNumRevealedHexesOld.get()) {
@@ -426,6 +433,15 @@ uint Instance::GetNumRevealedHexes() {
     }
     return m_uiCachedNumRevealedHexes.get();
 }
+#else
+uint Instance::GetNumRevealedHexes() {
+    uint count = 0;
+    for (const auto & revealed : GetGroupRevealedStateArray(COMBINED)) {
+        if (revealed) ++count;
+    }
+    return count;
+}
+#endif
 
 // Linux XP2 RVA 0x2bbbbd0
 bool Instance::AddOutgoingVisibility(PlayerTypes ePlayer) {

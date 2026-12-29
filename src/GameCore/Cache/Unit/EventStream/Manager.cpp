@@ -1,3 +1,4 @@
+#include "GameCore/Interfaces/IEngineUtility1.hpp"
 #include "GameCore/Cache/EventStreamPolicy.hpp"
 #include "GameCore/Cache/KeyedBlockContainer.hpp"
 #include "auto/GameCore/Unit/IInstance.inl"
@@ -56,7 +57,7 @@ namespace GameCore::Cache::Unit::EventStream {
 // Linux XP2 RVA 0x27fe7d0
 void Manager::Initialize() {
     Dispatcher::Register(new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Cache/Cache_Unit_EventStream.cpp",
+        C6_SRC_XP2_CACHE("Cache_Unit_EventStream.cpp"),
         40, 51, 0) Manager);
     Dispatcher::RegisterEntryType("UNIT");
     RegisterEvents();
@@ -274,3 +275,60 @@ void Manager::PublishUpdate(uint hEvent, const GameCore::Player::ComponentID & k
 }
 
 } // namespace GameCore::Cache::Unit::EventStream
+
+namespace GameCore::Cache::Unit::EventStream {
+
+// Linux XP2 RVA 0x27ff480
+void Manager::OnFormationUpdateEvent(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    const GameCore::Player::ComponentID id(*pkEventVariantMap->GetVariant(0xb4f9542d).GetAs<GameCore::Player::ComponentID>());
+    if (id.IsValid() && id.GetType() == static_cast<GameCore::Player::ComponentID::Type>(44)) {
+        const auto player = id.GetPlayer();
+        const auto& manager = GameCore::Player::Manager::GetInstance();
+        if (manager.IsValid(player)) {
+            const auto* formation = manager.GetPlayer(player).GetFormations().Find(id.GetID());
+            if (formation) {
+                for (auto unit : formation->GetUnits()) PublishUpdate(hEvent, GameCore::Player::UnitID(player, unit));
+            }
+        }
+    }
+}
+
+// Linux XP2 RVA 0x27ff650
+void Manager::OnLocalPlayerUnitsUpdateEvent(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    const auto player = pkEventData->kUnit1.GetPlayer();
+    const auto& manager = GameCore::Player::Manager::GetInstance();
+    if (manager.IsValid(player) && player == manager.GetLocalObserver() && !manager.IsAI(player)) {
+        for (auto& unit : manager.GetPlayer(player).GetUnits()) PublishUpdate(hEvent, unit.GetComponentID());
+    }
+}
+
+// Linux XP2 RVA 0x27ff590
+void Manager::OnPlayerUnitsUpdateEvent(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    const auto player = static_cast<GameCore::PlayerTypes>(pkEventData->iData1);
+    const auto& manager = GameCore::Player::Manager::GetInstance();
+    if (manager.IsValid(player)) {
+        for (auto& unit : manager.GetPlayer(player).GetUnits()) PublishUpdate(hEvent, unit.GetComponentID());
+    }
+}
+
+} // namespace GameCore::Cache::Unit::EventStream
+
+#ifdef _MSC_VER
+#include "GameCore/Reporting/Event/Functions.hpp"
+
+namespace GameCore::Cache::Unit::EventStream {
+
+void Manager::OnGovernmentPolicyChanged(uint event, const Events::EventData1* data,
+                                        const ::Data::TypedVariantMap* values) {
+    if (!Reporting::Event::IsInBlock(0xd559f80d))
+        OnPlayerUnitsUpdateEvent(event, data, values);
+}
+
+void Manager::OnGovernmentPolicyObsoleted(uint event, const Events::EventData1* data,
+                                        const ::Data::TypedVariantMap* values) {
+    if (!Reporting::Event::IsInBlock(0xd559f80d))
+        OnPlayerUnitsUpdateEvent(event, data, values);
+}
+
+} // namespace GameCore::Cache::Unit::EventStream
+#endif

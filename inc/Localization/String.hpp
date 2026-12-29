@@ -38,7 +38,11 @@ C6_ASSERT(sizeof(SharedString) == 0x20);
 class __declspec(dllimport) String {
 public:
     // XP2 0x2d04210 loads String::Empty through the GOT at 0x3b12018.
+#ifdef _WIN32
+    static String Empty;
+#else
     static const String Empty;
+#endif
 
     String();
     String(const char*);

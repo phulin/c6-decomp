@@ -67,7 +67,7 @@ namespace GameCore::XP2::Unit::Commands {
 // Linux XP2 RVA 0x2d7be40
 Manager* Manager::CreateComponent() {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Target/Target_Unit_Commands_Manager.cpp",
+        C6_SRC_XP2_TARGET("Target_Unit_Commands_Manager.cpp"),
         57, 51, 0) Manager();
 }
 

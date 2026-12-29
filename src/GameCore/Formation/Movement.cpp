@@ -180,10 +180,14 @@ Movement Movement::ms_kInstance;
 
 // Linux XP2 RVA 0x2946400
 int Movement::PathDest(int x, int y, const void *, GameCore::Pathfinder::Instance * finder) {
+#ifdef _MSC_VER
+    return x == finder->GetDestX() && y == finder->GetDestY();
+#else
     if (finder->GetDestX() == x) {
         if (finder->GetDestY() == y) return 1;
     }
     return 0;
+#endif
 }
 
 
@@ -1191,7 +1195,7 @@ void Movement::Initialize(GameCore::Map::Instance * parent) {
         kParams.GetExtraChildDelegate = fastdelegate::MakeDelegate(this, &Movement::PathNodeGetExtraChildren);
         while (m_kPathFinders.size() < m_uiMaxPathFinders) {
             MovementPathFinderPtr pkPathfinder(new (Platform::GetMemBlockType(),
-                "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Formation_Movement.cpp",
+                C6_SRC_XP2_COMMON("Formation_Movement.cpp"),
                 211, 51, 0) MovementPathFinder());
             pkPathfinder->Initialize(kParams);
             m_kPathFinders.push_back(std::move(pkPathfinder));

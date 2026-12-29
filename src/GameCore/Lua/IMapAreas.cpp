@@ -74,3 +74,21 @@ int32 IMapAreas::lGetArea(lua_State * L) {
 }
 
 } // namespace GameCore::Lua
+
+#ifdef _MSC_VER
+
+namespace GameCore::Lua {
+
+int32 IMapAreas::lMembersAux(lua_State* L) {
+    const bool next = lua_type(L, 2) > 0;
+    int index = next ? lua_tointeger(L, 2) : 0;
+    auto& collection = GameCore::Context::Globals::GetMap()->GetAreas();
+    auto* member = next ? collection.Next(&index, false) : collection.First(&index, false);
+    if (!member) return 0;
+    lua_pushinteger(L, index);
+    IMapArea::Push(L, const_cast<Map::Area::Instance*>(member));
+    return 2;
+}
+
+} // namespace GameCore::Lua
+#endif

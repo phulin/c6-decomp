@@ -58,7 +58,7 @@ namespace GameCore::Player {
 // Linux XP2 RVA 0x2b09560
 GameCore::Player::Governors * Governors::Create() {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Player_Governors.cpp",
+        C6_SRC_XP2_COMMON("Player_Governors.cpp"),
         127, 51, 0) Governors;
 }
 
@@ -823,3 +823,13 @@ uint Governors::ms_uiComponentIndex = ~0u;
 } // namespace GameCore::Player
 
 #include "AutoVariableBodies.hpp"
+
+#ifdef _MSC_VER
+
+namespace GameCore::Player {
+
+// Linux XP2 RVA 0x2b09880 destroys the members in reverse declaration order.
+Governors::~Governors() = default;
+
+} // namespace GameCore::Player
+#endif

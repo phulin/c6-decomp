@@ -20,7 +20,7 @@ inline void GameCore::Reporting::Notification::Manager::Reset() {
 namespace GameCore::Reporting::Notification {
 inline Manager* Manager::CreateComponent() {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Notifications/Notification_Manager.cpp",
+        C6_SRC_CORE_COMMON_NOTIFICATIONS("Notification_Manager.cpp"),
         46, 51, 0) Manager();
 }
 }

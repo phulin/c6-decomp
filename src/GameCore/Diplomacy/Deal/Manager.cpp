@@ -51,6 +51,18 @@
 #include <algorithm>
 #include <utility>
 
+#ifdef _MSC_VER
+// WorkingDeal owns two unique_ptrs. EASTL's default allocator always compares
+// equal, so swapping its vectors only needs to exchange the buffers. Avoid
+// instantiating the unequal-allocator fallback that copies every deal.
+namespace eastl {
+template<>
+inline void vector<GameCore::Diplomacy::Deal::WorkingDeal, allocator>::swap(this_type& other) {
+    DoSwap(other);
+}
+} // namespace eastl
+#endif
+
 namespace GameCore::Diplomacy::Deal {
 
 static const int CurrentVersion_GameCore_Diplomacy_Deal_Manager = 2;
@@ -116,7 +128,7 @@ static WorkingDealArray* EditPlayerWorkingDeals(PlayerTypes ePlayer) {
 // Linux XP2 RVA 0x2c742b0
 static WorkingDeal* EditPlayerWorkingDeals(PlayerTypes eThisPlayer, PlayerTypes eOtherPlayer) {
     WorkingDealArray* playerDeals = EditPlayerWorkingDeals(eThisPlayer);
-    if (playerDeals > 0) {
+    if (playerDeals) {
         for (WorkingDeal& kPlayerDeal : *playerDeals) {
             if (eOtherPlayer == kPlayerDeal.m_eOtherPlayer) return &kPlayerDeal;
         }
@@ -274,7 +286,7 @@ Instance* Manager::GetWorkingDeal(Direction eDirection, PlayerTypes eThisPlayer,
 // Linux XP2 RVA 0x2c74350
 DealRef Manager::CreateDeal(PlayerTypes eFromPlayer, PlayerTypes eToPlayer) {
     DealRef deal(new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.cpp",
+        C6_SRC_XP2_COMMON_DIPLOMACY_DEALS("Deal_Manager.cpp"),
         0x1b2, 0x33, 0) Instance());
     deal->m_ePlayer1 = eFromPlayer;
     deal->m_ePlayer2 = eToPlayer;
@@ -612,7 +624,7 @@ bool Manager::Read(Serialization::IStream& loadFrom) {
         ms_aDeals.reserve(uiSize);
         while (uiSize--) {
             Instance* pkDeal = new (Platform::GetMemBlockType(),
-                "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.cpp",
+                C6_SRC_XP2_COMMON_DIPLOMACY_DEALS("Deal_Manager.cpp"),
                 0x3ad, 0x33, 0x2d) Instance();
             Serialization::operator>>(loadFrom, *pkDeal);
             DealRef kDeal(pkDeal);

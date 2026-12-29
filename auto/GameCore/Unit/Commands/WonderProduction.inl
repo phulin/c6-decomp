@@ -27,7 +27,7 @@
 namespace GameCore::Unit::Commands {
 inline WonderProduction* WonderProduction::Create() {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_WonderProduction.cpp",
+        C6_SRC_SHARED_BASE_UNIT_COMMANDS("Unit_Commands_WonderProduction.cpp"),
         32, 51, 0) WonderProduction();
 }
 }

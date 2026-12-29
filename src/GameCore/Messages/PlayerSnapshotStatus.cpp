@@ -213,7 +213,7 @@ inline const char * PlayerSnapshotStatus::GetInstanceName() { return ms_szIntanc
 namespace GameCore::Messages {
 inline BaseMessage* PlayerSnapshotStatus::CreateMessage() {
     return new (Platform::GetMemBlockType(),
-                "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Messages/Messages_PlayerSnapshotStatus.h",
+                C6_SRC_CORE_COMMON_MESSAGES("Messages_PlayerSnapshotStatus.h"),
                 29, 51, 0) PlayerSnapshotStatus();
 }
 

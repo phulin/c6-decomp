@@ -136,6 +136,10 @@ inline GameCore::PlotCoord IInstance::GetAdjacentPlotLocation(const GameCore::Pl
 }
 }
 namespace GameCore::Map {
+#ifdef _MSC_VER
+// The XP2 river methods share one out-of-line conversion from plot indices.
+__declspec(noinline)
+#endif
 inline int IInstance::GetAdjacentPlotIndex(int iIndex, GameCore::DirectionTypes eDirection) const {
     if (eDirection == DirectionTypes::NO_DIRECTION) return iIndex;
     auto location = GetPlotXY(iIndex);

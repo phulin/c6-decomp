@@ -66,7 +66,7 @@ Instance* FillCivicSlot::Create(Notifications::Types eType, PlayerTypes ePlayer,
     const ::Data::TypedVariantKeyedContainer*) {
     return Instance::Create([](Notifications::Types) -> Instance* {
         return new (Platform::GetMemBlockType(),
-            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Notifications/Notification_FillCivicSlot.cpp",
+            C6_SRC_SHARED_BASE_NOTIFICATIONS("Notification_FillCivicSlot.cpp"),
             98, 51, 0) FillCivicSlot();
     },
         &ms_InstancePool, eType, ePlayer, bIsAuto, nullptr);

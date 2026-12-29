@@ -26,7 +26,7 @@ static lua_State * NativeScript() { return reinterpret_cast<lua_State *>(&s_kNat
 #endif
 
 // Linux XP2 RVA 0x2d018a0
-Generator::Generator(const Types::IOPath * szMapScriptName) {
+Generator::Generator(const ::Types::IOPath * szMapScriptName) {
     m_pkLuaState = nullptr;
 #ifdef C6_NATIVE_SCRIPTS
     if (Host::Scripting::Maps::IsPangaea(szMapScriptName)) {

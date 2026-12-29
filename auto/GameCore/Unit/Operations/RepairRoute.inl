@@ -16,7 +16,7 @@
 namespace GameCore::Unit::Operations {
 inline RepairRoute * RepairRoute::Create() {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_RepairRoute.cpp",
+        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_RepairRoute.cpp"),
         24, 51, 0) RepairRoute();
 }
 }

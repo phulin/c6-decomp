@@ -74,8 +74,12 @@ void Builder::Initialize() {
 
 // Linux XP2 RVA 0x2d04730
 int Builder::PathDest(int toX, int toY, const void *, GameCore::Pathfinder::Instance * finder) {
+#ifdef _MSC_VER
+    return toX == finder->GetDestX() && toY == finder->GetDestY();
+#else
     if (finder->GetDestX() == toX && finder->GetDestY() == toY) return 1;
     return 0;
+#endif
 }
 
 // Linux XP2 RVA 0x2d04770

@@ -150,7 +150,7 @@ void GameCore::Pathfinder::Instance::Initialize(
     m_bAbort = false;
     m_pOpen = m_pOpenTail = m_pClosed = m_pBest = nullptr;
     m_kStack.reserve(16);
-    const char * file = "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Pathfinder_Instance.cpp";
+    const char * file = C6_SRC_CORE_COMMON("Pathfinder_Instance.cpp");
     const std::size_t pointerBytes = static_cast<std::size_t>(m_iColumns) * sizeof(WorkingNode *);
     const std::size_t rowBytes = static_cast<std::size_t>(m_iRows) * sizeof(WorkingNode);
     m_ppaaNodes = static_cast<WorkingNode **>(Platform::MallocAligned(pointerBytes, 64, file, 0xc5, 0x33, 0));

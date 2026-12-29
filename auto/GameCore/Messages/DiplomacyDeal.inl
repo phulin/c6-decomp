@@ -41,7 +41,7 @@ inline const char * DiplomacyDeal::GetInstanceName() { return ms_szIntanceName; 
 namespace GameCore::Messages {
 inline BaseMessage* DiplomacyDeal::CreateMessage() {
     return new (Platform::GetMemBlockType(),
-                "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Messages/Messages_DiplomacyDeal.h",
+                C6_SRC_CORE_COMMON_MESSAGES("Messages_DiplomacyDeal.h"),
                 31, 51, 0) DiplomacyDeal;
 }
 }

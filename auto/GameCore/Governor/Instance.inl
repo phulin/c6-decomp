@@ -141,17 +141,23 @@ inline void Instance::ClearAssignedCityID() {
 }
 }
 namespace GameCore::Governor {
+#ifdef _MSC_VER
+__declspec(noinline)
+#endif
 inline void Instance::EditIdentityPressureDomesticOncePerCity(int delta) {
     m_iDomesticIdentityPressureOncePerCity += delta;
-    GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0xcb6c9e05u),
+    GameCore::Reporting::Event::Send(0xcb6c9e05u,
                                      static_cast<int>(GetOwner()),
                                      static_cast<int>(GetType()));
 }
 }
 namespace GameCore::Governor {
+#ifdef _MSC_VER
+__declspec(noinline)
+#endif
 inline void Instance::EditIdentityPressureForeignOncePerCity(int delta) {
     m_iForeignIdentityPressureOncePerCity += delta;
-    GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0xcb6c9e05u),
+    GameCore::Reporting::Event::Send(0xcb6c9e05u,
                                      static_cast<int>(GetOwner()),
                                      static_cast<int>(GetType()));
 }

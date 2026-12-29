@@ -100,7 +100,7 @@ static void AddCityName(Localization::String& summary, const City::Instance* cit
 IInstance* Create() {
     if (!ms_pkInstance) {
         ms_pkInstance = new (Platform::GetMemBlockType(),
-            "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Rules_Espionage.cpp",
+            C6_SRC_XP2_COMMON("Rules_Espionage.cpp"),
             51, 51, 0) Instance;
     }
     return ms_pkInstance;
@@ -310,9 +310,10 @@ Rules::EspionageResultTypes Instance::GetEscapeResult(
     Utilities::WeightedVector<int, 1> weightedResults;
     ResultsArray results = GetEscapeResultsArray(spy, counter, police);
     for (int i = 0; i < 6; ++i) weightedResults.push_back(i, results[static_cast<uint>(i)]);
+    auto random = fastdelegate::MakeDelegate(
+        Context::Globals::GetGame(), &Game::Instance::GetRandNum);
     return static_cast<Rules::EspionageResultTypes>(
-        weightedResults.ChooseByWeight(&fastdelegate::MakeDelegate(
-        Context::Globals::GetGame(), &Game::Instance::GetRandNum), "Rolling Espionage Result"));
+        weightedResults.ChooseByWeight(&random, "Rolling Espionage Result"));
 }
 
 // Linux XP2 RVA 0x2be74c0

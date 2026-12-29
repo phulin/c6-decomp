@@ -48,7 +48,7 @@ inline void SpyCounterspy::Register() {
 namespace GameCore::Unit::Operations {
 inline SpyCounterspy * SpyCounterspy::Create() {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_SpyCounterspy.cpp",
+        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_SpyCounterspy.cpp"),
         36, 51, 0) SpyCounterspy();
 }
 }

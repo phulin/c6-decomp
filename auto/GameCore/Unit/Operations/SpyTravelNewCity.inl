@@ -44,7 +44,7 @@ inline void SpyTravelNewCity::Register() {
 namespace GameCore::Unit::Operations {
 inline SpyTravelNewCity * SpyTravelNewCity::Create() {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_SpyTravelNewCity.cpp",
+        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_SpyTravelNewCity.cpp"),
         36, 51, 0) SpyTravelNewCity();
 }
 }

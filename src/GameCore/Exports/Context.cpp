@@ -1,3 +1,4 @@
+#include "GameCore/XP2/Context/Instance.hpp"
 #include "GameCore/Player/Operations/Types/TypeHash.hpp"
 #include "GameCore/Interfaces/VariantParameters.hpp"
 #include "auto/GameCore/Configuration/Game/Instance.inl"
@@ -100,6 +101,7 @@
 #include "Localization/String.hpp"
 #include "Platform/Allocator.hpp"
 #include "Platform/Memory.hpp"
+#include "Platform/SourcePaths.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
 #include "au/GameCore/Exports/Context.cpp.h"
@@ -108,6 +110,7 @@
 
 namespace GameCore::Exports {
 
+#ifndef _MSC_VER
 // Linux XP2 RVA 0x2c7c690
 void Context::Free(void * p) {
     Platform::Free(p);
@@ -119,6 +122,7 @@ void * Context::Allocate(size_t bytes) {
         "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Exports/Export_Context.cpp",
         251, 51, 0);
 }
+#endif
 
 // Linux XP2 RVA 0x2c7cf10
 GameCore::Interfaces::ICalendar1* Context::GetCalendar() {
@@ -667,17 +671,20 @@ void * Context::QueryInterface(::Types::GUID guidInterface) {
 
 // Linux XP2 RVA 0x2c7d170
 bool Context::ResolveDependentValues(::Data::TypedVariantMap * pkConfig) {
-    return GameCore::Game::Initializer::ResolveDependentValues(GameCore::Configuration::Game::Instance(pkConfig, false));
+    GameCore::Configuration::Game::Instance config(pkConfig, false);
+    return GameCore::Game::Initializer::ResolveDependentValues(config);
 }
 
 // Linux XP2 RVA 0x2c7d120
 bool Context::ResolveRandomValues(::Data::TypedVariantMap * pkConfig) {
-    return GameCore::Game::Initializer::ResolveRandomValues(GameCore::Configuration::Game::Instance(pkConfig, false));
+    GameCore::Configuration::Game::Instance config(pkConfig, false);
+    return GameCore::Game::Initializer::ResolveRandomValues(config);
 }
 
 // Linux XP2 RVA 0x2c7d0d0
 bool Context::ResolveScriptedValues(::Data::TypedVariantMap * pkConfig) {
-    return GameCore::Game::Initializer::ResolveScriptedValues(GameCore::Configuration::Game::Instance(pkConfig, false));
+    GameCore::Configuration::Game::Instance config(pkConfig, false);
+    return GameCore::Game::Initializer::ResolveScriptedValues(config);
 }
 
 // Linux XP2 RVA 0x2c7d1c0
@@ -713,3 +720,45 @@ void Context::WriteHistoryLog() {
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c7c6d0
+Context::Context() : m_pkContext(nullptr) {
+#ifdef _MSC_VER
+    m_pkContext = new (Platform::GetMemBlockType(), C6_SRC_XP2_COMMON(R"(Exports\Export_Context.cpp)"),
+                       107, 51, 0) GameCore::XP2::Context::Instance();
+#else
+    m_pkContext = new (Platform::GetMemBlockType(), "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Exports/Export_Context.cpp", 114, 51, 0) GameCore::XP2::Context::Instance();
+#endif
+}
+
+} // namespace GameCore::Exports
+
+#ifdef _MSC_VER
+#include "GameCore/Serializer/Result.hpp"
+namespace GameCore::Exports {
+
+Serializer::Result Context::Load(::Serialization::IStream& input) {
+    const bool previous = EnableCacheUpdates(false);
+    const auto result = m_pkContext->Read(input);
+    EnableCacheUpdates(previous);
+    return result;
+}
+
+Serializer::Result Context::RestoreVisualState() {
+    const bool previous = EnableCacheUpdates(false);
+    m_pkContext->RestoreVisualState();
+    EnableCacheUpdates(previous);
+    return Serializer::Result::OK;
+}
+
+void Context::StartupGame() {
+    m_pkContext->StartupGame();
+}
+
+// Linux XP2 0x2c7e4e0 returns immediately.
+void Context::SetProfileParameters(uint, const Interfaces::VariantParameters&) {}
+
+} // namespace GameCore::Exports
+#endif

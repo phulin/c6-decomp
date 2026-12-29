@@ -1072,7 +1072,7 @@ void Initializer::InitializePlayerRandomAgendas(
         }
     }
 
-    for (GameCore::Player::Instance* const& major : kPlayerManager.GetAliveMajors()) {
+    for (GameCore::Player::Instance* const& major : kPlayerManager.EditAliveMajors()) {
         if (ePlayer != static_cast<GameCore::PlayerTypes>(-1) && major->GetID() != ePlayer) continue;
 
         const GameCore::LeaderTypes leader = GameCore::AI::GlobalAi::GetLeaderType(major);

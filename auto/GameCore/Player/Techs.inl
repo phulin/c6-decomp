@@ -102,7 +102,7 @@ inline void Techs::ChangeScienceRateChange(GameCore::FixedPoint xDelta) {
 namespace GameCore::Player {
 inline void Techs::OnBuildingConstructed(GameCore::City::Instance* city, GameCore::BuildingTypes building,
                                  int, bool originalConstruction) {
-    if (city->GetOwner() != GetPlayer().GetID() || !originalConstruction) return;
+    if (city->GetOwner() != GetPlayer().GetID() || originalConstruction != true) return;
     if (GetFreeTechBoostWonderEra() <= 0) return;
     const auto* definition = Definitions::GetBuildingDefinitions().Find(static_cast<uint>(building));
     if (!definition || !definition->IsIsWonder() || !definition->IsIsWonder()) return;

@@ -101,9 +101,13 @@ inline void Instance::SetRampageTarget(PlayerTypes ePlayer) {
 }
 }
 namespace GameCore::Barbarian {
+#ifdef _MSC_VER
+__declspec(noinline)
+#endif
 inline BarbarianTribeTypes Instance::GetTribeType() const {
     const auto* name = Definitions::GetBarbarianTribeNameDefinitions().At(uint(m_tribeName));
-    const auto* type = name ? name->GetTribeTypeReference() : nullptr;
+    if (!name) return BarbarianTribeTypes(-1);
+    const auto* type = name->GetTribeTypeReference();
     return type ? BarbarianTribeTypes(type->GetCollectionIndex()) : BarbarianTribeTypes(-1);
 }
 }
@@ -136,15 +140,24 @@ inline void Instance::SetConversionEnabled(bool bEnable) {
 }
 }
 namespace GameCore::Barbarian {
+#ifdef _MSC_VER
+__declspec(noinline)
+#endif
 inline int Instance::GetConversionPercent() const {
     const auto& manager = Manager::Get();
-    if (!manager.GetClansManager().IsActive()) return 0;
-    const int threshold = manager.GetClansManager().GetConversionPointThreshold();
-    return threshold > 0 ? int(unsigned(m_iConversionPoints) * 100u) / threshold : 0;
+    if (manager.GetClansManager().IsActive()) {
+        const int threshold = manager.GetClansManager().GetConversionPointThreshold();
+        if (threshold > 0) return int(unsigned(m_iConversionPoints) * 100u) / threshold;
+    }
+    return 0;
 }
 }
 namespace GameCore::Barbarian {
+#ifdef _MSC_VER
+__declspec(noinline)
+#endif
 inline int Instance::GetPlayerBribeTurnsRemaining(PlayerTypes ePlayer) const {
+    if (ePlayer == PlayerTypes::NO_PLAYER) return 0;
     const int index = int(ePlayer);
     if (index < 0 || index >= int(m_aPlayerBribeTurnsRemaining.size())) return 0;
     return m_aPlayerBribeTurnsRemaining[index];
@@ -196,17 +209,14 @@ inline PlayerTypes Instance::GetAttackTarget() const {
 namespace GameCore::Barbarian {
 inline const Utilities::WeightedVector<PlayerTypes, 1> Instance::GetAvailableInciteTargetsForPlayer(PlayerTypes eForPlayer) const {
     Utilities::WeightedVector<PlayerTypes, 1> aResults;
-    if (eForPlayer != PlayerTypes::NO_PLAYER) {
-        const Player::Instance * const pkPlayer = Player::Manager::GetInstance().GetValidPlayer(eForPlayer);
-        if (pkPlayer) {
-            const Player::Diplomacy & kPlayerDiplo = pkPlayer->GetDiplomacy();
-            for (const auto & itr : m_aInciteTargets) {
-                const PlayerTypes eTargetPlayer = itr.m_Element;
-                if (eTargetPlayer == eForPlayer) continue;
-                if (!kPlayerDiplo.HasMet(eTargetPlayer)) continue;
-                aResults.push_back(itr.m_Element, itr.m_iWeight);
-            }
-        }
+    if (eForPlayer == PlayerTypes::NO_PLAYER) return aResults;
+    const auto* player = Player::Manager::GetInstance().GetValidPlayer(eForPlayer);
+    if (!player) return aResults;
+    const auto& diplomacy = player->GetDiplomacy();
+    for (const auto& target : m_aInciteTargets) {
+        if (target.m_Element == eForPlayer) continue;
+        if (!diplomacy.HasMet(target.m_Element)) continue;
+        aResults.push_back(target.m_Element, target.m_iWeight);
     }
     return aResults;
 }

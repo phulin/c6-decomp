@@ -22,14 +22,14 @@ void OpenBorders::FromVariants(const ParameterMap& kMap) {
 // Linux XP2 RVA 0x291b7c0
 Instance* OpenBorders::Create(Types::Type eStatementTypeID) {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_OpenBorders.cpp",
+        C6_SRC_XP2_COMMON("Diplomacy_Statement_OpenBorders.cpp"),
         55, 51, 0) OpenBorders(eStatementTypeID);
 }
 
 // Linux XP2 RVA 0x291b830
 OpenBorders* OpenBorders::Create(PlayerTypes eFromPlayer, PlayerTypes eToPlayer) {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_OpenBorders.cpp",
+        C6_SRC_XP2_COMMON("Diplomacy_Statement_OpenBorders.cpp"),
         63, 51, 0) OpenBorders(Types::Type::OPEN_BORDERS, eFromPlayer, eToPlayer);
 }
 

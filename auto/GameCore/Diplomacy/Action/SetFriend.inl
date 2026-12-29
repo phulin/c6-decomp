@@ -22,7 +22,7 @@ namespace GameCore::Diplomacy::Action {
 inline SetFriend* SetFriend::Create(PlayerTypes eFromPlayer, PlayerTypes eToPlayer,
                              bool bState, bool bStopAsking) {
     SetFriend* action = new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Diplomacy_Action_SetFriend.cpp",
+        C6_SRC_XP2_COMMON("Diplomacy_Action_SetFriend.cpp"),
         126, 51, 0) SetFriend(Types::Type::DECLARE_FRIEND);
     action->SetFromPlayer(eFromPlayer);
     action->SetToPlayer(eToPlayer);

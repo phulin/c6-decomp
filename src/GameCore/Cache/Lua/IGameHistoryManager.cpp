@@ -1,3 +1,4 @@
+#include "GameCore/Definition/Moment.hpp"
 #include "auto/GameEffects/GreatPersonIndividualReference.inl"
 #include "auto/GameCore/City/Districts.inl"
 #include "auto/GameCore/City/Operations/Build.inl"
@@ -23,7 +24,7 @@ namespace GameCore::Cache::Lua {
 void IGameHistoryManager::Register(lua_State* L) {
     if (!ms_pkInitializer) {
         ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
-            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/XP1/Cache/Cache_Lua_IGameHistoryManager.cpp",
+            C6_SRC_SHARED_XP1_CACHE("Cache_Lua_IGameHistoryManager.cpp"),
             41, 51, 0) IGameHistoryManager());
     }
 }
@@ -106,3 +107,57 @@ int32 IGameHistoryManager::lGetAllMomentsData(lua_State * L) {
 }
 
 } // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x2790450
+int32 IGameHistoryManager::lHasPrideMoments(lua_State * L) {
+    if (lua_gettop(L) >= 2) {
+        auto* instance = GetInstance(L, 1, true);
+        const auto player = lua_tointeger(L, 2);
+        const auto interest = luaL_optinteger(L, 3, 0);
+        for (auto& moment : *instance->GetAllMoments()) {
+            const auto* definition = GameCore::Definitions::GetMomentDefinitions().Find(static_cast<unsigned int>(moment.m_eTypeHash));
+            if (definition && static_cast<int>(moment.m_eActingPlayerID) == player && definition->GetInterestLevel() >= interest) {
+                lua_pushboolean(L, 1);
+                return 1;
+            }
+        }
+    }
+    lua_pushboolean(L, 0);
+    return 1;
+}
+
+} // namespace GameCore::Cache::Lua
+
+#ifdef _MSC_VER
+
+namespace GameCore::Cache::Lua {
+
+::Lua::Table IGameHistoryManager::ExposeMomentData(lua_State* L, const Game::History::Manager::Moment* moment) {
+    auto data = ::Lua::Table::Create(L, 0, 6);
+    if (!moment) return data;
+    data["ID"] = moment->m_iID;
+    data["EraScore"] = moment->m_iEraScore;
+    data["Type"] = static_cast<int>(moment->m_eTypeHash);
+    data["Turn"] = moment->m_iTurn;
+    data["GameEra"] = static_cast<int>(moment->m_eGameEra);
+    data["ActingPlayer"] = static_cast<int>(moment->m_eActingPlayerID);
+    data["ActionPlotX"] = moment->m_kActionPlot.x;
+    data["ActionPlotY"] = moment->m_kActionPlot.y;
+    data["HasEverBeenCommemorated"] = moment->m_bHasEverBeenCommemorated;
+    data["InstanceDescription"] = moment->m_kInstanceDescription.c_str();
+    auto extra = ::Lua::Table::Create(L, moment->m_vExtraData.size(), 0);
+    data["ExtraData"] = extra;
+    int index = 1;
+    for (const auto& e : moment->m_vExtraData) {
+        auto item = ::Lua::Table::Create(L, 0, 2);
+        item["DataType"] = static_cast<int>(e.first);
+        item["DataValue"] = e.second;
+        extra[index++] = item;
+    }
+    return data;
+}
+
+} // namespace GameCore::Cache::Lua
+#endif

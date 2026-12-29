@@ -107,7 +107,7 @@ namespace GameCore::Trade {
 // Linux XP2 RVA 0x2c05290
 Manager * Manager::CreateComponent() {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Trade_Manager.cpp",
+        C6_SRC_XP2_COMMON("Trade_Manager.cpp"),
         0x61, 0x33, 0) Manager();
 }
 

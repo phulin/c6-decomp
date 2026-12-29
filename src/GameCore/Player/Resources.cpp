@@ -787,9 +787,8 @@ void Resources::AllocateLuxuries() {
         aCityHousing.push_back(kThisCitysLevel);
     }
     ASL::StdLib::Sort::sort(aCityHousing.begin(), aCityHousing.end(), [](const CityHousingLevel & lhs, const CityHousingLevel & rhs) {
-        const int lhsScore = lhs.iAmenitiesWithoutLuxuries - GameCore::Rules::Economic::Get().GetAmenitiesNeeded(lhs.iPopulation) + lhs.iLuxuryAllocations;
-        const int rhsScore = rhs.iAmenitiesWithoutLuxuries - GameCore::Rules::Economic::Get().GetAmenitiesNeeded(rhs.iPopulation) + rhs.iLuxuryAllocations;
-        return lhsScore < rhsScore;
+        return lhs.iAmenitiesWithoutLuxuries - GameCore::Rules::Economic::Get().GetAmenitiesNeeded(lhs.iPopulation) + lhs.iLuxuryAllocations
+             < rhs.iAmenitiesWithoutLuxuries - GameCore::Rules::Economic::Get().GetAmenitiesNeeded(rhs.iPopulation) + rhs.iLuxuryAllocations;
     });
 
     std::vector<AvailableResource> aAvailableResources;
@@ -837,9 +836,8 @@ void Resources::AllocateLuxuries() {
             if (resIt.bNoCap && resIt.iCount > 1 && cityIt == aCityHousing.end()) cityIt = aCityHousing.begin();
         }
         ASL::StdLib::Sort::sort(aCityHousing.begin(), aCityHousing.end(), [](const CityHousingLevel & lhs, const CityHousingLevel & rhs) {
-            const int lhsScore = lhs.iAmenitiesWithoutLuxuries - GameCore::Rules::Economic::Get().GetAmenitiesNeeded(lhs.iPopulation) + lhs.iLuxuryAllocations;
-            const int rhsScore = rhs.iAmenitiesWithoutLuxuries - GameCore::Rules::Economic::Get().GetAmenitiesNeeded(rhs.iPopulation) + rhs.iLuxuryAllocations;
-            return lhsScore < rhsScore;
+            return lhs.iAmenitiesWithoutLuxuries - GameCore::Rules::Economic::Get().GetAmenitiesNeeded(lhs.iPopulation) + lhs.iLuxuryAllocations
+                 < rhs.iAmenitiesWithoutLuxuries - GameCore::Rules::Economic::Get().GetAmenitiesNeeded(rhs.iPopulation) + rhs.iLuxuryAllocations;
         });
     }
 

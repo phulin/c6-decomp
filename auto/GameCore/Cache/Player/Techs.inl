@@ -32,7 +32,9 @@ inline bool Techs::HasBoostBeenTriggered(GameCore::TechTypes eTech) const {
 namespace GameCore::Cache::Player {
 inline bool Techs::CanTriggerBoost(GameCore::TechTypes eTech) const {
     const int index = static_cast<int>(eTech);
-    return static_cast<unsigned>(index) < m_kValues.m_abBoostTriggered.size() ? m_kValues.m_abCanTriggerBoost[index] : false;
+    if (static_cast<unsigned>(index) < m_kValues.m_abBoostTriggered.size())
+        return m_kValues.m_abCanTriggerBoost[index];
+    return false;
 }
 }
 namespace GameCore::Cache::Player {

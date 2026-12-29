@@ -45,7 +45,7 @@
 namespace GameCore::Unit::Operations::XP2 {
 inline SpyBreachDam * SpyBreachDam::Create() {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/XP2/UnitOperations/XP2_Unit_Operations_SpyBreachDam.cpp",
+        C6_SRC_SHARED_XP2_UNIT_OPERATIONS("XP2_Unit_Operations_SpyBreachDam.cpp"),
         37, 51, 0) SpyBreachDam();
 }
 }

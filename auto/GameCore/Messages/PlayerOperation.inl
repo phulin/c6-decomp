@@ -24,7 +24,7 @@ inline const char * PlayerOperation::GetInstanceName() { return ms_szIntanceName
 namespace GameCore::Messages {
 inline BaseMessage* PlayerOperation::CreateMessage() {
     return new (Platform::GetMemBlockType(),
-                "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Messages/Messages_PlayerOperations.h",
+                C6_SRC_CORE_COMMON_MESSAGES("Messages_PlayerOperations.h"),
                 28, 51, 0) PlayerOperation();
 }
 }

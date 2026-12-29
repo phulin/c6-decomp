@@ -613,7 +613,12 @@ namespace eastl
 		inline vector<T, Allocator>::vector(this_type&& x)
 			: base_type(eastl::move(x.mAllocator))  // vector requires move-construction of allocator in this case.
 		{
-			DoSwap(x);
+			#ifdef _MSC_VER
+				// XP2 moves into an empty vector through the guarded move assignment.
+				*this = eastl::move(x);
+			#else
+				DoSwap(x);
+			#endif
 		}
 
 
@@ -1245,6 +1250,18 @@ __forceinline 		typename vector<T, Allocator>::this_type&
 		// We implment a quick pathway for the case that the insertion position is at the end and we have free capacity for it.
 		const ptrdiff_t n = position - mpBegin; // Save this because we might reallocate.
 
+		#if defined(_MSC_VER) && !EASTL_EXCEPTIONS_ENABLED
+		// XP2 calls the iterator copy overload for plain records. Preserve
+		// construction before moving storage for nontrivial, aliased values.
+		if(eastl::is_trivially_copyable<value_type>::value)
+		{
+			if((mpEnd == mpCapacity) || (position != mpEnd))
+				DoInsertValue(const_cast<iterator>(position), value);
+			else
+				::new((void*)mpEnd++) value_type(value);
+		}
+		else
+		#endif
 		if((mpEnd == mpCapacity) || (position != mpEnd))
 			DoInsertValue(position, value);
 		else

@@ -3375,3 +3375,16 @@ void Culture::RemoveCultureBombTrigger(DistrictTypes eDistrict, bool bCapturesOw
 }
 
 } // namespace GameCore::Player
+
+#ifdef _MSC_VER
+
+namespace GameCore::Player {
+
+Localization::String Culture::GetTourismTooltipAt(int plot) const {
+    Localization::String text("");
+    GetTourismAt(plot, &text);
+    return text;
+}
+
+} // namespace GameCore::Player
+#endif

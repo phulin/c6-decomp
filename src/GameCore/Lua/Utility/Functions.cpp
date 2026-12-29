@@ -1,3 +1,8 @@
+#include "GameCore/Cache/District/Instance.hpp"
+#include "GameCore/Cache/Lua/IDistrict.hpp"
+#include "GameCore/Interfaces/IScriptSystem1.hpp"
+#include "GameCore/Player/Districts.hpp"
+#include "GameCore/Player/Manager.hpp"
 #include "GameCore/Player/Units.hpp"
 #include "GameCore/Lua/Utility/Functions.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -91,6 +96,8 @@
 #include "Lua/Details/Functions.hpp"
 #include "GameCore/Utilities/Functions.hpp"
 #include "au/GameCore/Lua/Utility/Functions.cpp.h"
+
+namespace Platform { int _stricmp(const char*, const char*); }
 
 namespace GameCore::Lua::Utility {
 
@@ -293,6 +300,166 @@ void RegisterScriptData(lua_State * L) {
     XP2::IPlayerTrade::Register(L);
 }
 
+// Linux XP2 RVA 0x2ce7ef0
+Player::DistrictID GetDistrictID(lua_State* L, int first, int trailing, int* next) {
+    if (auto* district = IDistrict::GetInstance(L, first, false)) {
+        if (next) *next = first + 1;
+        return district->GetComponentID();
+    }
+    if (auto* district = Cache::Lua::IDistrict::GetInstance(L, first, false)) {
+        if (next) *next = first + 1;
+        return district->GetComponentID();
+    }
+    Player::ComponentID key;
+    if (::Lua::Details::Get(L, &key, first)) {
+        if (next) *next = first + 1;
+        if (key.IsValid() && key.GetType() == Player::ComponentID::DISTRICT) {
+            const auto player = key.GetPlayer();
+            return {player, key.GetID()};
+        }
+    } else if (lua_gettop(L) + 1 - first - trailing == 2) {
+        const auto player = static_cast<PlayerTypes>(lua_tointeger(L, first));
+        const auto id = static_cast<unsigned>(lua_tointeger(L, first + 1));
+        if (next) *next = first + 2;
+        return {player, id};
+    }
+    return {};
+}
+
+// Linux XP2 RVA 0x2ce7c40
+bool GetPlotInstance(lua_State* L, const Map::Plot::Instance** plot, int first, int trailing, int* next) {
+    return IMapPlot::GetPlotInstance(L, plot, first, trailing, next);
+}
+
+// Linux XP2 RVA 0x2ce7d10
+Player::UnitID GetUnitID(lua_State* L, int first, int trailing, int* next) {
+    if (CheckScopedInstanceType(L, first, IUnit::GetTypeName())) {
+        auto* unit = IUnit::GetInstance(L, first, true);
+        if (next) *next = first + 1;
+        if (unit) return unit->GetComponentID();
+        return {};
+    }
+    Player::ComponentID key;
+    if (::Lua::Details::Get(L, &key, first)) {
+        if (next) *next = first + 1;
+        if (key.IsValid() && key.GetType() == Player::ComponentID::UNIT) {
+            const auto player = key.GetPlayer();
+            return {player, key.GetID()};
+        }
+    } else if (lua_gettop(L) + 1 - first - trailing == 2) {
+        const auto player = static_cast<PlayerTypes>(lua_tointeger(L, first));
+        const auto id = static_cast<unsigned>(lua_tointeger(L, first + 1));
+        if (next) *next = first + 2;
+        return {player, id};
+    }
+    return {};
+}
+
+// Linux XP2 RVA 0x2ce7e30
+District::Instance* GetDistrictInstance(lua_State* L, int index) {
+    if (CheckScopedInstanceType(L, index, IDistrict::GetTypeName()))
+        return IDistrict::GetInstance(L, index, true);
+    Player::ComponentID id;
+    if (::Lua::Details::Get(L, &id, index) && id.IsValid() && id.GetType() == Player::ComponentID::DISTRICT)
+        return Context::Globals::GetPlayer(id.GetPlayer()).GetDistricts().Find(id.GetID());
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x2ce8210
+Player::Instance* GetPlayerInstance(lua_State* L, int index) {
+    PlayerTypes player = PlayerTypes::NO_PLAYER;
+    if (CheckScopedInstanceType(L, index, IPlayer::GetTypeName()))
+        player = IPlayer::GetInstance(L, index, true)->m_id;
+    else if (lua_isnumber(L, index))
+        player = static_cast<PlayerTypes>(lua_tointeger(L, index));
+    if (Player::Manager::GetInstance().IsValid(player))
+        return &Player::Manager::GetInstance().GetPlayer(player);
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x2ce84c0
+void TableToTypedVariantMap(lua_State* L, int index, ::Data::TypedVariantMap* map) {
+    Context::Globals::GetScriptSystem()->TableToTypedVariantMap(L, index, map);
+}
+
+// Linux XP2 RVA 0x2ce84f0
+void TableToTypedVariantMap(lua_State* L, int index, ::Data::TypedVariantVectorMap* map) {
+    Context::Globals::GetScriptSystem()->TableToTypedVariantMap(L, index, map);
+}
+
+// Linux XP2 RVA 0x2ce8600
+bool StringParamEquals(lua_State* L, int index, const char* expected, bool caseSensitive) {
+    if (expected && lua_gettop(L) >= index) {
+        if (const char* value = lua_tostring(L, index))
+            return (caseSensitive ? Platform::strcmp(value, expected) : Platform::_stricmp(value, expected)) == 0;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2ce8660
+bool AnyStringParamEquals(lua_State* L, int first, const char* expected, bool caseSensitive) {
+    const int count = lua_gettop(L);
+    for (int i = first; i <= count; ++i)
+        if (StringParamEquals(L, i, expected, caseSensitive)) return true;
+    return false;
+}
+
+// Linux XP2 RVA 0x2ce86c0
+bool GetTableNumberOrHashValue(lua_State* L, int index, const char* field, int& value) {
+    lua_getfield(L, index, field);
+    bool present = false;
+    if (lua_type(L, -1) > LUA_TNIL) {
+        if (lua_isnumber(L, -1)) {
+            value = lua_tointeger(L, -1);
+        } else {
+            // XP2 leaves a present but invalid field on the stack.
+            if (!lua_isstring(L, -1)) return false;
+            const char* text = lua_tostring(L, -1);
+            if (!*text) return false;
+            value = Utilities::MakeHash(text);
+        }
+        present = true;
+    }
+    lua_pop(L, 1);
+    return present;
+}
+
+// Linux XP2 RVA 0x2ce8750
+bool GetTableValue(lua_State* L, int index, const char* field, int& value) {
+    lua_getfield(L, index, field);
+    bool present = false;
+    if (lua_type(L, -1) > LUA_TNIL) {
+        value = lua_tointeger(L, -1);
+        present = true;
+    }
+    lua_pop(L, 1);
+    return present;
+}
+
+// Linux XP2 RVA 0x2ce87a0
+bool GetTableValue(lua_State* L, int index, const char* field, float& value) {
+    lua_getfield(L, index, field);
+    bool present = false;
+    if (lua_type(L, -1) > LUA_TNIL) {
+        value = static_cast<float>(lua_tonumber(L, -1));
+        present = true;
+    }
+    lua_pop(L, 1);
+    return present;
+}
+
+// Linux XP2 RVA 0x2ce8800
+bool GetTableValue(lua_State* L, int index, const char* field, bool& value) {
+    lua_getfield(L, index, field);
+    bool present = false;
+    if (lua_type(L, -1) > LUA_TNIL) {
+        value = lua_toboolean(L, -1);
+        present = true;
+    }
+    lua_pop(L, 1);
+    return present;
+}
+
 // Linux XP2 RVA 0x2ce80e0
 Player::CityID GetCityID(lua_State* L, int first, int trailing, int* next) {
     if (auto* city = ICity::GetInstance(L, first, false)) {
@@ -401,3 +568,96 @@ bool PushObject(lua_State* L, const GameCore::Player::ComponentID& id) {
 }
 
 } // namespace GameCore::Lua::Utility
+
+#ifdef _MSC_VER
+#include "GameCore/Cache/Lua/XP2/IGame.hpp"
+#include "GameCore/Cache/Lua/XP1/IMap.hpp"
+#include "GameCore/Cache/Lua/XP2/IPlayer.hpp"
+#include "GameCore/Cache/Lua/IUnits.hpp"
+#include "GameCore/Cache/Lua/ICities.hpp"
+#include "GameCore/Cache/Lua/IPlayerVisibility.hpp"
+#include "GameCore/Cache/Lua/IPlayerVisibilityManager.hpp"
+#include "GameCore/Cache/Lua/IUnitManager.hpp"
+#include "GameCore/Cache/Lua/IDiplomacyManager.hpp"
+#include "GameCore/Cache/Lua/IDealManager.hpp"
+#include "GameCore/Cache/Lua/ICityManager.hpp"
+#include "GameCore/Cache/Lua/IPlayerManager.hpp"
+#include "GameCore/Cache/Lua/ICalendar.hpp"
+#include "GameCore/Cache/Lua/IDefinitions.hpp"
+#include "GameCore/Cache/Lua/XP1/ICityGrowth.hpp"
+#include "GameCore/Cache/Lua/XP1/IPlayerCities.hpp"
+#include "GameCore/Cache/Lua/XP1/IPlayerGreatPeoplePoints.hpp"
+#include "GameCore/Cache/Lua/XP2/ICity.hpp"
+#include "GameCore/Cache/Lua/XP2/ICityBuildQueue.hpp"
+#include "GameCore/Cache/Lua/XP2/ICityCulturalIdentity.hpp"
+#include "GameCore/Cache/Lua/XP2/IGameFalloutManager.hpp"
+#include "GameCore/Cache/Lua/XP2/IGameDiplomacy.hpp"
+#include "GameCore/Cache/Lua/XP2/IGovernor.hpp"
+#include "GameCore/Cache/Lua/XP2/IPlayerCulture.hpp"
+#include "GameCore/Cache/Lua/XP2/IPlayerDiplomacy.hpp"
+#include "GameCore/Cache/Lua/XP2/IPlayerInfluence.hpp"
+#include "GameCore/Cache/Lua/XP2/IPlayerResources.hpp"
+#include "GameCore/Cache/Lua/XP2/IPlayerStats.hpp"
+#include "GameCore/Cache/Lua/XP2/IPlayerTrade.hpp"
+#include "GameCore/Cache/Lua/XP2/IUnit.hpp"
+#include "GameCore/WorldBuilder/Manager.hpp"
+#include "auto/GameCore/Lua/IWorldBuilderManager_Inactive.inl"
+namespace GameCore::Lua::Utility {
+
+void RegisterScriptDataForUI(lua_State*, lua_State* L) {
+    IEnums::RegisterForUI(L);
+    INotificationManager::Register(L);
+    IAutoplayManager::Register(L);
+    if (WorldBuilder::Manager::GetInstance().IsActive()) {
+        IMapResourceBuilder::Register(L);
+        IMapTerrainBuilder::Register(L);
+        IWorldBuilderManager::Register(L);
+    } else {
+        IWorldBuilderManager_Inactive::Register(L);
+    }
+    IGameEffects::Register(L);
+    ICombatManager::Register(L);
+    Cache::Lua::XP2::IGame::Register(L);
+    Cache::Lua::XP1::IMap::Register(L);
+    Cache::Lua::XP2::IPlayer::Register(L);
+    Cache::Lua::IUnits::Register(L);
+    Cache::Lua::ICities::Register(L);
+    Cache::Lua::IPlayerVisibility::Register(L);
+    Cache::Lua::IPlayerVisibilityManager::Register(L);
+    Cache::Lua::IUnitManager::Register(L);
+    Cache::Lua::IDiplomacyManager::Register(L);
+    Cache::Lua::IDealManager::Register(L);
+    Cache::Lua::ICityManager::Register(L);
+    Cache::Lua::IPlayerManager::Register(L);
+    Cache::Lua::ICalendar::Register(L);
+    Cache::Lua::IDefinitions::Register(L);
+    IReportingEvents::Register(L);
+    IGameCapabilities::Register(L);
+    IGameRandomEvents::Register(L);
+    IMapTerrainManager::Register(L);
+    IMapRiverManager::Register(L);
+    IMapFeatureManager::Register(L);
+    IGameClimate::Register(L);
+    IGameSummary::Register(L);
+    IMapTerritories::Register(L);
+    IMapRoutes::Register(L);
+    Cache::Lua::XP1::ICityGrowth::Register(L);
+    Cache::Lua::XP1::IPlayerCities::Register(L);
+    Cache::Lua::XP1::IPlayerGreatPeoplePoints::Register(L);
+    Cache::Lua::XP2::ICity::Register(L);
+    Cache::Lua::XP2::ICityBuildQueue::Register(L);
+    Cache::Lua::XP2::ICityCulturalIdentity::Register(L);
+    Cache::Lua::XP2::IGameFalloutManager::Register(L);
+    Cache::Lua::XP2::IGameDiplomacy::Register(L);
+    Cache::Lua::XP2::IGovernor::Register(L);
+    Cache::Lua::XP2::IPlayerCulture::Register(L);
+    Cache::Lua::XP2::IPlayerDiplomacy::Register(L);
+    Cache::Lua::XP2::IPlayerInfluence::Register(L);
+    Cache::Lua::XP2::IPlayerResources::Register(L);
+    Cache::Lua::XP2::IPlayerStats::Register(L);
+    Cache::Lua::XP2::IPlayerTrade::Register(L);
+    Cache::Lua::XP2::IUnit::Register(L);
+}
+
+} // namespace GameCore::Lua::Utility
+#endif

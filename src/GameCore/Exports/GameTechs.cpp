@@ -78,3 +78,21 @@ unsigned int GameTechs::IncrementReference() {
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c89550
+int GameTechs::GetTechPrerequisites(GameCore::TechTypes eTech, GameCore::Interfaces::TechList * pkOuput) const {
+    if (m_pkGameTechs) {
+        const auto& prerequisites = m_pkGameTechs->GetTechPrerequisites(eTech);
+        if (pkOuput) {
+            pkOuput->clear();
+            pkOuput->reserve(prerequisites.size());
+            for (auto prerequisite : prerequisites) pkOuput->push_back(prerequisite);
+        }
+        return static_cast<int>(prerequisites.size());
+    }
+    return 0;
+}
+
+} // namespace GameCore::Exports

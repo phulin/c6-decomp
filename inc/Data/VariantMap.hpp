@@ -24,6 +24,7 @@ public:
     VariantMap();
     VariantMap(VariantManager*);
     ~VariantMap() override;
+    AutoVariableString toString() const;
     void Clear(::Types::ArrayMap<unsigned, bool, 128, 1, 0, Platform::StaticHeapAllocator>* filter);
     void Copy(const VariantMap& source,
               ::Types::ArrayMap<unsigned, bool, 128, 1, 0, Platform::StaticHeapAllocator>* filter);

@@ -697,7 +697,7 @@ namespace GameCore::Game {
 // Linux XP2 RVA 0x29ce200
 GreatPeople * GreatPeople::CreateComponent() {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Game_GreatPeople.cpp",
+        C6_SRC_XP2_COMMON("Game_GreatPeople.cpp"),
         184, 51, 0) GreatPeople();
 }
 
@@ -768,7 +768,7 @@ const GreatPeople::TimelineEntry * GreatPeople::GetAvailablePerson(GameCore::Gre
 // Linux XP2 RVA 0x29ced60
 const GreatPeople::TimelineEntry * GreatPeople::GetAvailablePerson(GameCore::GreatPersonIndividualTypes eIndividual) const {
     for (const TimelineEntry & kTimelineEntry : m_vPresentTimeline.get()) {
-        if (kTimelineEntry.m_eIndividual == eIndividual) return &kTimelineEntry;
+        if (eIndividual == kTimelineEntry.m_eIndividual) return &kTimelineEntry;
     }
     return nullptr;
 }

@@ -1,3 +1,4 @@
+#include "GameCore/Interfaces/IScriptSystem1.hpp"
 #include "auto/GameCore/Map/Player/Visibility/Instance.inl"
 #include "auto/GameCore/Combat/Manager.inl"
 #include "GameCore/Rules/Combat/Functions.hpp"
@@ -387,3 +388,27 @@ int32 ICombatManager::lSimulateAttackVersus(lua_State * L) {
 }
 
 } // namespace GameCore::Lua
+
+#ifdef _MSC_VER
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/District/Instance.hpp"
+namespace GameCore::Lua {
+
+int32 ICombatManager::lGetBestDefender(lua_State* L) {
+    auto* unit = Utility::GetUnitInstance(L, 1);
+    auto* city = Utility::GetCityInstance(L, 1);
+    auto* district = city ? &city->GetDistrict() : Utility::GetDistrictInstance(L, 1);
+    Unit::Instance* defender = nullptr;
+    PlotCoord loc;
+    if (unit && Utility::GetPlotLocation(L, &loc, 2, 0, nullptr))
+        defender = Combat::Manager::GetBestDefender(loc, PlayerTypes::NO_PLAYER, unit->GetOwner(), unit, 8);
+    if (district && Utility::GetPlotLocation(L, &loc, 2, 0, nullptr))
+        defender = Combat::Manager::GetBestDefender(loc, PlayerTypes::NO_PLAYER, district, 8);
+    if (!defender) return 0;
+    lua_pushinteger(L, static_cast<int>(defender->GetOwner()));
+    lua_pushinteger(L, defender->GetID());
+    return 2;
+}
+
+} // namespace GameCore::Lua
+#endif

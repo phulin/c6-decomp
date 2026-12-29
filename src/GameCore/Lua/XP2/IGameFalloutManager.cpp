@@ -47,7 +47,7 @@ int32 IGameFalloutManager::lGetReactorByIndex(lua_State* L) {
 void IGameFalloutManager::Register(lua_State* L) {
     if (!ms_pkInitializer) {
         ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
-            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/XP2/Lua/XP2_Lua_IFalloutManager.cpp",
+            C6_SRC_SHARED_XP2_LUA("XP2_Lua_IFalloutManager.cpp"),
             19, 51, 0) IGameFalloutManager());
     }
 }

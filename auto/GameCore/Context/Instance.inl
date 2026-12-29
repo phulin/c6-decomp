@@ -115,13 +115,13 @@ inline void GameCore::Context::Instance::RegisterComponents(uint) {}
 namespace GameCore::Context {
 inline void Instance::StartupGame() {
     m_pkDefinitions.reset(new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Context_Instance.cpp",
+        C6_SRC_CORE_COMMON("Context_Instance.cpp"),
         0x20c, 51, 0) GameCore::Definition::Repository);
     m_pkCapabilities.reset(new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Context_Instance.cpp",
+        C6_SRC_CORE_COMMON("Context_Instance.cpp"),
         0x20d, 51, 0) GameCore::Game::Capabilities::Manager(m_pGameplayDatabase.get()));
     m_pkTags.reset(new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Context_Instance.cpp",
+        C6_SRC_CORE_COMMON("Context_Instance.cpp"),
         0x20e, 51, 0) GameCore::Tag::Repository(m_pGameplayDatabase.get()));
     m_pkDefinitions->Initialize(m_pGameplayDatabase.get());
     GameCore::IndexSerializer::Initialize();

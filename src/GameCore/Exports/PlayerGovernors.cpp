@@ -1,3 +1,5 @@
+#include "GameCore/Governor/Instance.hpp"
+#include "Platform/Math.inl"
 #include "auto/GameCore/Exports/PlayerGovernors.inl"
 #include "GameCore/Player/Governors.hpp"
 #include "GameCore/Player/Functions.hpp"
@@ -44,6 +46,47 @@ namespace GameCore::Exports {
 unsigned int PlayerGovernors::IncrementReference() {
     m_uiRefCount = m_uiRefCount + 1;
     return m_uiRefCount + 1;
+}
+
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+PlayerGovernors::PlayerGovernors(const GameCore::Player::Governors & governors) : m_uiRefCount(1), m_Governors(governors) {}
+
+int PlayerGovernors::GetMinGovernorPromotionsEarned() const {
+    int value = 0;
+    for (const auto & governor : m_Governors) {
+        if (governor.IsEstablished()) {
+            const int titles = governor.GetNumTitles();
+            value = value == 0 ? titles : Platform::Min(titles, value);
+        }
+    }
+    return value;
+}
+
+int PlayerGovernors::GetMaxGovernorPromotionsEarned() const {
+    int value = 0;
+    for (const auto & governor : m_Governors) {
+        if (governor.IsEstablished()) {
+            const int titles = governor.GetNumTitles();
+            value = value == 0 ? titles : Platform::Max(titles, value);
+        }
+    }
+    return value;
+}
+
+float PlayerGovernors::GetAverageGovernorPromotionsEarned() const {
+    int total = 0;
+    float count = 0.0f;
+    for (const auto & governor : m_Governors) {
+        if (governor.IsEstablished()) {
+            total += governor.GetNumTitles();
+            count += 1.0f;
+        }
+    }
+    if (count == 0.0f) return 0.0f;
+    return total / count;
 }
 
 } // namespace GameCore::Exports

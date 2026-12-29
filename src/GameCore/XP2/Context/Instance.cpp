@@ -19,7 +19,7 @@ uint CIV6_SERIALIZATION_MINOR_VERSION = 0;
 const char* CIV6_SERIALIZATION_EXTENDED_VERSION_INFO = "";
 
 constexpr const char* source =
-    "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Target/Target_Context_Instance.cpp";
+    C6_SRC_XP2_TARGET("Target_Context_Instance.cpp");
 
 
 // Linux XP2 RVA 0x2d769d0

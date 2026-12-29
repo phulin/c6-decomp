@@ -233,9 +233,9 @@ void Instance::OnTurnActivate() {
                 unitClassList.push_back("CLASS_MELEE", 1);
                 unitClassList.push_back("CLASS_RANGED", 1);
                 unitClassList.push_back("CLASS_LIGHT_CAVALRY", 1);
-                const char * chosenClass = unitClassList.ChooseAtRandom(
-                    &fastdelegate::MakeDelegate(
-                    GameCore::Context::Globals::GetGame(), &GameCore::Game::Instance::GetRandNum), "Free Cities Unit Choice");
+                auto random = fastdelegate::MakeDelegate(
+                    GameCore::Context::Globals::GetGame(), &GameCore::Game::Instance::GetRandNum);
+                const char * chosenClass = unitClassList.ChooseAtRandom(&random, "Free Cities Unit Choice");
                 CreateUnits(chosenClass, m_cityLocation, 3, 1);
             }
             m_turnsSinceLastUnit = 0;

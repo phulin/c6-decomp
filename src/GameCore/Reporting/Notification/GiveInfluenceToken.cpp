@@ -43,7 +43,7 @@ Instance* GiveInfluenceToken::Create(Notifications::Types eType, PlayerTypes ePl
     const ::Data::TypedVariantKeyedContainer*) {
     return Instance::Create([](Notifications::Types) -> Instance* {
         return new (Platform::GetMemBlockType(),
-            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Notifications/Notification_GiveInfluenceToken.cpp",
+            C6_SRC_SHARED_BASE_NOTIFICATIONS("Notification_GiveInfluenceToken.cpp"),
             66, 51, 0) GiveInfluenceToken();
     },
         &ms_InstancePool, eType, ePlayer, bIsAuto, nullptr);

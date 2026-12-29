@@ -12,7 +12,7 @@ namespace GameCore::Cache::Lua::XP2 {
 void IPlayerStats::Register(lua_State* L) {
     if (!ms_pkInitializer) {
         ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
-            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/XP2/Cache/XP2_Cache_Lua_IPlayerStats.cpp",
+            C6_SRC_SHARED_XP2_CACHE("XP2_Cache_Lua_IPlayerStats.cpp"),
             19, 51, 0) IPlayerStats());
     }
 }
@@ -57,3 +57,18 @@ int32 IPlayerStats::lGetDiplomaticVictoryPoints(lua_State * L) {
 }
 
 } // namespace GameCore::Cache::Lua::XP2
+
+#ifdef _MSC_VER
+
+namespace GameCore::Cache::Lua::XP2 {
+
+int32 IPlayerStats::lGetDiplomaticVictoryPointsTooltip(lua_State* L) {
+    auto* stats = GetInstance(L, 1, true);
+    std::string text;
+    stats->GetDiplomaticVictoryPoints().GenerateToolTip(0, text);
+    lua_pushstring(L, text.c_str());
+    return 1;
+}
+
+} // namespace GameCore::Cache::Lua::XP2
+#endif

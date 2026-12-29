@@ -42,7 +42,7 @@
 // Linux XP2 RVA 0x2715d30
 void GameCore::Cache::City::EventStream::Manager::Initialize() {
     Dispatcher::Register(new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Cache/Cache_City_EventStream.cpp",
+        C6_SRC_XP2_CACHE("Cache_City_EventStream.cpp"),
         44, 51, 0) GameCore::Cache::City::EventStream::Manager);
     Dispatcher::RegisterEntryType("CITY");
     RegisterEvents();

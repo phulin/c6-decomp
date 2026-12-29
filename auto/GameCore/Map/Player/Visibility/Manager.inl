@@ -129,7 +129,7 @@ inline bool Manager::InitializeIndex(int iPlayerIndex, GameCore::PlayerTypes ePl
         if (index >= m_aAllocatedPlayerVisibility.size())
             m_aAllocatedPlayerVisibility.resize(index + 1);
         auto * instance = new (Platform::GetMemBlockType(),
-            "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Player_Visibility_Manager.cpp",
+            C6_SRC_XP2_COMMON("Player_Visibility_Manager.cpp"),
             211, 0x33, 0) Instance();
         m_aAllocatedPlayerVisibility[index].reset(instance);
         return instance->Initialize(this, ePlayer, m_uiGridWidth, m_uiGridHeight, m_bWrapX, m_bWrapY);

@@ -112,10 +112,10 @@ void HashMap<Key, Value, Index, Pool, Tag>::Resize(uint nResize) {
     if (nResize != 0) {
         this->m_nCapacity = nResize;
         this->m_pHashes = new (Platform::GetMemBlockType(),
-            "../../../CivTech/Libs/Types/Types_HashTable.h",
+            C6_SRC_TYPES("Types_HashTable.h"),
             2129, Pool, Tag) uint[this->m_nCapacity];
         this->m_pValues = new (Platform::GetMemBlockType(),
-            "../../../CivTech/Libs/Types/Types_HashTable.h",
+            C6_SRC_TYPES("Types_HashTable.h"),
             2130, Pool, Tag) INTERNAL_VALUE_T[this->m_nCapacity];
         this->CopyFrom(kOld);
     }

@@ -287,3 +287,47 @@ uint IDealItem::GetItemValueType(lua_State* L, int index, Diplomacy::Deal::Item:
 }
 
 } // namespace GameCore::Lua
+
+#ifdef _MSC_VER
+#include "String/Buffer.inl"
+
+namespace GameCore::Lua {
+
+int32 IDealItem::lGetSubTypeID(lua_State* L) {
+    auto item = GetInstance(L, 1, true);
+    String::Buffer<256, String::ASCII> text;
+    item->GetSubTypeID(text.GetBufferWriter(), text.GetBufferSize());
+    if (!text.GetLength()) return 0;
+    lua_pushstring(L, text.c_str());
+    return 1;
+}
+
+int32 IDealItem::lGetSubTypeNameID(lua_State* L) {
+    auto item = GetInstance(L, 1, true);
+    String::Buffer<256, String::ASCII> text;
+    item->GetSubTypeNameID(text.GetBufferWriter(), text.GetBufferSize());
+    if (!text.GetLength()) return 0;
+    lua_pushstring(L, text.c_str());
+    return 1;
+}
+
+int32 IDealItem::lGetValueTypeID(lua_State* L) {
+    auto item = GetInstance(L, 1, true);
+    String::Buffer<256, String::ASCII> text;
+    item->GetValueTypeID(text.GetBufferWriter(), text.GetBufferSize());
+    if (!text.GetLength()) return 0;
+    lua_pushstring(L, text.c_str());
+    return 1;
+}
+
+int32 IDealItem::lGetValueTypeNameID(lua_State* L) {
+    auto item = GetInstance(L, 1, true);
+    String::Buffer<256, String::ASCII> text;
+    item->GetValueTypeNameID(text.GetBufferWriter(), text.GetBufferSize());
+    if (!text.GetLength()) return 0;
+    lua_pushstring(L, text.c_str());
+    return 1;
+}
+
+} // namespace GameCore::Lua
+#endif

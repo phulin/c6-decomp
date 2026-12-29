@@ -87,3 +87,43 @@ void HeroesManager::Update(const GameCore::Game::HeroesManager* pkGameHeroesMana
 }
 
 } // namespace GameCore::Cache::Game
+
+#ifdef _MSC_VER
+#include "auto/GameCore/Game/HeroesManager.inl"
+
+namespace GameCore::Cache::Game {
+
+HeroClassTypes HeroesManager::GetUnitHeroClass(UnitTypes unit) const {
+    if (unit == UnitTypes::NO_UNIT) return HeroClassTypes::NO_HERO_CLASS;
+    return GameCore::Game::HeroesManager::Get().GetUnitHeroClassType(unit);
+}
+
+bool HeroesManager::IsHeroDiscovered(PlayerTypes player, HeroClassTypes hero) {
+    if (player != PlayerTypes::NO_PLAYER && int(player) < int(m_kValues.m_aPlayerHeroesCache.size())) {
+        const auto& data = m_kValues.m_aPlayerHeroesCache[uint(player)];
+        if (hero != HeroClassTypes::NO_HERO_CLASS && int(hero) < int(data.abHeroesDiscovered.size()))
+            return data.abHeroesDiscovered[uint(hero)];
+    }
+    return false;
+}
+
+PlayerTypes HeroesManager::GetHeroClaimPlayer(HeroClassTypes hero) {
+    if (hero != HeroClassTypes::NO_HERO_CLASS && int(hero) < int(m_kValues.m_aHeroCache.size()))
+        return m_kValues.m_aHeroCache[uint(hero)].eClaimingPlayer;
+    return PlayerTypes::NO_PLAYER;
+}
+
+GameCore::Player::CityID HeroesManager::GetHeroOriginCityID(HeroClassTypes hero) const {
+    if (hero != HeroClassTypes::NO_HERO_CLASS && int(hero) < int(m_kValues.m_aHeroCache.size()))
+        return m_kValues.m_aHeroCache[uint(hero)].kOriginCityID;
+    return GameCore::Player::CityID();
+}
+
+BuildingTypes HeroesManager::GetPlayerHeroOriginBuildingType(PlayerTypes player) const {
+    if (player != PlayerTypes::NO_PLAYER && int(player) < int(m_kValues.m_aPlayerHeroesCache.size()))
+        return m_kValues.m_aPlayerHeroesCache[uint(player)].eOriginBuildingType;
+    return BuildingTypes(-1);
+}
+
+} // namespace GameCore::Cache::Game
+#endif

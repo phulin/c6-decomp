@@ -22,14 +22,14 @@ void Delegation::FromVariants(const ParameterMap& kMap) {
 // Linux XP2 RVA 0x29195e0
 Instance* Delegation::Create(Types::Type eStatementTypeID) {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_Delegation.cpp",
+        C6_SRC_XP2_COMMON("Diplomacy_Statement_Delegation.cpp"),
         55, 51, 0) Delegation(eStatementTypeID);
 }
 
 // Linux XP2 RVA 0x2919650
 Delegation* Delegation::Create(PlayerTypes eFromPlayer, PlayerTypes eToPlayer) {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_Delegation.cpp",
+        C6_SRC_XP2_COMMON("Diplomacy_Statement_Delegation.cpp"),
         63, 51, 0) Delegation(Types::Type::DIPLOMATIC_DELEGATION, eFromPlayer, eToPlayer);
 }
 

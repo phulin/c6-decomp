@@ -150,3 +150,52 @@ GameCore::FixedPoint GameSummaryRepository::SumTurnDataForPlayer(uint index, uin
 
 
 } // namespace GameCore::Shared
+
+#ifdef _MSC_VER
+#include <map>
+
+namespace GameCore::Shared {
+
+const char* GameSummaryRepository::GetDataSetDisplayName(uint index) const {
+    return index < m_DataSets.size() ? std::get<0>(std::get<1>(m_DataSets[index])).c_str() : nullptr;
+}
+
+const char* GameSummaryRepository::GetDataSetDisplayDescription(uint index) const {
+    return index < m_DataSets.size() ? std::get<1>(std::get<1>(m_DataSets[index])).c_str() : nullptr;
+}
+
+bool GameSummaryRepository::GetDataSetVisible(uint index) const {
+    return index < m_DataSets.size() && std::get<2>(std::get<1>(m_DataSets[index]));
+}
+
+// Linux XP2 RVA 0x2d3c0f0
+GameSummaryRepository::DataSet GameSummaryRepository::CoalesceDataSet(
+    uint index, uint initialTurn, uint finalTurn) const {
+    DataSet result;
+    if (index >= m_DataSets.size()) return result;
+    const auto& data = m_DataSets[index];
+    const auto type = std::get<3>(std::get<1>(data));
+    std::map<uint, std::pair<uint, FixedPoint>> previous;
+    for (const auto& sample : std::get<2>(data)) {
+        const auto player = std::get<0>(sample);
+        const auto turn = std::get<1>(sample);
+        auto& last = previous.emplace(player, std::make_pair(initialTurn, FixedPoint(0))).first->second;
+        for (uint t = last.first; t < turn; ++t)
+            result.emplace_back(player, t, last.second);
+        last.first = turn;
+        if (type == CollectionType::DATA_DELTA)
+            last.second += std::get<2>(sample);
+        else
+            last.second = std::get<2>(sample);
+        result.emplace_back(player, turn, last.second);
+    }
+    for (const auto& entry : previous) {
+        const auto& last = entry.second;
+        for (uint t = last.first; t < finalTurn; ++t)
+            result.emplace_back(entry.first, t, last.second);
+    }
+    return result;
+}
+
+} // namespace GameCore::Shared
+#endif

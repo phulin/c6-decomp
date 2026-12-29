@@ -84,7 +84,7 @@ void IUnitManager::RegisterMembers(lua_State * L) {
 void IUnitManager::Register(lua_State* L) {
     if (!ms_pkInitializer) {
         ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
-            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IUnitManager.cpp",
+            C6_SRC_SHARED_BASE_CACHE("Cache_Lua_IUnitManager.cpp"),
             44, 51, 0) IUnitManager());
     }
     RegisterMethods(L);
@@ -280,3 +280,328 @@ int32 IUnitManager::lIsUnit(lua_State * L) {
 }
 
 } // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x27b2df0
+int32 IUnitManager::lGetReachableZonesOfControl(lua_State * L) {
+    auto* instance = GameCore::Cache::Lua::IUnit::GetInstance(L, 1, true);
+    if (instance) {
+        const bool value = GameCore::luaL_optbool(L, 2, false);
+        GameCore::Cache::Unit::PlotList plots;
+        GameCore::Cache::Unit::Manager::GetReachableZonesOfControl(instance->GetComponentID(), plots, value);
+        if (plots.size() > 0) {
+            lua_createtable(L, plots.size(), 0);
+            for (uint i = 0; i < plots.size(); ++i) {
+                lua_pushinteger(L, plots[i].plotIndex);
+                lua_rawseti(L, -2, i + 1);
+            }
+            return 1;
+        }
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x27b21c0
+int32 IUnitManager::lGetUnit(lua_State * L) {
+    const int count = lua_gettop(L);
+    if (count > 0) {
+        GameCore::Player::ComponentID id;
+        const bool isID = ::Lua::Details::Get(L, &id, 1);
+        if (count == 2 && !isID) {
+            id.SetPlayer(static_cast<GameCore::PlayerTypes>(lua_tointeger(L, 1)));
+            id.SetID(lua_tointeger(L, 2));
+        }
+        if (id.IsValid()) {
+            auto* unit = GameCore::Cache::Unit::Manager::GetUnit(id);
+            if (unit) {
+                GameCore::Cache::Lua::IUnit::Push(L, const_cast<GameCore::Cache::Unit::Instance*>(unit));
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+
+} // namespace GameCore::Cache::Lua
+
+#ifdef _MSC_VER
+#include "auto/GameCore/Rules/Units/Shared/Instance.inl"
+
+namespace GameCore::Cache::Lua {
+
+int32 IUnitManager::lGetUnitTypeBaseLifespan(lua_State* L) {
+    const auto type = static_cast<UnitTypes>(lua_tointeger(L, 1));
+    lua_pushinteger(L, Rules::Units::Shared::Instance::GetUnitBaseLifespan(type));
+    return 1;
+}
+
+} // namespace GameCore::Cache::Lua
+#endif
+
+#ifdef _MSC_VER
+#include "Host/Windows/Actions.inl"
+#include "GameCore/Player/ComponentIDAccess.inl"
+#include "GameCore/Cache/Lua/IUnit.hpp"
+#include "GameCore/Cache/Unit/Instance.hpp"
+#include "GameCore/Cache/Unit/Manager.hpp"
+#include "GameCore/Cache/Context/Functions.hpp"
+#include "GameCore/Cache/Map/Instance.hpp"
+#include "GameCore/Lua/IMapPlot.hpp"
+#include "auto/GameCore/Cache/Unit/Instance.inl"
+
+namespace GameCore::Cache::Lua {
+
+int32 IUnitManager::lCanStartCommand(lua_State* L) {
+    auto* unit = IUnit::GetInstance(L, 1, true);
+    if (!unit) return Action::Invalid(L);
+    const auto type = Action::ReadType<GameCore::Unit::Commands::Types::TypeHash>(L);
+    return Action::CanStart(L, 3, false, false, [&](const ::Data::TypedVariantMap& params, bool exclusion,
+                                               ::Data::TypedVariantMap* results) {
+        return Unit::Manager::CanStartCommand(unit->GetComponentID(), type, params, exclusion, results);
+    });
+}
+
+int32 IUnitManager::lCanStartOperation(lua_State* L) {
+    auto* unit = IUnit::GetInstance(L, 1, true);
+    if (!unit) return Action::Invalid(L);
+    const auto type = Action::ReadType<GameCore::Unit::Operations::Types::TypeHash>(L);
+    const auto* plot = lua_type(L, 3) > 0
+        ? reinterpret_cast<const Map::Plot::Instance*>(GameCore::Lua::IMapPlot::GetInstance(L, 3, true))
+        : nullptr;
+    return Action::CanStart(L, 4, false, true, [&](const ::Data::TypedVariantMap& params, bool exclusion,
+                                               ::Data::TypedVariantMap* results) {
+        return Unit::Manager::CanStartOperation(unit->GetComponentID(), type, plot, params, exclusion, results);
+    });
+}
+
+int32 IUnitManager::lGetCommandTargets(lua_State* L) {
+    auto* unit = IUnit::GetInstance(L, 1, true);
+    if (!unit) return 0;
+    const auto type = Action::ReadType<GameCore::Unit::Commands::Types::TypeHash>(L);
+    return Action::Targets(L, [&](const ::Data::TypedVariantMap& params, bool exclusion,
+                                               ::Data::TypedVariantMap* results) {
+        return Unit::Manager::CanStartCommand(unit->GetComponentID(), type, params, exclusion, results);
+    });
+}
+
+int32 IUnitManager::lGetOperationTargets(lua_State* L) {
+    auto* unit = IUnit::GetInstance(L, 1, true);
+    if (!unit) return 0;
+    const auto type = Action::ReadType<GameCore::Unit::Operations::Types::TypeHash>(L);
+    const auto* plot = Context::GetMap().GetPlot(unit->GetLocation());
+    return Action::Targets(L, [&](const ::Data::TypedVariantMap& params, bool exclusion,
+                                               ::Data::TypedVariantMap* results) {
+        return Unit::Manager::CanStartOperation(unit->GetComponentID(), type, plot, params, exclusion, results);
+    });
+}
+
+int32 IUnitManager::lRequestCommand(lua_State* L) {
+    auto* unit = IUnit::GetInstance(L, 1, true);
+    if (!unit) return 0;
+    const auto type = Action::ReadType<GameCore::Unit::Commands::Types::TypeHash>(L);
+    return Action::Request(L, [&](const ::Data::TypedVariantMap& params) {
+        Unit::Manager::RequestCommand(unit->GetComponentID(), type, params);
+    });
+}
+
+int32 IUnitManager::lRequestOperation(lua_State* L) {
+    auto* unit = IUnit::GetInstance(L, 1, true);
+    if (!unit) return 0;
+    const auto type = Action::ReadType<GameCore::Unit::Operations::Types::TypeHash>(L);
+    return Action::Request(L, [&](const ::Data::TypedVariantMap& params) {
+        Unit::Manager::RequestOperation(unit->GetComponentID(), type, params);
+    });
+}
+
+int32 IUnitManager::lGetCommandResults(lua_State* L) {
+    auto* unit = IUnit::GetInstance(L, 1, true);
+    if (!unit) return Action::Invalid(L);
+    const auto type = Action::ReadType<GameCore::Unit::Commands::Types::TypeHash>(L);
+    return Action::CanStart(L, 3, false, false, [&](const ::Data::TypedVariantMap& params, bool exclusion,
+                                               ::Data::TypedVariantMap* results) {
+        return Unit::Manager::GetCommandResults(unit->GetComponentID(), type, params, exclusion, results);
+    });
+}
+
+int32 IUnitManager::lRequestCommandImmediate(lua_State* L) {
+    auto* unit = IUnit::GetInstance(L, 1, true);
+    if (!unit) return 0;
+    const auto type = Action::ReadType<GameCore::Unit::Commands::Types::TypeHash>(L);
+    return Action::Request(L, [&](const ::Data::TypedVariantMap& params) {
+        Unit::Manager::RequestCommandImmediate(unit->GetComponentID(), type, params);
+    });
+}
+
+} // namespace GameCore::Cache::Lua
+#endif
+
+#ifdef _MSC_VER
+
+namespace GameCore::Cache::Lua {
+
+int32 IUnitManager::lGetCommandHelpText(lua_State* L) {
+    const auto type = Action::ReadType<GameCore::Unit::Commands::Types::TypeHash>(L, 1);
+    const auto player = static_cast<PlayerTypes>(lua_tointeger(L, 2));
+    auto* unit = IUnit::GetInstance(L, 3, false);
+    lua_pushstring(L, Unit::Manager::GetCommandHelpText(type, player, unit).toUTF8());
+    return 1;
+}
+
+int32 IUnitManager::lGetOperationDetailText(lua_State* L) {
+    const auto type = static_cast<UnitOperationTypes>(lua_tointeger(L, 1));
+    auto* unit = IUnit::GetInstance(L, 2, true);
+    if (!unit) return 0;
+    const auto* plot = lua_gettop(L) >= 3 && lua_type(L, 3) > 0
+        ? reinterpret_cast<const Map::Plot::Instance*>(GameCore::Lua::IMapPlot::GetInstance(L, 3, true))
+        : nullptr;
+    lua_pushstring(L, Unit::Manager::GetOperationDetailText(type, unit, plot).toUTF8());
+    return 1;
+}
+
+} // namespace GameCore::Cache::Lua
+#endif
+
+#ifdef _MSC_VER
+#include "GameCore/Rules/EspionageResultTypes.hpp"
+#include "FixedPointT.inl"
+namespace GameCore::Cache::Lua {
+
+int32 IUnitManager::lGetAbilitySummaries(lua_State* L) {
+    const auto type = static_cast<UnitAbilityTypes>(lua_tointeger(L, 1));
+    ::Types::Vector<::String::Basic, ::Types::LinearAlloc::Default<1, 0>> lines;
+    Unit::Manager::GetUnitAbilitySummaries(type, lines);
+    lua_createtable(L, lines.size(), 0);
+    int index = 1;
+    for (const auto& text : lines) {
+        lua_pushstring(L, text.c_str());
+        lua_rawseti(L, -2, index++);
+    }
+    return 1;
+}
+
+int32 IUnitManager::lGetResultProbability(lua_State* L) {
+    const auto operation = static_cast<UnitOperationTypes>(lua_tointeger(L, 1));
+    auto* unit = IUnit::GetInstance(L, 2, true);
+    auto* plot = GameCore::Lua::IMapPlot::GetInstance(L, 3, true);
+    if (!unit) return 0;
+    static const char* const names[] = {
+        "ESPIONAGE_KILLED", "ESPIONAGE_CAPTURED", "ESPIONAGE_FAIL_MUST_ESCAPE",
+        "ESPIONAGE_FAIL_UNDETECTED", "ESPIONAGE_SUCCESS_MUST_ESCAPE", "ESPIONAGE_SUCCESS_UNDETECTED"
+    };
+    lua_createtable(L, 0, 6);
+    for (int i = 0; i < 6; ++i) {
+        const auto result = static_cast<GameCore::Rules::EspionageResultTypes>(i);
+        const auto chance = Unit::Manager::GetResultProbability(result, operation, unit, plot->GetLocation());
+        lua_pushnumber(L, chance.AsFloat());
+        lua_setfield(L, -2, names[i]);
+    }
+    return 1;
+}
+
+} // namespace GameCore::Cache::Lua
+#endif
+
+#ifdef _MSC_VER
+#include "GameCore/Cache/Map/Instance.hpp"
+#include "GameCore/Cache/Unit/MovementNodeArray.hpp"
+#include "GameCore/Cache/Unit/MovementObstacles.hpp"
+#include "GameCore/Cache/Unit/Manager.hpp"
+#include "Host/Windows/MovementPath.inl"
+namespace GameCore::Cache::Lua {
+
+int32 IUnitManager::lGetMoveToPath(lua_State* L) {
+    auto* unit = IUnit::GetInstance(L, 1, true);
+    if (!unit) return 0;
+    const auto end = static_cast<uint>(lua_tointeger(L, 2));
+    Unit::MovementNodeArray nodes;
+    Unit::MovementObstacles obstacles;
+    Unit::Manager::GetMoveToPath(unit->GetComponentID(), end, nodes, obstacles);
+    return GameCore::Lua::PushMovementPath(L, Context::GetMap(), nodes, obstacles);
+}
+
+} // namespace GameCore::Cache::Lua
+#endif
+
+#ifdef _MSC_VER
+#include "Lua/Table.inl"
+namespace GameCore::Cache::Lua {
+
+int32 IUnitManager::lGetMoveToPathEx(lua_State* L) {
+    auto* unit = IUnit::GetInstance(L, 1, true);
+    if (!unit) return 0;
+    const auto end = static_cast<uint>(lua_tointeger(L, 2));
+    Unit::MovementNodeArray nodes;
+    Unit::MovementObstacles obstacles;
+    Unit::Manager::GetMoveToPath(unit->GetComponentID(), end, nodes, obstacles);
+    const auto& map = Context::GetMap();
+    auto result = ::Lua::Table::Create(L, 0, 5);
+    auto plots = ::Lua::Table::Create(L, nodes.size(), 0);
+    auto turns = ::Lua::Table::Create(L, nodes.size(), 0);
+    auto entrances = ::Lua::Table::Create(L, nodes.size(), 0);
+    auto exits = ::Lua::Table::Create(L, nodes.size(), 0);
+    int index = 1;
+    for (auto it = nodes.end(); it != nodes.begin(); ++index) {
+        --it;
+        plots[index] = map.GetPlotIndex(it->m_iX, it->m_iY);
+        turns[index] = it->GetTurns();
+        entrances[index] = static_cast<int>(it->m_iPortalSource);
+        exits[index] = static_cast<int>(it->m_iPortalDestination);
+    }
+    auto crossings = ::Lua::Table::Create(L, obstacles.rivers.size(), 0);
+    index = 1;
+    for (const auto& river : obstacles.rivers) crossings[index++] = river.plotIndex;
+    result["plots"] = plots;
+    result["turns"] = turns;
+    result["obstacles"] = crossings;
+    result["entrancePortals"] = entrances;
+    result["exitPortals"] = exits;
+    result.Push();
+    return 1;
+}
+
+} // namespace GameCore::Cache::Lua
+#endif
+
+#ifdef _MSC_VER
+
+namespace GameCore::Cache::Lua {
+
+int32 IUnitManager::lGetReachableTargets(lua_State* L) {
+    auto* unit = IUnit::GetInstance(L, 1, true);
+    if (!unit) return 0;
+    int turns = 1;
+    Unit::CombatTypesArray exclude, include;
+    if (lua_gettop(L) >= 2) {
+        if (lua_istable(L, 2)) {
+            lua_getfield(L, 2, "Turns");
+            if (!lua_isnil(L, -1)) turns = lua_tointeger(L, -1);
+            lua_pop(L, 1);
+            auto read = [L](const char* key, Unit::CombatTypesArray& values) {
+                lua_getfield(L, 2, key);
+                if (lua_istable(L, -1)) {
+                    lua_pushnil(L);
+                    while (lua_next(L, -2)) {
+                        values.push_back(CombatTypes(lua_tointeger(L, -1)));
+                        lua_pop(L, 1);
+                    }
+                } else if (lua_isnumber(L, -1)) values.push_back(CombatTypes(lua_tointeger(L, -1)));
+                lua_pop(L, 1);
+            };
+            read("ExcludeCombatTypes", exclude);
+            read("IncludeCombatTypes", include);
+        } else turns = lua_tointeger(L, 2);
+    }
+    Unit::PlotListWithTurns plots;
+    Unit::Manager::GetReachableTargets(unit->GetComponentID(), turns, plots, &exclude, include.empty() ? nullptr : &include);
+    if (!plots.size()) return 0;
+    lua_createtable(L, plots.size(), 0);
+    for (int i = 0; i < plots.size(); ++i) {
+        lua_pushinteger(L, plots[i].plotIndex);
+        lua_rawseti(L, -2, i + 1);
+    }
+    return 1;
+}
+
+} // namespace GameCore::Cache::Lua
+#endif

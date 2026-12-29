@@ -26,7 +26,7 @@ bool CityOperations::CanStart(
     const ::Data::TypedVariantMap& kParameters,
     bool bIsExclusionTest,
     ::Data::TypedVariantMap* pkResults) {
-    if (static_cast<uint>(kCity.GetOwner()) <= 63) {
+    if (static_cast<uint>(kCity.GetOwner()) < static_cast<unsigned int>(PlayerTypes::MAX_PLAYERS)) {
         const GameCore::Player::Instance& kPlayer =
             GameCore::Context::Globals::GetPlayer(kCity.GetOwner());
         const GameCore::City::Instance* pkCity = kPlayer.GetCities().Find(kCity.GetID());
@@ -47,7 +47,7 @@ void CityOperations::Request(
     const GameCore::Player::ComponentID& kCity,
     GameCore::City::Operations::Types::TypeHash eOperation,
     const ::Data::TypedVariantMap& kParameters) {
-    if (static_cast<uint>(kCity.GetOwner()) > 63) return;
+    if (static_cast<uint>(kCity.GetOwner()) >= static_cast<unsigned int>(PlayerTypes::MAX_PLAYERS)) return;
 
     const auto& player = GameCore::Cache::Player::Manager::GetInstance().GetPlayer(kCity.GetOwner());
     if (!player.IsTurnActive()) return;

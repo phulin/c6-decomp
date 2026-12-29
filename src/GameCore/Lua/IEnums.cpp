@@ -1209,3 +1209,14 @@ void IEnums::EnumEnd(lua_State* L) {
 }
 
 } // namespace GameCore::Lua
+
+#ifdef _MSC_VER
+
+namespace GameCore::Lua {
+
+void IEnums::RegisterForUI(lua_State* L) {
+    ::Lua::Details::CCallWithErrorHandling(L, pRegister, nullptr);
+}
+
+} // namespace GameCore::Lua
+#endif

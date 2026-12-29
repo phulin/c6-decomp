@@ -98,3 +98,48 @@ uint PlayerDistricts::GetSize() const {
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+GameCore::Interfaces::IDistrict1 * PlayerDistricts::Get(GameCore::Interfaces::IPlayerDistricts1::DistrictListConstIterator kIter) const {
+    if (m_pkPlayerDistricts) {
+        RecycledIDContainer<GameCore::District::Instance, 8, 16>::iterator it(static_cast<decltype(RecycledIDContainer<GameCore::District::Instance, 8, 16>::iterator().data())>(kIter));
+        return new GameCore::Exports::District(&*it);
+    }
+    ReflectedIDContainer<GameCore::Cache::District::Instance, 8, 16>::iterator it(static_cast<decltype(ReflectedIDContainer<GameCore::Cache::District::Instance, 8, 16>::iterator().data())>(kIter));
+    return new GameCore::Exports::District(&*it);
+}
+
+GameCore::Interfaces::IPlayerDistricts1::DistrictListConstIterator PlayerDistricts::Begin() const {
+    if (m_pkPlayerDistricts) return m_pkPlayerDistricts->Begin().data();
+    return const_cast<decltype(ReflectedIDContainer<GameCore::Cache::District::Instance, 8, 16>::iterator().data())>(m_pkCachePlayerDistricts->Begin().data());
+}
+
+} // namespace GameCore::Exports
+
+#ifdef _MSC_VER
+#include "RecycledIDContainer.inl"
+#include "ReflectedIDContainer.inl"
+
+namespace GameCore::Exports {
+
+void* PlayerDistricts::End() const {
+    if (m_pkPlayerDistricts) return m_pkPlayerDistricts->End().data();
+    return const_cast<void*>(static_cast<const void*>(m_pkCachePlayerDistricts->End().data()));
+}
+
+void* PlayerDistricts::Next(void* entry) const {
+    if (m_pkPlayerDistricts) {
+        using List = RecycledIDContainer<GameCore::District::Instance, 8, 16>;
+        List::iterator it(static_cast<decltype(List::iterator().data())>(entry));
+        ++it;
+        return it.data();
+    }
+    using List = ReflectedIDContainer<GameCore::Cache::District::Instance, 8, 16>;
+    List::iterator it(static_cast<decltype(List::iterator().data())>(entry));
+    ++it;
+    return it.data();
+}
+
+} // namespace GameCore::Exports
+#endif

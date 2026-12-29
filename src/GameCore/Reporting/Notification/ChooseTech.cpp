@@ -19,7 +19,7 @@ static PoolType ms_InstancePool;
 bool ChooseTech::IsExpired() const {
     const auto& player = GetPlayer();
     const auto tech = player.GetTechs().GetResearchingTech();
-    if (player.GetCities().GetCount() && player.IsHuman() && player.GetTechs().MoreToResearch() &&
+    if (player.GetCities().GetCount() > 0 && player.IsHuman() && player.GetTechs().MoreToResearch() &&
         (tech == TechTypes(-1) || !player.GetTechs().CanResearch(tech))) {
         return false;
     }
@@ -56,7 +56,7 @@ Instance* ChooseTech::Create(Notifications::Types eType, PlayerTypes ePlayer, bo
     const ::Data::TypedVariantKeyedContainer*) {
     return Instance::Create([](Notifications::Types) -> Instance* {
         return new (Platform::GetMemBlockType(),
-            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Notifications/Notification_ChooseTech.cpp",
+            C6_SRC_SHARED_BASE_NOTIFICATIONS("Notification_ChooseTech.cpp"),
             65, 51, 0) ChooseTech();
     },
         &ms_InstancePool, eType, ePlayer, bIsAuto, nullptr);

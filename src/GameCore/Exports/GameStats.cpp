@@ -78,3 +78,10 @@ unsigned int GameStats::IncrementReference() {
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c88c90
+GameStats::GameStats(const GameCore::Game::Stats & stats) : m_Stats(stats), m_uiRefCount(1) {}
+
+} // namespace GameCore::Exports

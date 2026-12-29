@@ -2,14 +2,48 @@
 #include "Platform/JobID.hpp"
 #include "au/Platform/JobSet.cpp.h"
 
+#include "Platform/JobManager.hpp"
+#ifdef _MSC_VER
+#include "Platform/Host.hpp"
+#endif
+
 namespace Platform {
 
-// The host supplies the job manager entry point.
-class JobManager {
-public:
-    static void DestroyJobSet(JobSet*);
-    static void Wait(JobSet*, JobID);
-};
+#ifdef _MSC_VER
+// Windows XP2 0x992160 through 0x99230a forward to the host job manager.
+static std::atomic<decltype(&JobManager::CreateJobList)> createList{nullptr};
+static std::atomic<decltype(&JobManager::FreeJobList)> freeList{nullptr};
+static std::atomic<decltype(&JobManager::PushJobOntoList)> pushJob{nullptr};
+static std::atomic<decltype(&JobManager::SpawnList)> spawnList{nullptr};
+static std::atomic<decltype(&JobManager::DestroyJobSet)> destroySet{nullptr};
+static std::atomic<decltype(&JobManager::Wait)> waitForJob{nullptr};
+
+JobListHandle JobManager::CreateJobList() {
+    return ResolveHostFunction(createList, "EXP_JobManager_CreateJobList")();
+}
+
+void JobManager::FreeJobList(JobListHandle list) {
+    ResolveHostFunction(freeList, "EXP_JobManager_FreeJobList")(list);
+}
+
+void JobManager::PushJobOntoList(JobListHandle list, Job* job, JobSet* set, JobID id) {
+    auto push = ResolveHostFunction(pushJob, "EXP_JobManager_PushJobOntoList");
+    push(list, job, set, id);
+}
+
+void JobManager::SpawnList(JobListHandle list) {
+    ResolveHostFunction(spawnList, "EXP_JobManager_SpawnList")(list);
+}
+
+void JobManager::DestroyJobSet(JobSet* set) {
+    if (set) ResolveHostFunction(destroySet, "EXP_JobManager_DestroyJobSet")(set);
+}
+
+void JobManager::Wait(JobSet* set, JobID id) {
+    auto wait = ResolveHostFunction(waitForJob, "EXP_JobManager_Wait");
+    wait(set, id);
+}
+#endif
 
 // Linux XP2 RVA 0x2101890
 JobSet::~JobSet() {

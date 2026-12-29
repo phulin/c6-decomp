@@ -33,7 +33,7 @@ void GameCore::City::Operations::Manager::RegisterComponent(
 // Linux XP2 RVA 0x2822bf0
 GameCore::City::Operations::Manager* GameCore::City::Operations::Manager::CreateComponent() {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Manager.cpp",
+        C6_SRC_CORE_COMMON_CITY_OPERATIONS("City_Operations_Manager.cpp"),
         28, 51, 0) Manager();
 }
 

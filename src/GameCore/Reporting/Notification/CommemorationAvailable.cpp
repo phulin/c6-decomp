@@ -54,7 +54,7 @@ Instance* CommemorationAvailable::Create(Notifications::Types eType, PlayerTypes
     const ::Data::TypedVariantKeyedContainer*) {
     return Instance::Create([](Notifications::Types) -> Instance* {
         return new (Platform::GetMemBlockType(),
-            "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Notifications/Notification_CommemorationAvailable.cpp",
+            C6_SRC_XP2_COMMON_NOTIFICATIONS("Notification_CommemorationAvailable.cpp"),
             65, 51, 0) CommemorationAvailable();
     },
         &ms_InstancePool, eType, ePlayer, bIsAuto, nullptr);

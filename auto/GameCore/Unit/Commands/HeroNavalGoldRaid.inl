@@ -68,7 +68,7 @@ inline GameCore::Unit::Commands::HeroNavalGoldRaid::ClassParameters * HeroNavalG
 namespace GameCore::Unit::Commands {
 inline HeroNavalGoldRaid* HeroNavalGoldRaid::Create() {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_Hero_NavalGoldRaid.cpp",
+        C6_SRC_SHARED_BASE_UNIT_COMMANDS("Unit_Commands_Hero_NavalGoldRaid.cpp"),
         38, 51, 0) HeroNavalGoldRaid();
 }
 }

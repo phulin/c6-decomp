@@ -62,7 +62,7 @@ inline Upgrade::Upgrade() {
 namespace GameCore::Unit::Commands::XP2 {
 inline GameCore::Unit::Commands::XP2::Upgrade * Upgrade::Create() {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/XP2/UnitCommands/XP2_Unit_Commands_Upgrade.cpp",
+        C6_SRC_SHARED_XP2_UNIT_COMMANDS("XP2_Unit_Commands_Upgrade.cpp"),
         43, 51, 0) Upgrade();
 }
 }

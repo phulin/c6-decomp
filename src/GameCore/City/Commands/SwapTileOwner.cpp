@@ -119,7 +119,7 @@ void SwapTileOwner::Start(GameCore::City::Instance* pkCity,
 // Linux XP2 RVA 0x281eee0
 SharedParameters::InstanceRef SwapTileOwner::MakeParameters() const {
     return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/CityCommands/City_Commands_SwapTileOwner.cpp",
+        C6_SRC_SHARED_BASE_CITY_COMMANDS("City_Commands_SwapTileOwner.cpp"),
         146, 51, 0) ClassParameters());
 }
 

@@ -28,7 +28,7 @@ Instance* ForeignCityBecameFreeCity::Create(Notifications::Types eType, PlayerTy
     const ::Data::TypedVariantKeyedContainer* pkParameters) {
     return Instance::Create([](Notifications::Types) -> Instance* {
         return new (Platform::GetMemBlockType(),
-            "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Notifications/Notification_ForeignCityBecameFreeCity.cpp",
+            C6_SRC_XP2_COMMON_NOTIFICATIONS("Notification_ForeignCityBecameFreeCity.cpp"),
             72, 51, 0) ForeignCityBecameFreeCity();
     },
         &ms_InstancePool, eType, ePlayer, bIsAuto, pkParameters);

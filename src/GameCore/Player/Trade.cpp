@@ -694,24 +694,45 @@ void Trade::ChangeOutgoingRouteCapacity(int iChange) {
 void Trade::ChangeInternationalMajorsTradeDisabledCount(int iDelta) {
     const bool wasDisabled = IsInternationalMajorsTradeDisabled();
     m_iInternationalMajorsTradeDisabledCount += iDelta;
+#ifdef _MSC_VER
+    if (!wasDisabled && IsInternationalMajorsTradeDisabled()) {
+        auto& manager = GameCore::Trade::Manager::Edit();
+        manager.DisableInternationalMajorsRoutesForPlayer(GetPlayer().GetID());
+    }
+#else
     if (IsInternationalMajorsTradeDisabled() && !wasDisabled)
         GameCore::Trade::Manager::Edit().DisableInternationalMajorsRoutesForPlayer(GetPlayer().GetID());
+#endif
 }
 
 // Linux XP2 RVA 0x2b960d0
 void Trade::ChangeInternationalMinorsTradeDisabledCount(int iDelta) {
     const bool wasDisabled = IsInternationalMinorsTradeDisabled();
     m_iInternationalMinorsTradeDisabledCount += iDelta;
+#ifdef _MSC_VER
+    if (!wasDisabled && IsInternationalMinorsTradeDisabled()) {
+        auto& manager = GameCore::Trade::Manager::Edit();
+        manager.DisableInternationalMinorsRoutesForPlayer(GetPlayer().GetID());
+    }
+#else
     if (IsInternationalMinorsTradeDisabled() && !wasDisabled)
         GameCore::Trade::Manager::Edit().DisableInternationalMinorsRoutesForPlayer(GetPlayer().GetID());
+#endif
 }
 
 // Linux XP2 RVA 0x2b96150
 void Trade::ChangeDomesticTradeDisabledCount(int iDelta) {
     const bool wasDisabled = IsDomesticTradeDisabled();
     m_iDomesticTradeDisabledCount += iDelta;
+#ifdef _MSC_VER
+    if (!wasDisabled && IsDomesticTradeDisabled()) {
+        auto& manager = GameCore::Trade::Manager::Edit();
+        manager.DisableDomesticRoutesForPlayer(GetPlayer().GetID());
+    }
+#else
     if (IsDomesticTradeDisabled() && !wasDisabled)
         GameCore::Trade::Manager::Edit().DisableDomesticRoutesForPlayer(GetPlayer().GetID());
+#endif
 }
 
 // Linux XP2 RVA 0x2b95dd0

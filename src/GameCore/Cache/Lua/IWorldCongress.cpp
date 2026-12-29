@@ -156,3 +156,59 @@ int32 IWorldCongress::lGetVotesandFavorCost(lua_State * L) {
 }
 
 } // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x27b6260
+int32 IWorldCongress::lGetResolutions(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    const auto player = static_cast<GameCore::PlayerTypes>(lua_tointeger(L, 2));
+    if (!instance) return 0;
+    ::Types::Vector<GameCore::ResolutionTypes, ::Types::LinearAlloc::Default<1u, 0u>> resolutions;
+    const auto stage = instance->GetResolutions(resolutions, player);
+    auto table = ::Lua::Table::Create(L, resolutions.size(), 1);
+    table["Stage"] = static_cast<unsigned int>(stage);
+    for (uint i = 0; i < resolutions.size(); ++i) {
+        if (stage == static_cast<GameCore::TurnSegmentTypes>(-1255512453)) {
+            auto entry = ::Lua::Table::Create(L, 0, 5);
+            const auto targets = instance->GetPossibleResolutionTargetsForUI(player, resolutions[i]);
+            auto targetTable = ::Lua::Table::Create(L, targets.size(), 0);
+            int k = 1;
+            for (auto& target : targets) targetTable[k++] = target.c_str();
+            entry["PossibleTargets"] = targetTable;
+            ::Types::Vector<GameCore::PlayerTypes, ::Types::LinearAlloc::Default<1u, 0u>> favored;
+            ::Types::Vector<GameCore::PlayerTypes, ::Types::LinearAlloc::Default<1u, 0u>> disfavored;
+            instance->GetResolutionFavored(resolutions[i], favored, disfavored);
+            auto favoredTable = ::Lua::Table::Create(L, favored.size(), 0);
+            k = 1;
+            for (auto id : favored) favoredTable[k++] = id;
+            entry["FavoredPlayerIDs"] = favoredTable;
+            auto disfavoredTable = ::Lua::Table::Create(L, disfavored.size(), 0);
+            k = 1;
+            for (auto id : disfavored) disfavoredTable[k++] = id;
+            entry["DisfavoredPlayerIDs"] = disfavoredTable;
+            entry["TargetType"] = instance->GetResolutionTypeString(resolutions[i]);
+            entry["Type"] = resolutions[i];
+            table[i + 1] = entry;
+        } else {
+            auto entry = ::Lua::Table::Create(L, 0, 9);
+            const auto resolution = resolutions[i];
+            const auto summary = instance->GetResolutionSummary(resolution, false);
+            if (summary.size() != 5) return 0;
+            entry["Type"] = resolution;
+            entry["TargetType"] = instance->GetResolutionTypeString(resolution);
+            entry["ChosenOption"] = summary[0].c_str();
+            entry["RejectedOption"] = summary[1].c_str();
+            entry["ChosenLabel"] = summary[2].c_str();
+            entry["RejectedLabel"] = summary[3].c_str();
+            entry["ChosenThing"] = summary[4].c_str();
+            entry["Winner"] = instance->GetResolutionWinningPlayer(resolution);
+            entry["IsNew"] = instance->AreResolutionsNew();
+            table[i + 1] = entry;
+        }
+    }
+    table.Push();
+    return 1;
+}
+
+} // namespace GameCore::Cache::Lua

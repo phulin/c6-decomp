@@ -136,6 +136,9 @@ inline int Trade::GetAnyoneTradeToFavor() const {
 }
 }
 namespace GameCore::Player {
+#ifdef _MSC_VER
+__declspec(noinline)
+#endif
 inline void Trade::ChangeFlatYieldBonusForCityState(YieldTypes eYield, FixedPoint xChange) {
     const auto index = static_cast<unsigned>(eYield);
     if (index < m_axFlatYieldBonusForCityState.get().size())
@@ -143,6 +146,9 @@ inline void Trade::ChangeFlatYieldBonusForCityState(YieldTypes eYield, FixedPoin
 }
 }
 namespace GameCore::Player {
+#ifdef _MSC_VER
+__declspec(noinline)
+#endif
 inline void Trade::ChangeOriginYieldForSuzerainRoute(YieldTypes eYield, FixedPoint xChange) {
     const auto index = static_cast<unsigned>(eYield);
     if (index < m_axOriginYieldForSuzerainRoute.get().size())
@@ -150,6 +156,9 @@ inline void Trade::ChangeOriginYieldForSuzerainRoute(YieldTypes eYield, FixedPoi
 }
 }
 namespace GameCore::Player {
+#ifdef _MSC_VER
+__declspec(noinline)
+#endif
 inline void Trade::ChangeDestinationYieldForSuzerainRoute(YieldTypes eYield, FixedPoint xChange) {
     const auto index = static_cast<unsigned>(eYield);
     if (index < m_axDestinationYieldForSuzerainRoute.get().size())
@@ -165,6 +174,9 @@ inline void Trade::ChangeInternationalYieldPerImprovementAtOrigin(YieldTypes eYi
 }
 }
 namespace GameCore::Player {
+#ifdef _MSC_VER
+__declspec(noinline)
+#endif
 inline void Trade::ChangeYieldPerFollower(YieldTypes eYield, FixedPoint xChange) {
     const auto index = static_cast<unsigned>(eYield);
     if (index < m_axYieldBonusPerFollower.get().size())
@@ -172,10 +184,13 @@ inline void Trade::ChangeYieldPerFollower(YieldTypes eYield, FixedPoint xChange)
 }
 }
 namespace GameCore::Player {
+#ifdef _MSC_VER
+__declspec(noinline)
+#endif
 inline void Trade::ChangeExtraWaterRangeRefuel(int iChange) {
     if (!iChange) return;
     m_iExtraWaterRangeRefuel += iChange;
-    Reporting::Event::Send(Reporting::Event::Type(0x39a17bf7u), static_cast<int>(GetPlayer().GetID()));
+    Reporting::Event::Send(0x39a17bf7u, static_cast<int>(GetPlayer().GetID()));
 }
 }
 namespace GameCore::Player {

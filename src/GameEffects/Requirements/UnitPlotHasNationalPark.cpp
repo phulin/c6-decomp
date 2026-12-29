@@ -108,7 +108,7 @@ RequirementState UnitPlotHasNationalPark::Test() {
                     if (sameOwner && plot->GetOwner() == pkUnit->GetOwner()) bHasNationalpark = true;
                 };
                 map->IterateNeighbors(pkPlot, static_cast<unsigned>(m_MaxDistance), checkNeighborFcn);
-                if (bHasNationalpark) return RequirementState::Met;
+                if (bHasNationalpark == true) return RequirementState::Met;
             }
         }
     }

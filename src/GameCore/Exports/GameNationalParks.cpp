@@ -84,3 +84,61 @@ bool GameNationalParks::HasParkAtLocation(const GameCore::PlotCoord & kLocation)
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+bool GameNationalParks::FindParkID(GameCore::NationalParkID kParkID, GameCore::GameNationalParks::Reflection::ParkData1 * pkData) const {
+    if (pkData) {
+        if (m_pkGameNationalParks) {
+            const auto* park = m_pkGameNationalParks->FindParkID(kParkID);
+            if (park) {
+                GameCore::Cache::Game::NationalParks::Fill(park, *pkData, true);
+                return true;
+            }
+        } else if (m_pkCacheGameNationalParks) {
+            const auto* park = m_pkCacheGameNationalParks->FindParkID(kParkID);
+            if (park) {
+                *pkData = *park;
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+bool GameNationalParks::GetAtLocation(const GameCore::PlotCoord & kLocation, GameCore::GameNationalParks::Reflection::ParkData1 * pkData) const {
+    if (pkData) {
+        if (m_pkGameNationalParks) {
+            const auto* park = m_pkGameNationalParks->GetAtLocation(kLocation);
+            if (park) {
+                GameCore::Cache::Game::NationalParks::Fill(park, *pkData, true);
+                return true;
+            }
+        } else if (m_pkCacheGameNationalParks) {
+            const auto* park = m_pkCacheGameNationalParks->GetAtLocation(kLocation);
+            if (park) {
+                *pkData = *park;
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+void GameNationalParks::GetAtIndex(uint uiIndex, GameCore::GameNationalParks::Reflection::ParkData1 * pkData) const {
+    if (pkData) {
+        if (m_pkGameNationalParks) {
+            const auto* park = m_pkGameNationalParks->GetAtIndex(uiIndex);
+            if (park) {
+                GameCore::Cache::Game::NationalParks::Fill(park, *pkData, true);
+            }
+        } else if (m_pkCacheGameNationalParks) {
+            const auto* park = m_pkCacheGameNationalParks->GetAtIndex(uiIndex);
+            if (park) {
+                *pkData = *park;
+            }
+        }
+    }
+}
+
+} // namespace GameCore::Exports

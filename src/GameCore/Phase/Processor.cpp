@@ -125,7 +125,7 @@ bool Processor::ActivateNextTurnPhase(bool& phaseChanged) {
                 if (uiTotalLength >= 0x118) {
                     const uint uiFullLength = uiTotalLength + 1;
                     const char* const allocationPath =
-                        "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Phase_Processor.cpp";
+                        C6_SRC_CORE_COMMON("Phase_Processor.cpp");
                     char* szHeapTmp = static_cast<char*>(Platform::Malloc(
                         uiFullLength, allocationPath, 0x81, 3, 0));
                     char* szHeapTmp2 = static_cast<char*>(Platform::Malloc(
@@ -194,7 +194,7 @@ bool Processor::ActivateNextTurnPhase(bool& phaseChanged) {
             if (uiTotalLength >= 0x118) {
                 const uint uiFullLength = uiTotalLength + 1;
                 const char* const allocationPath =
-                    "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Phase_Processor.cpp";
+                    C6_SRC_CORE_COMMON("Phase_Processor.cpp");
                 char* szHeapTmp = static_cast<char*>(Platform::Malloc(
                     uiFullLength, allocationPath, 0xad, 3, 0));
                 char* szHeapTmp2 = static_cast<char*>(Platform::Malloc(
@@ -239,7 +239,7 @@ bool Processor::ActivateNextTurnPhase(bool& phaseChanged) {
         if (uiTotalLength >= 0x118) {
             const uint uiFullLength = uiTotalLength + 1;
             const char* const allocationPath =
-                "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Phase_Processor.cpp";
+                C6_SRC_CORE_COMMON("Phase_Processor.cpp");
             char* szHeapTmp = static_cast<char*>(Platform::Malloc(
                 uiFullLength, allocationPath, 0xb4, 3, 0));
             char* szHeapTmp2 = static_cast<char*>(Platform::Malloc(

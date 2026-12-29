@@ -232,8 +232,12 @@ Localization::String Manager::GetOperationDetailText(GameCore::UnitOperationType
     auto* value = units.Find(pkUnit->GetID());
     auto* map = GameCore::Context::Globals::GetMap();
     auto& value2 = GameCore::Unit::Operations::Manager::Get();
+#ifdef _MSC_VER
+    return value2.GetOperationDetailText(eOperation, value, pkPlot ? map->GetPlot(pkPlot->GetLocation()) : nullptr);
+#else
     map->GetPlot(pkPlot->GetLocation());
     return value2.GetOperationConfirmationText(eOperation, value);
+#endif
 }
 
 // Linux XP2 RVA 0x2807680
@@ -267,3 +271,307 @@ const GameCore::Cache::Unit::Instance * Manager::GetUnit(const GameCore::Player:
 }
 
 } // namespace GameCore::Cache::Unit
+
+namespace GameCore::Cache::Unit {
+
+// Linux XP2 RVA 0x2807700
+int Manager::GetTimeToComplete(GameCore::UnitOperationTypes eOperation, GameCore::Cache::Unit::Instance * pkUnit) {
+    auto* unit = GameCore::Context::Globals::EditPlayer(pkUnit->GetOwner()).GetUnits().Find(pkUnit->GetID());
+    return GameCore::Unit::Operations::Manager::Get().GetTimeToComplete(eOperation, unit);
+}
+
+} // namespace GameCore::Cache::Unit
+
+#ifdef _MSC_VER
+
+namespace GameCore::Cache::Unit {
+
+Localization::String Manager::GetOperationConfirmationText(UnitOperationTypes operation, Instance* unit) {
+    auto& units = GameCore::Context::Globals::GetPlayer(unit->GetOwner()).GetUnits();
+    auto* live = units.Find(unit->GetID());
+    return GameCore::Unit::Operations::Manager::Get().GetOperationConfirmationText(operation, live);
+}
+
+} // namespace GameCore::Cache::Unit
+#endif
+
+#ifdef _MSC_VER
+#include "GameCore/Unit/Commands/Manager.hpp"
+#include "GameCore/Unit/Commands/BaseHandler.hpp"
+namespace GameCore::Cache::Unit {
+
+Localization::String Manager::GetCommandHelpText(GameCore::Unit::Commands::Types::TypeHash command,
+                                                  PlayerTypes player, Instance* unit) {
+    Localization::String text("");
+    auto* handler = GameCore::Unit::Commands::Manager::Get().GetHandlerFromHash(command);
+    if (handler) {
+        auto* live = unit ? GameCore::Context::Globals::GetPlayer(unit->GetOwner()).GetUnits().Find(unit->GetID()) : nullptr;
+        text = handler->GetCommandHelpText(player, live);
+    }
+    return text;
+}
+
+} // namespace GameCore::Cache::Unit
+#endif
+
+#ifdef _MSC_VER
+#include "GameCore/Cache/Map/Instance.hpp"
+#include "GameCore/Cache/Map/Player/Visibility/Instance.hpp"
+#include "GameCore/Cache/Map/UnitContainer.hpp"
+#include "GameCore/Unit/Operations/BaseHandler.hpp"
+#include "GameCore/Unit/Operations/Node.hpp"
+#include "GameCore/Unit/Operations/OperationQueue.hpp"
+#include "GameCore/Utilities/Queue.inl"
+#include "GameCore/Unit/Movement/PlotEntry.inl"
+#include "GameCore/Unit/Religion.hpp"
+#include "GameCore/Unit/Placement.hpp"
+#include "GameCore/Formation/Instance.hpp"
+#include "GameCore/Rules/Movement/Functions.hpp"
+#include "GameCore/Rules/Movement/Instance.hpp"
+#include "GameCore/Game/GlobalParameters.hpp"
+#include "auto/GameCore/LayeredPlotCoord.inl"
+
+namespace GameCore::Unit::Movement {
+inline PlotEntryWithTurns::PlotEntryWithTurns(int plot, int count) : plotIndex(plot), turns(count) {}
+}
+namespace GameCore::Cache::Unit {
+
+int Manager::GetQueuedDestination(const GameCore::Player::ComponentID& id) {
+    const auto& map = Context::GetMap();
+    GameCore::Context::Globals::GetEngineUtility()->GetGameCoreLock();
+    auto* unit = GameCore::Context::Globals::GetPlayer(id.GetOwner()).GetUnits().Find(id.GetID());
+    int destination = -1;
+    if (unit) {
+        const auto& queue = unit->GetOperationQueue();
+        for (auto it = queue.Begin(); it != queue.End(); ++it) {
+            const auto* handler = GameCore::Unit::Operations::Manager::Get().GetHandler(it->eOperation);
+            if (handler->GetHash() == GameCore::Unit::Operations::Types::MOVE_TO) {
+                destination = map.GetPlotIndex(handler->GetTargetPlot(unit, *it)->GetLocation());
+                break;
+            }
+        }
+    }
+    GameCore::Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
+    return destination;
+}
+
+// Both movement bindings populate the caller's list and return false in XP2.
+bool Manager::GetReachableMovement(const GameCore::Player::ComponentID& id, int turns, PlotListWithTurns& plots) {
+    GameCore::Context::Globals::GetEngineUtility()->GetGameCoreLock();
+    const auto& map = Context::GetMap();
+    auto* unit = GameCore::Context::Globals::GetPlayer(id.GetOwner()).GetUnits().Find(id.GetID());
+    if (unit && unit->GetLocation().IsValid()) {
+        auto* formation = unit->GetFormation();
+        GameCore::AI::Planning::PlotsOnly positions;
+        positions.Initialize(unit, false, 1);
+        Formation::Movement::BreadthFirstSearch(formation, positions, false, turns, 0x11);
+        for (const auto& pos : positions) {
+            if (const auto* plot = Context::GetMap().GetPlot(pos)) {
+                const auto loc = plot->GetLocation();
+                plots.push_back(GameCore::Unit::Movement::PlotEntryWithTurns(map.GetPlotIndex(loc.x, loc.y), 1));
+            }
+        }
+    }
+    GameCore::Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
+    return false;
+}
+
+bool Manager::GetReachableZonesOfControl(const GameCore::Player::ComponentID& id, PlotList& plots, bool visibleOnly) {
+    GameCore::Context::Globals::GetEngineUtility()->GetGameCoreLock();
+    const auto& map = Context::GetMap();
+    const auto& player = GameCore::Context::Globals::GetPlayer(id.GetOwner());
+    auto* unit = player.GetUnits().Find(id.GetID());
+    if (unit && unit->GetLocation().IsValid()) {
+        const auto* formation = unit->GetFormation();
+        const auto domain = formation->GetDomain();
+        const auto origin = unit->GetLocation();
+        const auto layer = unit->GetLocationLayer();
+        const auto& visibility = map.GetPlayerVisibility(unit->GetOwner());
+        const auto& units = map.GetUnits().GetUnits(origin, layer);
+        const uint count = GameCore::Unit::Placement::GetFriendlyUnitsOfTypeCount(formation, units, false);
+        const bool stacked = count >= static_cast<uint>(GameCore::Context::Globals::GetParameters()->PLOT_UNIT_LIMIT());
+        GameCore::AI::Planning::PlotsOnly positions;
+        positions.Initialize(unit, false, 1);
+        Formation::Movement::BreadthFirstSearch(formation, positions, false, 1, 0x800);
+        for (const auto& pos : positions) {
+            const auto* plot = Context::GetMap().GetPlot(pos);
+            if (!plot || (visibleOnly && !visibility.IsVisible(pos))) continue;
+            const LayeredPlotCoord location(plot->GetLocation(), layer);
+            if (Rules::Movement::Get().IsInEnemyZOC(player.GetID(), domain, unit->GetReligion().GetReligionType(),
+                                                    location, location, stacked) && !unit->IgnoresZOC())
+                plots.push_back(GameCore::Unit::Movement::PlotEntry(map.GetPlotIndex(location.x, location.y)));
+        }
+    }
+    GameCore::Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
+    return false;
+}
+
+} // namespace GameCore::Cache::Unit
+#endif
+
+#ifdef _MSC_VER
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Definition/UnitAbility.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameEffects/Instance.hpp"
+#include "GameEffects/IModifierDefinition.hpp"
+#include "GameEffects/DatabaseUtility.hpp"
+#include "GameEffects/TextProvider.hpp"
+namespace GameCore::Cache::Unit {
+
+void Manager::GetUnitAbilitySummaries(UnitAbilityTypes type,
+        ::Types::Vector<::String::Basic, ::Types::LinearAlloc::Default<1, 0>>& lines) {
+    lines.clear();
+    if (static_cast<int>(type) == -1) return;
+    auto* effects = GameCore::Context::Globals::GetGame()->GetGameEffects();
+    if (!effects) return;
+    const auto* ability = Definitions::GetUnitAbilityDefinitions().At(static_cast<uint>(type));
+    if (!ability) return;
+    auto& text = effects->GetTextProvider();
+    auto& database = effects->GetDatabaseUtility();
+    auto modifiers = database.GetModifierDefinitions(GameEffects::DatabaseUtility::GetUnitAbilityModifiersSql(),
+                                                      ability->GetUnitAbilityType());
+    for (const auto& modifier : modifiers) {
+        ::String::Basic line(text.GetSummary(modifier->GetId()).toUTF8());
+        if (line.GetLength()) lines.push_back(line);
+    }
+}
+
+} // namespace GameCore::Cache::Unit
+#endif
+
+#ifdef _MSC_VER
+#include "GameCore/Cache/Unit/MovementNodeArray.hpp"
+#include "GameCore/Cache/Unit/MovementObstacles.hpp"
+#include "GameCore/Map/Plot/RiverAccess.inl"
+#include "GameCore/Map/Plot/Instance.inl"
+#include "GameCore/Map/Route/Portal/Instance.inl"
+#include "GameCore/Map/Route/Manager.hpp"
+#include "GameCore/Map/Functions.hpp"
+#include "GameCore/TPlotCoord2.inl"
+#include "auto/GameCore/Pathfinder/ResultNode.inl"
+#include "auto/GameCore/Cache/Unit/MovementNode.inl"
+namespace GameCore::Cache::Unit {
+
+bool Manager::GetMoveToPath(const GameCore::Player::ComponentID& unitID, uint endPlotID,
+                            MovementNodeArray& movementNodes, MovementObstacles& obstacles) {
+    obstacles.rivers.clear();
+    const auto& kMap = Context::GetMap();
+    if (static_cast<uint>(kMap.GetPlotCount()) <= endPlotID) return false;
+    movementNodes.clear();
+
+    GameCore::Context::Globals::GetEngineUtility()->GetGameCoreLock();
+    const GameCore::Player::Instance& kPlayer = GameCore::Context::Globals::GetPlayer(unitID.GetOwner());
+    auto* pkUnit = kPlayer.GetUnits().Find(unitID.GetID());
+    const Map::Plot::Instance* pkPlot = kMap.GetPlot(static_cast<int>(endPlotID));
+    const auto& kPlayerVis = kMap.GetPlayerVisibility(unitID.GetOwner());
+    bool bResult = false;
+    if (pkUnit && pkPlot) {
+        uint uiModifiers = 0x4000;
+        if (pkUnit->CanAttack() && pkUnit->GetAttacksRemaining() > 0) uiModifiers |= 0x10;
+        Pathfinder::ResultNodeArray pathList;
+        int iTurns = Formation::Movement::TestMoveTo(pathList, pkUnit->GetFormation(), pkPlot->GetLocation(), uiModifiers);
+        if (iTurns > 0) {
+            bResult = true;
+            if (pathList.size() > 0) {
+                const auto& kRouteManager = GameCore::Map::Route::Manager::Get();
+                int iMapWidth = kMap.GetGridWidth();
+                int iMapHeight = kMap.GetGridHeight();
+                bool bMapWrapX = kMap.IsWrapX();
+                bool bMapWrapY = kMap.IsWrapY();
+                movementNodes.resize(pathList.size());
+                uint uiIndex = pathList.size();
+                int iNextNodePortalDestination = -1;
+                while (uiIndex != 0) {
+                    --uiIndex;
+                    const Pathfinder::ResultNode& kSourceNode = pathList[uiIndex];
+                    MovementNode& kDestNode = movementNodes[uiIndex];
+                    kDestNode.Copy(kSourceNode);
+                    kDestNode.m_iPortalDestination = static_cast<short>(iNextNodePortalDestination);
+                    iNextNodePortalDestination = -1;
+                    pkPlot = kMap.GetPlot(kSourceNode.m_iX, kSourceNode.m_iY);
+                    bool bIsRevealed = kPlayerVis.IsRevealed(pkPlot->GetIndex());
+
+                    if (pkPlot->IsRiver() && uiIndex > 0) {
+                        const Pathfinder::ResultNode& kNextSourceNode = pathList[uiIndex - 1];
+                        DirectionTypes direction = kMap.GetDirectionToPlot(
+                            kSourceNode.m_iX, kSourceNode.m_iY,
+                            kNextSourceNode.m_iX, kNextSourceNode.m_iY);
+                        if (pkPlot->IsRiverCrossing(direction)) {
+                            if (kPlayerVis.IsRevealed(pkPlot->GetIndex()) ||
+                                (kMap.IsPlot(kNextSourceNode.m_iX, kNextSourceNode.m_iY) &&
+                                 kPlayerVis.IsRevealed(kMap.GetPlotIndex(kNextSourceNode.m_iX, kNextSourceNode.m_iY)))) {
+                                obstacles.rivers.push_back(GameCore::Unit::Movement::PlotEntry(
+                                    kMap.GetPlotIndex(kSourceNode.m_iX, kSourceNode.m_iY)));
+                            }
+                        }
+                    }
+
+                    if (bIsRevealed && uiIndex > 0) {
+                        const Pathfinder::ResultNode& kNextSourceNode = pathList[uiIndex - 1];
+                        if (kSourceNode.GetLocation() != kNextSourceNode.GetLocation()) {
+                            if (!GameCore::Map::IsAdjacentPlotCoord(kSourceNode.GetLocation(), kNextSourceNode.GetLocation(),
+                                                          iMapWidth, iMapHeight, bMapWrapX, bMapWrapY)) {
+                                const auto* pkFromPlotPortal = kRouteManager.GetPortalAtPlot(kSourceNode.GetLocation());
+                                const auto* pkToPlotPortal = kRouteManager.GetPortalAtPlot(kNextSourceNode.GetLocation());
+                                if (pkFromPlotPortal && pkToPlotPortal) {
+                                    const auto* pkArea = kRouteManager.GetSharedArea(
+                                        kSourceNode.GetLocation(), kNextSourceNode.GetLocation());
+                                    if (pkArea) {
+                                        kDestNode.m_iPortalSource = static_cast<short>(
+                                            kRouteManager.GetSourcePlotInArea(pkArea, pkFromPlotPortal->GetSourcePlots()));
+                                        iNextNodePortalDestination = kRouteManager.GetSourcePlotInArea(
+                                            pkArea, pkToPlotPortal->GetSourcePlots());
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    GameCore::Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
+    return bResult;
+}
+
+} // namespace GameCore::Cache::Unit
+#endif
+
+#ifdef _MSC_VER
+#include "GameCore/Combat/Manager.hpp"
+#include "GameCore/Rules/Combat/Instance.hpp"
+#include "GameCore/Rules/Combat/Functions.hpp"
+namespace GameCore::Cache::Unit {
+
+bool Manager::GetReachableTargets(const GameCore::Player::ComponentID& id, int turns, PlotListWithTurns& plots,
+                                  const CombatTypesArray* exclude, const CombatTypesArray* include) {
+    GameCore::Context::Globals::GetEngineUtility()->GetGameCoreLock();
+    const auto& map = Context::GetMap();
+    auto* unit = GameCore::Context::Globals::GetPlayer(id.GetOwner()).GetUnits().Find(id.GetID());
+    if (unit && unit->GetLocation().IsValid()) {
+        auto* formation = unit->GetFormation();
+        GameCore::AI::Planning::PlotsOnly positions;
+        positions.Initialize(unit, false, 1);
+        Formation::Movement::BreadthFirstSearch(formation, positions, false, turns, 0x10);
+        for (const auto& pos : positions) {
+            auto* plot = map.GetPlot(pos);
+            if (!plot) continue;
+            auto* target = Combat::Manager::GetBestDefender(pos, PlayerTypes::NO_PLAYER, unit->GetOwner(), unit, 8);
+            if (!target) continue;
+            auto type = Combat::Manager::GetCombatType(unit, target);
+            if (exclude && std::find(exclude->begin(), exclude->end(), type) != exclude->end()) continue;
+            if (include && std::find(include->begin(), include->end(), type) == include->end()) continue;
+            if (Rules::Combat::Get().CanAttackTarget(unit, target, type)) {
+                auto loc = plot->GetLocation();
+                plots.push_back(GameCore::Unit::Movement::PlotEntryWithTurns(map.GetPlotIndex(loc.x, loc.y), 1));
+            }
+        }
+    }
+    GameCore::Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
+    return false;
+}
+
+} // namespace GameCore::Cache::Unit
+#endif

@@ -17,7 +17,7 @@ void hks_obj_rawget(lua_State*, const HksObject*, const HksObject*, HksObject*);
 void hks_obj_rawseti(lua_State*, const HksObject*, int, const HksObject*);
 void hks_obj_rawgeti(lua_State*, const HksObject*, int, HksObject*);
 void hks_obj_next(lua_State*, const HksObject*, HksObject*, HksObject*);
-void hks_obj_setmetatable(lua_State*, const HksObject*, const HksObject*);
+int hks_obj_setmetatable(lua_State*, const HksObject*, const HksObject*);
 HksObject hks_obj_getfield(lua_State*, HksObject, HksObject);
 int hks_obj_isnumber(lua_State*, const HksObject*);
 lua_Number hks_obj_tonumber(lua_State*, const HksObject*);
@@ -84,7 +84,7 @@ inline int hksi_lua_isnumber(lua_State* L, int index);
 inline int lua_isstring(lua_State* L, int index);
 inline const char*lua_tostring(lua_State* L, int index);
 inline void lua_pushnumber(lua_State* L, lua_Number value);
-inline int lua_toboolean(lua_State* L, int index);
+inline bool lua_toboolean(lua_State* L, int index);
 inline int hksi_lua_isstring(lua_State* L, int index);
 inline int hks_obj_isstring(const HksObject*);
 inline const char*hksi_lua_tostring(lua_State* L, int index);
@@ -194,10 +194,10 @@ __forceinline void MixWords(hksUint32& a, hksUint32& b, hksUint32& c, const unsi
 
 // Bob Jenkins' lookup3, over at most the first 31 characters.
 __forceinline hksUint32 HashString(const char* text, std::size_t length) {
+    const unsigned char* bytes = reinterpret_cast<const unsigned char*>(text);
     hksUint32 a, b, c;
     a = b = c = 0x6b6f7265 + static_cast<hksUint32>(length);
     std::size_t remaining = length < 31 ? length : 31;
-    const unsigned char* bytes = reinterpret_cast<const unsigned char*>(text);
     // At most 31 characters count, so two rounds always suffice.
     if (remaining > 12) {
         MixWords(a, b, c, bytes);
@@ -253,11 +253,23 @@ inline void hksi_lua_pushstring(lua_State* L, const char* text) {
 // Linux XP2 RVA 0x276d7a0
 inline void hksi_lua_insert(lua_State* L, int index) {
     HksObject* const top = L->m_apistack.top;
+#ifdef _MSC_VER
+    const std::ptrdiff_t depth = index > 0
+        ? static_cast<int>(top - L->m_apistack.base) - index + 1 : -index;
+    HksObject* slot = top - 1;
+    const HksObject value = top[-1];
+    for (std::ptrdiff_t remaining = depth; remaining > 1; --remaining) {
+        *slot = slot[-1];
+        --slot;
+    }
+    top[-depth] = value;
+#else
     const int depth = index > 0 ? static_cast<int>(top - L->m_apistack.base) - index + 1 : -index;
     HksObject* slot = top - 1;
     const HksObject value = *slot;
     for (int i = 1; i < depth; ++i, --slot) slot[0] = slot[-1];
     *(top - depth) = value;
+#endif
     L->m_apistack.top = top;
 }
 
@@ -364,7 +376,7 @@ inline void*hks_obj_touserdata(const HksObject* object) {
 }
 
 // Linux XP2 RVA 0x276df70
-void*hks::UserData::getData() {
+inline void* hks::UserData::getData() {
     return m_data;
 }
 
@@ -734,8 +746,8 @@ inline void lua_pushnumber(lua_State* L, lua_Number value) {
 }
 
 // Linux XP2 RVA 0x2773840
-inline int lua_toboolean(lua_State* L, int index) {
-    return hksi_lua_toboolean(L, index);
+inline bool lua_toboolean(lua_State* L, int index) {
+    return hksi_lua_toboolean(L, index) != 0;
 }
 
 // Linux XP2 RVA 0x27754a0

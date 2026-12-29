@@ -42,7 +42,7 @@ inline const char * GameUpdate::GetInstanceName() { return ms_szIntanceName; }
 namespace GameCore::Messages {
 inline BaseMessage* GameUpdate::CreateMessage() {
     return new (Platform::GetMemBlockType(),
-                "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Messages/Messages_GameUpdate.h",
+                C6_SRC_CORE_COMMON_MESSAGES("Messages_GameUpdate.h"),
                 27, 51, 0) GameUpdate();
 }
 }

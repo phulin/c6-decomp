@@ -5,14 +5,13 @@
 #include "Platform/MemoryBuffer.hpp"
 #include "String/Basic.hpp"
 
-#include "Platform/MemoryBuffer.hpp"
-#include "String/Basic.hpp"
-
 namespace rapidxml {
 template<class Ch> class xml_document;
 }
 
 namespace XML {
+
+class Element;
 
 // CivTech/Libs/XML/XML.h. XP2 DIE 0xb342edd is a forward declaration.
 // The Linux Civ6 executable supplies the implementation. Private names and
@@ -34,12 +33,20 @@ class Document {
     char* m_pText;                              // 0x30
     ParseResult m_kParseResult;                 // 0x38
 
+#ifdef _MSC_VER
+    static void* RapidXmlAllocate(size_t, void*);
+    static void RapidXmlDeallocate(void*, void*);
+#endif
+
 public:
     Document();
     Document(Platform::Allocator&);
     Document(const Document&);
     virtual ~Document();
 
+#ifdef _MSC_VER
+    bool GetRootElement(Element&) const;
+#endif
     bool Parse(char*);
     bool Parse(char*, int);
 };

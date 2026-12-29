@@ -652,7 +652,7 @@ void Influence::CheckForTokensEarned() {
 // Linux XP2 RVA 0x2b20a00
 FixedPoint Influence::GetPointsPerTurn() const {
     FixedPoint points(0);
-    if (GetPlayer().GetCities().GetCount() && !m_bNotEarningPoints.get()) {
+    if (GetPlayer().GetCities().GetCount() > 0 && !m_bNotEarningPoints.get()) {
         points = m_xBasePointsPerTurn.get();
         points += GetPlayer().GetDiplomacy().GetEnvoyPointsBonusFromAlliances();
         const int bonus = Bonuses::Get(GetPlayer()).GetTotalBonus(GovernmentBonusTypes::GOVERNMENTBONUS_ENVOYS);

@@ -130,11 +130,14 @@ inline bool Governors::GetNeutralizedIndefinitely() const {
 }
 }
 namespace GameCore::Player {
+#ifdef _MSC_VER
+__declspec(noinline)
+#endif
 inline void Governors::ChangeNeutralizedIndefinitely(int delta) {
     auto& count = m_iNeutralizedIndefinitely.edit();
     count = static_cast<int>(static_cast<unsigned>(count) + delta);
     for (auto itr = m_aPlayerGovernors.Begin(); itr != m_aPlayerGovernors.End(); ++itr) {
-        Reporting::Event::Send(Reporting::Event::Type(0xcb6c9e05u),
+        Reporting::Event::Send(0xcb6c9e05u,
             static_cast<int>(m_pPlayer->GetID()), static_cast<int>(itr->GetType()));
     }
 }

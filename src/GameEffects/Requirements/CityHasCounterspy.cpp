@@ -42,13 +42,21 @@ const char* CityHasCounterspy::GetTypeName() {
 
 // Linux XP2 RVA 0x2375830
 bool CityHasCounterspy::OnInitialize(const RequirementParameters& parameters) {
+#ifdef _MSC_VER
+    m_OnUnitDestroyedHandle = parameters.GameEffects.GetSignals().OnUnitDestroyed.Subscribe(
+#else
     auto& signals = parameters.GameEffects.GetSignals();
     m_OnUnitDestroyedHandle = signals.OnUnitDestroyed.Subscribe(
+#endif
         // Linux XP2 RVA 0x23fde60
         [this](const GameCore::Unit::Instance* pkUnit) {
             OnUnitDestroyed(pkUnit);
         });
+#ifdef _MSC_VER
+    m_OnUnitMovedHandle = parameters.GameEffects.GetSignals().OnUnitMoved.Subscribe(
+#else
     m_OnUnitMovedHandle = signals.OnUnitMoved.Subscribe(
+#endif
         // Linux XP2 RVA 0x23fdf40
         [this](const GameCore::Unit::Instance* pkUnit, const GameCore::PlotCoord& kFrom, const GameCore::PlotCoord& kTo) {
             OnUnitMoved(pkUnit, kFrom, kTo);

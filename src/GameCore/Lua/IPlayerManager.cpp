@@ -57,7 +57,7 @@ void IPlayerManager::RegisterMembers(lua_State * L) {
 void IPlayerManager::Register(lua_State* L) {
     if (!ms_pkInitializer) {
         ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
-            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Lua/Lua_IPlayerManager.cpp",
+            C6_SRC_SHARED_BASE_LUA("Lua_IPlayerManager.cpp"),
             34, 51, 0) IPlayerManager());
     }
     RegisterMethods(L);

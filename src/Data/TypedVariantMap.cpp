@@ -9,26 +9,67 @@
 #include "GameCore/PlotCoord.hpp"
 #include "au/Data/TypedVariantMap.cpp.h"
 
+#ifdef _MSC_VER
+#include "Data/VariantValueType.hpp"
+#include "Platform/StringLength.inl"
+#endif
+
 namespace Data {
-
-
 
 // Linux XP2 RVA 0x27754c0
 unsigned int TypedVariantMap::GetSize() const { return variants.size(); }
 
+#ifdef _MSC_VER
+// Both map types forward counted arrays to the same virtual overload.
+// Pass the count through unchanged, including for character buffers.
+#define C6_VARIANT_ARRAY(T, tag) \
+    TypedVariant* TypedVariantMap::SetVariant(unsigned key, const T* data, unsigned count) { \
+        return SetVariant(key, VariantValueType::tag, data, sizeof(T), count, 0x01000000); \
+    } \
+    TypedVariant* TypedVariantVectorMap::SetVariant(unsigned key, const T* data, unsigned count) { \
+        return SetVariant(key, VariantValueType::tag, data, sizeof(T), count, 0x01000000); \
+    }
 
+C6_VARIANT_ARRAY(bool, dvt_Bool)
+C6_VARIANT_ARRAY(int, dvt_Int32)
+C6_VARIANT_ARRAY(unsigned, dvt_UInt32)
+C6_VARIANT_ARRAY(std::int64_t, dvt_Int64)
+C6_VARIANT_ARRAY(std::uint64_t, dvt_UInt64)
+C6_VARIANT_ARRAY(float, dvt_Float)
+C6_VARIANT_ARRAY(char, dvt_char8)
+C6_VARIANT_ARRAY(unsigned char, dvt_char8)
+C6_VARIANT_ARRAY(char16_t, dvt_char16)
+#undef C6_VARIANT_ARRAY
 
+// The string overloads include the terminator and store empty strings as null.
+TypedVariant* TypedVariantMap::SetVariant(unsigned key, const char* text) {
+    if (text && *text)
+        return SetVariant(key, VariantValueType::dvt_char8, text, 1,
+                          static_cast<unsigned>(Platform::strlen(text)) + 1, 0x01000000);
+    return SetVariant(key, VariantValueType::dvt_char8, nullptr, 1, 0, 0x01000000);
+}
 
+TypedVariant* TypedVariantVectorMap::SetVariant(unsigned key, const char* text) {
+    if (text && *text)
+        return SetVariant(key, VariantValueType::dvt_char8, text, 1,
+                          static_cast<unsigned>(Platform::strlen(text)) + 1, 0x01000000);
+    return SetVariant(key, VariantValueType::dvt_char8, nullptr, 1, 0, 0x01000000);
+}
 
+TypedVariant* TypedVariantMap::SetVariant(unsigned key, const char16_t* text) {
+    if (text && *text)
+        return SetVariant(key, VariantValueType::dvt_char16, text, 2,
+                          static_cast<unsigned>(Platform::strlen(text)) + 1, 0x01000000);
+    return SetVariant(key, VariantValueType::dvt_char16, nullptr, 2, 0, 0x01000000);
+}
 
-
-
-
-
-
-
-
-
+TypedVariant* TypedVariantVectorMap::SetVariant(unsigned key, const char16_t* text) {
+    if (text && *text)
+        return SetVariant(key, VariantValueType::dvt_char16, text, 2,
+                          static_cast<unsigned>(Platform::strlen(text)) + 1, 0x01000000);
+    return SetVariant(key, VariantValueType::dvt_char16, nullptr, 2, 0, 0x01000000);
+}
+#endif
 
 template TypedVariant* TypedVariantMap::SetVariant(
     unsigned, const int&, VariantValueType, unsigned);

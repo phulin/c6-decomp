@@ -1,3 +1,4 @@
+#include "GameCore/Player/GovernorID.hpp"
 #include "Lua/Details/Functions.hpp"
 #include "auto/GameCore/Pathfinder/Instance.inl"
 #include "GameCore/Cache/Lua/ICity.hpp"
@@ -24,7 +25,7 @@ namespace GameCore::Cache::Lua {
 void IGovernor::Register(lua_State* L) {
     if (!ms_pkInitializer) {
         ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
-            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/XP1/Cache/Cache_Lua_IGovernor.cpp",
+            C6_SRC_SHARED_XP1_CACHE("Cache_Lua_IGovernor.cpp"),
             27, 51, 0) IGovernor());
     }
 }

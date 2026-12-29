@@ -231,7 +231,9 @@ inline bool Instance::IsLayerVisible(uint uiPlotIndex, uint uiLayerID) const {
 namespace GameCore::Map::Player::Visibility {
 inline void Instance::SetGroupRevealed(VisibilityGroup eGroup, uint uiPlotIndex, bool bState) {
     m_pbPlayerRevealed.edit()[uiPlotIndex] = bState;
+#ifndef _WIN32
     m_bCachedNumRevealedHexesOld = true;
+#endif
 }
 }
 namespace GameCore::Map::Player::Visibility {
@@ -240,8 +242,10 @@ inline void Instance::Uninitialize() {
     m_bIsInitialized = false;
     m_pkParent = nullptr;
     m_ePlayer = PlayerTypes::NO_PLAYER;
+#ifndef _WIN32
     m_uiCachedNumRevealedHexes = 0u;
     m_bCachedNumRevealedHexesOld = false;
+#endif
 }
 }
 namespace GameCore::Map::Player::Visibility {

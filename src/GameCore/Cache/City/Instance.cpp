@@ -317,3 +317,21 @@ void Instance::Update(const GameCore::Cache::CityCitizens::EventStream::Entry & 
 }
 
 } // namespace GameCore::Cache::City
+
+#ifdef _MSC_VER
+
+namespace GameCore::Cache::City {
+
+std::string Instance::GetLoyaltyAdvice() const {
+    auto* city = GameCore::City::CManager::GetCity(GetComponentID());
+    return city ? GameCore::City::Advisor::GetLoyaltyAdvice(city) : "";
+}
+
+
+std::string Instance::GetPowerAdvice() const {
+    auto* city = GameCore::City::CManager::GetCity(GetComponentID());
+    return city ? GameCore::City::Advisor::GetPowerAdvice(city) : "";
+}
+
+} // namespace GameCore::Cache::City
+#endif

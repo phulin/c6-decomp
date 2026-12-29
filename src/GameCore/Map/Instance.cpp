@@ -98,7 +98,7 @@ Instance::Instance(GameCore::Game::Instance * pkParent)
         m_syncArchive.SetID(componentID.GetBits());
     }
     m_pkValues = new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Map_Instance.cpp",
+        C6_SRC_CORE_COMMON("Map_Instance.cpp"),
         225, 51, 0) InstanceValues(this);
 }
 

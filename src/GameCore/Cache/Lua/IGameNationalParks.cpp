@@ -29,7 +29,7 @@ namespace GameCore::Cache::Lua {
 void IGameNationalParks::Register(lua_State* L) {
     if (!ms_pkInitializer) {
         ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
-            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IGameNationalParks.cpp",
+            C6_SRC_SHARED_BASE_CACHE("Cache_Lua_IGameNationalParks.cpp"),
             28, 51, 0) IGameNationalParks());
     }
 }
@@ -145,3 +145,79 @@ int32 IGameNationalParks::lIsNationalPark(lua_State * L) {
 }
 
 } // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x2795ae0
+int32 IGameNationalParks::lEnumerateNationalParks(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    const auto count = instance->GetCount();
+    auto parks = ::Lua::Table::Create(L, count, 0);
+    int next = 1;
+    for (int i = 0; i < count; ++i) {
+        const auto* park = instance->GetAtIndex(i);
+        if (park) {
+            auto plots = ::Lua::Table::Create(L, static_cast<uint>(park->m_aPlotIndices.size()), 0);
+            int k = 1;
+            for (auto plot : park->m_aPlotIndices) {
+                plots.SetField<unsigned int>(k, static_cast<unsigned int>(plot));
+                ++k;
+            }
+            auto entry = ::Lua::Table::Create(L, 0, 4);
+            entry["Name"] = park->m_szName.c_str();
+            entry["Founder"] = static_cast<int>(park->m_eFounder);
+            entry["Plots"] = plots;
+            parks.SetField<::Lua::Table>(next, entry);
+            ++next;
+        }
+    }
+    parks.Push();
+    return 1;
+}
+
+} // namespace GameCore::Cache::Lua
+
+#ifdef _MSC_VER
+#include "String/Base.inl"
+#include "Localization/String.hpp"
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x2795db0 leaves the plot list at the top of the stack.
+static void PushPark(lua_State* L, const GameCore::GameNationalParks::Reflection::ParkData1* park) {
+    lua_createtable(L, 0, 4);
+    lua_pushinteger(L, static_cast<int>(park->m_eFounder));
+    lua_setfield(L, -2, "Founder");
+    lua_pushinteger(L, park->m_iTurnFounded);
+    lua_setfield(L, -2, "TurnFounded");
+    Localization::String name(park->m_szName.c_str());
+    lua_pushstring(L, name.toUTF8());
+    lua_setfield(L, -2, "Name");
+    lua_createtable(L, park->m_aPlotIndices.size(), 0);
+    int index = 1;
+    for (auto plot : park->m_aPlotIndices) {
+        lua_pushinteger(L, plot);
+        lua_rawseti(L, -2, index++);
+    }
+}
+
+int32 IGameNationalParks::lGetAtIndex(lua_State* L) {
+    auto parks = GetInstance(L, 1, true);
+    const auto park = parks->GetAtIndex(lua_tointeger(L, 2));
+    if (!park) return 0;
+    PushPark(L, park);
+    return 1;
+}
+
+int32 IGameNationalParks::lGetAtLocation(lua_State* L) {
+    auto parks = GetInstance(L, 1, true);
+    PlotCoord plot;
+    if (!GameCore::Lua::IMapPlot::GetPlotLocation(L, &plot, 2, 0, nullptr)) return 0;
+    const auto park = parks->GetAtLocation(plot);
+    if (!park) return 0;
+    PushPark(L, park);
+    return 1;
+}
+
+} // namespace GameCore::Cache::Lua
+#endif

@@ -307,3 +307,24 @@ int32 IUnitManager::lGetUnit(lua_State * L) {
 }
 
 } // namespace GameCore::Lua
+
+#ifdef _MSC_VER
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Unit/MovementNodeArray.hpp"
+#include "GameCore/Unit/MovementObstacles.hpp"
+#include "GameCore/Unit/Manager.hpp"
+#include "Host/Windows/MovementPath.inl"
+namespace GameCore::Lua {
+
+int32 IUnitManager::lGetMoveToPath(lua_State* L) {
+    auto* unit = IUnit::GetInstance(L, 1, true);
+    if (!unit) return 0;
+    const auto end = static_cast<uint>(lua_tointeger(L, 2));
+    Unit::MovementNodeArray nodes;
+    Unit::MovementObstacles obstacles;
+    Unit::Manager::GetMoveToPath(unit->GetComponentID(), end, nodes, obstacles);
+    return GameCore::Lua::PushMovementPath(L, *Context::Globals::GetMap(), nodes, obstacles);
+}
+
+} // namespace GameCore::Lua
+#endif

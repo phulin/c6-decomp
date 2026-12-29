@@ -40,7 +40,7 @@ inline SpreadDissent::ClassParameters* SpreadDissent::EditParameters(SharedParam
 namespace GameCore::Unit::Commands {
 inline SpreadDissent* SpreadDissent::Create() {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/XP1/UnitCommands/Unit_Commands_SpreadDissent.cpp",
+        C6_SRC_SHARED_XP1_UNIT_COMMANDS("Unit_Commands_SpreadDissent.cpp"),
         39, 51, 0) SpreadDissent();
 }
 }
@@ -52,7 +52,7 @@ inline SpreadDissent::SpreadDissent() {
 namespace GameCore::Unit::Commands {
 inline SharedParameters::InstanceRef SpreadDissent::MakeParameters() const {
     return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/XP1/UnitCommands/Unit_Commands_SpreadDissent.cpp",
+        C6_SRC_SHARED_XP1_UNIT_COMMANDS("Unit_Commands_SpreadDissent.cpp"),
         203, 51, 0) ClassParameters());
 }
 }

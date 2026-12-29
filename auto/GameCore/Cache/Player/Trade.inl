@@ -2,6 +2,7 @@
 #include "GameCore/Cache/Player/Trade.hpp"
 #include "GameCore/Player/Trade.hpp"
 #include "FixedPointT.inl"
+#ifndef _MSC_VER
 namespace GameCore::Cache::Player {
 inline int Trade::GetNumOutgoingRoutes() const {
     return m_Variants.m_iNumOutgoingRoutes;
@@ -12,6 +13,7 @@ inline int Trade::GetOutgoingRouteCapacity() const {
     return m_Variants.m_iOutgoingRouteCapacity;
 }
 }
+#endif
 namespace GameCore::Cache::Player {
 inline GameCore::FixedPoint Trade::GetInternationalYieldModifier(GameCore::YieldTypes eYield) const {
     const auto index = static_cast<unsigned int>(eYield);

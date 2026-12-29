@@ -1,3 +1,5 @@
+#include "Data/TypedVariantVectorMap.hpp"
+#include "GameCore/Player/ComponentID.hpp"
 #include "auto/GameCore/Exports/MapImprovement.inl"
 #include "auto/Types/Functions.inl"
 #include "auto/GameCore/Interfaces/ICvUnknown.inl"
@@ -76,6 +78,24 @@ namespace GameCore::Exports {
 unsigned int MapImprovement::IncrementReference() {
     m_uiRefCount = m_uiRefCount + 1;
     return m_uiRefCount + 1;
+}
+
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+MapImprovement::MapImprovement(GameCore::Map::Improvement::Instance kImprovement) : m_kImprovement(kImprovement), m_uiRefCount(1) {}
+
+static ::Data::TypedVariantVectorMap ms_kEmptyProperties;
+
+const GameCore::Interfaces::IMapImprovement1::PropertyMap & MapImprovement::GetProperties() const {
+    if (m_kImprovement.IsValid()) return m_kImprovement.GetProperties();
+    return ms_kEmptyProperties;
+}
+
+GameCore::Player::ComponentID MapImprovement::GetID() const {
+    if (m_kImprovement.IsValid()) return m_kImprovement.GetID();
+    return GameCore::Player::ComponentID();
 }
 
 } // namespace GameCore::Exports

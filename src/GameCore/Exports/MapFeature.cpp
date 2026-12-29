@@ -1,3 +1,4 @@
+#include "Data/TypedVariantVectorMap.hpp"
 #include "auto/GameCore/Exports/MapFeature.inl"
 #include "auto/GameCore/Map/Feature/Instance.inl"
 #include "auto/Types/Functions.inl"
@@ -75,5 +76,23 @@ unsigned int MapFeature::IncrementReference() {
     m_uiRefCount = m_uiRefCount + 1;
     return m_uiRefCount + 1;
 }
+
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+static ::Data::TypedVariantVectorMap ms_kEmptyProperties;
+
+const GameCore::Interfaces::IMapFeature1::PropertyMap & MapFeature::GetProperties() const {
+    if (m_kFeature.IsValid()) return m_kFeature.GetProperties();
+    return ms_kEmptyProperties;
+}
+
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c8ad60
+MapFeature::MapFeature(GameCore::Map::Feature::Instance kFeature) : m_kFeature(kFeature), m_uiRefCount(1) {}
 
 } // namespace GameCore::Exports

@@ -1,3 +1,4 @@
+#include "GameCore/Interfaces/IScriptSystem1.hpp"
 #include "GameCore/Cache/Player/Functions.hpp"
 #include "GameCore/Context/ScriptSystem.inl"
 #include "Data/TypedVariantMap.hpp"
@@ -29,7 +30,7 @@ namespace GameCore::Cache::Lua {
 void IPlayerGovernors::Register(lua_State* L) {
     if (!ms_pkInitializer) {
         ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
-            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/XP1/Cache/Cache_Lua_IPlayerGovernors.cpp",
+            C6_SRC_SHARED_XP1_CACHE("Cache_Lua_IPlayerGovernors.cpp"),
             32, 51, 0) IPlayerGovernors());
     }
 }
@@ -236,6 +237,24 @@ int32 IPlayerGovernors::lGetSecretSociety(lua_State * L) {
 // Linux XP2 RVA 0x27a44b0
 int32 IPlayerGovernors::lIsAwareOfSecretSociety(lua_State * L) {
     return BasicLuaMethod<bool, GameCore::HashID>(L, &GameCore::Cache::Player::Governors::IsAwareOfSecretSociety);
+}
+
+} // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x27a4060
+int32 IPlayerGovernors::lGetGovernorList(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    eastl::vector<const GameCore::Cache::Governor::Instance*> governors;
+    lua_pushboolean(L, instance->GetGovernorList(&governors));
+    lua_createtable(L, governors.size(), 0);
+    int i = 1;
+    for (auto* governor : governors) {
+        GameCore::Cache::Lua::IGovernor::Push(L, const_cast<GameCore::Cache::Governor::Instance*>(governor));
+        lua_rawseti(L, -2, i++);
+    }
+    return 2;
 }
 
 } // namespace GameCore::Cache::Lua

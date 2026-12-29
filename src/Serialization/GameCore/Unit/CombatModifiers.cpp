@@ -4,7 +4,11 @@
 
 namespace Serialization {
 
+#ifdef _WIN32
+static const int CombatModifiers_CurrentVersion = 29;
+#else
 static const int CombatModifiers_CurrentVersion = 28;
+#endif
 
 // Linux XP2 RVA 0x2c24370
 OStream& operator<<(OStream& stream, const GameCore::Unit::CombatModifiers& value) {
@@ -29,6 +33,9 @@ OStream& operator<<(OStream& stream, const GameCore::Unit::CombatModifiers& valu
     stream << value.m_iStrengthReductionForDamageModifier;
     stream << value.m_iPostCombatHeal;
     stream << value.m_bCanForceRetreat;
+#ifdef _WIN32
+    stream << value.m_bNoBarbXPLimit;
+#endif
     stream << value.m_iHigherDiploVizCombatMod;
     stream << value.m_iEachDiploVizCombatMod;
     stream << value.m_iAdjacentLevyCombatModifier;
@@ -78,6 +85,9 @@ IStream& operator>>(IStream& stream, GameCore::Unit::CombatModifiers& value) {
     ReadVersioned(stream, value.m_iStrengthReductionForDamageModifier, iVersion, 10, 0);
     ReadVersioned(stream, value.m_iPostCombatHeal, iVersion, 11, 0);
     ReadVersioned(stream, value.m_bCanForceRetreat, iVersion, 12, false);
+#ifdef _WIN32
+    ReadVersioned(stream, value.m_bNoBarbXPLimit, iVersion, 29, false);
+#endif
     ReadVersioned(stream, value.m_iHigherDiploVizCombatMod, iVersion, 13, 0);
     ReadVersioned(stream, value.m_iEachDiploVizCombatMod, iVersion, 13, 0);
     ReadVersioned(stream, value.m_iAdjacentLevyCombatModifier, iVersion, 14, 0);

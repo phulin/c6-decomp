@@ -362,3 +362,17 @@ uint PlayerCulture::GetCivicProgressListSize() const {
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+void PlayerCulture::GetCanTriggerBoostList(bool * pbList, uint uiListSize) const {
+    const uint size = uiListSize < PlayerCulture::GetBoostListSize() ? uiListSize : PlayerCulture::GetBoostListSize();
+    if (size != 0) {
+        for (uint i = 0; i < size; ++i) {
+            if (m_pkCachePlayerCulture) pbList[i] = m_pkCachePlayerCulture->CanTriggerBoost(static_cast<GameCore::CivicTypes>(i));
+            else pbList[i] = m_pkPlayerCulture->CanTriggerBoost(static_cast<GameCore::CivicTypes>(i));
+        }
+    }
+}
+
+} // namespace GameCore::Exports

@@ -40,7 +40,7 @@
 namespace GameCore::Unit::Operations {
 inline FoundCity * FoundCity::Create() {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_FoundCity.cpp",
+        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_FoundCity.cpp"),
         38, 51, 0) FoundCity();
 }
 }

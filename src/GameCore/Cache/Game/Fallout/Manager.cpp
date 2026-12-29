@@ -124,3 +124,49 @@ const GameCore::Cache::Game::Fallout::NuclearReactors * Manager::GetReactorByInd
 }
 
 } // namespace GameCore::Cache::Game::Fallout
+
+#ifdef _MSC_VER
+#include "GameCore/Cache/City/Instance.hpp"
+#include "GameCore/Cache/City/Buildings.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definition/Building.hpp"
+#include "GameCore/Definition/Building_XP2.hpp"
+#include "GameCore/Definition/RandomEvent.hpp"
+#include "GameCore/Rules/Economic/Instance.hpp"
+#include "GameCore/Rules/Economic/Functions.hpp"
+#include "auto/GameCore/Cache/Game/Fallout/Manager.inl"
+
+namespace GameCore::Cache::Game::Fallout {
+
+static int ReactorLocation(const City::Instance* city) {
+    if (!city) return -1;
+    const auto& buildings = city->GetBuildings();
+    for (const auto* building : Definitions::GetBuildingDefinitions()) {
+        const auto* xp2 = Definitions::GetBuilding_XP2Definitions().Find(building->GetTypeHash());
+        if (xp2 && xp2->IsNuclearReactor())
+            return buildings.GetBuildingLocation(static_cast<BuildingTypes>(building->GetCollectionIndex()));
+    }
+    return -1;
+}
+
+int Manager::GetReactorAge(const City::Instance* city) {
+    const int plot = ReactorLocation(city);
+    return plot >= 0 ? GetReactorAge(plot) : 0;
+}
+
+int Manager::GetReactorAccidentThreshold(const City::Instance* city) {
+    const int age = GetReactorAge(city);
+    if (age <= 0) return 0;
+    int threshold = 0;
+    for (const auto* event : Definitions::GetRandomEventDefinitions()) {
+        if (event->GetEffectOperatorTypeHash() != 0x3965526fu) continue;
+        // XP2 calls the adjustment but compares against the unadjusted turn.
+        Rules::Economic::Get().AdjustForGameSpeed(event->GetMinTurnAtRisk());
+        if (age >= event->GetMinTurnAtRisk()) threshold = event->GetSeverity() + 1;
+    }
+    return threshold;
+}
+
+} // namespace GameCore::Cache::Game::Fallout
+#endif

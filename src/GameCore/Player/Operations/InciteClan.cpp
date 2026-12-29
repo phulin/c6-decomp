@@ -120,7 +120,7 @@ namespace GameCore::Player::Operations {
 
 BaseHandler * InciteClan::Create() {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Player_Operations_InciteClan.cpp",
+        C6_SRC_SHARED_BASE("Player_Operations_InciteClan.cpp"),
         265, 51, 0) InciteClan();
 }
 

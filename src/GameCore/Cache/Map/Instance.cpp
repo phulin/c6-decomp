@@ -335,7 +335,7 @@ void Instance::Initialize(const GameCore::Map::Instance* map, bool initializeChi
         m_uiAllocatedGidSize = m_kConstants.m_iGridSize;
         delete[] m_aPlots;
         constexpr const char* source =
-            "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Cache/Cache_Map_Instance.cpp";
+            C6_SRC_CORE_CACHE("Cache_Map_Instance.cpp");
         m_aPlots = new (Platform::GetMemBlockType(), source, 71, 19, 0) Plot::Instance[m_kConstants.m_iGridSize];
     }
     if (!initializeChildren) return;

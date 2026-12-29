@@ -8,6 +8,7 @@ inline GameCore::EraTypes Eras::GetCurrentEra() const {
     return m_kValues.m_kVariants.m_eCurrentEra;
 }
 }
+#ifndef _MSC_VER
 namespace GameCore::Cache::Game {
 inline int Eras::GetCurrentEraStartTurn() const {
     return m_kValues.m_kVariants.m_iCurrentEraStartTurn;
@@ -18,6 +19,7 @@ inline int Eras::GetCurrentEraMinimumEndTurn() const {
     return m_kValues.m_kVariants.m_iCurrentEraMinimumEndTurn;
 }
 }
+#endif
 namespace GameCore::Cache::Game {
 inline int Eras::GetPlayerCurrentEraScorePerCurrentTech(GameCore::PlayerTypes ePlayer) const {
     const auto& v = m_kValues.m_kVariants;

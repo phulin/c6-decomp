@@ -142,7 +142,7 @@ void TriggerTechBoost::OnTechnologyBoosted(Player::Instance * pPlayer, TechTypes
         completed = false;
         for (auto& q : manager.GetCurrentQuestData()) {
             if (q.m_eType == GetType() && pPlayer->GetID() == q.m_eActor &&
-                q.m_iPrimaryParameter == int(eTech) && CompleteQuest(q)) {
+                int(eTech) == q.m_iPrimaryParameter && CompleteQuest(q)) {
                 completed = true;
                 break;
             }

@@ -43,7 +43,7 @@
 namespace GameCore::Unit::Operations {
 inline Deploy * Deploy::Create() {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_Deploy.cpp",
+        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_Deploy.cpp"),
         37, 51, 0) Deploy();
 }
 }

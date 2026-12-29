@@ -25,7 +25,7 @@
 namespace GameCore::Unit::Commands {
 inline BuildingProduction* BuildingProduction::Create() {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/UnitCommands/Unit_Commands_BuildingProduction.cpp",
+        C6_SRC_XP2_COMMON_UNIT_COMMANDS("Unit_Commands_BuildingProduction.cpp"),
         32, 51, 0) BuildingProduction();
 }
 }

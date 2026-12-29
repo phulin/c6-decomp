@@ -22,14 +22,14 @@ void MakePeace::FromVariants(const ParameterMap& kMap) {
 // Linux XP2 RVA 0x291b580
 Instance* MakePeace::Create(Types::Type eStatementTypeID) {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_MakePeace.cpp",
+        C6_SRC_XP2_COMMON("Diplomacy_Statement_MakePeace.cpp"),
         58, 51, 0) MakePeace(eStatementTypeID);
 }
 
 // Linux XP2 RVA 0x291b5f0
 MakePeace* MakePeace::Create(PlayerTypes eFromPlayer, PlayerTypes eToPlayer) {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_MakePeace.cpp",
+        C6_SRC_XP2_COMMON("Diplomacy_Statement_MakePeace.cpp"),
         66, 51, 0) MakePeace(Types::Type::MAKE_PEACE, eFromPlayer, eToPlayer);
 }
 

@@ -129,7 +129,7 @@ Unit::Instance * SwapUnits::GetSwapUnit(const Unit::Instance * pkUnit,
 // Linux XP2 RVA 0x2db7b30
 SharedParameters::InstanceRef SwapUnits::MakeParameters() const {
     return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_SwapUnits.cpp",
+        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_SwapUnits.cpp"),
         90, 51, 0) ClassParameters());
 }
 

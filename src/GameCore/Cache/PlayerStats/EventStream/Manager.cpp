@@ -1,3 +1,4 @@
+#include "GameCore/Interfaces/IEngineUtility1.hpp"
 #include "GameCore/Cache/EventStreamPolicy.hpp"
 #include "GameCore/Cache/KeyedBlockContainer.hpp"
 #include "auto/GameCore/Events/CacheEventStreamID.inl"
@@ -39,7 +40,7 @@ namespace GameCore::Cache::PlayerStats::EventStream {
 // Linux XP2 RVA 0x27ea8f0
 void Manager::Initialize() {
     Dispatcher::Register(new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Cache/Cache_Player_Stats_EventStream.cpp",
+        C6_SRC_XP2_CACHE("Cache_Player_Stats_EventStream.cpp"),
         30, 51, 0) Manager);
     Dispatcher::RegisterEntryType("PLAYER_STATS");
     RegisterEvents();

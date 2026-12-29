@@ -42,7 +42,7 @@ namespace GameCore::Cache::Game::Climate::EventStream {
 // Linux XP2 RVA 0x273cbc0
 void Manager::Initialize() {
     Dispatcher::Register(new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Cache/Cache_Game_Climate_EventStream.cpp",
+        C6_SRC_XP2_CACHE("Cache_Game_Climate_EventStream.cpp"),
         48, 51, 0) Manager);
     Dispatcher::RegisterEntryType("GAME_CLIMATE_EVENT");
     Dispatcher::RegisterEntryType("GAME_CLIMATE_RESOURCE_CONSUMED");
@@ -300,3 +300,80 @@ void Manager::RegisterEvents() {
 }
 
 } // namespace GameCore::Cache::Game::Climate::EventStream
+
+#ifdef _MSC_VER
+#include "GameCore/Interfaces/IEngineUtility1.hpp"
+namespace GameCore::Cache::Game::Climate::EventStream {
+
+// The Windows event callbacks share a single out-of-line dispatcher.
+__declspec(noinline) uint Manager::Add(uint event, Type type, Command command, uint id, bool) {
+    uint index = ~0u;
+    switch (type) {
+    case Type::GAME_CLIMATE_EVENT: {
+        ClimateEventEntry entry;
+        Climate::Manager::Get().GetClimateHandler().Fill(&entry.m_kValues);
+        entry.m_eCommand = command;
+        index = ms_aClimateEventInstances.Alloc(BlockAllocatorEventStreamNodePolicy<ClimateEventEntry>(entry));
+        break;
+    }
+    case Type::GAME_CLIMATE_RESOURCE_CONSUMED: {
+        ResourceConsumedEntry entry;
+        Climate::Manager::Get().GetClimateHandler().Fill(&entry.m_kValues);
+        entry.m_eCommand = command;
+        index = ms_aResourceConsumedInstances.Alloc(BlockAllocatorEventStreamNodePolicy<ResourceConsumedEntry>(entry));
+        break;
+    }
+    case Type::GAME_CLIMATE_CARBON_SEQUESTERED: {
+        if (command != Command::ADD && command != Command::UPDATE) break;
+        CarbonSequesteredEntry entry;
+        Climate::Manager::Get().GetClimateHandler().Fill(&entry.m_kValues);
+        entry.m_eCommand = command;
+        index = ms_aCarbonSequesteredInstances.Alloc(BlockAllocatorEventStreamNodePolicy<CarbonSequesteredEntry>(entry));
+        break;
+    }
+    case Type::GAME_CLIMATE_STORM: {
+        if (command != Command::ADD && command != Command::UPDATE) break;
+        StormEntry entry;
+        entry.m_kValues.m_uiID = id;
+        Climate::Manager::Get().GetClimateHandler().Fill(&entry.m_kValues);
+        entry.m_eCommand = command;
+        index = ms_aStormInstances.Alloc(BlockAllocatorEventStreamNodePolicy<StormEntry>(entry));
+        break;
+    }
+    case Type::GAME_CLIMATE_DROUGHT: {
+        if (command != Command::ADD && command != Command::REMOVE) break;
+        DroughtEntry entry;
+        entry.m_kValues.m_uiID = id;
+        Climate::Manager::Get().GetClimateHandler().Fill(&entry.m_kValues);
+        entry.m_eCommand = command;
+        index = ms_aDroughtInstances.Alloc(BlockAllocatorEventStreamNodePolicy<DroughtEntry>(entry));
+        break;
+    }
+    case Type::GAME_CLIMATE_ONE_OFF: {
+        if (command != Command::ADD && command != Command::UPDATE) break;
+        OneOffEntry entry;
+        Climate::Manager::Get().GetClimateHandler().Fill(&entry.m_kValues);
+        entry.m_eCommand = command;
+        index = ms_aOneOffInstances.Alloc(BlockAllocatorEventStreamNodePolicy<OneOffEntry>(entry));
+        break;
+    }
+
+    }
+    if (index != ~0u)
+        GameCore::Context::Globals::GetEngineUtility()->SendCacheUpdate(
+            event, GameCore::Events::CacheEventStreamID(static_cast<uint>(type), index));
+    return index;
+}
+
+} // namespace GameCore::Cache::Game::Climate::EventStream
+#endif
+
+#ifdef _MSC_VER
+
+namespace GameCore::Cache::Game::Climate {
+
+StormUpdateData::StormUpdateData() : m_uiID(~0u) {}
+DroughtUpdateData::DroughtUpdateData() : m_uiID(~0u) {}
+
+} // namespace GameCore::Cache::Game::Climate
+#endif

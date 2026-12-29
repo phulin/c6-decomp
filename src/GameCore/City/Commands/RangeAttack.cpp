@@ -61,7 +61,7 @@ void RangeAttack::Register() {
 // Linux XP2 RVA 0x281e470
 SharedParameters::InstanceRef RangeAttack::MakeParameters() const {
     return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/CityCommands/City_Commands_RangeAttack.cpp",
+        C6_SRC_SHARED_BASE_CITY_COMMANDS("City_Commands_RangeAttack.cpp"),
         197, 51, 0) ClassParameters());
 }
 

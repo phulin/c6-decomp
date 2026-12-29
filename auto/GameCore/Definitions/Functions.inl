@@ -53,6 +53,9 @@ inline const GameCore::Definition::GreatWork_MODECollection & GetGreatWork_MODED
 }
 }
 namespace GameCore::Definitions {
+#ifdef _MSC_VER
+__declspec(noinline)
+#endif
 inline const GameCore::Definition::HeroClassCollection & GetHeroClassDefinitions() {
     return Context::Globals::GetDefinitions()->GetHeroClassDefinitions();
 }

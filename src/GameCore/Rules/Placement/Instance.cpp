@@ -234,7 +234,7 @@ static Instance* ms_pkInstance = nullptr;
 IInstance* Create() {
     if (!ms_pkInstance) {
         ms_pkInstance = new (Platform::GetMemBlockType(),
-            "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Rules_Placement.cpp",
+            C6_SRC_XP2_COMMON("Rules_Placement.cpp"),
             55, 51, 0) Instance;
     }
     return ms_pkInstance;

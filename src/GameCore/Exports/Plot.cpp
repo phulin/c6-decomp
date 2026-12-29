@@ -427,3 +427,21 @@ void Plot::SetCachedProperties(uint hKey, const GameCore::Interfaces::IPlot1::Pr
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+const GameCore::Interfaces::IMapFeature1 * Plot::GetFeature() const {
+    if (m_pkPlot) return new GameCore::Exports::MapFeature(m_pkPlot->EditFeature());
+    return new GameCore::Exports::MapFeature(GameCore::Map::Feature::Instance((GameCore::Map::Plot::Instance *)(m_pkCachePlot)));
+}
+
+const GameCore::Interfaces::IMapImprovement1 * Plot::GetImprovement() const {
+    if (m_pkPlot) return new GameCore::Exports::MapImprovement(m_pkPlot->EditImprovement());
+    return new GameCore::Exports::MapImprovement(GameCore::Map::Improvement::Instance((GameCore::Map::Plot::Instance *)(m_pkCachePlot)));
+}
+
+void Plot::Push(lua_State * L) const {
+    GameCore::Lua::IMapPlot::Push(L, const_cast<GameCore::Cache::Map::Plot::Instance *>(m_pkCachePlot));
+}
+
+} // namespace GameCore::Exports

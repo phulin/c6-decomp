@@ -60,7 +60,7 @@ void Route::Manager::RegisterComponent(
 // Linux XP2 RVA 0x2bcff10
 Route::Manager * Route::Manager::CreateComponent(GameCore::Map::IInstance * pkParent) {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Route_Instance.cpp",
+        C6_SRC_CORE_COMMON("Route_Instance.cpp"),
         0x17c, 0x33, 0) Route::Manager(pkParent);
 }
 

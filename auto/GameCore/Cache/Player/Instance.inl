@@ -114,7 +114,7 @@ namespace GameCore::Cache::Player {
 inline Instance::Instance(GameCore::PlayerTypes id)
     : m_pkValues(nullptr) {
     m_pkValues = new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.cpp",
+        C6_SRC_XP2_CACHE("Cache_Player_Instance.cpp"),
         113, 51, 0) GameCore::Cache::Player::InstanceValues(this);
     m_kVariant.m_bIsAlive = false;
     m_kVariant.m_bIsHuman = false;

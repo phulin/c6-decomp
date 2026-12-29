@@ -687,3 +687,46 @@ GameCore::FixedPoint Instance::SumTurnDataForPlayer(GameCore::PlayerTypes player
 namespace GameCore::GameSummary {
 
 }
+
+#ifdef _MSC_VER
+#include "GameCore/City/IInstance.inl"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/Religion.hpp"
+#include "GameCore/Game/ReligionData.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Player/ComponentID.inl"
+#include "String/Base.inl"
+
+namespace GameCore::GameSummary {
+
+int Instance::GetPlayerObjectId(PlayerTypes player) {
+    const Player::ComponentID component(player, 0, Player::ComponentID::PLAYER);
+    const auto id = m_Repository.FindObjectId("Player", PlayerTypes(-1), nullptr, component, -1, nullptr);
+    if (id) return id;
+    return m_Repository.CreateObject("Player", PlayerTypes(-1), nullptr, component, -1, nullptr, nullptr);
+}
+
+int Instance::GetCityObjectId(const City::Instance& city) {
+    const auto component = city.GetComponentID();
+    const auto id = m_Repository.FindFirstObjectId("City", city.GetOwner(), component, nullptr);
+    if (id) return id;
+    GetPlayerObjectId(city.GetOwner());
+    return m_Repository.CreateObject("City", city.GetOwner(), city.GetName(), component,
+                                     city.GetPlot()->GetIndex(), nullptr, nullptr);
+}
+
+int Instance::GetReligionObjectId(ReligionTypes type) {
+    if (!Context::Globals::GetGame()) return 0;
+    const auto* religion = Game::Religion::Get().GetReligion(type);
+    if (!religion) return 0;
+    const auto owner = religion->m_eFounder;
+    const Player::ComponentID component(owner, static_cast<uint>(type), Player::ComponentID::GAME_RELIGION);
+    const auto id = m_Repository.FindFirstObjectId("Religion", owner, component, nullptr);
+    if (id) return id;
+    GetPlayerObjectId(owner);
+    return m_Repository.CreateObject("Religion", owner, religion->GetName().c_str(), component, -1, nullptr, nullptr);
+}
+
+} // namespace GameCore::GameSummary
+#endif

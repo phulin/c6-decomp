@@ -270,9 +270,9 @@ bool GameCore::Barbarian::ClansManager::AttemptTribeClaimUniqueUnit(
 
 // Linux XP2 RVA 0x263a190
 GameCore::EraTypes GameCore::Barbarian::ClansManager::GetCurrentEra() const {
-    const GameCore::EraTypes eCurrentEra = GameCore::Game::Eras::Get().GetCurrentEra();
-    if (int(eCurrentEra) == -1 || int(eCurrentEra) == 0)
-        return GameCore::Rules::Era::Get().GetFirstEra();
+    GameCore::EraTypes eCurrentEra = GameCore::Game::Eras::Get().GetCurrentEra();
+    if (eCurrentEra == GameCore::EraTypes::NO_ERA || eCurrentEra == GameCore::EraTypes::ERA_UNDEFINED)
+        eCurrentEra = GameCore::Rules::Era::Get().GetFirstEra();
     return eCurrentEra;
 }
 

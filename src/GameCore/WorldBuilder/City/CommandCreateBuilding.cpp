@@ -34,7 +34,7 @@ namespace GameCore::WorldBuilder::City {
 bool CommandCreateBuilding::Apply(GameCore::WorldBuilder::Command::ApplyTypes eType, GameCore::Requirements::Results & kResults) {
     auto* city = GetCity();
     if (city && GameCore::Definitions::GetBuildingDefinitions().Find(static_cast<unsigned int>(m_eBuilding))) {
-        if (eType == static_cast<GameCore::WorldBuilder::Command::ApplyTypes>(1)) {
+        if (eType == GameCore::WorldBuilder::Command::REDO) {
             if (city->GetBuildQueue().CanConstruct(m_eBuilding, kResults, false, false, false, false, false)) return city->EditBuildQueue().CreateBuilding(m_eBuilding, m_kLocation, m_uiConstructionPercent, false, false);
             return false;
         }
@@ -52,12 +52,14 @@ bool CommandCreateBuilding::CanUndo() const {
 
 // Linux XP2 RVA 0x2d58db0
 bool CommandCreateBuilding::Redo() {
-    return Apply(static_cast<GameCore::WorldBuilder::Command::ApplyTypes>(1), GameCore::Requirements::Results());
+    GameCore::Requirements::Results results{};
+    return Apply(GameCore::WorldBuilder::Command::REDO, results);
 }
 
 // Linux XP2 RVA 0x2d58ec0
 bool CommandCreateBuilding::Undo() {
-    return Apply(static_cast<GameCore::WorldBuilder::Command::ApplyTypes>(0), GameCore::Requirements::Results());
+    GameCore::Requirements::Results results{};
+    return Apply(GameCore::WorldBuilder::Command::UNDO, results);
 }
 
 } // namespace GameCore::WorldBuilder::City

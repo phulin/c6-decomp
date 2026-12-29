@@ -334,3 +334,16 @@ int Diplomacy::GetNumPlayersMet() const {
 }
 
 } // namespace GameCore::Cache::Player
+
+#ifdef _MSC_VER
+
+namespace GameCore::Cache::Player {
+
+::String::Basic Diplomacy::GetAlliancePointsTooltip(PlayerTypes player) const {
+    if (Manager::GetInstance().IsValid(player))
+        return m_kValues.m_sAlliancePointTooltips[static_cast<size_t>(player)];
+    return "";
+}
+
+} // namespace GameCore::Cache::Player
+#endif

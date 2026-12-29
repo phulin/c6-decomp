@@ -16,7 +16,7 @@ namespace GameCore::Cache::Lua {
 void IQuestsManager::Register(lua_State* L) {
     if (!ms_pkInitializer) {
         ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
-            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IQuestsManager.cpp",
+            C6_SRC_SHARED_BASE_CACHE("Cache_Lua_IQuestsManager.cpp"),
             25, 51, 0) IQuestsManager());
     }
 }
@@ -40,3 +40,41 @@ namespace GameCore::Cache::Lua {
 
 
 } // namespace GameCore::Cache::Lua
+
+#ifdef _MSC_VER
+#include "String/Base.inl"
+
+namespace GameCore::Cache::Lua {
+
+int32 IQuestsManager::lGetActiveQuestName(lua_State* L) {
+    auto* manager = GetInstance(L, 1, true);
+    const auto actor = static_cast<PlayerTypes>(lua_tointeger(L, 2));
+    const auto from = static_cast<PlayerTypes>(lua_tointeger(L, 3));
+    const auto quest = static_cast<QuestTypes>(lua_tointeger(L, 4));
+    const auto text = manager->GetActiveQuestName(actor, from, quest);
+    lua_pushstring(L, text.c_str());
+    return 1;
+}
+
+int32 IQuestsManager::lGetActiveQuestDescription(lua_State* L) {
+    auto* manager = GetInstance(L, 1, true);
+    const auto actor = static_cast<PlayerTypes>(lua_tointeger(L, 2));
+    const auto from = static_cast<PlayerTypes>(lua_tointeger(L, 3));
+    const auto quest = static_cast<QuestTypes>(lua_tointeger(L, 4));
+    const auto text = manager->GetActiveQuestDescription(actor, from, quest);
+    lua_pushstring(L, text.c_str());
+    return 1;
+}
+
+int32 IQuestsManager::lGetActiveQuestReward(lua_State* L) {
+    auto* manager = GetInstance(L, 1, true);
+    const auto actor = static_cast<PlayerTypes>(lua_tointeger(L, 2));
+    const auto from = static_cast<PlayerTypes>(lua_tointeger(L, 3));
+    const auto quest = static_cast<QuestTypes>(lua_tointeger(L, 4));
+    const auto text = manager->GetActiveQuestReward(actor, from, quest);
+    lua_pushstring(L, text.c_str());
+    return 1;
+}
+
+} // namespace GameCore::Cache::Lua
+#endif

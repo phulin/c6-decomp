@@ -127,7 +127,7 @@ uint Manager::ms_uiComponentID = 0;
 // Linux XP2 RVA 0x296af40
 Manager * Manager::CreateComponent() {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Game_Climate.cpp",
+        C6_SRC_XP2_COMMON("Game_Climate.cpp"),
         1571, 51, 0) Manager();
 }
 

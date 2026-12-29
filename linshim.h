@@ -2,6 +2,7 @@
 // Linux side of shim.h: compiler-specific keywords map to nothing or to the Clang spelling
 #include <cstdint>
 #include <cstddef>
+#include <xmmintrin.h>
 #define C6_ASSERT(...) static_assert((__VA_ARGS__), #__VA_ARGS__)
 #define __forceinline inline
 #define __declspec(...)

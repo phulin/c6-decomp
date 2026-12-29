@@ -27,3 +27,35 @@ void Manager::Uninitialize() {
 }
 
 } // namespace GameCore::Cache::CityCitizens::EventStream
+
+#ifdef _MSC_VER
+#include "GameCore/Cache/System/EventStream/EntryStatus.hpp"
+#include "GameCore/Cache/EventStreamPolicy.inl"
+#include "GameCore/Cache/Context/Functions.hpp"
+#include "GameCore/Cache/Player/Instance.hpp"
+#include "GameCore/Cache/Player/Cities.hpp"
+
+namespace GameCore::Cache::CityCitizens::EventStream {
+
+void Manager::GetStatus(System::EventStream::EntryStatusList& list) const {
+    list.push_back(System::EventStream::EntryStatus());
+    list.back().m_hType = 0x878f03af;
+    list.back().m_uiAllocated = ms_aEventInstances.size();
+    list.back().m_uiReserved = ms_aEventInstances.capacity();
+    list.back().m_uiNodeSize = ms_aEventInstances.entry_size();
+    list.back().m_uiMaxAllocated = ms_aEventInstances.max_allocated();
+}
+
+void Manager::Process(uint id) {
+    if (!ms_aEventInstances.is_element_valid(id)) return;
+    const auto& entry = ms_aEventInstances[id].data;
+    Context::EditPlayer(entry.m_ePlayer).EditCities().Update(entry, true);
+    Destroy(id);
+}
+
+void Manager::Destroy(uint id) {
+    EventStreamPolicy::FreeNode(ms_aEventInstances, id);
+}
+
+} // namespace GameCore::Cache::CityCitizens::EventStream
+#endif

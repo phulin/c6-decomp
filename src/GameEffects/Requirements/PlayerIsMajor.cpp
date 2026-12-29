@@ -18,10 +18,12 @@ void PlayerIsMajor::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 // Linux XP2 RVA 0x2386420
 bool PlayerIsMajor::OnInitialize(const RequirementParameters&) {
+    auto state = RequirementState::NeverMet;
     const auto* view = GetSubject()->QueryInterface<IPlayerInterface>();
     if (!view) view = GetContext()->QueryInterface<IPlayerInterface>();
     const auto* player = view ? view->GetPlayer() : nullptr;
-    SetState(player && player->IsMajor() ? RequirementState::AlwaysMet : RequirementState::NeverMet);
+    if (player && player->IsMajor()) state = RequirementState::AlwaysMet;
+    SetState(state);
     return true;
 }
 

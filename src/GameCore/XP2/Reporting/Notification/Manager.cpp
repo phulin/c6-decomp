@@ -45,7 +45,7 @@
 namespace GameCore::XP2::Reporting::Notification {
 
 constexpr const char * source =
-    "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Target/Target_Notification_Manager.cpp";
+    C6_SRC_XP2_TARGET("Target_Notification_Manager.cpp");
 
 // Linux XP2 RVA 0x2d7bbf0
 Manager * Manager::CreateComponent() {

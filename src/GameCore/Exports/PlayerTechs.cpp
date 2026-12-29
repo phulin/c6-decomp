@@ -1,3 +1,4 @@
+#include "FAutoVariableAccess.inl"
 #include "GameCore/FixedPoint.hpp"
 #include "GameCore/Functions.hpp"
 #include "auto/GameCore/Cache/Player/Techs.inl"
@@ -189,6 +190,24 @@ void PlayerTechs::GetResearchedList(bool * pkBuffer, uint uiBufferSize) const {
 uint PlayerTechs::GetResearchedListSize() const {
     if (m_pkPlayerTechs) return m_pkPlayerTechs->m_abHasTech.get().size();
     return m_pkCachePlayerTechs->m_kValues.m_abHasTech.size();
+}
+
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+void PlayerTechs::GetCanTriggerBoostList(bool * pbList, uint uiListSize) const {
+    if (m_pkPlayerTechs) {
+        const uint size = uiListSize < m_pkPlayerTechs->m_abBoostTriggered.get().size() ? uiListSize : m_pkPlayerTechs->m_abBoostTriggered.get().size();
+        if (size != 0) {
+            for (uint i = 0; i < size; ++i) pbList[i] = m_pkPlayerTechs->CanTriggerBoost(static_cast<GameCore::TechTypes>(i));
+        }
+    } else {
+        const uint size = uiListSize < m_pkCachePlayerTechs->m_kValues.m_abBoostTriggered.size() ? uiListSize : m_pkCachePlayerTechs->m_kValues.m_abBoostTriggered.size();
+        if (size != 0) {
+            for (uint i = 0; i < size; ++i) pbList[i] = m_pkCachePlayerTechs->CanTriggerBoost(static_cast<GameCore::TechTypes>(i));
+        }
+    }
 }
 
 } // namespace GameCore::Exports

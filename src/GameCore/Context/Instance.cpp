@@ -110,12 +110,16 @@ namespace Database {
 IDatabaseConnection1* CreateConnection(const char*, int, IDatabaseLogger*);
 }
 
+#ifdef _MSC_VER
+#include "Platform/GUID.hpp"
+#else
 namespace Platform {
 void ClearGUID(::Types::GUID&);
 bool IsEmptyGUID(const ::Types::GUID&);
 ::Types::GUID StringToGUID(const char*);
 void GUIDToString(char*, unsigned int, const ::Types::GUID&, bool);
 }
+#endif
 
 void FAutoArchive_ShutdownClassNameMap();
 
@@ -164,21 +168,21 @@ const GameCore::Definition::Repository * Instance::GetDefinitions() const {
 // Linux XP2 RVA 0x290d590
 GameCore::Tutorial::Instance * Instance::CreateTutorial() {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Context_Instance.cpp",
+        C6_SRC_CORE_COMMON("Context_Instance.cpp"),
         630, 51, 0) Tutorial::Instance(this);
 }
 
 // Linux XP2 RVA 0x290d610
 GameCore::Scripting::Manager * Instance::CreateScriptingManager() {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Context_Instance.cpp",
+        C6_SRC_CORE_COMMON("Context_Instance.cpp"),
         636, 51, 0) GameCore::Scripting::Manager;
 }
 
 // Linux XP2 RVA 0x290d680
 GameCore::WorldBuilder::Manager * Instance::CreateWorldBuilderManager() {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Context_Instance.cpp",
+        C6_SRC_CORE_COMMON("Context_Instance.cpp"),
         642, 51, 0) WorldBuilder::Manager;
 }
 
@@ -418,11 +422,11 @@ void Instance::InitializeSyncRandomSeed(int seed) {
             const std::uint64_t allocationSize = messageLength + 1;
             char* event = static_cast<char*>(Platform::Malloc(
                 allocationSize,
-                "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Context_Instance.cpp",
+                C6_SRC_CORE_COMMON("Context_Instance.cpp"),
                 0x1df, 3, 0));
             char* fullMessage = static_cast<char*>(Platform::Malloc(
                 allocationSize,
-                "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Context_Instance.cpp",
+                C6_SRC_CORE_COMMON("Context_Instance.cpp"),
                 0x1df, 3, 0));
             Platform::memset(event, 0, allocationSize);
             Platform::memset(fullMessage, 0, allocationSize);
@@ -526,7 +530,7 @@ void Instance::ShutdownGame() {
 // Linux XP2 RVA 0x290d510
 GameCore::Game::Instance* Instance::CreateGame() {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Context_Instance.cpp",
+        C6_SRC_CORE_COMMON("Context_Instance.cpp"),
         624, 51, 0) GameCore::Game::Instance(this);
 }
 
@@ -535,7 +539,7 @@ GameCore::Game::Instance* Instance::CreateGame() {
 // Linux XP2 RVA 0x290d6f0
 GameCore::Cache::Context::Instance * Instance::CreateCacheContext() {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Context_Instance.cpp",
+        C6_SRC_CORE_COMMON("Context_Instance.cpp"),
         648, 51, 0) GameCore::Cache::Context::Instance;
 }
 
@@ -552,3 +556,12 @@ const GameCore::Tag::Repository * Instance::GetTags() const {
 }
 
 } // namespace GameCore::Context
+
+#ifdef _MSC_VER
+
+namespace GameCore::Context {
+
+Achievements* Instance::EditAchievements() { return m_Achievements.get(); }
+
+} // namespace GameCore::Context
+#endif

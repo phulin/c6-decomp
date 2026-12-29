@@ -7,6 +7,12 @@
 
 namespace ASL::StdLib::Sort {
 
+#ifdef _MSC_VER
+// XP2 calls the VS2015 standard library on Windows. Its sort helpers
+// include the comparator for each individual call site.
+using std::sort;
+#else
+
 // Linux XP2 RVA 0x2053060
 template<class Iterator>
 typename std::iterator_traits<Iterator>::difference_type* _Dist_type(Iterator) {
@@ -256,5 +262,7 @@ template<class Iterator>
 void sort(Iterator first, Iterator last) {
     _Sort(first, last, last - first);
 }
+
+#endif
 
 } // namespace ASL::StdLib::Sort

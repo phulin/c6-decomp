@@ -59,7 +59,12 @@ bool CityHasAnyWonder::OnInitialize(const RequirementParameters& parameters) {
         [this](const GameCore::City::Instance* city, const GameCore::BuildingTypes& eBuilding, int, bool) {
             OnBuildingConstructed(city, eBuilding);
         });
-    m_OnBuildingDestroyedHandle = signals.OnBuildingDestroyed.Subscribe(
+#ifdef _MSC_VER
+    auto& destructionSignals = parameters.GameEffects.GetSignals();
+#else
+    auto& destructionSignals = signals;
+#endif
+    m_OnBuildingDestroyedHandle = destructionSignals.OnBuildingDestroyed.Subscribe(
         // Linux XP2 RVA 0x23fdae0
         [this](const GameCore::City::Instance* city, const GameCore::BuildingTypes& eBuilding, int, bool) {
             OnBuildingDestroyed(city, eBuilding);

@@ -31,7 +31,7 @@
 namespace GameCore::Unit::Operations {
 inline Alert * Alert::Create() {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_Alert.cpp",
+        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_Alert.cpp"),
         24, 51, 0) Alert();
 }
 }

@@ -1,3 +1,4 @@
+#include "GameCore/Interfaces/IScriptSystem1.hpp"
 #include "auto/GameCore/Map/Plot/Instance.inl"
 #include "auto/GameCore/Map/Plot/CityAttributes.inl"
 #include "auto/GameCore/Map/Functions.inl"

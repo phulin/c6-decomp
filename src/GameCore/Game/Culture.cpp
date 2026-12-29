@@ -103,7 +103,7 @@ uint Culture::ms_uiComponentID = 0;
 // Linux XP2 RVA 0x2977380
 Culture * Culture::CreateComponent() {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Game_Culture.cpp",
+        C6_SRC_XP2_COMMON("Game_Culture.cpp"),
         164, 51, 0) Culture();
 }
 

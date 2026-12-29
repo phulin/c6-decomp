@@ -60,7 +60,7 @@ static Instance* ms_pkInstance = nullptr;
 IInstance* Create() {
     if (!ms_pkInstance) {
         ms_pkInstance = new (Platform::GetMemBlockType(),
-            "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Rules_Diplomacy.cpp",
+            C6_SRC_XP2_COMMON("Rules_Diplomacy.cpp"),
             33, 51, 0) Instance;
     }
     return ms_pkInstance;
@@ -141,7 +141,7 @@ void Instance::UnitMoved(const GameCore::Unit::Instance* unit, const GameCore::P
     const bool owner_is_human = unit->IsHuman();
     const auto& visibility = Context::Globals::GetPlayerVisibility();
     auto& players = GameCore::Player::Manager::GetInstance();
-    for (const auto* player : players.EditAlive()) {
+    for (const auto* player : players.GetAlive()) {
         if (player->GetID() == owner) continue;
         if (player->IsHuman() || !owner_is_human) {
             if (!visibility.GetVisibility(player->GetID()).IsVisible(location)) continue;

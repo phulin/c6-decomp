@@ -79,7 +79,7 @@ void IMap::RegisterMembers(lua_State * L) {
 void IMap::Register(lua_State* L) {
     if (!ms_pkInitializer) {
         ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
-            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IMap.cpp",
+            C6_SRC_SHARED_BASE_CACHE("Cache_Lua_IMap.cpp"),
             35, 51, 0) IMap());
     }
     RegisterMethods(L);
@@ -578,3 +578,39 @@ int32 IMap::lGetPlotXYWithRangeCheck(lua_State * L) {
 }
 
 } // namespace GameCore::Cache::Lua
+
+#ifdef _MSC_VER
+
+namespace GameCore::Cache::Lua {
+
+int32 IMap::lGetPlotXY(lua_State* L) {
+    const bool relative = lua_gettop(L) != 2;
+    const int x = lua_tointeger(L, 1);
+    const int y = lua_tointeger(L, 2);
+    const int dx = relative ? lua_tointeger(L, 3) : x;
+    const int dy = relative ? lua_tointeger(L, 4) : y;
+    const PlotCoord origin(relative ? x : 0, relative ? y : 0);
+    const auto* plot = Context::GetMap().GetPlotFromDelta(origin, dx, dy);
+    GameCore::Lua::IMapPlot::Push(L, (GameCore::Map::Plot::Instance*)plot);
+    return 1;
+}
+
+} // namespace GameCore::Cache::Lua
+#endif
+
+#ifdef _MSC_VER
+#include "Host/Windows/PushNeighborPlot.inl"
+
+namespace GameCore::Cache::Lua {
+
+int32 IMap::lGetNeighborPlots(lua_State* L) {
+    const int x = lua_tointeger(L, 1);
+    const int y = lua_tointeger(L, 2);
+    const int range = lua_tointeger(L, 3);
+    lua_createtable(L, 0, 0);
+    Context::GetMap().IterateNeighbors(x, y, range, GameCore::Lua::PushNeighborPlot{L});
+    return 1;
+}
+
+} // namespace GameCore::Cache::Lua
+#endif

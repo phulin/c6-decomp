@@ -68,7 +68,9 @@ namespace GameCore::Exports {
 // Linux XP2 RVA 0x2c881e0
 GameEras::GameEras(const GameCore::Game::Eras & eras) : m_Eras(eras) {
     m_uiRefCount = 1;
+#ifndef _MSC_VER
     const_cast<GameCore::Game::Eras &>(m_Eras) = eras;
+#endif
 }
 
 } // namespace GameCore::Exports

@@ -107,7 +107,7 @@ void FirstMeeting::FromVariants(const ParameterMap& kMap) {
 // Linux XP2 RVA 0x291a240
 Instance* FirstMeeting::Create(Types::Type eStatementTypeID) {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_FirstMeeting.cpp",
+        C6_SRC_XP2_COMMON("Diplomacy_Statement_FirstMeeting.cpp"),
         203, 51, 0) FirstMeeting(eStatementTypeID);
 }
 

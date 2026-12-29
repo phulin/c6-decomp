@@ -26,7 +26,7 @@
 namespace GameCore::City::Commands {
 inline GameCore::City::Commands::SetFocus * SetFocus::Create() {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/CityCommands/City_Commands_CityFocus.cpp",
+        C6_SRC_SHARED_BASE_CITY_COMMANDS("City_Commands_CityFocus.cpp"),
         17, 51, 0) SetFocus();
 }
 }

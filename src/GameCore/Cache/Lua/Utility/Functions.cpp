@@ -88,3 +88,29 @@ bool GetPlotLocation(lua_State* L, GameCore::PlotCoord* pPlotLocation, int iPara
 }
 
 } // namespace GameCore::Cache::Lua::Utility
+
+namespace GameCore::Cache::Lua::Utility {
+
+// Linux XP2 RVA 0x27bb110
+bool GetPlotInstance(lua_State * L, const GameCore::Cache::Map::Plot::Instance ** ppkPlot, int iParamIndex, int iExtraParameters, int * piNextParamIndex) {
+    switch (lua_gettop(L) - iParamIndex - iExtraParameters + 1) {
+    case 1:
+        if (GameCore::Lua::CheckScopedInstanceType(L, iParamIndex, GameCore::Lua::IMapPlot::GetTypeName()))
+            *ppkPlot = reinterpret_cast<const GameCore::Cache::Map::Plot::Instance*>(GameCore::Lua::IMapPlot::GetInstance(L, iParamIndex, true));
+        else
+            *ppkPlot = GameCore::Cache::Context::GetMap().GetPlotByIndex(lua_tointeger(L, iParamIndex));
+        if (piNextParamIndex) *piNextParamIndex = iParamIndex + 1;
+        return true;
+    case 2: {
+        const int x = lua_tointeger(L, iParamIndex);
+        const int y = lua_tointeger(L, iParamIndex + 1);
+        *ppkPlot = GameCore::Cache::Context::GetMap().GetPlot(x, y);
+        if (piNextParamIndex) *piNextParamIndex = iParamIndex + 2;
+        return true;
+    }
+    }
+    if (piNextParamIndex) *piNextParamIndex = iParamIndex;
+    return false;
+}
+
+} // namespace GameCore::Cache::Lua::Utility

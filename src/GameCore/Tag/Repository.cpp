@@ -260,7 +260,7 @@ bool Repository::HasTag(TypeHash typeHash, TagLookupId tagId) const {
         return false;
     const auto range = GetTypeTagRange(typeIndex);
     for (auto it = std::get<0>(range); it != std::get<1>(range); ++it) {
-        if (std::get<1>(*it) == tagId)
+        if (tagId == std::get<1>(*it))
             return true;
     }
     return false;
@@ -289,7 +289,7 @@ bool Repository::HasTag(const char* szType, TagLookupId tagId) const {
         return false;
     const auto range = GetTypeTagRange(typeIndex);
     for (auto it = std::get<0>(range); it != std::get<1>(range); ++it) {
-        if (std::get<1>(*it) == tagId)
+        if (tagId == std::get<1>(*it))
             return true;
     }
     return false;

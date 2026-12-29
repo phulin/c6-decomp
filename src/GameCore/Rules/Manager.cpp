@@ -110,7 +110,7 @@ void Manager::Register(const char* name, CreateRuleFunc creator) {
 void Manager::Create() {
     if (!ms_pkInstance) {
         ms_pkInstance = new (Platform::GetMemBlockType(),
-            "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Rules_Manager.cpp",
+            C6_SRC_CORE_COMMON("Rules_Manager.cpp"),
             0xcf, 51, 0) Manager;
     }
 }

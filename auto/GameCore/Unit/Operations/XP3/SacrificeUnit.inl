@@ -37,7 +37,7 @@
 namespace GameCore::Unit::Operations::XP3 {
 inline XP3::SacrificeUnit * SacrificeUnit::Create() {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/XP2/UnitOperations/Unit_Operations_SacrificeUnit.cpp",
+        C6_SRC_SHARED_XP2_UNIT_OPERATIONS("Unit_Operations_SacrificeUnit.cpp"),
         43, 51, 0) SacrificeUnit();
 }
 }

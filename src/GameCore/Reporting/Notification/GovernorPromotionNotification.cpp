@@ -43,7 +43,7 @@ Instance* GovernorPromotionNotification::Create(Notifications::Types eType, Play
     const ::Data::TypedVariantKeyedContainer*) {
     return Instance::Create([](Notifications::Types) -> Instance* {
         return new (Platform::GetMemBlockType(),
-            "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Notifications/Notification_GovernorPromotion.cpp",
+            C6_SRC_XP2_COMMON_NOTIFICATIONS("Notification_GovernorPromotion.cpp"),
             66, 51, 0) GovernorPromotionNotification();
     },
         &ms_InstancePool, eType, ePlayer, bIsAuto, nullptr);

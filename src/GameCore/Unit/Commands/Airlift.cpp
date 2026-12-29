@@ -59,7 +59,7 @@ void Airlift::Register() {
 // Linux XP2 RVA 0x2d7dea0
 SharedParameters::InstanceRef Airlift::MakeParameters() const {
     return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_Airlift.cpp",
+        C6_SRC_SHARED_BASE_UNIT_COMMANDS("Unit_Commands_Airlift.cpp"),
         333, 51, 0) ClassParameters());
 }
 

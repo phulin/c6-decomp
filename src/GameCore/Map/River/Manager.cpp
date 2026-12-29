@@ -79,7 +79,7 @@ namespace GameCore::Map::River {
 // Linux XP2 RVA 0x2de6300
 GameCore::Map::River::Manager * Manager::CreateComponent(GameCore::Map::IInstance * owner) {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/XP2/XP2_Map_River_Manager.cpp",
+        C6_SRC_SHARED_XP2("XP2_Map_River_Manager.cpp"),
         1059, 51, 0) Manager(owner);
 }
 
@@ -431,7 +431,7 @@ bool Manager::Read(Serialization::IStream & loadFrom, uint uiBlockSize) {
     loadFrom >> uiRiverCount;
     while (uiRiverCount--) {
         Instance * pkRiver = new (Platform::GetMemBlockType(),
-            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/XP2/XP2_Map_River_Manager.cpp",
+            C6_SRC_SHARED_XP2("XP2_Map_River_Manager.cpp"),
             0x454, 0x33, 0) Instance();
         loadFrom >> *pkRiver;
         EditRiverModel().m_aRivers.push_back(pkRiver);
@@ -460,7 +460,7 @@ Instance * Manager::AddRiver(int iRiverID) {
     auto&& r_ = EditRiverModel();
     if (iRiverID >= r_.m_NextRiverID.get()) r_.m_NextRiverID = iRiverID + 1;
     pkRiver = new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/XP2/XP2_Map_River_Manager.cpp",
+        C6_SRC_SHARED_XP2("XP2_Map_River_Manager.cpp"),
         0x4c6, 0x33, 0) Instance();
     r_.m_aRivers.push_back(pkRiver);
     pkRiver->m_uiDiscoveringCivHash = 0;

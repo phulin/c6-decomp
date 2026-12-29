@@ -87,3 +87,44 @@ void Manager::Update(const GameCore::ObjectPairing::Manager * pkPairingManager, 
 }
 
 } // namespace GameCore::Cache::ObjectPairing
+
+#ifdef _MSC_VER
+#include "GameCore/Player/ComponentIDEquality.inl"
+
+namespace GameCore::Cache::ObjectPairing {
+
+bool Manager::AddChild(const GameCore::Player::ComponentID& parent,
+                       const GameCore::Player::ComponentID& child) {
+    if (!(parent != nullptr) || !(child != nullptr)) return false;
+    m_ChildLists[parent].push_back(child);
+    m_Parents[child] = parent;
+    return true;
+}
+
+bool Manager::RemoveChild(const GameCore::Player::ComponentID& parent,
+                          const GameCore::Player::ComponentID& child) {
+    if (!(parent != nullptr) || !(child != nullptr)) return false;
+    auto found = m_ChildLists.find(parent);
+    if (found == m_ChildLists.end()) return false;
+    auto& children = found->second;
+    for (auto it = children.begin(); it != children.end(); ++it) {
+        if (*it == child) {
+            children.erase(it);
+            m_Parents.erase(child);
+            return true;
+        }
+    }
+    return false;
+}
+
+const GameCore::Player::ComponentID& Manager::GetParent(const GameCore::Player::ComponentID& child) const {
+    if (child != nullptr) {
+        auto found = m_Parents.find(child);
+        if (found != m_Parents.end()) return found->second;
+    }
+    static const GameCore::Player::ComponentID empty;
+    return empty;
+}
+
+} // namespace GameCore::Cache::ObjectPairing
+#endif

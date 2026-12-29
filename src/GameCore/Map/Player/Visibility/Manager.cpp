@@ -122,7 +122,7 @@ void Manager::Destroy() {
 // Linux XP2 RVA 0x2bc18c0
 const Instance & Manager::GetVisibility(PlayerTypes ePlayer) const {
     if (ePlayer == PlayerTypes::OBSERVER_ID) return *m_pkAllVisibility;
-    if (ePlayer != PlayerTypes::NO_PLAYER && ePlayer <= PlayerTypes::BARBARIAN_PLAYER) {
+    if (ePlayer != PlayerTypes::NO_PLAYER && ePlayer < PlayerTypes::MAX_PLAYERS) {
         const int index = m_pPlayerToIndex[static_cast<int>(ePlayer)];
         if (index != -1) return *m_aAllocatedPlayerVisibility[index];
     }
@@ -829,12 +829,12 @@ static void PropagateVisibilityChanges(GameCore::PlayerTypes ePlayer, int iPlotI
 // Linux XP2 RVA 0x2bc1180
 void Manager::InitializeCachedValues() {
     m_pkNoVisibility.reset(new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Player_Visibility_Manager.cpp",
+        C6_SRC_XP2_COMMON("Player_Visibility_Manager.cpp"),
         227, 0x33, 0) Instance());
     m_pkNoVisibility->Initialize(this, GameCore::PlayerTypes::NO_PLAYER,
         m_uiGridWidth, m_uiGridHeight, m_bWrapX, m_bWrapY);
     m_pkAllVisibility.reset(new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Player_Visibility_Manager.cpp",
+        C6_SRC_XP2_COMMON("Player_Visibility_Manager.cpp"),
         231, 0x33, 0) Instance());
     m_pkAllVisibility->Initialize(this, GameCore::PlayerTypes::OBSERVER_ID,
         m_uiGridWidth, m_uiGridHeight, m_bWrapX, m_bWrapY);
@@ -889,7 +889,7 @@ void Manager::InitializePlayer(GameCore::PlayerTypes ePlayer) {
     auto * instance = m_aAllocatedPlayerVisibility[index].get();
     if (!instance) {
         instance = new (Platform::GetMemBlockType(),
-            "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Player_Visibility_Manager.cpp",
+            C6_SRC_XP2_COMMON("Player_Visibility_Manager.cpp"),
             170, 0x33, 0) Instance();
         m_aAllocatedPlayerVisibility[index].reset(instance);
     }

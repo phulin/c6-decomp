@@ -1017,9 +1017,9 @@ void Tactical::PlotWanderMoves() {
             }
 
             if (kTargetList.size() > 0) {
-                const PlotCoord kTarget =
-                    kTargetList.ChooseAtRandom(&fastdelegate::MakeDelegate(
-        Context::Globals::GetGame(), &Game::Instance::GetRandNum), "Random Direction");
+                auto random = fastdelegate::MakeDelegate(
+                    Context::Globals::GetGame(), &Game::Instance::GetRandNum);
+                const PlotCoord kTarget = kTargetList.ChooseAtRandom(&random, "Random Direction");
                 Unit::Operations::Manager::Edit().Add(
                     pUnit,
                     Unit::Operations::MoveTo::MakeRequest(kTarget.x, kTarget.y, 0),

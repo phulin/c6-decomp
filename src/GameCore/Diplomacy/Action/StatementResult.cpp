@@ -62,14 +62,14 @@ void StatementResult::FromVariants(const ::Data::TypedVariantMap& kMap) {
 // Linux XP2 RVA 0x2910e10
 Instance* StatementResult::Create(Types::Type eStatementTypeID) {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Diplomacy_Action_StatementResult.cpp",
+        C6_SRC_XP2_COMMON("Diplomacy_Action_StatementResult.cpp"),
         94, 51, 0) StatementResult(eStatementTypeID);
 }
 
 // Linux XP2 RVA 0x2910e80
 StatementResult* StatementResult::Create(const Statement::Instance& kStatement) {
     auto* action = new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Diplomacy_Action_StatementResult.cpp",
+        C6_SRC_XP2_COMMON("Diplomacy_Action_StatementResult.cpp"),
         102, 51, 0) StatementResult(Types::Type::STATEMENT_RESULT);
     action->SetFromPlayer(kStatement.GetFromPlayer());
     action->SetToPlayer(kStatement.GetToPlayer());
@@ -80,7 +80,7 @@ StatementResult* StatementResult::Create(const Statement::Instance& kStatement) 
 // Linux XP2 RVA 0x2910f30
 StatementResult* StatementResult::Create(const Statement::ParameterMap& kMap) {
     auto* action = new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Diplomacy_Action_StatementResult.cpp",
+        C6_SRC_XP2_COMMON("Diplomacy_Action_StatementResult.cpp"),
         115, 51, 0) StatementResult(Types::Type::STATEMENT_RESULT);
     if (const auto* fromPlayer = kMap.FindVariant(0x9c594affu))
         action->SetFromPlayer(static_cast<PlayerTypes>(static_cast<int>(*fromPlayer)));

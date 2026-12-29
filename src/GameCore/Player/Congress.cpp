@@ -67,7 +67,7 @@ namespace GameCore::Player {
 // Linux XP2 RVA 0x2a65ae0
 GameCore::Player::Congress * Congress::Create() {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Player_Congress.cpp",
+        C6_SRC_XP2_COMMON("Player_Congress.cpp"),
         122, 51, 0) Congress();
 }
 

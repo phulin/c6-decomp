@@ -185,7 +185,7 @@ bool MakeDeal::ActionRequiresResponse() const {
 // Linux XP2 RVA 0x291b120
 Instance* MakeDeal::Create(Types::Type eStatementTypeID) {
     return new (Platform::GetMemBlockType(),
-                "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_MakeDeal.cpp",
+                C6_SRC_XP2_COMMON("Diplomacy_Statement_MakeDeal.cpp"),
                 316, 51, 0) MakeDeal(eStatementTypeID);
 }
 

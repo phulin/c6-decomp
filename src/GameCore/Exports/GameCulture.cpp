@@ -78,3 +78,21 @@ unsigned int GameCulture::IncrementReference() {
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c880d0
+int GameCulture::GetCivicPrerequisites(GameCore::CivicTypes eCivic, GameCore::Interfaces::CivicList * pkOuput) const {
+    if (m_pkGameCulture) {
+        const auto& prerequisites = m_pkGameCulture->GetCivicPrerequisites(eCivic);
+        if (pkOuput) {
+            pkOuput->clear();
+            pkOuput->reserve(prerequisites.size());
+            for (auto prerequisite : prerequisites) pkOuput->push_back(prerequisite);
+        }
+        return static_cast<int>(prerequisites.size());
+    }
+    return 0;
+}
+
+} // namespace GameCore::Exports

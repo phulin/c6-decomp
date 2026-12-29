@@ -22,7 +22,7 @@
 namespace GameCore::City::Commands::XP1 {
 inline GameCore::City::Commands::XP1::Destroy * Destroy::Create() {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/XP1/CityCommands/XP1_City_Commands_Destroy.cpp",
+        C6_SRC_SHARED_XP1_CITY_COMMANDS("XP1_City_Commands_Destroy.cpp"),
         27, 51, 0) Destroy();
 }
 }

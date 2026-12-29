@@ -1,3 +1,4 @@
+#include "GameCore/PlotCoord.hpp"
 #include "auto/GameCore/Cache/Map/Player/Visibility/Instance.inl"
 #include "GameCore/Interfaces/IPlayerVisibility1.hpp"
 #include "GameCore/Functions.hpp"
@@ -13,7 +14,6 @@
 #include "GameCore/Cache/Map/Player/Visibility/Instance.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 #include "GameCore/Messages/Manager.hpp"
-#include "GameCore/PlotCoord.hpp"
 #include "au/GameCore/Exports/PlayerVisibility.cpp.h"
 
 namespace GameCore::Exports {

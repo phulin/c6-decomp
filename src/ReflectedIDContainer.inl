@@ -231,3 +231,75 @@ void ReflectedIDContainer<T, InstancesPerBlock, IndexBitsTotal>::Remove(GameCore
         }
     }
 }
+
+// Iterator methods the library only has inlined
+template<class T, unsigned InstancesPerBlock, unsigned IndexBitsTotal>
+ReflectedIDContainer<T, InstancesPerBlock, IndexBitsTotal>::iterator::iterator() : m_pkBlock(nullptr) {}
+
+template<class T, unsigned InstancesPerBlock, unsigned IndexBitsTotal>
+T * ReflectedIDContainer<T, InstancesPerBlock, IndexBitsTotal>::iterator::operator->() { return m_pkBlock->m_pObject; }
+
+template<class T, unsigned InstancesPerBlock, unsigned IndexBitsTotal>
+bool ReflectedIDContainer<T, InstancesPerBlock, IndexBitsTotal>::iterator::operator==(const iterator & rhs) { return m_pkBlock == rhs.m_pkBlock; }
+
+template<class T, unsigned InstancesPerBlock, unsigned IndexBitsTotal>
+typename ReflectedIDContainer<T, InstancesPerBlock, IndexBitsTotal>::iterator & ReflectedIDContainer<T, InstancesPerBlock, IndexBitsTotal>::iterator::operator=(const iterator & rhs) {
+    m_pkBlock = rhs.m_pkBlock;
+    return *this;
+}
+
+template<class T, unsigned InstancesPerBlock, unsigned IndexBitsTotal>
+const typename ReflectedIDContainer<T, InstancesPerBlock, IndexBitsTotal>::iterator ReflectedIDContainer<T, InstancesPerBlock, IndexBitsTotal>::iterator::operator++(int) {
+    const iterator old(m_pkBlock);
+    m_pkBlock = m_pkBlock->m_kLink.m_pNext;
+    return old;
+}
+
+template<class T, unsigned InstancesPerBlock, unsigned IndexBitsTotal>
+typename ReflectedIDContainer<T, InstancesPerBlock, IndexBitsTotal>::BlockEntry * ReflectedIDContainer<T, InstancesPerBlock, IndexBitsTotal>::iterator::data() const { return m_pkBlock; }
+
+template<class T, unsigned InstancesPerBlock, unsigned IndexBitsTotal>
+ReflectedIDContainer<T, InstancesPerBlock, IndexBitsTotal>::const_iterator::const_iterator() : m_pkBlock(nullptr) {}
+
+template<class T, unsigned InstancesPerBlock, unsigned IndexBitsTotal>
+ReflectedIDContainer<T, InstancesPerBlock, IndexBitsTotal>::const_iterator::const_iterator(const BlockEntry * pkBlock) : m_pkBlock(pkBlock) {}
+
+template<class T, unsigned InstancesPerBlock, unsigned IndexBitsTotal>
+T & ReflectedIDContainer<T, InstancesPerBlock, IndexBitsTotal>::const_iterator::operator*() { return *m_pkBlock->m_pObject; }
+
+template<class T, unsigned InstancesPerBlock, unsigned IndexBitsTotal>
+T * ReflectedIDContainer<T, InstancesPerBlock, IndexBitsTotal>::const_iterator::operator->() { return m_pkBlock->m_pObject; }
+
+template<class T, unsigned InstancesPerBlock, unsigned IndexBitsTotal>
+typename ReflectedIDContainer<T, InstancesPerBlock, IndexBitsTotal>::const_iterator & ReflectedIDContainer<T, InstancesPerBlock, IndexBitsTotal>::const_iterator::operator=(const const_iterator & rhs) {
+    m_pkBlock = rhs.m_pkBlock;
+    return *this;
+}
+
+template<class T, unsigned InstancesPerBlock, unsigned IndexBitsTotal>
+bool ReflectedIDContainer<T, InstancesPerBlock, IndexBitsTotal>::const_iterator::operator!=(const const_iterator & rhs) { return m_pkBlock != rhs.m_pkBlock; }
+
+template<class T, unsigned InstancesPerBlock, unsigned IndexBitsTotal>
+bool ReflectedIDContainer<T, InstancesPerBlock, IndexBitsTotal>::const_iterator::operator==(const const_iterator & rhs) { return m_pkBlock == rhs.m_pkBlock; }
+
+template<class T, unsigned InstancesPerBlock, unsigned IndexBitsTotal>
+const typename ReflectedIDContainer<T, InstancesPerBlock, IndexBitsTotal>::const_iterator ReflectedIDContainer<T, InstancesPerBlock, IndexBitsTotal>::const_iterator::operator++(int) {
+    const const_iterator old(m_pkBlock);
+    m_pkBlock = m_pkBlock->m_kLink.m_pNext;
+    return old;
+}
+
+template<class T, unsigned InstancesPerBlock, unsigned IndexBitsTotal>
+typename ReflectedIDContainer<T, InstancesPerBlock, IndexBitsTotal>::const_iterator & ReflectedIDContainer<T, InstancesPerBlock, IndexBitsTotal>::const_iterator::operator++() {
+    m_pkBlock = m_pkBlock->m_kLink.m_pNext;
+    return *this;
+}
+
+template<class T, unsigned InstancesPerBlock, unsigned IndexBitsTotal>
+const typename ReflectedIDContainer<T, InstancesPerBlock, IndexBitsTotal>::BlockEntry * ReflectedIDContainer<T, InstancesPerBlock, IndexBitsTotal>::const_iterator::data() const { return m_pkBlock; }
+
+template<class T, unsigned InstancesPerBlock, unsigned IndexBitsTotal>
+typename ReflectedIDContainer<T, InstancesPerBlock, IndexBitsTotal>::const_iterator ReflectedIDContainer<T, InstancesPerBlock, IndexBitsTotal>::Begin() const { return const_iterator(m_pHeadAllocatedEntry); }
+
+template<class T, unsigned InstancesPerBlock, unsigned IndexBitsTotal>
+typename ReflectedIDContainer<T, InstancesPerBlock, IndexBitsTotal>::const_iterator ReflectedIDContainer<T, InstancesPerBlock, IndexBitsTotal>::End() const { return const_iterator(nullptr); }

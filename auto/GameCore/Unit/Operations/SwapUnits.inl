@@ -25,7 +25,7 @@
 namespace GameCore::Unit::Operations {
 inline SwapUnits * SwapUnits::Create() {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_SwapUnits.cpp",
+        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_SwapUnits.cpp"),
         21, 51, 0) SwapUnits();
 }
 }

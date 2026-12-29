@@ -51,6 +51,7 @@
 #include "GameCore/Utilities/WeightedVector.hpp"
 #include "Platform/Functions.hpp"
 #include "Platform/Memory.hpp"
+#include "Platform/AllocationSites.hpp"
 #include "fastdelegate/MakeDelegate.inl"
 #include "GameCore/Definition/AiScoutUse.hpp"
 #include "au/GameCore/Quests/Manager.cpp.h"
@@ -71,7 +72,7 @@ namespace GameCore::Quests {
 // Linux XP2 RVA 0x26a6f10
 Manager* Manager::CreateComponent() {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Quests_Manager.cpp",
+        C6_SRC_SHARED_BASE("Quests_Manager.cpp"),
         107, 51, 0) Manager();
 }
 
@@ -127,7 +128,7 @@ void Manager::AllocateAndRegisterQuest(GameCore::QuestTypes q) {
     if (static_cast<int>(q) > static_cast<int>(m_vpQuestLogic.get().size())) return;
 
     m_vpQuestLogic[static_cast<int>(q)].reset(new (Platform::GetMemBlockType(),
-        "../../../Civ6/Src/GameCore/Shared/Base/Quests_Manager.h",
+        Platform::AllocationSites::QuestsManager,
         119, 51, 0) MethodT0);
     m_vpQuestLogic[static_cast<int>(q)]->SubscribeToSignals();
 }
@@ -335,3 +336,31 @@ void Manager::OnGameEraChanged(EraTypes eOldEra, EraTypes eNewEra) {
 namespace GameCore::Quests {
 Manager::~Manager() = default;
 }
+
+#ifdef _MSC_VER
+
+namespace GameCore::Quests {
+
+// Linux XP2 RVA 0x26a7a10
+void Manager::GetActiveQuestDescription(PlayerTypes eActor, PlayerTypes eFromPlayer,
+                                 QuestTypes eQuest, String::Basic& sText) const {
+    sText = "";
+    auto itData = m_vCurrentQuestData.get().begin();
+    auto endData = m_vCurrentQuestData.get().end();
+    while (itData != endData) {
+        if (itData->m_eState == QuestStates::ACTIVE && itData->m_eActor == eActor &&
+            itData->m_eClient == eFromPlayer && itData->m_eType == eQuest) break;
+        ++itData;
+    }
+    if (itData == endData) return;
+
+    auto itQuest = eastl::find_if(m_vpQuestLogic.get().begin(), m_vpQuestLogic.get().end(),
+        [eQuest](const std::unique_ptr<Logic::BaseQuest>& quest) {
+            return quest && quest->GetType() == eQuest;
+        });
+    if (itQuest == m_vpQuestLogic.get().end() || !*itQuest) return;
+    (*itQuest)->GetDescription(*itData, sText);
+}
+
+} // namespace GameCore::Quests
+#endif

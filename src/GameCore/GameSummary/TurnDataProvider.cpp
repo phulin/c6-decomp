@@ -66,3 +66,15 @@ GameCore::GameSummary::Instance & TurnDataProvider::GetGameSummary() {
 }
 
 } // namespace GameCore::GameSummary
+
+#ifdef _MSC_VER
+#include "GameCore/Message/Handle.hpp"
+namespace GameCore::GameSummary {
+
+// Windows XP2 RVA 0x5e5190
+void TurnDataProvider::Track(Message::Handle&& handle) {
+    m_Handles.push_back(std::move(handle));
+}
+
+} // namespace GameCore::GameSummary
+#endif

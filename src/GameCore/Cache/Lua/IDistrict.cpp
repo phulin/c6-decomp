@@ -35,7 +35,7 @@ void IDistrict::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInsta
 void IDistrict::Register(lua_State* L) {
     if (!ms_pkInitializer) {
         ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
-            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IDistrict.cpp",
+            C6_SRC_SHARED_BASE_CACHE("Cache_Lua_IDistrict.cpp"),
             32, 51, 0) IDistrict());
     }
 }

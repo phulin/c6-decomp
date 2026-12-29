@@ -21,7 +21,7 @@
 namespace GameCore::Unit::Commands {
 inline ExecuteScript* ExecuteScript::Create() {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_ExecuteScript.cpp",
+        C6_SRC_SHARED_BASE_UNIT_COMMANDS("Unit_Commands_ExecuteScript.cpp"),
         22, 51, 0) ExecuteScript();
 }
 }

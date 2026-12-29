@@ -518,3 +518,32 @@ int Culture::GetIncrementingBonusTurnsUntilNext(GameCore::GovernmentBonusTypes e
 }
 
 } // namespace GameCore::Cache::Player
+
+#ifdef _MSC_VER
+#include "auto/GameCore/Player/Culture.inl"
+
+namespace GameCore::Cache::Player {
+
+bool Culture::IsDominantOver(PlayerTypes player) const {
+    return GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetCulture().IsDominantOver(player);
+}
+
+bool Culture::IsPolicyActive(HashID hash) const {
+    const auto policy = GameCore::Types::GetIndexT<PolicyTypes>(hash);
+    if (policy == PolicyTypes(-1)) return false;
+    return GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetCulture().IsPolicyActive(policy);
+}
+
+} // namespace GameCore::Cache::Player
+#endif
+
+#ifdef _MSC_VER
+
+namespace GameCore::Cache::Player {
+
+std::string Culture::GetCultureYieldToolTip() const {
+    return m_kValues.m_CultureYield.GenerateToolTip();
+}
+
+} // namespace GameCore::Cache::Player
+#endif

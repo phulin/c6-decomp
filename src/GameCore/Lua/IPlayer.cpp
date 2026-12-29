@@ -70,7 +70,7 @@ void IPlayer::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstanc
 void IPlayer::Register(lua_State* L) {
     if (!ms_pkInitializer) {
         ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
-            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Lua/Lua_IPlayer.cpp",
+            C6_SRC_SHARED_BASE_LUA("Lua_IPlayer.cpp"),
             79, 51, 0) IPlayer());
     }
     ::Lua::Details::CCallWithErrorHandling(L, pRegister, nullptr);

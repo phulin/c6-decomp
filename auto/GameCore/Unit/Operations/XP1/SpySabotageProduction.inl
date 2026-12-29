@@ -27,7 +27,7 @@
 namespace GameCore::Unit::Operations::XP1 {
 inline SpySabotageProduction * SpySabotageProduction::Create() {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/XP1/UnitOperations/XP1_Unit_Operations_SpySabotageProduction.cpp",
+        C6_SRC_SHARED_XP1_UNIT_OPERATIONS("XP1_Unit_Operations_SpySabotageProduction.cpp"),
         35, 51, 0) SpySabotageProduction();
 }
 }

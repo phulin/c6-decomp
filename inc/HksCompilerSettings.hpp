@@ -7,6 +7,12 @@
 #include "hksSize.hpp"
 #include "hks_debug_map.hpp"
 
+#ifdef _MSC_VER
+#define C6_HKS_EXPORT __declspec(dllexport)
+#else
+#define C6_HKS_EXPORT
+#endif
+
 struct HksCompilerSettings {
     enum BytecodeSharingFormat { BYTECODE_DEFAULT = 0, BYTECODE_INPLACE = 1, BYTECODE_REFERENCED = 2, };
     enum IntLiteralOptions { INT_LITERALS_NONE = 0, INT_LITERALS_LUD = 1, INT_LITERALS_32BIT = 1, INT_LITERALS_UI64 = 2, INT_LITERALS_64BIT = 2, INT_LITERALS_ALL = 3, };
@@ -20,17 +26,25 @@ protected:
 public:
     hks_debug_map m_debugMap;
     HksCompilerSettings();
-    hksBool isEmitStruct() const;
-    void setEmitStruct(hksBool);
+#ifdef _MSC_VER
+    HksCompilerSettings(const HksCompilerSettings&) = default;
+    HksCompilerSettings(HksCompilerSettings&&) = default;
+    __declspec(dllexport) HksCompilerSettings& operator=(const HksCompilerSettings&) = default;
+    __declspec(dllexport) HksCompilerSettings& operator=(HksCompilerSettings&&) = default;
+#endif
+    C6_HKS_EXPORT hksBool isEmitStruct() const;
+    C6_HKS_EXPORT void setEmitStruct(hksBool);
     void setStrip(const hksChar **);
-    const hksChar ** getStrip() const;
+    C6_HKS_EXPORT const hksChar ** getStrip() const;
     hksSize getStripSize() const;
-    hksBool isGlobalMemoization() const;
-    void setGlobalMemoization(hksBool);
-    hksBool _isHksGlobalMemoTestingMode() const;
-    void _setHksGlobalMemoTestingMode(hksBool);
-    HksCompilerSettings::BytecodeSharingFormat getBytecodeSharingFormat() const;
-    void setBytecodeSharingFormat(HksCompilerSettings::BytecodeSharingFormat);
-    void setIntLiteralsEnabled(HksCompilerSettings::IntLiteralOptions);
-    HksCompilerSettings::IntLiteralOptions getIntLiteralsEnabled() const;
+    C6_HKS_EXPORT hksBool isGlobalMemoization() const;
+    C6_HKS_EXPORT void setGlobalMemoization(hksBool);
+    C6_HKS_EXPORT hksBool _isHksGlobalMemoTestingMode() const;
+    C6_HKS_EXPORT void _setHksGlobalMemoTestingMode(hksBool);
+    C6_HKS_EXPORT HksCompilerSettings::BytecodeSharingFormat getBytecodeSharingFormat() const;
+    C6_HKS_EXPORT void setBytecodeSharingFormat(HksCompilerSettings::BytecodeSharingFormat);
+    C6_HKS_EXPORT void setIntLiteralsEnabled(HksCompilerSettings::IntLiteralOptions);
+    C6_HKS_EXPORT HksCompilerSettings::IntLiteralOptions getIntLiteralsEnabled() const;
 };
+
+#undef C6_HKS_EXPORT

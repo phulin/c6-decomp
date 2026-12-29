@@ -95,6 +95,6 @@ namespace GameCore::Map::Improvement {
 inline int Yields::GetYieldFrom(GameCore::ImprovementTypes improvement, GameCore::YieldTypes yield, const GameCore::PlotCoord & loc) const {
     const auto * map = Context::Globals::GetMap();
     const auto * plot = map->GetPlot(loc);
-    return plot > 0 ? GetYieldFrom(improvement, yield, plot, nullptr) : 0;
+    return plot ? GetYieldFrom(improvement, yield, plot, nullptr) : 0;
 }
 }

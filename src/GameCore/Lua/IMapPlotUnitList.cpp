@@ -44,3 +44,40 @@ int32 IMapPlotUnitList::lGetCount(lua_State * L) {
 }
 
 } // namespace GameCore::Lua
+
+#ifdef _MSC_VER
+#include "GameCore/Player/ComponentIDAccess.inl"
+#include "GameCore/Player/ComponentIDValue.inl"
+#include "Types/Vector.inl"
+#include "GameCore/Lua/IUnit.hpp"
+#include "GameCore/Player/Units.hpp"
+#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Player/Instance.inl"
+
+namespace GameCore::Lua {
+
+int32 IMapPlotUnitList::lUnitsAux(lua_State* L) {
+    auto* units = GetInstance(L, 1, true);
+    lua_pushvalue(L, -10003);
+    const int state = lua_gettop(L);
+    lua_rawgeti(L, state, 1);
+    int index = lua_isnil(L, -1) ? -1 : lua_tointeger(L, -1);
+    lua_pop(L, 1);
+    if (index == -1 && units->size()) index = 0;
+    if (static_cast<uint>(index) >= units->size()) return 0;
+    Unit::Instance* unit = nullptr;
+    do {
+        const auto& id = units->at(index++);
+        if (id.IsValid())
+            unit = Context::Globals::GetPlayer(id.GetOwner()).GetUnits().Find(id.GetID());
+    } while (!unit && static_cast<uint>(index) < units->size());
+    lua_pushinteger(L, index);
+    lua_rawseti(L, state, 1);
+    if (!unit) return 0;
+    IUnit::Push(L, unit);
+    return 1;
+}
+
+} // namespace GameCore::Lua
+#endif

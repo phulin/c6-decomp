@@ -72,7 +72,7 @@ bool MoveToUnit::TimerComplete(Unit::Instance * pkUnit, const Node & kNode, Proc
 // Linux XP2 RVA 0x2da5100
 SharedParameters::InstanceRef MoveToUnit::MakeParameters() const {
     return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_MoveToUnit.cpp",
+        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_MoveToUnit.cpp"),
         136, 51, 0) ClassParameters());
 }
 

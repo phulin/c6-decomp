@@ -211,7 +211,7 @@ ValueChangedEntry* ChangedObjectEntry::Edit(uint uiType, const char* pszName) {
 // Linux XP2 RVA 0x2d754e0
 ValueChangedEntry* ChangedObjectEntry::Add(uint uiType) {
     ValueChangedEntry* entry = Edit(uiType);
-    if (entry <= 0) {
+    if (!entry) {
         m_kValueEdits.push_back(ValueChangedEntry(uiType));
         entry = &m_kValueEdits.back();
     }

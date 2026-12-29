@@ -1,3 +1,4 @@
+#include "GameCore/Interfaces/IEngineUtility1.hpp"
 #include "GameCore/Game/Functions.hpp"
 #include "GameCore/Cache/Game/Instance.hpp"
 #include "GameCore/Cache/Game/Functions.hpp"
@@ -35,7 +36,7 @@ namespace GameCore::Cache::Game::EventStream {
 // Linux XP2 RVA 0x274ed50
 void Manager::Initialize() {
     Dispatcher::Register(new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Cache/Cache_Game_EventStream.cpp",
+        C6_SRC_XP2_CACHE("Cache_Game_EventStream.cpp"),
         34, 51, 0) Manager);
     Dispatcher::RegisterEntryType("GAME");
     Dispatcher::RegisterEntryType("GAME_PAUSE");

@@ -1,3 +1,4 @@
+#include "GameCore/Interfaces/IScriptSystem1.hpp"
 #include "GameCore/WorldBuilder/ValueEntry.inl"
 #include "GameCore/Context/ScriptSystem.inl"
 #include "GameCore/WorldBuilder/ValueEntry.hpp"

@@ -50,7 +50,7 @@ namespace GameCore::Cache::CityBuildings::EventStream {
 // Linux XP2 RVA 0x270e570
 void Manager::Initialize() {
     Dispatcher::Register(new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Cache/Cache_City_Buildings_EventStream.cpp",
+        C6_SRC_XP2_CACHE("Cache_City_Buildings_EventStream.cpp"),
         33, 51, 0) Manager);
     Dispatcher::RegisterEntryType("CITY_BUILDINGS");
     RegisterEvents();
@@ -164,6 +164,34 @@ namespace GameCore::Cache::CityBuildings::EventStream {
 // Linux XP2 RVA 0x270e8d0
 void Manager::Destroy(uint uiID) {
     GameCore::Cache::EventStreamPolicy::FreeNode<GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::CityBuildings::EventStream::Entry>, 1280> >(ms_aEventInstances, uiID);
+}
+
+} // namespace GameCore::Cache::CityBuildings::EventStream
+
+namespace GameCore::Cache::CityBuildings::EventStream {
+
+// Linux XP2 RVA 0x270ea10
+void Manager::OnGreatPersonActivated(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    const auto owner = pkEventData->kUnit1.GetOwner();
+    if (GameCore::Player::Manager::GetInstance().IsValid(owner)) {
+        for (auto& city : GameCore::Player::Manager::GetInstance().GetPlayer(owner).GetCities()) {
+            const auto id = Add(GameCore::City::CManager::GetCity(city.GetComponentID()), C6_CACHE_FULL);
+            GameCore::Context::Globals::GetEngineUtility()->SendCacheUpdate(hEvent, GameCore::Events::CacheEventStreamID(0x658f2ca0, id));
+        }
+    }
+}
+
+// Linux XP2 RVA 0x270eb90
+void Manager::OnPolicyChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    if (!GameCore::Reporting::Event::IsInBlock(0xe05ec908) && !GameCore::Reporting::Event::IsInBlock(0xd559f80d)) {
+        const auto player = static_cast<GameCore::PlayerTypes>(pkEventData->iData1);
+        if (GameCore::Player::Manager::GetInstance().IsValid(player)) {
+            for (auto& city : GameCore::Player::Manager::GetInstance().GetPlayer(player).GetCities()) {
+                const auto id = Add(GameCore::City::CManager::GetCity(city.GetComponentID()), C6_CACHE_FULL);
+                GameCore::Context::Globals::GetEngineUtility()->SendCacheUpdate(hEvent, GameCore::Events::CacheEventStreamID(0x658f2ca0, id));
+            }
+        }
+    }
 }
 
 } // namespace GameCore::Cache::CityBuildings::EventStream

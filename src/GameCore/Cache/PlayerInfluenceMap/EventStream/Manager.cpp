@@ -1,3 +1,4 @@
+#include "GameCore/Interfaces/IEngineUtility1.hpp"
 #include "GameCore/Cache/EventStreamPolicy.hpp"
 #include "GameCore/Cache/KeyedBlockContainer.hpp"
 #include "GameCore/Cache/BlockAllocatorEventStreamNodePolicy.hpp"
@@ -36,7 +37,7 @@ namespace GameCore::Cache::PlayerInfluenceMap::EventStream {
 // Linux XP2 RVA 0x27de9e0
 void Manager::Initialize() {
     Dispatcher::Register(new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Cache/Cache_Player_InfluenceMap_EventStream.cpp",
+        C6_SRC_XP2_CACHE("Cache_Player_InfluenceMap_EventStream.cpp"),
         30, 51, 0) Manager);
     Dispatcher::RegisterEntryType("PLAYER_INFLUENCE_MAP");
     RegisterEvents();

@@ -4,7 +4,7 @@
 #include "GameCore/MilitaryFormationTypes.hpp"
 #include "GameCore/Functions.hpp"
 #include "GameCore/HashID.hpp"
-#include "GameCore/Types/Functions.hpp"
+#include "GameCore/Types/Functions.inl"
 #include "GameCore/BuildingTypes.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/UnitTypes.hpp"

@@ -83,9 +83,16 @@ public:
     // Linux XP2 RVA 0x2718780
     eastl::pair<iterator, bool> insert(const value_type& value) {
         auto pos = lower_bound(value.first);
+#ifdef _MSC_VER
+        // VS2015 materializes the iterator and success flag together.
+        return (pos == end() || m_cmp(value.first, *pos))
+            ? eastl::pair<iterator, bool>(m_base.insert(pos, value), true)
+            : eastl::pair<iterator, bool>(pos, false);
+#else
         if (pos == end() || m_cmp(value.first, *pos))
             return eastl::make_pair(m_base.insert(pos, value), true);
         return eastl::make_pair(pos, false);
+#endif
     }
 
     void erase(iterator pos) { m_base.erase(pos); }
@@ -98,6 +105,10 @@ public:
     }
 
     void swap(vector_map& other) {
+#ifdef _MSC_VER
+        // The Windows vector_map tests for a self-swap before exchanging storage.
+        if (&other == this) return;
+#endif
         m_base.swap(other.m_base);
         m_cmp.swap(other.m_cmp);
     }

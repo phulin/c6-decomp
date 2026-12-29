@@ -1,3 +1,4 @@
+#include "Platform/SourcePaths.hpp"
 #include "FAutoVariableAccess.inl"
 #include "c6elems.hpp"
 #include "GameCore/Player/CityWarWeariness.hpp"
@@ -67,7 +68,7 @@ uint Manager::ms_uiComponentID = 0;
 // Linux XP2 RVA 0x29d9fc0
 Manager * Manager::CreateComponent() {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Game_History_Manager.cpp",
+        C6_SRC_XP2_COMMON("Game_History_Manager.cpp"),
         67, 51, 0) Manager();
 }
 

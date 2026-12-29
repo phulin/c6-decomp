@@ -66,7 +66,7 @@ namespace GameCore::Game {
 // Linux XP2 RVA 0x2a2c4b0
 Techs * Techs::CreateComponent() {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Game_Techs.cpp",
+        C6_SRC_XP2_COMMON("Game_Techs.cpp"),
         0x5c, 0x33, 0) Techs();
 }
 

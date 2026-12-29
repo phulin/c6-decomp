@@ -45,3 +45,16 @@ namespace GameCore::Cache::Lua::XP1 {
 
 
 } // namespace GameCore::Cache::Lua::XP1
+
+#ifdef _MSC_VER
+
+namespace GameCore::Cache::Lua::XP1 {
+
+int32 IPlayerDiplomacy::lGetAlliancePointsTooltip(lua_State* L) {
+    auto* instance = GetInstance(L, 1, true);
+    lua_pushstring(L, instance->GetAlliancePointsTooltip(static_cast<PlayerTypes>(lua_tointeger(L, 2))).c_str());
+    return 1;
+}
+
+} // namespace GameCore::Cache::Lua::XP1
+#endif

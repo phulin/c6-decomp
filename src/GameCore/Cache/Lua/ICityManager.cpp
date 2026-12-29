@@ -68,7 +68,7 @@ void ICityManager::RegisterMembers(lua_State * L) {
 void ICityManager::Register(lua_State* L) {
     if (!ms_pkInitializer) {
         ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
-            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_ICityManager.cpp",
+            C6_SRC_SHARED_BASE_CACHE("Cache_Lua_ICityManager.cpp"),
             38, 51, 0) ICityManager());
     }
     RegisterMethods(L);
@@ -158,3 +158,70 @@ int32 ICityManager::lGetCity(lua_State * L) {
 }
 
 } // namespace GameCore::Cache::Lua
+
+#ifdef _MSC_VER
+#include "Host/Windows/Actions.inl"
+#include "GameCore/Player/ComponentIDAccess.inl"
+
+namespace GameCore::Cache::Lua {
+
+int32 ICityManager::lCanStartCommand(lua_State* L) {
+    const auto id = GetTargetID(L);
+    if (!id.IsValid()) return Action::Invalid(L);
+    const auto type = Action::ReadType<GameCore::City::Commands::Types::TypeHash>(L);
+    return Action::CanStart(L, 3, true, false, [&](const ::Data::TypedVariantMap& params, bool exclusion,
+                                               ::Data::TypedVariantMap* results) {
+        return City::Manager::CanStartCommand(id, type, params, exclusion, results);
+    });
+}
+
+int32 ICityManager::lCanStartOperation(lua_State* L) {
+    const auto id = GetTargetID(L);
+    if (!id.IsValid()) return Action::Invalid(L);
+    const auto type = Action::ReadType<GameCore::City::Operations::Types::TypeHash>(L);
+    return Action::CanStart(L, 3, false, false, [&](const ::Data::TypedVariantMap& params, bool exclusion,
+                                               ::Data::TypedVariantMap* results) {
+        return City::Manager::CanStartOperation(id, type, params, exclusion, results);
+    });
+}
+
+int32 ICityManager::lGetCommandTargets(lua_State* L) {
+    const auto id = GetTargetID(L);
+    if (!id.IsValid()) return 0;
+    const auto type = Action::ReadType<GameCore::City::Commands::Types::TypeHash>(L);
+    return Action::Targets(L, [&](const ::Data::TypedVariantMap& params, bool exclusion,
+                                               ::Data::TypedVariantMap* results) {
+        return City::Manager::CanStartCommand(id, type, params, exclusion, results);
+    });
+}
+
+int32 ICityManager::lGetOperationTargets(lua_State* L) {
+    const auto id = GetTargetID(L);
+    if (!id.IsValid()) return 0;
+    const auto type = Action::ReadType<GameCore::City::Operations::Types::TypeHash>(L);
+    return Action::Targets(L, [&](const ::Data::TypedVariantMap& params, bool exclusion,
+                                               ::Data::TypedVariantMap* results) {
+        return City::Manager::CanStartOperation(id, type, params, exclusion, results);
+    });
+}
+
+int32 ICityManager::lRequestCommand(lua_State* L) {
+    const auto id = GetTargetID(L);
+    if (!id.IsValid()) return 0;
+    const auto type = Action::ReadType<GameCore::City::Commands::Types::TypeHash>(L);
+    return Action::Request(L, [&](const ::Data::TypedVariantMap& params) {
+        City::Manager::RequestCommand(id, type, params);
+    });
+}
+
+int32 ICityManager::lRequestOperation(lua_State* L) {
+    const auto id = GetTargetID(L);
+    if (!id.IsValid()) return 0;
+    const auto type = Action::ReadType<GameCore::City::Operations::Types::TypeHash>(L);
+    return Action::Request(L, [&](const ::Data::TypedVariantMap& params) {
+        City::Manager::RequestOperation(id, type, params);
+    });
+}
+
+} // namespace GameCore::Cache::Lua
+#endif

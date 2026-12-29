@@ -52,13 +52,86 @@
 #include "GameCore/GameSummary/GeneralPlayerDataProvider.hpp"
 #include "au/GameCore/GameSummary/GeneralPlayerDataProvider.cpp.h"
 
+#ifdef _MSC_VER
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndexIterators.inl"
+#include "GameCore/Player/Alive.inl"
+#include "GameCore/Game/Signals.inl"
+#include "GameCore/Message/Signal.inl"
+#include "auto/GameCore/Map/Plot/Instance.inl"
+#include "GameCore/PlotCoord.hpp"
+
 namespace GameCore::GameSummary {
 
-} // namespace GameCore::GameSummary
+// Windows XP2 RVA 0x626b30
+bool GeneralPlayerDataProvider::Initialize(Game::Instance& game) {
+    Track(game.GetSignals().OnBuildingConstructed.Subscribe(
+        [this](City::Instance* city, BuildingTypes building, int, bool original) {
+            OnBuildingConstructed(city, building, original);
+        }));
+    Track(game.GetSignals().OnCityBuilt.Subscribe(
+        [this](City::Instance* city, bool) { OnCityBuilt(city); }));
+    Track(game.GetSignals().OnCityConquered.Subscribe(
+        [this](PlayerTypes owner, const City::Instance* city) { OnCityConquered(owner, city); }));
+    Track(game.GetSignals().OnCityLiberated.Subscribe(
+        [this](PlayerTypes owner, const City::Instance* city) { OnCityLiberated(owner, city); }));
+    Track(game.GetSignals().OnCityRazed.Subscribe(
+        [this](PlayerTypes owner, City::Instance* city) { OnCityRazed(owner, city); }));
+    Track(game.GetSignals().OnCombatOccurred.Subscribe(
+        [this](const Combat::Results& combat) { OnCombatOccurred(combat); }));
+    Track(game.GetSignals().OnDistrictConstructed.Subscribe(
+        [this](District::Instance* district, bool original) {
+            if (original) OnDistrictConstructed(district);
+        }));
+    Track(game.GetSignals().OnFindWonder.Subscribe(
+        [this](PlayerTypes owner, FeatureTypes, PlotCoord) { OnFindWonder(owner); }));
+    Track(game.GetSignals().OnGreatPersonCreated.Subscribe(
+        [this](Unit::Instance* unit, GreatPersonIndividualTypes, YieldTypes, int) { OnGreatPersonCreated(unit); }));
+    Track(game.GetSignals().OnNuclearWeaponDetonated.Subscribe(
+        [this](const Player::Instance* player, const PlotCoord&, WMDTypes) { OnNuclearWeaponDetonated(player); }));
+    Track(game.GetSignals().OnPlotTriggerGoodyHut.Subscribe(
+        [this](const Map::Plot::Instance* plot, GoodyHutTypes) { OnPlayerTriggerGoodyHut(plot->GetOwner()); }));
+    Track(game.GetSignals().OnReligionFounded.Subscribe(
+        [this](PlayerTypes player, ReligionTypes religion) { OnReligionFounded(player, religion); }));
+    Track(game.GetSignals().OnUnitCreated.Subscribe(
+        [this](Unit::Instance* unit, const City::Instance*) { OnUnitCreated(unit); }));
+    Track(game.GetSignals().OnUnitTriggerGoodyHut.Subscribe(
+        [this](Unit::Instance* unit, GoodyHutTypes) { OnPlayerTriggerGoodyHut(unit->GetOwner()); }));
+    Track(game.GetSignals().OnWarDeclared.Subscribe(
+        [this](Player::Instance* attacker, Player::Instance* defender, WarTypes, bool) {
+            OnWarDeclared(attacker, defender);
+        }));
+    return true;
+}
 
-namespace GameCore::GameSummary {
+inline void GeneralPlayerDataProvider::ProvidePlayerData(Player::Instance& player) {
+    if (player.IsAlive()) GeneralPlayerDataProvider::CollectPlayerTurnData(player, GetCurrentGameTurn());
+}
+
+// Windows XP2 RVA 0x626a90
+void GeneralPlayerDataProvider::ProvideData() {
+    if (auto* game = Context::Globals::GetGame()) {
+        ProvideGameData(*game);
+        for (auto* const& player : game->GetPlayerManager().GetWasEverAlive()) {
+            if (player && IsValidPlayer(*player)) ProvidePlayerData(*player);
+        }
+    }
+}
+
+// Windows XP2 RVA 0x6286f0
+void GeneralPlayerDataProvider::ProvideGameData(Game::Instance& game) {
+    GeneralPlayerDataProvider::CollectGameTurnData(game, GetCurrentGameTurn());
+    auto& repository = GetGameSummary().EditRepository();
+    for (auto* const& government : Definitions::GetGovernmentDefinitions()) {
+        repository.AddRulesetType(government->GetGovernmentType(), "KIND_GOVERNMENT",
+                                                government->GetName(), nullptr);
+    }
+    for (auto* const& unit : Definitions::GetUnitDefinitions()) {
+        repository.AddRulesetType(unit->GetUnitType(), "KIND_UNIT", unit->GetName(), nullptr);
+    }
+}
 
 } // namespace GameCore::GameSummary
+#endif
 
 namespace GameCore::GameSummary {
 
@@ -268,3 +341,103 @@ void GeneralPlayerDataProvider::OnWarDeclared(const GameCore::Player::Instance *
 }
 
 } // namespace GameCore::GameSummary
+
+#ifdef _MSC_VER
+#include "GameCore/City/Culture.hpp"
+#include "GameCore/City/Buildings.hpp"
+namespace GameCore {
+extern YieldTypes YIELD_PRODUCTION;
+extern YieldTypes YIELD_CULTURE;
+extern YieldTypes YIELD_FAITH;
+extern YieldTypes YIELD_GOLD;
+extern YieldTypes YIELD_FOOD;
+extern YieldTypes YIELD_SCIENCE;
+}
+namespace GameCore::GameSummary {
+
+void GeneralPlayerDataProvider::CollectCityTurnData(const GameCore::City::Instance& city, int turn) {
+    auto& summary = GetGameSummary();
+    auto& repository = summary.EditRepository();
+    int id = summary.GetCityObjectId(city);
+    int production = city.CalculateYield(YIELD_PRODUCTION, false).Value().AsInt();
+    int culture = city.CalculateYield(YIELD_CULTURE, false).Value().AsInt();
+    int faith = city.CalculateYield(YIELD_FAITH, false).Value().AsInt();
+    int gold = city.CalculateYield(YIELD_GOLD, false).Value().AsInt();
+    int food = city.CalculateYield(YIELD_FOOD, false).Value().AsInt();
+    int science = city.CalculateYield(YIELD_SCIENCE, false).Value().AsInt();
+    repository.SetDataSetValue("Production", id, turn, production);
+    repository.SetDataSetValue("Culture", id, turn, culture);
+    repository.SetDataSetValue("Faith", id, turn, faith);
+    repository.SetDataSetValue("Gold", id, turn, gold);
+    repository.SetDataSetValue("Food", id, turn, food);
+    repository.SetDataSetValue("Science", id, turn, science);
+    repository.SetDataSetValue("Population", id, turn, city.GetPopulation());
+    repository.SetDataSetValue("Tourism", id, turn, city.GetCulture().GetTourism());
+    repository.SetDataSetValue("BuildingsConstructed", id, turn, city.GetBuildings().GetNumBuildings());
+    repository.SetDataSetValue("DistrictsConstructed", id, turn, city.GetDistricts().size());
+    repository.SetDataSetValue("WondersConstructed", id, turn, city.GetBuildings().GetNumWonders());
+}
+
+} // namespace GameCore::GameSummary
+#endif
+
+#ifdef _MSC_VER
+#include "GameCore/Combat/Results.inl"
+#include "GameCore/Unit/Instance.inl"
+
+namespace GameCore::GameSummary {
+
+// Windows XP2 RVA 0x627e30
+void GeneralPlayerDataProvider::OnCombatOccurred(const Combat::Results& combat) {
+    auto& summary = GetGameSummary();
+    auto& repository = summary.EditRepository();
+    const auto turn = GetCurrentGameTurn();
+    const auto* attacker = combat.GetUnit(Combat::MEMBER_ATTACKER);
+    const auto* defender = combat.GetUnit(Combat::MEMBER_DEFENDER);
+    int attackerId = 0;
+    int defenderId = 0;
+    const auto* attackingMember = combat.GetCombatMember(Combat::MEMBER_ATTACKER);
+    if (attackingMember && IsValidPlayer(attackingMember->GetPlayer())) {
+        attackerId = summary.GetPlayerObjectId(attackingMember->GetPlayer());
+        repository.AdjustDataSetValue("Combats", attackerId, turn, 1);
+    }
+    const auto* defendingMember = combat.GetCombatMember(Combat::MEMBER_DEFENDER);
+    if (defendingMember && IsValidPlayer(defendingMember->GetPlayer())) {
+        defenderId = summary.GetPlayerObjectId(defendingMember->GetPlayer());
+        repository.AdjustDataSetValue("Combats", defenderId, turn, 1);
+    }
+    auto unitType = [](const Unit::Instance* unit) {
+        auto& definitions = Definitions::GetUnitDefinitions();
+        return definitions.At(static_cast<unsigned>(unit->GetType()))->GetUnitType();
+    };
+    if (attacker && attacker->IsDead()) {
+        if (attackerId) {
+            auto point = repository.GetOrCreateDataPoint("UnitsLostByType", attackerId, unitType(attacker));
+            point.second->AdjustValue(1);
+            repository.AdjustDataSetValue("UnitsLost", attackerId, turn, 1);
+        }
+        if (defenderId) repository.AdjustDataSetValue("UnitsKilled", defenderId, turn, 1);
+    }
+    if (defender && defender->IsDead()) {
+        if (defenderId) {
+            auto point = repository.GetOrCreateDataPoint("UnitsLostByType", defenderId, unitType(defender));
+            point.second->AdjustValue(1);
+            repository.AdjustDataSetValue("UnitsLost", defenderId, turn, 1);
+        }
+        if (attackerId) repository.AdjustDataSetValue("UnitsKilled", attackerId, turn, 1);
+    }
+    // XP2 records the surviving unit's type for the killer's breakdown.
+    if (attacker && defender) {
+        if (defenderId && attacker->IsDead()) {
+            auto point = repository.GetOrCreateDataPoint("UnitsKilledByType", defenderId, unitType(defender));
+            point.second->AdjustValue(1);
+        }
+        if (attackerId && defender->IsDead()) {
+            auto point = repository.GetOrCreateDataPoint("UnitsKilledByType", attackerId, unitType(attacker));
+            point.second->AdjustValue(1);
+        }
+    }
+}
+
+} // namespace GameCore::GameSummary
+#endif

@@ -148,7 +148,7 @@ namespace GameCore::Unit::Commands {
 
 RaidClan* RaidClan::Create() {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_RaidClan.cpp",
+        C6_SRC_SHARED_BASE_UNIT_COMMANDS("Unit_Commands_RaidClan.cpp"),
         32, 51, 0) RaidClan();
 }
 

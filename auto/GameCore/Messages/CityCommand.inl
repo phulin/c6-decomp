@@ -33,7 +33,7 @@ inline const char * CityCommand::GetInstanceName() { return ms_szIntanceName; }
 namespace GameCore::Messages {
 inline BaseMessage* CityCommand::CreateMessage() {
     return new (Platform::GetMemBlockType(),
-                "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Messages/Messages_CityCommand.h",
+                C6_SRC_CORE_COMMON_MESSAGES("Messages_CityCommand.h"),
                 28, 51, 0) CityCommand();
 }
 }

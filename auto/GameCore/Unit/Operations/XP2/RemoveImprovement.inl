@@ -14,7 +14,7 @@
 namespace GameCore::Unit::Operations::XP2 {
 inline RemoveImprovement * RemoveImprovement::Create() {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/XP2/UnitOperations/XP2_Unit_Operations_RemoveImprovement.cpp",
+        C6_SRC_SHARED_XP2_UNIT_OPERATIONS("XP2_Unit_Operations_RemoveImprovement.cpp"),
         32, 51, 0) RemoveImprovement();
 }
 }

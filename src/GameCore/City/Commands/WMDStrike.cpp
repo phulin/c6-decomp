@@ -188,7 +188,7 @@ void WMDStrike::Register() {
 // Linux XP2 RVA 0x281f8c0
 SharedParameters::InstanceRef WMDStrike::MakeParameters() const {
     return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/CityCommands/City_Commands_WMDStrike.cpp",
+        C6_SRC_SHARED_BASE_CITY_COMMANDS("City_Commands_WMDStrike.cpp"),
         256, 51, 0) ClassParameters());
 }
 

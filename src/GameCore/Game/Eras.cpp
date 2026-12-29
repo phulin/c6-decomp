@@ -127,7 +127,7 @@ void Eras::PlayerThresholds::SetBaseline(int iValue) {
 // Linux XP2 RVA 0x2994970
 GameCore::Game::Eras* Eras::CreateComponent() {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Game_Eras.cpp",
+        C6_SRC_XP2_COMMON("Game_Eras.cpp"),
         0x1c4, 0x33, 0) Eras();
 }
 

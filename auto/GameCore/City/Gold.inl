@@ -119,6 +119,9 @@ inline void Gold::SetUnitFaithPurchaseEnabled(GameCore::UnitTypes unitType, bool
 }
 }
 namespace GameCore::City {
+#ifdef _MSC_VER
+__declspec(noinline)
+#endif
 inline void Gold::SetBuildingFaithPurchaseEnabled(GameCore::BuildingTypes buildingType, bool bNewValue) {
     if (buildingType == GameCore::BuildingTypes::NO_BUILDING) return;
     const auto* building = Definitions::GetBuildingDefinitions().Find(static_cast<uint>(buildingType));

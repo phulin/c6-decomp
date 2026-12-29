@@ -162,3 +162,43 @@ GameCore::NamedVolcanoTypes MapFeatureManager::GetVolcanoTypeAtIndex(uint uiInde
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+bool MapFeatureManager::IsVolcano(int iPlotIndex) const {
+    if (m_pkMapFeatureManager) return m_pkMapFeatureManager->IsVolcano(iPlotIndex);
+    if (m_pkCacheMapFeatureManager) return m_pkCacheMapFeatureManager->IsVolcano(iPlotIndex);
+    return false;
+}
+
+GameCore::Map::Feature::NamedVolcanoTypesVector MapFeatureManager::GetVolcanosEffecting(int iPlotIndex) const {
+    if (m_pkMapFeatureManager) return m_pkMapFeatureManager->GetVolcanosEffecting(iPlotIndex);
+    if (m_pkCacheMapFeatureManager) return m_pkCacheMapFeatureManager->GetVolcanosEffecting(iPlotIndex);
+    return GameCore::Map::Feature::NamedVolcanoTypesVector();
+}
+
+Localization::String MapFeatureManager::GetVolcanoName(int iPlotIndex) const {
+    if (m_pkMapFeatureManager) return m_pkMapFeatureManager->GetVolcanoName(iPlotIndex);
+    if (m_pkCacheMapFeatureManager) return m_pkCacheMapFeatureManager->GetVolcanoName(iPlotIndex);
+    return Localization::String();
+}
+
+GameCore::PlotCoord MapFeatureManager::GetVolcanoLocation(GameCore::NamedVolcanoTypes eVolcano) const {
+    if (m_pkMapFeatureManager) return m_pkMapFeatureManager->GetVolcanoLocation(eVolcano);
+    if (m_pkCacheMapFeatureManager) return m_pkCacheMapFeatureManager->GetVolcanoLocation(eVolcano);
+    return GameCore::PlotCoord();
+}
+
+int MapFeatureManager::GetPercentVolcanoesActive() const {
+    if (m_pkMapFeatureManager) return m_pkMapFeatureManager->GetPercentVolcanoesActive();
+    if (m_pkCacheMapFeatureManager) return m_pkCacheMapFeatureManager->GetPercentVolcanoesActive();
+    return 0;
+}
+
+GameCore::FixedPoint MapFeatureManager::GetVolcanicPeriod(int plotIndex, int minSeverity) const {
+    if (m_pkMapFeatureManager) return m_pkMapFeatureManager->GetVolcanicPeriod(plotIndex, minSeverity);
+    if (m_pkCacheMapFeatureManager) return m_pkCacheMapFeatureManager->GetVolcanicPeriod(plotIndex, minSeverity);
+    return GameCore::FixedPoint(0);
+}
+
+} // namespace GameCore::Exports

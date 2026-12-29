@@ -178,7 +178,7 @@ void Cities::Write(Serialization::OStream& kSaveTo) {
 // Linux XP2 RVA 0x2c6ed00
 Cities* Cities::Create() {
     return new (Platform::GetMemBlockType(),
-                "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Cities.cpp",
+                C6_SRC_XP2_COMMON_DIPLOMACY_DEALS("Deal_Item_Cities.cpp"),
                 0xf2, 0x33, 0) Cities();
 }
 
@@ -411,7 +411,7 @@ bool Cities::ValidateAssociated(Instance& child) const {
 
 // Linux XP2 RVA 0x2c6e970
 const char* Cities::ItemDescription(char* pszBuffer, size_t uiBufferSize) const {
-    if (pszBuffer <= 0) return pszBuffer;
+    if (reinterpret_cast<std::uintptr_t>(pszBuffer) <= 0) return pszBuffer;
     *pszBuffer = '\0';
     if (const auto* city = GetCity()) {
         Platform::snprintf(pszBuffer, uiBufferSize, "%s %s", city->GetName(),
@@ -424,7 +424,7 @@ const char* Cities::ItemDescription(char* pszBuffer, size_t uiBufferSize) const 
 
 // Linux XP2 RVA 0x2c6f800
 const char* Cities::GetValueTypeID(char* pszBuffer, size_t uiBufferSize) {
-    if (pszBuffer > 0) {
+    if (reinterpret_cast<std::uintptr_t>(pszBuffer) > 0) {
         *pszBuffer = '\0';
         Platform::strcpy_s(pszBuffer, uiBufferSize, "CITY");
         return pszBuffer;
@@ -434,7 +434,7 @@ const char* Cities::GetValueTypeID(char* pszBuffer, size_t uiBufferSize) {
 
 // Linux XP2 RVA 0x2c6f830
 const char* Cities::GetValueTypeNameID(char* pszBuffer, size_t uiBufferSize) {
-    if (pszBuffer > 0) {
+    if (reinterpret_cast<std::uintptr_t>(pszBuffer) > 0) {
         *pszBuffer = '\0';
         if ((GetSubType() == 0 || GetSubType() == 2) &&
             Player::Manager::GetInstance().IsValid(m_eFromPlayer)) {

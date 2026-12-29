@@ -31,7 +31,7 @@ Instance* BoostCivic::Create(Notifications::Types eType, PlayerTypes ePlayer, bo
     const ::Data::TypedVariantKeyedContainer* pkParameters) {
     return Instance::Create([](Notifications::Types) -> Instance* {
         return new (Platform::GetMemBlockType(),
-            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Notifications/Notification_BoostCivic.cpp",
+            C6_SRC_SHARED_BASE_NOTIFICATIONS("Notification_BoostCivic.cpp"),
             47, 51, 0) BoostCivic();
     },
         &ms_InstancePool, eType, ePlayer, bIsAuto, pkParameters);

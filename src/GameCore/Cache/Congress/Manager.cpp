@@ -53,7 +53,7 @@ void Manager::RegisterComponent(const char* pszComponentID, GameCore::Game::Crea
 // Linux XP2 RVA 0x280b710
 Manager* Manager::CreateComponent() {
     return new (Platform::GetMemBlockType(),
-                "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Cache/Cache_World_Congress.cpp", 35, 51, 0) Manager();
+                C6_SRC_XP2_CACHE("Cache_World_Congress.cpp"), 35, 51, 0) Manager();
 }
 
 

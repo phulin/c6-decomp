@@ -44,7 +44,7 @@ Instance* ChooseBelief::Create(Notifications::Types eType, PlayerTypes ePlayer, 
     const ::Data::TypedVariantKeyedContainer*) {
     return Instance::Create([](Notifications::Types) -> Instance* {
         return new (Platform::GetMemBlockType(),
-            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Notifications/Notification_ChooseBelief.cpp",
+            C6_SRC_SHARED_BASE_NOTIFICATIONS("Notification_ChooseBelief.cpp"),
             65, 51, 0) ChooseBelief();
     },
         &ms_InstancePool, eType, ePlayer, bIsAuto, nullptr);

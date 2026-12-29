@@ -1,5 +1,10 @@
 #include "Data/VariantKey.hpp"
+#ifdef _MSC_VER
+// XP2 inlines the 64 player-key assignments in the startup initializer.
+#include "Data/VariantKeyPairArray.inl"
+#else
 #include "Data/VariantKeyPairArray.hpp"
+#endif
 #include "Data/VariantManager.hpp"
 #include "au/GameCore/Configuration/Keys.cpp.h"
 

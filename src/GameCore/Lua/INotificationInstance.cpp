@@ -220,3 +220,53 @@ int32 INotificationInstance::lIsValidForPhase(lua_State * L) {
 }
 
 } // namespace GameCore::Lua
+
+#ifdef _MSC_VER
+#include "GameCore/Interfaces/IScriptSystem1.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definition/Notification.hpp"
+#include "GameCore/Utilities/Functions.hpp"
+#include "Data/TypedVariantVectorMap.hpp"
+#include "String/Buffer.hpp"
+namespace GameCore::Lua {
+
+int32 INotificationInstance::lGetIconName(lua_State* L) {
+    auto* notification = GetInstance(L, 1, true);
+    if (!notification) return 0;
+    const auto* def = Definitions::GetNotificationDefinitions().Find(static_cast<uint>(notification->GetType()));
+    const char* icon = def ? def->GetIcon() : nullptr;
+    if (!icon) {
+        const auto* value = notification->GetParameters().FindVariant(0x3a59791a);
+        if (value) icon = static_cast<const char*>(*value);
+    }
+    if (icon) {
+        lua_pushstring(L, icon);
+        return 1;
+    }
+    if (!def) return 0;
+    ::String::Buffer<512, ::String::ASCII> fallback;
+    fallback.Format("ICON_%s", def->GetTypeName());
+    lua_pushstring(L, fallback.c_str());
+    return 1;
+}
+
+int32 INotificationInstance::lGetValue(lua_State* L) {
+    auto* notification = GetInstance(L, 1, true);
+    if (!notification) return 0;
+    uint key;
+    if (lua_isnumber(L, 2)) key = lua_tointeger(L, 2);
+    else if (lua_isstring(L, 2)) {
+        const auto* name = lua_tostring(L, 2);
+        if (!*name) return 0;
+        key = Utilities::MakeHash(name);
+    } else return 0;
+    const auto* value = notification->GetParameters().FindVariant(key);
+    if (!value) return 0;
+    Context::Globals::GetScriptSystem()->PushDataVariantValue(L, *value);
+    return 1;
+}
+
+} // namespace GameCore::Lua
+#endif

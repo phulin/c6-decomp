@@ -27,7 +27,7 @@ inline int lua_isstring(lua_State*, int);
 inline const char* lua_tostring(lua_State*, int);
 inline void* lua_touserdata(lua_State*, int);
 // XP2 0x2773840 converts the HKS integer result to bool.
-inline int lua_toboolean(lua_State*, int);
+inline bool lua_toboolean(lua_State*, int);
 inline lua_Integer lua_tointeger(lua_State*, int);
 inline lua_Number lua_tonumber(lua_State*, int);
 void lua_createtable(lua_State*, int, int);
@@ -40,6 +40,8 @@ inline void lua_rawget(lua_State*, int);
 inline void lua_rawset(lua_State*, int);
 inline void lua_rawseti(lua_State*, int, int);
 inline int lua_isnumber(lua_State*, int);
+int luaL_argerror(lua_State*, int, const char*);
+const char* luaL_optlstring(lua_State*, int, const char*, std::size_t*);
 const char* luaL_checklstring(lua_State*, int, std::size_t*);
 lua_Integer luaL_checkinteger(lua_State*, int);
 lua_Integer luaL_optinteger(lua_State*, int, lua_Integer);

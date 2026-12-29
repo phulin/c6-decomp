@@ -27,7 +27,9 @@ inline int Culture::GetExtraTradeRouteTourismModifier() const {
 namespace GameCore::Cache::Player {
 inline bool Culture::CanTriggerBoost(GameCore::CivicTypes civic) const {
     const int index = static_cast<int>(civic);
-    return static_cast<unsigned>(index) < m_kValues.m_abBoostTriggered.size() ? m_kValues.m_abCanTriggerBoost[index] : false;
+    if (static_cast<unsigned>(index) < m_kValues.m_abBoostTriggered.size())
+        return m_kValues.m_abCanTriggerBoost[index];
+    return false;
 }
 }
 namespace GameCore::Cache::Player {

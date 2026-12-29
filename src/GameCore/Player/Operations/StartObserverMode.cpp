@@ -28,7 +28,7 @@ namespace GameCore::Player::Operations {
 // Linux XP2 RVA 0x2b5a590
 GameCore::Player::Operations::BaseHandler * StartObserverMode::Create() {
     return new (Platform::GetMemBlockType(),
-                "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Player_Operations_StartObserverMode.cpp",
+                C6_SRC_CORE_COMMON("Player_Operations_StartObserverMode.cpp"),
                 80, 51, 0) StartObserverMode();
 }
 

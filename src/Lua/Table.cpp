@@ -1,8 +1,68 @@
 #include "Lua/Table.inl"
 #include "au/Lua/Table.cpp.h"
 
+#ifdef _MSC_VER
+#include "Lua/String.hpp"
+#include "GameCore/Lua/API.hpp"
 
+namespace Lua {
 
-// Field conversions used by GameCore::Lua::Utility::GetNumberOrHash (0x2ce8360).
-// (conversion instantiation removed)
-// (conversion instantiation removed)
+bool Value::Valid() const {
+    constexpr int noReference = -2;
+    return m_pkLuaState && m_iRef != noReference;
+}
+
+bool Value::Push() const {
+    if (!Valid()) return false;
+
+    Details::LockAccess();
+    if (m_pkLuaState->m_apistack.top + 1 > m_pkLuaState->m_apistack.alloc_top)
+        m_pkLuaState->m_callStack.growApiStack(m_pkLuaState, 1);
+    lua_rawgeti(m_pkLuaState, LUA_REGISTRYINDEX, m_iRef);
+    Details::UnlockAccess();
+    return true;
+}
+
+Type Value::GetType() const {
+    if (!Valid()) return TYPE_NONE;
+
+    Details::LockAccess();
+    if (m_pkLuaState->m_apistack.top + 1 > m_pkLuaState->m_apistack.alloc_top)
+        m_pkLuaState->m_callStack.growApiStack(m_pkLuaState, 1);
+    lua_rawgeti(m_pkLuaState, LUA_REGISTRYINDEX, m_iRef);
+    Type type = static_cast<Type>(lua_type(m_pkLuaState, -1));
+    lua_pop(m_pkLuaState, 1);
+    Details::UnlockAccess();
+    return type;
+}
+
+bool Table::Push() const {
+    Details::LockAccess();
+    if (m_kLuaVal.Push()) {
+        lua_State* state = m_kLuaVal.GetLuaState();
+        if (lua_istable(state, -1)) {
+            Details::UnlockAccess();
+            return true;
+        }
+        lua_pop(state, 1);
+    }
+    Details::UnlockAccess();
+    return false;
+}
+
+bool String::Push() const {
+    Details::LockAccess();
+    if (m_kLuaVal.Push()) {
+        lua_State* state = m_kLuaVal.GetLuaState();
+        if (lua_isstring(state, -1)) {
+            Details::UnlockAccess();
+            return true;
+        }
+        lua_pop(state, 1);
+    }
+    Details::UnlockAccess();
+    return false;
+}
+
+} // namespace Lua
+#endif

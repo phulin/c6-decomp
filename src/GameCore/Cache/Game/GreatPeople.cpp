@@ -140,3 +140,16 @@ void GreatPeople::GetTimeline(GameCore::Cache::Game::GreatPeople::TimelineVector
 }
 
 } // namespace GameCore::Cache::Game
+
+#ifdef _MSC_VER
+#include "GameCore/Game/GreatPeople.hpp"
+namespace GameCore::Cache::Game {
+
+::String::Basic GreatPeople::GetEarnConditionsText(PlayerTypes player, GreatPersonIndividualTypes individual) const {
+    ::String::Basic text;
+    GameCore::Game::GreatPeople::Get().GetEarnConditionsText(player, individual, text);
+    return text;
+}
+
+} // namespace GameCore::Cache::Game
+#endif

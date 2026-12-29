@@ -252,7 +252,7 @@ void Manager::RegisterComponent(const char* pszComponentID, GameCore::Game::Crea
 // Linux XP2 RVA 0x272ffd0
 Manager* Manager::CreateComponent() {
     return new (Platform::GetMemBlockType(),
-                "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Cache/Cache_Game_Climate.cpp", 302, 51, 0) Manager();
+                C6_SRC_XP2_CACHE("Cache_Game_Climate.cpp"), 302, 51, 0) Manager();
 }
 
 

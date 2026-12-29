@@ -100,6 +100,9 @@ inline void Culture::InitializePostLoad() {
 }
 }
 namespace GameCore::Game {
+#ifdef _MSC_VER
+__declspec(noinline)
+#endif
 inline uint Culture::GetNumCivics() const {
     return Definitions::GetCivicDefinitions().GetCount();
 }

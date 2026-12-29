@@ -51,7 +51,7 @@
 namespace GameCore::City::Commands::XP2 {
 inline GameCore::City::Commands::XP2::Purchase * Purchase::Create() {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/XP2/CItyCommands/XP2_City_Commands_Purchase.cpp",
+        C6_SRC_SHARED_XP2_CITY_COMMANDS("XP2_City_Commands_Purchase.cpp"),
         47, 51, 0) Purchase();
 }
 }

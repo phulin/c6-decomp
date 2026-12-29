@@ -1,3 +1,4 @@
+#include "Platform/SourcePaths.hpp"
 #include "GameCore/Definition/CivilizationHash.inl"
 #include "c6elems.hpp"
 #include "GameCore/Game/Instance.inl"
@@ -56,7 +57,7 @@ uint NameManager::ms_uiComponentID = 0;
 // Linux XP2 RVA 0x29ff930
 GameCore::Game::NameManager * NameManager::CreateComponent() {
     return new (Platform::GetMemBlockType(),
-                "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Game_NameManager.cpp",
+                C6_SRC_XP2_COMMON("Game_NameManager.cpp"),
                 0x59, 0x33, 0) NameManager;
 }
 
@@ -149,7 +150,7 @@ void NameManager::GenerateCityName(const GameCore::Player::Instance & player, bo
         if (continent != GameCore::ContinentTypes(-1)) {
             const auto * definition = GameCore::Definitions::GetContinentDefinitions().At(
                 static_cast<uint32_t>(continent));
-            if (definition > 0) szContinentType = definition->GetContinentType();
+            if (definition) szContinentType = definition->GetContinentType();
         }
     }
     int32_t randomDepth = 10;
@@ -405,10 +406,16 @@ bool NameManager::GetUnitNamePart(const GameCore::Unit::Instance & unit, uint pa
             [](const UnitNamePart & lhs, const UnitNamePart & rhs) {
                 return std::get<0>(lhs) < std::get<0>(rhs);
             });
-        const auto bytes = reinterpret_cast<const char *>(range.second._Ptr) -
-                           reinterpret_cast<const char *>(range.first._Ptr);
+#ifdef _WIN32
+        const auto count = static_cast<unsigned short>(range.second - range.first);
+        if (!count) return false;
+#else
+        // Clang 6 checks the low 16 bits of the element count before shifting.
+        const auto bytes = reinterpret_cast<const char*>(range.second.base()) -
+                           reinterpret_cast<const char*>(range.first.base());
         if ((bytes & 0xffff0) == 0) return false;
-        const unsigned short count = static_cast<unsigned short>(bytes >> 4);
+        const auto count = static_cast<unsigned short>(bytes >> 4);
+#endif
         const unsigned short r = rndFcn(count, "NameManager::GetUnitNamePart");
         const UnitNamePart & value = range.first[r];
         out = std::get<1>(value);

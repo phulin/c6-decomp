@@ -1,3 +1,4 @@
+#include "GameCore/Types/Functions.inl"
 #include "auto/GameCore/Game/Techs.inl"
 #include "GameCore/Game/Functions.hpp"
 #include "auto/GameCore/Types/Functions.inl"

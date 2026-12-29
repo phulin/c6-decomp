@@ -12,10 +12,13 @@ namespace GameCore::Cache::Lua {
 inline void IGameEconomicManager::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 }
 namespace GameCore::Cache::Lua {
+#ifdef _MSC_VER
+__declspec(noinline)
+#endif
 inline void IGameEconomicManager::Register(lua_State* L) {
     if (!ms_pkInitializer) {
         ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
-            "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Cache/Cache_Lua_IGameEconomicManager.cpp",
+            C6_SRC_CORE_CACHE("Cache_Lua_IGameEconomicManager.cpp"),
             25, 51, 0) IGameEconomicManager());
     }
 }

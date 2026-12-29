@@ -52,11 +52,11 @@ void TwoLayer::Initialize(const InitializationParameters& kParams) {
     Uninitialize();
     Instance::Initialize(kParams);
     m_ppaaPartialMoveNodes = new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Pathfinder_TwoLayer.cpp",
+        C6_SRC_CORE_COMMON("Pathfinder_TwoLayer.cpp"),
         0x30, 0x33, 0) WorkingNode*[m_iColumns];
     for (iI = 0; iI < m_iColumns; ++iI) {
         m_ppaaPartialMoveNodes[iI] = new (Platform::GetMemBlockType(),
-            "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Pathfinder_TwoLayer.cpp",
+            C6_SRC_CORE_COMMON("Pathfinder_TwoLayer.cpp"),
             0x33, 0x33, 0) WorkingNode[m_iRows];
         for (iJ = 0; iJ < m_iRows; ++iJ) {
             m_ppaaPartialMoveNodes[iI][iJ].m_iX = static_cast<short>(iI);

@@ -29,18 +29,17 @@ bool CityCommands::CanStart(
     const ::Data::TypedVariantMap& kParameters,
     bool bIsExclusionTest,
     ::Data::TypedVariantMap* pkResults) {
-    if (static_cast<unsigned int>(kCityOrDistrict.GetOwner()) <= 63u) {
+    if (static_cast<unsigned int>(kCityOrDistrict.GetOwner()) < static_cast<unsigned int>(PlayerTypes::MAX_PLAYERS)) {
         const GameCore::Player::Instance& player =
             GameCore::Context::Globals::GetPlayer(kCityOrDistrict.GetOwner());
         const GameCore::City::Instance* city;
-        const GameCore::District::Instance* district;
+        const GameCore::District::Instance* district = nullptr;
         if (kCityOrDistrict.GetType() == GameCore::Player::ComponentID::DISTRICT) {
             district = player.GetDistricts().Find(kCityOrDistrict.GetID());
             if (!district) return false;
             city = player.GetCities().Find(district->GetCityID());
         } else {
             city = player.GetCities().Find(kCityOrDistrict.GetID());
-            district = nullptr;
         }
         if (city) {
             GameCore::City::Commands::Request request;
@@ -59,7 +58,7 @@ void CityCommands::Request(
     const GameCore::Player::ComponentID& kCityOrDistrict,
     GameCore::City::Commands::Types::TypeHash eCommand,
     const ::Data::TypedVariantMap& kParameters) {
-    if (static_cast<unsigned int>(kCityOrDistrict.GetOwner()) > 63u) return;
+    if (static_cast<unsigned int>(kCityOrDistrict.GetOwner()) >= static_cast<unsigned int>(PlayerTypes::MAX_PLAYERS)) return;
 
     const GameCore::Cache::Player::Instance& player =
         GameCore::Cache::Player::Manager::GetInstance().GetPlayer(

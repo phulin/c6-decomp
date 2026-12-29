@@ -62,7 +62,7 @@ RequirementState UnitIsLevied::Test() {
     const auto* view = GetSubject()->QueryInterface<IUnitInterface>();
     if (view) {
         const auto* unit = view->GetUnit();
-        if (unit && unit->IsLevied()) return RequirementState::Met;
+        if (unit && unit->IsLevied() == true) return RequirementState::Met;
     }
     return RequirementState::NotMet;
 }

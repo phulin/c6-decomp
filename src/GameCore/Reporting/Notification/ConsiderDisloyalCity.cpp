@@ -44,7 +44,7 @@ Instance* ConsiderDisloyalCity::Create(Notifications::Types eType, PlayerTypes e
     const ::Data::TypedVariantKeyedContainer*) {
     return Instance::Create([](Notifications::Types) -> Instance* {
         return new (Platform::GetMemBlockType(),
-            "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Notifications/Notification_ConsiderDisloyalCity.cpp",
+            C6_SRC_XP2_COMMON_NOTIFICATIONS("Notification_ConsiderDisloyalCity.cpp"),
             66, 51, 0) ConsiderDisloyalCity();
     },
         &ms_InstancePool, eType, ePlayer, bIsAuto, nullptr);

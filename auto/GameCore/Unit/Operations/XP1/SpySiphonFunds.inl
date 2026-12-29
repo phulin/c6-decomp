@@ -30,7 +30,7 @@
 namespace GameCore::Unit::Operations::XP1 {
 inline SpySiphonFunds * SpySiphonFunds::Create() {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/XP1/UnitOperations/XP1_Unit_Operations_SpySiphonFunds.cpp",
+        C6_SRC_SHARED_XP1_UNIT_OPERATIONS("XP1_Unit_Operations_SpySiphonFunds.cpp"),
         36, 51, 0) SpySiphonFunds();
 }
 }

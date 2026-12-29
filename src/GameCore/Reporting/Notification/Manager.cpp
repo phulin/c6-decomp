@@ -241,7 +241,7 @@ bool Manager::Write(Serialization::OStream& writeTo) {
 // Linux XP2 RVA 0x2d2ef80
 PlayerNotifications* Manager::CreatePlayerNotification() {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Notifications/Notification_Manager.cpp",
+        C6_SRC_CORE_COMMON_NOTIFICATIONS("Notification_Manager.cpp"),
         114, 51, 0) PlayerNotifications();
 }
 

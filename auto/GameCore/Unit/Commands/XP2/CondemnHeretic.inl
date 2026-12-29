@@ -35,7 +35,7 @@
 namespace GameCore::Unit::Commands::XP2 {
 inline CondemnHeretic* CondemnHeretic::Create() {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/UnitCommands/XP2_Unit_Commands_CondemnHeretic.cpp",
+        C6_SRC_XP2_COMMON_UNIT_COMMANDS("XP2_Unit_Commands_CondemnHeretic.cpp"),
         33, 51, 0) CondemnHeretic();
 }
 }

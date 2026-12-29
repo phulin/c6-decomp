@@ -12,7 +12,7 @@ namespace GameCore::Definition {
 inline PropertyManager * PropertyManagerAccessor::Get() {
     if (!m_pkPropertyManager) {
         m_pkPropertyManager = new (Platform::GetMemBlockType(),
-            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Definition_IProperties.cpp",
+            C6_SRC_SHARED_BASE("Definition_IProperties.cpp"),
             30, 51, 0) PropertyManager();
     }
     return m_pkPropertyManager;

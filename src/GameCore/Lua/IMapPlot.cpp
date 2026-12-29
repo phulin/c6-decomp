@@ -1,3 +1,4 @@
+#include "GameCore/Cache/Player/Instance.hpp"
 #include "auto/GameCore/Map/Functions.inl"
 #include "GameCore/Map/Functions.hpp"
 #include "GameCore/PlayerTypes.hpp"
@@ -875,4 +876,63 @@ int32 IMapPlot::lIsValidFoundLocation(lua_State * L) {
     return 1;
 }
 
+// Linux XP2 RVA 0x2cc8110
+int32 IMapPlot::lGetAirUnits(lua_State* L) {
+    auto* plot = GetInstance(L, 1, true);
+    if (!plot || !plot->IsFinalKindOf(0x49ec56a8) ||
+        plot->GetImprovementType() == ImprovementTypes::NO_IMPROVEMENT) return 0;
+    const auto owner = plot->GetImprovementOwner();
+    if (owner == PlayerTypes::NO_PLAYER) return 0;
+    const auto plotIndex = plot->GetIndex();
+    eastl::vector<const Cache::Unit::Instance*> aircraft;
+    const auto& children = ObjectPairing::Manager::GetInstance().GetChildren(
+        Player::ComponentID(owner, plotIndex, Player::ComponentID::IMPROVEMENT));
+    for (auto it = children.begin(); it != children.end(); ++it) {
+        if (it->GetType() == Player::ComponentID::UNIT) {
+            auto* unit = Cache::Context::GetPlayer(owner).GetUnits().Find(it->GetID());
+            if (unit && unit->GetDomain() == DomainTypes::DOMAIN_AIR) aircraft.push_back(unit);
+        }
+    }
+    lua_createtable(L, aircraft.size(), 0);
+    int index = 1;
+    for (auto it = aircraft.begin(); it != aircraft.end(); ++it) {
+        Cache::Lua::IUnit::Push(L, const_cast<Cache::Unit::Instance*>(*it));
+        lua_rawseti(L, -2, index);
+        ++index;
+    }
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cc8720
+int32 IMapPlot::lCanHaveDistrict(lua_State* L) {
+    bool result = false;
+    if (auto* plot = GetInstance(L, 1, true)) {
+        const auto district = static_cast<DistrictTypes>(lua_tointeger(L, 2));
+        const auto player = static_cast<PlayerTypes>(lua_tointeger(L, 3));
+        const auto city = static_cast<IDType>(lua_tointeger(L, 4));
+        result = Rules::Cities::Get().CanHaveDistrict(plot, district, player, city);
+    }
+    lua_pushboolean(L, result);
+    return 1;
+}
+
 } // namespace GameCore::Lua
+
+#ifdef _MSC_VER
+
+namespace GameCore::Lua {
+
+int32 IMapPlot::lCanHaveWonder(lua_State* L) {
+    bool result = false;
+    if (auto* plot = GetInstance(L, 1, true)) {
+        const auto wonder = static_cast<BuildingTypes>(lua_tointeger(L, 2));
+        const auto player = static_cast<PlayerTypes>(lua_tointeger(L, 3));
+        const auto city = static_cast<IDType>(lua_tointeger(L, 4));
+        result = Rules::Cities::Get().CanHaveWonder(plot, wonder, player, city);
+    }
+    lua_pushboolean(L, result);
+    return 1;
+}
+
+} // namespace GameCore::Lua
+#endif

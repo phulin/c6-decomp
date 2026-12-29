@@ -108,6 +108,10 @@
 #include "GameEffects/Effects/PlayerDistrictCreateYield.hpp"
 #include "GameEffects/Effects/PlayerUnitBuildDisabled.hpp"
 #include "GameEffects/Effects/ReplaceGovernmentSlotType.hpp"
+#ifdef _MSC_VER
+#include "auto/GameCore/Game/HeroesManager.inl"
+#include "auto/GameCore/Rules/Cities/Shared/Instance.inl"
+#endif
 #include "au/GameEffects/Effects/PlayerModifiers.cpp.h"
 
 namespace GameEffects::Effects {
@@ -1006,7 +1010,7 @@ bool AdjustUnitEnableWallAttackWholeGame::Remove(GameEffects::PlayerReference ob
 // Linux XP2 RVA 0x23d8090
 bool AdjustUnitIgnoreStrategicResourceLevied::Apply(GameEffects::PlayerReference object) {
     const bool ignore = m_Ignore;
-    if (ignore) object->ChangeIgnoreStrategicResourceLevied(1);
+    if (ignore == true) object->ChangeIgnoreStrategicResourceLevied(1);
     else object->ChangeIgnoreStrategicResourceLevied(-1);
     return true;
 }
@@ -1014,7 +1018,7 @@ bool AdjustUnitIgnoreStrategicResourceLevied::Apply(GameEffects::PlayerReference
 // Linux XP2 RVA 0x23d80c0
 bool AdjustUnitIgnoreStrategicResourceLevied::Remove(GameEffects::PlayerReference object) {
     const bool ignore = m_Ignore;
-    if (ignore) object->ChangeIgnoreStrategicResourceLevied(-1);
+    if (ignore == true) object->ChangeIgnoreStrategicResourceLevied(-1);
     else object->ChangeIgnoreStrategicResourceLevied(1);
     return true;
 }

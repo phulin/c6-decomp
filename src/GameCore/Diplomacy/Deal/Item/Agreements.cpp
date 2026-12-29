@@ -402,7 +402,7 @@ void Agreements::WriteParameters(Serialization::OStream& kSaveTo) {
 // Linux XP2 RVA 0x2c6bf60
 Agreements* Agreements::Create() {
     return new (Platform::GetMemBlockType(),
-                "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Agreements.cpp",
+                C6_SRC_XP2_COMMON_DIPLOMACY_DEALS("Deal_Item_Agreements.cpp"),
                 0x1e4, 0x33, 0) Agreements();
 }
 
@@ -615,7 +615,7 @@ void Agreements::CreatePossible(const GameCore::Diplomacy::Deal::Instance* pkFor
 
 // Linux XP2 RVA 0x2c6d1f0
 const char* Agreements::GetSubTypeNameID(char* pszBuffer, size_t uiBufferSize) const {
-    if (pszBuffer > 0) {
+    if (reinterpret_cast<std::uintptr_t>(pszBuffer) > 0) {
         *pszBuffer = '\0';
         const char* pszName = GameCore::Types::GetDisplayName(
             static_cast<GameCore::AI::DiplomaticActions>(GetAgreementType()));
@@ -703,7 +703,7 @@ void Agreements::MakeAssociated(GameCore::Diplomacy::Deal::ItemArray& kList) con
 
 // Linux XP2 RVA 0x2c6d1b0
 const char* Agreements::GetSubTypeID(char* pszBuffer, size_t uiBufferSize) const {
-    if (pszBuffer > 0) {
+    if (reinterpret_cast<std::uintptr_t>(pszBuffer) > 0) {
         *pszBuffer = '\0';
         const char* pszName = GameCore::Types::GetName(
             static_cast<GameCore::AI::DiplomaticActions>(GetAgreementType()));
@@ -760,7 +760,7 @@ const char* Agreements::GetValueTypeNameID(char* pszBuffer, size_t uiBufferSize)
 
 // Linux XP2 RVA 0x2c6b6e0
 const char* Agreements::ItemDescription(char* pszBuffer, size_t uiBufferSize) const {
-    if (pszBuffer <= 0) return pszBuffer;
+    if (reinterpret_cast<std::uintptr_t>(pszBuffer) <= 0) return pszBuffer;
     *pszBuffer = '\0';
     switch (GetAgreementType()) {
     case AgreementTypes::MAKE_PEACE:

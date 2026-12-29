@@ -68,7 +68,7 @@ bool ExecuteScript::Read(::Serialization::IStream & loadFrom) {
 // Linux XP2 RVA 0x2b56260
 BaseHandler * ExecuteScript::Create() {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Player_Operations_ExecuteScript.cpp",
+        C6_SRC_CORE_COMMON("Player_Operations_ExecuteScript.cpp"),
         100, 51, 0) ExecuteScript();
 }
 

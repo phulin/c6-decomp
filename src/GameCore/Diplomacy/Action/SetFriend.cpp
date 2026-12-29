@@ -90,7 +90,7 @@ bool SetFriend::IsValid() const {
 // Linux XP2 RVA 0x290fb30
 Instance* SetFriend::Create(Types::Type eStatementTypeID) {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Diplomacy_Action_SetFriend.cpp",
+        C6_SRC_XP2_COMMON("Diplomacy_Action_SetFriend.cpp"),
         118, 51, 0) SetFriend(eStatementTypeID);
 }
 

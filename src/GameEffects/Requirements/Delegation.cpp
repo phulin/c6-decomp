@@ -71,7 +71,12 @@ bool Delegation::OnInitialize(const RequirementParameters& parameters) {
             OnDelegationEstablished(const_cast<GameCore::Player::Instance*>(sender),
                 const_cast<GameCore::Player::Instance*>(sendee));
         });
-    m_OnEndedEventHandle = signals.OnDelegationEnded.Subscribe(
+#ifdef _MSC_VER
+    auto& endSignals = parameters.GameEffects.GetSignals();
+#else
+    auto& endSignals = signals;
+#endif
+    m_OnEndedEventHandle = endSignals.OnDelegationEnded.Subscribe(
         // Linux XP2 RVA 0x23ff290
         [this](const GameCore::Player::Instance* sender, const GameCore::Player::Instance* sendee) {
             OnDelegationEstablished(const_cast<GameCore::Player::Instance*>(sender),

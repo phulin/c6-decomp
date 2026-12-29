@@ -18,7 +18,7 @@
 namespace GameCore::City::Operations::XP2 {
 inline GameCore::City::Operations::XP2::Build * Build::Create() {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/XP2/CityOperations/XP2_City_Operations_Build.cpp",
+        C6_SRC_SHARED_XP2_CITY_OPERATIONS("XP2_City_Operations_Build.cpp"),
         29, 51, 0) Build();
 }
 }

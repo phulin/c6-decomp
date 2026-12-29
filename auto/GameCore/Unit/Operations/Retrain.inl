@@ -21,7 +21,7 @@
 namespace GameCore::Unit::Operations {
 inline GameCore::Unit::Operations::Retrain * Retrain::Create() {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_Retrain.cpp",
+        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_Retrain.cpp"),
         21, 51, 0) Retrain();
 }
 }

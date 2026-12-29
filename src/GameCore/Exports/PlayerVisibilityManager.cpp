@@ -1,3 +1,4 @@
+#include "GameCore/PlotCoord.hpp"
 #include "auto/GameCore/Player/ComponentID.inl"
 #include "GameCore/HiddenVisibilityTypes.hpp"
 #include "GameCore/Player/ComponentID.hpp"
@@ -24,7 +25,6 @@
 #include "GameCore/Interfaces/IPlayerVisibility1.hpp"
 #include "GameCore/Map/Player/Visibility/Manager.hpp"
 #include "GameCore/Messages/Manager.hpp"
-#include "GameCore/PlotCoord.hpp"
 #include "au/GameCore/Exports/PlayerVisibilityManager.cpp.h"
 
 namespace GameCore::Exports {

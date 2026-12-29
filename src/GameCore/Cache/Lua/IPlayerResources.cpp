@@ -1,4 +1,3 @@
-#include "auto/GameCore/Types/Functions.inl"
 #include "Types/Vector.hpp"
 #include "Types/Functions.hpp"
 #include "Types/LinearAlloc/Default.hpp"
@@ -31,7 +30,7 @@ namespace GameCore::Cache::Lua {
 void IPlayerResources::Register(lua_State* L) {
     if (!ms_pkInitializer) {
         ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
-            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IPlayerResources.cpp",
+            C6_SRC_SHARED_BASE_CACHE("Cache_Lua_IPlayerResources.cpp"),
             28, 51, 0) IPlayerResources());
     }
 }

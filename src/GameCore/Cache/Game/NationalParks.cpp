@@ -152,3 +152,14 @@ const GameCore::Cache::Game::NationalParks::ParkData * NationalParks::GetAtIndex
 }
 
 } // namespace GameCore::Cache::Game
+
+#ifdef _MSC_VER
+#include "GameCore/Game/NationalParks.hpp"
+namespace GameCore::Cache::Game {
+
+eastl::vector<int, eastl::allocator> NationalParks::GetPossibleParks(PlayerTypes player) const {
+    return GameCore::Game::NationalParks::Get().GetPossibleParks(player);
+}
+
+} // namespace GameCore::Cache::Game
+#endif

@@ -1,3 +1,4 @@
+#include "GameCore/Interfaces/IEngineUtility1.hpp"
 #include "auto/GameCore/Player/Instance.inl"
 #include "GameCore/Cache/Player/Instance.hpp"
 #include "GameCore/Cache/BlockAllocatorEventStreamNodePolicy.hpp"
@@ -49,7 +50,7 @@ namespace GameCore::Cache::Player::EventStream {
 // Linux XP2 RVA 0x27d1e90
 void Manager::Initialize() {
     Dispatcher::Register(new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Cache/Cache_Player_EventStream.cpp",
+        C6_SRC_XP2_CACHE("Cache_Player_EventStream.cpp"),
         46, 51, 0) Manager);
     Dispatcher::RegisterEntryType("PLAYER");
     Dispatcher::RegisterEntryType("PLAYER_MANAGER");
@@ -286,7 +287,7 @@ namespace GameCore::Cache::Player::EventStream {
 
 // Linux XP2 RVA 0x27d2b50
 void Manager::PublishInitializationCacheUpdate(uint hEvent, GameCore::PlayerTypes ePlayer, bool bState) {
-    const auto addInitialization = AddInitialization(ePlayer, bState, false);
+    const auto addInitialization = AddInitialization(ePlayer, bState, C6_CACHE_FULL);
     auto* engineUtility = GameCore::Context::Globals::GetEngineUtility();
     engineUtility->SendCacheUpdate(hEvent, GameCore::Events::CacheEventStreamID(0xf11ec265, addInitialization));
 }
@@ -322,6 +323,27 @@ void Manager::OnTeamVictorious(uint hEvent, const GameCore::Events::EventData1 *
     for (auto& playerManager : GameCore::Context::Globals::GetPlayerManager().GetAlive()) {
         if (static_cast<int>(playerManager->GetTeam()) == pkEventData->iData1) PublishCacheUpdate(hEvent, playerManager->GetID());
     }
+}
+
+} // namespace GameCore::Cache::Player::EventStream
+
+namespace GameCore::Cache::Player::EventStream {
+
+// Linux XP2 RVA 0x27d2630
+uint Manager::AddInitialization(GameCore::PlayerTypes ePlayer, bool bState, bool bChildObjects) {
+    PlayerInitializationEntry entry;
+    entry.m_ePlayer = ePlayer;
+    entry.m_bState = bState;
+    return static_cast<uint>(ms_aPlayerInitializationEventInstances.Alloc(GameCore::Cache::BlockAllocatorEventStreamNodePolicy<PlayerInitializationEntry>(entry)));
+}
+
+// Linux XP2 RVA 0x27d25e0
+uint Manager::AddManager(bool bChildObjects) {
+    const auto& manager = GameCore::Player::Manager::GetInstance();
+    PlayerManagerEntry entry;
+    entry.m_eLocalPlayer = manager.GetLocalPlayer();
+    entry.m_eLocalObserver = manager.GetLocalObserver();
+    return static_cast<uint>(ms_aPlayerManagerEventInstances.Alloc(GameCore::Cache::BlockAllocatorEventStreamNodePolicy<PlayerManagerEntry>(entry)));
 }
 
 } // namespace GameCore::Cache::Player::EventStream

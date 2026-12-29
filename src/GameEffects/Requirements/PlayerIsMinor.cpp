@@ -31,11 +31,12 @@ void PlayerIsMinor::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 // Linux XP2 RVA 0x23864a0
 bool PlayerIsMinor::OnInitialize(const RequirementParameters&) {
+    auto state = RequirementState::NeverMet;
     const auto* view = GetSubject()->QueryInterface<IPlayerInterface>();
     if (!view) view = GetContext()->QueryInterface<IPlayerInterface>();
     const auto* player = view ? view->GetPlayer() : nullptr;
-    const bool met = player && !player->IsMajor() && !player->IsBarbarian();
-    SetState(met ? RequirementState::AlwaysMet : RequirementState::NeverMet);
+    if (player && !player->IsMajor() && !player->IsBarbarian()) state = RequirementState::AlwaysMet;
+    SetState(state);
     return true;
 }
 

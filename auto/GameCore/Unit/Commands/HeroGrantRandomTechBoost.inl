@@ -33,7 +33,7 @@ inline void HeroGrantRandomTechBoost::Register() {
 namespace GameCore::Unit::Commands {
 inline HeroGrantRandomTechBoost* HeroGrantRandomTechBoost::Create() {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_Hero_GrantRandomTechBoost.cpp",
+        C6_SRC_SHARED_BASE_UNIT_COMMANDS("Unit_Commands_Hero_GrantRandomTechBoost.cpp"),
         36, 51, 0) HeroGrantRandomTechBoost();
 }
 }

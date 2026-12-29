@@ -52,3 +52,105 @@ unsigned int PlayerCulturalIdentity::IncrementReference() {
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+PlayerCulturalIdentity::PlayerCulturalIdentity(const GameCore::Player::Instance & player) : m_uiRefCount(1), m_Player(player) {}
+
+float PlayerCulturalIdentity::GetAverageIdentityPerTurn() const {
+    FixedPointT<8u> total(0);
+    int count = 0;
+    const auto player = m_Player.GetID();
+    for (const auto & city : m_Player.GetCities()) {
+        total += city.GetCulturalIdentity().CalculateIdentityPerTurn(player);
+        ++count;
+    }
+    if (count == 0) return 0.0f;
+    return (total / FixedPointT<8u>(count)).AsFloat();
+}
+
+int PlayerCulturalIdentity::GetMinIdentityPerTurn() const {
+    FixedPointT<8u> value(0);
+    const auto player = m_Player.GetID();
+    for (const auto & city : m_Player.GetCities()) {
+        const auto current = city.GetCulturalIdentity().CalculateIdentityPerTurn(player);
+        value = value == FixedPointT<8u>(0) ? current : Platform::Min(value, current);
+    }
+    return value.AsInt();
+}
+
+int PlayerCulturalIdentity::GetMaxIdentityPerTurn() const {
+    FixedPointT<8u> value(0);
+    const auto player = m_Player.GetID();
+    for (const auto & city : m_Player.GetCities()) {
+        const auto current = city.GetCulturalIdentity().CalculateIdentityPerTurn(player);
+        value = value == FixedPointT<8u>(0) ? current : Platform::Max(value, current);
+    }
+    return value.AsInt();
+}
+
+float PlayerCulturalIdentity::GetAverageLoyalty() const {
+    FixedPointT<8u> total(0);
+    int count = 0;
+    const auto player = m_Player.GetID();
+    for (const auto & city : m_Player.GetCities()) {
+        total += city.GetCulturalIdentity().GetLoyalty();
+        ++count;
+    }
+    if (count == 0) return 0.0f;
+    return (total / FixedPointT<8u>(count)).AsFloat();
+}
+
+int PlayerCulturalIdentity::GetMinLoyalty() const {
+    FixedPointT<8u> value(0);
+    const auto player = m_Player.GetID();
+    for (const auto & city : m_Player.GetCities()) {
+        const auto current = city.GetCulturalIdentity().GetLoyalty();
+        value = value == FixedPointT<8u>(0) ? current : Platform::Min(value, current);
+    }
+    return value.AsInt();
+}
+
+int PlayerCulturalIdentity::GetMaxLoyalty() const {
+    FixedPointT<8u> value(0);
+    const auto player = m_Player.GetID();
+    for (const auto & city : m_Player.GetCities()) {
+        const auto current = city.GetCulturalIdentity().GetLoyalty();
+        value = value == FixedPointT<8u>(0) ? current : Platform::Max(value, current);
+    }
+    return value.AsInt();
+}
+
+float PlayerCulturalIdentity::GetAverageLoyaltyPerTurn() const {
+    FixedPointT<8u> total(0);
+    int count = 0;
+    const auto player = m_Player.GetID();
+    for (const auto & city : m_Player.GetCities()) {
+        total += city.GetCulturalIdentity().CalculateLoyaltyPerTurn();
+        ++count;
+    }
+    if (count == 0) return 0.0f;
+    return (total / FixedPointT<8u>(count)).AsFloat();
+}
+
+int PlayerCulturalIdentity::GetMinLoyaltyPerTurn() const {
+    FixedPointT<8u> value(0);
+    const auto player = m_Player.GetID();
+    for (const auto & city : m_Player.GetCities()) {
+        const auto current = city.GetCulturalIdentity().CalculateLoyaltyPerTurn();
+        value = value == FixedPointT<8u>(0) ? current : Platform::Min(value, current);
+    }
+    return value.AsInt();
+}
+
+int PlayerCulturalIdentity::GetMaxLoyaltyPerTurn() const {
+    FixedPointT<8u> value(0);
+    const auto player = m_Player.GetID();
+    for (const auto & city : m_Player.GetCities()) {
+        const auto current = city.GetCulturalIdentity().CalculateLoyaltyPerTurn();
+        value = value == FixedPointT<8u>(0) ? current : Platform::Max(value, current);
+    }
+    return value.AsInt();
+}
+
+} // namespace GameCore::Exports

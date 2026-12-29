@@ -14,7 +14,7 @@ bool MakeAlliance::GetNotificationText(Localization::String& kMessage, Localizat
 // Linux XP2 RVA 0x291a7f0
 Instance* MakeAlliance::Create(Types::Type eStatementTypeID) {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_MakeAlliance.cpp",
+        C6_SRC_XP2_COMMON("Diplomacy_Statement_MakeAlliance.cpp"),
         56, 51, 0) MakeAlliance(eStatementTypeID);
 }
 

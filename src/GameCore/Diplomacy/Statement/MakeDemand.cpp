@@ -9,7 +9,7 @@ namespace GameCore::Diplomacy::Statement {
 // Linux XP2 RVA 0x291b330
 Instance* MakeDemand::Create(Types::Type eStatementTypeID) {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_MakeDemand.cpp",
+        C6_SRC_XP2_COMMON("Diplomacy_Statement_MakeDemand.cpp"),
         32, 51, 0) MakeDemand(eStatementTypeID);
 }
 

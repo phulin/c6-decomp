@@ -64,7 +64,7 @@ namespace GameCore::Cache::Map::EventStream {
 // Linux XP2 RVA 0x27bbdd0
 void Manager::Initialize() {
     Dispatcher::Register(new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Cache/Cache_Map_EventStream.cpp",
+        C6_SRC_CORE_CACHE("Cache_Map_EventStream.cpp"),
         103, 51, 0) Manager);
     Dispatcher::RegisterEntryType("PLOT");
     Dispatcher::RegisterEntryType("PLOT_PROPERTIES");
@@ -208,7 +208,13 @@ uint Manager::Add(GameCore::Cache::Map::EventStream::Type eType, GameCore::Cache
         plotPropertiesEntry.m_hKey = hKey;
         plotPropertiesEntry.m_uiPlotIndex = uiPlotIndex;
         plotPropertiesEntry.m_pkProperties = pkProperties;
+#ifdef _MSC_VER
+        // The copy constructor only copies the key. Move the owned payload into the stream.
+        return ms_aPlotPropertiesEventInstances.Alloc(BlockAllocatorEventStreamNodePolicy<PlotPropertiesEntry>(
+            std::move(plotPropertiesEntry)));
+#else
         return static_cast<uint>(ms_aPlotPropertiesEventInstances.Alloc(GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::Map::EventStream::PlotPropertiesEntry>(plotPropertiesEntry)));
+#endif
     }
     return 0xffffffff;
 }
@@ -435,3 +441,107 @@ void Manager::PublishVisibilityCacheUpdate(uint hEvent, GameCore::Cache::Map::Ev
 }
 
 } // namespace GameCore::Cache::Map::EventStream
+
+namespace GameCore::Cache::Map::EventStream {
+
+// Linux XP2 RVA 0x27bcde0
+void Manager::OnPlotAppealChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    const GameCore::PlotCoord location(pkEventData->kLocation);
+    const auto* plot = GameCore::Map::EditInstance().GetPlot(location);
+    if (plot) {
+        PlotAppealEntry entry;
+        entry.m_eCommand = static_cast<Command>(14);
+        entry.m_uiPlotIndex = plot->GetIndex();
+        entry.m_kAppeal.Set(plot->GetCachedAppeal());
+        const auto id = Add(static_cast<Type>(-1160119847), std::move(entry));
+        if (id != 0xffffffff)
+            GameCore::Context::Globals::GetEngineUtility()->SendCacheUpdate(hEvent, GameCore::Events::CacheEventStreamID(0xbad9f9d9, id));
+    }
+}
+
+} // namespace GameCore::Cache::Map::EventStream
+
+#ifdef _MSC_VER
+#include "GameCore/Cache/Map/Plot/Instance.hpp"
+#include "GameCore/Map/Player/Visibility/Instance.hpp"
+
+namespace GameCore::Cache::Map::EventStream {
+
+uint Manager::Add(Type type, Command command, const GameCore::Map::Plot::Instance* plot, bool) {
+    if (type != Type::PLOT) return 0xffffffffu;
+    PlotEntry entry;
+    Plot::Instance::Fill(plot, &entry.m_kConstants);
+    Plot::Instance::Fill(plot, &entry.m_kVariants, false);
+    Plot::Instance::Fill(plot, &entry.m_kCacheVariants);
+    Plot::Instance::Fill(plot, &entry.m_kCityAttributes, false);
+    entry.m_eCommand = command;
+    return ms_aPlotEventInstances.Alloc(BlockAllocatorEventStreamNodePolicy<PlotEntry>(entry));
+}
+
+uint Manager::Add(Type type, Command command, PlayerTypes player,
+                  const GameCore::Map::Player::Visibility::Instance* visibility,
+                  uint plot, VisibilityLayerTypes layer, bool) {
+    if (type != Type::VISIBILITY) return 0xffffffffu;
+    VisibilityEntry entry;
+    entry.m_eCommand = command;
+    entry.m_ePlayer = player;
+    entry.m_uiPlotIndex = plot;
+    entry.m_eLayerType = layer;
+    entry.m_iLayerValue = visibility->GetVisibilityCount(plot, static_cast<uint>(layer));
+    entry.m_bRevealed = visibility->IsRevealed(plot);
+    return ms_aVisibilityEventInstances.Alloc(BlockAllocatorEventStreamNodePolicy<VisibilityEntry>(entry));
+}
+
+} // namespace GameCore::Cache::Map::EventStream
+#endif
+
+#ifdef _MSC_VER
+#include "Host/Windows/PlotProperties.inl"
+#include "GameCore/Map/Functions.hpp"
+#include "GameCore/Exports/YieldManager.hpp"
+namespace GameCore::Cache::Map::EventStream {
+
+void Manager::PublishMapPlotCacheDynamicPropertyUpdate(uint event, const PlotCoord& location, uint key) {
+    const auto* plot = GameCore::Context::Globals::GetMap()->GetPlot(location);
+    if (!plot) return;
+    const auto& properties = plot->GetDynamicProperties();
+    const auto* value = properties.FindVariant(key);
+    if (!value) return;
+    auto* payload = new ::Data::TypedVariantSingle(properties.EditManager());
+    payload->SetVariant(*value);
+    const auto id = Add(static_cast<Type>(0xece93677u), static_cast<Command>(12), plot->GetIndex(), key, payload);
+    if (id != 0xffffffff)
+        GameCore::Context::Globals::GetEngineUtility()->SendCacheUpdate(event, Events::CacheEventStreamID(0xece93677u, id));
+}
+
+void Manager::PublishMapPlotImprovementYieldCacheUpdate(uint event, const PlotCoord& location, bool forceRemove) {
+    auto& map = GameCore::Map::EditInstance();
+    const auto* plot = map.GetPlot(location);
+    if (!plot) return;
+    const auto improvement = plot->GetImprovementType();
+    const auto owner = plot->GetImprovementOwner();
+    auto send = [&](::Data::VariantContainer* payload) {
+        const auto id = Add(static_cast<Type>(0xece93677u), static_cast<Command>(12),
+                            plot->GetIndex(), 0x544591fc, payload);
+        if (id != 0xffffffff)
+            GameCore::Context::Globals::GetEngineUtility()->SendCacheUpdate(event, Events::CacheEventStreamID(0xece93677u, id));
+    };
+    if (static_cast<int>(owner) == -1) {
+        send(nullptr);
+        return;
+    }
+    if (static_cast<int>(improvement) == -1) return;
+    ::Data::TypedVariantMap values;
+    Exports::YieldManager yields(&map.GetImprovementYields());
+    yields.GetPlayerYieldFrom(owner, improvement, static_cast<YieldTypes>(-1), plot->GetIndex(), &values);
+    if (values.FindVariant(0x1b05a8d9)) {
+        auto* copy = new ::Data::TypedVariantMap(values.GetManager());
+        copy->Copy(values, nullptr, false);
+        send(copy);
+    } else if (forceRemove) {
+        send(nullptr);
+    }
+}
+
+} // namespace GameCore::Cache::Map::EventStream
+#endif

@@ -144,3 +144,60 @@ int32 IDealManager::lSendWorkingDeal(lua_State * L) {
 }
 
 } // namespace GameCore::Lua
+
+#ifdef _MSC_VER
+#include "GameCore/Diplomacy/Deal/Instance.hpp"
+namespace GameCore::Lua {
+
+int32 IDealManager::lGetPlayerDeals(lua_State* L) {
+    auto* player = IPlayer::GetPlayerInstance(L, 1);
+    auto* other = IPlayer::GetPlayerInstance(L, 2);
+    if (!player || !other) return 0;
+    const auto& deals = Diplomacy::Deal::Manager::GetPlayerDeals(player->GetID());
+    if (deals.empty()) return 0;
+    lua_createtable(L, deals.size(), 0);
+    int index = 1;
+    for (auto* deal : deals) {
+        if (other->GetID() == deal->GetOtherPlayer(player->GetID())) {
+            IDeal::Push(L, deal);
+            lua_rawseti(L, -2, index++);
+        }
+    }
+    return 1;
+}
+
+} // namespace GameCore::Lua
+#endif
+
+#ifdef _MSC_VER
+#include "GameCore/Lua/IDealItem.hpp"
+#include "GameCore/Diplomacy/Deal/Item/Instance.hpp"
+namespace GameCore::Lua {
+
+int32 IDealManager::lGetPossibleDealItems(lua_State* L) {
+    auto* player = IPlayer::GetPlayerInstance(L, 1);
+    auto* other = IPlayer::GetPlayerInstance(L, 2);
+    auto type = IDealItem::GetItemType(L, 3);
+    uint subType = 0;
+    const Diplomacy::Deal::Instance* deal = nullptr;
+    for (int i = 4; i <= 5 && i <= lua_gettop(L); ++i) {
+        if (lua_istable(L, i)) deal = IDeal::GetInstance(L, i, false);
+        else if (!lua_isnil(L, i)) subType = lua_tointeger(L, i);
+    }
+    if (!player || !other) return 0;
+    auto ai = PlayerTypes::NO_PLAYER;
+    if (player->IsAI() != other->IsAI()) ai = player->IsAI() ? player->GetID() : other->GetID();
+    Diplomacy::Deal::ItemArray items;
+    Diplomacy::Deal::Manager::GetPossibleDealItems(deal, player->GetID(), other->GetID(), type, subType, items);
+    lua_createtable(L, items.size(), 0);
+    int index = 1;
+    for (auto& item : items) {
+        lua_createtable(L, 0, 4);
+        item->SetPossibleTableItems(L, ai);
+        lua_rawseti(L, -2, index++);
+    }
+    return 1;
+}
+
+} // namespace GameCore::Lua
+#endif

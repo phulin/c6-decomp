@@ -166,7 +166,7 @@ void Instance::UpdateCache(const GameCore::Player::ComponentID & kID, bool bUpda
 // Linux XP2 RVA 0x27225f0
 GameCore::Cache::Game::Instance * Instance::CreateGame() {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Cache/Cache_Context_Instance.cpp",
+        C6_SRC_CORE_CACHE("Cache_Context_Instance.cpp"),
         227, 51, 0) GameCore::Cache::Game::Instance(this);
 }
 

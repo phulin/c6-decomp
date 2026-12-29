@@ -68,6 +68,9 @@ inline void Techs::InitializePostLoad() {
 }
 }
 namespace GameCore::Game {
+#ifdef _MSC_VER
+__declspec(noinline)
+#endif
 inline uint Techs::GetNumTechs() const {
     return Definitions::GetTechnologyDefinitions().GetCount();
 }

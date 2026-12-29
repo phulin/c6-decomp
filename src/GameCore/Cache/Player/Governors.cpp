@@ -1,3 +1,5 @@
+#include "GameCore/Types/Functions.inl"
+#include "GameCore/Interfaces/IEngineUtility1.hpp"
 #include "GameCore/Context/EngineUtilityAccess.inl"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Types/Functions.hpp"
@@ -187,3 +189,62 @@ const GameCore::Cache::Governor::Instance * Governors::GetAssignedGovernor(GameC
 }
 
 } // namespace GameCore::Cache::Player
+
+namespace GameCore::Cache::Player {
+
+// Linux XP2 RVA 0x27d7d20
+bool Governors::CanAssignGovernor(GameCore::HashID eGovernorHash, GameCore::Cache::City::Instance * pkCity, GameCore::Player::Operations::ResultsType * pkResults) const {
+    GameCore::Context::Globals::GetEngineUtility()->GetGameCoreLock();
+    bool result = false;
+    const auto governorType = GameCore::Types::GetIndexT<GameCore::GovernorTypes>(eGovernorHash);
+    for (auto it = m_kValues.m_aPlayerGovernors.begin(); it != m_kValues.m_aPlayerGovernors.end(); ++it) {
+        if (it->GetType() == governorType && pkCity) {
+            if (GameCore::Player::Governors::Get(m_pkPlayer->GetID()).CanAssignGovernor(governorType, pkCity->GetComponentID(), pkResults)) result = true;
+        }
+    }
+    GameCore::Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
+    return result;
+}
+
+} // namespace GameCore::Cache::Player
+
+#ifdef _MSC_VER
+#include "GameCore/Interfaces/IEngineUtility1.hpp"
+#include "auto/GameCore/Player/Governors.inl"
+#include "GameCore/Context/Globals.hpp"
+
+namespace GameCore::Cache::Player {
+
+HashID Governors::GetSecretSociety() const {
+    GameCore::Context::Globals::GetEngineUtility()->GetGameCoreLock();
+    const auto society = GameCore::Player::Governors::Get(m_pkPlayer->GetID()).GetSecretSociety();
+    const HashID result(GameCore::Types::GetHashT<SecretSocietyTypes>(HashID(static_cast<int>(society))));
+    GameCore::Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
+    return result;
+}
+
+bool Governors::IsAwareOfSecretSociety(HashID hash) const {
+    GameCore::Context::Globals::GetEngineUtility()->GetGameCoreLock();
+    const auto society = GameCore::Types::GetIndexT<SecretSocietyTypes>(hash);
+    const bool aware = GameCore::Player::Governors::Get(m_pkPlayer->GetID()).IsAwareOfSecretSociety(society);
+    GameCore::Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
+    return aware;
+}
+
+} // namespace GameCore::Cache::Player
+#endif
+
+#ifdef _MSC_VER
+
+namespace GameCore::Cache::Player {
+
+bool Governors::CanPromoteGovernor(HashID hash) const {
+    GameCore::Context::Globals::GetEngineUtility()->GetGameCoreLock();
+    const auto type = GameCore::Types::GetIndexT<GovernorTypes>(hash);
+    const bool result = GameCore::Player::Governors::Get(m_pkPlayer->GetID()).CanPromoteGovernor(type);
+    GameCore::Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
+    return result;
+}
+
+} // namespace GameCore::Cache::Player
+#endif

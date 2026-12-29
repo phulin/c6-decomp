@@ -26,7 +26,7 @@ namespace GameCore::Pathfinder { class WorkingNode; }
 
 namespace GameCore::Pathfinder {
 
-class alignas(16) Instance {
+class Instance {
     using WorkingNodeStack = ::Types::Vector<GameCore::Pathfinder::WorkingNode *, ::Types::LinearAlloc::Default<1, 0> >;
 protected:
     GameCore::Pathfinder::APointDelegate udIsPathDest;
@@ -63,7 +63,7 @@ protected:
     ::Platform::CriticalSection m_kLock;
     void * m_pScratchPtr1;
     void * m_pScratchPtr2;
-    char m_ScratchBuffer[512];
+    alignas(16) char m_ScratchBuffer[512];
 public:
     // XP2 declaration 0x2a50340
     Instance();

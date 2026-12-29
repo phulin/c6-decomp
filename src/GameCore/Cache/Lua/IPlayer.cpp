@@ -488,3 +488,84 @@ int32 IPlayer::lGetWMDs(lua_State * L) {
 }
 
 } // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x279ac40
+int32 IPlayer::lGetComponentID(lua_State * L) {
+    ::Lua::Details::Push(L, GetPlayerInstance(L)->GetComponentID());
+    return 1;
+}
+
+// Linux XP2 RVA 0x279a3d0
+int IPlayer::pRegister(lua_State * L) {
+    lua_getglobal(L, "Players");
+    if (lua_isnil(L, -1)) {
+        lua_pop(L, 1);
+        lua_createtable(L, 0, 0);
+        lua_pushvalue(L, -1);
+        lua_setglobal(L, "Players");
+    }
+    for (int i = 0; i < 64; ++i) {
+        PushPlayer(L, static_cast<GameCore::PlayerTypes>(i));
+        lua_rawseti(L, -2, i);
+    }
+    lua_getglobal(L, "Teams");
+    const bool missing = lua_isnil(L, -1);
+    lua_pop(L, 1);
+    if (missing) {
+        lua_createtable(L, 0, 0);
+        lua_pushvalue(L, -1);
+        lua_setglobal(L, "Teams");
+        for (auto* instance : GameCore::Cache::Player::Manager::GetInstance().GetWasEverAlive()) {
+            const auto team = instance->GetTeam();
+            lua_rawgeti(L, -1, static_cast<int>(team));
+            if (lua_isnil(L, -1)) {
+                lua_pop(L, 1);
+                lua_createtable(L, 0, 0);
+                lua_pushvalue(L, -1);
+                lua_rawseti(L, -3, static_cast<int>(team));
+            }
+            lua_pushinteger(L, static_cast<int>(instance->GetID()));
+            lua_rawseti(L, -2, lua_objlen(L, -2) + 1);
+            lua_pop(L, 1);
+        }
+    }
+    return 0;
+}
+
+} // namespace GameCore::Cache::Lua
+
+#ifdef _MSC_VER
+#include "Platform/Memory.hpp"
+
+namespace GameCore::Lua {
+inline PlayerReference::PlayerReference(PlayerTypes id) : m_id(id) {}
+}
+
+namespace GameCore::Cache::Lua {
+
+void IPlayer::Register(lua_State* L) {
+    if (!ms_pkInitializer)
+        ms_pkInitializer.reset(new (Platform::GetMemBlockType(), "Cache_Lua_IPlayer.cpp", 79, 51, 0) IPlayer());
+    ::Lua::Details::CCallWithErrorHandling(L, pRegister, nullptr);
+}
+
+const Player::Instance* IPlayer::GetPlayerInstance(lua_State* L, int index) {
+    const auto player = GetPlayerID(L, index);
+    const auto& manager = Player::Manager::GetInstance();
+    return manager.IsValid(player) ? &manager.GetPlayer(player) : nullptr;
+}
+
+static GameCore::Lua::PlayerReference observer(PlayerTypes::OBSERVER_ID);
+
+GameCore::Lua::PlayerReference& IPlayer::GetPlayerReference(PlayerTypes player) {
+    if (player == PlayerTypes::OBSERVER_ID) return observer;
+    // Lua keeps a pointer to the live ID slot as players enter and leave the cache.
+    const auto* ids = Player::Manager::GetInstance().GetPlayerToID();
+    auto& id = const_cast<PlayerTypes&>(ids[static_cast<int>(player)]);
+    return reinterpret_cast<GameCore::Lua::PlayerReference&>(id);
+}
+
+} // namespace GameCore::Cache::Lua
+#endif

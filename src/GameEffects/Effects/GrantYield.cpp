@@ -44,7 +44,7 @@ bool GrantYield::Initialize(const GameEffects::EffectParameters & parameters) {
 
 // Linux XP2 RVA 0x236ece0
 bool GrantYield::Apply(GameEffects::PlayerReference object) {
-    if (m_ScaleWithGameSpeed)
+    if (m_ScaleWithGameSpeed == true)
         m_Amount = GameCore::Rules::Economic::Get().AdjustForGameSpeed(m_Amount);
     object->GrantYield(m_Yield, FixedPointT<8u>(m_Amount));
     return false;

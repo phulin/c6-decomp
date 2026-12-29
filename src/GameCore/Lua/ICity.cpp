@@ -50,7 +50,7 @@ void ICity::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(
 void ICity::Register(lua_State* L) {
     if (!ms_pkInitializer) {
         ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
-            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Lua/Lua_ICity.cpp",
+            C6_SRC_SHARED_BASE_LUA("Lua_ICity.cpp"),
             47, 51, 0) ICity());
     }
 }

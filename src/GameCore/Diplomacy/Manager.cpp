@@ -1,3 +1,4 @@
+#include "Platform/SourcePaths.hpp"
 #include "String/Buffer.inl"
 #include "GameCore/Diplomacy/Action/Instance.inl"
 #include "GameCore/Diplomacy/Manager.hpp"
@@ -393,7 +394,7 @@ bool Manager::RequestSession(Statement::Instance * pkInitialStatement) {
         auto * session = FindOpenSession(id);
         if (!session) {
             session = new (Platform::GetMemBlockType(),
-                "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.cpp", 0x21a, 0x33, 0)
+                C6_SRC_XP2_COMMON("Diplomacy_Manager.cpp"), 0x21a, 0x33, 0)
                 Session::Instance();
             session->SetID(id);
             session->SetFromPlayer(pkInitialStatement->GetFromPlayer());
@@ -435,7 +436,7 @@ bool Manager::RestoreSession(Statement::Instance * pkStatement) {
     Session::Instance * session = FindOpenSession(id);
     if (!session) {
         session = new (Platform::GetMemBlockType(),
-            "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.cpp", 0x254, 0x33, 0)
+            C6_SRC_XP2_COMMON("Diplomacy_Manager.cpp"), 0x254, 0x33, 0)
             Session::Instance();
         session->SetID(id);
         session->SetFromPlayer(pkStatement->GetFromPlayer());
@@ -461,7 +462,7 @@ bool Manager::RequestSession(PlayerTypes eFromPlayer, PlayerTypes eToPlayer, Sta
         const SessionID id = Session::MakeID(eFromPlayer, eToPlayer);
         if (!HasOpenSession(id)) {
             auto * session = new (Platform::GetMemBlockType(),
-                "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.cpp", 0x280, 0x33, 0)
+                C6_SRC_XP2_COMMON("Diplomacy_Manager.cpp"), 0x280, 0x33, 0)
                 Session::Instance();
             session->SetID(id);
             session->SetFromPlayer(eFromPlayer);
@@ -1065,7 +1066,7 @@ bool Manager::ProcessStatement(Statement::Instance * pkStatement) {
         Session::Instance * session = FindOpenSession(pkStatement->GetSessionID());
         if (!session) {
             session = new (Platform::GetMemBlockType(),
-                "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.cpp", 0x339, 0x33, 0)
+                C6_SRC_XP2_COMMON("Diplomacy_Manager.cpp"), 0x339, 0x33, 0)
                 Session::Instance();
             session->SetID(pkStatement->GetSessionID());
             session->SetFromPlayer(pkStatement->GetFromPlayer());
@@ -1141,3 +1142,121 @@ void Manager::Log(const Action::Instance* action, const char* text) {
 }
 
 } // namespace GameCore::Diplomacy
+
+#ifdef _MSC_VER
+#include "GameCore/Diplomacy/AI/AiReasonTypes/Type.hpp"
+#include "GameCore/Configuration/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "GameCore/Definition/Agenda.hpp"
+#include "GameCore/Definition/Trait.hpp"
+#include "GameCore/Definition/TraitModifier.hpp"
+#include "Localization/Functions.hpp"
+
+namespace Localization {
+// Exported by Localization_FinalRelease.dll.
+class StringDictionary {
+public:
+    __declspec(dllimport) bool HasKey(const char*, unsigned int) const;
+};
+__declspec(dllimport) const StringDictionary& GetStringDictionary();
+}
+namespace GameCore::Diplomacy {
+
+using ReasonType = AI::AiReasonTypes::Type;
+
+static bool FindDialogKey(char* output, uint size, const ::String::Basic& key,
+                          const char* token, const char* first, const char* second, const char* third) {
+    const auto& dictionary = Localization::GetStringDictionary();
+    const char* choices[] = {first, second, third};
+    for (const char* choice : choices) {
+        ::String::Basic candidate(key);
+        candidate.Replace(token, choice);
+        const uint length = static_cast<uint>(candidate.GetLength());
+        if (dictionary.HasKey(candidate.c_str(), length)) {
+            if (output) ::strncpy_s(output, size, candidate.c_str(), length);
+            return true;
+        }
+    }
+    if (output) ::strncpy_s(output, size, key.c_str(), key.GetLength());
+    return false;
+}
+
+bool Manager::FindTextKey(char* output, uint size, const char* key, PlayerTypes player,
+                          MoodTypes::Type mood, PlayerTypes) {
+    const auto& config = Context::Globals::GetConfiguration()->GetPlayerConfiguration(static_cast<uint>(player));
+    const char* leaders[] = {config.GetLeaderTypeName(false), "LEADER_ANY", "ANY"};
+    for (const char* leader : leaders) {
+        ::String::Basic text(key);
+        text.Replace("$(LEADER)", leader);
+        if (FindDialogKey(output, size, text, "$(MOOD)", GetKeyName(static_cast<uint>(mood)), "ANY", "NEUTRAL"))
+            return true;
+    }
+    return false;
+}
+
+static bool FindLeaderReasonKey(char* output, uint size, const char* key, const char* leader,
+                                ReasonType reason, IDType detail) {
+    ::String::Basic text(key);
+    switch (reason) {
+    case ReasonType::MODIFIER:
+    case ReasonType::MODIFIER_KUDO:
+    case ReasonType::MODIFIER_WARNING: {
+        ::String::Buffer<256, ::String::ASCII> name;
+        name.Format("REASON_%s", Manager::GetKeyName(detail));
+        text.Replace("$(REASON)", name.c_str());
+        break;
+    }
+    case ReasonType::NO_REASON:
+        text.Replace("$(REASON)", "REASON_ANY");
+        break;
+    case ReasonType::OPPORTUNITY:
+        text.Replace("$(REASON)", "REASON_OPPORTUNITY");
+        break;
+    default:
+        if (text.IsEmpty()) return false;
+        break;
+    }
+    return FindDialogKey(output, size, text, "$(LEADER)", leader, "LEADER_ANY", "ANY");
+}
+
+bool Manager::FindReasonTextKey(char* output, uint size, const char* key, PlayerTypes player,
+                                ReasonType reason, IDType detail) {
+    const auto& config = Context::Globals::GetConfiguration()->GetPlayerConfiguration(static_cast<uint>(player));
+    return FindLeaderReasonKey(output, size, key, config.GetLeaderTypeName(false), reason, detail) ||
+           FindLeaderReasonKey(output, size, key, config.GetLeaderTypeName(false), ReasonType::NO_REASON, detail);
+}
+
+Localization::String Manager::FindReasonAgendaTextKey(PlayerTypes from, PlayerTypes to,
+                                                      ReasonType reason, IDType detail) {
+    Localization::String result;
+    if (reason != ReasonType::MODIFIER_KUDO && reason != ReasonType::MODIFIER_WARNING) return result;
+    const auto& speaker = Player::Manager::GetInstance().GetPlayer(from);
+    const auto& listener = Player::Manager::GetInstance().GetPlayer(to);
+    for (auto type : speaker.GetAgendas()) {
+        if (static_cast<int>(type) == -1) continue;
+        const auto* agenda = Definitions::GetAgendaDefinitions().Find(static_cast<uint>(type));
+        if (!agenda) continue;
+        for (const auto* trait : agenda->GetTraitCollection()) {
+            if (!trait) continue;
+            for (const auto* modifier : trait->GetModifierCollection()) {
+                if (!modifier || modifier->GetModifierIdHash() != detail) continue;
+                if (listener.GetDiplomacy().GetVisibilityOn(from) < speaker.GetVisibilityForAgenda(type)) return result;
+                result = Localization::Lookup(reason == ReasonType::MODIFIER_KUDO
+                    ? "LOC_DIPLO_KUDO_AGENDA_EXPLANATION" : "LOC_DIPLO_WARNING_AGENDA_EXPLANATION");
+                result << speaker.GetName();
+                result.NameArgument(result.GetArgumentCount(), "Name");
+                result << agenda->GetName();
+                result.NameArgument(result.GetArgumentCount(), "Agenda");
+                return result;
+            }
+        }
+    }
+    return result;
+}
+
+} // namespace GameCore::Diplomacy
+#endif

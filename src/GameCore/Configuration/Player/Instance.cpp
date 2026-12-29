@@ -124,7 +124,7 @@ void Instance::Initialize(GameCore::Configuration::Game::Instance* pkParentManag
     auto* value = m_pkParent->FindVariant(key);
     if (!value) {
         m_pkVariants = new (Platform::GetMemBlockType(),
-            "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Configuration_Player.cpp",
+            C6_SRC_XP2_COMMON("Configuration_Player.cpp"),
             0x36, 0x33, 0) Data::TypedVariantMap;
         m_pkParent->SetVariant(key, m_pkVariants);
     } else {

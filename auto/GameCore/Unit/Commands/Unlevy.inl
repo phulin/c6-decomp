@@ -12,7 +12,7 @@
 namespace GameCore::Unit::Commands {
 inline Unlevy* Unlevy::Create() {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_Unlevy.cpp",
+        C6_SRC_SHARED_BASE_UNIT_COMMANDS("Unit_Commands_Unlevy.cpp"),
         26, 51, 0) Unlevy();
 }
 }

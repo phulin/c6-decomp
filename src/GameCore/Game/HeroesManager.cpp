@@ -969,7 +969,7 @@ namespace GameCore::Game {
 
 HeroesManager* HeroesManager::CreateComponent() {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Game_HeroesManager.cpp",
+        C6_SRC_SHARED_BASE("Game_HeroesManager.cpp"),
         0x65, 0x33, 0) HeroesManager();
 }
 

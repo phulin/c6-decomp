@@ -57,7 +57,7 @@ bool SetDenounced::IsValid() const {
 GameCore::Diplomacy::Action::Instance * SetDenounced::Create(
     GameCore::Diplomacy::Action::Types::Type eStatementTypeID) {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Diplomacy_Action_SetDenounced.cpp",
+        C6_SRC_XP2_COMMON("Diplomacy_Action_SetDenounced.cpp"),
         95, 51, 0) SetDenounced(eStatementTypeID);
 }
 
@@ -66,7 +66,7 @@ SetDenounced * SetDenounced::Create(
     GameCore::PlayerTypes from, GameCore::PlayerTypes to, bool state,
     const GameCore::Diplomacy::AI::AiStateInformation * info) {
     SetDenounced * action = new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Diplomacy_Action_SetDenounced.cpp",
+        C6_SRC_XP2_COMMON("Diplomacy_Action_SetDenounced.cpp"),
         103, 51, 0) SetDenounced(Types::Type::DENOUNCE);
     action->SetFromPlayer(from);
     action->SetToPlayer(to);

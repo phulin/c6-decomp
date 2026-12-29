@@ -44,7 +44,7 @@ void IDiplomacyManager::RegisterMembers(lua_State * L) {
 void IDiplomacyManager::Register(lua_State* L) {
     if (!ms_pkInitializer) {
         ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
-            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IDiplomacyManager.cpp",
+            C6_SRC_SHARED_BASE_CACHE("Cache_Lua_IDiplomacyManager.cpp"),
             30, 51, 0) IDiplomacyManager());
     }
     RegisterMethods(L);
@@ -173,3 +173,71 @@ int32 IDiplomacyManager::lIsSessionIDOpen(lua_State * L) {
 }
 
 } // namespace GameCore::Cache::Lua
+
+#ifdef _MSC_VER
+#include "GameCore/Diplomacy/Session/Instance.hpp"
+#include "Host/Windows/Actions.inl"
+namespace GameCore::Cache::Lua {
+
+int32 IDiplomacyManager::lFindTextKey(lua_State* L) {
+    const auto* key = lua_tostring(L, 1);
+    const auto player = static_cast<PlayerTypes>(lua_tointeger(L, 2));
+    const auto mood = static_cast<GameCore::Diplomacy::MoodTypes::Type>(lua_tointeger(L, 3));
+    const auto other = static_cast<PlayerTypes>(lua_tointeger(L, 4));
+    ::String::Buffer<256, ::String::ASCII> buffer;
+    Diplomacy::Manager::FindTextKey(buffer.GetBufferWriter(), buffer.GetBufferSize(), key, player, mood, other);
+    lua_pushstring(L, buffer.c_str());
+    return 1;
+}
+
+int32 IDiplomacyManager::lFindReasonTextKey(lua_State* L) {
+    const auto* key = lua_tostring(L, 1);
+    const auto player = static_cast<PlayerTypes>(lua_tointeger(L, 2));
+    const auto reason = static_cast<GameCore::Diplomacy::AI::AiReasonTypes::Type>(lua_tointeger(L, 3));
+    const auto detail = static_cast<IDType>(lua_tointeger(L, 4));
+    ::String::Buffer<256, ::String::ASCII> buffer;
+    const bool found = Diplomacy::Manager::FindReasonTextKey(buffer.GetBufferWriter(), buffer.GetBufferSize(),
+                                                           key, player, reason, detail);
+    lua_pushstring(L, found ? buffer.c_str() : nullptr);
+    return 1;
+}
+
+int32 IDiplomacyManager::lGetSessionInfo(lua_State* L) {
+    const auto id = static_cast<GameCore::Diplomacy::SessionID>(lua_tointeger(L, 1));
+    auto* session = Diplomacy::Manager::FindOpenSession(id);
+    if (!session) session = Diplomacy::Manager::FindClosedSession(id);
+    if (!session) return 0;
+    lua_createtable(L, 0, 2);
+    lua_pushstring(L, "FromPlayer");
+    lua_pushinteger(L, static_cast<int>(session->GetFromPlayer()));
+    lua_rawset(L, -3);
+    lua_pushstring(L, "ToPlayer");
+    lua_pushinteger(L, static_cast<int>(session->GetToPlayer()));
+    lua_rawset(L, -3);
+    return 1;
+}
+
+static int DiplomacyAction(lua_State* L, bool test) {
+    const auto from = static_cast<PlayerTypes>(lua_tointeger(L, 1));
+    const auto to = static_cast<PlayerTypes>(lua_tointeger(L, 2));
+    using ActionType = GameCore::Diplomacy::Action::Types::Type;
+    auto type = static_cast<ActionType>(-1);
+    if (lua_isnumber(L, 3)) type = static_cast<ActionType>(lua_tointeger(L, 3));
+    else if (lua_isstring(L, 3)) type = static_cast<ActionType>(Utilities::MakeHash(lua_tostring(L, 3)));
+    ::Data::TypedVariantMap params;
+    if (lua_gettop(L) >= 4) ::Lua::Details::TableToTypedVariantMap(L, 4, &params);
+    if (!test) {
+        lua_pushboolean(L, Diplomacy::Manager::SendAction(from, to, type, &params));
+        return 1;
+    }
+    ::Data::TypedVariantMap results;
+    lua_pushboolean(L, Diplomacy::Manager::TestAction(from, to, type, &params, &results));
+    GameCore::Context::Globals::GetScriptSystem()->PushDataVariantMapOrNil(L, results, true);
+    return 2;
+}
+
+int32 IDiplomacyManager::lSendAction(lua_State* L) { return DiplomacyAction(L, false); }
+int32 IDiplomacyManager::lTestAction(lua_State* L) { return DiplomacyAction(L, true); }
+
+} // namespace GameCore::Cache::Lua
+#endif

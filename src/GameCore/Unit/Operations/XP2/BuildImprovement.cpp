@@ -132,7 +132,7 @@ void BuildImprovement::SetAsRequestImprovementType(Request * pkOperationRequest,
 // Linux XP2 RVA 0x2dc38b0
 SharedParameters::InstanceRef BuildImprovement::MakeParameters() const {
     return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/XP2/UnitOperations/XP2_Unit_Operations_BuildImprovement.cpp",
+        C6_SRC_SHARED_XP2_UNIT_OPERATIONS("XP2_Unit_Operations_BuildImprovement.cpp"),
         754, 51, 0) ClassParameters());
 }
 

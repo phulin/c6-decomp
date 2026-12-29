@@ -71,7 +71,7 @@ bool DiplomacyAgendaLawgiver::Apply(const GameEffects::PlayerReference & object,
         const int mainPlayerLawgiver = ComputeLawgiverStatus(object);
         int numActivePlayers = 1;
         int ranking = 1;
-        for (GameCore::Player::Instance * pkPlayer : GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
+        for (GameCore::Player::Instance * pkPlayer : GameCore::Player::Manager::GetInstance().EditAliveMajors()) {
             if (pkPlayer->GetID() != object->GetID() && pkPlayer->IsMajor()) {
                 ++numActivePlayers;
                 if (ComputeLawgiverStatus(pkPlayer) > mainPlayerLawgiver) ++ranking;

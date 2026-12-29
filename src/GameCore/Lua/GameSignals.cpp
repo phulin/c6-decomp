@@ -1,3 +1,6 @@
+#include "GameCore/Types/Functions.inl"
+#include "GameCore/Definition/HeroClass.hpp"
+#include "GameCore/Definition/HeroClassCollection.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Combat/Results.hpp"
 #include "GameCore/Context/Globals.hpp"

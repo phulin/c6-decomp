@@ -58,7 +58,7 @@ void Manager::RegisterComponent(const char* pszComponentID, GameCore::Game::Crea
 // Linux XP2 RVA 0x281ae60
 Manager* Manager::CreateComponent() {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/CityCommands/City_Commands_Manager.cpp",
+        C6_SRC_CORE_COMMON_CITY_COMMANDS("City_Commands_Manager.cpp"),
         30, 51, 0) Manager();
 }
 

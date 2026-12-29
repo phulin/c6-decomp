@@ -97,7 +97,7 @@ void NameUnit::Start(GameCore::Unit::Instance* pkUnit,
 // Linux XP2 RVA 0x2d8cdb0
 SharedParameters::InstanceRef NameUnit::MakeParameters() const {
     return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_NameUnit.cpp",
+        C6_SRC_SHARED_BASE_UNIT_COMMANDS("Unit_Commands_NameUnit.cpp"),
         156, 51, 0) ClassParameters());
 }
 

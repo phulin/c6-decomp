@@ -26,7 +26,6 @@ namespace GameCore::Map::Route { class Builder; }
 namespace GameCore::Map::Route { class Instance; }
 namespace GameCore::Map::Terrain { class Builder; }
 namespace GameCore::Map { class UnitContainer; }
-namespace GameCore { struct PlotCoord; }
 namespace GameCore::Unit { class Placement; }
 namespace Serialization { class IStream; }
 namespace Serialization { class OStream; }
@@ -46,6 +45,7 @@ namespace Serialization { class OStream; }
 #include "GameCore/Map/Properties/Types.hpp"
 #include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/PlayerTypes.hpp"
+#include "GameCore/PlotCoord.hpp"
 #include "GameCore/ResourceTypes.hpp"
 #include "GameCore/RouteTypes.hpp"
 #include "GameCore/TerrainClassTypes.hpp"
@@ -100,7 +100,9 @@ public:
     // XP2 declaration 0x20f31c0
     int GetY() const;
     // XP2 declaration 0x1fe2230
-    GameCore::PlotCoord GetLocation() const;
+    GameCore::PlotCoord GetLocation() const {
+        return PlotCoord(m_kConstants.m_iX, m_kConstants.m_iY);
+    }
     // XP2 declaration 0x2cc9d30
     bool IsAt(int x, int y) const;
     // XP2 declaration 0x2bc8d90

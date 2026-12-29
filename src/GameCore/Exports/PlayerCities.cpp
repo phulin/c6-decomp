@@ -104,3 +104,62 @@ uint PlayerCities::GetSize() const {
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+GameCore::Interfaces::ICity1 * PlayerCities::Get(GameCore::Interfaces::IPlayerCities1::CityListConstIterator kIter) const {
+    if (m_pkPlayerCities) {
+        RecycledIDContainer<GameCore::City::Instance, 8, 16>::iterator it(static_cast<decltype(RecycledIDContainer<GameCore::City::Instance, 8, 16>::iterator().data())>(kIter));
+        return new GameCore::Exports::City(&*it);
+    }
+    ReflectedIDContainer<GameCore::Cache::City::Instance, 8, 16>::iterator it(static_cast<decltype(ReflectedIDContainer<GameCore::Cache::City::Instance, 8, 16>::iterator().data())>(kIter));
+    return new GameCore::Exports::City(&*it);
+}
+
+GameCore::Interfaces::IPlayerCities1::CityListConstIterator PlayerCities::Next(GameCore::Interfaces::IPlayerCities1::CityListConstIterator kIter) const {
+    if (m_pkPlayerCities) {
+        RecycledIDContainer<GameCore::City::Instance, 8, 16>::const_iterator it(static_cast<decltype(RecycledIDContainer<GameCore::City::Instance, 8, 16>::iterator().data())>(kIter));
+        ++it;
+        return const_cast<decltype(RecycledIDContainer<GameCore::City::Instance, 8, 16>::iterator().data())>(it.data());
+    }
+    ReflectedIDContainer<GameCore::Cache::City::Instance, 8, 16>::const_iterator it(static_cast<decltype(ReflectedIDContainer<GameCore::Cache::City::Instance, 8, 16>::iterator().data())>(kIter));
+    ++it;
+    return const_cast<decltype(ReflectedIDContainer<GameCore::Cache::City::Instance, 8, 16>::iterator().data())>(it.data());
+}
+
+int PlayerCities::GetNetAmenities() const {
+    int net = 0;
+    if (m_pkPlayerCities) {
+        for (auto it = m_pkPlayerCities->begin(); it != m_pkPlayerCities->end(); ++it) {
+            net += it->GetGrowth().GetAmenities();
+            net -= it->GetGrowth().GetAmenitiesNeeded();
+        }
+    } else if (m_pkCachePlayerCities) {
+        for (auto it = m_pkCachePlayerCities->begin(); it != m_pkCachePlayerCities->end(); ++it) {
+            net += it->GetGrowth().GetAmenities();
+            net -= it->GetGrowth().GetAmenitiesNeeded();
+        }
+    }
+    return net;
+}
+
+} // namespace GameCore::Exports
+
+#ifdef _MSC_VER
+#include "RecycledIDContainer.inl"
+#include "ReflectedIDContainer.inl"
+
+namespace GameCore::Exports {
+
+void* PlayerCities::Begin() const {
+    if (m_pkPlayerCities) return m_pkPlayerCities->Begin().data();
+    return const_cast<void*>(static_cast<const void*>(m_pkCachePlayerCities->Begin().data()));
+}
+
+void* PlayerCities::End() const {
+    if (m_pkPlayerCities) return m_pkPlayerCities->End().data();
+    return const_cast<void*>(static_cast<const void*>(m_pkCachePlayerCities->End().data()));
+}
+
+} // namespace GameCore::Exports
+#endif

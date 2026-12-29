@@ -49,6 +49,9 @@ public:
     bool m_bNoReductionForDamage;
     bool m_bCaptureCombatUnits;
     bool m_bCanForceRetreat;
+#ifdef _WIN32 // added by the 2024 Windows release; the name is a guess from EFFECT_ADJUST_UNIT_NO_BARB_XP_LIMIT
+    bool m_bNoBarbXPLimit;
+#endif
     bool m_bIgnoreRangedVsDistrictPenalty;
     bool m_bFightWhileEmbarked;
     // XP2 declaration 0x2c2c490

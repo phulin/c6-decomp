@@ -143,35 +143,6 @@ void Manager::Update(const GameCore::Cache::Player::EventStream::PlayerManagerEn
 
 namespace GameCore::Cache::Player {
 
-// Linux XP2 RVA 0x27a65a0
-int Manager::GetAliveBarbariansCount() const {
-    return m_aAliveBarbarianCivs.size();
-}
-
-// Linux XP2 RVA 0x27a6570
-int Manager::GetAliveMajorsCount() const {
-    return m_aAliveMajorCivs.size();
-}
-
-// Linux XP2 RVA 0x27a6590
-int Manager::GetAliveMinorsCount() const {
-    return m_aAliveMinorCivs.size();
-}
-
-// Linux XP2 RVA 0x27a6560
-int Manager::GetWasEverAliveCount() const {
-    return m_aWasEverAlivePlayerIDs.size();
-}
-
-// Linux XP2 RVA 0x27a6580
-int Manager::GetWasEverAliveMajorsCount() const {
-    return m_aWasEverAliveMajorCivs.size();
-}
-
-} // namespace GameCore::Cache::Player
-
-namespace GameCore::Cache::Player {
-
 // Linux XP2 RVA 0x27e3e30
 void Manager::Update(const GameCore::Player::Manager * pkManager, bool bUpdateChildObjects, bool bSyncCheck) {
     m_eLocalPlayer = pkManager->GetLocalPlayer();
@@ -181,6 +152,28 @@ void Manager::Update(const GameCore::Player::Manager * pkManager, bool bUpdateCh
         player.Update(&pkManager->GetPlayer(wasEverAliveID), bUpdateChildObjects, bSyncCheck);
     }
     UpdateLists();
+}
+
+} // namespace GameCore::Cache::Player
+
+namespace GameCore::Cache::Player {
+
+// Linux XP2 RVA 0x27e39b0
+void Manager::Initialize(const GameCore::Player::Manager * pkManager, bool bInitializeChildObjects) {
+    m_bIsInitialized = true;
+    m_eLocalPlayer = pkManager->GetLocalPlayer();
+    m_eLocalObserver = pkManager->GetLocalObserver();
+    m_aIDToIndex.clear();
+    m_aIDToIndex.resize(65, -1);
+    m_aIDToID.clear();
+    m_aIDToID.resize(65, static_cast<GameCore::PlayerTypes>(-1));
+    m_aIDToPlayer.clear();
+    m_aIDToPlayer.resize(65, nullptr);
+    m_aIndexToPlayer.clear();
+    m_aIndexToPlayer.resize(65, nullptr);
+    for (auto id : pkManager->GetWasEverAliveIDs())
+        AllocateInstance(id)->Initialize(&pkManager->GetPlayer(id), bInitializeChildObjects);
+    InitializeLists();
 }
 
 } // namespace GameCore::Cache::Player

@@ -207,7 +207,7 @@ bool Paradrop::IsDepartingFromAirfield(const GameCore::Unit::Instance* pkUnit,
 // Linux XP2 RVA 0x2d8d9f0
 SharedParameters::InstanceRef Paradrop::MakeParameters() const {
     return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/UnitCommands/Unit_Commands_Paradrop.cpp",
+        C6_SRC_XP2_COMMON_UNIT_COMMANDS("Unit_Commands_Paradrop.cpp"),
         326, 51, 0) ClassParameters());
 }
 

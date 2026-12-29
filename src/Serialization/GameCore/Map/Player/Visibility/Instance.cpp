@@ -15,8 +15,13 @@ static const int CurrentVersion_Map_Player_Visibility_Instance = 6;
 OStream& operator<<(OStream& stream, const GameCore::Map::Player::Visibility::Instance& value) {
     stream << CurrentVersion_Map_Player_Visibility_Instance;
     EnumToStream(stream, value.m_ePlayer);
+#ifndef _WIN32
     stream << value.m_uiCachedNumRevealedHexes;
     stream << value.m_bCachedNumRevealedHexesOld;
+#else
+    stream << const_cast<GameCore::Map::Player::Visibility::Instance &>(value).GetNumRevealedHexes();
+    stream << false;
+#endif
     WriteArray(stream, &value.m_pbPlayerRevealed.get().front(), value.m_pbPlayerRevealed.get().size());
     stream << value.m_aExplicitLayers;
     stream << value.m_aOutgoingVisibility;
@@ -29,8 +34,15 @@ IStream& operator>>(IStream& stream, GameCore::Map::Player::Visibility::Instance
     int version;
     stream >> version;
     EnumFromStream(stream, value.m_ePlayer);
+#ifndef _WIN32
     ReadVersioned(stream, value.m_uiCachedNumRevealedHexes.edit(), version, 3, 0);
     ReadVersioned(stream, value.m_bCachedNumRevealedHexesOld.edit(), version, 3, false);
+#else
+    uint numRevealedHexes;
+    ReadVersioned(stream, numRevealedHexes, version, 3, 0);
+    bool numRevealedHexesOld;
+    ReadVersioned(stream, numRevealedHexesOld, version, 3, false);
+#endif
     ReadArray(stream, &value.m_pbPlayerRevealed.edit().front(), value.m_pbPlayerRevealed.edit().size());
 
     if (version >= 2) {

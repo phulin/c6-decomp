@@ -30,7 +30,7 @@
 namespace GameCore::Unit::Operations {
 inline ReligiousHeal * ReligiousHeal::Create() {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_ReligiousHeal.cpp",
+        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_ReligiousHeal.cpp"),
         33, 51, 0) ReligiousHeal();
 }
 }

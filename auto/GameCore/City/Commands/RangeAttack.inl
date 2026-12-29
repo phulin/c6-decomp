@@ -41,7 +41,7 @@
 namespace GameCore::City::Commands {
 inline GameCore::City::Commands::RangeAttack * RangeAttack::Create() {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/CityCommands/City_Commands_RangeAttack.cpp",
+        C6_SRC_SHARED_BASE_CITY_COMMANDS("City_Commands_RangeAttack.cpp"),
         25, 51, 0) RangeAttack();
 }
 }

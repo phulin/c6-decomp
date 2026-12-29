@@ -64,14 +64,14 @@ inline GameCore::Unit::Commands::HeroTransformUnit::ClassParameters * HeroTransf
 namespace GameCore::Unit::Commands {
 inline HeroTransformUnit* HeroTransformUnit::Create() {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_Hero_TransformUnit.cpp",
+        C6_SRC_SHARED_BASE_UNIT_COMMANDS("Unit_Commands_Hero_TransformUnit.cpp"),
         40, 51, 0) HeroTransformUnit();
 }
 }
 namespace GameCore::Unit::Commands {
 inline SharedParameters::InstanceRef HeroTransformUnit::MakeParameters() const {
     return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_Hero_TransformUnit.cpp",
+        C6_SRC_SHARED_BASE_UNIT_COMMANDS("Unit_Commands_Hero_TransformUnit.cpp"),
         203, 51, 0) ClassParameters());
 }
 }

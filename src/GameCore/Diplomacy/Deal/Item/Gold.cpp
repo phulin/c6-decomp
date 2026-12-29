@@ -119,7 +119,7 @@ void Gold::Write(Serialization::OStream& stream) {
 // Linux XP2 RVA 0x2c70980
 Gold* Gold::Create() {
     return new (Platform::GetMemBlockType(),
-                "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Gold.cpp",
+                C6_SRC_XP2_COMMON_DIPLOMACY_DEALS("Deal_Item_Gold.cpp"),
                 144, 51, 0)
         Gold();
 }
@@ -199,7 +199,7 @@ const char* Gold::GetValueTypeNameID(char* pszBuffer, size_t uiBufferSize) {
 
 // Linux XP2 RVA 0x2c70e10
 const char* Gold::ItemDescription(char* pszBuffer, size_t uiBufferSize) const {
-    if (pszBuffer > 0) {
+    if (reinterpret_cast<std::uintptr_t>(pszBuffer) > 0) {
         *pszBuffer = '\0';
         Platform::strcpy_s(pszBuffer, uiBufferSize, "Gold");
         return pszBuffer;

@@ -1,3 +1,4 @@
+#include "GameCore/Interfaces/IEngineUtility1.hpp"
 #include "GameCore/Cache/EventStreamPolicy.hpp"
 #include "GameCore/Cache/KeyedBlockContainer.hpp"
 #include "GameCore/Context/EngineUtilityAccess.inl"
@@ -35,7 +36,7 @@ namespace GameCore::Cache::Emergency::EventStream {
 // Linux XP2 RVA 0x2728870
 void Manager::Initialize() {
     Dispatcher::Register(new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Cache/Cache_Emergency_EventStream.cpp",
+        C6_SRC_XP2_CACHE("Cache_Emergency_EventStream.cpp"),
         36, 51, 0) Manager);
     Dispatcher::RegisterEntryType("EMERGENCY_INSTANCE");
     Dispatcher::RegisterEntryType("EMERGENCY_MANAGER");

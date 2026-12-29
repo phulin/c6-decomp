@@ -10,13 +10,15 @@
 #include "GameCore/Events/EventData1.hpp"
 #include "GameCore/Game/Instance.hpp"
 namespace GameCore::Cache::GameHeroesManager::EventStream {
+#ifndef _MSC_VER
 inline void Manager::Initialize() {
     Dispatcher::Register(new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Cache/Cache_Game_HeroesManager_EventStream.cpp",
+        C6_SRC_CORE_CACHE("Cache_Game_HeroesManager_EventStream.cpp"),
         29, 51, 0) Manager);
     Dispatcher::RegisterEntryType("GAME_HEROESMANAGER");
     RegisterEvents();
 }
+#endif
 }
 namespace GameCore::Cache::GameHeroesManager::EventStream {
 inline const char * Manager::GetName() const {

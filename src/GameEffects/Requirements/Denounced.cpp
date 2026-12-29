@@ -56,7 +56,12 @@ bool Denounced::OnInitialize(const RequirementParameters& parameters) {
             OnPlayerDenounced(const_cast<GameCore::Player::Instance*>(denouncer),
                 const_cast<GameCore::Player::Instance*>(denouncee));
         });
-    m_OnPlayerDenounceEndedHandle = signals.OnDenounceEnded.Subscribe(
+#ifdef _MSC_VER
+    auto& endSignals = parameters.GameEffects.GetSignals();
+#else
+    auto& endSignals = signals;
+#endif
+    m_OnPlayerDenounceEndedHandle = endSignals.OnDenounceEnded.Subscribe(
         // Linux XP2 RVA 0x23ff580
         [this](const GameCore::Player::Instance* denouncer, const GameCore::Player::Instance* denouncee) {
             OnPlayerDenounceEnded(const_cast<GameCore::Player::Instance*>(denouncer),

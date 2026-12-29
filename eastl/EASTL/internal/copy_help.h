@@ -60,6 +60,8 @@ namespace eastl
 		}
 	};
 
+	// Windows XP2 uses the iterator loop above for non-trivial copies.
+#ifndef _MSC_VER
 	// Specialization for copying non-trivial data via a random-access iterator. It's theoretically faster because the compiler can see the count when its a compile-time const.
 	// This specialization converts the random access InputIterator last-first to an integral type. There's simple way for us to take advantage of a random access output iterator,
 	// as the range is specified by the input instead of the output, and distance(first, last) for a non-random-access iterator is potentially slow.
@@ -77,6 +79,7 @@ namespace eastl
 			return result;
 		}
 	};
+#endif
 
 	// Specialization for moving non-trivial data via a lesser iterator than random-access.
 	template <typename InputIteratorCategory>

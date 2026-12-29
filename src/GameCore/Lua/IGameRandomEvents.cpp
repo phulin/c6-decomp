@@ -1,3 +1,4 @@
+#include "GameCore/Interfaces/IEngineUtility1.hpp"
 #include "GameCore/Game/Functions.hpp"
 #include "GameCore/Player/ComponentIDValue.inl"
 #include "GameCore/Player/ComponentIDAccess.inl"
@@ -62,3 +63,95 @@ GameCore::Game::RandomEvents * IGameRandomEvents::GetInstance(lua_State * arg1, 
 }
 
 } // namespace GameCore::Lua
+
+#ifdef _MSC_VER
+#include "GameCore/Game/HistoricalEvent.hpp"
+#include "Lua/Table.inl"
+namespace GameCore::Lua {
+
+static int PushEvent(lua_State* L, const Game::HistoricalEvent* event) {
+    if (!event) return 0;
+    auto table = ::Lua::Table::Create(L, 0, 4);
+    table["RandomEvent"] = static_cast<int>(event->m_eRandomEvent);
+    table["River"] = static_cast<int>(event->m_eRiver);
+    table["Volcano"] = static_cast<int>(event->m_eVolcano);
+    table["NaturalWonderVolcano"] = static_cast<int>(event->m_eNaturalWonderVolcano);
+    table["Name"] = event->m_szName.c_str();
+    table["StartTurn"] = event->m_iStartTurn;
+    table["EndTurn"] = event->m_iEndTurn;
+    table["StartLocation"] = event->m_iStartPlot;
+    table["CurrentLocation"] = event->m_iCurrentPlot;
+    table["CurrentDirection"] = static_cast<int>(event->m_eCurrentDirection);
+    table["TilesDamaged"] = event->m_iTilesDamaged;
+    table["PopLost"] = event->m_iPopLost;
+    table["UnitsLost"] = event->m_iUnitsLost;
+    table["FertilityAdded"] = event->m_iFertilityAdded;
+    table.Push();
+    return 1;
+}
+
+int32 IGameRandomEvents::lGetCurrentTurnEvent(lua_State* L) {
+    Context::Globals::GetEngineUtility()->GetGameCoreLock();
+    auto* events = GetInstance(L, 1);
+    const int result = PushEvent(L, events->GetCurrentTurnEvent());
+    Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
+    return result;
+}
+
+int32 IGameRandomEvents::lGetCurrentTurnEventAtPlot(lua_State* L) {
+    Context::Globals::GetEngineUtility()->GetGameCoreLock();
+    auto* events = GetInstance(L, 1);
+    const int result = PushEvent(L, events->GetCurrentTurnEventAtPlot(lua_tointeger(L, 1)));
+    Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
+    return result;
+}
+
+int32 IGameRandomEvents::lGetEventsForTurn(lua_State* L) {
+    Context::Globals::GetEngineUtility()->GetGameCoreLock();
+    auto* events = GetInstance(L, 1);
+    auto list = events->GetEventsForTurn(lua_tointeger(L, 1));
+    if (L->m_apistack.top + list.size() > L->m_apistack.alloc_top)
+        L->m_callStack.growApiStack(L, list.size());
+    int count = 0;
+    for (auto* event : list) count += PushEvent(L, event);
+    Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
+    return count;
+}
+
+} // namespace GameCore::Lua
+#endif
+
+#ifdef _MSC_VER
+#include "GameCore/Game/PossibleEvent.hpp"
+#include "GameCore/Lua/Utility/Functions.hpp"
+namespace GameCore::Lua {
+
+int32 IGameRandomEvents::lApplyEvent(lua_State* L) {
+    auto* events = GetInstance(L, 1);
+    if (!lua_istable(L, 1)) return 0;
+    lua_getfield(L, 1, "EventType");
+    if (!lua_isnil(L, -1)) {
+        Game::PossibleEvent event;
+        event.m_eRandomEvent = RandomEventTypes(lua_tointeger(L, -1));
+        auto getField = [L](const char* key, auto& field) {
+            lua_getfield(L, 1, key);
+            if (!lua_isnil(L, -1))
+                field = static_cast<typename std::remove_reference<decltype(field)>::type>(
+                    Utility::GetNumberOrHash(L, -1));
+            lua_pop(L, 1);
+        };
+        getField("EventSeverity", event.m_eSeverity);
+        getField("NamedRiver", event.m_eRiver);
+        getField("NamedVolcano", event.m_eVolcano);
+        getField("FeatureType", event.m_eNaturalWonderVolcano);
+        lua_getfield(L, 1, "Location");
+        if (lua_type(L, -1) == 3) event.m_iLocationPlotIndex = lua_tointeger(L, -1);
+        lua_pop(L, 1);
+        events->ApplyEvent(event);
+    }
+    lua_pop(L, 1);
+    return 0;
+}
+
+} // namespace GameCore::Lua
+#endif

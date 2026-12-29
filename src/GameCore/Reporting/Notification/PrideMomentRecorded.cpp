@@ -36,7 +36,7 @@ Instance* PrideMomentRecorded::Create(Notifications::Types eType, PlayerTypes eP
     const ::Data::TypedVariantKeyedContainer* pkParameters) {
     return Instance::Create([](Notifications::Types) -> Instance* {
         return new (Platform::GetMemBlockType(),
-            "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Notifications/Notification_PrideMomentRecorded.cpp",
+            C6_SRC_XP2_COMMON_NOTIFICATIONS("Notification_PrideMomentRecorded.cpp"),
             60, 51, 0) PrideMomentRecorded();
     },
         &ms_InstancePool, eType, ePlayer, bIsAuto, pkParameters);

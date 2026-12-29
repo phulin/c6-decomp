@@ -12,7 +12,7 @@ namespace GameCore::Lua::Args {
 template<class T>
 inline T toValue(lua_State* L, int idx) { return static_cast<T>(lua_tointeger(L, idx)); }
 template<>
-inline bool toValue<bool>(lua_State* L, int idx) { return lua_toboolean(L, idx) != 0; }
+inline bool toValue<bool>(lua_State* L, int idx) { return lua_toboolean(L, idx); }
 template<>
 inline const char* toValue<const char*>(lua_State* L, int idx) { return lua_tostring(L, idx); }
 template<>
@@ -25,7 +25,7 @@ template<> struct Raw<FixedPointT<8>> { typedef FixedPointT<8> type; };
 template<class T>
 inline typename Raw<T>::type read(lua_State* L, int idx) { return lua_tointeger(L, idx); }
 template<>
-inline int read<bool>(lua_State* L, int idx) { return lua_toboolean(L, idx); }
+inline int read<bool>(lua_State* L, int idx) { return hksi_lua_toboolean(L, idx); }
 template<>
 inline const char* read<const char*>(lua_State* L, int idx) { return lua_tostring(L, idx); }
 template<>

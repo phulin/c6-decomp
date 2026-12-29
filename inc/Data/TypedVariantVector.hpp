@@ -35,6 +35,8 @@ public:
     const TypedVariantManager* GetManager() const override;
     // XP2 declaration 0x28e5df0
     unsigned int GetSize() const;
+    const TypedVariant* begin() const { return entries.begin(); }
+    const TypedVariant* end() const { return entries.end(); }
     // Civ6 0x3963660 to 0x3963a90 append a variant and return the last entry.
     TypedVariant* AddVariant(bool);
     TypedVariant* AddVariant(int);

@@ -1,3 +1,4 @@
+#include "GameCore/Interfaces/IEngineUtility1.hpp"
 #include "GameCore/Cache/EventStreamPolicy.hpp"
 #include "GameCore/Cache/KeyedBlockContainer.hpp"
 #include "auto/Data/TypedVariant.inl"
@@ -41,7 +42,7 @@ namespace GameCore::Cache::Map::Terrain::EventStream {
 // Linux XP2 RVA 0x2815770
 void Manager::Initialize() {
     Dispatcher::Register(new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/XP2/Cache/XP2_Cache_Map_Terrain_EventStream.cpp",
+        C6_SRC_SHARED_XP2_CACHE("XP2_Cache_Map_Terrain_EventStream.cpp"),
         29, 51, 0) Manager);
     Dispatcher::RegisterEntryType("COASTALLOWLAND");
     RegisterEvents();
@@ -141,3 +142,37 @@ void Manager::Destroy(GameCore::Cache::Map::Terrain::EventStream::Type eType, ui
 }
 
 } // namespace GameCore::Cache::Map::Terrain::EventStream
+
+#ifdef _MSC_VER
+#include "Data/TypedVariantMap.hpp"
+#include "Data/TypedVariant.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Cache/Map/Terrain/Manager.hpp"
+
+namespace GameCore::Cache::Map::Terrain::EventStream {
+
+uint Manager::Add(Type type, Command command, const GameCore::Map::Plot::Instance* plot, bool) {
+    if (type != Type::COASTALLOWLAND) return 0xffffffffu;
+    CoastalLowLandEntry entry;
+    entry.m_eCommand = command;
+    if (command == Command::REMOVE)
+        entry.m_kCoastalLowland.m_iPlotIndex = plot->GetIndex();
+    else if (!Terrain::Manager::Get().FillCacheFromSource(plot->GetIndex(), &entry.m_kCoastalLowland))
+        return 0xffffffffu;
+    return ms_aPlotEventInstances.Alloc(BlockAllocatorEventStreamNodePolicy<CoastalLowLandEntry>(entry));
+}
+
+void Manager::OnPlotTerrainSubTypeChanged(uint event, const Events::EventData1* data,
+                                          const ::Data::TypedVariantMap* properties) {
+    if (!properties) return;
+    const auto* removed = properties->FindVariant(0xbcf3a3cbu);
+    Command command = Command::REMOVE;
+    if (!removed || !static_cast<bool>(*removed)) {
+        const auto* added = properties->FindVariant(0x06e05ff7u);
+        command = added && static_cast<bool>(*added) ? Command::ADD : Command::UPDATE;
+    }
+    PublishMapPlotCacheUpdate(event, command, data->kLocation);
+}
+
+} // namespace GameCore::Cache::Map::Terrain::EventStream
+#endif

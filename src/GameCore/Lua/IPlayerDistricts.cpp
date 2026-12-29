@@ -18,7 +18,7 @@ namespace GameCore::Lua {
 void IPlayerDistricts::Register(lua_State* L) {
     if (!ms_pkInitializer) {
         ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
-            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Lua/Lua_IPlayerDistricts.cpp",
+            C6_SRC_SHARED_BASE_LUA("Lua_IPlayerDistricts.cpp"),
             27, 51, 0) IPlayerDistricts());
     }
 }
@@ -68,3 +68,23 @@ int32 IPlayerDistricts::lMembers(lua_State * L) {
 }
 
 } // namespace GameCore::Lua
+
+#ifdef _MSC_VER
+#include "GameCore/Lua/IDistrict.hpp"
+#include "RecycledIDContainer.inl"
+
+namespace GameCore::Lua {
+
+int32 IPlayerDistricts::lMembersAux(lua_State* L) {
+    auto* collection = GetInstance(L, 1, true);
+    int index = lua_tointeger(L, 2);
+    const auto& list = collection->GetList();
+    const auto* member = index ? list.NextIndex(&index) : list.BeginIndex(&index);
+    if (!member) return 0;
+    lua_pushinteger(L, index);
+    IDistrict::Push(L, const_cast<District::Instance*>(member));
+    return 2;
+}
+
+} // namespace GameCore::Lua
+#endif

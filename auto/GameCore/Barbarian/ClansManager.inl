@@ -128,8 +128,12 @@ inline int GameCore::Barbarian::ClansManager::GetConversionPointThreshold() cons
 namespace GameCore::Barbarian {
 }
 namespace GameCore::Barbarian {
+#ifdef _MSC_VER
+__declspec(noinline)
+#endif
 inline bool ClansManager::IsActive() {
-    return Game::Capabilities::Manager::Get().HasCapability(0x6e293fccu);
+    const auto& capabilities = Game::Capabilities::Manager::Get();
+    return capabilities.HasCapability(0x6e293fccu) != false;
 }
 }
 inline void GameCore::Barbarian::ClansManager::OnGameStarted() {
@@ -138,6 +142,9 @@ inline void GameCore::Barbarian::ClansManager::OnGameStarted() {
 inline void GameCore::Barbarian::ClansManager::InitializePostLoad() {
     if (IsActive()) RefreshAllTribeConversionValidity();
 }
+#ifdef _MSC_VER
+__declspec(noinline)
+#endif
 inline int GameCore::Barbarian::ClansManager::CountConversionCandidatesAvailable() const {
     const auto* pkConfiguration = GameCore::Context::Globals::GetConfiguration();
     int iNumCandidates = 0;
@@ -214,38 +221,38 @@ inline int GameCore::Barbarian::ClansManager::GetRaidClanGoldReward(int, GameCor
 }
 inline int GameCore::Barbarian::ClansManager::GetBribeClanGoldCost(
     int iTribeIndex, GameCore::PlayerTypes ePlayer) const {
+#ifdef _MSC_VER
+    const auto* pkTribe = GameCore::Barbarian::Manager::Get().GetTribe(iTribeIndex);
+#else
     auto* pkTribe = GameCore::Barbarian::Manager::Edit().GetTribe(iTribeIndex);
-    int iCost = 0;
-    if (pkTribe) {
-        const auto* pkTribeInfo = GameCore::Definitions::GetBarbarianTribeDefinitions().At(
-            static_cast<uint>(pkTribe->GetTribeType()));
-        if (pkTribeInfo) {
-            GameCore::FixedPoint xCost(int(pkTribeInfo->GetProperty(0x683b9cc9u)));
-            const int iCostPerCity = GameCore::Context::Globals::GetParameters()
-                ->BARBARIAN_CLANS_BRIBE_COST_PER_CITY();
-            if (iCostPerCity > 0) {
-                const int iCityCost = iCostPerCity * int(GameCore::Context::Globals::GetPlayer(ePlayer)
-                    .GetCities().GetCount());
-                GameCore::FixedPoint xCityCost(iCityCost);
-                xCost += xCityCost;
-            }
-            const GameCore::FixedPoint xAdjustedCost =
-                GameCore::Rules::Economic::Get().AdjustForGameSpeed(xCost);
-            xCost = xAdjustedCost;
-            iCost = xCost.AsInt();
-        }
-    }
-    return iCost;
-}
-inline int GameCore::Barbarian::ClansManager::GetInciteClanGoldCost(
-    int iTribeIndex, GameCore::PlayerTypes eByPlayer, GameCore::PlayerTypes eAgainstPlayer) const {
-    auto* pkTribe = GameCore::Barbarian::Manager::Edit().GetTribe(iTribeIndex);
+#endif
     if (!pkTribe) return 0;
     const auto* pkTribeInfo = GameCore::Definitions::GetBarbarianTribeDefinitions().At(
         static_cast<uint>(pkTribe->GetTribeType()));
     if (!pkTribeInfo) return 0;
-    const int iBaseCost = int(pkTribeInfo->GetProperty(0xfd3b10bdu));
-    const int iCost = iBaseCost + GetBribeClanGoldCost(iTribeIndex, eAgainstPlayer);
+    GameCore::FixedPoint xCost(int(pkTribeInfo->GetProperty(0x683b9cc9u)));
+    const int iCostPerCity = GameCore::Context::Globals::GetParameters()
+        ->BARBARIAN_CLANS_BRIBE_COST_PER_CITY();
+    if (iCostPerCity > 0) {
+        const int iCityCost = iCostPerCity * int(GameCore::Context::Globals::GetPlayer(ePlayer)
+            .GetCities().GetCount());
+        xCost += GameCore::FixedPoint(iCityCost);
+    }
+    return GameCore::Rules::Economic::Get().AdjustForGameSpeed(xCost).AsInt();
+}
+inline int GameCore::Barbarian::ClansManager::GetInciteClanGoldCost(
+    int iTribeIndex, GameCore::PlayerTypes eByPlayer, GameCore::PlayerTypes eAgainstPlayer) const {
+#ifdef _MSC_VER
+    const auto* pkTribe = GameCore::Barbarian::Manager::Get().GetTribe(iTribeIndex);
+#else
+    auto* pkTribe = GameCore::Barbarian::Manager::Edit().GetTribe(iTribeIndex);
+#endif
+    if (!pkTribe) return 0;
+    const auto* pkTribeInfo = GameCore::Definitions::GetBarbarianTribeDefinitions().At(
+        static_cast<uint>(pkTribe->GetTribeType()));
+    if (!pkTribeInfo) return 0;
+    int iCost = int(pkTribeInfo->GetProperty(0xfd3b10bdu));
+    iCost += GetBribeClanGoldCost(iTribeIndex, eAgainstPlayer);
     return GameCore::Rules::Economic::Get().AdjustForGameSpeed(iCost);
 }
 inline void GameCore::Barbarian::ClansManager::OnTribeCreated(GameCore::Barbarian::Instance * pkTribe) {
@@ -372,6 +379,9 @@ inline void GameCore::Barbarian::ClansManager::Reset() {
         .BARBARIAN_CLANS_CIV_CONVERSION_POINTS_STANDARD();
     m_iConversionPointThreshold = GameCore::Rules::Economic::Get().AdjustForGameSpeed(m_iConversionPointThreshold);
 }
+#ifdef _MSC_VER
+__declspec(noinline)
+#endif
 inline bool GameCore::Barbarian::ClansManager::IsTribeValidCityLocation(
     const GameCore::Barbarian::Instance * pkTribe) const {
     if (!pkTribe) return false;

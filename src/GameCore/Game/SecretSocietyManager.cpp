@@ -325,7 +325,7 @@ namespace GameCore::Game {
 
 SecretSocietyManager * SecretSocietyManager::CreateComponent() {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/XP1/Game_SecretSocietyManager.cpp",
+        C6_SRC_SHARED_XP1("Game_SecretSocietyManager.cpp"),
         99, 51, 0) SecretSocietyManager();
 }
 

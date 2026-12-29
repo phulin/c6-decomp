@@ -20,7 +20,7 @@ namespace GameCore::Cache::Lua {
 void IPlayerTechs::Register(lua_State* L) {
     if (!ms_pkInitializer) {
         ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
-            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IPlayerTechs.cpp",
+            C6_SRC_SHARED_BASE_CACHE("Cache_Lua_IPlayerTechs.cpp"),
             31, 51, 0) IPlayerTechs());
     }
 }
@@ -147,3 +147,59 @@ int32 IPlayerTechs::lIsTechRevealed(lua_State * L) {
 }
 
 } // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x27a85b0
+int32 IPlayerTechs::lResearchQueueAux(lua_State * L) {
+    auto& queue = GetInstance(L, 1, true)->GetResearchQueue();
+    lua_pushvalue(L, LUA_GLOBALSINDEX - 1);
+    const int state = lua_gettop(L);
+    lua_rawgeti(L, state, 1);
+    int index = 0;
+    if (lua_type(L, -1) > LUA_TNIL) index = lua_tointeger(L, -1) + 1;
+    const bool valid = index < queue.size();
+    const GameCore::TechTypes tech = valid ? queue.at(index) : static_cast<GameCore::TechTypes>(-1);
+    lua_pop(L, 1);
+    lua_pushinteger(L, index);
+    lua_rawseti(L, state, 1);
+    if (valid) {
+        lua_pushinteger(L, static_cast<int>(tech));
+        return 1;
+    }
+    return 0;
+}
+
+} // namespace GameCore::Cache::Lua
+
+#ifdef _MSC_VER
+#include "GameCore/Lua/Utility/Functions.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Analysis/Manager.hpp"
+#include "auto/GameCore/Analysis/Manager.inl"
+#include "GameCore/Analysis/Technology.hpp"
+namespace GameCore::Cache::Lua {
+
+int32 IPlayerTechs::lGetResearchPath(lua_State* L) {
+    auto* player = GetInstance(L, 1, true);
+    if (lua_gettop(L) < 2) return 0;
+    const auto target = static_cast<TechTypes>(GameCore::Lua::Utility::GetNumberOrHash(L, 2));
+    eastl::vector<TechTypes, eastl::allocator> path;
+    GameCore::Context::Globals::GetGame()->GetAnalysisManager().GetTechnology().FindFullResearchPath(target, path);
+    for (auto it = path.begin(); it != path.end();) {
+        if (player->HasTech(*it)) it = path.erase(it);
+        else ++it;
+    }
+    if (path.empty()) return 0;
+    lua_createtable(L, path.size(), 0);
+    int next = 1;
+    for (auto entry : path) {
+        lua_pushinteger(L, static_cast<int>(entry));
+        lua_rawseti(L, -2, next++);
+    }
+    return 1;
+}
+
+} // namespace GameCore::Cache::Lua
+#endif

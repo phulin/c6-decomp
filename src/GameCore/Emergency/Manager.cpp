@@ -704,7 +704,7 @@ void Manager::RegisterComponent(const char * pszComponentID, GameCore::Game::Cre
 // Linux XP2 RVA 0x292a450
 Manager * Manager::CreateComponent() {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Emergency_Manager.cpp",
+        C6_SRC_XP2_COMMON("Emergency_Manager.cpp"),
         220, 51, 0) Manager();
 }
 

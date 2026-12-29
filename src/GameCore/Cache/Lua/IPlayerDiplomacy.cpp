@@ -43,7 +43,7 @@ namespace GameCore::Cache::Lua {
 void IPlayerDiplomacy::Register(lua_State* L) {
     if (!ms_pkInitializer) {
         ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
-            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IPlayerDiplomacy.cpp",
+            C6_SRC_SHARED_BASE_CACHE("Cache_Lua_IPlayerDiplomacy.cpp"),
             38, 51, 0) IPlayerDiplomacy());
     }
 }
@@ -370,3 +370,41 @@ int32 IPlayerDiplomacy::lGetPlayersMetIDs(lua_State * L) {
 }
 
 } // namespace GameCore::Cache::Lua
+
+#ifdef _MSC_VER
+#include "GameCore/Interfaces/IScriptSystem1.hpp"
+#include "GameCore/Lua/Utility/Functions.hpp"
+#include "GameCore/Diplomacy/Action/Instance.hpp"
+#include "Data/TypedVariantMap.hpp"
+namespace GameCore::Cache::Lua {
+
+int32 IPlayerDiplomacy::lGetRecentMissions(lua_State* L) {
+    auto* diplomacy = GetInstance(L, 1, true);
+    const auto player = static_cast<PlayerTypes>(lua_tointeger(L, 2));
+    int count = lua_tointeger(L, 3);
+    const int skip = lua_tointeger(L, 4);
+    int remaining = diplomacy->GetCountSpyMissions() - skip;
+    if (remaining <= 0) return 0;
+    if (count > remaining) count = remaining;
+    lua_createtable(L, count, 0);
+    for (int i = 1; i <= count; ++i) {
+        PushMissionToLua(L, player, diplomacy->GetNthSpyMission(--remaining));
+        lua_rawseti(L, -2, i);
+    }
+    return 1;
+}
+
+int32 IPlayerDiplomacy::lIsDiplomaticActionValid(lua_State* L) {
+    auto* diplomacy = GetInstance(L, 1, true);
+    const int args = lua_gettop(L);
+    const auto action = static_cast<GameCore::AI::DiplomaticActions>(GameCore::Lua::Utility::GetNumberOrHash(L, 2));
+    const auto player = static_cast<PlayerTypes>(lua_tointeger(L, 3));
+    const bool details = args >= 4 && lua_isboolean(L, 4) && lua_toboolean(L, 4);
+    ::Data::TypedVariantMap results(&GameCore::Diplomacy::Action::Instance::GetVariantManager());
+    lua_pushboolean(L, diplomacy->IsDiplomaticActionValid(action, player, details ? &results : nullptr));
+    if (details) GameCore::Context::Globals::GetScriptSystem()->PushDataVariantMapOrNil(L, results, true);
+    return details ? 2 : 1;
+}
+
+} // namespace GameCore::Cache::Lua
+#endif

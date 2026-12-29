@@ -287,12 +287,12 @@ IStream& operator>>(IStream& loadFrom, GameCore::Game::Instance& writeTo) {
     GameCore::Game::Culture::Edit().InitializePostLoad();
     GameCore::Game::HeroesManager::Edit().InitializePostLoad();
     writeTo.EditAnalysisManager().InitializePostLoad();
-    for (GameCore::Player::Instance* pkPlayer : writeTo.GetPlayerManager().GetWasEverAlive())
+    for (GameCore::Player::Instance* pkPlayer : writeTo.EditPlayerManager().EditWasEverAlive())
         pkPlayer->InitializePostLoad();
     GameCore::Rules::Manager::Get().InitializePostLoad();
     GameCore::Barbarian::Manager::Edit().InitializePostLoad();
     writeTo.GetVictoryManager().InitializeGlobalDefeats();
-    for (GameCore::Player::Instance* pkPlayer : writeTo.GetPlayerManager().GetAlive())
+    for (GameCore::Player::Instance* pkPlayer : writeTo.EditPlayerManager().EditAlive())
         writeTo.GetVictoryManager().InitializePlayer(pkPlayer);
     for (GameCore::Player::Instance* pkPlayer : writeTo.EditPlayerManager().GetAlive()) {
         if (writeTo.GetGlobalAi().GetLeaderType(pkPlayer) == static_cast<GameCore::LeaderTypes>(-1)) {

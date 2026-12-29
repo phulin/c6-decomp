@@ -1,3 +1,4 @@
+#include "Localization/Functions.hpp"
 #include "Lua/Table.inl"
 #include "auto/GameCore/Definition/Building.inl"
 #include "auto/GameCore/Definition/Project.inl"
@@ -115,3 +116,161 @@ int32 ICityPower::lGetRequiredPowerSources(lua_State * L) {
 }
 
 } // namespace GameCore::Cache::Lua
+
+#ifdef _MSC_VER
+#include "GameCore/Cache/City/Manager.hpp"
+#include "GameCore/Cache/City/Instance.hpp"
+#include "GameCore/Cache/City/Buildings.hpp"
+#include "GameCore/Cache/City/Districts.hpp"
+#include "GameCore/Cache/District/Instance.hpp"
+#include "GameCore/Cache/Context/Functions.hpp"
+#include "GameCore/Cache/Map/Instance.hpp"
+#include "GameCore/Cache/Map/Plot/Instance.hpp"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definition/Building_XP2.hpp"
+#include "GameCore/Definition/Resource.hpp"
+namespace GameCore::Cache::Lua {
+
+static void PushPowerSource(lua_State* L, int index, Localization::String& name, FixedPoint value) {
+    lua_createtable(L, 0, 1);
+    lua_pushnumber(L, value.AsFloat());
+    lua_setfield(L, -2, name.toUTF8());
+    lua_rawseti(L, -2, index);
+}
+
+int32 ICityPower::lGetFreePowerSources(lua_State* L) {
+    auto* power = GetInstance(L, 1, true);
+    lua_createtable(L, 6, 0);
+    int index = 1;
+    if (power->IsFullyPoweredByActiveProject()) {
+        auto label = Localization::Lookup("LOC_POWER_TEMPORARY_ACTIVE_PROJECT_SOURCE_ENTRY");
+        auto amount = power->GetRequiredPower();
+        PushPowerSource(L, index++, label, amount > FixedPoint(0) ? amount : FixedPoint(0));
+    }
+    const char* keys[] = {"LOC_FREE_POWER_SOURCE_GEOTHERMAL", "LOC_FREE_POWER_SOURCE_SOLAR",
+                          "LOC_FREE_POWER_SOURCE_WATER", "LOC_FREE_POWER_SOURCE_WIND",
+                          "LOC_FREE_POWER_SOURCE_MISC"};
+    for (int i = 0; i < 5; ++i) {
+        auto amount = power->CountFreePowerBySource(FreePowerSourceTypes(i));
+        if (amount > FixedPoint(0)) {
+            auto name = Localization::Lookup(keys[i]);
+            if (i == 4) PushPowerSource(L, index++, name, amount);
+            else {
+                auto label = Localization::Lookup("LOC_POWER_FREE_SOURCE_ENTRY");
+                label << name;
+                PushPowerSource(L, index++, label, amount);
+            }
+        }
+    }
+    return 1;
+}
+
+static void PushCityPower(lua_State* L, int& index, const City::Power& power, const char* key,
+                          ResourceTypes source, const GameCore::Player::CityID& id, FixedPoint amount) {
+    auto* resource = Definitions::GetResourceDefinitions().Find(static_cast<unsigned>(source));
+    auto* other = City::Manager::GetCity(id);
+    if (resource && other) {
+        auto label = Localization::Lookup(key);
+        label << (power.GetCity() ? power.GetCity()->GetName() : "") << resource->GetTypeName() << other->GetName();
+        PushPowerSource(L, index++, label, amount);
+    }
+}
+
+int32 ICityPower::lGetGeneratedPowerSources(lua_State* L) {
+    auto* power = GetInstance(L, 1, true);
+    const auto& sources = power->GetGeneratedPowerSources();
+    lua_createtable(L, sources.size(), 0);
+    int index = 1;
+    for (const auto& s : sources)
+        PushCityPower(L, index, *power, "LOC_POWER_GENERATED_SOURCE_ENTRY", s.m_eSource, s.m_kToCity, s.m_xAmount);
+    return 1;
+}
+
+int32 ICityPower::lGetTemporaryPowerSources(lua_State* L) {
+    auto* power = GetInstance(L, 1, true);
+    const auto& sources = power->GetTemporaryPowerSources();
+    lua_createtable(L, sources.size(), 0);
+    int index = 1;
+    for (const auto& s : sources)
+        PushCityPower(L, index, *power, "LOC_POWER_TEMPORARY_SOURCE_ENTRY", s.m_eSource, s.m_kFromCity, s.m_xAmount);
+    return 1;
+}
+
+int32 ICityPower::lGetPlotsProvidingPower(lua_State* L) {
+    auto* power = GetInstance(L, 1, true);
+    eastl::fixed_vector<GameCore::CityPower::Reflection::FreePowerSource1, 5> freePlots;
+    eastl::fixed_vector<GameCore::CityPower::Reflection::GeneratedPowerSource1, 1> generated;
+    power->CountFreePowerByPlots(freePlots);
+    power->CountGeneratedPowerByPlots(generated);
+    const auto& map = Context::GetMap();
+    lua_createtable(L, 0, freePlots.size() + generated.size());
+    auto addFree = [&](const PlotCoord& plot, FixedPoint amount) {
+        auto label = Localization::Lookup("LOC_POWER_FREE_SOURCE_ON_PLOT");
+        label << amount.AsInt();
+        lua_pushstring(L, label.toUTF8());
+        lua_rawseti(L, -2, map.GetPlotIndex(plot));
+    };
+    bool project = power->GetCity() && power->IsFullyPoweredByActiveProject();
+    auto extra = power->GetRequiredPower();
+    if (extra < FixedPoint(0)) extra = FixedPoint(0);
+    for (const auto& s : freePlots) {
+        if (!s.m_kLocation.IsValid() || s.m_xAmount <= FixedPoint(0)) continue;
+        auto amount = s.m_xAmount;
+        if (project && power->GetCity()->GetLocation() == s.m_kLocation) {
+            amount += extra;
+            project = false;
+        }
+        addFree(s.m_kLocation, amount);
+    }
+    if (project) addFree(power->GetCity()->GetLocation(), extra);
+    for (const auto& s : generated) {
+        if (!s.m_kLocation.IsValid() || s.m_xAmount <= FixedPoint(0)) continue;
+        auto* resource = Definitions::GetResourceDefinitions().Find(static_cast<unsigned>(s.m_eSource));
+        if (!resource) continue;
+        String::Basic icon("[ICON_");
+        icon.Append(resource->GetTypeName());
+        icon.Append("]");
+        auto label = Localization::Lookup("LOC_POWER_GENERATED_SOURCE_ON_PLOT");
+        label << s.m_xSourceConsumed.AsInt() << icon.c_str() << s.m_xAmount.AsInt();
+        lua_pushstring(L, label.toUTF8());
+        lua_rawseti(L, -2, map.GetPlotIndex(s.m_kLocation));
+    }
+    return 1;
+}
+
+struct MarkRegionalPower {
+    lua_State* L;
+
+    void operator()(const GameCore::Map::Plot::Instance* plot) const {
+        lua_pushboolean(L, true);
+        lua_rawseti(L, -2, plot->GetIndex());
+    }
+};
+
+int32 ICityPower::lGetPlotsCoveredByRegionalPower(lua_State* L) {
+    auto* power = GetInstance(L, 1, true);
+    lua_createtable(L, 0, 0);
+    const auto& map = Context::GetMap();
+    if (!power || !power->GetCity()) return 1;
+    auto* city = power->GetCity();
+    const auto& buildings = city->GetBuildings();
+    for (const auto* xp2 : Definitions::GetBuilding_XP2Definitions()) {
+        if (!xp2 || !xp2->GetResourceTypeConvertedToPowerReference()) continue;
+        const auto* def = Definitions::GetBuildingDefinitions().Find(xp2->GetBuildingTypeHash());
+        if (!def || def->GetRegionalRange() <= 0) continue;
+        auto type = BuildingTypes(def->GetCollectionIndex());
+        if (!buildings.HasBuilding(type) || buildings.IsPillaged(type)) continue;
+        int index = buildings.GetBuildingLocation(type);
+        auto* district = city->GetDistricts().GetDistrictAt(index);
+        if (!district) continue;
+        int range = def->GetRegionalRange() + district->GetExtraRegionalRange();
+        auto* center = map.GetPlot(index);
+        if (range > 0 && center) {
+            map.IterateNeighbors(center, range, MarkRegionalPower{L});
+        }
+    }
+    return 1;
+}
+
+} // namespace GameCore::Cache::Lua
+#endif

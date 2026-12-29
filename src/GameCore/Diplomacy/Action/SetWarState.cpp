@@ -66,7 +66,7 @@ bool SetWarState::TestProcess(::Data::TypedVariantMap * pkResults) const {
 GameCore::Diplomacy::Action::Instance * SetWarState::Create(
     GameCore::Diplomacy::Action::Types::Type eStatementTypeID) {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Diplomacy_Action_SetWarState.cpp",
+        C6_SRC_XP2_COMMON("Diplomacy_Action_SetWarState.cpp"),
         224, 51, 0) SetWarState(eStatementTypeID);
 }
 
@@ -75,7 +75,7 @@ SetWarState * SetWarState::Create(GameCore::PlayerTypes eFromPlayer,
                                   GameCore::PlayerTypes eToPlayer,
                                   GameCore::WarTypes eType, bool bJointWar) {
     SetWarState * action = new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Diplomacy_Action_SetWarState.cpp",
+        C6_SRC_XP2_COMMON("Diplomacy_Action_SetWarState.cpp"),
         232, 51, 0) SetWarState(Types::Type::SET_WAR_STATE);
     action->SetFromPlayer(eFromPlayer);
     action->SetToPlayer(eToPlayer);

@@ -128,7 +128,7 @@ inline void Instance::InitPlots() {
         const int count = GetPlotCount();
         if (!count) return;
         constexpr const char* source =
-            "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Cache/Cache_Map_Instance.cpp";
+            C6_SRC_CORE_CACHE("Cache_Map_Instance.cpp");
         m_aPlots = new (Platform::GetMemBlockType(), source, 280, 51, 0)
             Plot::Instance[count];
     }

@@ -27,3 +27,28 @@ const GameCore::Cache::Player::Instance & GetPlayer(GameCore::PlayerTypes ePlaye
 GameCore::Cache::Map::Instance & EditMap() { return EditInstance().EditMap(); }
 
 } // namespace GameCore::Cache::Context
+
+namespace GameCore::Cache::Context {
+
+// Linux XP2 RVA 0x2721f90
+GameCore::Cache::Player::Instance & EditPlayer(GameCore::PlayerTypes ePlayer) { return EditInstance().EditPlayer(ePlayer); }
+
+// Linux XP2 RVA 0x2721fb0
+GameCore::Cache::Map::Player::Visibility::Instance & EditPlayerVisibility(GameCore::PlayerTypes ePlayer) { return EditInstance().EditPlayerVisibility(ePlayer); }
+
+// Linux XP2 RVA 0x2721e40
+GameCore::PlayerTypes GetLocalObserver() { return GetInstance().GetLocalObserver(); }
+
+// Linux XP2 RVA 0x2721e30
+GameCore::PlayerTypes GetLocalPlayer() { return GetInstance().GetLocalPlayer(); }
+
+// Linux XP2 RVA 0x2721df0
+const GameCore::Cache::Map::Player::Visibility::Instance & GetPlayerVisibility(GameCore::PlayerTypes ePlayer) { return GetInstance().GetPlayerVisibility(ePlayer); }
+
+// Linux XP2 RVA 0x2721d80
+const GameCore::Cache::Player::Instance * GetValidPlayer(GameCore::PlayerTypes ePlayer) {
+    if (IsInitialized()) return GetInstance().GetValidPlayer(ePlayer);
+    return nullptr;
+}
+
+} // namespace GameCore::Cache::Context

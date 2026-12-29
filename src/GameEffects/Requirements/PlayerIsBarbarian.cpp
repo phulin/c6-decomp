@@ -17,10 +17,12 @@ void PlayerIsBarbarian::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 // Linux XP2 RVA 0x2385eb0
 bool PlayerIsBarbarian::OnInitialize(const RequirementParameters&) {
+    auto state = RequirementState::NeverMet;
     const auto* view = GetSubject()->QueryInterface<IPlayerInterface>();
     if (!view) view = GetContext()->QueryInterface<IPlayerInterface>();
     const auto* player = view ? view->GetPlayer() : nullptr;
-    SetState(player && player->IsBarbarian() ? RequirementState::AlwaysMet : RequirementState::NeverMet);
+    if (player && player->IsBarbarian()) state = RequirementState::AlwaysMet;
+    SetState(state);
     return true;
 }
 

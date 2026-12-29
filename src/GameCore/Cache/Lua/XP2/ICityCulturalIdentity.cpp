@@ -10,7 +10,7 @@ namespace GameCore::Cache::Lua::XP2 {
 void ICityCulturalIdentity::Register(lua_State* L) {
     if (!ms_pkInitializer) {
         ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
-            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/XP2/Cache/XP2_Cache_Lua_ICityCulturalIdentity.cpp",
+            C6_SRC_SHARED_XP2_CACHE("XP2_Cache_Lua_ICityCulturalIdentity.cpp"),
             24, 51, 0) ICityCulturalIdentity());
     }
 }
@@ -50,3 +50,18 @@ void ICityCulturalIdentity::PushMethods(lua_State* L, int t) {
 }
 
 } // namespace GameCore::Cache::Lua::XP2
+
+#ifdef _MSC_VER
+#include "Host/Windows/Identity.inl"
+namespace GameCore::Cache::Lua::XP2 {
+
+int32 ICityCulturalIdentity::lGetIdentitySourcesBreakdown(lua_State* L) {
+    return IdentitySources(L, *GetInstance(L, 1, true), false, true);
+}
+
+int32 ICityCulturalIdentity::lGetIdentitySourcesDetailedBreakdown(lua_State* L) {
+    return IdentitySources(L, *GetInstance(L, 1, true), true, true);
+}
+
+} // namespace GameCore::Cache::Lua::XP2
+#endif

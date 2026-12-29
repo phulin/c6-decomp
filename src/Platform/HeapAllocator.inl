@@ -2,6 +2,7 @@
 
 #include "Platform/HeapAllocator.hpp"
 #include "Platform/Memory.hpp"
+#include "Platform/AllocationSites.hpp"
 
 namespace Platform {
 
@@ -15,7 +16,7 @@ namespace Platform {
 template<int Pool, int Tag>
 void* HeapAllocator<Pool, Tag>::Allocate(size_t bytes, size_t alignment) {
     return MallocAligned(bytes, alignment,
-        "../../../CivTech/Libs/Platform/Common/Platform_Allocators.h", 67, Pool, Tag);
+        Platform::AllocationSites::PlatformAllocators, 67, Pool, Tag);
 }
 
 // Linux XP2 RVA 0x2d07530

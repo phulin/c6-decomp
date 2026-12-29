@@ -212,7 +212,7 @@ namespace GameCore::Exports {
 GameCore::Unit::Operations::Types::TypeHash Unit::GetOperationType() const {
     if (m_pkUnit) {
         auto& operationQueue = m_pkUnit->GetOperationQueue();
-        if (operationQueue.GetSize() != 0) {
+        if (operationQueue.GetSize() > 0) {
             auto& value = GameCore::Unit::Operations::Manager::Get();
             auto* handler = value.GetHandler(operationQueue.Front()->eOperation);
             if (handler) return static_cast<GameCore::Unit::Operations::Types::TypeHash>(handler->GetHash());
@@ -272,7 +272,7 @@ namespace GameCore::Exports {
 void Unit::GetOperationParams(::Data::TypedVariantMap & kParams) const {
     if (m_pkUnit) {
         auto& operationQueue = m_pkUnit->GetOperationQueue();
-        if (operationQueue.GetSize() != 0) {
+        if (operationQueue.GetSize() > 0) {
             auto* front = operationQueue.Front();
             if (front && front->pkParameters) front->pkParameters->Write(kParams);
         }

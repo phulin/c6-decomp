@@ -20,5 +20,8 @@ inline void HeroesManager::Check(const GameCore::Game::HeroesManager* pkGameHero
 }
 }
 namespace GameCore::Cache::Game {
+#ifdef _MSC_VER
+__declspec(noinline)
+#endif
 inline void HeroesManager::Update(const Values& kValues) { m_kValues = kValues; }
 }

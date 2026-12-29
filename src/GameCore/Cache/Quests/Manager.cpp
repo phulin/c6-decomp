@@ -34,3 +34,29 @@ bool Manager::HasActiveQuestFromPlayer(GameCore::PlayerTypes eActor, GameCore::P
 }
 
 } // namespace GameCore::Cache::Quests
+
+#ifdef _MSC_VER
+#include "String/BasicT.inl"
+
+namespace GameCore::Cache::Quests {
+
+::String::Basic Manager::GetActiveQuestName(PlayerTypes actor, PlayerTypes from, QuestTypes quest) const {
+    ::String::Basic text;
+    GameCore::Quests::Manager::Get().GetActiveQuestName(actor, from, quest, text);
+    return text;
+}
+
+::String::Basic Manager::GetActiveQuestDescription(PlayerTypes actor, PlayerTypes from, QuestTypes quest) const {
+    ::String::Basic text;
+    GameCore::Quests::Manager::Get().GetActiveQuestDescription(actor, from, quest, text);
+    return text;
+}
+
+::String::Basic Manager::GetActiveQuestReward(PlayerTypes actor, PlayerTypes from, QuestTypes quest) const {
+    ::String::Basic text;
+    GameCore::Quests::Manager::Get().GetActiveQuestReward(actor, from, quest, text);
+    return text;
+}
+
+} // namespace GameCore::Cache::Quests
+#endif

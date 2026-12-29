@@ -43,7 +43,7 @@ Instance* CongressInSession::Create(Notifications::Types eType, PlayerTypes ePla
     const ::Data::TypedVariantKeyedContainer* pkParameters) {
     return Instance::Create([](Notifications::Types) -> Instance* {
         return new (Platform::GetMemBlockType(),
-            "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Notifications/Notification_CongressInSession.cpp",
+            C6_SRC_XP2_COMMON_NOTIFICATIONS("Notification_CongressInSession.cpp"),
             38, 51, 0) CongressInSession();
     },
         &ms_InstancePool, eType, ePlayer, bIsAuto, pkParameters);

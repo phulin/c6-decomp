@@ -86,7 +86,7 @@ bool SetDelegation::IsValid() const {
 // Linux XP2 RVA 0x290eea0
 Instance * SetDelegation::Create(Types::Type eStatementTypeID) {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Diplomacy_Action_SetDelegation.cpp",
+        C6_SRC_XP2_COMMON("Diplomacy_Action_SetDelegation.cpp"),
         124, 51, 0) SetDelegation(eStatementTypeID);
 }
 
@@ -94,7 +94,7 @@ Instance * SetDelegation::Create(Types::Type eStatementTypeID) {
 SetDelegation * SetDelegation::Create(PlayerTypes eFromPlayer,
                                       PlayerTypes eToPlayer, bool bState) {
     SetDelegation * action = new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Diplomacy_Action_SetDelegation.cpp",
+        C6_SRC_XP2_COMMON("Diplomacy_Action_SetDelegation.cpp"),
         132, 51, 0) SetDelegation(Types::Type::SET_DELEGATION);
     action->SetFromPlayer(eFromPlayer);
     action->SetToPlayer(eToPlayer);

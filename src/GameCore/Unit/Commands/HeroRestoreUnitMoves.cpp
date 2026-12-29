@@ -77,7 +77,7 @@ namespace GameCore::Unit::Commands {
 
 SharedParameters::InstanceRef HeroRestoreUnitMoves::MakeParameters() const {
     return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_Hero_RestoreUnitMoves.cpp",
+        C6_SRC_SHARED_BASE_UNIT_COMMANDS("Unit_Commands_Hero_RestoreUnitMoves.cpp"),
         166, 51, 0) ClassParameters());
 }
 

@@ -23,56 +23,56 @@ bool GovernmentEnactedMomentDispatcher::Initialize() {
     const auto tier3 = GameCore::Utilities::MakeHash("Tier3");
     const auto tier4 = GameCore::Utilities::MakeHash("Tier4");
 
+    // Linux XP2 RVA 0x29ea130
+    auto handler = [tier1, self = this, tier2, tier3, tier4](const GameCore::Player::Instance* player,
+                                                           GameCore::GovernmentTypes government) {
+        const auto* definition = GameCore::Definitions::GetGovernmentDefinitions().Find(
+            static_cast<unsigned int>(government));
+        if (!player || !definition) return;
+
+        const auto owner = player->GetID();
+        if (!definition->GetTier()) return;
+        const auto tier = GameCore::Utilities::MakeHash(definition->GetTier());
+
+        MomentTypes type;
+        if (tier == tier1) {
+            type = MomentTypes::MOMENT_GOVERNMENT_ENACTED_TIER_1_FIRST_IN_WORLD;
+            if (self->HasMoment(type, PlayerTypes::NO_PLAYER)) {
+                if (self->HasMoment(type, owner)) return;
+                type = MomentTypes::MOMENT_GOVERNMENT_ENACTED_TIER_1_FIRST;
+                if (self->HasMoment(type, owner)) return;
+            }
+        } else if (tier == tier2) {
+            type = MomentTypes::MOMENT_GOVERNMENT_ENACTED_TIER_2_FIRST_IN_WORLD;
+            if (self->HasMoment(type, PlayerTypes::NO_PLAYER)) {
+                if (self->HasMoment(type, owner)) return;
+                type = MomentTypes::MOMENT_GOVERNMENT_ENACTED_TIER_2_FIRST;
+                if (self->HasMoment(type, owner)) return;
+            }
+        } else if (tier == tier3) {
+            type = MomentTypes::MOMENT_GOVERNMENT_ENACTED_TIER_3_FIRST_IN_WORLD;
+            if (self->HasMoment(type, PlayerTypes::NO_PLAYER)) {
+                if (self->HasMoment(type, owner)) return;
+                type = MomentTypes::MOMENT_GOVERNMENT_ENACTED_TIER_3_FIRST;
+                if (self->HasMoment(type, owner)) return;
+            }
+        } else if (tier == tier4) {
+            type = MomentTypes::MOMENT_GOVERNMENT_ENACTED_TIER_4_FIRST_IN_WORLD;
+            if (self->HasMoment(type, PlayerTypes::NO_PLAYER)) {
+                if (self->HasMoment(type, owner)) return;
+                type = MomentTypes::MOMENT_GOVERNMENT_ENACTED_TIER_4_FIRST;
+                if (self->HasMoment(type, owner)) return;
+            }
+        } else {
+            return;
+        }
+        Moment moment(type, owner, GameCore::PlotCoord());
+        moment.SetExtraData(GameCore::MomentDataTypes::MOMENT_DATA_GOVERNMENT,
+                            static_cast<int>(government));
+        self->HandleMoment(moment);
+    };
     if (auto* game = GameCore::Context::Globals::EditGame()) {
-        Listen(game->GetSignals().OnGovernmentEnacted,
-               // Linux XP2 RVA 0x29ea130
-               [tier1, self = this, tier2, tier3, tier4](const GameCore::Player::Instance* player,
-                                                        GameCore::GovernmentTypes government) {
-                   const auto* definition = GameCore::Definitions::GetGovernmentDefinitions().Find(
-                       static_cast<unsigned int>(government));
-                   if (!player || !definition) return;
-
-                   const auto owner = player->GetID();
-                   if (!definition->GetTier()) return;
-                   const auto tier = GameCore::Utilities::MakeHash(definition->GetTier());
-
-                   MomentTypes type;
-                   if (tier == tier1) {
-                       type = MomentTypes::MOMENT_GOVERNMENT_ENACTED_TIER_1_FIRST_IN_WORLD;
-                       if (self->HasMoment(type, PlayerTypes::NO_PLAYER)) {
-                           if (self->HasMoment(type, owner)) return;
-                           type = MomentTypes::MOMENT_GOVERNMENT_ENACTED_TIER_1_FIRST;
-                           if (self->HasMoment(type, owner)) return;
-                       }
-                   } else if (tier == tier2) {
-                       type = MomentTypes::MOMENT_GOVERNMENT_ENACTED_TIER_2_FIRST_IN_WORLD;
-                       if (self->HasMoment(type, PlayerTypes::NO_PLAYER)) {
-                           if (self->HasMoment(type, owner)) return;
-                           type = MomentTypes::MOMENT_GOVERNMENT_ENACTED_TIER_2_FIRST;
-                           if (self->HasMoment(type, owner)) return;
-                       }
-                   } else if (tier == tier3) {
-                       type = MomentTypes::MOMENT_GOVERNMENT_ENACTED_TIER_3_FIRST_IN_WORLD;
-                       if (self->HasMoment(type, PlayerTypes::NO_PLAYER)) {
-                           if (self->HasMoment(type, owner)) return;
-                           type = MomentTypes::MOMENT_GOVERNMENT_ENACTED_TIER_3_FIRST;
-                           if (self->HasMoment(type, owner)) return;
-                       }
-                   } else if (tier == tier4) {
-                       type = MomentTypes::MOMENT_GOVERNMENT_ENACTED_TIER_4_FIRST_IN_WORLD;
-                       if (self->HasMoment(type, PlayerTypes::NO_PLAYER)) {
-                           if (self->HasMoment(type, owner)) return;
-                           type = MomentTypes::MOMENT_GOVERNMENT_ENACTED_TIER_4_FIRST;
-                           if (self->HasMoment(type, owner)) return;
-                       }
-                   } else {
-                       return;
-                   }
-                   Moment moment(type, owner, GameCore::PlotCoord());
-                   moment.SetExtraData(GameCore::MomentDataTypes::MOMENT_DATA_GOVERNMENT,
-                                       static_cast<int>(government));
-                   self->HandleMoment(moment);
-               });
+        Listen(game->GetSignals().OnGovernmentEnacted, handler);
     }
     return true;
 }

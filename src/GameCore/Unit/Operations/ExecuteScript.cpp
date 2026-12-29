@@ -113,7 +113,7 @@ bool ExecuteScript::TurnStartCheck(Unit::Instance *) {
 // Linux XP2 RVA 0x2d9d590
 SharedParameters::InstanceRef ExecuteScript::MakeParameters() const {
     return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_ExecuteScript.cpp",
+        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_ExecuteScript.cpp"),
         156, 51, 0) ClassParameters());
 }
 

@@ -100,3 +100,48 @@ uint PlayerUnits::GetSize() const {
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+GameCore::Interfaces::IUnit1 * PlayerUnits::Get(GameCore::Interfaces::IPlayerUnits1::UnitListConstIterator kIter) const {
+    if (m_pkPlayerUnits) {
+        RecycledIDContainer<GameCore::Unit::Instance, 8, 16>::iterator it(static_cast<decltype(RecycledIDContainer<GameCore::Unit::Instance, 8, 16>::iterator().data())>(kIter));
+        return new GameCore::Exports::Unit(&*it);
+    }
+    ReflectedIDContainer<GameCore::Cache::Unit::Instance, 8, 16>::iterator it(static_cast<decltype(ReflectedIDContainer<GameCore::Cache::Unit::Instance, 8, 16>::iterator().data())>(kIter));
+    return new GameCore::Exports::Unit(&*it);
+}
+
+} // namespace GameCore::Exports
+
+#ifdef _MSC_VER
+#include "RecycledIDContainer.inl"
+#include "ReflectedIDContainer.inl"
+
+namespace GameCore::Exports {
+
+void* PlayerUnits::Begin() const {
+    if (m_pkPlayerUnits) return m_pkPlayerUnits->Begin().data();
+    return const_cast<void*>(static_cast<const void*>(m_pkCachePlayerUnits->Begin().data()));
+}
+
+void* PlayerUnits::End() const {
+    if (m_pkPlayerUnits) return m_pkPlayerUnits->End().data();
+    return const_cast<void*>(static_cast<const void*>(m_pkCachePlayerUnits->End().data()));
+}
+
+void* PlayerUnits::Next(void* entry) const {
+    if (m_pkPlayerUnits) {
+        using List = RecycledIDContainer<GameCore::Unit::Instance, 8, 16>;
+        List::iterator it(static_cast<decltype(List::iterator().data())>(entry));
+        ++it;
+        return it.data();
+    }
+    using List = ReflectedIDContainer<GameCore::Cache::Unit::Instance, 8, 16>;
+    List::iterator it(static_cast<decltype(List::iterator().data())>(entry));
+    ++it;
+    return it.data();
+}
+
+} // namespace GameCore::Exports
+#endif

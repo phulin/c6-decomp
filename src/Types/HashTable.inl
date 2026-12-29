@@ -45,10 +45,10 @@ void HashTable<T, Pool, Tag>::Resize(uint nResize) {
     if (nResize != 0) {
         this->m_nCapacity = nResize;
         this->m_pHashes = new (Platform::GetMemBlockType(),
-            "../../../CivTech/Libs/Types/Types_HashTable.h",
+            C6_SRC_TYPES("Types_HashTable.h"),
             2428, Pool, Tag) uint[this->m_nCapacity];
         this->m_pValues = new (Platform::GetMemBlockType(),
-            "../../../CivTech/Libs/Types/Types_HashTable.h",
+            C6_SRC_TYPES("Types_HashTable.h"),
             2429, Pool, Tag) T[this->m_nCapacity];
         this->CopyFrom(kOld);
     }

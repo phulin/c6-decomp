@@ -1,3 +1,4 @@
+#include "GameCore/Interfaces/IEngineUtility1.hpp"
 #include "auto/GameCore/Cache/Player/Units.inl"
 #include "GameCore/Context/EngineUtilityAccess.inl"
 #include "auto/GameCore/Cache/Player/Instance.inl"
@@ -27,7 +28,7 @@ namespace GameCore::Cache::Lua {
 void IPlayerUnits::Register(lua_State* L) {
     if (!ms_pkInitializer) {
         ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
-            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IPlayerUnits.cpp",
+            C6_SRC_SHARED_BASE_CACHE("Cache_Lua_IPlayerUnits.cpp"),
             33, 51, 0) IPlayerUnits());
     }
 }
@@ -132,3 +133,23 @@ int32 IPlayerUnits::lMembers(lua_State * L) {
 }
 
 } // namespace GameCore::Cache::Lua
+
+#ifdef _MSC_VER
+#include "GameCore/Cache/Lua/IUnit.hpp"
+#include "RecycledIDContainer.inl"
+
+namespace GameCore::Cache::Lua {
+
+int32 IPlayerUnits::lMembersAux(lua_State* L) {
+    auto* collection = GetInstance(L, 1, true);
+    int index = lua_tointeger(L, 2);
+    const auto& list = collection->GetList();
+    const auto* member = index ? list.NextIndex(&index) : list.BeginIndex(&index);
+    if (!member) return 0;
+    lua_pushinteger(L, index);
+    IUnit::Push(L, const_cast<Unit::Instance*>(member));
+    return 2;
+}
+
+} // namespace GameCore::Cache::Lua
+#endif

@@ -1,4 +1,5 @@
 #include "auto/GameCore/Cache/Player/Instance.inl"
+#include "GameCore/Interfaces/IEngineUtility1.hpp"
 #include "GameCore/Context/EngineUtilityAccess.inl"
 #include "GameCore/Player/Instance.inl"
 #include "GameCore/PlayerTypes.hpp"

@@ -24,7 +24,7 @@
 namespace GameCore::Unit::Commands::XP2 {
 inline DistrictProduction* DistrictProduction::Create() {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/UnitCommands/XP2_Unit_Commands_DistrictProduction.cpp",
+        C6_SRC_XP2_COMMON_UNIT_COMMANDS("XP2_Unit_Commands_DistrictProduction.cpp"),
         34, 51, 0) DistrictProduction();
 }
 }

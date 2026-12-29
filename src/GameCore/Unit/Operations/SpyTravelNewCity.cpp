@@ -204,7 +204,7 @@ int SpyTravelNewCity::GetTimeToComplete(Unit::Instance * pkUnit) const {
 // Linux XP2 RVA 0x2db5ff0
 SharedParameters::InstanceRef SpyTravelNewCity::MakeParameters() const {
     return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_SpyTravelNewCity.cpp",
+        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_SpyTravelNewCity.cpp"),
         205, 51, 0) ClassParameters());
 }
 

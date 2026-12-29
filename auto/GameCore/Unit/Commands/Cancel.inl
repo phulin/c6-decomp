@@ -27,7 +27,7 @@
 namespace GameCore::Unit::Commands {
 inline GameCore::Unit::Commands::Cancel * Cancel::Create() {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_Cancel.cpp",
+        C6_SRC_SHARED_BASE_UNIT_COMMANDS("Unit_Commands_Cancel.cpp"),
         16, 51, 0) Cancel();
 }
 }

@@ -1,3 +1,5 @@
+#include "GameCore/Interfaces/IEngineUtility1.hpp"
+#include "GameCore/Cache/Player/Instance.hpp"
 #include "GameCore/Player/InstanceID.inl"
 #include "GameCore/Player/Instance.inl"
 #include "GameCore/Player/Functions.hpp"
@@ -41,7 +43,7 @@ namespace GameCore::Cache::PlayerDiplomacy::EventStream {
 // Linux XP2 RVA 0x27cf400
 void Manager::Initialize() {
     Dispatcher::Register(new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Cache/Cache_Player_Diplomacy_EventStream.cpp",
+        C6_SRC_XP2_CACHE("Cache_Player_Diplomacy_EventStream.cpp"),
         34, 51, 0) Manager);
     Dispatcher::RegisterEntryType("PLAYER_DIPLOMACY");
     RegisterEvents();

@@ -31,7 +31,7 @@ namespace GameCore::Cache::District::EventStream {
 // Linux XP2 RVA 0x2725cc0
 void Manager::Initialize() {
     Dispatcher::Register(new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Cache/Cache_District_EventStream.cpp",
+        C6_SRC_XP2_CACHE("Cache_District_EventStream.cpp"),
         33, 51, 0) Manager);
     Dispatcher::RegisterEntryType("DISTRICT");
     RegisterEvents();
@@ -122,3 +122,65 @@ void Manager::Destroy(uint uiID) {
 }
 
 } // namespace GameCore::Cache::District::EventStream
+
+#ifdef _MSC_VER
+#include "GameCore/City/CManager.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Interfaces/IEngineUtility1.hpp"
+#include "auto/GameCore/Events/CacheEventStreamID.inl"
+
+namespace GameCore::Cache::District::EventStream {
+
+// Linux XP2 RVA 0x2726290
+static void PublishDistrictCacheUpdate(uint event, GameCore::Player::ComponentID id, Command command) {
+    if (!id.IsValid()) return;
+    uint index;
+    if (command == Command::DESTROY) {
+        Entry entry;
+        entry.m_eCommand = command;
+        entry.m_kConstants.m_id = id.GetID();
+        entry.m_kVariants.m_eOwner = id.GetOwner();
+        if (auto district = GameCore::City::CManager::GetDistrict(id))
+            entry.m_kVariants.m_iCityID = district->GetCityID();
+        index = ms_aEventInstances.Alloc(BlockAllocatorEventStreamNodePolicy<Entry>(entry));
+    } else {
+        auto district = GameCore::City::CManager::GetDistrict(id);
+        if (!district) return;
+        index = Manager::Add(command, district, C6_CACHE_FULL);
+    }
+    if (index != 0xffffffff)
+        GameCore::Context::Globals::GetEngineUtility()->SendCacheUpdate(event, Events::CacheEventStreamID(0x80d3734, index));
+}
+
+void Manager::OnSiegeStatusChanged(uint event, const Events::EventData1* data, const ::Data::TypedVariantMap*) {
+    if (auto city = GameCore::City::CManager::GetCity(data->kCity1))
+        PublishDistrictCacheUpdate(event, city->GetDistrict().GetComponentID(), Command::UPDATE);
+}
+
+void Manager::OnDistrictAddedToMap(uint event, const Events::EventData1* data, const ::Data::TypedVariantMap*) {
+    PublishDistrictCacheUpdate(event, data->kDistrict1, Command::CREATE);
+}
+
+void Manager::OnDistrictRemovedFromMap(uint event, const Events::EventData1* data, const ::Data::TypedVariantMap*) {
+    PublishDistrictCacheUpdate(event, data->kDistrict1, Command::DESTROY);
+}
+
+void Manager::OnDistrictChanged(uint event, const Events::EventData1* data, const ::Data::TypedVariantMap*) {
+    PublishDistrictCacheUpdate(event, data->kDistrict1, Command::UPDATE);
+}
+
+void Manager::OnDistrictDamageChanged(uint event, const Events::EventData1* data, const ::Data::TypedVariantMap*) {
+    PublishDistrictCacheUpdate(event, data->kDistrict1, Command::UPDATE);
+}
+
+void Manager::OnDistrictCombatChanged(uint event, const Events::EventData1* data, const ::Data::TypedVariantMap*) {
+    PublishDistrictCacheUpdate(event, data->kDistrict1, Command::UPDATE);
+}
+
+void Manager::OnObjectPairingChanged(uint event, const Events::EventData1* data, const ::Data::TypedVariantMap*) {
+    PublishDistrictCacheUpdate(event, data->kDistrict1, Command::UPDATE);
+}
+
+} // namespace GameCore::Cache::District::EventStream
+#endif

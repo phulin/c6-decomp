@@ -39,7 +39,7 @@ void IUnits::RegisterMembers(lua_State * L) {
 void IUnits::Register(lua_State* L) {
     if (!ms_pkInitializer) {
         ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
-            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IUnits.cpp",
+            C6_SRC_SHARED_BASE_CACHE("Cache_Lua_IUnits.cpp"),
             43, 51, 0) IUnits());
     }
     RegisterMethods(L);
@@ -91,3 +91,153 @@ GameCore::Cache::Map::UnitContainer * IUnits::GetInstance(lua_State * arg1, int 
 }
 
 } // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x27b4d80
+int32 IUnits::lAreUnitsInPlotLayerID(lua_State * L) {
+    GameCore::PlotCoord location;
+    int next;
+    if (GameCore::Cache::Lua::Utility::GetPlotLocation(L, &location, 1, 1, &next)) {
+        const int layer = luaL_checkinteger(L, next);
+        if (layer != -1) {
+            lua_pushboolean(L, GameCore::Cache::Context::GetMap().GetUnits().GetUnitCount(location, layer) > 0);
+        } else {
+            const auto& units = GameCore::Cache::Context::GetMap().GetUnits();
+            units.GetUnits(location, 0u);
+            lua_pushboolean(L, units.GetUnitCount(location) > 0);
+        }
+        return 1;
+    }
+    lua_pushboolean(L, false);
+    return 1;
+}
+
+// Linux XP2 RVA 0x27b5920
+int32 IUnits::lGetUnitCountInPlotLayerID(lua_State * L) {
+    GameCore::PlotCoord location;
+    int next;
+    if (GameCore::Cache::Lua::Utility::GetPlotLocation(L, &location, 1, 1, &next)) {
+        const int layer = luaL_checkinteger(L, next);
+        if (layer != -1) lua_pushinteger(L, GameCore::Cache::Context::GetMap().GetUnits().GetUnitCount(location, layer));
+        else lua_pushinteger(L, GameCore::Cache::Context::GetMap().GetUnits().GetUnitCount(location));
+        return 1;
+    }
+    lua_pushinteger(L, 0);
+    return 1;
+}
+
+// Linux XP2 RVA 0x27b5a00
+int32 IUnits::lGetUnitCountInPlotLayerIndex(lua_State * L) {
+    GameCore::PlotCoord location;
+    int next;
+    if (GameCore::Cache::Lua::Utility::GetPlotLocation(L, &location, 1, 1, &next)) {
+        const int layer = luaL_checkinteger(L, next);
+        if (layer != -1) {
+            if (layer >= 0 && layer < GameCore::Cache::Context::GetMap().GetUnits().GetLayerCount())
+                lua_pushinteger(L, GameCore::Cache::Context::GetMap().GetUnits().GetUnitCountByIndex(location, layer));
+            else
+                lua_pushinteger(L, 0);
+        } else {
+            lua_pushinteger(L, GameCore::Cache::Context::GetMap().GetUnits().GetUnitCount(location));
+        }
+        return 1;
+    }
+    lua_pushinteger(L, 0);
+    return 1;
+}
+
+} // namespace GameCore::Cache::Lua
+
+#ifdef _MSC_VER
+#include "GameCore/Player/ComponentIDAccess.inl"
+#include "GameCore/Player/ComponentIDValue.inl"
+#include "Types/Vector.inl"
+#include "GameCore/Cache/Lua/IUnit.hpp"
+#include "GameCore/Cache/Player/Units.hpp"
+#include "GameCore/Cache/Unit/Instance.hpp"
+#include "GameCore/Cache/Context/Functions.hpp"
+#include "GameCore/Cache/Player/Instance.hpp"
+#include "GameCore/Cache/Unit/InstanceOwner.inl"
+
+namespace GameCore::Cache::Lua {
+
+namespace {
+enum class UnitPlotLayer { Base, ByID, ByIndex };
+
+int32 PushUnitsAtPlot(lua_State* L, UnitPlotLayer mode, bool filterPlayer) {
+    ::Types::Vector<Unit::Instance*, ::Types::LinearAlloc::DefaultInline<Unit::Instance*, 8, 1, 51>> result;
+    const auto player = filterPlayer ? static_cast<PlayerTypes>(luaL_checkinteger(L, 1)) : PlayerTypes(-1);
+    PlotCoord location;
+    int next;
+    const bool layered = mode != UnitPlotLayer::Base;
+    if (Utility::GetPlotLocation(L, &location, filterPlayer ? 2 : 1, layered ? 1 : 0, layered ? &next : nullptr)) {
+        const int layer = layered ? luaL_checkinteger(L, next) : 0;
+        const auto& units = Context::GetMap().GetUnits();
+        auto append = [&](const GameCore::Map::ComponentIDFixedVector& ids) {
+            for (const auto& id : ids) {
+                if (!id.IsValid()) continue;
+                auto* unit = Context::GetPlayer(id.GetOwner()).GetUnits().Find(id.GetID());
+                if (unit && (!filterPlayer || unit->GetOwner() == player)) result.push_back(unit);
+            }
+        };
+        if (layer == -1) {
+            for (int i = 0; i < units.GetLayerCount(); ++i)
+                append(units.GetUnitsByIndex(location.x, location.y, i));
+        } else if (mode == UnitPlotLayer::ByIndex) {
+            if (layer >= 0 && layer < units.GetLayerCount())
+                append(units.GetUnitsByIndex(location.x, location.y, layer));
+        } else {
+            append(units.GetUnits(location, static_cast<uint>(layer)));
+        }
+    }
+    lua_createtable(L, result.size(), 0);
+    int i = 1;
+    for (auto* unit : result) {
+        IUnit::Push(L, unit);
+        lua_rawseti(L, -2, i++);
+    }
+    return 1;
+}
+} // namespace
+
+int32 IUnits::lGetUnitsInPlot(lua_State* L) {
+    return PushUnitsAtPlot(L, UnitPlotLayer::Base, false);
+}
+
+int32 IUnits::lGetPlayerUnitsInPlot(lua_State* L) {
+    return PushUnitsAtPlot(L, UnitPlotLayer::Base, true);
+}
+
+int32 IUnits::lGetUnitsInPlotLayerID(lua_State* L) {
+    GetInstance(L, 1);
+    return PushUnitsAtPlot(L, UnitPlotLayer::ByID, false);
+}
+
+int32 IUnits::lGetPlayerUnitsInPlotLayerID(lua_State* L) {
+    return PushUnitsAtPlot(L, UnitPlotLayer::ByID, true);
+}
+
+int32 IUnits::lGetUnitsInPlotLayerIndex(lua_State* L) {
+    GetInstance(L, 1);
+    return PushUnitsAtPlot(L, UnitPlotLayer::ByIndex, false);
+}
+
+int32 IUnits::lGetUnitByIndexInPlot(lua_State* L) {
+    Unit::Instance* unit = nullptr;
+    PlotCoord location;
+    int next;
+    if (Utility::GetPlotLocation(L, &location, 1, 1, &next)) {
+        const int index = luaL_checkinteger(L, next);
+        const auto& ids = Context::GetMap().GetUnits().GetUnits(location, 0u);
+        if (static_cast<uint>(index) < ids.size()) {
+            const auto& id = ids.at(index);
+            if (id.IsValid()) unit = Context::GetPlayer(id.GetOwner()).GetUnits().Find(id.GetID());
+        }
+    }
+    IUnit::Push(L, unit);
+    return 1;
+}
+
+} // namespace GameCore::Cache::Lua
+#endif

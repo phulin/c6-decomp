@@ -7,10 +7,10 @@
 namespace GameCore::WorldBuilder::City {
 
 // Linux XP2 RVA 0x2d5cc10
-bool PopulationHandler::Validate(const Player::ComponentID&, uint uiType) { return uiType == 0x4eb5c27u; }
+bool PopulationHandler::Validate(const GameCore::Player::ComponentID&, uint uiType) { return uiType == 0x4eb5c27u; }
 
 // Linux XP2 RVA 0x2d5cc20
-bool PopulationHandler::SetOriginal(const Player::ComponentID& kID, ValueEntry& kEntry) {
+bool PopulationHandler::SetOriginal(const GameCore::Player::ComponentID& kID, ValueEntry& kEntry) {
     if (GameCore::City::CManager::EditCity(kID)) {
         kEntry.SetValue(Data::TypedVariant(GameCore::City::CManager::EditCity(kID)->GetPopulation()));
         return true;
@@ -19,7 +19,7 @@ bool PopulationHandler::SetOriginal(const Player::ComponentID& kID, ValueEntry& 
 }
 
 // Linux XP2 RVA 0x2d5cc80
-bool PopulationHandler::SetTarget(const Player::ComponentID& kID, const ValueEntry& kEntry) {
+bool PopulationHandler::SetTarget(const GameCore::Player::ComponentID& kID, const ValueEntry& kEntry) {
     auto* city = GameCore::City::CManager::EditCity(kID);
     if (city) {
         city->ChangePopulation(static_cast<int>(kEntry.GetValue()) - city->GetPopulation());

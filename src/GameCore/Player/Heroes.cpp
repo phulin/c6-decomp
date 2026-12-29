@@ -309,9 +309,9 @@ int Heroes::GetHeroTotalLifespanMod(GameCore::HeroClassTypes eHeroClass) const {
 namespace GameCore::Player {
 
 GameCore::EraTypes Heroes::GetCurrentEra() const {
-    const GameCore::EraTypes era = Game::Eras::Get().GetCurrentEra();
-    if (era == GameCore::EraTypes::NO_ERA || era == static_cast<GameCore::EraTypes>(0))
-        return Rules::Era::Get().GetFirstEra();
+    GameCore::EraTypes era = Game::Eras::Get().GetCurrentEra();
+    if (era == GameCore::EraTypes::NO_ERA || era == GameCore::EraTypes::ERA_UNDEFINED)
+        era = Rules::Era::Get().GetFirstEra();
     return era;
 }
 

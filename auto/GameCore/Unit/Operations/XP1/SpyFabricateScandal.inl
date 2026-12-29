@@ -49,7 +49,7 @@
 namespace GameCore::Unit::Operations::XP1 {
 inline SpyFabricateScandal * SpyFabricateScandal::Create() {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/XP1/UnitOperations/XP1_Unit_Operations_SpyFabricateScandal.cpp",
+        C6_SRC_SHARED_XP1_UNIT_OPERATIONS("XP1_Unit_Operations_SpyFabricateScandal.cpp"),
         40, 51, 0) SpyFabricateScandal();
 }
 }

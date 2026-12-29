@@ -12,14 +12,14 @@ bool SetAllied::IsValid() const { return true; }
 // Linux XP2 RVA 0x290e9b0
 Instance* SetAllied::Create(Types::Type eStatementTypeID) {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Diplomacy_Action_SetAllied.cpp",
+        C6_SRC_XP2_COMMON("Diplomacy_Action_SetAllied.cpp"),
         99, 51, 0) SetAllied(eStatementTypeID);
 }
 
 // Linux XP2 RVA 0x290ea20
 SetAllied* SetAllied::Create(PlayerTypes eFromPlayer, PlayerTypes eToPlayer, bool bState) {
     auto* action = new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Diplomacy_Action_SetAllied.cpp",
+        C6_SRC_XP2_COMMON("Diplomacy_Action_SetAllied.cpp"),
         107, 51, 0) SetAllied(Types::Type::ALLY);
     action->SetFromPlayer(eFromPlayer);
     action->SetToPlayer(eToPlayer);

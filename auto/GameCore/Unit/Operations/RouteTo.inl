@@ -21,7 +21,7 @@
 namespace GameCore::Unit::Operations {
 inline GameCore::Unit::Operations::RouteTo * RouteTo::Create() {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_RouteTo.cpp",
+        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_RouteTo.cpp"),
         22, 51, 0) RouteTo();
 }
 }

@@ -145,7 +145,7 @@ void Processor::SetInitialAIProcessed(GameCore::PlayerTypes ePlayer) {
         if (totalLength >= 0x118) { \
             const uint allocationSize = totalLength + 1; \
             const char* const allocationPath = \
-                "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Game_Processor.cpp"; \
+                C6_SRC_CORE_COMMON("Game_Processor.cpp"); \
             char* event = static_cast<char*>(Platform::Malloc( \
                 allocationSize, allocationPath, line, 3, 0)); \
             char* fullMessage = static_cast<char*>(Platform::Malloc( \
@@ -181,7 +181,7 @@ void Processor::InitializePostLoad() {
     LOG_TURN(212, "Game Processor is validating game state for turn mode change.  "
                   "Current TurnPhaseType=%i, Save File TurnPhaseType=%i.\r\n", curPhaseType, lastPhaseType);
     PlayerTypes firstSeqActiveHumanPlayer = PlayerTypes::NO_PLAYER;
-    for (Player::Instance* pkPlayer : Context::Globals::GetPlayerManager().GetAlive()) {
+    for (Player::Instance* pkPlayer : Context::Globals::GetPlayerManager().EditAlive()) {
         if (pkPlayer->IsHuman() && pkPlayer->IsTurnActive() && !pkPlayer->IsSimultaneousTurns() &&
             (firstSeqActiveHumanPlayer == PlayerTypes::NO_PLAYER || pkPlayer->GetID() < firstSeqActiveHumanPlayer)) {
             firstSeqActiveHumanPlayer = pkPlayer->GetID();
@@ -189,7 +189,7 @@ void Processor::InitializePostLoad() {
     }
 
     if (firstSeqActiveHumanPlayer != PlayerTypes::NO_PLAYER) {
-        for (Player::Instance * pkPlayer : Context::Globals::GetPlayerManager().GetAlive()) {
+        for (Player::Instance * pkPlayer : Context::Globals::GetPlayerManager().EditAlive()) {
             if (!pkPlayer->IsHuman() || pkPlayer->IsSimultaneousTurns()) continue;
             if (pkPlayer->IsTurnActive() && pkPlayer->GetID() != firstSeqActiveHumanPlayer) {
                 LOG_TURN(247, "Deactivating Duplicate Turn Active Sequential Human Player %i\r\n", pkPlayer->GetID());
@@ -207,7 +207,7 @@ void Processor::InitializePostLoad() {
     }
 
     if (!ms_bTurnComplete && !ms_bAdvanceTurn && !ms_bNewGame) {
-        for (Player::Instance * pkPlayer : Context::Globals::GetPlayerManager().GetAlive()) {
+        for (Player::Instance * pkPlayer : Context::Globals::GetPlayerManager().EditAlive()) {
             if (pkPlayer->IsHuman() && Player::Processor::NeedsSimultaneousActivate(*pkPlayer)) {
                 LOG_TURN(274, "Setting Simultaneous Turn Mode Player %i to Turn Active.\r\n", pkPlayer->GetID());
                 Player::Processor::SetTurnActive(*pkPlayer, true);

@@ -58,7 +58,7 @@ void IProperties::_ResolveProperties(::Database::IDatabaseQuery1* pQuery,
 
         if (!m_pkProperties) {
             m_pkProperties = new (Platform::GetMemBlockType(),
-                "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Definition_IProperties.cpp",
+                C6_SRC_SHARED_BASE("Definition_IProperties.cpp"),
                 123, 51, 0) ::Data::TypedVariantVectorMap(ms_kProperyManagerAccessor.Get());
         }
 

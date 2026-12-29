@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Platform/SourcePaths.hpp"
 #include <cstddef>
 
 namespace Platform {

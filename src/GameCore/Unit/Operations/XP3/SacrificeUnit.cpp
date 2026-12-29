@@ -50,7 +50,7 @@ void SacrificeUnit::Register() {
 // Linux XP2 RVA 0x2dac010
 SharedParameters::InstanceRef SacrificeUnit::MakeParameters() const {
     return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/XP2/UnitOperations/Unit_Operations_SacrificeUnit.cpp",
+        C6_SRC_SHARED_XP2_UNIT_OPERATIONS("Unit_Operations_SacrificeUnit.cpp"),
         227, 51, 0) ClassParameters());
 }
 

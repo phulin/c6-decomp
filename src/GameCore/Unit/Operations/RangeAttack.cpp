@@ -178,7 +178,7 @@ bool RangeAttack::MakeRequest(const PlotCoord & kLocation, Request * pkRequest) 
 // Linux XP2 RVA 0x2da7530
 SharedParameters::InstanceRef RangeAttack::MakeParameters() const {
     return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_RangeAttack.cpp",
+        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_RangeAttack.cpp"),
         230, 51, 0) ClassParameters());
 }
 

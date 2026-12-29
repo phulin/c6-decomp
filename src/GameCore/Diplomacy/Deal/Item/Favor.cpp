@@ -71,7 +71,7 @@ void Favor::Write(Serialization::OStream& stream) {
 // Linux XP2 RVA 0x2c70150
 Favor* Favor::Create() {
     return new (Platform::GetMemBlockType(),
-                "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Favor.cpp",
+                C6_SRC_XP2_COMMON_DIPLOMACY_DEALS("Deal_Item_Favor.cpp"),
                 114, 51, 0)
         Favor();
 }
@@ -136,7 +136,7 @@ const char* Favor::GetValueTypeNameID(char* pszBuffer, size_t uiBufferSize) {
 
 // Linux XP2 RVA 0x2c70400
 const char* Favor::ItemDescription(char* pszBuffer, size_t uiBufferSize) const {
-    if (pszBuffer > 0) {
+    if (reinterpret_cast<std::uintptr_t>(pszBuffer) > 0) {
         *pszBuffer = '\0';
         Platform::strcpy_s(pszBuffer, uiBufferSize, "Favor");
         return pszBuffer;

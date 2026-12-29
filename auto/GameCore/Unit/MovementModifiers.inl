@@ -17,12 +17,14 @@ inline void MovementModifiers::Reset() {
 }
 namespace GameCore::Unit {
 inline void MovementModifiers::ChangeClearTerrainStartMovement(int iChange) {
-    m_iClearTerrainStartMovement = std::max(0, m_iClearTerrainStartMovement + iChange);
+    m_iClearTerrainStartMovement += iChange;
+    if (m_iClearTerrainStartMovement < 0) m_iClearTerrainStartMovement = 0;
 }
 }
 namespace GameCore::Unit {
 inline void MovementModifiers::ChangeFriendlyTerritoryStartMovement(int iChange) {
-    m_iFriendlyTerritoryStartMovement = std::max(0, m_iFriendlyTerritoryStartMovement + iChange);
+    m_iFriendlyTerritoryStartMovement += iChange;
+    if (m_iFriendlyTerritoryStartMovement < 0) m_iFriendlyTerritoryStartMovement = 0;
 }
 }
 namespace GameCore::Unit {
@@ -37,7 +39,8 @@ inline void MovementModifiers::SetCanParadrop(bool bNewValue) {
 }
 namespace GameCore::Unit {
 inline void MovementModifiers::ChangeEnemyTerritoryStartMovement(int iChange) {
-    m_iEnemyTerritoryStartMovement = std::max(0, m_iEnemyTerritoryStartMovement + iChange);
+    m_iEnemyTerritoryStartMovement += iChange;
+    if (m_iEnemyTerritoryStartMovement < 0) m_iEnemyTerritoryStartMovement = 0;
 }
 }
 namespace GameCore::Unit {

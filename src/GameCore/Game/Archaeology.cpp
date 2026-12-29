@@ -98,7 +98,7 @@ void Archaeology::RegisterComponent(const char * pszComponentID, GameCore::Game:
 // Linux XP2 RVA 0x295ed70
 GameCore::Game::Archaeology * Archaeology::CreateComponent() {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Game_Archaeology.cpp",
+        C6_SRC_XP2_COMMON("Game_Archaeology.cpp"),
         127, 51, 0) Archaeology();
 }
 
@@ -498,8 +498,9 @@ GameCore::EraTypes Archaeology::GetRandomEra(GameCore::EraTypes eCurrentEra) con
     for (int iEra = 0; iEra < iCurrentEraIndex; ++iEra) {
         for (int iI = iEra - 1; iI < iCurrentEraIndex; ++iI) aCandidates.push_back(iEra, 1);
     }
-    return static_cast<GameCore::EraTypes>(aCandidates.ChooseAtRandom(&fastdelegate::MakeDelegate(
-        Context::Globals::GetGame(), &GameCore::Game::Instance::GetRandNum), "Random Era for Antiquity Site"));
+    auto random = fastdelegate::MakeDelegate(
+        Context::Globals::GetGame(), &GameCore::Game::Instance::GetRandNum);
+    return static_cast<GameCore::EraTypes>(aCandidates.ChooseAtRandom(&random, "Random Era for Antiquity Site"));
 }
 
 // Linux XP2 RVA 0x29604f0

@@ -177,3 +177,39 @@ void Cities::Update(const GameCore::Cache::CityCitizens::EventStream::Entry & kE
 }
 
 } // namespace GameCore::Cache::Player
+
+namespace GameCore::Cache::Player {
+
+// Linux XP2 RVA 0x27c9460
+const GameCore::Cache::City::Instance * Cities::FindClosest(const GameCore::PlotCoord kFromLocation, int * piDistance) const {
+    const auto& map = GameCore::Cache::Map::GetInstance();
+    if (map.IsPlot(kFromLocation)) {
+        const GameCore::Cache::City::Instance* closest = nullptr;
+        int closestDistance = 2147483647;
+        for (auto it = Begin(); it != End(); ++it) {
+            const auto& city = *it;
+            const int distance = map.GetPlotDistance(kFromLocation, city.GetLocation());
+            if (distance < closestDistance) {
+                closestDistance = distance;
+                closest = &city;
+            }
+        }
+        if (piDistance) *piDistance = closestDistance;
+        return closest;
+    }
+    if (piDistance) *piDistance = 2147483647;
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x27c9590
+bool Cities::IsCityWithinRange(const GameCore::PlotCoord kFromLocation, int iRange) const {
+    const auto& map = GameCore::Cache::Map::GetInstance();
+    if (map.IsPlot(kFromLocation)) {
+        for (auto it = Begin(); it != End(); ++it) {
+            if (map.GetPlotDistance(kFromLocation, (*it).GetLocation()) <= iRange) return true;
+        }
+    }
+    return false;
+}
+
+} // namespace GameCore::Cache::Player

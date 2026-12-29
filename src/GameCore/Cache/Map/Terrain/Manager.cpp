@@ -79,7 +79,7 @@ void Manager::RegisterComponent(const char* pszComponentID, GameCore::Map::Creat
 // Linux XP2 RVA 0x2817430
 Manager* Manager::CreateComponent(GameCore::Map::IInstance* pkParent) {
     return new (Platform::GetMemBlockType(),
-                "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/XP2/Cache/XP2_Cache_Map_Terrain_Manager.cpp", 81, 51, 0) Manager(pkParent);
+                C6_SRC_SHARED_XP2_CACHE("XP2_Cache_Map_Terrain_Manager.cpp"), 81, 51, 0) Manager(pkParent);
 }
 
 

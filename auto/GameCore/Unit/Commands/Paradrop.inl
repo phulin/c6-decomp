@@ -43,7 +43,7 @@
 namespace GameCore::Unit::Commands {
 inline Paradrop* Paradrop::Create() {
     return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/UnitCommands/Unit_Commands_Paradrop.cpp",
+        C6_SRC_XP2_COMMON_UNIT_COMMANDS("Unit_Commands_Paradrop.cpp"),
         41, 51, 0) Paradrop();
 }
 }

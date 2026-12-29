@@ -79,7 +79,7 @@ bool GrantReligiousPressureVersusEmergencyMembers::Apply(GameEffects::CityRefere
             .GetReligion().GetReligionTypeCreated());
     }
 
-    for (auto * pkLoopPlayer : GameCore::Player::Manager::GetInstance().GetWasEverAlive()) {
+    for (auto * pkLoopPlayer : GameCore::Player::Manager::GetInstance().EditWasEverAlive()) {
         auto & kPlayerCities = pkLoopPlayer->EditCities();
         for (auto city = kPlayerCities.Begin(); city != kPlayerCities.End(); ++city) {
             if (GameCore::Context::Globals::GetMap()->GetPlotDistance(

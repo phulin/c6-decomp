@@ -4,7 +4,7 @@
 #include "GameCore/AI/UnitInfluenceJob.inl"
 #include "au/GameCore/AI/UnitInfluenceJob.cpp.h"
 
-__forceinline int C6Cas(volatile int* d, int e, int c) { return ::_InterlockedCompareExchange(reinterpret_cast<volatile long*>(d), e, c); }
+#include "Platform/CompareExchange.hpp"
 
 namespace GameCore::AI {
 
@@ -14,7 +14,7 @@ namespace GameCore::AI {
 void UnitInfluenceJob::Execute(const uint32) {
     const uint uiCount = m_paAvailableUnits->size();
     for (uint uiIndex = 0; uiIndex < uiCount; ++uiIndex) {
-        if (C6Cas(
+        if (Platform::CompareExchange(
                 reinterpret_cast<volatile int *>(&m_paAvailableUnits->at(uiIndex)), 1, 0) == 0)
             ExecuteIndex(uiIndex);
     }

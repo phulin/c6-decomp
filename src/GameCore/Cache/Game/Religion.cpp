@@ -1,3 +1,4 @@
+#include "Localization/Functions.hpp"
 #include "auto/GameCore/Definition/Religion.inl"
 #include "GameCore/Definition/Religion.inl"
 #include "Localization/String.hpp"

@@ -182,7 +182,7 @@ Instance* Manager::AllocateInstance(PlayerTypes eID) {
     if (player) return player;
 
     auto* allocated = new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Player_Manager.cpp",
+        C6_SRC_XP2_COMMON("Player_Manager.cpp"),
         174, 51, 0) Instance(eID);
 
     int iIndex = 0;
@@ -734,3 +734,12 @@ bool Manager::IsAI(PlayerTypes ePlayer) const {
 
 
 } // namespace GameCore::Player
+
+#ifdef _MSC_VER
+
+namespace GameCore::Player {
+
+const PropertyValue ms_kEmptyValue{};
+
+} // namespace GameCore::Player
+#endif

@@ -13,7 +13,7 @@ namespace GameCore::Cache::Lua::XP2 {
 void IUnit::Register(lua_State* L) {
     if (!ms_pkInitializer) {
         ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
-            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/XP2/Cache/XP2_Cache_Lua_IUnit.cpp",
+            C6_SRC_SHARED_XP2_CACHE("XP2_Cache_Lua_IUnit.cpp"),
             22, 51, 0) IUnit());
     }
 }
