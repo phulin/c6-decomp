@@ -1,6 +1,5 @@
 #include "Civ6/Src/GameCore/XP2/Common/City_Placement.h"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_City_Serializer.h"
-#include "Reconstruction/inc/GameCore/WorldBuilder/City/Functions.hpp"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_City_Manager.h"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_City_Values.h"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Map_Serializer.h"

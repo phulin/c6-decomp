@@ -77,7 +77,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/GrandStrategic.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Homeland.parts/HomelandAiRecruiter.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/AI/GameEffects.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/UnitPlanning_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/AiTypes.h"

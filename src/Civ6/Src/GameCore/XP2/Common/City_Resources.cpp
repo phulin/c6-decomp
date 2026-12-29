@@ -169,7 +169,8 @@ IStream& operator>>(IStream& stream, GameCore::City::Resources& value) {
 
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
 
-#include "Reconstruction/inc/GameCore/AI/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/DiplomaticActions.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
 #include "Civ6/Src/GameCore/Core/Common/City_Utility.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"

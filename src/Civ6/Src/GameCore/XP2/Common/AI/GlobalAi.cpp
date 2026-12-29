@@ -1,6 +1,5 @@
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Utilities_ListManagement.h"
-#include "Reconstruction/src/GameCore/AI/Lists/QueryValue.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AiBuildSpecialization.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AiOperationType.h"
@@ -433,9 +432,7 @@ AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::AI:
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Economic.h"
 
-#include "Reconstruction/inc/GameCore/AI/BehaviorTree/Functions.hpp"
-#include "Reconstruction/inc/GameCore/AI/Functions.hpp"
-#include "Reconstruction/inc/GameCore/AI/Lists/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeData.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Factory.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Manager.h"
@@ -493,18 +490,6 @@ AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::AI:
 #include "Civ6/Src/GameCore/XP2/Common/Player_Trade.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_MetaDataProvider.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TextProvider.h"
-
-namespace Platform {
-
-class JobManager {
-public:
-    static JobListHandle CreateJobList();
-    static void FreeJobList(JobListHandle);
-    static void PushJobOntoList(JobListHandle, Job *, JobSet *, JobID);
-    static void SpawnList(JobListHandle);
-};
-
-} // namespace Platform
 
 namespace GameCore::AI {
 
@@ -1436,18 +1421,6 @@ namespace GameCore::AI {
 GlobalAi::~GlobalAi() = default;
 }
 
-namespace GameCore::AI {
-
-void GlobalAi::EndAiProcessing() {
-    --m_processingAis;
-}
-
-void GlobalAi::ProcessAi() {
-    ++m_processingAis;
-}
-
-} // namespace GameCore::AI
-
 namespace GameCore::AI::Lists {
 
 template<class T>
@@ -1928,3 +1901,27 @@ void GameCore::AI::GlobalAi::InitializePostLoad() {
 bool GameCore::AI::GlobalAi::AreJobsRunning() const {
     return m_bJobsRunning;
 }
+
+namespace GameCore::AI {
+
+MayhemTracker::~MayhemTracker() = default;
+
+void MayhemTracker::LogCombatEvent(const Unit::Instance* attacker, const Unit::Instance* defender) {
+    float mayhem = Context::Globals::GetParameters()->MAYHEM_UNIT_COMBAT();
+    const char* description = "Combat";
+    if (attacker->IsBarbarian() || defender->IsBarbarian()) {
+        mayhem = Context::Globals::GetParameters()->MAYHEM_UNIT_COMBAT_WITH_BARBARIANS();
+        description = "Barb Combat";
+    }
+    m_currentMayhem += mayhem;
+
+    if (Interfaces::ILogFile1* log = Context::Globals::GetLogging()->GetLogFile(0x4be7ead8u))
+        log->Message("%d, %s, %d, %s, %d, %s, %2.1f, %3.1f", Context::Globals::GetGame()->GetCurrentGameTurn(),
+                     description, attacker->GetOwner(),
+                     Definitions::GetUnitDefinitions().At(static_cast<uint>(attacker->GetType()))->GetUnitType(),
+                     defender->GetOwner(),
+                     Definitions::GetUnitDefinitions().At(static_cast<uint>(defender->GetType()))->GetUnitType(),
+                     mayhem, m_currentMayhem);
+}
+
+} // namespace GameCore::AI

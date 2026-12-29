@@ -1,4 +1,5 @@
-#include "Reconstruction/inc/GameCore/AI/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/DiplomaticActions.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/GrandStrategic.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Military.h"
@@ -88,7 +89,6 @@
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Mod_Manager.h"
 #include "CivTech/Libs/Platform/MultiPlatform/Platform_TBBJobManager.h"
 #include "CivTech/Libs/Platform/Common/Platform_JobManager.h"
-#include "Reconstruction/inc/GameCore/AI/Control/Functions.hpp"
 #include "CivTech/Libs/Platform/Common/Platform_Time.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Contract.h"
 

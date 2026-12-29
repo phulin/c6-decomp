@@ -1119,4 +1119,60 @@ public:
     virtual GameCore::AI::GameRequirementAnalysis::DataPtr clone(GameCore::AI::GameRequirementAnalysis::DataPtr data) const;
 };
 
+// Linux XP2 RVA 0x20f3810
+inline GameRequirementAnalysis::DataPtr AlwaysMetRequirement::InitializeData(
+    const GameEffects::Arguments&, const GameEffects::ArgumentList&) const {
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x20f3820
+inline bool AlwaysMetRequirement::MeetsRequirement(GameModifierAnalysis&, DataPtr, AiMapChanges&) const {
+    return true;
+}
+
+// Linux XP2 RVA 0x20f3830
+inline GameRequirementAnalysis::DataPtr IsMetRequirement::InitializeData(
+    const GameEffects::Arguments&, const GameEffects::ArgumentList&) const {
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x20f3840
+inline bool IsMetRequirement::MeetsRequirement(GameModifierAnalysis&, DataPtr, AiMapChanges&) const {
+    return true;
+}
+
+// Linux XP2 RVA 0x20f3850
+inline GameRequirementAnalysis::DataPtr IsNotMetRequirement::InitializeData(
+    const GameEffects::Arguments&, const GameEffects::ArgumentList&) const {
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x20f3860
+inline bool IsNotMetRequirement::MeetsRequirement(
+    GameModifierAnalysis&, DataPtr, AiMapChanges&) const {
+    return false;
+}
+
+// Linux XP2 RVA 0x20f3870
+inline GameRequirementAnalysis::DataPtr NeverMetRequirement::InitializeData(
+    const GameEffects::Arguments&, const GameEffects::ArgumentList&) const {
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x20f3880
+inline bool NeverMetRequirement::MeetsRequirement(GameModifierAnalysis&, DataPtr, AiMapChanges&) const {
+    return false;
+}
+
+// Linux XP2 RVA 0x20f3890
+inline GameRequirementAnalysis::DataPtr SetIsMetRequirement::InitializeData(
+    const GameEffects::Arguments&, const GameEffects::ArgumentList&) const {
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x20f38a0
+inline bool SetIsMetRequirement::MeetsRequirement(GameModifierAnalysis&, DataPtr, AiMapChanges&) const {
+    return true;
+}
+
 } // namespace GameCore::AI

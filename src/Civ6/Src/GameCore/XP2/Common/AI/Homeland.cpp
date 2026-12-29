@@ -34,7 +34,21 @@
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/GrandStrategic.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Homeland.parts/HomelandAiRecruiter.hpp"
+
+#include "Reconstruction/inc/Libraries.hpp"
+
+namespace GameCore::Unit { class Instance; }
+
+namespace GameCore::AI {
+
+class HomelandAiRecruiter : public GameCore::AI::Control::UnitEvaluator {
+public:
+    // XP2 declaration 0x213d510
+    virtual bool ChooseUnitsFrom(::Types::Vector<GameCore::Unit::Instance *, ::Types::LinearAlloc::Default<1, 0> > & availableUnits);
+};
+
+} // namespace GameCore::AI
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/InfluenceMap.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/GameEffects.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/UnitPlanning_Manager.h"

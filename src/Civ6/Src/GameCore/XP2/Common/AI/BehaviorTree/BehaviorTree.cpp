@@ -80,7 +80,6 @@ const ::String::Basic & BehaviorTreeControlCallbacks::GetName() const {
 #include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 
-#include "Reconstruction/src/GameCore/AI/BehaviorTree/NodeTypes.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AiScoutUse.h"
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
 #include "CivTech/Libs/Localization/include/Localization.h"

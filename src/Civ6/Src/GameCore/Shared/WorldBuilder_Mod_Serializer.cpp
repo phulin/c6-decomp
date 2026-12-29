@@ -1,7 +1,6 @@
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Mod_Serializer.h"
 #include "CivTech/Libs/Database/include/Database_Interfaces.h"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Manager.h"
-#include "Reconstruction/inc/GameCore/WorldBuilder/Mod/Functions.hpp"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Mod_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Types.h"
 #include "CivTech/Libs/Localization/include/Localization.h"

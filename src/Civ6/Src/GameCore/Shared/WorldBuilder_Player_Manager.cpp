@@ -17,7 +17,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.h"
 #include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Command_Manager.h"
-#include "Reconstruction/inc/GameCore/WorldBuilder/Player/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/WorldBuilder_Player_Serializer.h"
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.h"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Mod_Manager.h"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.h"
@@ -588,5 +588,7 @@ bool CommandUninitialize::Undo() {
 CommandUninitialize::CommandUninitialize(GameCore::PlayerTypes ePlayer) : GameCore::WorldBuilder::Player::CommandInitializeBase(ePlayer) {
 
 }
+
+Manager::~Manager() = default;
 
 } // namespace GameCore::WorldBuilder::Player

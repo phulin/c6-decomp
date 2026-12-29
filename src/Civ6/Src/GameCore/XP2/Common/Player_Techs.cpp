@@ -360,7 +360,6 @@ IStream& operator>>(IStream& stream, GameCore::Player::Techs& value) {
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
 #include "CivTech/Libs/Platform/Common/Platform_JobManager.h"
 
-#include "Reconstruction/inc/GameCore/AI/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Game_GreatPeople.h"
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Resource_Builder.h"
 #include "Civ6/Src/GameCore/Core/Common/Player_Processor.h"

@@ -6,6 +6,14 @@ namespace GameCore::Cache::AiGrandStrategic::EventStream { class Entry; }
 
 namespace GameCore::Cache::AiGrandStrategic::EventStream {
 
+using EventEntryVector = GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::AiGrandStrategic::EventStream::Entry>, 2688>;
+
+} // namespace GameCore::Cache::AiGrandStrategic::EventStream
+
+namespace GameCore::Cache::AiGrandStrategic::EventStream { class Entry; }
+
+namespace GameCore::Cache::AiGrandStrategic::EventStream {
+
 using EntryNode = GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::AiGrandStrategic::EventStream::Entry>;
 
 } // namespace GameCore::Cache::AiGrandStrategic::EventStream

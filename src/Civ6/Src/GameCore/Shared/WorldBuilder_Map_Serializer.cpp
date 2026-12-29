@@ -2,7 +2,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.h"
 #include "Civ6/Src/GameCore/Shared/Utilities.h"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Manager.h"
-#include "Reconstruction/inc/GameCore/WorldBuilder/Map/Functions.hpp"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Map_Manager.h"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Player_Serializer.h"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_SerializationDatabase.h"

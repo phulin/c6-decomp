@@ -254,4 +254,21 @@ namespace GameCore::AI {
 inline GameRequirementSetAnalyzer::RequirementInfo::RequirementInfo()
     : Requirement(nullptr), Data(nullptr), InvertResult(false) {}
 
+struct GameModifierAnalysis;
+
+// XP2 only forward declares the base. All 28 derived records agree
+// on these signatures and slot indices, starting at 0. Pure status
+// and access are inferred from the derived classes.
+class GameCollectionAnalysis {
+public:
+    virtual void Reset(GameModifierAnalysis& analysis) const = 0;
+    virtual bool GetNext(GameModifierAnalysis& analysis) const = 0;
+    virtual void ClearCollection(GameModifierAnalysis& analysis) const = 0;
+};
+
+// Linux XP2 RVA 0x20f3800
+inline GameRequirementAnalysis::DataPtr GameRequirementAnalysis::clone(DataPtr) const {
+    return nullptr;
+}
+
 } // namespace GameCore::AI

@@ -155,3 +155,12 @@ inline GameCore::WorldBuilder::Command::Manager & Manager::GetCommandManager() {
     return m_kCommandManager;
 }
 }
+
+namespace GameCore::Map { class Instance; }
+
+namespace GameCore::WorldBuilder::Rivers {
+
+void FixupRiverFlow(GameCore::Map::Instance& map);
+void FixupRiverPlotOrdering(GameCore::Map::Instance& map);
+
+} // namespace GameCore::WorldBuilder::Rivers

@@ -174,7 +174,6 @@ extern template FixedPointT<8>& FixedPointT<8>::operator=(const FixedPointT<8>&)
 #include "Civ6/Src/GameCore/Core/Common/Player_Operations_Types.h"
 #include "Civ6/Src/GameCore/Shared/Signals.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Signals.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Homeland.parts/HomelandAiRecruiter.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/AI/InfluenceMap.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/UnitPlanning_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Manager.h"

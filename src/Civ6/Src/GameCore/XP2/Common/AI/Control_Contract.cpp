@@ -149,7 +149,6 @@
 #include "Civ6/Src/GameCore/Core/Common/Player_Operations_Types.h"
 #include "CivTech/Libs/Platform/Common/Platform_JobManager.h"
 
-#include "Reconstruction/inc/GameCore/AI/Control/Functions.hpp"
 namespace GameCore::AI::Control {
 inline Serialization::OStream& operator<<(Serialization::OStream& out, const Contract::ContractProgress& status) {
     out << static_cast<int>(status);

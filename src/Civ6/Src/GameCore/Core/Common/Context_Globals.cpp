@@ -95,7 +95,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_StartEra.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
 #include "Civ6/Src/GameCore/Shared/Utilities_WeightedVector.h"
-#include "Reconstruction/inc/GameCore/AI/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/AI/DiplomaticActions.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/GrandStrategic.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Manager.h"

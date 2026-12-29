@@ -3,7 +3,7 @@
 #include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
 #include "Civ6/Src/GameCore/Core/Lua/Lua_DynamicPropertiesHelpers.h"
 #include "Civ6/Src/GameCore/Core/Lua/Lua_IMapPlot.h"
-#include "Reconstruction/inc/GameCore/WorldBuilder/Unit/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/WorldBuilder_Unit_Serializer.h"
 #include "Civ6/Src/GameCore/Shared/Lua_IWorldBuilderUnitManager.h"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Unit_Manager.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"

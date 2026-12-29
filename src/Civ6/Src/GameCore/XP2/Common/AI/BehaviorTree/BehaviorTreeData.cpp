@@ -1,5 +1,4 @@
-#include "Reconstruction/inc/GameCore/AI/BehaviorTree/Functions.hpp"
-#include "Reconstruction/src/GameCore/AI/BehaviorTree/NodeTypes.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeData.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
 #include "Civ6/Src/GameCore/Shared/Utilities.h"
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"

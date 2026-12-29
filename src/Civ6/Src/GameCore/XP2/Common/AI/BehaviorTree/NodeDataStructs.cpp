@@ -8,7 +8,6 @@
 #include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Sparse_Plot_Vector.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/SiteEvaluator.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeData.h"
-#include "Reconstruction/src/GameCore/AI/BehaviorTree/NodeTypes.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeUtility.h"
 
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"

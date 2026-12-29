@@ -255,7 +255,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomAgenda_XP2.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_StartEra.h"
 #include "Civ6/Src/GameCore/Shared/Utilities_WeightedVector.h"
-#include "Reconstruction/inc/GameCore/AI/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/AI/DiplomaticActions.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/GrandStrategic.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Manager.h"
@@ -336,16 +336,6 @@ namespace GameCore::Configuration::Game {
 namespace Database {
 IDatabaseConnection1* CreateConnection(const char*, int, IDatabaseLogger*);
 }
-
-#ifdef _MSC_VER
-#else
-namespace Platform {
-void ClearGUID(::Types::GUID&);
-bool IsEmptyGUID(const ::Types::GUID&);
-::Types::GUID StringToGUID(const char*);
-void GUIDToString(char*, unsigned int, const ::Types::GUID&, bool);
-}
-#endif
 
 void FAutoArchive_ShutdownClassNameMap();
 

@@ -264,7 +264,6 @@
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Signals.h"
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Homeland.parts/HomelandAiRecruiter.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AllowedMove.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Converter.h"
 #include "Civ6/Src/GameCore/XP2/Common/Formation_Movement.h"

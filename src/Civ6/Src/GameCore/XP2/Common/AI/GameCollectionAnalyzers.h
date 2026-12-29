@@ -4,7 +4,7 @@
 
 namespace GameCore::AI { struct GameModifierAnalysis; }
 
-#include "Reconstruction/inc/GameCore/AI/GameCollectionAnalysis.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/AI/GameEffects.h"
 
 namespace GameCore::AI {
 

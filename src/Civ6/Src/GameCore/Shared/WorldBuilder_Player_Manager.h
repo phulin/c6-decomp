@@ -416,6 +416,18 @@ inline uint CommandSetStartPos::GetType() const {
 }
 
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Command_Manager.h"
+
+#include "Civ6/Src/GameCore/Shared/WorldBuilder_SerializationDatabase.h"
+
 namespace GameCore::WorldBuilder::Player {
-inline Manager::~Manager() = default;
-}
+
+// XP2 declaration 0x2d6c820
+const char * GetConfigCivilizationLevelTypeName(GameCore::CivilizationLevelTypes eCivLevel);
+// XP2 declaration 0x2d6c7d0
+const char * GetConfigCivilizationTypeName(GameCore::CivilizationTypes eCiv);
+// XP2 declaration 0x2d6c870
+const char * GetConfigEraTypeName(GameCore::EraTypes eEra);
+// XP2 declaration 0x2d6c780
+const char * GetConfigLeaderTypeName(GameCore::LeaderTypes eLeader);
+
+} // namespace GameCore::WorldBuilder::Player

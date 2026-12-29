@@ -67,7 +67,6 @@
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/algorithm"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Diplomatic.h"
-#include "Reconstruction/inc/GameCore/AI/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Economic.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Targets.h"

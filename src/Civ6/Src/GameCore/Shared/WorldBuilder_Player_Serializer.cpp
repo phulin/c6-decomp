@@ -1,4 +1,4 @@
-#include "Reconstruction/inc/GameCore/WorldBuilder/Player/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/WorldBuilder_Player_Manager.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"

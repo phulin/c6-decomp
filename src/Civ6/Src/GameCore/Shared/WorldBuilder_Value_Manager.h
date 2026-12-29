@@ -202,20 +202,6 @@ inline bool ValueEntry::IsValid() const { return m_bIsValid; }
 // Linux XP2 RVA 0x2d66fa0
 inline const char* ValueEntry::GetName() const { return m_szName.c_str(); }
 
-inline ValueEntry::ValueEntry(ValueEntry&& rhs) : m_bIsValid(rhs.m_bIsValid) {
-    m_szName = std::move(rhs.m_szName);
-    m_kValue = std::move(rhs.m_kValue);
-    rhs.m_bIsValid = false;
-}
-}
-namespace GameCore::WorldBuilder {
-inline ValueEntry& ValueEntry::operator=(ValueEntry&& rhs) {
-    m_bIsValid = rhs.m_bIsValid;
-    m_szName = std::move(rhs.m_szName);
-    m_kValue = std::move(rhs.m_kValue);
-    rhs.m_bIsValid = false;
-    return *this;
-}
 }
 
 namespace GameCore::WorldBuilder {
@@ -238,7 +224,6 @@ inline uint ValueChangedEntry::GetType() const { return m_kType; }
 // Linux XP2 RVA 0x2d66f90
 inline const ValueEntry& ValueChangedEntry::GetOriginal() const { return m_kOriginal; }
 
-inline ValueChangedEntry::ValueChangedEntry(uint uiType) : m_kType(uiType) {}
 }
 
 namespace GameCore::WorldBuilder {
@@ -267,31 +252,3 @@ inline bool ValueChangeHandler::Validate(const GameCore::Player::ComponentID&, u
 #include "WIP/ASL.Shared/Public/Emu/MSVC/ASL.MSVCXhash2012.h"
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_map"
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_set"
-namespace GameCore::WorldBuilder {
-inline ChangedObjectEntry& ChangedObjectEntry::operator=(ChangedObjectEntry&& rhs) {
-    m_kID = rhs.m_kID;
-    m_kValueEdits = std::move(rhs.m_kValueEdits);
-    return *this;
-}
-}
-namespace GameCore::WorldBuilder {
-inline ChangedObjectEntry::ChangedObjectEntry(GameCore::Player::ComponentID kID) : m_kID(kID) {}
-}
-namespace GameCore::WorldBuilder {
-inline const ValueChangedEntry* ChangedObjectEntry::Find(uint uiType, const char* pszName) const {
-    if (pszName) {
-        for (auto& entry : m_kValueEdits) {
-            if (entry.GetType() == uiType && Platform::strcmp(entry.GetOriginal().GetName(), pszName) == 0) return &entry;
-        }
-    }
-    return nullptr;
-}
-}
-namespace GameCore::WorldBuilder {
-inline ValueChangedEntry* ChangedObjectEntry::Edit(uint uiType) {
-    for (auto& entry : m_kValueEdits) {
-        if (entry.GetType() == uiType) return &entry;
-    }
-    return nullptr;
-}
-}

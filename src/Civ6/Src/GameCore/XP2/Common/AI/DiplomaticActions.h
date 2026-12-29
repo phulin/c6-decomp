@@ -93,7 +93,6 @@ namespace GameCore::AI { class DiplomaticActionEvaluators; }
 namespace Serialization { class IStream; }
 namespace Serialization { class OStream; }
 
-
 namespace GameCore::AI { class DiplomaticActionHandler; }
 namespace Serialization {
 Serialization::OStream & operator<<(Serialization::OStream &, const GameCore::AI::DiplomaticActionHandler &);
@@ -270,16 +269,6 @@ inline void DiplomaticActionHandler::ClearAction(GameCore::AI::DiplomaticActions
 }
 }
 namespace GameCore::AI {
-inline DiplomaticActionHandler::DiplomaticActionHandler()
-    : m_isInitialized(false),
-      m_evaluators(nullptr),
-      m_owner(static_cast<PlayerTypes>(-1)),
-      m_opponent(static_cast<PlayerTypes>(-1)),
-      m_allianceValue(0),
-      m_warValue(0),
-      m_warValuePenalties(0) {}
-}
-namespace GameCore::AI {
 inline GameCore::FixedPoint DiplomaticActionHandler::GetWarValue() const {
     return m_warValue;
 }
@@ -328,6 +317,105 @@ inline const GameCore::AI::DiplomaticActionHandler & ActionEvalVector::operator[
 // Linux XP2 RVA 0x206da00
 inline GameCore::AI::DiplomaticActionHandler & ActionEvalVector::operator[](int i) {
     return m_actions[i];
+}
+
+} // namespace GameCore::AI
+
+namespace GameCore::AI { class Diplomatic; }
+namespace GameCore::Player { class Instance; }
+
+namespace GameCore::AI::DiploActions {
+
+// XP2 declaration 0x20844d0
+GameCore::FixedPoint GetActionCost(const GameCore::Player::Instance & a, const GameCore::Player::Instance & b, const GameCore::AI::Diplomatic * diplo, GameCore::AI::DiplomaticActions action);
+// XP2 declaration 0x2084750
+GameCore::FixedPoint GetActionWorth(const GameCore::Player::Instance & a, const GameCore::Player::Instance & b, const GameCore::AI::Diplomatic * diplo, GameCore::AI::DiplomaticActions action);
+
+} // namespace GameCore::AI::DiploActions
+
+namespace GameCore::AI { class Diplomatic; }
+namespace GameCore::Player { class Instance; }
+
+namespace GameCore::AI {
+
+// XP2 declaration 0x2086db0
+GameCore::FixedPoint PeaceDealValue(const GameCore::Player::Instance & owner, const GameCore::Player::Instance & other, const GameCore::AI::Diplomatic * diplo);
+
+// Linux XP2 RVA 0x208c880 0x208c9a0 0x208cac0 0x208cbe0 0x208cd00 0x208ce20 0x208cf40 0x208d060 0x208d180 0x208d4e0 0x208d600 0x208d720 0x208d840 0x208d960 0x208dbb0 0x208dcd0 0x208ddf0 0x208df10 0x208e030 0x208e150
+template<class Evaluator>
+void DiplomaticActionEvaluators::Associate(DiplomaticActions action,
+                                           bool reevaluateForDeals) {
+    const int index = static_cast<int>(action);
+    const int size = static_cast<int>(m_desirabilities.size());
+    if (index > size || index < 0) return;
+    m_costs[index] = &Evaluator::Cost;
+    m_desirabilities[index] = &Evaluator::Desirability;
+    m_isReadies[index] = &Evaluator::IsReady;
+    m_prepareActions[index] = &Evaluator::PrepareAction;
+    m_takeActions[index] = &Evaluator::TakeAction;
+    m_dealEvaluatorActions[index] = &Evaluator::EvaluateDeal;
+    m_reevaluateForDeals[index] = reevaluateForDeals;
+}
+
+// Linux XP2 RVA 0x208d2a0 0x208d3c0
+template<class Evaluator>
+void DiplomaticActionEvaluators::AssociateWithWarType(
+    DiplomaticActions action, WarTypes warType, bool reevaluateForDeals) {
+    const int index = static_cast<int>(action);
+    const int size = static_cast<int>(m_desirabilities.size());
+    if (index > size || index < 0) return;
+    m_costs[index] = [warType](const Player::Instance & owner,
+                               const Player::Instance & other,
+                               const Diplomatic * diplomatic) {
+        return Evaluator::Cost(owner, other, diplomatic, warType);
+    };
+    m_desirabilities[index] = [warType](const Player::Instance & owner,
+                                        const Player::Instance & other,
+                                        const Diplomatic * diplomatic) {
+        return Evaluator::Desirability(owner, other, diplomatic, warType);
+    };
+    m_isReadies[index] = [warType](const Player::Instance & owner,
+                                   const Player::Instance & other, bool isPrep) {
+        return Evaluator::IsReady(owner, other, isPrep, warType);
+    };
+    m_prepareActions[index] = &Evaluator::PrepareAction;
+    m_takeActions[index] = [warType](Player::Instance & owner,
+                                     const Player::Instance & other) {
+        Evaluator::TakeAction(owner, other, warType);
+    };
+    m_dealEvaluatorActions[index] = &Evaluator::EvaluateDeal;
+    m_reevaluateForDeals[index] = reevaluateForDeals;
+}
+
+// Linux XP2 RVA 0x208da80
+template<class Evaluator>
+void DiplomaticActionEvaluators::AssociateWithAllianceType(
+    DiplomaticActions action, AllianceTypes allianceType, bool reevaluateForDeals) {
+    const int index = static_cast<int>(action);
+    const int size = static_cast<int>(m_desirabilities.size());
+    if (index > size) return;
+    if (index < 0 || allianceType == static_cast<AllianceTypes>(-1)) return;
+    m_costs[index] = [allianceType](const Player::Instance & owner,
+                                    const Player::Instance & other,
+                                    const Diplomatic * diplomatic) {
+        return Evaluator::Cost(owner, other, diplomatic, allianceType);
+    };
+    m_desirabilities[index] = [allianceType](const Player::Instance & owner,
+                                             const Player::Instance & other,
+                                             const Diplomatic * diplomatic) {
+        return Evaluator::Desirability(owner, other, diplomatic, allianceType);
+    };
+    m_isReadies[index] = [allianceType](const Player::Instance & owner,
+                                        const Player::Instance & other, bool isPrep) {
+        return Evaluator::IsReady(owner, other, isPrep, allianceType);
+    };
+    m_prepareActions[index] = &Evaluator::PrepareAction;
+    m_takeActions[index] = [allianceType](Player::Instance & owner,
+                                          const Player::Instance & other) {
+        Evaluator::TakeAction(owner, other, allianceType);
+    };
+    m_dealEvaluatorActions[index] = &Evaluator::EvaluateDeal;
+    m_reevaluateForDeals[index] = reevaluateForDeals;
 }
 
 } // namespace GameCore::AI

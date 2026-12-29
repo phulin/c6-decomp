@@ -3098,7 +3098,7 @@ inc/GameCore/AI/BehaviorTree/FindTargetsData.hpp	src/Civ6/Src/GameCore/XP2/Commo
 inc/GameCore/AI/BehaviorTree/FindTargetsNode.hpp	src/Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BtFindAvailableUnit.h	Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BtFindAvailableUnit.h	32	type
 inc/GameCore/AI/BehaviorTree/FindUnitsData.hpp	src/Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/NodeDataStructs.h	Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/NodeDataStructs.h	248	type
 inc/GameCore/AI/BehaviorTree/FindUnitsEvaluator.hpp	src/Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BtFindAvailableUnit.cpp	Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BtFindAvailableUnit.cpp	51	type
-inc/GameCore/AI/BehaviorTree/Functions.hpp	src/Reconstruction/inc/GameCore/AI/BehaviorTree/Functions.hpp		0	declarations
+inc/GameCore/AI/BehaviorTree/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeData.h		0	inferred
 inc/GameCore/AI/BehaviorTree/GarrisonCityData.hpp	src/Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/NodeDataStructs.h	Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/NodeDataStructs.h	257	type
 inc/GameCore/AI/BehaviorTree/GatherBuildingsNode.hpp	src/Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/GatherBuildings.h	Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/GatherBuildings.h	25	type
 inc/GameCore/AI/BehaviorTree/GetterData.hpp	src/Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeData.h	Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeData.h	170	type
@@ -3259,7 +3259,8 @@ inc/GameCore/AI/Control/ContractType.hpp	src/Civ6/Src/GameCore/XP2/Common/AI/Con
 inc/GameCore/AI/Control/ControlPriority.hpp	src/Civ6/Src/GameCore/Interfaces/GameCoreTypes.h	Civ6/Src/GameCore/Interfaces/GameCoreTypes.h	2531	type
 inc/GameCore/AI/Control/DiplomaticActionContract.hpp	src/Civ6/Src/GameCore/XP2/Common/AI/Contracts.h	Civ6/Src/GameCore/XP2/Common/AI/Contracts.h	189	type
 inc/GameCore/AI/Control/Factory.hpp	src/Civ6/Src/GameCore/XP2/Common/AI/Control_Factory.h	Civ6/Src/GameCore/XP2/Common/AI/Control_Factory.h	42	type
-inc/GameCore/AI/Control/Functions.hpp	src/Reconstruction/inc/GameCore/AI/Control/Functions.hpp		0	multiple
+inc/GameCore/AI/Control/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.h		0	inferred
+inc/GameCore/AI/Control/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/AI/Control_Contract.h		0	inferred
 inc/GameCore/AI/Control/Handle.hpp	src/Civ6/Src/GameCore/XP2/Common/AI/Control_Contract.h	Civ6/Src/GameCore/XP2/Common/AI/Control_Contract.h	43	type
 inc/GameCore/AI/Control/Instance.hpp	src/Civ6/Src/GameCore/XP2/Common/AI/Control_Instance.h	Civ6/Src/GameCore/XP2/Common/AI/Control_Instance.h	57	type
 inc/GameCore/AI/Control/Manager.hpp	src/Civ6/Src/GameCore/XP2/Common/AI/Control_Manager.h	Civ6/Src/GameCore/XP2/Common/AI/Control_Manager.h	59	type
@@ -3279,8 +3280,9 @@ inc/GameCore/AI/DefaultDiplomaticActionEvaluator.hpp	src/Civ6/Src/GameCore/XP2/C
 inc/GameCore/AI/DefensivePactEvaluator.hpp	src/Civ6/Src/GameCore/XP2/Common/AI/DiplomaticActions.cpp	Civ6/Src/GameCore/XP2/Common/AI/DiplomaticActions.cpp	220	type
 inc/GameCore/AI/DemandTributeEvaluator.hpp	src/Civ6/Src/GameCore/XP2/Common/AI/DiplomaticActions.cpp	Civ6/Src/GameCore/XP2/Common/AI/DiplomaticActions.cpp	232	type
 inc/GameCore/AI/DenouncementEvaluator.hpp	src/Civ6/Src/GameCore/XP2/Common/AI/DiplomaticActions.cpp	Civ6/Src/GameCore/XP2/Common/AI/DiplomaticActions.cpp	244	type
-inc/GameCore/AI/DiploActions/ActionScaling.hpp	src/Civ6/Src/GameCore/XP2/Common/AI/DiplomaticActions.parts/ActionScaling.hpp	Civ6/Src/GameCore/XP2/Common/AI/DiplomaticActions.cpp	560	type
-inc/GameCore/AI/DiploActions/Functions.hpp	src/Reconstruction/inc/GameCore/AI/DiploActions/Functions.hpp		0	declarations
+inc/GameCore/AI/DiploActions/ActionScaling.hpp	src/Civ6/Src/GameCore/XP2/Common/AI/DiplomaticActions.cpp	Civ6/Src/GameCore/XP2/Common/AI/DiplomaticActions.cpp	560	type
+inc/GameCore/AI/DiploActions/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/AI/DiplomaticActions.h		0	inferred
+inc/GameCore/AI/DiploActions/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/AI/DiplomaticActions.cpp	Civ6/Src/GameCore/XP2/Common/AI/DiplomaticActions.cpp	0	declaration
 inc/GameCore/AI/Diplomatic.hpp	src/Civ6/Src/GameCore/XP2/Common/AI/Diplomatic.h	Civ6/Src/GameCore/XP2/Common/AI/Diplomatic.h	75	type
 inc/GameCore/AI/DiplomaticActionEvaluators.hpp	src/Civ6/Src/GameCore/XP2/Common/AI/DiplomaticActions.h	Civ6/Src/GameCore/XP2/Common/AI/DiplomaticActions.h	51	type
 inc/GameCore/AI/DiplomaticActionHandler.hpp	src/Civ6/Src/GameCore/XP2/Common/AI/DiplomaticActions.h	Civ6/Src/GameCore/XP2/Common/AI/DiplomaticActions.h	182	type
@@ -3310,8 +3312,9 @@ inc/GameCore/AI/ExplorationInfo.hpp	src/Civ6/Src/GameCore/XP2/Common/AI/Targets.
 inc/GameCore/AI/ExploreMapEffect.hpp	src/Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.h	Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.h	2504	type
 inc/GameCore/AI/FeatureAdjacencyEffect.hpp	src/Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.h	Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.h	2513	type
 inc/GameCore/AI/FlavorManager.hpp	src/Civ6/Src/GameCore/XP2/Common/AI/FlavorManager.h	Civ6/Src/GameCore/XP2/Common/AI/FlavorManager.h	34	type
-inc/GameCore/AI/Functions.hpp	src/Reconstruction/inc/GameCore/AI/Functions.hpp		0	multiple
-inc/GameCore/AI/GameCollectionAnalysis.hpp	src/Reconstruction/inc/GameCore/AI/GameCollectionAnalysis.hpp		0	unknown
+inc/GameCore/AI/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.h		0	inferred
+inc/GameCore/AI/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/AI/DiplomaticActions.h		0	inferred
+inc/GameCore/AI/GameCollectionAnalysis.hpp	src/Civ6/Src/GameCore/XP2/Common/AI/GameEffects.h		0	inferred
 inc/GameCore/AI/GameEffectAnalysis.hpp	src/Civ6/Src/GameCore/XP2/Common/AI/GameEffects.h	Civ6/Src/GameCore/XP2/Common/AI/GameEffects.h	110	declaration
 inc/GameCore/AI/GameEffectAnalyzer.hpp	src/Civ6/Src/GameCore/XP2/Common/AI/GameEffects.h	Civ6/Src/GameCore/XP2/Common/AI/GameEffects.h	192	type
 inc/GameCore/AI/GameModifierAnalysis.hpp	src/Civ6/Src/GameCore/XP2/Common/AI/GameEffects.h	Civ6/Src/GameCore/XP2/Common/AI/GameEffects.h	51	type
@@ -3348,7 +3351,7 @@ inc/GameCore/AI/GrantUnitEffect.hpp	src/Civ6/Src/GameCore/XP2/Common/AI/GameEffe
 inc/GameCore/AI/GrantYieldEffect.hpp	src/Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.h	Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.h	2789	type
 inc/GameCore/AI/GrantYieldFromYieldRateEffect.hpp	src/Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.h	Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.h	2803	type
 inc/GameCore/AI/GreatWorkAnalyzer.hpp	src/Civ6/Src/GameCore/XP2/Common/AI/CultureAi.h	Civ6/Src/GameCore/XP2/Common/AI/CultureAi.h	244	type
-inc/GameCore/AI/GreatWorkBuildingInfo.hpp	src/Civ6/Src/GameCore/XP2/Common/AI/Culture_GreatWorks.parts/GreatWorkBuildingInfo.hpp	Civ6/Src/GameCore/XP2/Common/AI/Culture_GreatWorks.cpp	127	type
+inc/GameCore/AI/GreatWorkBuildingInfo.hpp	src/Civ6/Src/GameCore/XP2/Common/AI/Culture_GreatWorks.cpp	Civ6/Src/GameCore/XP2/Common/AI/Culture_GreatWorks.cpp	127	type
 inc/GameCore/AI/GreatWorkCollectionAnalysis.hpp	src/Civ6/Src/GameCore/XP2/Common/AI/CultureAi.h	Civ6/Src/GameCore/XP2/Common/AI/CultureAi.h	110	type
 inc/GameCore/AI/GreatWorkComboInfo.hpp	src/Civ6/Src/GameCore/XP2/Common/AI/Culture_GreatWorks.cpp	Civ6/Src/GameCore/XP2/Common/AI/Culture_GreatWorks.cpp	165	type
 inc/GameCore/AI/HadFriendlyMeetingRequirement.hpp	src/Civ6/Src/GameCore/XP2/Common/AI/GameRequirementAnalyzers.h	Civ6/Src/GameCore/XP2/Common/AI/GameRequirementAnalyzers.h	190	type
@@ -3356,7 +3359,7 @@ inc/GameCore/AI/HasDelegationRequirement.hpp	src/Civ6/Src/GameCore/XP2/Common/AI
 inc/GameCore/AI/HasDenouncedRequirement.hpp	src/Civ6/Src/GameCore/XP2/Common/AI/GameRequirementAnalyzers.h	Civ6/Src/GameCore/XP2/Common/AI/GameRequirementAnalyzers.h	218	type
 inc/GameCore/AI/Homeland.hpp	src/Civ6/Src/GameCore/XP2/Common/AI/Homeland.h	Civ6/Src/GameCore/XP2/Common/AI/Homeland.h	112	type
 inc/GameCore/AI/HomelandAiControlCallbacks.hpp	src/Civ6/Src/GameCore/XP2/Common/AI/Homeland.h	Civ6/Src/GameCore/XP2/Common/AI/Homeland.h	101	type
-inc/GameCore/AI/HomelandAiRecruiter.hpp	src/Civ6/Src/GameCore/XP2/Common/AI/Homeland.parts/HomelandAiRecruiter.hpp	Civ6/Src/GameCore/XP2/Common/AI/Homeland.cpp	256	type
+inc/GameCore/AI/HomelandAiRecruiter.hpp	src/Civ6/Src/GameCore/XP2/Common/AI/Homeland.cpp	Civ6/Src/GameCore/XP2/Common/AI/Homeland.cpp	256	type
 inc/GameCore/AI/HomelandUnit.hpp	src/Civ6/Src/GameCore/XP2/Common/AI/Homeland.h	Civ6/Src/GameCore/XP2/Common/AI/Homeland.h	40	type
 inc/GameCore/AI/IDiplomatic.hpp	src/Civ6/Src/GameCore/XP2/Common/AI/AiInterfaces.h	Civ6/Src/GameCore/XP2/Common/AI/AiInterfaces.h	25	type
 inc/GameCore/AI/IReligious.hpp	src/Civ6/Src/GameCore/XP2/Common/AI/AiInterfaces.h	Civ6/Src/GameCore/XP2/Common/AI/AiInterfaces.h	46	type
@@ -3371,7 +3374,7 @@ inc/GameCore/AI/KeepPromiseDontDigArtifactsEvaluator.hpp	src/Civ6/Src/GameCore/X
 inc/GameCore/AI/KeepPromiseDontSettleTooNearEvaluator.hpp	src/Civ6/Src/GameCore/XP2/Common/AI/DiplomaticActions.cpp	Civ6/Src/GameCore/XP2/Common/AI/DiplomaticActions.cpp	452	type
 inc/GameCore/AI/KeepPromiseDontSpyEvaluator.hpp	src/Civ6/Src/GameCore/XP2/Common/AI/DiplomaticActions.cpp	Civ6/Src/GameCore/XP2/Common/AI/DiplomaticActions.cpp	416	type
 inc/GameCore/AI/Lists/Factory.hpp	src/Civ6/Src/GameCore/XP2/Common/AI/Utilities_ListManagement.h	Civ6/Src/GameCore/XP2/Common/AI/Utilities_ListManagement.h	32	type
-inc/GameCore/AI/Lists/Functions.hpp	src/Reconstruction/inc/GameCore/AI/Lists/Functions.hpp		0	declarations
+inc/GameCore/AI/Lists/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/AI/Utilities_ListManagement.h		0	inferred
 inc/GameCore/AI/Lists/Handler.hpp	src/Civ6/Src/GameCore/XP2/Common/AI/Utilities_ListManagement.h	Civ6/Src/GameCore/XP2/Common/AI/Utilities_ListManagement.h	43	type
 inc/GameCore/AI/MajorMinorPlayersAnalyzer.hpp	src/Civ6/Src/GameCore/XP2/Common/AI/GameCollectionAnalyzers.h	Civ6/Src/GameCore/XP2/Common/AI/GameCollectionAnalyzers.h	142	type
 inc/GameCore/AI/MajorPlayersAnalyzer.hpp	src/Civ6/Src/GameCore/XP2/Common/AI/GameCollectionAnalyzers.h	Civ6/Src/GameCore/XP2/Common/AI/GameCollectionAnalyzers.h	150	type
@@ -3467,7 +3470,7 @@ inc/GameCore/AI/PlotTerrainMatchRequirement.hpp	src/Civ6/Src/GameCore/XP2/Common
 inc/GameCore/AI/PolicyAnalysis.hpp	src/Civ6/Src/GameCore/XP2/Common/AI/CultureAi.h	Civ6/Src/GameCore/XP2/Common/AI/CultureAi.h	137	type
 inc/GameCore/AI/PolicyAnalyzer.hpp	src/Civ6/Src/GameCore/XP2/Common/AI/CultureAi.h	Civ6/Src/GameCore/XP2/Common/AI/CultureAi.h	254	type
 inc/GameCore/AI/ProposeAllianceEvaluator.hpp	src/Civ6/Src/GameCore/XP2/Common/AI/DiplomaticActions.cpp	Civ6/Src/GameCore/XP2/Common/AI/DiplomaticActions.cpp	318	type
-inc/GameCore/AI/ProposeDealEvaluator.hpp	src/Civ6/Src/GameCore/XP2/Common/AI/DiplomaticActions.parts/ProposeDealEvaluator.hpp	Civ6/Src/GameCore/XP2/Common/AI/DiplomaticActions.cpp	355	type
+inc/GameCore/AI/ProposeDealEvaluator.hpp	src/Civ6/Src/GameCore/XP2/Common/AI/DiplomaticActions.cpp	Civ6/Src/GameCore/XP2/Common/AI/DiplomaticActions.cpp	355	type
 inc/GameCore/AI/ProposePeaceEvaluator.hpp	src/Civ6/Src/GameCore/XP2/Common/AI/DiplomaticActions.cpp	Civ6/Src/GameCore/XP2/Common/AI/DiplomaticActions.cpp	208	type
 inc/GameCore/AI/RecommissionReactorEffect.hpp	src/Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.h	Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.h	2445	type
 inc/GameCore/AI/RegionEvaluator.hpp	src/Civ6/Src/GameCore/XP2/Common/AI/SiteEvaluator.h	Civ6/Src/GameCore/XP2/Common/AI/SiteEvaluator.h	148	type
@@ -3485,7 +3488,7 @@ inc/GameCore/AI/SettleScoreInformation.hpp	src/Civ6/Src/GameCore/XP2/Common/AI/A
 inc/GameCore/AI/ShouldContinueFunction.hpp	src/Civ6/Src/GameCore/XP2/Common/AI/AiTypes.h	Civ6/Src/GameCore/XP2/Common/AI/AiTypes.h	69	type
 inc/GameCore/AI/SinglePlotYieldsAnalyzer.hpp	src/Civ6/Src/GameCore/XP2/Common/AI/GameCollectionAnalyzers.h	Civ6/Src/GameCore/XP2/Common/AI/GameCollectionAnalyzers.h	222	type
 inc/GameCore/AI/SiteEvaluationJob.hpp	src/Civ6/Src/GameCore/XP2/Common/AI/SiteEvaluator.h	Civ6/Src/GameCore/XP2/Common/AI/SiteEvaluator.h	94	type
-inc/GameCore/AI/SiteEvaluators/EvalFunc.hpp	src/Civ6/Src/GameCore/XP2/Common/AI/GrandStrategic.parts/EvalFunc.hpp	Civ6/Src/GameCore/XP2/Common/AI/GrandStrategic.cpp	453	type
+inc/GameCore/AI/SiteEvaluators/EvalFunc.hpp	src/Civ6/Src/GameCore/XP2/Common/AI/GrandStrategic.cpp	Civ6/Src/GameCore/XP2/Common/AI/GrandStrategic.cpp	453	type
 inc/GameCore/AI/StateVector.hpp	src/Civ6/Src/GameCore/XP2/Common/AI/DiplomaticState.h	Civ6/Src/GameCore/XP2/Common/AI/DiplomaticState.h	201	type
 inc/GameCore/AI/SurpriseWarEvaluator.hpp	src/Civ6/Src/GameCore/XP2/Common/AI/DiplomaticActions.cpp	Civ6/Src/GameCore/XP2/Common/AI/DiplomaticActions.cpp	391	type
 inc/GameCore/AI/Tactical.hpp	src/Civ6/Src/GameCore/XP2/Common/AI/Tactical.h	Civ6/Src/GameCore/XP2/Common/AI/Tactical.h	159	type
@@ -3561,7 +3564,7 @@ inc/GameCore/Cache/AI/GrandStrategic.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_A
 inc/GameCore/Cache/AI/InfluenceMap.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Ai_InfluenceMap.h	Civ6/Src/GameCore/XP2/Cache/Cache_Ai_InfluenceMap.h	28	type
 inc/GameCore/Cache/AiGrandStrategic/EventStream/Entry.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Ai_GrandStrategic_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Ai_GrandStrategic_EventStream.h	35	type
 inc/GameCore/Cache/AiGrandStrategic/EventStream/EntryNode.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Ai_GrandStrategic_EventStream.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Ai_GrandStrategic_EventStream.cpp	26	type
-inc/GameCore/Cache/AiGrandStrategic/EventStream/EventEntryVector.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Ai_GrandStrategic_EventStream.parts/EventEntryVector.hpp	Civ6/Src/GameCore/XP2/Cache/Cache_Ai_GrandStrategic_EventStream.cpp	27	type
+inc/GameCore/Cache/AiGrandStrategic/EventStream/EventEntryVector.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Ai_GrandStrategic_EventStream.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Ai_GrandStrategic_EventStream.cpp	27	type
 inc/GameCore/Cache/AiGrandStrategic/EventStream/Manager.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Ai_GrandStrategic_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Ai_GrandStrategic_EventStream.h	42	type
 inc/GameCore/Cache/AiGrandStrategic/EventStream/Type.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Ai_GrandStrategic_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Ai_GrandStrategic_EventStream.h	29	type
 inc/GameCore/Cache/Barbarian/Manager.hpp	src/Civ6/Src/GameCore/Core/Cache/Cache_BarbarianTribe_Manager.h	Civ6/Src/GameCore/Core/Cache/Cache_BarbarianTribe_Manager.h	34	type
@@ -3955,7 +3958,7 @@ inc/GameCore/Cache/Player/Units.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player
 inc/GameCore/Cache/Player/WMDs.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_WMDs.h	Civ6/Src/GameCore/XP2/Cache/Cache_Player_WMDs.h	28	type
 inc/GameCore/Cache/PlayerAi/EventStream/Entry.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_Ai_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Player_Ai_EventStream.h	35	type
 inc/GameCore/Cache/PlayerAi/EventStream/EntryNode.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_Ai_EventStream.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Player_Ai_EventStream.cpp	27	type
-inc/GameCore/Cache/PlayerAi/EventStream/EventEntryVector.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_Ai_EventStream.parts/EventEntryVector.hpp	Civ6/Src/GameCore/XP2/Cache/Cache_Player_Ai_EventStream.cpp	28	type
+inc/GameCore/Cache/PlayerAi/EventStream/EventEntryVector.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_Ai_EventStream.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Player_Ai_EventStream.cpp	28	type
 inc/GameCore/Cache/PlayerAi/EventStream/Manager.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_Ai_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Player_Ai_EventStream.h	44	type
 inc/GameCore/Cache/PlayerAi/EventStream/Type.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_Ai_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Player_Ai_EventStream.h	29	type
 inc/GameCore/Cache/PlayerCulture/EventStream/Entry.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_Culture_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Player_Culture_EventStream.h	35	type
@@ -8024,7 +8027,7 @@ inc/GameCore/WorldBuilder/City/CommandRemove.hpp	src/Civ6/Src/GameCore/Shared/Wo
 inc/GameCore/WorldBuilder/City/CommandRemoveBuilding.hpp	src/Civ6/Src/GameCore/Shared/WorldBuilder_City_Manager.h	Civ6/Src/GameCore/Shared/WorldBuilder_City_Manager.h	148	type
 inc/GameCore/WorldBuilder/City/CommandRemoveDistrict.hpp	src/Civ6/Src/GameCore/Shared/WorldBuilder_City_Manager.h	Civ6/Src/GameCore/Shared/WorldBuilder_City_Manager.h	204	type
 inc/GameCore/WorldBuilder/City/CommandSetPlotOwner.hpp	src/Civ6/Src/GameCore/Shared/WorldBuilder_City_Manager.h	Civ6/Src/GameCore/Shared/WorldBuilder_City_Manager.h	94	type
-inc/GameCore/WorldBuilder/City/Functions.hpp	src/Reconstruction/inc/GameCore/WorldBuilder/City/Functions.hpp		0	declarations
+inc/GameCore/WorldBuilder/City/Functions.hpp	src/Civ6/Src/GameCore/Shared/WorldBuilder_City_Serializer.h		0	inferred
 inc/GameCore/WorldBuilder/City/Manager.hpp	src/Civ6/Src/GameCore/Shared/WorldBuilder_City_Manager.h	Civ6/Src/GameCore/Shared/WorldBuilder_City_Manager.h	239	type
 inc/GameCore/WorldBuilder/City/PopulationHandler.hpp	src/Civ6/Src/GameCore/Shared/WorldBuilder_City_Values.h	Civ6/Src/GameCore/Shared/WorldBuilder_City_Values.h	32	type
 inc/GameCore/WorldBuilder/City/Serializer.hpp	src/Civ6/Src/GameCore/Shared/WorldBuilder_City_Serializer.h	Civ6/Src/GameCore/Shared/WorldBuilder_City_Serializer.h	22	type
@@ -8055,7 +8058,7 @@ inc/GameCore/WorldBuilder/Map/CommandSetRevealed.hpp	src/Civ6/Src/GameCore/Share
 inc/GameCore/WorldBuilder/Map/CommandSetRoute.hpp	src/Civ6/Src/GameCore/Shared/WorldBuilder_Map_Manager.h	Civ6/Src/GameCore/Shared/WorldBuilder_Map_Manager.h	168	type
 inc/GameCore/WorldBuilder/Map/CommandSetTerrain.hpp	src/Civ6/Src/GameCore/Shared/WorldBuilder_Map_Manager.h	Civ6/Src/GameCore/Shared/WorldBuilder_Map_Manager.h	66	type
 inc/GameCore/WorldBuilder/Map/EdgeIndices.hpp	src/Civ6/Src/GameCore/Shared/WorldBuilder_Map_Manager.h	Civ6/Src/GameCore/Shared/WorldBuilder_Map_Manager.h	31	type
-inc/GameCore/WorldBuilder/Map/Functions.hpp	src/Reconstruction/inc/GameCore/WorldBuilder/Map/Functions.hpp		0	declarations
+inc/GameCore/WorldBuilder/Map/Functions.hpp	src/Civ6/Src/GameCore/Shared/WorldBuilder_Map_Serializer.h		0	inferred
 inc/GameCore/WorldBuilder/Map/Manager.hpp	src/Civ6/Src/GameCore/Shared/WorldBuilder_Map_Manager.h	Civ6/Src/GameCore/Shared/WorldBuilder_Map_Manager.h	247	type
 inc/GameCore/WorldBuilder/Map/PlotFeatureHandler.hpp	src/Civ6/Src/GameCore/Shared/WorldBuilder_Map_Values.h	Civ6/Src/GameCore/Shared/WorldBuilder_Map_Values.h	33	type
 inc/GameCore/WorldBuilder/Map/PlotIndicies.hpp	src/Civ6/Src/GameCore/Shared/WorldBuilder_Map_Manager.h	Civ6/Src/GameCore/Shared/WorldBuilder_Map_Manager.h	29	type
@@ -8063,7 +8066,7 @@ inc/GameCore/WorldBuilder/Map/PlotValueHandler.hpp	src/Civ6/Src/GameCore/Shared/
 inc/GameCore/WorldBuilder/Map/PlotValueTypes/Types.hpp	src/Civ6/Src/GameCore/Shared/WorldBuilder_Map_Values.h	Civ6/Src/GameCore/Shared/WorldBuilder_Map_Values.h	22	type
 inc/GameCore/WorldBuilder/Map/Serializer.hpp	src/Civ6/Src/GameCore/Shared/WorldBuilder_Map_Serializer.h	Civ6/Src/GameCore/Shared/WorldBuilder_Map_Serializer.h	21	type
 inc/GameCore/WorldBuilder/Mod/CommonData.hpp	src/Civ6/Src/GameCore/Shared/WorldBuilder_Mod_Manager.h	Civ6/Src/GameCore/Shared/WorldBuilder_Mod_Manager.h	29	type
-inc/GameCore/WorldBuilder/Mod/Functions.hpp	src/Reconstruction/inc/GameCore/WorldBuilder/Mod/Functions.hpp		0	declarations
+inc/GameCore/WorldBuilder/Mod/Functions.hpp	src/Civ6/Src/GameCore/Shared/WorldBuilder_Mod_Serializer.h		0	inferred
 inc/GameCore/WorldBuilder/Mod/LocalizationLanguageTable.hpp	src/Civ6/Src/GameCore/Shared/WorldBuilder_Mod_Manager.h	Civ6/Src/GameCore/Shared/WorldBuilder_Mod_Manager.h	153	type
 inc/GameCore/WorldBuilder/Mod/LocalizationPair.hpp	src/Civ6/Src/GameCore/Shared/WorldBuilder_Mod_Manager.h	Civ6/Src/GameCore/Shared/WorldBuilder_Mod_Manager.h	114	type
 inc/GameCore/WorldBuilder/Mod/LocalizationPairs.hpp	src/Civ6/Src/GameCore/Shared/WorldBuilder_Mod_Manager.h	Civ6/Src/GameCore/Shared/WorldBuilder_Mod_Manager.h	130	type
@@ -8085,30 +8088,32 @@ inc/GameCore/WorldBuilder/Player/CommandSetLeader.hpp	src/Civ6/Src/GameCore/Shar
 inc/GameCore/WorldBuilder/Player/CommandSetStartPos.hpp	src/Civ6/Src/GameCore/Shared/WorldBuilder_Player_Manager.h	Civ6/Src/GameCore/Shared/WorldBuilder_Player_Manager.h	261	type
 inc/GameCore/WorldBuilder/Player/CommandSetTech.hpp	src/Civ6/Src/GameCore/Shared/WorldBuilder_Player_Manager.h	Civ6/Src/GameCore/Shared/WorldBuilder_Player_Manager.h	160	type
 inc/GameCore/WorldBuilder/Player/CommandUninitialize.hpp	src/Civ6/Src/GameCore/Shared/WorldBuilder_Player_Manager.h	Civ6/Src/GameCore/Shared/WorldBuilder_Player_Manager.h	98	type
-inc/GameCore/WorldBuilder/Player/Functions.hpp	src/Reconstruction/inc/GameCore/WorldBuilder/Player/Functions.hpp		0	multiple
+inc/GameCore/WorldBuilder/Player/Functions.hpp	src/Civ6/Src/GameCore/Shared/WorldBuilder_Player_Manager.h		0	inferred
+inc/GameCore/WorldBuilder/Player/Functions.hpp	src/Civ6/Src/GameCore/Shared/WorldBuilder_Player_Serializer.h		0	inferred
 inc/GameCore/WorldBuilder/Player/Manager.hpp	src/Civ6/Src/GameCore/Shared/WorldBuilder_Player_Manager.h	Civ6/Src/GameCore/Shared/WorldBuilder_Player_Manager.h	282	type
 inc/GameCore/WorldBuilder/Player/Remapping/Entry.hpp	src/Civ6/Src/GameCore/Shared/WorldBuilder_Player_Remapping.h	Civ6/Src/GameCore/Shared/WorldBuilder_Player_Remapping.h	26	type
 inc/GameCore/WorldBuilder/Player/Remapping/Manager.hpp	src/Civ6/Src/GameCore/Shared/WorldBuilder_Player_Remapping.h	Civ6/Src/GameCore/Shared/WorldBuilder_Player_Remapping.h	51	type
 inc/GameCore/WorldBuilder/Player/Remapping/RemapList.hpp	src/Civ6/Src/GameCore/Shared/WorldBuilder_Player_Remapping.h	Civ6/Src/GameCore/Shared/WorldBuilder_Player_Remapping.h	39	type
 inc/GameCore/WorldBuilder/Player/Remapping/RemapListType.hpp	src/Civ6/Src/GameCore/Shared/WorldBuilder_Player_Remapping.h	Civ6/Src/GameCore/Shared/WorldBuilder_Player_Remapping.h	37	type
 inc/GameCore/WorldBuilder/Player/Serializer.hpp	src/Civ6/Src/GameCore/Shared/WorldBuilder_Player_Serializer.h	Civ6/Src/GameCore/Shared/WorldBuilder_Player_Serializer.h	23	type
-inc/GameCore/WorldBuilder/Rivers/Functions.hpp	src/Reconstruction/inc/GameCore/WorldBuilder/Rivers/Functions.hpp		0	declarations
-inc/GameCore/WorldBuilder/Rivers/RiverExitEntry.hpp	src/Civ6/Src/GameCore/Shared/WorldBuilder_RiverUtilities.parts/RiverExitEntry.hpp	Civ6/Src/GameCore/Shared/WorldBuilder_RiverUtilities.cpp	343	type
-inc/GameCore/WorldBuilder/Rivers/RiverExitEntryVector.hpp	src/Civ6/Src/GameCore/Shared/WorldBuilder_RiverUtilities.parts/RiverExitEntryVector.hpp	Civ6/Src/GameCore/Shared/WorldBuilder_RiverUtilities.cpp	352	type
-inc/GameCore/WorldBuilder/Rivers/RiverID.hpp	src/Civ6/Src/GameCore/Shared/WorldBuilder_RiverUtilities.parts/RiverID.hpp	Civ6/Src/GameCore/Shared/WorldBuilder_RiverUtilities.cpp	25	type
-inc/GameCore/WorldBuilder/Rivers/RiverLocation.hpp	src/Civ6/Src/GameCore/Shared/WorldBuilder_RiverUtilities.parts/RiverLocation.hpp	Civ6/Src/GameCore/Shared/WorldBuilder_RiverUtilities.cpp	87	type
-inc/GameCore/WorldBuilder/Rivers/RiverManagerIDs.hpp	src/Civ6/Src/GameCore/Shared/WorldBuilder_RiverUtilities.parts/RiverManagerIDs.hpp	Civ6/Src/GameCore/Shared/WorldBuilder_RiverUtilities.cpp	148	type
-inc/GameCore/WorldBuilder/Rivers/RiverVisitedFlags.hpp	src/Civ6/Src/GameCore/Shared/WorldBuilder_RiverUtilities.parts/RiverVisitedFlags.hpp	Civ6/Src/GameCore/Shared/WorldBuilder_RiverUtilities.cpp	99	type
+inc/GameCore/WorldBuilder/Rivers/Functions.hpp	src/Civ6/Src/GameCore/Shared/WorldBuilder_RiverUtilities.cpp	Civ6/Src/GameCore/Shared/WorldBuilder_RiverUtilities.cpp	0	declaration
+inc/GameCore/WorldBuilder/Rivers/Functions.hpp	src/Civ6/Src/GameCore/Shared/WorldBuilder_Manager.h		0	inferred
+inc/GameCore/WorldBuilder/Rivers/RiverExitEntry.hpp	src/Civ6/Src/GameCore/Shared/WorldBuilder_RiverUtilities.cpp	Civ6/Src/GameCore/Shared/WorldBuilder_RiverUtilities.cpp	343	type
+inc/GameCore/WorldBuilder/Rivers/RiverExitEntryVector.hpp	src/Civ6/Src/GameCore/Shared/WorldBuilder_RiverUtilities.cpp	Civ6/Src/GameCore/Shared/WorldBuilder_RiverUtilities.cpp	352	type
+inc/GameCore/WorldBuilder/Rivers/RiverID.hpp	src/Civ6/Src/GameCore/Shared/WorldBuilder_RiverUtilities.cpp	Civ6/Src/GameCore/Shared/WorldBuilder_RiverUtilities.cpp	25	type
+inc/GameCore/WorldBuilder/Rivers/RiverLocation.hpp	src/Civ6/Src/GameCore/Shared/WorldBuilder_RiverUtilities.cpp	Civ6/Src/GameCore/Shared/WorldBuilder_RiverUtilities.cpp	87	type
+inc/GameCore/WorldBuilder/Rivers/RiverManagerIDs.hpp	src/Civ6/Src/GameCore/Shared/WorldBuilder_RiverUtilities.cpp	Civ6/Src/GameCore/Shared/WorldBuilder_RiverUtilities.cpp	148	type
+inc/GameCore/WorldBuilder/Rivers/RiverVisitedFlags.hpp	src/Civ6/Src/GameCore/Shared/WorldBuilder_RiverUtilities.cpp	Civ6/Src/GameCore/Shared/WorldBuilder_RiverUtilities.cpp	99	type
 inc/GameCore/WorldBuilder/SerializationDatabase.hpp	src/Civ6/Src/GameCore/Shared/WorldBuilder_SerializationDatabase.h	Civ6/Src/GameCore/Shared/WorldBuilder_SerializationDatabase.h	22	type
 inc/GameCore/WorldBuilder/SignalTypes/Type.hpp	src/Civ6/Src/GameCore/Interfaces/GameCore_WorldBuilderTypes.h	Civ6/Src/GameCore/Interfaces/GameCore_WorldBuilderTypes.h	46	type
-inc/GameCore/WorldBuilder/Terrain/Functions.hpp	src/Reconstruction/inc/GameCore/WorldBuilder/Terrain/Functions.hpp		0	declarations
+inc/GameCore/WorldBuilder/Terrain/Functions.hpp	src/Civ6/Src/GameCore/Shared/WorldBuilder_TerrainUtilities.h		0	inferred
 inc/GameCore/WorldBuilder/Terrain/PlacementResult.hpp	src/Civ6/Src/GameCore/Shared/WorldBuilder_TerrainUtilities.h	Civ6/Src/GameCore/Shared/WorldBuilder_TerrainUtilities.h	30	type
 inc/GameCore/WorldBuilder/Terrain/PlotIndexArray.hpp	src/Civ6/Src/GameCore/Shared/WorldBuilder_TerrainUtilities.h	Civ6/Src/GameCore/Shared/WorldBuilder_TerrainUtilities.h	27	type
 inc/GameCore/WorldBuilder/Terrain/ResultsType.hpp	src/Civ6/Src/GameCore/Shared/WorldBuilder_TerrainUtilities.h	Civ6/Src/GameCore/Shared/WorldBuilder_TerrainUtilities.h	28	type
 inc/GameCore/WorldBuilder/Unit/BaseCommand.hpp	src/Civ6/Src/GameCore/Shared/WorldBuilder_Unit_Manager.h	Civ6/Src/GameCore/Shared/WorldBuilder_Unit_Manager.h	24	type
 inc/GameCore/WorldBuilder/Unit/CommandCreate.hpp	src/Civ6/Src/GameCore/Shared/WorldBuilder_Unit_Manager.h	Civ6/Src/GameCore/Shared/WorldBuilder_Unit_Manager.h	41	type
 inc/GameCore/WorldBuilder/Unit/CommandRemove.hpp	src/Civ6/Src/GameCore/Shared/WorldBuilder_Unit_Manager.h	Civ6/Src/GameCore/Shared/WorldBuilder_Unit_Manager.h	66	type
-inc/GameCore/WorldBuilder/Unit/Functions.hpp	src/Reconstruction/inc/GameCore/WorldBuilder/Unit/Functions.hpp		0	declarations
+inc/GameCore/WorldBuilder/Unit/Functions.hpp	src/Civ6/Src/GameCore/Shared/WorldBuilder_Unit_Serializer.h		0	inferred
 inc/GameCore/WorldBuilder/Unit/Manager.hpp	src/Civ6/Src/GameCore/Shared/WorldBuilder_Unit_Manager.h	Civ6/Src/GameCore/Shared/WorldBuilder_Unit_Manager.h	96	type
 inc/GameCore/WorldBuilder/Unit/Serializer.hpp	src/Civ6/Src/GameCore/Shared/WorldBuilder_Unit_Serializer.h	Civ6/Src/GameCore/Shared/WorldBuilder_Unit_Serializer.h	20	type
 inc/GameCore/WorldBuilder/ValueChangeHandler.hpp	src/Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.h	Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.h	137	type
@@ -10112,7 +10117,7 @@ src/GameCore/AI/BehaviorTree/NodeLogs.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/Be
 src/GameCore/AI/BehaviorTree/NodeLogs.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/OperationCityAttack.cpp	Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/OperationCityAttack.cpp	87	definition
 src/GameCore/AI/BehaviorTree/NodeLogs.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/OperationSupport.cpp	Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/OperationSupport.cpp	184	definition
 src/GameCore/AI/BehaviorTree/NodeLogs.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/SpyNodes.cpp	Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/SpyNodes.cpp	150	definition
-src/GameCore/AI/BehaviorTree/NodeTypes.hpp	src/Reconstruction/src/GameCore/AI/BehaviorTree/NodeTypes.hpp		0	unknown
+src/GameCore/AI/BehaviorTree/NodeTypes.hpp	src/Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeData.h		0	inferred
 src/GameCore/AI/BehaviorTree/NotNode.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BtNotDecorator.cpp	Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BtNotDecorator.cpp	25	definition
 src/GameCore/AI/BehaviorTree/NotifyOwnerNode.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BarbarianManagement.cpp	Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BarbarianManagement.cpp	46	definition
 src/GameCore/AI/BehaviorTree/OpRecruitEvaluator.cpp	src/Civ6/Src/GameCore/Core/Cache/Cache_Map_Instance.cpp		0	includes
@@ -10145,7 +10150,7 @@ src/GameCore/AI/BehaviorTree/SpyAtCityEvaluator.cpp	src/Civ6/Src/GameCore/Core/C
 src/GameCore/AI/BehaviorTree/SpyChooseMissionNode.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/SpyNodes.cpp	Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/SpyNodes.cpp	425	definition
 src/GameCore/AI/BehaviorTree/SpyDoOperationNode.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/SpyNodes.cpp	Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/SpyNodes.cpp	265	definition
 src/GameCore/AI/BehaviorTree/SpyMoveToCityNode.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/SpyNodes.cpp	Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/SpyNodes.cpp	82	definition
-src/GameCore/AI/BehaviorTree/Streams.hpp	src/Reconstruction/src/GameCore/AI/BehaviorTree/Streams.hpp		0	unknown
+src/GameCore/AI/BehaviorTree/Streams.hpp	src/Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeUtility.h		0	inferred
 src/GameCore/AI/BehaviorTree/StringTable.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Blackboard.cpp	Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Blackboard.cpp	99	definition
 src/GameCore/AI/BehaviorTree/TurnLimitDecorator.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BtNotDecorator.cpp	Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BtNotDecorator.cpp	233	definition
 src/GameCore/AI/BehaviorTree/UpgradeUnitsNode.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BtMoveUnit.cpp	Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BtMoveUnit.cpp	536	definition
@@ -10331,7 +10336,7 @@ src/GameCore/AI/Lists/Factory.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/Utilities_
 src/GameCore/AI/Lists/Functions.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/Utilities_ListManagement.cpp	Civ6/Src/GameCore/XP2/Common/AI/Utilities_ListManagement.cpp	92	definition
 src/GameCore/AI/Lists/Handler.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.cpp	Civ6/Src/GameCore/XP2/Common/AI/Utilities_ListManagement.h	49	definition
 src/GameCore/AI/Lists/Handler.inl	src/Civ6/Src/GameCore/XP2/Common/AI/Utilities_ListManagement.h	Civ6/Src/GameCore/XP2/Common/AI/Utilities_ListManagement.h	234	definition
-src/GameCore/AI/Lists/QueryValue.hpp	src/Reconstruction/src/GameCore/AI/Lists/QueryValue.hpp		0	unknown
+src/GameCore/AI/Lists/QueryValue.hpp	src/Civ6/Src/GameCore/XP2/Common/AI/Utilities_ListManagement.h		0	inferred
 src/GameCore/AI/MajorMinorPlayersAnalyzer.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/GameCollectionAnalyzers.cpp	Civ6/Src/GameCore/XP2/Common/AI/GameCollectionAnalyzers.cpp	653	definition
 src/GameCore/AI/MajorPlayersAnalyzer.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/GameCollectionAnalyzers.cpp	Civ6/Src/GameCore/XP2/Common/AI/GameCollectionAnalyzers.cpp	699	definition
 src/GameCore/AI/MayhemTracker.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.cpp	Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.cpp	118	definition

@@ -296,13 +296,6 @@ inline const ::String::BasicU8& MapSettings::GetID() const {
     return m_szID;
 }
 }
-namespace GameCore::WorldBuilder::Mod {
-inline MapSettings::MapSettings() = default;
-}
-
-namespace GameCore::WorldBuilder::Mod {
-inline WorldBuilderSettings::WorldBuilderSettings() = default;
-}
 
 namespace GameCore::WorldBuilder::Mod {
 inline LocalizationPair::LocalizationPair() = default;
@@ -326,9 +319,6 @@ namespace GameCore::WorldBuilder::Mod {
 inline const GameCore::WorldBuilder::Mod::LocalizationStringTable::List & LocalizationStringTable::GetLanguages() const {
     return m_kList;
 }
-}
-namespace GameCore::WorldBuilder::Mod {
-inline LocalizationStringTable::LocalizationStringTable() = default;
 }
 
 namespace GameCore::WorldBuilder::Mod {

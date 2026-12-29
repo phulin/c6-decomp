@@ -44,7 +44,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
 #include "Civ6/Src/GameCore/Shared/Signals.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
-#include "Reconstruction/inc/GameCore/WorldBuilder/Terrain/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/WorldBuilder_TerrainUtilities.h"
 #include "CivTech/Libs/Platform/Common/Platform_Assert.h"
 #include "CivTech/Libs/Platform/Common/Platform_dprintf.h"
 #include "CivTech/Libs/Types/Types_Vector.h"

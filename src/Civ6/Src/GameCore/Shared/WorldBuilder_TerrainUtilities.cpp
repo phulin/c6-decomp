@@ -2,7 +2,7 @@
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Terrain_Builder.h"
-#include "Reconstruction/inc/GameCore/WorldBuilder/Terrain/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/WorldBuilder_TerrainUtilities.h"
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/MapChanges.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/GameEffects.h"

@@ -4883,5 +4883,8 @@
 ],
 "DatabaseUtility_QueryCache.cpp": [
 "CivTech/Libs/Database/src/DatabaseUtility_QueryCache.cpp"
+],
+"WorldBuilder_RiverUtilities.cpp": [
+"Civ6/Src/GameCore/Shared/WorldBuilder_RiverUtilities.cpp"
 ]
 }

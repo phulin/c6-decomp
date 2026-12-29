@@ -1548,21 +1548,6 @@ bool UnitTypeRequirement::MeetsRequirement(GameModifierAnalysis& analysis, DataP
 
 } // namespace GameCore::AI
 
-namespace Platform { int strcmp(const char*, const char*); }
-
-namespace String {
-
-// Linux XP2 RVA 0x20f2e80
-static bool Equals(const char* left, const char* right) { return Platform::strcmp(left, right) == 0; }
-
-// Linux XP2 RVA 0x20f3400
-const bool operator==(const Base<ASCII>::CharType* szLhs, const Base<ASCII>& sRhs) {
-    // The string's only member is this pointer.
-    return szLhs && Equals(szLhs, reinterpret_cast<const Types::ptr64<const char>&>(sRhs));
-}
-
-} // namespace String
-
 using StringMap = std::MSVC2012::unordered_map<std::string, std::string, std::MSVC2012::hash<std::string>,
     std::equal_to<std::string>, std::allocator<std::pair<const std::string, std::string>>>;
 template std::string& StringMap::operator[](const std::string&);
@@ -1578,67 +1563,6 @@ template StringHash::const_iterator StringHash::find(const std::string&) const;
 #endif
 
 namespace GameCore::AI {
-
-// Linux XP2 RVA 0x20f3800
-GameRequirementAnalysis::DataPtr GameRequirementAnalysis::clone(DataPtr) const {
-    return nullptr;
-}
-
-// Linux XP2 RVA 0x20f3810
-GameRequirementAnalysis::DataPtr AlwaysMetRequirement::InitializeData(
-    const GameEffects::Arguments&, const GameEffects::ArgumentList&) const {
-    return nullptr;
-}
-
-// Linux XP2 RVA 0x20f3820
-bool AlwaysMetRequirement::MeetsRequirement(GameModifierAnalysis&, DataPtr, AiMapChanges&) const {
-    return true;
-}
-
-// Linux XP2 RVA 0x20f3830
-GameRequirementAnalysis::DataPtr IsMetRequirement::InitializeData(
-    const GameEffects::Arguments&, const GameEffects::ArgumentList&) const {
-    return nullptr;
-}
-
-// Linux XP2 RVA 0x20f3840
-bool IsMetRequirement::MeetsRequirement(GameModifierAnalysis&, DataPtr, AiMapChanges&) const {
-    return true;
-}
-
-// Linux XP2 RVA 0x20f3850
-GameRequirementAnalysis::DataPtr IsNotMetRequirement::InitializeData(
-    const GameEffects::Arguments&, const GameEffects::ArgumentList&) const {
-    return nullptr;
-}
-
-// Linux XP2 RVA 0x20f3860
-bool IsNotMetRequirement::MeetsRequirement(
-    GameModifierAnalysis&, DataPtr, AiMapChanges&) const {
-    return false;
-}
-
-// Linux XP2 RVA 0x20f3870
-GameRequirementAnalysis::DataPtr NeverMetRequirement::InitializeData(
-    const GameEffects::Arguments&, const GameEffects::ArgumentList&) const {
-    return nullptr;
-}
-
-// Linux XP2 RVA 0x20f3880
-bool NeverMetRequirement::MeetsRequirement(GameModifierAnalysis&, DataPtr, AiMapChanges&) const {
-    return false;
-}
-
-// Linux XP2 RVA 0x20f3890
-GameRequirementAnalysis::DataPtr SetIsMetRequirement::InitializeData(
-    const GameEffects::Arguments&, const GameEffects::ArgumentList&) const {
-    return nullptr;
-}
-
-// Linux XP2 RVA 0x20f38a0
-bool SetIsMetRequirement::MeetsRequirement(GameModifierAnalysis&, DataPtr, AiMapChanges&) const {
-    return true;
-}
 
 // Linux XP2 RVA 0x20f1d10
 GameRequirementAnalysis::DataPtr AllianceTradeRouteRequirement::InitializeData(

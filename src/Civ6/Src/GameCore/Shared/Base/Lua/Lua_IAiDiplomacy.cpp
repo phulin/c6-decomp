@@ -1,6 +1,6 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
-#include "Reconstruction/inc/GameCore/AI/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.h"
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_IAiDiplomacy.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Diplomatic.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"

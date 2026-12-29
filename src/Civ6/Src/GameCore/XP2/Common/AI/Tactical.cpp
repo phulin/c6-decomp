@@ -27,7 +27,6 @@
 #include "Civ6/Src/GameCore/Shared/Base/ObjectPairingManager.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Moves.h"
-#include "Reconstruction/inc/GameCore/AI/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/AI/GrandStrategic.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/GameEffects.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/AiTypes.h"

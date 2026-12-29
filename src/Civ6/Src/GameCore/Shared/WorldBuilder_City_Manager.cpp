@@ -6,7 +6,7 @@
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_City_Manager.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
-#include "Reconstruction/inc/GameCore/WorldBuilder/City/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/WorldBuilder_City_Serializer.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
 #include "Civ6/Src/GameCore/XP2/Common/Requirement_Results.h"

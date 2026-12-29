@@ -1,4 +1,5 @@
-#include "Reconstruction/inc/GameCore/AI/Control/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Control_Contract.h"
 #include "CivTech/Libs/Platform/Common/Platform_Time.h"
 #include <cassert>
 

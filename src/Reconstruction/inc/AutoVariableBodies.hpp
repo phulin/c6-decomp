@@ -10,7 +10,7 @@ Serialization::OStream& operator<<(Serialization::OStream&, const TypedVariantMa
 Serialization::IStream& operator>>(Serialization::IStream&, VariantMap&);
 Serialization::OStream& operator<<(Serialization::OStream&, const VariantMap&);
 }
-#include "Reconstruction/inc/GameCore/AI/Control/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Player.h"
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.h"

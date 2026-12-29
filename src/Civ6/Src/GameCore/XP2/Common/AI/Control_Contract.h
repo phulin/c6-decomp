@@ -264,10 +264,6 @@ public:
     void LogContract(GameCore::Interfaces::ILogFile1 * log, const MethodT0 & controller) const;
 };
 
-} // namespace GameCore::AI::Control
-
-namespace GameCore::AI::Control {
-
 // Linux XP2 RVA 0x200dca0
 inline IDType Contract::GetId() const { return m_id.get(); }
 
@@ -519,5 +515,17 @@ inline bool Contract::Validate(const GameCore::AI::Economic & controller) const 
 inline bool Contract::Validate(const GameCore::AI::Religious & controller) const {
     return Validate<Religious>(controller);
 }
+
+} // namespace GameCore::AI::Control
+
+namespace Serialization { class IStream; }
+namespace Serialization { class OStream; }
+
+namespace GameCore::AI::Control {
+
+// XP2 declaration 0x2018d60
+::Serialization::OStream & operator<<(::Serialization::OStream & saveTo, const GameCore::AI::Control::Contract::ContractProgress & readFrom);
+// XP2 declaration 0x2018d90
+::Serialization::IStream & operator>>(::Serialization::IStream & loadFrom, GameCore::AI::Control::Contract::ContractProgress & writeTo);
 
 } // namespace GameCore::AI::Control

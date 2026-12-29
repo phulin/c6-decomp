@@ -131,4 +131,9 @@ bool Manager::Do(Args&&... args) {
     return false;
 }
 
+// Linux XP2 RVA 0x2d5d600
+inline bool BlockCommand::IsClosed() const {
+    return m_bIsClosed;
+}
+
 } // namespace GameCore::WorldBuilder::Command

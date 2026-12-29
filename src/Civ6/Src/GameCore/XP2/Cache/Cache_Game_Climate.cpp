@@ -55,13 +55,11 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/AiTypes.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Ai_GrandStrategic_EventStream.h"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Ai_GrandStrategic_EventStream.parts/EventEntryVector.hpp"
 #include "Civ6/Src/GameCore/Core/Common/Cache_EventStreamNodePolicy.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Emergency_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Dispatcher.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Governor_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Ai_EventStream.h"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Ai_EventStream.parts/EventEntryVector.hpp"
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Ai_CityBuild.h"
 

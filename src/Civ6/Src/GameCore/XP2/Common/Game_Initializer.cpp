@@ -37,7 +37,7 @@ using LeaderInfo = std::tuple<std::basic_string<char>, std::basic_string<char> >
 #include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
 #include "CivTech/Libs/Database/include/Database_Interfaces.h"
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
-#include "Reconstruction/inc/GameCore/AI/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/AI/DiplomaticActions.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/GrandStrategic.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Manager.h"

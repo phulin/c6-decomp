@@ -17,7 +17,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
 #include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Command_Manager.h"
-#include "Reconstruction/inc/GameCore/WorldBuilder/Map/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/WorldBuilder_Map_Serializer.h"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Mod_Manager.h"
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.h"
@@ -492,6 +492,12 @@ const GameCore::Map::Plot::Instance * BaseCommand::GetPlot() const {
 // Linux XP2 RVA 0x2d5ebd0
 bool BaseCommand::IsValidPlot() const {
     return GameCore::Map::GetInstance().GetPlot(m_iPlotIndex);
+}
+
+// Linux XP2 RVA 0x2d5f1a0
+CommandSetImprovement::CommandSetImprovement(GameCore::ImprovementTypes eImprovementType, GameCore::PlayerTypes eOwner, GameCore::Map::Plot::Instance * pkPlot) : GameCore::WorldBuilder::Map::BaseCommand(static_cast<GameCore::WorldBuilder::Map::BaseCommand::Type>(1), pkPlot) {
+    m_eImprovementType = eImprovementType;
+    m_eOwner = eOwner;
 }
 
 } // namespace GameCore::WorldBuilder::Map

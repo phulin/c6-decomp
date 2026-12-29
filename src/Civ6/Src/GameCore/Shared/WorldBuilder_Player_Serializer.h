@@ -30,4 +30,7 @@ public:
     static GameCore::PlayerTypes SerializedIDToPlayerID(int id);
 };
 
+// XP2 declaration 0x2d6f370
+bool WritePlayer(GameCore::WorldBuilder::IDatabasePtr pkDatabase, GameCore::PlayerTypes eID);
+
 } // namespace GameCore::WorldBuilder::Player

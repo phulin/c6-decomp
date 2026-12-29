@@ -60,7 +60,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Factory.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BtFindAvailableUnit.h"
 
-#include "Reconstruction/inc/GameCore/AI/BehaviorTree/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/GatherBuildings.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/NuclearNodes.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BtMoveUnit.h"
@@ -89,12 +88,9 @@
 #include "Civ6/Src/GameCore/XP2/Common/AI/Contracts.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Contract.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Factory.h"
-#include "Reconstruction/inc/GameCore/AI/Control/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Culture_GreatWorks.h"
 
-#include "Civ6/Src/GameCore/XP2/Common/AI/DiplomaticActions.parts/ActionScaling.hpp"
-#include "Reconstruction/inc/GameCore/AI/DiploActions/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Diplomatic.h"
 
 #include "Civ6/Src/GameCore/XP2/Common/AI/Economic.h"
@@ -102,20 +98,15 @@
 #include "Civ6/Src/GameCore/XP2/Common/AI/Espionage.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/EspionageManager.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/FlavorManager.h"
-#include "Reconstruction/inc/GameCore/AI/Functions.hpp"
-#include "Reconstruction/inc/GameCore/AI/GameCollectionAnalysis.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Governors.h"
 
-#include "Civ6/Src/GameCore/XP2/Common/AI/Culture_GreatWorks.parts/GreatWorkBuildingInfo.hpp"
 
 #include "Civ6/Src/GameCore/XP2/Common/AI/Homeland.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Homeland.parts/HomelandAiRecruiter.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/AI/AiInterfaces.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/InfluenceMap.h"
 
 #include "Civ6/Src/GameCore/XP2/Common/AI/Utilities_ListManagement.h"
-#include "Reconstruction/inc/GameCore/AI/Lists/Functions.hpp"
 
 #include "Civ6/Src/GameCore/XP2/Common/AI/Military.h"
 
@@ -127,13 +118,11 @@
 
 #include "Civ6/Src/GameCore/Core/Common/AI_PlayerComponent.h"
 
-#include "Civ6/Src/GameCore/XP2/Common/AI/DiplomaticActions.parts/ProposeDealEvaluator.hpp"
 
 #include "Civ6/Src/GameCore/XP2/Common/AI/ReligiousManager.h"
 
 #include "Civ6/Src/GameCore/XP2/Common/AI/Research.h"
 
-#include "Civ6/Src/GameCore/XP2/Common/AI/GrandStrategic.parts/EvalFunc.hpp"
 
 #include "Civ6/Src/GameCore/XP2/Common/AI/Trade.h"
 
@@ -159,7 +148,6 @@
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Ai_InfluenceMap.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Ai_GrandStrategic_EventStream.h"
 
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Ai_GrandStrategic_EventStream.parts/EventEntryVector.hpp"
 #include "Civ6/Src/GameCore/Core/Cache/Cache_BarbarianTribe_Manager.h"
 #include "Civ6/Src/GameCore/Core/Common/Cache_EventStreamNodePolicy.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_BuildQueue.h"
@@ -376,7 +364,6 @@
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_WMDs.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Ai_EventStream.h"
 
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Ai_EventStream.parts/EventEntryVector.hpp"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Culture_EventStream.h"
 
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Diplomacy_EventStream.h"
@@ -1697,7 +1684,6 @@
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.h"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_City_Manager.h"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_City_Values.h"
-#include "Reconstruction/inc/GameCore/WorldBuilder/City/Functions.hpp"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_City_Serializer.h"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Command_Instance.h"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Command_Manager.h"
@@ -1707,28 +1693,16 @@
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_SerializationDatabase.h"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Manager.h"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Map_Manager.h"
-#include "Reconstruction/inc/GameCore/WorldBuilder/Map/Functions.hpp"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Map_Values.h"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Map_Serializer.h"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Mod_Manager.h"
-#include "Reconstruction/inc/GameCore/WorldBuilder/Mod/Functions.hpp"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Mod_Serializer.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_WorldBuilderTypes.h"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Player_Manager.h"
-#include "Reconstruction/inc/GameCore/WorldBuilder/Player/Functions.hpp"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Player_Remapping.h"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Player_Serializer.h"
-#include "Reconstruction/inc/GameCore/WorldBuilder/Rivers/Functions.hpp"
-#include "Civ6/Src/GameCore/Shared/WorldBuilder_RiverUtilities.parts/RiverExitEntry.hpp"
-#include "Civ6/Src/GameCore/Shared/WorldBuilder_RiverUtilities.parts/RiverExitEntryVector.hpp"
-#include "Civ6/Src/GameCore/Shared/WorldBuilder_RiverUtilities.parts/RiverID.hpp"
-#include "Civ6/Src/GameCore/Shared/WorldBuilder_RiverUtilities.parts/RiverLocation.hpp"
-#include "Civ6/Src/GameCore/Shared/WorldBuilder_RiverUtilities.parts/RiverManagerIDs.hpp"
-#include "Civ6/Src/GameCore/Shared/WorldBuilder_RiverUtilities.parts/RiverVisitedFlags.hpp"
-#include "Reconstruction/inc/GameCore/WorldBuilder/Terrain/Functions.hpp"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_TerrainUtilities.h"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Unit_Manager.h"
-#include "Reconstruction/inc/GameCore/WorldBuilder/Unit/Functions.hpp"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Unit_Serializer.h"
 #include "Civ6/Src/GameCore/XP2/Target/Target_Cache_Context_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Target/Target_Context_Instance.h"

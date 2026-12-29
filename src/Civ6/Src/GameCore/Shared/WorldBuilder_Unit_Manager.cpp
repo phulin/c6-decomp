@@ -7,7 +7,7 @@
 #include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
-#include "Reconstruction/inc/GameCore/WorldBuilder/Unit/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/WorldBuilder_Unit_Serializer.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
 #include "CivTech/Libs/Platform/Common/Platform_Assert.h"
 #include "CivTech/Libs/Platform/Common/Platform_dprintf.h"
@@ -108,5 +108,7 @@ void Manager::Initialize() {
 void Manager::Uninitialize() {
     return;
 }
+
+Manager::~Manager() = default;
 
 } // namespace GameCore::WorldBuilder::Unit

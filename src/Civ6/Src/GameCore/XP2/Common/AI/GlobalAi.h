@@ -34,7 +34,7 @@ public:
     // XP2 declaration 0x20f46c0
     MayhemTracker();
     // XP2 declaration 0x20f46d0
-    ~MayhemTracker() = default;
+    ~MayhemTracker();
     // XP2 declaration 0x20f46e0
     void Reset(GameCore::AI::GlobalAi & globalAi);
     // XP2 declaration 0x2988a20
@@ -432,26 +432,6 @@ inline float GameCore::AI::MayhemTracker::GetMayhem() const {
 #include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
 
 namespace GameCore::AI {
-inline void MayhemTracker::LogCombatEvent(const Unit::Instance* attacker, const Unit::Instance* defender) {
-    float mayhem = Context::Globals::GetParameters()->MAYHEM_UNIT_COMBAT();
-    const char* description = "Combat";
-    if (attacker->IsBarbarian() || defender->IsBarbarian()) {
-        mayhem = Context::Globals::GetParameters()->MAYHEM_UNIT_COMBAT_WITH_BARBARIANS();
-        description = "Barb Combat";
-    }
-    m_currentMayhem += mayhem;
-
-    if (Interfaces::ILogFile1* log = Context::Globals::GetLogging()->GetLogFile(0x4be7ead8u))
-        log->Message("%d, %s, %d, %s, %d, %s, %2.1f, %3.1f", Context::Globals::GetGame()->GetCurrentGameTurn(),
-                     description, attacker->GetOwner(),
-                     Definitions::GetUnitDefinitions().At(static_cast<uint>(attacker->GetType()))->GetUnitType(),
-                     defender->GetOwner(),
-                     Definitions::GetUnitDefinitions().At(static_cast<uint>(defender->GetType()))->GetUnitType(),
-                     mayhem, m_currentMayhem);
-}
-}
-
-namespace GameCore::AI {
 inline uint GlobalAi::GetNumStartingCities() const {
     return m_numStartingCities.get();
 }
@@ -742,6 +722,42 @@ inline const GameCore::AI::CongressSupport & GlobalAi::GetCongressSupport() cons
 // Linux XP2 RVA 0x1fe2740
 inline const ::Types::Vector<::Types::Vector<GameCore::AI::ModifierAnalyzer, ::Types::LinearAlloc::Default<1, 0> >, ::Types::LinearAlloc::Default<1, 0> > & GlobalAi::GetProjectModifierAnalyzers() const {
     return m_projectModifiers;
+}
+
+} // namespace GameCore::AI
+
+namespace Serialization { class IStream; }
+namespace Serialization { class OStream; }
+
+namespace GameCore::AI::Control {
+
+// XP2 declaration 0x1fc9510
+uint64 GetAccumulatedTurnTime();
+// XP2 declaration 0x1fc9520
+void ResetAccumulatedTurnTime();
+// XP2 declaration 0x1fc94a0
+void SetStartTurnTime();
+// XP2 declaration 0x1fc94b0
+void TurnComplete();
+
+} // namespace GameCore::AI::Control
+
+namespace GameCore::AI { class Diplomatic; }
+namespace GameCore::Player { class Instance; }
+
+namespace GameCore::AI {
+
+// XP2 declaration 0x1fc84a0
+void InitializeIndices();
+// XP2 declaration 0x1fc9480
+bool IsActive();
+
+inline void GlobalAi::EndAiProcessing() {
+    --m_processingAis;
+}
+
+inline void GlobalAi::ProcessAi() {
+    ++m_processingAis;
 }
 
 } // namespace GameCore::AI

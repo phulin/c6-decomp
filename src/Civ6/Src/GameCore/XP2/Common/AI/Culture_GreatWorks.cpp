@@ -52,14 +52,38 @@
 #include "CivTech/Libs/Platform/MultiPlatform/Platform_TBBJobManager.h"
 #include "CivTech/Libs/Platform/Common/Platform_JobManager.h"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Culture_GreatWorks.parts/GreatWorkBuildingInfo.hpp"
 
 #include "Reconstruction/inc/Libraries.hpp"
 
+namespace GameCore::Definition { class Building_GreatWork; }
 namespace GameCore::Player { class Instance; }
 
 #include "Civ6/Src/GameCore/Interfaces/GameCore_FixedPoint.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_IDType.h"
 #include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
+
+namespace GameCore::AI {
+
+struct GreatWorkBuildingInfo {
+    GameCore::BuildingTypes BuildingType;
+    GameCore::IDType CityId;
+    GameCore::GreatWorkSlotTypes SlotType;
+    uint Capacity;
+    uint Index;
+    bool ThemedByCreator;
+    bool ThemedByEra;
+    GameCore::FixedPoint NonUniqueYieldScore;
+    GameCore::FixedPoint NonUniqueTourismScore;
+    int ThemedYieldBonus;
+    int ThemedTourismBonus;
+    ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0> > EmptySlots;
+    // XP2 declaration 0x2054180
+    GreatWorkBuildingInfo(GameCore::BuildingTypes building, GameCore::IDType cityId, uint index, const GameCore::Definition::Building_GreatWork * slotDef, const GameCore::Player::Instance * player);
+};
+
+} // namespace GameCore::AI
+
+namespace GameCore::Player { class Instance; }
 
 namespace GameCore::AI {
 
@@ -779,8 +803,6 @@ GreatWorkBuildingInfo::GreatWorkBuildingInfo(GameCore::BuildingTypes building, G
 }
 
 } // namespace GameCore::AI
-
-#include <algorithm>
 
 namespace GameCore {
 extern PseudoYieldTypes PSEUDOYIELD_TOURISM;

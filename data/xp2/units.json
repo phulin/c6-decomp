@@ -3359,6 +3359,9 @@
 ],
 "Telemetry_4DLLs:Telemetry.obj": [
 "CivTech/Libs/Telemetry/src/Windows/Telemetry.cpp"
+],
+"WorldBuilder_RiverUtilities.obj": [
+"Civ6/Src/GameCore/Shared/WorldBuilder_RiverUtilities.cpp"
 ]
 },
 "definitions": [

@@ -40,6 +40,16 @@ class SourceLayoutTests(unittest.TestCase):
         for name, files in winunits.regular_units().items():
             self.assertEqual(len(files), 1, name)
 
+    def test_all_source_fragments_are_merged(self):
+        source = ROOT / 'src'
+        self.assertFalse(list((source / 'Reconstruction').rglob('Functions.hpp')))
+        self.assertFalse(list(source.glob('**/*.parts/*.hpp')))
+
+    def test_river_utilities_belong_to_both_game_builds(self):
+        river = 'Civ6/Src/GameCore/Shared/WorldBuilder_RiverUtilities.cpp'
+        for units in (build_linux.groups(), winunits.regular_units()):
+            self.assertEqual(units['WorldBuilder_RiverUtilities'], [river])
+
     def test_no_reconstructed_source_fragments(self):
         for path in build_linux.sources():
             self.assertNotIn('.parts/', path)

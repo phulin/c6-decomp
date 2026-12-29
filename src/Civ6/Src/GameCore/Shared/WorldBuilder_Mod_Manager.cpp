@@ -18,9 +18,6 @@
 
 namespace Platform {
 int strcmp(const char*, const char*);
-bool IsEmptyGUID(const ::Types::GUID&);
-void CreateGUID(::Types::GUID&);
-char* GUIDToString(char*, unsigned int, const ::Types::GUID&, bool);
 }
 
 namespace Localization {
@@ -300,5 +297,11 @@ MetaData& Manager::EditMetaData() {
 MapSettings& Manager::EditMapSettings() {
     return m_kMapSettings;
 }
+
+MapSettings::MapSettings() = default;
+
+WorldBuilderSettings::WorldBuilderSettings() = default;
+
+LocalizationStringTable::LocalizationStringTable() = default;
 
 } // namespace GameCore::WorldBuilder::Mod

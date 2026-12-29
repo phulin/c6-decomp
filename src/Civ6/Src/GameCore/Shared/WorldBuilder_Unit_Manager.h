@@ -127,7 +127,3 @@ inline uint CommandRemove::GetType() const {
     return 0x9c53a767;
 }
 }
-
-namespace GameCore::WorldBuilder::Unit {
-inline Manager::~Manager() = default;
-}

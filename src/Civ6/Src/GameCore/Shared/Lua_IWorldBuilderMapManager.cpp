@@ -14,7 +14,7 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Map.h"
 #include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
 #include "Civ6/Src/GameCore/Core/Lua/Lua_DynamicPropertiesHelpers.h"
-#include "Reconstruction/inc/GameCore/WorldBuilder/Map/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/WorldBuilder_Map_Serializer.h"
 #include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Terrain_Manager.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Resource_Builder.h"

@@ -13,11 +13,6 @@
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Player_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.h"
 
-// Linux XP2 RVA 0x2d5a810
-bool GameCore::WorldBuilder::Command::Instance::IsValid() const {
-    return true;
-}
-
 namespace GameCore::WorldBuilder::Command {
 Instance::Instance() = default;
 }
@@ -36,11 +31,6 @@ bool BlockCommand::CanUndo() const {
 // Linux XP2 RVA 0x2d5cd70
 const char * BlockCommand::GetName() const {
     return "Block Command";
-}
-
-// Linux XP2 RVA 0x2d5d600
-bool BlockCommand::IsClosed() const {
-    return m_bIsClosed;
 }
 
 // Linux XP2 RVA 0x2d5cfb0

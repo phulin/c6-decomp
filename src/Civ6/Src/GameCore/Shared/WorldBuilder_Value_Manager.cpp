@@ -233,4 +233,44 @@ void ChangedObjects::Remove(GameCore::Player::ComponentID kID) {
     if (it != m_kEntries.end()) m_kEntries.erase(it);
 }
 
+ValueEntry::ValueEntry(ValueEntry&& rhs) : m_bIsValid(rhs.m_bIsValid) {
+    m_szName = std::move(rhs.m_szName);
+    m_kValue = std::move(rhs.m_kValue);
+    rhs.m_bIsValid = false;
+}
+
+ValueEntry& ValueEntry::operator=(ValueEntry&& rhs) {
+    m_bIsValid = rhs.m_bIsValid;
+    m_szName = std::move(rhs.m_szName);
+    m_kValue = std::move(rhs.m_kValue);
+    rhs.m_bIsValid = false;
+    return *this;
+}
+
+ValueChangedEntry::ValueChangedEntry(uint uiType) : m_kType(uiType) {}
+
+ChangedObjectEntry& ChangedObjectEntry::operator=(ChangedObjectEntry&& rhs) {
+    m_kID = rhs.m_kID;
+    m_kValueEdits = std::move(rhs.m_kValueEdits);
+    return *this;
+}
+
+ChangedObjectEntry::ChangedObjectEntry(GameCore::Player::ComponentID kID) : m_kID(kID) {}
+
+const ValueChangedEntry* ChangedObjectEntry::Find(uint uiType, const char* pszName) const {
+    if (pszName) {
+        for (auto& entry : m_kValueEdits) {
+            if (entry.GetType() == uiType && Platform::strcmp(entry.GetOriginal().GetName(), pszName) == 0) return &entry;
+        }
+    }
+    return nullptr;
+}
+
+ValueChangedEntry* ChangedObjectEntry::Edit(uint uiType) {
+    for (auto& entry : m_kValueEdits) {
+        if (entry.GetType() == uiType) return &entry;
+    }
+    return nullptr;
+}
+
 } // namespace GameCore::WorldBuilder

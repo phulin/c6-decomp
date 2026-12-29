@@ -62,21 +62,6 @@ public:
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/Exports/Export_Context.h"
 namespace GameCore::Exports {
-inline void WorldBuilder::operator delete(void* p) { Context::Free(p); }
-}
-namespace GameCore::Exports {
-inline ::Database::IDatabaseConnection1 * WorldBuilder::CreateSerializationDatabase(const ::Types::IOPath * pszPath) {
-    GameCore::WorldBuilder::SerializationDatabase::ErrorCode errorCode;
-    return m_pkManager->CreateSerializationDatabase(pszPath, &errorCode);
-}
-}
-namespace GameCore::Exports {
-inline ::Database::IDatabaseConnection1 * WorldBuilder::OpenSerializationDatabase(const ::Types::IOPath * pszPath) {
-    GameCore::WorldBuilder::SerializationDatabase::ErrorCode errorCode;
-    return m_pkManager->OpenSerializationDatabase(pszPath, &errorCode);
-}
-}
-namespace GameCore::Exports {
 inline unsigned int WorldBuilder::DecrementReference() {
     if (m_uiRefCount == 1) {
         delete this;
@@ -85,6 +70,13 @@ inline unsigned int WorldBuilder::DecrementReference() {
     return --m_uiRefCount;
 }
 }
+
 namespace GameCore::Exports {
-inline WorldBuilder::~WorldBuilder() = default;
+
+// Linux XP2 RVA 0x2c94780
+inline unsigned int WorldBuilder::IncrementReference() {
+    m_uiRefCount = m_uiRefCount + 1;
+    return m_uiRefCount + 1;
 }
+
+} // namespace GameCore::Exports

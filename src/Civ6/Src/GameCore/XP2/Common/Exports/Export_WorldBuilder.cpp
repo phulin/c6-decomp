@@ -55,17 +55,25 @@ void * WorldBuilder::QueryInterface(::Types::GUID guidInterface) {
     return nullptr;
 }
 
-// Linux XP2 RVA 0x2c94780
-unsigned int WorldBuilder::IncrementReference() {
-    m_uiRefCount = m_uiRefCount + 1;
-    return m_uiRefCount + 1;
-}
-
 // Linux XP2 RVA 0x2c94580
 WorldBuilder::WorldBuilder(GameCore::WorldBuilder::Manager * pkManager) {
     m_pkManager = pkManager;
     m_uiRefCount = 1;
     if (pkManager && GameCore::Context::Globals::GetEngineUtility()) GameCore::Context::Globals::GetEngineUtility()->GetGameCoreLock();
 }
+
+void WorldBuilder::operator delete(void* p) { Context::Free(p); }
+
+::Database::IDatabaseConnection1 * WorldBuilder::CreateSerializationDatabase(const ::Types::IOPath * pszPath) {
+    GameCore::WorldBuilder::SerializationDatabase::ErrorCode errorCode;
+    return m_pkManager->CreateSerializationDatabase(pszPath, &errorCode);
+}
+
+::Database::IDatabaseConnection1 * WorldBuilder::OpenSerializationDatabase(const ::Types::IOPath * pszPath) {
+    GameCore::WorldBuilder::SerializationDatabase::ErrorCode errorCode;
+    return m_pkManager->OpenSerializationDatabase(pszPath, &errorCode);
+}
+
+WorldBuilder::~WorldBuilder() = default;
 
 } // namespace GameCore::Exports

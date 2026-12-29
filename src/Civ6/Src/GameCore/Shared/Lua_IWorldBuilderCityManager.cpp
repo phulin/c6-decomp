@@ -10,7 +10,7 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
 #include "Civ6/Src/GameCore/Core/Lua/Lua_IMapPlot.h"
-#include "Reconstruction/inc/GameCore/WorldBuilder/City/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/WorldBuilder_City_Serializer.h"
 #include "Civ6/Src/GameCore/XP2/Common/Requirement_Results.h"
 #include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
 #include "Civ6/Src/GameCore/Core/Lua/Lua_DynamicPropertiesHelpers.h"

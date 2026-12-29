@@ -60,7 +60,19 @@
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/GrandStrategic.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/GrandStrategic.parts/EvalFunc.hpp"
+
+#include "Reconstruction/inc/Libraries.hpp"
+
+namespace GameCore::AI { struct CitySiteEvaluation; }
+namespace GameCore::AI { struct PlotEvaluation; }
+namespace GameCore::Player { class Instance; }
+
+namespace GameCore::AI::SiteEvaluators {
+
+using EvalFunc = std::function<FixedPointT<8> (const GameCore::AI::CitySiteEvaluation &, const GameCore::AI::PlotEvaluation &, const GameCore::Player::Instance &)>;
+
+} // namespace GameCore::AI::SiteEvaluators
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/InfluenceMap.h"
@@ -537,7 +549,6 @@ AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::AI:
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/algorithm"
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Economic.h"
-#include "Reconstruction/inc/GameCore/AI/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
 #include "Civ6/Src/GameCore/Core/Common/City_Utility.h"
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.h"
@@ -664,7 +675,6 @@ AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::AI:
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Types.h"
 #include "Civ6/Src/GameCore/Core/Common/Pathfinder_Node.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Moves.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Homeland.parts/HomelandAiRecruiter.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AllowedMove.h"
 #include "Civ6/Src/GameCore/XP2/Common/Formation_Movement.h"
@@ -1804,10 +1814,6 @@ void CityPlanner::ResetExpansionScore(int baseScore, int perCity) {
     m_expansionScore = m_player->GetCities().GetCount() * perCity + baseScore;
     m_turnsSinceCityFounding = 0;
 }
-
-} // namespace GameCore::AI
-
-namespace GameCore::AI {
 
 CityPlanner::~CityPlanner() {
     Uninitialize();
