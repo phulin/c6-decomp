@@ -1,50 +1,31 @@
 #include "Reconstruction/src/GameCore/Types/Functions.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/HashID.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Reconstruction/inc/GameCore/Functions.hpp"
 #include "Reconstruction/inc/GameCore/Types/Functions.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Treasury.parts/Treasury.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Treasury.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_FixedPoint.h"
 #include "Civ6/Src/GameCore/XP2/Common/Exports/Export_Context.h"
 #include "CivTech/Libs/Types/Types_GUID.h"
 #include "Civ6/Src/GameCore/XP2/Common/Exports/Export_PlayerTreasury.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Treasury.h"
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Treasury.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerTreasury_Reflection.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
 #include "CivTech/Libs/Localization/include/Localization.h"
-#include "Civ6/Src/GameCore/Shared/GameAttribute.parts/GameAttribute.inl"
-#include "Civ6/Src/GameCore/Shared/GameAttribute.parts/GameAttributeModifier.inl"
-#include "Civ6/Src/GameCore/Shared/Optional.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Treasury.parts/TreasuryUnitMaintenance.inl"
-#include "CivTech/Libs/Platform/Common/Platform_Allocators.parts/StaticHeapAllocator.inl"
-#include "Civ6/Src/GameCore/Shared/GameAttribute.parts/TrackedValue.inl"
-#include "Civ6/Src/GameCore/Shared/GameAttribute.parts/TrackedValueLoad.inl"
-#include "Civ6/Src/GameCore/Shared/GameAttribute.parts/TrackedValueShrinkToFit.inl"
-#include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchivePriority.inl"
-#include "Reconstruction/src/FAutoArchive.inl"
-#include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.inl"
-#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableDestructor.inl"
-#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableConstructor.inl"
-#include "CivTech/Libs/Types/Types_Array.parts/ArrayWrapper.inl"
-#include "CivTech/Libs/Types/Types_Vector.parts/Default.inl"
-#include "CivTech/Libs/Types/Types_Vector.parts/LinearBlock.inl"
-#include "CivTech/Libs/Types/Types_Vector.parts/VectorLifetime.inl"
-#include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
-#include "CivTech/Libs/Types/Types_Vector.parts/VectorAt.inl"
-#include "CivTech/Libs/Types/Types_Vector.parts/VectorCapacity.inl"
-#include "CivTech/Libs/Types/Types_Pair.inl"
-#include "CivTech/Libs/AutoVariable/FAutoVariableString.inl"
-#include "Reconstruction/auto/FAutoArchive.inl"
-#include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchiveHeader.auto.inl"
-#include "Civ6/Src/GameCore/Shared/GameAttribute.parts/GameAttribute.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.inl"
-#include "Civ6/Src/GameCore/Shared/GameAttribute.parts/TrackedValue.auto.inl"
+#include "Civ6/Src/GameCore/Shared/GameAttribute.h"
+#include "Civ6/Src/GameCore/Shared/Optional.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.h"
+#include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+#include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+#include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+#include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+#include "CivTech/Libs/Types/Types_Array.h"
+#include "CivTech/Libs/Types/Types_Vector.h"
+#include "CivTech/Libs/Types/Types_Pair.h"
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
 #include "Reconstruction/auto/Types/Functions.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_PlayerTreasury.inl"
 
 namespace GameCore::Exports {
 
@@ -60,10 +41,6 @@ PlayerTreasury::PlayerTreasury(const GameCore::Cache::Player::Treasury * pkTreas
 void PlayerTreasury::Destroy() {
     DecrementReference();
 }
-
-} // namespace GameCore::Exports
-
-namespace GameCore::Exports {
 
 // Linux XP2 RVA 0x2c90db0
 void PlayerTreasury::operator delete(void * p) {
@@ -84,10 +61,6 @@ void * PlayerTreasury::QueryInterface(::Types::GUID guidInterface) {
     }
     return nullptr;
 }
-
-} // namespace GameCore::Exports
-
-namespace GameCore::Exports {
 
 // Linux XP2 RVA 0x2c91070
 void PlayerTreasury::FillCache(GameCore::PlayerTreasury::Reflection::Variants1 * pkBuffer) const {
@@ -118,10 +91,6 @@ int PlayerTreasury::GetWMDMaintenance() const {
     return m_pkCachePlayerTreasury->GetWMDMaintenance();
 }
 
-} // namespace GameCore::Exports
-
-namespace GameCore::Exports {
-
 // Linux XP2 RVA 0x2c90f00
 GameCore::FixedPoint PlayerTreasury::GetGoldBalance() const {
     if (m_pkPlayerTreasury) return m_pkPlayerTreasury->GetGoldBalance();
@@ -139,10 +108,6 @@ int PlayerTreasury::GetTotalMaintenance() const {
     if (m_pkPlayerTreasury) return m_pkPlayerTreasury->GetTotalMaintenance().AsInt();
     return m_pkCachePlayerTreasury->GetTotalMaintenance();
 }
-
-} // namespace GameCore::Exports
-
-namespace GameCore::Exports {
 
 // Linux XP2 RVA 0x2c90ff0
 bool PlayerTreasury::CanAfford(uint uiCityID, uint eProductionHash, GameCore::MilitaryFormationTypes eMilitaryFormation) const {

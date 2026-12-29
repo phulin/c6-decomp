@@ -91,4 +91,5 @@ public:
     bool CanDropOnLocation(const GameCore::Unit::Instance * pkUnit, const GameCore::PlotCoord kLocation);
 };
 
-} // namespace GameCore::Rules::Movement
+inline uint Instance::GetID() const { return 0xcd11f644; }
+}

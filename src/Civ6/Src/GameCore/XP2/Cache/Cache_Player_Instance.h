@@ -217,3 +217,103 @@ public:
 };
 
 } // namespace GameCore::Cache::Player
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+namespace GameCore::Cache::Player {
+inline bool Instance::WasEverAlive() const {
+    return m_kConstant.m_bWasEverAlive;
+}
+}
+namespace GameCore::Cache::Player {
+inline GameCore::PlayerTypes Instance::GetID() const {
+    return m_kConstant.m_id;
+}
+}
+namespace GameCore::Cache::Player {
+inline bool Instance::IsTurnActive() const {
+    return m_kVariant.m_bIsTurnActive;
+}
+}
+namespace GameCore::Cache::Player {
+inline bool Instance::IsAlive() const {
+    return m_kVariant.m_bIsAlive;
+}
+}
+namespace GameCore::Cache::Player {
+inline bool Instance::IsMajor() const {
+    return m_kVariant.m_bIsMajor;
+}
+}
+namespace GameCore::Cache::Player {
+inline bool Instance::IsHuman() const {
+    return m_kVariant.m_bIsHuman;
+}
+}
+
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_EventStream.h"
+namespace GameCore::Cache::Player {
+inline GameCore::TeamTypes Instance::GetTeam() const {
+    return m_kConstant.m_team;
+}
+}
+namespace GameCore::Cache::Player {
+inline GameCore::Cache::Player::PlayerID Instance::GetComponentID() const {
+    return {GameCore::PlayerTypes(m_kConstant.m_id), 0, GameCore::Player::ComponentID::PLAYER};
+}
+}
+namespace GameCore::Cache::Player {
+inline int Instance::GetScore() const {
+    return m_kVariant.m_iScore;
+}
+}
+namespace GameCore::Cache::Player {
+inline GameCore::EraTypes Instance::GetEra() const {
+    return m_kVariant.m_eEra;
+}
+}
+namespace GameCore::Cache::Player {
+inline bool Instance::IsMinor() const {
+    return m_kVariant.m_bIsMinor;
+}
+}
+namespace GameCore::Cache::Player {
+inline bool Instance::IsAI() const {
+    return WasEverAlive() && !IsHuman();
+}
+}
+namespace GameCore::Cache::Player {
+inline const ::Types::Vector<GameCore::AgendaTypes, ::Types::LinearAlloc::Default<1, 0> > & Instance::GetAgendas() const {
+    return m_kVariant.m_aeAgendas;
+}
+}
+namespace GameCore::Cache::Player {
+inline const ::Data::TypedVariantMap & Instance::GetProperties() const {
+    return m_kProperties;
+}
+}
+
+namespace GameCore::Cache::Player {
+inline bool Instance::IsFreeCities() const {
+    return m_kVariant.m_bIsFreeCities;
+}
+}
+namespace GameCore::Cache::Player {
+inline const ::Types::Vector<GameCore::DiplomaticVisibilityTypes, ::Types::LinearAlloc::Default<1, 0> > & Instance::GetAgendaVisibilities() const {
+    return m_kVariant.m_aeAgendaVisibilities;
+}
+}
+namespace GameCore::Cache::Player {
+inline GameCore::CivilizationTypes Instance::GetCivilization() const {
+    return m_kConstant.m_eCivilization;
+}
+}
+namespace GameCore::Cache::Player {
+inline bool Instance::IsSimultaneousTurns() const {
+    return m_kVariant.m_bIsSimultaneousTurns;
+}
+}
+namespace GameCore::Cache::Player {
+inline bool Instance::NeedsTurnActiveUpdate() const {
+    return m_kVariant.m_bNeedsTurnActiveUpdate;
+}
+}

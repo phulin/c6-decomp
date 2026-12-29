@@ -1,8 +1,7 @@
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernmentSlot.parts/GovernmentSlot.inl"
+#include "CivTech/Libs/String/Common/String_Basic.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernmentSlot.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernmentSlot.h"
 
 namespace GameCore::Definition {
 
@@ -21,12 +20,6 @@ GameCore::Definition::GovernmentSlot * GovernmentSlotCollectionBuilder::BuildDef
     row->SetName(query->GetText(3));
     return row;
 }
-
-} // namespace GameCore::Definition
-
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernmentSlot.parts/GovernmentSlot.auto.inl"
-
-namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21faf30
 void GovernmentSlot::SetGovernmentSlotType(const char * governmentSlotType) {

@@ -13,8 +13,8 @@
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_PlotYields.h"
 #include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
-#include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+#include "CivTech/Libs/Types/Types_Vector.h"
 #include <algorithm>
 #include <iterator>
 

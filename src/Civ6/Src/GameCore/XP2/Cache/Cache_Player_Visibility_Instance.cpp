@@ -1,12 +1,17 @@
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Visibility_Manager.h"
+#include "Civ6/Src/GameCore/Core/Cache/Cache_Map_EventStream.h"
+#include "Reconstruction/inc/GameCore/Cache/Map/EventStream/Functions.hpp"
+#include "Reconstruction/inc/GameCore/Cache/Context/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Reconstruction/inc/GameCore/Cache/Map/Functions.hpp"
 #include "Reconstruction/inc/GameCore/Functions.hpp"
-#include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
+#include "CivTech/Libs/Types/Types_Vector.h"
 #include <cstring>
-#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableAccess.inl"
+#include "CivTech/Libs/AutoVariable/FAutoVariable.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Visibility_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.parts/Instance.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
@@ -18,57 +23,27 @@
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Sight.h"
 #include "CivTech/Libs/Localization/include/Localization.h"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantValue.inl"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.inl"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantMap.inl"
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Ability.inl"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Instance.parts/InstanceID.inl"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Instance.parts/InstanceOwner.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDAssignment.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDAccess.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDEquality.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDInvalid.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDFromPointer.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDNotEqual.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.inl"
-#include "Reconstruction/src/GameCore/PlotCoordDefault.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/PlotCoordInvalid.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/PlotCoordXY.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/PlotCoordOperations.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Archaeology.inl"
-#include "Civ6/Src/GameCore/Core/Common/Unit_Movement_PlotList.inl"
-#include "CivTech/Libs/Platform/Common/Platform_Allocators.parts/StaticHeapAllocator.inl"
-#include "CivTech/Libs/Types/Types_BaseMath.inl"
-#include "CivTech/Libs/Types/Types_FastDelegate.parts/FastDelegate1.inl"
-#include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchivePriority.inl"
-#include "Reconstruction/src/FAutoArchive.inl"
-#include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.inl"
-#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableDestructor.inl"
-#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableConstructor.inl"
-#include "Reconstruction/src/String/Base.inl"
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
-#include "Reconstruction/src/String/Buffer.inl"
-#include "CivTech/Libs/String/Common/String_PaletteAllocator.inl"
-#include "Reconstruction/src/String/TempT.inl"
-#include "CivTech/Libs/Types/Types_Vector.parts/DefaultInline.inl"
-#include "CivTech/Libs/Types/Types_Vector.parts/VectorAt.inl"
-#include "CivTech/Libs/Types/Types_Vector.parts/VectorCapacity.inl"
-#include "CivTech/Libs/Types/Types_Pair.inl"
-#include "CivTech/Libs/AutoVariable/FAutoVariableString.inl"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/ArrayVariant.auto.inl"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.auto.inl"
-#include "Reconstruction/auto/FAutoArchive.inl"
-#include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchiveHeader.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Visibility_Instance.inl"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Archaeology.inl"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Experience.inl"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/CityID.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.auto.inl"
+#include "CivTech/Libs/DataVariant/Data_Variant.h"
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Ability.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Archaeology.h"
+#include "Civ6/Src/GameCore/Core/Common/Unit_Movement_PlotList.h"
+#include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+#include "CivTech/Libs/Types/Types_BaseMath.h"
+#include "CivTech/Libs/Types/Types_FastDelegate.h"
+#include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+#include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+#include "Reconstruction/inc/String/Base.hpp"
+#include "CivTech/Libs/String/Common/String_Basic.h"
+#include "CivTech/Libs/String/Common/String_Buffer.h"
+#include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+#include "CivTech/Libs/Types/Types_Pair.h"
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Archaeology.h"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Experience.h"
+#include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
 
 namespace GameCore::Cache::Map::Player::Visibility {
 
@@ -160,10 +135,6 @@ const GameCore::Cache::Map::Player::Visibility::Instance::Layer * Instance::Find
 Instance::Layer::Layer(uint id)
     : m_id(id), m_uiIndex(UINT32_MAX), m_uiCount(0), m_pCount(nullptr) {}
 
-} // namespace GameCore::Cache::Map::Player::Visibility
-
-namespace GameCore::Cache::Map::Player::Visibility {
-
 // Linux XP2 RVA 0x27aa900
 const GameCore::Cache::Map::Player::Visibility::Instance::Layer::EntryType * Instance::Layer::GetEntry(uint uiPlotIndex) const {
     return m_pCount + uiPlotIndex;
@@ -206,20 +177,12 @@ void Instance::Update(const GameCore::Map::Player::Visibility::Instance * pkVisi
         FillLayerCache(pkVisibility, group, i, m_aLayers[i].m_pCount, m_uiPlotCount);
 }
 
-} // namespace GameCore::Cache::Map::Player::Visibility
-
-namespace GameCore::Cache::Map::Player::Visibility {
-
 // Linux XP2 RVA 0x27f4ea0
 bool Instance::IsLayerVisible(uint uiPlotIndex, uint uiLayerID) const {
     auto* layer = FindLayer(uiLayerID);
     if (layer) return layer->GetCount(uiPlotIndex) > 0;
     return false;
 }
-
-} // namespace GameCore::Cache::Map::Player::Visibility
-
-namespace GameCore::Cache::Map::Player::Visibility {
 
 // Linux XP2 RVA 0x27f5030
 GameCore::Cache::Map::Player::Visibility::Instance::Layer * Instance::FindLayer(uint uiLayerID) {
@@ -245,6 +208,21 @@ bool Instance::IsValid(int iX, int iY) const {
 // Linux XP2 RVA 0x2c91900
 bool Instance::IsValid(uint uiPlotIndex) const {
     return (m_uiGridHeight * m_uiGridWidth) > uiPlotIndex;
+}
+
+} // namespace GameCore::Cache::Map::Player::Visibility
+
+namespace GameCore::Cache::Map::Player::Visibility {
+
+// Linux XP2 RVA 0x27f4f60
+bool Instance::IsVisible(const GameCore::Cache::Unit::Instance* unit) const {
+    if (!unit || !unit->GetLocation().IsValid() || !IsVisible(unit->GetLocation())) return false;
+    const auto& manager = Manager::GetInstance();
+    if (unit->GetOwner() != m_eOwner && unit->HasHiddenVisibility()) {
+        const uint layer = manager.GetHiddenVisibilityLayerIndex(HiddenVisibilityTypes::HIDDEN_VISIBILITY_1);
+        if (!IsLayerIndexVisible(unit->GetLocation(), layer)) return false;
+    }
+    return !unit->GetDefinition()->IsTeamVisibility() || unit->GetOwner() == m_eOwner;
 }
 
 } // namespace GameCore::Cache::Map::Player::Visibility

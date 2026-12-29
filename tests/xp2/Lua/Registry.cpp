@@ -1,4 +1,3 @@
-#include "CivTech/Libs/Lua/Lua_Types.parts/Table.inl"
 #include "CivTech/Libs/Lua/Lua_Types.h"
 #include <cassert>
 

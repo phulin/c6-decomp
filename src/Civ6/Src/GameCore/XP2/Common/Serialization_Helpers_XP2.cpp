@@ -1,46 +1,35 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_CoastalLowland.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollectionWithTypeIndex.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.parts/Array.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.h"
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
-#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeUtility.parts/BehaviorTreePriority.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollection.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/UnitAiInfoCollection.inl"
-#include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.parts/IndexList.inl"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.inl"
-#include "CivTech/Libs/Platform/Common/Platform_Allocators.parts/StaticHeapAllocator.inl"
-#include "Reconstruction/src/String/Base.inl"
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
-#include "Reconstruction/src/String/Buffer.inl"
-#include "Reconstruction/src/String/TempT.inl"
-#include "CivTech/Libs/Types/Types_Array.parts/StaticArray.inl"
-#include "CivTech/Libs/Types/Types_Vector.parts/VectorAt.inl"
-#include "CivTech/Libs/Types/Types_Vector.parts/VectorCapacity.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_CoastalLowland.parts/CoastalLowland.auto.inl"
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeUtility.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
+#include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+#include "Reconstruction/inc/String/Base.hpp"
+#include "CivTech/Libs/String/Common/String_Basic.h"
+#include "CivTech/Libs/String/Common/String_Buffer.h"
+#include "CivTech/Libs/Types/Types_Array.h"
+#include "CivTech/Libs/Types/Types_Vector.h"
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/PropertyManagerAccessor.hpp"
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/auto/GameCore/Definitions/Functions.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.parts/OldPromiseData_Do_Not_Use.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.parts/PromiseData.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
 #include "Reconstruction/auto/GameCore/Utilities/Functions.inl"
 #include "Reconstruction/auto/Serialization/Functions.inl"
 #include "Reconstruction/auto/Serialization/IStream.inl"
 #include "Reconstruction/auto/Serialization/OStream.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_NamedDesert.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Discussion.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Discussion.parts/Discussion.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Discussion.parts/DiscussionEmergency.inl"
-#include "Civ6/Src/GameCore/Shared/Optional.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Discussion.parts/Discussion.auto.inl"
+#include "Civ6/Src/GameCore/Shared/Optional.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit_RockbandResult_XP2.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit_RockbandResult_XP2.parts/Unit_RockbandResult_XP2.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit_RockbandResult_XP2.parts/Unit_RockbandResult_XP2.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DeforestationLevel.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DeforestationEffect.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_MinorCivBonus.h"
@@ -98,8 +87,6 @@ IStream& operator>>(IStream& stream, GameCore::NamedMountainTypes& value) {
 } // namespace Serialization
 
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_NamedRiver.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_NamedRiver.parts/NamedRiver.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_NamedRiver.parts/NamedRiver.auto.inl"
 
 namespace Serialization {
 
@@ -120,8 +107,6 @@ IStream& operator>>(IStream& stream, GameCore::NamedRiverTypes& value) {
 } // namespace Serialization
 
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_NamedVolcano.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_NamedVolcano.parts/NamedVolcano.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_NamedVolcano.parts/NamedVolcano.auto.inl"
 
 namespace Serialization {
 
@@ -142,10 +127,6 @@ IStream& operator>>(IStream& stream, GameCore::NamedVolcanoTypes& value) {
 } // namespace Serialization
 
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomEvent.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomEvent.parts/RandomEventTypeHash.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomEvent.parts/RandomEvent.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomEvent.parts/RandomEventIndex.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomEvent.parts/RandomEvent.auto.inl"
 
 namespace Serialization {
 
@@ -166,9 +147,6 @@ IStream& operator>>(IStream& stream, GameCore::RandomEventTypes& value) {
 } // namespace Serialization
 
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resolution.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resolution.parts/ResolutionEras.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resolution.parts/Resolution.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resolution.parts/Resolution.auto.inl"
 
 namespace Serialization {
 

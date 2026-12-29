@@ -8,7 +8,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TerrainClass.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_NationalParks.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Terrain_Builder.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"

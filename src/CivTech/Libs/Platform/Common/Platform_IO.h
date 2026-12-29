@@ -6,15 +6,7 @@ namespace Platform {
 
 enum IO_RESULT { IO_OK = 0, IO_FAILED = 1, };
 
-} // namespace Platform
-
-namespace Platform {
-
 enum IO_FLAGS { IO_FLAG_UNINITIALIZED = 0, IO_FLAG_READ = 1, IO_FLAG_WRITE = 2, IO_READ_WRITE_MASK = 3, IO_FLAG_CREATE_ALWAYS = 4, IO_FLAG_RANDOM_ACCESS = 8, IO_FLAG_AUTOCLOSE_ASYNC_FILE = 16, IO_FLAG_CONNECTED_STORAGE = 32, IO_FLAG_UNBUFFERED = 64, };
-
-} // namespace Platform
-
-namespace Platform {
 
 enum IO_FILE_SHARE_MODE { IO_FLAG_SHARE_NONE = 0, IO_FLAG_SHARE_READ = 1, IO_FLAG_SHARE_WRITE = 2, IO_FLAG_SHARE_DELETE = 4, };
 
@@ -43,4 +35,5 @@ struct FileData {
     FileData();
 };
 
-} // namespace Platform
+inline FileData::FileData() : m_FileHandle(FILE_HANDLE(-1)), m_Flags(0), m_ShareMode(1), m_uiPos(0), m_uiSize(0) {}
+}

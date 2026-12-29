@@ -1,8 +1,7 @@
-#include "Civ6/Src/GameCore/Core/Common/Cache_EventStreamNodePolicy.inl"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Dispatcher.inl"
+#include "Civ6/Src/GameCore/Core/Common/Cache_EventStreamNodePolicy.h"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Dispatcher.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Fallout_Manager_EventStream.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Eras_EventStream.h"
-#include "Civ6/Src/GameCore/Core/Common/Cache_EventStreamNodePolicy.inl"
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Map_EventStream.h"
 
 #include <stdexcept>

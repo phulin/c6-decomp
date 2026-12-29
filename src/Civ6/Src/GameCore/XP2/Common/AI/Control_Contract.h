@@ -265,3 +265,165 @@ public:
 };
 
 } // namespace GameCore::AI::Control
+
+namespace GameCore::AI::Control {
+
+// Linux XP2 RVA 0x200dca0
+inline IDType Contract::GetId() const { return m_id.get(); }
+
+// Linux XP2 RVA 0x200e970
+// Linux XP2 RVA 0x200e980
+// Linux XP2 RVA 0x200e990
+// Linux XP2 RVA 0x200f460
+// Linux XP2 RVA 0x200f470
+// Linux XP2 RVA 0x200f480
+template<class Controller>
+bool Contract::Execute(Controller&) {
+    return false;
+}
+
+// Linux XP2 RVA 0x200e9a0
+// Linux XP2 RVA 0x200e9b0
+// Linux XP2 RVA 0x200e9c0
+// Linux XP2 RVA 0x200f490
+// Linux XP2 RVA 0x200f4a0
+// Linux XP2 RVA 0x200f4b0
+template<class Controller>
+bool Contract::Update(const Controller&) {
+    return false;
+}
+
+// Linux XP2 RVA 0x200e9d0
+// Linux XP2 RVA 0x200e9e0
+// Linux XP2 RVA 0x200e9f0
+// Linux XP2 RVA 0x200f4c0
+// Linux XP2 RVA 0x200f4d0
+// Linux XP2 RVA 0x200f4e0
+template<class Controller>
+bool Contract::Validate(const Controller&) const {
+    return false;
+}
+
+// Linux XP2 RVA 0x200ea00
+// Linux XP2 RVA 0x200f4f0
+// Linux XP2 RVA 0x20a8da0
+// Linux XP2 RVA 0x217a5c0
+template<class Controller>
+void Contract::LogContract(GameCore::Interfaces::ILogFile1*, const Controller&) const {}
+
+// Linux XP2 RVA 0x1fe48b0
+inline bool Handle::operator==(const Contract* rhs) const {
+    return m_contract == rhs;
+}
+
+// Linux XP2 RVA 0x1fe48d0
+inline bool Handle::operator!=(const Contract* rhs) const {
+    return m_contract != rhs;
+}
+
+template<class ContractT>
+ContractT* Handle::As() {
+    return static_cast<ContractT*>(get());
+}
+
+template<class ContractT>
+const ContractT* Handle::As() const {
+    return static_cast<const ContractT*>(get());
+}
+
+inline GameCore::AI::Control::Contract * Handle::operator->() {
+    return get();
+}
+}
+namespace GameCore::AI::Control {
+inline const GameCore::AI::Control::Contract * Handle::operator->() const {
+    return get();
+}
+}
+
+namespace GameCore::AI::Control {
+inline IDType Contract::GetOwner() const { return m_owner.get(); }
+}
+namespace GameCore::AI::Control {
+inline Contract::ContractProgress Contract::GetProgress() const { return m_status.get(); }
+}
+namespace GameCore::AI::Control {
+inline FixedPoint Contract::GetPresentValue() const { return m_extraPresentValue.get(); }
+}
+namespace GameCore::AI::Control {
+inline void Contract::SetPresentValue(FixedPoint value) { m_extraPresentValue = value; }
+}
+namespace GameCore::AI::Control {
+inline void Contract::Claim(IDType owner) {
+    m_status = ContractProgress::CP_CLAIMED;
+    m_owner = owner;
+}
+}
+namespace GameCore::AI::Control {
+inline void Contract::SetStatus(GameCore::AI::Control::Contract::ContractProgress status) {
+    m_status = status;
+}
+}
+namespace GameCore::AI::Control {
+inline void Contract::SetEstimate(int estimate) {
+    m_timeEstimate = estimate;
+}
+}
+namespace GameCore::AI::Control {
+inline void Contract::CompleteContract() {
+    m_status = ContractProgress::CP_COMPLETED;
+}
+}
+namespace GameCore::AI::Control {
+inline FAutoArchive & Contract::GetAutoArchive() {
+    return m_syncArchive;
+}
+}
+namespace GameCore::AI::Control {
+inline void Contract::SubmitContract() {
+    m_status = ContractProgress::CP_SUBMITTED;
+}
+}
+namespace GameCore::AI::Control {
+inline void Contract::MarkContractAccepted() {
+    m_status = ContractProgress::CP_ACCEPTED;
+}
+}
+namespace GameCore::AI::Control {
+inline void Contract::SetTimeLimit(int limit) {
+    m_timeLimit = limit;
+}
+}
+inline int GameCore::AI::Control::Contract::GetPriority() const { return m_priority.get(); }
+inline int GameCore::AI::Control::Contract::GetTimeLimit() const { return m_timeLimit.get(); }
+inline int GameCore::AI::Control::Contract::TimeEstimate() const { return m_timeEstimate.get(); }
+inline GameCore::PlayerTypes GameCore::AI::Control::Contract::GetPlayer() const { return m_player.get(); }
+inline void GameCore::AI::Control::Contract::InitializePostLoad() {
+}
+
+namespace GameCore::AI::Control {
+inline void Contract::FailContract() { m_status = ContractProgress::CP_FAILED; }
+}
+namespace GameCore::AI::Control {
+inline void Contract::CancelContract() { m_status = ContractProgress::CP_CANCELLED; }
+}
+namespace GameCore::AI::Control {
+inline void Contract::LogContract(GameCore::Interfaces::ILogFile1 * log, const GameCore::AI::Research & controller) const {
+    LogContract<Research>(log, controller);
+}
+}
+namespace GameCore::AI::Control {
+inline void Contract::LogContract(GameCore::Interfaces::ILogFile1 * log, const GameCore::AI::CityBuild & controller) const {
+    LogContract<CityBuild>(log, controller);
+}
+}
+namespace GameCore::AI::Control {
+inline void Contract::AddHandle() {
+    ++m_numHandles;
+}
+}
+namespace GameCore::AI::Control {
+inline bool Contract::RemoveHandle() {
+    return --m_numHandles == 0;
+}
+}

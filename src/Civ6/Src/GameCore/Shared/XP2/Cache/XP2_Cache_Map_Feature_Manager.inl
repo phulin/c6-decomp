@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Civ6/Src/GameCore/Shared/XP2/Cache/XP2_Cache_Map_Feature_Manager.h"
-#include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.inl"
+#include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
 #include "Reconstruction/inc/GameCore/Cache/Map/Functions.hpp"
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Map_Instance.h"
 #include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Feature_Manager.h"

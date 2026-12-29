@@ -71,21 +71,9 @@ namespace GameEffects {
 
 using ReligionReference = std::tuple<GameCore::PlayerTypes, GameCore::ReligionTypes>;
 
-} // namespace GameEffects
-
-namespace GameEffects {
-
 using BeliefReference = std::tuple<GameCore::BeliefTypes, std::tuple<GameCore::PlayerTypes, GameCore::ReligionTypes> >;
 
-} // namespace GameEffects
-
-namespace GameEffects {
-
 using AllianceReference = std::tuple<GameCore::PlayerTypes, GameCore::PlayerTypes, GameCore::AllianceTypes>;
-
-} // namespace GameEffects
-
-namespace GameEffects {
 
 using EmergencyReference = std::tuple<GameCore::PlayerTypes, GameCore::EmergencyTypes, int>;
 
@@ -120,10 +108,6 @@ struct ImprovementReference {
     // XP2 declaration 0x23de0a0
     bool operator<(const GameEffects::ImprovementReference & other) const;
 };
-
-} // namespace GameEffects
-
-namespace GameEffects {
 
 // Linux XP2 RVA 0x23de010
 inline ImprovementReference::ImprovementReference(const GameCore::Player::CityID owner, const GameCore::Map::Plot::Instance * plot, const GameCore::ImprovementTypes improvement, const GameCore::PlayerTypes ePlayer)
@@ -196,40 +180,33 @@ struct GreatPersonIndividualReference {
     bool operator<(const GameEffects::GreatPersonIndividualReference & other) const;
 };
 
-} // namespace GameEffects
-
-namespace GameEffects {
-
 enum class CitySubType : int32_t { Base = 0, Governor = 1, GreatWork = 2, };
-
-} // namespace GameEffects
-
-namespace GameEffects {
 
 enum class DistrictSubType : int32_t { Base = 0, Building = 1, };
 
-} // namespace GameEffects
-
-namespace GameEffects {
-
 enum class GameSubType : int32_t { Base = 0, };
-
-} // namespace GameEffects
-
-namespace GameEffects {
 
 enum class GovernorSubType : int32_t { Base = 0, };
 
-} // namespace GameEffects
-
-namespace GameEffects {
-
 enum class PlayerSubType : int32_t { Base = 0, Civic = 1, Government = 2, Policy = 3, Technology = 4, Commemoration = 5, };
-
-} // namespace GameEffects
-
-namespace GameEffects {
 
 enum class UnitSubType : int32_t { Base = 0, Promotion = 1, Ability = 2, };
 
-} // namespace GameEffects
+// Linux XP2 RVA 0x2938ea0
+inline EmergencyReference MakeEmergencyReference(GameCore::PlayerTypes p,
+        GameCore::EmergencyTypes r, int i) {
+    return {p, r, i};
+}
+
+inline bool ImprovementReference::operator==(const GameEffects::ImprovementReference & other) const {
+    return other.PlotIndex == PlotIndex && other.CityId == CityId &&
+           other.eImprovement == eImprovement && other.ePlayerId == ePlayerId;
+}
+}
+
+namespace GameEffects {
+inline GreatPersonIndividualReference GreatPersonIndividualReference::Create(
+    GameCore::Unit::Instance* unit, GameCore::GreatPersonIndividualTypes individual) {
+    return {unit, individual};
+}
+}

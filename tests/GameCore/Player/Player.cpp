@@ -3,7 +3,6 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
 #include "Civ6/Src/GameCore/Shared/Base/Player_Heroes.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.parts/IncursionData.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
 
 #include <cassert>

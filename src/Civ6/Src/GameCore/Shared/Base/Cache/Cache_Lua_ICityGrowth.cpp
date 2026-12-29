@@ -5,11 +5,8 @@
 #include "Reconstruction/src/GameCore/Lua/API.hpp"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_ICity.h"
-#include "Civ6/Src/GameCore/Shared/Lua_ScopedVirtualInstance.inl"
-#include "Civ6/Src/GameCore/Shared/Lua_MethodWrapper.inl"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Growth.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_ICity.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_ICityGrowth.inl"
+#include "Civ6/Src/GameCore/Shared/Lua_ScopedVirtualInstance.h"
+#include "Civ6/Src/GameCore/Shared/Lua_MethodWrapper.h"
 
 namespace GameCore::Cache::Lua {
 

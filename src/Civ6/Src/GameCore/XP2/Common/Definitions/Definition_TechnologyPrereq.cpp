@@ -64,12 +64,6 @@ void ResolveReferences_TechnologyPrereqTechnologyReference(::Database::IDatabase
     TechnologyPrereqTechnologyReferencePropertyBuilder::ResolveReferences(db, rows, targets);
 }
 
-} // namespace GameCore::Definition
-
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TechnologyPrereq.parts/TechnologyPrereq.auto.inl"
-
-namespace GameCore::Definition {
-
 // Linux XP2 RVA 0x22198e0
 void TechnologyPrereq::SetPrereqTech(const char * value) {
     if (value) {

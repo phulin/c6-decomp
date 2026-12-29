@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.h"
-#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableAccess.inl"
+#include "CivTech/Libs/AutoVariable/FAutoVariable.h"
 
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
 

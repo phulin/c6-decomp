@@ -1,9 +1,8 @@
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
-#include "Civ6/Src/GameCore/Shared/Optional.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitRetreat_XP1.parts/UnitRetreat_XP1.inl"
+#include "CivTech/Libs/String/Common/String_Basic.h"
+#include "Civ6/Src/GameCore/Shared/Optional.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitRetreat_XP1.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitRetreat_XP1.h"
 
 namespace GameCore::Definition {
 
@@ -46,12 +45,6 @@ GameCore::Definition::UnitRetreat_XP1 * UnitRetreat_XP1CollectionBuilder::BuildD
     row->SetUnitType(query->GetText(4));
     return row;
 }
-
-} // namespace GameCore::Definition
-
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitRetreat_XP1.parts/UnitRetreat_XP1.auto.inl"
-
-namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x221e090
 void UnitRetreat_XP1::SetUnitRetreatType(const char * unitRetreatType) {

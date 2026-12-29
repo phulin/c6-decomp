@@ -1,17 +1,25 @@
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantValue.inl"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.inl"
-#include "Reconstruction/src/GameCore/PlotCoordDefault.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/PlotCoordInvalid.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/PlotCoordXY.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/PlotCoordOperations.inl"
-#include "CivTech/Libs/Platform/Common/Platform_Allocators.parts/StaticHeapAllocator.inl"
-#include "CivTech/Libs/Types/Types_BaseMath.inl"
-#include "CivTech/Libs/String/Common/String_PaletteAllocator.inl"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/ArrayVariant.auto.inl"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.auto.inl"
-#include "Reconstruction/auto/Data/TypedVariantVectorMap.inl"
+#include "CivTech/Libs/DataVariant/Data_Variant.h"
+#include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+#include "CivTech/Libs/Types/Types_BaseMath.h"
+#include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
+namespace Data {
+inline unsigned int TypedVariantVectorMap::GetSize() const { return entries.size(); }
+}
+namespace Data {
+inline TypedVariantVectorMap& TypedVariantVectorMap::operator=(const TypedVariantVectorMap& source) {
+    Copy(source, nullptr, false);
+    return *this;
+}
+}
+namespace Data {
+inline TypedVariantVectorMap& TypedVariantVectorMap::operator=(const TypedVariantKeyedContainer& source) {
+    Copy(source, nullptr, false);
+    return *this;
+}
+}
 
 #ifdef _MSC_VER
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantContainerTypes.hpp"

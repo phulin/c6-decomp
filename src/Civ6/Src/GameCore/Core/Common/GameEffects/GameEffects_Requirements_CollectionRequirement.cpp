@@ -9,9 +9,9 @@
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_RequirementSystem.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
-#include "Civ6/Src/GameCore/Shared/Signals.parts/Signal.inl"
+#include "Civ6/Src/GameCore/Shared/Signals.h"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.inl"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
 #include <algorithm>
 #include <iterator>
 #include <memory>

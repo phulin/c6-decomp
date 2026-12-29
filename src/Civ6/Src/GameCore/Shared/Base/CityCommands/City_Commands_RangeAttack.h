@@ -57,4 +57,12 @@ public:
     static bool MakeRequest(const GameCore::PlotCoord & kLocation, GameCore::City::Commands::Request * pkRequest);
 };
 
-} // namespace GameCore::City::Commands
+inline RangeAttack::ClassParameters* RangeAttack::EditParameters(SharedParameters::Instance* pkParameters) const {
+    return static_cast<ClassParameters*>(pkParameters);
+}
+}
+namespace GameCore::City::Commands {
+inline const RangeAttack::ClassParameters* RangeAttack::GetParameters(const SharedParameters::Instance* pkParameters) const {
+    return static_cast<const ClassParameters*>(pkParameters);
+}
+}

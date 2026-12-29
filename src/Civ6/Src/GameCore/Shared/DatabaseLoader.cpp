@@ -1,15 +1,12 @@
 #include "Civ6/Src/GameCore/Shared/DatabaseLoader.h"
 #include "Civ6/Src/GameCore/Shared/TempReaders.h"
 #include "Reconstruction/src/Database/IDatabaseConnection1.hpp"
-#include "Reconstruction/src/String/Buffer.inl"
+#include "CivTech/Libs/String/Common/String_Buffer.h"
 #include "Reconstruction/inc/value_type.hpp"
 #include "Reconstruction/src/MSVC2012.inl"
-#include "CivTech/Libs/Platform/Common/Platform_Allocators.parts/StaticHeapAllocator.inl"
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
-#include "Reconstruction/src/String/TempT.inl"
-#include "CivTech/Libs/Platform/Common/Platform_Allocators.parts/Allocator.auto.inl"
+#include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+#include "CivTech/Libs/String/Common/String_Basic.h"
 #include "CivTech/Libs/Platform/Common/Platform_IO.h"
-#include "CivTech/Libs/Platform/Common/Platform_IO.inl"
 #include <cstring>
 
 namespace Path {

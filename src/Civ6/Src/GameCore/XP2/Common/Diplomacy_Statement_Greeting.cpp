@@ -1,5 +1,5 @@
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_Greeting.h"
-#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement.parts/Instance.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.h"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
@@ -8,18 +8,9 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Types.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
 #include "Civ6/Src/GameCore/Shared/Reflection_BaseInstance.h"
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Parameters.inl"
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Configuration.inl"
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/EngineUtilityAccess.inl"
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Logging.inl"
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/EditGame.inl"
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/ScriptSystem.inl"
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Globals.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_Diplomacy_Types.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement.parts/Instance.auto.inl"
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Diplomacy_Types.h"
 #include "Reconstruction/auto/GameCore/Utilities/Functions.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_Greeting.inl"
 
 namespace GameCore::Diplomacy::Statement {
 

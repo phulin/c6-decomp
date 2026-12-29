@@ -14,17 +14,13 @@ using EntryNode = GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore:
 #include "Reconstruction/src/GameCore/Interfaces/IEngineUtility1.hpp"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Dispatcher.h"
-#include "Civ6/Src/GameCore/Core/Cache/Cache_System_EventStream_IComponentManager.parts/EntryStatus.auto.inl"
 #include "Civ6/Src/GameCore/Core/Cache/Cache_System_EventStream_IComponentManager.h"
 #include "Reconstruction/inc/GameCore/Cache/Context/Functions.hpp"
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/EngineUtilityAccess.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.parts/Manager.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_Events.parts/CacheEventStreamID.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
-#include "Reconstruction/inc/GameCore/Player/Functions.hpp"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Events.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDAccess.inl"
+#include "Reconstruction/inc/GameCore/Player/Functions.hpp"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
 #include "Reconstruction/inc/GameCore/Events/Functions.hpp"
 #include "Reconstruction/inc/GameCore/Reporting/Event/Functions.hpp"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
@@ -32,7 +28,6 @@ using EntryNode = GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore:
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
 #include "Reconstruction/inc/Localization/String.hpp"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Religion_EventStream.h"
-#include "Civ6/Src/GameCore/Core/Common/Cache_EventStreamNodePolicy.inl"
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
@@ -51,75 +46,20 @@ using EntryNode = GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore:
 #include "Civ6/Src/GameCore/Core/Common/Game_Capabilities.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Sight.h"
 #include "CivTech/Libs/Localization/include/Localization.h"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantValue.inl"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.inl"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantMap.inl"
-#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableAccess.inl"
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
-#include "Civ6/Src/GameCore/Shared/GameAttribute.parts/GameAttribute.inl"
-#include "Civ6/Src/GameCore/Shared/GameAttribute.parts/GameAttributeModifier.inl"
-#include "Reconstruction/src/GameCore/Definition/DefinitionCollectionWithTypeIndexIterators.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollectionWithTypeIndex.inl"
-#include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.parts/IndexList.inl"
-#include "Civ6/Src/GameCore/Shared/Optional.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDAssignment.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDEquality.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDInvalid.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDFromPointer.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDNotEqual.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/TreasuryAccess.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/InstanceID.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/InstanceEditDiplomacy.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/CultureAccess.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/Instance.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/InstanceEditReligion.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/InstanceEditTreasury.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/InstanceEditEspionage.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/Alive.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/FormationsAccess.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/BoostSupportAccess.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/ErasAccess.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/EspionageAccess.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/ReligionAccess.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/InstanceResources.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/ScoringAccess.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/InstanceCultureAI.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/InstanceScratch.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/HeroesAccess.inl"
-#include "Reconstruction/src/GameCore/PlotCoordDefault.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/PlotCoordInvalid.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/PlotCoordXY.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/PlotCoordOperations.inl"
-#include "CivTech/Libs/Types/Types_BaseMath.inl"
-#include "Civ6/Src/GameCore/Shared/GameAttribute.parts/TrackedValue.inl"
-#include "Civ6/Src/GameCore/Shared/GameAttribute.parts/TrackedValueLoad.inl"
-#include "Civ6/Src/GameCore/Shared/GameAttribute.parts/TrackedValueShrinkToFit.inl"
-#include "CivTech/Libs/Types/Types_FastDelegate.parts/FastDelegate3.inl"
-#include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchivePriority.inl"
-#include "Reconstruction/src/FAutoArchive.inl"
-#include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.inl"
-#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableDestructor.inl"
-#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableConstructor.inl"
-#include "CivTech/Libs/String/Common/String_PaletteAllocator.inl"
-#include "CivTech/Libs/Types/Types_Vector.parts/VectorAt.inl"
-#include "CivTech/Libs/Types/Types_Vector.parts/VectorCapacity.inl"
-#include "CivTech/Libs/Types/Types_Pair.inl"
-#include "CivTech/Libs/AutoVariable/FAutoVariableString.inl"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/ArrayVariant.auto.inl"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.auto.inl"
-#include "Reconstruction/auto/FAutoArchive.inl"
-#include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchiveHeader.auto.inl"
-#include "Civ6/Src/GameCore/Shared/GameAttribute.parts/GameAttribute.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_Events.parts/EventData.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_Events.parts/EventData1.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/CityID.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/DistrictID.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/StartingValues.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/UnitID.auto.inl"
-#include "Civ6/Src/GameCore/Shared/GameAttribute.parts/TrackedValue.auto.inl"
+#include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+#include "Civ6/Src/GameCore/Shared/GameAttribute.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+#include "Civ6/Src/GameCore/Shared/Optional.h"
+#include "CivTech/Libs/Types/Types_BaseMath.h"
+#include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+#include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+#include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+#include "CivTech/Libs/Types/Types_Vector.h"
+#include "CivTech/Libs/Types/Types_Pair.h"
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+#include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
 
 namespace GameCore::Cache::PlayerReligion::EventStream {
 
@@ -144,10 +84,6 @@ void Manager::Uninitialize() {
     ms_aEventInstances.destroy();
 }
 
-} // namespace GameCore::Cache::PlayerReligion::EventStream
-
-namespace GameCore::Cache::PlayerReligion::EventStream {
-
 // Linux XP2 RVA 0x27e6350
 void Manager::OnPlayerReligionCacheUpdate(const GameCore::Events::CacheEventData & kEvent) {
     if (kEvent.kStreamID.hType == 0x8618ce6) {
@@ -155,10 +91,6 @@ void Manager::OnPlayerReligionCacheUpdate(const GameCore::Events::CacheEventData
         return;
     }
 }
-
-} // namespace GameCore::Cache::PlayerReligion::EventStream
-
-namespace GameCore::Cache::PlayerReligion::EventStream {
 
 // Linux XP2 RVA 0x27e6310
 void Manager::OnFaithChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
@@ -183,10 +115,6 @@ void Manager::OnFaithChangedByUnit(uint hEvent, const GameCore::Events::EventDat
     if (GameCore::Reporting::Event::IsInBlock(0xe05ec908)) return;
     PublishReligionCacheUpdate(hEvent, pkEventData->kUnit1.GetPlayer());
 }
-
-} // namespace GameCore::Cache::PlayerReligion::EventStream
-
-namespace GameCore::Cache::PlayerReligion::EventStream {
 
 // Linux XP2 RVA 0x27e6150
 void Manager::GetStatus(GameCore::Cache::System::EventStream::EntryStatusList & kList) const {
@@ -265,10 +193,6 @@ void Manager::RegisterEvents() {
     GameCore::Cache::Dispatcher::Register(0x8953f126, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::PlayerReligion::EventStream::Manager::OnFaithChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::PlayerReligion::EventStream::Manager::OnPlayerReligionCacheUpdate));
 }
 
-} // namespace GameCore::Cache::PlayerReligion::EventStream
-
-namespace GameCore::Cache::PlayerReligion::EventStream {
-
 // Linux XP2 RVA 0x27e62f0
 void Manager::Destroy(uint uiID) {
     GameCore::Cache::EventStreamPolicy::FreeNode<GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::PlayerReligion::EventStream::Entry>, 2688> >(ms_aEventInstances, uiID);
@@ -277,9 +201,7 @@ void Manager::Destroy(uint uiID) {
 } // namespace GameCore::Cache::PlayerReligion::EventStream
 
 #ifdef _MSC_VER
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/Instance.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Religion.h"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Religion.h"
 
 namespace GameCore::Cache::PlayerReligion::EventStream {
 

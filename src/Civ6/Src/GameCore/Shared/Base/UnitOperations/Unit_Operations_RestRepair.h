@@ -45,10 +45,6 @@ protected:
     virtual bool CannotHealThisTerritory(const GameCore::Unit::Instance * pkUnit) const;
 };
 
-} // namespace GameCore::Unit::Operations
-
-namespace GameCore::Unit::Operations {
-
 // Linux XP2 RVA 0x2dab1c0
 inline Types::TypeHash RestRepair::GetOperationHash() {
     return Types::TypeHash::REST_REPAIR;

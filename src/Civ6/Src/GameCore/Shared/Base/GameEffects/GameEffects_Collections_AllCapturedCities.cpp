@@ -1,6 +1,6 @@
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Collections_AllCapturedCities.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
-#include "Civ6/Src/GameCore/Shared/Signals.parts/Signal.inl"
+#include "Civ6/Src/GameCore/Shared/Signals.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
 #include "Reconstruction/inc/GameEffects/Functions.hpp"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"

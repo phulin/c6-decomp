@@ -328,4 +328,121 @@ private:
     void LogActionScores();
 };
 
+// Linux XP2 RVA 0x206e250
+inline TradeItem::TradeItem()
+    : GameTurn(0), OtherPlayer(GameCore::PlayerTypes(-1)), ItemType(~0u), ItemSubType(~0u), ItemValue(~0u) {}
+
+// Linux XP2 RVA 0x208ea70
+inline void Diplomatic::SetTradeWithHuman(bool trade) {
+    this->m_tradeWithHuman = trade;
+}
+
+// Linux XP2 RVA 0x2112ed0
+inline ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0> > & Diplomatic::EditDiplomaticPreferences() {
+    return m_actionPreference.edit();
+}
+
+// Linux XP2 RVA 0x20a09a0
+// Keep the weak XP2 entry point even when the alliance support caller is absent.
+ inline GameCore::AI::ActionEvalVector& Diplomatic::EditDiploActionEvaluators() {
+    return m_diploActionEvaluator.edit();
+}
+
 } // namespace GameCore::AI
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+#include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Control_Contract.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Targets.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+inline bool GameCore::AI::Diplomatic::GetTradeWithHuman() const {
+    return m_tradeWithHuman;
+}
+
+namespace GameCore::AI {
+inline const GameCore::Player::Instance * Diplomatic::GetPlayer() const {
+    return m_pPlayer;
+}
+}
+namespace GameCore::AI {
+inline GameCore::AI::DiplomaticPreference Diplomatic::GetAllianceDesirability(GameCore::AllianceTypes alliance) const {
+    return alliance == static_cast<AllianceTypes>(-1) ? DiplomaticPreference::NEUTRAL : m_favoredAlliances[int(alliance)];
+}
+}
+namespace GameCore::AI {
+inline void Diplomatic::ClearRequestedItems() {
+    m_requestedItems.edit().clear();
+}
+}
+namespace GameCore::AI {
+inline const ::Types::Vector<GameCore::AI::ModifierAnalyzer, ::Types::LinearAlloc::Default<1, 0> > & Diplomatic::GetInfluenceModifiers() const {
+    return m_influenceModifiers;
+}
+}
+inline GameCore::IndexList<GameCore::AI::DiplomaticPreference, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Alliance>, &GameCore::Definitions::GetAllianceDefinitions, void> & GameCore::AI::Diplomatic::EditAlliancePreferences() { return m_favoredAlliances; }
+inline int GameCore::AI::Diplomatic::GetNumMajorsMet() const { return m_numMajorsMet.get(); }
+inline const GameCore::AI::ActionEvalVector & GameCore::AI::Diplomatic::GetDiploActionEvaluators() const { return m_diploActionEvaluator.get(); }
+inline bool GameCore::AI::Diplomatic::HasAnalyzedDiplomaticRelations() const { return m_doneOffTurn.get(); }
+namespace GameCore::AI {
+inline bool Diplomatic::IsMajorThreat(GameCore::PlayerTypes opponent) const {
+    return m_playerMajorThreats.get()[int(opponent)];
+}
+}
+namespace GameCore::AI {
+inline void Diplomatic::TrackTradedFavor(int favorAmt) {
+    m_favorTradedThisTurn = int(unsigned(m_favorTradedThisTurn.get()) + unsigned(favorAmt));
+}
+}
+namespace GameCore::AI {
+inline GameCore::FixedPoint Diplomatic::GetTrustValue(GameCore::PlayerTypes opponent) const {
+    return m_playerTrusts.get()[int(opponent)];
+}
+}
+namespace GameCore::AI {
+inline GameCore::FixedPoint Diplomatic::GetThreatValue(GameCore::PlayerTypes opponent) const {
+    return m_playerThreats.get()[int(opponent)];
+}
+}
+
+namespace GameCore::AI {
+inline void Diplomatic::AdjustTrustValue(GameCore::PlayerTypes opponent, GameCore::FixedPoint value) {
+    m_playerTrusts.edit()[int(opponent)] += value;
+}
+}
+namespace GameCore::AI {
+inline GameCore::AI::DiplomaticPreference Diplomatic::GetActionDesirability(GameCore::AI::DiplomaticActions action) const {
+    if (action == static_cast<DiplomaticActions>(-1)) return DiplomaticPreference::NEUTRAL;
+    const int value = m_actionPreference.get().at(static_cast<int>(action));
+    return value > 0 ? DiplomaticPreference::FAVORED :
+           value < 0 ? DiplomaticPreference::DISFAVORED : DiplomaticPreference::NEUTRAL;
+}
+}
+
+inline int GameCore::AI::Diplomatic::GetFavorTradedThisTurn() const { return m_favorTradedThisTurn.get(); }
+namespace GameCore::AI {
+inline bool Diplomatic::WantsToBefriend(GameCore::PlayerTypes player) const {
+    return player == m_bestPotentialFriend.get();
+}
+}
+namespace GameCore::AI {
+inline GameCore::FixedPoint Diplomatic::GetMinimalForceStrengthToWatch() const {
+    return m_minForceToNotice.get();
+}
+}
+namespace GameCore::AI {
+inline GameCore::FixedPoint Diplomatic::GetMinimalForceStrengthToWorry() const {
+    return m_minTroublingForce.get();
+}
+}
+namespace GameCore::AI {
+inline int Diplomatic::GetDiplomaticScore(GameCore::PlayerTypes player) const {
+    return m_diplomaticScores.get()[int(player)].AsInt();
+}
+}
+namespace GameCore::AI {
+inline int Diplomatic::GetKnownDiplomaticScore(GameCore::PlayerTypes player, GameCore::DiplomaticVisibilityTypes vis) const {
+    return m_visibleScores.get()[int(vis)][int(player)].AsInt();
+}
+}

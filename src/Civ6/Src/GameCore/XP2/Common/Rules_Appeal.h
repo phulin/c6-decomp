@@ -53,4 +53,5 @@ public:
     void UpdateAndTestAdjacent(GameCore::Map::Plot::Instance * pkPlot, std::function<bool (const GameCore::Map::Plot::Instance *)> FUNC);
 };
 
-} // namespace GameCore::Rules::Appeal
+inline uint Instance::GetID() const { return 0x997e7b28; }
+}

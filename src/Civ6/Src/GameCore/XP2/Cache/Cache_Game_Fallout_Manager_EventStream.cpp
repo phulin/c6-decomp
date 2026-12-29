@@ -1,18 +1,14 @@
 #include "Reconstruction/src/GameCore/Interfaces/IEngineUtility1.hpp"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Dispatcher.h"
 #include "Civ6/Src/GameCore/Core/Common/Cache_EventStreamNodePolicy.h"
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/EngineUtilityAccess.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_Events.parts/CacheEventStreamID.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Events.h"
-#include "Civ6/Src/GameCore/Core/Cache/Cache_System_EventStream_IComponentManager.parts/EntryStatus.auto.inl"
 #include "Civ6/Src/GameCore/Core/Cache/Cache_System_EventStream_IComponentManager.h"
 #include "Reconstruction/auto/GameCore/Map/Functions.inl"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Instance.inl"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Instance.h"
 #include "Reconstruction/inc/GameCore/Cache/Context/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Fallout_Manager_EventStream.h"
-#include "Reconstruction/src/GameCore/Map/PlotIndex.inl"
-#include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.inl"
+#include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
 #include "Reconstruction/inc/GameCore/Events/Functions.hpp"
 #include "Reconstruction/inc/GameCore/Map/Functions.hpp"
 #include "Reconstruction/inc/GameCore/Functions.hpp"
@@ -20,11 +16,8 @@
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
 #include "Reconstruction/inc/GameCore/Cache/Game/Functions.hpp"
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
-#include "Civ6/Src/GameCore/Core/Common/Cache_EventStreamNodePolicy.inl"
 #include "Reconstruction/src/Platform/Memory.hpp"
-#include "CivTech/Libs/Types/Types_FastDelegate.parts/FastDelegate1.inl"
-#include "CivTech/Libs/Types/Types_FastDelegate.parts/FastDelegate3.inl"
-#include "CivTech/Libs/Types/Types_Array.parts/ArrayWrapper.inl"
+#include "CivTech/Libs/Types/Types_Array.h"
 
 namespace GameCore::Cache::Game::Fallout::EventStream {
 
@@ -47,10 +40,6 @@ void Manager::Uninitialize() {
     ms_aReactorEventInstances.destroy();
 }
 
-} // namespace GameCore::Cache::Game::Fallout::EventStream
-
-namespace GameCore::Cache::Game::Fallout::EventStream {
-
 // Linux XP2 RVA 0x2753220
 void Manager::OnFalloutCacheUpdate(const GameCore::Events::CacheEventData & kEvent) {
     if (kEvent.kStreamID.hType == 0xdfd0a9eb) {
@@ -66,10 +55,6 @@ void Manager::OnReactorCacheUpdate(const GameCore::Events::CacheEventData & kEve
         return;
     }
 }
-
-} // namespace GameCore::Cache::Game::Fallout::EventStream
-
-namespace GameCore::Cache::Game::Fallout::EventStream {
 
 // Linux XP2 RVA 0x2753060
 uint Manager::AddFalloutEntry(int iPlotID, int iFalloutTurnsRemaining, bool bPreventWork) {
@@ -138,10 +123,6 @@ void Manager::RegisterEvents() {
     GameCore::Cache::Dispatcher::Register(0x686fdce3, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::Game::Fallout::EventStream::Manager::OnReactorChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::Game::Fallout::EventStream::Manager::OnReactorCacheUpdate));
 }
 
-} // namespace GameCore::Cache::Game::Fallout::EventStream
-
-namespace GameCore::Cache::Game::Fallout::EventStream {
-
 // Linux XP2 RVA 0x2753130
 void Manager::Destroy(GameCore::Cache::Game::Fallout::EventStream::Type eType, uint uiID) {
     if (eType != static_cast<GameCore::Cache::Game::Fallout::EventStream::Type>(-207943433)) {
@@ -167,10 +148,6 @@ void Manager::PublishReactorUpdate(uint hEvent, int iPlotID) {
     auto* engineUtility = GameCore::Context::Globals::GetEngineUtility();
     engineUtility->SendCacheUpdate(hEvent, GameCore::Events::CacheEventStreamID(0xf39b08f7, addReactorEntry));
 }
-
-} // namespace GameCore::Cache::Game::Fallout::EventStream
-
-namespace GameCore::Cache::Game::Fallout::EventStream {
 
 // Linux XP2 RVA 0x27530a0
 uint Manager::AddReactorEntry(int iPlotID) {

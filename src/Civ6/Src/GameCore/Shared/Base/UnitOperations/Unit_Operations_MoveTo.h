@@ -62,13 +62,17 @@ public:
     static bool ChangeSelectionCycle(GameCore::Unit::Instance * pkUnit);
 };
 
-} // namespace GameCore::Unit::Operations
-
-namespace GameCore::Unit::Operations {
-
 // Linux XP2 RVA 0x2da4dc0
 inline Types::TypeHash MoveTo::GetOperationHash() {
     return Types::TypeHash::MOVE_TO;
 }
 
-} // namespace GameCore::Unit::Operations
+inline MoveTo::ClassParameters * MoveTo::EditParameters(SharedParameters::Instance * pkParameters) const {
+    return static_cast<ClassParameters *>(pkParameters);
+}
+}
+namespace GameCore::Unit::Operations {
+inline const MoveTo::ClassParameters * MoveTo::GetParameters(const SharedParameters::Instance * pkParameters) const {
+    return static_cast<const ClassParameters *>(pkParameters);
+}
+}

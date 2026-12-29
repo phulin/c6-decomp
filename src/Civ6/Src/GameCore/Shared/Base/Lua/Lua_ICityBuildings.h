@@ -42,7 +42,6 @@ protected:
 } // namespace GameCore::Lua
 
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Buildings.parts/Buildings.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
 namespace GameCore::Lua {
 inline const char * ICityBuildings::GetTypeName() { return "CityBuildings"; }

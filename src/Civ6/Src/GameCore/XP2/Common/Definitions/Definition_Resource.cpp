@@ -1,10 +1,9 @@
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.parts/ResourceDistrictValue.inl"
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionReferenceCollection.inl"
-#include "Civ6/Src/GameCore/Shared/Optional.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.h"
+#include "CivTech/Libs/String/Common/String_Basic.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+#include "Civ6/Src/GameCore/Shared/Optional.h"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include <utility>
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.parts/Resource.inl"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/AI/MapChanges.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/CityBuild.h"
@@ -123,14 +122,12 @@
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_PlotYields.h"
 #include "CivTech/Libs/Math/Common/Math_HexGrid.h"
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_ValidAdjacentResource.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_StartBiasResource.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource_TradeRouteYield.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Terrain.h"
 #include "Reconstruction/inc/Libraries.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
 #include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
 #include "Reconstruction/src/Database/IDatabaseConnection1.hpp"
@@ -436,12 +433,6 @@ void ResolveReferences_ResourceValidTerrains(::Database::IDatabaseConnection1 * 
 void ResolveReferences_ResourceYieldChangeCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::ResourceCollection & rows, const GameCore::Definition::Resource_YieldChangeCollection & targets) {
     ResourceYieldChangeCollectionPropertyBuilder::ResolveReferences(db, rows, targets);
 }
-
-} // namespace GameCore::Definition
-
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.parts/Resource.auto.inl"
-
-namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2215160
 void Resource::SetName(const char * name) {

@@ -45,13 +45,17 @@ public:
     static GameCore::Unit::Operations::Request MakeRequest(const GameCore::PlotCoord & dest);
 };
 
-} // namespace GameCore::Unit::Operations::XP2
-
-namespace GameCore::Unit::Operations::XP2 {
-
 // Linux XP2 RVA 0x2dca8d0
 inline Types::TypeHash TourismBomb::GetOperationHash() {
     return Types::TypeHash::TOURISM_BOMB;
 }
 
-} // namespace GameCore::Unit::Operations::XP2
+inline TourismBomb::ClassParameters * TourismBomb::EditParameters(SharedParameters::Instance * pkParameters) const {
+    return static_cast<ClassParameters *>(pkParameters);
+}
+}
+namespace GameCore::Unit::Operations::XP2 {
+inline const TourismBomb::ClassParameters * TourismBomb::GetParameters(const SharedParameters::Instance * pkParameters) const {
+    return static_cast<const ClassParameters *>(pkParameters);
+}
+}

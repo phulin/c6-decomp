@@ -12,124 +12,58 @@ using EntryNode = GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore:
 
 #include "Reconstruction/src/GameCore/Interfaces/IEngineUtility1.hpp"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Dispatcher.h"
-#include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.parts/IInstance.auto.inl"
+#include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_EventStream.h"
 #include "Reconstruction/inc/GameCore/Unit/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Instance.h"
-#include "Civ6/Src/GameCore/Core/Cache/Cache_System_EventStream_IComponentManager.parts/EntryStatus.auto.inl"
 #include "Civ6/Src/GameCore/Core/Cache/Cache_System_EventStream_IComponentManager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Formation_Instance.parts/Instance.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/UnitID.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDValue.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/Instance.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Formation_Instance.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
 #include "Reconstruction/inc/GameCore/Cache/Context/Functions.hpp"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_Events.parts/CacheEventStreamID.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/EngineUtilityAccess.inl"
-#include "Civ6/Src/GameCore/Core/Common/Unit_CManager.h"
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Events.h"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+#include "Civ6/Src/GameCore/Core/Common/Unit_CManager.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Experience_EventStream.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_GreatPerson_EventStream.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Trade_EventStream.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_RockBand_EventStream.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Ability_EventStream.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Units.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.parts/Manager.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/Instance.inl"
-#include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.parts/IInstanceComponentID.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Units.parts/Units.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
 #include "Reconstruction/inc/GameCore/Player/Functions.hpp"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDAccess.inl"
 #include "Reconstruction/inc/GameCore/Events/Functions.hpp"
 #include "Reconstruction/inc/GameCore/Functions.hpp"
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
-#include "Civ6/Src/GameCore/Core/Common/Cache_EventStreamNodePolicy.inl"
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Governor_Instance.h"
 #include "CivTech/Libs/Localization/include/Localization.h"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantValue.inl"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.inl"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantMap.inl"
-#include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.parts/IndexList.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDAssignment.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDEquality.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDInvalid.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDFromPointer.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDNotEqual.inl"
-#include "Reconstruction/src/GameCore/PlotCoordDefault.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/PlotCoordInvalid.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/PlotCoordXY.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/PlotCoordOperations.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Archaeology.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/ConductRaid.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/WallAttack.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/WMDBlastResistance.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/DamageReduction.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/ForceRetreat.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.parts/EspionageOperationEnd.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.parts/EspionageEscape.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.parts/EspionageEscaping.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.parts/Espionage.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.parts/EspionageOperation.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Experience.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_GreatPerson.inl"
-#include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.parts/IInstanceType.inl"
-#include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.parts/IInstanceCoordinates.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/SightAccess.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/FormationAccess.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/GreatPersonAccess.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/BarbarianTribeIndex.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/BuildCharges.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/IgnoreRivers.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.parts/ReligionInitiation.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.parts/PlunderFaith.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.parts/ReligionHealCharges.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.parts/Religion.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/SightModifiers.inl"
-#include "CivTech/Libs/Types/Types_BaseMath.inl"
-#include "CivTech/Libs/Types/Types_FastDelegate.parts/FastDelegate3.inl"
-#include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchivePriority.inl"
-#include "Reconstruction/src/String/Base.inl"
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
-#include "Reconstruction/src/String/Buffer.inl"
-#include "CivTech/Libs/String/Common/String_PaletteAllocator.inl"
-#include "Reconstruction/src/String/TempT.inl"
-#include "CivTech/Libs/Types/Types_Vector.parts/VectorAt.inl"
-#include "CivTech/Libs/Types/Types_Vector.parts/VectorCapacity.inl"
-#include "CivTech/Libs/Types/Types_Pair.inl"
-#include "CivTech/Libs/AutoVariable/FAutoVariableString.inl"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/ArrayVariant.auto.inl"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.auto.inl"
-#include "Reconstruction/auto/FAutoArchive.inl"
-#include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchiveHeader.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_Events.parts/EventData.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_Events.parts/EventData1.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Archaeology.h"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.h"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Experience.h"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_GreatPerson.h"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.h"
+#include "CivTech/Libs/Types/Types_BaseMath.h"
+#include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+#include "Reconstruction/inc/String/Base.hpp"
+#include "CivTech/Libs/String/Common/String_Basic.h"
+#include "CivTech/Libs/String/Common/String_Buffer.h"
+#include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+#include "CivTech/Libs/Types/Types_Vector.h"
+#include "CivTech/Libs/Types/Types_Pair.h"
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
-#include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/CityID.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/DistrictID.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/AttackRangeModifiers.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Unit_CInstance.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/CombatModifiers.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.parts/Espionage.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/HealthModifiers.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/HealthReligionModifiers.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Hero.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/MovementModifiers.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.parts/Node.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.parts/Operation.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.parts/PreOperationState.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.parts/Religion.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/SightModifiers.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.inl"
+#include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
+#include "Civ6/Src/GameCore/Core/Common/Unit_CInstance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Hero.h"
+#include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.h"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.h"
 
 namespace GameCore::Cache::Unit::EventStream {
 
@@ -153,10 +87,6 @@ static KeyedBlockContainer<BlockAllocatorEventStreamNodePolicy<Entry>, 4992> ms_
 void Manager::Uninitialize() {
     ms_aEventInstances.destroy();
 }
-
-} // namespace GameCore::Cache::Unit::EventStream
-
-namespace GameCore::Cache::Unit::EventStream {
 
 // Linux XP2 RVA 0x27ff7c0
 void Manager::OnPlayerDarkAgeChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
@@ -190,10 +120,6 @@ void Manager::OnUnitCacheUpdate(const GameCore::Events::CacheEventData & kEvent)
 void Manager::OnUnitCreateEvent(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     PublishCreate(hEvent, pkEventData->kUnit1, pkEventData->iData1);
 }
-
-} // namespace GameCore::Cache::Unit::EventStream
-
-namespace GameCore::Cache::Unit::EventStream {
 
 // Linux XP2 RVA 0x27ff2d0
 uint Manager::Add(GameCore::Cache::Unit::EventStream::Command eCommand, const GameCore::Unit::Instance * pkUnit, uint uiMapLayer, bool bChildObjects) {
@@ -302,10 +228,6 @@ void Manager::RegisterEvents() {
     GameCore::Cache::Dispatcher::Register(0x9b294d70, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::Unit::EventStream::Manager::OnUnitUpdateEvent), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::Unit::EventStream::Manager::OnUnitCacheUpdate));
 }
 
-} // namespace GameCore::Cache::Unit::EventStream
-
-namespace GameCore::Cache::Unit::EventStream {
-
 // Linux XP2 RVA 0x27ff8e0
 void Manager::PublishCreate(uint hEvent, const GameCore::Player::ComponentID & kID, uint uiMapLayer) {
     const auto add = Add(static_cast<GameCore::Cache::Unit::EventStream::Command>(0), GameCore::Unit::CManager::GetUnit(kID), uiMapLayer, C6_CACHE_FULL);
@@ -317,10 +239,6 @@ void Manager::PublishCreate(uint hEvent, const GameCore::Player::ComponentID & k
     GameCore::Cache::UnitRockBand::EventStream::Manager::PublishUpdate(0xe9615c9b, kID);
     GameCore::Cache::UnitAbility::EventStream::Manager::PublishUpdate(0xa96df790, kID);
 }
-
-} // namespace GameCore::Cache::Unit::EventStream
-
-namespace GameCore::Cache::Unit::EventStream {
 
 // Linux XP2 RVA 0x27ff410
 void Manager::Destroy(uint uiID) {
@@ -344,10 +262,6 @@ void Manager::PublishUpdate(uint hEvent, const GameCore::Player::ComponentID & k
         }
     }
 }
-
-} // namespace GameCore::Cache::Unit::EventStream
-
-namespace GameCore::Cache::Unit::EventStream {
 
 // Linux XP2 RVA 0x27ff480
 void Manager::OnFormationUpdateEvent(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {

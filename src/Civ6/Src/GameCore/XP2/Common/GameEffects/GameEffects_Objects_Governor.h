@@ -97,3 +97,10 @@ struct GovernorObject_t {
 };
 
 } // namespace GameEffects::Serialization
+
+inline GameEffects::GovernorSubType GameEffects::Objects::Governor::GetGovernorSubType() const { return m_SubType; }
+namespace GameEffects::Objects {
+inline int32_t Governor::GetGovernorSubValue() const {
+    return m_SubValue;
+}
+}

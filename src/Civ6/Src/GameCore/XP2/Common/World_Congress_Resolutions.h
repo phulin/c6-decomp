@@ -195,10 +195,6 @@ protected:
     virtual ::Serialization::IStream & Read(::Serialization::IStream & loadFrom);
 };
 
-} // namespace GameCore::Congress
-
-namespace GameCore::Congress {
-
 // Linux XP2 RVA 0x2c61370
 inline const ::Types::Vector<PlayerTypes, ::Types::LinearAlloc::Default<1, 0>>& ResolutionPlayerTarget::GetPossibleResolutionTargetsFor(PlayerTypes player, PlayerTypes) {
     return m_possibleTargets[static_cast<size_t>(player)];
@@ -252,10 +248,6 @@ protected:
     // XP2 declaration 0x2c59190
     virtual ::Serialization::IStream & Read(::Serialization::IStream & loadFrom);
 };
-
-} // namespace GameCore::Congress
-
-namespace GameCore::Congress {
 
 // Linux XP2 RVA 0x2c614c0
 inline const ::Types::Vector<ReligionTypes, ::Types::LinearAlloc::Default<1, 0>>& ResolutionReligionTarget::GetPossibleResolutionTargetsFor(PlayerTypes player, ReligionTypes) {
@@ -311,10 +303,6 @@ protected:
     virtual ::Serialization::IStream & Read(::Serialization::IStream & loadFrom);
 };
 
-} // namespace GameCore::Congress
-
-namespace GameCore::Congress {
-
 // Linux XP2 RVA 0x2c61500
 inline const ::Types::Vector<ResourceTypes, ::Types::LinearAlloc::Default<1, 0>>& ResolutionResourceTarget::GetPossibleResolutionTargetsFor(PlayerTypes player, ResourceTypes) {
     return m_possibleTargets[static_cast<size_t>(player)];
@@ -368,10 +356,6 @@ protected:
     // XP2 declaration 0x2c59f30
     virtual ::Serialization::IStream & Read(::Serialization::IStream & loadFrom);
 };
-
-} // namespace GameCore::Congress
-
-namespace GameCore::Congress {
 
 // Linux XP2 RVA 0x2c61540
 inline const ::Types::Vector<UnitPromotionClassTypes, ::Types::LinearAlloc::Default<1, 0>>& ResolutionUnitPromotionTarget::GetPossibleResolutionTargetsFor(PlayerTypes player, UnitPromotionClassTypes) {
@@ -427,10 +411,6 @@ protected:
     virtual ::Serialization::IStream & Read(::Serialization::IStream & loadFrom);
 };
 
-} // namespace GameCore::Congress
-
-namespace GameCore::Congress {
-
 // Linux XP2 RVA 0x2c61580
 inline const ::Types::Vector<DistrictTypes, ::Types::LinearAlloc::Default<1, 0>>& ResolutionDistrictTarget::GetPossibleResolutionTargetsFor(PlayerTypes player, DistrictTypes) {
     return m_possibleTargets[static_cast<size_t>(player)];
@@ -484,10 +464,6 @@ protected:
     // XP2 declaration 0x2c5ad10
     virtual ::Serialization::IStream & Read(::Serialization::IStream & loadFrom);
 };
-
-} // namespace GameCore::Congress
-
-namespace GameCore::Congress {
 
 // Linux XP2 RVA 0x2c615c0
 inline const ::Types::Vector<PolicyTypes, ::Types::LinearAlloc::Default<1, 0>>& ResolutionPolicyTarget::GetPossibleResolutionTargetsFor(PlayerTypes player, PolicyTypes) {
@@ -543,10 +519,6 @@ protected:
     virtual ::Serialization::IStream & Read(::Serialization::IStream & loadFrom);
 };
 
-} // namespace GameCore::Congress
-
-namespace GameCore::Congress {
-
 // Linux XP2 RVA 0x2c61600
 inline const ::Types::Vector<GovernmentTypes, ::Types::LinearAlloc::Default<1, 0>>& ResolutionGovernmentTarget::GetPossibleResolutionTargetsFor(PlayerTypes player, GovernmentTypes) {
     return m_possibleTargets[static_cast<size_t>(player)];
@@ -600,10 +572,6 @@ protected:
     // XP2 declaration 0x2c5baf0
     virtual ::Serialization::IStream & Read(::Serialization::IStream & loadFrom);
 };
-
-} // namespace GameCore::Congress
-
-namespace GameCore::Congress {
 
 // Linux XP2 RVA 0x2c61640
 inline const ::Types::Vector<ProjectTypes, ::Types::LinearAlloc::Default<1, 0>>& ResolutionProjectTarget::GetPossibleResolutionTargetsFor(PlayerTypes player, ProjectTypes) {
@@ -659,10 +627,6 @@ protected:
     virtual ::Serialization::IStream & Read(::Serialization::IStream & loadFrom);
 };
 
-} // namespace GameCore::Congress
-
-namespace GameCore::Congress {
-
 // Linux XP2 RVA 0x2c61680
 inline const ::Types::Vector<GreatWorkObjectTypes, ::Types::LinearAlloc::Default<1, 0>>& ResolutionGreatWorkObjectTarget::GetPossibleResolutionTargetsFor(PlayerTypes player, GreatWorkObjectTypes) {
     return m_possibleTargets[static_cast<size_t>(player)];
@@ -716,10 +680,6 @@ protected:
     // XP2 declaration 0x2c5c8d0
     virtual ::Serialization::IStream & Read(::Serialization::IStream & loadFrom);
 };
-
-} // namespace GameCore::Congress
-
-namespace GameCore::Congress {
 
 // Linux XP2 RVA 0x2c616c0
 inline const ::Types::Vector<GreatPersonClassTypes, ::Types::LinearAlloc::Default<1, 0>>& ResolutionGreatPersonClassTarget::GetPossibleResolutionTargetsFor(PlayerTypes player, GreatPersonClassTypes) {
@@ -775,10 +735,6 @@ protected:
     virtual ::Serialization::IStream & Read(::Serialization::IStream & loadFrom);
 };
 
-} // namespace GameCore::Congress
-
-namespace GameCore::Congress {
-
 // Linux XP2 RVA 0x2c61700
 inline const ::Types::Vector<MinorCivBonusTypes, ::Types::LinearAlloc::Default<1, 0>>& ResolutionMinorCivBonusTarget::GetPossibleResolutionTargetsFor(PlayerTypes player, MinorCivBonusTypes) {
     return m_possibleTargets[static_cast<size_t>(player)];
@@ -832,10 +788,6 @@ protected:
     // XP2 declaration 0x2c5d6b0
     virtual ::Serialization::IStream & Read(::Serialization::IStream & loadFrom);
 };
-
-} // namespace GameCore::Congress
-
-namespace GameCore::Congress {
 
 // Linux XP2 RVA 0x2c61740
 inline const ::Types::Vector<GovernorTypes, ::Types::LinearAlloc::Default<1, 0>>& ResolutionGovernorTarget::GetPossibleResolutionTargetsFor(PlayerTypes player, GovernorTypes) {
@@ -891,10 +843,6 @@ protected:
     virtual ::Serialization::IStream & Read(::Serialization::IStream & loadFrom);
 };
 
-} // namespace GameCore::Congress
-
-namespace GameCore::Congress {
-
 // Linux XP2 RVA 0x2c61780
 inline const ::Types::Vector<YieldTypes, ::Types::LinearAlloc::Default<1, 0>>& ResolutionYieldTarget::GetPossibleResolutionTargetsFor(PlayerTypes player, YieldTypes) {
     return m_possibleTargets[static_cast<size_t>(player)];
@@ -948,10 +896,6 @@ protected:
     // XP2 declaration 0x2c5e490
     virtual ::Serialization::IStream & Read(::Serialization::IStream & loadFrom);
 };
-
-} // namespace GameCore::Congress
-
-namespace GameCore::Congress {
 
 // Linux XP2 RVA 0x2c617c0
 inline const ::Types::Vector<BuildingTypes, ::Types::LinearAlloc::Default<1, 0>>& ResolutionBuildingTarget::GetPossibleResolutionTargetsFor(PlayerTypes player, BuildingTypes) {
@@ -1007,10 +951,6 @@ protected:
     virtual ::Serialization::IStream & Read(::Serialization::IStream & loadFrom);
 };
 
-} // namespace GameCore::Congress
-
-namespace GameCore::Congress {
-
 // Linux XP2 RVA 0x2c61800
 inline const ::Types::Vector<FeatureTypes, ::Types::LinearAlloc::Default<1, 0>>& ResolutionFeatureTarget::GetPossibleResolutionTargetsFor(PlayerTypes player, FeatureTypes) {
     return m_possibleTargets[static_cast<size_t>(player)];
@@ -1064,10 +1004,6 @@ protected:
     // XP2 declaration 0x2c5f270
     virtual ::Serialization::IStream & Read(::Serialization::IStream & loadFrom);
 };
-
-} // namespace GameCore::Congress
-
-namespace GameCore::Congress {
 
 // Linux XP2 RVA 0x2c61840
 inline const ::Types::Vector<UnitOperationTypes, ::Types::LinearAlloc::Default<1, 0>>& ResolutionUnitOperationTarget::GetPossibleResolutionTargetsFor(PlayerTypes player, UnitOperationTypes) {
@@ -1192,3 +1128,298 @@ public:
 };
 
 } // namespace GameCore::Congress
+
+#include "Reconstruction/inc/GameCore/Types/Functions.hpp"
+namespace GameCore::Congress {
+inline void ResolutionTarget::SubmitTarget(PlayerTypes player, const PlayerTypes& target) {
+    SubmitTarget<PlayerTypes>(player, target);
+}
+}
+namespace GameCore::Congress {
+inline void ResolutionTarget::SubmitTarget(PlayerTypes player, const ReligionTypes& target) {
+    SubmitTarget<ReligionTypes>(player, static_cast<ReligionTypes>(Types::GetHash(target)));
+}
+}
+namespace GameCore::Congress {
+inline void ResolutionTarget::SubmitTarget(PlayerTypes player, const ResourceTypes& target) {
+    SubmitTarget<ResourceTypes>(player, static_cast<ResourceTypes>(Types::GetHash(target)));
+}
+}
+namespace GameCore::Congress {
+inline void ResolutionTarget::SubmitTarget(PlayerTypes player, const UnitPromotionClassTypes& target) {
+    SubmitTarget<UnitPromotionClassTypes>(player, static_cast<UnitPromotionClassTypes>(Types::GetHash(target)));
+}
+}
+namespace GameCore::Congress {
+inline void ResolutionTarget::SubmitTarget(PlayerTypes player, const DistrictTypes& target) {
+    SubmitTarget<DistrictTypes>(player, static_cast<DistrictTypes>(Types::GetHash(target)));
+}
+}
+namespace GameCore::Congress {
+inline void ResolutionTarget::SubmitTarget(PlayerTypes player, const PolicyTypes& target) {
+    SubmitTarget<PolicyTypes>(player, static_cast<PolicyTypes>(Types::GetHash(target)));
+}
+}
+namespace GameCore::Congress {
+inline void ResolutionTarget::SubmitTarget(PlayerTypes player, const GovernmentTypes& target) {
+    SubmitTarget<GovernmentTypes>(player, static_cast<GovernmentTypes>(Types::GetHash(target)));
+}
+}
+namespace GameCore::Congress {
+inline void ResolutionTarget::SubmitTarget(PlayerTypes player, const ProjectTypes& target) {
+    SubmitTarget<ProjectTypes>(player, static_cast<ProjectTypes>(Types::GetHash(target)));
+}
+}
+namespace GameCore::Congress {
+inline void ResolutionTarget::SubmitTarget(PlayerTypes player, const GreatWorkObjectTypes& target) {
+    SubmitTarget<GreatWorkObjectTypes>(player, static_cast<GreatWorkObjectTypes>(Types::GetHash(target)));
+}
+}
+namespace GameCore::Congress {
+inline void ResolutionTarget::SubmitTarget(PlayerTypes player, const GreatPersonClassTypes& target) {
+    SubmitTarget<GreatPersonClassTypes>(player, static_cast<GreatPersonClassTypes>(Types::GetHash(target)));
+}
+}
+namespace GameCore::Congress {
+inline void ResolutionTarget::SubmitTarget(PlayerTypes player, const MinorCivBonusTypes& target) {
+    SubmitTarget<MinorCivBonusTypes>(player, static_cast<MinorCivBonusTypes>(Types::GetHash(target)));
+}
+}
+namespace GameCore::Congress {
+inline void ResolutionTarget::SubmitTarget(PlayerTypes player, const GovernorTypes& target) {
+    SubmitTarget<GovernorTypes>(player, static_cast<GovernorTypes>(Types::GetHash(target)));
+}
+}
+namespace GameCore::Congress {
+inline void ResolutionTarget::SubmitTarget(PlayerTypes player, const YieldTypes& target) {
+    SubmitTarget<YieldTypes>(player, static_cast<YieldTypes>(Types::GetHash(target)));
+}
+}
+namespace GameCore::Congress {
+inline void ResolutionTarget::SubmitTarget(PlayerTypes player, const BuildingTypes& target) {
+    SubmitTarget<BuildingTypes>(player, static_cast<BuildingTypes>(Types::GetHash(target)));
+}
+}
+namespace GameCore::Congress {
+inline void ResolutionTarget::SubmitTarget(PlayerTypes player, const FeatureTypes& target) {
+    SubmitTarget<FeatureTypes>(player, static_cast<FeatureTypes>(Types::GetHash(target)));
+}
+}
+namespace GameCore::Congress {
+inline void ResolutionTarget::SubmitTarget(PlayerTypes player, const UnitOperationTypes& target) {
+    SubmitTarget<UnitOperationTypes>(player, static_cast<UnitOperationTypes>(Types::GetHash(target)));
+}
+}
+
+namespace GameCore::Congress {
+inline void ResolutionPlayerTarget::SubmitTarget(PlayerTypes player, const PlayerTypes& target) {
+    m_chosenTargets[static_cast<size_t>(player)] = target;
+}
+}
+namespace GameCore::Congress {
+inline uint ResolutionPlayerTarget::GetFinalTargetIndex() const {
+    return static_cast<uint>(m_player);
+}
+}
+
+namespace GameCore::Congress {
+inline void ResolutionReligionTarget::SubmitTarget(PlayerTypes player, const ReligionTypes& target) {
+    m_chosenTargets[static_cast<size_t>(player)] = target;
+}
+}
+namespace GameCore::Congress {
+inline uint ResolutionReligionTarget::GetFinalTargetIndex() const {
+    return static_cast<uint>(m_religion);
+}
+}
+
+namespace GameCore::Congress {
+inline void ResolutionResourceTarget::SubmitTarget(PlayerTypes player, const ResourceTypes& target) {
+    m_chosenTargets[static_cast<size_t>(player)] = target;
+}
+}
+namespace GameCore::Congress {
+inline uint ResolutionResourceTarget::GetFinalTargetIndex() const {
+    return static_cast<uint>(m_resource);
+}
+}
+
+namespace GameCore::Congress {
+inline void ResolutionUnitPromotionTarget::SubmitTarget(PlayerTypes player, const UnitPromotionClassTypes& target) {
+    m_chosenTargets[static_cast<size_t>(player)] = target;
+}
+}
+namespace GameCore::Congress {
+inline uint ResolutionUnitPromotionTarget::GetFinalTargetIndex() const {
+    return static_cast<uint>(m_promotionClass);
+}
+}
+
+namespace GameCore::Congress {
+inline void ResolutionDistrictTarget::SubmitTarget(PlayerTypes player, const DistrictTypes& target) {
+    m_chosenTargets[static_cast<size_t>(player)] = target;
+}
+}
+namespace GameCore::Congress {
+inline uint ResolutionDistrictTarget::GetFinalTargetIndex() const {
+    return static_cast<uint>(m_district);
+}
+}
+
+namespace GameCore::Congress {
+inline void ResolutionPolicyTarget::SubmitTarget(PlayerTypes player, const PolicyTypes& target) {
+    m_chosenTargets[static_cast<size_t>(player)] = target;
+}
+}
+namespace GameCore::Congress {
+inline uint ResolutionPolicyTarget::GetFinalTargetIndex() const {
+    return static_cast<uint>(m_policy);
+}
+}
+
+namespace GameCore::Congress {
+inline void ResolutionGovernmentTarget::SubmitTarget(PlayerTypes player, const GovernmentTypes& target) {
+    m_chosenTargets[static_cast<size_t>(player)] = target;
+}
+}
+namespace GameCore::Congress {
+inline uint ResolutionGovernmentTarget::GetFinalTargetIndex() const {
+    return static_cast<uint>(m_government);
+}
+}
+
+namespace GameCore::Congress {
+inline void ResolutionProjectTarget::SubmitTarget(PlayerTypes player, const ProjectTypes& target) {
+    m_chosenTargets[static_cast<size_t>(player)] = target;
+}
+}
+namespace GameCore::Congress {
+inline uint ResolutionProjectTarget::GetFinalTargetIndex() const {
+    return static_cast<uint>(m_project);
+}
+}
+
+namespace GameCore::Congress {
+inline void ResolutionGreatWorkObjectTarget::SubmitTarget(PlayerTypes player, const GreatWorkObjectTypes& target) {
+    m_chosenTargets[static_cast<size_t>(player)] = target;
+}
+}
+namespace GameCore::Congress {
+inline uint ResolutionGreatWorkObjectTarget::GetFinalTargetIndex() const {
+    return static_cast<uint>(m_greatWorkObject);
+}
+}
+
+namespace GameCore::Congress {
+inline void ResolutionGreatPersonClassTarget::SubmitTarget(PlayerTypes player, const GreatPersonClassTypes& target) {
+    m_chosenTargets[static_cast<size_t>(player)] = target;
+}
+}
+namespace GameCore::Congress {
+inline uint ResolutionGreatPersonClassTarget::GetFinalTargetIndex() const {
+    return static_cast<uint>(m_greatPersonClass);
+}
+}
+
+namespace GameCore::Congress {
+inline void ResolutionMinorCivBonusTarget::SubmitTarget(PlayerTypes player, const MinorCivBonusTypes& target) {
+    m_chosenTargets[static_cast<size_t>(player)] = target;
+}
+}
+namespace GameCore::Congress {
+inline uint ResolutionMinorCivBonusTarget::GetFinalTargetIndex() const {
+    return static_cast<uint>(m_minorCivBonus);
+}
+}
+
+namespace GameCore::Congress {
+inline void ResolutionGovernorTarget::SubmitTarget(PlayerTypes player, const GovernorTypes& target) {
+    m_chosenTargets[static_cast<size_t>(player)] = target;
+}
+}
+namespace GameCore::Congress {
+inline uint ResolutionGovernorTarget::GetFinalTargetIndex() const {
+    return static_cast<uint>(m_governor);
+}
+}
+
+namespace GameCore::Congress {
+inline void ResolutionYieldTarget::SubmitTarget(PlayerTypes player, const YieldTypes& target) {
+    m_chosenTargets[static_cast<size_t>(player)] = target;
+}
+}
+namespace GameCore::Congress {
+inline uint ResolutionYieldTarget::GetFinalTargetIndex() const {
+    return static_cast<uint>(m_yield);
+}
+}
+
+namespace GameCore::Congress {
+inline void ResolutionBuildingTarget::SubmitTarget(PlayerTypes player, const BuildingTypes& target) {
+    m_chosenTargets[static_cast<size_t>(player)] = target;
+}
+}
+namespace GameCore::Congress {
+inline uint ResolutionBuildingTarget::GetFinalTargetIndex() const {
+    return static_cast<uint>(m_building);
+}
+}
+
+namespace GameCore::Congress {
+inline void ResolutionFeatureTarget::SubmitTarget(PlayerTypes player, const FeatureTypes& target) {
+    m_chosenTargets[static_cast<size_t>(player)] = target;
+}
+}
+namespace GameCore::Congress {
+inline uint ResolutionFeatureTarget::GetFinalTargetIndex() const {
+    return static_cast<uint>(m_Feature);
+}
+}
+
+namespace GameCore::Congress {
+inline void ResolutionUnitOperationTarget::SubmitTarget(PlayerTypes player, const UnitOperationTypes& target) {
+    m_chosenTargets[static_cast<size_t>(player)] = target;
+}
+}
+namespace GameCore::Congress {
+inline uint ResolutionUnitOperationTarget::GetFinalTargetIndex() const {
+    return static_cast<uint>(m_Operation);
+}
+}
+
+namespace GameCore::Congress {
+
+// Linux XP2 RVA 0x204bb50
+inline GameCore::ResolutionTypes Resolution::GetResolutionType() const {
+    return eResolution;
+}
+
+// Linux XP2 RVA 0x280cd40
+inline int Resolution::GetSelectedOption() const {
+    const auto index = static_cast<int64_t>(eWinningPlayer);
+    return static_cast<uint>(index) < 64 ? iSelectedOption[static_cast<size_t>(index)] : -1;
+}
+
+} // namespace GameCore::Congress
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Congress.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resolution.h"
+#include "Civ6/Src/GameCore/Core/Common/Phase_Processor.h"
+inline GameCore::PlayerTypes GameCore::Congress::Resolution::GetWinningPlayer() const { return eWinningPlayer; }
+
+namespace GameCore::Congress {
+inline int Resolution::GetSelectedOption(PlayerTypes player) const {
+    if (static_cast<uint>(player) >= 64) return -1;
+    return iSelectedOption[static_cast<int>(player)];
+}
+}
+namespace GameCore::Congress {
+inline const char* Resolution::GetResolutionTypeString() const {
+    return m_target ? m_target->GetResolutionTypeString() : nullptr;
+}
+}
+namespace GameCore::Congress {
+inline String::Basic Resolution::GetTargetTypeString() const {
+    return m_target ? m_target->GetTargetTypeString() : String::Basic();
+}
+}

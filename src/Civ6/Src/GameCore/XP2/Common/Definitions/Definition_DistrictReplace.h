@@ -80,3 +80,47 @@ public:
 };
 
 } // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
+inline void GameCore::Definition::DistrictReplace::SetDatabaseRowId(int32 rowId) {
+    this->m_DatabaseRowId = rowId;
+}
+inline int32 GameCore::Definition::DistrictReplace::GetDatabaseRowId() const noexcept {
+    return m_DatabaseRowId;
+}
+inline void GameCore::Definition::DistrictReplace::SetCollectionIndex(uint32 index) {
+    this->m_CollectionIndex = index;
+}
+inline uint32 GameCore::Definition::DistrictReplace::GetTypeHash() const {
+    return m_CivUniqueDistrictTypeHash;
+}
+inline uint32 GameCore::Definition::DistrictReplace::GetCivUniqueDistrictTypeHash() const {
+    return m_CivUniqueDistrictTypeHash;
+}
+namespace GameCore::Definition {
+inline const GameCore::Definition::District * DistrictReplace::GetReplacementDistrictReference() const { return m_ReplacementDistrictReference; }
+}
+
+namespace GameCore::Definition {
+inline void DistrictReplace::SetBaseDistrictReference(const GameCore::Definition::District * baseDistrictReference) { m_BaseDistrictReference = baseDistrictReference; }
+}
+namespace GameCore::Definition {
+inline void DistrictReplace::SetReplacementDistrictReference(const GameCore::Definition::District * replacementDistrictReference) { m_ReplacementDistrictReference = replacementDistrictReference; }
+}
+namespace GameCore::Definition {
+inline void DistrictReplace::ResolveProperties(::Database::IDatabaseQuery1 * query) {
+    _ResolveProperties(query, GetTypeName());
+}
+}
+namespace GameCore::Definition {
+inline const char * DistrictReplace::GetReplacesDistrictType() const { return m_ReplacesDistrictType.c_str(); }
+}
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x20dd960
+inline const District * DistrictReplace::GetBaseDistrictReference() const { return m_BaseDistrictReference; }
+
+} // namespace GameCore::Definition

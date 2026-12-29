@@ -28,4 +28,5 @@ public:
     virtual void Uninitialize();
 };
 
-} // namespace GameCore::Trade
+inline MovementPathFinder::~MovementPathFinder() = default;
+}

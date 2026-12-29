@@ -1,7 +1,6 @@
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
 #include "ArrayMap.hpp"
-#include "CivTech/Libs/Types/Types_Vector.parts/DefaultInline.inl"
-#include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
+#include "CivTech/Libs/Types/Types_Vector.h"
 
 // The set of keys that Data copies and clears are limited to.
 namespace Types {

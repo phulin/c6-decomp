@@ -1,5 +1,8 @@
 #pragma once
 
+#include "Reconstruction/inc/GameCore/Map/Functions.hpp"
+#include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+
 #include "Reconstruction/inc/Libraries.hpp"
 
 namespace Data { class TypedVariantKeyedContainer; }
@@ -230,3 +233,143 @@ protected:
 };
 
 } // namespace GameCore::Map::Route
+
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+namespace GameCore::Map::Route {
+inline Instance::Instance(GameCore::Map::Plot::Instance * pkOwner)
+    : m_pkOwner(pkOwner) {}
+}
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.hpp"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Map_Route.h"
+
+namespace GameCore::Map {
+
+// Linux XP2 RVA 0x2bd0fe0
+inline int Route::Portal::Instance::GetEntrancePlotIndex() const {
+    return m_iEntrancePlotIndex;
+}
+
+// Linux XP2 RVA 0x26b1140
+inline const GameCore::Map::Route::Portal::Instance::SourcePlotVector & Route::Portal::Instance::GetSourcePlots() const {
+    return m_aSourcePlots;
+}
+
+inline uint Route::Portal::Instance::GetExitCount() const {
+    return m_aExitPlots.size();
+}
+}
+namespace GameCore::Map {
+inline Route::Portal::Instance::Instance() : m_iEntrancePlotIndex(0) {}
+}
+
+namespace GameCore::Map {
+inline int Route::Portal::Instance::GetExitPlotIndex(uint uiExitIndex) const {
+    return m_aExitPlots[uiExitIndex];
+}
+}
+
+namespace GameCore::Map {
+inline void Route::Portal::Instance::RemoveExitAt(int iExitPlotIndex) {
+    for (auto it = m_aExitPlots.begin(); it != m_aExitPlots.end(); ++it) {
+        if (*it != iExitPlotIndex) continue;
+        m_aExitPlots.erase(it);
+        return;
+    }
+}
+}
+namespace GameCore::Map {
+inline void Route::Portal::Instance::RemoveExitAt(int iX, int iY) {
+    RemoveExitAt(Map::GetInstance().GetPlotIndex(iX, iY));
+}
+}
+namespace GameCore::Map {
+inline void Route::Portal::Instance::RemoveExitAt(const GameCore::PlotCoord & kLocation) {
+    RemoveExitAt(Map::GetInstance().GetPlotIndex(kLocation));
+}
+}
+namespace GameCore::Map {
+inline bool Route::Portal::Instance::HasSourceAt(int iSourcePlot) const {
+    return std::find(m_aSourcePlots.begin(), m_aSourcePlots.end(), iSourcePlot) != m_aSourcePlots.end();
+}
+}
+namespace GameCore::Map {
+inline bool Route::Portal::Instance::HasSourceAt(int iX, int iY) const {
+    return HasSourceAt(Map::GetInstance().GetPlotIndex(iX, iY));
+}
+}
+namespace GameCore::Map {
+inline bool Route::Portal::Instance::HasSourceAt(const GameCore::PlotCoord & kLocation) const {
+    return HasSourceAt(Map::GetInstance().GetPlotIndex(kLocation));
+}
+}
+namespace GameCore::Map {
+inline bool Route::Portal::Instance::HasExitAt(int iX, int iY) const {
+    return HasExitAt(Map::GetInstance().GetPlotIndex(iX, iY));
+}
+}
+namespace GameCore::Map {
+inline void Route::Portal::Instance::AddExitAt(int iExitPlotIndex) {
+    if (iExitPlotIndex < 0) return;
+    for (int index : m_aExitPlots) if (index == iExitPlotIndex) return;
+    Route::Portal::Instance::ExitPlotVector::base_type & exitPlots = m_aExitPlots;
+    exitPlots.push_back(iExitPlotIndex);
+}
+}
+namespace GameCore::Map {
+inline void Route::Portal::Instance::AddExitAt(int iX, int iY) {
+    AddExitAt(Map::GetInstance().GetPlotIndex(iX, iY));
+}
+}
+namespace GameCore::Map {
+inline bool Route::Portal::Instance::AddSourceAt(int iX, int iY) {
+    return AddSourceAt(Map::GetInstance().GetPlotIndex(iX, iY));
+}
+}
+namespace GameCore::Map {
+inline bool Route::Portal::Instance::AddSourceAt(const GameCore::PlotCoord & kLocation) {
+    return AddSourceAt(Map::GetInstance().GetPlotIndex(kLocation));
+}
+}
+namespace GameCore::Map {
+inline bool Route::Portal::Instance::RemoveSourceAt(int iX, int iY) {
+    return RemoveSourceAt(Map::GetInstance().GetPlotIndex(iX, iY));
+}
+}
+namespace GameCore::Map {
+inline bool Route::Portal::Instance::RemoveSourceAt(const GameCore::PlotCoord & kLocation) {
+    return RemoveSourceAt(Map::GetInstance().GetPlotIndex(kLocation));
+}
+}
+
+namespace GameCore::Map {
+inline const GameCore::Map::Route::Portal::AreaInstance::AreaArray & Route::Portal::AreaInstance::GetAreas() const {
+    return m_kAreas;
+}
+}
+
+inline uint GameCore::Map::Route::Manager::GetPortalCount() const {
+    return m_kMapAreaPortals.GetInstanceCount();
+}
+
+namespace GameCore::Map {
+inline GameCore::Map::Route::Manager & Route::Manager::Edit(GameCore::Map::IInstance * pkParent) {
+    return *static_cast<Route::Manager*>(pkParent->EditComponentByIndex(ms_uiComponentIndex));
+}
+}
+namespace GameCore::Map {
+inline GameCore::Map::Route::Manager & Route::Manager::Edit(GameCore::Map::IInstance & kParent) {
+    return *static_cast<Route::Manager*>(kParent.EditComponentByIndex(ms_uiComponentIndex));
+}
+}
+
+namespace GameCore::Map {
+inline const GameCore::Map::Route::Manager & Route::Manager::Get(const GameCore::Map::IInstance * pkParent) {
+    return *static_cast<const Route::Manager*>(pkParent->GetComponentByIndex(ms_uiComponentIndex));
+}
+}
+namespace GameCore::Map {
+inline const GameCore::Map::Route::Portal::Instance * Route::Manager::GetPortalAtPlot(int iPlotIndex) const {
+    return m_kMapAreaPortals.GetAt(iPlotIndex);
+}
+}

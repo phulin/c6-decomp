@@ -1,4 +1,4 @@
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
+#include "CivTech/Libs/String/Common/String_Basic.h"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernorCannotAssign.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
@@ -19,7 +19,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Governor.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernorCannotAssign.parts/GovernorCannotAssign.auto.inl"
 
 namespace GameCore::Definition {
 

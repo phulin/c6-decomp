@@ -117,4 +117,17 @@ private:
     GameCore::WorldBuilder::Unit::Manager & operator=(const GameCore::WorldBuilder::Unit::Manager &);
 };
 
-} // namespace GameCore::WorldBuilder::Unit
+inline uint CommandCreate::GetType() const {
+    return 0x7b055aac;
+}
+}
+
+namespace GameCore::WorldBuilder::Unit {
+inline uint CommandRemove::GetType() const {
+    return 0x9c53a767;
+}
+}
+
+namespace GameCore::WorldBuilder::Unit {
+inline Manager::~Manager() = default;
+}

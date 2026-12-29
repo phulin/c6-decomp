@@ -30,3 +30,8 @@ protected:
 };
 
 } // namespace GameCore::Reporting::Notification
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+namespace GameCore::Reporting::Notification {
+inline ChooseDragnetPriority::ChooseDragnetPriority() : Instance(Notifications::Types::NOTIFICATION_SPY_CHOOSE_DRAGNET_PRIORITY) {}
+}

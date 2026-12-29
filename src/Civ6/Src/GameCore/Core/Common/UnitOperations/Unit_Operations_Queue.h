@@ -22,10 +22,6 @@ struct Operation {
     AutoVariableString toString() const;
 };
 
-} // namespace GameCore::Unit::Operations
-
-namespace GameCore::Unit::Operations {
-
 struct PreOperationState {
     GameCore::UnitActivityTypes eActivity;
     GameCore::UnitAutomateTypes eAutomation;
@@ -76,5 +72,57 @@ public:
     // XP2 declaration 0x2da6880
     OperationQueue();
 };
+
+inline Operation::Operation(GameCore::UnitOperationTypes eOperation)
+    : eOperation(eOperation),
+      eDirective(GameCore::UnitOperationDirective::NO_DIRECTIVE),
+      pkParameters(),
+      iFlags(0) {}
+}
+namespace GameCore::Unit::Operations {
+inline Operation::Operation()
+    : eOperation(GameCore::UnitOperationTypes::NO_OPERATION),
+      eDirective(GameCore::UnitOperationDirective::NO_DIRECTIVE),
+      pkParameters(),
+      iFlags(0) {}
+}
+
+namespace GameCore::Unit::Operations {
+inline PreOperationState::PreOperationState() noexcept
+    : eActivity(UnitActivityTypes(-1)), eAutomation(UnitAutomateTypes(-1)) {}
+}
+
+namespace GameCore::Unit::Operations {
+inline Node::Node() : iPushTurn(0) {}
+}
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+namespace GameCore::Unit::Operations {
+inline AutoVariableString Node::toString() const {
+    AutoVariableString text;
+    text.reserve(0x40);
+    text.sprintf("iPushTurn: %i ", iPushTurn);
+    text += Operation::toString();
+    return text;
+}
+}
+
+namespace GameCore::Unit::Operations {
+inline Request::Request(GameCore::UnitOperationTypes eOperation)
+    : Operation(eOperation), bAppend(false), bFromUser(false) {}
+}
+namespace GameCore::Unit::Operations {
+inline Request::Request()
+    : Operation(), bAppend(false), bFromUser(false) {}
+}
+
+namespace GameCore::Unit::Operations {
+
+// Linux XP2 RVA 0x2d28d10
+inline AutoVariableString Request::toString() const {
+    AutoVariableString result = Operation::toString();
+    result.reserve(result.size() + 64);
+    result.append_sprintf(", bAppend: %i, bFromUser: %i", bAppend, bFromUser);
+    return result;
+}
 
 } // namespace GameCore::Unit::Operations

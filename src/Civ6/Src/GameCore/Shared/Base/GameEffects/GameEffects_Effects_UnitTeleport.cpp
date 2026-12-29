@@ -1,16 +1,15 @@
-#include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
+#include "CivTech/Libs/Types/Types_Vector.h"
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_UnitTeleport.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.inl"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
 
-#include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/PlotCoordOperations.inl"
+#include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
 #include "Reconstruction/inc/GameCore/Game/Functions.hpp"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
 #include "Reconstruction/inc/GameCore/Map/Functions.hpp"
-#include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
 #include "Civ6/Src/GameCore/Shared/Base/ObjectPairingManager.h"
@@ -22,10 +21,7 @@
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Manager.h"
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_TeleportTo.h"
-#include "CivTech/Libs/Types/Types_Vector.parts/BufferVector.inl"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
-#include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.parts/Request.inl"
-#include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.parts/Request.auto.inl"
 #include <algorithm>
 
 namespace GameEffects::Effects {

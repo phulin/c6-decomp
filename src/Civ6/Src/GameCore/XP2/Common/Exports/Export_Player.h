@@ -151,3 +151,25 @@ public:
 };
 
 } // namespace GameCore::Exports
+
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+#include "Reconstruction/src/GameCore/Interfaces/IEngineUtility1.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_Context.h"
+namespace GameCore::Exports {
+inline void Player::operator delete(void* p) { Context::Free(p); }
+}
+namespace GameCore::Exports {
+inline Player::~Player() {
+    if (m_pkPlayer && GameCore::Context::Globals::GetEngineUtility())
+        GameCore::Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
+}
+}
+namespace GameCore::Exports {
+inline unsigned int Player::DecrementReference() {
+    if (m_uiRefCount == 1) {
+        delete this;
+        return 0;
+    }
+    return --m_uiRefCount;
+}
+}

@@ -37,7 +37,6 @@
 #include <memory>
 #include <tuple>
 
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.inl"
 #include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
 #include "Reconstruction/inc/GameEffects/Logging/Functions.hpp"
 #include "CivTech/Libs/Types/Types_GUID.h"

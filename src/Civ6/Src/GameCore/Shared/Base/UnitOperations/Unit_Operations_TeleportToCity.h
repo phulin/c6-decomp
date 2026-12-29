@@ -49,10 +49,6 @@ protected:
     virtual bool IsValidTeleportDestination(const GameCore::Unit::Instance * pkUnit, const GameCore::PlotCoord kDestination) const;
 };
 
-} // namespace GameCore::Unit::Operations
-
-namespace GameCore::Unit::Operations {
-
 // Linux XP2 RVA 0x2db8d60
 inline Types::TypeHash TeleportToCity::GetOperationHash() {
     return Types::TypeHash::TELEPORT_TO_CITY;
@@ -71,21 +67,20 @@ inline Types::TypeHash TeleportToCity::GetOperationHash() {
 #include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Districts.parts/Districts.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Districts.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Formations.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/Instance.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.parts/Manager.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
-#include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.parts/RecycledIDContainer.inl"
+#include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
 #include "Reconstruction/inc/GameCore/Reporting/Event/Functions.hpp"
-#include "Civ6/Src/GameCore/Shared/Reporting_Event.inl"
+#include "Civ6/Src/GameCore/Shared/Reporting_Event.h"
 #include "Civ6/Src/GameCore/Core/Common/Unit_CInstance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Placement.h"
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Manager.h"
 #include "Reconstruction/src/Platform/Memory.hpp"
-#include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
 
 namespace GameCore::Unit::Operations {
 inline TeleportToCity::ClassParameters * TeleportToCity::EditParameters(SharedParameters::Instance * pkParameters) const {

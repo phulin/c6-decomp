@@ -1,41 +1,26 @@
+#include "Reconstruction/src/Platform/Memory.hpp"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.parts/Manager.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.parts/ManagerLocalPlayer.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Reconstruction/inc/GameCore/Functions.hpp"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Manager.parts/Manager.auto.inl"
 #include "Reconstruction/inc/GameCore/Cache/Player/Functions.hpp"
 #include "Reconstruction/inc/GameCore/Player/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Visibility_Manager.h"
 #include "Reconstruction/inc/GameCore/Cache/Map/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_EventStream.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Manager.parts/Manager.inl"
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
 #include "CivTech/Libs/Localization/include/Localization.h"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantValue.inl"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.inl"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantMap.inl"
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.parts/AliveIDs.inl"
-#include "CivTech/Libs/Platform/Common/Platform_Allocators.parts/StaticHeapAllocator.inl"
-#include "Reconstruction/src/String/Base.inl"
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
-#include "Reconstruction/src/String/Buffer.inl"
-#include "CivTech/Libs/String/Common/String_PaletteAllocator.inl"
-#include "Reconstruction/src/String/TempT.inl"
-#include "CivTech/Libs/Types/Types_Array.parts/ArrayWrapper.inl"
-#include "CivTech/Libs/Types/Types_Vector.parts/Default.inl"
-#include "CivTech/Libs/Types/Types_Vector.parts/LinearBlock.inl"
-#include "CivTech/Libs/Types/Types_Vector.parts/VectorLifetime.inl"
-#include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
-#include "CivTech/Libs/Types/Types_Vector.parts/VectorAt.inl"
-#include "CivTech/Libs/Types/Types_Vector.parts/VectorCapacity.inl"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/ArrayVariant.auto.inl"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_Player_Reflection.inl"
+#include "CivTech/Libs/DataVariant/Data_Variant.h"
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+#include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+#include "Reconstruction/inc/String/Base.hpp"
+#include "CivTech/Libs/String/Common/String_Basic.h"
+#include "CivTech/Libs/String/Common/String_Buffer.h"
+#include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+#include "CivTech/Libs/Types/Types_Array.h"
+#include "CivTech/Libs/Types/Types_Vector.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Player_Reflection.h"
 
 namespace GameCore::Cache::Player {
 
@@ -215,6 +200,29 @@ void Manager::DeallocateInstance(GameCore::PlayerTypes ePlayer, GameCore::Cache:
     m_aIDToPlayer[static_cast<int>(ePlayer)] = nullptr;
     m_aIDToIndex[static_cast<unsigned int>(ePlayer)] = -1;
     m_aIDToID[static_cast<unsigned int>(ePlayer)] = PlayerTypes::NO_PLAYER;
+}
+
+} // namespace GameCore::Cache::Player
+
+namespace GameCore::Cache::Player {
+
+// Linux XP2 RVA 0x27e3b10
+Instance* Manager::AllocateInstance(PlayerTypes player) {
+    const int id = static_cast<int>(player);
+    if (m_aIDToPlayer[id]) return m_aIDToPlayer[id];
+
+    PlayerPtr instance(new (Platform::GetMemBlockType(), "Cache_Player_Manager.cpp", 85, 51, 0) Instance(player));
+    Instance* result = instance.get();
+    size_t index = 0;
+    while (index < m_aAllocatedPlayers.size() && m_aAllocatedPlayers[index]) ++index;
+    if (index == m_aAllocatedPlayers.size()) m_aAllocatedPlayers.push_back(std::move(instance));
+    else m_aAllocatedPlayers[index] = std::move(instance);
+
+    m_aIndexToPlayer[index] = result;
+    m_aIDToPlayer[id] = result;
+    m_aIDToIndex[id] = static_cast<int>(index);
+    m_aIDToID[id] = player;
+    return result;
 }
 
 } // namespace GameCore::Cache::Player

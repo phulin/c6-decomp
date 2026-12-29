@@ -228,3 +228,58 @@ private:
 };
 
 } // namespace GameCore::AI::Planning
+
+inline bool GameCore::AI::Planning::PlotsOnly::GetsCombatInfo() const {
+    return false;
+}
+namespace GameCore::AI::Planning {
+inline PlotsOnly::iterator PlotsOnly::begin() {
+    return m_plots.begin();
+}
+}
+namespace GameCore::AI::Planning {
+inline PlotsOnly::iterator PlotsOnly::end() {
+    return m_plots.end();
+}
+}
+
+namespace GameCore::AI::Planning {
+
+// Linux XP2 RVA 0x21a39d0
+inline const GameCore::AI::Planning::Instance::TargetPlanning & Instance::GetPotentialTargets() const {
+    return m_availableTargets;
+}
+
+// Linux XP2 RVA 0x21b9d90
+inline size_t Instance::size() const { return m_availablePlots.size(); }
+
+inline Instance::const_iterator Instance::begin() const {
+    return m_availablePlots.begin();
+}
+}
+namespace GameCore::AI::Planning {
+inline Instance::const_iterator Instance::end() const {
+    return m_availablePlots.end();
+}
+}
+namespace GameCore::AI::Planning {
+inline Instance::Instance() : m_unit(nullptr), m_kUnitLocation(), m_hasKill(false) {
+}
+}
+
+inline bool GameCore::AI::Planning::Instance::HasPotentialKill() const {
+    return m_hasKill;
+}
+inline bool GameCore::AI::Planning::Instance::GetsCombatInfo() const {
+    return true;
+}
+
+namespace GameCore::AI::Planning {
+inline Instance::~Instance() {
+    m_availablePlots.clear();
+}
+}
+
+namespace GameCore::AI::Planning {
+inline const GameCore::Unit::Instance * Instance::GetUnit() const { return m_unit; }
+}

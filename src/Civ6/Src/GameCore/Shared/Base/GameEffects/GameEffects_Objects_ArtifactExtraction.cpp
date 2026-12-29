@@ -39,7 +39,6 @@
 
 #include "Reconstruction/inc/GameEffects/Logging/Functions.hpp"
 #include "CivTech/Libs/Types/Types_GUID.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/TPlotCoord2.inl"
 #include <functional>
 #include <sstream>
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"

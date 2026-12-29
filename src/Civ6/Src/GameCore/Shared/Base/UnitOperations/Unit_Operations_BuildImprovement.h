@@ -67,13 +67,31 @@ protected:
     virtual void SetAsRequestImprovementType(GameCore::Unit::Operations::Request * pkOperationRequest, GameCore::ImprovementTypes improvement) const;
 };
 
-} // namespace GameCore::Unit::Operations
-
-namespace GameCore::Unit::Operations {
-
 // Linux XP2 RVA 0x2d98720
 inline GameCore::Unit::Operations::Types::TypeHash BuildImprovement::GetOperationHash() {
     return Types::TypeHash::BUILD_IMPROVEMENT;
 }
 
 } // namespace GameCore::Unit::Operations
+
+#include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+#include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.h"
+
+namespace GameCore::Unit::Operations {
+inline ImprovementTypes BuildImprovement::GetRequestImprovementType(const Request & kOperationRequest) {
+    const auto *parameters = static_cast<const ClassParameters *>(kOperationRequest.pkParameters.get());
+    return parameters ? parameters->eImprovementType : ImprovementTypes::NO_IMPROVEMENT;
+}
+}
+
+namespace GameCore::Unit::Operations {
+inline BuildImprovement::ClassParameters * BuildImprovement::EditParameters(SharedParameters::Instance * pkParameters) const {
+    return static_cast<ClassParameters *>(pkParameters);
+}
+}
+namespace GameCore::Unit::Operations {
+inline const BuildImprovement::ClassParameters * BuildImprovement::GetParameters(const SharedParameters::Instance * pkParameters) const {
+    return static_cast<const ClassParameters *>(pkParameters);
+}
+}

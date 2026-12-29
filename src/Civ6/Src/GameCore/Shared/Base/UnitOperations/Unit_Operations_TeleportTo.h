@@ -49,13 +49,17 @@ public:
     static bool MakeRequest(const GameCore::PlotCoord & kWhere, GameCore::Unit::Operations::Request * pkRequest);
 };
 
-} // namespace GameCore::Unit::Operations
-
-namespace GameCore::Unit::Operations {
-
 // Linux XP2 RVA 0x2db85e0
 inline Types::TypeHash TeleportTo::GetOperationHash() {
     return Types::TypeHash::TELEPORT_TO;
 }
 
-} // namespace GameCore::Unit::Operations
+inline TeleportTo::ClassParameters * TeleportTo::EditParameters(SharedParameters::Instance * pkParameters) const {
+    return static_cast<ClassParameters *>(pkParameters);
+}
+}
+namespace GameCore::Unit::Operations {
+inline const TeleportTo::ClassParameters * TeleportTo::GetParameters(const SharedParameters::Instance * pkParameters) const {
+    return static_cast<const ClassParameters *>(pkParameters);
+}
+}

@@ -47,13 +47,17 @@ public:
     bool CanDeployInPlot(const GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const;
 };
 
-} // namespace GameCore::Unit::Operations
-
-namespace GameCore::Unit::Operations {
-
 // Linux XP2 RVA 0x2d9c420
 inline Types::TypeHash Deploy::GetOperationHash() {
     return Types::TypeHash::DEPLOY;
 }
 
-} // namespace GameCore::Unit::Operations
+inline Deploy::ClassParameters * Deploy::EditParameters(SharedParameters::Instance * pkParameters) const {
+    return static_cast<ClassParameters *>(pkParameters);
+}
+}
+namespace GameCore::Unit::Operations {
+inline const Deploy::ClassParameters * Deploy::GetParameters(const SharedParameters::Instance * pkParameters) const {
+    return static_cast<const ClassParameters *>(pkParameters);
+}
+}

@@ -6,57 +6,21 @@ namespace GameEffects {
 
 using TypeId = uint32_t;
 
-} // namespace GameEffects
-
-namespace GameEffects {
-
 using EffectTypeId = GameEffects::TypeId;
-
-} // namespace GameEffects
-
-namespace GameEffects {
 
 using CollectionTypeId = GameEffects::TypeId;
 
-} // namespace GameEffects
-
-namespace GameEffects {
-
 using ModifierTypeId = GameEffects::TypeId;
-
-} // namespace GameEffects
-
-namespace GameEffects {
 
 using RequirementTypeId = GameEffects::TypeId;
 
-} // namespace GameEffects
-
-namespace GameEffects {
-
 using RequirementSetTypeId = GameEffects::TypeId;
-
-} // namespace GameEffects
-
-namespace GameEffects {
 
 using Identifier = std::string;
 
-} // namespace GameEffects
-
-namespace GameEffects {
-
 using ModifierId = GameEffects::Identifier;
 
-} // namespace GameEffects
-
-namespace GameEffects {
-
 using RequirementId = GameEffects::Identifier;
-
-} // namespace GameEffects
-
-namespace GameEffects {
 
 using RequirementSetId = GameEffects::Identifier;
 
@@ -76,33 +40,13 @@ namespace GameEffects {
 
 using ModifierObjectTypeId = ::Types::GUID;
 
-} // namespace GameEffects
-
-namespace GameEffects {
-
 using ModifierObjectInterfaceTypeId = ::Types::GUID;
-
-} // namespace GameEffects
-
-namespace GameEffects {
 
 enum class RequirementState : int { Met = 0, NotMet = 1, AlwaysMet = 2, NeverMet = 3, MetOnce = 4, };
 
-} // namespace GameEffects
-
-namespace GameEffects {
-
 enum class SubRequirementState : int { InProgress = 0, Tied = 1, Completed = 2, Failed = 3, };
 
-} // namespace GameEffects
-
-namespace GameEffects {
-
 enum class ValidateDefinitionResult : int { Valid = 0, NotSupported = 1, InvalidArguments = 2, InvalidRequirements = 3, UnknownError = 4, MissingDefinition = 5, };
-
-} // namespace GameEffects
-
-namespace GameEffects {
 
 using ArgumentString = std::string;
 
@@ -113,10 +57,6 @@ using ArgumentString = std::string;
 namespace GameEffects {
 
 using ArgumentNumeric = GameCore::FixedPoint;
-
-} // namespace GameEffects
-
-namespace GameEffects {
 
 struct ArgumentDefinition {
     GameEffects::ArgumentString Name;
@@ -371,4 +311,13 @@ namespace GameEffects {
 
 using RequirementSetReferenceList = std::vector<std::shared_ptr<GameEffects::IRequirementSet>, GameEffects::Memory::Allocator<std::shared_ptr<GameEffects::IRequirementSet> > >;
 
-} // namespace GameEffects
+inline bool ArgumentDefinition::operator==(const ArgumentDefinition& rhs) const {
+    return Name == rhs.Name && Value == rhs.Value && Function == rhs.Function &&
+           Extra == rhs.Extra && SecondExtra == rhs.SecondExtra;
+}
+}
+
+namespace GameEffects {
+inline CollectionParameters::CollectionParameters(GameEffects::Instance & gameEffects, GameEffects::ModifierObjectReference owner)
+    : GameEffects(gameEffects), Owner(std::move(owner)) {}
+}

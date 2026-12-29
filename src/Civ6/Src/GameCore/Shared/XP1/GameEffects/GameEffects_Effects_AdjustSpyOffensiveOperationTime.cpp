@@ -1,4 +1,4 @@
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
 #include "Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Effects_AdjustSpyOffensiveOperationTime.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitOperation.h"
@@ -9,14 +9,12 @@
 #include "Civ6/Src/GameCore/XP2/Common/Emergency_Manager.h"
 #include "Civ6/Src/GameCore/Core/Common/Player_Processor.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/Instance.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_TeleportTo.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Emergency.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitOperation.parts/UnitOperation.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitOperation.parts/UnitOperation.auto.inl"
 
 namespace GameEffects::Effects {
 

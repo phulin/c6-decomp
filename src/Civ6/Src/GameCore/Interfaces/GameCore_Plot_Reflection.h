@@ -14,51 +14,19 @@ namespace GameCore::Map::Plot {
 
 using PackedResourceType = int16;
 
-} // namespace GameCore::Map::Plot
-
-namespace GameCore::Map::Plot {
-
 using PackedFeatureType = int16;
-
-} // namespace GameCore::Map::Plot
-
-namespace GameCore::Map::Plot {
 
 using PackedTerrainType = int16;
 
-} // namespace GameCore::Map::Plot
-
-namespace GameCore::Map::Plot {
-
 using PackedImprovementType = int16;
-
-} // namespace GameCore::Map::Plot
-
-namespace GameCore::Map::Plot {
 
 using PackedDistrictType = int16;
 
-} // namespace GameCore::Map::Plot
-
-namespace GameCore::Map::Plot {
-
 using PackedBuildingType = int16;
-
-} // namespace GameCore::Map::Plot
-
-namespace GameCore::Map::Plot {
 
 using PackedRouteType = char;
 
-} // namespace GameCore::Map::Plot
-
-namespace GameCore::Map::Plot {
-
 using PackedEraType = char;
-
-} // namespace GameCore::Map::Plot
-
-namespace GameCore::Map::Plot {
 
 using ValidDomainsType = int16;
 
@@ -106,10 +74,6 @@ struct TerrainVis1 {
     bool m_bIsFeatureVolatile : 1;
 };
 
-} // namespace GameCore::Map::Plot::Reflection
-
-namespace GameCore::Map::Plot::Reflection {
-
 struct Constants1 {
     short m_iX;
     short m_iY;
@@ -133,10 +97,6 @@ struct Constants1 {
     bool m_bNWOfCliff : 1;
 };
 
-} // namespace GameCore::Map::Plot::Reflection
-
-namespace GameCore::Map::Plot::Reflection {
-
 struct Variants1 {
     GameCore::Map::Plot::PackedFeatureType m_eFeatureType;
     uint16 m_uiFeatureLayoutIndex;
@@ -156,10 +116,6 @@ struct Variants1 {
     bool m_bFeatureAdded : 1;
     bool m_bIsFeatureVolatile : 1;
 };
-
-} // namespace GameCore::Map::Plot::Reflection
-
-namespace GameCore::Map::Plot::Reflection {
 
 struct CacheVariants1 {
     bool m_bValidFoundLocation : 1;
@@ -202,3 +158,9 @@ struct CityAttributes1 {
 };
 
 } // namespace GameCore::Map::Plot::Reflection
+
+namespace GameCore::Map {
+inline bool Plot::Reflection::CityAttributes1::IsValid() const {
+    return m_ePlayer != -1;
+}
+}

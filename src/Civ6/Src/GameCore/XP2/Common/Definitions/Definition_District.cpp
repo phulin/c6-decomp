@@ -1,44 +1,30 @@
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.parts/DistrictTravel.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.parts/DistrictPlacement.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.parts/DistrictTypeHash.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.parts/DistrictOnePerCity.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.parts/DistrictValue.inl"
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionReferenceCollection.inl"
-#include "Civ6/Src/GameCore/Shared/Optional.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
+#include "CivTech/Libs/String/Common/String_Basic.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+#include "Civ6/Src/GameCore/Shared/Optional.h"
 #include <utility>
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.parts/District.inl"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Trait.h"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Adjacent_AppealYieldChange.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District_Adjacency.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AppealHousingChange.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District_CitizenGreatPersonPoint.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District_CitizenGreatPersonPoint.parts/District_CitizenGreatPersonPoint.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District_CitizenYieldChange.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_ExcludedDistrict.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District_GreatPersonPoint.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District_GreatPersonPoint.parts/District_GreatPersonPointValue.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District_GreatPersonPoint.parts/District_GreatPersonPoint.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_MutuallyExclusiveDistrict.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_MutuallyExclusiveDistrict.parts/MutuallyExclusiveDistrict.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DistrictReplace.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DistrictReplace.parts/DistrictReplaceBase.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DistrictReplace.parts/DistrictReplace.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_StartingBuilding.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District_TradeRouteYield.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District_TradeRouteYield.parts/District_TradeRouteYield.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Terrain.h"
 #include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
 #include "Reconstruction/src/Database/IDatabaseConnection1.hpp"
 
@@ -604,12 +590,6 @@ void ResolveReferences_DistrictTraitReference(::Database::IDatabaseConnection1 *
 void ResolveReferences_DistrictValidTerrains(::Database::IDatabaseConnection1 * db, GameCore::Definition::DistrictCollection & rows, const GameCore::Definition::TerrainCollection & targets) {
     DistrictValidTerrainsPropertyBuilder::ResolveReferences(db, rows, targets);
 }
-
-} // namespace GameCore::Definition
-
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.parts/District.auto.inl"
-
-namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21f48d0
 void District::SetCostProgressionModel(const char * costProgressionModel) {

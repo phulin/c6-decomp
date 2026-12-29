@@ -93,3 +93,80 @@ protected:
 };
 
 } // namespace GameCore::Unit
+
+namespace GameCore::Unit {
+
+// Linux XP2 RVA 0x2021490
+inline uint IInstance::GetID() const {
+    return m_id.get();
+}
+
+// Linux XP2 RVA 0x2004670
+inline PlayerTypes IInstance::GetOwner() const {
+    return m_eOwner.get();
+}
+
+// Linux XP2 RVA 0x26b0c20
+inline PlayerTypes IInstance::GetOriginalOwner() const {
+    return m_eOriginalOwner.get();
+}
+
+// Linux XP2 RVA 0x2004620
+inline const PlotCoord& IInstance::GetLocation() const {
+    return m_kLocation.get();
+}
+
+// Linux XP2 RVA 0x20037c0
+inline Definition::UnitReference IInstance::GetDefinition() const {
+    return m_kDefinitionRef;
+}
+
+} // namespace GameCore::Unit
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
+namespace GameCore::Unit {
+
+// Linux XP2 RVA 0x20e82e0
+inline GameCore::Player::UnitID IInstance::GetComponentID() const {
+    return Player::UnitID(m_eOwner.get(), m_id.get());
+}
+
+inline UnitAITypes IInstance::GetAIType() const {
+    return m_eAIType.get();
+}
+}
+namespace GameCore::Unit {
+inline bool IInstance::HasProcessedTurn() const {
+    return m_bProcessedTurn.get();
+}
+}
+namespace GameCore::Unit {
+inline const ::Data::TypedVariantMap& IInstance::GetDynamicProperties() const {
+    return m_kProperties.get();
+}
+}
+namespace GameCore::Unit {
+inline LayeredPlotCoord IInstance::GetLayeredLocation() const {
+    return LayeredPlotCoord(m_kLocation.get(), GetLocationLayer());
+}
+}
+
+namespace GameCore::Unit {
+
+// Linux XP2 RVA 0x1fe4ef0
+inline UnitTypes IInstance::GetType() const {
+    return m_eTypeIndex.get();
+}
+
+// Linux XP2 RVA 0x213cd10
+inline int IInstance::GetX() const {
+    return m_kLocation.get().x;
+}
+
+// Linux XP2 RVA 0x213cd20
+inline int IInstance::GetY() const {
+    return m_kLocation.get().y;
+}
+
+} // namespace GameCore::Unit

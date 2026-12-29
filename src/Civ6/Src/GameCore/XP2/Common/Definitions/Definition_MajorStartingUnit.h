@@ -117,8 +117,6 @@ public:
 
 } // namespace GameCore::Definition
 
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
-#include "Civ6/Src/GameCore/Shared/Optional.inl"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Difficulty.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era.h"

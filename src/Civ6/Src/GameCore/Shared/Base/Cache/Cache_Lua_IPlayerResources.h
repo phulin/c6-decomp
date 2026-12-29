@@ -42,3 +42,15 @@ protected:
 };
 
 } // namespace GameCore::Cache::Lua
+
+#include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Resources.h"
+namespace GameCore::Cache::Lua {
+inline const char * IPlayerResources::GetTypeName() { return "CachePlayerResources"; }
+}
+
+namespace GameCore::Cache::Lua {
+inline int32 IPlayerResources::lIsResourceVisible(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Player::Resources::IsResourceVisible);
+}
+}

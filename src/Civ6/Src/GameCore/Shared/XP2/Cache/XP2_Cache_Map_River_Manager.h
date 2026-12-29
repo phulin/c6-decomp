@@ -8,33 +8,13 @@ namespace GameCore::Cache::Map::River {
 
 using FloodInfo = GameCore::Map::River::FloodInfo;
 
-} // namespace GameCore::Cache::Map::River
-
-namespace GameCore::Cache::Map::River {
-
 using NamedRiverTypesVector = GameCore::Map::River::NamedRiverTypesVector;
-
-} // namespace GameCore::Cache::Map::River
-
-namespace GameCore::Cache::Map::River {
 
 using PlotIndexPairVectorPtr = GameCore::Map::River::PlotIndexPairVectorPtr;
 
-} // namespace GameCore::Cache::Map::River
-
-namespace GameCore::Cache::Map::River {
-
 using PlotIndexVectorPtr = GameCore::Map::River::PlotIndexVectorPtr;
 
-} // namespace GameCore::Cache::Map::River
-
-namespace GameCore::Cache::Map::River {
-
 using RiverID = GameCore::Map::River::RiverID;
-
-} // namespace GameCore::Cache::Map::River
-
-namespace GameCore::Cache::Map::River {
 
 using RiverIDVector = GameCore::Map::River::RiverIDVector;
 
@@ -149,5 +129,34 @@ public:
     // XP2 declaration 0x2c8bce0
     const GameCore::Cache::Map::River::RiverDataModel & GetRiverModel() const;
 };
+
+} // namespace GameCore::Cache::Map::River
+
+#include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
+namespace GameCore::Cache::Map::River {
+inline const Manager& Manager::Get(const GameCore::Map::IInstance* pkParent) {
+    return *static_cast<const Manager*>(pkParent->GetComponentByIndex(ms_uiComponentIndex));
+}
+}
+namespace GameCore::Cache::Map::River {
+inline const Manager& Manager::Get(const GameCore::Map::IInstance& kParent) {
+    return *static_cast<const Manager*>(kParent.GetComponentByIndex(ms_uiComponentIndex));
+}
+}
+namespace GameCore::Cache::Map::River {
+inline Manager& Manager::Edit(GameCore::Map::IInstance* pkParent) {
+    return *static_cast<Manager*>(pkParent->EditComponentByIndex(ms_uiComponentIndex));
+}
+}
+namespace GameCore::Cache::Map::River {
+inline Manager& Manager::Edit(GameCore::Map::IInstance& kParent) {
+    return *static_cast<Manager*>(kParent.EditComponentByIndex(ms_uiComponentIndex));
+}
+}
+
+namespace GameCore::Cache::Map::River {
+
+// Linux XP2 RVA 0x2c8bce0
+inline const RiverDataModel& Manager::GetRiverModel() const { return m_kValues; }
 
 } // namespace GameCore::Cache::Map::River

@@ -1,4 +1,4 @@
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicStringHeader.inl"
+#include "CivTech/Libs/String/Common/String_Basic.h"
 
 namespace String::Details {
 

@@ -59,4 +59,5 @@ public:
     int GetWorldCongressTurnsBetweenSpecialSessions();
 };
 
-} // namespace GameCore::Rules::Diplomacy
+inline uint Instance::GetID() const { return 0xfc731e25; }
+}

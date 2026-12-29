@@ -70,11 +70,29 @@ public:
     static const char * GetBuilderSql();
 };
 
-} // namespace GameCore::Definition
-
-namespace GameCore::Definition {
-
 // Linux XP2 RVA 0x252ad50
 inline const GameCore::Definition::Technology * TechnologyPrereq::GetPrereqTechReference() const { return m_PrereqTechReference; }
 
 } // namespace GameCore::Definition
+
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.h"
+inline void GameCore::Definition::TechnologyPrereq::SetDatabaseRowId(int32 rowId) {
+    this->m_DatabaseRowId = rowId;
+}
+inline void GameCore::Definition::TechnologyPrereq::SetCollectionIndex(uint32 index) {
+    this->m_CollectionIndex = index;
+}
+inline int32 GameCore::Definition::TechnologyPrereq::GetDatabaseRowId() const noexcept {
+    return m_DatabaseRowId;
+}
+
+namespace GameCore::Definition {
+inline void TechnologyPrereq::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
+}
+namespace GameCore::Definition {
+inline void TechnologyPrereq::SetPrereqTechReference(const GameCore::Definition::Technology * prereqTechReference) { m_PrereqTechReference = prereqTechReference; }
+}
+namespace GameCore::Definition {
+inline void TechnologyPrereq::SetTechnologyReference(const GameCore::Definition::Technology * technologyReference) { m_TechnologyReference = technologyReference; }
+}

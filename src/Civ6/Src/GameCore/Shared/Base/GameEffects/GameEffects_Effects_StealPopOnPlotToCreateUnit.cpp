@@ -1,6 +1,5 @@
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_StealPopOnPlotToCreateUnit.h"
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
 #include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"

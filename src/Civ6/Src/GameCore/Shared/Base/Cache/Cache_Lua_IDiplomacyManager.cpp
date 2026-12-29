@@ -14,8 +14,7 @@
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Diplomacy_Manager.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
 #include "Reconstruction/src/GameCore/Lua/API.hpp"
-#include "Civ6/Src/GameCore/Shared/Lua_StaticVirtualInstance.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IDiplomacyManager.inl"
+#include "Civ6/Src/GameCore/Shared/Lua_StaticVirtualInstance.h"
 
 namespace GameCore::Cache::Lua {
 
@@ -48,10 +47,6 @@ void IDiplomacyManager::Register(lua_State* L) {
     RegisterMethods(L);
 }
 
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
-
 // Linux XP2 RVA 0x2780fd0
 int32 IDiplomacyManager::lCloseSession(lua_State * L) {
     lua_pushboolean(L, GameCore::Cache::Diplomacy::Manager::CloseSession(lua_tointeger(L, 1)));
@@ -69,10 +64,6 @@ int32 IDiplomacyManager::lHasQueuedSession(lua_State * L) {
     lua_pushboolean(L, GameCore::Cache::Diplomacy::Manager::HasQueuedSession(static_cast<GameCore::PlayerTypes>(lua_tointeger(L, 1))));
     return 1;
 }
-
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
 
 // Linux XP2 RVA 0x2780e40
 int32 IDiplomacyManager::lAddCommand(lua_State * L) {
@@ -151,10 +142,6 @@ int32 IDiplomacyManager::lRequestSession(lua_State * L) {
     lua_pushboolean(L, GameCore::Cache::Diplomacy::Manager::RequestSession(static_cast<GameCore::PlayerTypes>(value), static_cast<GameCore::PlayerTypes>(value2), static_cast<GameCore::Diplomacy::Statement::Types::Type>(result), nullptr));
     return 1;
 }
-
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
 
 // Linux XP2 RVA 0x27813b0
 int32 IDiplomacyManager::lIsSessionIDOpen(lua_State * L) {

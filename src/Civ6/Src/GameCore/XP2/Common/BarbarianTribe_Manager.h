@@ -251,3 +251,164 @@ private:
 };
 
 } // namespace GameCore::Barbarian
+
+inline void GameCore::Barbarian::CampLocation::SetPlotIndex(int value) { this->m_iPlotIndex = value; }
+inline int GameCore::Barbarian::CampLocation::GetPlotIndex() const { return m_iPlotIndex; }
+namespace GameCore::Barbarian {
+inline CampLocation::CampLocation() : m_iPlotIndex(-1) {}
+}
+namespace GameCore::Barbarian {
+inline CampLocation::CampLocation(const CampLocation& rhs) : m_iPlotIndex(rhs.m_iPlotIndex) {}
+}
+namespace GameCore::Barbarian {
+inline CampLocation::CampLocation(CampLocation&& rhs) : m_iPlotIndex(rhs.m_iPlotIndex) {}
+}
+namespace GameCore::Barbarian {
+inline CampLocation& CampLocation::operator=(const CampLocation&) = default;
+}
+namespace GameCore::Barbarian {
+inline CampLocation& CampLocation::operator=(CampLocation&&) = default;
+}
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+namespace GameCore::Barbarian {
+inline AutoVariableString CampLocation::toString() const {
+    AutoVariableString text;
+    text.reserve(0x100);
+    text.sprintf("m_iPlotIndex=%i", m_iPlotIndex);
+    return text;
+}
+}
+
+namespace GameCore::Barbarian {
+inline CampLocationEvaluation::CampLocationEvaluation() : Score(-1) {}
+}
+namespace GameCore::Barbarian {
+inline bool CampLocationEvaluation::operator<(const GameCore::Barbarian::CampLocationEvaluation & other) const {
+    return Score < other.Score;
+}
+}
+
+namespace GameCore::Barbarian {
+
+// Linux XP2 RVA 0x263d2d0
+inline ClansManager& Manager::EditClansManager() {
+    return m_kClansManager.edit();
+}
+
+// Linux XP2 RVA 0x263cdd0
+inline TribeInstanceVector & Manager::EditTribes() {
+    return m_tribes.edit();
+}
+
+// Linux XP2 RVA 0x263d340
+inline const Player::Instance * Manager::GetPlayer() const {
+    return m_player;
+}
+
+} // namespace GameCore::Barbarian
+
+#include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Area.h"
+#include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
+#include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Instance.h"
+#include "Civ6/Src/GameCore/Core/Common/Game_Capabilities.h"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Configuration_Player.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+namespace GameCore::Barbarian {
+inline const TribeInstanceVector & Manager::GetTribes() const {
+    return m_tribes.get();
+}
+}
+namespace GameCore::Barbarian {
+inline Instance* Manager::GetTribeByCampLocation(PlotCoord location) {
+    return EditTribeByCampLocation(location);
+}
+}
+
+inline const GameCore::Barbarian::ClansManager & GameCore::Barbarian::Manager::GetClansManager() const {
+    return m_kClansManager.get();
+}
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Discussion.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_PseudoYield.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resolution.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitOperation.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+#include "Civ6/Src/GameCore/XP2/Common/Improvement_Builder.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Techs.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeData.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Control_Contract.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Operation.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Types.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Sight.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.h"
+#include "Reconstruction/inc/AutoVariable/Functions.hpp"
+#include "Reconstruction/src/GameCore/Message/Functions.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit_XP2.h"
+#include "Civ6/Src/GameCore/Core/Common/MapGen/Area_Container.h"
+#include "Civ6/Src/GameCore/Core/Common/MapGen/Region_Container.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.h"
+#include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
+#include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
+#include "Reconstruction/inc/GameCore/Game/Functions.hpp"
+#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
+#include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
+#include "Civ6/Src/GameCore/XP2/Common/Combat_Results.h"
+#include "Civ6/Src/GameCore/Core/Common/Game_IInstance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Improvement_Yields.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Signals.h"
+#include "Civ6/Src/GameCore/Core/Common/Player_Processor.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/GameEffects.h"
+#include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_BarbarianTribe.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_BarbarianTribeName.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.h"
+#include "Reconstruction/inc/GameCore/Interfaces/ILogFile1.hpp"
+#include "Reconstruction/inc/GameCore/Interfaces/ILoggingManager1.hpp"
+#include "Reconstruction/inc/GameCore/Map/Functions.hpp"
+#include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+#include "Civ6/Src/GameCore/Shared/Tag_Repository.h"
+#include "Civ6/Src/GameCore/Core/Common/Unit_CManager.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTree.h"
+#include "Civ6/Src/GameCore/Shared/Utilities_WeightedVector.h"
+#include "Reconstruction/src/ASL/StdLib/Lower_bound.inl"
+#include "Reconstruction/inc/GameCore/Reporting/Notification/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/Reporting_Notification.h"
+#include "Reconstruction/src/Localization/Functions.hpp"
+#include "Reconstruction/inc/Platform/Functions.hpp"
+#include "Reconstruction/src/Platform/Memory.hpp"
+#include "Reconstruction/inc/String/Base.hpp"
+#include "CivTech/Libs/String/Common/String_Base.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AiScoutUse.h"
+#include "Reconstruction/inc/AutoVariableBodies.hpp"
+namespace GameCore::Barbarian {
+#ifdef _MSC_VER
+__declspec(noinline)
+#endif
+inline const Instance * Manager::GetTribeByCampLocation(PlotCoord kLocation) const {
+    if (!kLocation.IsValid()) return nullptr;
+    for (auto& tribe : m_tribes.get())
+        if (tribe.GetCampLocation() == kLocation) return &tribe;
+    return nullptr;
+}
+}

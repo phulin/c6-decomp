@@ -1,4 +1,4 @@
-#include "Reconstruction/src/String/Buffer.inl"
+#include "CivTech/Libs/String/Common/String_Buffer.h"
 #include <cwchar>
 #include <cstring>
 

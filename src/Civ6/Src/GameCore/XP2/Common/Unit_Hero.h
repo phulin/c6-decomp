@@ -54,3 +54,20 @@ public:
 };
 
 } // namespace GameCore::Unit
+
+#include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+namespace GameCore::Unit {
+inline Player::CityID Hero::GetOriginCityID() const {
+    return m_kOriginCityID;
+}
+}
+namespace GameCore::Unit {
+inline bool Hero::IsHero() const {
+    return m_eClass != HeroClassTypes::NO_HERO_CLASS;
+}
+}
+namespace GameCore::Unit {
+inline const Instance* Hero::GetUnit() const {
+    return m_pUnit.get();
+}
+}

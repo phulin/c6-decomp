@@ -54,4 +54,5 @@ public:
     static void DeallocateAttributes(uint uiIndex);
 };
 
-} // namespace GameCore::Cache::Map
+inline CityPlots::~CityPlots() = default;
+}

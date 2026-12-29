@@ -39,8 +39,7 @@
 
 #include "Reconstruction/inc/GameEffects/Logging/Functions.hpp"
 #include "CivTech/Libs/Types/Types_GUID.h"
-#include "Civ6/Src/GameCore/XP2/Common/Combat_Results.parts/Results.inl"
-#include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.parts/IInstance.inl"
+#include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.h"
 #include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Improvement_Yields.h"

@@ -164,4 +164,18 @@ private:
     static bool DefenseSort(const GameCore::AI::UnitEfficiencyInfo & a, const GameCore::AI::UnitEfficiencyInfo & b);
 };
 
-} // namespace GameCore::AI
+inline UnitEfficiencyInfo::UnitEfficiencyInfo()
+    : UnitType(static_cast<UnitTypes>(-1)), IsObsolete(false), NumInUse(0),
+      MaintenainceResource(static_cast<ResourceTypes>(-1)), NumResourceNeeded(0) {}
+}
+
+namespace GameCore::AI {
+inline UnitProduction::const_iterator UnitProduction::begin() const {
+    return m_offenseUnits.begin();
+}
+}
+namespace GameCore::AI {
+inline UnitProduction::const_iterator UnitProduction::end() const {
+    return m_offenseUnits.end();
+}
+}

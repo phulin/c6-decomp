@@ -290,3 +290,79 @@ protected:
 };
 
 } // namespace GameCore::Map::Terrain
+
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+namespace GameCore::Map::Terrain {
+inline AutoVariableString Desert::toString() const {
+    AutoVariableString text;
+    text.reserve(0x100);
+    text.sprintf("m_eDesert=%i, m_iTerritory=%i, m_uiDiscoveringCivHash=%i, m_szCustomName=%s",
+        m_eDesert, m_iTerritory, m_uiDiscoveringCivHash, m_szCustomName.c_str());
+    return text;
+}
+}
+
+namespace GameCore::Map::Terrain {
+inline AutoVariableString MountainRange::toString() const {
+    AutoVariableString text;
+    text.reserve(0x100);
+    text.sprintf("m_eMountainRange=%i, m_iTerritory=%i, m_uiDiscoveringCivHash=%i, m_szCustomName=%s",
+        m_eMountainRange, m_iTerritory, m_uiDiscoveringCivHash, m_szCustomName.c_str());
+    return text;
+}
+}
+
+namespace GameCore::Map::Terrain {
+inline AutoVariableString NamedTerritory::toString() const {
+    AutoVariableString text;
+    text.reserve(0x100);
+    text.sprintf("m_eNamedTerritory=%i, m_iTerritory=%i, m_uiDiscoveringCivHash=%i, m_szCustomName=%s",
+        m_eNamedTerritory, m_iTerritory, m_uiDiscoveringCivHash, m_szCustomName.c_str());
+    return text;
+}
+}
+
+namespace GameCore::Map::Terrain {
+inline AutoVariableString CoastalLowland::toString() const {
+    AutoVariableString text;
+    text.reserve(0x100);
+    text.sprintf("m_eLowland=%i, m_iPlotIndex=%i, m_bFlooded=%i, m_bSubmerged=%i, m_bProtected=%i",
+        m_eLowland, m_iPlotIndex, m_bFlooded, m_bSubmerged, m_bProtected);
+    return text;
+}
+}
+
+namespace GameCore::Map {
+inline const GameCore::Map::Terrain::CoastalLowlandList & Terrain::CoastalLowlandDataModel::GetList() const {
+    return m_aCoastalLowlands.get();
+}
+}
+namespace GameCore::Map {
+inline const GameCore::Map::Terrain::CoastalLowlandDataModel::ParentType & Terrain::CoastalLowlandDataModel::GetParent() const {
+    return *m_pkParent;
+}
+}
+
+namespace GameCore::Map {
+inline Terrain::CoastalLowlandDataHandler::CoastalLowlandDataHandler(GameCore::Map::IInstance * pkParent, FAutoArchive & kParentArchive) : CoastalLowlandDataModel(pkParent, kParentArchive) {}
+}
+
+namespace GameCore::Map {
+inline const GameCore::Map::Terrain::CoastalLowlandDataHandler::HandlerParentType & Terrain::CoastalLowlandDataHandler::GetParent() const {
+    return *static_cast<HandlerParentType*>(m_pkParent);
+}
+}
+namespace GameCore::Map {
+inline GameCore::Map::Terrain::CoastalLowlandDataHandler::HandlerParentType & Terrain::CoastalLowlandDataHandler::EditParent() {
+    return *static_cast<HandlerParentType*>(m_pkParent);
+}
+}
+
+namespace GameCore::Map::Terrain {
+
+// Linux XP2 RVA 0x2df2660
+inline GameCore::Map::Terrain::CoastalLowlandList & CoastalLowlandDataHandler::EditList() {
+    return m_aCoastalLowlands.edit();
+}
+
+} // namespace GameCore::Map::Terrain

@@ -1,4 +1,4 @@
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierDefinition.h"
 #include "Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Effects_AdjustAttackerStrengthModifier.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"

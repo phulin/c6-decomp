@@ -6,33 +6,13 @@ namespace GameCore::AI {
 
 enum class BuildingPreference : int { DISFAVORED = -1, NEUTRAL = 0, FAVORED = 1, };
 
-} // namespace GameCore::AI
-
-namespace GameCore::AI {
-
 enum class CityDisposition : int { OCCUPY = 0, LIBERATE_PREVIOUS_OWNER = 1, LIBERATE_ORIGINAL_OWNER = 2, RAZE = 3, REJECT = 4, };
-
-} // namespace GameCore::AI
-
-namespace GameCore::AI {
 
 enum class DiplomaticPreference : int { DISFAVORED = -1, NEUTRAL = 0, FAVORED = 1, };
 
-} // namespace GameCore::AI
-
-namespace GameCore::AI {
-
 enum class OffTurnProcessingStatus : int { NOT_PROCESSED = 0, PROCESSED_CONTINUE = 1, PROCESSED_STOP = 2, };
 
-} // namespace GameCore::AI
-
-namespace GameCore::AI {
-
 enum class InitializationState : int { UNINITIALIZED = 0, INITIALIZING = 1, INITIALIZED = 2, UNINITIALIZING = 3, };
-
-} // namespace GameCore::AI
-
-namespace GameCore::AI {
 
 using ShouldContinueFunction = std::function<GameCore::AI::OffTurnProcessingStatus ()>;
 
@@ -77,17 +57,12 @@ struct SettleScoreInformation {
     SettleScoreInformation();
 };
 
-} // namespace GameCore::AI
-
-namespace GameCore::AI {
-
 // Linux XP2 RVA 0x2128200
  inline SettleScoreInformation::SettleScoreInformation() = default;
 
-} // namespace GameCore::AI
-
-namespace GameCore::AI {
-
 enum class ValueHorizon : int { SHORT = 0, STANDARD = 1, LONG = 2, UNITS = 3, NUM_HORIZONS = 4, };
+
+// Linux XP2 RVA 0x21036b0
+inline TriggeredTreeInfo::TriggeredTreeInfo() : Priority(3) {}
 
 } // namespace GameCore::AI

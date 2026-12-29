@@ -1,5 +1,5 @@
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
-#include "Civ6/Src/GameCore/Shared/Optional.inl"
+#include "CivTech/Libs/String/Common/String_Basic.h"
+#include "Civ6/Src/GameCore/Shared/Optional.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_BonusYieldChange.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.h"
@@ -138,12 +138,6 @@ void ResolveReferences_Improvement_BonusYieldChangePrereqTechReference(::Databas
 void ResolveReferences_Improvement_BonusYieldChangeYieldReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Improvement_BonusYieldChangeCollection & rows, const GameCore::Definition::YieldCollection & targets) {
     Improvement_BonusYieldChangeYieldReferencePropertyBuilder::ResolveReferences(db, rows, targets);
 }
-
-} // namespace GameCore::Definition
-
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_BonusYieldChange.parts/Improvement_BonusYieldChange.auto.inl"
-
-namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21ffd70
 void Improvement_BonusYieldChange::SetImprovementType(const char * improvementType) {

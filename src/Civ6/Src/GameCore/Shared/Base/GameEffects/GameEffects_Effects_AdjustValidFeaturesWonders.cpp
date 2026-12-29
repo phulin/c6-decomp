@@ -3,7 +3,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_AdjustValidFeaturesWonders.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Instance.parts/Instance.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Improvement_Yields.h"
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Terrain_Builder.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"

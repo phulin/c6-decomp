@@ -1,4 +1,4 @@
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
+#include "CivTech/Libs/String/Common/String_Basic.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource_ValidFeature.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/AI/MapChanges.h"
@@ -127,12 +127,6 @@ GameCore::Definition::Resource_ValidFeature * Resource_ValidFeatureCollectionBui
     row->SetResourceType(query->GetText(2));
     return row;
 }
-
-} // namespace GameCore::Definition
-
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource_ValidFeature.parts/Resource_ValidFeature.auto.inl"
-
-namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2216620
 void Resource_ValidFeature::SetFeatureType(const char * featureType) {

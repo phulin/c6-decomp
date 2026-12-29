@@ -201,4 +201,113 @@ protected:
     void RemoveUnassignedProductionOverflow();
 };
 
+// Linux XP2 RVA 0x20039a0
+inline const Cities::CityList & Cities::GetList() const {
+    return m_kCities;
+}
+
+// Linux XP2 RVA 0x2425490
+inline uint Cities::GetPeakCities() const { return m_uiPeakCities; }
+
+// Linux XP2 RVA 0x2a5c5b0
+inline const Instance & Cities::GetPlayer() const {
+    return *m_pPlayer;
+}
+
 } // namespace GameCore::Player
+
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+namespace GameCore::Player {
+inline RecycledIDContainer<GameCore::City::Instance, 8, 16>::const_iterator Cities::begin() const {
+    return m_kCities.begin();
+}
+}
+namespace GameCore::Player {
+inline RecycledIDContainer<GameCore::City::Instance, 8, 16>::const_iterator Cities::end() const {
+    return m_kCities.end();
+}
+}
+namespace GameCore::Player {
+inline RecycledIDContainer<GameCore::City::Instance, 8, 16>::iterator Cities::begin() {
+    return m_kCities.begin();
+}
+}
+namespace GameCore::Player {
+inline RecycledIDContainer<GameCore::City::Instance, 8, 16>::iterator Cities::end() {
+    return m_kCities.end();
+}
+}
+inline void GameCore::Player::Cities::SetCitiesFreshWaterHousingBonus(bool value) { this->m_bCitiesFreshWaterHousingBonus = value; }
+inline bool GameCore::Player::Cities::HasCitiesFreshWaterHousingBonus() const { return m_bCitiesFreshWaterHousingBonus; }
+inline int GameCore::Player::Cities::GetExtraStartingPopulationOffHomeContinent() const { return m_iExtraStartingPopulationOffHomeContinent.get(); }
+inline GameCore::ContinentTypes GameCore::Player::Cities::GetHomeContinent() const { return m_eHomeContinent.get(); }
+namespace GameCore::Player {
+inline uint Cities::GetCount() const {
+    return m_kCities.Size();
+}
+}
+namespace GameCore::Player {
+inline bool Cities::HasEverBuiltACity() const {
+    return m_uiPeakCities != 0;
+}
+}
+namespace GameCore::Player {
+inline void Cities::SetHomeContinent(ContinentTypes eNewValue) {
+    m_eHomeContinent = eNewValue;
+}
+}
+namespace GameCore::Player {
+inline RecycledIDContainer<City::Instance, 8, 16>::const_iterator Cities::Begin() const {
+    return m_kCities.Begin();
+}
+}
+namespace GameCore::Player {
+inline RecycledIDContainer<City::Instance, 8, 16>::const_iterator Cities::End() const {
+    return m_kCities.End();
+}
+}
+namespace GameCore::Player {
+inline RecycledIDContainer<City::Instance, 8, 16>::iterator Cities::Begin() {
+    return m_kCities.Begin();
+}
+}
+namespace GameCore::Player {
+inline RecycledIDContainer<City::Instance, 8, 16>::iterator Cities::End() {
+    return m_kCities.End();
+}
+}
+namespace GameCore::Player {
+inline BuildingTypes Cities::GetBuildBuilding(BuildingTypes eBuilding) const {
+    const int index = static_cast<int>(eBuilding);
+    return index < 0 ? BuildingTypes(-1) : m_buildingBuildMap.get()[index];
+}
+}
+namespace GameCore::Player {
+inline bool Cities::CanEverConstruct(BuildingTypes eBuilding) const {
+    const int index = static_cast<int>(eBuilding);
+    return index >= 0 && m_buildingBuildMap.get()[index] == eBuilding;
+}
+}
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Discussion.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_PseudoYield.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resolution.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitOperation.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_BuildingCondition.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AiScoutUse.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_BuildingReplace.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civilization.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_CivilizationLevel.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Leader.h"
+namespace GameCore::Player {
+inline Instance & Cities::EditPlayer() {
+    return *m_pPlayer;
+}
+}
+
+// Linux XP2 RVA 0x2167870
+inline int GameCore::Player::Cities::GetCityUrbanDefenses() const { return m_iCityUrbanDefenses; }

@@ -3,13 +3,9 @@
 #include "Reconstruction/inc/GameCore/Functions.hpp"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
 #include "Reconstruction/inc/GameCore/Game/Functions.hpp"
-#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Instance.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/InstancePlayers.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.parts/Manager.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Reconstruction/inc/GameCore/Player/Functions.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.parts/Manager.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/Alive.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
 #include "Civ6/Src/GameCore/Shared/GameSummary_DataProviders.h"
 
@@ -51,10 +47,6 @@ bool TurnDataProvider::IsValidPlayer(const GameCore::Player::Instance & player) 
     if ((includeMajors & major) == 0 && (includeMajors & major) == 0) return !(((major | (!includeTrivial)) | minor));
     return true;
 }
-
-} // namespace GameCore::GameSummary
-
-namespace GameCore::GameSummary {
 
 // Linux XP2 RVA 0x2d34660
 GameCore::GameSummary::Instance & TurnDataProvider::GetGameSummary() {

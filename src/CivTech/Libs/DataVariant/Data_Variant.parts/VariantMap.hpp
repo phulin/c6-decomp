@@ -58,3 +58,10 @@ private:
 C6_ASSERT(sizeof(VariantMap) == 0x88);
 
 } // namespace Data
+
+namespace Data {
+inline VariantMap& VariantMap::operator=(const VariantMap& source) {
+    Copy(source, nullptr);
+    return *this;
+}
+}

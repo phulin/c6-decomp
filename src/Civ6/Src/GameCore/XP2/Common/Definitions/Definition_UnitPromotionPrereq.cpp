@@ -1,4 +1,4 @@
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
+#include "CivTech/Libs/String/Common/String_Basic.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitPromotionPrereq.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitPromotion.h"
@@ -64,10 +64,6 @@ void ResolveReferences_UnitPromotionPrereqPrereqUnitPromotionReference(::Databas
 void ResolveReferences_UnitPromotionPrereqUnitPromotionReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::UnitPromotionPrereqCollection & rows, const GameCore::Definition::UnitPromotionCollection & targets) {
     UnitPromotionPrereqUnitPromotionReferencePropertyBuilder::ResolveReferences(db, rows, targets);
 }
-
-} // namespace GameCore::Definition
-
-namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x221dd70
 void UnitPromotionPrereq::SetPrereqUnitPromotion(const char * prereqUnitPromotion) {

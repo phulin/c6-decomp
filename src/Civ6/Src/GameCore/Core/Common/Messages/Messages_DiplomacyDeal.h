@@ -45,3 +45,29 @@ protected:
 };
 
 } // namespace GameCore::Messages
+
+#include "Reconstruction/src/Platform/String.hpp"
+#include "Reconstruction/src/Platform/Memory.hpp"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
+#include "CivTech/Libs/Serialization/Common/Serialization_MemoryStreams.h"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
+namespace GameCore::Messages {
+inline DiplomacyDeal::DiplomacyDeal(
+    GameCore::Diplomacy::Deal::ProposalAction eActionType,
+    GameCore::PlayerTypes eFromPlayer,
+    GameCore::PlayerTypes eToPlayer,
+    const GameCore::Diplomacy::Deal::Instance& kDeal)
+    : BaseMessage(HashValue, GetInstanceName()) {
+    Init(eActionType, eFromPlayer, eToPlayer, kDeal);
+}
+}
+namespace GameCore::Messages {
+inline const char * DiplomacyDeal::GetInstanceName() { return ms_szIntanceName; }
+}
+namespace GameCore::Messages {
+inline BaseMessage* DiplomacyDeal::CreateMessage() {
+    return new (Platform::GetMemBlockType(),
+                C6_SRC_CORE_COMMON_MESSAGES("Messages_DiplomacyDeal.h"),
+                31, 51, 0) DiplomacyDeal;
+}
+}

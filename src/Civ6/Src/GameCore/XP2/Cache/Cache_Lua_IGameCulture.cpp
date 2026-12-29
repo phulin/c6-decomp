@@ -1,18 +1,15 @@
-#include "CivTech/Libs/Lua/Lua_Types.parts/Table.inl"
+#include "CivTech/Libs/Lua/Lua_Types.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_GameCulture_Reflection.h"
 #include "Reconstruction/inc/GameCore/Functions.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_ExternalTypes.parts/GreatPersonIndividualReference.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/City_Districts.parts/Districts.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_ExternalTypes.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
 #include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.inl"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Lua_IGameCulture.h"
-#include "CivTech/Libs/Lua/Lua_Types.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
 #include "Reconstruction/src/GameCore/Lua/API.hpp"
-#include "Civ6/Src/GameCore/Shared/Lua_ScopedInstance.inl"
+#include "Civ6/Src/GameCore/Shared/Lua_ScopedInstance.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Culture.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Culture.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Culture.parts/Culture.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Lua_IGameCulture.inl"
 
 namespace GameCore::Cache::Lua {
 

@@ -1,5 +1,5 @@
 #include "Civ6/Src/GameCore/XP2/Common/Requirement_Results.h"
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
 
 #include <cassert>
 

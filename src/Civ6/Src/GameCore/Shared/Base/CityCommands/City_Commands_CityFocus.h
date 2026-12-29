@@ -61,4 +61,12 @@ public:
     static bool MakeRequest(GameCore::YieldTypes eYieldType, bool favor, GameCore::City::Commands::Request * pkRequest);
 };
 
-} // namespace GameCore::City::Commands
+inline SetFocus::ClassParameters* SetFocus::EditParameters(SharedParameters::Instance* pkParameters) const {
+    return static_cast<ClassParameters*>(pkParameters);
+}
+}
+namespace GameCore::City::Commands {
+inline const SetFocus::ClassParameters* SetFocus::GetParameters(const SharedParameters::Instance* pkParameters) const {
+    return static_cast<const ClassParameters*>(pkParameters);
+}
+}

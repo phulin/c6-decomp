@@ -1,5 +1,3 @@
-#include "Reconstruction/src/GameCore/PlotCoordDefault.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/PlotCoordXY.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Reconstruction/inc/GameCore/Functions.hpp"
 #include "Reconstruction/inc/GameCore/Lua/Utility/Functions.hpp"
@@ -10,7 +8,7 @@
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
 #include "Reconstruction/src/GameCore/Lua/API.hpp"
-#include "Civ6/Src/GameCore/Shared/Lua_StaticVirtualInstance.inl"
+#include "Civ6/Src/GameCore/Shared/Lua_StaticVirtualInstance.h"
 
 namespace GameCore::Lua::XP1 {
 
@@ -29,10 +27,6 @@ void ICityManager::Register(lua_State* L) {
     }
     RegisterMethods(L);
 }
-
-} // namespace GameCore::Lua::XP1
-
-namespace GameCore::Lua::XP1 {
 
 // Linux XP2 RVA 0x2cea120
 int32 ICityManager::lGetFreeCityAt(lua_State * L) {

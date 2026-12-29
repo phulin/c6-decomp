@@ -66,4 +66,5 @@ public:
     void PlayerIntroduced(GameCore::PlayerTypes ePlayer, GameCore::PlayerIntroductionTypes eReason);
 };
 
-} // namespace GameCore::Rules::Players
+inline uint Instance::GetID() const { return 0xe6f44243; }
+}

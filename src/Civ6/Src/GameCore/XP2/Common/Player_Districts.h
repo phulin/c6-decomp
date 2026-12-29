@@ -278,4 +278,151 @@ protected:
     void SetCanEverZone();
 };
 
+inline DistrictCreateYield::DistrictCreateYield()
+    : m_eDistrict(static_cast<decltype(m_eDistrict)>(-1)), m_eYield(static_cast<decltype(m_eYield)>(-1)), m_iAmount(0), m_bYieldBasedOnAppeal(false),
+      m_bMustReplaceImprovement(false), m_eImprovement(static_cast<decltype(m_eImprovement)>(-1)) {}
+}
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+namespace GameCore::Player {
+inline AutoVariableString DistrictCreateYield::toString() const {
+    AutoVariableString text;
+    text.reserve(0x100);
+    text.sprintf("m_eDistrict=%i, m_eYield=%i , m_iAmount=%i, m_eImprovementType=%i",
+        m_eDistrict, m_eYield, m_iAmount, m_eImprovement);
+    return text;
+}
+}
+
+#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
+namespace GameCore::Player {
+inline DistrictCreateUnit::DistrictCreateUnit()
+    : m_eDistrict(static_cast<decltype(m_eDistrict)>(-1)), m_eUnitTypeHash(Utilities::MakeHash("NO_UNIT")) {}
+}
+namespace GameCore::Player {
+inline AutoVariableString DistrictCreateUnit::toString() const {
+    AutoVariableString text;
+    text.reserve(0x100);
+    text.sprintf("m_eDistrict=%i, m_eYm_eUnitTypeHashield=%i", m_eDistrict, m_eUnitTypeHash);
+    return text;
+}
+}
+
+namespace GameCore::Player {
+inline DistrictAndBuildingsCreateUnitWithAbilityByClass::DistrictAndBuildingsCreateUnitWithAbilityByClass()
+    : m_eAbility(static_cast<decltype(m_eAbility)>(-1)), m_eDistrict(static_cast<decltype(m_eDistrict)>(-1)), m_ePromotionClass(UnitPromotionClassTypes::NO_PROMOTION_CLASS) {}
+}
+namespace GameCore::Player {
+inline AutoVariableString DistrictAndBuildingsCreateUnitWithAbilityByClass::toString() const {
+    AutoVariableString text;
+    text.reserve(0x100);
+    text.sprintf("m_eAbility=%i, m_eDistrict=%i, m_ePromotionClass=%i",
+        m_eAbility, m_eDistrict, m_ePromotionClass);
+    return text;
+}
+}
+
+namespace GameCore::Player {
+inline DistrictUnlockTech::DistrictUnlockTech()
+    : m_eDistrict(static_cast<decltype(m_eDistrict)>(-1)), m_eTechnology(static_cast<decltype(m_eTechnology)>(-1)) {}
+}
+namespace GameCore::Player {
+inline AutoVariableString DistrictUnlockTech::toString() const {
+    AutoVariableString text;
+    text.reserve(0x100);
+    text.sprintf("m_eDistrict=%i, m_eTechnology=%i", m_eDistrict, m_eTechnology);
+    return text;
+}
+}
+
+namespace GameCore::Player {
+inline DistrictUnlockCivic::DistrictUnlockCivic()
+    : m_eDistrict(static_cast<decltype(m_eDistrict)>(-1)), m_eCivic(static_cast<decltype(m_eCivic)>(-1)) {}
+}
+namespace GameCore::Player {
+inline AutoVariableString DistrictUnlockCivic::toString() const {
+    AutoVariableString text;
+    text.reserve(0x100);
+    text.sprintf("m_eDistrict=%i, m_eCivic=%i", m_eDistrict, m_eCivic);
+    return text;
+}
+}
+
+namespace GameCore::Player {
+
+// Linux XP2 RVA 0x20bd0a0
+inline const Districts::DistrictList & Districts::GetList() const {
+    return m_kDistricts;
+}
+
 } // namespace GameCore::Player
+
+namespace GameCore::Player {
+inline RecycledIDContainer<GameCore::District::Instance, 8, 16>::const_iterator Districts::begin() const {
+    return m_kDistricts.begin();
+}
+}
+namespace GameCore::Player {
+inline RecycledIDContainer<GameCore::District::Instance, 8, 16>::const_iterator Districts::end() const {
+    return m_kDistricts.end();
+}
+}
+namespace GameCore::Player {
+inline RecycledIDContainer<GameCore::District::Instance, 8, 16>::const_iterator Districts::Begin() const {
+    return m_kDistricts.Begin();
+}
+}
+namespace GameCore::Player {
+inline RecycledIDContainer<GameCore::District::Instance, 8, 16>::const_iterator Districts::End() const {
+    return m_kDistricts.End();
+}
+}
+namespace GameCore::Player {
+inline void Districts::ChangeEnvoysNonSpecialty(int iDelta) {
+    m_iEnvoysNonSpecialty.edit() += iDelta;
+}
+}
+namespace GameCore::Player {
+inline void Districts::AddFeatureRequiredForSpecialtyDistricts(GameCore::FeatureTypes eFeature) {
+    m_aFeatureRequiredForSpecialtyDistricts.edit()[static_cast<size_t>(eFeature)] += 1;
+}
+}
+namespace GameCore::Player {
+inline void Districts::RemoveFeatureRequiredForSpecialtyDistricts(GameCore::FeatureTypes eFeature) {
+    m_aFeatureRequiredForSpecialtyDistricts.edit()[static_cast<size_t>(eFeature)] += -1;
+}
+}
+namespace GameCore::Player {
+inline void Districts::AddFreeBuildingWhenSpecialtyDistrictConstructed() {
+    m_iFreeBuildingWhenSpecialtyDistrictConstructed.edit() += 1;
+}
+}
+namespace GameCore::Player {
+inline void Districts::RemoveFreeBuildingWhenSpecialtyDistrictConstructed() {
+    m_iFreeBuildingWhenSpecialtyDistrictConstructed.edit() += -1;
+}
+}
+namespace GameCore::Player {
+inline void Districts::ChangeFreeBuildingWhenSpecialtyDistrictConstructedExcept(GameCore::DistrictTypes eDistrict, int iDelta) {
+    m_aFreeBuildingWhenSpecialtyDistrictConstructedExcept.edit()[static_cast<size_t>(eDistrict)] += iDelta;
+}
+}
+namespace GameCore::Player {
+inline void Districts::AddDistrictCannotBeBuiltAdjacentToCity(GameCore::DistrictTypes eDistrict) {
+    m_aDistrictCannotBeBuiltAdjacentToCity.edit()[static_cast<size_t>(eDistrict)] += 1;
+}
+}
+namespace GameCore::Player {
+inline void Districts::RemoveDistrictCannotBeBuiltAdjacentToCity(GameCore::DistrictTypes eDistrict) {
+    m_aDistrictCannotBeBuiltAdjacentToCity.edit()[static_cast<size_t>(eDistrict)] += -1;
+}
+}
+namespace GameCore::Player {
+inline void Districts::ChangeSpecificDistrictGrantEnvoys(GameCore::DistrictTypes eDistrict, int iDelta) {
+    m_aSpecificDistrictGrantEnvoys.edit()[static_cast<size_t>(eDistrict)] += iDelta;
+}
+}
+namespace GameCore::Player {
+inline uint Districts::GetCount() const {
+    return m_kDistricts.Size();
+}
+}

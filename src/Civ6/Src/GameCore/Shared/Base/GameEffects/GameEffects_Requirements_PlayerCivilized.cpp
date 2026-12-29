@@ -2,7 +2,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
-#include "Civ6/Src/GameCore/Shared/Signals.parts/Signal.inl"
+#include "Civ6/Src/GameCore/Shared/Signals.h"
 #include "Civ6/Src/GameCore/XP2/Common/Improvement_Yields.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
@@ -19,8 +19,8 @@
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
-#include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.parts/RecycledIDContainer.inl"
-#include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
+#include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
+#include "CivTech/Libs/Types/Types_Vector.h"
 
 namespace GameEffects::Requirements {
 

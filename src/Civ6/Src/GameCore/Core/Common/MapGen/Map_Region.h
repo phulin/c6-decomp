@@ -129,3 +129,79 @@ public:
 };
 
 } // namespace GameCore::Map::Region
+
+#include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+#include "Civ6/Src/GameCore/Core/Common/Pathfinder_Instance.h"
+namespace GameCore::Map {
+inline GameCore::IDType Region::Instance::GetArea() const {
+    return m_area;
+}
+}
+namespace GameCore::Map {
+inline GameCore::Map::Region::Instance::const_iterator Region::Instance::begin() const {
+    return m_joinedRegions.begin();
+}
+}
+namespace GameCore::Map {
+inline GameCore::Map::Region::Instance::const_iterator Region::Instance::end() const {
+    return m_joinedRegions.end();
+}
+}
+
+namespace GameCore::Map::Region {
+
+// Inlined in Container::Add at 0x2d09b30.
+inline __attribute__((always_inline)) void Instance::SetID(IDType id) { m_id = id; }
+
+// Linux XP2 RVA 0x2127a80
+inline int Instance::GetPlotCount() const {
+    return m_plotCount;
+}
+
+// Linux XP2 RVA 0x2002a60
+inline GameCore::IDType Instance::GetID() const {
+    return m_id;
+}
+
+inline bool Chokepoint::Contains(const GameCore::PlotCoord & test) const {
+    for (const GameCore::PlotCoord & it : m_chokepoints) {
+        if (it == test) return true;
+    }
+    return false;
+}
+}
+
+namespace GameCore::Map {
+inline GameCore::IDType Region::Chokepoint::GetID() const {
+    return m_id;
+}
+}
+namespace GameCore::Map {
+inline uint Region::Chokepoint::NumRegions() const {
+    return m_joinedAreas.size();
+}
+}
+namespace GameCore::Map::Region {
+inline GameCore::IDType Chokepoint::GetFront() const {
+    return m_joinedAreas[0];
+}
+}
+namespace GameCore::Map::Region {
+inline GameCore::IDType Chokepoint::GetBack() const {
+    return m_joinedAreas[1];
+}
+}
+
+namespace GameCore::Map::Region {
+
+// Linux XP2 RVA 0x2d071d0
+inline const GameCore::PlotCoord & Chokepoint::GetStart() const {
+    return m_endPoints[0];
+}
+
+// Linux XP2 RVA 0x2d071e0
+inline const GameCore::PlotCoord & Chokepoint::GetEnd() const {
+    return m_endPoints[1];
+}
+
+} // namespace GameCore::Map::Region

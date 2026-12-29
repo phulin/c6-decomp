@@ -90,4 +90,27 @@ private:
     void Init(int numFlavors);
 };
 
-} // namespace GameCore::AI
+inline GameCore::AI::MoveType Move::GetType() const { return m_move; }
+}
+namespace GameCore::AI {
+inline Move::Move()
+    : m_move(static_cast<decltype(m_move)>(-1)), m_priority(-1) {}
+}
+namespace GameCore::AI {
+inline bool Move::operator<(const GameCore::AI::Move & other) const {
+    return m_move != static_cast<MoveType>(-1) && (other.m_move == static_cast<MoveType>(-1) || m_priority < other.m_priority);
+}
+}
+
+namespace GameCore::AI {
+inline MoveList::const_iterator MoveList::begin() const { return m_moves.begin(); }
+}
+namespace GameCore::AI {
+inline MoveList::const_iterator MoveList::end() const { return m_moves.end(); }
+}
+namespace GameCore::AI {
+inline MoveList::iterator MoveList::begin() { return m_moves.begin(); }
+}
+namespace GameCore::AI {
+inline MoveList::iterator MoveList::end() { return m_moves.end(); }
+}

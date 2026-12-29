@@ -1,6 +1,5 @@
 #include "CivTech/Libs/Platform/Common/Platform_dprintf.h"
 #include "Reconstruction/inc/Platform/Functions.hpp"
-#include "Reconstruction/auto/Platform/Functions.inl"
 
 #ifdef _MSC_VER
 #include "Reconstruction/src/Platform/GUID.hpp"

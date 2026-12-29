@@ -6,7 +6,6 @@
 #include "Reconstruction/src/ASL/StdLib/Sort.inl"
 #include "Reconstruction/src/Database/IDatabaseConnection1.hpp"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
-#include "Civ6/Src/GameCore/Shared/Tag_Repository.inl"
 
 namespace GameCore::Tag {
 

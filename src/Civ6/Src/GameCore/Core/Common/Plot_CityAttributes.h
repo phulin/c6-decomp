@@ -118,13 +118,109 @@ protected:
     virtual const GameCore::District::Instance * GetDistrict(GameCore::Player::DistrictID kID) const;
 };
 
-} // namespace GameCore::Map::Plot
-
-namespace GameCore::Map::Plot {
-
 // Linux XP2 RVA 0x2a42630
 inline void CityAttributes::SetWorkingCity(GameCore::PlayerTypes ePlayer, GameCore::Player::ComponentID::IDType idValue) {
     m_kValues.m_idWorkingCity = static_cast<GameCore::Player::ComponentID::IDType>(idValue);
 }
 
 } // namespace GameCore::Map::Plot
+
+namespace GameCore::Map {
+inline bool Plot::CityAttributes::IsValid() const {
+    return m_kValues.m_ePlayer != -1;
+}
+}
+namespace GameCore::Map {
+inline void Plot::CityAttributes::SetPlayer(GameCore::PlayerTypes ePlayer) {
+    m_kValues.m_ePlayer = static_cast<PackedPlayerType>(ePlayer);
+}
+}
+namespace GameCore::Map {
+inline void Plot::CityAttributes::SetDistrict(GameCore::Player::ComponentID::IDType idValue) {
+    m_kValues.m_idDistrict = idValue;
+}
+}
+namespace GameCore::Map {
+inline void Plot::CityAttributes::SetOwningCity(GameCore::Player::ComponentID::IDType idValue) {
+    m_kValues.m_idOwningCity = idValue;
+}
+}
+namespace GameCore::Map {
+inline uint32 Plot::CityAttributes::GetPlotYieldEffect() const {
+    return m_kValues.m_uiPlotYieldEffect;
+}
+}
+namespace GameCore::Map {
+inline void Plot::CityAttributes::SetPlotYieldEffect(uint32 uiPlotYieldEffect) {
+    m_kValues.m_uiPlotYieldEffect = uiPlotYieldEffect;
+}
+}
+namespace GameCore::Map {
+inline void Plot::CityAttributes::SetWonderType(GameCore::BuildingTypes eBuilding) {
+    m_kValues.m_eWonderType = static_cast<PackedBuildingType>(eBuilding);
+}
+}
+namespace GameCore::Map::Plot {
+inline GameCore::Player::CityID CityAttributes::GetOwningCity() const {
+    return GameCore::Player::CityID(static_cast<PlayerTypes>(m_kValues.m_ePlayer), m_kValues.m_idOwningCity);
+}
+}
+namespace GameCore::Map::Plot {
+inline GameCore::Player::CityID CityAttributes::GetWorkingCity() const {
+    return GameCore::Player::CityID(static_cast<PlayerTypes>(m_kValues.m_ePlayer), m_kValues.m_idWorkingCity);
+}
+}
+namespace GameCore::Map::Plot {
+inline GameCore::Player::DistrictID CityAttributes::GetDistrict() const {
+    return GameCore::Player::DistrictID(static_cast<PlayerTypes>(m_kValues.m_ePlayer), m_kValues.m_idDistrict);
+}
+}
+namespace GameCore::Map::Plot {
+inline void CityAttributes::SetOwningCity(const GameCore::Player::ComponentID& kID) {
+    SetPlayer(kID.GetPlayer());
+    m_kValues.m_idOwningCity = kID.GetID();
+}
+}
+
+namespace GameCore::Map {
+inline void Plot::CityAttributes::SetDomainValid(GameCore::DomainTypes eDomain, bool bValid) {
+    SetDomainValid(GetDomainMask(eDomain), bValid);
+}
+}
+
+namespace GameCore::Map::Plot {
+
+// Linux XP2 RVA 0x27bbbf0
+inline CityAttributes::CityAttributes() { Initialize(); }
+
+// Linux XP2 RVA 0x27bbc20
+inline void CityAttributes::Initialize() {
+    m_kValues.m_ePlayer = -1;
+    m_kValues.m_eWonderType = -1;
+    m_kValues.m_idDistrict = -1;
+    m_kValues.m_idWorkingCity = -1;
+    m_kValues.m_idOwningCity = -1;
+    m_kValues.m_uiPlotYieldEffect = 0;
+    m_kValues.m_validDomains = 0;
+}
+
+// Linux XP2 RVA 0x2004120
+inline GameCore::PlayerTypes CityAttributes::GetPlayer() const {
+    return static_cast<GameCore::PlayerTypes>(m_kValues.m_ePlayer);
+}
+
+// Linux XP2 RVA 0x1fe25f0
+inline BuildingTypes CityAttributes::GetWonderType() const {
+    return static_cast<BuildingTypes>(m_kValues.m_eWonderType);
+}
+
+} // namespace GameCore::Map::Plot
+
+namespace GameCore::Map {
+
+// Linux XP2 RVA 0x2d67050
+inline void Plot::CityAttributes::SetWorkingCity(GameCore::Player::ComponentID::IDType idValue) {
+    m_kValues.m_idWorkingCity = idValue;
+}
+
+} // namespace GameCore::Map

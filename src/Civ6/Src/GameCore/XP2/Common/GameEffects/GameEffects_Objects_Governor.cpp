@@ -1,5 +1,5 @@
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.inl"
-#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/OStream.inl"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/XP2/Common/Governor_Instance.h"
@@ -19,14 +19,11 @@ namespace Serialization {
 ::Serialization::IStream& operator>>(::Serialization::IStream&, GameCore::PlayerTypes&);
 } // namespace Serialization
 
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDAssignment.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.inl"
 #include "Reconstruction/inc/GameEffects/Logging/Functions.hpp"
 #include "CivTech/Libs/Types/Types_GUID.h"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/GovernorID.auto.inl"
 #include <sstream>
 
 // Linux XP2 RVA 0x23ec5d0

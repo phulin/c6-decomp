@@ -106,3 +106,74 @@ public:
 };
 
 } // namespace GameCore::Definition
+
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+inline uint32 GameCore::Definition::Discussion::GetTypeHash() const {
+    return m_DiscussionTypeHash;
+}
+inline int32 GameCore::Definition::Discussion::GetDatabaseRowId() const noexcept {
+    return m_DatabaseRowId;
+}
+inline void GameCore::Definition::Discussion::SetDatabaseRowId(int32 rowId) {
+    this->m_DatabaseRowId = rowId;
+}
+inline void GameCore::Definition::Discussion::SetCollectionIndex(uint32 index) {
+    this->m_CollectionIndex = index;
+}
+inline uint32 GameCore::Definition::Discussion::GetEmergencyTypeHash() const {
+    return m_EmergencyTypeHash;
+}
+
+namespace GameCore::Definition {
+inline void Discussion::SetEmergencyReference(const GameCore::Definition::EmergencyAlliance * emergencyReference) { m_EmergencyReference = emergencyReference; }
+}
+namespace GameCore::Definition {
+inline void Discussion::ResolveProperties(::Database::IDatabaseQuery1 * query) {
+    _ResolveProperties(query, GetTypeName());
+}
+}
+namespace GameCore::Definition {
+inline const char * Discussion::GetTypeName() const {
+    return m_DiscussionType.c_str();
+}
+}
+namespace GameCore::Definition {
+inline const char * Discussion::GetName() const {
+    return m_Name.c_str();
+}
+}
+namespace GameCore::Definition {
+inline const char * Discussion::GetEmergencyType() const { return m_EmergencyType.IsValid() ? m_EmergencyType.Get().c_str() : nullptr; }
+}
+namespace GameCore::Definition {
+inline const char * Discussion::GetDiscussionType() const {
+    return m_DiscussionType.c_str();
+}
+}
+namespace GameCore::Definition {
+inline const CongressAiChangeReferenceCollection & Discussion::GetAiChangeCollectionReference() const {
+    return m_AiChangeCollectionReference;
+}
+}
+namespace GameCore::Definition {
+inline void Discussion::SetAiChangeCollectionReference(CongressAiChangeReferenceCollection && aiChangeCollectionReference) {
+    m_AiChangeCollectionReference = std::move(aiChangeCollectionReference);
+}
+}
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x2038e00
+inline uint32 Discussion::GetCollectionIndex() const {
+    return m_CollectionIndex;
+}
+
+// Linux XP2 RVA 0x2c4f9d0
+inline uint32 Discussion::GetDiscussionTypeHash() const {
+    return m_DiscussionTypeHash;
+}
+
+// Linux XP2 RVA 0x2038dd0
+inline const GameCore::Definition::EmergencyAlliance * Discussion::GetEmergencyReference() const { return m_EmergencyReference; }
+
+} // namespace GameCore::Definition

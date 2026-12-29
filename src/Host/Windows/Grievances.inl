@@ -1,6 +1,6 @@
 #pragma once
 #include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
-#include "CivTech/Libs/Lua/Lua_Types.parts/Table.inl"
+#include "CivTech/Libs/Lua/Lua_Types.h"
 #include "Reconstruction/inc/Localization/String.hpp"
 
 namespace GameCore::Lua {

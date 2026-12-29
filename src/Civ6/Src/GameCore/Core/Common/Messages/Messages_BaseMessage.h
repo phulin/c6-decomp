@@ -37,4 +37,15 @@ protected:
     virtual void DebugPrintBody(char *, size_t) const = 0;
 };
 
+inline uint BaseMessage::GetHash() {
+    return m_msgHash;
+}
+}
+
+namespace GameCore::Messages {
+
+// Linux XP2 RVA 0x2d21360
+inline BaseMessage::BaseMessage(uint hash, const char* name)
+    : m_msgHash(hash), m_msgName(name) {}
+
 } // namespace GameCore::Messages

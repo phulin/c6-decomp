@@ -205,3 +205,61 @@ private:
 };
 
 } // namespace GameCore::AI
+
+#include "Reconstruction/src/AutoVariable/ToString.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Governors.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
+namespace GameCore::AI {
+inline GameCore::FixedPoint GovernorAnalysis::Value() const {
+    const auto bestValue = std::max_element(m_values.begin(), m_values.end());
+    return bestValue ? *bestValue : FixedPoint{-1};
+}
+}
+namespace GameCore::AI {
+inline GameCore::FixedPoint GovernorAnalysis::Value(GameCore::Player::CityID cityId) const {
+    if (m_cityIds.size() != m_values.size()) return FixedPoint{-1};
+    for (std::size_t i = 0; i < m_cityIds.size(); ++i) {
+        if (m_cityIds[i] == cityId) return m_values[i];
+    }
+    return FixedPoint{-1};
+}
+}
+namespace GameCore::AI {
+inline GovernorAnalysis::GovernorAnalysis()
+    : m_player(nullptr), m_governor(static_cast<GameCore::GovernorTypes>(-1)) {}
+}
+
+namespace GameCore::AI {
+inline GameCore::FixedPoint GovernorPromotionAnalysis::Value() const {
+    return m_value;
+}
+}
+namespace GameCore::AI {
+inline GovernorPromotionAnalysis::GovernorPromotionAnalysis()
+    : m_player(nullptr),
+      m_promotion(static_cast<GameCore::GovernorPromotionTypes>(-1)),
+      m_forGovernors(),
+      m_value(0) {}
+}
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Governor.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernorPromotion.h"
+inline void GameCore::AI::GovernorAnalyzer::ResetTurn() {
+    this->m_isUpdated = false;
+}
+
+#include "Civ6/Src/GameCore/Core/Common/Player_IInstance.h"
+namespace GameCore::AI {
+inline const GameCore::AI::Governors & Governors::Get(const GameCore::Player::IInstance * player) {
+    return static_cast<const Governors &>(*player->GetAIComponentByIndex(ms_uiComponentIndex));
+}
+}
+namespace GameCore::AI {
+inline GameCore::AI::Governors & Governors::Edit(GameCore::PlayerTypes player) {
+    auto & instance = GameCore::Player::Manager::GetInstance().GetPlayer(player);
+    return static_cast<Governors &>(*instance.EditAIComponentByIndex(ms_uiComponentIndex));
+}
+}

@@ -139,3 +139,89 @@ public:
 };
 
 } // namespace GameCore::Definition
+
+// Linux XP2 RVA 0x21b6f80
+inline uint32 GameCore::Definition::DiplomaticVisibilitySource::GetTypeHash() const {
+    return m_VisibilitySourceTypeHash;
+}
+
+// Linux XP2 RVA 0x21b6fa0
+inline uint32 GameCore::Definition::DiplomaticVisibilitySource::GetCollectionIndex() const {
+    return m_CollectionIndex;
+}
+
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+inline void GameCore::Definition::DiplomaticVisibilitySource::SetDatabaseRowId(int32 rowId) {
+    this->m_DatabaseRowId = rowId;
+}
+inline void GameCore::Definition::DiplomaticVisibilitySource::SetIsAlly(bool ally) {
+    this->m_Ally = ally;
+}
+inline void GameCore::Definition::DiplomaticVisibilitySource::SetIsDelegate(bool delegate) {
+    this->m_Delegate = delegate;
+}
+inline void GameCore::Definition::DiplomaticVisibilitySource::SetIsFromCitizen(bool fromCitizen) {
+    this->m_FromCitizen = fromCitizen;
+}
+inline void GameCore::Definition::DiplomaticVisibilitySource::SetLevelRequired(int32 levelRequired) {
+    this->m_LevelRequired = levelRequired;
+}
+inline void GameCore::Definition::DiplomaticVisibilitySource::SetIsSpy(bool spy) {
+    this->m_Spy = spy;
+}
+inline void GameCore::Definition::DiplomaticVisibilitySource::SetIsTrader(bool trader) {
+    this->m_Trader = trader;
+}
+inline int32 GameCore::Definition::DiplomaticVisibilitySource::GetDatabaseRowId() const noexcept {
+    return m_DatabaseRowId;
+}
+inline void GameCore::Definition::DiplomaticVisibilitySource::SetCollectionIndex(uint32 index) {
+    this->m_CollectionIndex = index;
+}
+inline bool GameCore::Definition::DiplomaticVisibilitySource::IsSpy() const {
+    return m_Spy;
+}
+inline bool GameCore::Definition::DiplomaticVisibilitySource::IsFromCitizen() const {
+    return m_FromCitizen;
+}
+inline bool GameCore::Definition::DiplomaticVisibilitySource::IsTrader() const {
+    return m_Trader;
+}
+inline bool GameCore::Definition::DiplomaticVisibilitySource::IsDelegate() const {
+    return m_Delegate;
+}
+inline bool GameCore::Definition::DiplomaticVisibilitySource::IsAlly() const {
+    return m_Ally;
+}
+inline int32 GameCore::Definition::DiplomaticVisibilitySource::GetLevelRequired() const {
+    return m_LevelRequired;
+}
+
+namespace GameCore::Definition {
+inline void DiplomaticVisibilitySource::SetGreatPersonIndividualReference(const GameCore::Definition::GreatPersonIndividual * greatPersonIndividualReference) { m_GreatPersonIndividualReference = greatPersonIndividualReference; }
+}
+namespace GameCore::Definition {
+inline void DiplomaticVisibilitySource::SetPrereqTechReference(const GameCore::Definition::Technology * prereqTechReference) { m_PrereqTechReference = prereqTechReference; }
+}
+namespace GameCore::Definition {
+inline void DiplomaticVisibilitySource::SetTraitReference(const GameCore::Definition::Trait * traitReference) { m_TraitReference = traitReference; }
+}
+namespace GameCore::Definition {
+inline void DiplomaticVisibilitySource::ResolveProperties(::Database::IDatabaseQuery1 * query) {
+    _ResolveProperties(query, GetTypeName());
+}
+}
+namespace GameCore::Definition {
+inline const GameCore::Definition::Technology * DiplomaticVisibilitySource::GetPrereqTechReference() const { return m_PrereqTechReference; }
+}
+namespace GameCore::Definition {
+inline const GameCore::Definition::Trait * DiplomaticVisibilitySource::GetTraitReference() const { return m_TraitReference; }
+}
+namespace GameCore::Definition {
+inline const char * DiplomaticVisibilitySource::GetGossipString() const {
+    return m_GossipString.c_str();
+}
+}
+namespace GameCore::Definition {
+inline const GameCore::Definition::GreatPersonIndividual * DiplomaticVisibilitySource::GetGreatPersonIndividualReference() const { return m_GreatPersonIndividualReference; }
+}

@@ -1,4 +1,4 @@
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
+#include "CivTech/Libs/String/Common/String_Basic.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Difficulty.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
@@ -14,12 +14,6 @@ GameCore::Definition::Difficulty * DifficultyCollectionBuilder::BuildDefinition(
     row->SetName(query->GetText(2));
     return row;
 }
-
-} // namespace GameCore::Definition
-
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Difficulty.parts/Difficulty.auto.inl"
-
-namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21f2280
 void Difficulty::SetDifficultyType(const char * difficultyType) {

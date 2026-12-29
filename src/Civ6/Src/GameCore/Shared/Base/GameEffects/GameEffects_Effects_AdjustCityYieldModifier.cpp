@@ -1,5 +1,5 @@
-#include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
+#include "CivTech/Libs/Types/Types_Vector.h"
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
 #include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_AdjustCityYieldModifier.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"

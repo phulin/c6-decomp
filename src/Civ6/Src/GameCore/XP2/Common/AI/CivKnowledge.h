@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
 #include "Reconstruction/inc/Libraries.hpp"
 
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
@@ -139,10 +141,6 @@ private:
     // XP2 declaration 0x1ffc7e0
     void Write(::Serialization::OStream & stream) const;
 };
-
-} // namespace GameCore::AI
-
-namespace GameCore::AI {
 
 struct UnitInfo {
     GameCore::IDType UnitId;
@@ -355,10 +353,6 @@ public:
     GameCore::FixedPoint VictoryProgress() const;
 };
 
-} // namespace GameCore::AI
-
-namespace GameCore::AI {
-
 class CityTradeInfo {
     using YieldTradeValueList = eastl::vector<FixedPointT<8>, eastl::allocator>;
 public:
@@ -566,5 +560,222 @@ private:
     // XP2 declaration 0x2000e90
     void GenerateCalculatedValues();
 };
+
+// Linux XP2 RVA 0x2004100
+inline const GameCore::PlotCoord & CityKnowledge::GetLocation() const {
+    return m_location;
+}
+
+// Linux XP2 RVA 0x20def20
+inline int CityKnowledge::TimeSinceSeen() const {
+    return m_turnsSinceObservation;
+}
+
+} // namespace GameCore::AI
+
+inline bool GameCore::AI::CityKnowledge::IsOccupied() const {
+    return m_isOccupied;
+}
+inline int GameCore::AI::CityKnowledge::GetPopulation() const {
+    return m_population;
+}
+inline bool GameCore::AI::CityKnowledge::IsOriginalCapitalCity() const {
+    return m_isOriginalCapital;
+}
+inline bool GameCore::AI::CityKnowledge::IsCapitalCity() const {
+    return m_isCapital;
+}
+
+namespace GameCore::AI {
+inline int CityKnowledge::GetNumDefensiveDistricts() const {
+    return int(m_cityDefenses.size());
+}
+}
+namespace GameCore::AI {
+inline GameCore::Player::CityID CityKnowledge::GetId() const {
+    return m_id;
+}
+}
+namespace GameCore::AI {
+inline GameCore::FixedPoint CityKnowledge::GetLoyaltyChange() const {
+    return m_loyaltyChangePerTurn;
+}
+}
+namespace GameCore::AI {
+inline GameCore::PlayerTypes CityKnowledge::GetNextHighestIdentity() const {
+    return m_nextCivIdentity;
+}
+}
+namespace GameCore::AI {
+inline GameCore::FixedPoint CityKnowledge::GetLoyalty() const {
+    return m_currentLoyalty;
+}
+}
+namespace GameCore::AI {
+inline GameCore::ReligionTypes CityKnowledge::GetReligion() const {
+    return m_cityReligion;
+}
+}
+namespace GameCore::AI {
+inline int CityKnowledge::GetExpectedYield(GameCore::YieldTypes yieldType) const {
+    return m_expectedYield[int(yieldType)];
+}
+}
+inline const ::Types::Vector<GameCore::GreatWorkListIndex, ::Types::LinearAlloc::Default<1, 0> > & GameCore::AI::CityKnowledge::GetCityGreatWorks() const { return m_greatWorksInCity; }
+inline const GameCore::AI::CityKnowledge::ResourceIndexList<int> & GameCore::AI::CityKnowledge::GetOwnedResources() const { return m_ownedResources; }
+
+// Linux XP2 RVA 0x2003a10
+inline GameCore::PlayerTypes GameCore::AI::CityKnowledge::GetOwner() const {
+    return PlayerTypes(m_id.GetOwner());
+}
+
+// Linux XP2 RVA 0x2004110
+inline bool GameCore::AI::CityKnowledge::OwnedBy(GameCore::PlayerTypes player) const {
+    return m_id.GetPlayer() == player;
+}
+
+namespace GameCore::AI {
+inline uint ArmyKnowledge::size() const {
+    return m_armySize.size();
+}
+}
+namespace GameCore::AI {
+inline GameCore::AI::ArmyKnowledge::const_iterator ArmyKnowledge::begin() const {
+    return m_armySize.begin();
+}
+}
+namespace GameCore::AI {
+inline GameCore::AI::ArmyKnowledge::const_iterator ArmyKnowledge::end() const {
+    return m_armySize.end();
+}
+}
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x2167540
+inline const GameCore::PlotCoord & BarbarianKnowledge::GetLocation() const {
+    return m_campLocation;
+}
+
+inline BarbarianKnowledge::BarbarianKnowledge()
+    : m_turnsSinceObservation(0), m_guard(UnitTypes::NO_UNIT) {}
+}
+
+namespace GameCore::AI {
+inline BarbarianKnowledge::BarbarianKnowledge(const GameCore::Map::Plot::Instance & plot)
+    : m_campLocation(plot.GetLocation()), m_turnsSinceObservation(0), m_guard(UnitTypes::NO_UNIT) {}
+}
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x2003ff0
+inline GameCore::PlayerTypes WarKnowledge::Opponent() const { return m_opponent; }
+
+inline WarKnowledge::WarKnowledge()
+    : m_opponent(static_cast<decltype(m_opponent)>(-1)), m_isActive(false), m_goalScore(static_cast<decltype(m_goalScore)>(0)), m_currentTally(static_cast<decltype(m_currentTally)>(0)) {}
+}
+namespace GameCore::AI {
+inline GameCore::FixedPoint WarKnowledge::CurrentWarScore() const {
+    return m_currentTally;
+}
+}
+
+namespace GameCore::AI {
+inline GameCore::FixedPoint WarKnowledge::Goal() const {
+    return m_goalScore;
+}
+}
+
+namespace GameCore::AI {
+inline PlayerKnowledge::PlayerKnowledge()
+    : m_playerId(static_cast<decltype(m_playerId)>(-1)), m_victoryProgress(0) {}
+}
+namespace GameCore::AI {
+inline void PlayerKnowledge::Initialize(GameCore::PlayerTypes player) {
+    m_playerId = player;
+}
+}
+namespace GameCore::AI {
+inline GameCore::FixedPoint PlayerKnowledge::VictoryProgress() const {
+    return m_victoryProgress;
+}
+}
+
+namespace GameCore::AI {
+inline CityTradeInfo::CityTradeInfo() {
+    Clear();
+}
+}
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x2004750
+inline const GameCore::AI::CityTradeInfo & TradeKnowledge::GetBestTradeCity() const {
+    return m_bestTradeCity;
+}
+
+// Linux XP2 RVA 0x2004220
+inline const GameCore::AI::ArmyKnowledge & CivKnowledge::GetArmyKnowledge(GameCore::PlayerTypes player) const {
+    return m_playerArmies[int(player)];
+}
+
+inline const GameCore::AI::WarKnowledge & CivKnowledge::GetWarKnowledge(GameCore::PlayerTypes opponent) const {
+    return m_warKnowledge[int(opponent)];
+}
+}
+namespace GameCore::AI {
+inline GameCore::AI::WarKnowledge & CivKnowledge::EditWarKnowledge(GameCore::PlayerTypes opponent) {
+    return m_warKnowledge[int(opponent)];
+}
+}
+namespace GameCore::AI {
+inline uint CivKnowledge::NumKnownCamps() const {
+    return m_barbarians.size();
+}
+}
+namespace GameCore::AI {
+inline uint CivKnowledge::NumKnownCities() const {
+    return unsigned(m_knownCities.size());
+}
+}
+namespace GameCore::AI {
+inline GameCore::FixedPoint CivKnowledge::GetAverageYield(GameCore::YieldTypes yield) const {
+    return m_yieldAverage[int(yield)];
+}
+}
+namespace GameCore::AI {
+inline GameCore::FixedPoint CivKnowledge::GetYieldError(GameCore::YieldTypes yield) const {
+    return m_yieldError[int(yield)];
+}
+}
+
+namespace GameCore::AI {
+inline int CivKnowledge::GetTotalHostileArmiesOfType(GameCore::UnitTypes eUnitType) const {
+    return m_totalHostileArmiesOfType[int(eUnitType)];
+}
+}
+namespace GameCore::AI {
+inline const GameCore::AI::CivKnowledge::BarbarianKnowledgeList & CivKnowledge::GetKnownBarbCamps() const {
+    return m_barbarians;
+}
+}
+namespace GameCore::AI {
+inline const GameCore::AI::TradeKnowledge & CivKnowledge::GetTradeKnowledge() const {
+    return m_tradeKnowledge;
+}
+}
+
+namespace GameCore::AI {
+inline const GameCore::AI::CityKnowledge & CivKnowledge::GetKnownCity(uint i) const {
+    return m_knownCities[i];
+}
+}
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x20039c0
+inline const GameCore::AI::CivKnowledge::CityKnowledgeList & CivKnowledge::GetKnownCities() const {
+    return m_knownCities;
+}
 
 } // namespace GameCore::AI

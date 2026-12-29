@@ -73,4 +73,5 @@ protected:
     static int32 lIsUnderSiege(lua_State * L);
 };
 
-} // namespace GameCore::Cache::Lua
+inline const char * IDistrict::GetTypeName() { return "CacheDistrict"; }
+}

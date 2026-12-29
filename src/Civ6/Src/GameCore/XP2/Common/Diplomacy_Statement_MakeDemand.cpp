@@ -1,17 +1,12 @@
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_MakeDemand.h"
-#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement.parts/Instance.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement.h"
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.h"
 #include "Reconstruction/src/Platform/Memory.hpp"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantValue.inl"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_MakeDeal.parts/MakeDeal.inl"
-#include "CivTech/Libs/Platform/Common/Platform_Allocators.parts/StaticHeapAllocator.inl"
-#include "CivTech/Libs/String/Common/String_PaletteAllocator.inl"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/ArrayVariant.auto.inl"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_Diplomacy_Types.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_MakeDeal.parts/MakeDeal.auto.inl"
+#include "CivTech/Libs/DataVariant/Data_Variant.h"
+#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_MakeDeal.h"
+#include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+#include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Diplomacy_Types.h"
 
 namespace GameCore::Diplomacy::Statement {
 
@@ -35,10 +30,6 @@ MakeDemand* MakeDemand::Create(PlayerTypes eFromPlayer, PlayerTypes eToPlayer, c
     statement->SetRespondingToDealAction(eRespondingToAction);
     return statement;
 }
-
-} // namespace GameCore::Diplomacy::Statement
-
-namespace GameCore::Diplomacy::Statement {
 
 MakeDemand::MakeDemand(Types::Type eType)
     : MakeDeal(eType) {}

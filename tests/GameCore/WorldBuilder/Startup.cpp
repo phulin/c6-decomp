@@ -1,12 +1,10 @@
 #include "../../Database/Connection.hpp"
-#include "Civ6/Src/GameCore/Shared/WorldBuilder_Manager.parts/Manager.inl"
+#include "Civ6/Src/GameCore/Shared/WorldBuilder_Manager.h"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_City_Serializer.h"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Map_Serializer.h"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Mod_Serializer.h"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Player_Serializer.h"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Unit_Serializer.h"
-#include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.h"
-#include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.h"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.h"
 #include "CivTech/Libs/Types/Types_GUID.h"
 

@@ -55,10 +55,6 @@ private:
     virtual void ResolveFomentUnrest(GameCore::Unit::Instance * pkUnit, GameCore::City::Instance * pkCity);
 };
 
-} // namespace GameCore::Unit::Operations::XP1
-
-namespace GameCore::Unit::Operations::XP1 {
-
 // Linux XP2 RVA 0x20b3e30
 inline Types::TypeHash SpyFomentUnrest::GetOperationHash() {
     return Types::TypeHash::SPY_FOMENT_UNREST;

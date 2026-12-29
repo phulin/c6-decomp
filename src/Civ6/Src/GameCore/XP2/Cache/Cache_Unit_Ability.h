@@ -32,4 +32,9 @@ public:
     static void Fill(const GameCore::Unit::Instance * pkUnit, GameCore::UnitAbility::Reflection::Variants1 * pkBuffer);
 };
 
+// Linux XP2 RVA 0x27afa10
+inline const ::Types::Vector<GameCore::UnitAbilityTypes, ::Types::LinearAlloc::Default<1, 0> > & Ability::GetAbilities() const {
+    return m_kVariants.m_aAbilities;
+}
+
 } // namespace GameCore::Cache::Unit

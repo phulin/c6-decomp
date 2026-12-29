@@ -7,43 +7,23 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCore_GameReligion_Reflection.h"
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
-#include "Civ6/Src/GameCore/Core/Common/Core_Component.inl"
-#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableAccess.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Religion.parts/ReligionData.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Religion.parts/ReligionCondemnFavor.inl"
-#include "Reconstruction/src/GameCore/PlotCoordDefault.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/PlotCoordInvalid.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/PlotCoordXY.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/PlotCoordOperations.inl"
-#include "CivTech/Libs/Platform/Common/Platform_Allocators.parts/StaticHeapAllocator.inl"
-#include "CivTech/Libs/Types/Types_BaseMath.inl"
-#include "CivTech/Libs/Types/Types_FastDelegate.parts/FastDelegate1.inl"
-#include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchivePriority.inl"
-#include "Reconstruction/src/FAutoArchive.inl"
-#include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.inl"
-#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableDestructor.inl"
-#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableConstructor.inl"
-#include "Reconstruction/src/String/Base.inl"
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
-#include "Reconstruction/src/String/Buffer.inl"
-#include "Reconstruction/src/String/TempT.inl"
-#include "CivTech/Libs/Types/Types_Array.parts/ArrayWrapper.inl"
-#include "CivTech/Libs/Types/Types_Vector.parts/Default.inl"
-#include "CivTech/Libs/Types/Types_Vector.parts/LinearBlock.inl"
-#include "CivTech/Libs/Types/Types_Vector.parts/VectorLifetime.inl"
-#include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
-#include "CivTech/Libs/Types/Types_Vector.parts/VectorAt.inl"
-#include "CivTech/Libs/Types/Types_Vector.parts/VectorCapacity.inl"
-#include "CivTech/Libs/Types/Types_Pair.inl"
-#include "CivTech/Libs/AutoVariable/FAutoVariableString.inl"
-#include "Reconstruction/auto/FAutoArchive.inl"
-#include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchiveHeader.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Religion.parts/Religion.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Religion.parts/ReligionData.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_IGameReligion.inl"
+#include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
+#include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+#include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+#include "CivTech/Libs/Types/Types_BaseMath.h"
+#include "CivTech/Libs/Types/Types_FastDelegate.h"
+#include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+#include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+#include "Reconstruction/inc/String/Base.hpp"
+#include "CivTech/Libs/String/Common/String_Basic.h"
+#include "CivTech/Libs/String/Common/String_Buffer.h"
+#include "CivTech/Libs/Types/Types_Array.h"
+#include "CivTech/Libs/Types/Types_Vector.h"
+#include "CivTech/Libs/Types/Types_Pair.h"
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_IGameReligion.h"
 #include "Reconstruction/auto/Types/Functions.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_GameReligion.inl"
 
 namespace GameCore::Exports {
 
@@ -55,10 +35,6 @@ GameReligion::GameReligion(GameCore::Game::Religion * pkGameReligion)
 void GameReligion::Destroy() {
     DecrementReference();
 }
-
-} // namespace GameCore::Exports
-
-namespace GameCore::Exports {
 
 // Linux XP2 RVA 0x2c88ab0
 void GameReligion::operator delete(void * p) {
@@ -79,10 +55,6 @@ void * GameReligion::QueryInterface(::Types::GUID guidInterface) {
     }
     return nullptr;
 }
-
-} // namespace GameCore::Exports
-
-namespace GameCore::Exports {
 
 // Linux XP2 RVA 0x2c88b90
 void GameReligion::GetReligions(GameCore::GameReligion::Reflection::ReligionEntry1 * pkBuffer, uint uiBufferSize) {

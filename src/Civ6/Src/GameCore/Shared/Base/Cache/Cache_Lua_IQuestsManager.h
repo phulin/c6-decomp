@@ -32,3 +32,15 @@ protected:
 };
 
 } // namespace GameCore::Cache::Lua
+
+#include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Quests_Manager.h"
+namespace GameCore::Cache::Lua {
+inline const char * IQuestsManager::GetTypeName() { return "CacheQuestsManager"; }
+}
+
+namespace GameCore::Cache::Lua {
+inline int32 IQuestsManager::lHasActiveQuestFromPlayer(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Quests::Manager::HasActiveQuestFromPlayer);
+}
+}

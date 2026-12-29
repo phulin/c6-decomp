@@ -26,35 +26,22 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Sight.h"
 #include "CivTech/Libs/Localization/include/Localization.h"
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
-#include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.parts/BuildQueueCity.inl"
-#include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.parts/BuildQueue.inl"
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
 #include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.inl"
-#include "Reconstruction/src/GameCore/PlotCoordDefault.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/PlotCoordInvalid.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/PlotCoordXY.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/PlotCoordOperations.inl"
-#include "Civ6/Src/GameCore/Shared/SharedParameters.parts/Instance.inl"
-#include "Civ6/Src/GameCore/Shared/SharedParameters.parts/Modifiers.inl"
-#include "Civ6/Src/GameCore/Shared/Utilities_Queue.inl"
-#include "CivTech/Libs/Types/Types_BaseMath.inl"
-#include "Reconstruction/src/String/Base.inl"
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
-#include "Reconstruction/src/String/Buffer.inl"
-#include "Reconstruction/src/String/TempT.inl"
-#include "CivTech/Libs/Types/Types_Vector.parts/VectorAt.inl"
-#include "CivTech/Libs/Types/Types_Vector.parts/VectorCapacity.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.h"
+#include "Civ6/Src/GameCore/Shared/SharedParameters.h"
+#include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
+#include "CivTech/Libs/Types/Types_BaseMath.h"
+#include "Reconstruction/inc/String/Base.hpp"
+#include "CivTech/Libs/String/Common/String_Basic.h"
+#include "CivTech/Libs/String/Common/String_Buffer.h"
+#include "CivTech/Libs/Types/Types_Vector.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.parts/BuildQueue.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.parts/BuildQueueNode.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.parts/BuildQueueType.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_BaseHandler.inl"
-#include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/HashID.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICityBuildQueue.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.inl"
+#include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_BaseHandler.h"
+#include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICityBuildQueue.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
 #include "Reconstruction/auto/Types/Functions.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_CityBuildQueue.inl"
 
 namespace GameCore::Exports {
 
@@ -70,10 +57,6 @@ CityBuildQueue::CityBuildQueue(const GameCore::Cache::City::BuildQueue * pkBuild
 void CityBuildQueue::Destroy() {
     DecrementReference();
 }
-
-} // namespace GameCore::Exports
-
-namespace GameCore::Exports {
 
 // Linux XP2 RVA 0x2c7a550
 void CityBuildQueue::operator delete(void * p) {
@@ -94,10 +77,6 @@ void * CityBuildQueue::QueryInterface(::Types::GUID guidInterface) {
     }
     return nullptr;
 }
-
-} // namespace GameCore::Exports
-
-namespace GameCore::Exports {
 
 // Linux XP2 RVA 0x2c7a8e0
 int CityBuildQueue::GetProgress(GameCore::BuildingTypes eBuilding) const {

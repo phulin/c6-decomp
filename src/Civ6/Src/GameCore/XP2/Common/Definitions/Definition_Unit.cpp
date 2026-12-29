@@ -1,13 +1,8 @@
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/UnitMeleeStrength.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/UnitPromotionClassReference.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/UnitPseudoYield.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/UnitTypeHash.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/UnitMaintenance.inl"
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionReferenceCollection.inl"
-#include "Civ6/Src/GameCore/Shared/Optional.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+#include "CivTech/Libs/String/Common/String_Basic.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+#include "Civ6/Src/GameCore/Shared/Optional.h"
 #include <utility>
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/Unit.inl"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
@@ -18,7 +13,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitPromotionClass.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.h"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitAiInfo.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitUpgrade.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_BonusMinorStartingUnit.h"
@@ -27,7 +21,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitReplace.h"
 #include "Reconstruction/inc/Libraries.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
 #include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
 #include "Reconstruction/src/Database/IDatabaseConnection1.hpp"
@@ -811,12 +804,6 @@ void ResolveReferences_UnitUpgradeUnitCollection(::Database::IDatabaseConnection
 void ResolveReferences_UnitYieldReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::UnitCollection & rows, const GameCore::Definition::YieldCollection & targets) {
     UnitYieldReferencePropertyBuilder::ResolveReferences(db, rows, targets);
 }
-
-} // namespace GameCore::Definition
-
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/Unit.auto.inl"
-
-namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x221afb0
 void Unit::SetCostProgressionModel(const char * costProgressionModel) {

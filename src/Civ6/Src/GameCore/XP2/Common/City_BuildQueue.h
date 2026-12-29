@@ -97,10 +97,6 @@ namespace GameCore::City {
 
 using FeatureOverrideList = ::Types::Vector<GameCore::City::FeatureOverride, ::Types::LinearAlloc::Default<1, 0> >;
 
-} // namespace GameCore::City
-
-namespace GameCore::City {
-
 using BuildingTypeArray = ::Types::Vector<GameCore::BuildingTypes, ::Types::LinearAlloc::Default<1, 0> >;
 
 } // namespace GameCore::City
@@ -658,5 +654,55 @@ protected:
     // XP2 declaration 0x285d840
     void GetProjectsCost(int * pkBuffer, uint uiBufferSize) const;
 };
+
+inline GameCore::OrderTypes BuildQueueNode::GetOrderType() const {
+    return eDirective;
+}
+}
+namespace GameCore::City {
+inline BuildQueueNode::BuildQueueNode()
+    : eDirective(OrderTypes::NO_ORDER), iFlags(0) {}
+}
+
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+namespace GameCore::City {
+inline AutoVariableString BuildQueueType::toString() const {
+    AutoVariableString text;
+    text.reserve(0x20);
+    text.sprintf("size=%i", GetSize());
+    return text;
+}
+}
+
+namespace GameCore::City {
+inline AutoVariableString FeatureOverride::toString() const {
+    AutoVariableString text;
+    text.reserve(0x20);
+    text.sprintf("eDistrict=%i, eFeature=%i", eDistrict, eFeature);
+    return text;
+}
+}
+
+namespace GameCore::City {
+
+// Linux XP2 RVA 0x285f510
+inline GameCore::City::Instance & BuildQueue::EditCity() {
+    return *m_pCity;
+}
+
+// Linux XP2 RVA 0x285f450
+inline const GameCore::City::Instance & BuildQueue::GetCity() const {
+    return *m_pCity;
+}
+
+// Linux XP2 RVA 0x1fe6ee0
+inline GameCore::City::BuildQueueType & BuildQueue::GetQueue() {
+    return *this;
+}
+
+// Linux XP2 RVA 0x1fe6b80
+inline const GameCore::City::BuildQueueType & BuildQueue::GetQueue() const {
+    return *this;
+}
 
 } // namespace GameCore::City

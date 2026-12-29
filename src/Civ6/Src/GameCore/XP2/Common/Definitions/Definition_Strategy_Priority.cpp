@@ -1,4 +1,4 @@
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
+#include "CivTech/Libs/String/Common/String_Basic.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Strategy_Priority.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 
@@ -13,10 +13,6 @@ GameCore::Definition::Strategy_Priority * Strategy_PriorityCollectionBuilder::Bu
     row->SetStrategyType(query->GetText(2));
     return row;
 }
-
-} // namespace GameCore::Definition
-
-namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2219060
 void Strategy_Priority::SetListType(const char * listType) {

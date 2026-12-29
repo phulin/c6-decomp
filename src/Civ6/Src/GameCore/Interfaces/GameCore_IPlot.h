@@ -87,4 +87,9 @@ public:
     virtual void Push(lua_State *) const = 0;
 };
 
-} // namespace GameCore::Interfaces
+inline ::Types::GUID IPlot1::GetInterfaceId() {
+    static const ::Types::GUID id = {0x06d84d33, 0x1fec, 0x4d90,
+            {0x8f, 0x51, 0xde, 0xca, 0xbc, 0x4b, 0x67, 0xf8}};
+    return id;
+}
+}

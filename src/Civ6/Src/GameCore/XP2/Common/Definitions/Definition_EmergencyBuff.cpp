@@ -1,5 +1,5 @@
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
-#include "Civ6/Src/GameCore/Shared/Optional.inl"
+#include "CivTech/Libs/String/Common/String_Basic.h"
+#include "Civ6/Src/GameCore/Shared/Optional.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_EmergencyBuff.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_EmergencyAlliance.h"
@@ -54,12 +54,6 @@ GameCore::Definition::EmergencyBuff * EmergencyBuffCollectionBuilder::BuildDefin
 void ResolveReferences_EmergencyBuffEmergencyRef(::Database::IDatabaseConnection1 * db, GameCore::Definition::EmergencyBuffCollection & rows, const GameCore::Definition::EmergencyAllianceCollection & targets) {
     EmergencyBuffEmergencyRefPropertyBuilder::ResolveReferences(db, rows, targets);
 }
-
-} // namespace GameCore::Definition
-
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_EmergencyBuff.parts/EmergencyBuff.auto.inl"
-
-namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21f6610
 void EmergencyBuff::SetEmergencyType(const char * emergencyType) {

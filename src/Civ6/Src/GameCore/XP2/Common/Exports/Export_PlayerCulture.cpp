@@ -1,47 +1,27 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCore_FixedPoint.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Culture.parts/Culture.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/HashID.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Government.parts/Government.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Government.h"
 #include "Reconstruction/inc/GameCore/Functions.hpp"
 #include "Reconstruction/inc/GameCore/Definitions/GetGovernmentDefinitions.hpp"
 #include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Policy.parts/Policy.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Policy.h"
 #include "Reconstruction/inc/GameCore/Definitions/GetPolicyDefinitions.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.parts/Civic.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.h"
 #include "Civ6/Src/GameCore/XP2/Common/Exports/Export_Context.h"
 #include "CivTech/Libs/Types/Types_GUID.h"
 #include "Civ6/Src/GameCore/XP2/Common/Exports/Export_PlayerCulture.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Culture.h"
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerCulture_Reflection.h"
 #include "CivTech/Libs/Localization/include/Localization.h"
-#include "Civ6/Src/GameCore/Shared/GameAttribute.parts/GameAttribute.inl"
-#include "Civ6/Src/GameCore/Shared/GameAttribute.parts/GameAttributeModifier.inl"
-#include "Civ6/Src/GameCore/Shared/GameAttribute.parts/TrackedValue.inl"
-#include "Civ6/Src/GameCore/Shared/GameAttribute.parts/TrackedValueLoad.inl"
-#include "Civ6/Src/GameCore/Shared/GameAttribute.parts/TrackedValueShrinkToFit.inl"
-#include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchivePriority.inl"
-#include "Reconstruction/src/FAutoArchive.inl"
-#include "CivTech/Libs/Types/Types_Vector.parts/VectorAt.inl"
-#include "CivTech/Libs/Types/Types_Vector.parts/VectorCapacity.inl"
-#include "CivTech/Libs/Types/Types_Pair.inl"
-#include "CivTech/Libs/AutoVariable/FAutoVariableString.inl"
-#include "Reconstruction/auto/FAutoArchive.inl"
-#include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchiveHeader.auto.inl"
-#include "Civ6/Src/GameCore/Shared/GameAttribute.parts/GameAttribute.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Culture.parts/BuildingFavor.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Culture.parts/CultureBombTrigger.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Culture.parts/FeatureUnlock.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Culture.parts/GreatWorkObjectTourismModifier.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Culture.parts/PolicyFavor.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Culture.parts/TourismIntoFavor.auto.inl"
-#include "Civ6/Src/GameCore/Shared/GameAttribute.parts/TrackedValue.auto.inl"
+#include "Civ6/Src/GameCore/Shared/GameAttribute.h"
+#include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+#include "CivTech/Libs/Types/Types_Vector.h"
+#include "CivTech/Libs/Types/Types_Pair.h"
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
 #include "Reconstruction/auto/Types/Functions.inl"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Culture.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_PlayerCulture.inl"
 
 namespace GameCore::Exports {
 
@@ -57,10 +37,6 @@ PlayerCulture::PlayerCulture(const GameCore::Cache::Player::Culture * pkCulture)
 void PlayerCulture::Destroy() {
     DecrementReference();
 }
-
-} // namespace GameCore::Exports
-
-namespace GameCore::Exports {
 
 // Linux XP2 RVA 0x2c8e1e0
 void PlayerCulture::operator delete(void * p) {
@@ -81,10 +57,6 @@ void * PlayerCulture::QueryInterface(::Types::GUID guidInterface) {
     }
     return nullptr;
 }
-
-} // namespace GameCore::Exports
-
-namespace GameCore::Exports {
 
 // Linux XP2 RVA 0x2c8eb40
 bool PlayerCulture::CanProgress(GameCore::CivicTypes eCivic) const {
@@ -178,10 +150,6 @@ bool PlayerCulture::RequestClearSlot(int iSlotIndex) {
     return false;
 }
 
-} // namespace GameCore::Exports
-
-namespace GameCore::Exports {
-
 // Linux XP2 RVA 0x2c8ead0
 int PlayerCulture::GetCultureCost(GameCore::CivicTypes eCivic) const {
     auto* at = GameCore::Definitions::GetCivicDefinitions().At(static_cast<unsigned int>(eCivic));
@@ -215,10 +183,6 @@ int PlayerCulture::GetSlotType(int iSlotIndex) const {
     if (m_pkCachePlayerCulture) return static_cast<int>(m_pkCachePlayerCulture->GetSlotType(iSlotIndex));
     return static_cast<int>(m_pkPlayerCulture->GetSlotType(iSlotIndex));
 }
-
-} // namespace GameCore::Exports
-
-namespace GameCore::Exports {
 
 // Linux XP2 RVA 0x2c8e4b0
 bool PlayerCulture::CanChangeGovernment(GameCore::HashID governmentHash) const {
@@ -329,10 +293,6 @@ bool PlayerCulture::RequestEnactPolicy(GameCore::HashID ePolicyHash, int iSlotIn
     return false;
 }
 
-} // namespace GameCore::Exports
-
-namespace GameCore::Exports {
-
 // Linux XP2 RVA 0x2c8e9f0
 void PlayerCulture::GetBoostList(bool * pkBuffer, uint uiBufferSize) const {
     const auto boostListSize = GetBoostListSize();
@@ -368,10 +328,6 @@ uint PlayerCulture::GetCivicProgressListSize() const {
     if (m_pkCachePlayerCulture) return m_pkCachePlayerCulture->m_kValues.m_axCulturalProgress.size();
     return m_pkPlayerCulture->m_uiCivicArraySize.get();
 }
-
-} // namespace GameCore::Exports
-
-namespace GameCore::Exports {
 
 void PlayerCulture::GetCanTriggerBoostList(bool * pbList, uint uiListSize) const {
     const uint size = uiListSize < PlayerCulture::GetBoostListSize() ? uiListSize : PlayerCulture::GetBoostListSize();

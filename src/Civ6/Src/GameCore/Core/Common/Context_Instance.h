@@ -148,4 +148,30 @@ protected:
     void UnRegisterAutoArchiveTypes();
 };
 
+// Linux XP2 RVA 0x24264d0
+inline const GameCore::Configuration::Game::Instance & Instance::GetConfiguration() {
+    return m_kConfiguration;
+}
+
 } // namespace GameCore::Context
+
+inline GameCore::Configuration::Game::Instance & GameCore::Context::Instance::EditConfiguration() { return m_kConfiguration; }
+inline GameCore::Game::Instance * GameCore::Context::Instance::GetGame() { return m_pkGame; }
+inline GameCore::Tutorial::Instance * GameCore::Context::Instance::GetTutorial() { return m_pkTutorial; }
+inline bool GameCore::Context::Instance::IsLoading() const { return m_bIsLoading; }
+namespace GameCore::Context {
+inline const GameCore::Game::Instance* Instance::GetGame() const {
+    return m_pkGame;
+}
+}
+namespace GameCore::Context {
+inline GameCore::Scripting::Manager& Instance::GetScripting() {
+    return *m_pkScriptingManager;
+}
+}
+namespace GameCore::Context {
+inline GameCore::Tuner::Manager & Instance::GetTuner() {
+    return m_kTuner;
+}
+}
+inline void GameCore::Context::Instance::SetLoadingState(bool value) { this->m_bIsLoading = value; }

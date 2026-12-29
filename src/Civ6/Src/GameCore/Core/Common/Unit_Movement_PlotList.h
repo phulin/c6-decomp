@@ -19,10 +19,6 @@ namespace GameCore::Unit::Movement {
 
 using PlotList = ::Types::Vector<GameCore::Unit::Movement::PlotEntry, ::Types::LinearAlloc::DefaultInline<GameCore::Unit::Movement::PlotEntry, 256, 51, 0> >;
 
-} // namespace GameCore::Unit::Movement
-
-namespace GameCore::Unit::Movement {
-
 struct PlotEntryWithTurns {
     int plotIndex;
     int turns;
@@ -31,10 +27,9 @@ struct PlotEntryWithTurns {
     PlotEntryWithTurns(int iPlot, int iTurns);
 };
 
-} // namespace GameCore::Unit::Movement
-
-namespace GameCore::Unit::Movement {
-
 using PlotListWithTurns = ::Types::Vector<GameCore::Unit::Movement::PlotEntryWithTurns, ::Types::LinearAlloc::DefaultInline<GameCore::Unit::Movement::PlotEntryWithTurns, 256, 51, 0> >;
+
+// Linux XP2 RVA 0x26b1000
+inline PlotEntry::PlotEntry(int iPlot) : plotIndex(iPlot) {}
 
 } // namespace GameCore::Unit::Movement

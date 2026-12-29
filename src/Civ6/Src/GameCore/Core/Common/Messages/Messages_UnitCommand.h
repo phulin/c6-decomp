@@ -40,3 +40,18 @@ protected:
 };
 
 } // namespace GameCore::Messages
+
+#include "Reconstruction/src/Platform/String.hpp"
+#include "Reconstruction/src/Platform/Memory.hpp"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
+namespace GameCore::Messages {
+inline const char * UnitCommand::GetInstanceName() { return ms_szIntanceName; }
+}
+namespace GameCore::Messages {
+inline BaseMessage* UnitCommand::CreateMessage() {
+    return new (Platform::GetMemBlockType(),
+                C6_SRC_CORE_COMMON_MESSAGES("Messages_UnitCommand.h"),
+                29, 51, 0) UnitCommand();
+}
+}

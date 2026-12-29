@@ -1,30 +1,21 @@
-#include "Civ6/Src/GameCore/XP2/Common/Game_Summary.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Summary.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_FixedPoint.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Reconstruction/inc/GameCore/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Exports/Export_Context.h"
 #include "CivTech/Libs/Types/Types_GUID.h"
 #include "Civ6/Src/GameCore/XP2/Common/Exports/Export_GameSummary.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Summary.h"
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_Manager.h"
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
 #include "CivTech/Libs/Localization/include/Localization.h"
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
-#include "Civ6/Src/GameCore/Shared/Optional.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDAssignment.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDAccess.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDEquality.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDInvalid.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDFromPointer.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDNotEqual.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.inl"
-#include "CivTech/Libs/Types/Types_FastDelegate.parts/FastDelegate1.inl"
-#include "Civ6/Src/GameCore/Shared/GameSummary_NewRepository.parts/InternedString.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_IGameSummary.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.auto.inl"
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+#include "Civ6/Src/GameCore/Shared/Optional.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+#include "CivTech/Libs/Types/Types_FastDelegate.h"
+#include "Civ6/Src/GameCore/Shared/GameSummary_NewRepository.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_IGameSummary.h"
 #include "Reconstruction/auto/Types/Functions.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_GameSummary.inl"
 
 namespace GameCore::Exports {
 
@@ -36,10 +27,6 @@ GameSummary::GameSummary(GameCore::GameSummary::Instance * pkGameSummary)
 void GameSummary::Destroy() {
     DecrementReference();
 }
-
-} // namespace GameCore::Exports
-
-namespace GameCore::Exports {
 
 // Linux XP2 RVA 0x2c88e40
 void GameSummary::operator delete(void * p) {
@@ -60,10 +47,6 @@ void * GameSummary::QueryInterface(::Types::GUID guidInterface) {
     }
     return nullptr;
 }
-
-} // namespace GameCore::Exports
-
-namespace GameCore::Exports {
 
 // Linux XP2 RVA 0x2c88f40
 GameCore::GameSummary::DataSetType GameSummary::GetDataSetCulture() const {

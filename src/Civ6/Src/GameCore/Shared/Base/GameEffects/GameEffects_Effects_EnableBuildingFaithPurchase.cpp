@@ -1,7 +1,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/City_Gold.h"
 #include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_EnableBuildingFaithPurchase.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Instance.parts/Instance.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Terrain.h"

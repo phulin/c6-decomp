@@ -1,4 +1,4 @@
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
+#include "CivTech/Libs/String/Common/String_Basic.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitCapture.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
@@ -41,12 +41,6 @@ GameCore::Definition::UnitCapture * UnitCaptureCollectionBuilder::BuildDefinitio
 void ResolveReferences_UnitCaptureBecomeUnitReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::UnitCaptureCollection & rows, const GameCore::Definition::UnitCollection & targets) {
     UnitCaptureBecomeUnitReferencePropertyBuilder::ResolveReferences(db, rows, targets);
 }
-
-} // namespace GameCore::Definition
-
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitCapture.parts/UnitCapture.auto.inl"
-
-namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x221c7f0
 void UnitCapture::SetBecomesUnitType(const char * becomesUnitType) {

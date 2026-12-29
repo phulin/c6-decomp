@@ -64,12 +64,6 @@ void ResolveReferences_CivicPrereqPrereqCivicReference(::Database::IDatabaseConn
     CivicPrereqPrereqCivicReferencePropertyBuilder::ResolveReferences(db, rows, targets);
 }
 
-} // namespace GameCore::Definition
-
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_CivicPrereq.parts/CivicPrereq.auto.inl"
-
-namespace GameCore::Definition {
-
 // Linux XP2 RVA 0x21ef600
 void CivicPrereq::SetCivic(const char * value) {
     if (value) {

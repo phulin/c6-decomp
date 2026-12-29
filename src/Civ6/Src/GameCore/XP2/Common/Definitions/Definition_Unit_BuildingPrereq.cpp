@@ -1,4 +1,4 @@
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
+#include "CivTech/Libs/String/Common/String_Basic.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit_BuildingPrereq.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
@@ -66,12 +66,6 @@ void ResolveReferences_Unit_BuildingPrereqPrereqBuildingReference(::Database::ID
 void ResolveReferences_Unit_BuildingPrereqUnitReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Unit_BuildingPrereqCollection & rows, const GameCore::Definition::UnitCollection & targets) {
     Unit_BuildingPrereqUnitReferencePropertyBuilder::ResolveReferences(db, rows, targets);
 }
-
-} // namespace GameCore::Definition
-
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit_BuildingPrereq.parts/Unit_BuildingPrereq.auto.inl"
-
-namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x221e370
 void Unit_BuildingPrereq::SetPrereqBuilding(const char * prereqBuilding) {

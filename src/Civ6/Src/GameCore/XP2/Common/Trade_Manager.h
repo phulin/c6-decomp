@@ -6,10 +6,6 @@ namespace GameCore::Trade {
 
 enum class RouteEndedReason : int { EXPIRED = 0, CANCELED = 1, PLUNDERED = 2, UNIT_DESTROYED = 3, CITY_DESTROYED = 4, PLAYER_DESTROYED = 5, WAR_DECLARED = 6, DISABLED_BY_EFFECT = 7, };
 
-} // namespace GameCore::Trade
-
-namespace GameCore::Trade {
-
 struct PathTransportationFeatures {
     int foreignTradingPosts{};
     int ownTradingPosts{};
@@ -294,4 +290,48 @@ private:
     void LogEvent(const char * sEvent, GameCore::Player::CityID originCity, GameCore::Player::CityID destinationCity, const char * sOtherInfo) const;
 };
 
-} // namespace GameCore::Trade
+inline size_t Manager::CountTempRoutes() const {
+    return m_tempRoutes.size();
+}
+}
+namespace GameCore::Trade {
+inline void Manager::IterateRoutes(const std::function<void (const Route &)> & fnCallback) const {
+    m_kGraph.IterateRoutes(fnCallback);
+}
+}
+namespace GameCore::Trade {
+inline void Manager::IterateIncomingRoutes(Player::CityID city, const std::function<void (const Route &)> & fnCallback) const {
+    m_kGraph.IterateIncomingRoutes(city, fnCallback);
+}
+}
+namespace GameCore::Trade {
+inline void Manager::IterateOutgoingRoutes(Player::CityID city, const std::function<void (const Route &)> & fnCallback) const {
+    m_kGraph.IterateOutgoingRoutes(city, fnCallback);
+}
+}
+
+#include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
+#include "CivTech/Libs/Types/Types_Vector.h"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
+
+namespace GameCore::Trade {
+inline Route * Manager::EditRoute(Player::CityID fromCity, Player::CityID toCity) {
+    return m_kGraph.EditRoute(fromCity, toCity);
+}
+}
+namespace GameCore::Trade {
+inline const Route * Manager::GetRoute(Player::CityID fromCity, Player::CityID toCity) const {
+    return m_kGraph.GetRoute(fromCity, toCity);
+}
+}
+namespace GameCore::Trade {
+inline bool Manager::HasActiveRoute(int plotIndex) const {
+    return m_kGraph.HasActiveRoute(plotIndex);
+}
+}
+namespace GameCore::Trade {
+inline bool Manager::HasActiveRoute(const Map::Plot::Instance & plot) const {
+    return HasActiveRoute(plot.GetIndex());
+}
+}

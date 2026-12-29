@@ -1,6 +1,6 @@
 #pragma once
 
-#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableAccess.inl"
+#include "CivTech/Libs/AutoVariable/FAutoVariable.h"
 
 // FAutoVariable.h:462, inlined in ChangeFavoredProductionYieldModifier at 0x242c22a.
 template<class T, class Owner>

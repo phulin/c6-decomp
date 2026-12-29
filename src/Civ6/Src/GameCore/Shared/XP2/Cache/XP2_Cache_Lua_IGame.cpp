@@ -6,8 +6,8 @@
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
 #include "Reconstruction/src/GameCore/Lua/API.hpp"
-#include "Civ6/Src/GameCore/Shared/Lua_StaticVirtualInstance.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IGame.inl"
+#include "Civ6/Src/GameCore/Shared/Lua_StaticVirtualInstance.h"
+#include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IGame.h"
 
 namespace GameCore::Cache::Lua::XP2 {
 
@@ -26,10 +26,6 @@ void IGame::Register(lua_State* L) {
     }
     RegisterMethods(L);
 }
-
-} // namespace GameCore::Cache::Lua::XP2
-
-namespace GameCore::Cache::Lua::XP2 {
 
 // Linux XP2 RVA 0x2812700
 int32 IGame::lGetWorldCongress(lua_State * L) {

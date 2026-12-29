@@ -69,3 +69,9 @@ private:
 };
 
 } // namespace Data
+
+namespace Data {
+inline unsigned int TypedVariantVector::GetSize() const {
+    return entries.size();
+}
+}

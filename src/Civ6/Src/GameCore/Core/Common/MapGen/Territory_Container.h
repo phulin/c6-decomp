@@ -8,10 +8,6 @@ namespace GameCore::Map::Territory {
 
 using IDType = GameCore::IDType;
 
-} // namespace GameCore::Map::Territory
-
-namespace GameCore::Map::Territory {
-
 using TerritoryPlotArray = eastl::vector<unsigned int, eastl::allocator>;
 
 } // namespace GameCore::Map::Territory
@@ -122,3 +118,19 @@ public:
 };
 
 } // namespace GameCore::Map::Territory
+
+namespace GameCore::Map {
+inline int Territory::Container::GetCount() const {
+    return m_kTerritories.Size();
+}
+}
+#include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
+
+namespace GameCore::Map {
+inline const GameCore::Map::Instance & Territory::Container::GetParent() const {
+    return *static_cast<Map::Instance*>(m_pkParent);
+}
+}
+namespace GameCore::Map::Territory {
+inline Container::~Container() = default;
+}

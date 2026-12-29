@@ -6,8 +6,7 @@ inline int Citizens::GetNumUnassignedCitizens() const {
     return m_iNumUnassignedCitizens;
 }
 }
-#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableAccess.inl"
-#include "Civ6/Src/GameCore/XP2/Common/City_Instance.parts/Instance.inl"
+#include "CivTech/Libs/AutoVariable/FAutoVariable.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"

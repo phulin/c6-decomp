@@ -1,4 +1,4 @@
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Manager.h"
 #include "Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Effects_TradeRouteCancel.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"

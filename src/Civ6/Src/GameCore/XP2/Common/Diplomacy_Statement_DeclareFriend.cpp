@@ -2,11 +2,9 @@
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Action_SetFriend.h"
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.h"
 #include "Reconstruction/src/Platform/Memory.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Action.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement.parts/Instance.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_Diplomacy_Types.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Action_SetFriend.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Action.h"
+#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Diplomacy_Types.h"
 
 namespace GameCore::Diplomacy::Statement {
 
@@ -41,10 +39,6 @@ void DeclareFriend::FromVariants(const ParameterMap& kMap) {
 
 // Linux XP2 RVA 0x2918e40
 void DeclareFriend::Register() { Manager::Register(Types::Type::DECLARE_FRIEND, &DeclareFriend::Create); }
-
-} // namespace GameCore::Diplomacy::Statement
-
-namespace GameCore::Diplomacy::Statement {
 
 DeclareFriend::DeclareFriend(Types::Type eType)
     : ProposeAction(eType) {}

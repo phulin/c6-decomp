@@ -293,4 +293,92 @@ private:
     void Write(::Serialization::OStream & stream) const;
 };
 
+// Linux XP2 RVA 0x21a7330
+inline CombatOrders::CombatOrders()
+    : ExpectedDamage(0), MyDamage(0), MoveIndex(-1), UnequalAttackIfStrikeback(false),
+      DeathIfStrikeback(false), TargetMustBeCaptured(false), TargetMustBePlundered(false) {}
+
+// Linux XP2 RVA 0x21a3520
+inline TacticalUnit::TacticalUnit()
+    : m_intermediateLocation() {
+    m_iID = 0;
+    m_iAuxData = 0;
+    m_iMovesToTarget = -1;
+    m_pTarget = nullptr;
+    m_unitType = static_cast<GameCore::UnitTypes>(-1);
+    m_expectedTargetDamage = 0;
+    m_expectedSelfDamage = 0;
+}
+
+// Linux XP2 RVA 0x21a3600
+inline void TacticalUnit::SetTarget(const GameCore::Map::Plot::Instance* pPlot) {
+    m_pTarget = pPlot;
+}
+
+// Linux XP2 RVA 0x21a36a0
+inline int TacticalUnit::GetID() const {
+    return m_iID;
+}
+
+// Linux XP2 RVA 0x21a3a60
+inline int TacticalUnit::GetAuxIntData() const {
+    return m_iAuxData;
+}
+
 } // namespace GameCore::AI
+
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+inline void GameCore::AI::TacticalUnit::SetID(int iID) {
+    this->m_iID = iID;
+}
+inline void GameCore::AI::TacticalUnit::SetAuxIntData(int iAuxData) {
+    this->m_iAuxData = iAuxData;
+}
+inline int GameCore::AI::TacticalUnit::GetExpectedSelfDamage() const {
+    return m_expectedSelfDamage;
+}
+inline int GameCore::AI::TacticalUnit::GetExpectedTargetDamage() const {
+    return m_expectedTargetDamage;
+}
+inline void GameCore::AI::TacticalUnit::SetMovesToTarget(int iMoves) {
+    this->m_iMovesToTarget = iMoves;
+}
+namespace GameCore::AI {
+inline void TacticalUnit::SetUnitType(GameCore::UnitTypes type) { this->m_unitType = type; }
+}
+namespace GameCore::AI {
+inline GameCore::UnitTypes TacticalUnit::GetUnitType() const { return m_unitType; }
+}
+namespace GameCore::AI {
+inline void TacticalUnit::SetIntermediateLocation(const GameCore::PlotCoord & loc) {
+    m_intermediateLocation = loc;
+}
+}
+namespace GameCore::AI {
+inline const GameCore::PlotCoord & TacticalUnit::GetIntermediateLocation() const {
+    return m_intermediateLocation;
+}
+}
+namespace GameCore::AI {
+inline const GameCore::Map::Plot::Instance * TacticalUnit::GetTarget() const { return m_pTarget; }
+}
+namespace GameCore::AI {
+inline bool TacticalUnit::operator<(const GameCore::AI::TacticalUnit & unit) const {
+    return GetMovesToTarget() < unit.GetMovesToTarget();
+}
+}
+inline void GameCore::AI::TacticalUnit::SetExpectedTargetDamage(int damage) {
+    this->m_expectedTargetDamage = damage;
+}
+inline void GameCore::AI::TacticalUnit::SetExpectedSelfDamage(int damage) {
+    this->m_expectedSelfDamage = damage;
+}
+inline int GameCore::AI::TacticalUnit::GetMovesToTarget() const {
+    return m_iMovesToTarget;
+}
+
+namespace GameCore::AI {
+inline void Tactical::ExecuteMoveToPlot(PlotCoord kLocation, bool bSaveMoves) {
+    ExecuteMoveToPlot(m_UnitsForMove[0].GetID(), kLocation, bSaveMoves);
+}
+}

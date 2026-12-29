@@ -28,3 +28,8 @@ protected:
 };
 
 } // namespace GameCore::Lua
+
+#include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
+namespace GameCore::Lua {
+inline const char * IMapPlotUnitList::GetTypeName() { return "PlotUnitList"; }
+}

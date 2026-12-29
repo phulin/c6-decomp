@@ -1,27 +1,21 @@
 #include "Reconstruction/src/GameCore/Interfaces/IEngineUtility1.hpp"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Units.inl"
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/EngineUtilityAccess.inl"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.parts/Manager.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Units.h"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
 #include "Reconstruction/inc/GameCore/Player/Functions.hpp"
 #include "Civ6/Src/GameCore/Core/Common/Player_Processor.h"
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Reconstruction/inc/GameCore/Functions.hpp"
 #include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IUnit.h"
 #include "Reconstruction/inc/GameCore/Cache/Lua/Functions.hpp"
 #include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IPlayerUnits.h"
 #include "Reconstruction/src/Platform/Memory.hpp"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Units.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
 #include "Reconstruction/src/GameCore/Lua/API.hpp"
-#include "Civ6/Src/GameCore/Shared/Lua_ScopedVirtualInstance.inl"
-#include "CivTech/Libs/Platform/Common/Platform_Allocators.parts/StaticHeapAllocator.inl"
-#include "CivTech/Libs/Types/Types_Array.parts/ArrayWrapper.inl"
-#include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
-#include "CivTech/Libs/Types/Types_Vector.parts/VectorAt.inl"
-#include "CivTech/Libs/Types/Types_Vector.parts/VectorCapacity.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IPlayerUnits.inl"
+#include "Civ6/Src/GameCore/Shared/Lua_ScopedVirtualInstance.h"
+#include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+#include "CivTech/Libs/Types/Types_Array.h"
+#include "CivTech/Libs/Types/Types_Vector.h"
 
 namespace GameCore::Cache::Lua {
 
@@ -112,8 +106,7 @@ int32 IPlayerUnits::lMembers(lua_State * L) {
 } // namespace GameCore::Cache::Lua
 
 #ifdef _MSC_VER
-#include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IUnit.h"
-#include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.parts/RecycledIDContainer.inl"
+#include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
 
 namespace GameCore::Cache::Lua {
 

@@ -283,4 +283,148 @@ private:
     bool AddPrimaryRegion(GameCore::IDType regionId);
 };
 
+inline CitySettleSiteEvaluation::CitySettleSiteEvaluation() : Score(-1) {}
+}
+namespace GameCore::AI {
+inline bool CitySettleSiteEvaluation::operator<(const CitySettleSiteEvaluation& other) const {
+    return Score > other.Score;
+}
+}
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
+inline int GameCore::AI::CityPlanner::GetExpansionScore() const {
+    return m_expansionScore;
+}
+inline int GameCore::AI::CityPlanner::GetTurnsSinceLastCityFounding() const {
+    return m_turnsSinceCityFounding;
+}
+namespace GameCore::AI {
+inline GameCore::AI::BuildingPreference CityPlanner::GetDistrictPreference(GameCore::DistrictTypes district) const {
+    if (m_districtPreferences[static_cast<std::uint64_t>(district)] > 0)
+        return BuildingPreference::FAVORED;
+    return static_cast<BuildingPreference>(m_districtPreferences[static_cast<std::uint64_t>(district)] >> 31);
+}
+}
+namespace GameCore::AI {
+inline GameCore::AI::BuildingPreference CityPlanner::GetWonderPreference(GameCore::BuildingTypes wonder) const {
+    if (m_wonderPreferences[static_cast<std::uint64_t>(wonder)] > 0)
+        return BuildingPreference::FAVORED;
+    return static_cast<BuildingPreference>(m_wonderPreferences[static_cast<std::uint64_t>(wonder)] >> 31);
+}
+}
+namespace GameCore::AI {
+inline ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0> > & CityPlanner::EditDistrictPreferences() {
+    return m_districtPreferences;
+}
+}
+
+namespace GameCore::AI {
+inline CityPlanner::~CityPlanner() {
+    Uninitialize();
+}
+}
+
+namespace GameCore::AI {
+inline void CityPlanner::SetBaseExpansionScore(int baseScore) {
+    m_expansionScore = std::min(baseScore, m_expansionScore);
+}
+}
+
+namespace GameCore::AI {
+inline void CityPlanner::ChangeExpansionScore(int delta) {
+    m_expansionScore = static_cast<int>(unsigned(m_expansionScore) + unsigned(delta));
+}
+}
+inline GameCore::AI::CityPlanner::CityEvaluation & GameCore::AI::CityPlanner::GetSettlePreferences() { return m_settlePreferences; }
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x1fe4760
+inline GameCore::AI::UnitProduction & GrandStrategic::GetUnitProduction() {
+    return m_unitProduction;
+}
+
+// Linux XP2 RVA 0x1fe3fc0
+inline GameCore::AI::CityPlanner & GrandStrategic::GetCityPlanner() {
+    return m_cityPlanner.edit();
+}
+
+// Linux XP2 RVA 0x210f2a0
+inline ::Types::Vector<FixedPointT<8>, ::Types::LinearAlloc::Default<1, 0> > & GrandStrategic::GetPseudoyieldPriorityBoosts() {
+    return m_pseudoYieldPriorityBoost.edit();
+}
+
+// Linux XP2 RVA 0x2110eb0
+inline ::Types::Vector<FixedPointT<8>, ::Types::LinearAlloc::Default<1, 0> > & GrandStrategic::GetYieldSensitivities() {
+    return m_yieldSensitivity.edit();
+}
+
+} // namespace GameCore::AI
+
+namespace GameCore::AI {
+inline bool GrandStrategic::IsProjectFavored(GameCore::ProjectTypes project) const {
+    return m_favoredProjects[static_cast<std::int64_t>(project)] > 0;
+}
+}
+namespace GameCore::AI {
+inline int GrandStrategic::GetUnitPriorityBoost(GameCore::UnitTypes unit) const {
+    return m_unitPriorityBoost[static_cast<std::int64_t>(unit)];
+}
+}
+namespace GameCore::AI {
+inline ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0> > & GrandStrategic::EditSettlementValues() {
+    return m_settlementValues;
+}
+}
+namespace GameCore::AI {
+inline ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0> > & GrandStrategic::EditFavoredAgendas() {
+    return m_favoredAgendas;
+}
+}
+namespace GameCore::AI {
+inline ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0> > & GrandStrategic::EditFavoredProjects() {
+    return m_favoredProjects;
+}
+}
+namespace GameCore::AI {
+inline ::Types::Vector<FixedPointT<8>, ::Types::LinearAlloc::Default<1, 0> > & GrandStrategic::GetYieldPriorityBoosts() {
+    return m_yieldPriorityBoost;
+}
+}
+namespace GameCore::AI {
+inline ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0> > & GrandStrategic::EditFavoredCommemorations() {
+    return m_favoredCommemorations;
+}
+}
+namespace GameCore::AI {
+inline int GrandStrategic::GetAgendaPreference(GameCore::AgendaTypes agenda) const {
+    return m_favoredAgendas[static_cast<std::int64_t>(agenda)];
+}
+}
+inline const GameCore::AI::CityPlanner & GameCore::AI::GrandStrategic::GetCityPlanner() const { return m_cityPlanner.get(); }
+inline bool GameCore::AI::GrandStrategic::IsOnIsland() const { return m_isOnIsland.get(); }
+inline const ::Types::Vector<::Types::pair<::String::BasicT<::Platform::StaticHeapAllocator<5, 0>, ::String::ASCII>, ::String::BasicT<::Platform::StaticHeapAllocator<5, 0>, ::String::ASCII> >, ::Types::LinearAlloc::Default<1, 0> > & GameCore::AI::GrandStrategic::GetScriptedUnitCommands() const { return m_scenarioSpecificCommands; }
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x20def80
+inline const GameCore::AI::UnitProduction & GrandStrategic::GetUnitProduction() const {
+    return m_unitProduction;
+}
+
+// Linux XP2 RVA 0x213cd50
+inline const GameCore::IdList& GrandStrategic::GetPrimaryRegions() const {
+    return m_primaryRegions.get();
+}
+
+// Linux XP2 RVA 0x213cd60
+inline const GameCore::IdList& GrandStrategic::GetSecondaryRegions() const {
+    return m_expansionRegions.get();
+}
+
+// Linux XP2 RVA 0x213cd70
+inline const GameCore::IdList& GrandStrategic::GetTertiaryRegions() const {
+    return m_tertiaryRegions.get();
+}
+
 } // namespace GameCore::AI

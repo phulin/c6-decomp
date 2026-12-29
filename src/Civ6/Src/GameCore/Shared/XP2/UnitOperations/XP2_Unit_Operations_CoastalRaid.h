@@ -33,10 +33,6 @@ public:
     virtual bool CanStart(const GameCore::Unit::Instance * pkUnit, const GameCore::Unit::Operations::Operation & kRequest, const GameCore::Map::Plot::Instance * pkPlot, bool bIsExclusionTest, GameCore::Unit::Operations::ResultsType * pkResults) const;
 };
 
-} // namespace GameCore::Unit::Operations::XP2
-
-namespace GameCore::Unit::Operations::XP2 {
-
 // Linux XP2 RVA 0x2dc68d0
 inline Types::TypeHash CoastalRaid::GetOperationHash() {
     return Types::TypeHash::COASTAL_RAID;

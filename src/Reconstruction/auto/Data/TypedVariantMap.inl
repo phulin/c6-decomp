@@ -1,6 +1,5 @@
 #pragma once
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantMap.inl"
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantContainerTypes.hpp"
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
 namespace Data {

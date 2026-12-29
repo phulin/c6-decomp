@@ -1,4 +1,4 @@
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_CulturalIdentity.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Culture.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Growth.h"

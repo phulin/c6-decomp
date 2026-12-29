@@ -1,5 +1,5 @@
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
-#include "Civ6/Src/GameCore/Shared/Optional.inl"
+#include "CivTech/Libs/String/Common/String_Basic.h"
+#include "Civ6/Src/GameCore/Shared/Optional.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GoodyHutSubType.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
@@ -41,12 +41,6 @@ GameCore::Definition::GoodyHutSubType * GoodyHutSubTypeCollectionBuilder::BuildD
     row->SetWeight(query->GetInt(13));
     return row;
 }
-
-} // namespace GameCore::Definition
-
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GoodyHutSubType.parts/GoodyHutSubType.auto.inl"
-
-namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21fa2c0
 void GoodyHutSubType::SetGoodyHut(const char * goodyHut) {

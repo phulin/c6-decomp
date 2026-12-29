@@ -241,3 +241,94 @@ private:
 };
 
 } // namespace GameCore::AI
+
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+inline bool GameCore::AI::TechTreeAnalysis::HasTech() const {
+    return m_hasTech;
+}
+inline bool GameCore::AI::TechTreeAnalysis::IsLeaf() const {
+    return m_isLeaf;
+}
+namespace GameCore::AI {
+inline GameCore::FixedPoint TechTreeAnalysis::Value() const {
+    return m_fullValue;
+}
+}
+namespace GameCore::AI {
+inline GameCore::FixedPoint TechTreeAnalysis::SoloValue() const {
+    return m_value;
+}
+}
+namespace GameCore::AI {
+inline TechTreeAnalysis::TechTreeAnalysis()
+    : m_tech(static_cast<decltype(m_tech)>(-1)), m_nextTech(static_cast<decltype(m_nextTech)>(-1)), m_player(nullptr),
+      m_value(0), m_fullValue(0), m_hasTech(false), m_hasBoost(false),
+      m_turnsToResearch(-1) {}
+}
+namespace GameCore::AI {
+inline GameCore::TechTypes TechTreeAnalysis::NextTech() const { return m_nextTech; }
+}
+namespace GameCore::AI {
+inline int TechTreeAnalysis::GetNumUnits() const { return static_cast<int>(m_units.size()); }
+}
+namespace GameCore::AI {
+inline GameCore::UnitTypes TechTreeAnalysis::GetUnit(int i) const { return m_units[i]; }
+}
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x2189db0
+inline int TechTreeAnalysis::GetNumTurns() const {
+    return m_turnsToResearch;
+}
+
+// Linux XP2 RVA 0x2189dc0
+inline bool TechTreeAnalysis::HasBoost() const {
+    return m_hasBoost;
+}
+
+// Linux XP2 RVA 0x2189d00
+inline GameCore::TechTypes TechTreeAnalysis::GoalTech() const { return m_tech; }
+
+// Linux XP2 RVA 0x218a000
+inline void TechTreeAnalysis::Increase(GameCore::FixedPoint amount) {
+    if (!m_hasTech) m_fullValue += amount;
+}
+
+} // namespace GameCore::AI
+
+inline bool GameCore::AI::TechAnalyzer::IsUpdated() const {
+    return m_isUpdated;
+}
+inline void GameCore::AI::TechAnalyzer::SetUpdated() {
+    this->m_isUpdated = true;
+}
+inline void GameCore::AI::TechAnalyzer::ResetTurn() {
+    this->m_isUpdated = false;
+}
+
+namespace GameCore::AI {
+inline bool Research::HasAnalyzedTechTree() const {
+    return m_treeAnalyzer.IsUpdated() && m_doneOffTurn.get();
+}
+}
+namespace GameCore::AI {
+inline bool Research::IsFavoredTech(GameCore::TechTypes tech) const {
+    return m_favoredTechs.get()[static_cast<int>(tech)];
+}
+}
+namespace GameCore::AI {
+inline const ::Types::Vector<::Types::Vector<GameCore::AI::ModifierAnalyzer, ::Types::LinearAlloc::Default<1, 0> >, ::Types::LinearAlloc::Default<1, 0> > & Research::GetTechModifierAnalyzers() const {
+    return m_techModifiers;
+}
+}
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x210ce40
+inline ::Types::Vector<bool, ::Types::LinearAlloc::Default<1, 0> > & Research::EditFavoredTechs() {
+    return m_favoredTechs.edit().edit();
+}
+
+} // namespace GameCore::AI

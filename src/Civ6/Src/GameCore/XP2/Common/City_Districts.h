@@ -174,4 +174,77 @@ protected:
     GameCore::Player::Districts & EditOwnerDistricts();
 };
 
+// Linux XP2 RVA 0x1fe56c0
+inline const GameCore::City::Districts::DistrictIDList & Districts::GetList() const {
+    return m_kDistricts;
+}
+
+} // namespace GameCore::City
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+#include "Reconstruction/src/Localization/Functions.hpp"
+
+namespace GameCore::City {
+inline uint Districts::size() const {
+    return m_kDistricts.size();
+}
+}
+namespace GameCore::City {
+inline int Districts::GetExtraDistricts() const {
+    return m_iExtraDistricts;
+}
+}
+namespace GameCore::City {
+inline void Districts::ChangeExtraDistricts(int iDelta) {
+    m_iExtraDistricts += iDelta;
+}
+}
+
+namespace GameCore::City {
+inline const GameCore::City::Instance & Districts::GetCity() const {
+    return *m_pCity;
+}
+}
+namespace GameCore::City {
+inline GameCore::City::Instance & Districts::EditCity() {
+    return *m_pCity;
+}
+}
+namespace GameCore::City {
+inline Districts& Districts::operator=(Districts&& other) {
+    m_pCity = other.m_pCity;
+    m_kDistricts.operator=(std::move(other.m_kDistricts));
+    m_iExtraDistricts = other.m_iExtraDistricts;
+    return *this;
+}
+}
+
+namespace GameCore::City {
+inline GameCore::District::Instance * Districts::Create(int iX, int iY, GameCore::DistrictTypes eDistrictType, bool bComplete, bool bOriginalCompletion) {
+    return Create(PlotCoord(iX, iY), eDistrictType, bComplete, bOriginalCompletion);
+}
+}
+
+namespace GameCore::City {
+
+// Linux XP2 RVA 0x285fa70
+inline Districts::DistrictIDList::const_iterator Districts::Begin() const {
+    return m_kDistricts.begin();
+}
+
+// Linux XP2 RVA 0x285fa80
+inline Districts::DistrictIDList::const_iterator Districts::End() const {
+    return m_kDistricts.end();
+}
+
+// Linux XP2 RVA 0x200dd00
+inline Districts::DistrictIDList::const_iterator Districts::begin() const {
+    return m_kDistricts.begin();
+}
+
+// Linux XP2 RVA 0x200dd10
+inline Districts::DistrictIDList::const_iterator Districts::end() const {
+    return m_kDistricts.end();
+}
+
 } // namespace GameCore::City

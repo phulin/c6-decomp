@@ -58,4 +58,10 @@ public:
     RulesetHandler(GameCore::WorldBuilder::ChangedObjects * pkChangedObjects);
 };
 
+// Linux XP2 RVA 0x2d5dc70
+inline MapScriptHandler::MapScriptHandler(ChangedObjects* pkChangedObjects) : ConfigurationValueHandler(pkChangedObjects) {}
+
+// Linux XP2 RVA 0x2d5dc90
+inline RulesetHandler::RulesetHandler(ChangedObjects* pkChangedObjects) : ConfigurationValueHandler(pkChangedObjects) {}
+
 } // namespace GameCore::WorldBuilder::Configuration

@@ -79,3 +79,32 @@ public:
 };
 
 } // namespace GameCore::Definition
+
+inline int32 GameCore::Definition::Government_SlotCount::GetNumSlots() const {
+    return m_NumSlots;
+}
+inline void GameCore::Definition::Government_SlotCount::SetDatabaseRowId(int32 rowId) {
+    this->m_DatabaseRowId = rowId;
+}
+inline void GameCore::Definition::Government_SlotCount::SetNumSlots(int32 numSlots) {
+    this->m_NumSlots = numSlots;
+}
+inline int32 GameCore::Definition::Government_SlotCount::GetDatabaseRowId() const noexcept {
+    return m_DatabaseRowId;
+}
+inline void GameCore::Definition::Government_SlotCount::SetCollectionIndex(uint32 index) {
+    this->m_CollectionIndex = index;
+}
+namespace GameCore::Definition {
+inline const GameCore::Definition::GovernmentSlot * Government_SlotCount::GetSlotReference() const { return m_SlotReference; }
+}
+
+namespace GameCore::Definition {
+inline void Government_SlotCount::SetGovernmentReference(const GameCore::Definition::Government * governmentReference) { m_GovernmentReference = governmentReference; }
+}
+namespace GameCore::Definition {
+inline void Government_SlotCount::SetSlotReference(const GameCore::Definition::GovernmentSlot * slotReference) { m_SlotReference = slotReference; }
+}
+namespace GameCore::Definition {
+inline void Government_SlotCount::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
+}

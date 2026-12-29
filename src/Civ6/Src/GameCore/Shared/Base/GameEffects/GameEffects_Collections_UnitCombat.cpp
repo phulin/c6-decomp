@@ -1,4 +1,4 @@
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Collections_UnitCombat.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
@@ -6,7 +6,7 @@
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.inl"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
 
 namespace GameEffects::Collections {

@@ -637,10 +637,6 @@ public:
     void Clear();
 };
 
-} // namespace Types
-
-namespace Types {
-
 template<class T>
 struct DefaultBlockAllocatorElement {
     using this_type = DefaultBlockAllocatorElement;
@@ -661,10 +657,6 @@ public:
     // XP2 declaration 0x2bfe550
     void ALLOC_SetNext(this_type * pElement);
 };
-
-} // namespace Types
-
-namespace Types {
 
 template<class T, int BLOCK_BYTES, class mem_hook, int T_ALIGN>
 class BlockAllocator : protected ::Types::CustomBlockAllocator<::Types::DefaultBlockAllocatorElement<T>, BLOCK_BYTES, mem_hook, T_ALIGN> {
@@ -692,10 +684,6 @@ public:
     unsigned int size() const;
     void Clear();
 };
-
-} // namespace Types
-
-namespace Types {
 
 template<class T, int BLOCK_BYTES, class mem_hook, int T_ALIGN>
 class CustomIterableBlockAllocator : public ::Types::CustomBlockAllocator<T, BLOCK_BYTES, mem_hook, T_ALIGN> {
@@ -1132,5 +1120,235 @@ public:
     // XP2 declaration 0x2815fa0
     unsigned int size() const;
 };
+
+// Linux XP2 RVA 0x2707150
+template<class T, int Bytes, class Hook, int Align>
+CustomBlockAllocator<T, Bytes, Hook, Align>::CustomBlockAllocator(Hook hook)
+    : m_nElements(0), m_nCapacityInBlocks(0), m_pHead(nullptr),
+      m_pEmptyListHead(nullptr), m_kMemHook(hook) {}
+
+// Linux XP2 RVA 0x2707030
+template<class T, int Bytes, class Hook, int Align>
+CustomBlockAllocator<T, Bytes, Hook, Align>::~CustomBlockAllocator() {
+    Clear();
+}
+
+// Linux XP2 RVA 0x27070a0
+template<class T, int Bytes, class Hook, int Align>
+void CustomBlockAllocator<T, Bytes, Hook, Align>::Clear() {
+    Node* block = m_pHead;
+    while (block) {
+        Node* next = block;
+        block = block->pNextNode;
+        --m_nCapacityInBlocks;
+        m_kMemHook.LocalFree(next);
+    }
+    m_pHead = nullptr;
+    m_pEmptyListHead = nullptr;
+}
+
+// Linux XP2 RVA 0x2707210
+template<class T, int Bytes, class Hook, int Align>
+uint CustomBlockAllocator<T, Bytes, Hook, Align>::size() const {
+    return m_nElements;
+}
+
+// Linux XP2 RVA 0x2707220
+template<class T, int Bytes, class Hook, int Align>
+uint CustomBlockAllocator<T, Bytes, Hook, Align>::Capacity() const {
+    return m_nCapacityInBlocks * ElementsPerBlock();
+}
+
+// Linux XP2 RVA 0x2707230
+template<class T, int Bytes, class Hook, int Align>
+uint CustomBlockAllocator<T, Bytes, Hook, Align>::ElementsPerBlock() {
+    return (Bytes - sizeof(Node*)) / sizeof(T);
+}
+
+// Linux XP2 RVA 0x2707330
+template<class T, int Bytes, class Hook, int Align>
+T* CustomBlockAllocator<T, Bytes, Hook, Align>::AllocRaw() {
+    if (!m_pEmptyListHead) AllocateNewBlock();
+    T* slot = m_pEmptyListHead;
+    m_pEmptyListHead = slot->ALLOC_GetNext();
+    ++m_nElements;
+    return slot;
+}
+
+// Linux XP2 RVA 0x27073a0
+template<class T, int Bytes, class Hook, int Align>
+void CustomBlockAllocator<T, Bytes, Hook, Align>::AllocateNewBlock() {
+    auto* block = static_cast<Node*>(m_kMemHook.LocalAlloc(Bytes, Align));
+    ++m_nCapacityInBlocks;
+    block->pNextNode = m_pHead;
+    m_pHead = block;
+    constexpr auto count = (Bytes - sizeof(Node*)) / sizeof(T);
+    for (int i = int(count) - 1; i >= 0; --i) {
+        T* slot = &m_pHead->at(i);
+        slot->ALLOC_SetNext(m_pEmptyListHead);
+        m_pEmptyListHead = slot;
+    }
+}
+
+// Linux XP2 RVA 0x2707db0
+template<class T, int Bytes, class Hook, int Align>
+void CustomBlockAllocator<T, Bytes, Hook, Align>::Free(T* slot) {
+    slot->~T();
+    FreeRaw(slot);
+}
+
+// Linux XP2 RVA 0x2707df0
+template<class T, int Bytes, class Hook, int Align>
+void CustomBlockAllocator<T, Bytes, Hook, Align>::FreeRaw(T* slot) {
+    slot->ALLOC_SetNext(m_pEmptyListHead);
+    m_pEmptyListHead = slot;
+    --m_nElements;
+}
+
+} // namespace Types
+
+#include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+
+#include <new>
+
+namespace Types {
+
+// Linux XP2 RVA 0x2a4f310
+// Linux XP2 RVA 0x2bfe4b0
+template<class T>
+T* DefaultBlockAllocatorElement<T>::GetVal() {
+    return reinterpret_cast<T*>(aPayload);
+}
+
+// Linux XP2 RVA 0x2a4f390
+// Linux XP2 RVA 0x2bfe530
+template<class T>
+DefaultBlockAllocatorElement<T>* DefaultBlockAllocatorElement<T>::ALLOC_GetNext() const {
+    return m_pNextElement;
+}
+
+// Linux XP2 RVA 0x2a4f2c0
+// Linux XP2 RVA 0x2bfe550
+template<class T>
+void DefaultBlockAllocatorElement<T>::ALLOC_SetNext(DefaultBlockAllocatorElement* next) {
+    m_pNextElement = next;
+}
+
+// Linux XP2 RVA 0x2a4ef00
+// Linux XP2 RVA 0x2bfd430
+template<class T, int BLOCK_BYTES, class mem_hook, int T_ALIGN>
+BlockAllocator<T, BLOCK_BYTES, mem_hook, T_ALIGN>::BlockAllocator(mem_hook kMemHook)
+    : CustomBlockAllocator<DefaultBlockAllocatorElement<T>, BLOCK_BYTES, mem_hook, T_ALIGN>(kMemHook) {}
+
+template<class T, int BLOCK_BYTES, class mem_hook, int T_ALIGN>
+BlockAllocator<T, BLOCK_BYTES, mem_hook, T_ALIGN>::~BlockAllocator() = default;
+
+// Linux XP2 RVA 0x2a4ecc0
+// Linux XP2 RVA 0x2bfcc20
+template<class T, int Bytes, class Hook, int Align>
+T* BlockAllocator<T, Bytes, Hook, Align>::Alloc() {
+    auto* slot = CustomBlockAllocator<element_type, Bytes, Hook, Align>::AllocRaw();
+    return ::new (slot->GetVal()) T;
+}
+
+// Linux XP2 RVA 0x2a4ec90
+// Linux XP2 RVA 0x2bfdb60
+template<class T, int Bytes, class Hook, int Align>
+void BlockAllocator<T, Bytes, Hook, Align>::Free(T* value) {
+    value->~T();
+    CustomBlockAllocator<element_type, Bytes, Hook, Align>::FreeRaw(
+        reinterpret_cast<element_type*>(value));
+}
+
+// Linux XP2 RVA 0x2bfde60
+template<class T, int Bytes, class Hook, int Align>
+unsigned BlockAllocator<T, Bytes, Hook, Align>::size() const {
+    return CustomBlockAllocator<element_type, Bytes, Hook, Align>::size();
+}
+
+} // namespace Types
+
+#include <new>
+#include <utility>
+
+namespace Types {
+
+// Linux XP2 RVA 0x2707110
+template<class T, int Bytes, class Hook, int Align>
+CustomIterableBlockAllocator<T, Bytes, Hook, Align>::CustomIterableBlockAllocator(Hook hook)
+    : CustomBlockAllocator<T, Bytes, Hook, Align>(hook) {}
+
+// The cache destructor at 0x2706d60 goes directly to base teardown.
+template<class T, int Bytes, class Hook, int Align>
+CustomIterableBlockAllocator<T, Bytes, Hook, Align>::~CustomIterableBlockAllocator() = default;
+
+// Linux XP2 RVA 0x2707200
+template<class T, int Bytes, class Hook, int Align>
+uint CustomIterableBlockAllocator<T, Bytes, Hook, Align>::size() const {
+    return CustomBlockAllocator<T, Bytes, Hook, Align>::size();
+}
+
+// Linux XP2 RVA 0x2707240
+template<class T, int Bytes, class Hook, int Align>
+T* CustomIterableBlockAllocator<T, Bytes, Hook, Align>::Alloc() {
+    return ::new (AllocRaw()) T();
+}
+
+// Linux XP2 RVA 0x2726900
+template<class T, int Bytes, class Hook, int Align>
+T* CustomIterableBlockAllocator<T, Bytes, Hook, Align>::Alloc(T&& value) {
+    return ::new (AllocRaw()) T(std::move(value));
+}
+
+// Linux XP2 RVA 0x27072c0
+template<class T, int Bytes, class Hook, int Align>
+T* CustomIterableBlockAllocator<T, Bytes, Hook, Align>::AllocRaw() {
+    const bool newBlock = !this->m_pEmptyListHead;
+    T* slot = CustomBlockAllocator<T, Bytes, Hook, Align>::AllocRaw();
+    if (newBlock) {
+        constexpr auto count = (Bytes - sizeof(typename CustomBlockAllocator<T, Bytes, Hook, Align>::Node*)) / sizeof(T);
+        for (int i = int(count) - 1; i >= 0; --i)
+            this->m_pHead->at(i).ALLOC_InitializeBlockElement();
+    }
+    slot->ALLOC_SetDeleted(false);
+    return slot;
+}
+
+// Linux XP2 RVA 0x2707ce0
+template<class T, int Bytes, class Hook, int Align>
+void CustomIterableBlockAllocator<T, Bytes, Hook, Align>::Free(T* slot) {
+    CustomBlockAllocator<T, Bytes, Hook, Align>::Free(slot);
+    slot->ALLOC_SetDeleted(true);
+}
+
+// Linux XP2 RVA 0x2707e30
+template<class T, int Bytes, class Hook, int Align>
+void CustomIterableBlockAllocator<T, Bytes, Hook, Align>::Clear() {
+    if (this->m_nElements) FreeAll();
+    CustomBlockAllocator<T, Bytes, Hook, Align>::Clear();
+}
+
+// Linux XP2 RVA 0x2707eb0
+template<class T, int Bytes, class Hook, int Align>
+void CustomIterableBlockAllocator<T, Bytes, Hook, Align>::FreeAll() {
+    if (!this->m_nElements) return;
+    this->m_pEmptyListHead = nullptr;
+    constexpr auto count = (Bytes - sizeof(typename CustomBlockAllocator<T, Bytes, Hook, Align>::Node*)) / sizeof(T);
+    Node* block = this->m_pHead;
+    do {
+        for (int i = int(count) - 1; i >= 0; --i) {
+            T* slot = &block->at(i);
+            if (!slot->ALLOC_GetDeleted()) {
+                slot->~T();
+                slot->ALLOC_SetDeleted(true);
+            }
+            slot->ALLOC_SetNext(nullptr);
+            slot->ALLOC_SetNext(this->m_pEmptyListHead);
+            this->m_pEmptyListHead = slot;
+        }
+        block = block->pNextNode;
+    } while (block);
+    this->m_nElements = 0;
+}
 
 } // namespace Types

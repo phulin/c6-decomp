@@ -1,15 +1,14 @@
 #include "Reconstruction/inc/GameCore/Map/Functions.hpp"
-#include "Civ6/Src/GameCore/Core/Common/MapGen/Territory_Container.inl"
+#include "Civ6/Src/GameCore/Core/Common/MapGen/Territory_Container.h"
 #include "Civ6/Src/GameCore/Core/Lua/Lua_IMapTerritory.h"
 #include "Reconstruction/inc/GameCore/Lua/Functions.hpp"
 #include "Reconstruction/inc/GameCore/Lua/Utility/Functions.hpp"
 #include "Civ6/Src/GameCore/Core/Lua/Lua_IMapTerritories.h"
-#include "Civ6/Src/GameCore/Core/Common/MapGen/Territory_Container.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
 #include "CivTech/Libs/Localization/include/Localization.h"
-#include "Civ6/Src/GameCore/Core/Common/Core_Component.inl"
-#include "Civ6/Src/GameCore/Shared/Lua_MethodWrapper.inl"
-#include "Civ6/Src/GameCore/Shared/Lua_StaticInstance.inl"
+#include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
+#include "Civ6/Src/GameCore/Shared/Lua_MethodWrapper.h"
+#include "Civ6/Src/GameCore/Shared/Lua_StaticInstance.h"
 
 namespace GameCore::Lua {
 
@@ -21,10 +20,6 @@ void IMapTerritories::RegisterMembers(lua_State * L) {
     RegisterMethod(L, lGetTerritoryAt, "GetTerritoryAt");
     RegisterMethod(L, lGetCount, "GetCount");
 }
-
-} // namespace GameCore::Lua
-
-namespace GameCore::Lua {
 
 // Linux XP2 RVA 0x2cceca0
 int32 IMapTerritories::lGetCount(lua_State * L) {
@@ -38,10 +33,6 @@ int32 IMapTerritories::lMembers(lua_State * L) {
     return 1;
 }
 
-} // namespace GameCore::Lua
-
-namespace GameCore::Lua {
-
 // Linux XP2 RVA 0x2ccebf0
 int32 IMapTerritories::lGetTerritory(lua_State * L) {
     const auto value = lua_tointeger(L, 1);
@@ -53,10 +44,6 @@ int32 IMapTerritories::lGetTerritory(lua_State * L) {
     }
     return 0;
 }
-
-} // namespace GameCore::Lua
-
-namespace GameCore::Lua {
 
 // Linux XP2 RVA 0x2ccec40
 int32 IMapTerritories::lGetTerritoryAt(lua_State * L) {
@@ -72,10 +59,6 @@ int32 IMapTerritories::lGetTerritoryAt(lua_State * L) {
     }
     return 0;
 }
-
-} // namespace GameCore::Lua
-
-namespace GameCore::Lua {
 
 // Linux XP2 RVA 0x2cceac0
 GameCore::Map::Territory::Container * IMapTerritories::GetInstance(lua_State * arg1, int arg2) {

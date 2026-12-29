@@ -3,7 +3,7 @@
 #include "TypedVariantSingle.hpp"
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantMap.hpp"
 #include "Reconstruction/inc/Data/VariantVector.hpp"
-#include "VariantClear.inl"
+#include "Variant.inl"
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/ArrayVariant.hpp"
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.hpp"
 #include "CivTech/Libs/DataVariant/Data_Variant.h"

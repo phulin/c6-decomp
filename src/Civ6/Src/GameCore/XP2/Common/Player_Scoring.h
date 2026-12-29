@@ -28,4 +28,5 @@ public:
     int GetRawScore(const GameCore::Definition::ScoringLineItemReference & kLineItem) const;
 };
 
-} // namespace GameCore::Player
+inline Scoring::~Scoring() = default;
+}

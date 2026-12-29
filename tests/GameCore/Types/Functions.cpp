@@ -1,6 +1,6 @@
 #include "Reconstruction/src/GameCore/Types/Functions.inl"
 #include "Reconstruction/src/GameCore/Exports/Functions.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollectionWithTypeIndex.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
 #include <cassert>
 

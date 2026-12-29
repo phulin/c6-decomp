@@ -43,7 +43,7 @@
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_DiplomacyDeal.h"
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_Manager.h"
 #include "Reconstruction/inc/GameCore/Reporting/Event/Functions.hpp"
-#include "Civ6/Src/GameCore/Shared/Reporting_Event.inl"
+#include "Civ6/Src/GameCore/Shared/Reporting_Event.h"
 #include "Civ6/Src/GameCore/Shared/Base/Notifications/Notification_DiplomacySession.h"
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
 #include "Reconstruction/src/Platform/Memory.hpp"

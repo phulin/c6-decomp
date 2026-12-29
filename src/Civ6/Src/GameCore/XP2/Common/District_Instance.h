@@ -341,3 +341,174 @@ protected:
 };
 
 } // namespace GameCore::District
+
+// Linux XP2 RVA 0x2002c90
+inline const GameCore::PlotCoord & GameCore::District::Instance::GetLocation() const { return m_kLocation.get(); }
+
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.h"
+namespace GameCore::District {
+inline FAutoArchive & Instance::GetAutoArchive() {
+    return m_syncArchive;
+}
+}
+inline void GameCore::District::Instance::MarkForDelete() { m_MarkedForDelete = true; }
+inline bool GameCore::District::Instance::IsComplete() const { return m_bIsComplete.get(); }
+inline GameCore::DistrictTypes GameCore::District::Instance::GetType() const { return m_eDistrictType.get(); }
+inline int GameCore::District::Instance::GetGreatPersonPointMultiplier() const { return m_iGreatPersonPointMultiplier.get(); }
+inline int GameCore::District::Instance::GetGreatPersonPointAdjuster() const { return m_iGreatPersonPointAdder.get(); }
+inline int GameCore::District::Instance::GetTourismChange() const { return m_iTourismChange.get(); }
+inline int GameCore::District::Instance::GetExtraRegionalRange() const { return m_iExtraRegionalRange.get(); }
+inline int GameCore::District::Instance::GetExtraRegionalEntertainment() const { return m_iExtraRegionalEntertainment.get(); }
+inline int GameCore::District::Instance::GetExtraEntertainment() const { return m_iExtraEntertainment.get(); }
+inline int GameCore::District::Instance::GetWithinOneHexEspionageDefenseBonus() const { return m_iWithinOneHexEspionageDefenseBonus.get(); }
+inline int GameCore::District::Instance::GetLastTurnDamaged() const { return m_iLastTurnDamaged.get(); }
+inline GameCore::District::Combat & GameCore::District::Instance::GetCombat() { return m_kCombat; }
+inline int GameCore::District::Instance::GetCost() const { return m_iCost.get(); }
+inline const ::Data::TypedVariantMap & GameCore::District::Instance::GetDynamicProperties() const { return m_kProperties.get(); }
+namespace GameCore::District {
+inline void Instance::ChangeYieldChange(GameCore::YieldTypes eYield, int iDelta) {
+    auto& value = m_aYieldChanges.edit()[int(eYield)];
+    value = static_cast<int>(unsigned(value) + iDelta);
+}
+}
+namespace GameCore::District {
+inline int Instance::GetYieldChange(GameCore::YieldTypes eYield) const {
+    return m_aYieldChanges.get()[int(eYield)];
+}
+}
+namespace GameCore::District {
+inline void Instance::ChangeBaseYieldChange(GameCore::YieldTypes eYield, int iDelta) {
+    auto& value = m_aBaseYieldChanges.edit()[int(eYield)];
+    value = static_cast<int>(unsigned(value) + iDelta);
+}
+}
+namespace GameCore::District {
+inline int Instance::GetBaseYieldChange(GameCore::YieldTypes eYield) const {
+    return m_aBaseYieldChanges.get()[int(eYield)];
+}
+}
+namespace GameCore::District {
+inline void Instance::ChangeAdjacencyYieldModifier(GameCore::YieldTypes eYield, int iDelta) {
+    auto& value = m_aYieldAdjacencyModifiers.edit()[int(eYield)];
+    value = static_cast<int>(unsigned(value) + iDelta);
+}
+}
+namespace GameCore::District {
+inline void Instance::ChangeGreatPersonPointMultiplier(GameCore::FixedPoint xChange) {
+    const int delta = xChange.AsInt();
+    m_iGreatPersonPointMultiplier += delta;
+}
+}
+namespace GameCore::District {
+inline void Instance::ChangeGreatPersonPointAdjuster(GameCore::FixedPoint xChange) {
+    const int delta = xChange.AsInt();
+    m_iGreatPersonPointAdder += delta;
+}
+}
+namespace GameCore::District {
+inline void Instance::ChangeTourismChange(int iDelta) {
+    m_iTourismChange += iDelta;
+}
+}
+namespace GameCore::District {
+inline void Instance::ChangeExtraRegionalRange(int iDelta) {
+    m_iExtraRegionalRange += iDelta;
+}
+}
+namespace GameCore::District {
+inline void Instance::ChangeExtraRegionalEntertainment(int iDelta) {
+    m_iExtraRegionalEntertainment += iDelta;
+}
+}
+namespace GameCore::District {
+inline void Instance::ChangeExtraEntertainment(int iDelta) {
+    m_iExtraEntertainment += iDelta;
+}
+}
+namespace GameCore::District {
+inline void Instance::ChangeWithinOneHexEspionageDefenseBonus(int iDelta) {
+    m_iWithinOneHexEspionageDefenseBonus += iDelta;
+}
+}
+namespace GameCore::District {
+inline void Instance::ChangeAirSlotsModifier(int iDelta) {
+    m_iAirSlotsModifier += iDelta;
+}
+}
+namespace GameCore::District {
+inline uint Instance::GetID() const {
+    return m_id.get();
+}
+}
+namespace GameCore::District {
+inline bool Instance::CanAttack() const {
+    return GetAttackStrength(false) > FixedPoint(0);
+}
+}
+namespace GameCore::District {
+inline bool Instance::HasRemainingAttacks() const {
+    return m_iRemainingAttacks.get() > 0;
+}
+}
+namespace GameCore::District {
+inline void Instance::SetCost(int iNewValue) {
+    m_iCost = iNewValue;
+}
+}
+namespace GameCore::District {
+inline void Instance::SetPillaged(bool bPillaged) {
+    m_bPillaged = bPillaged;
+}
+}
+
+namespace GameCore::District {
+inline void Instance::SetLocation(int iX, int iY) {
+    m_kLocation.edit().x = iX;
+    m_kLocation.edit().y = iY;
+}
+}
+namespace GameCore::District {
+inline void Instance::SetType(GameCore::DistrictTypes eType) {
+    m_eDistrictType = eType;
+}
+}
+namespace GameCore::District {
+inline int Instance::GetX() const {
+    return m_kLocation.get().x;
+}
+}
+namespace GameCore::District {
+inline int Instance::GetY() const {
+    return m_kLocation.get().y;
+}
+}
+namespace GameCore::District {
+inline int Instance::GetAdjacencyYieldModifier(GameCore::YieldTypes eYield) const {
+    return m_aYieldAdjacencyModifiers.get()[int(eYield)];
+}
+}
+
+namespace GameCore::District {
+inline bool Instance::HasWalls() const {
+    return GetDamage(DefenseTypes::DISTRICT_DEFENSE_OUTER) < GetMaxDamage(DefenseTypes::DISTRICT_DEFENSE_OUTER);
+}
+}
+
+namespace GameCore::District {
+inline void Instance::SetLastTurnDamaged(int iTurn) {
+    m_iLastTurnDamaged = iTurn;
+}
+}
+
+namespace GameCore::District {
+
+// Linux XP2 RVA 0x2420e20
+inline ::Data::TypedVariantMap& Instance::EditDynamicProperties() { return m_kProperties.edit(); }
+
+// Linux XP2 RVA 0x20bcfa0
+inline bool Instance::IsMarkedForDelete() const {
+    return m_MarkedForDelete;
+}
+
+} // namespace GameCore::District

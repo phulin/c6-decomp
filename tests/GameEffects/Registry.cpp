@@ -1,11 +1,8 @@
-#include "Civ6/Src/GameCore/Shared/GameSummary_DataProviders.parts/AutoRegister.inl"
+#include "Civ6/Src/GameCore/Shared/GameSummary_DataProviders.h"
 #include "Civ6/Src/GameCore/Shared/Base/GameSummary_BaseSharedDataProviders.h"
 #include "Civ6/Src/GameCore/Shared/XP1/GameSummary_XP1SharedDataProviders.h"
 #include "Civ6/Src/GameCore/Shared/XP2/GameSummary_XP2SharedDataProviders.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
 
 #include <stdexcept>

@@ -15,32 +15,19 @@
 #include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Sight.h"
 #include "CivTech/Libs/Localization/include/Localization.h"
-#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableAccess.inl"
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.inl"
-#include "CivTech/Libs/Platform/Common/Platform_Allocators.parts/StaticHeapAllocator.inl"
-#include "CivTech/Libs/Types/Types_FastDelegate.parts/FastDelegate1.inl"
-#include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchivePriority.inl"
-#include "Reconstruction/src/FAutoArchive.inl"
-#include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.inl"
-#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableDestructor.inl"
-#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableConstructor.inl"
-#include "CivTech/Libs/Types/Types_Array.parts/ArrayWrapper.inl"
-#include "CivTech/Libs/Types/Types_Vector.parts/Default.inl"
-#include "CivTech/Libs/Types/Types_Vector.parts/LinearBlock.inl"
-#include "CivTech/Libs/Types/Types_Vector.parts/VectorLifetime.inl"
-#include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
-#include "CivTech/Libs/Types/Types_Vector.parts/VectorAt.inl"
-#include "CivTech/Libs/Types/Types_Vector.parts/VectorCapacity.inl"
-#include "CivTech/Libs/Types/Types_Pair.inl"
-#include "CivTech/Libs/AutoVariable/FAutoVariableString.inl"
-#include "Reconstruction/auto/FAutoArchive.inl"
-#include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchiveHeader.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_GreatPeoplePoints.parts/GreatPeoplePoints.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_GreatPeoplePoints.parts/YieldChangePerEarnedGreatPersonClassOnResourceType.auto.inl"
+#include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.h"
+#include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+#include "CivTech/Libs/Types/Types_FastDelegate.h"
+#include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+#include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+#include "CivTech/Libs/Types/Types_Array.h"
+#include "CivTech/Libs/Types/Types_Vector.h"
+#include "CivTech/Libs/Types/Types_Pair.h"
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
 #include "Reconstruction/auto/Types/Functions.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_PlayerGreatPeoplePoints.inl"
 
 namespace GameCore::Exports {
 
@@ -56,10 +43,6 @@ PlayerGreatPeoplePoints::PlayerGreatPeoplePoints(const GameCore::Cache::Player::
 void PlayerGreatPeoplePoints::Destroy() {
     DecrementReference();
 }
-
-} // namespace GameCore::Exports
-
-namespace GameCore::Exports {
 
 // Linux XP2 RVA 0x2c8fa10
 void PlayerGreatPeoplePoints::operator delete(void * p) {
@@ -81,10 +64,6 @@ void * PlayerGreatPeoplePoints::QueryInterface(::Types::GUID guidInterface) {
     return nullptr;
 }
 
-} // namespace GameCore::Exports
-
-namespace GameCore::Exports {
-
 // Linux XP2 RVA 0x2c8fb80
 GameCore::FixedPoint PlayerGreatPeoplePoints::CalculatePointsPerTurn(uint uiGreatPersonClass) {
     if (m_pkPlayerGreatPeoplePoints) return m_pkPlayerGreatPeoplePoints->CalculatePointsPerTurn(static_cast<GameCore::GreatPersonClassTypes>(uiGreatPersonClass));
@@ -96,10 +75,6 @@ GameCore::FixedPoint PlayerGreatPeoplePoints::GetPointsTotal(uint uiGreatPersonC
     if (m_pkPlayerGreatPeoplePoints) return m_pkPlayerGreatPeoplePoints->GetPointsTotal(static_cast<GameCore::GreatPersonClassTypes>(uiGreatPersonClass));
     return m_pkCachePlayerGreatPeoplePoints->GetPointsTotal(static_cast<GameCore::GreatPersonClassTypes>(uiGreatPersonClass));
 }
-
-} // namespace GameCore::Exports
-
-namespace GameCore::Exports {
 
 // Linux XP2 RVA 0x2c8fb70
 void PlayerGreatPeoplePoints::ChangePointsTotal(uint uiGreatPersonClass, GameCore::FixedPoint xChange) {

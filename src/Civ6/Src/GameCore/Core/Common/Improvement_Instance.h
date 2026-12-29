@@ -64,3 +64,16 @@ public:
 };
 
 } // namespace GameCore::Map::Improvement
+
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+namespace GameCore::Map::Improvement {
+inline Instance::Instance(GameCore::Map::Plot::Instance * pkOwner)
+    : m_pkOwner(pkOwner) {}
+}
+
+namespace GameCore::Map::Improvement {
+
+// Linux XP2 RVA 0x2421440
+inline bool Instance::IsValid() const { return m_pkOwner != nullptr; }
+
+} // namespace GameCore::Map::Improvement

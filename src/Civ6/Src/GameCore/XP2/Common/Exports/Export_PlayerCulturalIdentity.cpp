@@ -1,17 +1,13 @@
-#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_PlayerCulturalIdentity.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_PlayerCulturalIdentity.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
 #include "Reconstruction/inc/GameCore/Player/Functions.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Cities.parts/Cities.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/Instance.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/InstanceID.inl"
-#include "Civ6/Src/GameCore/XP2/Common/City_Instance.parts/Instance.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.parts/CulturalIdentity.auto.inl"
 #include "Reconstruction/auto/Types/Functions.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
 #include "Reconstruction/inc/GameCore/Functions.hpp"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IPlayerCulturalIdentity.h"
-#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_PlayerCulturalIdentity.h"
 
 namespace GameCore::Exports {
 
@@ -29,19 +25,11 @@ void * PlayerCulturalIdentity::QueryInterface(::Types::GUID guidInterface) {
     return nullptr;
 }
 
-} // namespace GameCore::Exports
-
-namespace GameCore::Exports {
-
 // Linux XP2 RVA 0x2c8e1b0
 unsigned int PlayerCulturalIdentity::IncrementReference() {
     m_uiRefCount = m_uiRefCount + 1;
     return m_uiRefCount + 1;
 }
-
-} // namespace GameCore::Exports
-
-namespace GameCore::Exports {
 
 PlayerCulturalIdentity::PlayerCulturalIdentity(const GameCore::Player::Instance & player) : m_uiRefCount(1), m_Player(player) {}
 

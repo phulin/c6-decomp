@@ -70,3 +70,41 @@ protected:
 };
 
 } // namespace GameCore::Lua
+
+#include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
+#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Instance.h"
+
+namespace GameCore::Lua {
+inline int32 IDeal::lSetUnacceptableItem(lua_State* L) {
+    return BasicLuaMethod(L, &Diplomacy::Deal::Instance::SetUnacceptableItem);
+}
+}
+namespace GameCore::Lua {
+inline int32 IDeal::lSetUnacceptableItemByID(lua_State* L) {
+    return BasicLuaMethod(L, &Diplomacy::Deal::Instance::SetUnacceptableItemByID);
+}
+}
+namespace GameCore::Lua {
+inline const char * IDeal::GetTypeName() { return "DiplomacyDeal"; }
+}
+namespace GameCore::Lua {
+inline int32 IDeal::lHasUnacceptableItems(lua_State * L) {
+    return BasicLuaMethod(L, &Diplomacy::Deal::Instance::HasUnacceptableItems);
+}
+}
+namespace GameCore::Lua {
+inline int32 IDeal::lIsDemand(lua_State * L) {
+    return BasicLuaMethod(L, &Diplomacy::Deal::Instance::IsDemand);
+}
+}
+namespace GameCore::Lua {
+inline int32 IDeal::lIsGift(lua_State * L) {
+    return BasicLuaMethod(L, &Diplomacy::Deal::Instance::IsGift);
+}
+}
+namespace GameCore::Lua {
+inline int32 IDeal::lRemoveItemByID(lua_State* L) {
+    return BasicLuaMethod(L, &Diplomacy::Deal::Instance::RemoveItemByID);
+}
+}

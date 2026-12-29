@@ -1,15 +1,13 @@
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
-#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_MapFeature.inl"
-#include "Civ6/Src/GameCore/Core/Common/Feature_Instance.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_MapFeature.h"
+#include "Civ6/Src/GameCore/Core/Common/Feature_Instance.h"
 #include "Reconstruction/auto/Types/Functions.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IMapFeature.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Reconstruction/inc/GameCore/Functions.hpp"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IFeatureLayout.h"
 #include "Civ6/Src/GameCore/XP2/Common/Exports/Export_FeatureLayout.h"
-#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_MapFeature.h"
 
 namespace GameCore::Exports {
 
@@ -39,10 +37,6 @@ void * MapFeature::QueryInterface(::Types::GUID guidInterface) {
     return nullptr;
 }
 
-} // namespace GameCore::Exports
-
-namespace GameCore::Exports {
-
 // Linux XP2 RVA 0x2c8ae70
 const GameCore::Interfaces::IFeatureLayout1 * MapFeature::GetFeatureLayout() const {
     if (m_kFeature.IsValid()) {
@@ -53,19 +47,11 @@ const GameCore::Interfaces::IFeatureLayout1 * MapFeature::GetFeatureLayout() con
     return nullptr;
 }
 
-} // namespace GameCore::Exports
-
-namespace GameCore::Exports {
-
 // Linux XP2 RVA 0x2c8af50
 unsigned int MapFeature::IncrementReference() {
     m_uiRefCount = m_uiRefCount + 1;
     return m_uiRefCount + 1;
 }
-
-} // namespace GameCore::Exports
-
-namespace GameCore::Exports {
 
 static ::Data::TypedVariantVectorMap ms_kEmptyProperties;
 
@@ -73,10 +59,6 @@ const GameCore::Interfaces::IMapFeature1::PropertyMap & MapFeature::GetPropertie
     if (m_kFeature.IsValid()) return m_kFeature.GetProperties();
     return ms_kEmptyProperties;
 }
-
-} // namespace GameCore::Exports
-
-namespace GameCore::Exports {
 
 // Linux XP2 RVA 0x2c8ad60
 MapFeature::MapFeature(GameCore::Map::Feature::Instance kFeature) : m_kFeature(kFeature), m_uiRefCount(1) {}

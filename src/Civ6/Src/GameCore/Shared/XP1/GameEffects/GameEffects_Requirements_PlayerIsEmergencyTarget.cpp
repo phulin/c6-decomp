@@ -1,4 +1,4 @@
-#include "Civ6/Src/GameCore/XP2/Common/Emergency_Manager.parts/Instance.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Emergency_Manager.h"
 #include "Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Requirements_PlayerIsEmergencyTarget.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
@@ -19,8 +19,7 @@
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
-#include "Civ6/Src/GameCore/XP2/Common/Emergency_Manager.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.inl"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
 
 namespace GameEffects::Requirements {
 

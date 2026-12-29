@@ -65,13 +65,17 @@ protected:
     bool TryScriptCallback(GameCore::Unit::Instance * pkUnit, const GameCore::Unit::Operations::Node & kNode, const char * sCallbackFunctionName);
 };
 
-} // namespace GameCore::Unit::Operations
-
-namespace GameCore::Unit::Operations {
-
 // Linux XP2 RVA 0x2d9d630
 inline Types::TypeHash ExecuteScript::GetOperationHash() {
     return Types::TypeHash::EXECUTE_SCRIPT;
 }
 
-} // namespace GameCore::Unit::Operations
+inline ExecuteScript::ClassParameters * ExecuteScript::EditParameters(SharedParameters::Instance * pkParameters) const {
+    return static_cast<ClassParameters *>(pkParameters);
+}
+}
+namespace GameCore::Unit::Operations {
+inline const ExecuteScript::ClassParameters * ExecuteScript::GetParameters(const SharedParameters::Instance * pkParameters) const {
+    return static_cast<const ClassParameters *>(pkParameters);
+}
+}

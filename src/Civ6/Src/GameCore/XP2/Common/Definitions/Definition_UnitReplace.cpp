@@ -1,4 +1,4 @@
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
+#include "CivTech/Libs/String/Common/String_Basic.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitReplace.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
@@ -70,12 +70,6 @@ void ResolveReferences_UnitReplaceBaseUnitReference(::Database::IDatabaseConnect
 void ResolveReferences_UnitReplaceReplacementUnitReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::UnitReplaceCollection & rows, const GameCore::Definition::UnitCollection & targets) {
     UnitReplaceReplacementUnitReferencePropertyBuilder::ResolveReferences(db, rows, targets);
 }
-
-} // namespace GameCore::Definition
-
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitReplace.parts/UnitReplace.auto.inl"
-
-namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x221de70
 void UnitReplace::SetCivUniqueUnitType(const char * civUniqueUnitType) {

@@ -5,18 +5,6 @@
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/ScriptSystem.inl"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantValue.inl"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.inl"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantMap.inl"
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Parameters.inl"
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Configuration.inl"
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/EngineUtilityAccess.inl"
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Logging.inl"
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/EditGame.inl"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/ArrayVariant.auto.inl"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Globals.auto.inl"
 
 namespace GameCore::Lua::Utility {
 

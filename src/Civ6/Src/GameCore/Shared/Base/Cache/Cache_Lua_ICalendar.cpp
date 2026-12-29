@@ -1,7 +1,6 @@
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Configuration.inl"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Reconstruction/inc/GameCore/Functions.hpp"
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Calendar.h"
 #include "Reconstruction/inc/GameCore/Game/Functions.hpp"
 #include "Reconstruction/inc/Localization/String.hpp"
@@ -32,10 +31,6 @@ int ICalendar::pRegister(lua_State* L) {
     lua_pop(L, 1);
     return 0;
 }
-
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
 
 // Linux XP2 RVA 0x27705c0
 int32 ICalendar::lMakeDateStr(lua_State * L) {
@@ -72,10 +67,6 @@ int32 ICalendar::lMakeYearStr(lua_State * L) {
     lua_pushstring(L, string.toUTF8());
     return 1;
 }
-
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
 
 // Linux XP2 RVA 0x2770790
 int32 ICalendar::lGetTurnMonthForGame(lua_State * L) {

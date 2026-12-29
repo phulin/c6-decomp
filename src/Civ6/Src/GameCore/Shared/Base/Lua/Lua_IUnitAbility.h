@@ -35,4 +35,6 @@ protected:
     static int32 lGetAbilityCount(lua_State * L);
 };
 
-} // namespace GameCore::Lua
+inline const char * IUnitAbility::GetTypeName() { return "UnitAbility"; }
+}
+#include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"

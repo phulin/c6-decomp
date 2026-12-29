@@ -42,12 +42,6 @@ void ResolveReferences_GreatWork_YieldChangeYieldReference(::Database::IDatabase
     GreatWork_YieldChangeYieldReferencePropertyBuilder::ResolveReferences(db, rows, targets);
 }
 
-} // namespace GameCore::Definition
-
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWork_YieldChange.parts/GreatWork_YieldChange.auto.inl"
-
-namespace GameCore::Definition {
-
 // Linux XP2 RVA 0x21fe280
 void GreatWork_YieldChange::SetGreatWorkType(const char * greatWorkType) {
     if (greatWorkType) {

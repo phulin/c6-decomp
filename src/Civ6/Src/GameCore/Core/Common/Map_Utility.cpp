@@ -1,5 +1,4 @@
 #include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
-#include "Civ6/Src/GameCore/Core/Common/Map_Utility.parts/Direction.auto.inl"
 
 namespace GameCore::Map::Hexspace {
 
@@ -14,18 +13,12 @@ DirectionTypes Direction::ms_eTurnLeftDirection[6] = {
 
 } // namespace GameCore::Map::Hexspace
 
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollectionWithTypeIndex.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionReferenceCollection.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Terrain.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TerrainClass.h"
 #include "Reconstruction/inc/GameCore/Types/Functions.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollection.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Terrain.parts/Terrain.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TerrainClass.parts/TerrainClass.inl"
 #include "Reconstruction/src/GameCore/Types/Functions.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Terrain.parts/Terrain.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TerrainClass.parts/TerrainClass.auto.inl"
 #include "Reconstruction/auto/GameCore/Definitions/Functions.inl"
 
 namespace GameCore::Map {

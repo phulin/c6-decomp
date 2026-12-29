@@ -4,9 +4,9 @@
 #include "Civ6/Src/GameCore/XP2/Common/Exports/Export_GameTechs.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_GameCulture_Reflection.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_GameTechs_Reflection.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Culture.parts/Culture.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Techs.parts/Techs.auto.inl"
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Culture.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Techs.h"
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
 
 namespace GameCore::Exports {
 

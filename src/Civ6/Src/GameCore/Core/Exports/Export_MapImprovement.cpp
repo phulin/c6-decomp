@@ -1,14 +1,12 @@
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
-#include "Civ6/Src/GameCore/Core/Exports/Export_MapImprovement.inl"
+#include "Civ6/Src/GameCore/Core/Exports/Export_MapImprovement.h"
 #include "Reconstruction/auto/Types/Functions.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IMapImprovement.h"
-#include "Civ6/Src/GameCore/Core/Common/Improvement_Instance.parts/Instance.inl"
+#include "Civ6/Src/GameCore/Core/Common/Improvement_Instance.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Reconstruction/inc/GameCore/Functions.hpp"
-#include "Civ6/Src/GameCore/Core/Exports/Export_MapImprovement.h"
 
 namespace GameCore::Exports {
 
@@ -42,10 +40,6 @@ bool MapImprovement::IsPillaged() const {
     return false;
 }
 
-} // namespace GameCore::Exports
-
-namespace GameCore::Exports {
-
 // Linux XP2 RVA 0x2c8b5f0
 void MapImprovement::Destroy() {
     DecrementReference();
@@ -60,19 +54,11 @@ void * MapImprovement::QueryInterface(::Types::GUID guidInterface) {
     return nullptr;
 }
 
-} // namespace GameCore::Exports
-
-namespace GameCore::Exports {
-
 // Linux XP2 RVA 0x2c8b7b0
 unsigned int MapImprovement::IncrementReference() {
     m_uiRefCount = m_uiRefCount + 1;
     return m_uiRefCount + 1;
 }
-
-} // namespace GameCore::Exports
-
-namespace GameCore::Exports {
 
 MapImprovement::MapImprovement(GameCore::Map::Improvement::Instance kImprovement) : m_kImprovement(kImprovement), m_uiRefCount(1) {}
 

@@ -1,4 +1,4 @@
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
+#include "CivTech/Libs/String/Common/String_Basic.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Route_ResourceCost.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
@@ -76,10 +76,6 @@ void ResolveReferences_Route_ResourceCostResourceReference(::Database::IDatabase
 void ResolveReferences_Route_ResourceCostRouteReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Route_ResourceCostCollection & rows, const GameCore::Definition::RouteCollection & targets) {
     Route_ResourceCostRouteReferencePropertyBuilder::ResolveReferences(db, rows, targets);
 }
-
-} // namespace GameCore::Definition
-
-namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2216ae0
 void Route_ResourceCost::SetResourceType(const char * resourceType) {

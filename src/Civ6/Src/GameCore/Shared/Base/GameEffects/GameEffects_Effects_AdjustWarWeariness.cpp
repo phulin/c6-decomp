@@ -1,4 +1,4 @@
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_AdjustWarWeariness.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Culture.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"

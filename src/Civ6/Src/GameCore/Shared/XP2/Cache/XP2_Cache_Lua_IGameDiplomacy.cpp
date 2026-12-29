@@ -5,8 +5,8 @@
 #include "Civ6/Src/GameCore/Shared/XP2/Cache/XP2_Cache_Lua_IGameDiplomacy.h"
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "Reconstruction/src/GameCore/Lua/API.hpp"
-#include "Civ6/Src/GameCore/Shared/Lua_ScopedVirtualInstance.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IGameDiplomacy.inl"
+#include "Civ6/Src/GameCore/Shared/Lua_ScopedVirtualInstance.h"
+#include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IGameDiplomacy.h"
 
 namespace GameCore::Cache::Lua::XP2 {
 
@@ -29,10 +29,6 @@ void IGameDiplomacy::PushMethods(lua_State* L, int t) {
     hks_pushnamedcclosure(L, lGetGrievanceChangeTooltip, 0, "lGetGrievanceChangeTooltip", 0);
     lua_setfield(L, t, "GetGrievanceChangeTooltip");
 }
-
-} // namespace GameCore::Cache::Lua::XP2
-
-namespace GameCore::Cache::Lua::XP2 {
 
 // Linux XP2 RVA 0x2812e30
 int32 IGameDiplomacy::lGetGrievanceChangePerTurn(lua_State * L) {

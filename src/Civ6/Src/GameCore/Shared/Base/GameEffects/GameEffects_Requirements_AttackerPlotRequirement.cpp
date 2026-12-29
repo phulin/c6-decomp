@@ -10,7 +10,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/Improvement_Yields.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Terrain_Builder.h"
-#include "Civ6/Src/GameCore/Shared/Signals.parts/Signal.inl"
+#include "Civ6/Src/GameCore/Shared/Signals.h"
 #include "Reconstruction/src/GameCore/Message/Functions.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Religion.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"

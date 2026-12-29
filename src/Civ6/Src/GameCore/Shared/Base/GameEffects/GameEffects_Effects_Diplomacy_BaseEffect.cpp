@@ -1,4 +1,4 @@
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_DiplomacyBlackboard.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
@@ -24,12 +24,8 @@
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
 #include "Reconstruction/src/Localization/Functions.hpp"
 #include "Reconstruction/inc/Localization/String.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticVisibilitySource.parts/DiplomaticVisibilitySource.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement.parts/Instance.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticAction.parts/DiplomaticAction.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticVisibilitySource.parts/DiplomaticVisibilitySource.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_Diplomacy_Types.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement.parts/Instance.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Diplomacy_Types.h"
 
 namespace GameEffects::Effects {
 

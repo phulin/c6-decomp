@@ -75,3 +75,49 @@ public:
 };
 
 } // namespace GameCore::Definition
+
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
+inline uint32 GameCore::Definition::UnitAiType::GetTypeHash() const {
+    return m_AiTypeHash;
+}
+inline void GameCore::Definition::UnitAiType::SetDatabaseRowId(int32 rowId) {
+    this->m_DatabaseRowId = rowId;
+}
+inline void GameCore::Definition::UnitAiType::SetCollectionIndex(uint32 index) {
+    this->m_CollectionIndex = index;
+}
+inline int32 GameCore::Definition::UnitAiType::GetDatabaseRowId() const noexcept {
+    return m_DatabaseRowId;
+}
+
+namespace GameCore::Definition {
+inline void UnitAiType::ResolveProperties(::Database::IDatabaseQuery1 * query) {
+    _ResolveProperties(query, GetTypeName());
+}
+}
+namespace GameCore::Definition {
+inline GameCore::Optional<bool> UnitAiType::IsPriority() const {
+    return m_Priority;
+}
+}
+namespace GameCore::Definition {
+inline void UnitAiType::SetIsPriority(const GameCore::Optional<bool> & priority) {
+    m_Priority = priority;
+}
+}
+namespace GameCore::Definition {
+inline void UnitAiType::SetTypeValue(const GameCore::Optional<int> & typeValue) {
+    m_TypeValue = typeValue;
+}
+}
+
+// Linux XP2 RVA 0x214f220
+inline uint32 GameCore::Definition::UnitAiType::GetCollectionIndex() const {
+    return m_CollectionIndex;
+}
+
+// Linux XP2 RVA 0x2159a40
+inline uint32 GameCore::Definition::UnitAiType::GetAiTypeHash() const {
+    return m_AiTypeHash;
+}

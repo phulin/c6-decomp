@@ -287,3 +287,178 @@ protected:
 };
 
 } // namespace GameCore::Game
+
+namespace GameCore::Game {
+
+// Linux XP2 RVA 0x2425350
+inline const GameCore::Map::Instance & Instance::GetMap() const {
+    return *m_pkMap;
+}
+
+// Linux XP2 RVA 0x24212c0
+inline ::Data::TypedVariantMap& Instance::EditDynamicProperties() {
+    return m_kProperties.edit();
+}
+
+// Linux XP2 RVA 0x28e8af0
+inline GameCore::Random & Instance::GetSyncRandom() {
+    return m_kSyncRandom.edit();
+}
+
+// Linux XP2 RVA 0x2662460
+inline GameCore::Random & Instance::EditSyncRandom() {
+    return m_kSyncRandom.edit();
+}
+
+// Linux XP2 RVA 0x1fcc330
+inline GameCore::AI::GlobalAi & Instance::GetGlobalAi() {
+    return *m_pkGlobalAi;
+}
+
+// Linux XP2 RVA 0x20e0670
+inline GameCore::Player::Manager & Instance::GetPlayerManager() {
+    return *m_pkPlayers;
+}
+
+} // namespace GameCore::Game
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+namespace GameCore::Game {
+inline GameCore::GameSummary::Instance & Instance::EditGameSummary() {
+    return *m_pkGameSummary;
+}
+}
+namespace GameCore::Game {
+inline GameCore::GameSummary::Instance & Instance::GetGameSummary() {
+    return *m_pkGameSummary;
+}
+}
+namespace GameCore::Game {
+inline const GameCore::GameSummary::Instance & Instance::GetGameSummary() const {
+    return *m_pkGameSummary;
+}
+}
+namespace GameCore::Game {
+inline const GameCore::AI::GlobalAi & Instance::GetGlobalAi() const {
+    return *m_pkGlobalAi;
+}
+}
+namespace GameCore::Game {
+inline bool Instance::HasGlobalAi() const {
+    return m_pkGlobalAi != nullptr;
+}
+}
+namespace GameCore::Game {
+inline GameCore::Analysis::Manager & Instance::EditAnalysisManager() {
+    return *m_pkAnalysisManager;
+}
+}
+namespace GameCore::Game {
+inline const GameCore::Random & Instance::GetSyncRandom() const {
+    return m_kSyncRandom.get();
+}
+}
+namespace GameCore::Game {
+inline GameCore::Player::Manager & Instance::EditPlayerManager() {
+    return *m_pkPlayers;
+}
+}
+namespace GameCore::Game {
+inline GameCore::Map::Instance & Instance::EditMap() {
+    return *m_pkMap;
+}
+}
+namespace GameCore::Game {
+inline const GameCore::Game::GlobalParameters & Instance::GetParameters() {
+    return *m_pkFixedParameters;
+}
+}
+namespace GameCore::Game {
+inline GameCore::AI::GlobalAi & Instance::EditGlobalAi() {
+    return *m_pkGlobalAi;
+}
+}
+namespace GameCore::Game {
+inline GameCore::Game::VictoryManager & Instance::EditVictoryManager() {
+    return *m_pkVictoryManager;
+}
+}
+namespace GameCore::Game {
+inline GameCore::Game::VictoryManager & Instance::GetVictoryManager() {
+    return *m_pkVictoryManager;
+}
+}
+namespace GameCore::Game {
+inline const GameCore::Game::VictoryManager & Instance::GetVictoryManager() const {
+    return *m_pkVictoryManager;
+}
+}
+namespace GameCore::Game {
+inline bool Instance::IsGameStateLocked() const {
+    return m_uiGameStateLock != 0;
+}
+}
+inline GameCore::Map::Instance& GameCore::Game::Instance::GetMap() {
+    return *m_pkMap;
+}
+inline bool GameCore::Game::Instance::IsUninitializing() const { return m_Uninitializing; }
+inline int GameCore::Game::Instance::GetMaxGameTurns() const { return m_iMaxTurns.get(); }
+inline bool GameCore::Game::Instance::IsPaused() const { return m_gamePaused.get(); }
+inline const ::Data::TypedVariantMap & GameCore::Game::Instance::GetDynamicProperties() const { return m_kProperties.get(); }
+namespace GameCore::Game {
+inline GameCore::Game::GameID Instance::GetComponentID() const {
+    return GameCore::Game::GameID(GameCore::PlayerTypes(-1), 0, GameCore::Player::ComponentID::GAME);
+}
+}
+namespace GameCore::Game {
+inline const GameCore::Analysis::Manager & Instance::GetAnalysisManager() const {
+    return *m_pkAnalysisManager;
+}
+}
+namespace GameCore::Game {
+inline const GameEffects::Instance * Instance::GetGameEffects() const {
+    return m_GameEffects.get();
+}
+}
+
+namespace GameCore::Game {
+inline GameCore::IntRange Instance::GetRandNum(GameCore::IntRange iNum, const char * pszLog) {
+    return m_kSyncRandom.edit().Get(iNum, pszLog);
+}
+}
+
+namespace GameCore::Game {
+inline void Instance::SetCurrentGameTurn(int iTurn) {
+    CopyAssignment(m_iCurrentTurn, iTurn);
+}
+}
+namespace GameCore::Game {
+inline GameCore::Random::SeedType Instance::GetRandomSeed() const {
+    return m_kSyncRandom.get().GetSeed();
+}
+}
+namespace GameCore::Game {
+inline void Instance::SetRandomSeed(GameCore::Random::SeedType newSeed) {
+    m_kSyncRandom.edit().Reseed(newSeed);
+}
+}
+
+namespace GameCore::Game {
+
+// Linux XP2 RVA 0x24251c0
+inline const GameCore::Player::Manager & Instance::GetPlayerManager() const {
+    return *m_pkPlayers;
+}
+
+} // namespace GameCore::Game
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
+namespace GameCore::Game {
+
+// Linux XP2 RVA 0x1fe3900
+inline Signals& Instance::GetSignals() {
+    return *m_pkGameSignals.get();
+}
+
+} // namespace GameCore::Game

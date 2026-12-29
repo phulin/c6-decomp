@@ -1,4 +1,4 @@
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
+#include "CivTech/Libs/String/Common/String_Basic.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Route_ValidBuildUnit.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Route.h"
@@ -65,10 +65,6 @@ void ResolveReferences_Route_ValidBuildUnitRouteReference(::Database::IDatabaseC
 void ResolveReferences_Route_ValidBuildUnitUnitReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Route_ValidBuildUnitCollection & rows, const GameCore::Definition::UnitCollection & targets) {
     Route_ValidBuildUnitUnitReferencePropertyBuilder::ResolveReferences(db, rows, targets);
 }
-
-} // namespace GameCore::Definition
-
-namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2216c00
 void Route_ValidBuildUnit::SetRouteType(const char * routeType) {

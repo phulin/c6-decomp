@@ -1,4 +1,4 @@
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Effects_AdjustGlobalWMDStockpile.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
@@ -11,8 +11,7 @@
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
-#include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
-#include "Reconstruction/auto/GameCore/Reporting/Notification/Functions.inl"
+#include "CivTech/Libs/Types/Types_Vector.h"
 
 namespace GameEffects::Effects {
 

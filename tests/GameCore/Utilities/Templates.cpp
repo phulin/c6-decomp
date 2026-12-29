@@ -1,11 +1,11 @@
 #include "Civ6/Src/GameCore/Shared/MathAlgorithm_BoundedKnapsack.h"
-#include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.parts/RecycledIDContainer.inl"
-#include "CivTech/Libs/Types/Types_Vector.parts/VectorEraseRange.inl"
-#include "Civ6/Src/GameCore/Shared/Utilities_Queue.inl"
-#include "Civ6/Src/GameCore/Shared/Utilities_WeightedVector.inl"
-#include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.parts/IndexList.inl"
+#include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
+#include "CivTech/Libs/Types/Types_Vector.h"
+#include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
+#include "Civ6/Src/GameCore/Shared/Utilities_WeightedVector.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.h"
 #include <EASTL/list.h>
 #include <EASTL/map.h>
 #include <EASTL/utility.h>

@@ -1,5 +1,5 @@
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
-#include "Civ6/Src/GameCore/Shared/Optional.inl"
+#include "CivTech/Libs/String/Common/String_Basic.h"
+#include "Civ6/Src/GameCore/Shared/Optional.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_StrategyCondition.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Strategy.h"
@@ -83,10 +83,6 @@ GameCore::Definition::StrategyCondition * StrategyConditionCollectionBuilder::Bu
 void ResolveReferences_StrategyConditionStrategyReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::StrategyConditionCollection & rows, const GameCore::Definition::StrategyCollection & targets) {
     StrategyConditionStrategyReferencePropertyBuilder::ResolveReferences(db, rows, targets);
 }
-
-} // namespace GameCore::Definition
-
-namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2219040
 const char * StrategyConditionCollectionBuilder::GetBuilderCountSql() {

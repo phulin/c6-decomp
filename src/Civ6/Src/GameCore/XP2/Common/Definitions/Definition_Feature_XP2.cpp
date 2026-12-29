@@ -1,8 +1,7 @@
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature_XP2.parts/Feature_XP2.inl"
+#include "CivTech/Libs/String/Common/String_Basic.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature_XP2.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature_XP2.h"
 
 namespace GameCore::Definition {
 
@@ -24,12 +23,6 @@ GameCore::Definition::Feature_XP2 * Feature_XP2CollectionBuilder::BuildDefinitio
     row->SetIsVolcano(query->GetBool(6));
     return row;
 }
-
-} // namespace GameCore::Definition
-
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature_XP2.parts/Feature_XP2.auto.inl"
-
-namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21f9690
 void Feature_XP2::SetFeatureType(const char * featureType) {

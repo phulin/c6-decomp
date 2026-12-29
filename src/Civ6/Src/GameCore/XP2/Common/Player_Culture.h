@@ -748,3 +748,431 @@ private:
 };
 
 } // namespace GameCore::Player
+
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+namespace GameCore::Player {
+inline AutoVariableString GovernmentSlot::toString() const {
+    AutoVariableString text;
+    text.reserve(0x20);
+    text.sprintf("SlotType: %i, Policy Type: %i", m_eSlotType, m_ePolicyType);
+    return text;
+}
+}
+
+namespace GameCore::Player {
+inline AutoVariableString GovernmentSlotReplacement::toString() const {
+    AutoVariableString text;
+    text.reserve(0x20);
+    text.sprintf("Replaced Slot: %d, Added Slot: %d", m_eReplacedSlotType, m_eAddedSlotType);
+    return text;
+}
+}
+
+namespace GameCore::Player {
+inline AutoVariableString GovernmentTypeSlotModifier::toString() const {
+    AutoVariableString text;
+    text.reserve(0x20);
+    text.sprintf("Govt Type: %i, SlotType: %i, Delta: %i",
+        m_eGovernmentType, m_eSlotType, m_iDelta);
+    return text;
+}
+}
+
+namespace GameCore::Player {
+inline AutoVariableString TourismLocation::toString() const {
+    AutoVariableString text;
+    text.reserve(0x20);
+    text.sprintf("Plot Index: %d, Lifetime Tourism: %d", m_iPlotIndex, m_iLifetimeTourism);
+    return text;
+}
+}
+
+namespace GameCore::Player {
+inline CultureBombTrigger::CultureBombTrigger()
+    : m_eBuilding(BuildingTypes(-1)), m_eDistrict(DistrictTypes(-1)),
+      m_eImprovement(ImprovementTypes(-1)), m_bCapturesOwnedTerritory(true) {}
+}
+namespace GameCore::Player {
+inline AutoVariableString CultureBombTrigger::toString() const {
+    AutoVariableString text;
+    text.reserve(0x20);
+    text.sprintf("Building: %d, District: %d, Improvement: %d, CapturesOwnedTerritory: %d",
+        m_eBuilding, m_eDistrict, m_eImprovement, m_bCapturesOwnedTerritory);
+    return text;
+}
+}
+
+namespace GameCore::Player {
+inline FeatureUnlock::FeatureUnlock()
+    : m_eFeature(FeatureTypes(-1)), m_eCivic(CivicTypes(-1)) {}
+}
+namespace GameCore::Player {
+inline AutoVariableString FeatureUnlock::toString() const {
+    AutoVariableString text;
+    text.reserve(0x100);
+    text.sprintf("m_eFeature=%i, m_eCivic=%i", m_eFeature, m_eCivic);
+    return text;
+}
+}
+
+namespace GameCore::Player {
+inline TourismIntoFavor::TourismIntoFavor()
+    : m_iTourism(0), m_iFavor(0) {}
+}
+namespace GameCore::Player {
+inline AutoVariableString TourismIntoFavor::toString() const {
+    AutoVariableString text;
+    text.reserve(0x20);
+    text.sprintf("m_iTourism: %d, m_iFavor: %d", m_iTourism, m_iFavor);
+    return text;
+}
+}
+
+namespace GameCore::Player {
+inline GreatWorkObjectTourismModifier::GreatWorkObjectTourismModifier()
+    : m_eGreatWorkObjectType(GreatWorkObjectTypes::NO_GREATWORKOBJECTTYPE), m_iTourismMod(0), m_bNoTourism(false) {}
+}
+namespace GameCore::Player {
+inline AutoVariableString GreatWorkObjectTourismModifier::toString() const {
+    AutoVariableString text;
+    text.reserve(0x100);
+    text.sprintf("GreatWorkObject: %i, Tourism: %i", m_eGreatWorkObjectType, m_iTourismMod);
+    return text;
+}
+}
+
+namespace GameCore::Player {
+inline PolicyFavor::PolicyFavor()
+    : m_ePolicy(PolicyTypes(-1)), m_iFavorPerTurn(0) {}
+}
+namespace GameCore::Player {
+inline AutoVariableString PolicyFavor::toString() const {
+    AutoVariableString text;
+    text.reserve(0x100);
+    text.sprintf("m_ePolicy: %i, m_iFavorPerTurn: %i", m_ePolicy, m_iFavorPerTurn);
+    return text;
+}
+}
+
+namespace GameCore::Player {
+inline BuildingFavor::BuildingFavor()
+    : m_eBuilding(BuildingTypes(-1)), m_iFavorPerTurn(0) {}
+}
+namespace GameCore::Player {
+inline AutoVariableString BuildingFavor::toString() const {
+    AutoVariableString text;
+    text.reserve(0x100);
+    text.sprintf("m_eBuilding: %i, m_iFavorPerTurn: %i", m_eBuilding, m_iFavorPerTurn);
+    return text;
+}
+}
+
+namespace GameCore::Player {
+
+// Linux XP2 RVA 0x203b960
+inline GameCore::Player::Culture::CivicQueue & Culture::EditCivicQueue() {
+    return m_kCivicQueue.edit();
+}
+
+// Linux XP2 RVA 0x2a80080
+inline const GameCore::Player::Instance & Culture::GetPlayer() const {
+    return *m_pPlayer;
+}
+
+// Linux XP2 RVA 0x2869d60
+inline int Culture::GetAllGreatWorksYieldReplacement() const {
+    return m_iAllGreatWorksYieldModifier.get();
+}
+
+// Linux XP2 RVA 0x2869d70
+inline int Culture::GetAllGreatWorksTourismReplacement() const { return m_iAllGreatWorksTourismModifier.get(); }
+
+} // namespace GameCore::Player
+
+#include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
+#include "Reconstruction/src/ASL/StdLib/Sort.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Eras.h"
+#include "Civ6/Src/GameCore/Shared/Utilities_WeightedVector.h"
+#include "Reconstruction/inc/Localization/String.hpp"
+#include "Reconstruction/src/Localization/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Districts.h"
+#include "EASTL/algorithm.h"
+#include "EASTL/sort.h"
+namespace GameCore::Player {
+inline const GameCore::Player::Culture::CivicQueue & Culture::GetCivicQueue() const {
+    return m_kCivicQueue.get();
+}
+}
+namespace GameCore::Player {
+inline int Culture::GetStaycationers() const {
+    return m_iStaycationers.get();
+}
+}
+namespace GameCore::Player {
+inline bool Culture::IsDominantOver(GameCore::PlayerTypes ePlayer) const {
+    return m_abDominantOver.get()[static_cast<size_t>(ePlayer)];
+}
+}
+namespace GameCore::Player {
+inline void Culture::ChangeModifiedBoost(int iBoost) {
+    m_iModifiedBoost.edit() += iBoost;
+}
+}
+namespace GameCore::Player {
+inline void Culture::SetCultureBombConvertsCity(bool bNewValue) {
+    m_bCultureBombConvertsCity = bNewValue;
+}
+}
+namespace GameCore::Player {
+inline void Culture::ChangeFreeCivicBoostWonderEra(int iChange) {
+    m_iFreeCivicBoostWonderEra.edit() += iChange;
+}
+}
+namespace GameCore::Player {
+inline void Culture::SetAutoThemedBuilding(GameCore::BuildingTypes eBuilding) {
+    m_eAutoThemedBuilding = eBuilding;
+}
+}
+namespace GameCore::Player {
+inline void Culture::ChangeOtherGovernmentIntoleranceModifier(int iDelta) {
+    m_iOtherGovernmentIntoleranceModifier += iDelta;
+}
+}
+namespace GameCore::Player {
+inline void Culture::ChangeReligiousTourismReduction(int iDelta) {
+    m_iReligiousTourismReduction += iDelta;
+}
+}
+namespace GameCore::Player {
+inline void Culture::ChangeExtraTradeRouteTourismModifier(int iDelta) {
+    m_iExtraTradeRouteTourismModifier += iDelta;
+}
+}
+namespace GameCore::Player {
+inline void Culture::ChangeAllGreatWorksTourismReplacement(int iAmount) {
+    m_iAllGreatWorksTourismModifier = iAmount;
+}
+}
+namespace GameCore::Player {
+inline void Culture::ChangeAllGreatWorksYieldReplacement(int iAmount) {
+    m_iAllGreatWorksYieldModifier = iAmount;
+}
+}
+namespace GameCore::Player {
+inline void Culture::ChangeAutoThemedWondersWithXSlots(int iAmount) {
+    m_iAutoThemedWondersWithXSlots = iAmount;
+}
+}
+namespace GameCore::Player {
+inline void Culture::ChangeAutoThemedBuildingsWithXSlots(int iAmount) {
+    m_iAutoThemedBuildingsWithXSlots = iAmount;
+}
+}
+namespace GameCore::Player {
+inline void Culture::ChangeOverallTourismReduction(int iDelta) {
+    m_iOverallTourismReduction += iDelta;
+}
+}
+namespace GameCore::Player {
+inline GameCore::FixedPoint Culture::GetLifetimeCulture() const {
+    return m_xLifetimeCulture.get();
+}
+}
+namespace GameCore::Player {
+inline bool Culture::IsInAnarchy() const {
+    return m_iAnarchyEndTurn.get() >= 0;
+}
+}
+namespace GameCore::Player {
+inline int Culture::GetExtraTradeRouteTourismModifier() const {
+    return m_iExtraTradeRouteTourismModifier.get();
+}
+}
+namespace GameCore::Player {
+inline bool Culture::CivicCompletedThisTurn() const {
+    return m_bCivicCompletedThisTurn.get();
+}
+}
+namespace GameCore::Player {
+inline GameCore::CivicTypes Culture::GetCivicCompletedThisTurn() const {
+    return m_eCivicCompletedThisTurn.get();
+}
+}
+namespace GameCore::Player {
+inline bool Culture::GovernmentChangeConsidered() const {
+    return m_bGovernmentChangeConsidered;
+}
+}
+namespace GameCore::Player {
+inline GameCore::BuildingTypes Culture::GetAutoThemedBuilding() const {
+    return m_eAutoThemedBuilding.get();
+}
+}
+namespace GameCore::Player {
+inline int Culture::GetAutoThemedWondersWithXSlots() const {
+    return m_iAutoThemedWondersWithXSlots.get();
+}
+}
+namespace GameCore::Player {
+inline int Culture::GetAutoThemedBuildingsWithXSlots() const {
+    return m_iAutoThemedBuildingsWithXSlots.get();
+}
+}
+namespace GameCore::Player {
+inline void Culture::SetTurnsUntilDominant(GameCore::PlayerTypes ePlayer, int iNewValue) {
+    m_aiTurnsUntilDominant.edit()[static_cast<size_t>(ePlayer)] = iNewValue;
+}
+}
+namespace GameCore::Player {
+inline bool Culture::DoesCultureBombConvertsCity() const {
+    return m_bCultureBombConvertsCity.get();
+}
+}
+namespace GameCore::Player {
+inline void Culture::SetAlwaysFullReligiousTourism(bool bNewValue) {
+    m_bAlwaysFullReligiousTourism = static_cast<int>(bNewValue);
+}
+}
+inline int GameCore::Player::Culture::GetAnarchyEndTurn() const { return m_iAnarchyEndTurn.get(); }
+namespace GameCore::Player {
+inline bool Culture::GetGovernmentUsageCount(GovernmentTypes eGovernment) const {
+    return m_aiGovernmentUsageCount.get()[static_cast<int>(eGovernment)] != 0;
+}
+}
+namespace GameCore::Player {
+inline void Culture::ChangeOtherGovernmentIntoleranceMultiplier(int iDelta) {
+    const FixedPoint delta(iDelta);
+    m_iOtherGovernmentIntoleranceMultiplier += delta;
+}
+}
+namespace GameCore::Player {
+inline void Culture::ChangeTourismNationalParksModifier(int iModifier) {
+    const FixedPoint delta(iModifier);
+    m_xTourismNationalParksModifier += delta;
+}
+}
+
+namespace GameCore::Player {
+inline void Culture::ChangeCultureRateChange(FixedPoint xDelta) {
+    SetCultureRateChange(GetCultureRateChange() + xDelta);
+}
+}
+
+namespace GameCore::Player {
+inline GameCore::Player::Instance & Culture::EditPlayer() {
+    return *m_pPlayer;
+}
+}
+namespace GameCore::Player {
+inline int Culture::GetTurnsUntilDominant(GameCore::PlayerTypes ePlayer) const {
+    return m_aiTurnsUntilDominant.get()[static_cast<size_t>(ePlayer)];
+}
+}
+namespace GameCore::Player {
+inline void Culture::SetLastTurnStaycationers(int iNewValue) {
+    m_iLastTurnStaycationers = iNewValue;
+}
+}
+namespace GameCore::Player {
+inline void Culture::SetLastTurnTouristsTo(int iNewValue) {
+    m_iLastTurnTouristsTo = iNewValue;
+}
+}
+namespace GameCore::Player {
+inline GameCore::FixedPoint Culture::GetCultureRateChange() const {
+    return m_xCultureRateChange.get();
+}
+}
+namespace GameCore::Player {
+inline int Culture::GetModifiedBoost() const {
+    return m_iModifiedBoost.get();
+}
+}
+namespace GameCore::Player {
+inline int Culture::GetTurnAdopted() const {
+    return m_iTurnAdopted.get();
+}
+}
+namespace GameCore::Player {
+inline void Culture::ChangeStaycationers(int iDelta) {
+    m_iStaycationers += iDelta;
+}
+}
+namespace GameCore::Player {
+inline int Culture::GetReligiousTourismReduction() const {
+    return m_iReligiousTourismReduction.get();
+}
+}
+namespace GameCore::Player {
+inline bool Culture::IsAlwaysFullReligiousTourism() const {
+    return m_bAlwaysFullReligiousTourism.get() != 0;
+}
+}
+namespace GameCore::Player {
+inline int Culture::GetOverallTourismReduction() const {
+    return m_iOverallTourismReduction.get();
+}
+}
+namespace GameCore::Player {
+inline void Culture::SetDominantOver(GameCore::PlayerTypes ePlayer, bool bNewValue) {
+    m_abDominantOver.edit()[static_cast<size_t>(ePlayer)] = bNewValue;
+}
+}
+namespace GameCore::Player {
+inline int Culture::GetLastTurnStaycationers() const {
+    return m_iLastTurnStaycationers.get();
+}
+}
+namespace GameCore::Player {
+inline int Culture::GetLastTurnTouristsTo() const {
+    return m_iLastTurnTouristsTo.get();
+}
+}
+namespace GameCore::Player {
+inline int Culture::GetFreeCivicBoostWonderEra() const {
+    return m_iFreeCivicBoostWonderEra.get();
+}
+}
+namespace GameCore::Player {
+inline int Culture::GetTouristsFrom(GameCore::PlayerTypes ePlayer) const {
+    return m_aTouristsFrom.get()[static_cast<unsigned>(ePlayer)];
+}
+}
+namespace GameCore::Player {
+inline void Culture::EndAnarchy() {
+    m_iAnarchyEndTurn = -1;
+}
+}
+
+namespace GameCore::Player {
+inline void Culture::RemoveCultureBombTrigger(BuildingTypes eBuilding, bool bCapturesOwnedTiles) {
+    for (auto it = m_aCultureBombTriggers.edit().begin(); it != m_aCultureBombTriggers.edit().end(); ++it) {
+        if (it->m_eBuilding == eBuilding && it->m_bCapturesOwnedTerritory == bCapturesOwnedTiles) {
+            m_aCultureBombTriggers.edit().erase(it);
+            return;
+        }
+    }
+}
+}
+namespace GameCore::Player {
+inline void Culture::RemoveCultureBombTrigger(ImprovementTypes eImprovement, bool bCapturesOwnedTiles) {
+    for (auto it = m_aCultureBombTriggers.edit().begin(); it != m_aCultureBombTriggers.edit().end(); ++it) {
+        if (it->m_eImprovement == eImprovement && it->m_bCapturesOwnedTerritory == bCapturesOwnedTiles) {
+            m_aCultureBombTriggers.edit().erase(it);
+            return;
+        }
+    }
+}
+}
+
+namespace GameCore::Player {
+inline int Culture::GetTurnsLeft(CivicTypes eCivic) const {
+    return GetTurnsLeft(eCivic, GetCultureYield());
+}
+}

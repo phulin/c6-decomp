@@ -1,3 +1,10 @@
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_RockBand.h"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_GreatPerson.h"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Eras.h"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Trade.h"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Culture.h"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Growth.h"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Units.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.h"
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Map_Instance.h"
 #include "Reconstruction/inc/GameCore/Cache/Context/Functions.hpp"
@@ -19,86 +26,41 @@
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Route.h"
 #include "CivTech/Libs/Localization/include/Localization.h"
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Graph.h"
-#include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.parts/CoreComponentContainer.inl"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantValue.inl"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.inl"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantMap.inl"
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Visibility_Manager.parts/Manager.inl"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Manager.parts/Manager.inl"
-#include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstanceIsPlot.inl"
-#include "Reconstruction/src/GameCore/Map/PlotIndex.inl"
+#include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.h"
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Visibility_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Manager.h"
+#include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.inl"
-#include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstancePlotXY.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/ContinentAccess.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/GeographyAccess.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/FeatureAccess.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/LandmassAccess.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/RiverAccess.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/ImprovementOwner.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/TerrainAccess.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/UnitCount.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/RouteType.inl"
-#include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.parts/UnitContainer.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDAssignment.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDAccess.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDEquality.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDInvalid.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDFromPointer.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDNotEqual.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.inl"
-#include "Reconstruction/src/GameCore/PlotCoordDefault.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/PlotCoordInvalid.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/PlotCoordOperations.inl"
-#include "CivTech/Libs/Platform/Common/Platform_Allocators.parts/StaticHeapAllocator.inl"
-#include "CivTech/Libs/Types/Types_BaseMath.inl"
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
-#include "CivTech/Libs/String/Common/String_PaletteAllocator.inl"
-#include "Reconstruction/src/String/TempT.inl"
-#include "CivTech/Libs/Types/Types_Array.parts/ArrayWrapper.inl"
-#include "CivTech/Libs/Types/Types_BlockAllocator.parts/BlockAllocator.inl"
-#include "CivTech/Libs/Types/Types_Vector.parts/BufferVector.inl"
-#include "CivTech/Libs/Types/Types_Vector.parts/Default.inl"
-#include "CivTech/Libs/Types/Types_Vector.parts/DefaultInline.inl"
-#include "CivTech/Libs/Types/Types_Vector.parts/FixedBuffer.inl"
-#include "CivTech/Libs/Types/Types_Vector.parts/VectorLifetime.inl"
-#include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
-#include "CivTech/Libs/Types/Types_Vector.parts/VectorAt.inl"
-#include "CivTech/Libs/Types/Types_Vector.parts/VectorCapacity.inl"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/ArrayVariant.auto.inl"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.auto.inl"
-#include "Civ6/Src/GameCore/Core/Cache/Cache_BarbarianTribe_Manager.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+#include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+#include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+#include "CivTech/Libs/Types/Types_BaseMath.h"
+#include "CivTech/Libs/String/Common/String_Basic.h"
+#include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+#include "CivTech/Libs/Types/Types_Array.h"
+#include "CivTech/Libs/Types/Types_BlockAllocator.h"
+#include "CivTech/Libs/Types/Types_Vector.h"
+#include "Civ6/Src/GameCore/Core/Cache/Cache_BarbarianTribe_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Culture.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Culture.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Culture.parts/Culture.auto.inl"
-#include "Civ6/Src/GameCore/Core/Cache/Cache_Game_EconomicManager.inl"
+#include "Civ6/Src/GameCore/Core/Cache/Cache_Game_EconomicManager.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Gossip_Manager.h"
 #include "EASTL/list.h"
-#include "Civ6/Src/GameCore/Core/Cache/Cache_Game_HeroesManager.inl"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Instance.inl"
+#include "Civ6/Src/GameCore/Core/Cache/Cache_Game_HeroesManager.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Techs.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Techs.h"
-#include "Civ6/Src/GameCore/Core/Cache/Cache_Map_Instance.inl"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.h"
-#include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.parts/PlayerIndustry.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.parts/ResourceMonopolySummary.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Game_FalloutManager.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Game_FalloutManager.parts/NuclearReactors.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_GameEras_Reflection.parts/PlayerChoices1.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_GameEras_Reflection.parts/PlayerScores1.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_GameEras_Reflection.parts/PlayerThresholds1.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Game_FalloutManager.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_GameEras_Reflection.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.inl"
-#include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_GameComponentID.parts/NationalParkID.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/CityID.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_Player_Reflection.inl"
-#include "Reconstruction/auto/GameCore/Cache/Context/Functions.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_GameComponentID.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Player_Reflection.h"
 
 // Linux XP2 RVA 0x2721f50
 GameCore::Cache::Game::Instance& GameCore::Cache::Context::EditGame() {
@@ -119,10 +81,6 @@ const GameCore::Cache::Player::Instance & GetPlayer(GameCore::PlayerTypes ePlaye
 // Linux XP2 RVA 0x2721f70
 GameCore::Cache::Map::Instance & EditMap() { return EditInstance().EditMap(); }
 
-} // namespace GameCore::Cache::Context
-
-namespace GameCore::Cache::Context {
-
 // Linux XP2 RVA 0x2721f90
 GameCore::Cache::Player::Instance & EditPlayer(GameCore::PlayerTypes ePlayer) { return EditInstance().EditPlayer(ePlayer); }
 
@@ -142,6 +100,26 @@ const GameCore::Cache::Map::Player::Visibility::Instance & GetPlayerVisibility(G
 const GameCore::Cache::Player::Instance * GetValidPlayer(GameCore::PlayerTypes ePlayer) {
     if (IsInitialized()) return GetInstance().GetValidPlayer(ePlayer);
     return nullptr;
+}
+
+} // namespace GameCore::Cache::Context
+
+namespace GameCore::Cache::Context {
+
+// Linux XP2 RVA 0x2721e70
+const Unit::Instance* GetUnit(const GameCore::Player::ComponentID& id) {
+    if (!id.IsValid() || !IsInitialized()) return nullptr;
+    const auto& player = GetInstance().GetPlayer(id.GetOwner());
+    return player.GetUnits().Find(id.GetID());
+}
+
+} // namespace GameCore::Cache::Context
+
+namespace GameCore::Cache::Context {
+
+// Linux XP2 RVA 0x2721e10
+const Map::Player::Visibility::Manager& GetPlayerVisibility() {
+    return GetInstance().GetPlayerVisibility();
 }
 
 } // namespace GameCore::Cache::Context

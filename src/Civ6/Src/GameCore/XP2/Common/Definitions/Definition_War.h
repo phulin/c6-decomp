@@ -73,10 +73,6 @@ public:
     static const char * GetBuilderSql();
 };
 
-} // namespace GameCore::Definition
-
-namespace GameCore::Definition {
-
 // Linux XP2 RVA 0x2c6db10
 inline uint32 War::GetWarTypeHash() const {
     return m_WarTypeHash;
@@ -84,8 +80,6 @@ inline uint32 War::GetWarTypeHash() const {
 
 } // namespace GameCore::Definition
 
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
-#include "Civ6/Src/GameCore/Shared/Optional.inl"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 inline void GameCore::Definition::War::SetDatabaseRowId(int32 rowId) {

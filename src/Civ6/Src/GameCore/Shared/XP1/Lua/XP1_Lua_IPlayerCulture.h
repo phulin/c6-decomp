@@ -21,3 +21,10 @@ protected:
 };
 
 } // namespace GameCore::Lua::XP1
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
+namespace GameCore::Lua::XP1 {
+inline int32 IPlayerCulture::lGetPolicyToUnlock(lua_State* L) {
+    return BasicLuaMethod(L, &GameCore::Player::Culture::GetPolicyToUnlock);
+}
+}

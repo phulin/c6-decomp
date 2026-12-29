@@ -11727,3 +11727,283 @@ private:
     // XP2 declaration 0x2df7720
     uint32 calculateDataHash(const void * pMem, size_t nSize) const;
 };
+
+#include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
+// Linux XP2 RVA 0x2b33be0
+// Linux XP2 RVA 0x2b3e120
+template<class T, class Owner>
+FAutoVariable<T, Owner>::~FAutoVariable() {
+    if (m_owner) m_owner->remove(*this);
+}
+
+#include <utility>
+
+// Linux XP2 RVA 0x2df1e20
+template<class T, class Owner>
+FAutoVariable<T, Owner>::FAutoVariable()
+    : FAutoVariableBase(), m_owner(nullptr), m_value() {}
+
+// Linux XP2 RVA 0x2b32fc0
+template<class T, class Owner>
+FAutoVariable<T, Owner>::FAutoVariable(const AutoVariableString& name, FAutoArchive& owner)
+    : FAutoVariableBase(name, owner), m_owner(&owner), m_value() {}
+
+// Linux XP2 RVA 0x293e040
+// Linux XP2 RVA 0x2c2af00
+template<class T, class Owner>
+FAutoVariable<T, Owner>::FAutoVariable(
+    const AutoVariableString& name, FAutoArchive& owner, bool callStackTracking)
+    : FAutoVariableBase(name, owner, callStackTracking), m_owner(&owner), m_value() {}
+
+// Linux XP2 RVA 0x2b33030
+template<class T, class Owner>
+FAutoVariable<T, Owner>::FAutoVariable(
+    const AutoVariableString& name, FAutoArchive& owner, T&& value, bool track)
+    : FAutoVariableBase(name, owner, track), m_owner(&owner), m_value(std::move(value)) {}
+
+// Linux XP2 RVA 0x2b32f80
+template<class T, class Owner>
+FAutoVariable<T, Owner>::FAutoVariable(
+    const AutoVariableString& name, FAutoArchive& owner, const T& value, bool track)
+    : FAutoVariableBase(name, owner, track), m_owner(&owner), m_value(value) {}
+
+#include "Reconstruction/inc/FGameSyncInterface.hpp"
+#include "CivTech/Libs/Types/Types_FastDelegate.h"
+#include <Reconstruction/src/Platform/Memory.hpp>
+#include "CivTech/Libs/Serialization/Common/Serialization_MemoryStreams.h"
+
+// Linux XP2 RVA 0x2b3f2e0
+template<class T, class Owner>
+uint64 FAutoVariable<T, Owner>::GetOwnerID() const {
+    return m_owner ? m_owner->GetID() : 0;
+}
+
+// Linux XP2 RVA 0x28acce0
+// Linux XP2 RVA 0x28b09d0
+// Linux XP2 RVA 0x28b14e0
+// Linux XP2 RVA 0x2b49a00
+template<class T, class Owner>
+void FAutoVariable<T, Owner>::reset() {
+    m_value = T();
+}
+
+// Linux XP2 RVA 0x2b49260
+template<class T, class Owner>
+void FAutoVariable<T, Owner>::clearDelta() {}
+
+// Linux XP2 RVA 0x28b0ce0
+// Linux XP2 RVA 0x2b491d0
+// Linux XP2 RVA 0x2c20dc0
+template<class T, class Owner>
+void FAutoVariable<T, Owner>::load(Serialization::IStream& input) {
+    input >> m_value;
+}
+
+// Linux XP2 RVA 0x2b491e0
+template<class T, class Owner>
+void FAutoVariable<T, Owner>::loadDelta(Serialization::IStream& input) {
+    load(input);
+}
+
+// Linux XP2 RVA 0x28b0d00
+// Linux XP2 RVA 0x2b491f0
+template<class T, class Owner>
+void FAutoVariable<T, Owner>::dummyLoadDelta(Serialization::IStream& input) {
+    T discard;
+    input >> discard;
+}
+
+// Linux XP2 RVA 0x2b49240
+// Linux XP2 RVA 0x2c20e30
+template<class T, class Owner>
+void FAutoVariable<T, Owner>::save(Serialization::OStream& output) const {
+    output << m_value;
+}
+
+// Linux XP2 RVA 0x2b49250
+template<class T, class Owner>
+void FAutoVariable<T, Owner>::saveDelta(Serialization::OStream& output) const {
+    save(output);
+}
+
+// Linux XP2 RVA 0x2692600
+template<class T, class Owner>
+const AutoVariableString& FAutoVariable<T, Owner>::name() const {
+    return m_owner ? *m_owner->getVariableName(*this) : FAutoVariableBase::GetEmptyString();
+}
+
+// Linux XP2 RVA 0x2692620
+template<class T, class Owner>
+void FAutoVariable<T, Owner>::setStackTraceRemark() {}
+
+// Linux XP2 RVA 0x26927b0
+template<class T, class Owner>
+size_t FAutoVariable<T, Owner>::GetReleaseMemSize() const {
+    return FAutoVariableBase::GetReleaseMemSize() + sizeof(m_owner);
+}
+
+// Linux XP2 RVA 0x26927c0
+template<class T, class Owner>
+void FAutoVariable<T, Owner>::SetDeltaDesyncCallback(desyncCallbackFunction desyncCallback) {
+    m_owner->SetDeltaDesyncCallback(this, desyncCallback);
+}
+
+// Linux XP2 RVA 0x2692800
+template<class T, class Owner>
+uint32 FAutoVariable<T, Owner>::calculateDataHash(const void* data, size_t size) const {
+    return Platform::memhash(data, size);
+}
+
+// Linux XP2 RVA 0x2691e40
+template<class T, class Owner>
+uint32 FAutoVariable<T, Owner>::calculateDataHash() const {
+    if (m_owner) {
+        Serialization::MemoryOStream& stream = m_owner->GetGameSyncManager()->GetAutoVariableDataStream();
+        stream.SetOffset(0);
+        stream << m_value;
+        return calculateDataHash(stream.GetBytes(), stream.GetOffset());
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x289a380
+template<class T, class Owner>
+Serialization::IStream& operator>>(Serialization::IStream& stream, FAutoVariable<T, Owner>& value) {
+    value.load(stream);
+    return stream;
+}
+
+// Linux XP2 RVA 0x20192a0
+template<class T, class Owner>
+Serialization::OStream& operator<<(Serialization::OStream& stream, const FAutoVariable<T, Owner>& value) {
+    value.save(stream);
+    return stream;
+}
+
+// Linux XP2 RVA 0x2833930
+// Linux XP2 RVA 0x2c2d3b0
+// Non-copyable archived values retain their state when used as a version fallback.
+template<class T, class Variable>
+void CopyAssignmentDo(Variable&, const T&, std::false_type) {}
+
+// FAutoVariable.h:347, inlined in XP2 ReadVersioned at 0x2118e18.
+template<class T, class Owner>
+__attribute__((always_inline)) FAutoVariable<T, Owner>& FAutoVariable<T, Owner>::operator=(const FAutoVariable& rhs) {
+    CopyAssignment(*this, rhs.get());
+    return *this;
+}
+
+#include <memory>
+#include <utility>
+
+// XP2 inlines the dirty-set update into both edit and prefix increment.
+__forceinline void FAutoArchive::touch(FAutoVariableBase& variable) {
+    dirty.insert(&variable);
+}
+
+template<class T, class Owner>
+__attribute__((always_inline)) const T& FAutoVariable<T, Owner>::get() const { return m_value; }
+
+// Linux XP2 RVA 0x1fe7230
+// Linux XP2 RVA 0x243b3d0
+template<class T, class Owner>
+T& FAutoVariable<T, Owner>::edit() {
+    if (m_owner) m_owner->touch(*this);
+    return m_value;
+}
+
+template<class T, class Owner>
+FAutoVariable<T, Owner>::operator const T&() const { return m_value; }
+
+template<class T, class Owner>
+FAutoVariable<T, Owner>::operator const T*() const { return &m_value; }
+
+template<class T, class Owner>
+const T* FAutoVariable<T, Owner>::operator->() const { return &m_value; }
+
+// Linux XP2 RVA 0x299de40
+template<class T, class Owner>
+bool FAutoVariable<T, Owner>::operator==(const T& rhs) const {
+    return m_value == rhs;
+}
+
+// Linux XP2 RVA 0x2bfd320
+template<class T, class Owner>
+bool FAutoVariable<T, Owner>::operator!=(const T& rhs) const {
+    return m_value != rhs;
+}
+
+// Inlined in Edge::AddNewRoute at 0x2bf93bb and RemoveCurrentRoute at 0x2bf9427.
+template<class T, class Owner>
+__attribute__((always_inline)) T& FAutoVariable<T, Owner>::operator++() {
+    if (m_owner) m_owner->touch(*this);
+    return ++m_value;
+}
+
+// XP2 FAutoVariable.h:493-496 marks the value dirty before saving the
+// previous value (Quests::Manager::AttemptNewQuests at 0x26a7eb7).
+template<class T, class Owner>
+__attribute__((always_inline)) T FAutoVariable<T, Owner>::operator++(int) {
+    if (m_owner) m_owner->touch(*this);
+    T previous = m_value;
+    ++m_value;
+    return previous;
+}
+
+// Inlined in the era countdown at 0x2996cd0.
+template<class T, class Owner>
+__attribute__((always_inline)) T& FAutoVariable<T, Owner>::operator--() {
+    if (m_owner) m_owner->touch(*this);
+    return --m_value;
+}
+
+template<class T, class Owner>
+__attribute__((always_inline)) T FAutoVariable<T, Owner>::operator--(int) {
+    T previous = m_value;
+    --*this;
+    return previous;
+}
+
+// Linux XP2 RVA 0x1fd2a50
+template<class T, class Variable>
+void CopyAssignmentDo(Variable& variable, const T& value, std::true_type) {
+    if (std::addressof(variable.m_value) == std::addressof(value)) return;
+    if (variable.m_owner) variable.m_owner->touch(variable);
+    variable.m_value = value;
+}
+
+// Linux XP2 RVA 0x1fd2a40
+// Linux XP2 RVA 0x1fe7170
+template<class T, class Variable>
+void CopyAssignment(Variable& variable, const T& value) {
+    CopyAssignmentDo(variable, value, std::is_copy_assignable<T>{});
+}
+
+// Linux XP2 RVA 0x243b240
+template<class T, class Variable>
+void MoveAssignmentDo(Variable& variable, T&& value, std::true_type) {
+    if (variable.m_owner) variable.m_owner->touch(variable);
+    variable.m_value = std::move(value);
+}
+
+// Linux XP2 RVA 0x243b230
+template<class T, class Variable>
+void MoveAssignment(Variable& variable, T&& value) {
+    MoveAssignmentDo(variable, std::move(value), std::is_move_assignable<T>{});
+}
+
+// XP2 emits the move overload out of line, but folds const-reference
+// assignment into the caller and keeps the CopyAssignment call.
+template<class T, class Owner>
+__attribute__((always_inline)) FAutoVariable<T, Owner>& FAutoVariable<T, Owner>::operator=(const T& rhs) {
+    CopyAssignment(*this, rhs);
+    return *this;
+}
+
+// Linux XP2 RVA 0x243b220
+template<class T, class Owner>
+FAutoVariable<T, Owner>& FAutoVariable<T, Owner>::operator=(T&& rhs) {
+    MoveAssignment(*this, std::move(rhs));
+    return *this;
+}

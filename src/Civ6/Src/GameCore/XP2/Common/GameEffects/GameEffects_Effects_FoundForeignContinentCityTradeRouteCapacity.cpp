@@ -1,4 +1,4 @@
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Effects_FoundForeignContinentCityTradeRouteCapacity.h"
 #include "Civ6/Src/GameCore/XP2/Common/World_Congress.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"

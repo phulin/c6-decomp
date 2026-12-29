@@ -1,13 +1,10 @@
-#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_GameStats.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_GameStats.h"
 #include "Reconstruction/inc/GameCore/Game/Functions.hpp"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.inl"
-#include "Reconstruction/auto/Types/Functions.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
+#include "Reconstruction/auto/Types/Functions.inl"
 #include "Reconstruction/inc/GameCore/Functions.hpp"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IGameStats.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Stats.h"
-#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_GameStats.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Stats.inl"
 
 namespace GameCore::Exports {
 
@@ -55,19 +52,11 @@ void * GameStats::QueryInterface(::Types::GUID guidInterface) {
     return nullptr;
 }
 
-} // namespace GameCore::Exports
-
-namespace GameCore::Exports {
-
 // Linux XP2 RVA 0x2c88db0
 unsigned int GameStats::IncrementReference() {
     m_uiRefCount = m_uiRefCount + 1;
     return m_uiRefCount + 1;
 }
-
-} // namespace GameCore::Exports
-
-namespace GameCore::Exports {
 
 // Linux XP2 RVA 0x2c88c90
 GameStats::GameStats(const GameCore::Game::Stats & stats) : m_Stats(stats), m_uiRefCount(1) {}

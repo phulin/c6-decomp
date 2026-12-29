@@ -57,4 +57,24 @@ protected:
     virtual void Register(GameCore::CityOperationTypes eRegistration);
 };
 
-} // namespace GameCore::City::Operations
+inline BaseHandler::BaseHandler() noexcept = default;
+}
+inline uint GameCore::City::Operations::BaseHandler::GetHash() const {
+    return m_uiOperationTypeHash;
+}
+namespace GameCore::City::Operations {
+inline GameCore::SharedParameters::Instance * BaseHandler::EditParameters(GameCore::SharedParameters::Instance * p) const {
+    return p;
+}
+}
+namespace GameCore::City::Operations {
+inline const GameCore::SharedParameters::Instance * BaseHandler::GetParameters(const GameCore::SharedParameters::Instance * p) const {
+    return p;
+}
+}
+
+namespace GameCore::City::Operations {
+inline CityOperationTypes BaseHandler::GetType() const {
+    return m_eOperationType;
+}
+}

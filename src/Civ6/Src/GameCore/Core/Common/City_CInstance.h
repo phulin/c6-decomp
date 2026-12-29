@@ -22,3 +22,9 @@ public:
 };
 
 } // namespace GameCore::City
+
+namespace GameCore::City {
+inline bool CInstance::IsDelayedDeath() const {
+    return m_bDelayedDeath.get();
+}
+}

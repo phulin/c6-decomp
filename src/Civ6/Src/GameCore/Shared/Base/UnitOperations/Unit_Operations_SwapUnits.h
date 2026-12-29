@@ -48,13 +48,17 @@ protected:
     virtual GameCore::Unit::Instance * GetSwapUnit(const GameCore::Unit::Instance * pkUnit, const GameCore::PlotCoord & kTargetLocation) const;
 };
 
-} // namespace GameCore::Unit::Operations
-
-namespace GameCore::Unit::Operations {
-
 // Linux XP2 RVA 0x2db7e80
 inline Types::TypeHash SwapUnits::GetOperationHash() {
     return Types::TypeHash::SWAP_UNITS;
 }
 
-} // namespace GameCore::Unit::Operations
+inline SwapUnits::ClassParameters * SwapUnits::EditParameters(SharedParameters::Instance * pkParameters) const {
+    return static_cast<ClassParameters *>(pkParameters);
+}
+}
+namespace GameCore::Unit::Operations {
+inline const SwapUnits::ClassParameters * SwapUnits::GetParameters(const SharedParameters::Instance * pkParameters) const {
+    return static_cast<const ClassParameters *>(pkParameters);
+}
+}

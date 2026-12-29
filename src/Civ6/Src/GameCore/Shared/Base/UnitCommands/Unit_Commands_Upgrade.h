@@ -39,3 +39,11 @@ public:
 };
 
 } // namespace GameCore::Unit::Commands
+
+#include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+namespace GameCore::Unit::Commands {
+inline Upgrade::ClassParameters* Upgrade::EditParameters(SharedParameters::InstanceRef pkParameters) {
+    return static_cast<ClassParameters*>(pkParameters.get());
+}
+}

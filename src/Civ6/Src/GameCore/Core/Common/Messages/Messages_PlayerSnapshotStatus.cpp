@@ -27,8 +27,7 @@
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
-#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/Enum.inl"
-#include "Civ6/Src/GameCore/Core/Common/Messages/Messages_BaseMessage.inl"
+#include "Civ6/Src/GameCore/Core/Common/Messages/Messages_BaseMessage.h"
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeData.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTree.h"
@@ -57,64 +56,26 @@
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Mod_Manager.h"
 #include "CivTech/Libs/Localization/include/Localization.h"
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Graph.h"
-#include "Civ6/Src/GameCore/Core/Common/Core_Component.inl"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantValue.inl"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.inl"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantMap.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.parts/Instance.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.parts/GameValues.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.parts/PlayerAccess.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.parts/MapAccess.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Configuration_Player.parts/Instance.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Configuration_Player.parts/PlayerID.inl"
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Parameters.inl"
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Configuration.inl"
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/EngineUtilityAccess.inl"
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Logging.inl"
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/EditGame.inl"
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/ScriptSystem.inl"
-#include "Civ6/Src/GameCore/Core/Common/Context_Instance.parts/Instance.inl"
-#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Instance.parts/Instance.inl"
-#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Instance.parts/InstanceProposal.inl"
-#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Instance.parts/InstancePlayers.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDAssignment.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDAccess.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDEquality.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDInvalid.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDFromPointer.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDNotEqual.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.inl"
-#include "Civ6/Src/GameCore/Shared/Utilities_Queue.inl"
-#include "CivTech/Libs/FileSystem/Common/Path_Buffer.inl"
-#include "CivTech/Libs/Platform/Common/Platform_Atomics.inl"
+#include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.h"
+#include "Civ6/Src/GameCore/XP2/Common/Configuration_Player.h"
+#include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
+#include "CivTech/Libs/FileSystem/Common/Path_Buffer.h"
+#include "CivTech/Libs/Platform/Common/Platform_Atomics.h"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.inl"
-#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/OStream.inl"
-#include "CivTech/Libs/String/Common/String_PaletteAllocator.inl"
-#include "CivTech/Libs/String/Common/String_Palette.inl"
-#include "Reconstruction/src/String/TempT.inl"
-#include "CivTech/Libs/Types/Types_List.inl"
-#include "CivTech/Libs/Types/Types_Vector.parts/VectorAt.inl"
-#include "CivTech/Libs/Types/Types_Vector.parts/VectorCapacity.inl"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/ArrayVariant.auto.inl"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/CityCommands/City_Commands_Request.parts/Command.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/CityCommands/City_Commands_Request.parts/Request.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Configuration_Map.inl"
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Globals.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Context_Instance.parts/Instance.auto.inl"
+#include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+#include "CivTech/Libs/String/Common/String_Palette.h"
+#include "CivTech/Libs/String/Common/String_Basic.h"
+#include "CivTech/Libs/Types/Types_List.h"
+#include "CivTech/Libs/Types/Types_Vector.h"
+#include "Civ6/Src/GameCore/Core/Common/CityCommands/City_Commands_Request.h"
+#include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
+#include "Civ6/Src/GameCore/XP2/Common/Configuration_Map.h"
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Game_VictoryManager.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.inl"
-#include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Player_Operations_Types.inl"
-#include "Reconstruction/auto/GameCore/Reporting/Notification/Functions.inl"
-#include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.parts/Node.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.parts/Operation.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.parts/PreOperationState.auto.inl"
-#include "CivTech/Libs/Platform/Common/Platform_Allocators.parts/Allocator.auto.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
+#include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
+#include "Civ6/Src/GameCore/Core/Common/Player_Operations_Types.h"
+#include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
 #include "Reconstruction/auto/Serialization/IStream.inl"
 #include "Reconstruction/auto/Serialization/OStream.inl"
 
@@ -237,18 +198,10 @@ void PlayerSnapshotStatus::SetFromBufferBody(
     kStream >> m_isHost;
 }
 
-} // namespace GameCore::Messages
-
-namespace GameCore::Messages {
-
 // Linux XP2 RVA 0x2d27680
 void PlayerSnapshotStatus::DebugPrintBody(char* buffer, size_t size) const {
     Platform::snprintf(buffer, size, "ePlayer=%i, snapShotProcessed=%i, snapShotType=%i", m_ePlayer, m_snapShotProcessed, m_snapShotType);
 }
-
-} // namespace GameCore::Messages
-
-namespace GameCore::Messages {
 
 PlayerSnapshotStatus::PlayerSnapshotStatus(
     GameCore::PlayerTypes ePlayer, bool snapshotProcessed,

@@ -1,13 +1,13 @@
 #include "Reconstruction/inc/GameCore/Game/Functions.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/InstanceID.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Reconstruction/inc/GameCore/Functions.hpp"
 #include "Reconstruction/inc/GameCore/Lua/Utility/Functions.hpp"
 #include "Civ6/Src/GameCore/Core/Lua/Lua_IAutoplayManager.h"
 #include "Civ6/Src/GameCore/Core/Common/Autoplay_Manager.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
-#include "Civ6/Src/GameCore/Shared/Lua_MethodWrapper.inl"
-#include "Civ6/Src/GameCore/Shared/Lua_StaticInstance.inl"
+#include "Civ6/Src/GameCore/Shared/Lua_MethodWrapper.h"
+#include "Civ6/Src/GameCore/Shared/Lua_StaticInstance.h"
 
 namespace GameCore::Lua {
 
@@ -24,10 +24,6 @@ void IAutoplayManager::RegisterMembers(lua_State * L) {
     RegisterMethod(L, lSetActive, "SetActive");
     RegisterMethod(L, lIsActive, "IsActive");
 }
-
-} // namespace GameCore::Lua
-
-namespace GameCore::Lua {
 
 // Linux XP2 RVA 0x2ca0710
 int32 IAutoplayManager::lGetDisableAssertsForAutoplay(lua_State * L) {
@@ -65,10 +61,6 @@ int32 IAutoplayManager::lSetTurns(lua_State * L) {
     return 0;
 }
 
-} // namespace GameCore::Lua
-
-namespace GameCore::Lua {
-
 // Linux XP2 RVA 0x2ca06d0
 int32 IAutoplayManager::lGetObserveAsPlayer(lua_State * L) {
     lua_pushinteger(L, static_cast<int>(GameCore::Game::Autoplay::Manager::GetObserveAsPlayer()));
@@ -87,10 +79,6 @@ int32 IAutoplayManager::lSetReturnAsPlayer(lua_State * L) {
     GameCore::Game::Autoplay::Manager::SetReturnAsPlayer((playerInstance ? playerInstance->GetID() : static_cast<GameCore::PlayerTypes>(-1)));
     return 0;
 }
-
-} // namespace GameCore::Lua
-
-namespace GameCore::Lua {
 
 // Linux XP2 RVA 0x2ca0680
 int32 IAutoplayManager::lSetObserveAsPlayer(lua_State * L) {

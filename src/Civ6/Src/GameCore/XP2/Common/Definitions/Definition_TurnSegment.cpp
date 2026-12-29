@@ -1,5 +1,5 @@
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
-#include "Civ6/Src/GameCore/Shared/Optional.inl"
+#include "CivTech/Libs/String/Common/String_Basic.h"
+#include "Civ6/Src/GameCore/Shared/Optional.h"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TurnSegment.h"
 #include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Manager.h"
@@ -80,12 +80,6 @@ GameCore::Definition::TurnSegment * TurnSegmentCollectionBuilder::BuildDefinitio
     row->SetTurnSegmentType(query->GetText(9));
     return row;
 }
-
-} // namespace GameCore::Definition
-
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TurnSegment.parts/TurnSegment.auto.inl"
-
-namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x221aa90
 void TurnSegment::SetTurnSegmentType(const char * turnSegmentType) {

@@ -1,5 +1,5 @@
 #pragma once
-#include "CivTech/Libs/Types/Types_List.inl"
+#include "CivTech/Libs/Types/Types_List.h"
 
 namespace Types {
 

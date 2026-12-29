@@ -121,3 +121,66 @@ public:
 };
 
 } // namespace GameCore::Definition
+
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+inline uint32 GameCore::Definition::SecretSociety::GetCollectionIndex() const {
+    return m_CollectionIndex;
+}
+inline void GameCore::Definition::SecretSociety::SetDatabaseRowId(int32 rowId) {
+    this->m_DatabaseRowId = rowId;
+}
+inline void GameCore::Definition::SecretSociety::SetDiscoverAtBarbarianCampBaseChance(int32 discoverAtBarbarianCampBaseChance) {
+    this->m_DiscoverAtBarbarianCampBaseChance = discoverAtBarbarianCampBaseChance;
+}
+inline void GameCore::Definition::SecretSociety::SetDiscoverAtCityStateBaseChance(int32 discoverAtCityStateBaseChance) {
+    this->m_DiscoverAtCityStateBaseChance = discoverAtCityStateBaseChance;
+}
+inline void GameCore::Definition::SecretSociety::SetDiscoverAtGoodyHutBaseChance(int32 discoverAtGoodyHutBaseChance) {
+    this->m_DiscoverAtGoodyHutBaseChance = discoverAtGoodyHutBaseChance;
+}
+inline void GameCore::Definition::SecretSociety::SetDiscoverAtNaturalWonderBaseChance(int32 discoverAtNaturalWonderBaseChance) {
+    this->m_DiscoverAtNaturalWonderBaseChance = discoverAtNaturalWonderBaseChance;
+}
+inline int32 GameCore::Definition::SecretSociety::GetDatabaseRowId() const noexcept {
+    return m_DatabaseRowId;
+}
+inline void GameCore::Definition::SecretSociety::SetCollectionIndex(uint32 index) {
+    this->m_CollectionIndex = index;
+}
+inline uint32 GameCore::Definition::SecretSociety::GetTypeHash() const {
+    return m_SecretSocietyTypeHash;
+}
+inline int32 GameCore::Definition::SecretSociety::GetDiscoverAtNaturalWonderBaseChance() const {
+    return m_DiscoverAtNaturalWonderBaseChance;
+}
+inline int32 GameCore::Definition::SecretSociety::GetDiscoverAtBarbarianCampBaseChance() const {
+    return m_DiscoverAtBarbarianCampBaseChance;
+}
+inline int32 GameCore::Definition::SecretSociety::GetDiscoverAtCityStateBaseChance() const {
+    return m_DiscoverAtCityStateBaseChance;
+}
+inline int32 GameCore::Definition::SecretSociety::GetDiscoverAtGoodyHutBaseChance() const {
+    return m_DiscoverAtGoodyHutBaseChance;
+}
+
+namespace GameCore::Definition {
+inline void SecretSociety::ResolveProperties(::Database::IDatabaseQuery1 * query) {
+    _ResolveProperties(query, GetTypeName());
+}
+}
+namespace GameCore::Definition {
+inline const char * SecretSociety::GetTypeName() const {
+    return m_SecretSocietyType.c_str();
+}
+}
+namespace GameCore::Definition {
+inline void SecretSociety::SetGovernorReference(const GameCore::Definition::Governor * governorReference) { m_GovernorReference = governorReference; }
+}
+namespace GameCore::Definition {
+inline const char * SecretSociety::GetName() const {
+    return m_Name.c_str();
+}
+}
+namespace GameCore::Definition {
+inline const GameCore::Definition::Governor * SecretSociety::GetGovernorReference() const { return m_GovernorReference; }
+}

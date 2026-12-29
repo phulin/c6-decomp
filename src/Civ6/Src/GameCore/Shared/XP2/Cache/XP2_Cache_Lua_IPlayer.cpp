@@ -1,14 +1,13 @@
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.inl"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.h"
 #include "CivTech/Libs/Types/Types_Vector.h"
 #include "CivTech/Libs/Types/Types_GUID.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Reconstruction/inc/GameCore/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Manager.h"
 #include "Reconstruction/inc/GameCore/Cache/Player/Functions.hpp"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.h"
 #include "Civ6/Src/GameCore/Shared/XP2/Cache/XP2_Cache_Lua_IPlayer.h"
 #include "Reconstruction/src/GameCore/Lua/API.hpp"
-#include "Civ6/Src/GameCore/Shared/Lua_ScopedVirtualInstance.inl"
+#include "Civ6/Src/GameCore/Shared/Lua_ScopedVirtualInstance.h"
 
 namespace GameCore::Cache::Lua::XP2 {
 
@@ -26,10 +25,6 @@ void IPlayer::PushMethods(lua_State* L, int t) {
     hks_pushnamedcclosure(L, lGetFavorEnteringCongress, 0, "lGetFavorEnteringCongress", 0);
     lua_setfield(L, t, "GetFavorEnteringCongress");
 }
-
-} // namespace GameCore::Cache::Lua::XP2
-
-namespace GameCore::Cache::Lua::XP2 {
 
 // Linux XP2 RVA 0x2813360
 int32 IPlayer::lGetFavor(lua_State * L) {
@@ -50,10 +45,6 @@ int32 IPlayer::lGetFavorEnteringCongress(lua_State * L) {
     }
     return 0;
 }
-
-} // namespace GameCore::Cache::Lua::XP2
-
-namespace GameCore::Cache::Lua::XP2 {
 
 // Linux XP2 RVA 0x2813390
 int32 IPlayer::lGetFavorPerTurn(lua_State * L) {

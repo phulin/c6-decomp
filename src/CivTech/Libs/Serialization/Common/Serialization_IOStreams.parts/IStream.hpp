@@ -5,7 +5,7 @@
 namespace Platform { class Allocator; }
 namespace Platform { class MemoryBuffer; }
 
-#include "CivTech/Libs/Types/Types_FastDelegate.parts/FastDelegate1.inl"
+#include "CivTech/Libs/Types/Types_FastDelegate.h"
 #include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/int16.hpp"
 #include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/int32.hpp"
 #include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/int64.hpp"

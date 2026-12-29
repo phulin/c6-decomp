@@ -26,3 +26,9 @@ protected:
 };
 
 } // namespace GameCore::Cache::Lua
+
+#include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
+
+namespace GameCore::Cache::Lua {
+inline const char * IInfluenceMap::GetTypeName() { return "CacheInfluenceMap"; }
+}

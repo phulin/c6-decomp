@@ -71,7 +71,6 @@ public:
 
 } // namespace GameCore::Definition
 
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 inline uint32 GameCore::Definition::MinorCivBonus::GetTypeHash() const {

@@ -38,4 +38,7 @@ public:
     PlotFeatureHandler(GameCore::WorldBuilder::ChangedObjects * pkChangedObjects);
 };
 
+// Linux XP2 RVA 0x2d61520
+inline PlotFeatureHandler::PlotFeatureHandler(ChangedObjects* pkChangedObjects) : PlotValueHandler(pkChangedObjects) {}
+
 } // namespace GameCore::WorldBuilder::Map

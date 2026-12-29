@@ -1,18 +1,14 @@
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionReferenceCollection.inl"
-#include "Civ6/Src/GameCore/Shared/Optional.inl"
+#include "CivTech/Libs/String/Common/String_Basic.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+#include "Civ6/Src/GameCore/Shared/Optional.h"
 #include <utility>
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticAction.parts/DiplomaticAction.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticAction.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.h"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticAction.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticState.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticState.parts/DiplomaticState.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticState.parts/DiplomaticState.auto.inl"
 #include "Reconstruction/inc/Libraries.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
 #include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
 #include "Reconstruction/src/Database/IDatabaseConnection1.hpp"
@@ -290,12 +286,6 @@ void ResolveReferences_DiplomaticActionTargetPrereqTechReference(::Database::IDa
 void ResolveReferences_DiplomaticActionValidStates(::Database::IDatabaseConnection1 * db, GameCore::Definition::DiplomaticActionCollection & rows, const GameCore::Definition::DiplomaticStateCollection & targets) {
     DiplomaticActionValidStatesPropertyBuilder::ResolveReferences(db, rows, targets);
 }
-
-} // namespace GameCore::Definition
-
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticAction.parts/DiplomaticAction.auto.inl"
-
-namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21f2460
 void DiplomaticAction::SetDiplomaticActionType(const char * diplomaticActionType) {

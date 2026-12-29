@@ -115,3 +115,23 @@ private:
 };
 
 } // namespace GameCore::Quests
+
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
+namespace GameCore::Quests {
+
+// Linux XP2 RVA 0x26a8d10
+inline Game::Instance & Manager::EditParent() {
+    return static_cast<Game::Instance&>(*m_pkParent);
+}
+
+} // namespace GameCore::Quests
+
+namespace GameCore::Quests {
+
+// Linux XP2 RVA 0x2c958b0
+inline eastl::vector<QuestData, eastl::allocator>& Manager::GetCurrentQuestData() {
+    return m_vCurrentQuestData.edit();
+}
+
+} // namespace GameCore::Quests

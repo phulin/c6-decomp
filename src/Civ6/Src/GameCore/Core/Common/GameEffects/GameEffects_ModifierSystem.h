@@ -94,15 +94,7 @@ public:
     void ObjectDestroyed(GameEffects::ModifierObjectReference & object);
 };
 
-} // namespace GameEffects
-
-namespace GameEffects {
-
 enum class AttachModifierResultCode : int { Success = 0, UnsupportedType = 1, InvalidArguments = 2, UnknownError = 3, StackLimitReached = 4, };
-
-} // namespace GameEffects
-
-namespace GameEffects {
 
 struct AttachModifierResult {
     GameEffects::AttachModifierResultCode Code;
@@ -114,3 +106,17 @@ struct AttachModifierResult {
 };
 
 } // namespace GameEffects
+
+#include "Reconstruction/src/MSVC2012.inl"
+#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
+#include "Reconstruction/inc/GameEffects/Functions.hpp"
+inline int GameEffects::ModifierSystem::GetNextModifierId() const { return m_nextModifierId; }
+inline void GameEffects::ModifierSystem::SetNextModifierId(int value) { this->m_nextModifierId = value; }
+inline GameEffects::ModifierLibrary & GameEffects::ModifierSystem::GetLibrary() { return m_ModifierLibrary; }
+inline void GameEffects::ModifierSystem::ClearAllModifierDefinitions() {
+    m_ModifierDefinitions.clear();
+}
+inline void GameEffects::ModifierSystem::Initialize() {
+    m_ModifierLibrary.Initialize();
+    m_CollectionOwnerTypeId = GameCore::Utilities::MakeHash("COLLECTION_OWNER");
+}

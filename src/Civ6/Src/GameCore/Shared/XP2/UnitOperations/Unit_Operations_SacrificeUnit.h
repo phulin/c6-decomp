@@ -53,13 +53,35 @@ protected:
     bool IsValidTile(GameCore::PlotCoord kTile, const GameCore::Unit::Instance * pkUnit) const;
 };
 
-} // namespace GameCore::Unit::Operations::XP3
-
-namespace GameCore::Unit::Operations::XP3 {
-
 // Linux XP2 RVA 0x2dac1d0
 inline GameCore::Unit::Operations::Types::TypeHash SacrificeUnit::GetOperationHash() {
     return Types::TypeHash::SOOTHSAYER_SACRIFICE;
 }
 
 } // namespace GameCore::Unit::Operations::XP3
+
+#include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Manager.h"
+#include "Civ6/Src/GameCore/Core/Common/Unit_CManager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+#include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
+
+namespace GameCore::Unit::Operations::XP3 {
+inline XP3::SacrificeUnit::ClassParameters * SacrificeUnit::EditParameters(SharedParameters::Instance * pkParameters) const {
+    return static_cast<ClassParameters *>(pkParameters);
+}
+}
+namespace GameCore::Unit::Operations::XP3 {
+inline const XP3::SacrificeUnit::ClassParameters * SacrificeUnit::GetParameters(const SharedParameters::Instance * pkParameters) const {
+    return static_cast<const ClassParameters *>(pkParameters);
+}
+}
+namespace GameCore::Unit::Operations::XP3 {
+inline bool SacrificeUnit::MakeRequest(GameCore::Player::UnitID kUnitID, GameCore::Unit::Operations::Request * pkRequest) {
+    const auto * pkHandler = static_cast<const SacrificeUnit *>(
+        Manager::Get().GetHandlerFromHash(Types::TypeHash::SOOTHSAYER_SACRIFICE));
+    if (!pkHandler) return false;
+    pkRequest->eOperation = pkHandler->GetType();
+    pkRequest->pkParameters = pkHandler->MakeParameters();
+    return true;
+}
+}

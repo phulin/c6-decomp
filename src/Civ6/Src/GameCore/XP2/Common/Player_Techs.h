@@ -184,3 +184,72 @@ private:
 };
 
 } // namespace GameCore::Player
+
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+namespace GameCore::Player {
+inline const GameCore::Player::Techs::ResearchQueue & Techs::GetResearchQueue() const {
+    return m_kResearchQueue.get();
+}
+}
+namespace GameCore::Player {
+inline void Techs::ChangeFreeTechBoostWonderEra(int iChange) {
+    m_iFreeTechBoostWonderEra.edit() += iChange;
+}
+}
+namespace GameCore::Player {
+inline void Techs::ChangeModifiedBoost(int iBoost) {
+    m_iModifiedBoost.edit() += iBoost;
+}
+}
+namespace GameCore::Player {
+inline void Techs::ChangeScienceRateChange(GameCore::FixedPoint xDelta) {
+    SetScienceRateChange(GetScienceRateChange() + xDelta);
+}
+}
+
+namespace GameCore::Player {
+inline const GameCore::Player::Instance & Techs::GetPlayer() const {
+    return *m_pPlayer;
+}
+}
+namespace GameCore::Player {
+inline GameCore::Player::Instance & Techs::EditPlayer() {
+    return *m_pPlayer;
+}
+}
+namespace GameCore::Player {
+inline GameCore::FixedPoint Techs::GetScienceRateChange() const {
+    return m_xScienceRateChange.get();
+}
+}
+namespace GameCore::Player {
+inline int Techs::GetModifiedBoost() const {
+    return m_iModifiedBoost.get();
+}
+}
+namespace GameCore::Player {
+inline int Techs::GetFreeTechBoostWonderEra() const {
+    return m_iFreeTechBoostWonderEra.get();
+}
+}
+
+namespace GameCore::Player {
+inline int Techs::GetTurnsLeft(GameCore::TechTypes eTech) const {
+    return GetTurnsLeft(eTech, GetScienceYield());
+}
+}
+
+namespace GameCore::Player::Detail {
+
+template<class Repeated>
+inline __attribute__((always_inline)) int CountTechs(
+    const ::Types::Vector<bool, ::Types::LinearAlloc::Default<1, 0>>& known,
+    const Repeated& repeats, bool includeRepeated) {
+    std::ptrdiff_t count = 0;
+    for (bool researched : known) count += researched;
+    if (includeRepeated) return static_cast<int>(count) + repeats.get();
+    return static_cast<int>(count);
+}
+
+} // namespace GameCore::Player::Detail

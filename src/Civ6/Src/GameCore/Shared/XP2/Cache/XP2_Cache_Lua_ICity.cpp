@@ -4,9 +4,8 @@
 #include "Civ6/Src/GameCore/Shared/XP2/Cache/XP2_Cache_Lua_ICity.h"
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "Reconstruction/src/GameCore/Lua/API.hpp"
-#include "Civ6/Src/GameCore/Shared/Lua_ScopedVirtualInstance.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_ICity.inl"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Instance.inl"
+#include "Civ6/Src/GameCore/Shared/Lua_ScopedVirtualInstance.h"
+#include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_ICity.h"
 
 namespace GameCore::Cache::Lua::XP2 {
 
@@ -27,10 +26,6 @@ void ICity::PushMethods(lua_State* L, int t) {
     hks_pushnamedcclosure(L, lGetPowerAdvice, 0, "lGetPowerAdvice", 0);
     lua_setfield(L, t, "GetPowerAdvice");
 }
-
-} // namespace GameCore::Cache::Lua::XP2
-
-namespace GameCore::Cache::Lua::XP2 {
 
 // Linux XP2 RVA 0x280f7b0
 int32 ICity::lGetPower(lua_State * L) {

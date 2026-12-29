@@ -49,13 +49,17 @@ protected:
     virtual bool HasNecessaryVisionOfPlot(const GameCore::Unit::Instance * pkUnit, const GameCore::Map::Player::Visibility::Instance & kPlayerVis, GameCore::PlayerTypes ePlayer, GameCore::PlotCoord kLocation, GameCore::PlotCoord kTargetLocation, int iRange, bool bIndirectFire) const;
 };
 
-} // namespace GameCore::Unit::Operations
-
-namespace GameCore::Unit::Operations {
-
 // Linux XP2 RVA 0x2da7770
 inline Types::TypeHash RangeAttack::GetOperationHash() {
     return Types::TypeHash::RANGE_ATTACK;
 }
 
-} // namespace GameCore::Unit::Operations
+inline RangeAttack::ClassParameters * RangeAttack::EditParameters(SharedParameters::Instance * pkParameters) const {
+    return static_cast<ClassParameters *>(pkParameters);
+}
+}
+namespace GameCore::Unit::Operations {
+inline const RangeAttack::ClassParameters * RangeAttack::GetParameters(const SharedParameters::Instance * pkParameters) const {
+    return static_cast<const ClassParameters *>(pkParameters);
+}
+}

@@ -1,4 +1,4 @@
-#include "CivTech/Libs/Platform/Common/Platform_Allocators.parts/StaticHeapAllocator.inl"
+#include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
 
 namespace Platform {
 

@@ -31,4 +31,5 @@ public:
     virtual void Uninitialize();
 };
 
-} // namespace GameCore::Formation
+inline MovementPathFinder::~MovementPathFinder() = default;
+}

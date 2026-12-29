@@ -65,4 +65,10 @@ private:
     static void DoUpdateMap(GameCore::Unit::Instance * pkInstance, const GameCore::PlotCoord & kLoc, const GameCore::Unit::Sight::PlotArray & kSightPlotsArray, bool bAddToMap);
 };
 
-} // namespace GameCore::Unit::Sight
+inline PlotEntry::PlotEntry(uint uiIndex, int iRing) : m_uiIndex(uiIndex), m_iRing(iRing) {}
+}
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
+namespace GameCore::Unit::Sight {
+inline PlotEntry::PlotEntry() = default;
+}

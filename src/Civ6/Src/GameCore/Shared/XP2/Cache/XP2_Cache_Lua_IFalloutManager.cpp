@@ -4,9 +4,8 @@
 #include "Civ6/Src/GameCore/Shared/XP2/Cache/XP2_Cache_Lua_IFalloutManager.h"
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "Reconstruction/src/GameCore/Lua/API.hpp"
-#include "Civ6/Src/GameCore/Shared/Lua_ScopedVirtualInstance.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IFalloutManager.inl"
-#include "Civ6/Src/GameCore/Shared/XP2/Cache/XP2_Cache_Lua_IFalloutManager.inl"
+#include "Civ6/Src/GameCore/Shared/Lua_ScopedVirtualInstance.h"
+#include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IFalloutManager.h"
 
 namespace GameCore::Cache::Lua::XP2 {
 
@@ -31,10 +30,6 @@ void IGameFalloutManager::PushMethods(lua_State* L, int t) {
     hks_pushnamedcclosure(L, lGetReactorByIndex, 0, "lGetReactorByIndex", 0);
     lua_setfield(L, t, "GetReactorByIndex");
 }
-
-} // namespace GameCore::Cache::Lua::XP2
-
-namespace GameCore::Cache::Lua::XP2 {
 
 // Linux XP2 RVA 0x2812380
 int32 IGameFalloutManager::lGetReactorAccidentThreshold(lua_State * L) {
@@ -67,9 +62,9 @@ int32 IGameFalloutManager::lGetReactorAge(lua_State * L) {
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Map_Instance.h"
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Plot_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_FalloutManager.h"
-#include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.parts/CityAttributes.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDAccess.inl"
-#include "CivTech/Libs/Lua/Lua_Types.parts/Table.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+#include "CivTech/Libs/Lua/Lua_Types.h"
 
 namespace GameCore::Cache::Lua::XP2 {
 

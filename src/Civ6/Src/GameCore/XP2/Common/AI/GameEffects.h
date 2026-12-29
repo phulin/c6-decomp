@@ -230,4 +230,45 @@ public:
     static bool AnalyzeModifier(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::ModifierAnalyzer & analyzer, GameCore::AI::AiMapChanges & changes);
 };
 
-} // namespace GameCore::AI
+// Linux XP2 RVA 0x20e8bd0
+inline CollectionIndexData::CollectionIndexData()
+    : FoundItem(false), IteratorIndex(0), IteratorIndex2(0), IteratorIndex3(0) {}
+
+// GameEffects.h:110 spans columns 29–31. A null statement accounts
+// for the vptr store that Clang 6 omits for an empty body.
+// Linux XP2 RVA 0x20e0c40
+// Linux XP2 RVA 0x20e2340
+inline GameEffectAnalysis::AnalysisData::~AnalysisData() {;}
+
+// GameEffects.h:134 spans columns 29–31. A null statement accounts
+// for the vptr store that Clang 6 omits for an empty body.
+// Linux XP2 RVA 0x20f38e0
+// Linux XP2 RVA 0x20f39b0
+inline GameRequirementAnalysis::AnalysisData::~AnalysisData() {;}
+
+inline GameCore::AI::GameRequirementSetAnalyzer & GameRequirementSetAnalyzer::operator=(const GameCore::AI::GameRequirementSetAnalyzer & rhs) {
+    m_setType = rhs.m_setType;
+    // XP2 appends clones and leaves each new inversion flag at its default.
+    m_requirements.reserve(rhs.m_requirements.size());
+    for (const auto& source : rhs.m_requirements) {
+        auto& info = m_requirements.emplace_back();
+        info.Requirement = source.Requirement;
+        info.Data = info.Requirement->clone(source.Data);
+    }
+    return *this;
+}
+}
+namespace GameCore::AI {
+inline GameCore::AI::GameRequirementSetAnalyzer & GameRequirementSetAnalyzer::operator=(GameCore::AI::GameRequirementSetAnalyzer && rhs) {
+    m_setType = rhs.m_setType;
+    m_requirements = std::move(rhs.m_requirements);
+    return *this;
+}
+}
+namespace GameCore::AI {
+inline GameRequirementSetAnalyzer::GameRequirementSetAnalyzer(
+    const GameCore::AI::GameRequirementSetAnalyzer& rhs)
+    : m_setType(TestType::ALL) {
+    *this = rhs;
+}
+}

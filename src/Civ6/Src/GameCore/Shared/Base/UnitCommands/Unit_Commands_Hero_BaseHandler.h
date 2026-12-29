@@ -47,7 +47,6 @@ public:
 #include "Civ6/Src/GameCore/Interfaces/GameCore_UnitCommands.h"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"

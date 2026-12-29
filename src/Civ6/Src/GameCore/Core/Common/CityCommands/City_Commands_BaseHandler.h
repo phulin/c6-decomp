@@ -48,4 +48,15 @@ protected:
     virtual void Register(GameCore::CityCommandTypes eRegistration);
 };
 
-} // namespace GameCore::City::Commands
+inline BaseHandler::BaseHandler() noexcept = default;
+}
+namespace GameCore::City::Commands {
+inline GameCore::CityCommandTypes BaseHandler::GetType() const {
+    return m_eCommandType;
+}
+}
+namespace GameCore::City::Commands {
+inline uint BaseHandler::GetHash() const {
+    return m_uiCommandTypeHash;
+}
+}

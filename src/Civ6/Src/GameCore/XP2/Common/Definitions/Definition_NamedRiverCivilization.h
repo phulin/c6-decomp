@@ -67,11 +67,29 @@ public:
     static const char * GetBuilderSql();
 };
 
-} // namespace GameCore::Definition
-
-namespace GameCore::Definition {
-
 // Linux XP2 RVA 0x2dea250
 inline const GameCore::Definition::NamedRiver * NamedRiverCivilization::GetNamedRiverReference() const { return m_NamedRiverReference; }
 
 } // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_NamedRiver.h"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+inline void GameCore::Definition::NamedRiverCivilization::SetDatabaseRowId(int32 rowId) {
+    this->m_DatabaseRowId = rowId;
+}
+inline int32 GameCore::Definition::NamedRiverCivilization::GetDatabaseRowId() const noexcept {
+    return m_DatabaseRowId;
+}
+inline void GameCore::Definition::NamedRiverCivilization::SetCollectionIndex(uint32 index) {
+    this->m_CollectionIndex = index;
+}
+
+namespace GameCore::Definition {
+inline void NamedRiverCivilization::SetNamedRiverReference(const GameCore::Definition::NamedRiver * namedRiverReference) { m_NamedRiverReference = namedRiverReference; }
+}
+namespace GameCore::Definition {
+inline void NamedRiverCivilization::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
+}
+namespace GameCore::Definition {
+inline const char * NamedRiverCivilization::GetCivilizationType() const { return m_CivilizationType.c_str(); }
+}

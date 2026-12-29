@@ -162,3 +162,20 @@ protected:
 };
 
 } // namespace GameCore::Lua
+
+#include "Civ6/Src/GameCore/XP2/Common/Formation_Instance.h"
+#include "Civ6/Src/GameCore/Shared/Base/Unit_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+namespace GameCore::Lua {
+inline int32 IUnit::lChangeActionCharges(lua_State* L) {
+    return BasicLuaMethod(L, &Unit::Instance::ChangeActionCharges);
+}
+}
+namespace GameCore::Lua {
+inline const char * IUnit::GetTypeName() { return "Unit"; }
+}
+namespace GameCore::Lua {
+inline int32 IUnit::lChangeMovesRemaining(lua_State* L) {
+    return BasicLuaMethod(L, &Unit::Instance::ChangeMovesRemaining);
+}
+}

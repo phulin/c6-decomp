@@ -41,12 +41,6 @@ void ResolveReferences_CivicRandomCostCivicReference(::Database::IDatabaseConnec
     CivicRandomCostCivicReferencePropertyBuilder::ResolveReferences(db, rows, targets);
 }
 
-} // namespace GameCore::Definition
-
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_CivicRandomCost.parts/CivicRandomCost.auto.inl"
-
-namespace GameCore::Definition {
-
 // Linux XP2 RVA 0x21ef720
 void CivicRandomCost::SetCivicType(const char * value) {
     if (value) {

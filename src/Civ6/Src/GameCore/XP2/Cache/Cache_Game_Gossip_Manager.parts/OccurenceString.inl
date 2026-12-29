@@ -1,6 +1,0 @@
-namespace GameCore::Cache::Game::Gossip {
-
-// Linux XP2 RVA 0x2757170
- inline OccurenceString::OccurenceString() = default;
-
-} // namespace GameCore::Cache::Game::Gossip

@@ -1,7 +1,5 @@
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Continent.h"
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Terrain_Builder.h"
-#include "Civ6/Src/GameCore/Core/Common/Map_Utility.parts/WrapCoordDifference.inl"
-#include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
 #include "Civ6/Src/GameCore/Core/Common/Route_Instance.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Map_Route.h"

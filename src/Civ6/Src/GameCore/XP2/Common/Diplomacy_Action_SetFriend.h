@@ -36,3 +36,21 @@ protected:
 };
 
 } // namespace GameCore::Diplomacy::Action
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/Diplomatic.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_DealTypes.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+#include "Reconstruction/src/Platform/Memory.hpp"
+namespace GameCore::Diplomacy::Action {
+inline SetFriend* SetFriend::Create(PlayerTypes eFromPlayer, PlayerTypes eToPlayer,
+                             bool bState, bool bStopAsking) {
+    SetFriend* action = new (Platform::GetMemBlockType(),
+        C6_SRC_XP2_COMMON("Diplomacy_Action_SetFriend.cpp"),
+        126, 51, 0) SetFriend(Types::Type::DECLARE_FRIEND);
+    action->SetFromPlayer(eFromPlayer);
+    action->SetToPlayer(eToPlayer);
+    action->m_bState = bState;
+    action->m_bStopAsking = bStopAsking;
+    return action;
+}
+}

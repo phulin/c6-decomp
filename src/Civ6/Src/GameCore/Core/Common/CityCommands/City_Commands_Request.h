@@ -16,10 +16,6 @@ struct Command {
     Command(GameCore::CityCommandTypes);
 };
 
-} // namespace GameCore::City::Commands
-
-namespace GameCore::City::Commands {
-
 struct Request : public GameCore::City::Commands::Command {
     bool bFromUser;
     // XP2 declaration 0x1fe4be0
@@ -35,4 +31,9 @@ namespace GameCore::City::Commands {
 
 using ResultsType = ::Data::TypedVariantMap;
 
-} // namespace GameCore::City::Commands
+inline Command::Command() : eCommand(CityCommandTypes::NO_CITY_COMMAND), iFlags(0) {}
+}
+
+namespace GameCore::City::Commands {
+inline Request::Request() : bFromUser(false) {}
+}

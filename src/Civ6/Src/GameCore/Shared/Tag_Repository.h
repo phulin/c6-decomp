@@ -71,4 +71,5 @@ private:
     std::tuple<std::vector<std::tuple<unsigned int, unsigned int> >::const_iterator, std::vector<std::tuple<unsigned int, unsigned int> >::const_iterator > GetTagTypeRange(GameCore::Tag::Repository::ContainerIndex tag_index) const;
 };
 
-} // namespace GameCore::Tag
+inline Repository::~Repository() = default;
+}

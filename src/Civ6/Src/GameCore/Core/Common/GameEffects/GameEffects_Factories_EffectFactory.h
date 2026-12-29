@@ -6199,8 +6199,8 @@ public:
 } // namespace GameEffects::Factories
 
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.inl"
-#include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
+#include "CivTech/Libs/Types/Types_Vector.h"
 
 #include <memory>
 

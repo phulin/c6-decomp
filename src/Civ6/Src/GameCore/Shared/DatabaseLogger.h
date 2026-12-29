@@ -20,4 +20,5 @@ public:
     virtual void Log(const char * szMessage, ::Database::LogTypes eType);
 };
 
-} // namespace GameCore
+inline DatabaseLogger::~DatabaseLogger() = default;
+}

@@ -1,5 +1,5 @@
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
-#include "Civ6/Src/GameCore/Shared/Optional.inl"
+#include "CivTech/Libs/String/Common/String_Basic.h"
+#include "Civ6/Src/GameCore/Shared/Optional.h"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TurnPhase.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
@@ -42,27 +42,15 @@
 #include "Civ6/Src/GameCore/Shared/Base/Unit_Manager.h"
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_Fortify.h"
 #include "Civ6/Src/GameCore/Shared/Utilities_WeightedVector.h"
-#include "Civ6/Src/GameCore/Shared/Base/Game_HeroesManager.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Religion.parts/ReligionData.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Religion.parts/ReligionCondemnFavor.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Quests_Manager.parts/ManagerAccess.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Quests_Manager.parts/Manager.inl"
-#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableAccess.inl"
+#include "CivTech/Libs/AutoVariable/FAutoVariable.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Gossip.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_GossipManager.parts/TurnVisibility.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_NameManager.h"
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.h"
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Player.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Instance.h"
-#include "CivTech/Libs/Types/Types_FastDelegate.parts/MakeDelegate.inl"
+#include "CivTech/Libs/Types/Types_FastDelegate.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_GossipManager.parts/RegistrationEntry.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Game_GossipManager.parts/TurnVisibility.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Game_RandomEvents.parts/RandomEvents.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Religion.parts/Religion.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Religion.parts/ReligionData.auto.inl"
-#include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Feature_Manager.parts/Ice.auto.inl"
 #include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Feature_Manager.parts/Manager.auto.inl"
 #include "Reconstruction/inc/Libraries.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
@@ -149,12 +137,6 @@ void ResolveReferences_TurnPhaseActiveSegment(::Database::IDatabaseConnection1 *
 void ResolveReferences_TurnPhaseInactiveSegment(::Database::IDatabaseConnection1 * db, GameCore::Definition::TurnPhaseCollection & rows, const GameCore::Definition::TurnSegmentCollection & targets) {
     TurnPhaseInactiveSegmentPropertyBuilder::ResolveReferences(db, rows, targets);
 }
-
-} // namespace GameCore::Definition
-
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TurnPhase.parts/TurnPhase.auto.inl"
-
-namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x221a6e0
 void TurnPhase::SetActiveSegmentType(const char * activeSegmentType) {

@@ -7,8 +7,7 @@
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Deal_Manager.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
 #include "Reconstruction/src/GameCore/Lua/API.hpp"
-#include "Civ6/Src/GameCore/Shared/Lua_StaticVirtualInstance.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IDealManager.inl"
+#include "Civ6/Src/GameCore/Shared/Lua_StaticVirtualInstance.h"
 
 namespace GameCore::Cache::Lua {
 
@@ -36,19 +35,11 @@ void IDealManager::Register(lua_State* L) {
     RegisterMethods(L);
 }
 
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
-
 // Linux XP2 RVA 0x2780240
 int32 IDealManager::lViewPendingDeal(lua_State * L) {
     lua_pushboolean(L, GameCore::Cache::Diplomacy::Deal::Manager::ViewPendingDeal(static_cast<GameCore::PlayerTypes>(lua_tointeger(L, 1)), static_cast<GameCore::PlayerTypes>(lua_tointeger(L, 2))));
     return 1;
 }
-
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
 
 // Linux XP2 RVA 0x2780220
 int32 IDealManager::lAreWorkingDealsEqual(lua_State * L) {

@@ -113,11 +113,13 @@ public:
     IPlayer();
 };
 
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
-
 // Linux XP2 RVA 0x279b580
  inline IPlayer::IPlayer() = default;
 
 } // namespace GameCore::Cache::Lua
+
+#include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
+
+namespace GameCore::Cache::Lua {
+inline const char * IPlayer::GetTypeName() { return "CachePlayer"; }
+}

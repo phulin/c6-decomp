@@ -40,16 +40,8 @@ struct Constants1 {
     Constants1& operator=(Constants1&&) = default;
 };
 
-} // namespace GameCore::Emergency::Reflection
-
-namespace GameCore::Emergency::Reflection {
-
 // Linux XP2 RVA 0x2785f90
  inline Constants1& Constants1::operator=(const Constants1&) = default;
-
-} // namespace GameCore::Emergency::Reflection
-
-namespace GameCore::Emergency::Reflection {
 
 struct DynamicData1 {
     ::Types::Vector<GameCore::PlayerTypes, ::Types::LinearAlloc::Default<1, 0> > m_eMembers;
@@ -64,16 +56,8 @@ struct DynamicData1 {
     DynamicData1& operator=(DynamicData1&&) = default;
 };
 
-} // namespace GameCore::Emergency::Reflection
-
-namespace GameCore::Emergency::Reflection {
-
 // Linux XP2 RVA 0x2786100
  inline DynamicData1& DynamicData1::operator=(const DynamicData1&) = default;
-
-} // namespace GameCore::Emergency::Reflection
-
-namespace GameCore::Emergency::Reflection {
 
 struct Status1 {
     ::Types::Vector<bool, ::Types::LinearAlloc::Default<1, 0> > m_bGoalCompleted;
@@ -87,10 +71,6 @@ struct Status1 {
     Status1& operator=(const Status1&);
     Status1& operator=(Status1&&) = default;
 };
-
-} // namespace GameCore::Emergency::Reflection
-
-namespace GameCore::Emergency::Reflection {
 
 // Linux XP2 RVA 0x2786150
  inline Status1& Status1::operator=(const Status1&) = default;

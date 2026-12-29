@@ -42,3 +42,10 @@ public:
 };
 
 } // namespace GameCore::Rules::Era
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era.h"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
+
+namespace GameCore::Rules::Era {
+inline uint Instance::GetID() const { return 0xffb92716; }
+}

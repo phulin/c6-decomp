@@ -87,7 +87,6 @@ inline bool GameCore::Definition::VotingBlocker::IsNoUpvote() const {
     return m_NoUpvote;
 }
 
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 inline uint32 GameCore::Definition::VotingBlocker::GetTypeHash() const {

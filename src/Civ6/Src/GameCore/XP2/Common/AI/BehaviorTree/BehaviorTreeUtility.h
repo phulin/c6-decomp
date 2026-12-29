@@ -8,10 +8,6 @@ namespace GameCore::AI::BehaviorTree {
 
 enum class BEHAVIOR_TREE_PRIORITY : int32 { BTP_NO_PRIORITY = 0, BTP_LOW_PRIORITY = 1, BTP_MEDIUM_PRIORITY = 2, BTP_HIGH_PRIORITY = 3, };
 
-} // namespace GameCore::AI::BehaviorTree
-
-namespace GameCore::AI::BehaviorTree {
-
 template<class T>
 struct BehaviorTreePriority {
     T Item;
@@ -54,75 +50,27 @@ namespace GameCore::AI::BehaviorTree {
 
 using TechPriorityList = ::Types::Vector<GameCore::AI::BehaviorTree::BehaviorTreePriority<GameCore::TechTypes>, ::Types::LinearAlloc::Default<1, 0> >;
 
-} // namespace GameCore::AI::BehaviorTree
-
-namespace GameCore::AI::BehaviorTree {
-
 using UnitPriority = GameCore::AI::BehaviorTree::BehaviorTreePriority<GameCore::UnitTypes>;
-
-} // namespace GameCore::AI::BehaviorTree
-
-namespace GameCore::AI::BehaviorTree {
 
 using UnitPriorityList = ::Types::Vector<GameCore::AI::BehaviorTree::BehaviorTreePriority<GameCore::UnitTypes>, ::Types::LinearAlloc::Default<1, 0> >;
 
-} // namespace GameCore::AI::BehaviorTree
-
-namespace GameCore::AI::BehaviorTree {
-
 using BuildingPriority = GameCore::AI::BehaviorTree::BehaviorTreePriority<GameCore::BuildingTypes>;
-
-} // namespace GameCore::AI::BehaviorTree
-
-namespace GameCore::AI::BehaviorTree {
 
 using BuildingPriorityList = ::Types::Vector<GameCore::AI::BehaviorTree::BehaviorTreePriority<GameCore::BuildingTypes>, ::Types::LinearAlloc::Default<1, 0> >;
 
-} // namespace GameCore::AI::BehaviorTree
-
-namespace GameCore::AI::BehaviorTree {
-
 using CivicPriority = GameCore::AI::BehaviorTree::BehaviorTreePriority<GameCore::CivicTypes>;
-
-} // namespace GameCore::AI::BehaviorTree
-
-namespace GameCore::AI::BehaviorTree {
 
 using CivicPriorityList = ::Types::Vector<GameCore::AI::BehaviorTree::BehaviorTreePriority<GameCore::CivicTypes>, ::Types::LinearAlloc::Default<1, 0> >;
 
-} // namespace GameCore::AI::BehaviorTree
-
-namespace GameCore::AI::BehaviorTree {
-
 using ImprovementPriority = GameCore::AI::BehaviorTree::BehaviorTreePriority<GameCore::ImprovementTypes>;
-
-} // namespace GameCore::AI::BehaviorTree
-
-namespace GameCore::AI::BehaviorTree {
 
 using ImprovementPriorityList = ::Types::Vector<GameCore::AI::BehaviorTree::BehaviorTreePriority<GameCore::ImprovementTypes>, ::Types::LinearAlloc::Default<1, 0> >;
 
-} // namespace GameCore::AI::BehaviorTree
-
-namespace GameCore::AI::BehaviorTree {
-
 using IdPriority = GameCore::AI::BehaviorTree::BehaviorTreePriority<unsigned int>;
-
-} // namespace GameCore::AI::BehaviorTree
-
-namespace GameCore::AI::BehaviorTree {
 
 using IdPriorityList = ::Types::Vector<GameCore::AI::BehaviorTree::BehaviorTreePriority<unsigned int>, ::Types::LinearAlloc::Default<1, 0> >;
 
-} // namespace GameCore::AI::BehaviorTree
-
-namespace GameCore::AI::BehaviorTree {
-
 using DistrictPriority = GameCore::AI::BehaviorTree::BehaviorTreePriority<GameCore::DistrictTypes>;
-
-} // namespace GameCore::AI::BehaviorTree
-
-namespace GameCore::AI::BehaviorTree {
 
 using DistrictPriorityList = ::Types::Vector<GameCore::AI::BehaviorTree::BehaviorTreePriority<GameCore::DistrictTypes>, ::Types::LinearAlloc::Default<1, 0> >;
 
@@ -708,5 +656,158 @@ private:
     // XP2 declaration 0x26e2d30
     void Initialize(GameCore::AI::BehaviorTree::BlackboardVector<T > * vec, int dataType, uint index);
 };
+
+// Linux XP2 template BehaviorTreePriority.default
+template<class T>
+BehaviorTreePriority<T>::BehaviorTreePriority()
+    : Item(static_cast<T>(-1)), NumTurns(-1), Priority(BEHAVIOR_TREE_PRIORITY::BTP_NO_PRIORITY) {}
+
+// Linux XP2 template BehaviorTreePriority.value
+template<class T>
+BehaviorTreePriority<T>::BehaviorTreePriority(T item, int turns, BEHAVIOR_TREE_PRIORITY priority)
+    : Item(item), NumTurns(turns), Priority(priority) {}
+
+// Linux XP2 template BehaviorTreePriority.less
+template<class T>
+bool BehaviorTreePriority<T>::operator<(const BehaviorTreePriority& other) const {
+    if (Priority > other.Priority) return true;
+    if (Priority == other.Priority) return NumTurns < other.NumTurns;
+    return false;
+}
+
+// Linux XP2 template BlackboardData.default
+template<class T>
+BlackboardData<T>::BlackboardData() : m_data(), m_nextUnusedIndex(AVAILABLE_INDEX) {}
+
+// Linux XP2 template BlackboardData.copy
+// Implicit memberwise copy constructor on the generated class.
+
+// Linux XP2 template BlackboardData.~BlackboardData
+template<class T>
+BlackboardData<T>::~BlackboardData() { m_nextUnusedIndex = AVAILABLE_INDEX; }
+
+// Linux XP2 template BlackboardData.Data
+template<class T>
+T& BlackboardData<T>::Data() { return m_data; }
+
+// Linux XP2 template BlackboardData.DataConst
+template<class T>
+const T& BlackboardData<T>::Data() const { return m_data; }
+
+// Linux XP2 template BlackboardData.NextUnusedConst
+template<class T>
+int BlackboardData<T>::NextUnused() const { return m_nextUnusedIndex; }
+
+// Linux XP2 template BlackboardData.Reset
+template<class T>
+void BlackboardData<T>::Reset() { m_nextUnusedIndex = AVAILABLE_INDEX; }
+
+// Linux XP2 template BlackboardData.Uninitialize
+template<class T>
+void BlackboardData<T>::Uninitialize(int nextUnused) { m_nextUnusedIndex = nextUnused; }
+
+// Linux XP2 template BlackboardData.Serialize
+template<class T>
+void BlackboardData<T>::Serialize(Serialization::OStream& out, const BlackboardData& slot) {
+    const int version = 1;
+    out << version;
+    out << slot.m_data;
+    out << slot.m_nextUnusedIndex;
+}
+
+// Linux XP2 template BlackboardData.Deserialize
+template<class T>
+void BlackboardData<T>::Deserialize(Serialization::IStream& in, BlackboardData& slot) {
+    int version;
+    in >> version;
+    in >> slot.m_data;
+    in >> slot.m_nextUnusedIndex;
+}
+
+// Linux XP2 template BlackboardVector.BlackboardVector
+template<class T>
+BlackboardVector<T>::BlackboardVector() : m_firstUnusedIndex(FREE_BUT_NO_FOLLOWUP_INDEX) {}
+
+// Generated class uses implicit destruction and copy assignment.
+// Linux XP2 template BlackboardVector.~BlackboardVector
+// Linux XP2 template BlackboardVector.operator=
+
+// Linux XP2 template BlackboardVector.reserve
+template<class T>
+void BlackboardVector<T>::reserve(size_t num) { m_data.reserve(num); }
+
+// Linux XP2 template BlackboardVector.clear
+template<class T>
+void BlackboardVector<T>::clear() {
+    m_data.clear();
+    m_firstUnusedIndex = FREE_BUT_NO_FOLLOWUP_INDEX;
+}
+
+// Linux XP2 template BlackboardVector.sizeConst
+template<class T>
+size_t BlackboardVector<T>::size() const { return m_data.size(); }
+
+// Linux XP2 template BlackboardVector.at
+template<class T>
+T& BlackboardVector<T>::at(int index) { return m_data[index].Data(); }
+
+// Linux XP2 template BlackboardVector.operator[]
+template<class T>
+T& BlackboardVector<T>::operator[](int index) { return m_data[index].Data(); }
+
+// Linux XP2 template BlackboardVector.operator[]Const
+template<class T>
+const T& BlackboardVector<T>::operator[](int index) const { return m_data[index].Data(); }
+
+// Linux XP2 template BlackboardVector.free
+template<class T>
+void BlackboardVector<T>::free(uint num) {
+    if (num >= m_data.size() || m_data[num].NextUnused() != AVAILABLE_INDEX) return;
+    m_data[num].Uninitialize(m_firstUnusedIndex);
+    m_firstUnusedIndex = static_cast<int>(num);
+}
+
+// Linux XP2 template BlackboardVector.emplace
+template<class T>
+T& BlackboardVector<T>::emplace() {
+    if (m_firstUnusedIndex < 0) return m_data.emplace_back().Data();
+    auto& slot = m_data[m_firstUnusedIndex];
+    m_firstUnusedIndex = slot.NextUnused();
+    slot.Reset();
+    return slot.Data();
+}
+
+// Linux XP2 template BlackboardVector.insert
+template<class T>
+int BlackboardVector<T>::emplace(const T& val) {
+    const int index = m_firstUnusedIndex;
+    if (index < 0) {
+        m_data.emplace_back().Data() = val;
+        return static_cast<int>(m_data.size() - 1);
+    }
+    auto& slot = m_data[index];
+    m_firstUnusedIndex = slot.NextUnused();
+    slot.Reset();
+    slot.Data() = val;
+    return index;
+}
+
+// Linux XP2 template BlackboardVector.Serialize
+template<class T>
+void BlackboardVector<T>::Serialize(Serialization::OStream& out, const BlackboardVector& list) {
+    const int version = 1;
+    out << version;
+    out << list.m_data;
+    out << list.m_firstUnusedIndex;
+}
+
+// Linux XP2 template BlackboardVector.Deserialize
+template<class T>
+void BlackboardVector<T>::Deserialize(Serialization::IStream& in, BlackboardVector& list) {
+    int version;
+    in >> version;
+    in >> list.m_data;
+    in >> list.m_firstUnusedIndex;
+}
 
 } // namespace GameCore::AI::BehaviorTree

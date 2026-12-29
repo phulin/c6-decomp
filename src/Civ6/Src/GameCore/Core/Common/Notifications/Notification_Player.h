@@ -70,4 +70,16 @@ private:
     void RestoreVisualState();
 };
 
+// Linux XP2 RVA 0x2722d50
+inline const PlayerNotifications::ListType & PlayerNotifications::GetList() const { return m_lstNotifications; }
+
 } // namespace GameCore::Reporting::Notification
+
+#include "Civ6/Src/GameCore/Core/Common/Notifications/Notification_Instance.h"
+namespace GameCore::Reporting::Notification {
+inline const Instance* PlayerNotifications::Find(uint uiID) const {
+    for (auto* entry : m_lstNotifications)
+        if (entry->GetID().GetID() == uiID) return entry;
+    return nullptr;
+}
+}

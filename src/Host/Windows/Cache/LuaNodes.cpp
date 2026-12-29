@@ -4,9 +4,9 @@
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Instance.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_GameTechs_Reflection.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_GameCulture_Reflection.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.inl"
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
-#include "CivTech/Libs/Lua/Lua_Types.parts/Table.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+#include "CivTech/Libs/Lua/Lua_Types.h"
 #include "Reconstruction/inc/Lua/Details/Functions.hpp"
 
 namespace GameCore::Cache::Game {

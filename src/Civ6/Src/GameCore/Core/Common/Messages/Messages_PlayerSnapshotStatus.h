@@ -41,5 +41,3 @@ protected:
 };
 
 } // namespace GameCore::Messages
-
-#include "Civ6/Src/GameCore/Core/Common/Messages/Messages_BaseMessage.inl"

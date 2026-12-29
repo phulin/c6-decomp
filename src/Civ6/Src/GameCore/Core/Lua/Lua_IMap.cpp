@@ -1,83 +1,45 @@
 #include "Reconstruction/inc/GameCore/Map/Functions.hpp"
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/City_Placement.parts/Placement.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Placement.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_DiplomacyBlackboard.h"
-#include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.auto.inl"
+#include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/ContinentAccess.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/City_Placement.h"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
 #include "Reconstruction/inc/GameCore/City/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Sight.h"
-#include "Reconstruction/src/GameCore/PlotCoordDefault.inl"
-#include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.parts/UnitContainer.inl"
+#include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
 #include "Civ6/Src/GameCore/Core/Lua/Lua_IMapPlotUnitList.h"
 #include "Reconstruction/inc/GameCore/Lua/Functions.hpp"
-#include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstanceIsPlot.inl"
-#include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.inl"
 #include "Reconstruction/inc/GameCore/Functions.hpp"
 #include "Civ6/Src/GameCore/Core/Lua/Lua_IMap.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/Core/Lua/Lua_IMapPlot.h"
 #include "Reconstruction/inc/GameCore/Lua/Utility/Functions.hpp"
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/PlotCoordXY.inl"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
-#include "Civ6/Src/GameCore/Shared/Lua_ScopedInstance.inl"
+#include "Civ6/Src/GameCore/Shared/Lua_ScopedInstance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/GameEffects.h"
 #include "CivTech/Libs/Localization/include/Localization.h"
-#include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.parts/CoreComponentContainer.inl"
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Parameters.inl"
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Configuration.inl"
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/EngineUtilityAccess.inl"
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Logging.inl"
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/EditGame.inl"
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/ScriptSystem.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollection.inl"
-#include "Reconstruction/src/GameCore/Definition/DefinitionCollectionWithTypeIndexIterators.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollectionWithTypeIndex.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/UnitAiInfoCollection.inl"
-#include "Civ6/Src/GameCore/Shared/Lua_StaticInstance.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/GeographyAccess.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/FeatureAccess.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/LandmassAccess.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/RiverAccess.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/ImprovementOwner.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/TerrainAccess.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/UnitCount.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/RouteType.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDAssignment.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDAccess.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDEquality.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDInvalid.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDFromPointer.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDNotEqual.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/PlotCoordInvalid.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/PlotCoordOperations.inl"
-#include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchivePriority.inl"
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
-#include "Reconstruction/src/String/TempT.inl"
-#include "CivTech/Libs/Types/Types_BlockAllocator.parts/BlockAllocator.inl"
-#include "CivTech/Libs/Types/Types_Vector.parts/VectorAt.inl"
-#include "CivTech/Libs/Types/Types_Vector.parts/VectorCapacity.inl"
-#include "CivTech/Libs/Types/Types_Pair.inl"
-#include "CivTech/Libs/AutoVariable/FAutoVariableString.inl"
-#include "Reconstruction/auto/FAutoArchive.inl"
-#include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchiveHeader.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Globals.auto.inl"
+#include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+#include "Civ6/Src/GameCore/Shared/Lua_StaticInstance.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+#include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+#include "CivTech/Libs/String/Common/String_Basic.h"
+#include "CivTech/Libs/Types/Types_BlockAllocator.h"
+#include "CivTech/Libs/Types/Types_Vector.h"
+#include "CivTech/Libs/Types/Types_Pair.h"
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
 #include "Reconstruction/auto/GameCore/Definitions/Functions.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Map_Utility.parts/Coordinates.inl"
-#include "Civ6/Src/GameCore/Core/Common/Map_Utility.parts/Hexspace_Functions.inl"
+#include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
 
 namespace GameCore::Lua {
 
@@ -296,10 +258,6 @@ int32 IMap::lGetPlotDistance(lua_State* L) {
     return 1;
 }
 
-} // namespace GameCore::Lua
-
-namespace GameCore::Lua {
-
 // Linux XP2 RVA 0x2cc3a70
 int32 IMap::lGetMaxPlotDistance(lua_State * L) {
     lua_pushinteger(L, GameCore::Context::Globals::GetMap()->GetMaxPlotDistance());
@@ -328,10 +286,6 @@ int32 IMap::lIsWrapY(lua_State * L) {
     return 1;
 }
 
-} // namespace GameCore::Lua
-
-namespace GameCore::Lua {
-
 // Linux XP2 RVA 0x2cc38c0
 int32 IMap::lGetPlotLocation(lua_State * L) {
     GameCore::PlotCoord plotCoord;
@@ -343,10 +297,6 @@ int32 IMap::lGetPlotLocation(lua_State * L) {
     return 0;
 }
 
-} // namespace GameCore::Lua
-
-namespace GameCore::Lua {
-
 // Linux XP2 RVA 0x2cc39c0
 int32 IMap::lIsPlot(lua_State * L) {
     const auto value = lua_tointeger(L, 1);
@@ -355,10 +305,6 @@ int32 IMap::lIsPlot(lua_State * L) {
     lua_pushboolean(L, map->IsPlot(value, value2));
     return 1;
 }
-
-} // namespace GameCore::Lua
-
-namespace GameCore::Lua {
 
 // Linux XP2 RVA 0x2cc3cb0
 int32 IMap::lGetAdjacentPlots(lua_State * L) {
@@ -395,18 +341,10 @@ int32 IMap::lGetUnitsAt(lua_State * L) {
     return 0;
 }
 
-} // namespace GameCore::Lua
-
-namespace GameCore::Lua {
-
 // Linux XP2 RVA 0x2cc3280
 GameCore::Map::Instance * IMap::GetInstance(lua_State * arg1, int arg2) {
     return GameCore::Context::Globals::EditMap();
 }
-
-} // namespace GameCore::Lua
-
-namespace GameCore::Lua {
 
 // Linux XP2 RVA 0x2cc4430
 int32 IMap::lGetContinentPlotsAppeal(lua_State * L) {
@@ -560,7 +498,7 @@ int32 IMap::lGetRingPlots(lua_State* L) {
 
 #ifdef _MSC_VER
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Continent.h"
-#include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Continent.inl"
+#include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Continent.h"
 namespace GameCore::Lua {
 
 int32 IMap::lGetContinentCoastalPlots(lua_State* L) {

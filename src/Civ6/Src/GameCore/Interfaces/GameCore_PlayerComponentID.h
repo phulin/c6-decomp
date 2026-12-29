@@ -80,10 +80,6 @@ public:
     AutoVariableString toString() const;
 };
 
-} // namespace GameCore::Player
-
-namespace GameCore::Player {
-
 class UnitID : public GameCore::Player::ComponentID {
 public:
     // XP2 declaration 0x21a7450
@@ -95,10 +91,6 @@ public:
     void Set(const GameCore::Player::ComponentID & kSource);
 };
 
-} // namespace GameCore::Player
-
-namespace GameCore::Player {
-
 class CityID : public GameCore::Player::ComponentID {
 public:
     // XP2 declaration 0x2002820
@@ -107,10 +99,6 @@ public:
     CityID(GameCore::PlayerTypes playerID, uint objectID);
     void Set(const GameCore::Player::ComponentID &);
 };
-
-} // namespace GameCore::Player
-
-namespace GameCore::Player {
 
 class DistrictID : public GameCore::Player::ComponentID {
 public:
@@ -121,10 +109,6 @@ public:
     void Set(const GameCore::Player::ComponentID &);
 };
 
-} // namespace GameCore::Player
-
-namespace GameCore::Player {
-
 class NotificationID : public GameCore::Player::ComponentID {
 public:
     // XP2 declaration 0x2ab70f0
@@ -133,10 +117,6 @@ public:
     NotificationID(GameCore::PlayerTypes playerID, uint objectID);
     void Set(const GameCore::Player::ComponentID &);
 };
-
-} // namespace GameCore::Player
-
-namespace GameCore::Player {
 
 class GovernorID : public GameCore::Player::ComponentID {
 public:
@@ -148,3 +128,168 @@ public:
 };
 
 } // namespace GameCore::Player
+
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+namespace GameCore::Player {
+inline ComponentID::ComponentID(uint64 newBits) : m_bits(newBits) {}
+inline uint64 ComponentID::GetBits() const {
+    return m_bits;
+}
+}
+namespace GameCore::Player {
+inline void ComponentID::SetOwner(GameCore::PlayerTypes player) { m_eOwner = static_cast<std::int16_t>(player); }
+}
+namespace GameCore::Player {
+inline void ComponentID::SetType(GameCore::Player::ComponentID::Type kind) { m_eType = static_cast<std::int16_t>(kind); }
+}
+namespace GameCore::Player {
+inline void ComponentID::Set(GameCore::PlayerTypes player, uint value) {
+    m_eOwner = static_cast<std::int16_t>(player);
+    m_nID = value;
+}
+}
+namespace GameCore::Player {
+inline void ComponentID::Set(GameCore::PlayerTypes player, uint value, GameCore::Player::ComponentID::Type kind) {
+    m_eOwner = static_cast<std::int16_t>(player);
+    m_eType = static_cast<std::int16_t>(kind);
+    m_nID = value;
+}
+}
+namespace GameCore::Player {
+inline bool ComponentID::operator<(const GameCore::Player::ComponentID & rhs) const {
+    return m_bits < rhs.m_bits;
+}
+}
+namespace GameCore::Player {
+inline AutoVariableString ComponentID::toString() const {
+    AutoVariableString text;
+    text.reserve(0x40);
+    text.sprintf("%i:%i:%i", m_eType, m_eOwner, m_nID);
+    return text;
+}
+}
+namespace GameCore::Player {
+inline ComponentID::ComponentID()
+    : m_eOwner(-1), m_eType(UNDEFINED), m_nID(INVALID_ID) {}
+}
+
+namespace GameCore::Player {
+
+// Linux XP2 RVA 0x1ff8e80
+inline ComponentID::ComponentID(const ComponentID& rhs)
+    : m_eOwner(rhs.m_eOwner), m_eType(rhs.m_eType), m_nID(rhs.m_nID) {}
+
+// Linux XP2 RVA 0x2003840
+inline void ComponentID::Reset() {
+    m_eOwner = -1;
+    m_nID = INVALID_ID;
+}
+
+// Linux XP2 RVA 0x2697520
+inline ComponentID::ComponentID(const GameCore::Player::ComponentID * prhs)
+    : m_eOwner(-1), m_eType(UNDEFINED), m_nID(INVALID_ID) {
+    if (prhs) {
+        m_eOwner = prhs->m_eOwner;
+        m_eType = prhs->m_eType;
+        m_nID = prhs->m_nID;
+    }
+}
+
+// Linux XP2 RVA 0x2006720
+inline bool ComponentID::operator==(const GameCore::Player::ComponentID & rhs) const {
+    return m_eOwner == rhs.m_eOwner && m_nID == rhs.m_nID && m_eType == rhs.m_eType;
+}
+
+// Linux XP2 RVA 0x1fe2480
+inline bool ComponentID::operator!=(const GameCore::Player::ComponentID & rhs) const {
+    return m_eOwner != rhs.m_eOwner || m_nID != rhs.m_nID || m_eType != rhs.m_eType;
+}
+
+// Linux XP2 RVA 0x1fcd6d0
+inline GameCore::Player::ComponentID & ComponentID::operator=(const GameCore::Player::ComponentID & rhs) {
+    m_eOwner = rhs.m_eOwner;
+    m_nID = rhs.m_nID;
+    m_eType = rhs.m_eType;
+    return *this;
+}
+
+// Linux XP2 RVA 0x1fd1080
+inline uint ComponentID::GetID() const { return m_nID; }
+
+// Linux XP2 RVA 0x1fe6b70
+inline GameCore::PlayerTypes ComponentID::GetOwner() const { return static_cast<PlayerTypes>(m_eOwner); }
+
+// Linux XP2 RVA 0x208e9e0
+inline bool ComponentID::IsValid() const {
+    return m_eOwner != -1 && m_nID != INVALID_ID;
+}
+
+// Linux XP2 RVA 0x2166b20
+inline GameCore::Player::ComponentID::Type ComponentID::GetType() const {
+    return static_cast<Type>(m_eType);
+}
+
+// Linux XP2 RVA 0x1fd0e30
+inline GameCore::PlayerTypes ComponentID::GetPlayer() const { return static_cast<PlayerTypes>(m_eOwner); }
+
+// Linux XP2 RVA 0x2724930
+inline void ComponentID::SetID(uint value) { m_nID = value; }
+
+// Linux XP2 RVA 0x277c7f0
+inline void ComponentID::SetPlayer(GameCore::PlayerTypes player) { m_eOwner = static_cast<std::int16_t>(player); }
+
+// Linux XP2 RVA 0x21a37d0
+inline bool ComponentID::IsInvalid() const {
+    return m_eOwner == -1 && m_nID == INVALID_ID;
+}
+
+inline UnitID::UnitID() {
+    m_eType = UNIT;
+}
+}
+namespace GameCore::Player {
+inline void UnitID::Set(const GameCore::Player::ComponentID & source) {
+    m_eOwner = static_cast<int16>(source.GetOwner());
+    m_nID = source.GetID();
+}
+}
+
+namespace GameCore::Player {
+inline CityID::CityID(GameCore::PlayerTypes playerID, uint objectID)
+    : ComponentID(playerID, objectID, CITY) {}
+}
+namespace GameCore::Player {
+inline CityID::CityID() {
+    m_eType = CITY;
+}
+}
+
+namespace GameCore::Player {
+inline DistrictID::DistrictID(GameCore::PlayerTypes playerID, uint objectID)
+    : ComponentID(playerID, objectID, DISTRICT) {}
+}
+namespace GameCore::Player {
+inline DistrictID::DistrictID() {
+    m_eType = DISTRICT;
+}
+}
+
+namespace GameCore::Player {
+inline NotificationID::NotificationID() {
+    m_eType = PLAYER_NOTIFICATION;
+}
+}
+namespace GameCore::Player {
+inline NotificationID::NotificationID(GameCore::PlayerTypes playerID, uint objectID)
+    : ComponentID(playerID, objectID, PLAYER_NOTIFICATION) {}
+}
+
+namespace GameCore::Player {
+inline GovernorID::GovernorID() {
+    m_eType = GOVERNOR;
+}
+}
+namespace GameCore::Player {
+inline GovernorID::GovernorID(GameCore::PlayerTypes playerID, uint objectID)
+    : ComponentID(playerID, objectID, GOVERNOR) {}
+}

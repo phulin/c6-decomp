@@ -1,4 +1,4 @@
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
+#include "CivTech/Libs/String/Common/String_Basic.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Season.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
@@ -24,12 +24,6 @@ GameCore::Definition::Season * SeasonCollectionBuilder::BuildDefinition(::Databa
     row->SetSeasonType(query->GetText(2));
     return row;
 }
-
-} // namespace GameCore::Definition
-
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Season.inl"
-
-namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2217630
 void Season::SetDescription(const char * description) {

@@ -1,5 +1,5 @@
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
-#include "Civ6/Src/GameCore/Shared/Optional.inl"
+#include "CivTech/Libs/String/Common/String_Basic.h"
+#include "Civ6/Src/GameCore/Shared/Optional.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_EmergencyReward.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
@@ -30,12 +30,6 @@ GameCore::Definition::EmergencyReward * EmergencyRewardCollectionBuilder::BuildD
     row->SetIsTopTier(query->GetBool(7));
     return row;
 }
-
-} // namespace GameCore::Definition
-
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_EmergencyReward.parts/EmergencyReward.auto.inl"
-
-namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21f6ca0
 void EmergencyReward::SetEmergencyType(const char * emergencyType) {

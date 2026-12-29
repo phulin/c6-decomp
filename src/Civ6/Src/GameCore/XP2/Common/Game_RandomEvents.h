@@ -270,4 +270,56 @@ private:
     int SpreadEvent(int iPlotIndex, GameCore::RandomEventTypes eEvent, GameCore::PlayerTypes & iAffectedPlayer);
 };
 
-} // namespace GameCore::Game
+// Linux XP2 RVA 0x2974690
+inline PossibleEvent::PossibleEvent()
+    : m_eRandomEvent(RandomEventTypes(-1)), m_eSeverity(RandomEventSeverityTypes(-1)),
+      m_eRiver(NamedRiverTypes(-1)), m_eVolcano(NamedVolcanoTypes(-1)),
+      m_eNaturalWonderVolcano(FeatureTypes(-1)), m_iLocationPlotIndex(-1) {}
+
+inline HistoricalEvent::HistoricalEvent()
+    : m_eRandomEvent(RandomEventTypes::NO_RANDOM_EVENT),
+      m_eRiver(NamedRiverTypes::NO_NAMED_RIVER),
+      m_eVolcano(NamedVolcanoTypes::NO_NAMED_VOLCANO),
+      m_eNaturalWonderVolcano(FeatureTypes::NO_FEATURE),
+      m_iStartPlot(-1), m_iCurrentPlot(-1), m_eCurrentDirection(DirectionTypes::NO_DIRECTION),
+      m_iStartTurn(-1), m_iEndTurn(-1), m_iTilesDamaged(0), m_iPopLost(0),
+      m_iUnitsLost(0), m_iFertilityAdded(0), m_bSpread(false) {}
+}
+
+namespace GameCore::Game {
+inline GameCore::FixedPoint RandomEvents::GetStormPercentChance() const { return m_xStormPercentChance; }
+}
+namespace GameCore::Game {
+inline GameCore::FixedPoint RandomEvents::GetDroughtPercentChance() const { return m_xDroughtPercentChance; }
+}
+namespace GameCore::Game {
+inline GameCore::FixedPoint RandomEvents::GetFloodPercentChance() const { return m_xFloodPercentChance; }
+}
+namespace GameCore::Game {
+inline GameCore::FixedPoint RandomEvents::GetEruptionPercentChance() const { return m_xEruptionPercentChance; }
+}
+namespace GameCore::Game {
+inline GameCore::FixedPoint RandomEvents::GetFirePercentChance() const { return m_xFirePercentChance; }
+}
+namespace GameCore::Game {
+inline GameCore::FixedPoint RandomEvents::GetStormClimateIncreasedChance() const { return m_xStormClimateIncreasedChance; }
+}
+namespace GameCore::Game {
+inline GameCore::FixedPoint RandomEvents::GetDroughtClimateIncreasedChance() const { return m_xDroughtClimateIncreasedChance; }
+}
+namespace GameCore::Game {
+inline GameCore::FixedPoint RandomEvents::GetFloodClimateIncreasedChance() const { return m_xFloodClimateIncreasedChance; }
+}
+namespace GameCore::Game {
+inline GameCore::FixedPoint RandomEvents::GetEruptionClimateIncreasedChance() const { return m_xEruptionClimateIncreasedChance; }
+}
+namespace GameCore::Game {
+inline GameCore::FixedPoint RandomEvents::GetFireClimateIncreasedChance() const { return m_xFireClimateIncreasedChance; }
+}
+
+namespace GameCore::Game {
+inline int RandomEvents::DestroyImprovement(int plot) {
+    PlayerTypes owner;
+    return DestroyImprovement(plot, owner);
+}
+}

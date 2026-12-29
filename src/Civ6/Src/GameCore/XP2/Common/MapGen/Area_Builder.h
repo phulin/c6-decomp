@@ -37,3 +37,9 @@ protected:
 };
 
 } // namespace GameCore::Map::Area
+
+namespace GameCore::Map {
+inline GameCore::Pathfinder::Instance * Area::Builder::GetPathfinder() {
+    return m_pkAreaFinder;
+}
+}

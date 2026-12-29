@@ -1,6 +1,4 @@
 #include "CivTech/Libs/Platform/Common/Platform_Time.h"
-#include "Reconstruction/inc/Platform/Counter.hpp"
-#include "CivTech/Libs/Platform/Common/Platform_Time.inl"
 
 #ifdef _MSC_VER
 #include "Reconstruction/src/Platform/Logging.hpp"

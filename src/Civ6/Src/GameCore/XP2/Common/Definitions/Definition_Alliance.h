@@ -83,4 +83,57 @@ public:
     static const char * GetBuilderSql();
 };
 
+// Linux XP2 RVA 0x2082e90
+inline uint32 Alliance::GetTypeHash() const {
+    return m_AllianceTypeHash;
+}
+
+// Linux XP2 RVA 0x208ed30
+inline uint32 Alliance::GetCollectionIndex() const {
+    return m_CollectionIndex;
+}
+
+// Linux XP2 RVA 0x208ebd0
+inline uint32 Alliance::GetAllianceTypeHash() const {
+    return m_AllianceTypeHash;
+}
+
+// Linux XP2 RVA 0x206de60
+inline const DiplomaticActionReferenceCollection & Alliance::GetActionCollection() const {
+    return m_ActionCollection;
+}
+
 } // namespace GameCore::Definition
+
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+inline int32 GameCore::Definition::Alliance::GetDatabaseRowId() const noexcept {
+    return m_DatabaseRowId;
+}
+inline void GameCore::Definition::Alliance::SetDatabaseRowId(int32 rowId) {
+    this->m_DatabaseRowId = rowId;
+}
+inline void GameCore::Definition::Alliance::SetCollectionIndex(uint32 index) {
+    this->m_CollectionIndex = index;
+}
+namespace GameCore::Definition {
+inline const char * Alliance::GetAllianceType() const { return m_AllianceType.IsValid() ? m_AllianceType.Get().c_str() : nullptr; }
+}
+
+namespace GameCore::Definition {
+inline void Alliance::ResolveProperties(::Database::IDatabaseQuery1 * query) {
+    _ResolveProperties(query, GetTypeName());
+}
+}
+namespace GameCore::Definition {
+inline const char * Alliance::GetTypeName() const { return m_AllianceType ? m_AllianceType.Get().c_str() : nullptr; }
+}
+namespace GameCore::Definition {
+inline const char * Alliance::GetName() const {
+    return m_Name.c_str();
+}
+}
+namespace GameCore::Definition {
+inline void Alliance::SetActionCollection(DiplomaticActionReferenceCollection && actionCollection) {
+    m_ActionCollection = std::move(actionCollection);
+}
+}

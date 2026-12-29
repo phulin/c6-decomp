@@ -187,3 +187,56 @@ protected:
 };
 
 } // namespace GameCore::Configuration::Game
+
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Summary.h"
+#include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+inline const GameCore::Configuration::Game::PlayerInstanceList & GameCore::Configuration::Game::Instance::GetPlayers() const { return m_aPlayerConfigurations; }
+inline const GameCore::Configuration::Game::PlayerList & GameCore::Configuration::Game::Instance::GetParticipants() const { return m_aParticipants; }
+inline GameCore::Configuration::Map::Instance & GameCore::Configuration::Game::Instance::EditMapConfiguration() { return m_kMapConfiguration; }
+namespace GameCore::Configuration::Game {
+inline Instance::MapType& Instance::EditGameValues() {
+    return *m_pkGameVariants;
+}
+}
+namespace GameCore::Configuration::Game {
+inline Instance::MapType& Instance::EditRootValues() {
+    return *m_pkRootVariants;
+}
+}
+
+namespace GameCore::Configuration::Game {
+inline const Instance::MapType& Instance::GetRootValues() const {
+    return *m_pkRootVariants;
+}
+}
+
+namespace GameCore::Configuration::Game {
+
+// Linux XP2 RVA 0x28e8990
+inline const Instance::MapType& Instance::GetGameValues() const {
+    return *m_pkGameVariants;
+}
+
+// Linux XP2 RVA 0x28e8a80
+inline const GameCore::Configuration::Map::Instance& Instance::GetMapConfiguration() const {
+    return m_kMapConfiguration;
+}
+
+// Linux XP2 RVA 0x29fbd20
+inline GameCore::Configuration::Player::Instance& Instance::EditPlayerConfiguration(uint playerIndex) {
+    return m_aPlayerConfigurations[playerIndex];
+}
+
+// Linux XP2 RVA 0x2003e70
+inline const PlayerIDList& Instance::GetParticipantsIDs() const {
+    return m_aParticipantIDs;
+}
+
+} // namespace GameCore::Configuration::Game
+
+// Linux XP2 RVA 0x263d830
+inline GameCore::Configuration::Game::PlayerInstanceList&
+GameCore::Configuration::Game::Instance::EditPlayers() {
+    return m_aPlayerConfigurations;
+}

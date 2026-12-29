@@ -1,6 +1,6 @@
-#include "Civ6/Src/GameCore/Shared/Lua_ScopedVirtualInstance.inl"
-#include "Civ6/Src/GameCore/Shared/Lua_StaticInstance.inl"
-#include "Civ6/Src/GameCore/Shared/Lua_StaticVirtualInstance.inl"
+#include "Civ6/Src/GameCore/Shared/Lua_ScopedVirtualInstance.h"
+#include "Civ6/Src/GameCore/Shared/Lua_StaticInstance.h"
+#include "Civ6/Src/GameCore/Shared/Lua_StaticVirtualInstance.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_IPlayer.h"
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_PlayerReference.h"
@@ -10,7 +10,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Lua/Lua_IEnums.h"
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_IPlayerCities.h"
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_IPlayerUnits.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 
 #include <dlfcn.h>
 #include <stdexcept>

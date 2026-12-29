@@ -8,10 +8,6 @@ namespace GameCore::Trade {
 
 using PlotIndexFixedArray = ::Types::Vector<unsigned int, ::Types::LinearAlloc::DefaultInline<unsigned int, 128, 51, 0> >;
 
-} // namespace GameCore::Trade
-
-namespace GameCore::Trade {
-
 using PlotIndexArray = eastl::vector<int, eastl::allocator>;
 
 } // namespace GameCore::Trade
@@ -96,10 +92,6 @@ public:
     void SetFinalizing();
 };
 
-} // namespace GameCore::Trade
-
-namespace GameCore::Trade {
-
 struct CityRouteInfo {
     GameCore::Trade::Route m_kRoute;
     GameCore::Player::CityID m_kOriginCity;
@@ -115,3 +107,23 @@ namespace GameCore::Trade {
 using CityRouteInfoArray = eastl::vector<GameCore::Trade::CityRouteInfo, eastl::allocator>;
 
 } // namespace GameCore::Trade
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Trade.h"
+inline int GameCore::Trade::Route::GetID() const { return m_iID; }
+inline void GameCore::Trade::Route::SetFinalizing() { m_bFinalizing = true; }
+namespace GameCore::Trade {
+inline Player::UnitID Route::GetTraderUnit() const {
+    return m_kTraderUnit;
+}
+}
+namespace GameCore::Trade {
+inline Player::CityID Route::GetOriginCity() const {
+    return m_Origin;
+}
+}
+namespace GameCore::Trade {
+inline Player::CityID Route::GetDestinationCity() const {
+    return m_Destination;
+}
+}
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"

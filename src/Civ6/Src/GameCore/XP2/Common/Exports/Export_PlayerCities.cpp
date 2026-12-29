@@ -1,40 +1,29 @@
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Cities.inl"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Cities.h"
 #include "Reconstruction/inc/GameCore/Functions.hpp"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IPlayerCities.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
 #include "Reconstruction/inc/GameCore/City/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Cities.parts/Cities.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Instance.inl"
-#include "Civ6/Src/GameCore/XP2/Common/City_Instance.parts/Instance.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/CityBuild.h"
 #include "Civ6/Src/GameCore/Core/Common/Pathfinder_Node.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Cities.parts/Cities.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Exports/Export_City.h"
 #include "Civ6/Src/GameCore/XP2/Common/Exports/Export_Context.h"
 #include "CivTech/Libs/Types/Types_GUID.h"
 #include "Civ6/Src/GameCore/XP2/Common/Exports/Export_PlayerCities.h"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Cities.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICity.h"
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
 #include "CivTech/Libs/Localization/include/Localization.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Cities.parts/UrbanDefenses.inl"
-#include "Reconstruction/src/GameCore/PlotCoordDefault.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/PlotCoordInvalid.inl"
-#include "CivTech/Libs/Types/Types_BaseMath.inl"
-#include "CivTech/Libs/Types/Types_Vector.parts/VectorAt.inl"
-#include "CivTech/Libs/Types/Types_Vector.parts/VectorCapacity.inl"
-#include "CivTech/Libs/Types/Types_Pair.inl"
-#include "CivTech/Libs/AutoVariable/FAutoVariableString.inl"
-#include "Reconstruction/auto/FAutoArchive.inl"
-#include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchiveHeader.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/City_Placement.parts/Placement.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICity.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.inl"
-#include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+#include "CivTech/Libs/Types/Types_BaseMath.h"
+#include "CivTech/Libs/Types/Types_Vector.h"
+#include "CivTech/Libs/Types/Types_Pair.h"
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+#include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_Placement.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
+#include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
 #include "Reconstruction/auto/Types/Functions.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_PlayerCities.inl"
 
 namespace GameCore::Exports {
 
@@ -50,10 +39,6 @@ PlayerCities::PlayerCities(const GameCore::Cache::Player::Cities * pkPlayerCitie
 void PlayerCities::Destroy() {
     DecrementReference();
 }
-
-} // namespace GameCore::Exports
-
-namespace GameCore::Exports {
 
 // Linux XP2 RVA 0x2c8d260
 void PlayerCities::operator delete(void * p) {
@@ -75,10 +60,6 @@ void * PlayerCities::QueryInterface(::Types::GUID guidInterface) {
     return nullptr;
 }
 
-} // namespace GameCore::Exports
-
-namespace GameCore::Exports {
-
 // Linux XP2 RVA 0x2c8d4f0
 GameCore::Interfaces::ICity1 * PlayerCities::Find(GameCore::IDType id) const {
     if (m_pkPlayerCities) {
@@ -91,19 +72,11 @@ GameCore::Interfaces::ICity1 * PlayerCities::Find(GameCore::IDType id) const {
     return nullptr;
 }
 
-} // namespace GameCore::Exports
-
-namespace GameCore::Exports {
-
 // Linux XP2 RVA 0x2c8d580
 uint PlayerCities::GetSize() const {
     if (m_pkPlayerCities) return m_pkPlayerCities->GetList().Size();
     return m_pkCachePlayerCities->GetList().Size();
 }
-
-} // namespace GameCore::Exports
-
-namespace GameCore::Exports {
 
 GameCore::Interfaces::ICity1 * PlayerCities::Get(GameCore::Interfaces::IPlayerCities1::CityListConstIterator kIter) const {
     if (m_pkPlayerCities) {
@@ -144,8 +117,8 @@ int PlayerCities::GetNetAmenities() const {
 } // namespace GameCore::Exports
 
 #ifdef _MSC_VER
-#include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.parts/RecycledIDContainer.inl"
-#include "Civ6/Src/GameCore/XP2/Cache/ReflectedIDContainer.inl"
+#include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
+#include "Civ6/Src/GameCore/XP2/Cache/ReflectedIDContainer.h"
 
 namespace GameCore::Exports {
 

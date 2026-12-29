@@ -110,3 +110,19 @@ private:
 };
 
 } // namespace GameEffects
+
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+#include "Civ6/Src/GameCore/Core/Common/Context_Instance.h"
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+namespace GameEffects {
+inline DatabaseUtility::DatabaseUtility(ModifierSystem & modifierSystem, RequirementSystem & requirementSystem)
+    : m_ModifierSystem(modifierSystem), m_RequirementSystem(requirementSystem) {}
+}
+namespace GameEffects {
+inline void DatabaseUtility::Initialize() {
+    auto * pDB = GameCore::Context::Globals::GetContext()->GetGameplayDatabase();
+    PopulateModifierDefinitions(pDB, m_ModifierSystem);
+    PopulateRequirementDefinitions(pDB, m_RequirementSystem);
+    PopulateRequirementSetDefinitions(pDB, m_RequirementSystem);
+}
+}

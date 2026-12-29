@@ -372,4 +372,137 @@ protected:
     void SetFeatureLayoutIndex(int iIndex);
 };
 
+// Linux XP2 RVA 0x1fe2410
+inline GameCore::FeatureTypes Instance::GetFeatureType() const {
+    return static_cast<FeatureTypes>(m_kVariants.m_eFeatureType);
+}
+
+// Linux XP2 RVA 0x2cc9e30
+inline bool Instance::IsOpenGround() const {
+    return !IsHills() && !IsMountain() && !IsCanyon() && !m_kConstants.m_bRoughFeature;
+}
+
+// Linux XP2 RVA 0x2cc9e70
+inline bool Instance::IsRoughGround() const {
+    return IsHills() || IsMountain() || IsCanyon() || m_kConstants.m_bRoughFeature;
+}
+
+// Linux XP2 RVA 0x1fe2430
+inline GameCore::ImprovementTypes Instance::GetImprovementType() const {
+    return static_cast<GameCore::ImprovementTypes>(m_kVariants.m_eImprovementType);
+}
+
+// Linux XP2 RVA 0x1fe24c0
+inline bool Instance::IsImpassable() const {
+    return m_kConstants.m_bIsImpassable;
+}
+
+// Linux XP2 RVA 0x20e3580
+inline bool Instance::IsMountain() const {
+    return m_kConstants.m_eTerrainType == 2 || m_kConstants.m_eTerrainType == 5 ||
+           m_kConstants.m_eTerrainType == 8 || m_kConstants.m_eTerrainType == 11 ||
+           m_kConstants.m_eTerrainType == 14;
+}
+
+// Linux XP2 RVA 0x1fcd1a0
+inline GameCore::ResourceTypes Instance::GetResourceType() const {
+    return static_cast<ResourceTypes>(m_kVariants.m_eResourceType);
+}
+
+// Linux XP2 RVA 0x20f31b0
+inline int Instance::GetX() const {
+    return m_kConstants.m_iX;
+}
+
+// Linux XP2 RVA 0x20f31c0
+inline int Instance::GetY() const {
+    return m_kConstants.m_iY;
+}
+
+// Linux XP2 RVA 0x1fe2440
+inline bool Instance::IsImprovementPillaged() const {
+    return m_kVariants.m_bImprovementPillaged;
+}
+
+// Linux XP2 RVA 0x212a1c0
+inline int Instance::GetResourceCount() const {
+    return m_kVariants.m_iResourceNum;
+}
+
+// Linux XP2 RVA 0x20ded90
+inline bool Instance::IsRiver() const {
+    return m_kConstants.m_iRiverCrossingCount > 0;
+}
+
 } // namespace GameCore::Map::Plot
+
+// Linux XP2 RVA 0x20e35a0
+inline GameCore::TerrainTypes GameCore::Map::Plot::Instance::GetTerrainType() const {
+    return static_cast<TerrainTypes>(m_kConstants.m_eTerrainType);
+}
+
+namespace GameCore::Map {
+
+// Linux XP2 RVA 0x20f3320
+inline GameCore::ContinentTypes Plot::Instance::GetContinentType() const {
+    return m_kConstants.m_eContinentType;
+}
+
+// Linux XP2 RVA 0x242e6d0
+inline GameCore::PlayerTypes Plot::Instance::GetImprovementOwner() const {
+    return static_cast<GameCore::PlayerTypes>(m_kVariants.m_eImprovementOwner);
+}
+
+// Linux XP2 RVA 0x2bd3d10
+inline bool Plot::Instance::HasFeatureBeenAdded() const {
+    return m_kVariants.m_bFeatureAdded;
+}
+
+} // namespace GameCore::Map
+
+// Linux XP2 RVA 0x213d220
+inline int GameCore::Map::Plot::Instance::GetUnitCount() const {
+    return m_kVariants.m_cUnitCount;
+}
+
+namespace GameCore::Map {
+
+// Linux XP2 RVA 0x242d6a0
+inline GameCore::RouteTypes Plot::Instance::GetRouteType() const {
+    return static_cast<RouteTypes>(m_kVariants.m_eRouteType);
+}
+
+} // namespace GameCore::Map
+
+namespace GameCore::Map::Plot {
+
+// Linux XP2 RVA 0x26b0f80
+inline bool Instance::IsRiverCrossing(GameCore::DirectionTypes eIndex) const {
+    return eIndex != DirectionTypes::NO_DIRECTION && (m_kConstants.m_cRiverCrossing & (1u << static_cast<uint>(eIndex)));
+}
+
+} // namespace GameCore::Map::Plot
+
+// Linux XP2 RVA 0x2002a50
+inline const GameCore::Map::Region::Instance* GameCore::Map::Plot::Instance::GetRegion() const {
+    return m_pkRegion;
+}
+
+// Linux XP2 RVA 0x2003560
+inline const GameCore::Map::Area::Instance* GameCore::Map::Plot::Instance::GetArea() const {
+    return m_pkArea;
+}
+
+// Linux XP2 RVA 0x2a3ddd0
+inline GameCore::Map::Area::Instance * GameCore::Map::Plot::Instance::GetArea() {
+    return m_pkArea;
+}
+
+namespace GameCore::Map {
+
+// Linux XP2 RVA 0x28bdf40
+inline const GameCore::Map::Landmass::Instance * Plot::Instance::GetLandmass() const {
+    return m_pkLandmass;
+}
+
+} // namespace GameCore::Map

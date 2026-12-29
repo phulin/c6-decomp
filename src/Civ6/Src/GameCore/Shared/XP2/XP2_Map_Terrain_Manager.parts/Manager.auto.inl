@@ -3,16 +3,13 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Map.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Climate.h"
 #include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_River_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.parts/Manager.inl"
-#include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Terrain_Manager.parts/CoastalLowlandDataHandler.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Territory.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Target/Target_Map_Instance.h"
-#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Instance.inl"
-#include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Territory.parts/Instance.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
 namespace GameCore::Map::Terrain {
 inline const GameCore::Map::Terrain::CoastalLowlandDataModel & Manager::GetCoastalLowlands() const {
@@ -59,9 +56,8 @@ inline void Manager::ClearCoastalFlooding(const GameCore::Player::CityID kCityID
     EditCoastalLowlands().ClearCoastalFlooding(kCityID);
 }
 }
-#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableAccess.inl"
+#include "CivTech/Libs/AutoVariable/FAutoVariable.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
-#include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.inl"
 
 namespace GameCore::Map {
 inline const GameCore::Map::Terrain::Manager & Terrain::Manager::Get(const GameCore::Map::IInstance * pkParent) {

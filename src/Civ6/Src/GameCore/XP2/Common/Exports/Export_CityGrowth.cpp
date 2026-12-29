@@ -5,25 +5,15 @@
 #include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_CityGrowth_Reflection.h"
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_Manager.h"
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
-#include "Civ6/Src/GameCore/XP2/Common/City_Growth.parts/Growth.inl"
-#include "Civ6/Src/GameCore/XP2/Common/City_Growth.parts/GrowthCity.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.inl"
-#include "CivTech/Libs/Platform/Common/Platform_Allocators.parts/StaticHeapAllocator.inl"
-#include "CivTech/Libs/Types/Types_FastDelegate.parts/FastDelegate1.inl"
-#include "CivTech/Libs/Types/Types_Array.parts/ArrayWrapper.inl"
-#include "CivTech/Libs/Types/Types_Vector.parts/Default.inl"
-#include "CivTech/Libs/Types/Types_Vector.parts/LinearBlock.inl"
-#include "CivTech/Libs/Types/Types_Vector.parts/VectorLifetime.inl"
-#include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
-#include "CivTech/Libs/Types/Types_Vector.parts/VectorAt.inl"
-#include "CivTech/Libs/Types/Types_Vector.parts/VectorCapacity.inl"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Growth.inl"
-#include "Civ6/Src/GameCore/XP2/Common/City_Growth.parts/Growth.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICityGrowth.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.inl"
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.h"
+#include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+#include "CivTech/Libs/Types/Types_FastDelegate.h"
+#include "CivTech/Libs/Types/Types_Array.h"
+#include "CivTech/Libs/Types/Types_Vector.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICityGrowth.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
 #include "Reconstruction/auto/Types/Functions.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_CityGrowth.inl"
 
 namespace GameCore::Exports {
 
@@ -39,10 +29,6 @@ CityGrowth::CityGrowth(const GameCore::Cache::City::Growth * pkGrowth)
 void CityGrowth::Destroy() {
     DecrementReference();
 }
-
-} // namespace GameCore::Exports
-
-namespace GameCore::Exports {
 
 // Linux XP2 RVA 0x2c7bcb0
 void CityGrowth::operator delete(void * p) {

@@ -19,7 +19,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Terrain_Builder.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Religion.h"
@@ -34,15 +33,7 @@
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_TeleportTo.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Validation.h"
-#include "Civ6/Src/GameCore/XP2/Common/Formation_Instance.parts/Instance.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Religion.parts/ReligionData.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Religion.parts/ReligionCondemnFavor.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Rules_Placement.parts/ExpelOptions.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Formation_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Religion.parts/Religion.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Religion.parts/ReligionData.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Rules_Placement.parts/ExpelOptions.auto.inl"
-#include "Civ6/Src/GameCore/Shared/SharedParameters.parts/Location0.auto.inl"
+#include "Civ6/Src/GameCore/Shared/SharedParameters.h"
 #include <sstream>
 
 namespace GameEffects::Objects {

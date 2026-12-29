@@ -50,11 +50,20 @@ public:
     static GameCore::City::Placement::PLACEMENT_RESULT IsValidFoundLocation(GameCore::PlayerTypes ePlayer, const GameCore::PlotCoord & kWhere);
 };
 
-} // namespace GameCore::City
-
-namespace GameCore::City {
-
 // Linux XP2 RVA 0x28bcf00
 inline Placement::Parameters::Parameters(const PlotCoord& kWhere) : m_kWhere(kWhere) {}
 
-} // namespace GameCore::City
+inline GameCore::City::Placement::PLACEMENT_RESULT Placement::Set(GameCore::City::Instance * pkInstance, const GameCore::PlotCoord & kWhere, bool bCopyingCity) {
+    return Set(pkInstance, kWhere.x, kWhere.y, bCopyingCity);
+}
+}
+namespace GameCore::City {
+inline GameCore::City::Placement::PLACEMENT_RESULT Placement::Set(GameCore::District::Instance * pkInstance, const GameCore::PlotCoord & kWhere) {
+    return Set(pkInstance, kWhere.x, kWhere.y);
+}
+}
+namespace GameCore::City {
+inline GameCore::City::Placement::PLACEMENT_RESULT Placement::IsValidFoundLocation(GameCore::PlayerTypes ePlayer, const GameCore::PlotCoord & kWhere) {
+    return IsValidFoundLocation(ePlayer, kWhere.x, kWhere.y);
+}
+}

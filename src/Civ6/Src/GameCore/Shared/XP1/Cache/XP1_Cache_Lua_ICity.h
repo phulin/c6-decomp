@@ -27,3 +27,16 @@ protected:
 };
 
 } // namespace GameCore::Cache::Lua::XP1
+
+#include "Reconstruction/src/Platform/Memory.hpp"
+#include "Reconstruction/src/GameCore/Lua/API.hpp"
+#include "Civ6/Src/GameCore/Shared/Lua_ScopedVirtualInstance.h"
+namespace GameCore::Cache::Lua::XP1 {
+inline void ICity::Register(lua_State* L) {
+    if (!ms_pkInitializer) {
+        ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/XP1/Cache/XP1_Cache_Lua_ICity.cpp",
+            38, 51, 0) ICity());
+    }
+}
+}

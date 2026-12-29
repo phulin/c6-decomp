@@ -1,10 +1,9 @@
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.inl"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.h"
 #include "Civ6/Src/GameCore/Shared/XP1/Cache/Cache_Lua_IPlayerGovernors.h"
 #include "Reconstruction/inc/GameCore/Cache/Lua/Functions.hpp"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.h"
 #include "Civ6/Src/GameCore/Shared/XP1/Cache/XP1_Cache_Lua_IPlayer.h"
 #include "Reconstruction/src/GameCore/Lua/API.hpp"
-#include "Civ6/Src/GameCore/Shared/Lua_ScopedVirtualInstance.inl"
+#include "Civ6/Src/GameCore/Shared/Lua_ScopedVirtualInstance.h"
 
 namespace GameCore::Cache::Lua::XP1 {
 
@@ -19,20 +18,12 @@ void IPlayer::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "GetGovernors");
 }
 
-} // namespace GameCore::Cache::Lua::XP1
-
-namespace GameCore::Cache::Lua::XP1 {
-
 // Linux XP2 RVA 0x280ed20
 int32 IPlayer::lIsFreeCities(lua_State * L) {
     auto* playerInstance = GetPlayerInstance(L);
     lua_pushboolean(L, playerInstance ? playerInstance->IsFreeCities() : false);
     return 1;
 }
-
-} // namespace GameCore::Cache::Lua::XP1
-
-namespace GameCore::Cache::Lua::XP1 {
 
 // Linux XP2 RVA 0x280eda0
 int32 IPlayer::lGetGovernors(lua_State * L) {
@@ -43,10 +34,6 @@ int32 IPlayer::lGetGovernors(lua_State * L) {
     }
     return 0;
 }
-
-} // namespace GameCore::Cache::Lua::XP1
-
-namespace GameCore::Cache::Lua::XP1 {
 
 // Linux XP2 RVA 0x280ed50
 int32 IPlayer::lGetCivilianLoyalty(lua_State * L) {

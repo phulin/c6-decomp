@@ -1,5 +1,5 @@
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
-#include "CivTech/Libs/AutoVariable/FAutoVariableString.inl"
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
 #include "Reconstruction/inc/FAutoVariableBase.hpp"
 #include "Reconstruction/inc/FGameSyncInterface.hpp"
 #include "Reconstruction/src/Platform/Logging.hpp"
@@ -9,11 +9,8 @@
 #include <algorithm>
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
-#include "CivTech/Libs/Types/Types_FastDelegate.parts/FastDelegate1.inl"
+#include "CivTech/Libs/Types/Types_FastDelegate.h"
 #include <sstream>
-
-#include "CivTech/Libs/Types/Types_FastDelegate.parts/DelegateMemento.auto.inl"
-#include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchiveHeader.auto.inl"
 
 constexpr uint64 INVALID_ARCHIVE_ID = 0xffffffff;
 

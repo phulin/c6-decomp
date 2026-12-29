@@ -33,10 +33,6 @@ namespace GameCore::Map {
 
 enum class StartPosType : int { NONE = 0, PLAYER = 1, LEADER = 2, CIV = 3, RANDOM_MAJOR = 4, RANDOM_MINOR = 5, };
 
-} // namespace GameCore::Map
-
-namespace GameCore::Map {
-
 struct StartPosInfo {
     GameCore::Map::StartPosType m_eType;
     union {
@@ -200,3 +196,105 @@ protected:
 };
 
 } // namespace GameCore::Map
+
+namespace GameCore {
+inline ContinentStartInfo::ContinentStartInfo()
+    : m_eContinent(static_cast<ContinentTypes>(-1)), m_iLandmassID(~0u), m_uiFertility(0), m_iPlotCount(0) {}
+}
+
+namespace GameCore::Map {
+inline StartPosInfo::StartPosInfo() : m_eType(StartPosType::NONE), m_ePlayer(static_cast<PlayerTypes>(-1)) {}
+}
+namespace GameCore::Map {
+inline GameCore::Map::StartPosInfo StartPosInfo::RandomMajor() {
+    return StartPosInfo(StartPosType::RANDOM_MAJOR);
+}
+}
+namespace GameCore::Map {
+inline GameCore::Map::StartPosInfo StartPosInfo::RandomMinor() {
+    return StartPosInfo(StartPosType::RANDOM_MINOR);
+}
+}
+namespace GameCore::Map {
+inline GameCore::Map::StartPosInfo StartPosInfo::None() {
+    return StartPosInfo(StartPosType::NONE);
+}
+}
+namespace GameCore::Map {
+inline bool StartPosInfo::operator==(const GameCore::Map::StartPosInfo & rhs) const {
+    return m_eType == rhs.m_eType && std::memcmp(&m_ePlayer, &rhs.m_ePlayer, sizeof(m_ePlayer)) == 0;
+}
+}
+namespace GameCore::Map {
+inline StartPosInfo::StartPosInfo(GameCore::PlayerTypes ePlayer) : m_eType(StartPosType::PLAYER), m_ePlayer(ePlayer) {}
+}
+namespace GameCore::Map {
+inline StartPosInfo::StartPosInfo(GameCore::Map::StartPosType eType) : m_eType(eType), m_ePlayer(static_cast<PlayerTypes>(-1)) {}
+}
+
+#include "EASTL/sort.h"
+namespace GameCore::Map {
+inline int StartPositioner::GetOceanStartTile(int iIndex) const {
+    return m_aOceanStartTiles[iIndex];
+}
+}
+namespace GameCore::Map {
+inline GameCore::Map::StartRegion::StartRegionVector & StartPositioner::GetMajorStartRegions() {
+    return m_MajorStartRegions;
+}
+}
+namespace GameCore::Map {
+inline GameCore::Map::StartRegion::StartRegionVector & StartPositioner::GetMinorStartRegions() {
+    return m_MinorStartRegions;
+}
+}
+namespace GameCore::Map {
+inline const GameCore::Map::StartPositioner::StartPosMap & StartPositioner::GetStartPositions() const {
+    return m_StartPositions;
+}
+}
+
+#include "EASTL/algorithm.h"
+
+namespace GameCore::Map {
+inline int StartPositioner::GetStartPositionCount(GameCore::LeaderTypes eLeader) const {
+    const GameCore::Map::StartPosInfo info(eLeader);
+    return GetStartPositionCount(info);
+}
+}
+namespace GameCore::Map {
+inline int StartPositioner::GetStartPositionByIndex(int iIndex, GameCore::LeaderTypes eLeader) const {
+    const GameCore::Map::StartPosInfo info(eLeader);
+    return GetStartPositionByIndex(iIndex, info);
+}
+}
+namespace GameCore::Map {
+inline int StartPositioner::GetStartPositionCount(GameCore::CivilizationTypes eCiv) const {
+    const GameCore::Map::StartPosInfo info(eCiv);
+    return GetStartPositionCount(info);
+}
+}
+namespace GameCore::Map {
+inline int StartPositioner::GetStartPositionByIndex(int iIndex, GameCore::CivilizationTypes eCiv) const {
+    const GameCore::Map::StartPosInfo info(eCiv);
+    return GetStartPositionByIndex(iIndex, info);
+}
+}
+namespace GameCore::Map {
+inline void StartPositioner::SetStartPosition(int iPlot, GameCore::PlayerTypes ePlayer) {
+    const GameCore::Map::StartPosInfo info(ePlayer);
+    SetStartPosition(iPlot, info);
+}
+}
+namespace GameCore::Map {
+inline void StartPositioner::SetStartPosition(int iPlot, GameCore::LeaderTypes eLeader) {
+    const GameCore::Map::StartPosInfo info(eLeader);
+    SetStartPosition(iPlot, info);
+}
+}
+namespace GameCore::Map {
+inline void StartPositioner::SetStartPosition(int iPlot, GameCore::CivilizationTypes eCiv) {
+    const GameCore::Map::StartPosInfo info(eCiv);
+    SetStartPosition(iPlot, info);
+}
+}

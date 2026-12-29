@@ -226,4 +226,109 @@ public:
     const GameCore::AI::DiplomaticActionHandler & operator[](int i) const;
 };
 
+inline bool DiplomaticActionEvaluators::MustReevaluate(GameCore::AI::DiplomaticActions action) const {
+    const int i = static_cast<int>(action);
+    return i != -1 && i < static_cast<int>(m_reevaluateForDeals.size()) && m_reevaluateForDeals[i];
+}
+}
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+namespace GameCore::AI {
+inline bool DiplomaticActionEvaluators::IsReady(GameCore::AI::DiplomaticActions action, const GameCore::Player::Instance & a, const GameCore::Player::Instance & b, bool isPrep) const {
+    if (action == static_cast<DiplomaticActions>(-1)) return false;
+    const auto ready = m_isReadies[static_cast<unsigned>(action)];
+    if (ready) return ready(a, b, isPrep);
+    return false;
+}
+}
+namespace GameCore::AI {
+inline void DiplomaticActionEvaluators::PrepareForAction(GameCore::AI::DiplomaticActions action, GameCore::Player::Instance & a, const GameCore::Player::Instance & b) {
+    if (action == static_cast<DiplomaticActions>(-1)) return;
+    const auto prepare = m_prepareActions[static_cast<unsigned>(action)];
+    if (prepare) prepare(a, b);
+}
+}
+namespace GameCore::AI {
+inline void DiplomaticActionEvaluators::TakeAction(GameCore::AI::DiplomaticActions action, GameCore::Player::Instance & a, const GameCore::Player::Instance & b) {
+    if (action == static_cast<DiplomaticActions>(-1)) return;
+    const auto take = m_takeActions[static_cast<unsigned>(action)];
+    if (take) take(a, b);
+}
+}
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x206d990
+inline bool DiplomaticActionHandler::IsInitialized() const {
+    return m_owner != static_cast<PlayerTypes>(-1) && m_opponent != static_cast<PlayerTypes>(-1);
+}
+
+inline GameCore::PlayerTypes DiplomaticActionHandler::GetOpponent() const { return m_opponent; }
+}
+namespace GameCore::AI {
+inline void DiplomaticActionHandler::ClearAction(GameCore::AI::DiplomaticActions action) {
+    m_desirability[unsigned(action)] = 0;
+    m_cost[unsigned(action)] = 0;
+}
+}
+namespace GameCore::AI {
+inline DiplomaticActionHandler::DiplomaticActionHandler()
+    : m_isInitialized(false),
+      m_evaluators(nullptr),
+      m_owner(static_cast<PlayerTypes>(-1)),
+      m_opponent(static_cast<PlayerTypes>(-1)),
+      m_allianceValue(0),
+      m_warValue(0),
+      m_warValuePenalties(0) {}
+}
+namespace GameCore::AI {
+inline GameCore::FixedPoint DiplomaticActionHandler::GetWarValue() const {
+    return m_warValue;
+}
+}
+namespace GameCore::AI {
+inline GameCore::FixedPoint DiplomaticActionHandler::GetWarCost() const {
+    return m_warValuePenalties;
+}
+}
+namespace GameCore::AI {
+inline GameCore::FixedPoint DiplomaticActionHandler::GetAllianceValue() const {
+    return m_allianceValue;
+}
+}
+
+inline bool GameCore::AI::ActionEvalVector::IsReady() const {
+    return m_isUpdated;
+}
+inline void GameCore::AI::ActionEvalVector::ResetTurn() {
+    this->m_isUpdated = false;
+}
+namespace GameCore::AI {
+inline GameCore::AI::ActionEvalVector::iterator ActionEvalVector::begin() {
+    return m_actions.begin();
+}
+}
+namespace GameCore::AI {
+inline GameCore::AI::ActionEvalVector::iterator ActionEvalVector::end() {
+    return m_actions.end();
+}
+}
+namespace GameCore::AI {
+inline void ActionEvalVector::Uninitialize() {
+    m_actions.clear();
+    m_isUpdated = false;
+}
+}
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x206d980
+inline const GameCore::AI::DiplomaticActionHandler & ActionEvalVector::operator[](int i) const {
+    return m_actions[i];
+}
+
+// Linux XP2 RVA 0x206da00
+inline GameCore::AI::DiplomaticActionHandler & ActionEvalVector::operator[](int i) {
+    return m_actions[i];
+}
+
 } // namespace GameCore::AI

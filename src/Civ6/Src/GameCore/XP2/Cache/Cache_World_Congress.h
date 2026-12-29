@@ -110,4 +110,5 @@ public:
     bool IsInSession() const;
 };
 
-} // namespace GameCore::Cache::Congress
+inline Manager::~Manager() {}
+}

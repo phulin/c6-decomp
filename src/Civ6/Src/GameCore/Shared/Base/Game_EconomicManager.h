@@ -6,10 +6,6 @@ namespace GameCore::Game::Economic {
 
 using ResourceArray = eastl::vector<int, eastl::allocator>;
 
-} // namespace GameCore::Game::Economic
-
-namespace GameCore::Game::Economic {
-
 using PlayerResourceArray = eastl::vector<eastl::vector<int, eastl::allocator>, eastl::allocator>;
 
 } // namespace GameCore::Game::Economic
@@ -277,4 +273,148 @@ public:
     AutoVariableString toString() const;
 };
 
-} // namespace GameCore::Game::Economic
+inline ResourceMonopolySummary::ResourceMonopolySummary()
+    : m_ePlayer(PlayerTypes::NO_PLAYER), m_iResourceAmount(0) {}
+}
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+namespace GameCore::Game::Economic {
+inline AutoVariableString ResourceMonopolySummary::toString() const {
+    AutoVariableString text;
+    text.reserve(0x100);
+    text.sprintf("m_ePlayer=%i, m_iResourceAmount=%i", m_ePlayer, m_iResourceAmount);
+    return text;
+}
+}
+
+#include "Reconstruction/src/AutoVariable/ToString.inl"
+namespace GameCore::Game::Economic {
+inline PlayerIndustry::PlayerIndustry()
+    : m_ePlayer(PlayerTypes::NO_PLAYER), m_eResource(ResourceTypes::NO_RESOURCE), m_bDisabled(false) {}
+}
+namespace GameCore::Game::Economic {
+inline AutoVariableString PlayerIndustry::toString() const {
+    AutoVariableString text;
+    text += "m_ePlayer: ";
+    text << m_ePlayer;
+    text += "m_eResource: ";
+    text << m_eResource;
+    text += "m_bDisabled: ";
+    text << m_bDisabled;
+    return text;
+}
+}
+
+#include "Reconstruction/inc/String/Base.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Resources.h"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Sight.h"
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+#include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
+#include "Civ6/Src/GameCore/Core/Common/Game_Capabilities.h"
+#include "Reconstruction/inc/GameCore/Game/Functions.hpp"
+#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+#include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
+#include "Civ6/Src/GameCore/Core/Common/City_Utility.h"
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+#include "Civ6/Src/GameCore/Core/Common/Game_IInstance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Improvement_Builder.h"
+#include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+#include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_MODE.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_ValidResource.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWork.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWork_ImprovementType.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.h"
+#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+#include "Reconstruction/inc/GameCore/Types/Functions.hpp"
+#include "Reconstruction/src/GameCore/Types/Functions.inl"
+#include "Reconstruction/inc/GameCore/Interfaces/ILoggingManager1.hpp"
+#include "Reconstruction/inc/GameCore/Interfaces/ILogFile1.hpp"
+#include "Reconstruction/inc/GameCore/Reporting/Notification/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/Reporting_Notification.h"
+#include "Reconstruction/inc/GameCore/Reporting/Functions.hpp"
+#include "Civ6/Src/GameCore/Core/Common/Map_CityPlots.h"
+#include "Reconstruction/inc/GameCore/Map/Functions.hpp"
+#include "Civ6/Src/GameCore/Core/Common/Improvement_Instance.h"
+#include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+#include "Reconstruction/src/GameCore/Message/Functions.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Influence.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Techs.h"
+#include "Civ6/Src/GameCore/XP2/Common/Trade_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civilization.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Converter.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Culture.h"
+#include "Reconstruction/inc/GameCore/Reporting/Event/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/Utilities_WeightedVector.h"
+#include "Reconstruction/inc/AutoVariable/Functions.hpp"
+#include "Reconstruction/src/Localization/Functions.hpp"
+#include "Reconstruction/inc/Localization/String.hpp"
+#include "Reconstruction/src/Platform/Memory.hpp"
+namespace GameCore::Game::Economic {
+#ifdef _MSC_VER
+__declspec(noinline)
+#endif
+inline const GameCore::Game::Economic::Manager & Manager::Get() {
+    return *static_cast<const Manager*>(Game::GetInstance().GetComponentByIndex(ms_uiComponentIndex));
+}
+}
+namespace GameCore::Game::Economic {
+#ifdef _MSC_VER
+__declspec(noinline)
+#endif
+inline bool Manager::IsActive() const {
+    const auto& capabilities = Capabilities::Manager::Get();
+    return capabilities.HasCapability(0x10c40410u) != false;
+}
+}
+
+namespace GameCore::Game::Economic {
+inline int Manager::GetNumResourceType(GameCore::ResourceTypes resource) const {
+    return m_aMapResources.get()[static_cast<unsigned int>(resource)];
+}
+}
+namespace GameCore::Game::Economic {
+inline void Manager::GetPlayerIndustries(PlayerIndustryArray & buffer) const {
+    buffer.clear();
+#ifdef _MSC_VER
+    for (PlayerIndustry source : m_aPlayerIndustries.get()) {
+        PlayerIndustry industry;
+        industry.m_ePlayer = source.m_ePlayer;
+        industry.m_eResource = source.m_eResource;
+        industry.m_bDisabled = source.m_bDisabled;
+        buffer.push_back(industry);
+    }
+#else
+    for (const PlayerIndustry & source : m_aPlayerIndustries.get()) {
+        const GameCore::PlayerTypes player = source.m_ePlayer;
+        const GameCore::ResourceTypes resource = source.m_eResource;
+        unsigned char disabled = *reinterpret_cast<const unsigned char *>(&source.m_bDisabled);
+        PlayerIndustry industry;
+        industry.m_ePlayer = player;
+        industry.m_eResource = resource;
+        disabled &= 1;
+        *reinterpret_cast<unsigned char *>(&industry.m_bDisabled) = disabled;
+        buffer.push_back(industry);
+    }
+#endif
+}
+}

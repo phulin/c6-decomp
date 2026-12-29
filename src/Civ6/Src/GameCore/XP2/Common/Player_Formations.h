@@ -55,3 +55,17 @@ public:
 };
 
 } // namespace GameCore::Player
+
+#include "Civ6/Src/GameCore/XP2/Common/Formation_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
+namespace GameCore::Player {
+inline RecycledIDContainer<GameCore::Formation::Instance, 8, 16>::iterator Formations::End() {
+    return m_kFormations.End();
+}
+}
+namespace GameCore::Player {
+inline RecycledIDContainer<GameCore::Formation::Instance, 8, 16>::iterator Formations::Begin() {
+    return m_kFormations.Begin();
+}
+}

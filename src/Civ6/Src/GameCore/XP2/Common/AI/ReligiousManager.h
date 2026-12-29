@@ -60,3 +60,16 @@ private:
 };
 
 } // namespace GameCore::AI
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/Religious.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
+namespace GameCore::AI {
+inline const Religious& ReligiousManager::GetReligiousAi(PlayerTypes player) const {
+    for (const auto& pkReligion : m_aPlayerReligious) {
+        if (pkReligion->GetOwner() == player) return *pkReligion;
+    }
+    return *m_aPlayerReligious[0];
+}
+}

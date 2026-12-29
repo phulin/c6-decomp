@@ -26,4 +26,9 @@ namespace GameCore::AI {
 
 using AiMapChanges = ::Types::Vector<GameCore::AI::AiMapChange, ::Types::LinearAlloc::Default<1, 0> >;
 
-} // namespace GameCore::AI
+inline AiMapChange::AiMapChange()
+    : PlotIndex(-1),
+      AddedWonder(GameCore::BuildingTypes::NO_BUILDING),
+      AddedDistrict(GameCore::DistrictTypes::NO_DISTRICT),
+      AddedImprovement(GameCore::ImprovementTypes::NO_IMPROVEMENT) {}
+}

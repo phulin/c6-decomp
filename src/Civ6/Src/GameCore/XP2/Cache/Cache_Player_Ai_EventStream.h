@@ -69,10 +69,6 @@ public:
     Manager();
 };
 
-} // namespace GameCore::Cache::PlayerAi::EventStream
-
-namespace GameCore::Cache::PlayerAi::EventStream {
-
 // Linux XP2 RVA 0x27c6b70
  inline Manager::Manager() = default;
 

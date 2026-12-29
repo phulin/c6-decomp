@@ -53,4 +53,5 @@ protected:
     static int32 lIsSessionIDOpen(lua_State * L);
 };
 
-} // namespace GameCore::Cache::Lua
+inline const char * IDiplomacyManager::GetInstanceName() { return "DiplomacyManager"; }
+}

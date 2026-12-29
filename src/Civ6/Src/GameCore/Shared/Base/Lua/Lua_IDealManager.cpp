@@ -1,4 +1,4 @@
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/InstanceID.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_IPlayer.h"
 #include "Reconstruction/inc/GameCore/Lua/Functions.hpp"
 #include "Reconstruction/inc/GameCore/Diplomacy/Deal/Functions.hpp"
@@ -16,8 +16,8 @@
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
 #include "CivTech/Libs/Localization/include/Localization.h"
-#include "Civ6/Src/GameCore/Shared/Lua_MethodWrapper.inl"
-#include "Civ6/Src/GameCore/Shared/Lua_StaticInstance.inl"
+#include "Civ6/Src/GameCore/Shared/Lua_MethodWrapper.h"
+#include "Civ6/Src/GameCore/Shared/Lua_StaticInstance.h"
 #include "Reconstruction/inc/Data/TypedVariantManager.hpp"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Reconstruction/inc/GameCore/Interfaces/ILogFile1.hpp"
@@ -44,7 +44,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_DiplomacyBlackboard.h"
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Session.h"
@@ -54,14 +53,13 @@
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_DiplomacyDeal.h"
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_Manager.h"
 #include "Reconstruction/inc/GameCore/Reporting/Event/Functions.hpp"
-#include "Civ6/Src/GameCore/Shared/Reporting_Event.inl"
+#include "Civ6/Src/GameCore/Shared/Reporting_Event.h"
 #include "Civ6/Src/GameCore/Shared/Base/Notifications/Notification_DiplomacySession.h"
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "Reconstruction/inc/Serialization/Functions.hpp"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
-#include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_IDealManager.inl"
 
 namespace GameCore::Lua {
 
@@ -77,10 +75,6 @@ void IDealManager::RegisterMembers(lua_State * L) {
     RegisterMethod(L, lGetPossibleDealItems, "GetPossibleDealItems");
     RegisterMethod(L, lGetPlayerDeals, "GetPlayerDeals");
 }
-
-} // namespace GameCore::Lua
-
-namespace GameCore::Lua {
 
 // Linux XP2 RVA 0x2cab2f0
 int32 IDealManager::lAreWorkingDealsEqual(lua_State * L) {
@@ -148,10 +142,6 @@ int32 IDealManager::lGetWorkingDeal(lua_State * L) {
     return 0;
 }
 
-} // namespace GameCore::Lua
-
-namespace GameCore::Lua {
-
 // Linux XP2 RVA 0x2cab280
 int32 IDealManager::lEnactWorkingDeal(lua_State * L) {
     int result;
@@ -190,7 +180,6 @@ int32 IDealManager::lSendWorkingDeal(lua_State * L) {
 } // namespace GameCore::Lua
 
 #ifdef _MSC_VER
-#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Instance.h"
 namespace GameCore::Lua {
 
 int32 IDealManager::lGetPlayerDeals(lua_State* L) {
@@ -215,7 +204,6 @@ int32 IDealManager::lGetPlayerDeals(lua_State* L) {
 
 #ifdef _MSC_VER
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_IDealItem.h"
-#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Instance.h"
 namespace GameCore::Lua {
 
 int32 IDealManager::lGetPossibleDealItems(lua_State* L) {

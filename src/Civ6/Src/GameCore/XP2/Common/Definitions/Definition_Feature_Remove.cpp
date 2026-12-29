@@ -1,4 +1,4 @@
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
+#include "CivTech/Libs/String/Common/String_Basic.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature_Remove.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature.h"
@@ -66,12 +66,6 @@ void ResolveReferences_Feature_RemoveFeatureReference(::Database::IDatabaseConne
 void ResolveReferences_Feature_RemoveYieldReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Feature_RemoveCollection & rows, const GameCore::Definition::YieldCollection & targets) {
     Feature_RemoveYieldReferencePropertyBuilder::ResolveReferences(db, rows, targets);
 }
-
-} // namespace GameCore::Definition
-
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature_Remove.parts/Feature_Remove.auto.inl"
-
-namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21f9430
 void Feature_Remove::SetFeatureType(const char * featureType) {

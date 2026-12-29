@@ -41,12 +41,6 @@ void ResolveReferences_Improvement_AdjacencyYieldChangeReference(::Database::IDa
     Improvement_AdjacencyYieldChangeReferencePropertyBuilder::ResolveReferences(db, rows, targets);
 }
 
-} // namespace GameCore::Definition
-
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_Adjacency.parts/Improvement_Adjacency.auto.inl"
-
-namespace GameCore::Definition {
-
 // Linux XP2 RVA 0x21ffc60
 void Improvement_Adjacency::SetImprovementType(const char * improvementType) {
     if (improvementType) {

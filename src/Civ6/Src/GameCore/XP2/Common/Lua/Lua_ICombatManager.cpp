@@ -1,21 +1,14 @@
 #include "Reconstruction/src/GameCore/Interfaces/IScriptSystem1.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.parts/Instance.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Combat_Manager.inl"
 #include "Reconstruction/inc/GameCore/Rules/Combat/Functions.hpp"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include "Civ6/Src/GameCore/XP2/Common/Combat_Results.parts/Results.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Combat_Results.parts/Results.inl"
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/ScriptSystem.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/PlotCoordOperations.inl"
-#include "Civ6/Src/GameCore/XP2/Common/District_Instance.parts/InstanceLocation.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Combat_Results.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+#include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
-#include "Civ6/Src/GameCore/Core/Common/Unit_CInstance.inl"
-#include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.parts/IInstance.inl"
-#include "Reconstruction/src/GameCore/PlotCoordDefault.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/PlotCoordXY.inl"
-#include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.parts/IInstanceID.inl"
+#include "Civ6/Src/GameCore/Core/Common/Unit_CInstance.h"
+#include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.h"
 #include "Reconstruction/inc/GameCore/Lua/Utility/Functions.hpp"
 #include "Reconstruction/inc/GameCore/Functions.hpp"
 #include "Reconstruction/inc/GameCore/Combat/Functions.hpp"
@@ -24,8 +17,8 @@
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
 #include "CivTech/Libs/Localization/include/Localization.h"
-#include "Civ6/Src/GameCore/Shared/Lua_MethodWrapper.inl"
-#include "Civ6/Src/GameCore/Shared/Lua_StaticInstance.inl"
+#include "Civ6/Src/GameCore/Shared/Lua_MethodWrapper.h"
+#include "Civ6/Src/GameCore/Shared/Lua_StaticInstance.h"
 
 namespace GameCore::Lua {
 
@@ -41,10 +34,6 @@ void ICombatManager::RegisterMembers(lua_State * L) {
     RegisterMethod(L, lCanAttackTarget, "CanAttackTarget");
 }
 
-} // namespace GameCore::Lua
-
-namespace GameCore::Lua {
-
 // Linux XP2 RVA 0x2ca65c0
 int32 ICombatManager::lSimulateAttackInto(lua_State * L) {
     return SimulateAttackInto_Internal(L, 1, 2, 3, false);
@@ -54,10 +43,6 @@ int32 ICombatManager::lSimulateAttackInto(lua_State * L) {
 int32 ICombatManager::lSimulatePriorityAttackInto(lua_State * L) {
     return SimulateAttackInto_Internal(L, 1, 2, 3, true);
 }
-
-} // namespace GameCore::Lua
-
-namespace GameCore::Lua {
 
 // Linux XP2 RVA 0x2ca7a20
 int32 ICombatManager::lCanAttackTarget(lua_State * L) {
@@ -130,10 +115,6 @@ int32 ICombatManager::lGetBestInterceptor(lua_State * L) {
     }
     return 0;
 }
-
-} // namespace GameCore::Lua
-
-namespace GameCore::Lua {
 
 // Linux XP2 RVA 0x2ca6ae0
 int32 ICombatManager::lGenerateCombatResults(lua_State * L) {
@@ -380,7 +361,6 @@ int32 ICombatManager::lSimulateAttackVersus(lua_State * L) {
 
 #ifdef _MSC_VER
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
 namespace GameCore::Lua {
 
 int32 ICombatManager::lGetBestDefender(lua_State* L) {

@@ -28,10 +28,6 @@ public:
     void Uninitialize();
 };
 
-} // namespace GameCore::Player
-
-namespace GameCore::Player {
-
 struct InitializationParameters {
     GameCore::PlayerTypes m_ePlayer;
     GameCore::HandicapTypes m_eHandicap;
@@ -784,5 +780,686 @@ protected:
     // XP2 declaration 0x2b30400
     void OnGreatPersonCreated(GameCore::Unit::Instance * pUnit, GameCore::GreatPersonIndividualTypes eIndividual, GameCore::YieldTypes eYield, int iAmount);
 };
+
+} // namespace GameCore::Player
+
+inline const GameCore::PlotCoord & GameCore::Player::StartingValues::GetLocation() const { return m_kLocation; }
+
+namespace GameCore::Player {
+inline InitializationParameters::InitializationParameters()
+    : m_ePlayer(PlayerTypes::NO_PLAYER), m_eHandicap(GameCore::HandicapTypes::NO_HANDICAP),
+      m_bAlive(true), m_bIsScratch(false), m_bIsObserver(false), m_bIsCandidate(false),
+      m_bSerialization(false) {}
+}
+
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+namespace GameCore::Player {
+inline AutoVariableString ChopFeatureBehavior::toString() const {
+    AutoVariableString text;
+    text.reserve(0x100);
+    text.sprintf("m_eFeatureType=%i , m_bBan=%i, m_eYield=%i , m_iAmount=%i",
+        m_eFeatureType, m_bBan, m_eYield, m_iAmount);
+    return text;
+}
+}
+
+namespace GameCore::Player {
+inline AutoVariableString AdditionalPillaging::toString() const {
+    AutoVariableString text;
+    text.reserve(0x100);
+    text.sprintf("m_ePlunderType: %i, m_eImprovementType: %i, m_eDistrictType: %i, m_iAmount: %i",
+        m_ePlunderType, m_eImprovementType, m_eDistrictType, m_iAmount);
+    return text;
+}
+}
+
+namespace GameCore::Player {
+
+// Linux XP2 RVA 0x1fcd0f0
+inline const GameCore::Player::Trade & Instance::GetTrade() const {
+    return *m_pkTrade;
+}
+
+// Linux XP2 RVA 0x1fd02a0
+inline GameCore::Player::Signals & Instance::GetSignals() {
+    return *m_pkPlayerSignals.get();
+}
+
+// Linux XP2 RVA 0x2907230
+inline GameCore::Player::Scoring & Instance::EditScoring() {
+    return *m_pkScoring;
+}
+
+// Linux XP2 RVA 0x1fccde0
+inline GameCore::AI::BehaviorTree::Manager & Instance::GetBehaviorTreeManager() {
+    return *m_pkBehaviorMonitor;
+}
+
+// Linux XP2 RVA 0x1fcc8d0
+inline GameCore::AI::GrandStrategic & Instance::GetGrandStrategicAI() {
+    return *m_pkGrandStrategicAI;
+}
+
+// Linux XP2 RVA 0x1fcca90
+inline GameCore::AI::Control::Manager & Instance::GetAiControlManager() {
+    return *m_pkAiControlManager;
+}
+
+// Linux XP2 RVA 0x2421870
+inline ::Data::TypedVariantMap& Instance::EditDynamicProperties() {
+    return m_kProperties.edit();
+}
+
+// Linux XP2 RVA 0x1fe58f0
+inline const GameCore::AI::Control::Manager & Instance::GetAiControlManager() const {
+    return *m_pkAiControlManager;
+}
+
+// Linux XP2 RVA 0x21269d0
+inline const GameCore::AI::InfluenceMap & Instance::GetInfluenceMap() const {
+    return *m_pkInfluenceMap;
+}
+
+// Linux XP2 RVA 0x1fcccd0
+inline const GameCore::Player::Districts & Instance::GetDistricts() const {
+    return *m_pkDistricts;
+}
+
+// Linux XP2 RVA 0x1fccc70
+inline const GameCore::Player::Units & Instance::GetUnits() const {
+    return *m_pkUnits;
+}
+
+// Linux XP2 RVA 0x1fccc20
+inline const GameCore::Player::Cities & Instance::GetCities() const {
+    return *m_pkCities;
+}
+
+// Linux XP2 RVA 0x27a30a0
+inline const GameCore::Player::NameManager & Instance::GetNameManager() const {
+    return *m_pkNameManager;
+}
+
+// Linux XP2 RVA 0x1fe5110
+inline const GameCore::AI::Diplomatic & Instance::GetDiplomaticAI() const {
+    return *m_pkDiplomaticAi;
+}
+
+// Linux XP2 RVA 0x1fe5670
+inline const GameCore::Player::Diplomacy & Instance::GetDiplomacy() const {
+    return *m_pkDiplomacy;
+}
+
+// Linux XP2 RVA 0x1fcd110
+inline const GameCore::Player::Techs & Instance::GetTechs() const {
+    return *m_pkTechs;
+}
+
+// Linux XP2 RVA 0x2189e70
+inline GameCore::Player::Techs & Instance::EditTechs() {
+    return *m_pkTechs;
+}
+
+// Linux XP2 RVA 0x1fcd150
+inline const GameCore::AI::Targets & Instance::GetTargets() const {
+    return *m_pkTargetingAI;
+}
+
+// Linux XP2 RVA 0x2020570
+inline GameCore::AI::Tactical & Instance::GetTacticalAI() {
+    return *m_pkTacticalAI;
+}
+
+// Linux XP2 RVA 0x20a8cb0
+inline GameCore::Player::Cities & Instance::EditCities() {
+    return *m_pkCities;
+}
+
+// Linux XP2 RVA 0x1fe4d90
+inline GameCore::Player::Units & Instance::EditUnits() {
+    return *m_pkUnits;
+}
+
+// Linux XP2 RVA 0x1fe28b0
+inline const GameCore::Player::Culture & Instance::GetCulture() const {
+    return *m_pkCulture;
+}
+
+// Linux XP2 RVA 0x2020280
+inline GameCore::AI::Diplomatic & Instance::GetDiplomaticAI() {
+    return *m_pkDiplomaticAi;
+}
+
+// Linux XP2 RVA 0x1fe27b0
+inline const GameCore::Player::Stats & Instance::GetStats() const {
+    return *m_pkStats;
+}
+
+// Linux XP2 RVA 0x208ec20
+inline const GameCore::Player::Influence & Instance::GetInfluence() const {
+    return *m_pkInfluence;
+}
+
+// Linux XP2 RVA 0x208ec80
+inline GameCore::Player::Influence & Instance::EditInfluence() {
+    return *m_pkInfluence;
+}
+
+// Linux XP2 RVA 0x24243d0
+inline GameCore::Player::Districts & Instance::EditDistricts() {
+    return *m_pkDistricts;
+}
+
+// Linux XP2 RVA 0x1fceb10
+inline GameCore::AI::CultureAi & Instance::GetCultureAI() {
+    return *m_pkCultureAi;
+}
+
+// Linux XP2 RVA 0x20e0980
+inline const GameCore::Player::Improvements & Instance::GetImprovements() const {
+    return *m_pkImprovements;
+}
+
+// Linux XP2 RVA 0x2421650
+inline GameCore::Player::Resources & Instance::EditResources() {
+    return *m_pkResources;
+}
+
+// Linux XP2 RVA 0x2423e20
+inline GameCore::Player::Stats & Instance::EditStats() {
+    return *m_pkStats;
+}
+
+// Linux XP2 RVA 0x27e3600
+inline const GameCore::Player::CulturalIdentity & Instance::GetCulturalIdentity() const {
+    return *m_pkCulturalIdentity;
+}
+
+// Linux XP2 RVA 0x1fe23c0
+inline const GameCore::AI::GrandStrategic & Instance::GetGrandStrategicAI() const {
+    return *m_pkGrandStrategicAI;
+}
+
+} // namespace GameCore::Player
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/UnitPlanning_Manager.h"
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Eras.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+namespace GameCore::Player {
+inline GameCore::AI::Homeland & Instance::GetHomelandAI() {
+    return *m_pkHomelandAI;
+}
+}
+namespace GameCore::Player {
+inline const GameCore::Player::WMDs & Instance::GetWMDs() const {
+    return *m_pkWMDs;
+}
+}
+namespace GameCore::Player {
+inline GameCore::Player::WMDs & Instance::EditWMDs() {
+    return *m_pkWMDs;
+}
+}
+namespace GameCore::Player {
+inline GameCore::Player::Heroes & Instance::EditHeroes() {
+    return *m_pkHeroes;
+}
+}
+namespace GameCore::Player {
+inline GameCore::AI::Research & Instance::GetResearchAI() {
+    return *m_pkResearchAI;
+}
+}
+namespace GameCore::Player {
+inline GameCore::AI::CityManager & Instance::GetCityManager() {
+    return *m_pkCityAIManager;
+}
+}
+namespace GameCore::Player {
+inline const GameCore::AI::Research & Instance::GetResearchAI() const {
+    return *m_pkResearchAI;
+}
+}
+namespace GameCore::Player {
+inline const GameCore::AI::Military & Instance::GetMilitaryAI() const {
+    return *m_pkMilitaryAI;
+}
+}
+namespace GameCore::Player {
+inline GameCore::AI::Economic & Instance::GetEconomicAI() {
+    return *m_pkEconomicAI;
+}
+}
+namespace GameCore::Player {
+inline GameCore::AI::Planning::Manager & Instance::EditUnitPlanning() {
+    return *m_pkUnitPlanningManager;
+}
+}
+namespace GameCore::Player {
+inline GameCore::AI::Targets & Instance::EditTargets() {
+    return *m_pkTargetingAI;
+}
+}
+namespace GameCore::Player {
+inline bool Instance::IsParticipant() const {
+    return m_bWasEverAlive.get();
+}
+}
+namespace GameCore::Player {
+inline const GameCore::Player::GreatPeoplePoints & Instance::GetGreatPeoplePoints() const {
+    return *m_pkGreatPeoplePoints;
+}
+}
+namespace GameCore::Player {
+inline const GameCore::AI::BehaviorTree::Manager & Instance::GetBehaviorTreeManager() const {
+    return *m_pkBehaviorMonitor;
+}
+}
+namespace GameCore::Player {
+inline const GameCore::Player::StartingValues & Instance::GetStartingValues() {
+    return m_kStartingValues;
+}
+}
+namespace GameCore::Player {
+inline bool Instance::WasEverAlive() const {
+    return m_bWasEverAlive.get();
+}
+}
+namespace GameCore::Player {
+inline const ::Types::Vector<GameCore::AgendaTypes, ::Types::LinearAlloc::Default<1, 0> > & Instance::GetAgendas() const {
+    return m_aPlayerAgendas.get();
+}
+}
+namespace GameCore::Player {
+inline GameCore::Player::Trade & Instance::EditTrade() {
+    return *m_pkTrade;
+}
+}
+namespace GameCore::Player {
+inline GameCore::Player::GreatPeoplePoints & Instance::EditGreatPeoplePoints() {
+    return *m_pkGreatPeoplePoints;
+}
+}
+namespace GameCore::Player {
+inline void Instance::ChangeNumberOfModifiedCityTiles(int iModifier) {
+    m_iModifiedTiles += iModifier;
+}
+}
+namespace GameCore::Player {
+inline const ::Data::TypedVariantMap & Instance::GetDynamicProperties() const {
+    return m_kProperties.get();
+}
+}
+namespace GameCore::Player {
+inline void Instance::EditUnitModifiedDistrictPercent(int iChange) {
+    m_iUnitModifiedDistrictPercent += iChange;
+}
+}
+namespace GameCore::Player {
+inline void Instance::EditUnitModifiedWonderPercent(int iChange) {
+    m_iUnitModifiedWonderPercent += iChange;
+}
+}
+namespace GameCore::Player {
+inline void Instance::SetCombatAdjacency(bool bNewValue) {
+    m_bMilitaryCombatAdjacency.edit() = bNewValue;
+}
+}
+namespace GameCore::Player {
+inline GameCore::Player::CulturalIdentity & Instance::EditCulturalIdentity() {
+    return *m_pkCulturalIdentity;
+}
+}
+namespace GameCore::Player {
+inline void Instance::EditUnitModifiedProjectPercent(int iChange) {
+    m_iUnitModifiedProjectPercent += iChange;
+}
+}
+namespace GameCore::Player {
+inline void Instance::ChangePillageDistrictModifiers(int iChange) {
+    m_iModifiedPillageDistrict.edit() += iChange;
+}
+}
+namespace GameCore::Player {
+inline void Instance::ChangePillageImprovementModifiers(int iChange) {
+    m_iModifiedPillageImprovement.edit() += iChange;
+}
+}
+namespace GameCore::Player {
+inline void Instance::SetDistrictAddNavalUnits(GameCore::DistrictTypes eDistrict) {
+    m_aDistrictAddNavalUnit.edit().push_back(eDistrict);
+}
+}
+namespace GameCore::Player {
+inline void Instance::SetMoveCapitalDistrict(GameCore::DistrictTypes eDistrict) {
+    m_eMoveCapitalDistrict = eDistrict;
+}
+}
+namespace GameCore::Player {
+inline void Instance::SetMoveCapitalProject(GameCore::ProjectTypes eProject) {
+    m_eMoveCapitalProject = eProject;
+}
+}
+namespace GameCore::Player {
+inline void Instance::ChangeHealingFromDispersal(int iChange) {
+    m_iHealingFromDispersal += iChange;
+}
+}
+namespace GameCore::Player {
+inline void Instance::ChangeTerrainWorkImpassable(int iDelta, GameCore::TerrainTypes eTerrain) {
+    m_aTerrainWorkImpassable.edit()[static_cast<size_t>(eTerrain)] += iDelta;
+}
+}
+namespace GameCore::Player {
+inline void Instance::SetFoundForeignContinentCityAddUnitClasses(GameCore::UnitPromotionClassTypes eUnitClass) {
+    m_aFoundForeignContinentCityAddUnitClass.edit().push_back(eUnitClass);
+}
+}
+namespace GameCore::Player {
+inline void Instance::ChangeIgnoreStrategicResourceLevied(int iChange) {
+    m_iIgnoreStrategicResourceLevied += iChange;
+}
+}
+namespace GameCore::Player {
+inline bool Instance::HasCircumnavigatedWorld() const {
+    return m_bCircumnavigatedWorld.get();
+}
+}
+namespace GameCore::Player {
+inline void Instance::ChangeFoundForeignContinentCityTradeRoute(int iChange) {
+    m_iFoundForeignContinentCityAddTradeRoute += iChange;
+}
+}
+namespace GameCore::Player {
+inline void Instance::ChangeGoldenAgeAddTradeRoute(int iChange) {
+    m_iGoldenAgeAddTradeRoute += iChange;
+}
+}
+namespace GameCore::Player {
+inline void Instance::ChangeModifiedLevyTokens(int iChange) {
+    m_iModifiedLevyTokens += iChange;
+}
+}
+namespace GameCore::Player {
+inline GameCore::Player::Goody_Hut & Instance::EditGoodyHut() {
+    return *m_pkGoodyHut;
+}
+}
+namespace GameCore::Player {
+inline GameCore::Player::StartingValues & Instance::EditStartingValues() {
+    return m_kStartingValues;
+}
+}
+namespace GameCore::Player {
+inline GameCore::Player::Eras & Instance::EditEras() {
+    return *m_pkEras;
+}
+}
+namespace GameCore::Player {
+inline int Instance::GetUnitModifiedWonderPercent() const {
+    return m_iUnitModifiedWonderPercent.get();
+}
+}
+namespace GameCore::Player {
+inline int Instance::GetUnitModifiedDistrictPercent() const {
+    return m_iUnitModifiedDistrictPercent.get();
+}
+}
+namespace GameCore::Player {
+inline const GameCore::Player::Formations & Instance::GetFormations() const {
+    return *m_pkFormations;
+}
+}
+namespace GameCore::Player {
+inline GameCore::ProjectTypes Instance::GetMoveCapitalProject() const {
+    return m_eMoveCapitalProject.get();
+}
+}
+namespace GameCore::Player {
+inline GameCore::DistrictTypes Instance::GetMoveCapitalDistict() const {
+    return m_eMoveCapitalDistrict.get();
+}
+}
+namespace GameCore::Player {
+inline int Instance::GetNumberOfModifiedCityTiles() const {
+    return m_iModifiedTiles.get();
+}
+}
+namespace GameCore::Player {
+inline int Instance::GetPillageDistrictModifiers() const {
+    return m_iModifiedPillageDistrict.get();
+}
+}
+namespace GameCore::Player {
+inline int Instance::GetPillageImprovementModifiers() const {
+    return m_iModifiedPillageImprovement.get();
+}
+}
+namespace GameCore::Player {
+inline GameCore::Player::NameManager & Instance::EditNameManager() {
+    return *m_pkNameManager;
+}
+}
+namespace GameCore::Player {
+inline GameCore::Player::TurnManager & Instance::EditTurnManager() {
+    return *m_pkTurnManager;
+}
+}
+namespace GameCore::Player {
+inline GameCore::Player::Quests & Instance::EditQuests() {
+    return *m_pkQuests;
+}
+}
+namespace GameCore::Player {
+inline GameCore::Player::Improvements & Instance::EditImprovements() {
+    return *m_pkImprovements;
+}
+}
+namespace GameCore::Player {
+inline const GameCore::Player::Goody_Hut & Instance::GetGoodyHut() const {
+    return *m_pkGoodyHut;
+}
+}
+namespace GameCore::Player {
+inline const GameCore::Player::Quests & Instance::GetQuests() const {
+    return *m_pkQuests;
+}
+}
+namespace GameCore::Player {
+inline void Instance::SetHasCircumnavigatedWorld(bool bValue) {
+    m_bCircumnavigatedWorld = bValue;
+}
+}
+namespace GameCore::Player {
+inline bool Instance::HasCombatAdjacency() const {
+    return m_bMilitaryCombatAdjacency.get();
+}
+}
+namespace GameCore::Player {
+inline bool Instance::GetIgnoreStrategicResourceLevied() const {
+    return m_iIgnoreStrategicResourceLevied.get() > 0;
+}
+}
+namespace GameCore::Player {
+inline int Instance::GetUnitModifiedProjectPercent() const {
+    return m_iUnitModifiedProjectPercent.get();
+}
+}
+namespace GameCore::Player {
+inline void Instance::SetModifiedGoody(GameCore::ImprovementTypes eBaseImprovement, GameCore::ImprovementTypes eGoodyHutImprovement) {
+    m_goodyHutReplacements.edit()[static_cast<int>(eBaseImprovement)] = eGoodyHutImprovement;
+}
+}
+namespace GameCore::Player {
+inline void Instance::RemoveModifiedGoody(GameCore::ImprovementTypes eImprovement) {
+    m_goodyHutReplacements.edit()[static_cast<int>(eImprovement)] = ImprovementTypes::NO_IMPROVEMENT;
+}
+}
+namespace GameCore::Player {
+inline GameCore::ImprovementTypes Instance::GetModifiedGoody(GameCore::ImprovementTypes eImprovement) const {
+    return m_goodyHutReplacements.get()[static_cast<int>(eImprovement)];
+}
+}
+namespace GameCore::Player {
+inline GameCore::Player::PlayerID Instance::GetComponentID() const {
+    return ComponentID(m_id.get(), 0, ComponentID::PLAYER);
+}
+}
+inline bool GameCore::Player::Instance::IsTurnActive() const { return m_bIsTurnActive.get(); }
+inline GameCore::HandicapTypes GameCore::Player::Instance::GetHandicap() const { return m_eHandicap.get(); }
+inline int GameCore::Player::Instance::GetScoringScenario1() const { return m_iModifiedScoringScenario1.get(); }
+inline int GameCore::Player::Instance::GetScoringScenario2() const { return m_iModifiedScoringScenario2.get(); }
+inline int GameCore::Player::Instance::GetScoringScenario3() const { return m_iModifiedScoringScenario3.get(); }
+inline int GameCore::Player::Instance::GetHealingFromDispersal() const { return m_iHealingFromDispersal.get(); }
+namespace GameCore::Player {
+inline bool Instance::GetTerrainWorkImpassable(TerrainTypes eTerrain) const {
+    return m_aTerrainWorkImpassable.get()[static_cast<int>(eTerrain)] > 0;
+}
+}
+namespace GameCore::Player {
+inline void Instance::ChangeScoringScenario1(int iDelta) {
+    m_iModifiedScoringScenario1 = static_cast<int>(
+        static_cast<uint>(m_iModifiedScoringScenario1.get()) + iDelta);
+}
+}
+namespace GameCore::Player {
+inline void Instance::ChangeScoringScenario2(int iDelta) {
+    m_iModifiedScoringScenario2 = static_cast<int>(
+        static_cast<uint>(m_iModifiedScoringScenario2.get()) + iDelta);
+}
+}
+namespace GameCore::Player {
+inline void Instance::ChangeScoringScenario3(int iDelta) {
+    m_iModifiedScoringScenario3 = static_cast<int>(
+        static_cast<uint>(m_iModifiedScoringScenario3.get()) + iDelta);
+}
+}
+namespace GameCore::Player {
+inline const GameCore::AI::Economic & Instance::GetEconomicAI() const { return *m_pkEconomicAI; }
+}
+namespace GameCore::Player {
+inline GameCore::Player::EventManager & Instance::EditEvents() {
+    return *m_pkEventManager;
+}
+}
+
+namespace GameCore::Player {
+inline ::Types::Vector<GameCore::UnitPromotionClassTypes, ::Types::LinearAlloc::Default<1, 0> > Instance::GetFoundForeignContinentCityAddUnitClasses() const {
+    return m_aFoundForeignContinentCityAddUnitClass.get();
+}
+}
+namespace GameCore::Player {
+inline ::Types::Vector<GameCore::DistrictTypes, ::Types::LinearAlloc::Default<1, 0> > Instance::GetDistrictAddNavalUnitsArray() const {
+    return m_aDistrictAddNavalUnit.get();
+}
+}
+
+namespace GameCore::Player {
+
+// Linux XP2 RVA 0x1fcc140
+inline GameCore::PlayerTypes Instance::GetID() const {
+    return m_id.get();
+}
+
+// Linux XP2 RVA 0x2003cb0
+inline bool Instance::IsAlive() const { return m_bIsAlive.get(); }
+
+// Linux XP2 RVA 0x21e3b30
+inline bool Instance::IsObserver() const {
+    return m_bIsObserver;
+}
+
+// Linux XP2 RVA 0x21e3b40
+inline bool Instance::IsScratch() const {
+    return m_bIsScratch;
+}
+
+} // namespace GameCore::Player
+
+// Linux XP2 RVA 0x206da80
+inline GameCore::Player::Diplomacy & GameCore::Player::Instance::EditDiplomacy() {
+    return *m_pkDiplomacy;
+}
+
+namespace GameCore::Player {
+
+// Linux XP2 RVA 0x2037910
+inline GameCore::Player::Culture & Instance::EditCulture() {
+    return *m_pkCulture;
+}
+
+// Linux XP2 RVA 0x24215d0
+inline GameCore::Player::Espionage & Instance::EditEspionage() {
+    return *m_pkEspionage;
+}
+
+// Linux XP2 RVA 0x206f260
+inline const GameCore::Player::Espionage & Instance::GetEspionage() const {
+    return *m_pkEspionage;
+}
+
+// Linux XP2 RVA 0x241f780
+inline GameCore::Player::Religion & Instance::EditReligion() {
+    return *m_pkReligion;
+}
+
+} // namespace GameCore::Player
+
+// Linux XP2 RVA 0x1fe51f0
+inline const GameCore::Player::Religion& GameCore::Player::Instance::GetReligion() const {
+    return *m_pkReligion;
+}
+
+// Linux XP2 RVA 0x1fcd190
+inline const GameCore::Player::Resources & GameCore::Player::Instance::GetResources() const {
+    return *m_pkResources;
+}
+
+// Linux XP2 RVA 0x2427bd0
+inline const GameCore::Player::Scoring & GameCore::Player::Instance::GetScoring() const {
+    return *m_pkScoring;
+}
+
+namespace GameCore::Player {
+
+// Linux XP2 RVA 0x24212e0
+inline GameCore::Player::Treasury & Instance::EditTreasury() {
+    return *m_pkTreasury;
+}
+
+// Linux XP2 RVA 0x206f340
+inline const GameCore::Player::Treasury & Instance::GetTreasury() const {
+    return *m_pkTreasury;
+}
+
+// Linux XP2 RVA 0x26b0d20
+inline GameCore::Player::Formations & Instance::EditFormations() {
+    return *m_pkFormations;
+}
+
+} // namespace GameCore::Player
+
+// Linux XP2 RVA 0x2036930
+inline const GameCore::Player::Eras & GameCore::Player::Instance::GetEras() const {
+    return *m_pkEras;
+}
+
+namespace GameCore::Player {
+
+// Linux XP2 RVA 0x265a690
+inline const Heroes& Instance::GetHeroes() const {
+    return *m_pkHeroes;
+}
+
+// Linux XP2 RVA 0x1fcce80
+inline GameCore::AI::Military & Instance::GetMilitaryAI() {
+    return *m_pkMilitaryAI;
+}
+
+// Linux XP2 RVA 0x1fe2580
+inline const GameCore::AI::CultureAi & Instance::GetCultureAI() const {
+    return *m_pkCultureAi;
+}
 
 } // namespace GameCore::Player

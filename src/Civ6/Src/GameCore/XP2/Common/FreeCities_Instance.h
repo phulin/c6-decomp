@@ -79,3 +79,46 @@ private:
 };
 
 } // namespace GameCore::FreeCities
+
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
+inline int GameCore::FreeCities::Instance::GetIndex() const {
+    return m_cityIndex;
+}
+inline const GameCore::PlotCoord & GameCore::FreeCities::Instance::GetLocation() const { return m_cityLocation; }
+namespace GameCore::FreeCities {
+inline int Instance::GetX() const {
+    return m_cityLocation.x;
+}
+}
+namespace GameCore::FreeCities {
+inline int Instance::GetY() const {
+    return m_cityLocation.y;
+}
+}
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+#include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+#include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+#include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Targets.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/SiteEvaluator.h"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+#include "Civ6/Src/GameCore/Core/Common/Player_Processor.h"
+#include "Civ6/Src/GameCore/Shared/Base/Unit_Manager.h"
+#include "Civ6/Src/GameCore/Shared/Utilities_WeightedVector.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTree.h"
+#include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.h"
+#include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
+#include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+#include "CivTech/Libs/Types/Types_FastDelegate.h"
+#include "CivTech/Libs/String/Common/String_Basic.h"
+
+// Linux XP2 RVA 0x2167860
+inline const int GameCore::FreeCities::Instance::GetUrbanDefenses() const {
+    return m_iUrbanDefenses;
+}

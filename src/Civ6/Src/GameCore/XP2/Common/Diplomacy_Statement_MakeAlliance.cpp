@@ -2,11 +2,9 @@
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Action_SetAllied.h"
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.h"
 #include "Reconstruction/src/Platform/Memory.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Action.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement.parts/Instance.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_Diplomacy_Types.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_MakeAlliance.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Action.h"
+#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Diplomacy_Types.h"
 
 namespace GameCore::Diplomacy::Statement {
 
@@ -32,10 +30,6 @@ void MakeAlliance::FromVariants(const ParameterMap& kMap) {
 
 // Linux XP2 RVA 0x291a8f0
 void MakeAlliance::Register() { Manager::Register(Types::Type::MAKE_ALLIANCE, &MakeAlliance::Create); }
-
-} // namespace GameCore::Diplomacy::Statement
-
-namespace GameCore::Diplomacy::Statement {
 
 MakeAlliance::MakeAlliance(Types::Type eType)
     : ProposeAction(eType) {}

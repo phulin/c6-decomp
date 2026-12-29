@@ -1,4 +1,4 @@
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
+#include "CivTech/Libs/String/Common/String_Basic.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project_XP1.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
@@ -20,12 +20,6 @@ GameCore::Definition::Project_XP1 * Project_XP1CollectionBuilder::BuildDefinitio
     row->SetIsUnlocksFromEffect(query->GetBool(3));
     return row;
 }
-
-} // namespace GameCore::Definition
-
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project_XP1.parts/Project_XP1.auto.inl"
-
-namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2206f00
 void Project_XP1::SetProjectType(const char * projectType) {

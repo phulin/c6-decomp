@@ -43,3 +43,28 @@ public:
 };
 
 } // namespace GameCore::Unit::Commands
+
+#include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+#include "Civ6/Src/GameCore/Core/Common/UnitCommands/Unit_Commands_Request.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_UnitCommands.h"
+#include "Civ6/Src/GameCore/Core/Common/UnitCommands/Unit_Commands_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
+namespace GameCore::Unit::Commands {
+inline FormCorps::ClassParameters* FormCorps::EditParameters(SharedParameters::InstanceRef pkParameters) {
+    return static_cast<ClassParameters*>(pkParameters.get());
+}
+}
+namespace GameCore::Unit::Commands {
+inline const FormCorps::ClassParameters* FormCorps::GetParameters(const SharedParameters::InstanceRef pkParameters) {
+    return static_cast<const ClassParameters*>(pkParameters.get());
+}
+}
+namespace GameCore::Unit::Commands {
+inline bool FormCorps::MakeRequests(const GameCore::Player::UnitID& unitId, Request* request) {
+    request->eCommand = Manager::Get().GetHandlerIDFromHash(Types::FORM_CORPS);
+    Manager::Get().MakeParameters(request);
+    EditParameters(request->pkParameters)->SetAsUnitID(unitId);
+    return true;
+}
+}

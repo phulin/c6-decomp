@@ -7,7 +7,7 @@
 #include "Reconstruction/inc/Data/TypedVariantManager.hpp"
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantVector.hpp"
-#include "VariantScalars.inl"
+#include "Variant.inl"
 #include "KeyedVariantMoves.inl"
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantContainerTypes.hpp"
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantModifierType.hpp"

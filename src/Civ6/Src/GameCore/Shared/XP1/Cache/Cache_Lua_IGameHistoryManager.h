@@ -40,3 +40,19 @@ private:
 };
 
 } // namespace GameCore::Cache::Lua
+
+#include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
+
+namespace GameCore::Cache::Lua {
+inline const char * IGameHistoryManager::GetTypeName() { return "CacheGameHistoryManager"; }
+}
+namespace GameCore::Cache::Lua {
+inline int32 IGameHistoryManager::lGetMomentCount(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Game::History::Manager::GetMomentCount);
+}
+}
+namespace GameCore::Cache::Lua {
+inline int32 IGameHistoryManager::lGetMomentType(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Game::History::Manager::GetMomentType);
+}
+}

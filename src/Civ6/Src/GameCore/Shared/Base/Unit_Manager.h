@@ -31,10 +31,6 @@ public:
     MovementNodeArray();
 };
 
-} // namespace GameCore::Unit
-
-namespace GameCore::Unit {
-
 // Linux XP2 RVA 0x2ce59b0
  inline MovementNodeArray::MovementNodeArray() = default;
 
@@ -156,4 +152,12 @@ public:
     virtual bool PlaceUnit(GameCore::Unit::Instance * pkUnit, const GameCore::PlotCoord & kLocation);
 };
 
-} // namespace GameCore::Unit
+inline MovementNode::MovementNode() : m_iPortalSource(-1), m_iPortalDestination(-1) {}
+}
+
+namespace GameCore::Unit {
+inline Manager::Manager() = default;
+}
+namespace GameCore::Unit {
+inline Manager::~Manager() = default;
+}

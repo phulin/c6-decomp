@@ -80,4 +80,48 @@ public:
     AutoVariableString toString() const;
 };
 
+// Linux XP2 RVA 0x2429d50
+inline GameCore::GreatPersonClassTypes GreatPerson::GetClass() const { return m_eClass; }
+
+// Linux XP2 RVA 0x242a2f0
+inline GameCore::GreatPersonIndividualTypes GreatPerson::GetIndividual() const { return m_eIndividual; }
+
 } // namespace GameCore::Unit
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+#include "Civ6/Src/GameCore/Shared/Reporting_Event.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_GreatPeople.h"
+#include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
+#include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
+#include "Civ6/Src/GameCore/Shared/Optional.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Districts.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Resources.h"
+#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_FoundReligion.h"
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+inline int GameCore::Unit::GreatPerson::GetActionCharges() const {
+    return m_iActionCharges;
+}
+namespace GameCore::Unit {
+inline bool GreatPerson::IsGreatPerson() const {
+    return m_eIndividual != GreatPersonIndividualTypes(-1) && m_eClass != GreatPersonClassTypes(-1);
+}
+}
+
+namespace GameCore::Unit {
+inline void GreatPerson::GetActivationPlots(
+    ::Types::Vector<unsigned int, ::Types::LinearAlloc::Default<1, 0> > & plotIndices,
+    int range) const {
+    GameCore::Unit::Movement::PlotList plotList;
+    GetActivationPlots(plotList, range);
+    plotIndices.clear();
+    for (int i = 0; i < static_cast<int>(plotList.size()); ++i) {
+        unsigned int plotIndex = static_cast<unsigned int>(plotList[i].plotIndex);
+        plotIndices.push_back(std::move(plotIndex));
+    }
+}
+}

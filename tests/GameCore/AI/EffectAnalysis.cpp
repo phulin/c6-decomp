@@ -1,14 +1,10 @@
-#include "Civ6/Src/GameCore/XP2/Common/AI/GameEffects.parts/GameEffectAnalysis.inl"
-#include "Civ6/Src/GameCore/XP2/Common/AI/GameEffects.parts/GameRequirementAnalysis.inl"
-#include "Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/GameRequirementAnalyzers.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/GameRequirementAnalyzers.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/GameEffects.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/GameRequirementAnalyzers.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/MapChanges.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.inl"
-#include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
+#include "CivTech/Libs/Types/Types_Vector.h"
 
 #include <cassert>
 #include <memory>

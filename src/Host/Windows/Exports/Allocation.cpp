@@ -74,20 +74,4 @@ void* UnitCommands::operator new(size_t bytes) { return Context::Allocate(bytes)
 // Linux XP2 RVA 0x2c94290
 void* UnitOperations::operator new(size_t bytes) { return Context::Allocate(bytes); }
 
-// Linux XP2 RVA 0x2c85ce0
-Game::Game(GameCore::Game::Instance* game)
-    : m_pkGame(game), m_pkCacheGame(nullptr), m_uiRefCount(1) {}
-
-// Linux XP2 RVA 0x2c87eb0
-GameCulture::GameCulture(const GameCore::Game::Culture& culture)
-    : m_uiRefCount(1), m_pkGameCulture(&culture), m_pkCacheGameCulture(nullptr) {}
-
-// Linux XP2 RVA 0x2c89370
-GameTechs::GameTechs(const GameCore::Cache::Game::Techs& techs)
-    : m_uiRefCount(1), m_pkGameTechs(nullptr), m_pkCacheGameTechs(&techs) {}
-
-// Linux XP2 RVA 0x2c89660
-InfluenceMap::InfluenceMap(GameCore::AI::InfluenceMap* map)
-    : m_pkInfluenceMap(map), m_pkCacheInfluenceMap(nullptr), m_uiRefCount(1) {}
-
 } // namespace GameCore::Exports

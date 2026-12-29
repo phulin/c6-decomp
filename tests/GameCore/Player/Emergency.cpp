@@ -1,8 +1,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/Emergency_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Emergency_Manager.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_EmergencyManager_Reflection.h"
-#include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
+#include "CivTech/Libs/Types/Types_Vector.h"
+#include "CivTech/Libs/String/Common/String_Basic.h"
 #include <cassert>
 
 int main() {

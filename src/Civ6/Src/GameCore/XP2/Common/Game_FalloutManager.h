@@ -176,4 +176,42 @@ protected:
     void OnMapInitialized(GameCore::Map::Instance * pkMap);
 };
 
-} // namespace GameCore::Game::Fallout
+inline Instance::Instance() : iTurnsRemaining(0), bPreventWork(true) {}
+}
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+namespace GameCore::Game::Fallout {
+inline AutoVariableString Instance::toString() const {
+    AutoVariableString text;
+    text.reserve(0x20);
+    text.sprintf("iTurnsRemaining=%i, bPreventWork=%i", iTurnsRemaining, bPreventWork);
+    return text;
+}
+}
+
+namespace GameCore::Game::Fallout {
+inline NuclearReactors::NuclearReactors()
+    : iPlotIndex(-1), eBuildingOwner(PlayerTypes::NO_PLAYER), iBuildingAge(0), iLastAccidentTurn(-1) {}
+}
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+namespace GameCore::Game::Fallout {
+inline int Manager::GetReactorCount() const {
+    return static_cast<int>(m_aNuclearReactors.size());
+}
+}
+inline int GameCore::Game::Fallout::Manager::GetFalloutDamageOverride() const { return m_damageOverride.get(); }
+namespace GameCore::Game::Fallout {
+inline void Manager::SetFalloutDamageOverride(int newOverride) {
+    m_damageOverride = newOverride;
+}
+}
+
+namespace GameCore::Game::Fallout {
+inline int Manager::GetReactorAge(int plot) const {
+    if (plot < 0) return 0;
+    for (auto it = m_aNuclearReactors.begin(); it != m_aNuclearReactors.end(); ++it)
+        if (it->iPlotIndex == plot) return it->iBuildingAge;
+    return 0;
+}
+}

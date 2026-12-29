@@ -7,7 +7,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_MinorCivBonus.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Policy.h"
 #include "Civ6/Src/GameCore/XP2/Common/Emergency_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Emergency_Manager.parts/Instance.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
@@ -16,7 +15,7 @@
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
-#include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
+#include "CivTech/Libs/Types/Types_Vector.h"
 
 namespace GameEffects::Effects {
 

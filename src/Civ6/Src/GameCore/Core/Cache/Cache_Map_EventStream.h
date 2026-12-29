@@ -70,10 +70,6 @@ public:
     bool m_bRevealed;
 };
 
-} // namespace GameCore::Cache::Map::EventStream
-
-namespace GameCore::Cache::Map::EventStream {
-
 struct PlotAppealEntryValue {
     int m_iAppeal;
     // XP2 declaration 0x27be1d0
@@ -81,10 +77,6 @@ struct PlotAppealEntryValue {
     // XP2 declaration 0x27bde70
     void Set(int iAppeal);
 };
-
-} // namespace GameCore::Cache::Map::EventStream
-
-namespace GameCore::Cache::Map::EventStream {
 
 class PlotAppealEntry {
 public:
@@ -197,4 +189,19 @@ protected:
     static void OnMapPlotCacheUpdate(const GameCore::Events::CacheEventData & kEvent);
 };
 
-} // namespace GameCore::Cache::Map::EventStream
+inline PlotPropertiesEntry::~PlotPropertiesEntry() { Clear(); }
+}
+namespace GameCore::Cache::Map::EventStream {
+inline PlotPropertiesEntry::PlotPropertiesEntry() : m_pkProperties(nullptr) {}
+}
+namespace GameCore::Cache::Map::EventStream {
+inline PlotPropertiesEntry::PlotPropertiesEntry(const PlotPropertiesEntry& rhs)
+    : m_eCommand(rhs.m_eCommand), m_uiPlotIndex(rhs.m_uiPlotIndex), m_hKey(rhs.m_hKey), m_pkProperties(nullptr) {}
+}
+namespace GameCore::Cache::Map::EventStream {
+inline PlotPropertiesEntry::PlotPropertiesEntry(PlotPropertiesEntry&& rhs)
+    : m_eCommand(rhs.m_eCommand), m_uiPlotIndex(rhs.m_uiPlotIndex), m_hKey(rhs.m_hKey),
+      m_pkProperties(rhs.m_pkProperties) {
+    rhs.m_pkProperties = nullptr;
+}
+}

@@ -19,3 +19,8 @@ public:
 };
 
 } // namespace GameCore::XP2::Reporting::Notification
+
+#include "Civ6/Src/GameCore/Shared/Base/Quests_Manager.h"
+namespace GameCore::XP2::Reporting::Notification {
+inline Manager::Manager() = default;
+}

@@ -41,9 +41,6 @@ protected:
     static int32 lIsValidFoundLocation(lua_State * L);
 };
 
-} // namespace GameCore::Lua
-
-namespace GameCore::Lua {
 inline const char * IPlayerCities::GetTypeName() { return "PlayerCities"; }
 }
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
@@ -56,9 +53,8 @@ inline const char * IPlayerCities::GetTypeName() { return "PlayerCities"; }
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Player.h"
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_TeleportTo.h"
 #include "Reconstruction/src/GameCore/Lua/API.hpp"
-#include "Civ6/Src/GameCore/Shared/Lua_ScopedInstance.inl"
-#include "Civ6/Src/GameCore/Shared/Lua_ScopedVirtualInstance.inl"
-#include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.parts/RecycledIDContainer.inl"
+#include "Civ6/Src/GameCore/Shared/Lua_ScopedVirtualInstance.h"
+#include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Placement.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"

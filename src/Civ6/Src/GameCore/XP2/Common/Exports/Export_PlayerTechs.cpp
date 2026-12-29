@@ -1,36 +1,22 @@
-#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableAccess.inl"
+#include "CivTech/Libs/AutoVariable/FAutoVariable.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_FixedPoint.h"
 #include "Reconstruction/inc/GameCore/Functions.hpp"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Techs.inl"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Techs.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Techs.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Techs.h"
 #include "Civ6/Src/GameCore/XP2/Common/Exports/Export_Context.h"
 #include "CivTech/Libs/Types/Types_GUID.h"
 #include "Civ6/Src/GameCore/XP2/Common/Exports/Export_PlayerTechs.h"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Techs.h"
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Techs.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerTechs_Reflection.h"
 #include "CivTech/Libs/Localization/include/Localization.h"
-#include "Civ6/Src/GameCore/Shared/GameAttribute.parts/GameAttribute.inl"
-#include "Civ6/Src/GameCore/Shared/GameAttribute.parts/GameAttributeModifier.inl"
-#include "Civ6/Src/GameCore/Shared/GameAttribute.parts/TrackedValue.inl"
-#include "Civ6/Src/GameCore/Shared/GameAttribute.parts/TrackedValueLoad.inl"
-#include "Civ6/Src/GameCore/Shared/GameAttribute.parts/TrackedValueShrinkToFit.inl"
-#include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchivePriority.inl"
-#include "Reconstruction/src/FAutoArchive.inl"
-#include "CivTech/Libs/Types/Types_Vector.parts/VectorAt.inl"
-#include "CivTech/Libs/Types/Types_Vector.parts/VectorCapacity.inl"
-#include "CivTech/Libs/Types/Types_Pair.inl"
-#include "CivTech/Libs/AutoVariable/FAutoVariableString.inl"
-#include "Reconstruction/auto/FAutoArchive.inl"
-#include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchiveHeader.auto.inl"
-#include "Civ6/Src/GameCore/Shared/GameAttribute.parts/GameAttribute.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerTechs_Reflection.inl"
-#include "Civ6/Src/GameCore/Shared/GameAttribute.parts/TrackedValue.auto.inl"
+#include "Civ6/Src/GameCore/Shared/GameAttribute.h"
+#include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+#include "CivTech/Libs/Types/Types_Vector.h"
+#include "CivTech/Libs/Types/Types_Pair.h"
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
 #include "Reconstruction/auto/Types/Functions.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_PlayerTechs.inl"
 
 namespace GameCore::Exports {
 
@@ -46,10 +32,6 @@ PlayerTechs::PlayerTechs(const GameCore::Cache::Player::Techs * pkTechs)
 void PlayerTechs::Destroy() {
     DecrementReference();
 }
-
-} // namespace GameCore::Exports
-
-namespace GameCore::Exports {
 
 // Linux XP2 RVA 0x2c905d0
 void PlayerTechs::operator delete(void * p) {
@@ -70,10 +52,6 @@ void * PlayerTechs::QueryInterface(::Types::GUID guidInterface) {
     }
     return nullptr;
 }
-
-} // namespace GameCore::Exports
-
-namespace GameCore::Exports {
 
 // Linux XP2 RVA 0x2c90710
 int PlayerTechs::CanResearch(GameCore::TechTypes eTech) const {
@@ -103,10 +81,6 @@ bool PlayerTechs::HasTech(GameCore::TechTypes eType) const {
     return m_pkCachePlayerTechs->HasTech(eType);
 }
 
-} // namespace GameCore::Exports
-
-namespace GameCore::Exports {
-
 // Linux XP2 RVA 0x2c90790
 void PlayerTechs::GetResearchQueue(GameCore::TechTypes * pkBuffer, uint uiBufferSize) const {
     if (m_pkPlayerTechs) {
@@ -128,10 +102,6 @@ uint PlayerTechs::GetResearchQueueSize() const {
     if (m_pkPlayerTechs) return m_pkPlayerTechs->GetResearchQueue().GetSize();
     return m_pkCachePlayerTechs->GetResearchQueue().size();
 }
-
-} // namespace GameCore::Exports
-
-namespace GameCore::Exports {
 
 // Linux XP2 RVA 0x2c90870
 void PlayerTechs::GetBoostList(bool * pkBuffer, uint uiBufferSize) const {
@@ -192,10 +162,6 @@ uint PlayerTechs::GetResearchedListSize() const {
     if (m_pkPlayerTechs) return m_pkPlayerTechs->m_abHasTech.get().size();
     return m_pkCachePlayerTechs->m_kValues.m_abHasTech.size();
 }
-
-} // namespace GameCore::Exports
-
-namespace GameCore::Exports {
 
 void PlayerTechs::GetCanTriggerBoostList(bool * pbList, uint uiListSize) const {
     if (m_pkPlayerTechs) {

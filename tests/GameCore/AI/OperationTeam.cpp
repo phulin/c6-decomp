@@ -1,8 +1,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/AI/Targets.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Operation.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Operation.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/PlotCoordXY.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 
 #include <cassert>
 

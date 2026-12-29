@@ -361,3 +361,101 @@ private:
 };
 
 } // namespace GameCore::Emergency
+
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+inline int GameCore::Emergency::Instance::GetStartingTurn() const { return iStartingTurn; }
+namespace GameCore::Emergency {
+inline ::Types::Vector<PlayerTypes, ::Types::LinearAlloc::Default<1, 0> >::const_iterator Instance::begin() const {
+    return m_Members.begin();
+}
+}
+namespace GameCore::Emergency {
+inline ::Types::Vector<PlayerTypes, ::Types::LinearAlloc::Default<1, 0> >::const_iterator Instance::end() const {
+    return m_Members.end();
+}
+}
+namespace GameCore::Emergency {
+inline ::Types::Vector<PlayerTypes, ::Types::LinearAlloc::Default<1, 0> >::const_iterator Instance::GetMemberPlayersEnd() const {
+    return m_Members.end();
+}
+}
+
+namespace GameCore::Emergency {
+
+// Linux XP2 RVA 0x206dd50
+inline GameCore::PlayerTypes Instance::GetTarget() const {
+    return eTarget;
+}
+
+// Linux XP2 RVA 0x208e960
+inline GameCore::EmergencyTypes Instance::GetType() const { return eEmergencyType; }
+
+// Linux XP2 RVA 0x206dd10
+inline ::Types::Vector<unsigned int, ::Types::LinearAlloc::Default<1, 0> >::const_iterator Instance::GetData(Instance::DataTypes eDataType) const {
+    return m_DataType == eDataType ? m_Data.get_iterator_const(0) : m_Data.end();
+}
+
+// Linux XP2 RVA 0x206dd30
+inline ::Types::Vector<unsigned int, ::Types::LinearAlloc::Default<1, 0> >::const_iterator Instance::GetDataEnd() const {
+    return m_Data.end();
+}
+
+// Linux XP2 RVA 0x2430320
+inline int Instance::GetPlayerScore(PlayerTypes ePlayer) const {
+    return unsigned(ePlayer) < m_PlayerScores.size() ? m_PlayerScores[static_cast<std::int64_t>(ePlayer)] : 0;
+}
+
+// Linux XP2 RVA 0x272eb70
+inline ::String::Basic Instance::GetStringData(uint iIndex) const {
+    return iIndex < m_sStringData.size() ? m_sStringData[iIndex] : ::String::Basic("");
+}
+
+// Linux XP2 RVA 0x272ece0
+inline uint Instance::GetNumGoals() const {
+    return m_Success.size();
+}
+
+// Linux XP2 RVA 0x272ecf0
+inline bool Instance::GetStatus(uint uIndex) const { return uIndex < m_Success.size() ? m_Success[uIndex] : false; }
+
+// Linux XP2 RVA 0x208e950
+inline bool Instance::IsComplete() const {
+    return bComplete;
+}
+
+// Linux XP2 RVA 0x2c4f5c0
+inline bool Instance::IsExpired() const {
+    return bExpired;
+}
+
+// Linux XP2 RVA 0x2c4f800
+inline int Instance::GetEndingTurn() const { return iEndingTurn; }
+
+} // namespace GameCore::Emergency
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Instance.h"
+namespace GameCore::Emergency {
+inline EmergencySignal::EmergencySignal(const PlayerTypes ePlayer, const Instance * pInstance, const Events::EventTypes eEvent) {
+    this->ePlayer = ePlayer;
+    eEmergency = pInstance->GetType();
+    iStartingTurn = pInstance->GetStartingTurn();
+    eTarget = pInstance->GetTarget();
+    this->eEvent = eEvent;
+}
+}
+
+#include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+#include "Reconstruction/src/Localization/Functions.hpp"
+#include "Reconstruction/inc/Localization/String.hpp"
+#include "Reconstruction/src/ASL/StdLib/Sort.inl"
+
+namespace GameCore::Emergency {
+inline Instance * Manager::EditEmergency(PlayerTypes eTarget, EmergencyTypes eEmergencyType, int iStartingTurn) {
+    for (auto& entry : m_Emergencies)
+        if (entry.eTarget == eTarget && (int(eEmergencyType) == -1 || entry.eEmergencyType == eEmergencyType) &&
+            entry.iStartingTurn == iStartingTurn) return &entry;
+    return nullptr;
+}
+}

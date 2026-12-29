@@ -6,8 +6,8 @@
 #include "Civ6/Src/GameCore/Shared/XP1/Lua/XP1_Lua_IPlayer.h"
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "Reconstruction/src/GameCore/Lua/API.hpp"
-#include "Civ6/Src/GameCore/Shared/Lua_ScopedVirtualInstance.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_IPlayer.inl"
+#include "Civ6/Src/GameCore/Shared/Lua_ScopedVirtualInstance.h"
+#include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_IPlayer.h"
 
 namespace GameCore::Lua::XP1 {
 
@@ -27,10 +27,6 @@ void IPlayer::PushMethods(lua_State* L, int t) {
     hks_pushnamedcclosure(L, lGetGovernors, 0, "lGetGovernors", 0);
     lua_setfield(L, t, "GetGovernors");
 }
-
-} // namespace GameCore::Lua::XP1
-
-namespace GameCore::Lua::XP1 {
 
 // Linux XP2 RVA 0x2cea810
 int32 IPlayer::lGetGovernors(lua_State * L) {

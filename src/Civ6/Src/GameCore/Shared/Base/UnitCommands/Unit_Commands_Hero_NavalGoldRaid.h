@@ -47,3 +47,16 @@ public:
 };
 
 } // namespace GameCore::Unit::Commands
+
+#include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+namespace GameCore::Unit::Commands {
+inline const HeroNavalGoldRaid::ClassParameters* HeroNavalGoldRaid::GetParameters(const SharedParameters::InstanceRef pkParameters) {
+    return static_cast<const ClassParameters*>(pkParameters.get());
+}
+}
+
+namespace GameCore::Unit::Commands {
+inline GameCore::Unit::Commands::HeroNavalGoldRaid::ClassParameters * HeroNavalGoldRaid::EditParameters(GameCore::SharedParameters::InstanceRef parameters) {
+    return static_cast<ClassParameters*>(parameters.get());
+}
+}

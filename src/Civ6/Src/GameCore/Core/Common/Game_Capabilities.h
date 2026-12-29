@@ -106,4 +106,59 @@ private:
     const GameCore::Game::Capabilities::PlayerAllowances * GetSharedAllowance(const GameCore::Game::Capabilities::PlayerAllowances & kAllownaces);
 };
 
-} // namespace GameCore::Game::Capabilities
+inline GameCore::AllowanceTypes PlayerAllowances::Get(GameCore::PlayerTypes ePlayer) const {
+    const auto index = static_cast<uint>(ePlayer);
+    return index < m_aAllowances.size() ? m_aAllowances[index] : AllowanceTypes::None;
+}
+}
+
+namespace GameCore::Game::Capabilities {
+inline bool PlayerAllowances::operator==(const GameCore::Game::Capabilities::PlayerAllowances & rhs) const {
+    return m_aAllowances == rhs.m_aAllowances;
+}
+}
+
+namespace GameCore::Game::Capabilities {
+inline Instance::Instance(uint hType) : m_hType(hType), m_pkPlayerAllowances(nullptr) {}
+}
+namespace GameCore::Game::Capabilities {
+inline AllowanceTypes Instance::GetAllowance(PlayerTypes player) const {
+    return m_pkPlayerAllowances ? m_pkPlayerAllowances->Get(player) : AllowanceTypes::Full;
+}
+}
+namespace GameCore::Game::Capabilities {
+inline bool Instance::operator<(const Instance& rhs) const {
+    return m_hType < rhs.m_hType;
+}
+}
+
+namespace GameCore::Game::Capabilities {
+
+// Linux XP2 RVA 0x2965af0
+inline uint Instance::GetType() const {
+    return m_hType;
+}
+
+// Linux XP2 RVA 0x2965b00
+inline void Instance::SetAllowances(const PlayerAllowances* allowances) {
+    m_pkPlayerAllowances = allowances;
+}
+
+inline bool InstanceComparator::operator()(const Instance& a, const uint& b) const {
+    return a.m_hType < b;
+}
+}
+namespace GameCore::Game::Capabilities {
+inline bool InstanceComparator::operator()(const Instance& a, const Instance& b) const {
+    return a.m_hType < b.m_hType;
+}
+}
+
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
+
+namespace GameCore::Game::Capabilities {
+inline AllowanceTypes Manager::GetAllowance(PlayerTypes player, const char* name) const {
+    return name ? GetAllowance(player, Utilities::MakeHash(name)) : AllowanceTypes::None;
+}
+}

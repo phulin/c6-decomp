@@ -136,4 +136,99 @@ public:
     static const char * GetBuilderSql();
 };
 
+// Linux XP2 RVA 0x20a1080
+inline uint32 GreatPersonClass::GetCollectionIndex() const {
+    return m_CollectionIndex;
+}
+
+// Linux XP2 RVA 0x29d3d30
+inline const GameCore::Definition::Unit * GreatPersonClass::GetUnitReference() const { return m_UnitReference; }
+
+// Linux XP2 RVA 0x20ddcd0
+inline const GameCore::Definition::PseudoYield * GreatPersonClass::GetPseudoYieldReference() const { return m_PseudoYieldReference; }
+
+// Linux XP2 RVA 0x28e11b0
+inline const char * GreatPersonClass::GetName() const { return m_Name.c_str(); }
+
 } // namespace GameCore::Definition
+
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+inline uint32 GameCore::Definition::GreatPersonClass::GetTypeHash() const {
+    return m_GreatPersonClassTypeHash;
+}
+inline void GameCore::Definition::GreatPersonClass::SetDatabaseRowId(int32 rowId) {
+    this->m_DatabaseRowId = rowId;
+}
+inline void GameCore::Definition::GreatPersonClass::SetIsAvailableInTimeline(bool availableInTimeline) {
+    this->m_AvailableInTimeline = availableInTimeline;
+}
+inline void GameCore::Definition::GreatPersonClass::SetIsGenerateDuplicateIndividuals(bool generateDuplicateIndividuals) {
+    this->m_GenerateDuplicateIndividuals = generateDuplicateIndividuals;
+}
+inline int32 GameCore::Definition::GreatPersonClass::GetDatabaseRowId() const noexcept {
+    return m_DatabaseRowId;
+}
+inline void GameCore::Definition::GreatPersonClass::SetCollectionIndex(uint32 index) {
+    this->m_CollectionIndex = index;
+}
+inline uint32 GameCore::Definition::GreatPersonClass::GetUnitTypeHash() const {
+    return m_UnitTypeHash;
+}
+inline bool GameCore::Definition::GreatPersonClass::IsAvailableInTimeline() const {
+    return m_AvailableInTimeline;
+}
+inline uint32 GameCore::Definition::GreatPersonClass::GetGreatPersonClassTypeHash() const {
+    return m_GreatPersonClassTypeHash;
+}
+inline bool GameCore::Definition::GreatPersonClass::IsGenerateDuplicateIndividuals() const {
+    return m_GenerateDuplicateIndividuals;
+}
+namespace GameCore::Definition {
+inline const char * GreatPersonClass::GetTypeName() const { return m_GreatPersonClassType.c_str(); }
+}
+
+namespace GameCore::Definition {
+inline void GreatPersonClass::SetDistrictReference(const GameCore::Definition::District * districtReference) { m_DistrictReference = districtReference; }
+}
+namespace GameCore::Definition {
+inline void GreatPersonClass::SetPseudoYieldReference(const GameCore::Definition::PseudoYield * pseudoYieldReference) { m_PseudoYieldReference = pseudoYieldReference; }
+}
+namespace GameCore::Definition {
+inline void GreatPersonClass::SetUnitReference(const GameCore::Definition::Unit * unitReference) { m_UnitReference = unitReference; }
+}
+namespace GameCore::Definition {
+inline void GreatPersonClass::ResolveProperties(::Database::IDatabaseQuery1 * query) {
+    _ResolveProperties(query, GetTypeName());
+}
+}
+namespace GameCore::Definition {
+inline const char * GreatPersonClass::GetGreatPersonClassType() const { return m_GreatPersonClassType.c_str(); }
+}
+namespace GameCore::Definition {
+inline const GameCore::Definition::District * GreatPersonClass::GetDistrictReference() const { return m_DistrictReference; }
+}
+namespace GameCore::Definition {
+inline const char * GreatPersonClass::GetIconString() const {
+    return m_IconString.c_str();
+}
+}
+namespace GameCore::Definition {
+inline GameCore::Optional<int> GreatPersonClass::GetMaxPlayerInstances() const {
+    return m_MaxPlayerInstances;
+}
+}
+namespace GameCore::Definition {
+inline void GreatPersonClass::SetMaxPlayerInstances(const GameCore::Optional<int> & maxPlayerInstances) {
+    m_MaxPlayerInstances = maxPlayerInstances;
+}
+}
+namespace GameCore::Definition {
+inline const ExcludedGreatPersonClassReferenceCollection & GreatPersonClass::GetExclusionReference() const {
+    return m_ExclusionReference;
+}
+}
+namespace GameCore::Definition {
+inline void GreatPersonClass::SetExclusionReference(ExcludedGreatPersonClassReferenceCollection && exclusionReference) {
+    m_ExclusionReference = std::move(exclusionReference);
+}
+}

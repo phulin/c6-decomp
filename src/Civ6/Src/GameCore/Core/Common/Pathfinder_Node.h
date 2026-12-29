@@ -25,10 +25,6 @@ struct PackedCoord {
     GameCore::PlotCoord GetCoord();
 };
 
-} // namespace GameCore::Pathfinder
-
-namespace GameCore::Pathfinder {
-
 struct WorkingNodeCacheData {
     using FriendlyUnitsOfTypeType = unsigned short;
     bool bInitialized : 1;
@@ -142,3 +138,109 @@ public:
 };
 
 } // namespace GameCore::Pathfinder
+
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+namespace GameCore::Pathfinder {
+inline PackedCoord::PackedCoord(unsigned x, unsigned y)
+    : m_data(static_cast<unsigned short>((x << 8) | (y & 0xff))) {}
+}
+namespace GameCore::Pathfinder {
+inline PlotCoord PackedCoord::GetCoord() {
+    return {static_cast<int>(GetX()), static_cast<int>(GetY())};
+}
+}
+namespace GameCore::Pathfinder {
+inline unsigned PackedCoord::GetX() { return m_data >> 8; }
+}
+namespace GameCore::Pathfinder {
+inline unsigned PackedCoord::GetY() { return m_data & 0xff; }
+}
+
+namespace GameCore::Pathfinder {
+inline unsigned int WorkingNodeCacheData::GetNumFriendlyUnitsOfType() const {
+    return uiNumFriendlyUnitsOfType;
+}
+}
+namespace GameCore::Pathfinder {
+inline void WorkingNodeCacheData::SetNumFriendlyUnitsOfType(unsigned int uiCount) {
+    uiNumFriendlyUnitsOfType = static_cast<FriendlyUnitsOfTypeType>(uiCount);
+}
+}
+
+namespace GameCore::Pathfinder {
+inline WorkingNode::WorkingNode() {
+    m_pParent = m_pNext = m_pPrev = nullptr;
+    m_iX = m_iY = -1;
+    m_xTotalCost = 0;
+    m_xKnownCost = 0;
+    m_xExitCost = 0;
+    m_iHeuristicCost = 0;
+    m_xData1 = 0;
+    m_iData2 = 0;
+    m_eListType = ListType::NO_CVASTARLIST;
+    m_kCostCacheData.bInitialized = false;
+}
+}
+namespace GameCore::Pathfinder {
+inline void WorkingNode::Clear() {
+    m_pParent = m_pNext = m_pPrev = nullptr;
+    m_xTotalCost = 0;
+    m_xKnownCost = 0;
+    m_xExitCost = 0;
+    m_iHeuristicCost = 0;
+    m_xData1 = 0;
+    m_iData2 = 0;
+    m_eListType = ListType::NO_CVASTARLIST;
+    m_apChildren.clear();
+    m_kCostCacheData.bInitialized = false;
+}
+}
+
+inline int GameCore::Pathfinder::ResultNode::GetTurns() const {
+    return m_iData2;
+}
+namespace GameCore::Pathfinder {
+inline bool ResultNode::GetFlag(int eFlag) const {
+    return (m_iFlags & eFlag) != 0;
+}
+}
+namespace GameCore::Pathfinder {
+inline void ResultNode::SetFlag(int eFlag) {
+    m_iFlags |= eFlag;
+}
+}
+namespace GameCore::Pathfinder {
+inline ResultNode::ResultNode() { Clear(); }
+}
+namespace GameCore::Pathfinder {
+inline ResultNode &ResultNode::operator=(const WorkingNode &rhs) {
+    m_iX = rhs.m_iX;
+    m_iY = rhs.m_iY;
+    m_xData1 = rhs.m_xData1;
+    m_iData2 = rhs.m_iData2;
+    m_iFlags = 0;
+    return *this;
+}
+}
+namespace GameCore::Pathfinder {
+inline GameCore::PlotCoord ResultNode::GetLocation() const {
+    return {m_iX, m_iY};
+}
+}
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+namespace GameCore::Pathfinder {
+inline void ResultNode::Clear() {
+    m_iX = m_iY = -1;
+    m_xData1 = 0;
+    m_iData2 = m_iFlags = 0;
+}
+}
+namespace GameCore::Pathfinder {
+inline AutoVariableString ResultNode::toString() const {
+    AutoVariableString text;
+    text.reserve(0x80);
+    text.sprintf("m_iX: %i, m_iY: %i, m_iFlags: %i, m_xData1: %.2f, m_iData2: %i",
+        m_iX, m_iY, m_iFlags, m_xData1.AsFloat(), m_iData2);
+    return text;
+}
+}

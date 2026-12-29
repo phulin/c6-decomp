@@ -10,10 +10,6 @@ union horrible_union {
     InputClass in;
 };
 
-} // namespace fastdelegate::detail
-
-namespace fastdelegate::detail {
-
 template<class T>
 struct DefaultVoidToVoid {
     using type = T;
@@ -569,5 +565,492 @@ public:
     template<class MethodT0, class MethodT1>
     FastDelegate5(MethodT1 * pthis, DesiredRetType (MethodT0::* function_to_bind)(Param1, Param2, Param3, Param4, Param5));
 };
+
+} // namespace fastdelegate
+
+namespace fastdelegate::detail {
+
+// Linux XP2 RVA 0x2c67370
+template<class To, class From>
+To implicit_cast(From value) {
+    return value;
+}
+
+// Linux XP2 RVA 0x216f630
+template<class Out, class In>
+Out horrible_cast(const In input) {
+    horrible_union<Out, In> u;
+    u.in = input;
+    return u.out;
+}
+
+// Linux XP2 RVA 0x20536f0
+template<class M, class Bound, class C>
+__forceinline GenericClass* C6Convert(std::integral_constant<int, 8>, C* object, M method, Bound& bound) {
+    bound = reinterpret_cast<Bound>(method);
+    return reinterpret_cast<GenericClass*>(object);
+}
+
+#ifdef _MSC_VER
+// FastDelegate.h: a member pointer that also carries a displacement. A probe with
+// the same displacement returns the adjusted object.
+class GenericClass {};
+struct MicrosoftVirtualMFP {
+    void (GenericClass::*codeptr)();
+    int delta;
+    int vtable_index;
+};
+struct GenericVirtualClass : virtual public GenericClass {
+    typedef GenericVirtualClass* (GenericVirtualClass::*ProbePtrType)();
+    GenericVirtualClass* GetThis() { return this; }
+};
+template<class M, class Bound, class C>
+inline GenericClass* C6Convert(std::integral_constant<int, 16>, C* object, M method, Bound& bound) {
+    union {
+        M func;
+        GenericClass* (C::*ProbeFunc)();
+        MicrosoftVirtualMFP s;
+    } u;
+    u.func = method;
+    bound = reinterpret_cast<Bound>(u.s.codeptr);
+    union {
+        GenericVirtualClass::ProbePtrType virtfunc;
+        MicrosoftVirtualMFP s;
+    } u2;
+    u2.virtfunc = &GenericVirtualClass::GetThis;
+    u.s.codeptr = u2.s.codeptr;
+    return (object->*u.ProbeFunc)();
+}
+#endif
+
+template<int N>
+template<class C, class M, class Bound>
+GenericClass* SimplifyMemFunc<N>::Convert(C* object, M method, Bound& bound) {
+    C6_ASSERT(sizeof(M) == sizeof(Bound));
+    return C6Convert(std::integral_constant<int, (sizeof(M) == sizeof(Bound) ? 8 : 16)>(), object, method, bound);
+}
+
+} // namespace fastdelegate::detail
+
+inline fastdelegate::DelegateMemento::DelegateMemento() : m_pthis(nullptr), m_pFunction(nullptr) {}
+inline void fastdelegate::DelegateMemento::clear() {
+    m_pthis = nullptr;
+    m_pFunction = nullptr;
+}
+inline void fastdelegate::DelegateMemento::SetMementoFrom(const DelegateMemento& right) {
+    m_pFunction = right.m_pFunction;
+    m_pthis = right.m_pthis;
+}
+inline bool fastdelegate::DelegateMemento::operator!() const { return !m_pthis && !m_pFunction; }
+inline bool fastdelegate::DelegateMemento::empty() const { return !m_pthis && !m_pFunction; }
+
+namespace fastdelegate::detail {
+
+// Linux XP2 RVA 0x20536c0
+template<class M, class S, class U>
+template<class C, class F>
+void ClosurePtr<M, S, U>::bindmemfunc(C* object, F method) {
+    m_pthis = SimplifyMemFunc<sizeof(F)>::Convert(object, method, m_pFunction);
+}
+
+// Linux XP2 RVA 0x2053c30
+template<class M, class S, class U>
+GenericClass* ClosurePtr<M, S, U>::GetClosureThis() const { return m_pthis; }
+
+// Linux XP2 RVA 0x2053c40
+template<class M, class S, class U>
+M ClosurePtr<M, S, U>::GetClosureMemPtr() const { return reinterpret_cast<M>(m_pFunction); }
+
+// Linux XP2 RVA 0x1fe9aa0
+template<class M, class S, class U>
+template<class Parent>
+void ClosurePtr<M, S, U>::CopyFrom(Parent*, const DelegateMemento& right) { SetMementoFrom(right); }
+
+// Linux XP2 RVA 0x216f5c0
+template<class M, class S, class U>
+template<class Parent, class Invoker>
+void ClosurePtr<M, S, U>::bindstaticfunc(Parent* parent, Invoker invoker, S function) {
+    if (!function) {
+        m_pFunction = nullptr;
+    } else {
+        bindmemfunc(parent, invoker);
+    }
+    // The invoker's this is the function pointer itself.
+    m_pthis = horrible_cast<GenericClass*>(function);
+}
+
+// Linux XP2 RVA 0x216f650
+template<class M, class S, class U>
+S ClosurePtr<M, S, U>::GetStaticFunction() const { return horrible_cast<U>(this); }
+
+// Linux XP2 RVA 0x2a53720
+template<class M, class S, class U>
+bool ClosurePtr<M, S, U>::IsEqualToStaticFuncPtr(S function) {
+    if (!function) return empty();
+    return function == GetStaticFunction();
+}
+
+} // namespace fastdelegate::detail
+
+namespace fastdelegate {
+
+// Linux XP2 RVA 0x1fcdb40
+template<class A, class R>
+FastDelegate1<A, R>::FastDelegate1() {
+    clear();
+}
+
+// Linux XP2 RVA 0x1fcdb70
+template<class A, class R>
+void FastDelegate1<A, R>::clear() {
+    m_Closure.clear();
+}
+
+// Linux XP2 RVA 0x2706fe0
+template<class A, class R>
+FastDelegate1<A, R>::FastDelegate1(DesiredRetType (*function)(A)) {
+    bind(function);
+}
+
+// Linux XP2 RVA 0x27245a0
+template<class A, class R>
+FastDelegate1<A, R>::FastDelegate1(const FastDelegate1& other) {
+    m_Closure.CopyFrom(this, other.m_Closure);
+}
+
+// Linux XP2 RVA 0x2bbc350
+template<class A, class R>
+template<class MethodType, class ObjectType>
+FastDelegate1<A, R>::FastDelegate1(ObjectType* object, DesiredRetType (MethodType::*method)(A)) {
+    m_Closure.bindmemfunc(detail::implicit_cast<MethodType*>(object), method);
+}
+
+// Linux XP2 RVA 0x2725650
+template<class A, class R>
+void FastDelegate1<A, R>::operator=(const FastDelegate1& other) {
+    m_Closure.CopyFrom(this, other.m_Closure);
+}
+
+// Linux XP2 RVA 0x216f5a0
+template<class A, class R>
+void FastDelegate1<A, R>::bind(DesiredRetType (*function)(A)) {
+    m_Closure.bindstaticfunc(this, &FastDelegate1::InvokeStaticFunction, function);
+}
+
+// Linux XP2 RVA 0x25220d0
+template<class A, class R>
+R FastDelegate1<A, R>::operator()(A first) const {
+    return (m_Closure.GetClosureThis()->*m_Closure.GetClosureMemPtr())(first);
+}
+
+// Linux XP2 RVA 0x2724780
+template<class A, class R>
+bool FastDelegate1<A, R>::empty() const {
+    return !m_Closure;
+}
+
+// Linux XP2 RVA 0x216f600
+template<class A, class R>
+R FastDelegate1<A, R>::InvokeStaticFunction(A first) const {
+    return (*m_Closure.GetStaticFunction())(first);
+}
+
+// Linux XP2 RVA 0x2a51fc0
+template<class A, class B, class R>
+FastDelegate2<A, B, R>::FastDelegate2() {
+    clear();
+}
+
+// Linux XP2 RVA 0x2a53500
+template<class A, class B, class R>
+void FastDelegate2<A, B, R>::clear() {
+    m_Closure.clear();
+}
+
+// Linux XP2 RVA 0x294a270
+template<class A, class B, class R>
+FastDelegate2<A, B, R>::FastDelegate2(const FastDelegate2& other) {
+    m_Closure.CopyFrom(this, other.m_Closure);
+}
+
+// Linux XP2 RVA 0x2a51f10
+template<class A, class B, class R>
+FastDelegate2<A, B, R>::FastDelegate2(DesiredRetType (*function)(A, B)) {
+    bind(function);
+}
+
+// Linux XP2 RVA 0x2053670
+template<class A, class B, class R>
+template<class C, class D>
+FastDelegate2<A, B, R>::FastDelegate2(D* object, DesiredRetType (C::*method)(A, B)) {
+    m_Closure.bindmemfunc(detail::implicit_cast<C*>(object), method);
+}
+
+// Linux XP2 RVA 0x2053bc0
+template<class A, class B, class R>
+R FastDelegate2<A, B, R>::operator()(A first, B second) const {
+    return (m_Closure.GetClosureThis()->*m_Closure.GetClosureMemPtr())(first, second);
+}
+
+// Linux XP2 RVA 0x294a140
+template<class A, class B, class R>
+void FastDelegate2<A, B, R>::operator=(const FastDelegate2& other) {
+    m_Closure.CopyFrom(this, other.m_Closure);
+}
+
+// Linux XP2 RVA 0x2a52040
+template<class A, class B, class R>
+void FastDelegate2<A, B, R>::operator=(DesiredRetType (*function)(A, B)) {
+    bind(function);
+}
+
+// Linux XP2 RVA 0x278b270
+template<class A, class B, class R>
+void FastDelegate2<A, B, R>::bind(DesiredRetType (*function)(A, B)) {
+    m_Closure.bindstaticfunc(this, &FastDelegate2::InvokeStaticFunction, function);
+}
+
+// Linux XP2 RVA 0x2a52180
+template<class A, class B, class R>
+FastDelegate2<A, B, R>::operator unspecified_bool_type() const {
+    return empty() ? nullptr : &SafeBoolStruct::m_nonzero;
+}
+
+// Linux XP2 RVA 0x2a536f0
+template<class A, class B, class R>
+bool FastDelegate2<A, B, R>::empty() const {
+    return !m_Closure;
+}
+
+// Linux XP2 RVA 0x278b2d0
+template<class A, class B, class R>
+R FastDelegate2<A, B, R>::InvokeStaticFunction(A first, B second) const {
+    return (*m_Closure.GetStaticFunction())(first, second);
+}
+
+// Linux XP2 RVA 0x2c66c70
+template<class A, class B, class C, class R>
+template<class MethodType, class ObjectType>
+FastDelegate3<A, B, C, R>::FastDelegate3(ObjectType* object, DesiredRetType (MethodType::*method)(A, B, C)) {
+    m_Closure.bindmemfunc(detail::implicit_cast<MethodType*>(object), method);
+}
+
+// Linux XP2 RVA 0x2706fb0
+template<class A, class B, class C, class R>
+FastDelegate3<A, B, C, R>::FastDelegate3(DesiredRetType (*function)(A, B, C)) {
+    bind(function);
+}
+
+// Linux XP2 RVA 0x2724570
+template<class A, class B, class C, class R>
+FastDelegate3<A, B, C, R>::FastDelegate3(const FastDelegate3& other) {
+    m_Closure.CopyFrom(this, other.m_Closure);
+}
+
+// Linux XP2 RVA 0x2725640
+template<class A, class B, class C, class R>
+void FastDelegate3<A, B, C, R>::operator=(const FastDelegate3& other) {
+    m_Closure.CopyFrom(this, other.m_Closure);
+}
+
+// Linux XP2 RVA 0x2708530
+template<class A, class B, class C, class R>
+void FastDelegate3<A, B, C, R>::bind(DesiredRetType (*function)(A, B, C)) {
+    m_Closure.bindstaticfunc(this, &FastDelegate3::InvokeStaticFunction, function);
+}
+
+// Linux XP2 RVA 0x2724730
+template<class A, class B, class C, class R>
+R FastDelegate3<A, B, C, R>::operator()(A first, B second, C third) const {
+    return (m_Closure.GetClosureThis()->*m_Closure.GetClosureMemPtr())(first, second, third);
+}
+
+// Linux XP2 RVA 0x2724720
+template<class A, class B, class C, class R>
+bool FastDelegate3<A, B, C, R>::empty() const {
+    return !m_Closure;
+}
+
+// Linux XP2 RVA 0x2708590
+template<class A, class B, class C, class R>
+R FastDelegate3<A, B, C, R>::InvokeStaticFunction(A first, B second, C third) const {
+    return (*m_Closure.GetStaticFunction())(first, second, third);
+}
+
+// Linux XP2 RVA 0x294a0b0
+template<class A, class B, class C, class D, class R>
+FastDelegate4<A, B, C, D, R>::FastDelegate4() {
+    clear();
+}
+
+// Linux XP2 RVA 0x294b8a0
+template<class A, class B, class C, class D, class R>
+void FastDelegate4<A, B, C, D, R>::clear() {
+    m_Closure.clear();
+}
+
+// Linux XP2 RVA 0x294a1b0
+template<class A, class B, class C, class D, class R>
+FastDelegate4<A, B, C, D, R>::FastDelegate4(const FastDelegate4& other) {
+    m_Closure.CopyFrom(this, other.m_Closure);
+}
+
+// Linux XP2 RVA 0x2a51df0
+template<class A, class B, class C, class D, class R>
+FastDelegate4<A, B, C, D, R>::FastDelegate4(DesiredRetType (*function)(A, B, C, D)) {
+    bind(function);
+}
+
+// Linux XP2 RVA 0x294b3d0
+template<class A, class B, class C, class D, class R>
+template<class X, class Y>
+FastDelegate4<A, B, C, D, R>::FastDelegate4(Y* object, DesiredRetType (X::*method)(A, B, C, D)) {
+    m_Closure.bindmemfunc(detail::implicit_cast<X*>(object), method);
+}
+
+// Linux XP2 RVA 0x294aaf0
+template<class A, class B, class C, class D, class R>
+void FastDelegate4<A, B, C, D, R>::operator=(const FastDelegate4& other) {
+    m_Closure.CopyFrom(this, other.m_Closure);
+}
+
+// Linux XP2 RVA 0x2a52010
+template<class A, class B, class C, class D, class R>
+void FastDelegate4<A, B, C, D, R>::operator=(DesiredRetType (*function)(A, B, C, D)) {
+    bind(function);
+}
+
+// Linux XP2 RVA 0x2a52f00
+template<class A, class B, class C, class D, class R>
+void FastDelegate4<A, B, C, D, R>::bind(DesiredRetType (*function)(A, B, C, D)) {
+    m_Closure.bindstaticfunc(this, &FastDelegate4::InvokeStaticFunction, function);
+}
+
+// Linux XP2 RVA 0x294afc0
+template<class A, class B, class C, class D, class R>
+R FastDelegate4<A, B, C, D, R>::operator()(A first, B second, C third, D fourth) const {
+    return (m_Closure.GetClosureThis()->*m_Closure.GetClosureMemPtr())(first, second, third, fourth);
+}
+
+// Linux XP2 RVA 0x294afa0
+template<class A, class B, class C, class D, class R>
+FastDelegate4<A, B, C, D, R>::operator unspecified_bool_type() const {
+    return empty() ? nullptr : &SafeBoolStruct::m_nonzero;
+}
+
+// Linux XP2 RVA 0x2a523b0
+template<class A, class B, class C, class D, class R>
+bool FastDelegate4<A, B, C, D, R>::operator!=(StaticFunctionPtr function) {
+    return !m_Closure.IsEqualToStaticFuncPtr(function);
+}
+
+// Linux XP2 RVA 0x294b020
+template<class A, class B, class C, class D, class R>
+bool FastDelegate4<A, B, C, D, R>::empty() const {
+    return !m_Closure;
+}
+
+// Linux XP2 RVA 0x2a52f60
+template<class A, class B, class C, class D, class R>
+R FastDelegate4<A, B, C, D, R>::InvokeStaticFunction(A first, B second, C third, D fourth) const {
+    return (*m_Closure.GetStaticFunction())(first, second, third, fourth);
+}
+
+// Linux XP2 RVA 0x2a51f60
+template<class A, class B, class C, class D, class E, class R>
+FastDelegate5<A, B, C, D, E, R>::FastDelegate5() {
+    clear();
+}
+
+// Linux XP2 RVA 0x2a534d0
+template<class A, class B, class C, class D, class E, class R>
+void FastDelegate5<A, B, C, D, E, R>::clear() {
+    m_Closure.clear();
+}
+
+// Linux XP2 RVA 0x294a240
+template<class A, class B, class C, class D, class E, class R>
+FastDelegate5<A, B, C, D, E, R>::FastDelegate5(const FastDelegate5& other) {
+    m_Closure.CopyFrom(this, other.m_Closure);
+}
+
+// Linux XP2 RVA 0x2a51e80
+template<class A, class B, class C, class D, class E, class R>
+FastDelegate5<A, B, C, D, E, R>::FastDelegate5(DesiredRetType (*function)(A, B, C, D, E)) {
+    bind(function);
+}
+
+// Linux XP2 RVA 0x2ceeab0
+template<class A, class B, class C, class D, class E, class R>
+template<class MethodType, class ObjectType>
+FastDelegate5<A, B, C, D, E, R>::FastDelegate5(ObjectType* object, DesiredRetType (MethodType::*method)(A, B, C, D, E)) {
+    m_Closure.bindmemfunc(detail::implicit_cast<MethodType*>(object), method);
+}
+
+// Linux XP2 RVA 0x294ab20
+template<class A, class B, class C, class D, class E, class R>
+void FastDelegate5<A, B, C, D, E, R>::operator=(const FastDelegate5& other) {
+    m_Closure.CopyFrom(this, other.m_Closure);
+}
+
+// Linux XP2 RVA 0x294ab00
+template<class A, class B, class C, class D, class E, class R>
+void FastDelegate5<A, B, C, D, E, R>::operator=(DesiredRetType (*function)(A, B, C, D, E)) {
+    bind(function);
+}
+
+// Linux XP2 RVA 0x294b450
+template<class A, class B, class C, class D, class E, class R>
+void FastDelegate5<A, B, C, D, E, R>::bind(DesiredRetType (*function)(A, B, C, D, E)) {
+    m_Closure.bindstaticfunc(this, &FastDelegate5::InvokeStaticFunction, function);
+}
+
+// Linux XP2 RVA 0x2a522b0
+template<class A, class B, class C, class D, class E, class R>
+R FastDelegate5<A, B, C, D, E, R>::operator()(A first, B second, C third, D fourth, E fifth) const {
+    return (m_Closure.GetClosureThis()->*m_Closure.GetClosureMemPtr())(first, second, third, fourth, fifth);
+}
+
+// Linux XP2 RVA 0x2a52440
+template<class A, class B, class C, class D, class E, class R>
+FastDelegate5<A, B, C, D, E, R>::operator unspecified_bool_type() const {
+    return empty() ? nullptr : &SafeBoolStruct::m_nonzero;
+}
+
+// Linux XP2 RVA 0x2a522a0
+template<class A, class B, class C, class D, class E, class R>
+bool FastDelegate5<A, B, C, D, E, R>::operator==(StaticFunctionPtr function) {
+    return m_Closure.IsEqualToStaticFuncPtr(function);
+}
+
+// Linux XP2 RVA 0x2a52980
+template<class A, class B, class C, class D, class E, class R>
+bool FastDelegate5<A, B, C, D, E, R>::empty() const {
+    return !m_Closure;
+}
+
+// Linux XP2 RVA 0x294b4b0
+template<class A, class B, class C, class D, class E, class R>
+R FastDelegate5<A, B, C, D, E, R>::InvokeStaticFunction(A first, B second, C third, D fourth, E fifth) const {
+    return (*m_Closure.GetStaticFunction())(first, second, third, fourth, fifth);
+}
+
+// Linux XP2 RVA 0x203b980
+template<class MethodType, class ObjectType, class A, class B, class R>
+FastDelegate2<A, B, R> MakeDelegate(ObjectType* object, R (MethodType::*method)(A, B)) {
+    return FastDelegate2<A, B, R>(object, method);
+}
+
+// Linux XP2 RVA 0x2ceeaa0
+template<class MethodType, class ObjectType, class A, class B, class C, class D, class E, class R>
+FastDelegate5<A, B, C, D, E, R> MakeDelegate(ObjectType* object, R (MethodType::*method)(A, B, C, D, E)) {
+    return FastDelegate5<A, B, C, D, E, R>(object, method);
+}
+
+// Linux XP2 RVA 0x2cec410
+template<class MethodType, class ObjectType, class A, class B, class C, class D, class R>
+FastDelegate4<A, B, C, D, R> MakeDelegate(ObjectType* object, R (MethodType::*method)(A, B, C, D)) {
+    return FastDelegate4<A, B, C, D, R>(object, method);
+}
 
 } // namespace fastdelegate

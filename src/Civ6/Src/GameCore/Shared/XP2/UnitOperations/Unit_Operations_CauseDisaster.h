@@ -41,10 +41,6 @@ protected:
     GameCore::Game::PossibleEvent & ChooseEvent(GameCore::Game::PossibleEventList & kPossibleEvents);
 };
 
-} // namespace GameCore::Unit::Operations::XP3
-
-namespace GameCore::Unit::Operations::XP3 {
-
 // Linux XP2 RVA 0x2d999b0
 inline GameCore::Unit::Operations::Types::TypeHash CauseDisaster::GetOperationHash() {
     return Types::TypeHash::CAUSE_DISASTER;

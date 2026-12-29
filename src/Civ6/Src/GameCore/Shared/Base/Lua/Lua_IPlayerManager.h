@@ -79,13 +79,9 @@ protected:
     static int32 lSetDefaultProperty(lua_State * L);
 };
 
-} // namespace GameCore::Lua
-
-namespace GameCore::Lua {
 inline const char * IPlayerManager::GetInstanceName() { return "PlayerManager"; }
 }
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.parts/Manager.inl"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
 namespace GameCore::Lua {
 inline int32 IPlayerManager::lGetWasEverAliveCount(lua_State* L) {

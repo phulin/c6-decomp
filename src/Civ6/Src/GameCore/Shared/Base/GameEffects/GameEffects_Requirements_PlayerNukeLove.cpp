@@ -12,7 +12,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
-#include "Civ6/Src/GameCore/Shared/Signals.parts/Signal.inl"
+#include "Civ6/Src/GameCore/Shared/Signals.h"
 
 namespace GameEffects::Requirements {
 

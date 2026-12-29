@@ -71,3 +71,32 @@ public:
 };
 
 } // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+inline void GameCore::Definition::MutuallyExclusiveBuilding::SetDatabaseRowId(int32 rowId) {
+    this->m_DatabaseRowId = rowId;
+}
+inline int32 GameCore::Definition::MutuallyExclusiveBuilding::GetDatabaseRowId() const noexcept {
+    return m_DatabaseRowId;
+}
+inline void GameCore::Definition::MutuallyExclusiveBuilding::SetCollectionIndex(uint32 index) {
+    this->m_CollectionIndex = index;
+}
+
+namespace GameCore::Definition {
+inline void MutuallyExclusiveBuilding::SetBuildingReference(const GameCore::Definition::Building * buildingReference) { m_BuildingReference = buildingReference; }
+}
+namespace GameCore::Definition {
+inline void MutuallyExclusiveBuilding::SetMutuallyExclusiveBuildingReference(const GameCore::Definition::Building * mutuallyExclusiveBuildingReference) { m_MutuallyExclusiveBuildingReference = mutuallyExclusiveBuildingReference; }
+}
+namespace GameCore::Definition {
+inline void MutuallyExclusiveBuilding::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
+}
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x1fe5320
+inline const GameCore::Definition::Building * MutuallyExclusiveBuilding::GetMutuallyExclusiveBuildingReference() const { return m_MutuallyExclusiveBuildingReference; }
+
+} // namespace GameCore::Definition

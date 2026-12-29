@@ -9,7 +9,6 @@
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Validation.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_PlotYields.parts/PlotYields.auto.inl"
 
 // Linux XP2 RVA 0x23282d0
 GameEffects::Instance::Instance()

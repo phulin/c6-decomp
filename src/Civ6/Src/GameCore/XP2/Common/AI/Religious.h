@@ -86,10 +86,6 @@ public:
     BeliefAnalysisJob& operator=(BeliefAnalysisJob&&) = default;
 };
 
-} // namespace GameCore::AI
-
-namespace GameCore::AI {
-
 // Linux XP2 RVA 0x217a5d0
  inline BeliefAnalysisJob::~BeliefAnalysisJob() = default;
 
@@ -239,3 +235,60 @@ private:
 };
 
 } // namespace GameCore::AI
+
+inline bool GameCore::AI::BeliefAnalysis::IsTaken() const {
+    return m_isTaken;
+}
+namespace GameCore::AI {
+inline BeliefAnalysis::BeliefAnalysis()
+    : m_player(nullptr), m_belief(static_cast<decltype(m_belief)>(-1)), m_beliefClass(static_cast<decltype(m_beliefClass)>(-1)), m_isTaken(false), m_expectedBonusValue(static_cast<decltype(m_expectedBonusValue)>(-1)) {}
+}
+namespace GameCore::AI {
+inline GameCore::BeliefTypes BeliefAnalysis::GetBelief() const { return m_belief; }
+}
+namespace GameCore::AI {
+inline GameCore::FixedPoint BeliefAnalysis::GetBonus() const {
+    return m_expectedBonusValue;
+}
+}
+namespace GameCore::AI {
+inline GameCore::BeliefClassTypes BeliefAnalysis::GetBeliefClass() const {
+    return m_beliefClass;
+}
+}
+namespace GameCore::AI {
+inline GameCore::AI::BeliefAnalysis & BeliefAnalysis::operator=(const GameCore::AI::BeliefAnalysis & rhs) = default;
+}
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
+inline void GameCore::AI::BeliefAnalysisJob::ResetTurn() {
+    this->m_isUpdated = false;
+}
+
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+namespace GameCore::AI {
+inline GameCore::FixedPoint Religious::YieldBonus(GameCore::YieldTypes yield) const {
+    return m_yieldPriorityBoost.get()[static_cast<int>(yield)];
+}
+}
+
+namespace GameCore::AI {
+inline FAutoArchive & Religious::GetAutoArchive() {
+    return m_syncArchive;
+}
+}
+namespace GameCore::AI {
+inline void Religious::ChoosePantheon() {
+    m_mustFoundPantheon = true;
+}
+}
+inline bool GameCore::AI::Religious::IsReligionComplete() const { return m_isReligionComplete.get(); }
+inline GameCore::ReligionTypes GameCore::AI::Religious::GetFavoredReligion() const { return m_favoredReligion.get(); }
+
+namespace GameCore::AI {
+inline void Religious::SetFavoredReligion(GameCore::ReligionTypes rel) {
+    m_favoredReligion = rel;
+}
+}

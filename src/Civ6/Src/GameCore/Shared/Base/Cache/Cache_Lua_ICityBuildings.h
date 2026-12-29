@@ -55,21 +55,17 @@ protected:
     static int32 lGetBuildingNameOverride(lua_State * L);
 };
 
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
 inline const char * ICityBuildings::GetTypeName() { return "CacheCityBuildings"; }
 }
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Buildings.h"
 #include "Reconstruction/src/GameCore/Lua/API.hpp"
-#include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
+#include "CivTech/Libs/Types/Types_Vector.h"
 #include "Reconstruction/inc/Localization/String.hpp"
 #include "Reconstruction/inc/GameCore/Cache/Lua/Utility/Functions.hpp"
 #include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_ICity.h"
-#include "Civ6/Src/GameCore/Shared/Lua_ScopedVirtualInstance.inl"
-#include "Civ6/Src/GameCore/Shared/Lua_MethodWrapper.inl"
+#include "Civ6/Src/GameCore/Shared/Lua_MethodWrapper.h"
 
 namespace GameCore::Cache::Lua {
 inline int32 ICityBuildings::lHasBuilding(lua_State* L) {

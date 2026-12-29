@@ -41,4 +41,5 @@ protected:
     static int32 lEnactWorkingDeal(lua_State * L);
 };
 
-} // namespace GameCore::Lua
+inline const char * IDealManager::GetInstanceName() { return "DealManager"; }
+}

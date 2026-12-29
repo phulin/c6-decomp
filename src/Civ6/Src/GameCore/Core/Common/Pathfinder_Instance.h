@@ -299,3 +299,162 @@ protected:
 };
 
 } // namespace GameCore::Pathfinder
+
+#include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+namespace GameCore::Pathfinder {
+inline InitializationParameters::InitializationParameters(
+        const GameCore::Map::Instance * pkMap)
+    : iColumns(0),
+      iRows(0),
+      bWrapX(false),
+      bWrapY(false),
+      IsPathDestDelegate(nullptr),
+      DestValidDelegate(nullptr),
+      HeuristicDelegate(nullptr),
+      CostDelegate(nullptr),
+      ValidDelegate(nullptr),
+      NotifyChildDelegate(nullptr),
+      NotifyListDelegate(nullptr),
+      NumExtraChildrenDelegate(nullptr),
+      GetExtraChildDelegate(nullptr),
+      InitializeDelegate(nullptr),
+      UninitializeDelegate(nullptr),
+      pData(nullptr) {
+    iColumns = pkMap->GetGridWidth();
+    iRows = pkMap->GetGridHeight();
+    bWrapX = pkMap->IsWrapX();
+    bWrapY = pkMap->IsWrapY();
+}
+}
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/UnitPlanning_Manager.h"
+inline GameCore::Pathfinder::WorkingNode * GameCore::Pathfinder::Instance::GetLastNode() { return m_pBest; }
+inline int GameCore::Pathfinder::Instance::GetHeight() const { return m_iRows; }
+inline int GameCore::Pathfinder::Instance::GetWidth() const { return m_iColumns; }
+inline bool GameCore::Pathfinder::Instance::IsWrapX() const { return m_bWrapX; }
+inline bool GameCore::Pathfinder::Instance::IsWrapY() const { return m_bWrapY; }
+inline int GameCore::Pathfinder::Instance::GetStartX() const { return m_iXstart; }
+inline int GameCore::Pathfinder::Instance::GetStartY() const { return m_iYstart; }
+inline int GameCore::Pathfinder::Instance::GetDestX() const { return m_iXdest; }
+inline int GameCore::Pathfinder::Instance::GetDestY() const { return m_iYdest; }
+inline int GameCore::Pathfinder::Instance::GetInfo() const { return m_iInfo; }
+inline void GameCore::Pathfinder::Instance::ForceReset() { m_bForceReset = true; }
+inline void GameCore::Pathfinder::Instance::SetAbort(bool value) { this->m_bAbort = value; }
+inline void * GameCore::Pathfinder::Instance::GetScratchPointer1() { return m_pScratchPtr1; }
+inline GameCore::Pathfinder::APointDelegate GameCore::Pathfinder::Instance::SetIsPathDestDelegate(
+        GameCore::Pathfinder::APointDelegate value) {
+    GameCore::Pathfinder::APointDelegate previous(udIsPathDest);
+    udIsPathDest = value;
+    return previous;
+}
+inline GameCore::Pathfinder::AValidDelegate GameCore::Pathfinder::Instance::SetValidDelegate(
+        GameCore::Pathfinder::AValidDelegate value) {
+    GameCore::Pathfinder::AValidDelegate previous(udValid);
+    udValid = value;
+    return previous;
+}
+inline GameCore::Pathfinder::ANotifyListDelegate GameCore::Pathfinder::Instance::SetNotifyListDelegate(
+        GameCore::Pathfinder::ANotifyListDelegate value) {
+    GameCore::Pathfinder::ANotifyListDelegate previous(udNotifyList);
+    udNotifyList = value;
+    return previous;
+}
+inline GameCore::Pathfinder::ANotifyChildDelegate GameCore::Pathfinder::Instance::SetNotifyChildDelegate(
+        GameCore::Pathfinder::ANotifyChildDelegate value) {
+    GameCore::Pathfinder::ANotifyChildDelegate previous(udNotifyChild);
+    udNotifyChild = value;
+    return previous;
+}
+inline GameCore::Pathfinder::APointDelegate GameCore::Pathfinder::Instance::SetDestValidDelegate(
+        GameCore::Pathfinder::APointDelegate value) {
+    GameCore::Pathfinder::APointDelegate previous(udDestValid);
+    udDestValid = value;
+    return previous;
+}
+inline GameCore::Pathfinder::ABeginDelegate GameCore::Pathfinder::Instance::GetInitializeDelegate() {
+    return udInitializeDelegate;
+}
+inline GameCore::Pathfinder::ABeginDelegate GameCore::Pathfinder::Instance::SetInitializeDelegate(
+        GameCore::Pathfinder::ABeginDelegate value) {
+    GameCore::Pathfinder::ABeginDelegate previous(udInitializeDelegate);
+    udInitializeDelegate = value;
+    return previous;
+}
+inline GameCore::Pathfinder::AHeuristicDelegate GameCore::Pathfinder::Instance::SetHeuristicDelegate(
+        GameCore::Pathfinder::AHeuristicDelegate value) {
+    GameCore::Pathfinder::AHeuristicDelegate previous(udHeuristic);
+    udHeuristic = value;
+    return previous;
+}
+inline void * GameCore::Pathfinder::Instance::GetScratchBuffer() {
+    return m_ScratchBuffer;
+}
+inline void GameCore::Pathfinder::Instance::SetWrap(bool x, bool y) {
+    m_bWrapX = x;
+    m_bWrapY = y;
+}
+inline bool GameCore::Pathfinder::Instance::IsPathDest(int x, int y) {
+    if (udIsPathDest) {
+        if (udIsPathDest(x, y, m_pData, this)) return true;
+    }
+    return false;
+}
+inline void GameCore::Pathfinder::Instance::SetData(const void * data) {
+    if (m_bDataChangeInvalidatesCache && m_pData != data) m_bForceReset = true;
+    m_pData = data;
+}
+
+inline GameCore::FixedPoint GameCore::Pathfinder::Instance::udFunc(
+        GameCore::Pathfinder::AValidDelegate & func, GameCore::Pathfinder::WorkingNode * parent,
+        GameCore::Pathfinder::WorkingNode * child, int data, const void * cb) {
+    const int result = func.empty() ? 1 : func(parent, child, data, cb, this);
+    return GameCore::FixedPoint(result);
+}
+inline GameCore::FixedPoint GameCore::Pathfinder::Instance::udFunc(
+        GameCore::Pathfinder::ACostDelegate & func, GameCore::Pathfinder::WorkingNode * parent,
+        GameCore::Pathfinder::WorkingNode * child, int data, const void * cb) {
+    if (!func.empty()) return func(parent, child, data, cb, this);
+    return GameCore::FixedPoint(1);
+}
+
+namespace GameCore::Pathfinder {
+
+// Linux XP2 RVA 0x2949bf0
+inline void Instance::SetScratchPointer1(void * value) { m_pScratchPtr1 = value; }
+
+// Linux XP2 RVA 0x294ab80
+inline void Instance::SetScratchPointer2(void * value) { m_pScratchPtr2 = value; }
+
+} // namespace GameCore::Pathfinder
+
+// Linux XP2 RVA 0x2a523f0
+inline int GameCore::Pathfinder::Instance::xRange(int x) {
+    if (m_bWrapX) {
+        if (x < 0) {
+            x %= m_iColumns;
+            x += m_iColumns;
+        } else if (x >= m_iColumns) {
+            x %= m_iColumns;
+        }
+    }
+    return x;
+}
+
+// Linux XP2 RVA 0x2a523c0
+inline int GameCore::Pathfinder::Instance::yRange(int y) {
+    if (m_bWrapY) {
+        if (y < 0) {
+            y %= m_iRows;
+            y += m_iRows;
+        } else if (y >= m_iRows) {
+            y %= m_iRows;
+        }
+    }
+    return y;
+}
+
+// Linux XP2 RVA 0x2a521f0
+inline bool GameCore::Pathfinder::Instance::isValid(int x, int y) {
+    if (x < 0 || x >= m_iColumns || y < 0 || y >= m_iRows) return false;
+    return true;
+}

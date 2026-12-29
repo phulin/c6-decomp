@@ -59,3 +59,14 @@ namespace GameCore::Map::Continent {
 using ContVector = eastl::vector<GameCore::Map::Continent::Instance, eastl::allocator>;
 
 } // namespace GameCore::Map::Continent
+
+namespace GameCore::Map {
+inline void Continent::Instance::ChangeFertility(unsigned int uiDelta) {
+    m_uiFertility += uiDelta;
+}
+}
+namespace GameCore::Map {
+inline const GameCore::Map::Area::Boundaries & Continent::Instance::GetBoundaries() const {
+    return m_Boundaries;
+}
+}

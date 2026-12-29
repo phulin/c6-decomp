@@ -37,10 +37,6 @@ private:
     GameCore::Map::Generator & operator=(const GameCore::Map::Generator &);
 };
 
-} // namespace GameCore::Map
-
-namespace GameCore::Map {
-
 // Linux XP2 RVA 0x29fb8d0
 inline GameCore::Random & Generator::GetRandom() {
     return ms_kRandom;

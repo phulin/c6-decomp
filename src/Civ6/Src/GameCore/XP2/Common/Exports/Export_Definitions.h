@@ -403,4 +403,5 @@ public:
     static void * operator new(size_t bytes);
 };
 
-} // namespace GameCore::Exports
+inline Definitions::~Definitions() = default;
+}

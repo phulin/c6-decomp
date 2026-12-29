@@ -207,3 +207,136 @@ private:
 };
 
 } // namespace GameCore::Game
+
+inline bool GameCore::Game::CivicNode::IsActive() const {
+    return m_bActive;
+}
+namespace GameCore::Game {
+inline GameCore::CivicTypes CivicNode::GetType() const { return m_eType; }
+}
+namespace GameCore::Game {
+inline CivicNode::CivicNode(GameCore::CivicTypes eType, bool bActive, GameCore::FixedPoint xCost) : m_eType(eType), m_bActive(bActive), m_xCost(xCost) {}
+}
+namespace GameCore::Game {
+inline GameCore::FixedPoint CivicNode::GetCost() const {
+    return m_xCost;
+}
+}
+namespace GameCore::Game {
+inline const GameCore::Game::CivicList & CivicNode::GetPrereqs() const {
+    return m_vPrereqs;
+}
+}
+
+namespace GameCore::Game {
+inline CivicNode::CivicNode() : m_eType(CivicTypes::NO_CIVIC), m_bActive(true), m_xCost(-1) {}
+}
+
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+namespace GameCore::Game {
+inline GreatWork::GreatWork()
+    : m_eType(static_cast<GameCore::GreatWorkTypes>(-1)),
+      m_ePlayer(static_cast<GameCore::PlayerTypes>(-1)),
+      m_iTurnCreated(-1),
+      m_szGreatPersonName() {}
+}
+namespace GameCore::Game {
+inline GreatWork::GreatWork(GameCore::GreatWorkTypes eType,
+                     GameCore::PlayerTypes ePlayer,
+                     ::String::Basic szGreatPersonName)
+    : m_eType(eType),
+      m_ePlayer(ePlayer),
+      m_iTurnCreated(-1),
+      m_szGreatPersonName(szGreatPersonName) {
+    m_iTurnCreated = Context::Globals::GetGame()->GetCurrentGameTurn();
+}
+}
+
+#include "Reconstruction/inc/AutoVariable/Functions.hpp"
+#include "Reconstruction/src/Platform/Memory.hpp"
+#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_CivicPrereq.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_CivicRandomCost.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatPersonIndividual.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWork_MODE.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWork_ValidSubType.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Governor.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Converter.h"
+#include "Reconstruction/inc/GameCore/Types/Functions.hpp"
+#include "Reconstruction/inc/GameCore/Game/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Eras.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.h"
+#include "Civ6/Src/GameCore/Shared/Random.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Archaeology.h"
+#include "Civ6/Src/GameCore/Shared/Base/Game_HeroesManager.h"
+#include "Reconstruction/inc/GameCore/Rules/Era/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Rules_Era.h"
+#include "Civ6/Src/GameCore/Shared/Base/Rules_Era_Shared.h"
+#include "Reconstruction/inc/GameCore/Rules/Economic/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Rules_Economic.h"
+#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Boost_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+#include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Governors.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
+#include "Civ6/Src/GameCore/Core/Common/Game_IInstance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Religion.h"
+#include "Civ6/Src/GameCore/XP2/Common/Improvement_Builder.h"
+#include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Influence.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Religion.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Trade.h"
+#include "Reconstruction/inc/GameCore/Reporting/Event/Functions.hpp"
+#include "Reconstruction/inc/GameCore/Reporting/Notification/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/Reporting_Notification.h"
+#include "Reconstruction/src/Localization/Functions.hpp"
+#include "Reconstruction/inc/Localization/String.hpp"
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Experience.h"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Archaeology.h"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+#include "Civ6/Src/GameCore/Shared/Utilities_WeightedVector.h"
+
+namespace GameCore::Game {
+#ifdef _MSC_VER
+__declspec(noinline)
+#endif
+inline uint Culture::GetNumCivics() const {
+    return Definitions::GetCivicDefinitions().GetCount();
+}
+}
+namespace GameCore::Game {
+inline eastl::vector<CivicTypes, eastl::allocator>::const_iterator Culture::begin() const {
+    return m_vActiveCivics.get().begin();
+}
+}
+namespace GameCore::Game {
+inline eastl::vector<CivicTypes, eastl::allocator>::const_iterator Culture::end() const {
+    return m_vActiveCivics.get().end();
+}
+}
+namespace GameCore::Game {
+inline const GreatWorkList & Culture::GetGreatWorks() const {
+    return m_kGreatWorks.get();
+}
+}
+
+namespace GameCore::Game {
+inline const CivicList & Culture::GetActiveCivics() const {
+    return m_vActiveCivics.get();
+}
+}

@@ -1,8 +1,6 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include "Civ6/Src/GameCore/Shared/Signals.parts/CollectorOr.inl"
+#include "Civ6/Src/GameCore/Shared/Signals.h"
 #include "Reconstruction/src/GameCore/Message/Functions.inl"
-#include "Civ6/Src/GameCore/Shared/Signals.parts/Signal.inl"
-#include "Civ6/Src/GameCore/Shared/Signals.parts/CollectorDefault.inl"
 
 #include <stdexcept>
 #include <vector>

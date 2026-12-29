@@ -29,4 +29,5 @@ protected:
     static int32 lGetPlotWorkingCity(lua_State * L);
 };
 
-} // namespace GameCore::Cache::Lua
+inline const char * ICities::GetInstanceName() { return "Cities"; }
+}

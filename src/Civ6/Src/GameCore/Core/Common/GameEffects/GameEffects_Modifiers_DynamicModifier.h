@@ -51,10 +51,6 @@ public:
     bool operator()(std::pair<const std::shared_ptr<GameEffects::IModifierObject>, GameEffects::Modifiers::TrackedSubject> & objA, std::pair<const std::shared_ptr<GameEffects::IModifierObject>, GameEffects::Modifiers::TrackedSubject> & objB) const;
 };
 
-} // namespace GameEffects::Modifiers
-
-namespace GameEffects::Modifiers {
-
 class DynamicModifierDummy_t {
 };
 
@@ -189,5 +185,21 @@ private:
     // XP2 declaration 0x2333610
     void CheckIntegrity() const;
 };
+
+} // namespace GameEffects::Modifiers
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+namespace GameEffects::Modifiers {
+inline bool DynamicModifierComparator::operator()(const GameEffects::ModifierObjectReference& a,
+                                           const GameEffects::ModifierObjectReference& b) const {
+    if (!a || !b) return !a && b;
+    return *a < *b;
+}
+}
+
+namespace GameEffects::Modifiers {
+
+// Linux XP2 RVA 0x241bd40
+inline FAutoArchive& DynamicModifier::GetAutoArchive() { return m_syncArchive; }
 
 } // namespace GameEffects::Modifiers

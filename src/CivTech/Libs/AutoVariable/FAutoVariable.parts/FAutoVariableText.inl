@@ -1,7 +1,7 @@
 #pragma once
 
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
-#include "Reconstruction/src/FAutoArchive.inl"
+#include "CivTech/Libs/AutoVariable/FAutoArchive.h"
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
 #include "Reconstruction/inc/FGameSyncInterface.hpp"
 #include "CivTech/Libs/Platform/Common/Platform_Time.h"

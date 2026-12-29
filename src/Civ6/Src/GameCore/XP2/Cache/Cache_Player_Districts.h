@@ -40,4 +40,17 @@ public:
     const GameCore::Cache::Player::Districts::DistrictList & GetList() const;
 };
 
-} // namespace GameCore::Cache::Player
+inline ReflectedIDContainer<GameCore::Cache::District::Instance, 8, 16>::const_iterator Districts::Begin() const {
+    return m_kDistricts.Begin();
+}
+}
+namespace GameCore::Cache::Player {
+inline ReflectedIDContainer<GameCore::Cache::District::Instance, 8, 16>::const_iterator Districts::End() const {
+    return m_kDistricts.End();
+}
+}
+namespace GameCore::Cache::Player {
+inline const GameCore::Cache::Player::Districts::DistrictList & Districts::GetList() const {
+    return m_kDistricts;
+}
+}

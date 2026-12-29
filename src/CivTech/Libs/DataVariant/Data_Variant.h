@@ -128,3 +128,402 @@ private:
 C6_ASSERT(sizeof(TypedVariantMap) == 0x58);
 
 } // namespace Data
+
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantType.hpp"
+
+namespace Data {
+
+// Linux XP2 RVA 0x206fd20
+inline VariantValueType VariantType::GetType() const { return m_type; }
+
+inline VariantType::VariantType()
+    : m_type(VariantValueType::dvt_None), m_modifiers(VariantModifierType::dvt_NoModifiers) {}
+}
+
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/ArrayVariant.hpp"
+namespace Data {
+inline ArrayVariant::ArrayVariant()
+    : m_pBuffer(nullptr), m_uiElementSize(0), m_uiElementCount(0) {}
+}
+namespace Data {
+inline bool ArrayVariant::HasFlag(ElementFlags flags) const {
+    return (m_uiElementCount & static_cast<uint>(flags)) != 0;
+}
+}
+namespace Data {
+inline uint ArrayVariant::GetElementSize() const { return m_uiElementSize; }
+}
+namespace Data {
+inline uint ArrayVariant::GetElementCount() const {
+    return m_uiElementCount & static_cast<uint>(ElementFlags::ElementMask);
+}
+}
+namespace Data {
+inline void ArrayVariant::Clear() {
+    m_pBuffer = nullptr;
+    m_uiElementSize = 0;
+    m_uiElementCount = 0;
+}
+}
+namespace Data {
+inline void ArrayVariant::Set(bool value) {
+    m_uiElementSize = 0;
+    m_uiElementCount = 0;
+    m_bValue = value;
+}
+}
+namespace Data {
+inline void ArrayVariant::Set(int32 value) {
+    m_uiElementSize = 0;
+    m_uiElementCount = 0;
+    m_iValue = value;
+}
+}
+namespace Data {
+inline void ArrayVariant::Set(uint32 value) {
+    m_uiElementSize = 0;
+    m_uiElementCount = 0;
+    m_uiValue = value;
+}
+}
+namespace Data {
+inline void ArrayVariant::SetFlags(ElementFlags flags) {
+    m_uiElementCount |= static_cast<uint>(flags) & static_cast<uint>(ElementFlags::FlagsMask);
+}
+}
+namespace Data {
+inline void ArrayVariant::Set(uint size, uint count, void* buffer, uint flags) {
+    m_uiElementSize = size;
+    m_uiElementCount = count;
+    m_pBuffer = buffer;
+    SetFlags(static_cast<ElementFlags>(flags | static_cast<uint>(ElementFlags::ValueIsArray)));
+}
+}
+namespace Data {
+inline void ArrayVariant::Set(float value) {
+    m_uiElementSize = 0;
+    m_uiElementCount = 0;
+    m_fValue = value;
+}
+}
+namespace Data {
+inline void ArrayVariant::Set(int64 value) {
+    m_uiElementSize = 0;
+    m_uiElementCount = static_cast<uint>(ElementFlags::ValueIsLong);
+    m_ilValue = value;
+}
+}
+namespace Data {
+inline void ArrayVariant::Set(uint64 value) {
+    m_uiElementSize = 0;
+    m_uiElementCount = static_cast<uint>(ElementFlags::ValueIsLong);
+    m_uilValue = value;
+}
+}
+namespace Data {
+inline ArrayVariant::operator int() const { return m_iValue; }
+}
+namespace Data {
+inline ArrayVariant::operator unsigned int() const { return m_uiValue; }
+}
+namespace Data {
+inline ArrayVariant::operator const char*() const { return m_pchBuffer; }
+}
+
+#include <cstring>
+
+namespace Data {
+
+// Linux XP2 RVA 0x2c729e0
+template<class T>
+TypedVariant::operator T*() {
+    return GetAs<T>();
+}
+
+// Linux XP2 RVA 0x2c72af0
+template<class T>
+T* TypedVariant::GetAs() {
+    return IsArray() ? static_cast<T*>(m_value.m_pBuffer) : nullptr;
+}
+
+// Linux XP2 RVA 0x2702d10
+// Linux XP2 RVA 0x27ffcf0
+// Linux XP2 RVA 0x281c730
+// Linux XP2 RVA 0x28e3d30
+// Linux XP2 RVA 0x28ec3c0
+// Linux XP2 RVA 0x2b59630
+// Linux XP2 RVA 0x2b59650
+// Linux XP2 RVA 0x2c6a540
+template<class T>
+const T* TypedVariant::GetAs() const {
+    return IsArray() ? static_cast<const T*>(m_value.m_pBuffer) : nullptr;
+}
+
+// Linux XP2 RVA 0x206f270
+inline TypedVariant::operator unsigned int() const {
+    if (!IsArray()) {
+        if (m_type.GetType() == VariantValueType::dvt_Bool
+            || m_type.GetType() == VariantValueType::dvt_char8
+            || m_type.GetType() == VariantValueType::dvt_UInt32
+            || m_type.GetType() == VariantValueType::dvt_Int32
+            || m_type.GetType() == VariantValueType::dvt_UInt64
+            || m_type.GetType() == VariantValueType::dvt_Int64)
+            return m_value.m_uiValue;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x28e3e40
+inline TypedVariant::operator const TypedVariantMap*() const {
+    return m_type.GetType() == VariantValueType::dvt_TypedVariantMap
+        ? m_value.m_pkTypedVariantMap : nullptr;
+}
+
+// Linux XP2 RVA 0x28e5dd0
+inline TypedVariant::operator const TypedVariantVector*() const {
+    return m_type.GetType() == VariantValueType::dvt_TypedVariantVector
+        ? m_value.m_pkTypedVariantVector : nullptr;
+}
+
+// Linux XP2 RVA 0x206f150
+inline const ArrayVariant& TypedVariant::GetValue() const { return m_value; }
+
+// Linux XP2 RVA 0x29fc1b0
+inline ArrayVariant::operator bool() const { return m_bValue; }
+
+// Linux XP2 RVA 0x206f0d0
+inline TypedVariant::operator int() const {
+    if (!IsArray()) {
+        if (m_type.GetType() == VariantValueType::dvt_Bool
+            || m_type.GetType() == VariantValueType::dvt_char8
+            || m_type.GetType() == VariantValueType::dvt_UInt32
+            || m_type.GetType() == VariantValueType::dvt_Int32
+            || m_type.GetType() == VariantValueType::dvt_UInt64
+            || m_type.GetType() == VariantValueType::dvt_Int64)
+            return m_value.m_iValue;
+    }
+    return 0;
+}
+
+inline TypedVariant::TypedVariant(bool value) {
+    Set(value);
+}
+}
+namespace Data {
+inline void TypedVariant::Set(bool value) {
+    m_type.m_type = VariantValueType::dvt_Bool;
+    m_type.m_modifiers = VariantModifierType::dvt_NoModifiers;
+    m_value.Set(value);
+}
+}
+namespace Data {
+inline TypedVariant::TypedVariant(int32 value) {
+    Set(value);
+}
+}
+namespace Data {
+inline void TypedVariant::Set(int32 value) {
+    m_type.m_type = VariantValueType::dvt_Int32;
+    m_type.m_modifiers = VariantModifierType::dvt_NoModifiers;
+    m_value.Set(value);
+}
+}
+namespace Data {
+inline TypedVariant::TypedVariant(uint32 value) {
+    Set(value);
+}
+}
+namespace Data {
+inline void TypedVariant::Set(uint32 value) {
+    m_type.m_type = VariantValueType::dvt_UInt32;
+    m_type.m_modifiers = VariantModifierType::dvt_NoModifiers;
+    m_value.Set(value);
+}
+}
+namespace Data {
+inline VariantValueType TypedVariant::GetType() const { return m_type.GetType(); }
+}
+namespace Data {
+inline uint TypedVariant::GetElementCount() const { return m_value.GetElementCount(); }
+}
+namespace Data {
+inline uint TypedVariant::GetElementSize() const { return m_value.GetElementSize(); }
+}
+namespace Data {
+inline void TypedVariant::Clear() {
+    m_type.m_type = VariantValueType::dvt_None;
+    m_type.m_modifiers = VariantModifierType::dvt_NoModifiers;
+    m_value.Clear();
+}
+}
+namespace Data {
+inline void TypedVariant::Set(float value) {
+    m_type.m_type = VariantValueType::dvt_Float;
+    m_type.m_modifiers = VariantModifierType::dvt_NoModifiers;
+    m_value.Set(value);
+}
+}
+namespace Data {
+inline void TypedVariant::Set(int64 value) {
+    m_type.m_type = VariantValueType::dvt_Int64;
+    m_type.m_modifiers = VariantModifierType::dvt_NoModifiers;
+    m_value.Set(value);
+}
+}
+namespace Data {
+inline void TypedVariant::Set(uint64 value) {
+    m_type.m_type = VariantValueType::dvt_UInt64;
+    m_type.m_modifiers = VariantModifierType::dvt_NoModifiers;
+    m_value.Set(value);
+}
+}
+namespace Data {
+inline void TypedVariant::Set(const char* value) {
+    m_type.m_type = VariantValueType::dvt_char8;
+    m_type.m_modifiers = VariantModifierType::dvt_NoModifiers;
+    m_value.Set(value, 0);
+}
+}
+namespace Data {
+inline bool TypedVariant::IsArray() const {
+    return m_value.HasFlag(ArrayVariant::ElementFlags::ValueIsArray);
+}
+}
+namespace Data {
+inline TypedVariant::operator bool() const {
+    if (!IsArray()) {
+        if (m_type.GetType() == VariantValueType::dvt_Bool || m_type.GetType() == VariantValueType::dvt_char8)
+            return m_value.m_bValue;
+        else if (m_type.GetType() == VariantValueType::dvt_UInt32 || m_type.GetType() == VariantValueType::dvt_Int32)
+            return m_value.m_iValue != 0;
+        else if (m_type.GetType() == VariantValueType::dvt_UInt64 || m_type.GetType() == VariantValueType::dvt_Int64)
+            return m_value.m_ilValue != 0;
+    }
+    return false;
+}
+}
+namespace Data {
+inline TypedVariant::operator float() const {
+    if (!IsArray()) {
+        if (m_type.GetType() == VariantValueType::dvt_Float)
+            return m_value.m_fValue;
+        else if (m_type.GetType() == VariantValueType::dvt_Bool || m_type.GetType() == VariantValueType::dvt_char8 || m_type.GetType() == VariantValueType::dvt_UInt32)
+            return static_cast<float>(m_value.m_uiValue);
+        else if (m_type.GetType() == VariantValueType::dvt_Int32)
+            return static_cast<float>(m_value.m_iValue);
+        else if (m_type.GetType() == VariantValueType::dvt_UInt64)
+            return static_cast<float>(m_value.m_uilValue);
+        else if (m_type.GetType() == VariantValueType::dvt_Int64)
+            return static_cast<float>(m_value.m_ilValue);
+    }
+    return 0.0f;
+}
+}
+namespace Data {
+inline TypedVariant::operator const char*() const {
+    if (IsArray() && m_type.GetType() == VariantValueType::dvt_char8) {
+        return m_value.m_pchBuffer;
+    }
+    return nullptr;
+}
+}
+namespace Data {
+inline TypedVariant::operator TypedVariantMap*() {
+    return m_type.GetType() == VariantValueType::dvt_TypedVariantMap
+        ? m_value.m_pkTypedVariantMap : nullptr;
+}
+}
+namespace Data {
+inline TypedVariant::operator const char16*() const {
+    if (IsArray() && m_type.GetType() == VariantValueType::dvt_char16) {
+        return m_value.m_pch16Buffer;
+    }
+    return nullptr;
+}
+}
+namespace Data {
+inline TypedVariant::operator TypedVariantVectorMap*() {
+    return m_type.GetType() == VariantValueType::dvt_TypedVariantVectorMap
+        ? m_value.m_pkTypedVariantVectorMap : nullptr;
+}
+}
+namespace Data {
+inline TypedVariant::operator const TypedVariantVectorMap*() const {
+    return m_type.GetType() == VariantValueType::dvt_TypedVariantVectorMap
+        ? m_value.m_pkTypedVariantVectorMap : nullptr;
+}
+}
+namespace Data {
+inline TypedVariant::operator uint64() const {
+    if (!IsArray()) {
+        if (m_type.GetType() == VariantValueType::dvt_UInt64 || m_type.GetType() == VariantValueType::dvt_Int64)
+            return m_value.m_uilValue;
+        else if (m_type.GetType() == VariantValueType::dvt_Bool || m_type.GetType() == VariantValueType::dvt_char8 || m_type.GetType() == VariantValueType::dvt_UInt32 || m_type.GetType() == VariantValueType::dvt_Int32)
+            return m_value.m_uiValue;
+    }
+    return 0;
+}
+}
+namespace Data {
+inline TypedVariant::operator int64() const {
+    if (!IsArray()) {
+        if (m_type.GetType() == VariantValueType::dvt_UInt64 || m_type.GetType() == VariantValueType::dvt_Int64)
+            return m_value.m_ilValue;
+        else if (m_type.GetType() == VariantValueType::dvt_Bool || m_type.GetType() == VariantValueType::dvt_char8 || m_type.GetType() == VariantValueType::dvt_UInt32 || m_type.GetType() == VariantValueType::dvt_Int32)
+            return m_value.m_iValue;
+    }
+    return 0;
+}
+}
+
+namespace Data {
+
+// Linux XP2 RVA 0x2c4f1c0
+inline TypedVariant::operator TypedVariantVector*() {
+    return m_type.GetType() == VariantValueType::dvt_TypedVariantVector
+        ? m_value.m_pkTypedVariantVector : nullptr;
+}
+
+// Linux XP2 RVA 0x27bde40
+inline TypedVariantManager* TypedVariantKeyedContainer::GetManager() {
+    return static_cast<TypedVariantManager*>(manager);
+}
+
+// Linux XP2 RVA 0x24233a0
+// Linux XP2 RVA 0x24233d0
+// Linux XP2 RVA 0x28698c0
+// Linux XP2 RVA 0x28698f0
+// Linux XP2 RVA 0x28e3c40
+// Linux XP2 RVA 0x28e3c90
+template<class T>
+TypedVariant* TypedVariantMap::SetVariant(unsigned key, const T& value,
+                                         VariantValueType type, unsigned flags) {
+    return SetVariant(key, type, &value, sizeof(T), 1, flags);
+}
+
+// Linux XP2 RVA 0x2869920
+// Linux XP2 RVA 0x2d818b0
+template<class T>
+TypedVariant* TypedVariantMap::SetVariant(unsigned key, const T* values, unsigned count,
+                                         VariantValueType type, unsigned flags) {
+    return SetVariant(key, type, values, sizeof(T), count, flags);
+}
+
+} // namespace Data
+
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantKeyPairArray.hpp"
+#include "Reconstruction/inc/Data/VariantManager.hpp"
+#include "Reconstruction/src/Platform/String.hpp"
+
+namespace Data {
+
+// Linux XP2 RVA 0x28ec3e0
+template<unsigned Size, unsigned MaxNameSize>
+VariantKeyPairArray<Size, MaxNameSize>::VariantKeyPairArray(uint count, const char* baseKey) {
+    for (unsigned index = 0; index < count && index < Size; ++index) {
+        Platform::snprintf(m_keys[index].m_szKeyName, MaxNameSize, "%s%d", baseKey, index);
+        m_keys[index].m_key = VariantManager::DefaultKeyCreator(m_keys[index].m_szKeyName);
+    }
+}
+
+} // namespace Data

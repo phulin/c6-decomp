@@ -59,4 +59,12 @@ public:
     static bool MakeRequest(const GameCore::PlotCoord & kLocation, GameCore::City::Commands::Request * pkRequest);
 };
 
-} // namespace GameCore::City::Commands
+inline SwapTileOwner::ClassParameters* SwapTileOwner::EditParameters(SharedParameters::Instance* pkParameters) const {
+    return static_cast<ClassParameters*>(pkParameters);
+}
+}
+namespace GameCore::City::Commands {
+inline const SwapTileOwner::ClassParameters* SwapTileOwner::GetParameters(const SharedParameters::Instance* pkParameters) const {
+    return static_cast<const ClassParameters*>(pkParameters);
+}
+}

@@ -1,9 +1,9 @@
 #include "CivTech/Libs/Platform/Windows/Platform_CriticalSection.h"
 #include "Reconstruction/src/Platform/JobManager.hpp"
-#include "CivTech/Libs/Platform/MultiPlatform/Platform_TBBJobManager.inl"
+#include "CivTech/Libs/Platform/MultiPlatform/Platform_TBBJobManager.h"
 #include "Reconstruction/src/Platform/Logging.hpp"
-#include "CivTech/Libs/Platform/Common/Platform_JobManager.inl"
-#include "CivTech/Libs/Telemetry/src/Telemetry.inl"
+#include "CivTech/Libs/Platform/Common/Platform_JobManager.h"
+#include "CivTech/Libs/Telemetry/src/Telemetry.h"
 #include <cassert>
 
 namespace Telemetry {

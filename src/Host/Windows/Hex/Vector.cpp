@@ -1,4 +1,4 @@
-#include "CivTech/Libs/Math/Common/Math_Hex.parts/HEXVecConstructors.inl"
+#include "CivTech/Libs/Math/Common/Math_Hex.h"
 
 // Cube coordinates of the six neighbours.
 // Read from Civ6 at 0x4678910

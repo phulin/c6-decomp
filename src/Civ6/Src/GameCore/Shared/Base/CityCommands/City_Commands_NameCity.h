@@ -51,4 +51,12 @@ public:
     virtual const GameCore::City::Commands::NameCity::ClassParameters * GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const;
 };
 
-} // namespace GameCore::City::Commands
+inline NameCity::ClassParameters* NameCity::EditParameters(SharedParameters::Instance* pkParameters) const {
+    return static_cast<ClassParameters*>(pkParameters);
+}
+}
+namespace GameCore::City::Commands {
+inline const NameCity::ClassParameters* NameCity::GetParameters(const SharedParameters::Instance* pkParameters) const {
+    return static_cast<const ClassParameters*>(pkParameters);
+}
+}

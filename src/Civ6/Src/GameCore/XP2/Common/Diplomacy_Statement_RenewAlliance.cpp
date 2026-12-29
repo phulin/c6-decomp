@@ -2,10 +2,9 @@
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Action_RenewAlliance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.h"
 #include "Reconstruction/src/Platform/Memory.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Action.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement.parts/Instance.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_Diplomacy_Types.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement.parts/Instance.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Action.h"
+#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Diplomacy_Types.h"
 
 namespace GameCore::Diplomacy::Statement {
 
@@ -38,10 +37,6 @@ void RenewAlliance::FromVariants(const ParameterMap& kMap) {
 
 // Linux XP2 RVA 0x291c000
 void RenewAlliance::Register() { Manager::Register(Types::Type::RENEW_ALLIANCE, &RenewAlliance::Create); }
-
-} // namespace GameCore::Diplomacy::Statement
-
-namespace GameCore::Diplomacy::Statement {
 
 RenewAlliance::RenewAlliance(Types::Type eType)
     : ProposeAction(eType) {}

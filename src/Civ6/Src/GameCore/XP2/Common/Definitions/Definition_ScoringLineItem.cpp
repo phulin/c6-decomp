@@ -1,4 +1,4 @@
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
+#include "CivTech/Libs/String/Common/String_Basic.h"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_ScoringLineItem.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
@@ -71,12 +71,6 @@ GameCore::Definition::ScoringLineItem * ScoringLineItemCollectionBuilder::BuildD
 void ResolveReferences_ScoringLineItemCategoryReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::ScoringLineItemCollection & rows, const GameCore::Definition::ScoringCategoryCollection & targets) {
     ScoringLineItemCategoryReferencePropertyBuilder::ResolveReferences(db, rows, targets);
 }
-
-} // namespace GameCore::Definition
-
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_ScoringLineItem.parts/ScoringLineItem.auto.inl"
-
-namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x22172a0
 void ScoringLineItem::SetCategory(const char * category) {

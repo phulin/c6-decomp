@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Reconstruction/src/GameCore/Lua/API.hpp"
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
 
 #include <string>
 #include <type_traits>

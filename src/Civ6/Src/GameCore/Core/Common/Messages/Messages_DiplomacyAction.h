@@ -50,3 +50,44 @@ protected:
 };
 
 } // namespace GameCore::Messages
+
+#include "Reconstruction/src/Platform/String.hpp"
+#include "Reconstruction/src/Platform/Memory.hpp"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
+namespace GameCore::Messages {
+inline DiplomacyAction::DiplomacyAction(
+    GameCore::PlayerTypes eFromPlayer,
+    GameCore::PlayerTypes eToPlayer,
+    const ::Data::TypedVariantMap& kValues)
+    : BaseMessage(HashValue, GetInstanceName()) {
+    Init(eFromPlayer, eToPlayer, kValues);
+}
+}
+namespace GameCore::Messages {
+inline DiplomacyAction::DiplomacyAction(
+    const GameCore::Diplomacy::Action::Instance& kAction)
+    : BaseMessage(HashValue, GetInstanceName()) {
+    Init(kAction);
+}
+}
+namespace GameCore::Messages {
+inline const char * DiplomacyAction::GetInstanceName() { return ms_szIntanceName; }
+}
+namespace GameCore::Messages {
+inline BaseMessage* DiplomacyAction::CreateMessage() {
+    return new (Platform::GetMemBlockType(),
+                C6_SRC_CORE_COMMON_MESSAGES("Messages_DiplomacyAction.h"),
+                30, 51, 0) DiplomacyAction();
+}
+}
+namespace GameCore::Messages {
+inline void DiplomacyAction::Init(
+    GameCore::PlayerTypes eFromPlayer,
+    GameCore::PlayerTypes eToPlayer,
+    const ::Data::TypedVariantMap& kValues) {
+    m_eFromPlayer = eFromPlayer;
+    m_eToPlayer = eToPlayer;
+    m_kValues = kValues;
+}
+}

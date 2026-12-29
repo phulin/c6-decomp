@@ -48,13 +48,17 @@ protected:
     virtual GameCore::FixedPoint ComputePressure(const GameCore::Unit::Instance * pkUnit, bool bForeignCity) const;
 };
 
-} // namespace GameCore::Unit::Operations
-
-namespace GameCore::Unit::Operations {
-
 // Linux XP2 RVA 0x2dadac0
 inline Types::TypeHash SpreadReligion::GetOperationHash() {
     return Types::TypeHash::SPREAD_RELIGION;
 }
 
-} // namespace GameCore::Unit::Operations
+inline SpreadReligion::ClassParameters * SpreadReligion::EditParameters(SharedParameters::Instance * pkParameters) const {
+    return static_cast<ClassParameters *>(pkParameters);
+}
+}
+namespace GameCore::Unit::Operations {
+inline const SpreadReligion::ClassParameters * SpreadReligion::GetParameters(const SharedParameters::Instance * pkParameters) const {
+    return static_cast<const ClassParameters *>(pkParameters);
+}
+}

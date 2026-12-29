@@ -14,10 +14,6 @@ public:
     void LocalFree(void * pBytes);
 };
 
-} // namespace Platform
-
-namespace Platform {
-
 template<int POOL, int TAG>
 class HeapAllocator : public ::Platform::Allocator {
 public:
@@ -33,10 +29,6 @@ public:
     virtual void Free(void * pBytes);
 };
 
-} // namespace Platform
-
-namespace Platform {
-
 template<int POOL, int TAG>
 class TempHeapFallbackAllocator : public ::Platform::Allocator {
 public:
@@ -45,10 +37,6 @@ public:
     // XP2 declaration 0x2d73780
     virtual void Free(void * pBytes);
 };
-
-} // namespace Platform
-
-namespace Platform {
 
 template<int POOL, int TAG>
 class StaticHeapAllocator {
@@ -72,10 +60,6 @@ public:
     void LocalFree(void * pBytes);
 };
 
-} // namespace Platform
-
-namespace Platform {
-
 template<int POOL, int TAG>
 class StaticTempAllocator {
 public:
@@ -86,5 +70,68 @@ public:
     void * LocalAlloc(size_t, size_t);
     void LocalFree(void *);
 };
+
+inline void* Allocator::LocalAlloc(std::size_t bytes, std::size_t alignment) {
+    return Allocate(bytes, alignment);
+}
+}
+namespace Platform {
+inline void Allocator::LocalFree(void* data) { Free(data); }
+}
+
+#include "Reconstruction/src/Platform/Memory.hpp"
+#include "Reconstruction/src/Platform/AllocationSites.hpp"
+
+namespace Platform {
+
+// The generated class uses implicit default and copy constructors.
+// Linux XP2 RVA 0x2d07280 (default)
+// Linux XP2 RVA 0x2d32830 (default)
+// Linux XP2 RVA 0x2d07580 (copy)
+
+// Linux XP2 RVA 0x2d07510
+// Linux XP2 RVA 0x2d32850
+template<int Pool, int Tag>
+void* HeapAllocator<Pool, Tag>::Allocate(size_t bytes, size_t alignment) {
+    return MallocAligned(bytes, alignment,
+        Platform::AllocationSites::PlatformAllocators, 67, Pool, Tag);
+}
+
+// Linux XP2 RVA 0x2d07530
+// Linux XP2 RVA 0x2d32880
+template<int Pool, int Tag>
+void HeapAllocator<Pool, Tag>::Free(void* data) {
+    FreeAligned(data);
+}
+
+// Linux XP2 RVA 0x1fcd990
+// Linux XP2 RVA 0x2053640
+// Linux XP2 RVA 0x243c1d0
+template<int Pool, int Tag>
+void* StaticHeapAllocator<Pool, Tag>::StaticAlloc(size_t bytes, size_t alignment) {
+    return MallocAligned(bytes, alignment,
+        Platform::AllocationSites::PlatformAllocators, 159, Pool, Tag);
+}
+
+// Linux XP2 RVA 0x1fcd9f0
+// Linux XP2 RVA 0x2053660
+// Linux XP2 RVA 0x243c1f0
+template<int Pool, int Tag>
+void StaticHeapAllocator<Pool, Tag>::StaticFree(void* data) {
+    FreeAligned(data);
+}
+
+// Linux XP2 RVA 0x2724d60
+template<int Pool, int Tag>
+void* StaticHeapAllocator<Pool, Tag>::LocalAlloc(size_t bytes, size_t alignment) {
+    return MallocAligned(bytes, alignment,
+        Platform::AllocationSites::PlatformAllocators, 171, Pool, Tag);
+}
+
+// Linux XP2 RVA 0x2724ca0
+template<int Pool, int Tag>
+void StaticHeapAllocator<Pool, Tag>::LocalFree(void* data) {
+    FreeAligned(data);
+}
 
 } // namespace Platform

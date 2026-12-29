@@ -1,4 +1,4 @@
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
+#include "CivTech/Libs/String/Common/String_Basic.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Government_XP2.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
@@ -19,12 +19,6 @@ GameCore::Definition::Government_XP2 * Government_XP2CollectionBuilder::BuildDef
     row->SetGovernmentType(query->GetText(2));
     return row;
 }
-
-} // namespace GameCore::Definition
-
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Government_XP2.parts/Government_XP2.auto.inl"
-
-namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21fb2e0
 void Government_XP2::SetGovernmentType(const char * governmentType) {

@@ -4,9 +4,8 @@
 #include "Civ6/Src/GameCore/Shared/XP2/Cache/XP2_Cache_Lua_IPlayerDiplomacy.h"
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "Reconstruction/src/GameCore/Lua/API.hpp"
-#include "Civ6/Src/GameCore/Shared/Lua_ScopedVirtualInstance.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IPlayerDiplomacy.inl"
-#include "Civ6/Src/GameCore/Shared/XP2/Cache/XP2_Cache_Lua_IPlayerDiplomacy.inl"
+#include "Civ6/Src/GameCore/Shared/Lua_ScopedVirtualInstance.h"
+#include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IPlayerDiplomacy.h"
 
 namespace GameCore::Cache::Lua::XP2 {
 
@@ -27,10 +26,6 @@ void IPlayerDiplomacy::PushMethods(lua_State* L, int t) {
     hks_pushnamedcclosure(L, lGetGrievancesAgainst, 0, "lGetGrievancesAgainst", 0);
     lua_setfield(L, t, "GetGrievancesAgainst");
 }
-
-} // namespace GameCore::Cache::Lua::XP2
-
-namespace GameCore::Cache::Lua::XP2 {
 
 // Linux XP2 RVA 0x2813970
 int32 IPlayerDiplomacy::lGetGrievancesAgainst(lua_State * L) {

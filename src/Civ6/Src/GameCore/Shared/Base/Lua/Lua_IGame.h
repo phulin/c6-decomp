@@ -120,7 +120,7 @@ protected:
 namespace GameCore::Lua {
 inline const char * IGame::GetInstanceName() { return "Game"; }
 }
-#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Instance.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
 namespace GameCore::Lua {
 inline int32 IGame::lGetCurrentGameTurn(lua_State* L) {

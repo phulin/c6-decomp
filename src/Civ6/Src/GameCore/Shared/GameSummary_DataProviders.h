@@ -17,10 +17,6 @@ public:
     static void Register();
 };
 
-} // namespace GameCore::GameSummary
-
-namespace GameCore::GameSummary {
-
 template<class BaseTypeT, class T>
 class AutoRegister {
 public:
@@ -126,5 +122,28 @@ private:
     // XP2 declaration 0x2d34670
     void OnGameTurnStarted(uint iTurn);
 };
+
+// Linux XP2 template GameSummary.Registry.GetTypes
+// Linux XP2 RVA 0x2645980
+template<class BaseTypeT>
+typename Registry<BaseTypeT>::Types& Registry<BaseTypeT>::GetTypes() {
+    static Types ms_types;
+    return ms_types;
+}
+
+// Linux XP2 template GameSummary.Registry.Register
+// Linux XP2 RVA 0x2645910
+template<class BaseTypeT>
+template<class T>
+void Registry<BaseTypeT>::Register() {
+    GetTypes().emplace_back(new T());
+}
+
+// Linux XP2 template GameSummary.AutoRegister.AutoRegister
+// Linux XP2 RVA 0x2645760
+template<class BaseTypeT, class T>
+AutoRegister<BaseTypeT, T>::AutoRegister() {
+    Registry<BaseTypeT>::template Register<T>();
+}
 
 } // namespace GameCore::GameSummary

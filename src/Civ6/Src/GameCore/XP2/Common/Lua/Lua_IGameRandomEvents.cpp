@@ -1,35 +1,25 @@
 #include "Reconstruction/src/GameCore/Interfaces/IEngineUtility1.hpp"
 #include "Reconstruction/inc/GameCore/Game/Functions.hpp"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDValue.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDAccess.inl"
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/EngineUtilityAccess.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Reconstruction/inc/GameCore/Functions.hpp"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
 #include "Reconstruction/inc/GameCore/Player/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Lua/Lua_IGameRandomEvents.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_RandomEvents.h"
 #include "Civ6/Src/GameCore/Shared/Scripting_Manager.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
 #include "Reconstruction/src/GameCore/Lua/API.hpp"
-#include "Civ6/Src/GameCore/Shared/Lua_StaticInstance.inl"
-#include "Civ6/Src/GameCore/Core/Common/Core_Component.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Game_RandomEvents.parts/PossibleEvent.inl"
-#include "Civ6/Src/GameCore/Shared/Random.inl"
-#include "Civ6/Src/GameCore/Shared/Utilities_WeightedVector.inl"
-#include "CivTech/Libs/FileSystem/Common/Path_Buffer.inl"
-#include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchivePriority.inl"
-#include "Reconstruction/src/FAutoArchive.inl"
-#include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.inl"
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
-#include "Reconstruction/src/String/TempT.inl"
-#include "CivTech/Libs/Types/Types_List.inl"
-#include "CivTech/Libs/Types/Types_Vector.parts/VectorAt.inl"
-#include "CivTech/Libs/Types/Types_Vector.parts/VectorCapacity.inl"
-#include "CivTech/Libs/AutoVariable/FAutoVariableString.inl"
-#include "Reconstruction/auto/FAutoArchive.inl"
-#include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchiveHeader.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Game_RandomEvents.parts/RandomEvents.auto.inl"
+#include "Civ6/Src/GameCore/Shared/Lua_StaticInstance.h"
+#include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
+#include "Civ6/Src/GameCore/Shared/Random.h"
+#include "Civ6/Src/GameCore/Shared/Utilities_WeightedVector.h"
+#include "CivTech/Libs/FileSystem/Common/Path_Buffer.h"
+#include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+#include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+#include "CivTech/Libs/String/Common/String_Basic.h"
+#include "CivTech/Libs/Types/Types_List.h"
+#include "CivTech/Libs/Types/Types_Vector.h"
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
 
 namespace GameCore::Lua {
 
@@ -43,10 +33,6 @@ void IGameRandomEvents::RegisterMembers(lua_State* L) {
         RegisterMethod(L, lApplyEvent, "ApplyEvent");
     }
 }
-
-} // namespace GameCore::Lua
-
-namespace GameCore::Lua {
 
 // Linux XP2 RVA 0x2cbe290
 int32 IGameRandomEvents::lGetCurrentAffectedCities(lua_State * L) {
@@ -67,10 +53,6 @@ int32 IGameRandomEvents::lGetCurrentAffectedCities(lua_State * L) {
     return 1;
 }
 
-} // namespace GameCore::Lua
-
-namespace GameCore::Lua {
-
 // Linux XP2 RVA 0x2cbe0c0
 GameCore::Game::RandomEvents * IGameRandomEvents::GetInstance(lua_State * arg1, int arg2) {
     return &GameCore::Game::RandomEvents::Edit();
@@ -79,8 +61,7 @@ GameCore::Game::RandomEvents * IGameRandomEvents::GetInstance(lua_State * arg1, 
 } // namespace GameCore::Lua
 
 #ifdef _MSC_VER
-#include "Civ6/Src/GameCore/XP2/Common/Game_RandomEvents.h"
-#include "CivTech/Libs/Lua/Lua_Types.parts/Table.inl"
+#include "CivTech/Libs/Lua/Lua_Types.h"
 namespace GameCore::Lua {
 
 static int PushEvent(lua_State* L, const Game::HistoricalEvent* event) {
@@ -136,7 +117,6 @@ int32 IGameRandomEvents::lGetEventsForTurn(lua_State* L) {
 #endif
 
 #ifdef _MSC_VER
-#include "Civ6/Src/GameCore/XP2/Common/Game_RandomEvents.h"
 #include "Reconstruction/inc/GameCore/Lua/Utility/Functions.hpp"
 namespace GameCore::Lua {
 

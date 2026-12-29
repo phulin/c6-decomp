@@ -70,4 +70,36 @@ private:
     void Write(::Serialization::OStream & stream) const;
 };
 
-} // namespace GameCore::AI::Control
+inline const ::String::Basic & Callbacks::GetName() const {
+    return s_DefaultName;
+}
+}
+
+inline void GameCore::AI::Control::Instance::MarkForDestroy() {
+    this->m_destroy = true;
+}
+inline bool GameCore::AI::Control::Instance::ShouldDestroy() const {
+    return m_destroy;
+}
+namespace GameCore::AI::Control {
+inline GameCore::IDType Instance::GetID() const {
+    return m_id;
+}
+}
+namespace GameCore::AI::Control {
+inline bool Instance::IsValid() const {
+    return m_callbacks != nullptr;
+}
+}
+namespace GameCore::AI::Control {
+inline Callbacks& Instance::GetCallbacks() const {
+    return *m_callbacks;
+}
+}
+namespace GameCore::AI::Control {
+inline void Instance::SetRunPriority(ControlPriority priority) {
+    m_runPriority = priority;
+    m_recruitPriority = priority;
+}
+}
+inline GameCore::AI::Control::ControlPriority GameCore::AI::Control::Instance::GetRecruitPriority() const { return m_recruitPriority; }

@@ -145,8 +145,7 @@
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_UnitOnHomeContinent.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Requirements_UnitPlotHasNationalPark.h"
 
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.inl"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
 
 #include <cassert>

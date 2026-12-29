@@ -2,10 +2,9 @@
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Action_SetDelegation.h"
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.h"
 #include "Reconstruction/src/Platform/Memory.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Action.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement.parts/Instance.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_Diplomacy_Types.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement.parts/Instance.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Action.h"
+#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Diplomacy_Types.h"
 
 namespace GameCore::Diplomacy::Statement {
 
@@ -38,10 +37,6 @@ Delegation* Delegation::Create(PlayerTypes eFromPlayer, PlayerTypes eToPlayer) {
 
 // Linux XP2 RVA 0x29196e0
 void Delegation::Register() { Manager::Register(Types::Type::DIPLOMATIC_DELEGATION, &Delegation::Create); }
-
-} // namespace GameCore::Diplomacy::Statement
-
-namespace GameCore::Diplomacy::Statement {
 
 Delegation::Delegation(Types::Type eType)
     : ProposeAction(eType) {}

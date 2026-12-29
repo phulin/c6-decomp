@@ -20,4 +20,5 @@ private:
     void InitTable(unsigned int);
 };
 
-} // namespace Crypto
+inline CRC::~CRC() = default;
+}

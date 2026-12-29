@@ -169,4 +169,18 @@ private:
     void LogEvent(GameCore::SecretSocietyTypes eSociety, ::String::Basic sEvent);
 };
 
-} // namespace GameCore::Game
+inline SecretSociety::SecretSociety(GameCore::SecretSocietyTypes eSociety)
+    : m_eType(eSociety), m_iLevel(0), m_iTurnFounded(-1) {
+    m_kLocationFounded.SetInvalid();
+    m_vMemberPlayers.clear();
+    m_vAwarePlayers.clear();
+}
+}
+namespace GameCore::Game {
+inline SecretSociety::SecretSociety()
+    : m_eType(static_cast<GameCore::SecretSocietyTypes>(-1)), m_iLevel(0), m_iTurnFounded(-1) {
+    m_kLocationFounded.SetInvalid();
+    m_vMemberPlayers.clear();
+    m_vAwarePlayers.clear();
+}
+}

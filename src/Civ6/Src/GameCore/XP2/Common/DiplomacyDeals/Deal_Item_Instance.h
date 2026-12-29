@@ -40,10 +40,6 @@ namespace GameCore::Diplomacy::Deal {
 
 using ConstItemPtrArray = eastl::vector<const GameCore::Diplomacy::Deal::Item::Instance *, eastl::allocator>;
 
-} // namespace GameCore::Diplomacy::Deal
-
-namespace GameCore::Diplomacy::Deal {
-
 using ItemIDArray = eastl::vector<unsigned int, eastl::allocator>;
 
 } // namespace GameCore::Diplomacy::Deal
@@ -233,10 +229,82 @@ namespace GameCore::Diplomacy::Deal::Item {
 
 using CreatePossibleFunc = void (const GameCore::Diplomacy::Deal::Instance *, GameCore::PlayerTypes, GameCore::PlayerTypes, uint, ItemArray &);
 
-} // namespace GameCore::Diplomacy::Deal::Item
-
-namespace GameCore::Diplomacy::Deal::Item {
-
 using TranslateValueTypeFunc = uint (uint, uint);
 
+// Linux XP2 RVA 0x2ca9910
+inline void Instance::SetFromPlayer(PlayerTypes ePlayer) {
+    m_eFromPlayer = ePlayer;
+}
+
+// Linux XP2 RVA 0x2ca9920
+inline void Instance::SetToPlayer(PlayerTypes ePlayer) {
+    m_eToPlayer = ePlayer;
+}
+
+// Linux XP2 RVA 0x206f330
+inline int Instance::GetDuration() const { return m_iDuration; }
+
+// Linux XP2 RVA 0x206f240
+inline PlayerTypes Instance::GetFromPlayer() const { return m_eFromPlayer; }
+
+// Linux XP2 RVA 0x206f250
+inline PlayerTypes Instance::GetToPlayer() const { return m_eToPlayer; }
+
+// Linux XP2 RVA 0x2c6dab0
+inline void Instance::SetPlayers(PlayerTypes eFromPlayer, PlayerTypes eToPlayer) {
+    m_eFromPlayer = eFromPlayer;
+    m_eToPlayer = eToPlayer;
+}
+
+// Linux XP2 RVA 0x2c6a0d0
+inline uint Instance::GetID() const { return m_id; }
+
+// Linux XP2 RVA 0x2c6fe60
+inline void Instance::SetParentID(uint uiID) { m_uiParentID = uiID; }
+
 } // namespace GameCore::Diplomacy::Deal::Item
+
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+namespace GameCore::Diplomacy::Deal::Item {
+inline void Instance::SetID(uint uiID) { m_id = uiID; }
+}
+namespace GameCore::Diplomacy::Deal::Item {
+inline uint Instance::GetParentID() const { return m_uiParentID; }
+}
+namespace GameCore::Diplomacy::Deal::Item {
+inline const Deal::Instance* Instance::GetDeal() const { return m_pkParentDeal; }
+}
+namespace GameCore::Diplomacy::Deal::Item {
+inline void Instance::SetDeal(Deal::Instance* pkParentDeal) { m_pkParentDeal = pkParentDeal; }
+}
+namespace GameCore::Diplomacy::Deal::Item {
+inline int Instance::GetEnactedTurn() const { return m_iEnactTurn; }
+}
+namespace GameCore::Diplomacy::Deal::Item {
+inline bool Instance::IsChild() const { return m_uiParentID != 0; }
+}
+namespace GameCore::Diplomacy::Deal::Item {
+inline bool Instance::IsEnacted() const { return m_iEnactTurn >= 0; }
+}
+namespace GameCore::Diplomacy::Deal::Item {
+inline int Instance::GetEndTurn() const { return m_iEnactTurn + m_iDuration; }
+}
+
+namespace GameCore::Diplomacy::Deal::Item {
+inline void Instance::PostEnact(uint dealId) {}
+}
+namespace GameCore::Diplomacy::Deal::Item {
+inline bool Instance::IsLocked() const { return m_bIsLocked; }
+}
+namespace GameCore::Diplomacy::Deal::Item {
+inline void Instance::SetLocked(bool bState) { m_bIsLocked = bState; }
+}
+namespace GameCore::Diplomacy::Deal::Item {
+inline void Instance::OnRemoveFromDeal(Deal::Instance* pkParentDeal) {}
+}
+namespace GameCore::Diplomacy::Deal::Item {
+inline bool Instance::IsUnacceptable() const { return m_bIsUnacceptable; }
+}
+namespace GameCore::Diplomacy::Deal::Item {
+inline void Instance::SetUnacceptable(bool bState) { m_bIsUnacceptable = bState; }
+}

@@ -1,12 +1,11 @@
-#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Instance.auto.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Reconstruction/inc/GameCore/Functions.hpp"
 #include "Reconstruction/inc/GameCore/Game/Functions.hpp"
 #include "Reconstruction/inc/GameCore/Types/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_VictoryManager.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_VictoryManager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_VictoryManager.inl"
-#include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
+#include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
 
 namespace GameCore::Cache::Game {
 
@@ -69,10 +68,7 @@ bool VictoryManager::IsVictoryEnabled(GameCore::VictoryTypes eVictoryType) const
 } // namespace GameCore::Cache::Game
 
 #ifdef _MSC_VER
-#include "Reconstruction/inc/GameCore/Types/Functions.hpp"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
-#include "Reconstruction/inc/GameCore/Game/Functions.hpp"
-#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
 #include "Reconstruction/src/GameCore/Interfaces/IEngineUtility1.hpp"
 
 namespace GameCore::Cache::Game {

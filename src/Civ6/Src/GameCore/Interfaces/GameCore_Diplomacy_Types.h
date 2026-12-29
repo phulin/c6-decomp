@@ -20,21 +20,9 @@ namespace GameCore::Diplomacy::Statement::Parameters {
 
 enum class ParameterTypes : uint { StatementType = static_cast<uint>(-1158731330), StatementSubType = 304523663, Initiator = 940935371, FromPlayer = static_cast<uint>(-1671869697), ToPlayer = 406339414, SessionID = 2133911650, FromPlayerMood = static_cast<uint>(-1282938559), ToPlayerMood = 1206716586, ResponseType = static_cast<uint>(-1682300991), AiReason = static_cast<uint>(-334313654), AiModifier = static_cast<uint>(-1440307158), IsFirstStatementOfType = 654530884, SessionStatementIndex = static_cast<uint>(-1631193880), };
 
-} // namespace GameCore::Diplomacy::Statement::Parameters
-
-namespace GameCore::Diplomacy::Statement::Parameters {
-
 enum class FirstMeetingParameterTypes : uint { FirstMeetingHospitalityCity = static_cast<uint>(-1610240504), };
 
-} // namespace GameCore::Diplomacy::Statement::Parameters
-
-namespace GameCore::Diplomacy::Statement::Parameters {
-
 enum class MakeDealParameterTypes : uint { DealParameters = 653299807, DealAction = 1009080843, RespondingToDealAction = static_cast<uint>(-31576483), };
-
-} // namespace GameCore::Diplomacy::Statement::Parameters
-
-namespace GameCore::Diplomacy::Statement::Parameters {
 
 enum class ProposeActionParameterTypes : uint { ProposedAction = static_cast<uint>(-2003735773), CounterAction = 1430300688, };
 
@@ -92,27 +80,11 @@ namespace GameCore::Diplomacy::Action::Parameters {
 
 enum class ParameterTypes : uint { ActionType = static_cast<uint>(-320896126), ActionSubType = 1298584034, FromPlayer = static_cast<uint>(-1671869697), ToPlayer = 406339414, OptionFlags = 109888622, AiReason = static_cast<uint>(-334313654), AiModifier = static_cast<uint>(-1440307158), State = static_cast<uint>(-1649606144), };
 
-} // namespace GameCore::Diplomacy::Action::Parameters
-
-namespace GameCore::Diplomacy::Action::Parameters {
-
 enum class SetFriendParameterTypes : uint { StopAsking = static_cast<uint>(-12244082), };
-
-} // namespace GameCore::Diplomacy::Action::Parameters
-
-namespace GameCore::Diplomacy::Action::Parameters {
 
 enum class SetWarParameterTypes : uint { WarState = 174406448, IsJointWar = 887977068, };
 
-} // namespace GameCore::Diplomacy::Action::Parameters
-
-namespace GameCore::Diplomacy::Action::Parameters {
-
 enum class SetPromiseParameterTypes : uint { PromiseType = 430740706, PromiseTurnedDown = 1683229429, PromiseMadeTurn = static_cast<uint>(-295624709), };
-
-} // namespace GameCore::Diplomacy::Action::Parameters
-
-namespace GameCore::Diplomacy::Action::Parameters {
 
 enum class StatementResultParameterTypes : uint { StatementParameters = static_cast<uint>(-1717463058), };
 
@@ -148,4 +120,7 @@ struct AiStateInformation {
     AiStateInformation();
 };
 
-} // namespace GameCore::Diplomacy::AI
+inline AiStateInformation::AiStateInformation()
+    : iStatementReasonHash(AiReasonTypes::Type::NO_REASON), iModifierHash(~0u),
+      eModifierTarget(PlayerTypes::NO_PLAYER) {}
+}

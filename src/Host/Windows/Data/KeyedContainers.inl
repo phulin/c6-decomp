@@ -15,11 +15,6 @@ inline TypedVariantKeyedContainer::TypedVariantKeyedContainer() {}
 // Linux Civ6 VA 0x3971740
 inline TypedVariantKeyedContainer::~TypedVariantKeyedContainer() {}
 
-// Linux Civ6 VA 0x39624e0
-inline TypedVariantManager* TypedVariantKeyedContainer::GetManager() {
-    return static_cast<TypedVariantManager*>(manager);
-}
-
 // Civ6 exports only the mutable overload. Both return the same field.
 inline const TypedVariantManager* TypedVariantKeyedContainer::GetManager() const {
     return static_cast<const TypedVariantManager*>(manager);

@@ -1,8 +1,8 @@
 #include "Civ6/Src/GameCore/Core/Common/Game_Component.h"
 #include "Civ6/Src/GameCore/Core/Common/Game_IInstance.h"
-#include "Civ6/Src/GameCore/Core/Common/Core_Component.inl"
-#include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.parts/CoreComponentContainer.inl"
-#include "Reconstruction/src/String/TempT.inl"
+#include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
+#include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+#include "CivTech/Libs/String/Common/String_Basic.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 
 // Linux XP2 RVA 0x2976d90

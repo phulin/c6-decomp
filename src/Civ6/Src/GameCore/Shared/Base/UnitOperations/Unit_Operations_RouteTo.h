@@ -52,13 +52,17 @@ public:
     virtual const GameCore::Unit::Operations::RouteTo::ClassParameters * GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const;
 };
 
-} // namespace GameCore::Unit::Operations
-
-namespace GameCore::Unit::Operations {
-
 // Linux XP2 RVA 0x2dab6b0
 inline Types::TypeHash RouteTo::GetOperationHash() {
     return Types::TypeHash::ROUTE_TO;
 }
 
-} // namespace GameCore::Unit::Operations
+inline RouteTo::ClassParameters * RouteTo::EditParameters(SharedParameters::Instance * pkParameters) const {
+    return static_cast<ClassParameters *>(pkParameters);
+}
+}
+namespace GameCore::Unit::Operations {
+inline const RouteTo::ClassParameters * RouteTo::GetParameters(const SharedParameters::Instance * pkParameters) const {
+    return static_cast<const ClassParameters *>(pkParameters);
+}
+}

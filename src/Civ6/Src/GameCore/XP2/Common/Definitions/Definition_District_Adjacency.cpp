@@ -40,12 +40,6 @@ void ResolveReferences_District_AdjacencyYieldChangeReference(::Database::IDatab
     District_AdjacencyYieldChangeReferencePropertyBuilder::ResolveReferences(db, rows, targets);
 }
 
-} // namespace GameCore::Definition
-
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District_Adjacency.parts/District_Adjacency.auto.inl"
-
-namespace GameCore::Definition {
-
 // Linux XP2 RVA 0x21f5460
 void District_Adjacency::SetDistrictType(const char * type) {
     if (type) {

@@ -115,10 +115,6 @@ public:
     static const char * GetBuilderSql();
 };
 
-} // namespace GameCore::Definition
-
-namespace GameCore::Definition {
-
 // Linux XP2 RVA 0x2096aa0
 inline const DiplomaticState * DiplomaticStateTransition::GetTransitionStateReference() const { return m_TransitionStateReference; }
 
@@ -126,7 +122,6 @@ inline const DiplomaticState * DiplomaticStateTransition::GetTransitionStateRefe
 
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticState.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
-#include "Civ6/Src/GameCore/Shared/Optional.inl"
 inline int32 GameCore::Definition::DiplomaticStateTransition::GetThrottleTurns() const {
     return m_ThrottleTurns;
 }

@@ -22,3 +22,6 @@ public:
 };
 
 } // namespace GameCore::Rules
+
+inline void GameCore::Rules::IInstance::InitializePostLoad() {
+}

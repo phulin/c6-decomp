@@ -157,4 +157,25 @@ private:
     eastl::vector<std::unique_ptr<GameCore::Diplomacy::Deal::Item::Instance, std::default_delete<GameCore::Diplomacy::Deal::Item::Instance> >, eastl::allocator>::iterator RemoveItem(eastl::vector<std::unique_ptr<GameCore::Diplomacy::Deal::Item::Instance, std::default_delete<GameCore::Diplomacy::Deal::Item::Instance> >, eastl::allocator>::iterator itr);
 };
 
+// Linux XP2 RVA 0x206f470
+inline PlayerTypes Instance::GetPlayer1() const { return m_ePlayer1; }
+
+// Linux XP2 RVA 0x206f480
+inline PlayerTypes Instance::GetPlayer2() const { return m_ePlayer2; }
+
+// Linux XP2 RVA 0x206f070
+inline const ItemArray& Instance::GetItems() const { return m_Items; }
+
+// Linux XP2 RVA 0x206f800
+inline void Instance::SetIsDemand(bool demand) { m_bIsDemand = demand; }
+
+// Linux XP2 RVA 0x206f7d0
+inline bool Instance::IsDemand() const { return m_bIsDemand; }
+
+// Linux XP2 RVA 0x206f810
+inline void Instance::SetIsGift(bool gift) { m_bIsGift = gift; }
+
+// Linux XP2 RVA 0x206f820
+inline bool Instance::IsGift() const { return m_bIsGift; }
+
 } // namespace GameCore::Diplomacy::Deal

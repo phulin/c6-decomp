@@ -311,12 +311,169 @@ private:
     void UninitializeSignals();
 };
 
-} // namespace GameCore::Player
-
-namespace GameCore::Player {
-
 inline bool Influence::HasSuzerain() const {
     return GetSuzerain() != PlayerTypes::NO_PLAYER;
 }
 
 } // namespace GameCore::Player
+
+namespace GameCore::Player {
+
+// Linux XP2 RVA 0x2b25010
+inline const GameCore::Player::Instance & Influence::GetPlayer() const {
+    return *m_pPlayer;
+}
+
+// Linux XP2 RVA 0x2b25870
+inline GameCore::Player::Instance & Influence::EditPlayer() {
+    return *m_pPlayer;
+}
+
+} // namespace GameCore::Player
+
+#include "CivTech/Libs/String/Common/String_Basic.h"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+#include "Civ6/Src/GameCore/Core/Common/Player_Processor.h"
+#include "Civ6/Src/GameCore/Shared/Reporting_Event.h"
+#include "Civ6/Src/GameCore/Shared/Reporting_Notification.h"
+#include "Civ6/Src/GameCore/Shared/Base/Unit_Manager.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
+#include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.h"
+#include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
+namespace GameCore::Player {
+inline int Influence::GetTokensToGive() const {
+    return m_iTokensToGive.get();
+}
+}
+namespace GameCore::Player {
+inline int Influence::GetTokensPerThreshold() const {
+    return m_iTokensPerThreshold.get();
+}
+}
+namespace GameCore::Player {
+inline int Influence::GetDuplicateTokensWhenSameReligion() const {
+    return m_iDuplicateTokensWhenSameReligion.get();
+}
+}
+namespace GameCore::Player {
+inline int Influence::GetPointsThreshold() const {
+    return m_iPointsThreshold.get();
+}
+}
+namespace GameCore::Player {
+inline void Influence::ChangeDuplicateFirstTokens(int change) {
+    SetDuplicateFirstTokens(GetDuplicateFirstTokens() + change);
+}
+}
+namespace GameCore::Player {
+inline void Influence::ChangeDuplicateTokensWhenRivalGovernment(int change) {
+    SetDuplicateTokensWhenRivalGovernment(GetDuplicateTokensWhenRivalGovernment() + change);
+}
+}
+namespace GameCore::Player {
+inline void Influence::ChangeDuplicateTokensWhenTradeRouteTo(int change) {
+    SetDuplicateTokensWhenTradeRouteTo(GetDuplicateTokensWhenTradeRouteTo() + change);
+}
+}
+namespace GameCore::Player {
+inline void Influence::ChangeTokensOnFirstToMeet(int change) {
+    SetTokensOnFirstToMeet(GetTokensOnFirstToMeet() + change);
+}
+}
+namespace GameCore::Player {
+inline void Influence::ChangeTokensOnTradeRouteStarted(int change) {
+    SetTokensOnTradeRouteStarted(GetTokensOnTradeRouteStarted() + change);
+}
+}
+namespace GameCore::Player {
+inline void Influence::ChangeTokensToGive(int change) {
+    SetTokensToGive(GetTokensToGive() + change);
+}
+}
+namespace GameCore::Player {
+inline void Influence::SetNotEarningPoints(bool bNewValue) {
+    m_bNotEarningPoints = bNewValue;
+}
+}
+namespace GameCore::Player {
+inline void Influence::ChangeDuplicateTokensWhenSameReligion(int change) {
+    SetDuplicateTokensWhenSameReligion(GetDuplicateTokensWhenSameReligion() + change);
+}
+}
+namespace GameCore::Player {
+inline GameCore::FixedPoint Influence::GetPointsEarned() const {
+    return m_xPointsEarned.get();
+}
+}
+
+inline int GameCore::Player::Influence::GetSuzerainChangedCount() const { return m_iSuzerainChangedCount.get(); }
+namespace GameCore::Player {
+inline bool Influence::HasLevyActive() const {
+    return GetLevyTurnCounter() >= 0;
+}
+}
+namespace GameCore::Player {
+inline void Influence::ChangeYieldPerGivenToken(YieldTypes yield, FixedPoint change) {
+    SetYieldPerGivenToken(yield, GetYieldPerGivenToken(yield) + change);
+}
+}
+namespace GameCore::Player {
+inline void Influence::ChangeYieldPerTributary(YieldTypes yield, FixedPoint change) {
+    SetYieldPerTributary(yield, GetYieldPerTributary(yield) + change);
+}
+}
+namespace GameCore::Player {
+inline void Influence::ChangeYieldModifierPerTributary(YieldTypes yield, FixedPoint change) {
+    SetYieldModifierPerTributary(yield, GetYieldModifierPerTributary(yield) + change);
+}
+}
+
+namespace GameCore::Player {
+inline int Influence::GetDuplicateFirstTokens() const {
+    return m_iDuplicateFirstTokens.get();
+}
+}
+namespace GameCore::Player {
+inline int Influence::GetDuplicateTokensWhenRivalGovernment() const {
+    return m_iDuplicateTokensWhenRivalGovernment.get();
+}
+}
+namespace GameCore::Player {
+inline int Influence::GetDuplicateTokensWhenTradeRouteTo() const {
+    return m_iDuplicateTokensWhenTradeRouteTo.get();
+}
+}
+namespace GameCore::Player {
+inline int Influence::GetTokensOnFirstToMeet() const {
+    return m_iTokensOnFirstToMeet.get();
+}
+}
+namespace GameCore::Player {
+inline int Influence::GetTokensOnTradeRouteStarted() const {
+    return m_iTokensOnTradeRouteStarted.get();
+}
+}
+namespace GameCore::Player {
+inline void Influence::ChangePointsThreshold(int change) {
+    SetPointsThreshold(GetPointsThreshold() + change);
+}
+}
+namespace GameCore::Player {
+inline void Influence::ChangeTokensPerThreshold(int change) {
+    SetTokensPerThreshold(GetTokensPerThreshold() + change);
+}
+}
+namespace GameCore::Player {
+inline void Influence::ChangeBasePointsPerTurn(FixedPoint change) {
+    SetBasePointsPerTurn(m_xBasePointsPerTurn.get() + change);
+}
+}
+namespace GameCore::Player {
+inline void Influence::ChangePointsEarned(FixedPoint change) {
+    SetPointsEarned(GetPointsEarned() + change);
+}
+}

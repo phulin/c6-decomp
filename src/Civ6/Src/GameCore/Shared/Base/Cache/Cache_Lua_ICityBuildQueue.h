@@ -71,4 +71,6 @@ protected:
     static int32 lGetAt(lua_State * L);
 };
 
-} // namespace GameCore::Cache::Lua
+inline const char * ICityBuildQueue::GetTypeName() { return "CacheCityBuildQueue"; }
+}
+#include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"

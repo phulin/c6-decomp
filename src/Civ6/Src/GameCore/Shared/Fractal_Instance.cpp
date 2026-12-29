@@ -36,16 +36,10 @@ struct VoronoiSeed {
 
 } // namespace GameCore::Fractal
 
-#include "Civ6/Src/GameCore/Core/Common/Map_Utility.parts/Coordinates.inl"
+#include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
 #include "Civ6/Src/GameCore/Shared/Random.h"
 #include "CivTech/Libs/Types/Types_Vector.h"
-#include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
-#include "CivTech/Libs/Types/Types_Vector.parts/DefaultInline.inl"
-#include "Civ6/Src/GameCore/Core/Common/Map_Utility.parts/Hexspace_Functions.inl"
-#include "Civ6/Src/GameCore/Shared/Random.inl"
-#include "CivTech/Libs/Types/Types_FastDelegate.parts/FastDelegate2.inl"
-#include "CivTech/Libs/Types/Types_Vector.parts/VectorAt.inl"
-#include "CivTech/Libs/Types/Types_Vector.parts/VectorCapacity.inl"
+#include "CivTech/Libs/Types/Types_FastDelegate.h"
 
 #include <algorithm>
 #include <cstdlib>

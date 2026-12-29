@@ -68,4 +68,8 @@ private:
     void DoTransfer();
 };
 
-} // namespace GameCore::Diplomacy::Deal::Item
+inline uint Gold::GetType() const { return ms_uiTypeHash; }
+}
+namespace GameCore::Diplomacy::Deal::Item {
+inline uint Gold::TranslateValueType(uint uiForSubType, uint eValueType) { return eValueType; }
+}

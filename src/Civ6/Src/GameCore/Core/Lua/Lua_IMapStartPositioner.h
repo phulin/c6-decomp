@@ -54,7 +54,6 @@ protected:
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Landmass.h"
 #include "Reconstruction/src/GameCore/Lua/API.hpp"
-#include "Civ6/Src/GameCore/Shared/Lua_StaticInstance.inl"
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
 #include "Reconstruction/inc/Functions.hpp"
 namespace GameCore::Lua {

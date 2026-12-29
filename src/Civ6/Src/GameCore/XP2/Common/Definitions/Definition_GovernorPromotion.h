@@ -101,4 +101,80 @@ public:
     static const char * GetBuilderSql();
 };
 
+// Linux XP2 RVA 0x2119360
+inline uint32 GovernorPromotion::GetCollectionIndex() const {
+    return m_CollectionIndex;
+}
+
 } // namespace GameCore::Definition
+
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+inline uint32 GameCore::Definition::GovernorPromotion::GetTypeHash() const {
+    return m_GovernorPromotionTypeHash;
+}
+inline int32 GameCore::Definition::GovernorPromotion::GetLevel() const {
+    return m_Level;
+}
+inline void GameCore::Definition::GovernorPromotion::SetDatabaseRowId(int32 rowId) {
+    this->m_DatabaseRowId = rowId;
+}
+inline void GameCore::Definition::GovernorPromotion::SetIsBaseAbility(bool baseAbility) {
+    this->m_BaseAbility = baseAbility;
+}
+inline void GameCore::Definition::GovernorPromotion::SetColumn(int32 column) {
+    this->m_Column = column;
+}
+inline void GameCore::Definition::GovernorPromotion::SetLevel(int32 level) {
+    this->m_Level = level;
+}
+inline int32 GameCore::Definition::GovernorPromotion::GetDatabaseRowId() const noexcept {
+    return m_DatabaseRowId;
+}
+inline void GameCore::Definition::GovernorPromotion::SetCollectionIndex(uint32 index) {
+    this->m_CollectionIndex = index;
+}
+inline bool GameCore::Definition::GovernorPromotion::IsBaseAbility() const {
+    return m_BaseAbility;
+}
+inline uint32 GameCore::Definition::GovernorPromotion::GetGovernorPromotionTypeHash() const {
+    return m_GovernorPromotionTypeHash;
+}
+namespace GameCore::Definition {
+inline const char * GovernorPromotion::GetGovernorPromotionType() const {
+    return m_GovernorPromotionType.c_str();
+}
+}
+
+namespace GameCore::Definition {
+inline void GovernorPromotion::ResolveProperties(::Database::IDatabaseQuery1 * query) {
+    _ResolveProperties(query, GetTypeName());
+}
+}
+namespace GameCore::Definition {
+inline const char * GovernorPromotion::GetTypeName() const { return m_GovernorPromotionType.c_str(); }
+}
+namespace GameCore::Definition {
+inline const char * GovernorPromotion::GetName() const {
+    return m_Name.c_str();
+}
+}
+namespace GameCore::Definition {
+inline const GovernorReferenceCollection & GovernorPromotion::GetGovernorCollection() const {
+    return m_GovernorCollection;
+}
+}
+namespace GameCore::Definition {
+inline void GovernorPromotion::SetGovernorCollection(GovernorReferenceCollection && governorCollection) {
+    m_GovernorCollection = std::move(governorCollection);
+}
+}
+namespace GameCore::Definition {
+inline const GovernorPromotionReferenceCollection & GovernorPromotion::GetPrereqGovernorPromotions() const {
+    return m_PrereqGovernorPromotions;
+}
+}
+namespace GameCore::Definition {
+inline void GovernorPromotion::SetPrereqGovernorPromotions(GovernorPromotionReferenceCollection && prereqGovernorPromotions) {
+    m_PrereqGovernorPromotions = std::move(prereqGovernorPromotions);
+}
+}

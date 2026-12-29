@@ -15,7 +15,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
 #include "Civ6/Src/GameCore/Shared/Base/Unit_Manager.h"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/InitializationParameters.auto.inl"
 
 // Linux XP2 RVA 0x236b370
 bool GameEffects::Effects::GrantFreeUnitByDomain::SupportsRemove() const {

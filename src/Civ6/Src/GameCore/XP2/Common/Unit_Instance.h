@@ -951,3 +951,871 @@ protected:
 };
 
 } // namespace GameCore::Unit
+
+// Linux XP2 RVA 0x28e0ed0
+inline int GameCore::Unit::CombatModifiers::GetWMDBlastResistance() const { return m_iWMDBlastResistance; }
+
+// Linux XP2 RVA 0x28e07b0
+inline bool GameCore::Unit::CombatModifiers::IsNoReductionForDamage() const { return m_bNoReductionForDamage; }
+
+// Linux XP2 RVA 0x28e07a0
+inline int GameCore::Unit::CombatModifiers::GetStrengthReductionForDamageModifier() const { return m_iStrengthReductionForDamageModifier; }
+
+// Linux XP2 RVA 0x28e0810
+inline bool GameCore::Unit::CombatModifiers::CanForceRetreat() const { return m_bCanForceRetreat; }
+
+// Linux XP2 RVA 0x2bab300
+inline int GameCore::Unit::CombatModifiers::GetWMDFalloutResistance() const { return m_iWMDFalloutResistance; }
+
+// Linux XP2 RVA 0x2bab310
+inline int GameCore::Unit::CombatModifiers::GetWaterDamageResistance() const { return m_iWaterDamageResistance; }
+
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.h"
+namespace GameCore::Unit {
+inline void CombatModifiers::Reset() {
+    m_iPerLuxuryAttackModifier = 0;
+    m_iPlunderYieldModifier = 0;
+    m_iRaidBonus = 0;
+    m_iPostCombatHeal = 0;
+    m_iVersusBarbarians = 0;
+    m_iFriendlyTerritoryCombatMod = 0;
+    m_iFlankingBonusModifier = 0;
+    m_iSupportBonusModifier = 0;
+    m_bBypassWalls = false;
+    m_bEnableWallAttack = false;
+    m_bCannotAttack = false;
+    m_bAdvancedPillaging = false;
+    m_bBypassCombatUnits = false;
+    m_bConductRaid = false;
+    m_bNoReductionForDamage = false;
+    m_bCaptureCombatUnits = false;
+    m_eCapturedCombatUnitType = UnitTypes::NO_UNIT;
+    m_iBonusAttacks = 0;
+    m_bCanForceRetreat = false;
+#ifdef _WIN32
+    m_bNoBarbXPLimit = false;
+#endif
+    m_bIgnoreRangedVsDistrictPenalty = false;
+    m_bFightWhileEmbarked = false;
+    m_iCombatStrengthModifier = 0;
+    m_iRangedStrengthModifier = 0;
+    m_iBombardStrengthModifier = 0;
+    m_iAntiAirStrengthModifier = 0;
+    m_iNumberHolyCitiesCombatModifier = 0;
+    m_iNumberMilitaryPoliciesCombatModifier = 0;
+    m_iNumberNeighborCombatBonus = 0;
+    m_iDirectLoyaltyDamage = 0;
+    m_iCombatBonusAgainstDistrict = 0;
+    m_iWMDBlastResistance = 0;
+    m_iWMDFalloutResistance = 0;
+    m_iWaterDamageResistance = 0;
+    m_iNumberAlliesCombatModifier = 0;
+    m_iStrengthReductionInsufficientFuel = 0;
+    m_iPerUnusedMovementCombatModifier = 0;
+    m_iAdvancedCoastalRaid = 0;
+    m_iStrengthReductionForDamageModifier = 0;
+    m_iHigherDiploVizCombatMod = 0;
+    m_iEachDiploVizCombatMod = 0;
+    m_iAdjacentLevyCombatModifier = 0;
+}
+}
+inline int GameCore::Unit::CombatModifiers::GetBonusAttacks() const { return m_iBonusAttacks; }
+inline void GameCore::Unit::CombatModifiers::ChangeBonusAttacks(int value) { this->m_iBonusAttacks += value; }
+inline int GameCore::Unit::CombatModifiers::GetVersusBarbarian() const { return m_iVersusBarbarians; }
+inline void GameCore::Unit::CombatModifiers::ChangeVersusBarbarian(int value) { this->m_iVersusBarbarians += value; }
+inline int GameCore::Unit::CombatModifiers::GetFriendlyTerritoryCombatMod() const { return m_iFriendlyTerritoryCombatMod; }
+inline void GameCore::Unit::CombatModifiers::ChangeFriendlyTerritoryCombatMod(int value) { this->m_iFriendlyTerritoryCombatMod += value; }
+inline void GameCore::Unit::CombatModifiers::SetBypassWalls(bool value) { this->m_bBypassWalls = value; }
+inline void GameCore::Unit::CombatModifiers::SetEnableWallAttack(bool value) { this->m_bEnableWallAttack = value; }
+inline bool GameCore::Unit::CombatModifiers::IsCannotAttack() const { return m_bCannotAttack; }
+inline void GameCore::Unit::CombatModifiers::SetCannotAttack(bool value) { this->m_bCannotAttack = value; }
+inline int GameCore::Unit::CombatModifiers::GetFlankingBonusModifier() const { return m_iFlankingBonusModifier; }
+inline void GameCore::Unit::CombatModifiers::ChangeFlankingBonusModifier(int value) { this->m_iFlankingBonusModifier += value; }
+inline int GameCore::Unit::CombatModifiers::GetSupportBonusModifier() const { return m_iSupportBonusModifier; }
+inline void GameCore::Unit::CombatModifiers::ChangeSupportBonusModifier(int value) { this->m_iSupportBonusModifier += value; }
+inline int GameCore::Unit::CombatModifiers::GetPerLuxuryAttackModifier() const { return m_iPerLuxuryAttackModifier; }
+inline void GameCore::Unit::CombatModifiers::ChangePerLuxuryAttackModifier(int value) { this->m_iPerLuxuryAttackModifier += value; }
+inline bool GameCore::Unit::CombatModifiers::GetAdvancedPillaging() const { return m_bAdvancedPillaging; }
+inline void GameCore::Unit::CombatModifiers::SetAdvancedPillaging(bool value) { this->m_bAdvancedPillaging = value; }
+inline int GameCore::Unit::CombatModifiers::GetPlunderYieldModifier() const { return m_iPlunderYieldModifier; }
+inline void GameCore::Unit::CombatModifiers::ChangePlunderYieldModifier(int value) { this->m_iPlunderYieldModifier += value; }
+inline bool GameCore::Unit::CombatModifiers::CanBypassCombatUnits() const { return m_bBypassCombatUnits; }
+inline void GameCore::Unit::CombatModifiers::SetBypassCombatUnits(bool value) { this->m_bBypassCombatUnits = value; }
+inline void GameCore::Unit::CombatModifiers::SetConductRaid(bool value) { this->m_bConductRaid = value; }
+inline int GameCore::Unit::CombatModifiers::GetRaidBonus() const { return m_iRaidBonus; }
+inline void GameCore::Unit::CombatModifiers::ChangeRaidBonus(int value) { this->m_iRaidBonus += value; }
+inline int GameCore::Unit::CombatModifiers::GetPostCombatHeal() const { return m_iPostCombatHeal; }
+inline void GameCore::Unit::CombatModifiers::ChangePostCombatHeal(int value) { this->m_iPostCombatHeal += value; }
+inline void GameCore::Unit::CombatModifiers::SetNoReductionForDamage(bool value) { this->m_bNoReductionForDamage = value; }
+inline void GameCore::Unit::CombatModifiers::ChangeStrengthReductionForDamageModifier(int iDelta) {
+    m_iStrengthReductionForDamageModifier = std::clamp(m_iStrengthReductionForDamageModifier + iDelta, 0, 100);
+}
+inline void GameCore::Unit::CombatModifiers::SetForceRetreat(bool value) { this->m_bCanForceRetreat = value; }
+inline bool GameCore::Unit::CombatModifiers::CanCaptureCombatUnits() const { return m_bCaptureCombatUnits; }
+inline void GameCore::Unit::CombatModifiers::SetCaptureCombatUnits(bool value) { this->m_bCaptureCombatUnits = value; }
+inline void GameCore::Unit::CombatModifiers::SetCapturedCombatUnitType(GameCore::UnitTypes value) { this->m_eCapturedCombatUnitType = value; }
+inline int GameCore::Unit::CombatModifiers::GetHigherDiploVizCombatModifier() const { return m_iHigherDiploVizCombatMod; }
+inline void GameCore::Unit::CombatModifiers::ChangeHigherDiploVizCombatModifier(int iDelta) {
+    m_iHigherDiploVizCombatMod = std::clamp(m_iHigherDiploVizCombatMod + iDelta, 0, 100);
+}
+inline int GameCore::Unit::CombatModifiers::GetEachDiploVizCombatModifier() const { return m_iEachDiploVizCombatMod; }
+inline void GameCore::Unit::CombatModifiers::ChangeEachDiploVizCombatModifier(int iDelta) {
+    m_iEachDiploVizCombatMod = std::clamp(m_iEachDiploVizCombatMod + iDelta, 0, 100);
+}
+inline int GameCore::Unit::CombatModifiers::GetAdjacentLevyCombatModifier() const { return m_iAdjacentLevyCombatModifier; }
+inline void GameCore::Unit::CombatModifiers::ChangeAdjacentLevyCombatModifier(int value) { this->m_iAdjacentLevyCombatModifier += value; }
+inline int GameCore::Unit::CombatModifiers::GetNumberAlliesCombatModifier() const { return m_iNumberAlliesCombatModifier; }
+inline void GameCore::Unit::CombatModifiers::ChangeNumberAlliesCombatModifier(int value) { this->m_iNumberAlliesCombatModifier += value; }
+inline int GameCore::Unit::CombatModifiers::GetFuelStrengthReductionModifier() const { return m_iStrengthReductionInsufficientFuel; }
+inline void GameCore::Unit::CombatModifiers::SetFuelStrengthReductionModifier(int value) { this->m_iStrengthReductionInsufficientFuel = value; }
+inline int GameCore::Unit::CombatModifiers::GetPerUnusedMovementCombatModifier() const { return m_iPerUnusedMovementCombatModifier; }
+inline void GameCore::Unit::CombatModifiers::ChangePerUnusedMovementCombatModifier(int value) { this->m_iPerUnusedMovementCombatModifier += value; }
+inline bool GameCore::Unit::CombatModifiers::GetAdvancedCoastalRaid() const { return m_iAdvancedCoastalRaid > 0; }
+inline void GameCore::Unit::CombatModifiers::ChangeAdvancedCoastalRaid(int value) { this->m_iAdvancedCoastalRaid += value; }
+inline int GameCore::Unit::CombatModifiers::GetCombatBonusAgainstDistrict() const { return m_iCombatBonusAgainstDistrict; }
+inline void GameCore::Unit::CombatModifiers::ChangeCombatBonusAgainstDistrict(int value) { this->m_iCombatBonusAgainstDistrict += value; }
+inline bool GameCore::Unit::CombatModifiers::GetIgnoreRangedVsDistrictPenalty() const { return m_bIgnoreRangedVsDistrictPenalty; }
+inline void GameCore::Unit::CombatModifiers::SetIgnoreRangedVsDistrictPenalty(bool value) { this->m_bIgnoreRangedVsDistrictPenalty = value; }
+inline void GameCore::Unit::CombatModifiers::ChangeWMDBlastResistance(int value) { this->m_iWMDBlastResistance += value; }
+inline void GameCore::Unit::CombatModifiers::ChangeWMDFalloutResistance(int value) { this->m_iWMDFalloutResistance += value; }
+inline void GameCore::Unit::CombatModifiers::ChangeWaterDamageResistance(int value) { this->m_iWaterDamageResistance += value; }
+inline int GameCore::Unit::CombatModifiers::GetNumberHolyCitiesCombatModifier() const { return m_iNumberHolyCitiesCombatModifier; }
+inline void GameCore::Unit::CombatModifiers::ChangeNumberHolyCitiesCombatModifier(int value) { this->m_iNumberHolyCitiesCombatModifier += value; }
+inline int GameCore::Unit::CombatModifiers::GetNumberMilitaryPoliciesCombatModifier() const { return m_iNumberMilitaryPoliciesCombatModifier; }
+inline void GameCore::Unit::CombatModifiers::ChangeNumberMilitaryPoliciesCombatModifier(int value) { this->m_iNumberMilitaryPoliciesCombatModifier += value; }
+inline int GameCore::Unit::CombatModifiers::GetNumberNeighborCombatModifier() const { return m_iNumberNeighborCombatBonus; }
+inline void GameCore::Unit::CombatModifiers::ChangeNumberNeighborCombatModifier(int value) { this->m_iNumberNeighborCombatBonus += value; }
+inline bool GameCore::Unit::CombatModifiers::CanFightWhileEmbarked() const { return m_bFightWhileEmbarked; }
+inline void GameCore::Unit::CombatModifiers::SetFightWhileEmbarked(bool value) { this->m_bFightWhileEmbarked = value; }
+inline int GameCore::Unit::CombatModifiers::GetDirectLoyaltyDamage() const { return m_iDirectLoyaltyDamage; }
+inline void GameCore::Unit::CombatModifiers::ChangeDirectLoyaltyDamage(int iDelta) {
+    m_iDirectLoyaltyDamage = static_cast<int>(static_cast<std::uint32_t>(m_iDirectLoyaltyDamage) + static_cast<std::uint32_t>(iDelta));
+    const int maximum = GameCore::Context::Globals::GetParameters()->UNIT_MAX_DIRECT_LOYALTY_DAMAGE();
+    m_iDirectLoyaltyDamage = m_iDirectLoyaltyDamage < 0 ? 0 :
+        (m_iDirectLoyaltyDamage <= maximum ? m_iDirectLoyaltyDamage : maximum);
+}
+inline int GameCore::Unit::CombatModifiers::GetCombatStrengthModifier() const { return m_iCombatStrengthModifier; }
+inline void GameCore::Unit::CombatModifiers::ChangeCombatStrengthModifier(int value) { this->m_iCombatStrengthModifier += value; }
+inline int GameCore::Unit::CombatModifiers::GetRangedStrengthModifier() const { return m_iRangedStrengthModifier; }
+inline void GameCore::Unit::CombatModifiers::ChangeRangedStrengthModifier(int value) { this->m_iRangedStrengthModifier += value; }
+inline int GameCore::Unit::CombatModifiers::GetBombardStrengthModifier() const { return m_iBombardStrengthModifier; }
+inline void GameCore::Unit::CombatModifiers::ChangeBombardStrengthModifier(int value) { this->m_iBombardStrengthModifier += value; }
+inline int GameCore::Unit::CombatModifiers::GetAntiAirStrengthModifier() const { return m_iAntiAirStrengthModifier; }
+inline void GameCore::Unit::CombatModifiers::ChangeAntiAirStrengthModifier(int value) { this->m_iAntiAirStrengthModifier += value; }
+namespace GameCore::Unit {
+inline AutoVariableString CombatModifiers::toString() const {
+    AutoVariableString text;
+    text.reserve(0x80);
+    text.sprintf("m_iVersusBarbarians: %i, m_bBypassWalls: %i, m_bEnableWallAttack: %i, m_iFriendlyTerritoryCombatMod: %i m_bCannotAtack: %i m_iFlankingBonusModifier: %i m_iSupportBonusModifier: i% m_iPerLuxuryAttackModifier: %i m_bAdvancedPillaging: %i m_iPlunderYieldModifier: %i m_bBypassCombatUnits: %i, m_iPostCombatHeal: %i, m_bNoReductionForDamage=%i, m_bCaptureCombatUnits=%i, m_eCapturedCombatUnitType=%i, m_iBonusAttacks: %i, m_bConductRaid: %i, m_iRaidBonus: %i, m_iStrengthReductionForDamageModifier: %i, m_bCanForceRetreat: %i, m_iNumberHolyCitiesCombatModifier: %i, m_iNumberMilitaryPoliciesCombatModifier: %i, m_iNumberNeighborCombatModifier: %i, m_iHigherDiploVizCombatMod: %i, m_iEachDiploVizCombatMod: %i, m_iAdjacentLevyCombatModifier: %i, m_iNumberAlliesCombatModifier: %i, m_iStrengthReductionInsufficientFuel: %i, m_iPerUnusedMovementCombatModifier: %i, m_iAdvancedCoastalRaid: %i, m_iCombatBonusAgainstDistrict: %i, m_bIgnoreRangedVsDistrictPenalty: %i, m_iWMDBlastResistance: %i, m_iWMDFalloutResistance: %i, m_bFightWhileEmbarked: %i, m_iCombatStrengthModifier: %i, m_iRangedStrengthModifier: %i, m_iBombardStrengthModifier: %i, m_iAntiAirStrengthModifier: %i, m_iDirectLoyaltyDamage: %i",
+        m_iVersusBarbarians, m_bBypassWalls, m_bEnableWallAttack, m_iFriendlyTerritoryCombatMod,
+        m_bCannotAttack, m_iFlankingBonusModifier, m_iSupportBonusModifier,
+        m_iPerLuxuryAttackModifier, m_bAdvancedPillaging, m_iPlunderYieldModifier,
+        m_bBypassCombatUnits, m_iPostCombatHeal, m_bNoReductionForDamage, m_bCaptureCombatUnits,
+        m_eCapturedCombatUnitType, m_iBonusAttacks, m_bConductRaid, m_iRaidBonus,
+        m_iStrengthReductionForDamageModifier, m_bCanForceRetreat,
+        m_iNumberHolyCitiesCombatModifier, m_iNumberMilitaryPoliciesCombatModifier,
+        m_iNumberNeighborCombatBonus, m_iHigherDiploVizCombatMod, m_iEachDiploVizCombatMod,
+        m_iAdjacentLevyCombatModifier, m_iNumberAlliesCombatModifier,
+        m_iStrengthReductionInsufficientFuel, m_iPerUnusedMovementCombatModifier,
+        m_iAdvancedCoastalRaid, m_iCombatBonusAgainstDistrict, m_bIgnoreRangedVsDistrictPenalty,
+        m_iWMDBlastResistance, m_iWMDFalloutResistance, m_bFightWhileEmbarked,
+        m_iCombatStrengthModifier, m_iRangedStrengthModifier, m_iBombardStrengthModifier,
+        m_iAntiAirStrengthModifier, m_iDirectLoyaltyDamage);
+    return text;
+}
+}
+
+namespace GameCore::Unit {
+
+// Linux XP2 RVA 0x2167880
+inline bool CombatModifiers::IsBypassWalls() const { return m_bBypassWalls; }
+
+// Linux XP2 RVA 0x2167890
+inline bool CombatModifiers::IsEnableWallAttack() const { return m_bEnableWallAttack; }
+
+} // namespace GameCore::Unit
+
+// Linux XP2 RVA 0x21435d0
+inline bool GameCore::Unit::CombatModifiers::CanConductRaid() const { return m_bConductRaid; }
+
+namespace GameCore::Unit {
+inline int HealthModifiers::GetExtraFriendlyHeal() const {
+    return m_iExtraFriendlyHeal;
+}
+}
+namespace GameCore::Unit {
+inline int HealthModifiers::GetExtraEnemyHeal() const {
+    return m_iExtraEnemyHeal;
+}
+}
+namespace GameCore::Unit {
+inline int HealthModifiers::GetExtraNeutralHeal() const {
+    return m_iExtraNeutralHeal;
+}
+}
+namespace GameCore::Unit {
+inline void HealthModifiers::ChangeFriendlyTerritoryHeal(int iChange) {
+    m_iExtraFriendlyHeal += iChange;
+}
+}
+namespace GameCore::Unit {
+inline void HealthModifiers::ChangeNeutralTerritoryHeal(int iChange) {
+    m_iExtraNeutralHeal += iChange;
+}
+}
+namespace GameCore::Unit {
+inline void HealthModifiers::ChangeEnemyTerritoryHeal(int iChange) {
+    m_iExtraEnemyHeal += iChange;
+}
+}
+namespace GameCore::Unit {
+inline void HealthModifiers::Reset() {
+    *this = {};
+}
+}
+namespace GameCore::Unit {
+inline void HealthModifiers::ChangeUniversalHealing(int iChange) {
+    m_iExtraEnemyHeal += iChange;
+    m_iExtraNeutralHeal += iChange;
+    m_iExtraFriendlyHeal += iChange;
+}
+}
+inline bool GameCore::Unit::HealthModifiers::CanHealAfterAction() const { return m_bCanHealAfterAction; }
+inline void GameCore::Unit::HealthModifiers::SetHealAfterAction(bool value) { this->m_bCanHealAfterAction = value; }
+namespace GameCore::Unit {
+inline AutoVariableString HealthModifiers::toString() const {
+    AutoVariableString text;
+    text.reserve(0x80);
+    text.sprintf("m_iExtraEnemyHeal: %i, m_iExtraNeutralHeal: %i, m_iExtraFriendlyHeal: %i, m_bCanHealAfterAction: %i",
+        m_iExtraEnemyHeal, m_iExtraNeutralHeal, m_iExtraFriendlyHeal, m_bCanHealAfterAction);
+    return text;
+}
+}
+
+namespace GameCore::Unit {
+inline int HealthReligionModifiers::GetExtraFriendlyHealReligion() const {
+    return m_iExtraFriendlyHealReligion;
+}
+}
+namespace GameCore::Unit {
+inline int HealthReligionModifiers::GetExtraEnemyHealReligion() const {
+    return m_iExtraEnemyHealReligion;
+}
+}
+namespace GameCore::Unit {
+inline int HealthReligionModifiers::GetExtraNeutralHealReligion() const {
+    return m_iExtraNeutralHealReligion;
+}
+}
+namespace GameCore::Unit {
+inline void HealthReligionModifiers::ChangeFriendlyTerritoryHealReligion(int iChange) {
+    m_iExtraFriendlyHealReligion += iChange;
+}
+}
+namespace GameCore::Unit {
+inline void HealthReligionModifiers::ChangeNeutralTerritoryHealReligion(int iChange) {
+    m_iExtraNeutralHealReligion += iChange;
+}
+}
+namespace GameCore::Unit {
+inline void HealthReligionModifiers::ChangeEnemyTerritoryHealReligion(int iChange) {
+    m_iExtraEnemyHealReligion += iChange;
+}
+}
+namespace GameCore::Unit {
+inline void HealthReligionModifiers::Reset() {
+    *this = {};
+}
+}
+namespace GameCore::Unit {
+inline void HealthReligionModifiers::ChangeUniversalHealingReligion(int iChange) {
+    m_iExtraEnemyHealReligion += iChange;
+    m_iExtraNeutralHealReligion += iChange;
+    m_iExtraFriendlyHealReligion += iChange;
+}
+}
+namespace GameCore::Unit {
+inline AutoVariableString HealthReligionModifiers::toString() const {
+    AutoVariableString text;
+    text.reserve(0x80);
+    text.sprintf("m_iExtraEnemyHealReligion: %i, m_iExtraNeutralHealReligion: %i, m_iExtraFriendlyHealReligion: %i, m_bCanHealAfterActionReligion: %i",
+        m_iExtraEnemyHealReligion, m_iExtraNeutralHealReligion, m_iExtraFriendlyHealReligion,
+        m_bCanHealAfterActionReligion);
+    return text;
+}
+}
+
+namespace GameCore::Unit {
+inline void MovementModifiers::Reset() {
+    m_iExtraMoves = 0;
+    m_iClearTerrainStartMovement = 0;
+    m_iFriendlyTerritoryStartMovement = 0;
+    m_iEnemyTerritoryStartMovement = 0;
+    m_iJumpRange = 0;
+    m_bEnterForeignLands = false;
+    m_bIgnoreRivers = false;
+    m_bIgnoreCliffs = false;
+    m_bIgnoreShores = false;
+    m_bEscortMobility = false;
+    m_bCanParadrop = false;
+}
+}
+namespace GameCore::Unit {
+inline void MovementModifiers::ChangeClearTerrainStartMovement(int iChange) {
+    m_iClearTerrainStartMovement += iChange;
+    if (m_iClearTerrainStartMovement < 0) m_iClearTerrainStartMovement = 0;
+}
+}
+namespace GameCore::Unit {
+inline void MovementModifiers::ChangeFriendlyTerritoryStartMovement(int iChange) {
+    m_iFriendlyTerritoryStartMovement += iChange;
+    if (m_iFriendlyTerritoryStartMovement < 0) m_iFriendlyTerritoryStartMovement = 0;
+}
+}
+namespace GameCore::Unit {
+inline void MovementModifiers::ChangeExtraMoves(int iChange) {
+    m_iExtraMoves += iChange;
+}
+}
+namespace GameCore::Unit {
+inline void MovementModifiers::SetCanParadrop(bool bNewValue) {
+    m_bCanParadrop = bNewValue;
+}
+}
+namespace GameCore::Unit {
+inline void MovementModifiers::ChangeEnemyTerritoryStartMovement(int iChange) {
+    m_iEnemyTerritoryStartMovement += iChange;
+    if (m_iEnemyTerritoryStartMovement < 0) m_iEnemyTerritoryStartMovement = 0;
+}
+}
+namespace GameCore::Unit {
+inline void MovementModifiers::SetJumpRange(int iNewValue) {
+    m_iJumpRange = iNewValue;
+}
+}
+namespace GameCore::Unit {
+inline bool MovementModifiers::CanParadrop() const {
+    return m_bCanParadrop;
+}
+}
+namespace GameCore::Unit {
+inline int MovementModifiers::GetExtraMoves() const {
+    return m_iExtraMoves;
+}
+}
+namespace GameCore::Unit {
+inline int MovementModifiers::GetClearTerrainStartMovement() const {
+    return m_iClearTerrainStartMovement;
+}
+}
+namespace GameCore::Unit {
+inline int MovementModifiers::GetFriendlyTerritoryStartMovement() const {
+    return m_iFriendlyTerritoryStartMovement;
+}
+}
+namespace GameCore::Unit {
+inline int MovementModifiers::GetEnemyTerritoryStartMovement() const {
+    return m_iEnemyTerritoryStartMovement;
+}
+}
+namespace GameCore::Unit {
+inline int MovementModifiers::GetJumpRange() const {
+    return m_iJumpRange;
+}
+}
+inline bool GameCore::Unit::MovementModifiers::IsEnterForeignLands() const { return m_bEnterForeignLands; }
+inline void GameCore::Unit::MovementModifiers::SetEnterForeignLands(bool value) { this->m_bEnterForeignLands = value; }
+inline void GameCore::Unit::MovementModifiers::SetIgnoreRivers(bool value) { this->m_bIgnoreRivers = value; }
+inline bool GameCore::Unit::MovementModifiers::CanIgnoreCliffs() const { return m_bIgnoreCliffs; }
+inline void GameCore::Unit::MovementModifiers::SetIgnoreCliffs(bool value) { this->m_bIgnoreCliffs = value; }
+inline bool GameCore::Unit::MovementModifiers::CanIgnoreShores() const { return m_bIgnoreShores; }
+inline void GameCore::Unit::MovementModifiers::SetIgnoreShores(bool value) { this->m_bIgnoreShores = value; }
+inline bool GameCore::Unit::MovementModifiers::HasEscortMobility() const { return m_bEscortMobility; }
+inline void GameCore::Unit::MovementModifiers::SetEscortMobility(bool value) { this->m_bEscortMobility = value; }
+namespace GameCore::Unit {
+inline AutoVariableString MovementModifiers::toString() const {
+    AutoVariableString text;
+    text.reserve(0x40);
+    text.sprintf("m_iClearTerrainStartMovement: %i, m_iFriendlyTerritoryStartMovement: %i, m_iEnemyTerritoryStartMovement: %i, m_iExtraMoves: %i, m_bEnterForeignLands: %i, m_bIgnoreRivers: %i, m_bIgnoreCliffs: %i, m_bIgnoreShores: %i, m_bEscortMobility: %i, m_bCanParadrop: %i, m_iJumpRange: %i",
+        m_iClearTerrainStartMovement, m_iFriendlyTerritoryStartMovement,
+        m_iEnemyTerritoryStartMovement, m_iExtraMoves, m_bEnterForeignLands, m_bIgnoreRivers,
+        m_bIgnoreCliffs, m_bIgnoreShores, m_bEscortMobility, m_bCanParadrop, m_iJumpRange);
+    return text;
+}
+}
+
+// Linux XP2 RVA 0x293ea20
+inline bool GameCore::Unit::MovementModifiers::CanIgnoreRivers() const { return m_bIgnoreRivers; }
+
+namespace GameCore::Unit {
+inline void SightModifiers::SetSightRange(int iSightRange) {
+    m_iSightRange = iSightRange;
+}
+}
+namespace GameCore::Unit {
+inline HiddenVisibilityTypes SightModifiers::GetSeeHiddenType() const {
+    return m_eCanSeeHiddenType;
+}
+}
+namespace GameCore::Unit {
+inline void SightModifiers::SetSeeHiddenType(HiddenVisibilityTypes eType) {
+    m_eCanSeeHiddenType = eType;
+}
+}
+namespace GameCore::Unit {
+inline void SightModifiers::Reset() {
+    m_iSightRange = 0;
+    m_eCanSeeHiddenType = HiddenVisibilityTypes::NO_HIDDEN_VISIBILITY;
+}
+}
+namespace GameCore::Unit {
+inline AutoVariableString SightModifiers::toString() const {
+    AutoVariableString text;
+    text.reserve(0x40);
+    text.sprintf("m_iSightRange: %i, m_eCanSeeHiddenType: %i", m_iSightRange, m_eCanSeeHiddenType);
+    return text;
+}
+}
+
+namespace GameCore::Unit {
+
+// Linux XP2 RVA 0x20e1c00
+inline int SightModifiers::GetSightRange() const {
+    return m_iSightRange;
+}
+
+inline void AttackRangeModifiers::ChangeAttackRange(int iDelta) {
+    m_iAttackRange += iDelta;
+}
+}
+namespace GameCore::Unit {
+inline void AttackRangeModifiers::Reset() {
+    m_iAttackRange = 0;
+}
+}
+namespace GameCore::Unit {
+inline AutoVariableString AttackRangeModifiers::toString() const {
+    AutoVariableString text;
+    text.reserve(0x20);
+    text.sprintf("m_iAttackRange: %i", m_iAttackRange);
+    return text;
+}
+}
+
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/InitializationParameters.hpp"
+namespace GameCore::Unit {
+inline InitializationParameters::InitializationParameters() : m_eTemplate(NO_TEMPLATE), m_eUnitTypeHash(~0u), m_uiID(~0u), m_uiFormationID(~0u),
+      m_bDoNotName(false), m_StartsLevied(false) {}
+}
+
+namespace GameCore::Unit {
+
+// Linux XP2 RVA 0x20a9180
+inline int Instance::GetDamage() const {
+    return m_iDamage.get();
+}
+
+// Linux XP2 RVA 0x20a8dc0
+inline bool Instance::IsDead() const {
+    return GetDamage() >= GetMaxDamage();
+}
+
+// Linux XP2 RVA 0x213d020
+inline Experience& Instance::EditExperience() {
+    return m_kExperience.edit();
+}
+
+// Linux XP2 RVA 0x241fee0
+inline Religion& Instance::EditReligion() {
+    return m_kReligion.edit();
+}
+
+// Linux XP2 RVA 0x2421030
+inline Espionage& Instance::EditEspionage() {
+    return m_kEspionage.edit();
+}
+
+// Linux XP2 RVA 0x24224d0
+inline CombatModifiers& Instance::EditCombatModifiers() {
+    return m_kCombatModifers.edit();
+}
+
+// Linux XP2 RVA 0x2422630
+inline MovementModifiers& Instance::EditMovementModifiers() {
+    return m_kMovementModifiers.edit();
+}
+
+// Linux XP2 RVA 0x24228b0
+inline Archaeology& Instance::EditArchaeology() {
+    return m_kArchaeology.edit();
+}
+
+// Linux XP2 RVA 0x24229e0
+inline GreatPerson& Instance::EditGreatPerson() {
+    return m_kGreatPerson.edit();
+}
+
+// Linux XP2 RVA 0x2423000
+inline ::Data::TypedVariantMap& Instance::EditDynamicProperties() {
+    return m_kProperties.edit();
+}
+
+// Linux XP2 RVA 0x2423180
+inline Trade& Instance::EditTrade() {
+    return m_kTrade.edit();
+}
+
+// Linux XP2 RVA 0x2423e60
+inline HealthModifiers& Instance::EditHealthModifiers() {
+    return m_kHealthModifiers.edit();
+}
+
+// Linux XP2 RVA 0x242cb80
+inline RockBand& Instance::EditRockBand() {
+    return m_kRockBand.edit();
+}
+
+// Linux XP2 RVA 0x265ae50
+inline Hero& Instance::EditHero() {
+    return m_kHero.edit();
+}
+
+// Linux XP2 RVA 0x20e0900
+inline const Religion& Instance::GetReligion() const {
+    return m_kReligion.get();
+}
+
+// Linux XP2 RVA 0x213ca00
+inline const AI::Planning::Instance* Instance::GetAiPlanner() const {
+    return m_aiPlanner;
+}
+
+// Linux XP2 RVA 0x203b880
+inline const GreatPerson& Instance::GetGreatPerson() const {
+    return m_kGreatPerson.get();
+}
+
+// Linux XP2 RVA 0x213ccb0
+inline bool Instance::IsGreatPerson() const {
+    return m_kGreatPerson.get().IsGreatPerson();
+}
+
+// Linux XP2 RVA 0x20214e0
+inline const Formation::Instance* Instance::GetFormation() const {
+    return m_pkFormation;
+}
+
+// Linux XP2 RVA 0x21a3c00
+inline Formation::Instance* Instance::EditFormation() {
+    return m_pkFormation;
+}
+
+} // namespace GameCore::Unit
+
+// Linux XP2 RVA 0x20deef0
+inline int GameCore::Unit::Instance::GetBuildCharges() const {
+    return m_iBuildCharges.get();
+}
+
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/UnitPlanning_Manager.h"
+#include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.h"
+#include "Reconstruction/inc/FAutoVariableBase.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Eras.h"
+#include "Civ6/Src/GameCore/Shared/Base/Game_HeroesManager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Governors.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Religion.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
+namespace GameCore::Unit {
+inline void Instance::SetAIType(UnitAITypes aiType) {
+    m_eAIType = aiType;
+}
+}
+namespace GameCore::Unit {
+inline void Instance::SetBarbarianTribeIndex(int index) {
+    m_iBarbarianTribeIndex = index;
+}
+}
+namespace GameCore::Unit {
+inline IDType Instance::GetAiController() const {
+    return m_aiController.get();
+}
+}
+namespace GameCore::Unit {
+inline void Instance::SetAiController(IDType controller) {
+    m_aiController = controller;
+}
+}
+namespace GameCore::Unit {
+inline const Experience& Instance::GetExperience() const {
+    return m_kExperience.get();
+}
+}
+namespace GameCore::Unit {
+inline const Archaeology& Instance::GetArchaeology() const {
+    return m_kArchaeology.get();
+}
+}
+namespace GameCore::Unit {
+inline const RockBand& Instance::GetRockBand() const {
+    return m_kRockBand.get();
+}
+}
+namespace GameCore::Unit {
+inline const Espionage& Instance::GetEspionage() const {
+    return m_kEspionage.get();
+}
+}
+namespace GameCore::Unit {
+inline const Utilities::Queue<Operations::Node, 4>& Instance::GetOperationQueue() const {
+    return m_kOperations.get();
+}
+}
+namespace GameCore::Unit {
+inline int Instance::GetActionCharges() const {
+    return m_iActionCharges.get();
+}
+}
+namespace GameCore::Unit {
+inline const CombatModifiers& Instance::GetCombatModifiers() const {
+    return m_kCombatModifers.get();
+}
+}
+namespace GameCore::Unit {
+inline const Trade& Instance::GetTrade() const {
+    return m_kTrade.get();
+}
+}
+namespace GameCore::Unit {
+inline void Instance::SetAiPlanner(AI::Planning::Instance* planner) {
+    m_aiPlanner = planner;
+}
+}
+namespace GameCore::Unit {
+inline void Instance::SetDominantOnConquer(bool bChange) {
+    m_bDominantConquer.edit() = bChange;
+}
+}
+namespace GameCore::Unit {
+inline void Instance::SetExertsZOC(bool bExertZOC) {
+    m_bExertZOC = bExertZOC;
+}
+}
+namespace GameCore::Unit {
+inline void Instance::SetCanAttackAfterMoving(bool bCanAttack) {
+    m_bAttackAfterMoving.edit() = bCanAttack;
+}
+}
+namespace GameCore::Unit {
+inline int Instance::GetDisasterCharges() const {
+    return m_iDisasterCharges.get();
+}
+}
+namespace GameCore::Unit {
+inline void Instance::SetActionCharges(int iSetValue) {
+    m_iActionCharges.edit() = iSetValue;
+}
+}
+namespace GameCore::Unit {
+inline void Instance::SetAiGoal(const PlotCoord& goal) {
+    m_aiGoal = goal;
+}
+}
+namespace GameCore::Unit {
+inline PlotCoord Instance::GetAiGoal() const {
+    return m_aiGoal.get();
+}
+}
+namespace GameCore::Unit {
+inline PlayerTypes Instance::GetBarbarianTargetPlayer() const {
+    return m_eBarbarianPlayerTarget.get();
+}
+}
+namespace GameCore::Unit {
+inline void Instance::SetBarbarianTargetPlayer(PlayerTypes index) {
+    m_eBarbarianPlayerTarget = index;
+}
+}
+namespace GameCore::Unit {
+inline bool Instance::IsDominantOnConquer() const {
+    return m_bDominantConquer.get();
+}
+}
+namespace GameCore::Unit {
+inline const Sight::PlotArray& Instance::GetSightPlots() const {
+    return m_kSightPlots.get();
+}
+}
+namespace GameCore::Unit {
+inline GameCore::FixedPoint Instance::GetMovesRemaining() const {
+    return m_xMovesRemaining.get();
+}
+}
+namespace GameCore::Unit {
+inline bool Instance::HasHiddenVisibility() const {
+    return m_bHasHiddenVisibility.get() && !m_bHiddenVisibilityForfeited.get();
+}
+}
+namespace GameCore::Unit {
+inline void Instance::SetIgnoreResourceMaintenance(bool bIgnore) {
+    m_bIgnoreResourceMaintenance.edit() = bIgnore;
+}
+}
+namespace GameCore::Unit {
+inline void Instance::SetIgnoreTerrain(GameCore::TerrainTypes eTerrain, bool bIgnore) {
+    m_abIgnoreTerrainTypes.edit()[static_cast<std::size_t>(eTerrain)] = bIgnore;
+}
+}
+namespace GameCore::Unit {
+inline void Instance::SetIgnoreFeature(GameCore::FeatureTypes eFeature, bool bIgnore) {
+    m_abIgnoreFeatureTypes.edit()[static_cast<std::size_t>(eFeature)] = bIgnore;
+}
+}
+namespace GameCore::Unit {
+inline void Instance::SetIgnoreZOC(bool bIgnore) {
+    m_bIgnoreZOC = bIgnore;
+}
+}
+namespace GameCore::Unit {
+inline void Instance::SetInvalidTerrain(GameCore::TerrainTypes eTerrain) {
+    m_abInvalidTerrainTypes.edit()[static_cast<std::size_t>(eTerrain)] = true;
+}
+}
+namespace GameCore::Unit {
+inline void Instance::SetOriginalOwner(GameCore::PlayerTypes owner) {
+    m_eOriginalOwner = owner;
+}
+}
+namespace GameCore::Unit {
+inline void Instance::SetEligibleToHeal(bool bValue) {
+    m_bEligibleToHeal = bValue;
+}
+}
+namespace GameCore::Unit {
+inline void Instance::SetHiddenVisibility(bool bIsHidden) {
+    m_bHasHiddenVisibility = bIsHidden;
+}
+}
+namespace GameCore::Unit {
+inline bool Instance::HasPendingOperations() const {
+    return m_kOperations.get().GetSize() != 0;
+}
+}
+namespace GameCore::Unit {
+inline void Instance::SetForfeitHiddenVisibility() {
+    m_bHiddenVisibilityForfeited = true;
+}
+}
+namespace GameCore::Unit {
+inline bool Instance::GetCanMoveAfterAttacking() const {
+    return m_iMoveAfterAttacking.get() > 0;
+}
+}
+namespace GameCore::Unit {
+inline void Instance::SetNeedsAttention(bool bState) {
+    m_bNeedsAttention.edit() = bState;
+}
+}
+namespace GameCore::Unit {
+inline void Instance::SetLocation(const GameCore::PlotCoord& newLocation) {
+    m_kLocation = newLocation;
+}
+}
+namespace GameCore::Unit {
+inline void Instance::SetNeedsMovementCompletion(bool newMoveComplete) {
+    m_bNeedsMovementCompletion = newMoveComplete;
+}
+}
+namespace GameCore::Unit {
+inline void Instance::SetBuildCharges(int iSetValue) {
+    m_iBuildCharges.edit() = iSetValue;
+}
+}
+namespace GameCore::Unit {
+inline void Instance::SetParkCharges(int iSetValue) {
+    m_iParkCharges.edit() = iSetValue;
+}
+}
+namespace GameCore::Unit {
+inline const SightModifiers& Instance::GetSightModifiers() const {
+    return m_kSightModifiers.get();
+}
+}
+namespace GameCore::Unit {
+inline int Instance::GetSightRange() const {
+    return m_kSightModifiers.get().GetSightRange();
+}
+}
+
+namespace GameCore::Unit {
+inline void Instance::ChangeEraStrengthModifier(int iDelta) {
+    m_iEraStrengthModifier += iDelta;
+}
+}
+namespace GameCore::Unit {
+inline void Instance::ChangeAirSlotModifier(int iChange) {
+    m_iAirSlotModifier += iChange;
+}
+}
+namespace GameCore::Unit {
+inline FAutoArchive& Instance::GetAutoArchive() {
+    return m_syncArchive;
+}
+}
+
+inline bool GameCore::Unit::Instance::IsLevied() const { return m_bIsLevied.get(); }
+inline GameCore::MilitaryFormationTypes GameCore::Unit::Instance::GetMilitaryFormation() const { return m_eMilitaryFormation.get(); }
+inline bool GameCore::Unit::Instance::NeedsAttention() const { return m_bNeedsAttention.get(); }
+inline bool GameCore::Unit::Instance::GetNeedsMovementCompletion() const { return m_bNeedsMovementCompletion.get(); }
+inline bool GameCore::Unit::Instance::IsCargo() const { return false; }
+inline bool GameCore::Unit::Instance::IsSuicide() const { return false; }
+inline int GameCore::Unit::Instance::GetAttacksRemaining() const { return m_iAttacksRemaining.get(); }
+inline bool GameCore::Unit::Instance::GetIgnoreTerrainCost() const { return m_bIgnoreTerrainCost.get(); }
+inline const GameCore::Unit::MovementModifiers & GameCore::Unit::Instance::GetMovementModifiers() const { return m_kMovementModifiers.get(); }
+inline const GameCore::Unit::HealthModifiers & GameCore::Unit::Instance::GetHealthModifiers() const { return m_kHealthModifiers.get(); }
+inline const GameCore::Unit::HealthReligionModifiers & GameCore::Unit::Instance::GetHealthReligionModifiers() const { return m_kHealthReligionModifiers.get(); }
+inline int GameCore::Unit::Instance::GetParkCharges() const { return m_iParkCharges.get(); }
+inline bool GameCore::Unit::Instance::IsEligibleToHeal() const { return m_bEligibleToHeal.get(); }
+inline int GameCore::Unit::Instance::GetFortifyTurns() const { return m_iFortifyTurns.get(); }
+inline bool GameCore::Unit::Instance::IgnoresZOC() const { return m_bIgnoreZOC.get(); }
+inline bool GameCore::Unit::Instance::GetIgnoreResourceMaintenance() { return m_bIgnoreResourceMaintenance.get(); }
+inline int GameCore::Unit::Instance::GetUpgradeDiscount() const { return m_iUpgradeDiscount.get(); }
+
+namespace GameCore::Unit {
+inline bool Instance::CanAttack() const {
+    if (!IsCombat() && GetReligion().GetReligiousStrength() <= 0) return false;
+    return !GetCombatModifiers().IsCannotAttack();
+}
+}
+
+inline int GameCore::Unit::Instance::GetOperationTimer() const { return m_iOperationTimer.get(); }
+
+// Linux XP2 RVA 0x1fe4df0
+inline int GameCore::Unit::Instance::GetBarbarianTribeIndex() const {
+    return m_iBarbarianTribeIndex.get();
+}
+
+namespace GameCore::Unit {
+
+// Linux XP2 RVA 0x2c48010
+inline bool Instance::CanSeeThroughFeatures() const {
+    return m_bCanSeeThroughFeatures.get();
+}
+
+// Linux XP2 RVA 0x2c48020
+inline bool Instance::CanSeeThroughTerrain() const {
+    return m_bCanSeeThroughTerrain.get();
+}
+
+} // namespace GameCore::Unit

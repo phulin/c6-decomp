@@ -55,14 +55,6 @@
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_IUnitManager.h"
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_IUnits.h"
 #include "Civ6/Src/GameCore/Shared/Lua_IWorldBuilderManager.h"
-#include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_ICity.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_IDistrict.inl"
-#include "Civ6/Src/GameCore/Shared/XP1/Lua/Lua_IFreeCities.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_IPlayer.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_IPlayerVisibility.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_IUnit.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_IDealManager.inl"
-#include "Civ6/Src/GameCore/Core/Lua/Lua_IMapTerrainBuilder.inl"
 
 namespace GameCore::Lua::Utility {
 

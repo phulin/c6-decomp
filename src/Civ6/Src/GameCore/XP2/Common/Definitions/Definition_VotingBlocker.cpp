@@ -1,5 +1,5 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_VotingBlocker.h"
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
+#include "CivTech/Libs/String/Common/String_Basic.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 
@@ -21,10 +21,6 @@ GameCore::Definition::VotingBlocker * VotingBlockerCollectionBuilder::BuildDefin
     row->SetVotingBlockerType(query->GetText(4));
     return row;
 }
-
-} // namespace GameCore::Definition
-
-namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x221f210
 void VotingBlocker::SetDescription(const char * description) {

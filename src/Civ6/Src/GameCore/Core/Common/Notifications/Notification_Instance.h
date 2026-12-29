@@ -189,10 +189,6 @@ protected:
     void SetExpireTurnDelta(int iTurnDelta);
 };
 
-} // namespace GameCore::Reporting::Notification
-
-namespace GameCore::Reporting::Notification {
-
 // Linux XP2 RVA 0x2cd0310
 inline Localization::String & Instance::GetMessageA() const {
     return const_cast<Localization::String &>(m_szMessage);
@@ -203,4 +199,63 @@ inline Localization::String & Instance::GetSummary() const {
     return const_cast<Localization::String &>(m_szSummary);
 }
 
+// Linux XP2 RVA 0x2722dc0
+inline GameCore::Notifications::Types Instance::GetType() const { return m_eType; }
+
 } // namespace GameCore::Reporting::Notification
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Notification.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
+inline GameCore::Notifications::Severity::Types GameCore::Reporting::Notification::Instance::GetSeverity() const { return m_eSeverity; }
+inline int GameCore::Reporting::Notification::Instance::GetCount() const { return m_iCount; }
+inline bool GameCore::Reporting::Notification::Instance::HasBeenActivated() const { return m_bHasBeenActivated; }
+inline const GameCore::Reporting::Notification::ParameterMap & GameCore::Reporting::Notification::Instance::GetParameters() const { return m_kParameters; }
+inline const GameCore::PlotCoord & GameCore::Reporting::Notification::Instance::GetLocation() const { return m_kLocation; }
+inline const GameCore::Player::ComponentID & GameCore::Reporting::Notification::Instance::GetTarget() const { return m_kTarget; }
+inline bool GameCore::Reporting::Notification::Instance::IsDismissed() const { return m_bDismissed; }
+inline int GameCore::Reporting::Notification::Instance::GetAddedTurn() const { return m_iAddedOnTurn; }
+namespace GameCore::Reporting::Notification {
+inline PlayerTypes Instance::GetPlayerID() const {
+    return m_ID.GetPlayer();
+}
+}
+namespace GameCore::Reporting::Notification {
+inline Player::NotificationID Instance::GetID() const {
+    return m_ID;
+}
+}
+namespace GameCore::Reporting::Notification {
+inline void Instance::SetMessage(const Localization::String& szMessage) {
+    m_szMessage = szMessage;
+}
+}
+namespace GameCore::Reporting::Notification {
+inline void Instance::SetSummary(const Localization::String& szSummary) {
+    m_szSummary = szSummary;
+}
+}
+namespace GameCore::Reporting::Notification {
+inline bool Instance::IsLocked() const {
+    return m_iLockCount > 0;
+}
+}
+namespace GameCore::Reporting::Notification {
+inline bool Instance::IsTargetValid() const {
+    return m_kTarget.IsValid();
+}
+}
+
+namespace GameCore::Reporting::Notification {
+inline void Instance::SetPool(PoolType* pkPool) { m_pkParent = pkPool; }
+}
+namespace GameCore::Reporting::Notification {
+inline void Instance::SetLocation(const PlotCoord& kLocation) {
+    m_kLocation = kLocation;
+}
+}
+namespace GameCore::Reporting::Notification {
+inline void Instance::SetTarget(const Player::ComponentID& kTarget) {
+    m_kTarget = kTarget;
+}
+}

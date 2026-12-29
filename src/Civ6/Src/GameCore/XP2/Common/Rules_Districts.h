@@ -46,4 +46,5 @@ public:
     bool IsFunctioning(const GameCore::District::Instance * district);
 };
 
-} // namespace GameCore::Rules::Districts
+inline uint Instance::GetID() const { return 0xd3def9cc; }
+}

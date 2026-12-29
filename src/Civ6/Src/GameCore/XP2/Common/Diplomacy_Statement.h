@@ -124,4 +124,60 @@ namespace GameCore::Diplomacy::Statement {
 
 using List = eastl::list<GameCore::Diplomacy::Statement::Instance *, eastl::allocator>;
 
+// Linux XP2 RVA 0x29110a0
+inline PlayerTypes Instance::GetFromPlayer() const { return m_eFromPlayer; }
+
+// Linux XP2 RVA 0x29110b0
+inline PlayerTypes Instance::GetToPlayer() const { return m_eToPlayer; }
+
+// Linux XP2 RVA 0x2915470
+inline void Instance::SetFromPlayer(PlayerTypes ePlayer) { m_eFromPlayer = ePlayer; }
+
+// Linux XP2 RVA 0x2915480
+inline void Instance::SetToPlayer(PlayerTypes ePlayer) { m_eToPlayer = ePlayer; }
+
+// Linux XP2 RVA 0x2917d10
+inline void Instance::SetInitiator(PlayerTypes ePlayer) { m_eInitiator = ePlayer; }
+
+// Linux XP2 RVA 0x29156d0
+inline Types::Type Instance::GetType() const { return m_eType; }
+
+// Linux XP2 RVA 0x29156e0
+inline SubTypes::Type Instance::GetSubType() const { return m_eSubType; }
+
 } // namespace GameCore::Diplomacy::Statement
+
+#include "Civ6/Src/GameCore/Shared/Reporting_Notification.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+namespace GameCore::Diplomacy::Statement {
+inline void Instance::SetSubType(SubTypes::Type eSubType) { m_eSubType = eSubType; }
+}
+namespace GameCore::Diplomacy::Statement {
+inline const AI::AiStateInformation& Instance::GetAiInformation() const { return m_xAiStateInformation; }
+}
+namespace GameCore::Diplomacy::Statement {
+inline void Instance::SetAiInformation(const AI::AiStateInformation& info) { m_xAiStateInformation = info; }
+}
+namespace GameCore::Diplomacy::Statement {
+inline SessionID Instance::GetSessionID() const { return m_idSession; }
+}
+namespace GameCore::Diplomacy::Statement {
+inline void Instance::SetSessionID(SessionID id) { m_idSession = id; }
+}
+namespace GameCore::Diplomacy::Statement {
+inline PlayerTypes Instance::GetInitiator() const { return m_eInitiator; }
+}
+namespace GameCore::Diplomacy::Statement {
+inline ResponseTypes::Type Instance::GetResponseType() const { return m_eResponseType; }
+}
+namespace GameCore::Diplomacy::Statement {
+inline void Instance::SetResponseType(ResponseTypes::Type eResponseType) { m_eResponseType = eResponseType; }
+}
+
+namespace GameCore::Diplomacy::Statement {
+inline Instance::Instance()
+    : m_eType(Types::Type::NO_DIPLOMACY_TYPE), m_eSubType(SubTypes::Type::NONE), m_eInitiator(PlayerTypes::NO_PLAYER),
+      m_eFromPlayer(PlayerTypes::NO_PLAYER), m_eToPlayer(PlayerTypes::NO_PLAYER), m_idSession(~0u),
+      m_eFromPlayerMood(MoodTypes::Type::UNDEFINED), m_eToPlayerMood(MoodTypes::Type::UNDEFINED),
+      m_eResponseType(ResponseTypes::Type::NONE) {}
+}

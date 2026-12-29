@@ -27,4 +27,9 @@ public:
     virtual const GameCore::Interfaces::IDistrict1 * GetDistrict(lua_State *, int) = 0;
 };
 
-} // namespace GameCore::Interfaces
+inline ::Types::GUID IScriptSystemUtility1::GetInterfaceId() {
+    static const ::Types::GUID id = {0xc6d97ecb, 0x78f6, 0x4fff,
+            {0x87, 0x77, 0x26, 0x75, 0x49, 0xdd, 0x73, 0xbb}};
+    return id;
+}
+}

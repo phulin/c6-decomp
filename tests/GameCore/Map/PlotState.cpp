@@ -1,11 +1,8 @@
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.inl"
-#include "CivTech/Libs/Types/Types_SparseVector.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
-#include "CivTech/Libs/Types/Types_Vector.parts/DefaultInline.inl"
-#include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
-#include "Civ6/Src/GameCore/Core/Common/Map_FeaturePlots.h"
-#include "Civ6/Src/GameCore/Core/Common/Map_FeaturePlots.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+#include "CivTech/Libs/Types/Types_SparseVector.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
+#include "CivTech/Libs/Types/Types_Vector.h"
+#include "Civ6/Src/GameCore/Core/Common/Map_FeaturePlots.h"
 #include <cassert>
 
 int main() {

@@ -133,4 +133,5 @@ public:
     AutoVariableString toString() const;
 };
 
-} // namespace GameCore::City
+inline const GameCore::City::Instance & Trade::GetCity() const { return *m_pCity; }
+}

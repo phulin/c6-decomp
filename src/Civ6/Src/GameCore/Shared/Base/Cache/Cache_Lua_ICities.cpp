@@ -5,15 +5,14 @@
 #include "Reconstruction/inc/GameCore/Cache/Lua/Utility/Functions.hpp"
 #include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_ICity.h"
 #include "Reconstruction/inc/GameCore/Cache/Context/Functions.hpp"
-#include "Reconstruction/src/GameCore/PlotCoordDefault.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
 #include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_ICities.h"
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Map_CityContainer.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
 #include "Reconstruction/src/GameCore/Lua/API.hpp"
-#include "Civ6/Src/GameCore/Shared/Lua_StaticVirtualInstance.inl"
+#include "Civ6/Src/GameCore/Shared/Lua_StaticVirtualInstance.h"
 #include "Reconstruction/src/Platform/Memory.hpp"
-#include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_ICities.inl"
 
 namespace GameCore::Cache::Lua {
 
@@ -33,10 +32,6 @@ void ICities::Register(lua_State* L) {
     }
     RegisterMethods(L);
 }
-
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
 
 // Linux XP2 RVA 0x2770a00
 int32 ICities::lGetCityInPlot(lua_State * L) {

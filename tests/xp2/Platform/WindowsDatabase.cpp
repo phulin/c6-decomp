@@ -2,7 +2,7 @@
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "CivTech/Libs/Database/include/DatabaseUtility_QueryCache.h"
 #include "CivTech/Libs/Database/include/DatabaseUtility_XmlSerializer.h"
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
+#include "CivTech/Libs/String/Common/String_Basic.h"
 #include <cassert>
 #include <cstring>
 

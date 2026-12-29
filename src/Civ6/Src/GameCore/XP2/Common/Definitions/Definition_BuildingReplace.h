@@ -76,3 +76,44 @@ public:
 };
 
 } // namespace GameCore::Definition
+
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
+#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
+inline void GameCore::Definition::BuildingReplace::SetDatabaseRowId(int32 rowId) {
+    this->m_DatabaseRowId = rowId;
+}
+inline int32 GameCore::Definition::BuildingReplace::GetDatabaseRowId() const noexcept {
+    return m_DatabaseRowId;
+}
+inline void GameCore::Definition::BuildingReplace::SetCollectionIndex(uint32 index) {
+    this->m_CollectionIndex = index;
+}
+inline uint32 GameCore::Definition::BuildingReplace::GetCivUniqueBuildingTypeHash() const {
+    return m_CivUniqueBuildingTypeHash;
+}
+
+namespace GameCore::Definition {
+inline void BuildingReplace::SetBaseBuildingReference(const GameCore::Definition::Building * baseBuildingReference) { m_BaseBuildingReference = baseBuildingReference; }
+}
+namespace GameCore::Definition {
+inline void BuildingReplace::SetReplacementBuildingReference(const GameCore::Definition::Building * replacementBuildingReference) { m_ReplacementBuildingReference = replacementBuildingReference; }
+}
+namespace GameCore::Definition {
+inline void BuildingReplace::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
+}
+namespace GameCore::Definition {
+inline const GameCore::Definition::Building * BuildingReplace::GetReplacementBuildingReference() const { return m_ReplacementBuildingReference; }
+}
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x2a5be20
+inline uint32 BuildingReplace::GetCollectionIndex() const {
+    return m_CollectionIndex;
+}
+
+// Linux XP2 RVA 0x26ac200
+inline const Building * BuildingReplace::GetBaseBuildingReference() const { return m_BaseBuildingReference; }
+
+} // namespace GameCore::Definition

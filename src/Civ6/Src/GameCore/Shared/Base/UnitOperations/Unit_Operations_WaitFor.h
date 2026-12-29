@@ -43,13 +43,17 @@ public:
     static void Insert(GameCore::Unit::Instance * pkUnit, GameCore::Unit::Instance * pkWaitForUnit);
 };
 
-} // namespace GameCore::Unit::Operations
-
-namespace GameCore::Unit::Operations {
-
 // Linux XP2 RVA 0x2dba3f0
 inline Types::TypeHash WaitFor::GetOperationHash() {
     return Types::TypeHash::WAIT_FOR;
 }
 
-} // namespace GameCore::Unit::Operations
+inline WaitFor::ClassParameters * WaitFor::EditParameters(SharedParameters::Instance * pkParameters) const {
+    return static_cast<ClassParameters *>(pkParameters);
+}
+}
+namespace GameCore::Unit::Operations {
+inline const WaitFor::ClassParameters * WaitFor::GetParameters(const SharedParameters::Instance * pkParameters) const {
+    return static_cast<const ClassParameters *>(pkParameters);
+}
+}

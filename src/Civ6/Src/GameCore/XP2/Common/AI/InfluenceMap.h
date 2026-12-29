@@ -73,3 +73,9 @@ private:
 };
 
 } // namespace GameCore::AI
+
+namespace GameCore::AI {
+inline const short * InfluenceMap::front() const {
+    return m_influence.get().data();
+}
+}

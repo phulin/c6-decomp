@@ -1,7 +1,7 @@
 #include "Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Collections_PlayerUnitCombatResults.h"
 #include "Civ6/Src/GameCore/XP2/Common/Combat_Results.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
-#include "Civ6/Src/GameCore/Shared/Signals.parts/Signal.inl"
+#include "Civ6/Src/GameCore/Shared/Signals.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
 #include "Reconstruction/inc/GameEffects/Functions.hpp"

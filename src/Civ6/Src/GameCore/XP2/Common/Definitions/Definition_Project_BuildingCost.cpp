@@ -1,6 +1,5 @@
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project_BuildingCost.parts/ProjectBuildingCost.inl"
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project_BuildingCost.h"
+#include "CivTech/Libs/String/Common/String_Basic.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project.h"
@@ -67,12 +66,6 @@ void ResolveReferences_Project_BuildingCostConsumedBuildingReference(::Database:
 void ResolveReferences_Project_BuildingCostProjectReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Project_BuildingCostCollection & rows, const GameCore::Definition::ProjectCollection & targets) {
     Project_BuildingCostProjectReferencePropertyBuilder::ResolveReferences(db, rows, targets);
 }
-
-} // namespace GameCore::Definition
-
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project_BuildingCost.parts/Project_BuildingCost.auto.inl"
-
-namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2206840
 void Project_BuildingCost::SetConsumedBuildingType(const char * consumedBuildingType) {

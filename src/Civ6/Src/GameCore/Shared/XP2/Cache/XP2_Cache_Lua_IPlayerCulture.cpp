@@ -1,4 +1,3 @@
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/HashID.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Reconstruction/inc/GameCore/Functions.hpp"
 #include "Reconstruction/inc/GameCore/Cache/Lua/Utility/Functions.hpp"
@@ -6,9 +5,8 @@
 #include "Civ6/Src/GameCore/Shared/XP2/Cache/XP2_Cache_Lua_IPlayerCulture.h"
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "Reconstruction/src/GameCore/Lua/API.hpp"
-#include "Civ6/Src/GameCore/Shared/Lua_ScopedVirtualInstance.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IPlayerCulture.inl"
-#include "Civ6/Src/GameCore/Shared/XP2/Cache/XP2_Cache_Lua_IPlayerCulture.inl"
+#include "Civ6/Src/GameCore/Shared/Lua_ScopedVirtualInstance.h"
+#include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IPlayerCulture.h"
 
 namespace GameCore::Cache::Lua::XP2 {
 
@@ -38,19 +36,11 @@ void IPlayerCulture::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "IsAutoThemedEligible");
 }
 
-} // namespace GameCore::Cache::Lua::XP2
-
-namespace GameCore::Cache::Lua::XP2 {
-
 // Linux XP2 RVA 0x28136b0
 int32 IPlayerCulture::lGetTurnsUntilVictory(lua_State * L) {
     lua_pushinteger(L, GetInstance(L, 1, true)->GetTurnsUntilVictory());
     return 1;
 }
-
-} // namespace GameCore::Cache::Lua::XP2
-
-namespace GameCore::Cache::Lua::XP2 {
 
 // Linux XP2 RVA 0x28136e0
 int32 IPlayerCulture::lCanPolicyBeSlotted(lua_State * L) {

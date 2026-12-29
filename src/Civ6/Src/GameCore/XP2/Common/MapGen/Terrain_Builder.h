@@ -14,15 +14,7 @@ struct LandmassContinentPair {
     GameCore::ContinentTypes m_eContinentType;
 };
 
-} // namespace GameCore::Map::Terrain
-
-namespace GameCore::Map::Terrain {
-
 using PlotIndexArray = eastl::vector<int, eastl::allocator>;
-
-} // namespace GameCore::Map::Terrain
-
-namespace GameCore::Map::Terrain {
 
 using TerrainTypesArray = eastl::vector<GameCore::TerrainTypes, eastl::allocator>;
 
@@ -228,4 +220,81 @@ inline Terrain::Builder::FeatureParam::FeatureParam(GameCore::FeatureTypes featu
 // Linux XP2 RVA 0x2cce680
 inline Terrain::Builder::FeatureParam::FeatureParam(GameCore::FeatureTypes feature, GameCore::DirectionTypes direction) : eFeature(feature), eDirection(direction) {}
 
+// Linux XP2 RVA 0x2d19c90
+inline Terrain::Builder::FeatureCheckOptions::CheckMultiTiled::operator bool() const {
+    return static_cast<bool>(bValue);
+}
+
+// Linux XP2 RVA 0x2d19bb0
+inline Terrain::Builder::FeatureCheckOptions::IgnoreExistingFeature::operator bool() const {
+    return static_cast<bool>(bValue);
+}
+
 } // namespace GameCore::Map
+
+#include "Civ6/Src/GameCore/Core/Common/Map_FeaturePlots.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+#include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
+#include "Reconstruction/inc/GameCore/Types/Functions.hpp"
+#include "CivTech/Libs/Types/Types_Vector.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature_Remove.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
+#include "Reconstruction/src/Localization/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature.h"
+#include "Civ6/Src/GameCore/Core/Common/Feature_Instance.h"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+#include "Reconstruction/inc/GameCore/Map/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Climate.h"
+#include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+#include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_River_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
+#include "Civ6/Src/GameCore/Shared/Utilities.h"
+#include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
+namespace GameCore::Map::Terrain {
+inline bool Builder::GetFeaturePlotList(int iX, int iY, PlotIndexArray & aPlots) const {
+    return GetFeaturePlotList(Map::Get().GetPlot(iX, iY), aPlots);
+}
+}
+namespace GameCore::Map::Terrain {
+inline bool Builder::GetFeaturePlotList(const Map::Plot::Instance * pkPlot, PlotIndexArray & aPlots) const {
+    aPlots.clear();
+    if (pkPlot->GetFeatureType() == static_cast<FeatureTypes>(-1)) return false;
+    const auto feature = pkPlot->GetFeature();
+    const auto* layout = feature.GetLayout();
+    if (!layout) {
+        aPlots.push_back(pkPlot->GetIndex());
+        return true;
+    }
+    const auto& plots = layout->GetPlots();
+    for (auto plot = plots.begin(), end = plots.end(); plot != end; ++plot)
+        aPlots.push_back(static_cast<int>(*plot));
+    return true;
+}
+}
+
+namespace GameCore::Map::Terrain {
+inline void Builder::SetTerrainType(int iX, int iY, TerrainTypes eNewValue) {
+    SetTerrainType(Context::Globals::EditMap()->EditPlot(iX, iY), eNewValue);
+}
+}
+namespace GameCore::Map::Terrain {
+inline void Builder::SetTerrainType(int iX, int iY, TerrainTypes eNewValue, ContinentTypes eNewContinentValue) {
+    SetTerrainType(Context::Globals::EditMap()->EditPlot(iX, iY), eNewValue, eNewContinentValue);
+}
+}
+namespace GameCore::Map::Terrain {
+inline bool Builder::SetFeatureType(int iX, int iY, FeatureTypes eNewValue, DirectionTypes eDirection) {
+    return SetFeatureType(Map::EditInstance().EditPlot(iX, iY), eNewValue, eDirection);
+}
+}
+namespace GameCore::Map::Terrain {
+inline bool Builder::SetFeatureType(int iX, int iY, Builder::FeatureParam kFeature) {
+    return SetFeatureType(Map::EditInstance().EditPlot(iX, iY), kFeature);
+}
+}

@@ -87,4 +87,53 @@ public:
     static const char * GetBuilderSql();
 };
 
+// Linux XP2 RVA 0x217a4e0
+inline bool Religion::IsRequiresCustomName() const {
+    return m_RequiresCustomName;
+}
+
+// Linux XP2 RVA 0x217a490
+inline uint32 Religion::GetCollectionIndex() const {
+    return m_CollectionIndex;
+}
+
 } // namespace GameCore::Definition
+
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
+inline uint32 GameCore::Definition::Religion::GetTypeHash() const {
+    return m_ReligionTypeHash;
+}
+inline void GameCore::Definition::Religion::SetDatabaseRowId(int32 rowId) {
+    this->m_DatabaseRowId = rowId;
+}
+inline void GameCore::Definition::Religion::SetIsPantheon(bool pantheon) {
+    this->m_Pantheon = pantheon;
+}
+inline void GameCore::Definition::Religion::SetIsRequiresCustomName(bool requiresCustomName) {
+    this->m_RequiresCustomName = requiresCustomName;
+}
+inline int32 GameCore::Definition::Religion::GetDatabaseRowId() const noexcept {
+    return m_DatabaseRowId;
+}
+inline void GameCore::Definition::Religion::SetCollectionIndex(uint32 index) {
+    this->m_CollectionIndex = index;
+}
+inline uint32 GameCore::Definition::Religion::GetReligionTypeHash() const {
+    return m_ReligionTypeHash;
+}
+
+namespace GameCore::Definition {
+inline void Religion::ResolveProperties(::Database::IDatabaseQuery1 * query) {
+    _ResolveProperties(query, GetTypeName());
+}
+}
+namespace GameCore::Definition {
+inline const char * Religion::GetTypeName() const { return m_ReligionType.c_str(); }
+}
+namespace GameCore::Definition {
+inline const char * Religion::GetName() const { return m_Name.c_str(); }
+}
+namespace GameCore::Definition {
+inline const char * Religion::GetReligionType() const { return m_ReligionType.c_str(); }
+}

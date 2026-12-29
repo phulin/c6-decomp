@@ -3,8 +3,8 @@
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantVector.hpp"
 #include "Host.hpp"
 #include "../Data/Variant.inl"
-#include "CivTech/Libs/Lua/Lua_Common.inl"
-#include "CivTech/Libs/Lua/Lua_Types.parts/Table.inl"
+#include "CivTech/Libs/Lua/Lua_Common.h"
+#include "CivTech/Libs/Lua/Lua_Types.h"
 #include "Reconstruction/src/Platform/Memory.hpp"
 
 namespace Lua {

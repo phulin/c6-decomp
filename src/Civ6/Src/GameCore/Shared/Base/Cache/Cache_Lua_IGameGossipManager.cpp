@@ -1,13 +1,11 @@
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Gossip_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Gossip_Manager.parts/OccurenceString.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IGameGossipManager.h"
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
 #include "Reconstruction/src/GameCore/Lua/API.hpp"
-#include "Civ6/Src/GameCore/Shared/Lua_ScopedVirtualInstance.inl"
+#include "Civ6/Src/GameCore/Shared/Lua_ScopedVirtualInstance.h"
 #include "CivTech/Libs/Localization/include/Localization.h"
 #include "EASTL/list.h"
-#include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IGameGossipManager.inl"
 
 namespace GameCore::Cache::Lua {
 
@@ -31,8 +29,6 @@ void IGameGossipManager::PushMethods(lua_State* L, int t) {
 #ifdef _MSC_VER
 #include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IPlayer.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Gossip_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Gossip_Manager.parts/OccurenceString.auto.inl"
 namespace GameCore::Cache::Lua {
 
 int32 IGameGossipManager::lGetRecentVisibleGossipStrings(lua_State* L) {

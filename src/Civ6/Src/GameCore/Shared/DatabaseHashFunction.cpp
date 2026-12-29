@@ -1,7 +1,7 @@
 #include "Civ6/Src/GameCore/Shared/DatabaseHashFunction.h"
 #include "Reconstruction/src/Database/IDatabaseFunctionContext1.hpp"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
 #include "Reconstruction/auto/GameCore/Utilities/Functions.inl"
 
 namespace Database {

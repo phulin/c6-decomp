@@ -50,10 +50,6 @@ namespace GameCore::City {
 
 using CityIdentityPressureList = eastl::vector<GameCore::City::CityIdentityPressure, eastl::allocator>;
 
-} // namespace GameCore::City
-
-namespace GameCore::City {
-
 struct GovernorIdentityPressure {
     GameCore::Player::CityID kCityID;
     GameCore::PlayerTypes eGovernorOwner;
@@ -67,10 +63,6 @@ namespace GameCore::City { struct GovernorIdentityPressure; }
 namespace GameCore::City {
 
 using GovernorIdentityPressureList = eastl::vector<GameCore::City::GovernorIdentityPressure, eastl::allocator>;
-
-} // namespace GameCore::City
-
-namespace GameCore::City {
 
 struct GreatWorkIdentityPressure {
     GameCore::Player::CityID kCityID;
@@ -86,10 +78,6 @@ namespace GameCore::City {
 
 using GreatWorkIdentityPressureList = eastl::vector<GameCore::City::GreatWorkIdentityPressure, eastl::allocator>;
 
-} // namespace GameCore::City
-
-namespace GameCore::City {
-
 struct PlayerTotalIdentityPressure {
     GameCore::PlayerTypes ePlayer;
     GameCore::FixedPoint xIdentityPressure;
@@ -102,10 +90,6 @@ namespace GameCore::City { struct PlayerTotalIdentityPressure; }
 namespace GameCore::City {
 
 using PlayerTotalIdentityPressureList = eastl::vector<GameCore::City::PlayerTotalIdentityPressure, eastl::allocator>;
-
-} // namespace GameCore::City
-
-namespace GameCore::City {
 
 struct WonderIdentityPressure {
     GameCore::Player::CityID kCityID;
@@ -321,3 +305,21 @@ private:
 };
 
 } // namespace GameCore::City
+
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+namespace GameCore::City {
+inline AutoVariableString PlayerIdentityPresence::toString() const {
+    AutoVariableString text;
+    text.reserve(0x80);
+    text.sprintf("ePlayer=%i, xIdentityTotal=%d, bRejectedCity=%d",
+        ePlayer, xIdentityTotal.AsFloat(), bRejectedCity);
+    return text;
+}
+}
+
+namespace GameCore::City {
+inline GameCore::FixedPoint CityIdentityPressure::GetIdentityPressureTotal() const {
+    return xIdentityPressureFromOwnership + xIdentityPressureFromPopulation +
+           xIdentityPressureFromAges + xIdentityPressureFromModifiers;
+}
+}

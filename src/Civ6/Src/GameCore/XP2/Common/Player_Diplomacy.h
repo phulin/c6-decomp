@@ -264,10 +264,6 @@ namespace GameCore::Player {
 
 using BannedDiploActionsSpecificCivilizationsList = eastl::vector<GameCore::Player::BannedDiploActionsSpecificCivilizations, eastl::allocator>;
 
-} // namespace GameCore::Player
-
-namespace GameCore::Player {
-
 struct PlayerDiploInitParameters {
     bool m_bIsScratch;
     bool m_bSerialization;
@@ -954,5 +950,490 @@ private:
     // XP2 declaration 0x2aa9090
     static void RemovePendingNotificationsForAction(GameCore::AI::DiplomaticActions action, GameCore::PlayerTypes eThisPlayer, GameCore::PlayerTypes eOtherPlayer, GameCore::Player::NotificationID kNotificationID);
 };
+
+} // namespace GameCore::Player
+
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+namespace GameCore::Player {
+inline AutoVariableString DiploVisibilityAddition::toString() const {
+    AutoVariableString text;
+    text.reserve(0x100);
+    text.sprintf("m_iAmount=%i, m_eSource=%i, m_eSourceType=%i",
+        m_iAmount, m_eSource, m_eSourceType);
+    return text;
+}
+}
+
+namespace GameCore::Player {
+inline AutoVariableString CityWarWeariness::toString() const {
+    AutoVariableString text;
+    text.sprintf("m_cityID=%u, m_iAmenitiesLost=%i", m_cityID, m_iAmenitiesLost);
+    return text;
+}
+}
+
+namespace GameCore::Player {
+inline OldPromiseData_Do_Not_Use::OldPromiseData_Do_Not_Use() : m_TurnMade(0), m_bPromiseSkipped(false), m_bPromiseBroken(false) {}
+}
+
+namespace GameCore::Player {
+inline PromiseData::PromiseData()
+    : m_TurnMade(0), m_bPromiseSkipped(false), m_bPromiseBroken(false),
+      m_bPromiseBrokenNotificationSent(false), m_bPromiseReportRepeatOffense(false), m_TurnBroken(-1) {}
+}
+namespace GameCore::Player {
+inline AutoVariableString PromiseData::toString() const {
+    AutoVariableString text;
+    text.sprintf("m_TurnMade=%d, m_bPromiseSkipped=%d, m_bPromiseBroken=%d, m_bPromiseBrokenNotificationSent=%d, m_bPromiseReportRepeatOffense=%d, m_TurnBroken=%d",
+        m_TurnMade, m_bPromiseSkipped, m_bPromiseBroken, m_bPromiseBrokenNotificationSent,
+        m_bPromiseReportRepeatOffense, m_TurnBroken);
+    return text;
+}
+}
+
+namespace GameCore::Player {
+
+// Linux XP2 RVA 0x2ab80d0
+inline IncursionData::IncursionData()
+    : m_TurnMade(0) {}
+
+inline AutoVariableString IncursionData::toString() const {
+    AutoVariableString text;
+    text.sprintf("m_TurnMade=%d", m_TurnMade);
+    return text;
+}
+}
+
+namespace GameCore::Player {
+inline CasusBelliData::CasusBelliData()
+    : m_bHolyWar(false),
+      m_bReconquestWar(false),
+      m_bLiberationWar(false),
+      m_bProtectorateWar(false),
+      m_bColonialWar(false),
+      m_bTerritorialWar(false),
+      m_bGoldenAgeWar(false),
+      m_bRetributionWar(false),
+      m_bIdeologicalWar(false) {}
+}
+namespace GameCore::Player {
+inline AutoVariableString CasusBelliData::toString() const {
+    AutoVariableString text;
+    text.sprintf("m_bHolyWar=%d, m_bReconquestWar=%d, m_bLiberationWar=%d, m_bProtectorateWar=%d, m_bColonialWar=%d, m_bTerritorialWar=%d, m_bGoldenAgeWar=%d, m_bRetributionWar=%d, m_bIdeologicalWar=%d",
+        m_bHolyWar, m_bReconquestWar, m_bLiberationWar, m_bProtectorateWar, m_bColonialWar,
+        m_bTerritorialWar, m_bGoldenAgeWar, m_bRetributionWar, m_bIdeologicalWar);
+    return text;
+}
+}
+
+namespace GameCore::Player {
+inline MessageData::MessageData()
+    : m_isKudo(true),
+      m_recipient(PlayerTypes(-1)),
+      m_messageHash(0),
+      m_isHiddenAgenda(false) {}
+}
+namespace GameCore::Player {
+inline AutoVariableString MessageData::toString() const {
+    AutoVariableString text;
+    text.sprintf("kudo=%s to %d, hidden = %s, hash= %d",
+        (m_isKudo ? "true" : "false"), m_recipient, (m_isHiddenAgenda ? "true" : "false"),
+        m_messageHash);
+    return text;
+}
+}
+
+namespace GameCore::Player {
+inline AutoVariableString DiplomaticYieldModifier::toString() const {
+    AutoVariableString text;
+    text.reserve(0x100);
+    text.sprintf("m_eSource=%i, m_iTurnsActive=%i, m_eYieldType=%i, m_iYieldModifier=%i, m_bStackWithOtherDiploYieldModifiers=%i",
+        m_eSource, m_iTurnsActive, m_eYieldType, m_iYieldModifier,
+        m_bStackWithOtherDiploYieldModifiers);
+    return text;
+}
+}
+
+namespace GameCore::Player {
+inline AutoVariableString DiplomaticMovementModifier::toString() const {
+    AutoVariableString text;
+    text.reserve(0x100);
+    text.sprintf("m_eSource=%i, m_iTurnsActive=%i, m_iExtraMoves=%i",
+        m_eSource, m_iTurnsActive, m_iExtraMoves);
+    return text;
+}
+}
+
+namespace GameCore::Player {
+inline AutoVariableString DiplomaticCombatModifier::toString() const {
+    AutoVariableString text;
+    text.reserve(0x100);
+    text.sprintf("m_eSource=%i, m_iTurnsActive=%i, m_iExtraMoves=%i, m_bReligiousOnly=%i",
+        m_eSource, m_iTurnsActive, m_iCombatBonus, m_bReligiousOnly);
+    return text;
+}
+}
+
+namespace GameCore::Player {
+inline AutoVariableString DiploActionPrereqOverride::toString() const {
+    AutoVariableString text;
+    text.reserve(0x100);
+    text.sprintf("m_eWarType=%i, m_eCivicType=%i, m_eTechType=%i",
+        m_eDiploAction, m_eCivicType, m_eTechType);
+    return text;
+}
+}
+
+namespace GameCore::Player {
+inline AutoVariableString BannedDiploActionsSpecificCivilizations::toString() const {
+    AutoVariableString text;
+    text.reserve(0x100);
+    text.sprintf("m_eDiplocation=%i, m_eCivilization=%i", m_eDiploAction, m_eCivilization);
+    return text;
+}
+}
+
+namespace GameCore::Player {
+inline PlayerDiploInitParameters::PlayerDiploInitParameters()
+    : m_bIsScratch(false), m_bSerialization(false) {}
+}
+
+namespace GameCore::Player {
+
+// Linux XP2 RVA 0x27cf1e0
+inline const Instance & Diplomacy::GetPlayer() const {
+    return *m_pPlayer;
+}
+
+// Linux XP2 RVA 0x2ab6e00
+inline Instance & Diplomacy::EditPlayer() {
+    return *m_pPlayer;
+}
+
+} // namespace GameCore::Player
+
+#include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.h"
+#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Agreements.h"
+#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Instance.h"
+#include "Civ6/Src/GameCore/Core/Common/Messages/Messages_DiplomacyDeal.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Eras.h"
+#include "Reconstruction/inc/GameCore/Map/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+namespace GameCore::Player {
+inline void Diplomacy::SetNoOccupationPenalties(bool value) {
+    m_bNoOccupationPenalties = value;
+}
+}
+namespace GameCore::Player {
+inline void Diplomacy::SetAllianceTourismMultiplier(int rate) { m_AllianceTourismMultiplier = rate; }
+}
+namespace GameCore::Player {
+inline void Diplomacy::ChangeNumCitiesLiberated(GameCore::PlayerTypes other, int delta) {
+    auto& count = m_iCitiesLiberated.edit()[static_cast<std::int64_t>(other)];
+    count = int(unsigned(count) + unsigned(delta));
+}
+}
+namespace GameCore::Player {
+inline void Diplomacy::ChangeNumCitiesRazed(GameCore::PlayerTypes other, int delta) {
+    auto& count = m_iCitiesRazed.edit()[static_cast<std::int64_t>(other)];
+    count = int(unsigned(count) + unsigned(delta));
+}
+}
+namespace GameCore::Player {
+inline GameCore::DiplomaticVisibilityTypes Diplomacy::GetVisibilityOn(GameCore::PlayerTypes player) const {
+    return m_diplomaticVisibility.get()[static_cast<size_t>(player)];
+}
+}
+namespace GameCore::Player {
+inline int Diplomacy::NukesUsedAgainstMe(GameCore::PlayerTypes ePlayer) const {
+    return m_iNukesUsedAgainstYou.get()[static_cast<size_t>(ePlayer)];
+}
+}
+namespace GameCore::Player {
+inline void Diplomacy::ChangeAlliedWarWarmongerDiscount(int iDelta) {
+    m_iAlliedWarWarmongerDiscount += iDelta;
+}
+}
+namespace GameCore::Player {
+inline void Diplomacy::ChangeJointWarExperienceRange(int iDelta) {
+    m_iJointWarExperienceRange += iDelta;
+}
+}
+namespace GameCore::Player {
+inline void Diplomacy::ChangeJointWarPlunderMultiplier(int iDelta) {
+    m_iJointWarPlunderMultiplier += iDelta;
+}
+}
+namespace GameCore::Player {
+inline void Diplomacy::SetMaxWarmongerPercent(int iValue) {
+    m_iMaxWarmongerPercent = iValue;
+}
+}
+namespace GameCore::Player {
+inline void Diplomacy::ChangeEnemyWarWearinessMultiplier(int iDelta) {
+    m_iEnemyWarWearinessMultiplier += iDelta;
+}
+}
+namespace GameCore::Player {
+inline void Diplomacy::ChangeDomesticWarWearinessMultiplier(int iDelta) {
+    m_iDomesticWarWearinessMultiplier += iDelta;
+}
+}
+namespace GameCore::Player {
+inline void Diplomacy::ChangeOverallWarWearinessMultiplier(int iDelta) {
+    m_iOverallWarWearinessMultiplier += iDelta;
+}
+}
+namespace GameCore::Player {
+inline int Diplomacy::GetNumSurpriseWarsDeclared() const {
+    return m_iNumSurpriseWarsDeclared.get();
+}
+}
+namespace GameCore::Player {
+inline int Diplomacy::GetTurnLastSurpriseWarInitiated() const {
+    return m_iTurnLastSurpriseWarInitiated.get();
+}
+}
+namespace GameCore::Player {
+inline int Diplomacy::GetNumTilesCultureBombed(GameCore::PlayerTypes ePlayer) const {
+    return m_iTilesCultureBombed.get()[static_cast<size_t>(ePlayer)];
+}
+}
+namespace GameCore::Player {
+inline int Diplomacy::GetWarmongerModifierWith(GameCore::PlayerTypes ePlayer) const {
+    return GetGrievancesFromPlayer(ePlayer);
+}
+}
+namespace GameCore::Player {
+inline void Diplomacy::ChangeAlliancePointsForCommonEnemyModifier(int iChange) {
+    m_iAlliancePointsForCommonEnemyModifier += iChange;
+}
+}
+namespace GameCore::Player {
+inline void Diplomacy::ChangeAlliancePointsModifier(int iChange) {
+    m_iAlliancePointsForModifier += iChange;
+}
+}
+namespace GameCore::Player {
+inline void Diplomacy::ChangeAlliancePointsForTradeModifier(int iChange) {
+    m_iAlliancePointsForTradeModifier += iChange;
+}
+}
+namespace GameCore::Player {
+inline void Diplomacy::SetAlliancesProvideSharedVis(bool bNewValue) {
+    m_bAllAlliancesProvideSharedVis = bNewValue;
+}
+}
+namespace GameCore::Player {
+inline void Diplomacy::SetAllianceCultureMultiplier(int multiplier) {
+    m_AllianceCultureMultiplier = multiplier;
+}
+}
+namespace GameCore::Player {
+inline void Diplomacy::SetAllianceEnvoysIncrease(int multiplier) {
+    m_AllianceEnvoysMultiplier = multiplier;
+}
+}
+namespace GameCore::Player {
+inline void Diplomacy::SetAllianceReligiousPressureIncrease(int multiplier) {
+    m_AllianceReligiousPressureMultiplier = multiplier;
+}
+}
+namespace GameCore::Player {
+inline void Diplomacy::SetAllianceResearchTurns(int turns) {
+    m_AllianceResearchTurns = turns;
+}
+}
+namespace GameCore::Player {
+inline void Diplomacy::SetAllianceScienceMultiplier(int multiplier) {
+    m_AllianceScienceMultiplier = multiplier;
+}
+}
+namespace GameCore::Player {
+inline void Diplomacy::SetAllianceFaithFromCitizens(int multiplier) {
+    m_AllianceFaithPerCitizen = multiplier;
+}
+}
+namespace GameCore::Player {
+inline int Diplomacy::GetNumWarsDeclared() const {
+    return m_iNumWarsDeclared.get();
+}
+}
+namespace GameCore::Player {
+inline int Diplomacy::GetTurnLastWarInitiated() const {
+    return m_iTurnLastWarInitiated.get();
+}
+}
+namespace GameCore::Player {
+inline int Diplomacy::GetTurnLastWarReceived() const {
+    return m_iTurnLastWarReceived.get();
+}
+}
+namespace GameCore::Player {
+inline int Diplomacy::GetNumCitiesLiberated(GameCore::PlayerTypes ePlayer) const {
+    return m_iCitiesLiberated.get()[static_cast<size_t>(ePlayer)];
+}
+}
+namespace GameCore::Player {
+inline int Diplomacy::GetNumCitiesRazed(GameCore::PlayerTypes ePlayer) const {
+    return m_iCitiesRazed.get()[static_cast<size_t>(ePlayer)];
+}
+}
+namespace GameCore::Player {
+inline void Diplomacy::ChangeGrievanceDecayModifier(int iDelta) {
+    m_iGrievanceDecayModifier += iDelta;
+}
+}
+namespace GameCore::Player {
+inline void Diplomacy::ChangeGrievanceGenerationModifier(int iDelta) {
+    m_iGrievanceGenerationModifier += iDelta;
+}
+}
+namespace GameCore::Player {
+inline void Diplomacy::SetGrievanceDecayDisabled(bool bNewValue) {
+    m_bGrievanceDecayDisabled = bNewValue;
+}
+}
+namespace GameCore::Player {
+inline void Diplomacy::ChangeFavorPerDelegation(int iNewValue) {
+    m_iFavorPerDelegation += iNewValue;
+}
+}
+namespace GameCore::Player {
+inline void Diplomacy::ChangeFavorPerEmbassy(int iNewValue) {
+    m_iFavorPerEmbassy += iNewValue;
+}
+}
+namespace GameCore::Player {
+inline bool Diplomacy::IsNoOccupationPenalties() const {
+    return m_bNoOccupationPenalties.get();
+}
+}
+namespace GameCore::Player {
+inline int Diplomacy::GetOverallWarWearinessMultiplier() const {
+    return m_iOverallWarWearinessMultiplier.get();
+}
+}
+namespace GameCore::Player {
+inline int Diplomacy::GetEnemyWarWearinessMultiplier() const {
+    return m_iEnemyWarWearinessMultiplier.get();
+}
+}
+namespace GameCore::Player {
+inline int Diplomacy::GetDomesticWarWearinessMultiplier() const {
+    return m_iDomesticWarWearinessMultiplier.get();
+}
+}
+namespace GameCore::Player {
+inline int Diplomacy::GetAllianceResearchTurns() const {
+    return m_AllianceResearchTurns.get();
+}
+}
+namespace GameCore::Player {
+inline bool Diplomacy::IsAlliancesProvideSharedVis() const {
+    return m_bAllAlliancesProvideSharedVis.get();
+}
+}
+namespace GameCore::Player {
+inline int Diplomacy::GetAlliancePointsForTradeModifier() const {
+    return m_iAlliancePointsForTradeModifier.get();
+}
+}
+namespace GameCore::Player {
+inline int Diplomacy::GetAlliancePointsForCommonEnemyModifier() const {
+    return m_iAlliancePointsForCommonEnemyModifier.get();
+}
+}
+namespace GameCore::Player {
+inline int Diplomacy::GetAlliancePointsModifier() const {
+    return m_iAlliancePointsForModifier.get();
+}
+}
+namespace GameCore::Player {
+inline void Diplomacy::ChangeNumTilesCultureBombed(GameCore::PlayerTypes ePlayer, int iDelta) {
+    m_iTilesCultureBombed.edit()[static_cast<size_t>(ePlayer)] += iDelta;
+}
+}
+namespace GameCore::Player {
+inline void Diplomacy::SetWarmongerScalingMultiplier(GameCore::FixedPoint xNewValue) {
+    m_xWarmongerScalingMultiplier = xNewValue;
+}
+}
+inline bool GameCore::Player::Diplomacy::CanEnforceBorders() const { return m_bCanEnforceBorders.get(); }
+namespace GameCore::Player {
+inline void Diplomacy::ChangeBannedDiploActions(AI::DiplomaticActions eAction, int iChange) {
+    m_aiBannedDiploActions.edit()[unsigned(eAction)] += iChange;
+}
+}
+namespace GameCore::Player {
+inline int Diplomacy::GetJointWarExperienceRange() const {
+    return m_iJointWarExperienceRange.get();
+}
+}
+namespace GameCore::Player {
+inline int Diplomacy::GetJointWarPlunderMultiplier() const {
+    return m_iJointWarPlunderMultiplier.get();
+}
+}
+
+namespace GameCore::Player {
+inline int Diplomacy::GetGrievanceGenerationModifier() const {
+    return m_iGrievanceGenerationModifier.get();
+}
+}
+namespace GameCore::Player {
+inline int Diplomacy::GetMaxWarmongerPercent() const {
+    return m_iMaxWarmongerPercent.get();
+}
+}
+namespace GameCore::Player {
+inline void Diplomacy::SetVisibilitySource(GameCore::PlayerTypes player, int newSrc) {
+    m_visibilitySource.edit()[static_cast<size_t>(player)] = static_cast<DiplomaticVisibilitySources>(newSrc);
+}
+}
+namespace GameCore::Player {
+inline GameCore::DiplomaticVisibilitySources Diplomacy::GetVisibilitySource(GameCore::PlayerTypes player) const {
+    return m_visibilitySource.get()[static_cast<size_t>(player)];
+}
+}
+namespace GameCore::Player {
+inline int Diplomacy::GetFavorPerDelegation() const {
+    return m_iFavorPerDelegation.get();
+}
+}
+namespace GameCore::Player {
+inline int Diplomacy::GetFavorPerEmbassy() const {
+    return m_iFavorPerEmbassy.get();
+}
+}
+
+// Linux XP2 RVA 0x2988960
+inline bool GameCore::Player::Diplomacy::IsGrievanceDecayDisabled() const {
+    return m_bGrievanceDecayDisabled.get();
+}
+
+// Linux XP2 RVA 0x2988a10
+inline int GameCore::Player::Diplomacy::GetGrievanceDecayModifier() const {
+    return m_iGrievanceDecayModifier.get();
+}
+
+namespace GameCore::Player {
+
+// Linux XP2 RVA 0x2423810
+inline DiplomacyBlackboard& Diplomacy::EditBlackboard() {
+    return m_blackboard.edit();
+}
+
+// Linux XP2 RVA 0x2910560
+inline GameCore::Player::DiplomacyBlackboard & Diplomacy::GetBlackboard() {
+    return m_blackboard.edit();
+}
+
+// Linux XP2 RVA 0x206da50
+inline const GameCore::Player::DiplomacyBlackboard & Diplomacy::GetBlackboard() const {
+    return m_blackboard.get();
+}
 
 } // namespace GameCore::Player

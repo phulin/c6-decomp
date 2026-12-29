@@ -33,10 +33,6 @@ public:
     virtual void Start(GameCore::Unit::Instance * pkUnit, const GameCore::Unit::Operations::Node & kNode, GameCore::Unit::Operations::StartData & kCallerData);
 };
 
-} // namespace GameCore::Unit::Operations
-
-namespace GameCore::Unit::Operations {
-
 // Linux XP2 RVA 0x2d9cb30
 inline Types::TypeHash Disembark::GetOperationHash() {
     return Types::TypeHash::DISEMBARK;

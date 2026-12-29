@@ -49,13 +49,17 @@ public:
     virtual const GameCore::Unit::Operations::MoveToUnit::ClassParameters * GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const;
 };
 
-} // namespace GameCore::Unit::Operations
-
-namespace GameCore::Unit::Operations {
-
 // Linux XP2 RVA 0x2da5190
 inline Types::TypeHash MoveToUnit::GetOperationHash() {
     return Types::TypeHash::MOVE_TO_UNIT;
 }
 
-} // namespace GameCore::Unit::Operations
+inline MoveToUnit::ClassParameters * MoveToUnit::EditParameters(SharedParameters::Instance * pkParameters) const {
+    return static_cast<ClassParameters *>(pkParameters);
+}
+}
+namespace GameCore::Unit::Operations {
+inline const MoveToUnit::ClassParameters * MoveToUnit::GetParameters(const SharedParameters::Instance * pkParameters) const {
+    return static_cast<const ClassParameters *>(pkParameters);
+}
+}

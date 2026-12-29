@@ -64,21 +64,9 @@ namespace GameCore::Game::Gossip {
 
 using CreateFunc = GameCore::Game::Gossip::Occurrence *();
 
-} // namespace GameCore::Game::Gossip
-
-namespace GameCore::Game::Gossip {
-
 using SubscribeToSignalsFunc = void ();
 
-} // namespace GameCore::Game::Gossip
-
-namespace GameCore::Game::Gossip {
-
 using UnsubscribeFromSignalsFunc = void ();
-
-} // namespace GameCore::Game::Gossip
-
-namespace GameCore::Game::Gossip {
 
 struct RegistrationEntry {
     GameCore::Game::Gossip::CreateFunc * m_pCreate;
@@ -89,10 +77,6 @@ struct RegistrationEntry {
     // XP2 declaration 0x29b3720
     RegistrationEntry(GameCore::Game::Gossip::CreateFunc * pCreate, GameCore::Game::Gossip::SubscribeToSignalsFunc * pSubscribe, GameCore::Game::Gossip::UnsubscribeFromSignalsFunc * pUnsubscribe);
 };
-
-} // namespace GameCore::Game::Gossip
-
-namespace GameCore::Game::Gossip {
 
 using RegistrationMap = eastl::hash_map<GameCore::GossipTypes, GameCore::Game::Gossip::RegistrationEntry, eastl::hash<GameCore::GossipTypes>, eastl::equal_to<GameCore::GossipTypes>, eastl::allocator, false>;
 
@@ -188,4 +172,89 @@ private:
     int ChooseNewSource(GameCore::PlayerTypes ePlayer, GameCore::DiplomaticSourceTypes eSourceType);
 };
 
-} // namespace GameCore::Game::Gossip
+// Linux XP2 RVA 0x2756a20
+inline TurnVisibility::TurnVisibility() : m_iTurn(0), m_cViewingPlayer(-1), m_cViewedPlayer(-1),
+      m_cVisibility(-1), m_cSource(-1), m_iSourceNameIndex(-1) {}
+
+// Linux XP2 RVA 0x2756c90
+inline TurnVisibility::TurnVisibility(const TurnVisibility& rhs)
+    : m_iTurn(rhs.m_iTurn), m_cViewingPlayer(rhs.m_cViewingPlayer),
+      m_cViewedPlayer(rhs.m_cViewedPlayer), m_cVisibility(rhs.m_cVisibility),
+      m_cSource(rhs.m_cSource), m_iSourceNameIndex(rhs.m_iSourceNameIndex) {}
+
+// Linux XP2 RVA 0x2756e20
+inline int TurnVisibility::GetVisibility() const {
+    return m_cVisibility;
+}
+
+// Linux XP2 RVA 0x2756fd0
+inline GameCore::PlayerTypes TurnVisibility::GetViewedPlayer() const {
+    return static_cast<GameCore::PlayerTypes>(m_cViewedPlayer);
+}
+
+inline int TurnVisibility::GetTurn() const {
+    return m_iTurn;
+}
+}
+namespace GameCore::Game::Gossip {
+inline void TurnVisibility::SetTurn(int iNewValue) {
+    m_iTurn = iNewValue;
+}
+}
+namespace GameCore::Game::Gossip {
+inline GameCore::PlayerTypes TurnVisibility::GetViewingPlayer() const {
+    return static_cast<GameCore::PlayerTypes>(m_cViewingPlayer);
+}
+}
+namespace GameCore::Game::Gossip {
+inline void TurnVisibility::SetViewingPlayer(GameCore::PlayerTypes eNewValue) {
+    m_cViewingPlayer = static_cast<char>(eNewValue);
+}
+}
+namespace GameCore::Game::Gossip {
+inline void TurnVisibility::SetViewedPlayer(GameCore::PlayerTypes eNewValue) {
+    m_cViewedPlayer = static_cast<char>(eNewValue);
+}
+}
+namespace GameCore::Game::Gossip {
+inline void TurnVisibility::SetVisibility(GameCore::DiplomaticVisibilityTypes eNewValue) {
+    m_cVisibility = static_cast<char>(eNewValue);
+}
+}
+namespace GameCore::Game::Gossip {
+inline GameCore::DiplomaticVisibilitySources TurnVisibility::GetSource() const noexcept {
+    return static_cast<GameCore::DiplomaticVisibilitySources>(m_cSource);
+}
+}
+namespace GameCore::Game::Gossip {
+inline void TurnVisibility::SetSource(GameCore::DiplomaticVisibilitySources eNewValue) {
+    m_cSource = static_cast<char>(eNewValue);
+}
+}
+namespace GameCore::Game::Gossip {
+inline int TurnVisibility::GetSourceNameIndex() const {
+    return m_iSourceNameIndex;
+}
+}
+namespace GameCore::Game::Gossip {
+inline void TurnVisibility::SetSourceNameIndex(int iNewValue) {
+    m_iSourceNameIndex = iNewValue;
+}
+}
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+namespace GameCore::Game::Gossip {
+inline AutoVariableString TurnVisibility::toString() const {
+    AutoVariableString text;
+    text.reserve(0x100);
+    text.sprintf("m_iTurn = %i, m_cViewingPlayer = %i, m_cViewedPlayer = %i, m_cVisibility = %i, m_cSource = %i, m_iSourceNameIndex = %i",
+        GetTurn(), GetViewingPlayer(), GetViewedPlayer(), GetVisibility(), GetSource(),
+        GetSourceNameIndex());
+    return text;
+}
+}
+
+namespace GameCore::Game::Gossip {
+inline RegistrationEntry::RegistrationEntry(CreateFunc* pCreate, SubscribeToSignalsFunc* pSubscribe,
+                                     UnsubscribeFromSignalsFunc* pUnsubscribe)
+    : m_pCreate(pCreate), m_pSubscribe(pSubscribe), m_pUnsubscribe(pUnsubscribe) {}
+}

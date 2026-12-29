@@ -31,10 +31,6 @@ public:
     MovementNodeArray();
 };
 
-} // namespace GameCore::Cache::Unit
-
-namespace GameCore::Cache::Unit {
-
 // Linux XP2 RVA 0x27b3a90
  inline MovementNodeArray::MovementNodeArray() = default;
 
@@ -128,4 +124,6 @@ public:
     static int GetEstablishInCityTime(GameCore::Cache::Unit::Instance * pkUnit, GameCore::Cache::City::Instance * pkCity);
 };
 
-} // namespace GameCore::Cache::Unit
+inline MovementNode::MovementNode()
+    : m_iPortalSource(-1), m_iPortalDestination(-1) {}
+}

@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Civ6/Src/GameCore/Core/Common/Context_Instance.h"
+
 #include "Reconstruction/inc/Libraries.hpp"
 
 namespace Data { class TypedVariant; }
@@ -229,4 +231,28 @@ public:
     static void * operator new(size_t bytes);
 };
 
-} // namespace GameCore::Exports
+inline void Context::Destroy() {
+
+}
+}
+namespace GameCore::Exports {
+inline bool Context::IsTunerStateLoaded(const ::Types::IOPath * pszPath) {
+    return m_pkContext->GetTuner().IsStateLoaded(pszPath);
+}
+}
+namespace GameCore::Exports {
+inline void Context::LoadTunerState(const ::Types::IOPath * pszPath) {
+    m_pkContext->GetTuner().LoadState(pszPath);
+}
+}
+namespace GameCore::Exports {
+inline void Context::UnloadAllTunerStates(const ::Types::IOPath * pszPath) {
+    m_pkContext->GetTuner().Uninitialize();
+    m_pkContext->GetTuner().Initialize();
+}
+}
+namespace GameCore::Exports {
+inline void Context::UnloadTunerState(const ::Types::IOPath * pszPath) {
+    m_pkContext->GetTuner().UnloadState(pszPath);
+}
+}

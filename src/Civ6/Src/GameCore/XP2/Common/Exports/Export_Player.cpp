@@ -1,12 +1,11 @@
-#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_Player.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Religion.parts/Religion.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_Player.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Religion.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_FixedPoint.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Treasury.parts/Treasury.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Treasury.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/InstanceID.inl"
-#include "Reconstruction/auto/Types/Functions.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+#include "Reconstruction/auto/Types/Functions.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IPlayer.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IPlayerCulturalIdentity.h"
 #include "Civ6/Src/GameCore/XP2/Common/Exports/Export_PlayerCulturalIdentity.h"
@@ -16,35 +15,25 @@
 #include "Reconstruction/inc/GameCore/Player/Functions.hpp"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IPlayerStats.h"
 #include "Civ6/Src/GameCore/XP2/Common/Exports/Export_PlayerStats.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/Instance.inl"
 #include "Reconstruction/inc/GameCore/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Exports/Export_PlayerCities.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/CultureAccess.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Exports/Export_PlayerCulture.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/InstanceEditDiplomacy.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Exports/Export_PlayerDiplomacy.h"
 #include "Civ6/Src/GameCore/XP2/Common/Exports/Export_PlayerDistricts.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Exports/Export_PlayerGreatPeoplePoints.h"
 #include "Civ6/Src/GameCore/XP2/Common/Exports/Export_PlayerInfluence.h"
 #include "Civ6/Src/GameCore/XP2/Common/Exports/Export_InfluenceMap.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/InstanceEditReligion.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Exports/Export_PlayerReligion.h"
 #include "Civ6/Src/GameCore/XP2/Common/Exports/Export_PlayerTechs.h"
 #include "Civ6/Src/GameCore/XP2/Common/Exports/Export_PlayerTrade.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/InstanceEditTreasury.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Exports/Export_PlayerTreasury.h"
 #include "Civ6/Src/GameCore/XP2/Common/Exports/Export_PlayerUnits.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/ReligionAccess.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/TreasuryAccess.inl"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.inl"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.h"
 #include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IPlayer.h"
 #include "Reconstruction/inc/GameCore/Cache/Lua/Functions.hpp"
 #include "Civ6/Src/GameCore/Core/Common/Player_Processor.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Reconstruction/src/GameCore/Interfaces/IEngineUtility1.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_Player.h"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IInfluenceMap.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IPlayerCities.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IPlayerCulture.h"
@@ -58,61 +47,23 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IPlayerTreasury.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IPlayerUnits.h"
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_CityOperation.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Player_Reflection.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
 #include "CivTech/Libs/Localization/include/Localization.h"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantValue.inl"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.inl"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantMap.inl"
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Parameters.inl"
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Configuration.inl"
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/EngineUtilityAccess.inl"
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Logging.inl"
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/EditGame.inl"
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/ScriptSystem.inl"
-#include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.parts/IndexList.inl"
-#include "Civ6/Src/GameCore/Core/Common/Messages/Messages_BaseMessage.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDAssignment.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDAccess.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDEquality.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDInvalid.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDFromPointer.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDNotEqual.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/InstanceEditEspionage.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/Alive.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/FormationsAccess.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/BoostSupportAccess.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/ErasAccess.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/EspionageAccess.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/InstanceResources.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/InstanceCultureAI.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/InstanceScratch.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/HeroesAccess.inl"
-#include "Reconstruction/src/GameCore/PlotCoordDefault.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/PlotCoordInvalid.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/PlotCoordXY.inl"
-#include "CivTech/Libs/Types/Types_BaseMath.inl"
-#include "CivTech/Libs/Types/Types_FastDelegate.parts/FastDelegate1.inl"
-#include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchivePriority.inl"
-#include "Reconstruction/src/FAutoArchive.inl"
-#include "CivTech/Libs/String/Common/String_PaletteAllocator.inl"
-#include "CivTech/Libs/Types/Types_Vector.parts/VectorAt.inl"
-#include "CivTech/Libs/Types/Types_Vector.parts/VectorCapacity.inl"
-#include "CivTech/Libs/Types/Types_Pair.inl"
-#include "CivTech/Libs/AutoVariable/FAutoVariableString.inl"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/ArrayVariant.auto.inl"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.auto.inl"
-#include "Reconstruction/auto/FAutoArchive.inl"
-#include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchiveHeader.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.inl"
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Globals.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_Events.parts/CacheEventStreamID.auto.inl"
-#include "Reconstruction/auto/GameCore/Interfaces/IEngineUtility1.inl"
-#include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_Player_Reflection.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/StartingValues.auto.inl"
+#include "CivTech/Libs/DataVariant/Data_Variant.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+#include "Civ6/Src/GameCore/Core/Common/Messages/Messages_BaseMessage.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+#include "CivTech/Libs/Types/Types_BaseMath.h"
+#include "CivTech/Libs/Types/Types_FastDelegate.h"
+#include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+#include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+#include "CivTech/Libs/Types/Types_Vector.h"
+#include "CivTech/Libs/Types/Types_Pair.h"
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+#include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Events.h"
+#include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
 
 namespace GameCore::Exports {
 
@@ -127,18 +78,10 @@ Player::Player(GameCore::Player::Instance * player)
 Player::Player(const GameCore::Cache::Player::Instance * player)
     : m_pkPlayer(nullptr), m_pkCachePlayer(player), m_uiRefCount(1) {}
 
-} // namespace GameCore::Exports
-
-namespace GameCore::Exports {
-
 // Linux XP2 RVA 0x2c8c5c0
 GameCore::PlayerTypes Player::GetID() const {
     return m_pkPlayer ? m_pkPlayer->GetID() : m_pkCachePlayer->GetID();
 }
-
-} // namespace GameCore::Exports
-
-namespace GameCore::Exports {
 
 // Linux XP2 RVA 0x2c8d110
 void Player::FillCache(GameCore::Player::Reflection::Constants1 * pkData) const {
@@ -240,10 +183,6 @@ bool Player::WasEverAlive() const {
     return m_pkCachePlayer->WasEverAlive();
 }
 
-} // namespace GameCore::Exports
-
-namespace GameCore::Exports {
-
 // Linux XP2 RVA 0x2c8cd50
 GameCore::Interfaces::IPlayerCities1 * Player::EditCities() {
     return new GameCore::Exports::PlayerCities(&m_pkPlayer->EditCities());
@@ -304,10 +243,6 @@ void Player::Push(lua_State * L) const {
     GameCore::Cache::Lua::IPlayer::PushPlayer(L, m_pkCachePlayer->GetID());
 }
 
-} // namespace GameCore::Exports
-
-namespace GameCore::Exports {
-
 // Linux XP2 RVA 0x2c8c550
 void Player::Destroy() {
     DecrementReference();
@@ -357,10 +292,6 @@ void * Player::QueryInterface(::Types::GUID guidInterface) {
     if (guidInterface == GameCore::Interfaces::IPlayerStats1::GetInterfaceId() && m_pkPlayer != nullptr) return new GameCore::Exports::PlayerStats(m_pkPlayer->GetStats());
     return nullptr;
 }
-
-} // namespace GameCore::Exports
-
-namespace GameCore::Exports {
 
 // Linux XP2 RVA 0x2c8d050
 GameCore::Interfaces::IInfluenceMap1 * Player::EditInfluenceMap() {
@@ -438,10 +369,6 @@ const GameCore::Interfaces::IPlayerUnits1 * Player::GetUnits() const {
     if (m_pkPlayer != nullptr) return new GameCore::Exports::PlayerUnits(const_cast<GameCore::Player::Units *>(&m_pkPlayer->GetUnits()));
     return new GameCore::Exports::PlayerUnits(&m_pkCachePlayer->GetUnits());
 }
-
-} // namespace GameCore::Exports
-
-namespace GameCore::Exports {
 
 // Linux XP2 RVA 0x2c8d190
 unsigned int Player::IncrementReference() {

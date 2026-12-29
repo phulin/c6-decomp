@@ -43,4 +43,6 @@ protected:
     static int32 lGetNumRevealedHexes(lua_State * L);
 };
 
-} // namespace GameCore::Lua
+inline const char * IPlayerVisibility::GetTypeName() { return "PlayerVisibility"; }
+}
+#include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"

@@ -77,7 +77,6 @@ inline uint32 GameCore::Definition::RandomEvent_ImprovementPlacement::GetImprove
     return m_ImprovementTypeHash;
 }
 
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 inline void GameCore::Definition::RandomEvent_ImprovementPlacement::SetDatabaseRowId(int32 rowId) {

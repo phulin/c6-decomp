@@ -146,3 +146,139 @@ public:
 };
 
 } // namespace GameCore::Definition
+
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+namespace GameCore::Definition {
+inline void Government::ResolveProperties(::Database::IDatabaseQuery1 * query) {
+    _ResolveProperties(query, GetTypeName());
+}
+}
+namespace GameCore::Definition {
+inline int32 Government::GetDatabaseRowId() const noexcept {
+    return m_DatabaseRowId;
+}
+}
+namespace GameCore::Definition {
+inline void Government::SetDatabaseRowId(int32 rowId) {
+    m_DatabaseRowId = rowId;
+}
+}
+namespace GameCore::Definition {
+inline uint32 Government::GetCollectionIndex() const {
+    return m_CollectionIndex;
+}
+}
+namespace GameCore::Definition {
+inline void Government::SetCollectionIndex(uint32 index) {
+    m_CollectionIndex = index;
+}
+}
+namespace GameCore::Definition {
+inline uint32 Government::GetTypeHash() const {
+    return m_GovernmentTypeHash;
+}
+}
+namespace GameCore::Definition {
+inline const char * Government::GetTypeName() const {
+    return m_GovernmentType.c_str();
+}
+}
+
+namespace GameCore::Definition {
+inline const char * Government::GetGovernmentType() const {
+    return m_GovernmentType.c_str();
+}
+}
+namespace GameCore::Definition {
+inline uint32 Government::GetGovernmentTypeHash() const {
+    return m_GovernmentTypeHash;
+}
+}
+
+namespace GameCore::Definition {
+inline int32 Government::GetInfluencePointsPerTurn() const {
+    return m_InfluencePointsPerTurn;
+}
+}
+namespace GameCore::Definition {
+inline void Government::SetInfluencePointsPerTurn(int32 influencePointsPerTurn) {
+    m_InfluencePointsPerTurn = influencePointsPerTurn;
+}
+}
+namespace GameCore::Definition {
+inline int32 Government::GetInfluencePointsThreshold() const {
+    return m_InfluencePointsThreshold;
+}
+}
+namespace GameCore::Definition {
+inline void Government::SetInfluencePointsThreshold(int32 influencePointsThreshold) {
+    m_InfluencePointsThreshold = influencePointsThreshold;
+}
+}
+namespace GameCore::Definition {
+inline int32 Government::GetInfluenceTokensPerThreshold() const {
+    return m_InfluenceTokensPerThreshold;
+}
+}
+namespace GameCore::Definition {
+inline void Government::SetInfluenceTokensPerThreshold(int32 influenceTokensPerThreshold) {
+    m_InfluenceTokensPerThreshold = influenceTokensPerThreshold;
+}
+}
+
+namespace GameCore::Definition {
+inline const char * Government::GetName() const {
+    return m_Name.c_str();
+}
+}
+
+namespace GameCore::Definition {
+inline int32 Government::GetOtherGovernmentIntolerance() const {
+    return m_OtherGovernmentIntolerance;
+}
+}
+namespace GameCore::Definition {
+inline void Government::SetOtherGovernmentIntolerance(int32 otherGovernmentIntolerance) {
+    m_OtherGovernmentIntolerance = otherGovernmentIntolerance;
+}
+}
+namespace GameCore::Definition {
+inline const char * Government::GetTier() const {
+    return m_Tier.IsValid() ? m_Tier.Get().c_str() : nullptr;
+}
+}
+namespace GameCore::Definition {
+inline const Government_SlotCountReferenceCollection & Government::GetGovernmentSlotsReference() const {
+    return m_GovernmentSlotsReference;
+}
+}
+namespace GameCore::Definition {
+inline void Government::SetGovernmentSlotsReference(Government_SlotCountReferenceCollection && governmentSlotsReference) {
+    m_GovernmentSlotsReference = std::move(governmentSlotsReference);
+}
+}
+namespace GameCore::Definition {
+inline const Policy * Government::GetPolicyToUnlockReference() const {
+    return m_PolicyToUnlockReference;
+}
+}
+namespace GameCore::Definition {
+inline void Government::SetPolicyToUnlockReference(const Policy * policyToUnlockReference) {
+    m_PolicyToUnlockReference = policyToUnlockReference;
+}
+}
+namespace GameCore::Definition {
+inline const Civic * Government::GetPrereqCivicReference() const {
+    return m_PrereqCivicReference;
+}
+}
+namespace GameCore::Definition {
+inline void Government::SetPrereqCivicReference(const Civic * prereqCivicReference) {
+    m_PrereqCivicReference = prereqCivicReference;
+}
+}
+namespace GameCore::Definition {
+inline void Government::SetStartingGovernmentCollection(StartingGovernmentReferenceCollection && startingGovernmentCollection) {
+    m_StartingGovernmentCollection = std::move(startingGovernmentCollection);
+}
+}

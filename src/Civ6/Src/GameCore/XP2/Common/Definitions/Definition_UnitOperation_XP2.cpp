@@ -1,4 +1,4 @@
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
+#include "CivTech/Libs/String/Common/String_Basic.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitOperation_XP2.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
@@ -20,12 +20,6 @@ GameCore::Definition::UnitOperation_XP2 * UnitOperation_XP2CollectionBuilder::Bu
     row->SetOperationType(query->GetText(3));
     return row;
 }
-
-} // namespace GameCore::Definition
-
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitOperation_XP2.parts/UnitOperation_XP2.auto.inl"
-
-namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x221d820
 void UnitOperation_XP2::SetOperationType(const char * operationType) {

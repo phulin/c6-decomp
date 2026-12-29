@@ -1,14 +1,12 @@
 #include "Civ6/Src/GameCore/XP2/Common/Governor_Instance.h"
 #include "CivTech/Libs/Platform/Windows/Platform_Math.h"
-#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_PlayerGovernors.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_PlayerGovernors.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Governors.h"
 #include "Reconstruction/inc/GameCore/Player/Functions.hpp"
 #include "Reconstruction/auto/Types/Functions.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
 #include "Reconstruction/inc/GameCore/Functions.hpp"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IPlayerGovernors.h"
-#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_PlayerGovernors.h"
 
 namespace GameCore::Exports {
 
@@ -26,19 +24,11 @@ void * PlayerGovernors::QueryInterface(::Types::GUID guidInterface) {
     return nullptr;
 }
 
-} // namespace GameCore::Exports
-
-namespace GameCore::Exports {
-
 // Linux XP2 RVA 0x2c8f9e0
 unsigned int PlayerGovernors::IncrementReference() {
     m_uiRefCount = m_uiRefCount + 1;
     return m_uiRefCount + 1;
 }
-
-} // namespace GameCore::Exports
-
-namespace GameCore::Exports {
 
 PlayerGovernors::PlayerGovernors(const GameCore::Player::Governors & governors) : m_uiRefCount(1), m_Governors(governors) {}
 

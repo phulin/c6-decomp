@@ -321,10 +321,6 @@ struct LinearBlock {
     LinearBlock();
 };
 
-} // namespace Types::LinearAlloc
-
-namespace Types::LinearAlloc {
-
 template<class STATIC_ALLOC>
 struct DefaultStatic {
     // XP2 declaration 0x1fcdfd0
@@ -1186,10 +1182,6 @@ private:
     type * GetAlignedBuffer();
 };
 
-} // namespace Types::LinearAlloc
-
-namespace Types::LinearAlloc {
-
 template<class T, unsigned int BUFFER_ELEMENTS, unsigned int ePool, unsigned int nTag>
 struct DefaultInline : public ::Types::LinearAlloc::DefaultInlineStatic<T, BUFFER_ELEMENTS, ::Platform::StaticHeapAllocator<ePool, nTag> > {
     // XP2 declaration 0x1ffa650
@@ -1266,10 +1258,6 @@ struct DefaultInline : public ::Types::LinearAlloc::DefaultInlineStatic<T, BUFFE
     DefaultInline();
 };
 
-} // namespace Types::LinearAlloc
-
-namespace Types::LinearAlloc {
-
 template<class T>
 struct Fixed_BaseInternal {
     using LINEAR_BLOCK = ::Types::LinearAlloc::LinearBlock<T >;
@@ -1280,10 +1268,6 @@ struct Fixed_BaseInternal {
     bool operator==(Fixed_BaseInternal &);
     bool operator!=(Fixed_BaseInternal &);
 };
-
-} // namespace Types::LinearAlloc
-
-namespace Types::LinearAlloc {
 
 template<class T>
 struct FixedBuffer : public ::Types::LinearAlloc::Fixed_BaseInternal<T > {
@@ -6348,15 +6332,532 @@ public:
     unsigned int emplace_back(MethodArgs &&... constructionParameters);
 };
 
-} // namespace Types
-
-namespace Types {
-
 template<class T>
 struct BufferVector : public ::Types::Vector<T, ::Types::LinearAlloc::FixedBuffer<T > > {
     // XP2 declaration 0x2003970
     // XP2 declaration 0x24248c0
     BufferVector(T * ptr, size_t n);
 };
+
+} // namespace Types
+
+namespace Types::LinearAlloc {
+
+// Linux XP2 RVA 0x26c6ea0
+template<class T>
+LinearBlock<T>::LinearBlock() : pBlock(nullptr), nElements(0), nPadding(0) {}
+
+} // namespace Types::LinearAlloc
+
+#include <algorithm>
+
+namespace Types::LinearAlloc {
+
+// Linux XP2 RVA 0x1fcdfd0
+template<class Alloc>
+DefaultStatic<Alloc>::DefaultStatic() = default;
+
+// Linux XP2 RVA 0x1fede50
+template<class Alloc>
+bool DefaultStatic<Alloc>::operator==(DefaultStatic&) { return true; }
+
+// Linux XP2 RVA 0x26c81f0
+template<class Alloc>
+template<class Block>
+Block DefaultStatic<Alloc>::AllocLinearBlock(const Block& old, unsigned requested, bool exact) {
+    if (requested == old.nElements) return old;
+    Block block;
+    if (!exact) {
+        if (requested <= old.nElements) return old;
+        const unsigned doubled = 2u * old.nElements;
+        block.nElements = requested > doubled ? requested : doubled;
+    } else {
+        block.nElements = requested;
+    }
+    using T = typename Block::type;
+    const unsigned bytes = block.nElements * static_cast<unsigned>(sizeof(T));
+    block.pBlock = static_cast<T*>(Alloc::StaticAlloc(bytes, 16));
+    return block;
+}
+
+// Linux XP2 RVA 0x26c6550
+template<class Alloc>
+template<class Block>
+void DefaultStatic<Alloc>::FreeLinearBlock(const Block& old) {
+    Alloc::StaticFree(old.pBlock);
+}
+
+// Linux XP2 RVA 0x1fcdfc0
+template<unsigned Pool, unsigned Tag>
+Default<Pool, Tag>::Default() = default;
+
+} // namespace Types::LinearAlloc
+
+#include <cstdint>
+
+namespace Types::LinearAlloc {
+
+// Linux XP2 RVA 0x21e0220
+template<class T, unsigned N, unsigned Pool, unsigned Tag>
+DefaultInline<T, N, Pool, Tag>::DefaultInline() = default;
+
+// Linux XP2 RVA 0x21e0230
+template<class T, unsigned N, class A>
+DefaultInlineStatic<T, N, A>::DefaultInlineStatic() = default;
+
+// Linux XP2 RVA 0x1ffb260
+template<class T, unsigned N, class A>
+bool DefaultInlineStatic<T, N, A>::operator==(DefaultInlineStatic& other) { return this == &other; }
+
+// Linux XP2 RVA 0x2053630
+template<class T, unsigned N, class A>
+typename DefaultInlineStatic<T, N, A>::type* DefaultInlineStatic<T, N, A>::GetAlignedBuffer() {
+    const auto address = reinterpret_cast<std::uintptr_t>(m_aInlineBuffer);
+    return reinterpret_cast<T*>((address + 15) & ~std::uintptr_t(15));
+}
+
+// Linux XP2 RVA 0x2053530
+template<class T, unsigned N, class A>
+LinearBlock<T> DefaultInlineStatic<T, N, A>::AllocLinearBlock(
+        const LINEAR_BLOCK& old, unsigned count, bool exact) {
+    if (count <= N) {
+        LINEAR_BLOCK block;
+        block.nElements = N;
+        block.pBlock = GetAlignedBuffer();
+        return block;
+    }
+    if (count == old.nElements) return old;
+    LINEAR_BLOCK block;
+    if (!exact) {
+        if (count <= old.nElements) return old;
+        const unsigned doubled = 2 * old.nElements;
+        block.nElements = count > doubled ? count : doubled;
+    } else {
+        block.nElements = count;
+    }
+    const unsigned bytes = block.nElements * static_cast<unsigned>(sizeof(T));
+    block.pBlock = static_cast<T*>(A::StaticAlloc(bytes, DefaultAlignment));
+    return block;
+}
+
+// Linux XP2 RVA 0x20535f0
+template<class T, unsigned N, class A>
+void DefaultInlineStatic<T, N, A>::FreeLinearBlock(const LINEAR_BLOCK& block) {
+    if (block.pBlock != GetAlignedBuffer()) A::StaticFree(block.pBlock);
+}
+
+// The buffer belongs to the caller.
+// Linux XP2 RVA 0x2005440
+template<class T>
+void Fixed_BaseInternal<T>::FreeLinearBlock(const LINEAR_BLOCK&) {}
+
+// Linux XP2 RVA 0x2007560
+template<class T>
+FixedBuffer<T>::FixedBuffer(T* pData, const unsigned int nElements) {
+    this->m_kFixedBlock.pBlock = pData;
+    this->m_kFixedBlock.nElements = nElements;
+}
+
+// Linux XP2 RVA 0x2be5f90
+template<class T>
+typename FixedBuffer<T>::LINEAR_BLOCK FixedBuffer<T>::AllocLinearBlock(const LINEAR_BLOCK&, const unsigned int, bool) {
+    return this->m_kFixedBlock;
+}
+
+} // namespace Types::LinearAlloc
+
+namespace Types {
+
+// Linux XP2 RVA 0x26c6e70
+template<class T, class A>
+Vector<T, A>::Vector() : m_nCurrSize(0), m_nPadding(0) {
+    m_kBlock.pBlock = nullptr;
+    m_kBlock.nElements = 0;
+}
+
+// Linux XP2 RVA 0x2007590
+template<class T, class A>
+Vector<T, A>::Vector(const A& kAlloc) : A(kAlloc), m_nCurrSize(0), m_nPadding(0) {
+    m_kBlock.pBlock = nullptr;
+    m_kBlock.nElements = 0;
+}
+
+// Linux XP2 RVA 0x26c64e0
+template<class T, class A>
+Vector<T, A>::~Vector() {
+    Destroy(m_kBlock.pBlock, m_nCurrSize);
+    this->FreeLinearBlock(m_kBlock);
+}
+
+// Linux XP2 RVA 0x26c6510
+template<class T, class A>
+void Vector<T, A>::Destroy(T* elements, unsigned count) {
+    for (unsigned i = 0; i < count; ++i) elements[i].~T();
+}
+
+} // namespace Types
+
+#include <new>
+#include <utility>
+
+namespace Types {
+
+// Linux XP2 RVA 0x212c9e0
+template<class T, class A>
+Vector<T, A>::Vector(Vector&& other) : m_nCurrSize(0), m_nPadding(0) {
+    m_kBlock.pBlock = nullptr;
+    m_kBlock.nElements = 0;
+    *this = std::move(other);
+}
+
+// Linux XP2 RVA 0x212ce50
+template<class T, class A>
+Vector<T, A>& Vector<T, A>::operator=(Vector&& other) {
+    if (&other == this) return *this;
+    if (static_cast<A&>(*this) == static_cast<A&>(other)) {
+        deallocate();
+        m_kBlock.pBlock = other.m_kBlock.pBlock;
+        m_kBlock.nElements = other.m_kBlock.nElements;
+        m_nCurrSize = other.m_nCurrSize;
+        other.m_kBlock.pBlock = nullptr;
+        other.m_kBlock.nElements = 0;
+        other.m_nCurrSize = 0;
+    } else {
+        clear();
+        push_back_rvalue(other.begin(), other.size());
+    }
+    return *this;
+}
+
+// Linux XP2 RVA 0x212cee0
+template<class T, class A>
+void Vector<T, A>::deallocate() {
+    Destroy(m_kBlock.pBlock, m_nCurrSize);
+    this->FreeLinearBlock(m_kBlock);
+    m_nCurrSize = 0;
+    m_kBlock.pBlock = nullptr;
+    m_kBlock.nElements = 0;
+}
+
+// Linux XP2 RVA 0x212cf20
+template<class T, class A>
+void Vector<T, A>::push_back_rvalue(T* elements, unsigned count) {
+    const unsigned total = m_nCurrSize + count;
+    if (total > m_kBlock.nElements) RequestLinearBlock(total, false);
+    for (unsigned i = m_nCurrSize; i < total; ++i)
+        ::new (m_kBlock.pBlock + i) T(std::move(*elements++));
+    m_nCurrSize = total;
+}
+
+// Linux XP2 RVA 0x26c9a20
+template<class T, class A>
+void Vector<T, A>::clear() {
+    Destroy(m_kBlock.pBlock, m_nCurrSize);
+    m_nCurrSize = 0;
+}
+
+// Linux XP2 RVA 0x26c8110
+template<class T, class A>
+void Vector<T, A>::reserve(size_t count) {
+    if (m_kBlock.nElements < count) RequestLinearBlock(static_cast<unsigned>(count), true);
+}
+
+// Linux XP2 RVA 0x26c8130
+template<class T, class A>
+void Vector<T, A>::RequestLinearBlock(unsigned requested, bool exact) {
+    const auto old = m_kBlock;
+    m_kBlock = this->AllocLinearBlock(old, requested, exact);
+    if (old.pBlock == m_kBlock.pBlock) return;
+    for (unsigned i = 0; i < m_nCurrSize; ++i)
+        ::new (m_kBlock.pBlock + i) T(std::move(old.pBlock[i]));
+    Destroy(old.pBlock, m_nCurrSize);
+    this->FreeLinearBlock(old);
+}
+
+// Linux XP2 RVA 0x26cb300
+template<class T, class A>
+unsigned Vector<T, A>::push_back() {
+    if (m_nCurrSize == m_kBlock.nElements) RequestLinearBlock(m_kBlock.nElements + 1, false);
+    ::new (m_kBlock.pBlock + m_nCurrSize) T;
+    return m_nCurrSize++;
+}
+
+// Linux XP2 RVA 0x26cb290
+template<class T, class A>
+T& Vector<T, A>::emplace_back() {
+    const unsigned index = push_back();
+    return m_kBlock.pBlock[index];
+}
+
+// Linux XP2 RVA 0x2d06d30
+template<class T, class A>
+ArrayWrapper<T> Vector<T, A>::to_array() { return ArrayWrapper<T>(begin(), size()); }
+
+// Linux XP2 RVA 0x2a13440
+template<class T, class A>
+template<class... Args>
+unsigned Vector<T, A>::emplace_back(Args&&... args) {
+    if (m_nCurrSize == m_kBlock.nElements) RequestLinearBlock(m_kBlock.nElements + 1, false);
+    ::new (m_kBlock.pBlock + m_nCurrSize) T(std::forward<Args>(args)...);
+    return m_nCurrSize++;
+}
+
+// Linux XP2 RVA 0x26e7890
+template<class T, class A>
+void Vector<T, A>::push_back(const T* elements, unsigned count) {
+    const unsigned total = m_nCurrSize + count;
+    if (total > m_kBlock.nElements) RequestLinearBlock(total, false);
+    for (unsigned i = m_nCurrSize; i < total; ++i)
+        ::new (m_kBlock.pBlock + i) T(*elements++);
+    m_nCurrSize = total;
+}
+
+// Linux XP2 RVA 0x2b556d0
+template<class T, class A>
+void Vector<T, A>::push_back_copy(const T& value, unsigned count) {
+    const unsigned total = m_nCurrSize + count;
+    if (total > m_kBlock.nElements) RequestLinearBlock(total, false);
+    for (unsigned i = m_nCurrSize; i < total; ++i)
+        ::new (m_kBlock.pBlock + i) T(value);
+    m_nCurrSize = total;
+}
+
+// Linux XP2 RVA 0x26e7840
+template<class T, class A>
+Vector<T, A>& Vector<T, A>::operator=(const Vector& other) {
+    if (&other != this) {
+        clear();
+        push_back(other.begin(), other.size());
+    }
+    return *this;
+}
+
+// Linux XP2 RVA 0x2071120
+// Linux XP2 RVA 0x2708960
+template<class T, class A>
+T* Vector<T, A>::data() { return m_kBlock.pBlock; }
+
+// Linux XP2 RVA 0x206ffe0
+// Linux XP2 RVA 0x2708970
+template<class T, class A>
+const T* Vector<T, A>::data() const { return m_kBlock.pBlock; }
+
+// Linux XP2 RVA 0x26cecf0
+template<class T, class A>
+const T* Vector<T, A>::begin() const { return m_kBlock.pBlock; }
+
+// Linux XP2 RVA 0x26ced00
+template<class T, class A>
+const T* Vector<T, A>::end() const { return m_kBlock.pBlock + m_nCurrSize; }
+
+// Linux XP2 RVA 0x26cd930
+template<class T, class A>
+T& Vector<T, A>::back() { return m_kBlock.pBlock[m_nCurrSize - 1]; }
+
+// Linux XP2 RVA 0x26cedb0
+template<class T, class A>
+unsigned Vector<T, A>::size() const { return m_nCurrSize; }
+
+// Linux XP2 RVA 0x2423d00
+template<class T, class A>
+T& Vector<T, A>::at(size_t i) { return m_kBlock.pBlock[i]; }
+
+// Linux XP2 RVA 0x26cb2d0
+template<class T, class A>
+T& Vector<T, A>::operator[](size_t i) { return m_kBlock.pBlock[i]; }
+
+// Linux XP2 RVA 0x26e3d20
+template<class T, class A>
+const T& Vector<T, A>::operator[](size_t i) const { return m_kBlock.pBlock[i]; }
+
+// Linux XP2 RVA 0x26c75b0
+template<class T, class A>
+Vector<T, A>::Vector(const Vector& other) : m_nCurrSize(0), m_nPadding(0) {
+    m_kBlock.pBlock = nullptr;
+    m_kBlock.nElements = 0;
+    push_back(other.begin(), other.size());
+}
+
+// Linux XP2 RVA 0x26c4a60
+template<class T, class A>
+T* Vector<T, A>::begin() { return m_kBlock.pBlock; }
+
+// Linux XP2 RVA 0x26c4a70
+template<class T, class A>
+T* Vector<T, A>::end() { return m_kBlock.pBlock + m_nCurrSize; }
+
+// Linux XP2 RVA 0x26c4a90
+template<class T, class A>
+unsigned Vector<T, A>::push_back(T&& value) {
+    if (m_nCurrSize == m_kBlock.nElements) RequestLinearBlock(m_kBlock.nElements + 1, false);
+    ::new (m_kBlock.pBlock + m_nCurrSize) T(std::move(value));
+    return m_nCurrSize++;
+}
+
+// Linux XP2 RVA 0x1fe7760
+template<class T, class A>
+void Vector<T, A>::RequestAndAppendLinearBlock(unsigned count, const T& value, bool exact) {
+    const auto old = m_kBlock;
+    m_kBlock = this->AllocLinearBlock(old, count, exact);
+    if (old.pBlock != m_kBlock.pBlock) {
+        for (unsigned i = 0; i < m_nCurrSize; ++i)
+            ::new (m_kBlock.pBlock + i) T(std::move(old.pBlock[i]));
+        ::new (m_kBlock.pBlock + m_nCurrSize) T(value);
+        Destroy(old.pBlock, m_nCurrSize);
+        this->FreeLinearBlock(old);
+    } else {
+        ::new (m_kBlock.pBlock + m_nCurrSize) T(value);
+    }
+}
+
+// Linux XP2 RVA 0x1fe5a80
+template<class T, class A>
+unsigned Vector<T, A>::push_back(const T& value) {
+    if (m_nCurrSize == m_kBlock.nElements)
+        RequestAndAppendLinearBlock(m_kBlock.nElements + 1, value, false);
+    else
+        ::new (m_kBlock.pBlock + m_nCurrSize) T(value);
+    return m_nCurrSize++;
+}
+
+// Linux XP2 RVA 0x21e0270
+template<class T, class A>
+void Vector<T, A>::pop_back() {
+    Destroy(m_kBlock.pBlock + --m_nCurrSize, 1);
+}
+
+// Linux XP2 RVA 0x20b43f0
+template<class T, class A>
+T* Vector<T, A>::erase(T* pos) {
+    if (pos < m_kBlock.pBlock || pos >= m_kBlock.pBlock + m_nCurrSize) return end();
+    T* const itEnd = m_kBlock.pBlock + m_nCurrSize;
+    for (T* it = pos + 1; it < itEnd; ++it) it[-1] = std::move(*it);
+    Destroy(m_kBlock.pBlock + --m_nCurrSize, 1);
+    return pos;
+}
+
+// Linux XP2 RVA 0x20599d0
+template<class T, class A>
+void Vector<T, A>::resize(size_t count) {
+    if (m_kBlock.nElements < count) RequestLinearBlock(count, false);
+    const unsigned size = static_cast<unsigned>(count);
+    if (m_nCurrSize > size) Destroy(m_kBlock.pBlock + count, m_nCurrSize - size);
+    for (unsigned i = m_nCurrSize; i < size; ++i) ::new (m_kBlock.pBlock + i) T;
+    m_nCurrSize = size;
+}
+
+// Linux XP2 RVA 0x2052860
+template<class T, class A>
+void Vector<T, A>::resize(unsigned count, const T& value) {
+    if (m_kBlock.nElements < count) RequestLinearBlock(count, false);
+    if (m_nCurrSize > count) Destroy(m_kBlock.pBlock + count, m_nCurrSize - count);
+    for (unsigned i = m_nCurrSize; i < count; ++i) ::new (m_kBlock.pBlock + i) T(value);
+    m_nCurrSize = count;
+}
+
+// Linux XP2 RVA 0x1fe3f40
+template<class T, class A>
+void Vector<T, A>::assign(unsigned count, const T& value) {
+    if (m_kBlock.nElements < count) RequestLinearBlock(count, false);
+    if (m_nCurrSize > count) {
+        Destroy(m_kBlock.pBlock + count, m_nCurrSize - count);
+    }
+    assign_impl(count, value, std::is_copy_assignable<T>{});
+    m_nCurrSize = count;
+}
+
+// Linux XP2 RVA 0x1ff9040
+template<class T, class A>
+void Vector<T, A>::assign_impl(unsigned count, const T& value, std::true_type) {
+    for (unsigned i = 0; i < m_nCurrSize; ++i) m_kBlock.pBlock[i] = value;
+    for (unsigned i = m_nCurrSize; i < count; ++i) ::new (m_kBlock.pBlock + i) T(value);
+}
+
+// Linux XP2 RVA 0x26ab600
+template<class T, class A>
+void Vector<T, A>::assign_impl(unsigned count, const T&, std::false_type) {
+    for (unsigned i = m_nCurrSize; i < count; ++i) ::new (m_kBlock.pBlock + i) T;
+}
+
+// Linux XP2 RVA 0x20599c0
+template<class T, class A>
+bool Vector<T, A>::empty() const { return size() == 0; }
+
+// Linux XP2 RVA 0x2002f20
+template<class T, class A>
+T& Vector<T, A>::front() { return m_kBlock.pBlock[0]; }
+
+// Linux XP2 RVA 0x20031d0
+template<class T, class A>
+const T& Vector<T, A>::front() const { return *m_kBlock.pBlock; }
+
+// Linux XP2 RVA 0x283e310
+template<class T, class A>
+const T& Vector<T, A>::back() const { return m_kBlock.pBlock[m_nCurrSize - 1]; }
+
+// Linux XP2 RVA 0x20b4480
+template<class T, class A>
+T* Vector<T, A>::get_iterator(unsigned index) const { return m_kBlock.pBlock + index; }
+
+// Linux XP2 RVA 0x206fc80
+template<class T, class A>
+const T* Vector<T, A>::get_iterator_const(unsigned index) const { return m_kBlock.pBlock + index; }
+
+// Linux XP2 RVA 0x1ff5020
+template<class T, class A>
+Vector<T, A>::Vector(unsigned count) : m_nCurrSize(0), m_nPadding(0) {
+    m_kBlock.pBlock = nullptr;
+    m_kBlock.nElements = 0;
+    resize(count);
+}
+
+// Linux XP2 RVA 0x206bb10
+template<class T, class A>
+Vector<T, A>::Vector(unsigned count, const T& value) : m_nCurrSize(0), m_nPadding(0) {
+    m_kBlock.pBlock = nullptr;
+    m_kBlock.nElements = 0;
+    resize(count, value);
+}
+
+// Linux XP2 RVA 0x2833040
+template<class T, class A>
+T* Vector<T, A>::erase(T* first, T* last) {
+    if (last >= first && first >= m_kBlock.pBlock && last <= m_kBlock.pBlock + m_nCurrSize) {
+        const unsigned count = static_cast<unsigned>(last - first);
+        T* const limit = m_kBlock.pBlock + m_nCurrSize;
+        for (T* src = last; src < limit; ++src) *first++ = std::move(*src);
+        m_nCurrSize -= count;
+        Destroy(m_kBlock.pBlock + m_nCurrSize, count);
+        // XP2 returns the original past-the-range iterator.
+        return last;
+    }
+    return end();
+}
+
+// Linux XP2 RVA 0x1fe4820
+// Linux XP2 RVA 0x1fe4d00
+template<class T, class A>
+const T& Vector<T, A>::at(size_t i) const { return m_kBlock.pBlock[i]; }
+
+// Linux XP2 RVA 0x2a02450
+template<class T, class A>
+const T* Vector<T, A>::cbegin() const { return m_kBlock.pBlock; }
+
+// Linux XP2 RVA 0x2a02460
+template<class T, class A>
+const T* Vector<T, A>::cend() const { return m_kBlock.pBlock + m_nCurrSize; }
+
+// Linux XP2 RVA 0x2169370
+// Linux XP2 RVA 0x21b9950
+// Linux XP2 RVA 0x2a520a0
+// Linux XP2 RVA 0x2be5b30
+template<class T, class A>
+unsigned Vector<T, A>::capacity() const { return m_kBlock.nElements; }
+
+// Linux XP2 RVA 0x2003970
+// Linux XP2 RVA 0x24248c0
+template<class T>
+BufferVector<T>::BufferVector(T* ptr, size_t n)
+    : Vector<T, LinearAlloc::FixedBuffer<T>>(LinearAlloc::FixedBuffer<T>(ptr, static_cast<unsigned>(n))) {}
 
 } // namespace Types

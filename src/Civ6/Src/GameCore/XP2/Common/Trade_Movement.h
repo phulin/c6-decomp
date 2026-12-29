@@ -92,4 +92,19 @@ protected:
     static bool IsHardDomainTransition(const GameCore::Map::Plot::Instance * pkFromPlot, const GameCore::Map::Plot::Instance * pkToPlot);
 };
 
-} // namespace GameCore::Trade
+inline Movement & Movement::GetInstance() {
+    return ms_kInstance;
+}
+}
+namespace GameCore::Trade {
+inline Movement & Movement::Edit() {
+    return ms_kInstance;
+}
+}
+namespace GameCore::Trade {
+inline Movement::Movement() : m_pkParent(nullptr), m_uiMaxPathFinders(1) {}
+}
+
+namespace GameCore::Trade {
+inline Movement::~Movement() = default;
+}

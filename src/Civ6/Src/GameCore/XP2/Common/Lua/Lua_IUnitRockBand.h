@@ -57,4 +57,3 @@ namespace GameCore::Lua {
 inline const char * IUnitRockBand::GetTypeName() { return "Unit::RockBand"; }
 }
 #include "Reconstruction/src/GameCore/Lua/API.hpp"
-#include "Civ6/Src/GameCore/Shared/Lua_ScopedInstance.inl"

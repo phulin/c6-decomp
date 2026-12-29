@@ -1,8 +1,8 @@
-#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_Game.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_Game.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Game_Reflection.h"
 #include "Reconstruction/inc/GameCore/Game/Functions.hpp"
 #include "Reconstruction/auto/Types/Functions.inl"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Instance.inl"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Instance.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
 #include "Reconstruction/inc/GameCore/Functions.hpp"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IGameClimateManager.h"
@@ -25,20 +25,17 @@
 #include "Civ6/Src/GameCore/XP2/Common/Game_Culture.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Climate.h"
 #include "Reconstruction/inc/GameCore/Cache/Game/Functions.hpp"
-#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Instance.auto.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IGameSummary.h"
 #include "Civ6/Src/GameCore/XP2/Common/Exports/Export_GameSummary.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IGameGreatPeople.h"
 #include "Civ6/Src/GameCore/XP2/Common/Exports/Export_GameGreatPeople.h"
-#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Instance.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IMap.h"
 #include "Civ6/Src/GameCore/XP2/Common/Exports/Export_Map.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IGameNationalParks.h"
 #include "Civ6/Src/GameCore/XP2/Common/Exports/Export_GameNationalParks.h"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Manager.parts/Manager.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.parts/Manager.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Manager.parts/Manager.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/InstancePlayers.inl"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IPlayer.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Civ6/Src/GameCore/XP2/Common/Exports/Export_Player.h"
@@ -50,19 +47,14 @@
 #include "Civ6/Src/GameCore/XP2/Common/Exports/Export_TradeManager.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Reconstruction/inc/GameCore/Player/Functions.hpp"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IGame.h"
 #include "Civ6/Src/GameCore/Core/Common/Player_Processor.h"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Instance.h"
-#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_GreatPeople.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_NationalParks.h"
 #include "Civ6/Src/GameCore/Core/Common/Game_Processor.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Religion.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
 #include "Civ6/Src/GameCore/Shared/Base/Quests_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_Game.h"
 
 namespace GameCore::Exports {
 
@@ -161,10 +153,6 @@ bool Game::IsTurnProcessing() const {
     if (m_pkGame) return m_pkGame->IsTurnProcessing();
     return false;
 }
-
-} // namespace GameCore::Exports
-
-namespace GameCore::Exports {
 
 // Linux XP2 RVA 0x2c86370
 void Game::Destroy() {
@@ -324,10 +312,6 @@ GameCore::PlayerTypes Game::GetPlayerProcessingAutomation() const {
     return GameCore::Player::Processor::GetPlayerProcessingAutomation();
 }
 
-} // namespace GameCore::Exports
-
-namespace GameCore::Exports {
-
 // Linux XP2 RVA 0x2c85d40
 Game::Game(const GameCore::Cache::Game::Instance * pkGame) {
     m_pkGame = nullptr;
@@ -341,10 +325,6 @@ unsigned int Game::IncrementReference() {
     return m_uiRefCount + 1;
 }
 
-} // namespace GameCore::Exports
-
-namespace GameCore::Exports {
-
 // Linux XP2 RVA 0x2c862f0
 void Game::InitializeCache(bool bInitailizeChildObjects) {
     if (m_pkCacheGame) const_cast<GameCore::Cache::Game::Instance *>(m_pkCacheGame)->Initialize(GameCore::Context::Globals::GetGame(), bInitailizeChildObjects);
@@ -354,10 +334,6 @@ void Game::InitializeCache(bool bInitailizeChildObjects) {
 void Game::UninitializeCache() {
     if (m_pkCacheGame) const_cast<GameCore::Cache::Game::Instance *>(m_pkCacheGame)->Uninitialize();
 }
-
-} // namespace GameCore::Exports
-
-namespace GameCore::Exports {
 
 // Linux XP2 RVA 0x2c86330
 void Game::UpdateCache(bool bUpdateChildObjects, bool bSyncCheck) {
@@ -388,3 +364,11 @@ void Game::FillCache(GameCore::Game::Reflection::Variants1* data, bool) const {
 
 } // namespace GameCore::Exports
 #endif
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c85ce0
+Game::Game(GameCore::Game::Instance* game)
+    : m_pkGame(game), m_pkCacheGame(nullptr), m_uiRefCount(1) {}
+
+} // namespace GameCore::Exports

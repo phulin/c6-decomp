@@ -8,10 +8,6 @@ namespace GameCore::Interfaces::YieldContributions {
 
 using Container = ::Data::TypedVariantMap;
 
-} // namespace GameCore::Interfaces::YieldContributions
-
-namespace GameCore::Interfaces::YieldContributions {
-
 enum Keys { Version = -1889659488, List = 453355737, YieldChangeType = 816855556, Plots = -1310023685, ImprovementYieldContributions = 1413845500, };
 
 } // namespace GameCore::Interfaces::YieldContributions
@@ -34,4 +30,9 @@ public:
     virtual int GetPlayerYieldFrom(GameCore::PlayerTypes, GameCore::ImprovementTypes, GameCore::YieldTypes, uint, GameCore::Interfaces::YieldContributions::Container *) = 0;
 };
 
-} // namespace GameCore::Interfaces
+inline ::Types::GUID IYieldManager1::GetInterfaceId() {
+    static const ::Types::GUID id = {0xfbdad473, 0xe342, 0x4218,
+            {0xb4, 0xb7, 0x9e, 0xe4, 0x24, 0x7f, 0x8a, 0x5d}};
+    return id;
+}
+}

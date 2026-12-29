@@ -8,10 +8,6 @@ namespace GameCore::AI {
 
 using ActionList = eastl::vector<GameCore::AI::DiplomaticActions, eastl::allocator>;
 
-} // namespace GameCore::AI
-
-namespace GameCore::AI {
-
 enum class DiplomaticTriggers : int { NO_TRIGGER = -1, GO_TO_WAR = 0, MAKE_PEACE = 1, DENOUNCE = 2, DENOUNCE_EXPIRES = 3, DECLARE_FRIENDSHIP = 4, DECLARE_FRIENDSHIP_EXPIRES = 5, DECLARE_ALLIANCE = 6, LEAVE_ALLIANCE = 7, };
 
 } // namespace GameCore::AI
@@ -244,5 +240,120 @@ public:
     // XP2 declaration 0x206d930
     const GameCore::AI::DiplomaticState & operator[](int i) const;
 };
+
+} // namespace GameCore::AI
+
+inline bool GameCore::AI::DiplomaticTransition::MustTransition() const {
+    return m_mustTransition;
+}
+inline int GameCore::AI::DiplomaticTransition::GetStateIndex() const {
+    return m_nextStateIndex;
+}
+inline int GameCore::AI::DiplomaticTransition::GetTransitionIndex() const {
+    return m_transitionIndex;
+}
+
+namespace GameCore::AI {
+inline bool DiplomaticTransition::WantsTransition() const {
+    return m_transitionScore > FixedPoint{0};
+}
+}
+namespace GameCore::AI {
+inline GameCore::FixedPoint DiplomaticTransition::TransitionScore() const {
+    return m_transitionScore;
+}
+}
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticState.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticTrigger.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticTriggeredTransition.h"
+inline int GameCore::AI::TriggeredTransition::Next() const {
+    return m_nextStateIndex;
+}
+
+namespace GameCore::AI {
+inline GameCore::AI::DiplomaticTriggers TriggeredTransition::Trigger() const {
+    return m_trigger;
+}
+}
+namespace GameCore::AI {
+inline TriggeredTransition::TriggeredTransition()
+    : m_nextStateIndex(-1), m_trigger(static_cast<DiplomaticTriggers>(-1)) {}
+}
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x206d950
+inline const GameCore::AI::ActionList & DiplomaticState::GetAllowedActions() const {
+    return m_allowedActions;
+}
+
+} // namespace GameCore::AI
+
+inline bool GameCore::AI::DiplomaticState::IsValid() const {
+    return m_isActive;
+}
+inline void GameCore::AI::DiplomaticState::Activate(bool active) {
+    this->m_isActive = active;
+}
+inline bool GameCore::AI::DiplomaticState::HasChangedState() const {
+    return m_hasChangedState;
+}
+inline int GameCore::AI::DiplomaticState::GetStateIndex() const {
+    return m_stateIndex;
+}
+namespace GameCore::AI {
+inline GameCore::PlayerTypes DiplomaticState::GetOpponent() const { return m_opponent; }
+}
+namespace GameCore::AI {
+inline const char * DiplomaticState::GetStateName() const {
+    return m_stateName.c_str();
+}
+}
+namespace GameCore::AI {
+inline GameCore::FixedPoint DiplomaticState::GetDiplomaticBonus() const {
+    return m_diplomaticBonus;
+}
+}
+namespace GameCore::AI {
+inline const GameCore::AI::ActionList & DiplomaticState::GetResponseActions() const {
+    return m_responseActions;
+}
+}
+
+inline void GameCore::AI::StateVector::ResetTurn() {
+    this->m_isUpdated = false;
+}
+namespace GameCore::AI {
+inline GameCore::AI::StateVector::iterator StateVector::begin() {
+    return m_states.begin();
+}
+}
+namespace GameCore::AI {
+inline GameCore::AI::StateVector::iterator StateVector::end() {
+    return m_states.end();
+}
+}
+namespace GameCore::AI {
+inline void StateVector::Uninitialize() {
+    m_states.clear();
+    m_isUpdated = false;
+}
+}
+#include "Reconstruction/src/AutoVariable/ToString.inl"
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x206d450
+inline GameCore::AI::DiplomaticState & StateVector::operator[](int i) {
+    return m_states[i];
+}
+
+// Linux XP2 RVA 0x206d930
+inline const GameCore::AI::DiplomaticState & StateVector::operator[](int i) const {
+    return m_states[i];
+}
 
 } // namespace GameCore::AI

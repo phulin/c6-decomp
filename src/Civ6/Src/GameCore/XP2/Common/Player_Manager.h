@@ -308,4 +308,131 @@ protected:
     void DeallocateInstance(GameCore::PlayerTypes eID, GameCore::Player::Instance * pkInstance);
 };
 
+// Linux XP2 RVA 0x263d5d0
+inline const GameCore::Player::List & Manager::GetWasEverAliveMajors() const { return m_aWasEverAliveMajorCivs.players; }
+
+// Linux XP2 RVA 0x2004210
+inline const GameCore::Player::IDList & Manager::GetAliveMajorIDs() const { return m_aAliveMajorCivIDs; }
+
+// Linux XP2 RVA 0x2005000
+inline bool Manager::IsValidRange(PlayerTypes ePlayer) const {
+    return static_cast<uint>(ePlayer) < static_cast<uint>(PlayerTypes::MAX_PLAYER_ID);
+}
+
+// Linux XP2 RVA 0x206d900
+inline const GameCore::Player::List & Manager::GetAlive() const { return m_aAlivePlayers.players; }
+
+// Linux XP2 RVA 0x206deb0
+inline const GameCore::Player::List & Manager::GetAliveMajors() const {
+    return m_aAliveMajorCivs.players;
+}
+
+// Linux XP2 RVA 0x24273f0
+inline const GameCore::Player::List & Manager::GetWasEverAlive() const { return m_aWasEverAlivePlayers.players; }
+
+// Linux XP2 RVA 0x20a0d40
+inline const GameCore::Player::List & Manager::GetAliveMinors() const { return m_aAliveMinorCivs.players; }
+
+// Linux XP2 RVA 0x28205f0
+inline const GameCore::Player::IDList & Manager::GetAliveFreeCityIDs() const { return m_aAliveFreeCityCivIDs; }
+
 } // namespace GameCore::Player
+
+// Linux XP2 RVA 0x24274a0
+inline const GameCore::Player::TeamMap & GameCore::Player::Manager::GetTeamPlayersMap() const { return m_aTeamPlayersMap; }
+
+namespace GameCore::Player {
+
+// Linux XP2 RVA 0x208ea10
+inline const GameCore::Player::IDList & Manager::GetAliveMinorIDs() const { return m_aAliveMinorCivIDs; }
+
+// Linux XP2 RVA 0x2667920
+inline PlayerTypes Manager::GetLocalPlayer() const { return m_eLocalPlayer; }
+
+} // namespace GameCore::Player
+
+#include "Reconstruction/src/Platform/Memory.hpp"
+namespace GameCore::Player {
+inline bool Manager::ObserverCanSeePlayer(GameCore::PlayerTypes ePlayer) const {
+    return m_eLocalObserver == ePlayer || static_cast<int>(m_eLocalObserver) == 1000;
+}
+}
+namespace GameCore::Player {
+inline GameCore::PlayerTypes Manager::GetLocalObserver() const {
+    return m_eLocalObserver;
+}
+}
+inline const GameCore::Player::IDList & GameCore::Player::Manager::GetWasEverAliveIDs() const { return m_aWasEverAlivePlayerIDs; }
+inline const GameCore::Player::IDList & GameCore::Player::Manager::GetWasEverAliveMajorIDs() const { return m_aWasEverAliveMajorCivIDs; }
+inline const GameCore::Player::List & GameCore::Player::Manager::GetWasEverAliveMinors() const { return m_aWasEverAliveMinorCivs.players; }
+inline const GameCore::Player::List & GameCore::Player::Manager::GetAliveFreeCities() const { return m_aAliveFreeCityCivs.players; }
+inline const GameCore::Player::List & GameCore::Player::Manager::GetAliveBarbarians() const { return m_aAliveBarbarianCivs.players; }
+
+namespace GameCore::Player {
+inline void Manager::ReleaseScratchPlayer() {
+    if (m_aIDToPlayer[static_cast<int>(PlayerTypes::SCRATCH_PLAYER)])
+        UninitializePlayer(PlayerTypes::SCRATCH_PLAYER);
+}
+}
+namespace GameCore::Player {
+inline const Instance * Manager::GetValidPlayer(PlayerTypes ePlayer) const {
+    return IsValid(ePlayer) ? m_aIDToPlayer[static_cast<int>(ePlayer)] : nullptr;
+}
+}
+namespace GameCore::Player {
+inline Instance * Manager::EditValidPlayer(PlayerTypes ePlayer) {
+    return IsValid(ePlayer) ? m_aIDToPlayer[static_cast<int>(ePlayer)] : nullptr;
+}
+}
+namespace GameCore::Player {
+inline const int * Manager::GetPlayerToIndex() const {
+    return m_aIDToIndex.data();
+}
+}
+namespace GameCore::Player {
+inline const PlayerTypes * Manager::GetPlayerToID() const {
+    return m_aIDToID.data();
+}
+}
+namespace GameCore::Player {
+inline bool Manager::IsValid(PlayerTypes ePlayer) const {
+    return IsValidRange(ePlayer) && m_aIDToIndex[static_cast<int>(ePlayer)] != -1;
+}
+}
+
+namespace GameCore::Player {
+inline int Manager::GetAliveMajorsCount() const {
+    return static_cast<int>(m_aAliveMajorCivs.players.size());
+}
+}
+namespace GameCore::Player {
+inline int Manager::GetWasEverAliveCount() const {
+    return static_cast<int>(m_aWasEverAlivePlayerIDs.size());
+}
+}
+namespace GameCore::Player {
+inline int Manager::GetAliveMinorsCount() const {
+    return static_cast<int>(m_aAliveMinorCivs.players.size());
+}
+}
+namespace GameCore::Player {
+inline int Manager::GetWasEverAliveMajorsCount() const {
+    return static_cast<int>(m_aWasEverAliveMajorCivs.players.size());
+}
+}
+namespace GameCore::Player {
+inline int Manager::GetWasEverAliveMinorsCount() const {
+    return static_cast<int>(m_aWasEverAliveMinorCivs.players.size());
+}
+}
+namespace GameCore::Player {
+inline int Manager::GetAliveBarbariansCount() const {
+    return static_cast<int>(m_aAliveBarbarianCivs.players.size());
+}
+}
+
+// Linux XP2 RVA 0x1fe5640
+inline const GameCore::Player::IDList& GameCore::Player::Manager::GetAliveIDs() const { return m_aAlivePlayerIDs; }
+
+// Linux XP2 RVA 0x20dfd50
+inline const GameCore::Player::IDList & GameCore::Player::Manager::GetAliveBarbarianIDs() const { return m_aAliveBarbarianCivIDs; }

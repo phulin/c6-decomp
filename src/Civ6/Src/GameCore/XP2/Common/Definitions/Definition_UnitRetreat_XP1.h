@@ -83,3 +83,31 @@ public:
 };
 
 } // namespace GameCore::Definition
+
+// Linux XP2 RVA 0x28e05a0
+inline uint32 GameCore::Definition::UnitRetreat_XP1::GetUnitTypeHash() const {
+    return m_UnitTypeHash;
+}
+
+inline void GameCore::Definition::UnitRetreat_XP1::SetDatabaseRowId(int32 rowId) {
+    this->m_DatabaseRowId = rowId;
+}
+inline void GameCore::Definition::UnitRetreat_XP1::SetCollectionIndex(uint32 index) {
+    this->m_CollectionIndex = index;
+}
+inline uint32 GameCore::Definition::UnitRetreat_XP1::GetBuildingTypeHash() const {
+    return m_BuildingTypeHash;
+}
+inline uint32 GameCore::Definition::UnitRetreat_XP1::GetImprovementTypeHash() const {
+    return m_ImprovementTypeHash;
+}
+
+namespace GameCore::Definition {
+inline void UnitRetreat_XP1::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
+}
+namespace GameCore::Definition {
+inline const char * UnitRetreat_XP1::GetBuildingType() const { return m_BuildingType.IsValid() ? m_BuildingType.Get().c_str() : nullptr; }
+}
+namespace GameCore::Definition {
+inline const char * UnitRetreat_XP1::GetImprovementType() const { return m_ImprovementType.IsValid() ? m_ImprovementType.Get().c_str() : nullptr; }
+}

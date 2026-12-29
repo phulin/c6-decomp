@@ -1,9 +1,7 @@
 #pragma once
 
-#include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.inl"
+#include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
-#include "Civ6/Src/GameCore/Core/Common/Map_Utility.parts/CoordRange.inl"
-#include "Civ6/Src/GameCore/Core/Common/Map_Utility.parts/WrapCoordDifference.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include <algorithm>
 #include <cstdlib>
@@ -27,10 +25,6 @@ inline int IInstance::GetPlotIndexFromDeltaWithRangeCheck(GameCore::PlotCoord kL
     return GetPlotIndexFromDelta(kLoc, iDX, iDY);
 }
 
-} // namespace GameCore::Map
-
-namespace GameCore::Map {
-
 // Linux XP2 RVA 0x2004e60
 inline int IInstance::GetPlotDistance(int iX1, int iY1, int iX2, int iY2) const {
     int dy = iY2;
@@ -50,9 +44,6 @@ inline int IInstance::GetPlotDistance(const GameCore::PlotCoord & kSource, const
     return GetPlotDistance(kSource.x, kSource.y, kDest.x, kDest.y);
 }
 
-} // namespace GameCore::Map
-
-namespace GameCore::Map {
 inline const GameCore::Map::Plot::Instance * IInstance::GetPlotFromDelta(GameCore::PlotCoord kLoc, int iDX, int iDY) const {
     const int hx = Hexspace::PlotXToX(kLoc.x, kLoc.y) + iDX;
     const int y = kLoc.y + iDY;

@@ -111,4 +111,32 @@ protected:
     virtual void InitializeCityAttributes();
 };
 
-} // namespace GameCore::Cache::Map::Plot
+inline int Instance::GetMovementCost() const {
+    return m_kCacheVariants.m_iMovementCost;
+}
+}
+namespace GameCore::Cache::Map::Plot {
+inline int Instance::GetDefenseModifier() const {
+    return m_kCacheVariants.m_iDefenseModifier;
+}
+}
+namespace GameCore::Cache::Map::Plot {
+inline bool Instance::IsChokepoint() const {
+    return m_kCacheVariants.m_bChokepoint;
+}
+}
+namespace GameCore::Cache::Map::Plot {
+inline int Instance::GetWorkerCount() const {
+    return m_kCacheVariants.m_cWorkerCount;
+}
+}
+namespace GameCore::Cache::Map::Plot {
+inline bool Instance::IsValidFoundLocation() const {
+    return m_kCacheVariants.m_bValidFoundLocation;
+}
+}
+namespace GameCore::Cache::Map::Plot {
+inline bool Instance::IsForcedWorkedState() const {
+    return m_kCacheVariants.m_bWorkedOverride;
+}
+}

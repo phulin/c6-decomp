@@ -119,4 +119,7 @@ protected:
     virtual void Cleanup(GameCore::PlayerTypes ePlayer);
 };
 
-} // namespace GameCore::Reporting::Notification
+inline PlayerNotifications& Manager::EditPlayerNotifications(PlayerTypes ePlayer) {
+    return *m_apPlayerNotifications[uint(ePlayer)];
+}
+}

@@ -3282,9 +3282,6 @@
 "Host_Windows_Cache_History.obj": [
 "Host/Windows/Cache/History.cpp"
 ],
-"Host_Windows_Cache_EventStatus.obj": [
-"Host/Windows/Cache/EventStatus.cpp"
-],
 "Host_Windows_Cache_Visibility.obj": [
 "Host/Windows/Cache/Visibility.cpp"
 ],
@@ -3302,9 +3299,6 @@
 ],
 "Host_Windows_Cache_Barbarian.obj": [
 "Host/Windows/Cache/Barbarian.cpp"
-],
-"Host_Windows_Cache_ClanRequest.obj": [
-"Host/Windows/Cache/ClanRequest.cpp"
 ],
 "Host_Windows_Math_RandomPCG32.obj": [
 "Host/Windows/Math/RandomPCG32.cpp"

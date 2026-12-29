@@ -122,3 +122,14 @@ private:
 };
 
 } // namespace GameCore::AI
+
+#include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.parts/Array.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Control_Contract.h"
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
+namespace GameCore::AI {
+inline GameCore::FixedPoint Economic::YieldBonus(GameCore::YieldTypes yield) const {
+    return m_yieldPriorityBoost.get()[static_cast<int>(yield)];
+}
+}

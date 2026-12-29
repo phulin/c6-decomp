@@ -28,10 +28,6 @@ public:
     virtual void Start(GameCore::Unit::Instance * pkUnit, const GameCore::Unit::Operations::Node & kNode, GameCore::Unit::Operations::StartData & kCallerData);
 };
 
-} // namespace GameCore::Unit::Operations::XP2
-
-namespace GameCore::Unit::Operations::XP2 {
-
 // Linux XP2 RVA 0x2dc78b0
 inline Types::TypeHash RemoveFeature::GetOperationHash() {
     return Types::TypeHash::REMOVE_FEATURE;

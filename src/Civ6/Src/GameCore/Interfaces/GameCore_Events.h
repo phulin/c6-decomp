@@ -134,10 +134,6 @@ struct EventData1 : public GameCore::Events::EventData {
     EventData1();
 };
 
-} // namespace GameCore::Events
-
-namespace GameCore::Events {
-
 struct CacheEventStreamID {
     uint hType;
     uint uiID;
@@ -146,14 +142,28 @@ struct CacheEventStreamID {
     CacheEventStreamID(uint hTypeIn, uint uiIDIn);
 };
 
-} // namespace GameCore::Events
-
-namespace GameCore::Events {
-
 struct CacheEventData {
     uint hType;
     uint hSubType;
     GameCore::Events::CacheEventStreamID kStreamID;
 };
 
-} // namespace GameCore::Events
+inline EventData::EventData(uint hWantType) {
+    hType = hWantType;
+}
+}
+
+namespace GameCore::Events {
+inline EventData1::EventData1()
+    : EventData(0x6447c33d), hSubType(0), kLocation{0, 0},
+    iData1(0), iData2(0), fData1(0), fData2(0), pszMessage(nullptr) {
+    // XP2 leaves iData3 and fData3 untouched.
+}
+}
+
+namespace GameCore::Events {
+inline CacheEventStreamID::CacheEventStreamID(uint hTypeIn, uint uiIDIn) {
+    hType = hTypeIn;
+    uiID = uiIDIn;
+}
+}

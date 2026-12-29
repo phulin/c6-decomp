@@ -53,10 +53,6 @@ public:
     static void Register();
 };
 
-} // namespace GameCore
-
-namespace GameCore {
-
 template<class BaseTypeT, class T>
 class AutoRegister {
 public:
@@ -102,10 +98,6 @@ public:
     AutoRegister();
 };
 
-} // namespace GameCore
-
-namespace GameCore {
-
 // Linux XP2 template StaticRegistry.GetTypes
 template<class Base>
 auto StaticRegistry<Base>::GetTypes() -> Types& {
@@ -118,6 +110,12 @@ template<class Base>
 template<class Derived>
 void StaticRegistry<Base>::Register() {
     GetTypes().emplace_back(new Derived());
+}
+
+// Linux XP2 template GameCore.AutoRegister.AutoRegister
+template<class Base, class Derived>
+AutoRegister<Base, Derived>::AutoRegister() {
+    StaticRegistry<Base>::template Register<Derived>();
 }
 
 } // namespace GameCore

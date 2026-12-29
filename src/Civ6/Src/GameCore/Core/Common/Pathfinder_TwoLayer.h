@@ -34,3 +34,15 @@ public:
 };
 
 } // namespace GameCore::Pathfinder
+
+#include "Civ6/Src/GameCore/XP2/Common/Formation_Instance.h"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+namespace GameCore::Pathfinder {
+inline bool TwoLayer::GeneratePathTo(const GameCore::Formation::Instance* pkFormation,
+                              int iXdest, int iYdest, int iInfo, bool bReuse) {
+    const int iXstart = pkFormation->GetLocation().x;
+    const int iYstart = pkFormation->GetLocation().y;
+    return GeneratePath(pkFormation, iXstart, iYstart, iXdest, iYdest, iInfo, bReuse);
+}
+}
+#include "Civ6/Src/GameCore/Core/Common/Pathfinder_Node.h"

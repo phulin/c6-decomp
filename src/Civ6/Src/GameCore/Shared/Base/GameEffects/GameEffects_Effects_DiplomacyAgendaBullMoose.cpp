@@ -10,7 +10,7 @@
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
-#include "Civ6/Src/GameCore/Core/Common/Map_Utility.parts/Functions.inl"
+#include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
 #include "Reconstruction/auto/GameCore/Map/Functions.inl"
 
 // Linux XP2 RVA 0x235f790

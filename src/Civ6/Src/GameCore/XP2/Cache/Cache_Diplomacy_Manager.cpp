@@ -5,11 +5,9 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Diplomacy_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Manager.parts/Manager.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Manager.h"
 #include "Reconstruction/inc/GameCore/Cache/Player/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Session.h"
-#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Session.inl"
 #include "Reconstruction/inc/Localization/String.hpp"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IDType.h"
 

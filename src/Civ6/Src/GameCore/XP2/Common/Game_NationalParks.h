@@ -161,4 +161,19 @@ private:
     const GameCore::Game::ParkData * FindPark(GameCore::PlotCoord kLocation) const;
 };
 
-} // namespace GameCore::Game
+inline ParkData::ParkData() : m_eFounder(static_cast<PlayerTypes>(-1)), m_iTurnFounded(-1) {}
+}
+namespace GameCore::Game {
+inline String::Basic ParkData::GetName() const { return m_szName; }
+}
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+namespace GameCore::Game {
+inline ParkData::ParkData(PlayerTypes eFounder, PlotCoord) : m_eFounder(eFounder) {
+    m_iTurnFounded = Context::Globals::GetGame()->GetCurrentGameTurn();
+}
+}
+
+namespace GameCore::Game {
+inline NationalParks::~NationalParks() = default;
+}

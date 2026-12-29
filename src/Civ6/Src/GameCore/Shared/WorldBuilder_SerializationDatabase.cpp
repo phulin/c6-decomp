@@ -1,40 +1,26 @@
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_SerializationDatabase.h"
 #include "Reconstruction/src/Database/IDatabaseConnection1.hpp"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/EngineUtilityAccess.inl"
-#include "Reconstruction/src/String/Buffer.inl"
-#include "Reconstruction/src/String/TempT.inl"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+#include "CivTech/Libs/String/Common/String_Buffer.h"
+#include "CivTech/Libs/String/Common/String_Basic.h"
 
 #include <cstring>
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/Shared/DatabaseLogger.h"
 #include "Reconstruction/src/GameCore/Interfaces/IEngineUtility1.hpp"
 #include "Civ6/Src/GameCore/Shared/DatabaseHashFunction.h"
 #include "Civ6/Src/GameCore/Shared/DatabaseLoader.h"
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IPathList.h"
-#include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
+#include "CivTech/Libs/Types/Types_Vector.h"
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Continent.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Types.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
 #include "Civ6/Src/GameCore/Shared/Reflection_BaseInstance.h"
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Parameters.inl"
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Configuration.inl"
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Logging.inl"
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/EditGame.inl"
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/ScriptSystem.inl"
 #include "Reconstruction/src/MSVC2012.inl"
-#include "CivTech/Libs/Platform/Common/Platform_Allocators.parts/StaticHeapAllocator.inl"
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
-#include "CivTech/Libs/String/Common/String_Buffer.inl"
-#include "CivTech/Libs/Types/Types_Vector.parts/VectorAt.inl"
-#include "CivTech/Libs/Types/Types_Vector.parts/VectorCapacity.inl"
-#include "CivTech/Libs/Database/include/Database_Interfaces.inl"
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Globals.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_Events.parts/CacheEventStreamID.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.inl"
-#include "Reconstruction/auto/GameCore/Interfaces/IEngineUtility1.inl"
-#include "CivTech/Libs/Platform/Common/Platform_Allocators.parts/Allocator.auto.inl"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Events.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
 
 namespace Database {
 IDatabaseConnection1* CreateConnection(const char*, int, IDatabaseLogger*);
@@ -163,8 +149,5 @@ bool SerializationDatabase::TableExists(IDatabasePtr pkDatabase, const char* szT
     return rows ? rows->Step() : false;
 }
 
-} // namespace GameCore::WorldBuilder
-
-namespace GameCore::WorldBuilder {
 SerializationDatabase::SerializationDatabase() = default;
 }

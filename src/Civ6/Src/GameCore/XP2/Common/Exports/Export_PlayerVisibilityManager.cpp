@@ -1,37 +1,23 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
 #include "Reconstruction/inc/GameCore/Player/Functions.hpp"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Visibility_Instance.inl"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Visibility_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
 #include "Reconstruction/inc/GameCore/Map/Player/Visibility/Functions.hpp"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Visibility_Manager.parts/Manager.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Manager.parts/Manager.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Visibility_Manager.parts/Manager.inl"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Visibility_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Manager.h"
 #include "Reconstruction/inc/GameCore/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Exports/Export_PlayerVisibility.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.parts/Instance.auto.inl"
-#include "Reconstruction/src/GameCore/PlotCoordDefault.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/PlotCoordXY.inl"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Visibility_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Exports/Export_Context.h"
 #include "CivTech/Libs/Types/Types_GUID.h"
 #include "Civ6/Src/GameCore/XP2/Common/Exports/Export_PlayerVisibilityManager.h"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Visibility_Manager.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IPlayerVisibility.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Manager.h"
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_Manager.h"
 #include "CivTech/Libs/Localization/include/Localization.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Manager.parts/VisibilityUpdates.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/PlotCoordInvalid.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/PlotCoordOperations.inl"
-#include "CivTech/Libs/Types/Types_BaseMath.inl"
-#include "CivTech/Libs/Types/Types_Vector.parts/VectorAt.inl"
-#include "CivTech/Libs/Types/Types_Vector.parts/VectorCapacity.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_IPlayerVisibility.inl"
+#include "CivTech/Libs/Types/Types_BaseMath.h"
+#include "CivTech/Libs/Types/Types_Vector.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
 #include "Reconstruction/auto/Types/Functions.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_PlayerVisibilityManager.inl"
 
 namespace GameCore::Exports {
 
@@ -47,10 +33,6 @@ PlayerVisibilityManager::PlayerVisibilityManager(const GameCore::Cache::Map::Pla
 void PlayerVisibilityManager::Destroy() {
     DecrementReference();
 }
-
-} // namespace GameCore::Exports
-
-namespace GameCore::Exports {
 
 // Linux XP2 RVA 0x2c91950
 void PlayerVisibilityManager::operator delete(void * p) {
@@ -71,10 +53,6 @@ void * PlayerVisibilityManager::QueryInterface(::Types::GUID guidInterface) {
     }
     return nullptr;
 }
-
-} // namespace GameCore::Exports
-
-namespace GameCore::Exports {
 
 // Linux XP2 RVA 0x2c91d30
 uint PlayerVisibilityManager::GetLayerCount() const {
@@ -99,10 +77,6 @@ bool PlayerVisibilityManager::IsVisibleToAnyPlayer(int iX, int iY) const {
     if (m_pkPlayerVisibilityManager) return m_pkPlayerVisibilityManager->IsVisibleToAnyPlayer(iX, iY);
     return m_pkCachePlayerVisibilityManager->IsVisibleToAnyPlayer(iX, iY);
 }
-
-} // namespace GameCore::Exports
-
-namespace GameCore::Exports {
 
 // Linux XP2 RVA 0x2c91dc0
 int PlayerVisibilityManager::ChangeVisibilityCount(GameCore::PlayerTypes ePlayer, uint uiPlotIndex, int iDelta) {
@@ -150,10 +124,6 @@ bool PlayerVisibilityManager::IsVisible(GameCore::PlayerTypes ePlayer, int iX, i
     if (m_pkPlayerVisibilityManager) return m_pkPlayerVisibilityManager->GetVisibility(ePlayer).IsVisible(iX, iY);
     return m_pkCachePlayerVisibilityManager->GetVisibility(ePlayer).IsVisible(iX, iY);
 }
-
-} // namespace GameCore::Exports
-
-namespace GameCore::Exports {
 
 // Linux XP2 RVA 0x2c91cb0
 const GameCore::Interfaces::IPlayerVisibility1 * PlayerVisibilityManager::GetVisibility(GameCore::PlayerTypes ePlayer) const {

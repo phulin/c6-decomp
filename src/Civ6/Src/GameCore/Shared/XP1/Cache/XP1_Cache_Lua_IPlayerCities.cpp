@@ -4,8 +4,8 @@
 #include "Civ6/Src/GameCore/Shared/XP1/Cache/XP1_Cache_Lua_IPlayerCities.h"
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "Reconstruction/src/GameCore/Lua/API.hpp"
-#include "Civ6/Src/GameCore/Shared/Lua_ScopedVirtualInstance.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IPlayerCities.inl"
+#include "Civ6/Src/GameCore/Shared/Lua_ScopedVirtualInstance.h"
+#include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IPlayerCities.h"
 
 namespace GameCore::Cache::Lua::XP1 {
 
@@ -24,10 +24,6 @@ void IPlayerCities::PushMethods(lua_State* L, int t) {
     hks_pushnamedcclosure(L, lGetNextRebelledCity, 0, "lGetNextRebelledCity", 0);
     lua_setfield(L, t, "GetNextRebelledCity");
 }
-
-} // namespace GameCore::Cache::Lua::XP1
-
-namespace GameCore::Cache::Lua::XP1 {
 
 // Linux XP2 RVA 0x280f120
 int32 IPlayerCities::lGetNextRebelledCity(lua_State * L) {

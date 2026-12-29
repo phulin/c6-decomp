@@ -1,7 +1,7 @@
 #pragma once
 
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.inl"
-#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/OStream.inl"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 
 namespace Serialization {
 
@@ -133,5 +133,3 @@ IStream& ReadVersioned(IStream& stream, T& field, int version, int&& required, D
 }
 
 } // namespace Serialization
-
-#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/AutoVariable.inl"

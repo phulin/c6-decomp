@@ -32,10 +32,6 @@ public:
     virtual void Start(GameCore::Unit::Instance * pkUnit, const GameCore::Unit::Operations::Node & kNode, GameCore::Unit::Operations::StartData & kCallerData);
 };
 
-} // namespace GameCore::Unit::Operations
-
-namespace GameCore::Unit::Operations {
-
 // Linux XP2 RVA 0x2da61f0
 inline Types::TypeHash PillageRoute::GetOperationHash() {
     return Types::TypeHash::PILLAGE_ROUTE;

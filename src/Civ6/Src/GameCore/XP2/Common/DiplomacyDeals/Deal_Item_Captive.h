@@ -70,4 +70,12 @@ public:
     static uint TranslateValueType(uint uiForSubType, uint eValueType);
 };
 
-} // namespace GameCore::Diplomacy::Deal::Item
+inline int Captive::GetCapturedSpyIndex() const { return static_cast<int>(GetValueType()); }
+}
+namespace GameCore::Diplomacy::Deal::Item {
+inline uint Captive::GetType() const { return ms_uiTypeHash; }
+}
+
+namespace GameCore::Diplomacy::Deal::Item {
+inline uint Captive::TranslateValueType(uint uiForSubType, uint eValueType) { return eValueType; }
+}

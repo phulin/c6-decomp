@@ -75,10 +75,6 @@ public:
     void Clear();
 };
 
-} // namespace GameCore::WorldBuilder::Mod
-
-namespace GameCore::WorldBuilder::Mod {
-
 class MapSettings : public GameCore::WorldBuilder::Mod::CommonData {
     ::String::BasicU8 m_szID;
     ::String::BasicU8 m_szName;
@@ -102,10 +98,6 @@ public:
     void Clear();
 };
 
-} // namespace GameCore::WorldBuilder::Mod
-
-namespace GameCore::WorldBuilder::Mod {
-
 class WorldBuilderSettings : public GameCore::WorldBuilder::Mod::CommonData {
     ::String::BasicU8 m_szID;
 public:
@@ -116,10 +108,6 @@ public:
     // XP2 declaration 0x2d67c90
     void SetID(const char * pszID);
 };
-
-} // namespace GameCore::WorldBuilder::Mod
-
-namespace GameCore::WorldBuilder::Mod {
 
 class LocalizationPair {
     ::String::BasicU8 m_szID;
@@ -163,10 +151,6 @@ private:
     // XP2 declaration 0x2d67750
     std::list<GameCore::WorldBuilder::Mod::LocalizationPair, std::allocator<GameCore::WorldBuilder::Mod::LocalizationPair> >::iterator Find(const char * pszID);
 };
-
-} // namespace GameCore::WorldBuilder::Mod
-
-namespace GameCore::WorldBuilder::Mod {
 
 class LocalizationLanguageTable {
     ::String::BasicU8 m_szLocale;
@@ -221,10 +205,6 @@ private:
     std::list<GameCore::WorldBuilder::Mod::LocalizationLanguageTable, std::allocator<GameCore::WorldBuilder::Mod::LocalizationLanguageTable> >::iterator FindLocale(const char * pszLocale);
 };
 
-} // namespace GameCore::WorldBuilder::Mod
-
-namespace GameCore::WorldBuilder::Mod {
-
 class Manager {
     GameCore::WorldBuilder::Mod::MetaData m_kMetaData;
     GameCore::WorldBuilder::Mod::MapSettings m_kMapSettings;
@@ -262,4 +242,102 @@ private:
     GameCore::WorldBuilder::Mod::Manager & operator=(const GameCore::WorldBuilder::Mod::Manager &);
 };
 
-} // namespace GameCore::WorldBuilder::Mod
+inline void CommonData::SetDirty(bool bState) {
+    m_bDirty = bState;
+}
+}
+namespace GameCore::WorldBuilder::Mod {
+inline CommonData::CommonData()
+    : m_bDirty(false) {}
+}
+
+#include "Reconstruction/inc/Localization/String.hpp"
+inline uint GameCore::WorldBuilder::Mod::MetaData::GetVersion() const {
+    return m_uiVersion;
+}
+namespace GameCore::WorldBuilder::Mod {
+inline ::Types::GUID MetaData::GetID() const {
+    return m_id;
+}
+}
+namespace GameCore::WorldBuilder::Mod {
+inline const ::String::BasicU8 & MetaData::GetTitle() const {
+    return m_szTitle;
+}
+}
+namespace GameCore::WorldBuilder::Mod {
+inline const ::String::BasicU8 & MetaData::GetType() const {
+    return m_szType;
+}
+}
+namespace GameCore::WorldBuilder::Mod {
+inline const ::String::BasicU8 & MetaData::GetTeaser() const {
+    return m_szTeaser;
+}
+}
+namespace GameCore::WorldBuilder::Mod {
+inline const ::String::BasicU8 & MetaData::GetDescription() const {
+    return m_szDescription;
+}
+}
+namespace GameCore::WorldBuilder::Mod {
+inline const ::String::BasicU8 & MetaData::GetAuthors() const {
+    return m_szAuthors;
+}
+}
+namespace GameCore::WorldBuilder::Mod {
+inline const ::String::BasicU8 & MetaData::GetSpecialThanks() const {
+    return m_szSpecialThanks;
+}
+}
+
+namespace GameCore::WorldBuilder::Mod {
+inline const ::String::BasicU8& MapSettings::GetID() const {
+    return m_szID;
+}
+}
+namespace GameCore::WorldBuilder::Mod {
+inline MapSettings::MapSettings() = default;
+}
+
+namespace GameCore::WorldBuilder::Mod {
+inline WorldBuilderSettings::WorldBuilderSettings() = default;
+}
+
+namespace GameCore::WorldBuilder::Mod {
+inline LocalizationPair::LocalizationPair() = default;
+}
+namespace GameCore::WorldBuilder::Mod {
+inline const ::String::BasicU8& LocalizationPair::GetID() const {
+    return m_szID;
+}
+}
+
+namespace GameCore::WorldBuilder::Mod {
+inline LocalizationLanguageTable::LocalizationLanguageTable() = default;
+}
+namespace GameCore::WorldBuilder::Mod {
+inline const ::String::BasicU8& LocalizationLanguageTable::GetLocale() const {
+    return m_szLocale;
+}
+}
+
+namespace GameCore::WorldBuilder::Mod {
+inline const GameCore::WorldBuilder::Mod::LocalizationStringTable::List & LocalizationStringTable::GetLanguages() const {
+    return m_kList;
+}
+}
+namespace GameCore::WorldBuilder::Mod {
+inline LocalizationStringTable::LocalizationStringTable() = default;
+}
+
+namespace GameCore::WorldBuilder::Mod {
+inline const GameCore::WorldBuilder::Mod::LocalizationStringTable & Manager::GetLocalizationStrings() const {
+    return m_kLocalizationStrings;
+}
+}
+namespace GameCore::WorldBuilder::Mod {
+inline const GameCore::WorldBuilder::Mod::MetaData & Manager::GetMetaData() const {
+    return m_kMetaData;
+}
+}

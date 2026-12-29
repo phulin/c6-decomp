@@ -1,4 +1,4 @@
-#include "Reconstruction/inc/Platform/Counter.hpp"
+#include "CivTech/Libs/Platform/Common/Platform_Time.h"
 
 // A deterministic host clock for native tests, in ticks of 1/1024 second.
 namespace Platform {

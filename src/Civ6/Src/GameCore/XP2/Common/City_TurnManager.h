@@ -25,4 +25,8 @@ public:
     void DoTurnDeactivate();
 };
 
-} // namespace GameCore::City
+inline TurnManager::TurnManager() = default;
+}
+namespace GameCore::City {
+inline TurnManager::~TurnManager() = default;
+}

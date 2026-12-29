@@ -57,3 +57,19 @@ private:
 };
 
 } // namespace GameCore::Player
+
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+namespace GameCore::Player {
+inline GameCore::EraTypes Eras::GetGameEra() const {
+    return m_eGameEra.get();
+}
+}
+
+namespace GameCore::Player {
+
+// Linux XP2 RVA 0x24235f0
+inline GameCore::EraTypes Eras::GetEra() const {
+    return m_eEra.get();
+}
+
+} // namespace GameCore::Player

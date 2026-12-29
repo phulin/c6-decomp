@@ -1,15 +1,12 @@
-#include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.parts/CityAttributes.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_ICity.inl"
-#include "Reconstruction/inc/GameCore/Lua/Functions.hpp"
+#include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_ICity.h"
+#include "Reconstruction/inc/GameCore/Lua/Functions.hpp"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
 #include "Reconstruction/inc/GameCore/Map/Functions.hpp"
 #include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
 #include "Reconstruction/inc/GameCore/City/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/City_Manager.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDAccess.inl"
-#include "Reconstruction/src/GameCore/PlotCoordDefault.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/PlotCoordXY.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Reconstruction/inc/GameCore/Functions.hpp"
 #include "Reconstruction/inc/GameCore/Lua/Utility/Functions.hpp"
@@ -18,8 +15,8 @@
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_ICities.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_CityContainer.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
-#include "Civ6/Src/GameCore/Shared/Lua_MethodWrapper.inl"
-#include "Civ6/Src/GameCore/Shared/Lua_StaticInstance.inl"
+#include "Civ6/Src/GameCore/Shared/Lua_MethodWrapper.h"
+#include "Civ6/Src/GameCore/Shared/Lua_StaticInstance.h"
 
 namespace GameCore::Lua {
 
@@ -32,20 +29,12 @@ void ICities::RegisterMembers(lua_State * L) {
     RegisterMethod(L, lDestroyCity, "DestroyCity");
 }
 
-} // namespace GameCore::Lua
-
-namespace GameCore::Lua {
-
 // Linux XP2 RVA 0x2ca0d40
 int32 ICities::lIsCityInPlot(lua_State * L) {
     GameCore::PlotCoord plotCoord;
     lua_pushboolean(L, GameCore::Lua::Utility::GetPlotLocation(L, &plotCoord, 1, 0, nullptr) && GameCore::Context::Globals::GetMap()->GetCities().GetCity(plotCoord).IsValid());
     return 1;
 }
-
-} // namespace GameCore::Lua
-
-namespace GameCore::Lua {
 
 // Linux XP2 RVA 0x2ca0f70
 int32 ICities::lDestroyCity(lua_State * L) {

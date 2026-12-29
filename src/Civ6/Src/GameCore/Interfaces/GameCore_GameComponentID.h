@@ -17,10 +17,6 @@ public:
     void Set(const GameCore::Player::ComponentID &);
 };
 
-} // namespace GameCore
-
-namespace GameCore {
-
 class StormID : public GameCore::Player::ComponentID {
 public:
     // XP2 declaration 0x2973f20
@@ -29,10 +25,6 @@ public:
     StormID(uint objectID);
     void Set(const GameCore::Player::ComponentID &);
 };
-
-} // namespace GameCore
-
-namespace GameCore {
 
 class DroughtID : public GameCore::Player::ComponentID {
 public:
@@ -43,10 +35,6 @@ public:
     void Set(const GameCore::Player::ComponentID &);
 };
 
-} // namespace GameCore
-
-namespace GameCore {
-
 class OneOffID : public GameCore::Player::ComponentID {
 public:
     OneOffID();
@@ -54,5 +42,42 @@ public:
     OneOffID(uint objectID);
     void Set(const GameCore::Player::ComponentID &);
 };
+
+inline NationalParkID::NationalParkID() {
+    m_eType = GAME_NATIONALPARKS;
+}
+}
+namespace GameCore {
+inline NationalParkID::NationalParkID(GameCore::PlayerTypes playerID, uint objectID)
+    : ComponentID(playerID, objectID, GAME_NATIONALPARKS) {}
+}
+
+namespace GameCore {
+inline StormID::StormID(uint objectID)
+    : ComponentID(static_cast<PlayerTypes>(-1), objectID, GAME_STORM) {}
+}
+namespace GameCore {
+inline StormID::StormID()
+{
+    m_eType = GAME_STORM;
+}
+}
+
+namespace GameCore {
+
+// Linux XP2 RVA 0x27306a0
+inline DroughtID::DroughtID(uint objectID)
+    : ComponentID(static_cast<PlayerTypes>(-1), objectID, GAME_DROUGHT) {}
+
+inline DroughtID::DroughtID() {
+    m_eType = GAME_DROUGHT;
+}
+}
+
+namespace GameCore {
+
+// Linux XP2 RVA 0x2973d80
+inline OneOffID::OneOffID(uint objectID)
+    : ComponentID(static_cast<PlayerTypes>(-1), objectID, GAME_ONEOFF_EVENT) {}
 
 } // namespace GameCore

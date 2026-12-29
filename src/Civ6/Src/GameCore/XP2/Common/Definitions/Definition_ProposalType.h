@@ -87,7 +87,6 @@ public:
 } // namespace GameCore::Definition
 
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
-#include "Civ6/Src/GameCore/Shared/Optional.inl"
 inline void GameCore::Definition::ProposalType::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }

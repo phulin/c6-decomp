@@ -1,4 +1,4 @@
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
 #ifdef C6_LINUX
 // Value_Manager.cpp emits the copy constructor for Linux XP2.
 template FixedPointT<8>& FixedPointT<8>::operator=(const FixedPointT<8>&);

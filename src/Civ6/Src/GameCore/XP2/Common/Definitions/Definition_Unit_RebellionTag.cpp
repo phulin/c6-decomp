@@ -1,5 +1,5 @@
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
-#include "Civ6/Src/GameCore/Shared/Optional.inl"
+#include "CivTech/Libs/String/Common/String_Basic.h"
+#include "Civ6/Src/GameCore/Shared/Optional.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit_RebellionTag.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 
@@ -26,12 +26,6 @@ GameCore::Definition::Unit_RebellionTag * Unit_RebellionTagCollectionBuilder::Bu
     row->SetTag(query->GetText(4));
     return row;
 }
-
-} // namespace GameCore::Definition
-
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit_RebellionTag.parts/Unit_RebellionTag.auto.inl"
-
-namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x221e5f0
 void Unit_RebellionTag::SetTag(const char * tag) {

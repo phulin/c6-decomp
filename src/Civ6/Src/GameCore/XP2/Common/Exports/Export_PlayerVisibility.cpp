@@ -1,35 +1,24 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Visibility_Instance.inl"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Visibility_Instance.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IPlayerVisibility.h"
 #include "Reconstruction/inc/GameCore/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Types.h"
 #include "Reconstruction/inc/GameCore/Map/Player/Visibility/Functions.hpp"
 #include "Reconstruction/inc/GameCore/Cache/Map/Functions.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.parts/Instance.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Exports/Export_Context.h"
 #include "CivTech/Libs/Types/Types_GUID.h"
 #include "Civ6/Src/GameCore/XP2/Common/Exports/Export_PlayerVisibility.h"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Visibility_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_Manager.h"
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
 #include "CivTech/Libs/Localization/include/Localization.h"
-#include "Reconstruction/src/GameCore/PlotCoordDefault.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/PlotCoordInvalid.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/PlotCoordXY.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/PlotCoordOperations.inl"
-#include "CivTech/Libs/Types/Types_BaseMath.inl"
-#include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchivePriority.inl"
-#include "CivTech/Libs/Types/Types_Vector.parts/VectorAt.inl"
-#include "CivTech/Libs/Types/Types_Vector.parts/VectorCapacity.inl"
-#include "CivTech/Libs/Types/Types_Pair.inl"
-#include "CivTech/Libs/AutoVariable/FAutoVariableString.inl"
-#include "Reconstruction/auto/FAutoArchive.inl"
-#include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchiveHeader.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_IPlayerVisibility.inl"
+#include "CivTech/Libs/Types/Types_BaseMath.h"
+#include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+#include "CivTech/Libs/Types/Types_Vector.h"
+#include "CivTech/Libs/Types/Types_Pair.h"
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
 #include "Reconstruction/auto/Types/Functions.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_PlayerVisibility.inl"
 
 namespace GameCore::Exports {
 
@@ -45,10 +34,6 @@ PlayerVisibility::PlayerVisibility(const GameCore::Cache::Map::Player::Visibilit
 void PlayerVisibility::Destroy() {
     DecrementReference();
 }
-
-} // namespace GameCore::Exports
-
-namespace GameCore::Exports {
 
 // Linux XP2 RVA 0x2c914c0
 void PlayerVisibility::operator delete(void * p) {
@@ -69,10 +54,6 @@ void * PlayerVisibility::QueryInterface(::Types::GUID guidInterface) {
     }
     return nullptr;
 }
-
-} // namespace GameCore::Exports
-
-namespace GameCore::Exports {
 
 // Linux XP2 RVA 0x2c91760
 void PlayerVisibility::FillRevealedCache(bool * pkBuffer, uint uiBufferElementSize) const {
@@ -115,10 +96,6 @@ bool PlayerVisibility::IsVisible(uint uiPlotIndex) const {
     return m_pkCachePlayerVisibility->IsVisible(uiPlotIndex);
 }
 
-} // namespace GameCore::Exports
-
-namespace GameCore::Exports {
-
 // Linux XP2 RVA 0x2c91720
 bool PlayerVisibility::IsLayerVisible(int iX, int iY, GameCore::VisibilityLayerTypes eLayer) const {
     if (m_pkPlayerVisibility) return m_pkPlayerVisibility->IsLayerVisible(iX, iY, static_cast<unsigned int>(eLayer));
@@ -130,10 +107,6 @@ bool PlayerVisibility::IsLayerVisible(uint uiPlotIndex, GameCore::VisibilityLaye
     if (m_pkPlayerVisibility) return m_pkPlayerVisibility->IsLayerVisible(uiPlotIndex, static_cast<unsigned int>(eLayer));
     return m_pkCachePlayerVisibility->IsLayerVisible(uiPlotIndex, static_cast<unsigned int>(eLayer));
 }
-
-} // namespace GameCore::Exports
-
-namespace GameCore::Exports {
 
 // Linux XP2 RVA 0x2c917e0
 int PlayerVisibility::GetLayerValue(uint uiPlotIndex, GameCore::VisibilityLayerTypes eLayer) const {
@@ -157,10 +130,6 @@ bool PlayerVisibility::IsRevealed(int iX, int iY) const {
     if (m_pkPlayerVisibility) return m_pkPlayerVisibility->IsRevealed(iX, iY);
     return m_pkCachePlayerVisibility->IsRevealed(iX, iY);
 }
-
-} // namespace GameCore::Exports
-
-namespace GameCore::Exports {
 
 // Linux XP2 RVA 0x2c91780
 void PlayerVisibility::FillLayerCache(uint uiLayerIndex, GameCore::Interfaces::IPlayerVisibility1::LayerEntryType * pkBuffer, uint uiBufferElementSize) const {

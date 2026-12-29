@@ -76,4 +76,26 @@ public:
     static const char * GetBuilderSql();
 };
 
+// Linux XP2 RVA 0x264cd90
+inline uint32 GreatWork_ImprovementType::GetResourceTypeHash() const {
+    return m_ResourceTypeHash;
+}
+
 } // namespace GameCore::Definition
+
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+inline void GameCore::Definition::GreatWork_ImprovementType::SetDatabaseRowId(int32 rowId) {
+    this->m_DatabaseRowId = rowId;
+}
+inline void GameCore::Definition::GreatWork_ImprovementType::SetCollectionIndex(uint32 index) {
+    this->m_CollectionIndex = index;
+}
+inline uint32 GameCore::Definition::GreatWork_ImprovementType::GetTypeHash() const {
+    return m_GreatWorkTypeHash;
+}
+
+namespace GameCore::Definition {
+inline void GreatWork_ImprovementType::ResolveProperties(::Database::IDatabaseQuery1 * query) {
+    _ResolveProperties(query, GetTypeName());
+}
+}

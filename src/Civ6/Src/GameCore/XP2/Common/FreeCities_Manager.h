@@ -97,4 +97,7 @@ private:
     GameCore::PlotCoord GetFreeCityLocation(GameCore::PlayerTypes player, int cityNumber);
 };
 
-} // namespace GameCore::FreeCities
+inline const GameCore::Player::Instance& Manager::GetPlayer() const {
+    return *m_player;
+}
+}

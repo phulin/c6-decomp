@@ -79,4 +79,15 @@ protected:
     void Log(const char * szMessage, double dtSeconds);
 };
 
+inline void Stopwatch::SetMessage(const char * value) { m_szMessage = value; }
+}
+
+namespace GameCore {
+
+// Linux XP2 RVA 0x2a0d780
+inline void Stopwatch::SetDisabled(bool bState) { m_bDisable = bState; }
+
+// Linux XP2 RVA 0x2b5cb30
+inline void Stopwatch::SetData0(int value) { m_iData0 = value; }
+
 } // namespace GameCore

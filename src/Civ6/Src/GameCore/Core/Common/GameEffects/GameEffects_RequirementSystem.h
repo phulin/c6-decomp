@@ -81,15 +81,7 @@ public:
     void ReserveTemporaryRequirements(uint32_t count);
 };
 
-} // namespace GameEffects
-
-namespace GameEffects {
-
 enum class CreateRequirementResultCode : int { Success = 0, UnsupportedType = 1, InvalidArguments = 2, UnknownError = 3, };
-
-} // namespace GameEffects
-
-namespace GameEffects {
 
 struct CreateRequirementResult {
     GameEffects::CreateRequirementResultCode Code;
@@ -100,4 +92,27 @@ struct CreateRequirementResult {
     CreateRequirementResult(GameEffects::CreateRequirementResultCode code, GameEffects::RequirementReference requirement);
 };
 
-} // namespace GameEffects
+inline void RequirementSystem::ClearAllRequirementDefinitions() {
+    m_RequirementDefinitions.clear();
+}
+}
+namespace GameEffects {
+inline void RequirementSystem::ClearAllRequirementSetDefinitions() {
+    m_RequirementSetDefinitions.clear();
+}
+}
+namespace GameEffects {
+inline void RequirementSystem::AddTemporaryRequirement(GameEffects::RequirementReference req) {
+    m_TemporaryRequirements.push_back(std::move(req));
+}
+}
+namespace GameEffects {
+inline void RequirementSystem::ReleaseTemporaryRequirements() {
+    m_TemporaryRequirements.clear();
+}
+}
+namespace GameEffects {
+inline void RequirementSystem::ReserveTemporaryRequirements(uint32_t count) {
+    m_TemporaryRequirements.reserve(count);
+}
+}

@@ -87,3 +87,55 @@ public:
 };
 
 } // namespace GameCore::Definition
+
+// Linux XP2 RVA 0x2dd94b0
+inline bool GameCore::Definition::Feature_XP2::IsEruptable() const {
+    return m_Eruptable;
+}
+
+// Linux XP2 RVA 0x2974e10
+inline bool GameCore::Definition::Feature_XP2::IsValidForReplacement() const {
+    return m_ValidForReplacement;
+}
+
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
+inline bool GameCore::Definition::Feature_XP2::IsValidWonderPlacement() const {
+    return m_ValidWonderPlacement;
+}
+inline bool GameCore::Definition::Feature_XP2::IsValidDistrictPlacement() const {
+    return m_ValidDistrictPlacement;
+}
+inline uint32 GameCore::Definition::Feature_XP2::GetTypeHash() const {
+    return m_FeatureTypeHash;
+}
+inline void GameCore::Definition::Feature_XP2::SetDatabaseRowId(int32 rowId) {
+    this->m_DatabaseRowId = rowId;
+}
+inline void GameCore::Definition::Feature_XP2::SetIsEruptable(bool eruptable) {
+    this->m_Eruptable = eruptable;
+}
+inline void GameCore::Definition::Feature_XP2::SetIsValidDistrictPlacement(bool validDistrictPlacement) {
+    this->m_ValidDistrictPlacement = validDistrictPlacement;
+}
+inline void GameCore::Definition::Feature_XP2::SetIsValidForReplacement(bool validForReplacement) {
+    this->m_ValidForReplacement = validForReplacement;
+}
+inline void GameCore::Definition::Feature_XP2::SetIsValidWonderPlacement(bool validWonderPlacement) {
+    this->m_ValidWonderPlacement = validWonderPlacement;
+}
+inline void GameCore::Definition::Feature_XP2::SetIsVolcano(bool volcano) {
+    this->m_Volcano = volcano;
+}
+inline void GameCore::Definition::Feature_XP2::SetCollectionIndex(uint32 index) {
+    this->m_CollectionIndex = index;
+}
+inline bool GameCore::Definition::Feature_XP2::IsVolcano() const {
+    return m_Volcano;
+}
+
+namespace GameCore::Definition {
+inline void Feature_XP2::ResolveProperties(::Database::IDatabaseQuery1 * query) {
+    _ResolveProperties(query, GetTypeName());
+}
+}

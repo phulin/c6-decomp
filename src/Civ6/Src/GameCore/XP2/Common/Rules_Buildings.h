@@ -42,3 +42,9 @@ public:
 };
 
 } // namespace GameCore::Rules::Buildings
+
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
+
+namespace GameCore::Rules::Buildings {
+inline uint Instance::GetID() const { return 0x216c57b7; }
+}

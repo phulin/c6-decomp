@@ -3,12 +3,10 @@
 #include "Civ6/Src/GameCore/XP2/Common/Exports/Export_FeatureLayout.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_FeaturePlots.h"
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_Manager.h"
-#include "CivTech/Libs/Types/Types_FastDelegate.parts/FastDelegate1.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_IFeatureLayout.inl"
-#include "Civ6/Src/GameCore/Core/Common/Map_FeaturePlots.parts/FeatureLayout.auto.inl"
+#include "CivTech/Libs/Types/Types_FastDelegate.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_IFeatureLayout.h"
 #include "Reconstruction/auto/Types/Functions.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_FeatureLayout.inl"
 
 namespace GameCore::Exports {
 
@@ -20,10 +18,6 @@ FeatureLayout::FeatureLayout(GameCore::Map::FeatureLayout * pkFeatureLayout)
 void FeatureLayout::Destroy() {
     DecrementReference();
 }
-
-} // namespace GameCore::Exports
-
-namespace GameCore::Exports {
 
 // Linux XP2 RVA 0x2c85b10
 void FeatureLayout::operator delete(void * p) {
@@ -44,10 +38,6 @@ void * FeatureLayout::QueryInterface(::Types::GUID guidInterface) {
     }
     return nullptr;
 }
-
-} // namespace GameCore::Exports
-
-namespace GameCore::Exports {
 
 // Linux XP2 RVA 0x2c85c20
 uint FeatureLayout::GetLowestPlotIndex() const {

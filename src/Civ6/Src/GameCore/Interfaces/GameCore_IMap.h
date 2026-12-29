@@ -54,4 +54,9 @@ public:
     virtual void FillCache(GameCore::Map::Reflection::Resources1 *, bool) const = 0;
 };
 
-} // namespace GameCore::Interfaces
+inline ::Types::GUID IMap1::GetInterfaceId() {
+    static const ::Types::GUID id = {0x0391da0d, 0x0158, 0x492b,
+            {0xbf, 0x5d, 0xe9, 0x32, 0x82, 0x7f, 0x40, 0x37}};
+    return id;
+}
+}

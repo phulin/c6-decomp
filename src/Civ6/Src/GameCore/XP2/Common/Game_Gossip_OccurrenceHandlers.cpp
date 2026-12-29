@@ -1,35 +1,27 @@
 #include "Civ6/Src/GameCore/XP2/Common/Game_Gossip_OccurrenceHandlers.h"
 #include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
 #include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.h"
-#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableAccess.inl"
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
-#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeUtility.parts/BehaviorTreePriority.inl"
-#include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.parts/IndexList.inl"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.inl"
-#include "CivTech/Libs/Platform/Common/Platform_Allocators.parts/StaticHeapAllocator.inl"
-#include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.parts/RecycledIDContainer.inl"
-#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableDestructor.inl"
-#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableConstructor.inl"
-#include "Reconstruction/src/String/Base.inl"
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
-#include "Reconstruction/src/String/Buffer.inl"
-#include "Reconstruction/src/String/TempT.inl"
-#include "CivTech/Libs/Types/Types_Array.parts/StaticArray.inl"
-#include "CivTech/Libs/Types/Types_Vector.parts/VectorAt.inl"
-#include "CivTech/Libs/Types/Types_Vector.parts/VectorCapacity.inl"
-#include "CivTech/Libs/Types/Types_Pair.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.parts/OldPromiseData_Do_Not_Use.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.parts/PromiseData.auto.inl"
+#include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeUtility.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
+#include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+#include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
+#include "Reconstruction/inc/String/Base.hpp"
+#include "CivTech/Libs/String/Common/String_Basic.h"
+#include "CivTech/Libs/String/Common/String_Buffer.h"
+#include "CivTech/Libs/Types/Types_Array.h"
+#include "CivTech/Libs/Types/Types_Vector.h"
+#include "CivTech/Libs/Types/Types_Pair.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
 #include "Reconstruction/auto/Serialization/Functions.inl"
 #include "Reconstruction/auto/Serialization/IStream.inl"
 #include "Reconstruction/auto/Serialization/OStream.inl"
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.parts/Array.inl"
-#include "Reconstruction/src/GameCore/PlotCoordDefault.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/PlotCoordInvalid.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/PlotCoordXY.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/PlotCoordOperations.inl"
-#include "CivTech/Libs/Types/Types_BaseMath.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollectionWithTypeIndex.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+#include "CivTech/Libs/Types/Types_BaseMath.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project.h"
 #include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
@@ -41,21 +33,13 @@
 #include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Resources.h"
 #include "CivTech/Libs/Localization/include/Localization.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollection.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionReferenceCollection.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project.parts/Project.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project.parts/ProjectDistrict.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project.parts/ProjectSpaceRace.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project.parts/ProjectTypeHash.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/UnitAiInfoCollection.inl"
-#include "Civ6/Src/GameCore/Shared/Optional.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+#include "Civ6/Src/GameCore/Shared/Optional.h"
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/PropertyManagerAccessor.hpp"
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project.parts/Project.auto.inl"
 #include "Reconstruction/auto/GameCore/Definitions/Functions.inl"
 #include "Reconstruction/auto/GameCore/Utilities/Functions.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.h"
@@ -85,7 +69,7 @@
 #include "Reconstruction/inc/GameCore/Game/Gossip/TradeRenege/Functions.hpp"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
-#include "Civ6/Src/GameCore/Shared/Signals.parts/Signal.inl"
+#include "Civ6/Src/GameCore/Shared/Signals.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Influence.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
@@ -114,89 +98,26 @@
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.h"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Mod_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Graph.h"
-#include "Civ6/Src/GameCore/Core/Common/Core_Component.inl"
-#include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.parts/CoreComponentContainer.inl"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantValue.inl"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.inl"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantMap.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.parts/Instance.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.parts/GameValues.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.parts/PlayerAccess.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.parts/MapAccess.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Configuration_Player.parts/Instance.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Configuration_Player.parts/PlayerID.inl"
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Parameters.inl"
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Configuration.inl"
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/EngineUtilityAccess.inl"
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Logging.inl"
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/EditGame.inl"
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/ScriptSystem.inl"
-#include "Civ6/Src/GameCore/Core/Common/Context_Instance.parts/Instance.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Policy.parts/Policy.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Game_GossipManager.parts/TurnVisibility.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Instance.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/InstancePlayers.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Signals.inl"
-#include "Civ6/Src/GameCore/Shared/Signals.parts/CollectorDefault.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Influence.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/TreasuryAccess.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/InstanceID.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/InstanceEditDiplomacy.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/CultureAccess.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/InstanceEditReligion.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/InstanceEditTreasury.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/InstanceEditEspionage.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/Alive.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/FormationsAccess.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/BoostSupportAccess.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/ErasAccess.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/EspionageAccess.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/ReligionAccess.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/InstanceResources.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/ScoringAccess.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/InstanceCultureAI.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/InstanceScratch.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/HeroesAccess.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.parts/Manager.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.parts/AliveIDs.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.parts/ManagerTeams.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.parts/ManagerLocalPlayer.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.parts/ManagerMinorIDs.inl"
-#include "Civ6/Src/GameCore/Shared/Random.inl"
-#include "CivTech/Libs/FileSystem/Common/Path_Buffer.inl"
-#include "CivTech/Libs/Platform/Common/Platform_Atomics.inl"
-#include "CivTech/Libs/Types/Types_FastDelegate.parts/FastDelegate2.inl"
-#include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchivePriority.inl"
-#include "Reconstruction/src/FAutoArchive.inl"
-#include "CivTech/Libs/String/Common/String_PaletteAllocator.inl"
-#include "CivTech/Libs/String/Common/String_Palette.inl"
-#include "CivTech/Libs/Types/Types_List.inl"
-#include "CivTech/Libs/AutoVariable/FAutoVariableString.inl"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/ArrayVariant.auto.inl"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.auto.inl"
-#include "Reconstruction/auto/FAutoArchive.inl"
-#include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchiveHeader.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Configuration_Map.inl"
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Globals.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Context_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Gossip.parts/Gossip.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Policy.parts/Policy.auto.inl"
+#include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
+#include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.h"
+#include "Civ6/Src/GameCore/Shared/Random.h"
+#include "CivTech/Libs/FileSystem/Common/Path_Buffer.h"
+#include "CivTech/Libs/Platform/Common/Platform_Atomics.h"
+#include "CivTech/Libs/Types/Types_FastDelegate.h"
+#include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+#include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+#include "CivTech/Libs/String/Common/String_Palette.h"
+#include "CivTech/Libs/Types/Types_List.h"
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+#include "Civ6/Src/GameCore/XP2/Common/Configuration_Map.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_NameManager.h"
-#include "CivTech/Libs/Types/Types_FastDelegate.parts/MakeDelegate.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Gossip_Occurrence.parts/Occurrence.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Game_GossipManager.parts/RegistrationEntry.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Game_GossipManager.parts/TurnVisibility.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Instance.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Gossip_Occurrence.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
-#include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.parts/Manager.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/StartingValues.auto.inl"
+#include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
 #include "Reconstruction/inc/GameCore/Game/Gossip/ArtifactExtracted/Functions.hpp"
 #include "Reconstruction/inc/GameCore/Game/Gossip/CampDestroyed/Functions.hpp"
 #include "Reconstruction/inc/GameCore/Game/Gossip/GreatPersonCreated/Functions.hpp"
@@ -211,126 +132,38 @@
 #include "Civ6/Src/GameCore/XP2/Common/Game_Stats.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Experience.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
-#include "Civ6/Src/GameCore/Shared/Utilities.parts/CachedValue.inl"
-#include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.parts/BuildQueueCity.inl"
-#include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.parts/BuildQueue.inl"
-#include "Civ6/Src/GameCore/XP2/Common/City_Buildings.parts/Buildings.inl"
-#include "Civ6/Src/GameCore/XP2/Common/City_Culture.parts/CultureTourism.inl"
-#include "Civ6/Src/GameCore/XP2/Common/City_Districts.parts/DistrictsIterators.inl"
-#include "Civ6/Src/GameCore/XP2/Common/City_Districts.parts/DistrictsList.inl"
-#include "Civ6/Src/GameCore/XP2/Common/City_Growth.parts/Growth.inl"
-#include "Civ6/Src/GameCore/XP2/Common/City_Growth.parts/GrowthCity.inl"
-#include "Civ6/Src/GameCore/Core/Common/City_IInstance.parts/IInstanceID.inl"
-#include "Civ6/Src/GameCore/Core/Common/City_IInstance.parts/IInstance.inl"
-#include "Civ6/Src/GameCore/XP2/Common/City_Instance.parts/InstanceYieldAccess.inl"
-#include "Civ6/Src/GameCore/XP2/Common/City_Instance.parts/UrbanDefenses.inl"
-#include "Civ6/Src/GameCore/XP2/Common/City_Instance.parts/Population.inl"
-#include "Civ6/Src/GameCore/XP2/Common/City_Instance.parts/InstanceLiberator.inl"
-#include "Civ6/Src/GameCore/XP2/Common/City_Instance.parts/InstanceFounded.inl"
-#include "Civ6/Src/GameCore/XP2/Common/City_Instance.parts/InstanceCulturalIdentity.inl"
+#include "Civ6/Src/GameCore/Shared/Utilities.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_Culture.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
+#include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
 #include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.inl"
-#include "Civ6/Src/GameCore/XP2/Common/City_Power.inl"
-#include "Civ6/Src/GameCore/XP2/Common/City_Religion.parts/ReligionCombatBonus.inl"
-#include "Civ6/Src/GameCore/XP2/Common/City_Religion.parts/Religion.inl"
-#include "Civ6/Src/GameCore/XP2/Common/City_Resources.parts/Resources.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.parts/Improvement.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.parts/ImprovementTerritory.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.parts/ImprovementBuild.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.parts/ImprovementHash.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.parts/ImprovementDefense.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.parts/ImprovementTypeHash.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/UnitCombatRange.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/UnitSettlement.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/UnitMeleeStrength.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/UnitEvangelize.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/UnitMaintenance.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/UnitPseudoYield.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/Unit.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/UnitProductionTraits.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/UnitTypeHash.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDAssignment.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDAccess.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDEquality.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDInvalid.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDFromPointer.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDNotEqual.inl"
-#include "Civ6/Src/GameCore/Shared/SharedParameters.parts/Instance.inl"
-#include "Civ6/Src/GameCore/Shared/SharedParameters.parts/Modifiers.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Archaeology.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/EnvironmentalResistance.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/ConductRaid.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/WallAttack.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/WMDBlastResistance.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/DamageReduction.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/ForceRetreat.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.parts/EspionageOperationEnd.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.parts/EspionageEscape.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.parts/EspionageEscaping.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.parts/Espionage.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.parts/EspionageOperation.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Experience.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_GreatPerson.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Power.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_Resources.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+#include "Civ6/Src/GameCore/Shared/SharedParameters.h"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Archaeology.h"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.h"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_GreatPerson.h"
 #include "Reconstruction/src/GameCore/Unit/HeroAccess.inl"
-#include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.parts/IInstanceID.inl"
-#include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.parts/IInstanceType.inl"
-#include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.parts/IInstanceComponentID.inl"
-#include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.parts/IInstanceCoordinates.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/SightAccess.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/FormationAccess.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/GreatPersonAccess.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/BarbarianTribeIndex.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/BuildCharges.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/IgnoreRivers.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.parts/ReligionInitiation.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.parts/PlunderFaith.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.parts/ReligionHealCharges.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.parts/Religion.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/SightModifiers.inl"
-#include "Civ6/Src/GameCore/Shared/Utilities_Queue.inl"
-#include "CivTech/Libs/Types/Types_HashTable.parts/ConstHashTableForwardIterator.inl"
-#include "CivTech/Libs/Types/Types_HashTable.parts/HashTable.inl"
-#include "CivTech/Libs/Types/Types_HashTable.parts/HashTableForwardIterator.inl"
+#include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.h"
+#include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
+#include "CivTech/Libs/Types/Types_HashTable.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.parts/BuildQueue.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.parts/BuildQueueNode.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.parts/BuildQueueType.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/City_Buildings.parts/Buildings.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/City_CInstance.inl"
+#include "Civ6/Src/GameCore/Core/Common/City_CInstance.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Citizens.inl"
-#include "Civ6/Src/GameCore/XP2/Common/City_Combat.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Combat.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.parts/CulturalIdentity.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Culture.parts/Culture.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/City_Districts.parts/Districts.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/City_Gold.inl"
-#include "Civ6/Src/GameCore/XP2/Common/City_Growth.parts/Growth.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/City_IInstance.parts/IInstance.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/City_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_BaseHandler.inl"
-#include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.inl"
-#include "Civ6/Src/GameCore/XP2/Common/City_Religion.parts/Religion.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/City_Religion.parts/ReligionInCity.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/City_Resources.parts/Resources.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.parts/Improvement.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/Unit.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Stats.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/CityID.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/AttackRangeModifiers.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Unit_CInstance.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/CombatModifiers.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.parts/Espionage.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/HealthModifiers.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/HealthReligionModifiers.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Hero.inl"
-#include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.parts/IInstance.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/MovementModifiers.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.parts/Node.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.parts/Operation.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.parts/PreOperationState.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.parts/Religion.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/SightModifiers.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Gold.h"
+#include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_BaseHandler.h"
+#include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
+#include "Civ6/Src/GameCore/Core/Common/Unit_CInstance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Hero.h"
+#include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.h"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.h"
@@ -343,86 +176,27 @@
 #include "Reconstruction/inc/GameCore/Game/Gossip/RandomEvent/Functions.hpp"
 #include "Reconstruction/inc/GameCore/Game/Gossip/RelicReceived/Functions.hpp"
 #include "Reconstruction/inc/GameCore/Game/Gossip/ResearchedTech/Functions.hpp"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.parts/CivicCosts.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.parts/Civic.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.parts/CivicReferences.inl"
 #include "Reconstruction/src/GameCore/Definition/GrievanceEra.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era.parts/EraReferences.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.parts/TechnologyCosts.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.parts/TechnologyReferences.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.parts/Technology.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.parts/TradeParameters.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.parts/WaterDamageParameters.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.parts/GlobalParameters.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.parts/GlobalParametersDistrictValue.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.parts/GrievanceParameters.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.parts/GarrisonParameters.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.parts/EconomicParameters.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.parts/EraParameters.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.parts/GlobalParametersTrade.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.parts/BombardParameters.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.parts/BarbarianCampParameters.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.parts/TreasuryParameters.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.parts/GlobalParametersGoodyHut.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.parts/RiverDefense.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.parts/GlobalParametersStrategy.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.parts/GlobalParametersCapture.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.parts/GlobalParametersTourism.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.parts/CombatParameters.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.parts/GlobalParametersUnitProduction.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.parts/CostEscalation.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/ImprovementInitializationParameters.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/ContinentAccess.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/GeographyAccess.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/FeatureAccess.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/LandmassAccess.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/ImprovementOwner.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/TerrainAccess.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/UnitCount.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/RouteType.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.parts/Civic.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era.parts/Era.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.parts/Technology.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.parts/GlobalParameters.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/ImprovementInitializationParameters.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.parts/CityAttributes.auto.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Strategy.h"
 #include "Reconstruction/inc/GameCore/Game/Gossip/LaunchingAttack/Functions.hpp"
 #include "Reconstruction/inc/GameCore/Game/Gossip/VictoryStrategyChanged/Functions.hpp"
 #include "Reconstruction/inc/GameCore/Game/Gossip/WarPreparation/Functions.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Strategy.parts/Strategy.auto.inl"
 #include "Reconstruction/inc/GameCore/Game/Gossip/InquisitionLaunched/Functions.hpp"
 #include "Reconstruction/inc/GameCore/Game/Gossip/NewReligiousMajority/Functions.hpp"
 #include "Reconstruction/inc/GameCore/Game/Gossip/PantheonCreated/Functions.hpp"
 #include "Reconstruction/inc/GameCore/Game/Gossip/ReligionFounded/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Religion.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Religion.parts/Religion.inl"
-#include "Civ6/Src/GameCore/Shared/GameAttribute.parts/TrackedValueLoad.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Religion.parts/BeliefYield.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Religion.parts/Religion.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Religion.parts/ReligionBuildingYieldModifier.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Stats.inl"
-#include "Civ6/Src/GameCore/Shared/GameAttribute.parts/TrackedValue.auto.inl"
 #include "Reconstruction/inc/GameCore/Game/Gossip/RockConcert/Functions.hpp"
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
-#include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
-#include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstanceIsPlot.inl"
-#include "Reconstruction/src/GameCore/Map/PlotIndex.inl"
+#include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.inl"
-#include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstancePlotXY.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.parts/CityAttributesWonder.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.parts/CityAttributesAccess.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.parts/CityAttributesWorking.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.parts/CityAttributes.inl"
-#include "CivTech/Libs/Types/Types_BlockAllocator.parts/BlockAllocator.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.inl"
-#include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_Plot_Reflection.inl"
+#include "CivTech/Libs/Types/Types_BlockAllocator.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Plot_Reflection.h"
 #include "Reconstruction/inc/GameCore/Game/Gossip/SpyBreachDam/Functions.hpp"
 #include "Reconstruction/inc/GameCore/Game/Gossip/SpyCaptured/Functions.hpp"
 #include "Reconstruction/inc/GameCore/Game/Gossip/SpyDisruptRocketry/Functions.hpp"
@@ -878,10 +652,6 @@ IStream& operator>>(IStream& stream, GameCore::Game::Gossip::ProjectData& value)
     return stream;
 }
 
-} // namespace Serialization
-
-namespace Serialization {
-
 // Linux XP2 RVA 0x29b66f0
 OStream& operator<<(OStream& stream, const GameCore::Game::Gossip::RockConcertData& value) {
     stream << CurrentVersion;
@@ -902,10 +672,6 @@ IStream& operator>>(IStream& stream, GameCore::Game::Gossip::RockConcertData& va
     stream >> value.eResult;
     return stream;
 }
-
-} // namespace Serialization
-
-namespace Serialization {
 
 // Linux XP2 RVA 0x29b6850
 OStream& operator<<(OStream& stream, const GameCore::Game::Gossip::StrategyData& value) {
@@ -928,24 +694,6 @@ IStream& operator>>(IStream& stream, GameCore::Game::Gossip::StrategyData& value
 
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.parts/BuildingTraits.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.parts/BuildingPlacement.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.parts/BuildingProduction.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.parts/BuildingDefense.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.parts/BuildingMaintenance.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.parts/BuildingGrantFortification.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.parts/BuildingPrerequisites.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.parts/BuildingTypeHash.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.parts/District.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.parts/DistrictPlacement.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.parts/DistrictPrerequisites.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.parts/DistrictValue.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.parts/DistrictOnePerCity.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.parts/DistrictTravel.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.parts/DistrictTypeHash.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.parts/DistrictCapture.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.parts/Building.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.parts/District.auto.inl"
 
 namespace Serialization {
 
@@ -976,12 +724,6 @@ IStream& operator>>(IStream& stream, GameCore::Game::Gossip::UnitImprovementBuil
     }
     return stream;
 }
-
-} // namespace Serialization
-
-#include "Civ6/Src/GameCore/XP2/Common/Game_Gossip_Occurrence.h"
-
-namespace Serialization {
 
 // Linux XP2 RVA 0x29b6c60
 OStream& operator<<(OStream& stream, const GameCore::Game::Gossip::OccurrenceList& items) {
@@ -1014,15 +756,396 @@ IStream& operator>>(IStream& stream, GameCore::Game::Gossip::OccurrenceList& ite
 
 } // namespace Serialization
 
-#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
 #include "Reconstruction/inc/Localization/String.hpp"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
-#include "CivTech/Libs/Types/Types_ptr64.inl"
+#include "CivTech/Libs/Types/Types_ptr64.h"
 #ifdef _MSC_VER
-#include "Reconstruction/src/GameCore/Game/Gossip/Descriptions.inl"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
+#include "Reconstruction/inc/GameCore/Types/Functions.hpp"
+#include "Reconstruction/src/Localization/Functions.hpp"
+
+namespace GameCore::Game::Gossip {
+
+#define GOSSIP_DESCRIPTION(DataType, Event) \
+    template<> bool OccurrenceInstance<DataType, GossipTypes::GOSSIP_##Event>::GetDescription( \
+        Localization::String& text, const Player::Instance& player, Localization::String& civ) const
+
+#define NAMED_GOSSIP(DataType, Event, Field) \
+    GOSSIP_DESCRIPTION(DataType, Event) { \
+        const char* name = Types::GetDisplayName(data.Field); \
+        text = Localization::Lookup("LOC_GOSSIP_" #Event); \
+        text << civ << name; \
+        return true; \
+    }
+
+NAMED_GOSSIP(AnarchyData, ANARCHY_BEGINS, eNewGov)
+NAMED_GOSSIP(ArtifactData, ARTIFACT_EXTRACTED, eGreatWork)
+NAMED_GOSSIP(ArtifactData, RELIC_RECEIVED, eGreatWork)
+NAMED_GOSSIP(GovernmentData, CHANGE_GOVERNMENT, eGovernment)
+NAMED_GOSSIP(PlayerFeatureData, FIND_NATURAL_WONDER, eFeature)
+NAMED_GOSSIP(PlayerReligionData, INQUISITION_LAUNCHED, eReligion)
+NAMED_GOSSIP(PlayerTechData, RESEARCH_TECH, eTech)
+NAMED_GOSSIP(UnitData, TRAIN_SETTLER, eUnit)
+#undef NAMED_GOSSIP
+
+GOSSIP_DESCRIPTION(PlayerCivicData, CULTUREVATE_CIVIC) {
+    const char* name = Types::GetDisplayName(data.eCivic);
+    text = Localization::Lookup("LOC_GOSSIP_CULTURVATE_CIVIC");
+    text << civ << name;
+    return true;
+}
+
+GOSSIP_DESCRIPTION(PlayerBeliefData, CREATE_PANTHEON) {
+    const char* name = Types::GetDisplayName(data.eBelief);
+    text = Localization::Lookup("LOC_GOSSIP_CREATE_PANTHEON");
+    text << civ << (name ? name : "");
+    return true;
+}
+
+GOSSIP_DESCRIPTION(PlayerEraData, ERA_CHANGED) {
+    const char* oldEra = Types::GetDisplayName(data.eOldEra);
+    const char* newEra = Types::GetDisplayName(data.eNewEra);
+    text = Localization::Lookup("LOC_GOSSIP_ERA_CHANGED");
+    text << civ << oldEra << newEra;
+    return true;
+}
+
+GOSSIP_DESCRIPTION(GreatPersonData, GREATPERSON_CREATED) {
+    const char* unit = Types::GetDisplayName(data.eUnitType);
+    const char* person = Types::GetDisplayName(data.eGreatPersonIndividualType);
+    text = Localization::Lookup("LOC_GOSSIP_GREATPERSON_CREATED");
+    text << civ << unit << person;
+    return true;
+}
+
+GOSSIP_DESCRIPTION(UnitImprovementData, CLEAR_CAMP) {
+    const char* improvement = Types::GetDisplayName(data.eImprovement);
+    const char* unit = Types::GetDisplayName(data.eUnit);
+    if (!unit) return false;
+    text = Localization::Lookup("LOC_GOSSIP_CLEAR_CAMP");
+    text << civ << unit << improvement;
+    return true;
+}
+
+GOSSIP_DESCRIPTION(UnitPromotionData, LAND_UNIT_LEVEL) {
+    const char* promotion = Types::GetDisplayName(data.ePromotion);
+    const char* unit = Types::GetDisplayName(data.eUnit);
+    text = Localization::Lookup("LOC_GOSSIP_LAND_UNIT_LEVEL");
+    text << civ << unit << promotion;
+    return true;
+}
+
+GOSSIP_DESCRIPTION(UnitPromotionData, NAVAL_UNIT_LEVEL) {
+    const char* promotion = Types::GetDisplayName(data.ePromotion);
+    const char* unit = Types::GetDisplayName(data.eUnit);
+    text = Localization::Lookup("LOC_GOSSIP_NAVAL_UNIT_LEVEL");
+    text << civ << unit << promotion;
+    return true;
+}
+
+#define PLAYER_GOSSIP(DataType, Event, Field) \
+    GOSSIP_DESCRIPTION(DataType, Event) { \
+        const auto& other = Context::Globals::GetPlayer(data.Field); \
+        text = Localization::Lookup("LOC_GOSSIP_" #Event); \
+        text << civ << other.GetConfiguration().GetCivilizationShortDescription(); \
+        return true; \
+    }
+
+PLAYER_GOSSIP(CityStateData, CITY_STATE_INFLUENCE, eCityState)
+PLAYER_GOSSIP(OtherPlayerData, TRADE_DEAL, eOtherPlayer)
+PLAYER_GOSSIP(OtherPlayerData, DENOUNCED, eOtherPlayer)
+PLAYER_GOSSIP(OtherPlayerData, ALLIED, eOtherPlayer)
+PLAYER_GOSSIP(OtherPlayerData, DELEGATION, eOtherPlayer)
+PLAYER_GOSSIP(OtherPlayerData, DECLARED_FRIENDSHIP, eOtherPlayer)
+PLAYER_GOSSIP(OtherPlayerData, RESEARCH_AGREEMENT, eOtherPlayer)
+PLAYER_GOSSIP(OtherPlayerData, CITY_RAZED, eOtherPlayer)
+PLAYER_GOSSIP(OtherPlayerData, RECEIVE_DOW, eOtherPlayer)
+PLAYER_GOSSIP(OtherPlayerData, MAKE_DOW, eOtherPlayer)
+PLAYER_GOSSIP(OtherPlayerData, EMBASSY, eOtherPlayer)
+#undef PLAYER_GOSSIP
+
+static const char* GossipCityName(const Player::Instance& player, IDType id) {
+    const auto* city = player.GetCities().Find(id);
+    return city ? city->GetName() : "LOC_GOSSIP_LOST_CITY";
+}
+
+#define CITY_GOSSIP(Event) \
+    GOSSIP_DESCRIPTION(CityData, Event) { \
+        const char* city = GossipCityName(player, data.cityID); \
+        text = Localization::Lookup("LOC_GOSSIP_" #Event); \
+        text << civ << city; \
+        return true; \
+    }
+
+CITY_GOSSIP(BARBARIAN_RAID_STARTED)
+CITY_GOSSIP(BARBARIAN_INVASION_STARTED)
+CITY_GOSSIP(FOUND_CITY)
+CITY_GOSSIP(POWERED_CITY)
+#undef CITY_GOSSIP
+
+GOSSIP_DESCRIPTION(CityData, CITY_BESIEGED) {
+    const char* city = GossipCityName(player, data.cityID);
+    text = Localization::Lookup("LOC_GOSSIP_CITY_BESIEGED");
+    text << city;
+    return true;
+}
+
+GOSSIP_DESCRIPTION(CityBuildingData, WONDER_STARTED) {
+    const char* building = Types::GetDisplayName(data.eBuilding);
+    const auto* city = player.GetCities().Find(data.cityID);
+    const char* name = "LOC_GOSSIP_LOST_CITY";
+    if (city) name = city->GetName();
+    text = Localization::Lookup("LOC_GOSSIP_WONDER_STARTED");
+    text << civ << name << building;
+    return true;
+}
+
+GOSSIP_DESCRIPTION(CityBuildingData, CONSTRUCT_BUILDING) {
+    const char* building = Types::GetDisplayName(data.eBuilding);
+    const auto* instance = player.GetCities().Find(data.cityID);
+    const char* city = instance ? instance->GetName() : "LOC_GOSSIP_LOST_CITY";
+    text = Localization::Lookup("LOC_GOSSIP_CONSTRUCT_BUILDING");
+    text << civ << building << city;
+    return true;
+}
+
+GOSSIP_DESCRIPTION(CityDistrictData, CONSTRUCT_DISTRICT) {
+    const char* district = Types::GetDisplayName(data.eDistrict);
+    const auto* instance = player.GetCities().Find(data.cityID);
+    const char* city = instance ? instance->GetName() : "LOC_GOSSIP_LOST_CITY";
+    text = Localization::Lookup("LOC_GOSSIP_CONSTRUCT_DISTRICT");
+    text << civ << district << city;
+    return true;
+}
+
+#define SPY_GOSSIP(Event, Key) \
+    GOSSIP_DESCRIPTION(SpyData, Event) { \
+        const char* city = GossipCityName(player, data.cityID); \
+        if (data.bDetected) { \
+            text = Localization::Lookup("LOC_GOSSIP_" #Key "_DETECTED"); \
+            text << civ << city; \
+            text << Context::Globals::GetPlayer(data.eSpyPlayer).GetConfiguration().GetCivilizationShortDescription(); \
+        } else { \
+            text = Localization::Lookup("LOC_GOSSIP_" #Key "_UNDETECTED"); \
+            text << civ << city; \
+        } \
+        return true; \
+    }
+
+SPY_GOSSIP(SPY_SIPHON_FUNDS, SPY_SIPHON_FUNDS)
+SPY_GOSSIP(SPY_DISRUPT_ROCKETRY, SPY_DISRUPT_ROCKETRY)
+SPY_GOSSIP(SPY_SABOTAGE_PRODUCTION, SPY_SABOTAGE_PRODUCTION)
+SPY_GOSSIP(SPY_STEAL_TECH_BOOST, SPY_STEAL_TECH_BOOST)
+SPY_GOSSIP(SPY_BREACH_DAM, SPY_DAM_BREACHED)
+SPY_GOSSIP(SPY_RECRUIT_PARTISANS, SPY_RECRUIT_PARTISANS)
+SPY_GOSSIP(SPY_GREAT_WORK_HEIST, SPY_GREAT_WORK_HEIST)
+#undef SPY_GOSSIP
+#undef GOSSIP_DESCRIPTION
+
+} // namespace GameCore::Game::Gossip
+
 #endif
-#include "Reconstruction/inc/GameCore/Game/Gossip/OccurrenceFactories.inl"
+
+template GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::AgendaData, GameCore::GossipTypes::GOSSIP_AGENDA_KUDOS>* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::AgendaData, GameCore::GossipTypes::GOSSIP_AGENDA_KUDOS>::Create(GameCore::PlayerTypes);
+template GameCore::Game::Gossip::Occurrence* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::AgendaData, GameCore::GossipTypes::GOSSIP_AGENDA_KUDOS>::CreateBase();
+template GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::AgendaData, GameCore::GossipTypes::GOSSIP_AGENDA_WARNING>* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::AgendaData, GameCore::GossipTypes::GOSSIP_AGENDA_WARNING>::Create(GameCore::PlayerTypes);
+template GameCore::Game::Gossip::Occurrence* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::AgendaData, GameCore::GossipTypes::GOSSIP_AGENDA_WARNING>::CreateBase();
+template GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::AnarchyData, GameCore::GossipTypes::GOSSIP_ANARCHY_BEGINS>* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::AnarchyData, GameCore::GossipTypes::GOSSIP_ANARCHY_BEGINS>::Create(GameCore::PlayerTypes);
+template GameCore::Game::Gossip::Occurrence* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::AnarchyData, GameCore::GossipTypes::GOSSIP_ANARCHY_BEGINS>::CreateBase();
+template GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::ArtifactData, GameCore::GossipTypes::GOSSIP_ARTIFACT_EXTRACTED>* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::ArtifactData, GameCore::GossipTypes::GOSSIP_ARTIFACT_EXTRACTED>::Create(GameCore::PlayerTypes);
+template GameCore::Game::Gossip::Occurrence* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::ArtifactData, GameCore::GossipTypes::GOSSIP_ARTIFACT_EXTRACTED>::CreateBase();
+template GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::ArtifactData, GameCore::GossipTypes::GOSSIP_RELIC_RECEIVED>* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::ArtifactData, GameCore::GossipTypes::GOSSIP_RELIC_RECEIVED>::Create(GameCore::PlayerTypes);
+template GameCore::Game::Gossip::Occurrence* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::ArtifactData, GameCore::GossipTypes::GOSSIP_RELIC_RECEIVED>::CreateBase();
+template GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::CityBuildingData, GameCore::GossipTypes::GOSSIP_CONSTRUCT_BUILDING>* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::CityBuildingData, GameCore::GossipTypes::GOSSIP_CONSTRUCT_BUILDING>::Create(GameCore::PlayerTypes);
+template GameCore::Game::Gossip::Occurrence* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::CityBuildingData, GameCore::GossipTypes::GOSSIP_CONSTRUCT_BUILDING>::CreateBase();
+template GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::CityBuildingData, GameCore::GossipTypes::GOSSIP_WONDER_STARTED>* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::CityBuildingData, GameCore::GossipTypes::GOSSIP_WONDER_STARTED>::Create(GameCore::PlayerTypes);
+template GameCore::Game::Gossip::Occurrence* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::CityBuildingData, GameCore::GossipTypes::GOSSIP_WONDER_STARTED>::CreateBase();
+template GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::CityData, GameCore::GossipTypes::GOSSIP_BARBARIAN_INVASION_STARTED>* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::CityData, GameCore::GossipTypes::GOSSIP_BARBARIAN_INVASION_STARTED>::Create(GameCore::PlayerTypes);
+template GameCore::Game::Gossip::Occurrence* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::CityData, GameCore::GossipTypes::GOSSIP_BARBARIAN_INVASION_STARTED>::CreateBase();
+template GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::CityData, GameCore::GossipTypes::GOSSIP_BARBARIAN_RAID_STARTED>* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::CityData, GameCore::GossipTypes::GOSSIP_BARBARIAN_RAID_STARTED>::Create(GameCore::PlayerTypes);
+template GameCore::Game::Gossip::Occurrence* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::CityData, GameCore::GossipTypes::GOSSIP_BARBARIAN_RAID_STARTED>::CreateBase();
+template GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::CityData, GameCore::GossipTypes::GOSSIP_CITY_BESIEGED>* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::CityData, GameCore::GossipTypes::GOSSIP_CITY_BESIEGED>::Create(GameCore::PlayerTypes);
+template GameCore::Game::Gossip::Occurrence* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::CityData, GameCore::GossipTypes::GOSSIP_CITY_BESIEGED>::CreateBase();
+template GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::CityData, GameCore::GossipTypes::GOSSIP_FOUND_CITY>* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::CityData, GameCore::GossipTypes::GOSSIP_FOUND_CITY>::Create(GameCore::PlayerTypes);
+template GameCore::Game::Gossip::Occurrence* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::CityData, GameCore::GossipTypes::GOSSIP_FOUND_CITY>::CreateBase();
+template GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::CityData, GameCore::GossipTypes::GOSSIP_POWERED_CITY>* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::CityData, GameCore::GossipTypes::GOSSIP_POWERED_CITY>::Create(GameCore::PlayerTypes);
+template GameCore::Game::Gossip::Occurrence* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::CityData, GameCore::GossipTypes::GOSSIP_POWERED_CITY>::CreateBase();
+template GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::CityDistrictData, GameCore::GossipTypes::GOSSIP_CONSTRUCT_DISTRICT>* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::CityDistrictData, GameCore::GossipTypes::GOSSIP_CONSTRUCT_DISTRICT>::Create(GameCore::PlayerTypes);
+template GameCore::Game::Gossip::Occurrence* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::CityDistrictData, GameCore::GossipTypes::GOSSIP_CONSTRUCT_DISTRICT>::CreateBase();
+template GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::CityStateData, GameCore::GossipTypes::GOSSIP_CITY_STATE_INFLUENCE>* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::CityStateData, GameCore::GossipTypes::GOSSIP_CITY_STATE_INFLUENCE>::Create(GameCore::PlayerTypes);
+template GameCore::Game::Gossip::Occurrence* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::CityStateData, GameCore::GossipTypes::GOSSIP_CITY_STATE_INFLUENCE>::CreateBase();
+template GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::ConquerCityData, GameCore::GossipTypes::GOSSIP_CITY_LIBERATED>* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::ConquerCityData, GameCore::GossipTypes::GOSSIP_CITY_LIBERATED>::Create(GameCore::PlayerTypes);
+template GameCore::Game::Gossip::Occurrence* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::ConquerCityData, GameCore::GossipTypes::GOSSIP_CITY_LIBERATED>::CreateBase();
+template GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::ConquerCityData, GameCore::GossipTypes::GOSSIP_CONQUER_CITY>* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::ConquerCityData, GameCore::GossipTypes::GOSSIP_CONQUER_CITY>::Create(GameCore::PlayerTypes);
+template GameCore::Game::Gossip::Occurrence* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::ConquerCityData, GameCore::GossipTypes::GOSSIP_CONQUER_CITY>::CreateBase();
+template GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::GovernmentData, GameCore::GossipTypes::GOSSIP_CHANGE_GOVERNMENT>* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::GovernmentData, GameCore::GossipTypes::GOSSIP_CHANGE_GOVERNMENT>::Create(GameCore::PlayerTypes);
+template GameCore::Game::Gossip::Occurrence* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::GovernmentData, GameCore::GossipTypes::GOSSIP_CHANGE_GOVERNMENT>::CreateBase();
+template GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::GreatPersonData, GameCore::GossipTypes::GOSSIP_GREATPERSON_CREATED>* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::GreatPersonData, GameCore::GossipTypes::GOSSIP_GREATPERSON_CREATED>::Create(GameCore::PlayerTypes);
+template GameCore::Game::Gossip::Occurrence* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::GreatPersonData, GameCore::GossipTypes::GOSSIP_GREATPERSON_CREATED>::CreateBase();
+template GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, GameCore::GossipTypes::GOSSIP_ALLIED>* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, GameCore::GossipTypes::GOSSIP_ALLIED>::Create(GameCore::PlayerTypes);
+template GameCore::Game::Gossip::Occurrence* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, GameCore::GossipTypes::GOSSIP_ALLIED>::CreateBase();
+template GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, GameCore::GossipTypes::GOSSIP_ATTACK_LAUNCHED>* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, GameCore::GossipTypes::GOSSIP_ATTACK_LAUNCHED>::Create(GameCore::PlayerTypes);
+template GameCore::Game::Gossip::Occurrence* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, GameCore::GossipTypes::GOSSIP_ATTACK_LAUNCHED>::CreateBase();
+template GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, GameCore::GossipTypes::GOSSIP_CITY_RAZED>* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, GameCore::GossipTypes::GOSSIP_CITY_RAZED>::Create(GameCore::PlayerTypes);
+template GameCore::Game::Gossip::Occurrence* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, GameCore::GossipTypes::GOSSIP_CITY_RAZED>::CreateBase();
+template GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, GameCore::GossipTypes::GOSSIP_DECLARED_FRIENDSHIP>* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, GameCore::GossipTypes::GOSSIP_DECLARED_FRIENDSHIP>::Create(GameCore::PlayerTypes);
+template GameCore::Game::Gossip::Occurrence* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, GameCore::GossipTypes::GOSSIP_DECLARED_FRIENDSHIP>::CreateBase();
+template GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, GameCore::GossipTypes::GOSSIP_DELEGATION>* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, GameCore::GossipTypes::GOSSIP_DELEGATION>::Create(GameCore::PlayerTypes);
+template GameCore::Game::Gossip::Occurrence* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, GameCore::GossipTypes::GOSSIP_DELEGATION>::CreateBase();
+template GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, GameCore::GossipTypes::GOSSIP_DENOUNCED>* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, GameCore::GossipTypes::GOSSIP_DENOUNCED>::Create(GameCore::PlayerTypes);
+template GameCore::Game::Gossip::Occurrence* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, GameCore::GossipTypes::GOSSIP_DENOUNCED>::CreateBase();
+template GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, GameCore::GossipTypes::GOSSIP_EMBASSY>* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, GameCore::GossipTypes::GOSSIP_EMBASSY>::Create(GameCore::PlayerTypes);
+template GameCore::Game::Gossip::Occurrence* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, GameCore::GossipTypes::GOSSIP_EMBASSY>::CreateBase();
+template GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, GameCore::GossipTypes::GOSSIP_MAKE_DOW>* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, GameCore::GossipTypes::GOSSIP_MAKE_DOW>::Create(GameCore::PlayerTypes);
+template GameCore::Game::Gossip::Occurrence* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, GameCore::GossipTypes::GOSSIP_MAKE_DOW>::CreateBase();
+template GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, GameCore::GossipTypes::GOSSIP_RECEIVE_DOW>* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, GameCore::GossipTypes::GOSSIP_RECEIVE_DOW>::Create(GameCore::PlayerTypes);
+template GameCore::Game::Gossip::Occurrence* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, GameCore::GossipTypes::GOSSIP_RECEIVE_DOW>::CreateBase();
+template GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, GameCore::GossipTypes::GOSSIP_RESEARCH_AGREEMENT>* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, GameCore::GossipTypes::GOSSIP_RESEARCH_AGREEMENT>::Create(GameCore::PlayerTypes);
+template GameCore::Game::Gossip::Occurrence* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, GameCore::GossipTypes::GOSSIP_RESEARCH_AGREEMENT>::CreateBase();
+template GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, GameCore::GossipTypes::GOSSIP_TRADE_DEAL>* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, GameCore::GossipTypes::GOSSIP_TRADE_DEAL>::Create(GameCore::PlayerTypes);
+template GameCore::Game::Gossip::Occurrence* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, GameCore::GossipTypes::GOSSIP_TRADE_DEAL>::CreateBase();
+template GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, GameCore::GossipTypes::GOSSIP_TRADE_RENEGE>* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, GameCore::GossipTypes::GOSSIP_TRADE_RENEGE>::Create(GameCore::PlayerTypes);
+template GameCore::Game::Gossip::Occurrence* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, GameCore::GossipTypes::GOSSIP_TRADE_RENEGE>::CreateBase();
+template GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, GameCore::GossipTypes::GOSSIP_WAR_PREPARATION>* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, GameCore::GossipTypes::GOSSIP_WAR_PREPARATION>::Create(GameCore::PlayerTypes);
+template GameCore::Game::Gossip::Occurrence* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, GameCore::GossipTypes::GOSSIP_WAR_PREPARATION>::CreateBase();
+template GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::PlayerBeliefData, GameCore::GossipTypes::GOSSIP_CREATE_PANTHEON>* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::PlayerBeliefData, GameCore::GossipTypes::GOSSIP_CREATE_PANTHEON>::Create(GameCore::PlayerTypes);
+template GameCore::Game::Gossip::Occurrence* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::PlayerBeliefData, GameCore::GossipTypes::GOSSIP_CREATE_PANTHEON>::CreateBase();
+template GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::PlayerCivicData, GameCore::GossipTypes::GOSSIP_CULTUREVATE_CIVIC>* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::PlayerCivicData, GameCore::GossipTypes::GOSSIP_CULTUREVATE_CIVIC>::Create(GameCore::PlayerTypes);
+template GameCore::Game::Gossip::Occurrence* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::PlayerCivicData, GameCore::GossipTypes::GOSSIP_CULTUREVATE_CIVIC>::CreateBase();
+template GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::PlayerEraData, GameCore::GossipTypes::GOSSIP_ERA_CHANGED>* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::PlayerEraData, GameCore::GossipTypes::GOSSIP_ERA_CHANGED>::Create(GameCore::PlayerTypes);
+template GameCore::Game::Gossip::Occurrence* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::PlayerEraData, GameCore::GossipTypes::GOSSIP_ERA_CHANGED>::CreateBase();
+template GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::PlayerFeatureData, GameCore::GossipTypes::GOSSIP_FIND_NATURAL_WONDER>* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::PlayerFeatureData, GameCore::GossipTypes::GOSSIP_FIND_NATURAL_WONDER>::Create(GameCore::PlayerTypes);
+template GameCore::Game::Gossip::Occurrence* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::PlayerFeatureData, GameCore::GossipTypes::GOSSIP_FIND_NATURAL_WONDER>::CreateBase();
+template GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::PlayerReligionData, GameCore::GossipTypes::GOSSIP_FOUND_RELIGION>* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::PlayerReligionData, GameCore::GossipTypes::GOSSIP_FOUND_RELIGION>::Create(GameCore::PlayerTypes);
+template GameCore::Game::Gossip::Occurrence* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::PlayerReligionData, GameCore::GossipTypes::GOSSIP_FOUND_RELIGION>::CreateBase();
+template GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::PlayerReligionData, GameCore::GossipTypes::GOSSIP_INQUISITION_LAUNCHED>* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::PlayerReligionData, GameCore::GossipTypes::GOSSIP_INQUISITION_LAUNCHED>::Create(GameCore::PlayerTypes);
+template GameCore::Game::Gossip::Occurrence* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::PlayerReligionData, GameCore::GossipTypes::GOSSIP_INQUISITION_LAUNCHED>::CreateBase();
+template GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::PlayerReligionData, GameCore::GossipTypes::GOSSIP_NEW_RELIGIOUS_MAJORITY>* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::PlayerReligionData, GameCore::GossipTypes::GOSSIP_NEW_RELIGIOUS_MAJORITY>::Create(GameCore::PlayerTypes);
+template GameCore::Game::Gossip::Occurrence* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::PlayerReligionData, GameCore::GossipTypes::GOSSIP_NEW_RELIGIOUS_MAJORITY>::CreateBase();
+template GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::PlayerTechData, GameCore::GossipTypes::GOSSIP_RESEARCH_TECH>* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::PlayerTechData, GameCore::GossipTypes::GOSSIP_RESEARCH_TECH>::Create(GameCore::PlayerTypes);
+template GameCore::Game::Gossip::Occurrence* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::PlayerTechData, GameCore::GossipTypes::GOSSIP_RESEARCH_TECH>::CreateBase();
+template GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::PlotData, GameCore::GossipTypes::GOSSIP_BEACH_RESORT_CREATED>* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::PlotData, GameCore::GossipTypes::GOSSIP_BEACH_RESORT_CREATED>::Create(GameCore::PlayerTypes);
+template GameCore::Game::Gossip::Occurrence* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::PlotData, GameCore::GossipTypes::GOSSIP_BEACH_RESORT_CREATED>::CreateBase();
+template GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::PlotData, GameCore::GossipTypes::GOSSIP_NATIONAL_PARK_CREATED>* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::PlotData, GameCore::GossipTypes::GOSSIP_NATIONAL_PARK_CREATED>::Create(GameCore::PlayerTypes);
+template GameCore::Game::Gossip::Occurrence* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::PlotData, GameCore::GossipTypes::GOSSIP_NATIONAL_PARK_CREATED>::CreateBase();
+template GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::PolicyData, GameCore::GossipTypes::GOSSIP_POLICY_ENACTED>* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::PolicyData, GameCore::GossipTypes::GOSSIP_POLICY_ENACTED>::Create(GameCore::PlayerTypes);
+template GameCore::Game::Gossip::Occurrence* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::PolicyData, GameCore::GossipTypes::GOSSIP_POLICY_ENACTED>::CreateBase();
+template GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::ProjectData, GameCore::GossipTypes::GOSSIP_PROJECT_STARTED>* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::ProjectData, GameCore::GossipTypes::GOSSIP_PROJECT_STARTED>::Create(GameCore::PlayerTypes);
+template GameCore::Game::Gossip::Occurrence* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::ProjectData, GameCore::GossipTypes::GOSSIP_PROJECT_STARTED>::CreateBase();
+template GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::ProjectData, GameCore::GossipTypes::GOSSIP_SPACE_RACE_PROJECT_COMPLETED>* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::ProjectData, GameCore::GossipTypes::GOSSIP_SPACE_RACE_PROJECT_COMPLETED>::Create(GameCore::PlayerTypes);
+template GameCore::Game::Gossip::Occurrence* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::ProjectData, GameCore::GossipTypes::GOSSIP_SPACE_RACE_PROJECT_COMPLETED>::CreateBase();
+template GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::RandomEventData, GameCore::GossipTypes::GOSSIP_RANDOM_EVENT>* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::RandomEventData, GameCore::GossipTypes::GOSSIP_RANDOM_EVENT>::Create(GameCore::PlayerTypes);
+template GameCore::Game::Gossip::Occurrence* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::RandomEventData, GameCore::GossipTypes::GOSSIP_RANDOM_EVENT>::CreateBase();
+template GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::RockConcertData, GameCore::GossipTypes::GOSSIP_ROCK_CONCERT>* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::RockConcertData, GameCore::GossipTypes::GOSSIP_ROCK_CONCERT>::Create(GameCore::PlayerTypes);
+template GameCore::Game::Gossip::Occurrence* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::RockConcertData, GameCore::GossipTypes::GOSSIP_ROCK_CONCERT>::CreateBase();
+template GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::SpyData, GameCore::GossipTypes::GOSSIP_SPY_BREACH_DAM>* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::SpyData, GameCore::GossipTypes::GOSSIP_SPY_BREACH_DAM>::Create(GameCore::PlayerTypes);
+template GameCore::Game::Gossip::Occurrence* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::SpyData, GameCore::GossipTypes::GOSSIP_SPY_BREACH_DAM>::CreateBase();
+template GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::SpyData, GameCore::GossipTypes::GOSSIP_SPY_CAPTURED>* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::SpyData, GameCore::GossipTypes::GOSSIP_SPY_CAPTURED>::Create(GameCore::PlayerTypes);
+template GameCore::Game::Gossip::Occurrence* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::SpyData, GameCore::GossipTypes::GOSSIP_SPY_CAPTURED>::CreateBase();
+template GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::SpyData, GameCore::GossipTypes::GOSSIP_SPY_DISRUPT_ROCKETRY>* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::SpyData, GameCore::GossipTypes::GOSSIP_SPY_DISRUPT_ROCKETRY>::Create(GameCore::PlayerTypes);
+template GameCore::Game::Gossip::Occurrence* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::SpyData, GameCore::GossipTypes::GOSSIP_SPY_DISRUPT_ROCKETRY>::CreateBase();
+template GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::SpyData, GameCore::GossipTypes::GOSSIP_SPY_FOMENT_UNREST>* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::SpyData, GameCore::GossipTypes::GOSSIP_SPY_FOMENT_UNREST>::Create(GameCore::PlayerTypes);
+template GameCore::Game::Gossip::Occurrence* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::SpyData, GameCore::GossipTypes::GOSSIP_SPY_FOMENT_UNREST>::CreateBase();
+template GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::SpyData, GameCore::GossipTypes::GOSSIP_SPY_GREAT_WORK_HEIST>* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::SpyData, GameCore::GossipTypes::GOSSIP_SPY_GREAT_WORK_HEIST>::Create(GameCore::PlayerTypes);
+template GameCore::Game::Gossip::Occurrence* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::SpyData, GameCore::GossipTypes::GOSSIP_SPY_GREAT_WORK_HEIST>::CreateBase();
+template GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::SpyData, GameCore::GossipTypes::GOSSIP_SPY_NEUTRALIZE_GOVERNOR>* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::SpyData, GameCore::GossipTypes::GOSSIP_SPY_NEUTRALIZE_GOVERNOR>::Create(GameCore::PlayerTypes);
+template GameCore::Game::Gossip::Occurrence* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::SpyData, GameCore::GossipTypes::GOSSIP_SPY_NEUTRALIZE_GOVERNOR>::CreateBase();
+template GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::SpyData, GameCore::GossipTypes::GOSSIP_SPY_RECRUIT_PARTISANS>* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::SpyData, GameCore::GossipTypes::GOSSIP_SPY_RECRUIT_PARTISANS>::Create(GameCore::PlayerTypes);
+template GameCore::Game::Gossip::Occurrence* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::SpyData, GameCore::GossipTypes::GOSSIP_SPY_RECRUIT_PARTISANS>::CreateBase();
+template GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::SpyData, GameCore::GossipTypes::GOSSIP_SPY_SABOTAGE_PRODUCTION>* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::SpyData, GameCore::GossipTypes::GOSSIP_SPY_SABOTAGE_PRODUCTION>::Create(GameCore::PlayerTypes);
+template GameCore::Game::Gossip::Occurrence* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::SpyData, GameCore::GossipTypes::GOSSIP_SPY_SABOTAGE_PRODUCTION>::CreateBase();
+template GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::SpyData, GameCore::GossipTypes::GOSSIP_SPY_SIPHON_FUNDS>* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::SpyData, GameCore::GossipTypes::GOSSIP_SPY_SIPHON_FUNDS>::Create(GameCore::PlayerTypes);
+template GameCore::Game::Gossip::Occurrence* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::SpyData, GameCore::GossipTypes::GOSSIP_SPY_SIPHON_FUNDS>::CreateBase();
+template GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::SpyData, GameCore::GossipTypes::GOSSIP_SPY_STEAL_TECH_BOOST>* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::SpyData, GameCore::GossipTypes::GOSSIP_SPY_STEAL_TECH_BOOST>::Create(GameCore::PlayerTypes);
+template GameCore::Game::Gossip::Occurrence* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::SpyData, GameCore::GossipTypes::GOSSIP_SPY_STEAL_TECH_BOOST>::CreateBase();
+template GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::StrategyData, GameCore::GossipTypes::GOSSIP_VICTORY_STRATEGY_CHANGED>* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::StrategyData, GameCore::GossipTypes::GOSSIP_VICTORY_STRATEGY_CHANGED>::Create(GameCore::PlayerTypes);
+template GameCore::Game::Gossip::Occurrence* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::StrategyData, GameCore::GossipTypes::GOSSIP_VICTORY_STRATEGY_CHANGED>::CreateBase();
+template GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::UnitData, GameCore::GossipTypes::GOSSIP_TRAIN_SETTLER>* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::UnitData, GameCore::GossipTypes::GOSSIP_TRAIN_SETTLER>::Create(GameCore::PlayerTypes);
+template GameCore::Game::Gossip::Occurrence* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::UnitData, GameCore::GossipTypes::GOSSIP_TRAIN_SETTLER>::CreateBase();
+template GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::UnitData, GameCore::GossipTypes::GOSSIP_TRAIN_UNIT>* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::UnitData, GameCore::GossipTypes::GOSSIP_TRAIN_UNIT>::Create(GameCore::PlayerTypes);
+template GameCore::Game::Gossip::Occurrence* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::UnitData, GameCore::GossipTypes::GOSSIP_TRAIN_UNIT>::CreateBase();
+template GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::UnitData, GameCore::GossipTypes::GOSSIP_WMD_STRIKE>* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::UnitData, GameCore::GossipTypes::GOSSIP_WMD_STRIKE>::Create(GameCore::PlayerTypes);
+template GameCore::Game::Gossip::Occurrence* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::UnitData, GameCore::GossipTypes::GOSSIP_WMD_STRIKE>::CreateBase();
+template GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::UnitImprovementBuildingData, GameCore::GossipTypes::GOSSIP_PILLAGE>* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::UnitImprovementBuildingData, GameCore::GossipTypes::GOSSIP_PILLAGE>::Create(GameCore::PlayerTypes);
+template GameCore::Game::Gossip::Occurrence* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::UnitImprovementBuildingData, GameCore::GossipTypes::GOSSIP_PILLAGE>::CreateBase();
+template GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::UnitImprovementData, GameCore::GossipTypes::GOSSIP_CLEAR_CAMP>* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::UnitImprovementData, GameCore::GossipTypes::GOSSIP_CLEAR_CAMP>::Create(GameCore::PlayerTypes);
+template GameCore::Game::Gossip::Occurrence* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::UnitImprovementData, GameCore::GossipTypes::GOSSIP_CLEAR_CAMP>::CreateBase();
+template GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::UnitPromotionData, GameCore::GossipTypes::GOSSIP_LAND_UNIT_LEVEL>* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::UnitPromotionData, GameCore::GossipTypes::GOSSIP_LAND_UNIT_LEVEL>::Create(GameCore::PlayerTypes);
+template GameCore::Game::Gossip::Occurrence* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::UnitPromotionData, GameCore::GossipTypes::GOSSIP_LAND_UNIT_LEVEL>::CreateBase();
+template GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::UnitPromotionData, GameCore::GossipTypes::GOSSIP_NAVAL_UNIT_LEVEL>* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::UnitPromotionData, GameCore::GossipTypes::GOSSIP_NAVAL_UNIT_LEVEL>::Create(GameCore::PlayerTypes);
+template GameCore::Game::Gossip::Occurrence* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::UnitPromotionData, GameCore::GossipTypes::GOSSIP_NAVAL_UNIT_LEVEL>::CreateBase();
+template GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::WMDData, GameCore::GossipTypes::GOSSIP_WMD_BUILT>* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::WMDData, GameCore::GossipTypes::GOSSIP_WMD_BUILT>::Create(GameCore::PlayerTypes);
+template GameCore::Game::Gossip::Occurrence* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::WMDData, GameCore::GossipTypes::GOSSIP_WMD_BUILT>::CreateBase();
+template GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::WMDStrikeData, GameCore::GossipTypes::GOSSIP_WMD_CITY_STRIKE>* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::WMDStrikeData, GameCore::GossipTypes::GOSSIP_WMD_CITY_STRIKE>::Create(GameCore::PlayerTypes);
+template GameCore::Game::Gossip::Occurrence* GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::WMDStrikeData, GameCore::GossipTypes::GOSSIP_WMD_CITY_STRIKE>::CreateBase();
+template GameCore::GossipTypes GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::AgendaData, GameCore::GossipTypes::GOSSIP_AGENDA_KUDOS>::GetInstanceType();
+template GameCore::GossipTypes GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::AgendaData, GameCore::GossipTypes::GOSSIP_AGENDA_WARNING>::GetInstanceType();
+template GameCore::GossipTypes GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::AnarchyData, GameCore::GossipTypes::GOSSIP_ANARCHY_BEGINS>::GetInstanceType();
+template GameCore::GossipTypes GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::ArtifactData, GameCore::GossipTypes::GOSSIP_ARTIFACT_EXTRACTED>::GetInstanceType();
+template GameCore::GossipTypes GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::ArtifactData, GameCore::GossipTypes::GOSSIP_RELIC_RECEIVED>::GetInstanceType();
+template GameCore::GossipTypes GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::CityBuildingData, GameCore::GossipTypes::GOSSIP_CONSTRUCT_BUILDING>::GetInstanceType();
+template GameCore::GossipTypes GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::CityBuildingData, GameCore::GossipTypes::GOSSIP_WONDER_STARTED>::GetInstanceType();
+template GameCore::GossipTypes GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::CityData, GameCore::GossipTypes::GOSSIP_BARBARIAN_INVASION_STARTED>::GetInstanceType();
+template GameCore::GossipTypes GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::CityData, GameCore::GossipTypes::GOSSIP_BARBARIAN_RAID_STARTED>::GetInstanceType();
+template GameCore::GossipTypes GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::CityData, GameCore::GossipTypes::GOSSIP_CITY_BESIEGED>::GetInstanceType();
+template GameCore::GossipTypes GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::CityData, GameCore::GossipTypes::GOSSIP_FOUND_CITY>::GetInstanceType();
+template GameCore::GossipTypes GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::CityData, GameCore::GossipTypes::GOSSIP_POWERED_CITY>::GetInstanceType();
+template GameCore::GossipTypes GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::CityDistrictData, GameCore::GossipTypes::GOSSIP_CONSTRUCT_DISTRICT>::GetInstanceType();
+template GameCore::GossipTypes GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::CityStateData, GameCore::GossipTypes::GOSSIP_CITY_STATE_INFLUENCE>::GetInstanceType();
+template GameCore::GossipTypes GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::ConquerCityData, GameCore::GossipTypes::GOSSIP_CITY_LIBERATED>::GetInstanceType();
+template GameCore::GossipTypes GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::ConquerCityData, GameCore::GossipTypes::GOSSIP_CONQUER_CITY>::GetInstanceType();
+template GameCore::GossipTypes GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::GovernmentData, GameCore::GossipTypes::GOSSIP_CHANGE_GOVERNMENT>::GetInstanceType();
+template GameCore::GossipTypes GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::GreatPersonData, GameCore::GossipTypes::GOSSIP_GREATPERSON_CREATED>::GetInstanceType();
+template GameCore::GossipTypes GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, GameCore::GossipTypes::GOSSIP_ALLIED>::GetInstanceType();
+template GameCore::GossipTypes GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, GameCore::GossipTypes::GOSSIP_ATTACK_LAUNCHED>::GetInstanceType();
+template GameCore::GossipTypes GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, GameCore::GossipTypes::GOSSIP_CITY_RAZED>::GetInstanceType();
+template GameCore::GossipTypes GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, GameCore::GossipTypes::GOSSIP_DECLARED_FRIENDSHIP>::GetInstanceType();
+template GameCore::GossipTypes GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, GameCore::GossipTypes::GOSSIP_DELEGATION>::GetInstanceType();
+template GameCore::GossipTypes GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, GameCore::GossipTypes::GOSSIP_DENOUNCED>::GetInstanceType();
+template GameCore::GossipTypes GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, GameCore::GossipTypes::GOSSIP_EMBASSY>::GetInstanceType();
+template GameCore::GossipTypes GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, GameCore::GossipTypes::GOSSIP_MAKE_DOW>::GetInstanceType();
+template GameCore::GossipTypes GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, GameCore::GossipTypes::GOSSIP_RECEIVE_DOW>::GetInstanceType();
+template GameCore::GossipTypes GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, GameCore::GossipTypes::GOSSIP_RESEARCH_AGREEMENT>::GetInstanceType();
+template GameCore::GossipTypes GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, GameCore::GossipTypes::GOSSIP_TRADE_DEAL>::GetInstanceType();
+template GameCore::GossipTypes GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, GameCore::GossipTypes::GOSSIP_TRADE_RENEGE>::GetInstanceType();
+template GameCore::GossipTypes GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, GameCore::GossipTypes::GOSSIP_WAR_PREPARATION>::GetInstanceType();
+template GameCore::GossipTypes GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::PlayerBeliefData, GameCore::GossipTypes::GOSSIP_CREATE_PANTHEON>::GetInstanceType();
+template GameCore::GossipTypes GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::PlayerCivicData, GameCore::GossipTypes::GOSSIP_CULTUREVATE_CIVIC>::GetInstanceType();
+template GameCore::GossipTypes GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::PlayerEraData, GameCore::GossipTypes::GOSSIP_ERA_CHANGED>::GetInstanceType();
+template GameCore::GossipTypes GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::PlayerFeatureData, GameCore::GossipTypes::GOSSIP_FIND_NATURAL_WONDER>::GetInstanceType();
+template GameCore::GossipTypes GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::PlayerReligionData, GameCore::GossipTypes::GOSSIP_FOUND_RELIGION>::GetInstanceType();
+template GameCore::GossipTypes GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::PlayerReligionData, GameCore::GossipTypes::GOSSIP_INQUISITION_LAUNCHED>::GetInstanceType();
+template GameCore::GossipTypes GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::PlayerReligionData, GameCore::GossipTypes::GOSSIP_NEW_RELIGIOUS_MAJORITY>::GetInstanceType();
+template GameCore::GossipTypes GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::PlayerTechData, GameCore::GossipTypes::GOSSIP_RESEARCH_TECH>::GetInstanceType();
+template GameCore::GossipTypes GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::PlotData, GameCore::GossipTypes::GOSSIP_BEACH_RESORT_CREATED>::GetInstanceType();
+template GameCore::GossipTypes GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::PlotData, GameCore::GossipTypes::GOSSIP_NATIONAL_PARK_CREATED>::GetInstanceType();
+template GameCore::GossipTypes GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::PolicyData, GameCore::GossipTypes::GOSSIP_POLICY_ENACTED>::GetInstanceType();
+template GameCore::GossipTypes GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::ProjectData, GameCore::GossipTypes::GOSSIP_PROJECT_STARTED>::GetInstanceType();
+template GameCore::GossipTypes GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::ProjectData, GameCore::GossipTypes::GOSSIP_SPACE_RACE_PROJECT_COMPLETED>::GetInstanceType();
+template GameCore::GossipTypes GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::RandomEventData, GameCore::GossipTypes::GOSSIP_RANDOM_EVENT>::GetInstanceType();
+template GameCore::GossipTypes GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::RockConcertData, GameCore::GossipTypes::GOSSIP_ROCK_CONCERT>::GetInstanceType();
+template GameCore::GossipTypes GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::SpyData, GameCore::GossipTypes::GOSSIP_SPY_BREACH_DAM>::GetInstanceType();
+template GameCore::GossipTypes GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::SpyData, GameCore::GossipTypes::GOSSIP_SPY_CAPTURED>::GetInstanceType();
+template GameCore::GossipTypes GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::SpyData, GameCore::GossipTypes::GOSSIP_SPY_DISRUPT_ROCKETRY>::GetInstanceType();
+template GameCore::GossipTypes GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::SpyData, GameCore::GossipTypes::GOSSIP_SPY_FOMENT_UNREST>::GetInstanceType();
+template GameCore::GossipTypes GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::SpyData, GameCore::GossipTypes::GOSSIP_SPY_GREAT_WORK_HEIST>::GetInstanceType();
+template GameCore::GossipTypes GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::SpyData, GameCore::GossipTypes::GOSSIP_SPY_NEUTRALIZE_GOVERNOR>::GetInstanceType();
+template GameCore::GossipTypes GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::SpyData, GameCore::GossipTypes::GOSSIP_SPY_RECRUIT_PARTISANS>::GetInstanceType();
+template GameCore::GossipTypes GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::SpyData, GameCore::GossipTypes::GOSSIP_SPY_SABOTAGE_PRODUCTION>::GetInstanceType();
+template GameCore::GossipTypes GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::SpyData, GameCore::GossipTypes::GOSSIP_SPY_SIPHON_FUNDS>::GetInstanceType();
+template GameCore::GossipTypes GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::SpyData, GameCore::GossipTypes::GOSSIP_SPY_STEAL_TECH_BOOST>::GetInstanceType();
+template GameCore::GossipTypes GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::StrategyData, GameCore::GossipTypes::GOSSIP_VICTORY_STRATEGY_CHANGED>::GetInstanceType();
+template GameCore::GossipTypes GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::UnitData, GameCore::GossipTypes::GOSSIP_TRAIN_SETTLER>::GetInstanceType();
+template GameCore::GossipTypes GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::UnitData, GameCore::GossipTypes::GOSSIP_TRAIN_UNIT>::GetInstanceType();
+template GameCore::GossipTypes GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::UnitData, GameCore::GossipTypes::GOSSIP_WMD_STRIKE>::GetInstanceType();
+template GameCore::GossipTypes GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::UnitImprovementBuildingData, GameCore::GossipTypes::GOSSIP_PILLAGE>::GetInstanceType();
+template GameCore::GossipTypes GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::UnitImprovementData, GameCore::GossipTypes::GOSSIP_CLEAR_CAMP>::GetInstanceType();
+template GameCore::GossipTypes GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::UnitPromotionData, GameCore::GossipTypes::GOSSIP_LAND_UNIT_LEVEL>::GetInstanceType();
+template GameCore::GossipTypes GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::UnitPromotionData, GameCore::GossipTypes::GOSSIP_NAVAL_UNIT_LEVEL>::GetInstanceType();
+template GameCore::GossipTypes GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::WMDData, GameCore::GossipTypes::GOSSIP_WMD_BUILT>::GetInstanceType();
+template GameCore::GossipTypes GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::WMDStrikeData, GameCore::GossipTypes::GOSSIP_WMD_CITY_STRIKE>::GetInstanceType();
 
 namespace Serialization {
 IStream& operator>>(IStream&, GameCore::GossipTypes&);
@@ -1885,8 +2008,6 @@ void Register(Manager& manager) {
 #include "Reconstruction/inc/GameCore/Game/Gossip/ProjectStarted/Functions.hpp"
 #include "Reconstruction/inc/GameCore/Game/Gossip/SpaceRaceProjectCompleted/Functions.hpp"
 #include "Reconstruction/inc/GameCore/Game/Gossip/WonderStarted/Functions.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/District_Instance.parts/InstanceLocation.inl"
-#include "Civ6/Src/GameCore/XP2/Common/District_Instance.parts/Instance.auto.inl"
 
 // Each kind of gossip listens for one signal and tells the gossip manager.
 namespace GameCore::Game::Gossip {

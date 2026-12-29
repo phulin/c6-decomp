@@ -23,10 +23,6 @@ public:
     GameCore::Interfaces::IScriptSystemArgs1 * get() const;
 };
 
-} // namespace GameCore::Lua::Args
-
-namespace GameCore::Lua::Args {
-
 // Linux XP2 RVA 0x2171670
 inline GameCore::Interfaces::IScriptSystemArgs1 * Handle::get() const {
     return m_Ptr;
@@ -38,3 +34,14 @@ inline GameCore::Interfaces::IScriptSystemArgs1 * Handle::operator->() const {
 }
 
 } // namespace GameCore::Lua::Args
+
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+#include "Reconstruction/src/GameCore/Interfaces/IScriptSystem1.hpp"
+namespace GameCore::Lua::Args {
+inline Handle::Handle(unsigned int uiReserve) : m_Ptr(nullptr) {
+    auto * pScriptSystem = Context::Globals::GetScriptSystem();
+    if (pScriptSystem) {
+        m_Ptr = pScriptSystem->CreateArgs(uiReserve);
+    }
+}
+}

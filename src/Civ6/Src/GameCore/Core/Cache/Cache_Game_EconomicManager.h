@@ -73,4 +73,7 @@ public:
     ::String::BasicU8 GetCorporationName(GameCore::PlayerTypes ePlayer, GameCore::ResourceTypes eResource) const;
 };
 
-} // namespace GameCore::Cache::Game::Economic
+inline void Manager::Update(const GameCore::Game::Economic::Manager* pkEconomicManager, bool, bool) {
+    Fill(pkEconomicManager, m_kValues);
+}
+}

@@ -27,3 +27,10 @@ protected:
 };
 
 } // namespace GameCore::Lua::XP2
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+namespace GameCore::Lua::XP2 {
+inline int32 IPlayerDiplomacy::lCalcFavorPerTurnFromAlliances(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Player::Diplomacy::CalcFavorPerTurnFromAlliances);
+}
+}

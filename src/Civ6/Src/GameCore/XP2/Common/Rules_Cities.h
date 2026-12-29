@@ -94,4 +94,5 @@ private:
     void UnsubscribeFromSignals();
 };
 
-} // namespace GameCore::Rules::Cities
+inline uint Instance::GetID() const { return 0xd65a8912; }
+}

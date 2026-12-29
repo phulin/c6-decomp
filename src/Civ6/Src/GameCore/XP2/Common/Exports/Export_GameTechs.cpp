@@ -1,14 +1,12 @@
-#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_GameTechs.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_GameTechs.h"
 #include "Reconstruction/inc/GameCore/Game/Functions.hpp"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.inl"
-#include "Reconstruction/auto/Types/Functions.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
+#include "Reconstruction/auto/Types/Functions.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IGameTechs.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Reconstruction/inc/GameCore/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Techs.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Techs.h"
-#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_GameTechs.h"
 
 namespace GameCore::Exports {
 
@@ -33,10 +31,6 @@ bool GameTechs::HasTech(GameCore::TechTypes eTech) const {
     return false;
 }
 
-} // namespace GameCore::Exports
-
-namespace GameCore::Exports {
-
 // Linux XP2 RVA 0x2c89410
 void GameTechs::Destroy() {
     DecrementReference();
@@ -51,10 +45,6 @@ void * GameTechs::QueryInterface(::Types::GUID guidInterface) {
     return nullptr;
 }
 
-} // namespace GameCore::Exports
-
-namespace GameCore::Exports {
-
 // Linux XP2 RVA 0x2c89330
 GameTechs::GameTechs(const GameCore::Game::Techs & kGameTechs) {
     m_uiRefCount = 1;
@@ -67,10 +57,6 @@ unsigned int GameTechs::IncrementReference() {
     m_uiRefCount = m_uiRefCount + 1;
     return m_uiRefCount + 1;
 }
-
-} // namespace GameCore::Exports
-
-namespace GameCore::Exports {
 
 // Linux XP2 RVA 0x2c89550
 int GameTechs::GetTechPrerequisites(GameCore::TechTypes eTech, GameCore::Interfaces::TechList * pkOuput) const {
@@ -85,5 +71,13 @@ int GameTechs::GetTechPrerequisites(GameCore::TechTypes eTech, GameCore::Interfa
     }
     return 0;
 }
+
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c89370
+GameTechs::GameTechs(const GameCore::Cache::Game::Techs& techs)
+    : m_uiRefCount(1), m_pkGameTechs(nullptr), m_pkCacheGameTechs(&techs) {}
 
 } // namespace GameCore::Exports

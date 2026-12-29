@@ -1,13 +1,13 @@
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Instance.parts/Instance.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Lua_IUnitRockBand.h"
 #include "Reconstruction/inc/GameCore/Cache/Lua/Functions.hpp"
 #include "Civ6/Src/GameCore/Shared/XP2/Cache/XP2_Cache_Lua_IUnit.h"
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "Reconstruction/src/GameCore/Lua/API.hpp"
-#include "Civ6/Src/GameCore/Shared/Lua_ScopedVirtualInstance.inl"
+#include "Civ6/Src/GameCore/Shared/Lua_ScopedVirtualInstance.h"
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Continent.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
-#include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IUnit.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IUnit.h"
 
 namespace GameCore::Cache::Lua::XP2 {
 
@@ -29,10 +29,6 @@ void IUnit::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "GetUpgradeResourceCost");
 }
 
-} // namespace GameCore::Cache::Lua::XP2
-
-namespace GameCore::Cache::Lua::XP2 {
-
 // Linux XP2 RVA 0x28146a0
 int32 IUnit::lGetUpgradeResourceCost(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
@@ -42,10 +38,6 @@ int32 IUnit::lGetUpgradeResourceCost(lua_State * L) {
     lua_pushinteger(L, upgradeResourceCost);
     return 2;
 }
-
-} // namespace GameCore::Cache::Lua::XP2
-
-namespace GameCore::Cache::Lua::XP2 {
 
 // Linux XP2 RVA 0x2814670
 int32 IUnit::lGetRockBand(lua_State * L) {

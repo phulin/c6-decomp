@@ -31,4 +31,4 @@ public:
 } // namespace GameCore::Serializer
 
 #include "Reconstruction/src/Database/IDatabaseConnection1.hpp"
-#include "Reconstruction/src/String/Buffer.inl"
+#include "CivTech/Libs/String/Common/String_Buffer.h"

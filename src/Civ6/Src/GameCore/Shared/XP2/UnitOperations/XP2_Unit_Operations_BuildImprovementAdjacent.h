@@ -59,13 +59,19 @@ public:
     static bool MakeRequest(GameCore::ImprovementTypes eImprovement, const GameCore::PlotCoord & kTargetLocation, GameCore::Unit::Operations::Request * pkRequest);
 };
 
-} // namespace GameCore::Unit::Operations::XP2
-
-namespace GameCore::Unit::Operations::XP2 {
-
 // Linux XP2 RVA 0x2dc5180
 inline Types::TypeHash BuildImprovementAdjacent::GetOperationHash() {
     return Types::TypeHash::BUILD_IMPROVEMENT_ADJACENT;
 }
 
-} // namespace GameCore::Unit::Operations::XP2
+inline BuildImprovementAdjacent::ClassParameters * BuildImprovementAdjacent::EditParameters(
+    SharedParameters::Instance * pkParameters) const {
+    return static_cast<ClassParameters *>(pkParameters);
+}
+}
+namespace GameCore::Unit::Operations::XP2 {
+inline const BuildImprovementAdjacent::ClassParameters * BuildImprovementAdjacent::GetParameters(
+    const SharedParameters::Instance * pkParameters) const {
+    return static_cast<const ClassParameters *>(pkParameters);
+}
+}

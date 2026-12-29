@@ -1,12 +1,10 @@
-#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_PlayerStats.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_PlayerStats.h"
 #include "Reconstruction/inc/GameCore/Player/Functions.hpp"
 #include "Reconstruction/auto/Types/Functions.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
 #include "Reconstruction/inc/GameCore/Functions.hpp"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IPlayerStats.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
-#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_PlayerStats.h"
 
 namespace GameCore::Exports {
 
@@ -115,10 +113,6 @@ int PlayerStats::GetUnitsKilledByVolcanos() const {
     return m_Stats.GetUnitsKilledByVolcanos();
 }
 
-} // namespace GameCore::Exports
-
-namespace GameCore::Exports {
-
 // Linux XP2 RVA 0x2c90410
 void PlayerStats::Destroy() {
     DecrementReference();
@@ -138,19 +132,11 @@ void * PlayerStats::QueryInterface(::Types::GUID guidInterface) {
     return nullptr;
 }
 
-} // namespace GameCore::Exports
-
-namespace GameCore::Exports {
-
 // Linux XP2 RVA 0x2c905a0
 unsigned int PlayerStats::IncrementReference() {
     m_uiRefCount = m_uiRefCount + 1;
     return m_uiRefCount + 1;
 }
-
-} // namespace GameCore::Exports
-
-namespace GameCore::Exports {
 
 PlayerStats::PlayerStats(const GameCore::Player::Stats & stats) : m_uiRefCount(1), m_Stats(stats) {}
 

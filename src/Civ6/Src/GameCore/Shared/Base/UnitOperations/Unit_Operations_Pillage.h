@@ -62,13 +62,34 @@ public:
     static GameCore::Unit::Operations::Request MakeRequest();
 };
 
-} // namespace GameCore::Unit::Operations
-
-namespace GameCore::Unit::Operations {
-
 // Linux XP2 RVA 0x2da5c90
 inline Types::TypeHash Pillage::GetOperationHash() {
     return Types::TypeHash::PILLAGE;
 }
 
 } // namespace GameCore::Unit::Operations
+
+#include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
+namespace GameCore::Unit::Operations {
+inline ImprovementTypes Pillage::GetRequestImprovementType(const SharedParameters::InstanceRef pkOperationRequest) {
+    const auto *parameters = static_cast<const ClassParameters *>(pkOperationRequest.get());
+    return parameters ? parameters->eImprovementType : ImprovementTypes::NO_IMPROVEMENT;
+}
+}
+namespace GameCore::Unit::Operations {
+inline void Pillage::SetAsRequestImprovementType(SharedParameters::InstanceRef pkOperationRequest, ImprovementTypes improvement) {
+    if (pkOperationRequest) static_cast<ClassParameters *>(pkOperationRequest.get())->eImprovementType = improvement;
+}
+}
+namespace GameCore::Unit::Operations {
+inline Pillage::ClassParameters * Pillage::EditParameters(SharedParameters::Instance * pkParameters) const {
+    return static_cast<ClassParameters *>(pkParameters);
+}
+}
+namespace GameCore::Unit::Operations {
+inline const Pillage::ClassParameters * Pillage::GetParameters(const SharedParameters::Instance * pkParameters) const {
+    return static_cast<const ClassParameters *>(pkParameters);
+}
+}

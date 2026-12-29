@@ -16,3 +16,6 @@ public:
 private:
     void Error_ToStringOperator_Missing(YouMustImplementAToStringOperatorForThisTypeError &);
 };
+
+inline AutoVariableString::AutoVariableString(const char* s) : eastl::string(s) {}
+inline AutoVariableString::AutoVariableString(const AutoVariableString&) = default;

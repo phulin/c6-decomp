@@ -50,4 +50,5 @@ public:
     int GetAdjacencyYield(const GameCore::Map::Plot::Instance * pkPlot, GameCore::PlayerTypes ePlayer, GameCore::IDType cityID, GameCore::DistrictTypes eDistrict, GameCore::YieldTypes eYield);
 };
 
-} // namespace GameCore::Rules::Yields
+inline uint Instance::GetID() const { return 0x83626bbf; }
+}

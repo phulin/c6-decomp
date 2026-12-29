@@ -8,10 +8,6 @@ namespace GameCore::Map {
 
 enum class UnitLayers : uint { ANY_LAYER = static_cast<uint>(-1), INVALID_UNIT_LAYER = static_cast<uint>(-1), PRIMARY_UNIT_LAYER_ID = 0, };
 
-} // namespace GameCore::Map
-
-namespace GameCore::Map {
-
 enum class EdgeNeighborDir : int { NORTH = 0, NORTHEAST = 1, EAST = 2, SOUTHEAST = 3, SOUTH = 4, SOUTHWEST = 5, WEST = 6, NORTHWEST = 7, INVALID = -1, };
 
 } // namespace GameCore::Map
@@ -229,13 +225,104 @@ protected:
     virtual void UninitializeComponents();
 };
 
-} // namespace GameCore::Map
-
-namespace GameCore::Map {
-
 // Linux XP2 RVA 0x2799070
 inline bool IInstance::IsPlot(uint uiIndex) const {
     return GetPlotCount() > uiIndex;
 }
 
+// Linux XP2 RVA 0x2036a60
+inline int IInstance::GetPlotCount() const {
+    return m_kConstants.m_iGridSize;
+}
+
+// Linux XP2 RVA 0x2004f20
+inline int IInstance::GetGridWidth() const {
+    return m_kConstants.m_iGridWidth;
+}
+
+// Linux XP2 RVA 0x2a460f0
+inline int IInstance::GetTopLatitude() const {
+    return m_kConstants.m_iTopLatitude;
+}
+
+// Linux XP2 RVA 0x2a46100
+inline int IInstance::GetBottomLatitude() const {
+    return m_kConstants.m_iBottomLatitude;
+}
+
+// Linux XP2 RVA 0x2004f10
+inline bool IInstance::IsWrapX() const {
+    return m_kConstants.m_bWrapX;
+}
+
+// Linux XP2 RVA 0x21436d0
+inline int IInstance::GetGridHeight() const {
+    return m_kConstants.m_iGridHeight;
+}
+
+// Linux XP2 RVA 0x21436b0
+inline int IInstance::GetPlotIndex(int iX, int iY) const {
+    return iX + iY * GetGridWidth();
+}
+
+// Linux XP2 RVA 0x2166e60
+inline bool IInstance::IsWrapY() const {
+    return m_kConstants.m_bWrapY;
+}
+
+// Linux XP2 RVA 0x2143670
+inline bool IInstance::IsPlot(int iX, int iY) const {
+    return iX >= 0 && iX < GetGridWidth() && iY >= 0 && iY < GetGridHeight();
+}
+
+// Linux XP2 RVA 0x27993b0
+inline bool IInstance::IsPlot(const GameCore::PlotCoord & kLocation) const {
+    return kLocation.x >= 0 && kLocation.x < GetGridWidth() && kLocation.y >= 0 && kLocation.y < GetGridHeight();
+}
+
+// Linux XP2 RVA 0x21a3ee0
+inline GameCore::PlotCoord IInstance::GetPlotXY(int iIndex) const {
+    const int x = iIndex % GetGridWidth();
+    const int width = GetGridWidth();
+    const int y = iIndex / width;
+    return PlotCoord(x, y);
+}
+
+inline GameCore::MapSizeTypes IInstance::GetMapSize() const {
+    return m_kConstants.m_eMapSizeType;
+}
+}
+namespace GameCore::Map {
+inline FGXInt2 IInstance::GetGridDimensions() const {
+    return FGXInt2{GetGridWidth(), GetGridHeight()};
+}
+}
+
+#include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
+#include "CivTech/Libs/Math/Common/Math_Hex.h"
+
+namespace GameCore::Map {
+
+// XP2 inlines the hex overload at 0x2d1ac91 (lines 63–64).
+inline __attribute__((always_inline)) const Plot::Instance* IInstance::GetPlot(const HEXVec_i& kLocation) const {
+    const PlotCoord loc(Hexspace::XToPlotX(kLocation.i, kLocation.j), kLocation.j);
+    return GetPlot(loc);
+}
+
 } // namespace GameCore::Map
+
+#include <algorithm>
+#include <cstdlib>
+
+namespace GameCore::Map {
+
+// Linux XP2 RVA 0x20a8e50
+inline int IInstance::GetPlotIndex(const GameCore::PlotCoord & kCoord) const {
+    const int row = kCoord.y;
+    const int index = row * GetGridWidth();
+    return index + kCoord.x;
+}
+
+} // namespace GameCore::Map
+
+#include "Civ6/Src/GameCore/Core/Common/Map_IInstance.inl"

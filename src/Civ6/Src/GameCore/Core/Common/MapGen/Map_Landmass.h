@@ -50,3 +50,28 @@ public:
 };
 
 } // namespace GameCore::Map::Landmass
+
+namespace GameCore::Map {
+inline void Landmass::Instance::SetID(int iID) {
+    m_iID = iID;
+}
+}
+namespace GameCore::Map {
+inline const GameCore::PlotCoord & Landmass::Instance::GetCentroid() const {
+    return m_kCentroid;
+}
+}
+
+namespace GameCore::Map::Landmass {
+
+// Linux XP2 RVA 0x2907700
+inline int Instance::GetPlotCount() const {
+    return m_iNumPlots;
+}
+
+// Linux XP2 RVA 0x2907710
+inline int Instance::GetID() const {
+    return m_iID;
+}
+
+} // namespace GameCore::Map::Landmass

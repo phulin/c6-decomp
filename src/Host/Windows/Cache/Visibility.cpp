@@ -4,14 +4,10 @@
 #include "Reconstruction/inc/GameCore/Cache/Map/EventStream/Functions.hpp"
 #include "Reconstruction/inc/GameCore/Cache/Context/Functions.hpp"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/PlotCoordOperations.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantValue.inl"
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
-#include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Visibility_Instance.inl"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/Unit.auto.inl"
+#include "CivTech/Libs/Types/Types_Vector.h"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Instance.h"
 
 namespace GameCore::Cache::Map::EventStream {
 
@@ -44,21 +40,10 @@ bool Instance::IsLayerIndexVisible(const PlotCoord& coord, uint layer) const {
     return IsLayerIndexVisible(coord.y * m_uiGridWidth + coord.x, layer);
 }
 
-// Linux XP2 RVA 0x27f4f60
-bool Instance::IsVisible(const GameCore::Cache::Unit::Instance* unit) const {
-    if (!unit || !unit->GetLocation().IsValid() || !IsVisible(unit->GetLocation())) return false;
-    const auto& manager = Manager::GetInstance();
-    if (unit->GetOwner() != m_eOwner && unit->HasHiddenVisibility()) {
-        const uint layer = manager.GetHiddenVisibilityLayerIndex(HiddenVisibilityTypes::HIDDEN_VISIBILITY_1);
-        if (!IsLayerIndexVisible(unit->GetLocation(), layer)) return false;
-    }
-    return !unit->GetDefinition()->IsTeamVisibility() || unit->GetOwner() == m_eOwner;
-}
-
 } // namespace GameCore::Cache::Map::Player::Visibility
 
 #include "Reconstruction/inc/GameCore/Definitions/GetUnitDefinitions.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollectionWithTypeIndex.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 
 namespace GameCore::Cache {
 

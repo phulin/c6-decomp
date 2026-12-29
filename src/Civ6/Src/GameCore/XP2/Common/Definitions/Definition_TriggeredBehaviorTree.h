@@ -97,3 +97,48 @@ public:
 };
 
 } // namespace GameCore::Definition
+
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+inline int32 GameCore::Definition::TriggeredBehaviorTree::GetDatabaseRowId() const noexcept {
+    return m_DatabaseRowId;
+}
+inline int32 GameCore::Definition::TriggeredBehaviorTree::GetPriority() const {
+    return m_Priority;
+}
+inline void GameCore::Definition::TriggeredBehaviorTree::SetDatabaseRowId(int32 rowId) {
+    this->m_DatabaseRowId = rowId;
+}
+inline void GameCore::Definition::TriggeredBehaviorTree::SetPriority(int32 priority) {
+    this->m_Priority = priority;
+}
+inline void GameCore::Definition::TriggeredBehaviorTree::SetCollectionIndex(uint32 index) {
+    this->m_CollectionIndex = index;
+}
+inline uint32 GameCore::Definition::TriggeredBehaviorTree::GetTypeHash() const {
+    return m_TriggerTypeHash;
+}
+namespace GameCore::Definition {
+inline const GameCore::Definition::AiEvent * TriggeredBehaviorTree::GetEventReference() const { return m_EventReference; }
+}
+namespace GameCore::Definition {
+inline const char * TriggeredBehaviorTree::GetTreeName() const {
+    return m_TreeName.c_str();
+}
+}
+namespace GameCore::Definition {
+inline const char * TriggeredBehaviorTree::GetOperationName() const {
+    return m_OperationName.IsValid() ? m_OperationName.Get().c_str() : nullptr;
+}
+}
+
+namespace GameCore::Definition {
+inline void TriggeredBehaviorTree::ResolveProperties(::Database::IDatabaseQuery1 * query) {
+    _ResolveProperties(query, GetTypeName());
+}
+}
+namespace GameCore::Definition {
+inline void TriggeredBehaviorTree::SetEventReference(const GameCore::Definition::AiEvent * eventReference) { m_EventReference = eventReference; }
+}
+namespace GameCore::Definition {
+inline void TriggeredBehaviorTree::SetTreeReference(const GameCore::Definition::BehaviorTree * treeReference) { m_TreeReference = treeReference; }
+}

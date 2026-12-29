@@ -260,4 +260,115 @@ private:
     void InitializeSignals();
 };
 
+inline AiTarget::AiTarget()
+    : TargetType(AiTargetType::NO_AI_TARGET), TargetRange(0), TargetPriority(0),
+      RefreshLocation(false), RefreshPriority(false), IsCurrentlyVisible(true) {}
+}
+
+namespace GameCore::AI {
+inline ExplorationInfo::ExplorationInfo(uint cells) {
+    NumCells = cells;
+    CellsRevealed = 0;
+    CellsVisible = 0;
+}
+}
+
+namespace GameCore::AI {
+inline TargetList::iterator TargetList::begin() { return m_targets.begin(); }
+}
+namespace GameCore::AI {
+inline TargetList::iterator TargetList::end() { return m_targets.end(); }
+}
+namespace GameCore::AI {
+inline TargetList::const_iterator TargetList::begin() const { return m_targets.begin(); }
+}
+namespace GameCore::AI {
+inline TargetList::const_iterator TargetList::end() const { return m_targets.end(); }
+}
+namespace GameCore::AI {
+inline unsigned int TargetList::size() const {
+    return unsigned(m_targets.size());
+}
+}
+namespace GameCore::AI {
+inline void TargetList::reserve(uint elements) {
+    m_targets.reserve(elements);
+}
+}
+namespace GameCore::AI {
+inline void TargetList::clear() {
+    m_targets.clear();
+}
+}
+namespace GameCore::AI {
+inline void TargetList::push_back(GameCore::AI::AiTarget & target) {
+    m_targets.push_back(target);
+}
+}
+#include "Reconstruction/src/AutoVariable/ToString.inl"
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+namespace GameCore::AI {
+inline TargetList::TargetList(GameCore::AI::TargetList && rhs) {
+    *this = std::move(rhs);
+}
+}
+
+namespace GameCore::AI {
+inline GameCore::AI::TargetList & TargetList::operator=(const GameCore::AI::TargetList & rhs) {
+    m_targets.operator=(rhs.m_targets);
+    return *this;
+}
+}
+
+#include <utility>
+
+namespace GameCore::AI {
+
+template<class Predicate>
+TargetList TargetList::Filter(Predicate func) const {
+    TargetList result;
+    result.m_targets.reserve(size());
+    for (auto candidate : *this) {
+        if (func(candidate)) result.m_targets.push_back(std::move(candidate));
+    }
+    return result;
+}
+
+// Linux XP2 RVA 0x26f4a90
+inline const GameCore::AI::AiTarget & TargetList::operator[](unsigned int i) const {
+    return m_targets[i];
+}
+
+} // namespace GameCore::AI
+
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+inline int GameCore::AI::Targets::GetReleaseTurn() const { return m_releaseTurn.get(); }
+inline const ::Types::Vector<GameCore::PlotCoord, ::Types::LinearAlloc::Default<1, 0> > & GameCore::AI::Targets::GetOperationStartPoints() const { return m_operationStartPoints.get(); }
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TargetType.h"
+
+namespace GameCore::AI {
+inline const char * Targets::TargetName(const GameCore::AI::AiTargetType & type) {
+    return Definitions::GetTargetTypeDefinitions().At(unsigned(type))->GetTargetType();
+}
+}
+
+// Linux XP2 RVA 0x20def40
+inline const GameCore::AI::TargetList& GameCore::AI::Targets::GetTargetList() const {
+    return m_targets.get();
+}
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x213cc70
+inline Targets::const_iterator Targets::begin() const {
+    return m_targets.get().begin();
+}
+
+// Linux XP2 RVA 0x213cc80
+inline Targets::const_iterator Targets::end() const {
+    return m_targets.get().end();
+}
+
 } // namespace GameCore::AI

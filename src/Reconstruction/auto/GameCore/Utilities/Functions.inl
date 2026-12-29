@@ -1,15 +1,14 @@
 #pragma once
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
 #include "CivTech/Libs/Crypto/Common/Crypto_Crc32.h"
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.hpp"
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Operation.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Operation.parts/OperationsListReader.hpp"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Eras.h"
-#include "Civ6/Src/GameCore/Shared/Utilities.parts/ShuffleArray.inl"
+#include "Civ6/Src/GameCore/Shared/Utilities.h"
 namespace GameCore::Utilities {
 inline uint MakeHash(const char16 * pszString) {
     return GetLazyHasher().CalcString(

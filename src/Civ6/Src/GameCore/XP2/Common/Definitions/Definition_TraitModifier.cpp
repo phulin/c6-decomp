@@ -1,4 +1,4 @@
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
+#include "CivTech/Libs/String/Common/String_Basic.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TraitModifier.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
@@ -19,12 +19,6 @@ GameCore::Definition::TraitModifier * TraitModifierCollectionBuilder::BuildDefin
     row->SetTraitType(query->GetText(2));
     return row;
 }
-
-} // namespace GameCore::Definition
-
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TraitModifier.inl"
-
-namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x221a380
 void TraitModifier::SetModifierId(const char * modifierId) {

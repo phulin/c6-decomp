@@ -16,10 +16,6 @@ struct DecisionState {
     unsigned int StartAt;
 };
 
-} // namespace GameCore::AI::BehaviorTree
-
-namespace GameCore::AI::BehaviorTree {
-
 enum NODE_SHAPE { NS_PARENT = 0, NS_LEAF = 1, NS_DECISION = 2, NS_DECORATOR = 3, NS_SUBTREE = 4, };
 
 } // namespace GameCore::AI::BehaviorTree
@@ -153,5 +149,18 @@ struct NodeDefinition {
     template<class MethodT0>
     GameCore::AI::BehaviorTree::SharedData<MethodT0> & Get(unsigned int i);
 };
+
+} // namespace GameCore::AI::BehaviorTree
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeUtility.parts/SharedData.inl"
+
+namespace GameCore::AI::BehaviorTree {
+
+// Linux XP2 template NodeDefinition.Get
+template<class T>
+SharedData<T>& NodeDefinition::Get(unsigned i) {
+    C6_ASSERT(sizeof(SharedData<T>) == sizeof(SharedData<void*>));
+    return reinterpret_cast<SharedData<T>&>(Data.GetData.Get[i]);
+}
 
 } // namespace GameCore::AI::BehaviorTree

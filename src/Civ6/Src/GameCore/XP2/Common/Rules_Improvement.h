@@ -58,4 +58,5 @@ public:
     void HandleImprovementVisResets(GameCore::PlayerTypes ePlayer);
 };
 
-} // namespace GameCore::Rules::Improvements
+inline uint Instance::GetID() const { return 0xd23c514a; }
+}

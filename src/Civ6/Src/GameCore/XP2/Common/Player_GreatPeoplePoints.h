@@ -181,4 +181,57 @@ public:
     void OnGreatPersonCreated(GameCore::Unit::Instance * greatPerson, GameCore::GreatPersonIndividualTypes individualType, GameCore::YieldTypes ePatronageYield, int iPatronagePercent);
 };
 
-} // namespace GameCore::Player
+inline YieldChangePerEarnedGreatPersonClassOnResourceType::YieldChangePerEarnedGreatPersonClassOnResourceType()
+    : m_eYield(YieldTypes(-1)),
+      m_eGreatPersonClass(GreatPersonClassTypes(-1)),
+      m_eResource(ResourceTypes(-1)),
+      m_iAmount(0) {}
+}
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+namespace GameCore::Player {
+inline AutoVariableString YieldChangePerEarnedGreatPersonClassOnResourceType::toString() const {
+    AutoVariableString text;
+    text.reserve(0x100);
+    text.sprintf("m_eYield=%i, m_eGreatPersonClass=%i, m_eResource=%i, m_iAmount=%i",
+        m_eYield, m_eGreatPersonClass, m_eResource, m_iAmount);
+    return text;
+}
+}
+
+namespace GameCore::Player {
+inline AutoVariableString GreatPersonEarnedBoost::toString() const {
+    AutoVariableString text;
+    text.reserve(0x100);
+    text.sprintf("m_eGreatPersonClass=%i, m_bTechBoost=%i, m_bOtherPlayers=%i",
+        m_eGreatPersonClass, m_bTechBoost, m_bOtherPlayers);
+    return text;
+}
+}
+
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+namespace GameCore::Player {
+inline const GameCore::Player::Instance & GreatPeoplePoints::GetPlayer() const {
+    return *m_pPlayer;
+}
+}
+namespace GameCore::Player {
+inline void GreatPeoplePoints::ChangeYieldModifierPerEarnedGreatPerson(GameCore::YieldTypes eYield, GameCore::FixedPoint xChange) {
+    SetYieldModifierPerEarnedGreatPerson(eYield, GetYieldModifierPerEarnedGreatPerson(eYield) + xChange);
+}
+}
+namespace GameCore::Player {
+inline int GreatPeoplePoints::GetFreeGreatPersonPoints() const {
+    return m_iFreeGreatPersonPoints.get();
+}
+}
+namespace GameCore::Player {
+inline GameCore::FixedPoint GreatPeoplePoints::GetPointsEarnedThisTurn(GameCore::GreatPersonClassTypes eClass) const {
+    return m_axPointsEarnedThisTurn.get().at(static_cast<size_t>(eClass));
+}
+}
+namespace GameCore::Player {
+inline GameCore::Player::Instance & GreatPeoplePoints::EditPlayer() {
+    return *m_pPlayer;
+}
+}

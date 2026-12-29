@@ -26,10 +26,6 @@ struct ProcessingData {
     ProcessingData();
 };
 
-} // namespace GameCore::Unit::Operations
-
-namespace GameCore::Unit::Operations {
-
 struct StartData {
     bool bDelete;
     bool bAction;
@@ -122,4 +118,50 @@ protected:
     virtual void Register(GameCore::UnitOperationTypes eRegistration);
 };
 
-} // namespace GameCore::Unit::Operations
+inline ProcessingData::ProcessingData()
+    : iSteps(0), iETA(0), kLastValidLocation(), bDone(false), bSegmentDone(false), bAction(false),
+      bTeleported(false) {}
+}
+
+namespace GameCore::Unit::Operations {
+inline StartData::StartData() : bDelete(false), bAction(false) {}
+}
+
+namespace GameCore::Unit::Operations {
+
+// Linux XP2 RVA 0x2d95610
+inline UnitOperationTypes BaseHandler::GetType() const {
+    return m_eOperationType;
+}
+
+inline BaseHandler::BaseHandler() noexcept = default;
+}
+namespace GameCore::Unit::Operations {
+inline uint BaseHandler::GetHash() const {
+    return m_uiOperationTypeHash;
+}
+}
+namespace GameCore::Unit::Operations {
+inline bool BaseHandler::CheckComplete(Unit::Instance * pkUnit, const Node & kNode, ProcessingData & kCallerData) {
+    kCallerData.bDone = true;
+    return false;
+}
+}
+namespace GameCore::Unit::Operations {
+inline void BaseHandler::Start(Unit::Instance * pkUnit, const Node & kNode, StartData & kCallerData) {}
+}
+namespace GameCore::Unit::Operations {
+inline int BaseHandler::CalculateTimer(Unit::Instance * pkUnit, const Node & kNode, int iBaseTime, int iSteps) {
+    return iBaseTime;
+}
+}
+namespace GameCore::Unit::Operations {
+inline SharedParameters::Instance * BaseHandler::EditParameters(SharedParameters::Instance * pkParameters) const {
+    return pkParameters;
+}
+}
+namespace GameCore::Unit::Operations {
+inline const SharedParameters::Instance * BaseHandler::GetParameters(const SharedParameters::Instance * pkParameters) const {
+    return pkParameters;
+}
+}

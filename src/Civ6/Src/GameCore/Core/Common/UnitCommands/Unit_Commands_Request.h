@@ -16,10 +16,6 @@ struct Command {
     Command(GameCore::UnitCommandTypes);
 };
 
-} // namespace GameCore::Unit::Commands
-
-namespace GameCore::Unit::Commands {
-
 struct Request : public GameCore::Unit::Commands::Command {
     bool bFromUser;
     // XP2 declaration 0x20214d0
@@ -27,4 +23,9 @@ struct Request : public GameCore::Unit::Commands::Command {
     Request(GameCore::UnitCommandTypes);
 };
 
-} // namespace GameCore::Unit::Commands
+inline Command::Command() : eCommand(UnitCommandTypes::NO_COMMAND), iFlags(0) {}
+}
+
+namespace GameCore::Unit::Commands {
+inline Request::Request() : bFromUser(false) {}
+}

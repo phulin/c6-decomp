@@ -72,4 +72,5 @@ public:
     void HealUnit(GameCore::Unit::Instance * pkUnit);
 };
 
-} // namespace GameCore::Rules::Units
+inline uint Instance::GetID() const { return 0xe11b4906; }
+}

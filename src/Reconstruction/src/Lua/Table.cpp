@@ -1,13 +1,10 @@
-#include "CivTech/Libs/Lua/Lua_Types.parts/Table.inl"
-#include "CivTech/Libs/Platform/Common/Platform_Allocators.parts/StaticHeapAllocator.inl"
-#include "Reconstruction/src/String/Base.inl"
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
-#include "Reconstruction/src/String/Buffer.inl"
-#include "Reconstruction/src/String/TempT.inl"
 #include "CivTech/Libs/Lua/Lua_Types.h"
+#include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+#include "Reconstruction/inc/String/Base.hpp"
+#include "CivTech/Libs/String/Common/String_Basic.h"
+#include "CivTech/Libs/String/Common/String_Buffer.h"
 
 #ifdef _MSC_VER
-#include "CivTech/Libs/Lua/Lua_Types.h"
 #include "Reconstruction/src/GameCore/Lua/API.hpp"
 
 namespace Lua {

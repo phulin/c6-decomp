@@ -70,3 +70,40 @@ public:
 };
 
 } // namespace GameCore::Definition
+
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
+inline uint32 GameCore::Definition::Difficulty::GetTypeHash() const {
+    return m_DifficultyTypeHash;
+}
+inline uint32 GameCore::Definition::Difficulty::GetCollectionIndex() const {
+    return m_CollectionIndex;
+}
+inline void GameCore::Definition::Difficulty::SetDatabaseRowId(int32 rowId) {
+    this->m_DatabaseRowId = rowId;
+}
+inline int32 GameCore::Definition::Difficulty::GetDatabaseRowId() const noexcept {
+    return m_DatabaseRowId;
+}
+inline void GameCore::Definition::Difficulty::SetCollectionIndex(uint32 index) {
+    this->m_CollectionIndex = index;
+}
+
+namespace GameCore::Definition {
+inline void Difficulty::ResolveProperties(::Database::IDatabaseQuery1 * query) {
+    _ResolveProperties(query, GetTypeName());
+}
+}
+namespace GameCore::Definition {
+inline const char * Difficulty::GetTypeName() const { return m_DifficultyType.c_str(); }
+}
+namespace GameCore::Definition {
+inline const char * Difficulty::GetDifficultyType() const {
+    return m_DifficultyType.c_str();
+}
+}
+namespace GameCore::Definition {
+inline const char * Difficulty::GetName() const {
+    return m_Name.c_str();
+}
+}

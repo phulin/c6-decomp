@@ -62,10 +62,6 @@ public:
     void SetY0(int);
 };
 
-} // namespace GameCore::SharedParameters
-
-namespace GameCore::SharedParameters {
-
 struct Location1 {
 protected:
     GameCore::PlotCoord kLocation1;
@@ -151,4 +147,93 @@ namespace GameCore::SharedParameters {
 
 using InstanceRef = std::shared_ptr<GameCore::SharedParameters::Instance>;
 
+// Linux XP2 RVA 0x2d9c430
+inline uint Instance::GetModifiers() const { return uiModifiers; }
+
 } // namespace GameCore::SharedParameters
+
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+namespace GameCore::SharedParameters {
+inline AutoVariableString Instance::toString() const {
+    AutoVariableString result;
+    result.reserve(128);
+    result.sprintf("uiModifiers: %u", uiModifiers);
+    return result;
+}
+}
+
+// Linux XP2 RVA 0x21a3950
+inline void GameCore::SharedParameters::Instance::SetModifiers(uint uiValue) {
+    this->uiModifiers = uiValue;
+}
+
+namespace GameCore::SharedParameters {
+inline GameCore::PlotCoord Location0::AsLocation() const {
+    return kLocation0;
+}
+}
+namespace GameCore::SharedParameters {
+inline void Location0::SetAsLocation(const GameCore::PlotCoord & kLocation) noexcept {
+    kLocation0 = kLocation;
+}
+}
+namespace GameCore::SharedParameters {
+inline GameCore::PlotCoord Location0::AsLocation0() const {
+    return kLocation0;
+}
+}
+namespace GameCore::SharedParameters {
+inline void Location0::SetAsLocation(int iX, int iY) {
+    kLocation0.x = iX;
+    kLocation0.y = iY;
+}
+}
+namespace GameCore::SharedParameters {
+inline void Location0::SetAsLocation0(const GameCore::PlotCoord & kLocation) {
+    kLocation0 = kLocation;
+}
+}
+
+namespace GameCore::SharedParameters {
+inline GameCore::PlotCoord Location1::AsLocation1() const {
+    return kLocation1;
+}
+}
+namespace GameCore::SharedParameters {
+inline void Location1::SetAsLocation1(const GameCore::PlotCoord& kLocation) {
+    kLocation1 = kLocation;
+}
+}
+
+namespace GameCore::SharedParameters {
+inline Player::UnitID Unit0::AsUnitID() const {
+    return kUnit0;
+}
+}
+namespace GameCore::SharedParameters {
+inline void Unit0::SetAsUnitID(const Player::UnitID& kID) {
+    kUnit0 = kID;
+}
+}
+namespace GameCore::SharedParameters {
+inline void Unit0::SetAsUnitID(PlayerTypes ePlayer, uint id) {
+    kUnit0.SetPlayer(ePlayer);
+    kUnit0.SetID(id);
+}
+}
+
+#include "CivTech/Libs/DataVariant/Data_Variant.h"
+namespace GameCore::SharedParameters {
+inline bool SingleUnit::Read(const ::Data::TypedVariantMap & kParameters, uint uiPlayerKey,
+                      uint uiIDKey, GameCore::Player::UnitID * pkOut) {
+    const ::Data::TypedVariant * pkPlayer = kParameters.FindVariant(uiPlayerKey);
+    const ::Data::TypedVariant * pkID = kParameters.FindVariant(uiIDKey);
+    if (pkPlayer && pkID) {
+        pkOut->SetPlayer(static_cast<GameCore::PlayerTypes>(pkPlayer->GetValue().m_iValue));
+        pkOut->SetID(pkID->GetValue().m_uiValue);
+    } else {
+        pkOut->Reset();
+    }
+    return true;
+}
+}

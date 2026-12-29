@@ -87,7 +87,6 @@ protected:
 
 } // namespace GameCore::Lua
 
-#include "Civ6/Src/GameCore/Shared/WorldBuilder_Manager.parts/Manager.auto.inl"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Manager.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
 

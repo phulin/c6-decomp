@@ -50,10 +50,6 @@ struct Occurrence {
     AutoVariableString toString() const;
 };
 
-} // namespace GameCore::Game::Gossip
-
-namespace GameCore::Game::Gossip {
-
 // Linux XP2 RVA 0x29c8030
 inline Occurrence::Occurrence(GossipTypes type)
     : m_eType(type), m_iGameTurn(-1), m_eViewedPlayer(PlayerTypes::NO_PLAYER) {}
@@ -63,3 +59,17 @@ inline Occurrence::Occurrence(GossipTypes type, PlayerTypes player)
     : m_eType(type), m_iGameTurn(-1), m_eViewedPlayer(player) {}
 
 } // namespace GameCore::Game::Gossip
+
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+namespace GameCore::Game::Gossip {
+inline GameCore::GossipTypes Occurrence::GetType() const { return m_eType; }
+}
+namespace GameCore::Game::Gossip {
+inline AutoVariableString Occurrence::toString() const {
+    AutoVariableString returnVal;
+    returnVal.reserve(0x100);
+    returnVal.sprintf("m_eType = %i, m_iGameTurn = %i, m_eViewedPlayer = %i",
+                      m_eType, m_iGameTurn, m_eViewedPlayer);
+    return returnVal;
+}
+}

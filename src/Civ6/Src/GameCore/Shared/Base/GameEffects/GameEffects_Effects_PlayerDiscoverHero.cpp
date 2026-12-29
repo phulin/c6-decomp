@@ -9,8 +9,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Player_Heroes.parts/HeroDiscoverySourceData.auto.inl"
+#include "CivTech/Libs/String/Common/String_Basic.h"
 
 // Linux XP2 RVA 0x23707e0
 bool GameEffects::Effects::PlayerDiscoverHero::SupportsRemove() const {

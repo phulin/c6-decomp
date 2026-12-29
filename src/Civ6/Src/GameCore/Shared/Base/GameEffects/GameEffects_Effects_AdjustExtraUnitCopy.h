@@ -61,10 +61,6 @@ public:
     virtual bool GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, std::string & value) const;
 };
 
-} // namespace GameEffects::Effects
-
-namespace GameEffects::Effects {
-
 // Linux XP2 RVA 0x2431b50
 // Linux XP2 RVA 0x2431b60
 inline AdjustExtraUnitCopy::~AdjustExtraUnitCopy() {}

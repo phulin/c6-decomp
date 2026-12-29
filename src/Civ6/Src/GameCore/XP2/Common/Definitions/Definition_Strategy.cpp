@@ -1,6 +1,6 @@
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionReferenceCollection.inl"
-#include "Civ6/Src/GameCore/Shared/Optional.inl"
+#include "CivTech/Libs/String/Common/String_Basic.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+#include "Civ6/Src/GameCore/Shared/Optional.h"
 #include <utility>
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Strategy.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
@@ -10,7 +10,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Strategy_Priority.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Strategy_YieldPriority.h"
 #include "Reconstruction/inc/Libraries.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
 #include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
 #include "Reconstruction/src/Database/IDatabaseConnection1.hpp"
@@ -134,12 +133,6 @@ void ResolveReferences_StrategyVictoryReference(::Database::IDatabaseConnection1
 void ResolveReferences_StrategyYieldCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::StrategyCollection & rows, const GameCore::Definition::Strategy_YieldPriorityCollection & targets) {
     StrategyYieldCollectionPropertyBuilder::ResolveReferences(db, rows, targets);
 }
-
-} // namespace GameCore::Definition
-
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Strategy.parts/Strategy.auto.inl"
-
-namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2218bc0
 void Strategy::SetStrategyType(const char * strategyType) {

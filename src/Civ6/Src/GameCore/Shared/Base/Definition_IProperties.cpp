@@ -1,20 +1,41 @@
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantType.auto.inl"
+#include "CivTech/Libs/DataVariant/Data_Variant.h"
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/PropertyManagerAccessor.hpp"
+
+#include "Reconstruction/inc/Libraries.hpp"
+
+namespace GameCore::Definition {
+
+class PropertyManagerAccessor {
+protected:
+    GameCore::Definition::PropertyManager * m_pkPropertyManager;
+public:
+    // XP2 declaration 0x2641510
+    PropertyManagerAccessor();
+    // XP2 declaration 0x2641140
+    ~PropertyManagerAccessor();
+    // XP2 declaration 0x2641150
+    GameCore::Definition::PropertyManager * Get();
+};
+
+} // namespace GameCore::Definition
+
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantValue.inl"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.inl"
-#include "CivTech/Libs/Platform/Common/Platform_Allocators.parts/StaticHeapAllocator.inl"
-#include "CivTech/Libs/String/Common/String_PaletteAllocator.inl"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/ArrayVariant.auto.inl"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/PropertyManagerAccessor.auto.inl"
+#include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+#include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
+#include "Reconstruction/inc/Data/TypedVariantManager.hpp"
+namespace GameCore::Definition {
+inline PropertyManagerAccessor::PropertyManagerAccessor() : m_pkPropertyManager(nullptr) {}
+}
+namespace GameCore::Definition {
+inline PropertyManagerAccessor::~PropertyManagerAccessor() { delete m_pkPropertyManager; }
+}
 
 #include <cstring>
-#include "Reconstruction/src/String/Buffer.inl"
+#include "CivTech/Libs/String/Common/String_Buffer.h"
 
 namespace Platform {
 int strcmp(const char*, const char*);

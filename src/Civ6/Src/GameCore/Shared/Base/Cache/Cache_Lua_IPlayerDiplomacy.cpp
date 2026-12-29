@@ -1,4 +1,4 @@
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/Instance.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
 #include "Reconstruction/inc/GameCore/Player/Functions.hpp"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
@@ -7,8 +7,7 @@
 #include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IPlayer.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Espionage.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_NameManager.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Instance.inl"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Instance.h"
 #include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_ICity.h"
 #include "Reconstruction/inc/GameCore/Cache/Lua/Functions.hpp"
 #include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
@@ -26,16 +25,12 @@
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Diplomacy.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
 #include "Reconstruction/src/GameCore/Lua/API.hpp"
-#include "Civ6/Src/GameCore/Shared/Lua_ScopedVirtualInstance.inl"
-#include "CivTech/Libs/Platform/Common/Platform_Allocators.parts/StaticHeapAllocator.inl"
-#include "Reconstruction/src/String/Base.inl"
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
-#include "Reconstruction/src/String/Buffer.inl"
-#include "Reconstruction/src/String/TempT.inl"
-#include "CivTech/Libs/Types/Types_Array.parts/StaticArray.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Espionage.parts/MissionHistoryRecord.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IPlayerDiplomacy.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/CityID.auto.inl"
+#include "Civ6/Src/GameCore/Shared/Lua_ScopedVirtualInstance.h"
+#include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+#include "Reconstruction/inc/String/Base.hpp"
+#include "CivTech/Libs/String/Common/String_Basic.h"
+#include "CivTech/Libs/String/Common/String_Buffer.h"
+#include "CivTech/Libs/Types/Types_Array.h"
 
 namespace GameCore::Cache::Lua {
 
@@ -301,7 +296,6 @@ int32 IPlayerDiplomacy::lGetPlayersMetIDs(lua_State * L) {
 
 #ifdef _MSC_VER
 #include "Reconstruction/src/GameCore/Interfaces/IScriptSystem1.hpp"
-#include "Reconstruction/inc/GameCore/Lua/Utility/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Action.h"
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
 namespace GameCore::Cache::Lua {

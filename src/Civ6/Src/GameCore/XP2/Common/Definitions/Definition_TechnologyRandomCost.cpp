@@ -41,12 +41,6 @@ void ResolveReferences_TechnologyRandomCostTechnologyReference(::Database::IData
     TechnologyRandomCostTechnologyReferencePropertyBuilder::ResolveReferences(db, rows, targets);
 }
 
-} // namespace GameCore::Definition
-
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TechnologyRandomCost.parts/TechnologyRandomCost.auto.inl"
-
-namespace GameCore::Definition {
-
 // Linux XP2 RVA 0x22199e0
 void TechnologyRandomCost::SetTechnologyType(const char * value) {
     if (value) {

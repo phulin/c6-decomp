@@ -165,10 +165,6 @@ public:
     GameEffects::TypeInfo & SubjectInterface();
 };
 
-} // namespace GameEffects
-
-namespace GameEffects {
-
 template<class Interface>
 TypeInfo& TypeInfo::ContextInterface() {
     return ContextInterface(Interface::GetInterfaceTypeId());
@@ -179,4 +175,66 @@ TypeInfo& TypeInfo::SubjectInterface() {
     return SubjectInterface(Interface::GetInterfaceTypeId());
 }
 
-} // namespace GameEffects
+inline const char* TypeInfoArgument::GetName() const { return m_Name.c_str(); }
+}
+namespace GameEffects {
+inline const char* TypeInfoArgument::GetCommonName() const { return m_CommonName.c_str(); }
+}
+namespace GameEffects {
+inline const char* TypeInfoArgument::GetDescription() const { return m_Description.c_str(); }
+}
+namespace GameEffects {
+inline const char* TypeInfoArgument::GetArgumentType() const { return m_ArgumentType.c_str(); }
+}
+namespace GameEffects {
+inline const char* TypeInfoArgument::GetDefaultValue() const { return m_DefaultValue.c_str(); }
+}
+namespace GameEffects {
+inline bool TypeInfoArgument::HasDefaultValue() const { return !m_DefaultValue.empty(); }
+}
+namespace GameEffects {
+inline TypeInfoArgument& TypeInfoArgument::IsRequired() { m_Required = true; return *this; }
+}
+namespace GameEffects {
+inline bool TypeInfoArgument::GetIsRequired() const { return m_Required; }
+}
+namespace GameEffects {
+inline const char* TypeInfoArgument::GetMinValue() const { return m_MinValue.c_str(); }
+}
+namespace GameEffects {
+inline const char* TypeInfoArgument::GetMaxValue() const { return m_MaxValue.c_str(); }
+}
+namespace GameEffects {
+inline const char* TypeInfoArgument::GetDatabaseKind() const { return m_DatabaseKind.c_str(); }
+}
+
+namespace GameEffects {
+inline const char* TypeInfo::GetCommonName() const { return m_CommonName.c_str(); }
+}
+namespace GameEffects {
+inline const char* TypeInfo::GetDescription() const { return m_Description.c_str(); }
+}
+namespace GameEffects {
+inline const char* TypeInfo::GetTags() const { return m_Tags.c_str(); }
+}
+namespace GameEffects {
+inline TypeInfo& TypeInfo::GameCapability(const char* value) {
+    if (value) {
+        if (!m_GameCapabilities.empty()) m_GameCapabilities.append(",");
+        m_GameCapabilities.append(value);
+    }
+    return *this;
+}
+}
+namespace GameEffects {
+inline const char* TypeInfo::GetGameCapabilities() const { return m_GameCapabilities.c_str(); }
+}
+namespace GameEffects {
+inline const char* TypeInfo::GetContextInterfaces() const { return m_ContextInterfaces.c_str(); }
+}
+namespace GameEffects {
+inline const char* TypeInfo::GetSubjectInterfaces() const { return m_SubjectInterfaces.c_str(); }
+}
+namespace GameEffects {
+inline const TypeInfo::ArgumentList& TypeInfo::GetArguments() const { return m_Arguments; }
+}

@@ -303,4 +303,236 @@ public:
     GameCore::City::Instance * GetNearestRelicSlot(GameCore::PlotCoord kInputLocation, GameCore::BuildingTypes & eReturnedBuildingType, int & iReturnedSlot) const;
 };
 
+inline BeliefYield::BeliefYield()
+    : m_eBeliefYield(BeliefYieldTypes(-1)),
+      m_eYield(YieldTypes(-1)),
+      m_iAmount(0),
+      m_iPerXItems(1),
+      m_eDistrict(DistrictTypes(-1)) {}
+}
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+namespace GameCore::Player {
+inline AutoVariableString BeliefYield::toString() const {
+    AutoVariableString text;
+    text.reserve(0x100);
+    text.sprintf("m_eBeliefYield=%i, m_eYield=%i , m_iAmount=%i, m_iPerXItems=%i m_eDistrict=%i",
+        m_eBeliefYield, m_eYield, m_iAmount, m_iPerXItems, m_eDistrict);
+    return text;
+}
+}
+
+namespace GameCore::Player {
+inline ReligionBuildingYieldModifier::ReligionBuildingYieldModifier()
+    : m_eYield(YieldTypes(-1)),
+      m_iMultiplier(0),
+      m_bFounderOnly(true) {}
+}
+namespace GameCore::Player {
+inline AutoVariableString ReligionBuildingYieldModifier::toString() const {
+    AutoVariableString text;
+    text.reserve(0x100);
+    text.sprintf("m_eYield=%i , m_iMultiplier=%i, m_bFounderOnly=%i",
+        m_eYield, m_iMultiplier, m_bFounderOnly);
+    return text;
+}
+}
+
+namespace GameCore::Player {
+
+// Linux XP2 RVA 0x2b622f0
+inline const GameCore::Player::Instance & Religion::GetPlayer() const {
+    return *m_pPlayer;
+}
+
 } // namespace GameCore::Player
+
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+#include "CivTech/Libs/String/Common/String_Basic.h"
+namespace GameCore::Player {
+inline GameCore::FixedPoint Religion::GetFaithBalance() const {
+    return m_xFaithBalance.get();
+}
+}
+namespace GameCore::Player {
+inline void Religion::ChangeFaithRateChange(GameCore::FixedPoint xDelta) {
+    SetFaithRateChange(GetFaithRateChange() + xDelta);
+}
+}
+
+namespace GameCore::Player {
+inline bool Religion::GainsFounderBeliefOfMajorityReligion() const {
+    return m_bFounderBeliefOfMajorityReligion.get();
+}
+}
+namespace GameCore::Player {
+inline int Religion::GetNumBeliefsEarned() const {
+    return m_iNumBeliefsEarned.get();
+}
+}
+namespace GameCore::Player {
+inline void Religion::ChangeFaithPerPeacefulReligionFounder(int iValue) {
+    m_iFaithPerPeacefulReligionFounder += iValue;
+}
+}
+namespace GameCore::Player {
+inline void Religion::SetFounderBeliefOfMajorityReligion(bool bNewValue) {
+    m_bFounderBeliefOfMajorityReligion = bNewValue;
+}
+}
+namespace GameCore::Player {
+inline void Religion::ChangeFaithFromDispersal(int iChange) {
+    m_iFaithFromDispersal += iChange;
+}
+}
+namespace GameCore::Player {
+inline void Religion::ChangeReligionBuildingDiscount(int iDelta) {
+    m_iReligionBuildingDiscount += iDelta;
+}
+}
+namespace GameCore::Player {
+inline void Religion::ChangeCombatLoss(int iChange) {
+    m_iCombatLoss += iChange;
+}
+}
+namespace GameCore::Player {
+inline void Religion::ChangeSpreadDistance(int iChange) {
+    m_iSpreadDistance += iChange;
+}
+}
+namespace GameCore::Player {
+inline void Religion::ChangeEnableWallAttackWholeGameSameReligion(int iDelta) {
+    m_aiEnableWallAttackWholeGameSameReligion.edit() += iDelta;
+}
+}
+namespace GameCore::Player {
+inline void Religion::ChangeFaithHarvestModifier(int iChange) {
+    m_iAddFaithHarvestModifier += iChange;
+}
+}
+namespace GameCore::Player {
+inline void Religion::ChangeFaithChopModifier(int iChange) {
+    m_iAddFaithChopModifier += iChange;
+}
+}
+namespace GameCore::Player {
+inline void Religion::ChangeReligiousPressurePerGreatPersonActivated(int iDelta) {
+    m_iReligiousPressurePerGreatPersonActivated.edit() += iDelta;
+}
+}
+namespace GameCore::Player {
+inline void Religion::SetNaturalWonderRelic(int iChange) {
+    m_iNaturalWonderRelic += iChange;
+}
+}
+namespace GameCore::Player {
+inline void Religion::SetStartInquisitionCharges(int iNewValue) {
+    m_iStartInquisitionCharges = iNewValue;
+}
+}
+namespace GameCore::Player {
+inline void Religion::ChangeSpreadTradeRoutePressureDestinationModifier(int iDelta) {
+    m_iSpreadTradeRoutePressureDestinationModifier += iDelta;
+}
+}
+namespace GameCore::Player {
+inline void Religion::ChangeSpreadTradeRoutePressureOriginModifier(int iDelta) {
+    m_iSpreadTradeRoutePressureOriginModifier += iDelta;
+}
+}
+namespace GameCore::Player {
+inline void Religion::ChangeUnitsReligionStrengthByReligion(GameCore::ReligionTypes eReligion, int iDelta) {
+    m_aUnitsReligionStrengthByReligion.edit()[static_cast<size_t>(eReligion)] += iDelta;
+}
+}
+namespace GameCore::Player {
+inline int Religion::GetFaithFromDispersal() const {
+    return m_iFaithFromDispersal.get();
+}
+}
+namespace GameCore::Player {
+inline int Religion::GetReligionBuildingDiscount() const {
+    return m_iReligionBuildingDiscount.get();
+}
+}
+namespace GameCore::Player {
+inline bool Religion::AdoptsAllyFoundedReligions() const {
+    return m_bAdoptsAllyFoundedReligions.get() != 0;
+}
+}
+namespace GameCore::Player {
+inline bool Religion::TreatAllyCapitalAsHolyCity() const {
+    return m_bTreatAllyCapitalAsHolyCity.get() != 0;
+}
+}
+namespace GameCore::Player {
+inline bool Religion::TreatHolySitesAsHolyCities() const {
+    return m_bTreatHolySitesAsHolyCity.get() != 0;
+}
+}
+namespace GameCore::Player {
+inline GameCore::GreatPersonIndividualTypes Religion::GetGreatPersonFounder() const {
+    return m_eGreatPersonFounder.get();
+}
+}
+namespace GameCore::Player {
+inline int Religion::GetNaturalWonderRelic() const {
+    return m_iNaturalWonderRelic.get();
+}
+}
+namespace GameCore::Player {
+inline bool Religion::GetEnableWallAttackWholeGameSameReligion() const {
+    return m_aiEnableWallAttackWholeGameSameReligion.get() > 0;
+}
+}
+namespace GameCore::Player {
+inline int Religion::GetSpreadTradeRoutePressureOriginModifier() const {
+    return m_iSpreadTradeRoutePressureOriginModifier.get();
+}
+}
+namespace GameCore::Player {
+inline int Religion::GetSpreadTradeRoutePressureDestinationModifier() const {
+    return m_iSpreadTradeRoutePressureDestinationModifier.get();
+}
+}
+namespace GameCore::Player {
+inline int Religion::GetFaithHarvestModifier() const {
+    return m_iAddFaithHarvestModifier.get();
+}
+}
+namespace GameCore::Player {
+inline int Religion::GetStartInquisitionCharges() const {
+    return m_iStartInquisitionCharges.get();
+}
+}
+namespace GameCore::Player {
+inline void Religion::ChangeEnableWallAttackWholeGameSameReligionPromotionClass(int iDelta, GameCore::UnitPromotionClassTypes ePromotionClass) {
+    m_aiEnableWallAttackWholeGameSameReligionPromotionClass.edit()[uint(ePromotionClass)] += iDelta;
+}
+}
+namespace GameCore::Player {
+inline GameCore::Player::Instance & Religion::EditPlayer() {
+    return *m_pPlayer;
+}
+}
+namespace GameCore::Player {
+inline GameCore::FixedPoint Religion::GetFaithRateChange() const {
+    return m_xFaithRateChange.get();
+}
+}
+
+namespace GameCore::Player {
+inline int Religion::GetReligiousPressurePerGreatPersonActivated() {
+    return m_iReligiousPressurePerGreatPersonActivated.get();
+}
+}
+namespace GameCore::Player {
+inline int Religion::GetSpreadDistance() const {
+    return m_iSpreadDistance.get();
+}
+}
+namespace GameCore::Player {
+inline int Religion::GetCombatLoss() const {
+    return m_iCombatLoss.get();
+}
+}

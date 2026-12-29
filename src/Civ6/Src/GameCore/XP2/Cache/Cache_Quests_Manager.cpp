@@ -1,11 +1,9 @@
 #include "Civ6/Src/GameCore/Shared/Base/Quests_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Quests_Manager.h"
-#include "CivTech/Libs/Platform/Common/Platform_Allocators.parts/StaticHeapAllocator.inl"
-#include "Reconstruction/src/String/Base.inl"
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
-#include "Reconstruction/src/String/Buffer.inl"
-#include "Reconstruction/src/String/TempT.inl"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Quests_Manager.inl"
+#include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+#include "Reconstruction/inc/String/Base.hpp"
+#include "CivTech/Libs/String/Common/String_Basic.h"
+#include "CivTech/Libs/String/Common/String_Buffer.h"
 
 namespace GameCore::Cache::Quests {
 
@@ -17,7 +15,6 @@ bool Manager::HasActiveQuestFromPlayer(GameCore::PlayerTypes eActor, GameCore::P
 } // namespace GameCore::Cache::Quests
 
 #ifdef _MSC_VER
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
 
 namespace GameCore::Cache::Quests {
 

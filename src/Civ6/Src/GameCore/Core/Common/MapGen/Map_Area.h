@@ -133,4 +133,80 @@ public:
     int GetAreaMinLatitude() const;
 };
 
+inline Boundaries::Boundaries() noexcept
+    : m_iNorthEdge(-1), m_iSouthEdge(-1), m_iEastEdge(-1), m_iWestEdge(-1) {}
+}
+
+namespace GameCore::Map::Area {
+
+// Inlined in Container::Add at 0x2cec7f0.
+inline __attribute__((always_inline)) void Instance::SetID(int id) { m_iID = id; }
+
+// Linux XP2 RVA 0x2cc5470
+inline bool Instance::IsWater() const {
+    return m_bWater;
+}
+
+// Linux XP2 RVA 0x2127c30
+inline int Instance::GetPlotCount() const {
+    return m_iPlotCount;
+}
+
+// Linux XP2 RVA 0x2003570
+inline int Instance::GetID() const {
+    return m_iID;
+}
+
+// Linux XP2 RVA 0x2bd0eb0
+inline bool Instance::IsMountains() const {
+    return m_bMountains;
+}
+
+// Linux XP2 RVA 0x2cc5480
+inline bool Instance::IsCanyons() const {
+    return m_bCanyons;
+}
+
 } // namespace GameCore::Map::Area
+
+namespace GameCore::Map {
+inline int Area::Instance::GetCoastalPlotCount() const {
+    return m_iCoastalPlotCount;
+}
+}
+namespace GameCore::Map {
+inline int Area::Instance::GetRiverEdgeCount() const {
+    return m_iRiverEdgeCount;
+}
+}
+namespace GameCore::Map {
+inline int Area::Instance::GetResourceCount(GameCore::ResourceTypes eResource) const {
+    return m_aiResourceCount[static_cast<uint>(eResource)];
+}
+}
+namespace GameCore::Map {
+inline int Area::Instance::GetTotalNaturalWonders() const {
+    return m_iNaturalWonderCount;
+}
+}
+namespace GameCore::Map {
+inline int Area::Instance::GetImprovementCount(GameCore::ImprovementTypes eImprovement) const {
+    return m_aiImprovementCount[static_cast<uint>(eImprovement)];
+}
+}
+namespace GameCore::Map {
+inline const GameCore::Map::Area::Boundaries & Area::Instance::GetBoundaries() const {
+    return m_Boundaries;
+}
+}
+namespace GameCore::Map::Area {
+inline bool Instance::HasNoFlatCoast() const {
+    return GetCoastalPlotCount() == GetCoastalHillMountainCount();
+}
+}
+
+namespace GameCore::Map {
+inline int Area::Instance::GetCoastalHillMountainCount() const {
+    return m_iCoastalHillMtnCount;
+}
+}

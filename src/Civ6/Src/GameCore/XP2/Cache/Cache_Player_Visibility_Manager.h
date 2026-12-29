@@ -89,4 +89,54 @@ protected:
     const int * GetPlayerToIndex() const;
 };
 
-} // namespace GameCore::Cache::Map::Player::Visibility
+// Linux XP2 RVA 0x27227d0
+inline Instance& Manager::EditVisibility(GameCore::PlayerTypes ePlayer) {
+    if (ePlayer != PlayerTypes::NO_PLAYER) {
+        if (ePlayer == PlayerTypes::OBSERVER_ID) return *m_pkAllVisibility;
+        const int player = static_cast<int>(ePlayer);
+        if (GetPlayerToIndex()[player] == -1) return *m_pkNoVisibility;
+        return *m_aAllocatedPlayerVisibility[GetPlayerToIndex()[player]];
+    }
+    return *m_pkNoVisibility;
+}
+
+// Linux XP2 RVA 0x2722830
+inline const Instance& Manager::GetVisibility(GameCore::PlayerTypes ePlayer) const {
+    if (ePlayer != PlayerTypes::NO_PLAYER) {
+        if (ePlayer == PlayerTypes::OBSERVER_ID) return *m_pkAllVisibility;
+        const int player = static_cast<int>(ePlayer);
+        if (GetPlayerToIndex()[player] == -1) return *m_pkNoVisibility;
+        return *m_aAllocatedPlayerVisibility[GetPlayerToIndex()[player]];
+    }
+    return *m_pkNoVisibility;
+}
+
+inline bool Manager::IsValid(int iX, int iY) const {
+    return unsigned(iX) < m_uiGridWidth && unsigned(iY) < m_uiGridHeight;
+}
+}
+namespace GameCore::Cache::Map::Player::Visibility {
+inline bool Manager::IsValid(uint uiPlotIndex) const {
+    return uiPlotIndex < m_uiGridWidth * m_uiGridHeight;
+}
+}
+namespace GameCore::Cache::Map::Player::Visibility {
+inline bool Manager::IsValid(GameCore::PlotCoord kLocation) const {
+    return unsigned(kLocation.x) < m_uiGridWidth && unsigned(kLocation.y) < m_uiGridHeight;
+}
+}
+namespace GameCore::Cache::Map::Player::Visibility {
+inline bool Manager::IsValid(GameCore::PlayerTypes ePlayer) const {
+    return unsigned(ePlayer) < 64 && GetPlayerToIndex()[int(ePlayer)] != -1;
+}
+}
+namespace GameCore::Cache::Map::Player::Visibility {
+inline bool Manager::IsVisibleToAnyHuman(int iX, int iY) const {
+    return IsVisibleToAnyHuman(iX + (iY * m_uiGridWidth));
+}
+}
+namespace GameCore::Cache::Map::Player::Visibility {
+inline bool Manager::IsVisibleToAnyPlayer(int iX, int iY) const {
+    return IsVisibleToAnyPlayer(iX + (iY * m_uiGridWidth));
+}
+}

@@ -1,5 +1,5 @@
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/GatherBuildings.h"
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
+#include "CivTech/Libs/String/Common/String_Basic.h"
 
 namespace GameCore::AI::BehaviorTree {
 

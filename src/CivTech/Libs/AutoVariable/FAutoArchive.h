@@ -95,3 +95,18 @@ private:
 };
 
 C6_ASSERT(sizeof(FAutoArchive) == 0x90);
+
+inline uint64 FAutoArchiveHeader::GetID() const { return m_id; }
+
+// Linux XP2 RVA 0x1fe5c40
+inline FAutoArchiveHeader& FAutoArchive::getHeader() { return header; }
+
+// Linux XP2 RVA 0x1fe5c50
+inline void FAutoArchiveHeader::SetPriority(byte priority) { m_priority = priority; }
+
+inline std::uint64_t FAutoArchive::GetID() const { return header.GetID(); }
+
+// FAutoArchive.cpp defines this method for the library. The body is repeated
+// here because the compiler must see that it cannot throw to give
+// FAutoVariable::compare the same exception table as XP2.
+inline FGameSyncInterface* FAutoArchive::GetGameSyncManager() { return gameSyncManager; }

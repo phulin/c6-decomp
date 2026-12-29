@@ -70,4 +70,17 @@ public:
     virtual void GetPromotions(::Types::Vector<GameCore::UnitPromotionTypes, ::Types::LinearAlloc::Default<1, 0> > &) const = 0;
 };
 
-} // namespace GameCore::Interfaces
+inline ::Types::GUID IUnit1::GetInterfaceId() {
+    static const ::Types::GUID id = {0x2ae7465d, 0x80c6, 0x48f9,
+            {0x97, 0xc9, 0xc5, 0x43, 0x85, 0x90, 0x32, 0x93}};
+    return id;
+}
+}
+
+namespace GameCore::Interfaces {
+inline ::Types::GUID IUnit2::GetInterfaceId() {
+    static const ::Types::GUID id = {0xa6101af7, 0x7d08, 0x406b,
+            {0xbf, 0x30, 0x81, 0xc9, 0xbc, 0x73, 0x3b, 0x38}};
+    return id;
+}
+}

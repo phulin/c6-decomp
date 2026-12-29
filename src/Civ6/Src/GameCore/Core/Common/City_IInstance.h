@@ -64,3 +64,49 @@ protected:
 };
 
 } // namespace GameCore::City
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
+namespace GameCore::City {
+
+// Linux XP2 RVA 0x1fe2200
+inline GameCore::Player::CityID IInstance::GetComponentID() const {
+    return Player::CityID(m_eOwner.get(), m_id.get());
+}
+
+// Linux XP2 RVA 0x1fe2290
+inline GameCore::PlayerTypes IInstance::GetOwner() const {
+    return m_eOwner.get();
+}
+
+inline const GameCore::PlotCoord & IInstance::GetLocation() const {
+    return m_kLocation.get();
+}
+}
+namespace GameCore::City {
+inline int IInstance::GetX() const {
+    return m_kLocation.get().x;
+}
+}
+namespace GameCore::City {
+inline int IInstance::GetY() const {
+    return m_kLocation.get().y;
+}
+}
+namespace GameCore::City {
+inline const Data::TypedVariantMap & IInstance::GetDynamicProperties() const {
+    return m_kProperties.get();
+}
+}
+inline GameCore::PlayerTypes GameCore::City::IInstance::GetOriginalOwner() const { return m_eOriginalOwner.get(); }
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
+namespace GameCore::City {
+
+// Linux XP2 RVA 0x1fe2720
+inline uint IInstance::GetID() const {
+    return m_id.get();
+}
+
+} // namespace GameCore::City

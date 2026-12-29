@@ -40,3 +40,22 @@ protected:
 };
 
 } // namespace GameCore::Messages
+
+#include "Reconstruction/src/Platform/String.hpp"
+#include "Reconstruction/src/Platform/Memory.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_Calendar.h"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_Definitions.h"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_DiplomacyManager.h"
+#include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
+namespace GameCore::Messages {
+inline const char * GameTurnComplete::GetInstanceName() { return ms_szIntanceName; }
+}
+namespace GameCore::Messages {
+inline BaseMessage* GameTurnComplete::CreateMessage() {
+    return new (Platform::GetMemBlockType(),
+                C6_SRC_CORE_COMMON_MESSAGES("Messages_GameTurnComplete.h"),
+                28, 51, 0) GameTurnComplete();
+}
+}

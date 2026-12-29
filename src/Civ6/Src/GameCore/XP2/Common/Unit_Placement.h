@@ -79,3 +79,36 @@ public:
 };
 
 } // namespace GameCore::Unit
+
+#include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Rules_Combat.h"
+#include "Civ6/Src/GameCore/XP2/Common/Rules_Diplomacy.h"
+#include "Civ6/Src/GameCore/XP2/Common/Rules_Improvement.h"
+#include "Civ6/Src/GameCore/XP2/Common/Rules_Player.h"
+#include "Civ6/Src/GameCore/XP2/Common/Rules_Units.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+#include "Civ6/Src/GameCore/XP2/Common/Combat_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+#include "Reconstruction/inc/GameCore/Rules/Combat/Functions.hpp"
+#include "Reconstruction/inc/GameCore/Rules/Players/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/Base/Unit_Manager.h"
+inline GameCore::Unit::Placement::PLACEMENT_RESULT GameCore::Unit::Placement::Set(
+    GameCore::Unit::Instance* unit, int x, int y, uint options, uint validation) {
+    const GameCore::PlotCoord where(x, y);
+    return Set(unit, where, options, validation);
+}
+inline bool GameCore::Unit::Placement::HasVisibleEnemyUnit(
+    GameCore::PlayerTypes player, const GameCore::Map::ComponentIDFixedVector& units,
+    bool* isCombatUnit) {
+    if (isCombatUnit) *isCombatUnit = false;
+    GameCore::Unit::ConstInstanceArray opposing;
+    if (GetVisibleOpposingUnits(player, units, &opposing) &&
+        GameCore::Rules::Combat::Get().HasEnemyUnit(player, opposing, isCombatUnit)) return true;
+    return false;
+}

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Reconstruction/inc/Libraries.hpp"
+#include "Civ6/Src/GameCore/Core/Common/Formation_MovementPathFinder.h"
 
 #include "Civ6/Src/GameCore/Interfaces/GameCore_FixedPoint.h"
 #include "Civ6/Src/GameCore/Core/Common/Pathfinder_Node.h"
@@ -195,5 +196,109 @@ public:
     template<class MethodT0>
     static void BreadthFirstSearch(const GameCore::Formation::Instance * pkFormation, MethodT0 & output, bool bResetMovement, int iNumTurns, uint uiModifiers);
 };
+
+inline int PathNode::GetTurn() const {
+    return m_iData2;
+}
+}
+
+namespace GameCore::Formation::MovementCost {
+inline Values::Values(const GameCore::Formation::Instance * pFormationIn,
+               const GameCore::Map::Plot::Instance * pkFromPlotIn,
+               const GameCore::Map::Plot::Instance * pkToPlotIn,
+               int iBaseMovesIn,
+               GameCore::FixedPoint xMaxMovesIn,
+               GameCore::FixedPoint xMovesRemainingIn,
+               GameCore::FixedPoint xExitMovesIn,
+               GameCore::Formation::MovementCost::Values::ZOCValue eInZOCIn)
+    : pFormation(pFormationIn),
+      pkFromPlot(pkFromPlotIn),
+      pkToPlot(pkToPlotIn),
+      xBaseMoves(iBaseMovesIn),
+      xMaxMoves(xMaxMovesIn),
+      xMovesRemaining(xMovesRemainingIn),
+      xExitMoves(xExitMovesIn),
+      eInZOC(eInZOCIn),
+      xHardMinimumCost(0),
+      xSoftMaximumCost(8388607),
+      xRegularCost(0),
+      xToPlotExitMoves(0) {}
+}
+
+namespace GameCore::Formation::MovementCost {
+inline Values::Values()
+    : pFormation(nullptr),
+      pkFromPlot(nullptr),
+      pkToPlot(nullptr),
+      xBaseMoves(0),
+      xMaxMoves(0),
+      xMovesRemaining(0),
+      xExitMoves(0),
+      eInZOC(ZOCValue::NeedsCalculation),
+      xHardMinimumCost(0),
+      xSoftMaximumCost(8388607),
+      xRegularCost(0),
+      xToPlotExitMoves(0) {}
+}
+
+#include "Civ6/Src/GameCore/XP2/Common/Formation_Instance.h"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Religion.h"
+#include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
+#include "Reconstruction/src/Localization/Functions.hpp"
+#include "Reconstruction/inc/Localization/String.hpp"
+#include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
+#include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/InfluenceMap.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/UnitPlanning_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
+namespace GameCore::Formation {
+inline Movement::~Movement() = default;
+}
+namespace GameCore::Formation {
+inline int Movement::TestMoveTo(Formation::Instance * formation, const Map::Plot::Instance * plot,
+                         uint modifiers) {
+    if (!plot) return 0;
+    return TestMoveTo(formation, plot->GetLocation(), modifiers);
+}
+}
+namespace GameCore::Formation {
+inline int Movement::TestMoveTo(GameCore::Pathfinder::ResultNodeArray & outputPathList,
+                         const Formation::Instance * formation, const PlotCoord location,
+                         uint modifiers) {
+    return TestMoveTo(&outputPathList, formation, location, modifiers);
+}
+}
+namespace GameCore::Formation {
+inline GameCore::FixedPoint Movement::MovementCost(
+    GameCore::Formation::MovementCost::Values & values,
+    const Map::Plot::Instance * finalDestination, uint modifiers) {
+    if (!(modifiers & 0x800) &&
+        (static_cast<int>(values.eInZOC) == 2 ||
+         (static_cast<int>(values.eInZOC) == 0 &&
+          IsSlowedByZOC(values.pFormation, values.pkFromPlot,
+                        values.pkToPlot, finalDestination)))) {
+        const auto & movesRemaining = values.xMovesRemaining;
+        GameCore::FixedPoint zero(0);
+        if (movesRemaining > zero) {
+            values.UpdateHardMinimumCost(values.xMovesRemaining);
+        } else {
+            values.UpdateHardMinimumCost(values.xMaxMoves);
+        }
+    } else {
+        values.UpdateHardMinimumCost(values.xExitMoves);
+    }
+    ApplyMovementRules(values);
+    return values.GetFinalCost();
+}
+}
+
+namespace GameCore::Formation {
+
+// Linux XP2 RVA 0x2142ae0
+inline Movement & Movement::GetInstance() { return ms_kInstance; }
 
 } // namespace GameCore::Formation

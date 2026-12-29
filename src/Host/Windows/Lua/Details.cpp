@@ -1,11 +1,9 @@
 #include "Host.hpp"
 #include "CivTech/Libs/Platform/Windows/Platform_CriticalSection.h"
-#include "CivTech/Libs/Types/Types_FastDelegate.parts/FastDelegate1.inl"
+#include "CivTech/Libs/Types/Types_FastDelegate.h"
 
 #include <cstdarg>
 #include <cstddef>
-
-#include "CivTech/Libs/Types/Types_FastDelegate.parts/DelegateMemento.auto.inl"
 
 namespace Platform {
 void dprintf(const char* format, ...);

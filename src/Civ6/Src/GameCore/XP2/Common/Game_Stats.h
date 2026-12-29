@@ -104,3 +104,31 @@ private:
 };
 
 } // namespace GameCore::Game
+
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+inline int GameCore::Game::Stats::GetNumUnitsKilled() const { return m_NumUnitsKilled.get(); }
+
+namespace GameCore::Game {
+inline int Stats::GetNumBuildingsBuilt(GameCore::BuildingTypes building) const {
+    return m_wondersBuilt.get()[static_cast<int>(building)];
+}
+}
+namespace GameCore::Game {
+inline int Stats::GetNumUnitsConstructed(GameCore::UnitTypes eUnit) const {
+    return m_aiNumUnitsConstructed.get()[static_cast<uint>(eUnit)];
+}
+}
+
+namespace GameCore::Game {
+inline GameCore::Game::Instance & Stats::EditParent() {
+    return *static_cast<Game::Instance*>(m_pkParent);
+}
+}
+inline int GameCore::Game::Stats::GetTotalAlliancesFormed() const { return m_TotalAlliancesFormed.get(); }
+inline int GameCore::Game::Stats::GetTotalEmergencyAlliances() const { return m_TotalEmergencyAlliancesFormed.get(); }
+inline int GameCore::Game::Stats::GetTotalFreeCities() const { return m_TotalFreeCities.get(); }
+inline int GameCore::Game::Stats::GetSmallestEmergencyAllianceSize() const { return m_SmallestEmergencyAllianceSize.get(); }
+inline int GameCore::Game::Stats::GetLargestEmergencyAllianceSize() const { return m_LargestEmergencyAllianceSize.get(); }
+inline float GameCore::Game::Stats::GetAverageEmergencyAllianceSize() const {
+    return m_AverageEmergencyAllianceSize.get();
+}

@@ -386,3 +386,40 @@ namespace Serialization {
 ::Serialization::IStream & operator>>(::Serialization::IStream & loadFrom, GameCore::Game::Eras::PlayerThresholds & writeTo);
 
 } // namespace Serialization
+
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_CommemorationType.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Moment.h"
+#include "Civ6/Src/GameCore/XP2/Common/Combat_Results.h"
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.h"
+#include "Civ6/Src/GameCore/Shared/Optional.h"
+#include "Civ6/Src/GameCore/Shared/Reporting_Notification.h"
+#include "Civ6/Src/GameCore/Shared/Reporting_Event.h"
+
+namespace GameCore::Game {
+
+// Linux XP2 RVA 0x20de3f0
+inline GameCore::EraTypes Eras::GetCurrentEra() const {
+    return m_eCurrentGameEra.get();
+}
+
+// Linux XP2 RVA 0x274c3c0
+inline int Eras::GetCurrentEraStartTurn() const {
+    return m_iCurrentEraStartTurn.get();
+}
+
+} // namespace GameCore::Game
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_GreatPeople.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+#include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
+#include "Reconstruction/src/GameCore/Message/Functions.inl"
+#include "CivTech/Libs/Types/Types_Vector.h"
+namespace GameCore::Game {
+inline int Eras::GetThresholdShiftFromGovernment(GameCore::GovernmentTypes) { return 0; }
+}

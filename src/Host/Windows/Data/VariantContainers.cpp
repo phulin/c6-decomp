@@ -3,7 +3,7 @@
 #include <new>
 #include "Reconstruction/inc/Data/VariantJSON.hpp"
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
-#include "Reconstruction/auto/Data/TypedVariantVector.inl"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantVector.hpp"
 #include "Reconstruction/src/Platform/Memory.hpp"
 
 namespace Data::VariantJSON {

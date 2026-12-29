@@ -58,10 +58,6 @@ namespace GameCore::Game::Climate {
 
 using CarbonSequesteredList = eastl::vector<GameCore::Game::Climate::CarbonSequestered, eastl::allocator>;
 
-} // namespace GameCore::Game::Climate
-
-namespace GameCore::Game::Climate {
-
 using PlotIndexVector = eastl::vector<int, eastl::allocator>;
 
 } // namespace GameCore::Game::Climate
@@ -950,5 +946,880 @@ private:
     // XP2 declaration 0x2967930
     void PostUnserialize();
 };
+
+} // namespace GameCore::Game::Climate
+
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+namespace GameCore::Game::Climate {
+inline AutoVariableString ResourceConsumed::toString() const {
+    AutoVariableString text;
+    text.reserve(0x100);
+    text.sprintf("m_ePlayer=%i, m_eResource=%i, m_xAmount=%i",
+        m_ePlayer, m_eResource, m_xAmount.AsInt());
+    return text;
+}
+}
+
+namespace GameCore::Game::Climate {
+inline AutoVariableString CarbonSequestered::toString() const {
+    AutoVariableString text;
+    text.reserve(0x100);
+    text.sprintf("m_ePlayer=%i, m_iAmount=%i", m_ePlayer, m_iAmount);
+    return text;
+}
+}
+
+namespace GameCore::Game::Climate {
+
+// Linux XP2 RVA 0x2974d30
+inline NotificationData::NotificationData()
+    : iPlotLocation(-1), iNotificationCollectionID(~0u), iTilesDamaged(0),
+      iPopLost(0), iUnitsLost(0), iFertilityAdded(0) {}
+
+inline Storm::Storm()
+    : m_eStormType(GameCore::RandomEventTypes::NO_RANDOM_EVENT),
+      m_iStartTurn(0),
+      m_bActive(true),
+      m_eSeverity(static_cast<GameCore::RandomEventSeverityTypes>(-1)) {}
+}
+namespace GameCore::Game::Climate {
+inline int Storm::GetTurnEndPlot() const {
+    return m_aTurnEndPlots.size() ? m_aTurnEndPlots[m_aTurnEndPlots.size() - 1] : -1;
+}
+}
+namespace GameCore::Game::Climate {
+inline Storm & Storm::operator=(const Storm& rhs) {
+    m_eStormType = rhs.m_eStormType;
+    m_iStartTurn = rhs.m_iStartTurn;
+    m_iStartPlot = rhs.m_iStartPlot;
+    m_iCurrentPlot = rhs.m_iCurrentPlot;
+    m_eCurrentDirection = rhs.m_eCurrentDirection;
+    m_aTurnEndPlots = rhs.m_aTurnEndPlots;
+    m_aPlotsAffected = rhs.m_aPlotsAffected;
+    m_bActive = rhs.m_bActive;
+    m_eSeverity = rhs.m_eSeverity;
+    m_szName = rhs.m_szName;
+    return *this;
+}
+}
+namespace GameCore::Game::Climate {
+inline Storm & Storm::operator=(Storm&& rhs) {
+    m_eStormType = rhs.m_eStormType;
+    m_iStartTurn = rhs.m_iStartTurn;
+    m_iStartPlot = rhs.m_iStartPlot;
+    m_iCurrentPlot = rhs.m_iCurrentPlot;
+    m_eCurrentDirection = rhs.m_eCurrentDirection;
+    m_aTurnEndPlots = static_cast<Storm&&>(rhs).m_aTurnEndPlots;
+    m_aPlotsAffected = static_cast<Storm&&>(rhs).m_aPlotsAffected;
+    m_bActive = rhs.m_bActive;
+    m_eSeverity = rhs.m_eSeverity;
+    m_szName = static_cast<Storm&&>(rhs).m_szName;
+    return *this;
+}
+}
+namespace GameCore::Game::Climate {
+inline Storm::Storm(Storm&&) = default;
+}
+namespace GameCore::Game::Climate {
+inline Storm::Storm(const Storm&) = default;
+}
+namespace GameCore::Game::Climate {
+inline AutoVariableString Storm::toString() const {
+    AutoVariableString text;
+    text.reserve(0x100);
+    text.sprintf("m_eStormType=%i, m_iStartTurn=%i, m_bActive=%i, m_eSeverity=%i, m_szName=%s",
+        m_eStormType, m_iStartTurn, m_bActive, m_eSeverity, m_szName.c_str());
+    return text;
+}
+}
+
+namespace GameCore::Game::Climate {
+inline Drought::Drought()
+    : m_eDroughtType(GameCore::RandomEventTypes::NO_RANDOM_EVENT),
+      m_iStartTurn(0),
+      m_bActive(true),
+      m_eSeverity(static_cast<GameCore::RandomEventSeverityTypes>(-1)) {}
+}
+namespace GameCore::Game::Climate {
+inline int Drought::GetTurnEndPlot() const {
+    return m_aTurnEndPlots.size() ? m_aTurnEndPlots[m_aTurnEndPlots.size() - 1] : -1;
+}
+}
+namespace GameCore::Game::Climate {
+inline int Drought::GetEndTurn() const {
+    return m_iEndTurn;
+}
+}
+namespace GameCore::Game::Climate {
+inline int Drought::GetCurrentPlot() const {
+    return m_iCurrentPlot;
+}
+}
+namespace GameCore::Game::Climate {
+inline Drought & Drought::operator=(const Drought& rhs) {
+    m_eDroughtType = rhs.m_eDroughtType;
+    m_iStartTurn = rhs.m_iStartTurn;
+    m_iStartPlot = rhs.m_iStartPlot;
+    m_iEndTurn = rhs.m_iEndTurn;
+    m_iCurrentPlot = rhs.m_iCurrentPlot;
+    m_aTurnEndPlots = rhs.m_aTurnEndPlots;
+    m_bActive = rhs.m_bActive;
+    m_eSeverity = rhs.m_eSeverity;
+    m_szName = rhs.m_szName;
+    return *this;
+}
+}
+namespace GameCore::Game::Climate {
+inline Drought & Drought::operator=(Drought&& rhs) {
+    m_eDroughtType = rhs.m_eDroughtType;
+    m_iStartTurn = rhs.m_iStartTurn;
+    m_iStartPlot = rhs.m_iStartPlot;
+    m_iEndTurn = rhs.m_iEndTurn;
+    m_iCurrentPlot = rhs.m_iCurrentPlot;
+    m_aTurnEndPlots = static_cast<Drought&&>(rhs).m_aTurnEndPlots;
+    m_bActive = rhs.m_bActive;
+    m_eSeverity = rhs.m_eSeverity;
+    m_szName = static_cast<Drought&&>(rhs).m_szName;
+    return *this;
+}
+}
+namespace GameCore::Game::Climate {
+inline Drought::Drought(Drought&&) = default;
+}
+namespace GameCore::Game::Climate {
+inline Drought::Drought(const Drought&) = default;
+}
+namespace GameCore::Game::Climate {
+inline AutoVariableString Drought::toString() const {
+    AutoVariableString text;
+    text.reserve(0x100);
+    text.sprintf("m_eDroughtType=%i, m_iStartTurn=%i, m_bActive=%i, m_eSeverity=%i, m_szName=%s",
+        m_eDroughtType, m_iStartTurn, m_bActive, m_eSeverity, m_szName.c_str());
+    return text;
+}
+}
+
+namespace GameCore::Game::Climate {
+
+// Linux XP2 RVA 0x2974030
+inline bool Drought::IsActive() const {
+    return m_bActive;
+}
+
+// Linux XP2 RVA 0x29740e0
+inline const GameCore::Game::Climate::PlotIndexVector & OneOff::GetPlots() const {
+    return m_vPlots;
+}
+
+// Linux XP2 RVA 0x2974dc0
+inline GameCore::RandomEventTypes OneOff::GetType() const {
+    return m_eEventType;
+}
+
+inline OneOff::OneOff()
+    : m_eEventType(static_cast<GameCore::RandomEventTypes>(-1)), m_iStartTurn(0), m_vPlots(),
+      m_eSeverity(static_cast<GameCore::RandomEventSeverityTypes>(-1)), m_szName() {}
+}
+namespace GameCore::Game::Climate {
+inline OneOff& OneOff::operator=(const OneOff& rhs) {
+    m_eEventType = rhs.m_eEventType;
+    m_iStartTurn = rhs.m_iStartTurn;
+    m_iStartPlot = rhs.m_iStartPlot;
+    m_vPlots = rhs.m_vPlots;
+    m_eSeverity = rhs.m_eSeverity;
+    m_szName = rhs.m_szName;
+    return *this;
+}
+}
+namespace GameCore::Game::Climate {
+inline GameCore::Game::Climate::OneOff & OneOff::operator=(GameCore::Game::Climate::OneOff && rhs) {
+    m_eEventType = rhs.m_eEventType;
+    m_iStartTurn = rhs.m_iStartTurn;
+    m_iStartPlot = rhs.m_iStartPlot;
+    m_vPlots = rhs.m_vPlots;
+    m_eSeverity = rhs.m_eSeverity;
+    m_szName = rhs.m_szName;
+    return *this;
+}
+}
+namespace GameCore::Game::Climate {
+inline const char * OneOff::GetName() const {
+    return m_szName.c_str();
+}
+}
+namespace GameCore::Game::Climate {
+inline OneOff::OneOff(const OneOff&) = default;
+}
+namespace GameCore::Game::Climate {
+inline OneOff::OneOff(OneOff&&) = default;
+}
+namespace GameCore::Game::Climate {
+inline AutoVariableString OneOff::toString() const {
+    AutoVariableString text;
+    text.reserve(0x100);
+    text.sprintf("m_eEventType=%i, m_iStartTurn=%i, m_eSeverity=%i, m_szName=%s",
+        m_eEventType, m_iStartTurn, m_eSeverity, m_szName.c_str());
+    return text;
+}
+}
+
+namespace GameCore::Game::Climate {
+inline int ClimateData::GetClimateChangeForLastSeaLevelEvent() const {
+    return m_iClimateChangeForLastSeaLevelEvent.get();
+}
+}
+namespace GameCore::Game::Climate {
+inline int ClimateData::GetSeverityForLastSeaLevelEvent() const {
+    return m_iSeverityForLastSeaLevelEvent.get();
+}
+}
+namespace GameCore::Game::Climate {
+inline int ClimateData::GetPlayerThisTurnCO2(GameCore::PlayerTypes ePlayer) const {
+    return m_aThisTurnCO2Footprint.get()[static_cast<uint>(ePlayer)];
+}
+}
+namespace GameCore::Game::Climate {
+inline int ClimateData::GetPlayerLastTurnCO2(GameCore::PlayerTypes ePlayer) const {
+    return m_aLastTurnCO2Footprint.get()[static_cast<uint>(ePlayer)];
+}
+}
+namespace GameCore::Game::Climate {
+inline int ClimateData::GetLastTurnWorstCO2() const {
+    return m_iLastTurnWorstCO2Footprint.get();
+}
+}
+namespace GameCore::Game::Climate {
+inline int ClimateData::GetLastTurnAverageCO2() const {
+    return m_iLastTurnAverageCO2Footprint.get();
+}
+}
+namespace GameCore::Game::Climate {
+inline int ClimateData::GetTilesFlooded() const {
+    return m_iTilesFlooded.get();
+}
+}
+namespace GameCore::Game::Climate {
+inline int ClimateData::GetTilesSubmerged() const {
+    return m_iTilesSubmerged.get();
+}
+}
+namespace GameCore::Game::Climate {
+inline int ClimateData::GetTotalForestedTiles() const {
+    return m_iTotalForestedTiles.get();
+}
+}
+namespace GameCore::Game::Climate {
+inline int ClimateData::GetTurnFirstResourceConsumed() const {
+    return m_iTurnFirstResourceConsumed.get();
+}
+}
+namespace GameCore::Game::Climate {
+inline int ClimateData::GetCumulativeDeforestationPoints() const {
+    return m_iCumulativeDeforestationPoints.get();
+}
+}
+namespace GameCore::Game::Climate {
+inline int ClimateData::GetCO2FootprintModifier() const {
+    return m_iCO2FootprintModifier.get();
+}
+}
+namespace GameCore::Game::Climate {
+inline GameCore::DeforestationTypes ClimateData::GetDeforestationType() const {
+    return m_eDeforestationType.get();
+}
+}
+namespace GameCore::Game::Climate {
+inline int ClimateData::GetNextIceLossTurns() const {
+    return m_iNextIceLossTurns.get();
+}
+}
+namespace GameCore::Game::Climate {
+inline int ClimateData::GetNextSeaLevelRiseTurns() const {
+    return m_iNextSeaLevelRiseTurns.get();
+}
+}
+namespace GameCore::Game::Climate {
+inline bool ClimateData::HaltFloodFertility() const {
+    return m_bHaltFloodFertility.get();
+}
+}
+namespace GameCore::Game::Climate {
+inline bool ClimateData::HaltStormFertility() const {
+    return m_bHaltStormFertility.get();
+}
+}
+namespace GameCore::Game::Climate {
+inline int ClimateData::GetFertilityRemovalChance() const {
+    return m_iFertilityRemovalChance.get();
+}
+}
+namespace GameCore::Game::Climate {
+inline const GameCore::Game::Climate::CO2ByUsageTypeList & ClimateData::GetCO2ByUsageTypeList() const {
+    return m_aCO2ByUsageType.get();
+}
+}
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+namespace GameCore::Game::Climate {
+inline bool ClimateData::IsOneOffRevealed(const GameCore::OneOffID kID, GameCore::PlayerTypes ePlayer) const {
+    const GameCore::Game::Climate::OneOff * kOneOff = GetOneOffByID(kID);
+    return kOneOff && IsOneOffRevealed(*kOneOff, ePlayer);
+}
+}
+namespace GameCore::Game::Climate {
+inline bool ClimateData::IsOneOffRevealed(const GameCore::Game::Climate::OneOff & kOneOff, GameCore::PlayerTypes ePlayer) const {
+    const GameCore::Player::Instance & kPlayer = GameCore::Context::Globals::GetPlayer(ePlayer);
+    GameCore::Game::Climate::PlotIndexVector kPlots;
+    GetOneOffPlots(kOneOff, kPlots);
+    for (int iPlotIndex : kPlots)
+        if (kPlayer.GetVisibility().IsRevealed(static_cast<uint>(iPlotIndex))) return true;
+    return false;
+}
+}
+
+namespace GameCore::Game::Climate {
+inline bool ClimateData::IsDroughtRevealed(const GameCore::DroughtID kID, GameCore::PlayerTypes ePlayer) const {
+    if (!IsDroughtActive(kID)) return false;
+    const GameCore::Player::Instance & kPlayer = GameCore::Context::Globals::GetPlayer(ePlayer);
+    GameCore::Game::Climate::PlotIndexVector kPlots;
+    GetDroughtPlots(kID, kPlots);
+    for (int iPlotIndex : kPlots)
+        if (kPlayer.GetVisibility().IsRevealed(static_cast<uint>(iPlotIndex))) return true;
+    return false;
+}
+}
+
+namespace GameCore::Game::Climate {
+inline int SeaLevelModel::GetClimateChangeForLastSeaLevelEvent() const {
+    return ClimateData::GetClimateChangeForLastSeaLevelEvent();
+}
+}
+namespace GameCore::Game::Climate {
+inline int SeaLevelModel::GetSeverityForLastSeaLevelEvent() const {
+    return ClimateData::GetSeverityForLastSeaLevelEvent();
+}
+}
+namespace GameCore::Game::Climate {
+inline int SeaLevelModel::GetTilesFlooded() const {
+    return ClimateData::GetTilesFlooded();
+}
+}
+namespace GameCore::Game::Climate {
+inline int SeaLevelModel::GetTilesSubmerged() const {
+    return ClimateData::GetTilesSubmerged();
+}
+}
+
+namespace GameCore::Game::Climate {
+
+// Linux XP2 RVA 0x2730cd0
+inline SeaLevelModel::SeaLevelModel() = default;
+
+// Linux XP2 RVA 0x2730ce0
+inline AtmosphereModel::AtmosphereModel() = default;
+
+// Linux XP2 RVA 0x2730cf0
+inline ResourceModel::ResourceModel() = default;
+
+// Linux XP2 RVA 0x2730d00
+inline StormModel::StormModel() = default;
+
+// Linux XP2 RVA 0x2730d10
+inline DroughtModel::DroughtModel() = default;
+
+// Linux XP2 RVA 0x2730d20
+inline OneOffModel::OneOffModel() = default;
+
+// Linux XP2 RVA 0x2975250
+inline ClimateDataModel::ClimateDataModel(FAutoArchive &) {}
+
+inline float AtmosphereModel::GetTemperatureChange() const { return ClimateData::GetTemperatureChange(); }
+}
+namespace GameCore::Game::Climate {
+inline bool AtmosphereModel::HaltStormFertility() const { return ClimateData::HaltStormFertility(); }
+}
+namespace GameCore::Game::Climate {
+inline bool AtmosphereModel::HaltFloodFertility() const { return ClimateData::HaltFloodFertility(); }
+}
+namespace GameCore::Game::Climate {
+inline GameCore::FixedPoint AtmosphereModel::GetCurrentAverageTemperature() const {
+    return ClimateData::GetCurrentAverageTemperature();
+}
+}
+namespace GameCore::Game::Climate {
+inline int AtmosphereModel::GetTotalCO2Footprint() const {
+    return ClimateData::GetTotalCO2Footprint();
+}
+}
+namespace GameCore::Game::Climate {
+inline int AtmosphereModel::GetPlayerCO2Footprint(GameCore::PlayerTypes ePlayer, bool bLastTurn) const {
+    return ClimateData::GetPlayerCO2Footprint(ePlayer, bLastTurn);
+}
+}
+namespace GameCore::Game::Climate {
+inline int AtmosphereModel::GetPlayerThisTurnCO2(GameCore::PlayerTypes ePlayer) const {
+    return ClimateData::GetPlayerThisTurnCO2(ePlayer);
+}
+}
+namespace GameCore::Game::Climate {
+inline int AtmosphereModel::GetPlayerLastTurnCO2(GameCore::PlayerTypes ePlayer) const {
+    return ClimateData::GetPlayerLastTurnCO2(ePlayer);
+}
+}
+namespace GameCore::Game::Climate {
+inline int AtmosphereModel::GetLastTurnWorstCO2() const {
+    return ClimateData::GetLastTurnWorstCO2();
+}
+}
+namespace GameCore::Game::Climate {
+inline int AtmosphereModel::GetLastTurnAverageCO2() const {
+    return ClimateData::GetLastTurnAverageCO2();
+}
+}
+namespace GameCore::Game::Climate {
+inline int AtmosphereModel::GetTotalForestedTiles() const {
+    return ClimateData::GetTotalForestedTiles();
+}
+}
+namespace GameCore::Game::Climate {
+inline int AtmosphereModel::GetTurnFirstResourceConsumed() const {
+    return ClimateData::GetTurnFirstResourceConsumed();
+}
+}
+namespace GameCore::Game::Climate {
+inline int AtmosphereModel::GetCumulativeDeforestationPoints() const {
+    return ClimateData::GetCumulativeDeforestationPoints();
+}
+}
+namespace GameCore::Game::Climate {
+inline int AtmosphereModel::GetCO2FootprintModifier() const {
+    return ClimateData::GetCO2FootprintModifier();
+}
+}
+namespace GameCore::Game::Climate {
+inline GameCore::DeforestationTypes AtmosphereModel::GetDeforestationType() const {
+    return ClimateData::GetDeforestationType();
+}
+}
+namespace GameCore::Game::Climate {
+inline int AtmosphereModel::GetNextIceLossTurns() const {
+    return ClimateData::GetNextIceLossTurns();
+}
+}
+namespace GameCore::Game::Climate {
+inline int AtmosphereModel::GetNextSeaLevelRiseTurns() const {
+    return ClimateData::GetNextSeaLevelRiseTurns();
+}
+}
+namespace GameCore::Game::Climate {
+inline int AtmosphereModel::GetFertilityRemovalChance() const {
+    return ClimateData::GetFertilityRemovalChance();
+}
+}
+
+namespace GameCore::Game::Climate {
+inline int ResourceModel::GetPlayerResourceConsumption(GameCore::PlayerTypes ePlayer, GameCore::ResourceTypes eResource, bool bLastTurn) const {
+    return ClimateData::GetPlayerResourceConsumption(ePlayer, eResource, bLastTurn);
+}
+}
+namespace GameCore::Game::Climate {
+inline int ResourceModel::GetPlayerRawResourceConsumption(GameCore::PlayerTypes ePlayer, GameCore::ResourceTypes eResource, bool bLastTurn) const {
+    return ClimateData::GetPlayerRawResourceConsumption(ePlayer, eResource, bLastTurn);
+}
+}
+namespace GameCore::Game::Climate {
+inline int ResourceModel::GetPlayerResourceCO2Footprint(GameCore::PlayerTypes ePlayer, GameCore::ResourceTypes eResource, bool bLastTurn) const {
+    return ClimateData::GetPlayerResourceCO2Footprint(ePlayer, eResource, bLastTurn);
+}
+}
+namespace GameCore::Game::Climate {
+inline int ResourceModel::GetPlayerCarbonSequestered(GameCore::PlayerTypes ePlayer) const {
+    return ClimateData::GetPlayerCarbonSequestered(ePlayer);
+}
+}
+
+namespace GameCore::Game::Climate {
+
+// Linux XP2 RVA 0x2a13540
+inline const GameCore::Game::Climate::CO2ByUsageTypeList & ResourceModel::GetCO2ByUsageTypeList() const {
+    return ClimateData::GetCO2ByUsageTypeList();
+}
+
+inline uint StormModel::GetStormPlots(const GameCore::Game::Climate::Storm & kStorm, GameCore::Game::Climate::PlotIndexVector & kPlots) const {
+    return ClimateData::GetStormPlots(kStorm, kPlots);
+}
+}
+namespace GameCore::Game::Climate {
+inline bool StormModel::IsStormRevealed(const GameCore::Game::Climate::Storm & kStorm, GameCore::PlayerTypes ePlayer) const {
+    return ClimateData::IsStormRevealed(kStorm, ePlayer);
+}
+}
+namespace GameCore::Game::Climate {
+inline bool StormModel::HaveActiveStorm() const {
+    return ClimateData::HaveActiveStorm();
+}
+}
+namespace GameCore::Game::Climate {
+inline GameCore::StormID StormModel::GetFirstActiveStorm() const {
+    return ClimateData::GetFirstActiveStorm();
+}
+}
+namespace GameCore::Game::Climate {
+inline int StormModel::GetNumStorms() const {
+    return ClimateData::GetNumStorms();
+}
+}
+namespace GameCore::Game::Climate {
+inline int StormModel::GetNumActiveStorms() const {
+    return ClimateData::GetNumActiveStorms();
+}
+}
+namespace GameCore::Game::Climate {
+inline const GameCore::Game::Climate::Storm * StormModel::GetStormByIndex(int iStormIndex) const {
+    return ClimateData::GetStormByIndex(iStormIndex);
+}
+}
+namespace GameCore::Game::Climate {
+inline const GameCore::Game::Climate::Storm * StormModel::GetActiveStormByIndex(int iStormIndex) const {
+    return ClimateData::GetActiveStormByIndex(iStormIndex);
+}
+}
+namespace GameCore::Game::Climate {
+inline const GameCore::Game::Climate::Storm * StormModel::GetStormByID(const GameCore::StormID kID) const {
+    return ClimateData::GetStormByID(kID);
+}
+}
+namespace GameCore::Game::Climate {
+inline GameCore::RandomEventTypes StormModel::GetActiveStormTypeAtPlot(int iPlotIndex) const {
+    return ClimateData::GetActiveStormTypeAtPlot(iPlotIndex);
+}
+}
+namespace GameCore::Game::Climate {
+inline const GameCore::Game::Climate::Storm * StormModel::GetActiveStormAtPlot(int iPlotIndex) const {
+    return ClimateData::GetActiveStormAtPlot(iPlotIndex);
+}
+}
+namespace GameCore::Game::Climate {
+inline GameCore::StormID StormModel::GetActiveStormIDAtPlot(int iPlotIndex) const {
+    return ClimateData::GetActiveStormIDAtPlot(iPlotIndex);
+}
+}
+namespace GameCore::Game::Climate {
+inline uint StormModel::GetStormPlots(const GameCore::StormID kID, GameCore::Game::Climate::PlotIndexVector & kPlots) const {
+    return ClimateData::GetStormPlots(kID, kPlots);
+}
+}
+namespace GameCore::Game::Climate {
+inline int StormModel::GetPreviousStormDistanceFromPlot(int iPlotIndex) const {
+    return ClimateData::GetPreviousStormDistanceFromPlot(iPlotIndex);
+}
+}
+namespace GameCore::Game::Climate {
+inline bool StormModel::IsStormRevealed(const GameCore::StormID kID, GameCore::PlayerTypes ePlayer) const {
+    return ClimateData::IsStormRevealed(kID, ePlayer);
+}
+}
+namespace GameCore::Game::Climate {
+inline bool StormModel::HasHexSufferedStorm(int iPlotIndex) const {
+    return ClimateData::HasHexSufferedStorm(iPlotIndex);
+}
+}
+namespace GameCore::Game::Climate {
+inline GameCore::StormID StormModel::GetNextActiveStorm(const GameCore::StormID kID) const {
+    return ClimateData::GetNextActiveStorm(kID);
+}
+}
+namespace GameCore::Game::Climate {
+inline int StormModel::GetNumStorms(GameCore::RandomEventTypes eEvent, GameCore::RandomEventSeverityTypes eSeverity) const {
+    return ClimateData::GetNumStorms(eEvent, eSeverity);
+}
+}
+namespace GameCore::Game::Climate {
+inline int StormModel::GetNumActiveStorms(GameCore::RandomEventTypes eEvent, GameCore::RandomEventSeverityTypes eSeverity) const {
+    return ClimateData::GetNumActiveStorms(eEvent, eSeverity);
+}
+}
+
+namespace GameCore::Game::Climate {
+inline bool DroughtModel::IsDroughtRevealed(const GameCore::Game::Climate::Drought & kDrought, GameCore::PlayerTypes ePlayer) const {
+    return ClimateData::IsDroughtRevealed(kDrought, ePlayer);
+}
+}
+namespace GameCore::Game::Climate {
+inline bool DroughtModel::IsDroughtRelatedImprovement(GameCore::RandomEventTypes event, GameCore::ImprovementTypes improvement) const {
+    return ClimateData::IsDroughtRelatedImprovement(event, improvement);
+}
+}
+namespace GameCore::Game::Climate {
+inline bool DroughtModel::HaveActiveDrought() const {
+    return ClimateData::HaveActiveDrought();
+}
+}
+namespace GameCore::Game::Climate {
+inline int DroughtModel::GetNumDroughts(GameCore::RandomEventTypes eEvent, GameCore::RandomEventSeverityTypes eSeverity) const {
+    return ClimateData::GetNumDroughts(eEvent, eSeverity);
+}
+}
+namespace GameCore::Game::Climate {
+inline int DroughtModel::GetNumDroughts() const {
+    return ClimateData::GetNumDroughts();
+}
+}
+namespace GameCore::Game::Climate {
+inline int DroughtModel::GetNumActiveDroughts(GameCore::RandomEventTypes eEvent, GameCore::RandomEventSeverityTypes eSeverity) const {
+    return ClimateData::GetNumActiveDroughts(eEvent, eSeverity);
+}
+}
+namespace GameCore::Game::Climate {
+inline int DroughtModel::GetNumActiveDroughts() const {
+    return ClimateData::GetNumActiveDroughts();
+}
+}
+namespace GameCore::Game::Climate {
+inline const GameCore::Game::Climate::Drought * DroughtModel::GetActiveDroughtByIndex(int iDroughtIndex) const {
+    return ClimateData::GetActiveDroughtByIndex(iDroughtIndex);
+}
+}
+namespace GameCore::Game::Climate {
+inline const GameCore::Game::Climate::Drought * DroughtModel::GetDroughtByID(const GameCore::DroughtID kID) const {
+    return ClimateData::GetDroughtByID(kID);
+}
+}
+namespace GameCore::Game::Climate {
+inline GameCore::RandomEventTypes DroughtModel::GetActiveDroughtTypeAtPlot(int iPlotIndex) const {
+    return ClimateData::GetActiveDroughtTypeAtPlot(iPlotIndex);
+}
+}
+namespace GameCore::Game::Climate {
+inline const GameCore::Game::Climate::Drought * DroughtModel::GetActiveDroughtAtPlot(int iPlotIndex) const {
+    return ClimateData::GetActiveDroughtAtPlot(iPlotIndex);
+}
+}
+namespace GameCore::Game::Climate {
+inline GameCore::DroughtID DroughtModel::GetActiveDroughtIDAtPlot(int iPlotIndex) const {
+    return ClimateData::GetActiveDroughtIDAtPlot(iPlotIndex);
+}
+}
+namespace GameCore::Game::Climate {
+inline int DroughtModel::GetPreviousDroughtDistanceFromPlot(int iPlotIndex) const {
+    return ClimateData::GetPreviousDroughtDistanceFromPlot(iPlotIndex);
+}
+}
+namespace GameCore::Game::Climate {
+inline uint DroughtModel::GetDroughtPlots(const GameCore::DroughtID kID, GameCore::Game::Climate::PlotIndexVector & kPlots) const {
+    return ClimateData::GetDroughtPlots(kID, kPlots);
+}
+}
+namespace GameCore::Game::Climate {
+inline uint DroughtModel::GetDroughtPlots(const GameCore::Game::Climate::Drought & kDrought, GameCore::Game::Climate::PlotIndexVector & kPlots) const {
+    return ClimateData::GetDroughtPlots(kDrought, kPlots);
+}
+}
+
+namespace GameCore::Game::Climate {
+inline const GameCore::Game::Climate::OneOff * OneOffModel::GetOneOffByID(const GameCore::OneOffID kID) const {
+    return ClimateData::GetOneOffByID(kID);
+}
+}
+namespace GameCore::Game::Climate {
+inline uint OneOffModel::GetOneOffPlots(const GameCore::Game::Climate::OneOff & kOneOff, GameCore::Game::Climate::PlotIndexVector & kPlots) const {
+    return ClimateData::GetOneOffPlots(kOneOff, kPlots);
+}
+}
+
+namespace GameCore::Game::Climate {
+inline int ClimateDataModel::GetClimateChangeFromRealism() const {
+    return ClimateData::GetClimateChangeFromRealism();
+}
+}
+namespace GameCore::Game::Climate {
+inline const GameCore::Game::Climate::ClimateData & ClimateDataModel::GetValues() const { return *this; }
+}
+namespace GameCore::Game::Climate {
+inline int ClimateDataModel::GetClimateChangeLevel() const {
+    return ClimateData::GetClimateChangeLevel();
+}
+}
+namespace GameCore::Game::Climate {
+inline int ClimateDataModel::GetClimateChangeFromTemperature() const {
+    return ClimateData::GetClimateChangeFromTemperature();
+}
+}
+
+#include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+namespace GameCore::Game::Climate {
+inline ClimateDataHandler::ClimateDataHandler(FAutoArchive & kParentArchive)
+    : ClimateData(),
+      SeaLevelModel(),
+      AtmosphereModel(),
+      ResourceModel(),
+      StormModel(),
+      DroughtModel(),
+      OneOffModel(),
+      ClimateDataModel(kParentArchive) {}
+}
+namespace GameCore::Game::Climate {
+inline GameCore::Game::Climate::ClimateData & ClimateDataHandler::EditValues() { return *this; }
+}
+namespace GameCore::Game::Climate {
+inline void ClimateDataHandler::SetClimateChangeForLastSeaLevelEvent(int iLevel) {
+    m_iClimateChangeForLastSeaLevelEvent = iLevel;
+}
+}
+namespace GameCore::Game::Climate {
+inline void ClimateDataHandler::SetSeverityForLastSeaLevelEvent(int iLevel) {
+    m_iSeverityForLastSeaLevelEvent = iLevel;
+}
+}
+namespace GameCore::Game::Climate {
+inline void ClimateDataHandler::ChangeTilesFlooded(int iDelta) {
+    m_iTilesFlooded += iDelta;
+}
+}
+namespace GameCore::Game::Climate {
+inline void ClimateDataHandler::ChangeTilesSubmerged(int iDelta) {
+    m_iTilesSubmerged += iDelta;
+}
+}
+
+namespace GameCore::Game::Climate {
+
+// Linux XP2 RVA 0x2730cc0
+inline const GameCore::Game::Climate::ClimateData & Manager::GetValues() const { return m_kValues.GetValues(); }
+
+// Linux XP2 RVA 0x29735b0
+inline GameCore::Game::Climate::ClimateData & Manager::EditValues() {
+    return m_kValues.EditValues();
+}
+
+// Linux XP2 RVA 0x213d1c0
+inline const StormModel & Manager::GetStormModel() const {
+    return m_kValues;
+}
+
+// Linux XP2 RVA 0x21d5d20
+inline const GameCore::Game::Climate::DroughtModel & Manager::GetDroughtModel() const {
+    return m_kValues;
+}
+
+// Linux XP2 RVA 0x2730900
+inline const GameCore::Game::Climate::ClimateDataModel & Manager::GetClimateModel() const { return m_kValues; }
+
+inline float Manager::GetTemperatureChange() const {
+    return m_kValues.GetTemperatureChange();
+}
+}
+namespace GameCore::Game::Climate {
+inline const GameCore::Game::Climate::AtmosphereModel & Manager::GetAtmosphereModel() const { return m_kValues; }
+}
+namespace GameCore::Game::Climate {
+inline int Manager::GetClimateChangeLevel() const {
+    return m_kValues.GetClimateChangeLevel();
+}
+}
+namespace GameCore::Game::Climate {
+inline int Manager::GetClimateChangeForLastSeaLevelEvent() const {
+    return m_kValues.GetClimateChangeForLastSeaLevelEvent();
+}
+}
+namespace GameCore::Game::Climate {
+inline int Manager::GetTotalCO2Footprint() const {
+    return m_kValues.GetTotalCO2Footprint();
+}
+}
+namespace GameCore::Game::Climate {
+inline int Manager::GetPlayerCO2Footprint(GameCore::PlayerTypes ePlayer, bool bLastTurn) const {
+    return m_kValues.GetPlayerCO2Footprint(ePlayer, bLastTurn);
+}
+}
+namespace GameCore::Game::Climate {
+inline int Manager::GetPlayerThisTurnCO2(GameCore::PlayerTypes ePlayer) const {
+    return m_kValues.GetPlayerThisTurnCO2(ePlayer);
+}
+}
+namespace GameCore::Game::Climate {
+inline int Manager::GetPlayerLastTurnCO2(GameCore::PlayerTypes ePlayer) const {
+    return m_kValues.GetPlayerLastTurnCO2(ePlayer);
+}
+}
+namespace GameCore::Game::Climate {
+inline int Manager::GetLastTurnAverageCO2() const {
+    return m_kValues.GetLastTurnAverageCO2();
+}
+}
+namespace GameCore::Game::Climate {
+inline int Manager::GetLastTurnWorstCO2() const {
+    return m_kValues.GetLastTurnWorstCO2();
+}
+}
+namespace GameCore::Game::Climate {
+inline void Manager::ChangeTilesFlooded(int iDelta) {
+    m_kValues.ChangeTilesFlooded(iDelta);
+}
+}
+namespace GameCore::Game::Climate {
+inline void Manager::ChangeTilesSubmerged(int iDelta) {
+    m_kValues.ChangeTilesSubmerged(iDelta);
+}
+}
+namespace GameCore::Game::Climate {
+inline int Manager::GetCO2FootprintModifier() const {
+    return m_kValues.GetCO2FootprintModifier();
+}
+}
+
+namespace GameCore::Game::Climate {
+inline bool Manager::HaltStormFertility() const {
+    return m_kValues.HaltStormFertility();
+}
+}
+namespace GameCore::Game::Climate {
+inline const GameCore::Game::Climate::SeaLevelModel & Manager::GetSeaLevelModel() const { return m_kValues; }
+}
+namespace GameCore::Game::Climate {
+inline int Manager::GetClimateChangeFromRealism() const {
+    return m_kValues.GetClimateChangeFromRealism();
+}
+}
+namespace GameCore::Game::Climate {
+inline void Manager::SetClimateChangeForLastSeaLevelEvent(int iLevel) {
+    m_kValues.SetClimateChangeForLastSeaLevelEvent(iLevel);
+}
+}
+namespace GameCore::Game::Climate {
+inline int Manager::GetSeverityForLastSeaLevelEvent() const {
+    return m_kValues.GetSeverityForLastSeaLevelEvent();
+}
+}
+namespace GameCore::Game::Climate {
+inline void Manager::SetSeverityForLastSeaLevelEvent(int iLevel) {
+    m_kValues.SetSeverityForLastSeaLevelEvent(iLevel);
+}
+}
+namespace GameCore::Game::Climate {
+inline int Manager::GetFertilityRemovalChance() const {
+    return m_kValues.GetFertilityRemovalChance();
+}
+}
+namespace GameCore::Game::Climate {
+inline Manager::~Manager() {}
+}
+namespace GameCore::Game::Climate {
+inline bool Manager::IsTerrainValid(GameCore::Game::PossibleEvent & kEvent, GameCore::TerrainTypes eTerrain) const {
+    return IsTerrainValid(kEvent.m_eRandomEvent, eTerrain);
+}
+}
+namespace GameCore::Game::Climate {
+inline bool Manager::IsFeatureValid(GameCore::Game::PossibleEvent & kEvent, GameCore::FeatureTypes eFeature) const {
+    return IsFeatureValid(kEvent.m_eRandomEvent, eFeature);
+}
+}
+
+namespace GameCore::Game::Climate {
+
+// Linux XP2 RVA 0x2a13520
+inline const ResourceModel & Manager::GetResourceModel() const { return m_kValues; }
 
 } // namespace GameCore::Game::Climate

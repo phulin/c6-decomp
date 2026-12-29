@@ -117,10 +117,6 @@ namespace GameCore::City {
 
 using ExtraGreatWorkSlotsArray = ::Types::Vector<GameCore::City::ExtraGreatWorkSlots, ::Types::LinearAlloc::Default<1, 0> >;
 
-} // namespace GameCore::City
-
-namespace GameCore::City {
-
 using GreatWorkListIndexArray = ::Types::Vector<GameCore::GreatWorkListIndex, ::Types::LinearAlloc::Default<1, 0> >;
 
 } // namespace GameCore::City
@@ -411,4 +407,49 @@ private:
     bool HasGreatWorkInTile(GameCore::GreatPersonIndividualTypes eGreatPerson, GameCore::PlotCoord kCoord) const;
 };
 
-} // namespace GameCore::City
+inline GreatWorkBuilding::GreatWorkBuilding() {
+    m_eBuilding = BuildingTypes::NO_BUILDING;
+}
+}
+namespace GameCore::City {
+inline GameCore::City::GreatWorkBuilding& GreatWorkBuilding::operator=(const GameCore::City::GreatWorkBuilding& rhs) {
+    m_eBuilding = rhs.m_eBuilding;
+    m_kSlots = rhs.m_kSlots;
+    return *this;
+}
+}
+
+namespace GameCore::City {
+
+// Linux XP2 RVA 0x2002b20
+inline const GameCore::City::GreatWorkBuildingArray & Buildings::GetGreatWorkBuildings() const { return m_aGreatWorkBuildings; }
+
+// Linux XP2 RVA 0x2869290
+inline GameCore::City::Instance & Buildings::EditCity() {
+    return *m_pCity;
+}
+
+// Linux XP2 RVA 0x28692a0
+inline const GameCore::City::Instance & Buildings::GetCity() const {
+    return *m_pCity;
+}
+
+inline GameCore::EraTypes Buildings::GetEraCreated(GameCore::BuildingTypes eBuilding) const {
+    return static_cast<EraTypes>(m_aeEraCreated[int(eBuilding)]);
+}
+}
+namespace GameCore::City {
+inline void Buildings::SetEraCreated(GameCore::BuildingTypes eBuilding, GameCore::EraTypes eNewValue) {
+    m_aeEraCreated[int(eBuilding)] = static_cast<short>(eNewValue);
+}
+}
+namespace GameCore::City {
+inline int Buildings::GetNumUnitsSupported(GameCore::BuildingTypes eBuilding) const {
+    return m_aiNumUnitsSupported[int(eBuilding)];
+}
+}
+namespace GameCore::City {
+inline void Buildings::ChangeNumUnitsSupported(GameCore::BuildingTypes eBuilding, int iDelta) {
+    m_aiNumUnitsSupported[int(eBuilding)] += iDelta;
+}
+}

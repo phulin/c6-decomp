@@ -39,4 +39,5 @@ public:
     bool Unsubscribe();
 };
 
-} // namespace GameCore::Message
+inline std::size_t Handle::get() const { return m_handle; }
+}

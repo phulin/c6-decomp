@@ -66,4 +66,5 @@ public:
     static bool GetFeatureParameters(lua_State * L, int iNextParam, GameCore::Map::Terrain::Builder::FeatureParam & kFeature, GameCore::Map::Terrain::Builder::FeatureCheckOptions & kOptions);
 };
 
-} // namespace GameCore::Lua
+inline const char * IMapTerrainBuilder::GetInstanceName() { return "TerrainBuilder"; }
+}

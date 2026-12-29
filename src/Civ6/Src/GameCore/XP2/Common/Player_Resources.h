@@ -27,10 +27,6 @@ namespace GameCore::Player {
 
 using CityResourceAllocationArray = ::Types::Vector<GameCore::Player::CityResource, ::Types::LinearAlloc::Default<1, 0> >;
 
-} // namespace GameCore::Player
-
-namespace GameCore::Player {
-
 struct ResourceSource {
     GameCore::ResourceTypes m_eResource;
     int m_iResourceAmount;
@@ -47,10 +43,6 @@ namespace GameCore::Player { struct ResourceSource; }
 namespace GameCore::Player {
 
 using ResourceSourceArray = ::Types::Vector<GameCore::Player::ResourceSource, ::Types::LinearAlloc::Default<1, 0> >;
-
-} // namespace GameCore::Player
-
-namespace GameCore::Player {
 
 struct ResourceSourceSummary {
     GameCore::ResourceTypes m_eResource;
@@ -324,4 +316,93 @@ private:
     GameCore::Player::Resources::ConvertResourceResults ConvertAvailableResourceToPowerCity(GameCore::City::Instance & kCityToPower, GameCore::City::Instance & kCityToConvertResource, GameCore::PlotCoord kLocation, GameCore::ResourceTypes eResource, GameCore::FixedPoint xExtraPowerAvailable);
 };
 
+// Linux XP2 RVA 0x2b74a40
+inline ResourceSource::ResourceSource()
+    : m_eResource(ResourceTypes(-1)),
+      m_iResourceAmount(0),
+      m_uiPlotIndex(0),
+      m_bPillaged(false) {}
+
+// Linux XP2 RVA 0x2b74ac0
+inline ResourceSourceSummary::ResourceSourceSummary()
+    : m_eResource(ResourceTypes(-1)),
+      m_iResourceAmount(0),
+      m_bAnyPillaged(false) {}
+
+// Linux XP2 RVA 0x2b74740
+inline const GameCore::Player::Instance & Resources::GetPlayer() const {
+    return *m_pPlayer;
+}
+
+// Linux XP2 RVA 0x2b74b50
+inline GameCore::Player::Instance & Resources::EditPlayer() {
+    return *m_pPlayer;
+}
+
 } // namespace GameCore::Player
+
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+#include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Eras.h"
+#include "Reconstruction/src/Localization/Functions.hpp"
+namespace GameCore::Player {
+inline bool Resources::IsPreventHarvestResource() const {
+    return m_iPreventHarvestResource.get() > 0;
+}
+}
+
+namespace GameCore::Player {
+inline void Resources::SetFullAccessOneStrategic(bool bNewValue) {
+    m_bFullAccessOneStrategic = bNewValue;
+}
+}
+namespace GameCore::Player {
+inline void Resources::ChangePreventHarvestResource(int iChange) {
+    m_iPreventHarvestResource += iChange;
+}
+}
+namespace GameCore::Player {
+inline const GameCore::Player::CityResourceAllocationArray & Resources::GetCityResourceAllocation() const {
+    return m_aLuxuryAllocations.get();
+}
+}
+namespace GameCore::Player {
+inline int Resources::IsFullAccessOneStrategic() const {
+    return m_bFullAccessOneStrategic.get();
+}
+}
+namespace GameCore::Player {
+inline GameCore::FixedPoint Resources::GetResourceAccumulationPerTurn(GameCore::ResourceTypes resource) const {
+    return m_aAccumulatedResourcePerTurn.get()[static_cast<int>(resource)];
+}
+}
+namespace GameCore::Player {
+inline GameCore::FixedPoint Resources::GetPowerResourceDemandPerTurn(GameCore::ResourceTypes resource) const {
+    return m_aPowerResourceDemandPerTurn.get()[static_cast<int>(resource)];
+}
+}
+
+namespace GameCore::Player {
+inline int Resources::GetExtraAmenitiesPerOwnedLuxuryResource() const {
+    return m_iExtraAmenitiesPerOwnedLuxuryResource.get();
+}
+}
+namespace GameCore::Player {
+inline int Resources::GetExtraAmenitiesPerOwnedBonusResource() const {
+    return m_iExtraAmenitiesPerOwnedBonusResource.get();
+}
+}
+
+namespace GameCore::Player {
+inline ResourceTypes Resources::GetResourceExtractableAt(const Map::Plot::Instance * plot, DistrictTypes assumedDistrict) const {
+    if (!plot) return ResourceTypes(-1);
+    auto assumedImprovement = ImprovementTypes(-1);
+    // This overload retains only pillaged improvements in XP2.
+    if (plot->GetImprovementType() != ImprovementTypes(-1) && plot->IsImprovementPillaged()) {
+        assumedImprovement = plot->GetImprovementType();
+    }
+    return GetResourceExtractableAt(plot, assumedImprovement, assumedDistrict);
+}
+}

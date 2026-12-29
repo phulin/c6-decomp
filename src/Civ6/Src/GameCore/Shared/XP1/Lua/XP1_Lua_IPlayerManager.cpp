@@ -1,14 +1,13 @@
-#include "Civ6/Src/GameCore/XP2/Common/FreeCities_Manager.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/InstanceID.inl"
+#include "Civ6/Src/GameCore/XP2/Common/FreeCities_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_IPlayer.h"
 #include "Reconstruction/inc/GameCore/Lua/Functions.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/FreeCities_Manager.h"
 #include "Reconstruction/inc/GameCore/Functions.hpp"
 #include "Civ6/Src/GameCore/Shared/XP1/Lua/XP1_Lua_IPlayerManager.h"
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
 #include "Reconstruction/src/GameCore/Lua/API.hpp"
-#include "Civ6/Src/GameCore/Shared/Lua_StaticVirtualInstance.inl"
+#include "Civ6/Src/GameCore/Shared/Lua_StaticVirtualInstance.h"
 
 namespace GameCore::Lua::XP1 {
 
@@ -28,10 +27,6 @@ void IPlayerManager::Register(lua_State* L) {
     }
     RegisterMethods(L);
 }
-
-} // namespace GameCore::Lua::XP1
-
-namespace GameCore::Lua::XP1 {
 
 // Linux XP2 RVA 0x2ceacd0
 int32 IPlayerManager::lGetFreeCitiesPlayer(lua_State * L) {

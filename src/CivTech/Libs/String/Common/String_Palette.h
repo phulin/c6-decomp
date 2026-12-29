@@ -40,10 +40,6 @@ protected:
     const StringNode * GetNode(const char *, size_t);
 };
 
-} // namespace String
-
-namespace String {
-
 template<class TValue, class TAlloc>
 class PaletteMap : protected ::String::PaletteT<TAlloc, TValue> {
     class Iterator;
@@ -61,5 +57,15 @@ public:
     Iterator Begin();
     Iterator End();
 };
+
+} // namespace String
+
+#include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
+namespace String {
+
+// Linux XP2 RVA 0x290d970
+template<class Allocator, class Data>
+PaletteT<Allocator, Data>::PaletteT() = default;
 
 } // namespace String

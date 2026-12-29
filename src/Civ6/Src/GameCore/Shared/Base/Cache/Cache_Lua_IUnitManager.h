@@ -83,4 +83,5 @@ protected:
     static int32 lGetUnitTypeBaseLifespan(lua_State * L);
 };
 
-} // namespace GameCore::Cache::Lua
+inline const char * IUnitManager::GetInstanceName() { return "UnitManager"; }
+}

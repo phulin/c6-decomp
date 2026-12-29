@@ -1,4 +1,4 @@
-#include "Reconstruction/inc/Platform/Counter.hpp"
+#include "CivTech/Libs/Platform/Common/Platform_Time.h"
 #include "Reconstruction/src/Platform/GUID.hpp"
 #include "Reconstruction/src/Platform/Logging.hpp"
 #include "Reconstruction/src/Platform/Memory.hpp"

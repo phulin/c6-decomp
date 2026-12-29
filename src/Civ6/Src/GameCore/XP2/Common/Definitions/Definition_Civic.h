@@ -176,4 +176,207 @@ public:
     static const char * GetBuilderSql();
 };
 
+// Linux XP2 RVA 0x1fccdd0
+inline uint32 Civic::GetCollectionIndex() const {
+    return m_CollectionIndex;
+}
+
+// Linux XP2 RVA 0x20172a0
+inline uint32 Civic::GetTypeHash() const {
+    return m_CivicTypeHash;
+}
+
+// Linux XP2 RVA 0x20a0e60
+inline int32 Civic::GetCost() const {
+    return m_Cost;
+}
+
+// Linux XP2 RVA 0x297acd0
+inline uint32 Civic::GetCivicTypeHash() const {
+    return m_CivicTypeHash;
+}
+
+// Linux XP2 RVA 0x25200d0
+inline const CivicPrereqReferenceCollection & Civic::GetPrereqCivicCollection() const {
+    return m_PrereqCivicCollection;
+}
+
+// Linux XP2 RVA 0x1fcc9f0
+inline const BoostReferenceCollection & Civic::GetBoostCollectionRef() const {
+    return m_BoostCollectionRef;
+}
+
+// Linux XP2 RVA 0x20de400
+inline const Era * Civic::GetEraReference() const {
+    return m_EraReference;
+}
+
 } // namespace GameCore::Definition
+
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Game_GreatPeople.h"
+inline int32 GameCore::Definition::Civic::GetDatabaseRowId() const noexcept {
+    return m_DatabaseRowId;
+}
+inline void GameCore::Definition::Civic::SetDatabaseRowId(int32 rowId) {
+    this->m_DatabaseRowId = rowId;
+}
+inline void GameCore::Definition::Civic::SetCost(int32 cost) {
+    this->m_Cost = cost;
+}
+inline void GameCore::Definition::Civic::SetCollectionIndex(uint32 index) {
+    this->m_CollectionIndex = index;
+}
+namespace GameCore::Definition {
+inline const GameCore::Definition::GovernmentReferenceCollection & Civic::GetGovernmentCollection() const {
+    return m_GovernmentCollection;
+}
+}
+namespace GameCore::Definition {
+inline const GameCore::Definition::PolicyReferenceCollection & Civic::GetPolicyCollection() const {
+    return m_PolicyCollection;
+}
+}
+namespace GameCore::Definition {
+inline const GameCore::Definition::UnitReferenceCollection & Civic::GetUnitCollection() const {
+    return m_UnitCollection;
+}
+}
+namespace GameCore::Definition {
+inline const GameCore::Definition::BuildingReferenceCollection & Civic::GetBuildingCollectionReference() const {
+    return m_BuildingCollectionReference;
+}
+}
+namespace GameCore::Definition {
+inline const GameCore::Definition::DistrictReferenceCollection & Civic::GetDistrictCollectionReference() const {
+    return m_DistrictCollectionReference;
+}
+}
+namespace GameCore::Definition {
+inline void Civic::ResolveProperties(::Database::IDatabaseQuery1 * query) {
+    _ResolveProperties(query, GetTypeName());
+}
+}
+namespace GameCore::Definition {
+inline const char * Civic::GetTypeName() const {
+    return m_CivicType.c_str();
+}
+}
+namespace GameCore::Definition {
+inline bool Civic::IsBarbarianFree() const {
+    return m_BarbarianFree;
+}
+}
+namespace GameCore::Definition {
+inline void Civic::SetIsBarbarianFree(bool barbarianFree) {
+    m_BarbarianFree = barbarianFree;
+}
+}
+namespace GameCore::Definition {
+inline const char * Civic::GetCivicType() const {
+    return m_CivicType.c_str();
+}
+}
+
+namespace GameCore::Definition {
+inline bool Civic::IsEmbarkAll() const {
+    return m_EmbarkAll;
+}
+}
+namespace GameCore::Definition {
+inline void Civic::SetIsEmbarkAll(bool embarkAll) {
+    m_EmbarkAll = embarkAll;
+}
+}
+namespace GameCore::Definition {
+inline const char * Civic::GetEmbarkUnitType() const {
+    return m_EmbarkUnitType.IsValid() ? m_EmbarkUnitType.Get().c_str() : nullptr;
+}
+}
+namespace GameCore::Definition {
+inline const char * Civic::GetEraType() const {
+    return m_EraType.c_str();
+}
+}
+
+namespace GameCore::Definition {
+inline const char * Civic::GetName() const {
+    return m_Name.c_str();
+}
+}
+
+namespace GameCore::Definition {
+inline bool Civic::IsRepeatable() const {
+    return m_Repeatable;
+}
+}
+namespace GameCore::Definition {
+inline void Civic::SetIsRepeatable(bool repeatable) {
+    m_Repeatable = repeatable;
+}
+}
+namespace GameCore::Definition {
+inline void Civic::SetUITreeRow(const GameCore::Optional<int> & uITreeRow) {
+    m_UITreeRow = uITreeRow;
+}
+}
+namespace GameCore::Definition {
+inline void Civic::SetBoostCollectionRef(BoostReferenceCollection && boostCollectionRef) {
+    m_BoostCollectionRef = std::move(boostCollectionRef);
+}
+}
+namespace GameCore::Definition {
+inline void Civic::SetBuildingCollectionReference(BuildingReferenceCollection && buildingCollectionReference) {
+    m_BuildingCollectionReference = std::move(buildingCollectionReference);
+}
+}
+namespace GameCore::Definition {
+inline void Civic::SetDistrictCollectionReference(DistrictReferenceCollection && districtCollectionReference) {
+    m_DistrictCollectionReference = std::move(districtCollectionReference);
+}
+}
+namespace GameCore::Definition {
+inline void Civic::SetEraReference(const Era * eraReference) {
+    m_EraReference = eraReference;
+}
+}
+namespace GameCore::Definition {
+inline void Civic::SetGovernmentCollection(GovernmentReferenceCollection && governmentCollection) {
+    m_GovernmentCollection = std::move(governmentCollection);
+}
+}
+namespace GameCore::Definition {
+inline void Civic::SetImprovementTourismCollection(Improvement_TourismReferenceCollection && improvementTourismCollection) {
+    m_ImprovementTourismCollection = std::move(improvementTourismCollection);
+}
+}
+namespace GameCore::Definition {
+inline void Civic::SetMandatoryObsoleteCivicCollection(UnitReferenceCollection && mandatoryObsoleteCivicCollection) {
+    m_MandatoryObsoleteCivicCollection = std::move(mandatoryObsoleteCivicCollection);
+}
+}
+namespace GameCore::Definition {
+inline void Civic::SetObsoleteCivicCollection(UnitReferenceCollection && obsoleteCivicCollection) {
+    m_ObsoleteCivicCollection = std::move(obsoleteCivicCollection);
+}
+}
+namespace GameCore::Definition {
+inline void Civic::SetPolicyCollection(PolicyReferenceCollection && policyCollection) {
+    m_PolicyCollection = std::move(policyCollection);
+}
+}
+namespace GameCore::Definition {
+inline void Civic::SetPrereqCivicCollection(CivicPrereqReferenceCollection && prereqCivicCollection) {
+    m_PrereqCivicCollection = std::move(prereqCivicCollection);
+}
+}
+namespace GameCore::Definition {
+inline void Civic::SetStartingCivicCollection(StartingCivicReferenceCollection && startingCivicCollection) {
+    m_StartingCivicCollection = std::move(startingCivicCollection);
+}
+}
+namespace GameCore::Definition {
+inline void Civic::SetUnitCollection(UnitReferenceCollection && unitCollection) {
+    m_UnitCollection = std::move(unitCollection);
+}
+}

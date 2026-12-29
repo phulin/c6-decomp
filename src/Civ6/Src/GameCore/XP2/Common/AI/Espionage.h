@@ -88,10 +88,6 @@ public:
     EspionageAnalyzer& operator=(EspionageAnalyzer&&) = default;
 };
 
-} // namespace GameCore::AI
-
-namespace GameCore::AI {
-
 // Linux XP2 RVA 0x20b4700
  inline EspionageAnalyzer::~EspionageAnalyzer() = default;
 
@@ -187,4 +183,29 @@ private:
     void OnSpyMissionCompleted(GameCore::AI::EspionageAct spyMission, GameCore::PlayerTypes player, GameCore::City::Instance * city, bool detected);
 };
 
-} // namespace GameCore::AI
+inline GameCore::FixedPoint EspionageCityAnalysis::GetBaseScoreFor(GameCore::AI::EspionageAct action) const {
+    return m_actionValues[static_cast<int>(action)];
+}
+}
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x20b3da0
+inline const GameCore::Player::CityID & EspionageCityAnalysis::GetCity() const {
+    return m_cityId;
+}
+
+// Linux XP2 RVA 0x20b42d0
+inline GameCore::AI::EspionageCityAnalysis::const_iterator EspionageCityAnalysis::begin() const {
+    return m_actionValues;
+}
+
+// Linux XP2 RVA 0x20b42e0
+inline GameCore::AI::EspionageCityAnalysis::const_iterator EspionageCityAnalysis::end() const {
+    return m_actionValues + 11;
+}
+
+inline FAutoArchive & Espionage::GetAutoArchive() {
+    return m_syncArchive;
+}
+}

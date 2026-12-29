@@ -80,9 +80,8 @@ protected:
 } // namespace GameCore::Lua
 
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
-#include "Civ6/Src/GameCore/Core/Common/Notifications/Notification_Instance.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Notification.h"
 #include "Civ6/Src/GameCore/Core/Common/Notifications/Notification_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Notification.h"
 
 namespace GameCore::Lua {
 inline const char * INotificationInstance::GetTypeName() { return "NotificationInstance"; }

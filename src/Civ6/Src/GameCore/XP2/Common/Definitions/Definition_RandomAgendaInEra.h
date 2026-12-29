@@ -91,3 +91,51 @@ public:
 };
 
 } // namespace GameCore::Definition
+
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+inline void GameCore::Definition::RandomAgendaInEra::SetDatabaseRowId(int32 rowId) {
+    this->m_DatabaseRowId = rowId;
+}
+inline void GameCore::Definition::RandomAgendaInEra::SetNumAgendas(int32 numAgendas) {
+    this->m_NumAgendas = numAgendas;
+}
+inline int32 GameCore::Definition::RandomAgendaInEra::GetDatabaseRowId() const noexcept {
+    return m_DatabaseRowId;
+}
+inline void GameCore::Definition::RandomAgendaInEra::SetCollectionIndex(uint32 index) {
+    this->m_CollectionIndex = index;
+}
+inline uint32 GameCore::Definition::RandomAgendaInEra::GetTypeHash() const {
+    return m_EraTypeHash;
+}
+inline int32 GameCore::Definition::RandomAgendaInEra::GetNumAgendas() const {
+    return m_NumAgendas;
+}
+
+namespace GameCore::Definition {
+inline void RandomAgendaInEra::SetEraReference(const GameCore::Definition::Era * eraReference) { m_EraReference = eraReference; }
+}
+namespace GameCore::Definition {
+inline void RandomAgendaInEra::SetVisibilityReference(const GameCore::Definition::Visibility * visibilityReference) { m_VisibilityReference = visibilityReference; }
+}
+namespace GameCore::Definition {
+inline void RandomAgendaInEra::ResolveProperties(::Database::IDatabaseQuery1 * query) {
+    _ResolveProperties(query, GetTypeName());
+}
+}
+namespace GameCore::Definition {
+inline const GameCore::Definition::Era * RandomAgendaInEra::GetEraReference() const { return m_EraReference; }
+}
+namespace GameCore::Definition {
+inline const GameCore::Definition::Visibility * RandomAgendaInEra::GetVisibilityReference() const { return m_VisibilityReference; }
+}
+namespace GameCore::Definition {
+inline const AgendaTagReferenceCollection & RandomAgendaInEra::GetAgendaTagCollection() const {
+    return m_AgendaTagCollection;
+}
+}
+namespace GameCore::Definition {
+inline void RandomAgendaInEra::SetAgendaTagCollection(AgendaTagReferenceCollection && agendaTagCollection) {
+    m_AgendaTagCollection = std::move(agendaTagCollection);
+}
+}

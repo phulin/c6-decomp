@@ -118,3 +118,63 @@ public:
 };
 
 } // namespace GameCore::Map::Territory
+
+namespace GameCore::Map {
+inline Territory::Boundaries::Boundaries() : m_iNorthEdge(-1), m_iSouthEdge(-1), m_iEastEdge(-1), m_iWestEdge(-1) {}
+}
+
+namespace GameCore::Map::Territory {
+
+// Inlined in Container::Add at 0x2d1e5e0.
+inline __attribute__((always_inline)) void Instance::SetID(int id) {
+    m_iID = id;
+}
+
+// Linux XP2 RVA 0x2ccf700
+inline GameCore::TerrainClassTypes Instance::GetPrimaryTerrainClass() const {
+    return m_ePrimaryTerrainClass;
+}
+
+// Linux XP2 RVA 0x2ccf710
+inline int Instance::GetPlotCount() const {
+    return m_iPlotCount;
+}
+
+// Linux XP2 RVA 0x2ccf6f0
+inline int Instance::GetID() const {
+    return m_iID;
+}
+
+} // namespace GameCore::Map::Territory
+
+inline bool GameCore::Map::Territory::Instance::IsLake() const {
+    return m_bIsLake;
+}
+inline bool GameCore::Map::Territory::Instance::IsSea() const {
+    return m_bIsSea;
+}
+namespace GameCore::Map {
+inline const GameCore::Map::Territory::Boundaries & Territory::Instance::GetBoundaries() const {
+    return m_Boundaries;
+}
+}
+namespace GameCore::Map {
+inline const Localization::String & Territory::Instance::GetName() const {
+    return m_szName;
+}
+}
+inline int GameCore::Map::Territory::Instance::GetRiverEdgeCount() const {
+    return m_iRiverEdgeCount;
+}
+inline int GameCore::Map::Territory::Instance::GetTotalNaturalWonders() const {
+    return m_iNaturalWonderCount;
+}
+inline int GameCore::Map::Territory::Instance::GetTotalFeatures() const {
+    return m_iFeatureCount;
+}
+
+namespace GameCore::Map {
+inline const GameCore::PlotCoord & Territory::Instance::GetCentroid() const {
+    return m_kCentroid;
+}
+}

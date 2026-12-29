@@ -1458,10 +1458,6 @@ public:
     void ResolveProperties(MethodT1 & collection);
 };
 
-} // namespace GameCore::Definition
-
-namespace GameCore::Definition {
-
 template<class RefType>
 class DefinitionCollection {
     using iterator = typename std::vector<RefType *, std::allocator<RefType *> >::iterator;
@@ -2914,10 +2910,6 @@ public:
     // XP2 declaration 0x2b0d580
     uint32_t GetCount() const;
 };
-
-} // namespace GameCore::Definition
-
-namespace GameCore::Definition {
 
 template<class RefType>
 class DefinitionCollectionWithTypeIndex {
@@ -5514,5 +5506,460 @@ public:
     template<class MethodT0, class MethodT1>
     static void ResolveReferences(::Database::IDatabaseConnection1 * pConnection, MethodT0 & baseDefinitions, const MethodT1 & referencedDefinitions);
 };
+
+} // namespace GameCore::Definition
+
+#include <utility>
+
+namespace GameCore::Definition {
+
+// Linux XP2 template DefinitionReferenceCollection.DefinitionReferenceCollection
+template<class T>
+DefinitionReferenceCollection<T>::DefinitionReferenceCollection() = default;
+
+// Linux XP2 template DefinitionReferenceCollection.~DefinitionReferenceCollection
+template<class T>
+DefinitionReferenceCollection<T>::~DefinitionReferenceCollection() = default;
+
+template<class T>
+DefinitionReferenceCollection<T>::DefinitionReferenceCollection(const DefinitionReferenceCollection&) = default;
+
+template<class T>
+DefinitionReferenceCollection<T>& DefinitionReferenceCollection<T>::operator=(const DefinitionReferenceCollection&) = default;
+
+template<class T>
+DefinitionReferenceCollection<T>::DefinitionReferenceCollection(DefinitionReferenceCollection&&) = default;
+
+// Linux XP2 template DefinitionReferenceCollection.operator=
+template<class T>
+DefinitionReferenceCollection<T>& DefinitionReferenceCollection<T>::operator=(DefinitionReferenceCollection&& rhs) {
+    if (this != &rhs) m_Items = std::move(rhs.m_Items);
+    return *this;
+}
+
+// Linux XP2 template DefinitionReferenceCollection.push_back
+template<class T>
+void DefinitionReferenceCollection<T>::push_back(const T* value) {
+    m_Items.emplace_back(std::move(value));
+}
+
+template<class T>
+auto DefinitionReferenceCollection<T>::begin() -> iterator {
+    return m_Items.begin();
+}
+
+// Linux XP2 template DefinitionReferenceCollection.begin
+template<class T>
+auto DefinitionReferenceCollection<T>::begin() const -> const_iterator {
+    return m_Items.begin();
+}
+
+template<class T>
+auto DefinitionReferenceCollection<T>::cbegin() const -> const_iterator {
+    return m_Items.cbegin();
+}
+
+template<class T>
+auto DefinitionReferenceCollection<T>::end() -> iterator {
+    return m_Items.end();
+}
+
+// Linux XP2 template DefinitionReferenceCollection.end
+template<class T>
+auto DefinitionReferenceCollection<T>::end() const -> const_iterator {
+    return m_Items.end();
+}
+
+template<class T>
+auto DefinitionReferenceCollection<T>::cend() const -> const_iterator {
+    return m_Items.cend();
+}
+
+// Linux XP2 template DefinitionReferenceCollection.At
+template<class T>
+const T* DefinitionReferenceCollection<T>::At(uint32 index) const {
+    return index < m_Items.size() ? m_Items[index] : nullptr;
+}
+
+// Linux XP2 template DefinitionReferenceCollection.Contains
+template<class T>
+bool DefinitionReferenceCollection<T>::Contains(const T* ref) const {
+    for (const auto* item : m_Items) {
+        if (item == ref) return true;
+    }
+    return false;
+}
+
+// Linux XP2 template DefinitionReferenceCollection.GetCount
+template<class T>
+uint32 DefinitionReferenceCollection<T>::GetCount() const {
+    return static_cast<uint32>(m_Items.size());
+}
+
+inline DefinitionCollectionBuilder::DefinitionCollectionBuilder(Database::IDatabaseConnection1* connection)
+    : m_Connection(connection) {}
+}
+
+#include "Reconstruction/src/Database/IDatabaseConnection1.hpp"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+
+namespace GameCore::Definition {
+
+// Linux XP2 template DefinitionCollectionBuilder.BuildCollection
+template<class Builder, class Collection>
+void DefinitionCollectionBuilder::BuildCollection(Collection& collection) {
+    Database::QueryPtr count(m_Connection->Query(Builder::GetBuilderCountSql(), -1));
+    Database::QueryPtr rows(m_Connection->Query(Builder::GetBuilderSql(), -1));
+    if (!count || !rows) return;
+
+    uint32_t capacity = 0;
+    if (count->Step()) capacity = count->GetInt(0);
+    count->Reset();
+    collection.reserve(capacity);
+    while (rows->Step()) {
+        auto* row = Builder::BuildDefinition(rows.get());
+        row->SetCollectionIndex(collection.size());
+        collection.push_back(row);
+    }
+    rows->Reset();
+}
+
+// Linux XP2 template DefinitionCollectionBuilder.ResolveProperties
+template<class Builder, class Collection>
+void DefinitionCollectionBuilder::ResolveProperties(Collection& collection) {
+    Database::QueryPtr query(m_Connection->Query(
+        "SELECT Name, Value FROM TypeProperties WHERE Type = ? ORDER BY Name ", -1));
+    for (auto* row : collection)
+        row->ResolveProperties(query.get());
+}
+
+} // namespace GameCore::Definition
+
+#include <utility>
+
+namespace GameCore::Definition {
+
+// Linux XP2 template DefinitionCollection.DefinitionCollection
+template<class T>
+DefinitionCollection<T>::DefinitionCollection() = default;
+
+// Linux XP2 template DefinitionCollection.~DefinitionCollection
+template<class T>
+DefinitionCollection<T>::~DefinitionCollection() {
+    clear();
+}
+
+template<class T>
+DefinitionCollection<T>::DefinitionCollection(DefinitionCollection&&) = default;
+
+template<class T>
+DefinitionCollection<T>& DefinitionCollection<T>::operator=(DefinitionCollection&& rhs) {
+    if (this != &rhs) {
+        clear();
+        m_Definitions = std::move(rhs.m_Definitions);
+    }
+    return *this;
+}
+
+// Linux XP2 template DefinitionCollection.clear
+template<class T>
+void DefinitionCollection<T>::clear() {
+    for (auto* row : m_Definitions) delete row;
+    m_Definitions.clear();
+}
+
+// Linux XP2 template DefinitionCollection.reserve
+template<class T>
+void DefinitionCollection<T>::reserve(uint32_t count) {
+    m_Definitions.reserve(count);
+}
+
+// Linux XP2 template DefinitionCollection.push_back
+template<class T>
+void DefinitionCollection<T>::push_back(T* value) {
+    m_Definitions.emplace_back(std::move(value));
+}
+
+// Linux XP2 template DefinitionCollection.begin
+template<class T>
+auto DefinitionCollection<T>::begin() -> iterator {
+    return m_Definitions.begin();
+}
+
+template<class T>
+auto DefinitionCollection<T>::begin() const -> const_iterator {
+    return m_Definitions.begin();
+}
+
+template<class T>
+auto DefinitionCollection<T>::cbegin() const -> const_iterator {
+    return m_Definitions.cbegin();
+}
+
+// Linux XP2 template DefinitionCollection.end
+template<class T>
+auto DefinitionCollection<T>::end() -> iterator {
+    return m_Definitions.end();
+}
+
+template<class T>
+auto DefinitionCollection<T>::end() const -> const_iterator {
+    return m_Definitions.end();
+}
+
+template<class T>
+auto DefinitionCollection<T>::cend() const -> const_iterator {
+    return m_Definitions.cend();
+}
+
+// Linux XP2 template DefinitionCollection.At
+template<class T>
+const T* DefinitionCollection<T>::At(uint32_t index) const {
+    return index < m_Definitions.size() ? m_Definitions[index] : nullptr;
+}
+
+// Linux XP2 template DefinitionCollection.AtRow
+template<class T>
+const T* DefinitionCollection<T>::AtRow(int32_t rowid) const {
+    const T* result = nullptr;
+    for (const auto* row : m_Definitions) {
+        if (row->GetDatabaseRowId() == rowid) {
+            result = row;
+            break;
+        }
+    }
+    return result;
+}
+
+// Linux XP2 template DefinitionCollection.size
+template<class T>
+uint32_t DefinitionCollection<T>::size() const {
+    return static_cast<uint32_t>(m_Definitions.size());
+}
+
+// Linux XP2 template DefinitionCollection.GetCount
+template<class T>
+uint32_t DefinitionCollection<T>::GetCount() const {
+    return size();
+}
+
+// Linux XP2 template ScalerPropertyBuilder.ResolveReferences
+template<class Derived>
+template<class Bases, class References>
+void ScalerPropertyBuilder<Derived>::ResolveReferences(
+    Database::IDatabaseConnection1* connection, Bases& bases, const References& references) {
+    Database::QueryPtr query(connection->Query(Derived::GetPropertySql(), -1));
+    if (query) {
+        for (auto& base : bases) {
+            query->Bind(1, base->GetDatabaseRowId());
+            if (query->Step()) {
+                const auto rowId = query->GetInt(0);
+                const auto* value = references.AtRow(rowId);
+                if (value)
+                    Derived::AssignProperty(base, value);
+            }
+            query->Reset();
+        }
+    }
+}
+
+} // namespace GameCore::Definition
+
+#include <utility>
+
+namespace GameCore::Definition {
+
+// Linux XP2 template CollectionPropertyBuilder.ResolveReferences
+template<class Derived, class CollectionType>
+template<class Bases, class References>
+void CollectionPropertyBuilder<Derived, CollectionType>::ResolveReferences(
+    Database::IDatabaseConnection1* connection, Bases& bases, const References& references) {
+    Database::QueryPtr query(connection->Query(Derived::GetPropertySql(), -1));
+    if (query) {
+        for (auto& base : bases) {
+            CollectionType values;
+            query->Bind(1, base->GetDatabaseRowId());
+            while (query->Step()) {
+                const auto rowId = query->GetInt(0);
+                const auto* value = references.AtRow(rowId);
+                if (value)
+                    values.push_back(value);
+            }
+            Derived::AssignProperty(base, std::move(values));
+            query->Reset();
+        }
+    }
+}
+
+} // namespace GameCore::Definition
+
+#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
+#include "Reconstruction/src/ASL/StdLib/Lower_bound.inl"
+
+#include <algorithm>
+#include <utility>
+
+namespace GameCore::Definition {
+
+// Linux XP2 template DefinitionCollectionWithTypeIndex.DefinitionCollectionWithTypeIndex
+template<class T>
+DefinitionCollectionWithTypeIndex<T>::DefinitionCollectionWithTypeIndex() = default;
+
+// Linux XP2 template DefinitionCollectionWithTypeIndex.~DefinitionCollectionWithTypeIndex
+template<class T>
+DefinitionCollectionWithTypeIndex<T>::~DefinitionCollectionWithTypeIndex() {
+    clear();
+}
+
+template<class T>
+DefinitionCollectionWithTypeIndex<T>::DefinitionCollectionWithTypeIndex(DefinitionCollectionWithTypeIndex&&) = default;
+
+template<class T>
+DefinitionCollectionWithTypeIndex<T>& DefinitionCollectionWithTypeIndex<T>::operator=(DefinitionCollectionWithTypeIndex&& rhs) {
+    if (this != &rhs) {
+        clear();
+        m_Definitions = std::move(rhs.m_Definitions);
+        m_DefinitionsByHash = std::move(rhs.m_DefinitionsByHash);
+    }
+    return *this;
+}
+
+// Linux XP2 template DefinitionCollectionWithTypeIndex.clear
+template<class T>
+void DefinitionCollectionWithTypeIndex<T>::clear() {
+    for (auto* row : m_Definitions) delete row;
+    m_Definitions.clear();
+    m_DefinitionsByHash.clear();
+}
+
+// Linux XP2 template DefinitionCollectionWithTypeIndex.reserve
+template<class T>
+void DefinitionCollectionWithTypeIndex<T>::reserve(uint32_t count) {
+    m_Definitions.reserve(count);
+    m_DefinitionsByHash.reserve(count);
+}
+
+// Linux XP2 template DefinitionCollectionWithTypeIndex.push_back
+template<class T>
+void DefinitionCollectionWithTypeIndex<T>::push_back(T* value) {
+    if (!value) return;
+    m_Definitions.emplace_back(value);
+    // Insert before equal hashes so the most recent match wins.
+    const auto where = ASL::StdLib::Lower_bound::lower_bound(
+        m_DefinitionsByHash.begin(), m_DefinitionsByHash.end(), value,
+        // Linux XP2 template DefinitionCollectionWithTypeIndex.RowLessRow
+        [](const T* lhs, const T* rhs) {
+            const auto left = static_cast<uint32_t>(lhs->GetTypeHash());
+            return left < static_cast<uint32_t>(rhs->GetTypeHash());
+        });
+    m_DefinitionsByHash.emplace(where, value);
+}
+
+// Linux XP2 template DefinitionCollectionWithTypeIndex.At
+template<class T>
+const T* DefinitionCollectionWithTypeIndex<T>::At(uint32_t index) const {
+    return index < m_Definitions.size() ? m_Definitions[index] : nullptr;
+}
+
+// Linux XP2 template DefinitionCollectionWithTypeIndex.AtRow
+template<class T>
+const T* DefinitionCollectionWithTypeIndex<T>::AtRow(int32_t rowid) const {
+    const T* result = nullptr;
+    auto row = m_Definitions.begin();
+    const auto end = m_Definitions.end();
+    while (row != end) {
+        if ((*row)->GetDatabaseRowId() == rowid) {
+            result = *row;
+            break;
+        }
+        ++row;
+    }
+    return result;
+}
+
+// Linux XP2 template DefinitionCollectionWithTypeIndex.size
+template<class T>
+uint32_t DefinitionCollectionWithTypeIndex<T>::size() const {
+    return static_cast<uint32_t>(m_Definitions.size());
+}
+
+// Linux XP2 template DefinitionCollectionWithTypeIndex.GetCount
+template<class T>
+uint32_t DefinitionCollectionWithTypeIndex<T>::GetCount() const {
+    return size();
+}
+
+// Linux XP2 template DefinitionCollectionWithTypeIndex.Find
+template<class T>
+const T* DefinitionCollectionWithTypeIndex<T>::Find(uint32_t key) const {
+    if (key < m_Definitions.size()) return m_Definitions[key];
+    const auto first = ASL::StdLib::Lower_bound::lower_bound(
+        m_DefinitionsByHash.begin(), m_DefinitionsByHash.end(), key,
+        // Linux XP2 template DefinitionCollectionWithTypeIndex.RowLessKey
+        [](const T* row, uint32_t hash) {
+            return static_cast<uint32_t>(row->GetTypeHash()) < hash;
+        });
+    const auto last = std::upper_bound(first, m_DefinitionsByHash.end(), key,
+        // Linux XP2 template DefinitionCollectionWithTypeIndex.KeyLessRow
+        [](uint32_t hash, const T* row) {
+            return hash < static_cast<uint32_t>(row->GetTypeHash());
+        });
+    return first == last ? nullptr : *first;
+}
+
+// Linux XP2 template DefinitionCollectionWithTypeIndex.FindByName
+template<class T>
+const T* DefinitionCollectionWithTypeIndex<T>::Find(const char* name) const {
+    return Find(Utilities::MakeHash(name));
+}
+
+// Linux XP2 template DefinitionCollectionWithTypeIndex.FindIndex
+template<class T>
+int32_t DefinitionCollectionWithTypeIndex<T>::FindIndex(uint32_t key) const {
+    const auto* row = Find(key);
+    return row ? static_cast<int32_t>(row->GetCollectionIndex()) : -1;
+}
+
+// Linux XP2 template DefinitionCollectionWithTypeIndex.FindIndexByName
+template<class T>
+int32_t DefinitionCollectionWithTypeIndex<T>::FindIndex(const char* name) const {
+    return FindIndex(Utilities::MakeHash(name));
+}
+
+} // namespace GameCore::Definition
+
+namespace GameCore::Definition {
+
+// Linux XP2 template DefinitionCollectionWithTypeIndex.begin
+template<class T>
+auto DefinitionCollectionWithTypeIndex<T>::begin() -> iterator {
+    return m_Definitions.begin();
+}
+
+template<class T>
+auto DefinitionCollectionWithTypeIndex<T>::begin() const -> const_iterator {
+    return m_Definitions.begin();
+}
+
+template<class T>
+auto DefinitionCollectionWithTypeIndex<T>::cbegin() const -> const_iterator {
+    return m_Definitions.cbegin();
+}
+
+// Linux XP2 template DefinitionCollectionWithTypeIndex.end
+template<class T>
+auto DefinitionCollectionWithTypeIndex<T>::end() -> iterator {
+    return m_Definitions.end();
+}
+
+template<class T>
+auto DefinitionCollectionWithTypeIndex<T>::end() const -> const_iterator {
+    return m_Definitions.end();
+}
+
+template<class T>
+auto DefinitionCollectionWithTypeIndex<T>::cend() const -> const_iterator {
+    return m_Definitions.cend();
+}
 
 } // namespace GameCore::Definition

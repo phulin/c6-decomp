@@ -65,3 +65,10 @@ protected:
 };
 
 } // namespace GameCore::Configuration::Map
+
+#include "CivTech/Libs/DataVariant/Data_Variant.h"
+namespace GameCore::Configuration::Map {
+inline const Data::TypedVariantMap& Instance::GetValues() const {
+    return *m_pkVariants;
+}
+}

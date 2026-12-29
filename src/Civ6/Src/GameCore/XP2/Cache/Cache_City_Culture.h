@@ -50,3 +50,17 @@ public:
 };
 
 } // namespace GameCore::Cache::City
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Culture.h"
+#ifndef _MSC_VER
+namespace GameCore::Cache::City {
+inline int Culture::GetTurnsUntilExpansion() const {
+    return m_kValues.m_kVariants.m_iTurnsUntilExpansion;
+}
+}
+namespace GameCore::Cache::City {
+inline int Culture::GetNextPlot() const {
+    return m_kValues.m_kVariants.m_iNextPlotToAcquire;
+}
+}
+#endif

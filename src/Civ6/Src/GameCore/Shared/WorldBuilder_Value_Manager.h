@@ -193,4 +193,103 @@ public:
     virtual void Remove(const GameCore::Player::ComponentID & kID, const char * pszName);
 };
 
+// Linux XP2 RVA 0x2d40330
+inline const Data::TypedVariant& ValueEntry::GetValue() const { return m_kValue; }
+
+// Linux XP2 RVA 0x2d5cc00
+inline bool ValueEntry::IsValid() const { return m_bIsValid; }
+
+// Linux XP2 RVA 0x2d66fa0
+inline const char* ValueEntry::GetName() const { return m_szName.c_str(); }
+
+inline ValueEntry::ValueEntry(ValueEntry&& rhs) : m_bIsValid(rhs.m_bIsValid) {
+    m_szName = std::move(rhs.m_szName);
+    m_kValue = std::move(rhs.m_kValue);
+    rhs.m_bIsValid = false;
+}
+}
+namespace GameCore::WorldBuilder {
+inline ValueEntry& ValueEntry::operator=(ValueEntry&& rhs) {
+    m_bIsValid = rhs.m_bIsValid;
+    m_szName = std::move(rhs.m_szName);
+    m_kValue = std::move(rhs.m_kValue);
+    rhs.m_bIsValid = false;
+    return *this;
+}
+}
+
+namespace GameCore::WorldBuilder {
+
+// Linux XP2 RVA 0x2d75630
+inline ValueEntry& ValueChangedEntry::EditOriginal() { return m_kOriginal; }
+
+// Linux XP2 RVA 0x2d75640
+inline const ValueEntry& ValueChangedEntry::GetCurrent() const { return m_kChanged.IsValid() ? m_kChanged : m_kOriginal; }
+
+// Linux XP2 RVA 0x2d75670
+inline ValueEntry& ValueChangedEntry::EditChanged() { return m_kChanged; }
+
+// Linux XP2 RVA 0x2d5cbf0
+inline const ValueEntry& ValueChangedEntry::GetChanged() const { return m_kChanged; }
+
+// Linux XP2 RVA 0x2d66f80
+inline uint ValueChangedEntry::GetType() const { return m_kType; }
+
+// Linux XP2 RVA 0x2d66f90
+inline const ValueEntry& ValueChangedEntry::GetOriginal() const { return m_kOriginal; }
+
+inline ValueChangedEntry::ValueChangedEntry(uint uiType) : m_kType(uiType) {}
+}
+
+namespace GameCore::WorldBuilder {
+
+// Linux XP2 RVA 0x2d66f70
+inline const ValueChangedList& ChangedObjectEntry::GetEntries() const { return m_kValueEdits; }
+
+// Linux XP2 RVA 0x2d757a0
+inline bool ValueChangeHandler::SetOriginal(const GameCore::Player::ComponentID&, ValueEntry&) { return true; }
+
+// Linux XP2 RVA 0x2d757b0
+inline bool ValueChangeHandler::SetTarget(const GameCore::Player::ComponentID&, const ValueEntry&) { return true; }
+
+// Linux XP2 RVA 0x2d5af20
+inline ValueChangeHandler::ValueChangeHandler(ChangedObjects* pkChangedObjects) : m_pkChangedObjects(pkChangedObjects) {}
+
+// Linux XP2 RVA 0x2d5ccd0
+inline bool ValueChangeHandler::Validate(const GameCore::Player::ComponentID&, const char*) { return true; }
+
+// Linux XP2 RVA 0x2d5de60
+inline bool ValueChangeHandler::Validate(const GameCore::Player::ComponentID&, uint) { return true; }
+
 } // namespace GameCore::WorldBuilder
+
+#include "Reconstruction/src/GameCore/Lua/API.hpp"
+#include "Reconstruction/src/MSVC2012.inl"
+namespace GameCore::WorldBuilder {
+inline ChangedObjectEntry& ChangedObjectEntry::operator=(ChangedObjectEntry&& rhs) {
+    m_kID = rhs.m_kID;
+    m_kValueEdits = std::move(rhs.m_kValueEdits);
+    return *this;
+}
+}
+namespace GameCore::WorldBuilder {
+inline ChangedObjectEntry::ChangedObjectEntry(GameCore::Player::ComponentID kID) : m_kID(kID) {}
+}
+namespace GameCore::WorldBuilder {
+inline const ValueChangedEntry* ChangedObjectEntry::Find(uint uiType, const char* pszName) const {
+    if (pszName) {
+        for (auto& entry : m_kValueEdits) {
+            if (entry.GetType() == uiType && Platform::strcmp(entry.GetOriginal().GetName(), pszName) == 0) return &entry;
+        }
+    }
+    return nullptr;
+}
+}
+namespace GameCore::WorldBuilder {
+inline ValueChangedEntry* ChangedObjectEntry::Edit(uint uiType) {
+    for (auto& entry : m_kValueEdits) {
+        if (entry.GetType() == uiType) return &entry;
+    }
+    return nullptr;
+}
+}

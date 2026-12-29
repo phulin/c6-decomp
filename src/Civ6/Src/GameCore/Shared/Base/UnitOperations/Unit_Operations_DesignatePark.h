@@ -44,13 +44,17 @@ public:
     static GameCore::Unit::Operations::Request MakeRequest(int iX, int iY);
 };
 
-} // namespace GameCore::Unit::Operations
-
-namespace GameCore::Unit::Operations {
-
 // Linux XP2 RVA 0x2d9c9b0
 inline Types::TypeHash DesignatePark::GetOperationHash() {
     return Types::TypeHash::DESIGNATE_PARK;
 }
 
-} // namespace GameCore::Unit::Operations
+inline DesignatePark::ClassParameters * DesignatePark::EditParameters(SharedParameters::Instance * pkParameters) const {
+    return static_cast<ClassParameters *>(pkParameters);
+}
+}
+namespace GameCore::Unit::Operations {
+inline const DesignatePark::ClassParameters * DesignatePark::GetParameters(const SharedParameters::Instance * pkParameters) const {
+    return static_cast<const ClassParameters *>(pkParameters);
+}
+}

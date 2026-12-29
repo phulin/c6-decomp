@@ -43,3 +43,17 @@ private:
 };
 
 } // namespace GameCore::Unit::Commands
+
+#include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
+namespace GameCore::Unit::Commands {
+inline Paradrop::ClassParameters* Paradrop::EditParameters(SharedParameters::InstanceRef pkParameters) {
+    return static_cast<ClassParameters*>(pkParameters.get());
+}
+}
+namespace GameCore::Unit::Commands {
+inline const Paradrop::ClassParameters* Paradrop::GetParameters(const SharedParameters::InstanceRef pkParameters) {
+    return static_cast<const ClassParameters*>(pkParameters.get());
+}
+}

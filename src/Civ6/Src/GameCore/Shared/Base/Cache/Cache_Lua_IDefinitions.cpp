@@ -1,7 +1,6 @@
 #include "Reconstruction/src/GameCore/Types/Functions.inl"
 #include "Reconstruction/inc/GameCore/Types/Functions.hpp"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/HashID.auto.inl"
 #include "Reconstruction/inc/GameCore/Functions.hpp"
 #include "Reconstruction/inc/GameCore/Cache/Lua/Functions.hpp"
 #include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IDefinitions.h"
@@ -27,10 +26,6 @@ int IDefinitions::pRegister(lua_State* L) {
     return 0;
 }
 
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
-
 // Linux XP2 RVA 0x2780460
 int32 IDefinitions::lGetTypeHash(lua_State * L) {
     if (lua_gettop(L) >= 2) {
@@ -52,10 +47,6 @@ int32 IDefinitions::lGetTypeHash(lua_State * L) {
     }
     return 0;
 }
-
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
 
 // Linux XP2 RVA 0x27804f0
 int32 IDefinitions::lGetTypeName(lua_State * L) {
@@ -111,10 +102,6 @@ int32 IDefinitions::lGetTypeName(lua_State * L) {
     }
     return 0;
 }
-
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
 
 // Linux XP2 RVA 0x2780610
 uint GetTypeHashFromIndex(GameCore::DefinitionTypes::TypeHash eTypeHash, uint uiTypeIndex) {

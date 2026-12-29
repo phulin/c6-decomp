@@ -12,8 +12,8 @@
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
 #include "Reconstruction/inc/GameEffects/Functions.hpp"
 #include "Reconstruction/inc/Localization/String.hpp"
-#include "Civ6/Src/GameCore/Shared/Signals.parts/Signal.inl"
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
+#include "Civ6/Src/GameCore/Shared/Signals.h"
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
 
 namespace GameEffects::Requirements {
 

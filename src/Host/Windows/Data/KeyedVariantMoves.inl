@@ -1,7 +1,7 @@
 #pragma once
 
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
-#include "VariantClear.inl"
+#include "Variant.inl"
 #include <utility>
 
 namespace Data {

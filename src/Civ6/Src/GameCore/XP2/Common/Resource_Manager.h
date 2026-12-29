@@ -51,3 +51,28 @@ public:
 };
 
 } // namespace GameCore::Map::Resource
+
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Districts.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Resources.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Techs.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
+inline bool GameCore::Map::Resource::Manager::IsResourceVisible(GameCore::PlayerTypes ePlayer,
+    GameCore::ResourceTypes eResource) {
+    if (ePlayer == GameCore::PlayerTypes::NO_PLAYER) return eResource != GameCore::ResourceTypes::NO_RESOURCE;
+    return IsResourceVisible(GameCore::Context::Globals::GetPlayer(ePlayer), eResource);
+}
+inline bool GameCore::Map::Resource::Manager::IsResourceVisible(const GameCore::Player::Instance& kPlayer,
+    GameCore::ResourceTypes eResource) {
+    return kPlayer.GetResources().IsResourceVisible(eResource);
+}
+
+inline GameCore::ResourceTypes GameCore::Map::Resource::Manager::GetVisibleResource(
+    const GameCore::Player::Instance& kPlayer, GameCore::ResourceTypes eResource) {
+    return kPlayer.GetResources().GetVisibleResource(eResource);
+}

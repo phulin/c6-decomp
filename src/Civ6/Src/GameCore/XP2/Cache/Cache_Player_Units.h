@@ -81,4 +81,33 @@ protected:
     void Remove(uint uiID);
 };
 
-} // namespace GameCore::Cache::Player
+inline ReflectedIDContainer<GameCore::Cache::Unit::Instance, 8, 16>::const_iterator Units::begin() const {
+    return Begin();
+}
+}
+namespace GameCore::Cache::Player {
+inline ReflectedIDContainer<GameCore::Cache::Unit::Instance, 8, 16>::const_iterator Units::end() const {
+    return End();
+}
+}
+namespace GameCore::Cache::Player {
+inline ReflectedIDContainer<GameCore::Cache::Unit::Instance, 8, 16>::const_iterator Units::Begin() const {
+    return m_kUnits.Begin();
+}
+}
+namespace GameCore::Cache::Player {
+inline ReflectedIDContainer<GameCore::Cache::Unit::Instance, 8, 16>::const_iterator Units::End() const {
+    return m_kUnits.End();
+}
+}
+namespace GameCore::Cache::Player {
+inline const GameCore::Cache::Player::Instance * Units::GetParent() const {
+    return m_pkParent;
+}
+}
+
+namespace GameCore::Cache::Player {
+inline const GameCore::Cache::Player::Units::UnitList & Units::GetList() const {
+    return m_kUnits;
+}
+}

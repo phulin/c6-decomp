@@ -21,3 +21,10 @@ protected:
 };
 
 } // namespace GameCore::Cache::Lua::XP2
+
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Influence.h"
+namespace GameCore::Cache::Lua::XP2 {
+inline int32 IPlayerInfluence::lIsSuzerainUniqueBonusDisabled(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Player::Influence::IsSuzerainUniqueBonusDisabled);
+}
+}

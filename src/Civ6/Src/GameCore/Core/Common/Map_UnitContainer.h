@@ -213,3 +213,114 @@ protected:
 };
 
 } // namespace GameCore::Map
+
+inline uint GameCore::Map::SparseComponentIDGrid::GetGridSize() const {
+    return m_uiMaxIndex;
+}
+inline uint GameCore::Map::SparseComponentIDGrid::GetAllocationCount() const {
+    return m_uiNumAllocated;
+}
+inline uint GameCore::Map::SparseComponentIDGrid::GetWidth() const {
+    return m_uiWidth;
+}
+inline uint GameCore::Map::SparseComponentIDGrid::GetHeight() const {
+    return m_uiHeight;
+}
+namespace GameCore::Map {
+inline SparseComponentIDGrid::~SparseComponentIDGrid() { Destroy(); }
+}
+namespace GameCore::Map {
+inline SparseComponentIDGrid::SparseComponentIDGrid()
+    : m_uiWidth(0), m_uiHeight(0), m_uiMaxIndex(0), m_uiNumAllocated(0),
+      m_paEntries(nullptr), m_pkAllocator(nullptr) {}
+}
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+namespace GameCore::Map {
+inline const GameCore::Map::ComponentIDFixedVector * SparseComponentIDGrid::Get(uint index) const {
+    if (index < m_uiMaxIndex && m_paEntries[index]) return m_paEntries[index];
+    return nullptr;
+}
+}
+namespace GameCore::Map {
+inline bool SparseComponentIDGrid::Add(const GameCore::Player::ComponentID & id, int x, int y) {
+    return Add(id, y * m_uiWidth + x);
+}
+}
+
+inline uint GameCore::Map::SparseComponentIDGridEntry::GetID() const {
+    return m_uiID;
+}
+namespace GameCore::Map {
+inline GameCore::Map::SparseComponentIDGrid * SparseComponentIDGridEntry::GetGrid() const { return m_pkGrid; }
+}
+namespace GameCore::Map {
+inline SparseComponentIDGridEntry::SparseComponentIDGridEntry(uint id, GameCore::Map::SparseComponentIDGrid * grid)
+    : m_uiID(id), m_pkGrid(grid) {}
+}
+
+namespace GameCore::Map {
+inline UnitContainer::UnitContainer(const GameCore::Map::UnitContainer & rhs)
+    : m_uiWidth(0), m_uiHeight(0), m_kAllocator(::Platform::StaticHeapAllocator<51, 0>()) {
+    *this = rhs;
+}
+}
+namespace GameCore::Map {
+inline GameCore::Map::SparseComponentIDGrid * UnitContainer::FindLayer(uint layer) {
+    auto entry = m_aLayers.begin();
+    while (entry != m_aLayers.end()) {
+        if (entry->m_uiID == layer) return entry->m_pkGrid;
+        ++entry;
+    }
+    return nullptr;
+}
+}
+
+namespace GameCore::Map {
+inline int UnitContainer::GetUnitCount(const GameCore::PlotCoord & p) const { return GetUnitCount(p.x, p.y); }
+}
+namespace GameCore::Map {
+inline int UnitContainer::GetUnitCount(const GameCore::PlotCoord & p, uint layer) const {
+    return GetUnitCount(p.x, p.y, layer);
+}
+}
+namespace GameCore::Map {
+inline int UnitContainer::GetUnitCountByIndex(const GameCore::PlotCoord & p, int index) const {
+    return GetUnitCountByIndex(p.x, p.y, index);
+}
+}
+namespace GameCore::Map {
+inline void UnitContainer::AddUnit(const GameCore::Player::ComponentID & id, const GameCore::PlotCoord & p, uint layer) {
+    AddUnit(id, p.x, p.y, layer);
+}
+}
+namespace GameCore::Map {
+inline uint UnitContainer::RemoveUnit(const GameCore::Player::ComponentID & id, const GameCore::PlotCoord & p, uint layer) {
+    return RemoveUnit(id, p.x, p.y, layer);
+}
+}
+
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
+namespace GameCore::Map {
+
+// Linux XP2 RVA 0x213d060
+inline const ComponentIDFixedVector& UnitContainer::GetUnits(const PlotCoord& p, uint layer) const {
+    return GetUnits(p.x, p.y, layer);
+}
+
+// Linux XP2 RVA 0x2424230
+inline const ComponentIDFixedVector& UnitContainer::GetUnitsByIndex(const PlotCoord& p, int index) const {
+    return GetUnitsByIndex(p.x, p.y, index);
+}
+
+// Linux XP2 RVA 0x21a3c30
+inline const GameCore::Map::ComponentIDFixedVector & UnitContainer::GetUnits(const GameCore::LayeredPlotCoord & kLayeredLocation) const {
+    return GetUnits(kLayeredLocation.x, kLayeredLocation.y, kLayeredLocation.hLayerID);
+}
+
+// Linux XP2 RVA 0x21ac9c0
+inline const GameCore::Map::ComponentIDFixedVector & UnitContainer::GetUnits(const GameCore::PlotCoord & p, const GameCore::Map::SparseComponentIDGrid * layer) const {
+    return GetUnits(p.x, p.y, layer);
+}
+
+} // namespace GameCore::Map

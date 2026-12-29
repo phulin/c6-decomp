@@ -138,4 +138,119 @@ public:
     static const char * GetBuilderSql();
 };
 
+// Linux XP2 RVA 0x203c6b0
+inline uint32 Resolution::GetCollectionIndex() const {
+    return m_CollectionIndex;
+}
+
+// Linux XP2 RVA 0x242c460
+inline const ResolutionEffectReferenceCollection & Resolution::GetEffects() const {
+    return m_Effects;
+}
+
+// Linux XP2 RVA 0x203c670
+inline uint32 Resolution::GetTypeHash() const {
+    return m_ResolutionTypeHash;
+}
+
+// Linux XP2 RVA 0x2c4f380
+inline bool Resolution::IsInjectionOnly() const {
+    return m_InjectionOnly;
+}
+
+// Linux XP2 RVA 0x2104310
+inline const char * Resolution::GetResolutionType() const {
+    return m_ResolutionType.c_str();
+}
+
+// Linux XP2 RVA 0x2c5f5f0
+inline const char * Resolution::GetValidationLua() const {
+    return m_ValidationLua.IsValid() ? m_ValidationLua.Get().c_str() : nullptr;
+}
+
+// Linux XP2 RVA 0x2037af0
+inline uint32 Resolution::GetAITargetChooserHash() const {
+    return m_AITargetChooserHash;
+}
+
+// Linux XP2 RVA 0x2038950
+inline uint32 Resolution::GetTargetKindHash() const {
+    return m_TargetKindHash;
+}
+
+// Linux XP2 RVA 0x280cd30
+inline uint32 Resolution::GetResolutionTypeHash() const {
+    return m_ResolutionTypeHash;
+}
+
+inline int32 Resolution::GetDatabaseRowId() const noexcept {
+    return m_DatabaseRowId;
+}
+}
+namespace GameCore::Definition {
+inline void Resolution::SetDatabaseRowId(int32 rowId) {
+    m_DatabaseRowId = rowId;
+}
+}
+namespace GameCore::Definition {
+inline void Resolution::SetCollectionIndex(uint32 index) {
+    m_CollectionIndex = index;
+}
+}
+namespace GameCore::Definition {
+inline const char * Resolution::GetTypeName() const {
+    return m_ResolutionType.c_str();
+}
+}
+namespace GameCore::Definition {
+inline void Resolution::SetIsInjectionOnly(bool injectionOnly) {
+    m_InjectionOnly = injectionOnly;
+}
+}
+namespace GameCore::Definition {
+inline const char * Resolution::GetName() const {
+    return m_Name.c_str();
+}
+}
+
+namespace GameCore::Definition {
+inline void Resolution::SetAiChangeCollectionReference(CongressAiChangeReferenceCollection && aiChangeCollectionReference) {
+    m_AiChangeCollectionReference = std::move(aiChangeCollectionReference);
+}
+}
+namespace GameCore::Definition {
+inline void Resolution::SetEffects(ResolutionEffectReferenceCollection && effects) {
+    m_Effects = std::move(effects);
+}
+}
+namespace GameCore::Definition {
+inline void Resolution::ResolveProperties(::Database::IDatabaseQuery1 * query) {
+    _ResolveProperties(query, GetTypeName());
+}
+}
+
+#include "Reconstruction/inc/String/Base.hpp"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x2c4f1e0
+inline const char * Resolution::GetEarliestEra() const {
+    return m_EarliestEra.IsValid() ? m_EarliestEra.Get().c_str() : nullptr;
+}
+
+// Linux XP2 RVA 0x2c4f210
+inline uint32 Resolution::GetEarliestEraHash() const {
+    return m_EarliestEraHash;
+}
+
+// Linux XP2 RVA 0x2c4f220
+inline const char * Resolution::GetLatestEra() const {
+    return m_LatestEra.IsValid() ? m_LatestEra.Get().c_str() : nullptr;
+}
+
+// Linux XP2 RVA 0x2c4f250
+inline uint32 Resolution::GetLatestEraHash() const {
+    return m_LatestEraHash;
+}
+
 } // namespace GameCore::Definition

@@ -82,7 +82,6 @@ public:
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatPersonClass.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Map.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
-#include "Civ6/Src/GameCore/Shared/Optional.inl"
 inline void GameCore::Definition::Map_GreatPersonClass::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }

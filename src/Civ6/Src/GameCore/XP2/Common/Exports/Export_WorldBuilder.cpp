@@ -1,15 +1,12 @@
 #include "Reconstruction/src/GameCore/Interfaces/IEngineUtility1.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_WorldBuilder.inl"
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/EngineUtilityAccess.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_WorldBuilder.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Reconstruction/auto/Types/Functions.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IWorldBuilder.h"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_SerializationDatabase.h"
 #include "Reconstruction/inc/GameCore/Functions.hpp"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_WorldBuilder.h"
 
 namespace GameCore::Exports {
 
@@ -44,10 +41,6 @@ bool WorldBuilder::WriteToSerializationDatabase() {
     return m_pkManager->WriteToSerializationDatabase();
 }
 
-} // namespace GameCore::Exports
-
-namespace GameCore::Exports {
-
 // Linux XP2 RVA 0x2c94680
 void WorldBuilder::Destroy() {
     DecrementReference();
@@ -61,10 +54,6 @@ void * WorldBuilder::QueryInterface(::Types::GUID guidInterface) {
     }
     return nullptr;
 }
-
-} // namespace GameCore::Exports
-
-namespace GameCore::Exports {
 
 // Linux XP2 RVA 0x2c94780
 unsigned int WorldBuilder::IncrementReference() {

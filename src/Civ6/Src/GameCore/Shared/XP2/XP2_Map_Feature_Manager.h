@@ -8,15 +8,7 @@ namespace GameCore::Map::Feature {
 
 using NamedVolcanoTypesVector = eastl::vector<GameCore::NamedVolcanoTypes, eastl::allocator>;
 
-} // namespace GameCore::Map::Feature
-
-namespace GameCore::Map::Feature {
-
 using PlotIndexVector = eastl::vector<int, eastl::allocator>;
-
-} // namespace GameCore::Map::Feature
-
-namespace GameCore::Map::Feature {
 
 struct ExtraYield {
     GameCore::YieldTypes m_eYield;
@@ -80,10 +72,6 @@ struct Ice {
     Ice();
 };
 
-} // namespace GameCore::Map::Feature
-
-namespace GameCore::Map::Feature {
-
 struct Eruption {
     int m_iTurn;
     int m_iDuration;
@@ -99,10 +87,6 @@ namespace GameCore::Map::Feature { struct Eruption; }
 namespace GameCore::Map::Feature {
 
 using EruptionList = eastl::vector<GameCore::Map::Feature::Eruption, eastl::allocator>;
-
-} // namespace GameCore::Map::Feature
-
-namespace GameCore::Map::Feature {
 
 class IVolcano {
 public:
@@ -434,4 +418,55 @@ protected:
     void CalculateSusceptibleTiles();
 };
 
-} // namespace GameCore::Map::Feature
+inline Ice::Ice()
+    : m_iPlotIndex(-1), m_eIceLossEvent(static_cast<decltype(m_eIceLossEvent)>(-1)) {}
+}
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+namespace GameCore::Map::Feature {
+inline AutoVariableString Ice::toString() const {
+    AutoVariableString text;
+    text.reserve(0x100);
+    text.sprintf("m_iPlotIndex=%i, m_eIceLossEvent=%i", m_iPlotIndex, m_eIceLossEvent);
+    return text;
+}
+}
+
+namespace GameCore::Map::Feature {
+inline Eruption::Eruption()
+    : m_iTurn(0), m_iDuration(0), m_eSeverity(static_cast<decltype(m_eSeverity)>(-1)) {}
+}
+
+namespace GameCore::Map {
+inline bool Feature::Volcano::IsActive() const {
+    return m_iTurnActive > 0;
+}
+}
+namespace GameCore::Map::Feature {
+inline AutoVariableString Volcano::toString() const {
+    AutoVariableString text;
+    text.reserve(0x100);
+    text.sprintf("m_eVolcano=%i, m_iPlotIndex=%i, m_uiDiscoveringCivHash=%i , m_iTurnActive=%i, m_szCustomName=%i",
+        m_eVolcano, m_iPlotIndex, m_uiDiscoveringCivHash, m_iTurnActive, m_szCustomName.c_str());
+    return text;
+}
+}
+
+namespace GameCore::Map::Feature {
+
+// Linux XP2 RVA 0x2a13670
+inline const GameCore::Map::Feature::PlotIndexVector & Volcano::GetAffectedPlots() const {
+    return m_affectedPlots;
+}
+
+// Linux XP2 RVA 0x2dd9610
+inline const eastl::vector<FixedPointT<8>, eastl::allocator> & Volcano::GetEruptionPeriods() const {
+    return m_eruptionPeriodsBySeverity;
+}
+
+inline AutoVariableString NaturalWonderVolcano::toString() const {
+    AutoVariableString text;
+    text.reserve(0x100);
+    text.sprintf("m_eNaturalWonderVolcano=%i", m_eNaturalWonderVolcano);
+    return text;
+}
+}

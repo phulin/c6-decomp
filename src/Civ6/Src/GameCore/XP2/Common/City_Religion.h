@@ -52,10 +52,6 @@ namespace GameCore::City {
 
 using CityReligiousPressureList = eastl::vector<GameCore::City::CityReligiousPressure, eastl::allocator>;
 
-} // namespace GameCore::City
-
-namespace GameCore::City {
-
 enum ReligiousFollowerChangeReason { FOLLOWER_CHANGE_POP_CHANGE = 0, FOLLOWER_CHANGE_RELIGION_FOUNDED = 1, FOLLOWER_CHANGE_ADJACENT_PRESSURE = 2, FOLLOWER_CHANGE_CONQUEST = 3, FOLLOWER_CHANGE_MISSIONARY = 4, FOLLOWER_CHANGE_REMOVE_HERESY = 5, FOLLOWER_CHANGE_RELIGIOUS_COMBAT = 6, FOLLOWER_CHANGE_NEW_CITY_STATE_ALLY = 7, FOLLOWER_CHANGE_SCRIPT = 8, FOLLOWER_CHANGE_CULTURE_BOMB = 9, FOLLOWER_CHANGE_CITY_FOUNDED = 10, FOLLOWER_CHANGE_EMERGENCY = 11, };
 
 } // namespace GameCore::City
@@ -206,5 +202,97 @@ private:
     // XP2 declaration 0x28c4b20
     void RecomputeFollowersForList(GameCore::ReligionTypes eReligion, GameCore::City::ReligionInCityList & cityReligions, GameCore::ReligionTypes & eMajorityResult, int & iNumFollowers);
 };
+
+inline ReligionInCity::ReligionInCity() {
+    m_eReligion = ReligionTypes(-1);
+    m_iFollowers = 0;
+    m_xPressure = 0;
+    m_bInitiationBonusPaid = false;
+}
+}
+namespace GameCore::City {
+inline ReligionInCity::ReligionInCity(GameCore::ReligionTypes eReligion, int iFollowers, GameCore::FixedPoint xPressure, bool bInitiationBonusPaid)
+    : m_eReligion(eReligion), m_iFollowers(iFollowers), m_xPressure(xPressure),
+      m_bInitiationBonusPaid(bInitiationBonusPaid) {}
+}
+
+namespace GameCore::City {
+inline GameCore::FixedPoint CityReligiousPressure::GetReligiousPressureTotal() const {
+    return xReligiousPressureFromCity + xReligiousPressureFromTrade;
+}
+}
+
+inline void GameCore::City::Religion::SetReligionIgnoreCombat(bool bNewValue) {
+    this->m_bReligionIgnoreCombat = bNewValue;
+}
+inline void GameCore::City::Religion::SetReligionIgnorePressure(bool bNewValue) {
+    this->m_bReligionIgnorePressure = bNewValue;
+}
+inline int GameCore::City::Religion::GetTurnsToNextReligion() const {
+    return m_iTurnsToNextReligion;
+}
+inline bool GameCore::City::Religion::IsReligionIgnorePressure() const {
+    return m_bReligionIgnorePressure;
+}
+inline bool GameCore::City::Religion::IsReligionIgnoreCombat() const {
+    return m_bReligionIgnoreCombat;
+}
+namespace GameCore::City {
+inline void Religion::ChangePressureModifier(int iDelta) {
+    m_iPressureModifier += iDelta;
+}
+}
+namespace GameCore::City {
+inline void Religion::ChangeReligiousCombatBonus(int iDelta) {
+    m_iReligiousCombatBonus += iDelta;
+}
+}
+namespace GameCore::City {
+inline int Religion::GetExtraReligiousHeal() const {
+    return m_iExtraReligiousHeal;
+}
+}
+namespace GameCore::City {
+inline void Religion::ChangeExtraReligiousHeal(int iDelta) {
+    m_iExtraReligiousHeal += iDelta;
+}
+}
+namespace GameCore::City {
+inline int Religion::GetNumExtraPromotions() const {
+    return m_iNumExtraPromotions;
+}
+}
+namespace GameCore::City {
+inline void Religion::ChangeNumExtraPromotions(int iDelta) {
+    m_iNumExtraPromotions += iDelta;
+}
+}
+namespace GameCore::City {
+inline const Instance& Religion::GetCity() const {
+    return *m_pCity;
+}
+}
+namespace GameCore::City {
+inline ReligionTypes Religion::GetNextReligion() const {
+    return m_eNextReligion;
+}
+}
+namespace GameCore::City {
+inline ReligionTypes Religion::GetLastRealReligion() const {
+    return m_ePreviousRealReligion;
+}
+}
+
+namespace GameCore::City {
+
+// Linux XP2 RVA 0x2002a80
+inline ReligionTypes Religion::GetMajorityReligion() const {
+    return m_eMajorityReligion;
+}
+
+// Linux XP2 RVA 0x2be22e0
+inline int Religion::GetReligiousCombatBonus() const {
+    return m_iReligiousCombatBonus;
+}
 
 } // namespace GameCore::City

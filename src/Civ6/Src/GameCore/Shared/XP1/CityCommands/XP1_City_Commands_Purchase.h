@@ -60,3 +60,39 @@ public:
 };
 
 } // namespace GameCore::City::Commands::XP1
+
+#include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+#include "Civ6/Src/GameCore/Core/Common/CityCommands/City_Commands_Manager.h"
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
+
+namespace GameCore::City::Commands::XP1 {
+inline bool Purchase::MakeRequest(GameCore::DistrictTypes eDistrictType, GameCore::City::Commands::Request* pkRequest) {
+    const auto* handler = static_cast<const Purchase*>(Manager::Get().GetHandlerFromHash(Types::PURCHASE));
+    if (!handler) return false;
+    pkRequest->eCommand = handler->GetType();
+    pkRequest->pkParameters = handler->MakeParameters();
+    handler->SetParameters(eDistrictType, pkRequest->pkParameters.get());
+    return true;
+}
+}
+namespace GameCore::City::Commands::XP1 {
+inline bool Purchase::MakeRequest(GameCore::DistrictTypes eDistrictType, const GameCore::PlotCoord& kLocation, GameCore::City::Commands::Request* pkRequest) {
+    const auto* handler = static_cast<const Purchase*>(Manager::Get().GetHandlerFromHash(Types::PURCHASE));
+    if (!handler) return false;
+    pkRequest->eCommand = handler->GetType();
+    pkRequest->pkParameters = handler->MakeParameters();
+    handler->SetParameters(eDistrictType, pkRequest->pkParameters.get());
+    return true;
+}
+}
+namespace GameCore::City::Commands::XP1 {
+inline Purchase::ClassParameters* Purchase::EditParameters(SharedParameters::Instance* pkParameters) const {
+    return static_cast<ClassParameters*>(pkParameters);
+}
+}
+namespace GameCore::City::Commands::XP1 {
+inline const Purchase::ClassParameters* Purchase::GetParameters(const SharedParameters::Instance* pkParameters) const {
+    return static_cast<const ClassParameters*>(pkParameters);
+}
+}

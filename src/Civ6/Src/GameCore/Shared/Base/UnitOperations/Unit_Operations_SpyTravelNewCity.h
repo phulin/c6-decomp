@@ -55,13 +55,17 @@ protected:
     virtual bool IsValidTeleportDestination(const GameCore::Unit::Instance * pkUnit, const GameCore::PlotCoord kDestination) const;
 };
 
-} // namespace GameCore::Unit::Operations
-
-namespace GameCore::Unit::Operations {
-
 // Linux XP2 RVA 0x2db6360
 inline Types::TypeHash SpyTravelNewCity::GetOperationHash() {
     return Types::TypeHash::SPY_TRAVEL_NEW_CITY;
 }
 
-} // namespace GameCore::Unit::Operations
+inline SpyTravelNewCity::ClassParameters * SpyTravelNewCity::EditParameters(SharedParameters::Instance * pkParameters) const {
+    return static_cast<ClassParameters *>(pkParameters);
+}
+}
+namespace GameCore::Unit::Operations {
+inline const SpyTravelNewCity::ClassParameters * SpyTravelNewCity::GetParameters(const SharedParameters::Instance * pkParameters) const {
+    return static_cast<const ClassParameters *>(pkParameters);
+}
+}

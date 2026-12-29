@@ -69,3 +69,16 @@ public:
 };
 
 } // namespace GameCore::Unit::Commands
+
+#include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
+namespace GameCore::Unit::Commands {
+inline EnterFormation::ClassParameters* EnterFormation::EditParameters(SharedParameters::InstanceRef pkParameters) {
+    return static_cast<ClassParameters*>(pkParameters.get());
+}
+}
+namespace GameCore::Unit::Commands {
+inline const EnterFormation::ClassParameters* EnterFormation::GetParameters(const SharedParameters::InstanceRef pkParameters) {
+    return static_cast<const ClassParameters*>(pkParameters.get());
+}
+}

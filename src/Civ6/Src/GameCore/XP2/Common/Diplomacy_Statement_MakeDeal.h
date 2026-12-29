@@ -66,4 +66,16 @@ protected:
     MakeDeal(GameCore::Diplomacy::Statement::Types::Type eType);
 };
 
-} // namespace GameCore::Diplomacy::Statement
+// Linux XP2 RVA 0x2722df0
+inline Deal::ProposalAction MakeDeal::GetDealAction() const { return m_eAction; }
+
+inline const ::Data::TypedVariantVectorMap& MakeDeal::GetDealData() const { return m_kDeal; }
+}
+namespace GameCore::Diplomacy::Statement {
+inline MakeDeal* MakeDeal::Create(Types::Type eStatementTypeID, PlayerTypes eFromPlayer, PlayerTypes eToPlayer) {
+    auto* statement = static_cast<MakeDeal*>(Create(eStatementTypeID));
+    statement->SetFromPlayer(eFromPlayer);
+    statement->SetToPlayer(eToPlayer);
+    return statement;
+}
+}

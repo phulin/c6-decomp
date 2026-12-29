@@ -8,10 +8,6 @@ namespace GameCore::Rules::Placement {
 
 enum class MapLayers : uint { MAP_LAYER_TRADE_UNIT = 1, MAP_LAYER_SPY_UNIT = 2, MAP_LAYER_RELIGIOUS_UNIT = 3, };
 
-} // namespace GameCore::Rules::Placement
-
-namespace GameCore::Rules::Placement {
-
 enum InstanceKind { PLACEMENT = -202992610, };
 
 } // namespace GameCore::Rules::Placement
@@ -130,5 +126,26 @@ public:
     // XP2 declaration 0x2bef160
     virtual void Write(::Serialization::OStream & stream);
 };
+
+inline void ExpelOptions::SetExpeller(Player::ComponentID id) { kExpeller = id; }
+}
+namespace GameCore::Rules::Placement {
+inline void ExpelOptions::SetFailureAction(FailureAction action) { eOnFailureAction = action; }
+}
+
+namespace GameCore::Rules::Placement {
+
+// Linux XP2 RVA 0x2882f20
+inline ExpelOptions::ExpelOptions() { Clear(); }
+
+inline uint Instance::GetID() const { return 0xf3e6941e; }
+}
+
+#include "Reconstruction/inc/GameCore/Rules/Placement/Functions.hpp"
+
+namespace GameCore::Rules::Placement {
+
+// Linux XP2 RVA 0x2889810
+inline Instance& GetInstance() { return Get(); }
 
 } // namespace GameCore::Rules::Placement

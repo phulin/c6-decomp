@@ -698,3 +698,566 @@ protected:
 };
 
 } // namespace GameCore::City
+
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+namespace GameCore::City {
+inline AutoVariableString DynamicAdjacencyBonus::toString() const {
+    AutoVariableString text;
+    text.reserve(0x100);
+    text.sprintf("m_eDistrict=%i, m_eTerrainType=%i, m_eFeatureType=%i , m_bAdjacentDistrict=%i, m_eYield=%i , m_iTilesRequired=%i , m_iAmount=%i",
+        m_eDistrict, m_eTerrainType, m_eFeatureType, m_bAdjacentDistrict, m_eYield,
+        m_iTilesRequired, m_iAmount);
+    return text;
+}
+}
+
+namespace GameCore::City {
+inline AutoVariableString YieldPerTerrainType::toString() const {
+    AutoVariableString text;
+    text.reserve(0x100);
+    text.sprintf("m_eTerrainType=%i, m_eYieldType=%i , m_xAmount=%i",
+        m_eTerrainType, m_eYieldType, m_xAmount.AsInt());
+    return text;
+}
+}
+
+namespace GameCore::City {
+inline AutoVariableString HappinessModifiers::toString() const {
+    AutoVariableString text;
+    text.reserve(0x100);
+    text.sprintf("m_eHappinessType=%i, m_eGreatPersonClassType=%i, m_eYieldType=%i, iYieldAmount=%i, iGreatPersondAmount=%i",
+        m_eHappinessType, m_eGreatPersonClassType, m_eYieldType, iYieldAmount,
+        iGreatPersonAmount);
+    return text;
+}
+}
+
+namespace GameCore {
+inline AutoVariableString City::TerrainModifiers::toString() const {
+    AutoVariableString text;
+    text.reserve(0x100);
+    text.sprintf("m_eTerrainType=%i, m_eAdjacentImprovementType=%i, m_eYieldType=%i, m_eYieldType=%i, iYieldAmount=%i",
+        m_eTerrainType, m_eAdjacentImprovementType, m_eYieldType, iYieldAmount);
+    return text;
+}
+}
+
+namespace GameCore::City {
+inline AutoVariableString ImprovementValidTerrain::toString() const {
+    AutoVariableString text;
+    text.reserve(0x100);
+    text.sprintf("m_eTerrainType=%i, m_eImprovementType=%i", m_eTerrainType, m_eImprovementType);
+    return text;
+}
+}
+
+namespace GameCore::City {
+inline AutoVariableString TerrainClassYieldImprovementModifiers::toString() const {
+    AutoVariableString text;
+    text.reserve(0x100);
+    text.sprintf("m_eImprovementType=%i, m_eYieldType=%i, m_iAmount=%i",
+        m_eImprovementType, m_eYieldType, m_iAmount);
+    return text;
+}
+}
+
+namespace GameCore::City {
+
+// Linux XP2 RVA 0x28bdee0
+inline GameCore::City::TurnManager & Instance::EditTurnManager() {
+    return m_kTurnManager;
+}
+
+// Linux XP2 RVA 0x1fe5be0
+inline const GameCore::City::CulturalIdentity & Instance::GetCulturalIdentity() const {
+    return m_kCulturalIdentity;
+}
+
+// Linux XP2 RVA 0x1fe4890
+inline BuildQueue& Instance::EditBuildQueue() {
+    return m_kBuildQueue.edit();
+}
+
+// Linux XP2 RVA 0x241f750
+inline Combat& Instance::EditCombat() {
+    return m_kCombat.edit();
+}
+
+// Linux XP2 RVA 0x241f8b0
+inline Culture& Instance::EditCulture() {
+    return m_kCulture.edit();
+}
+
+// Linux XP2 RVA 0x241f9a0
+inline Growth& Instance::EditGrowth() {
+    return m_kGrowth.edit();
+}
+
+// Linux XP2 RVA 0x241fea0
+inline Gold& Instance::EditGold() {
+    return m_kGold.edit();
+}
+
+// Linux XP2 RVA 0x241ff00
+inline Buildings& Instance::EditBuildings() {
+    return m_kBuildings.edit();
+}
+
+// Linux XP2 RVA 0x24200c0
+inline Districts& Instance::EditDistricts() {
+    return m_kDistricts.edit();
+}
+
+// Linux XP2 RVA 0x2420350
+inline Data::TypedVariantMap& Instance::EditDynamicProperties() {
+    return m_kProperties.edit();
+}
+
+// Linux XP2 RVA 0x2420430
+inline Religion& Instance::EditReligion() {
+    return m_kReligion.edit();
+}
+
+// Linux XP2 RVA 0x2420510
+inline Trade& Instance::EditTrade() { return m_kTrade.edit(); }
+
+// Linux XP2 RVA 0x24222e0
+inline Resources& Instance::EditResources() {
+    return m_kResources.edit();
+}
+
+// Linux XP2 RVA 0x242b310
+inline Power& Instance::EditPower() {
+    return m_kPower.edit();
+}
+
+// Linux XP2 RVA 0x2819910
+inline Citizens& Instance::EditCitizens() {
+    return m_kCitizens.edit();
+}
+
+// Linux XP2 RVA 0x1fcd170
+inline const GameCore::AI::CityBuild & Instance::GetCityBuildAI() const {
+    return *m_pCityBuildAI;
+}
+
+// Linux XP2 RVA 0x2428490
+inline GameCore::City::CulturalIdentity & Instance::EditCulturalIdentity() {
+    return m_kCulturalIdentity;
+}
+
+// Linux XP2 RVA 0x1fe26d0
+inline const Buildings & Instance::GetBuildings() const {
+    return m_kBuildings.get();
+}
+
+// Linux XP2 RVA 0x2002a70
+inline const Religion & Instance::GetReligion() const {
+    return m_kReligion.get();
+}
+
+// Linux XP2 RVA 0x2002be0
+inline const Resources & Instance::GetResources() const {
+    return m_kResources.get();
+}
+
+// Linux XP2 RVA 0x2713030
+inline GameCore::PlayerTypes Instance::GetLiberator() const {
+    return m_eLiberator.get();
+}
+
+} // namespace GameCore::City
+
+// Linux XP2 RVA 0x1fe4bc0
+inline int GameCore::City::Instance::GetPopulation() const {
+    return m_iPopulation.get();
+}
+
+#include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/CityBuild.h"
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+namespace GameCore::City {
+inline const GameCore::City::Citizens & Instance::GetCitizens() const {
+    return m_kCitizens.get();
+}
+}
+namespace GameCore::City {
+inline GameCore::AI::CityBuild & Instance::EditCityBuildAI() {
+    return *m_pCityBuildAI;
+}
+}
+namespace GameCore::City {
+inline bool Instance::HasCityBuildAI() const {
+    return m_pCityBuildAI != nullptr;
+}
+}
+namespace GameCore::City {
+inline bool Instance::IsCapital() const {
+    return m_bCapital.get();
+}
+}
+namespace GameCore::City {
+inline int Instance::GetLastBarbarianInvasionTurn() const {
+    return m_iLastBarbarianInvasionTurn.get();
+}
+}
+namespace GameCore::City {
+inline void Instance::SetLastBarbarianInvasionTurn(int iNewValue) {
+    m_iLastBarbarianInvasionTurn = iNewValue;
+}
+}
+namespace GameCore::City {
+inline int Instance::GetYieldModifier(GameCore::YieldTypes eYield) const {
+    return m_aYieldModifiers.get()[int(eYield)];
+}
+}
+namespace GameCore::City {
+inline void Instance::ChangeUnitProductionBonus(int iValue) {
+    m_iProductionUnitChanges.edit() += iValue;
+}
+}
+namespace GameCore::City {
+inline void Instance::ChangeBuildingProductionBonus(int iValue) {
+    m_iProductionBuildingChanges.edit() += iValue;
+}
+}
+namespace GameCore::City {
+inline void Instance::ChangeDistrictProductionBonus(int iValue) {
+    m_iProductionDistrictChanges.edit() += iValue;
+}
+}
+namespace GameCore::City {
+inline void Instance::ChangeHousingPerDistrict(int iDelta) {
+    m_iHousingPerDistrict.edit() += iDelta;
+}
+}
+namespace GameCore::City {
+inline int Instance::GetHousingPerDistrict() const {
+    return m_iHousingPerDistrict.get();
+}
+}
+namespace GameCore::City {
+inline void Instance::ChangeYieldPerDistrict(GameCore::YieldTypes eYield, int iDelta) {
+    m_aYieldPerDistrict.edit()[int(eYield)] += iDelta;
+}
+}
+namespace GameCore::City {
+inline void Instance::ChangeExtraYieldPerPopulation(GameCore::YieldTypes eYield, GameCore::FixedPoint iDelta) {
+    m_aExtraYieldPerPopulation.edit()[int(eYield)] += iDelta;
+}
+}
+namespace GameCore::City {
+inline void Instance::ChangeMaxUnitLevel(int iDelta) {
+    m_iMaxUnitLevel += iDelta;
+}
+}
+namespace GameCore::City {
+inline void Instance::ChangeWonderGrantEnvoys(int iDelta) {
+    m_iWonderEnvoy += iDelta;
+}
+}
+namespace GameCore::City {
+inline int Instance::GetWonderGrantEnvoys() const {
+    return m_iWonderEnvoy.get();
+}
+}
+namespace GameCore::City {
+inline void Instance::ChangeYieldPerUnitComplete(GameCore::YieldTypes eYield, int iDelta) {
+    m_aYieldPerUnitComplete.edit()[int(eYield)] += iDelta;
+}
+}
+namespace GameCore::City {
+inline int Instance::GetYieldPerUnitComplete(GameCore::YieldTypes eYield) {
+    return m_aYieldPerUnitComplete.get()[int(eYield)];
+}
+}
+namespace GameCore::City {
+inline void Instance::ChangeYieldPerBuildingComplete(GameCore::YieldTypes eYield, int iDelta) {
+    m_aYieldPerBuildingComplete.edit()[int(eYield)] += iDelta;
+}
+}
+namespace GameCore::City {
+inline int Instance::GetYieldPerBuildingComplete(GameCore::YieldTypes eYield) {
+    return m_aYieldPerBuildingComplete.get()[int(eYield)];
+}
+}
+namespace GameCore::City {
+inline void Instance::ChangeYieldPerWonderComplete(GameCore::YieldTypes eYield, int iDelta) {
+    m_aYieldPerWonderComplete.edit()[int(eYield)] += iDelta;
+}
+}
+namespace GameCore::City {
+inline int Instance::GetYieldPerWonderComplete(GameCore::YieldTypes eYield) {
+    return m_aYieldPerWonderComplete.get()[int(eYield)];
+}
+}
+namespace GameCore::City {
+inline void Instance::ChangeYieldModifierFromFaithCity(GameCore::YieldTypes eYield, int iDelta) {
+    m_aYieldModifierFromFaithCity.edit()[int(eYield)] += iDelta;
+}
+}
+namespace GameCore::City {
+inline int Instance::GetYieldModifierFromFaithCity(GameCore::YieldTypes eYield) const {
+    return m_aYieldModifierFromFaithCity.get()[int(eYield)];
+}
+}
+namespace GameCore::City {
+inline void Instance::ChangeAttacksPerTurn(int iDelta) {
+    m_iAttacksPerTurn += iDelta;
+}
+}
+namespace GameCore::City {
+inline int Instance::GetAttacksPerTurn() const {
+    return m_iAttacksPerTurn.get();
+}
+}
+namespace GameCore::City {
+inline void Instance::ChangeGreatPersonPointBonusPercent(int iDelta) {
+    m_iGreatPersonPointBonusPercent += iDelta;
+}
+}
+namespace GameCore::City {
+inline int Instance::GetGreatPersonPointBonusPercent() const {
+    return m_iGreatPersonPointBonusPercent.get();
+}
+}
+namespace GameCore::City {
+inline void Instance::SetSettlerConsumePop(bool bConsume) {
+    m_bSettlerConsumePop = bConsume;
+}
+}
+namespace GameCore::City {
+inline bool Instance::GetSettlerConsumePop() const {
+    return m_bSettlerConsumePop.get();
+}
+}
+namespace GameCore::City {
+inline void Instance::ChangeYieldPerFlood(GameCore::YieldTypes eYield, int iDelta) {
+    m_aYieldPerFlood.edit()[int(eYield)] += iDelta;
+}
+}
+namespace GameCore::City {
+inline int Instance::GetYieldPerFlood(GameCore::YieldTypes eYield) const {
+    return m_aYieldPerFlood.get()[int(eYield)];
+}
+}
+namespace GameCore::City {
+inline void Instance::ChangeEspionageDefenseBonus(int iDelta) {
+    m_iEspionageDefenseBonus += iDelta;
+}
+}
+namespace GameCore::City {
+inline int Instance::GetEspionageDefenseBonus() const {
+    return m_iEspionageDefenseBonus.get();
+}
+}
+namespace GameCore::City {
+inline void Instance::ChangePopulationUnitCreated(int iDelta, GameCore::UnitTypes eUnit) {
+    m_aPopulationChangeOnCreation.edit()[int(eUnit)] += iDelta;
+}
+}
+namespace GameCore::City {
+inline void Instance::ChangeYieldPerTerrainClassCities(GameCore::YieldTypes eYield, int iDelta) {
+    m_aYieldPerTerrainClassCities.edit()[int(eYield)] += iDelta;
+}
+}
+namespace GameCore::City {
+inline void Instance::ChangeYieldChangesBonusWithPowerModifier(GameCore::YieldTypes eYield, int iDelta) {
+    m_aYieldChangeBonusWithPowerModifier.edit()[int(eYield)] += iDelta;
+}
+}
+namespace GameCore::City {
+inline int Instance::GetYieldChangesBonusWithPowerModifier(GameCore::YieldTypes eYield) const {
+    return m_aYieldChangeBonusWithPowerModifier.get()[int(eYield)];
+}
+}
+namespace GameCore::City {
+inline void Instance::SetPreventBypassOuterDefenses() {
+    ++m_iPreventBypassOuterDefenses.edit();
+}
+}
+namespace GameCore::City {
+inline void Instance::RemovePreventBypassOuterDefenses() {
+    --m_iPreventBypassOuterDefenses.edit();
+}
+}
+namespace GameCore::City {
+inline void Instance::SetPreventMeleeAttackOuterDefenses() {
+    ++m_iPreventMeleeAttackOuterDefenses.edit();
+}
+}
+namespace GameCore::City {
+inline void Instance::RemovePreventMeleeAttackOuterDefenses() {
+    --m_iPreventMeleeAttackOuterDefenses.edit();
+}
+}
+namespace GameCore::City {
+inline const GameCore::City::Districts & Instance::GetDistricts() const {
+    return m_kDistricts.get();
+}
+}
+namespace GameCore::City {
+inline const GameCore::City::Culture & Instance::GetCulture() const {
+    return m_kCulture.get();
+}
+}
+namespace GameCore::City {
+inline const GameCore::City::Gold & Instance::GetGold() const {
+    return m_kGold.get();
+}
+}
+namespace GameCore::City {
+inline const GameCore::City::Growth & Instance::GetGrowth() const {
+    return m_kGrowth.get();
+}
+}
+namespace GameCore::City {
+inline const GameCore::City::BuildQueue & Instance::GetBuildQueue() const {
+    return m_kBuildQueue.get();
+}
+}
+namespace GameCore::City {
+inline const GameCore::City::Combat & Instance::GetCombat() const {
+    return m_kCombat.get();
+}
+}
+namespace GameCore::City {
+inline const GameCore::City::Trade & Instance::GetTrade() const {
+    return m_kTrade.get();
+}
+}
+namespace GameCore::City {
+inline const GameCore::City::Power & Instance::GetPower() const {
+    return m_kPower.get();
+}
+}
+namespace GameCore::City {
+inline void Instance::SetCityBuildAI(GameCore::AI::CityBuild * ai) {
+    m_pCityBuildAI = ai;
+}
+}
+namespace GameCore::City {
+inline GameCore::IDType Instance::GetAiController() const {
+    return m_aiController.get();
+}
+}
+namespace GameCore::City {
+inline void Instance::SetAiController(GameCore::IDType controller) {
+    m_aiController = controller;
+}
+}
+namespace GameCore::City {
+inline FAutoArchive & Instance::GetAutoArchive() {
+    return m_syncArchive;
+}
+}
+inline GameCore::PlayerTypes GameCore::City::Instance::GetOwnerBeforeOccupation() const { return m_eOwnerBeforeOccupation.get(); }
+inline bool GameCore::City::Instance::IsOriginalCapital() const { return m_bOriginalCapital.get(); }
+inline GameCore::CityTransferTypes GameCore::City::Instance::GetLastTransferType() const { return m_eLastTransferType.get(); }
+inline GameCore::PlayerTypes GameCore::City::Instance::GetJustConqueredFrom() const { return m_eJustConqueredFrom.get(); }
+inline GameCore::PlayerTypes GameCore::City::Instance::GetJustRebelledFrom() const { return m_eJustRebelledFrom.get(); }
+inline bool GameCore::City::Instance::IsTransferring() const { return m_bTransferring.get(); }
+inline bool GameCore::City::Instance::GetProjectProduction() { return m_bProjectProduction.get(); }
+namespace GameCore::City {
+inline int Instance::GetPopulationUnitCreated(GameCore::UnitTypes eUnit) const {
+    return m_aPopulationChangeOnCreation.get()[int(eUnit)];
+}
+}
+namespace GameCore::City {
+inline void Instance::SetJustConqueredFrom(GameCore::PlayerTypes eNewValue) {
+    m_eJustConqueredFrom = eNewValue;
+}
+}
+namespace GameCore::City {
+inline void Instance::SetOwnerBeforeOccupation(GameCore::PlayerTypes ePreviousOwner) {
+    m_eOwnerBeforeOccupation = ePreviousOwner;
+}
+}
+namespace GameCore::City {
+inline void Instance::SetJustRebelledFrom(GameCore::PlayerTypes eNewValue) {
+    m_eJustRebelledFrom = eNewValue;
+}
+}
+namespace GameCore::City {
+inline void Instance::SetLiberator(GameCore::PlayerTypes eLiberator) {
+    m_eLiberator = eLiberator;
+}
+}
+namespace GameCore::City {
+inline void Instance::SetLastTransferType(GameCore::CityTransferTypes eNewValue) {
+    m_eLastTransferType = eNewValue;
+}
+}
+namespace GameCore::City {
+inline void Instance::SetProjectProduction(bool bChange) {
+    m_bProjectProduction = bChange;
+}
+}
+namespace GameCore::City {
+inline void Instance::SetLastWarmongerPenalty(GameCore::PlayerTypes ePlayer, int iNewValue) {
+    m_iLastWarmongerPenalty.edit()[int(ePlayer)] = iNewValue;
+}
+}
+namespace GameCore::City {
+inline int Instance::GetLastWarmongerPenalty(GameCore::PlayerTypes ePlayer) const {
+    return m_iLastWarmongerPenalty.get()[int(ePlayer)];
+}
+}
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Governors.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Improvements.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_NameManager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Religion.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Religion.h"
+namespace GameCore::City {
+inline GameCore::FixedPoint Instance::GetExtraYieldPerPopulation(GameCore::YieldTypes eYield) const {
+    return m_aExtraYieldPerPopulation.get()[int(eYield)];
+}
+}
+
+namespace GameCore::City {
+inline int Instance::GetUnitProductionBonus() const {
+    return m_iProductionUnitChanges.get();
+}
+}
+namespace GameCore::City {
+inline int Instance::GetBuildingProductionBonus() const {
+    return m_iProductionBuildingChanges.get();
+}
+}
+namespace GameCore::City {
+inline int Instance::GetDistrictProductionBonus() const {
+    return m_iProductionDistrictChanges.get();
+}
+}
+
+namespace GameCore::City {
+inline void Instance::SetTurnCityFounded(int iNewTurn) {
+    m_iTurnCityFounded = iNewTurn;
+}
+}
+namespace GameCore::City {
+inline GameCore::FixedPoint Instance::GetYieldModifierPerGovernorTitle(GameCore::YieldTypes eYield) const {
+    return m_aYieldModifiersPerGovernorTitle.get()[int(eYield)];
+}
+}
+
+// Linux XP2 RVA 0x26f92d0
+inline bool GameCore::City::Instance::GetPreventBypassOuterDefenses() const {
+    return m_iPreventBypassOuterDefenses.get() > 0;
+}
+
+// Linux XP2 RVA 0x26f92e0
+inline bool GameCore::City::Instance::GetPreventMeleeAttackOuterDefenses() const {
+    return m_iPreventMeleeAttackOuterDefenses.get() > 0;
+}
+
+namespace GameCore::City {
+
+// Linux XP2 RVA 0x1fe5950
+inline int Instance::GetTurnCityFounded() const { return m_iTurnCityFounded.get(); }
+
+} // namespace GameCore::City

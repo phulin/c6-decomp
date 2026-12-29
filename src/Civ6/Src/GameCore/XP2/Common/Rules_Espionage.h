@@ -6,10 +6,6 @@ namespace GameCore::Rules {
 
 enum class EspionageResultTypes : int { NO_ESPIONAGE_RESULT = -1, ESPIONAGE_KILLED = 0, ESPIONAGE_CAPTURED = 1, ESPIONAGE_FAIL_MUST_ESCAPE = 2, ESPIONAGE_FAIL_UNDETECTED = 3, ESPIONAGE_SUCCESS_MUST_ESCAPE = 4, ESPIONAGE_SUCCESS_UNDETECTED = 5, NUM_ESPIONAGE_RESULTS = 6, };
 
-} // namespace GameCore::Rules
-
-namespace GameCore::Rules {
-
 enum class EspionageCityDisplacementReasonTypes : int { NO_DISPLACEMENT_REASON = -1, DISPLACEMENT_REASON_CITY_CAPTURED = 0, DISPLACEMENT_REASON_ALLIANCE = 1, };
 
 } // namespace GameCore::Rules
@@ -128,4 +124,5 @@ protected:
     int ComputeEscapeNeededDieRoll(GameCore::Unit::Instance * pkSpy, GameCore::Unit::Instance * pkCounterSpy, bool bPoliceInPosition);
 };
 
-} // namespace GameCore::Rules::Espionage
+inline uint Instance::GetID() const { return 0x34668093; }
+}

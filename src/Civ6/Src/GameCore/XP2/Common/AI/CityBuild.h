@@ -421,4 +421,115 @@ private:
     void LogAnalyzedPlots();
 };
 
-} // namespace GameCore::AI
+inline CityPlotInfo::CityPlotInfo()
+    : Resource(GameCore::ResourceTypes::NO_RESOURCE),
+      Feature(GameCore::FeatureTypes::NO_FEATURE),
+      Location(),
+      Neighbors{},
+      DistrictPresentValue(nullptr),
+      BuildingAdjacencyBonuses(nullptr),
+      ImprovementPresentValue(nullptr),
+      ProjectPresentValue(nullptr),
+      UnitPresentValue(nullptr),
+      Reservation(nullptr),
+      HasImprovement(false),
+      HasPillagedImprovement(false),
+      FeatureRemovable(false),
+      CanBuildImprovement(false),
+      CanBuildDistrict(false),
+      CanPlaceBuilding(false),
+      CanPurchase(false),
+      NeighborCanHaveDistrict(false),
+      Revealed(false),
+      Owned(false),
+      Worked(false) {}
+}
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x1fe5020
+inline const GameCore::AI::CityPlotInfo & CityPlotEvaluation::GetEvaluation() const { return m_evaluation; }
+
+inline CityPlotEvaluation::CityPlotEvaluation() : m_index(-1) {}
+}
+namespace GameCore::AI {
+inline GameCore::AI::CityPlotReservationInfo & CityPlotEvaluation::GetReservation() { return *m_evaluation.Reservation; }
+}
+
+inline void GameCore::AI::CityEvaluationJob::ResetTurn() {
+    this->m_isUpdated = false;
+}
+inline bool GameCore::AI::CityEvaluationJob::IsUpdated() const {
+    return m_isUpdated;
+}
+inline void GameCore::AI::CityEvaluationJob::MarkUpdated() {
+    this->m_isUpdated = true;
+}
+
+namespace GameCore::AI {
+inline CityPlotReservationInfo::CityPlotReservationInfo()
+    : Controller(UINT32_MAX), Value(0), Tag{} {}
+}
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+namespace GameCore::AI {
+inline int CityBuild::GetCityThreat() const { return static_cast<int>(m_cityThreat.get()); }
+}
+namespace GameCore::AI {
+inline FAutoArchive & CityBuild::GetAutoArchive() { return m_syncArchive; }
+}
+namespace GameCore::AI {
+inline const GameCore::AI::CityPlanner * CityBuild::GetCityPlanner() const {
+    return m_cityPlanner;
+}
+}
+namespace GameCore::AI {
+inline bool CityBuild::IsUnderThreat() const { return static_cast<int>(m_cityThreat.get()) >= 0; }
+}
+namespace GameCore::AI {
+inline GameCore::City::Instance * CityBuild::GetCity() { return m_pCity; }
+}
+namespace GameCore::AI {
+inline const GameCore::City::Instance * CityBuild::GetCity() const { return m_pCity; }
+}
+inline GameCore::ImprovementTypes GameCore::AI::CityBuild::GetBestImprovementToMake() const { return m_bestImprovementToMake.get(); }
+inline const GameCore::PlotCoord & GameCore::AI::CityBuild::GetBestPlotToBuy() const { return m_bestPlotToBuy.get(); }
+inline const GameCore::AI::Trade::City & GameCore::AI::CityBuild::GetTrade() const { return m_cityTrade.get(); }
+inline int GameCore::AI::CityBuild::DefendersNeeded() const { return m_defendersNeeded.get(); }
+namespace GameCore::AI {
+inline GameCore::FixedPoint CityBuild::GetCityBaseYield(GameCore::YieldTypes yield) const {
+    return m_currentBaseYields.get()[static_cast<int>(yield)];
+}
+}
+namespace GameCore::AI {
+inline bool CityBuild::HasAnalyzedSurroundings() const {
+    return m_doneOffTurn.get() && m_threadedEvaluator.IsUpdated();
+}
+}
+namespace GameCore::AI {
+inline GameCore::FixedPoint CityBuild::GetCityPseudoYield(GameCore::PseudoYieldTypes yield) const {
+    return m_currentGpps.get()[static_cast<int>(yield)];
+}
+}
+namespace GameCore::AI {
+inline GameCore::FixedPoint CityBuild::GetCityYield(GameCore::YieldTypes yield) const {
+    return m_currentYields.get()[static_cast<int>(yield)];
+}
+}
+namespace GameCore::AI {
+inline void CityBuild::CacheCityPseudoYield(GameCore::FixedPoint amount, GameCore::PseudoYieldTypes yield) {
+    m_currentGpps.edit()[static_cast<int>(yield)] = amount;
+}
+}
+#include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
+
+namespace GameCore::AI {
+inline GameCore::FixedPoint CityBuild::PresentValueOf(GameCore::ProjectTypes project) const {
+    if (!m_plotEvaluations.size()) return ValueManager::INVALID_PV;
+    GameCore::FixedPoint value(0);
+    if (project != GameCore::ProjectTypes(-1))
+        value = m_plotEvaluations[0].GetEvaluation().ProjectPresentValue[static_cast<int>(project)];
+    return value;
+}
+}

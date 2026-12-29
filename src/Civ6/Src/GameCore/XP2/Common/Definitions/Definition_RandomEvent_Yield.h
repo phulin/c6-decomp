@@ -94,3 +94,61 @@ public:
 };
 
 } // namespace GameCore::Definition
+
+// Linux XP2 RVA 0x2974b00
+inline int32 GameCore::Definition::RandomEvent_Yield::GetPercentage() const {
+    return m_Percentage;
+}
+
+// Linux XP2 RVA 0x2974df0
+inline bool GameCore::Definition::RandomEvent_Yield::IsReplaceFeature() const {
+    return m_ReplaceFeature;
+}
+
+// Linux XP2 RVA 0x2974b20
+inline int32 GameCore::Definition::RandomEvent_Yield::GetAmount() const {
+    return m_Amount;
+}
+
+// Linux XP2 RVA 0x2974b10
+inline uint32 GameCore::Definition::RandomEvent_Yield::GetYieldTypeHash() const {
+    return m_YieldTypeHash;
+}
+
+// Linux XP2 RVA 0x2974e00
+inline uint32 GameCore::Definition::RandomEvent_Yield::GetFeatureTypeHash() const {
+    return m_FeatureTypeHash;
+}
+
+// Linux XP2 RVA 0x2974dd0
+inline GameCore::Optional<int> GameCore::Definition::RandomEvent_Yield::GetTurn() const {
+    return m_Turn;
+}
+
+inline void GameCore::Definition::RandomEvent_Yield::SetDatabaseRowId(int32 rowId) {
+    this->m_DatabaseRowId = rowId;
+}
+inline void GameCore::Definition::RandomEvent_Yield::SetAmount(int32 amount) {
+    this->m_Amount = amount;
+}
+inline void GameCore::Definition::RandomEvent_Yield::SetPercentage(int32 percentage) {
+    this->m_Percentage = percentage;
+}
+inline void GameCore::Definition::RandomEvent_Yield::SetIsReplaceFeature(bool replaceFeature) {
+    this->m_ReplaceFeature = replaceFeature;
+}
+inline int32 GameCore::Definition::RandomEvent_Yield::GetDatabaseRowId() const noexcept {
+    return m_DatabaseRowId;
+}
+inline void GameCore::Definition::RandomEvent_Yield::SetCollectionIndex(uint32 index) {
+    this->m_CollectionIndex = index;
+}
+
+namespace GameCore::Definition {
+inline void RandomEvent_Yield::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
+}
+namespace GameCore::Definition {
+inline void RandomEvent_Yield::SetTurn(const GameCore::Optional<int> & turn) {
+    m_Turn = turn;
+}
+}

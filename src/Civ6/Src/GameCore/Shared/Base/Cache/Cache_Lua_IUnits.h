@@ -47,4 +47,5 @@ protected:
     static int32 lGetLayerCount(lua_State * L);
 };
 
-} // namespace GameCore::Cache::Lua
+inline const char * IUnits::GetInstanceName() { return "Units"; }
+}

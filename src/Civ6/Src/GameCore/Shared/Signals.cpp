@@ -1,5 +1,4 @@
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
-#include "Civ6/Src/GameCore/Shared/Signals_Interface.inl"
 
 #include <utility>
 

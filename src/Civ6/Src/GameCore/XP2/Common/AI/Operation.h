@@ -110,10 +110,6 @@ struct OperationTarget {
     AutoVariableString toString() const;
 };
 
-} // namespace GameCore::AI::Operation
-
-namespace GameCore::AI::Operation {
-
 enum OPERATION_POINTS { OP_NO_POSITION = -1, OP_RALLY_POSITION = 0, OP_TARGET_POSITION = 1, OP_RETREAT_POSITION = 2, OP_CURRENT_TEAM_POSITION = 3, OP_BATTLE_POSITION = 4, OP_NONWAR_TARGET_POSITION = 5, NUM_OP_POSITIONS = 6, };
 
 } // namespace GameCore::AI::Operation
@@ -443,5 +439,220 @@ private:
     // XP2 declaration 0x215de60
     static void SyncTeamDefs(FAutoVariableBase * teams);
 };
+
+inline TeamRequirement::TeamRequirement() {
+    UnitTagHash = UnitRequirementHash = MinUnits = MaxUnits = -1;
+    MinPercentage = 0;
+    MaxPercentage = 1;
+    ReconsiderUntilReady = false;
+}
+}
+
+namespace GameCore::AI::Operation {
+inline TeamDefinition::TeamDefinition()
+    : MinUnits(-1), MaxUnits(-1), StrengthAdvantage(0), OngoingStrengthAdvantage(0),
+      SafeRallyPoint(false), ConditionHash(UINT32_MAX) {}
+}
+
+namespace GameCore::AI::Operation {
+
+// Linux XP2 RVA 0x26f4ab0
+inline int OperationTeam::GetStrengthAdvantage() const {
+    return int(unsigned(m_localTeamStrength) - unsigned(m_localEnemyStrength));
+}
+
+} // namespace GameCore::AI::Operation
+
+inline bool GameCore::AI::Operation::OperationTeam::MeetsMinimumRequirements() const {
+    return m_isAtMinimums;
+}
+inline bool GameCore::AI::Operation::OperationTeam::HasEnemiesInArea() const {
+    return m_hasEnemiesNear;
+}
+
+namespace GameCore::AI::Operation {
+inline void OperationTeam::AddEndangeredUnit(GameCore::IDType unitId) {
+    m_endangeredMembers.push_back(unitId);
+}
+}
+namespace GameCore::AI::Operation {
+inline uint OperationTeam::size() const {
+    return static_cast<unsigned>(m_teamMembers.size());
+}
+}
+namespace GameCore::AI::Operation {
+inline const GameCore::IdList & OperationTeam::GetEndangeredMembers() const {
+    return m_endangeredMembers;
+}
+}
+namespace GameCore::AI::Operation {
+inline bool OperationTeam::HasUnitList(uint list) const {
+    return list < m_memberStorage.size();
+}
+}
+namespace GameCore::AI::Operation {
+inline void OperationTeam::SetRallyPoint(const GameCore::PlotCoord & rally) {
+    m_opPositions[OP_RALLY_POSITION] = rally;
+}
+}
+namespace GameCore::AI::Operation {
+inline void OperationTeam::SetTargetPoint(const GameCore::PlotCoord & target) {
+    m_opPositions[OP_TARGET_POSITION] = target;
+}
+}
+namespace GameCore::AI::Operation {
+inline bool OperationTeam::HasUnitListLocation(uint list) const {
+    return list < m_memberStorageLocation.size();
+}
+}
+
+namespace GameCore::AI::Operation {
+inline OperationTeam::iterator OperationTeam::begin() {
+    return m_teamMembers.begin();
+}
+}
+namespace GameCore::AI::Operation {
+inline OperationTeam::iterator OperationTeam::end() {
+    return m_teamMembers.end();
+}
+}
+
+namespace GameCore::AI::Operation {
+inline const GameCore::PlotCoord & OperationTeam::GetUnitListLocation(uint list) const {
+    return m_memberStorageLocation[list < m_memberStorageLocation.size() ? list : 0];
+}
+}
+
+namespace GameCore::AI::Operation {
+
+// Linux XP2 RVA 0x214f360
+inline const GameCore::PlotCoord & OperationTeam::GetOpPosition(GameCore::AI::Operation::OPERATION_POINTS point) const {
+    return m_opPositions[int(point)];
+}
+
+// Linux XP2 RVA 0x26f4a70
+inline const GameCore::IdList & OperationTeam::GetNewUnits() const {
+    return m_newTeamMembers;
+}
+
+// Linux XP2 RVA 0x214f370
+inline OperationTeam::const_iterator OperationTeam::begin() const {
+    return m_teamMembers.begin();
+}
+
+// Linux XP2 RVA 0x214f380
+inline OperationTeam::const_iterator OperationTeam::end() const {
+    return m_teamMembers.end();
+}
+
+} // namespace GameCore::AI::Operation
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
+namespace GameCore::AI::Operation {
+inline void Operation::SetIsEmergency(bool emergency) {
+    m_isEmergency = emergency;
+}
+}
+namespace GameCore::AI::Operation {
+inline void Operation::SetEnemyPlayer(GameCore::PlayerTypes player) {
+    m_target.edit().Enemy = player;
+}
+}
+namespace GameCore::AI::Operation {
+inline FAutoArchive & Operation::GetAutoArchive() {
+    return m_syncArchive;
+}
+}
+namespace GameCore::AI::Operation {
+inline void Operation::ForceTargetSwitch() {
+    m_forceTargetSwitch = true;
+}
+}
+namespace GameCore::AI::Operation {
+inline const GameCore::Player::Instance * Operation::GetOwner() const {
+    return m_player;
+}
+}
+namespace GameCore::AI::Operation {
+inline void Operation::SetWarReady(bool ready) {
+    m_warReady = ready;
+}
+}
+namespace GameCore::AI::Operation {
+inline GameCore::IDType Operation::GetControlId() const {
+    return m_controlId.get();
+}
+}
+namespace GameCore::AI::Operation {
+inline const GameCore::AI::AiTargetType Operation::GetTargetType() const {
+    return m_target.get().TargetType;
+}
+}
+namespace GameCore::AI::Operation {
+inline Operation::const_iterator Operation::end() const {
+    return m_teams.get().end();
+}
+}
+namespace GameCore::AI::Operation {
+inline Operation::const_iterator Operation::begin() const {
+    return m_teams.get().begin();
+}
+}
+namespace GameCore::AI::Operation {
+inline Operation::iterator Operation::begin() {
+    return m_teams.edit().begin();
+}
+}
+namespace GameCore::AI::Operation {
+inline Operation::iterator Operation::end() {
+    return m_teams.edit().end();
+}
+}
+inline bool GameCore::AI::Operation::Operation::IsWarReady() const { return m_warReady.get(); }
+inline bool GameCore::AI::Operation::Operation::IsEmergencyOperation() const { return m_isEmergency.get(); }
+inline const GameCore::AI::Operation::OperationDef & GameCore::AI::Operation::Operation::GetOpDef() const { return m_opDefinition.get(); }
+inline int GameCore::AI::Operation::Operation::GetCombatStrength() const { return m_opStrength.get(); }
+inline int GameCore::AI::Operation::Operation::GetTargetStrength() const { return m_targetStrength.get(); }
+
+namespace GameCore::AI::Operation {
+inline void Operation::ForceReadiness() {
+    m_forceReady = true;
+}
+}
+namespace GameCore::AI::Operation {
+inline void Operation::SetControlId(GameCore::IDType id) {
+    m_controlId = id;
+    InitArchive();
+}
+}
+namespace GameCore::AI::Operation {
+inline bool Operation::HasBackupTarget() const {
+    return m_backupTarget.get().Location.IsValid() && m_backupTarget.get().TargetType == m_target.get().TargetType;
+}
+}
+
+namespace GameCore::AI::Operation {
+
+// Linux XP2 RVA 0x1fcceb0
+inline GameCore::IDType Operation::GetTreeManagerId() const {
+    return m_treeManagerId.get();
+}
+
+// Linux XP2 RVA 0x1fccea0
+inline GameCore::IDType Operation::GetTreeControlId() const {
+    return m_treeControlId.get();
+}
+
+// Linux XP2 RVA 0x208e9c0
+inline const GameCore::PlayerTypes Operation::GetEnemyPlayer() const {
+    return m_target.get().Enemy;
+}
+
+// Linux XP2 RVA 0x206dfc0
+inline const GameCore::PlotCoord & Operation::GetTargetPoint() const {
+    return m_target.get().Location;
+}
 
 } // namespace GameCore::AI::Operation

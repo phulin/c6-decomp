@@ -83,13 +83,46 @@ public:
     static bool MakeRequest(const GameCore::PlotCoord & kLocation, GameCore::City::Commands::Request * pkRequest);
 };
 
-} // namespace GameCore::City::Commands
-
-namespace GameCore::City::Commands {
-
 // Linux XP2 RVA 0x281dbc0
 inline Purchase::ClassParameters::ClassParameters()
     : eDirective(0), eUnitType(UnitTypes::NO_UNIT),
       eMilitaryFormationType(MilitaryFormationTypes::NO_MILITARY_FORMATION), eYieldType(YieldTypes::NO_YIELD) {}
 
 } // namespace GameCore::City::Commands
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_CityCommands.h"
+#include "Civ6/Src/GameCore/Core/Common/CityCommands/City_Commands_Manager.h"
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
+
+namespace GameCore::City::Commands {
+inline Purchase::ClassParameters* Purchase::EditParameters(SharedParameters::Instance* pkParameters) const {
+    return static_cast<ClassParameters*>(pkParameters);
+}
+}
+namespace GameCore::City::Commands {
+inline const Purchase::ClassParameters* Purchase::GetParameters(const SharedParameters::Instance* pkParameters) const {
+    return static_cast<const ClassParameters*>(pkParameters);
+}
+}
+#include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+namespace GameCore::City::Commands {
+inline bool Purchase::MakeRequest(GameCore::BuildingTypes eBuildingType, Request* pkRequest) {
+    const auto* handler = static_cast<const Purchase*>(Manager::Get().GetHandlerFromHash(Types::PURCHASE));
+    if (!handler) return false;
+    pkRequest->eCommand = handler->GetType();
+    pkRequest->pkParameters = handler->MakeParameters();
+    handler->SetParameters(eBuildingType, pkRequest->pkParameters.get());
+    return true;
+}
+}
+namespace GameCore::City::Commands {
+inline bool Purchase::MakeRequest(GameCore::UnitTypes eUnitType, GameCore::MilitaryFormationTypes eMilitaryFormation, Request* pkRequest) {
+    const auto* handler = static_cast<const Purchase*>(Manager::Get().GetHandlerFromHash(Types::PURCHASE));
+    if (!handler) return false;
+    pkRequest->eCommand = handler->GetType();
+    pkRequest->pkParameters = handler->MakeParameters();
+    handler->SetParameters(eUnitType, eMilitaryFormation, pkRequest->pkParameters.get());
+    return true;
+}
+}

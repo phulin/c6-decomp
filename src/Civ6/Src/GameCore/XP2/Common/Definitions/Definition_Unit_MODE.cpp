@@ -1,4 +1,4 @@
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
+#include "CivTech/Libs/String/Common/String_Basic.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit_MODE.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
@@ -9,12 +9,6 @@ namespace GameCore::Definition {
 const char * Unit_MODE::GetTypeName() const {
     return m_UnitType.c_str();
 }
-
-} // namespace GameCore::Definition
-
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit_MODE.parts/Unit_MODE.auto.inl"
-
-namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x221e490
 void Unit_MODE::SetUnitType(const char * unitType) {

@@ -61,4 +61,13 @@ private:
     void OnPlayerTurnStarted(const GameCore::Player::Instance * player);
 };
 
-} // namespace GameCore::Analysis
+// Linux XP2 RVA 0x21e3a70
+inline const GameCore::Analysis::Economy & Manager::GetEconomy() const {
+    return m_Economy;
+}
+
+inline const GameCore::Analysis::Technology & Manager::GetTechnology() const { return m_Technology; }
+}
+namespace GameCore::Analysis {
+inline const GameCore::Analysis::Civic & Manager::GetCivic() const { return m_Civic; }
+}

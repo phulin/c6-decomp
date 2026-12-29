@@ -82,10 +82,6 @@ public:
     virtual bool Redo();
 };
 
-} // namespace GameCore::WorldBuilder::Player
-
-namespace GameCore::WorldBuilder::Player {
-
 class CommandUninitialize : public GameCore::WorldBuilder::Player::CommandInitializeBase {
     enum class CommandType : uint { COMMAND_TYPE = static_cast<uint>(-443371441), };
 public:
@@ -104,10 +100,6 @@ public:
     // XP2 declaration 0x2d6cef0
     virtual bool Redo();
 };
-
-} // namespace GameCore::WorldBuilder::Player
-
-namespace GameCore::WorldBuilder::Player {
 
 class CommandSetLeader : public GameCore::WorldBuilder::Player::BaseCommand {
 public:
@@ -133,10 +125,6 @@ public:
     virtual bool Redo();
 };
 
-} // namespace GameCore::WorldBuilder::Player
-
-namespace GameCore::WorldBuilder::Player {
-
 class CommandSetEra : public GameCore::WorldBuilder::Player::BaseCommand {
     enum class CommandType : uint { COMMAND_TYPE = 1984518311, };
 protected:
@@ -158,10 +146,6 @@ public:
     // XP2 declaration 0x2d6d2a0
     virtual bool Redo();
 };
-
-} // namespace GameCore::WorldBuilder::Player
-
-namespace GameCore::WorldBuilder::Player {
 
 class CommandSetTech : public GameCore::WorldBuilder::Player::BaseCommand {
     enum class CommandType : uint { COMMAND_TYPE = static_cast<uint>(-933793292), };
@@ -187,10 +171,6 @@ public:
     // XP2 declaration 0x2d6d570
     virtual bool IsValid() const;
 };
-
-} // namespace GameCore::WorldBuilder::Player
-
-namespace GameCore::WorldBuilder::Player {
 
 class CommandSetCivic : public GameCore::WorldBuilder::Player::BaseCommand {
     enum class CommandType : uint { COMMAND_TYPE = static_cast<uint>(-180095642), };
@@ -245,10 +225,6 @@ public:
     // XP2 declaration 0x2d6d850
     virtual bool Redo();
 };
-
-} // namespace GameCore::WorldBuilder::Player
-
-namespace GameCore::WorldBuilder::Player {
 
 class CommandSetFaith : public GameCore::WorldBuilder::Player::BaseCommand {
     enum class CommandType : uint { COMMAND_TYPE = 12315806, };
@@ -386,4 +362,60 @@ private:
     GameCore::WorldBuilder::Player::Manager & operator=(const GameCore::WorldBuilder::Player::Manager &);
 };
 
-} // namespace GameCore::WorldBuilder::Player
+inline uint CommandInitialize::GetType() const {
+    return 0xc65235f6;
+}
+}
+
+namespace GameCore::WorldBuilder::Player {
+inline uint CommandUninitialize::GetType() const {
+    return 0xe592b04f;
+}
+}
+
+namespace GameCore::WorldBuilder::Player {
+inline uint CommandSetLeader::GetType() const {
+    return 0x1849697f;
+}
+}
+
+namespace GameCore::WorldBuilder::Player {
+inline uint CommandSetEra::GetType() const {
+    return 0x764958a7;
+}
+}
+
+namespace GameCore::WorldBuilder::Player {
+inline uint CommandSetTech::GetType() const {
+    return 0xc85771f4;
+}
+}
+
+namespace GameCore::WorldBuilder::Player {
+inline uint CommandSetCivic::GetType() const {
+    return 0xf543f566;
+}
+}
+
+namespace GameCore::WorldBuilder::Player {
+inline uint CommandSetGold::GetType() const {
+    return 0x690e3026;
+}
+}
+
+namespace GameCore::WorldBuilder::Player {
+inline uint CommandSetFaith::GetType() const {
+    return 0xbbec9e;
+}
+}
+
+namespace GameCore::WorldBuilder::Player {
+inline uint CommandSetStartPos::GetType() const {
+    return 0x23d2a0f6;
+}
+}
+
+#include "Civ6/Src/GameCore/Shared/WorldBuilder_Command_Manager.h"
+namespace GameCore::WorldBuilder::Player {
+inline Manager::~Manager() = default;
+}

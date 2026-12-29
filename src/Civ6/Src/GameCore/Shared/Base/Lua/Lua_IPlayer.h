@@ -131,4 +131,5 @@ protected:
     static GameCore::Player::Instance * GetPlayerInstance(lua_State * L);
 };
 
-} // namespace GameCore::Lua
+inline const char * IPlayer::GetTypeName() { return "Player"; }
+}

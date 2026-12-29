@@ -67,4 +67,9 @@ public:
     static void Check(const GameCore::Barbarian::Manager * pkBarbarianManager, const GameCore::Cache::Barbarian::Manager::Values & kValues);
 };
 
-} // namespace GameCore::Cache::Barbarian
+inline void Manager::Update(const GameCore::Barbarian::Manager*, bool, bool) {}
+}
+
+namespace GameCore::Cache::Barbarian {
+inline void Manager::Update(const Values&) {}
+}

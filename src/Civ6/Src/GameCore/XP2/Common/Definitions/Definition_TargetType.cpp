@@ -1,4 +1,4 @@
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
+#include "CivTech/Libs/String/Common/String_Basic.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TargetType.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
@@ -13,12 +13,6 @@ GameCore::Definition::TargetType * TargetTypeCollectionBuilder::BuildDefinition(
     row->SetTargetType(query->GetText(1));
     return row;
 }
-
-} // namespace GameCore::Definition
-
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TargetType.parts/TargetType.auto.inl"
-
-namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x22193e0
 void TargetType::SetTargetType(const char * targetType) {

@@ -353,4 +353,91 @@ private:
     void WaitForJobs();
 };
 
-} // namespace GameCore::Trade
+inline Vertex::Vertex() : m_eType(VertexTypes::NO_VERTEX) {}
+}
+
+namespace GameCore::Trade {
+inline bool Vertex::operator==(const Vertex & rhs) const {
+    return m_eType == rhs.m_eType && m_iData1 == rhs.m_iData1 && m_iData2 == rhs.m_iData2;
+}
+}
+namespace GameCore::Trade {
+inline Vertex::Vertex(Vertex::VertexTypes eType)
+    : m_eType(eType), m_iData1(-1), m_iData2(-1) {}
+}
+namespace GameCore::Trade {
+inline Vertex::Vertex(Player::CityID kCityID)
+    : m_eType(VertexTypes::VERTEX_CITY), m_iData1(static_cast<int>(kCityID.GetPlayer())), m_iData2(kCityID.GetID()) {}
+}
+namespace GameCore::Trade {
+inline Vertex::Vertex(Player::UnitID kUnitID)
+    : m_eType(VertexTypes::VERTEX_UNIT), m_iData1(static_cast<int>(kUnitID.GetPlayer())), m_iData2(kUnitID.GetID()) {}
+}
+namespace GameCore::Trade {
+inline Vertex::Vertex(PlotCoord kPlotCoord)
+    : m_eType(VertexTypes::VERTEX_PLOT), m_iData1(kPlotCoord.x), m_iData2(kPlotCoord.y) {}
+}
+namespace GameCore::Trade {
+inline Vertex::Vertex(Vertex::VertexTypes eType, int iData1, int iData2)
+    : m_eType(eType), m_iData1(iData1), m_iData2(iData2) {}
+}
+
+#include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Trade.h"
+
+inline int GameCore::Trade::Edge::GetID() { return m_iID.get(); }
+
+namespace GameCore::Trade {
+inline GameCore::Trade::Edge & Edge::operator=(const GameCore::Trade::Edge & other) { return Assign(other); }
+}
+
+namespace GameCore::Trade {
+inline PathfinderCachingJob::PathfinderCachingJob() : m_pkWorkEntries(nullptr), m_pkWorkInUseEntries(nullptr) {}
+}
+
+#include "Civ6/Src/GameCore/XP2/Common/Trade_Movement.h"
+#include "Civ6/Src/GameCore/Shared/Base/Trade_MovementPathfinder.h"
+namespace GameCore::Trade {
+inline void PathfinderCachingJob::Execute(MovementPathFinder * pkPathfinder, PathfinderCachingJob::WorkEntry & kEntry) {
+    if (pkPathfinder && Movement::TestPath(pkPathfinder, kEntry.m_eOriginPlayer, kEntry.m_kOrigin,
+                                           kEntry.m_kDestination, 0, &m_kResults) && kEntry.m_pkEdge)
+        kEntry.m_pkEdge->AddNewPathFromCacheResult(m_kResults);
+}
+}
+
+// Linux XP2 RVA 0x2bfed20
+inline uint32 VertexToIndex::Hash(const GameCore::Trade::Vertex& kVert) {
+    return Types::Indexing::uint64ToIndex::Hash(kVert.GetHash());
+}
+
+// Linux XP2 RVA 0x2bfe2e0
+inline std::size_t eastl::hash<GameCore::Trade::Vertex>::operator()(
+    const GameCore::Trade::Vertex& kVert) const {
+    return kVert.GetHash();
+}
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
+namespace GameCore::Trade {
+inline Edge * Graph::AddEdge(Player::CityID fromCity, Player::CityID toCity) {
+    return AddEdge(Vertex(fromCity), Vertex(toCity));
+}
+}
+namespace GameCore::Trade {
+inline Edge * Graph::EditEdge(int iID) {
+    Edge* edge = nullptr;
+    m_kEdgeMap.Find(iID, &edge);
+    return edge;
+}
+}
+namespace GameCore::Trade {
+inline Edge * Graph::EditEdge(Vertex fromVertex, Vertex toVertex) {
+    auto it = m_kOriginMap.find(fromVertex);
+    if (it != m_kOriginMap.end()) {
+        Edge* edge = nullptr;
+        it->second.Find(toVertex, &edge);
+        return edge;
+    }
+    return nullptr;
+}
+}

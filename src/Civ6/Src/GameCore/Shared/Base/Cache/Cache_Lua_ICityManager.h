@@ -45,4 +45,5 @@ protected:
     static int32 lIsDistrict(lua_State * L);
 };
 
-} // namespace GameCore::Cache::Lua
+inline const char * ICityManager::GetInstanceName() { return "CityManager"; }
+}

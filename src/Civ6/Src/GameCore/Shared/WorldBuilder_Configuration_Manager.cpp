@@ -1,34 +1,19 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Configuration_Types.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDAssignment.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDAccess.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDEquality.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDInvalid.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDFromPointer.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDNotEqual.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.auto.inl"
-#include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.parts/ValueEntry.auto.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+#include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.h"
 #include "Reconstruction/inc/GameCore/Functions.hpp"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Manager.h"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Mod_Manager.h"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Configuration_Manager.h"
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.hpp"
-#include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.h"
 #include "Reconstruction/src/MSVC2012.inl"
-#include "Civ6/Src/GameCore/Shared/WorldBuilder_Configuration_Values.inl"
+#include "Civ6/Src/GameCore/Shared/WorldBuilder_Configuration_Values.h"
 #include "Reconstruction/src/Platform/Memory.hpp"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantValue.inl"
-#include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.parts/ChangedObjectEntry.inl"
-#include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.parts/ValueChangedEntry.inl"
-#include "CivTech/Libs/Platform/Common/Platform_Allocators.parts/StaticHeapAllocator.inl"
-#include "Reconstruction/src/String/Base.inl"
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
-#include "Reconstruction/src/String/Buffer.inl"
-#include "Reconstruction/src/String/TempT.inl"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/ArrayVariant.auto.inl"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.auto.inl"
-#include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.parts/ValueChangeHandler.inl"
-#include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.parts/ValueEntry.inl"
+#include "CivTech/Libs/DataVariant/Data_Variant.h"
+#include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+#include "Reconstruction/inc/String/Base.hpp"
+#include "CivTech/Libs/String/Common/String_Basic.h"
+#include "CivTech/Libs/String/Common/String_Buffer.h"
 #include "Reconstruction/inc/Data/TypedVariantManager.hpp"
 #include "Reconstruction/src/GameCore/Lua/API.hpp"
 
@@ -48,10 +33,6 @@ void Manager::ClearValueHandlers() {
         delete it->second;
     m_kValueHandlers.clear();
 }
-
-} // namespace GameCore::WorldBuilder::Configuration
-
-namespace GameCore::WorldBuilder::Configuration {
 
 // Linux XP2 RVA 0x2d5d8c0
 void Manager::Initialize() {
@@ -75,9 +56,6 @@ void Manager::RegisterValueHandler(uint uiType, ConfigurationValueHandler* pkHan
     if (pkHandler) m_kValueHandlers[uiType] = pkHandler;
 }
 
-} // namespace GameCore::WorldBuilder::Configuration
-
-namespace GameCore::WorldBuilder::Configuration {
 Manager::Manager() = default;
 }
 
@@ -91,10 +69,6 @@ namespace GameCore::WorldBuilder::Configuration {
 GameCore::WorldBuilder::Configuration::Manager & Manager::GetInstance() {
     return GameCore::WorldBuilder::Manager::GetInstance().GetConfigurationManager();
 }
-
-} // namespace GameCore::WorldBuilder::Configuration
-
-namespace GameCore::WorldBuilder::Configuration {
 
 // Linux XP2 RVA 0x2d5daa0
 void Manager::SetMapValue(uint uiType, const char * pszName, ::Data::TypedVariant && kValue) {

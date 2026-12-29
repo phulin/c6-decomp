@@ -1,11 +1,9 @@
-#include "Civ6/Src/GameCore/XP2/Common/AI/SiteEvaluator.parts/RegionEvaluator.inl"
-#include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Sparse_Plot_Vector.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/TPlotCoord2.inl"
-#include "CivTech/Libs/Math/Common/Math_Hex.parts/HEXVec.inl"
-#include "CivTech/Libs/Math/Common/Math_Hex.parts/HEXVecConstructors.inl"
-#include "CivTech/Libs/Math/Common/Math_HexGrid.parts/DynamicHexGrid.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/SiteEvaluator.h"
+#include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Sparse_Plot_Vector.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+#include "CivTech/Libs/Math/Common/Math_Hex.h"
 #include "CivTech/Libs/Math/Common/Math_HexGrid.h"
-#include "CivTech/Libs/Platform/Common/Platform_Allocators.parts/HeapAllocator.inl"
+#include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
 
 #include <cassert>
 #include <climits>
@@ -13,8 +11,6 @@
 #include <utility>
 
 #include "Civ6/Src/GameCore/XP2/Common/AI/GrandStrategic.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/SiteEvaluator.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/PlotCoordXY.inl"
 
 // Compile all methods on observed types, including calls whose stream and
 // map dependencies are still pending. Runtime checks below use small rows.

@@ -128,3 +128,11 @@ struct ProposedCombat {
 };
 
 } // namespace GameEffects
+
+inline const GameEffects::ModifierObjectReferenceList & GameEffects::CombatProposals::GetCollection() const { return m_Objects; }
+inline GameEffects::CombatProposals::CombatProposedEvent & GameEffects::CombatProposals::GetCombatProposedEvent() { return m_CombatProposedEvent; }
+
+// Linux XP2 RVA 0x28e0600
+inline bool GameEffects::ProposedCombat::CanCaptureCombatUnits() const {
+    return bCanCaptureCombatUnits;
+}

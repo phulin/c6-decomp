@@ -98,3 +98,58 @@ public:
 inline bool GameCore::Definition::EmergencyReward::IsOnSuccess() const {
     return m_OnSuccess;
 }
+
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
+inline void GameCore::Definition::EmergencyReward::SetDatabaseRowId(int32 rowId) {
+    this->m_DatabaseRowId = rowId;
+}
+inline void GameCore::Definition::EmergencyReward::SetIsBottomTier(bool bottomTier) {
+    this->m_BottomTier = bottomTier;
+}
+inline void GameCore::Definition::EmergencyReward::SetIsFirstPlace(bool firstPlace) {
+    this->m_FirstPlace = firstPlace;
+}
+inline void GameCore::Definition::EmergencyReward::SetIsOnSuccess(bool onSuccess) {
+    this->m_OnSuccess = onSuccess;
+}
+inline void GameCore::Definition::EmergencyReward::SetIsTopTier(bool topTier) {
+    this->m_TopTier = topTier;
+}
+inline int32 GameCore::Definition::EmergencyReward::GetDatabaseRowId() const noexcept {
+    return m_DatabaseRowId;
+}
+inline void GameCore::Definition::EmergencyReward::SetCollectionIndex(uint32 index) {
+    this->m_CollectionIndex = index;
+}
+
+namespace GameCore::Definition {
+inline void EmergencyReward::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
+}
+namespace GameCore::Definition {
+inline const char * EmergencyReward::GetDescription() const {
+    return m_Description.IsValid() ? m_Description.Get().c_str() : nullptr;
+}
+}
+namespace GameCore::Definition {
+inline const char * EmergencyReward::GetModifierID() const { return m_ModifierID.c_str(); }
+}
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x272e9c0
+inline bool EmergencyReward::IsFirstPlace() const {
+    return m_FirstPlace;
+}
+
+// Linux XP2 RVA 0x272e9d0
+inline bool EmergencyReward::IsBottomTier() const {
+    return m_BottomTier;
+}
+
+// Linux XP2 RVA 0x272e9e0
+inline bool EmergencyReward::IsTopTier() const {
+    return m_TopTier;
+}
+
+} // namespace GameCore::Definition

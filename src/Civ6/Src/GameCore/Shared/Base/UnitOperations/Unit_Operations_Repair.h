@@ -62,10 +62,6 @@ public:
     static bool MakeRequest(GameCore::ImprovementTypes improvement, GameCore::Unit::Operations::Request * pkRequest);
 };
 
-} // namespace GameCore::Unit::Operations
-
-namespace GameCore::Unit::Operations {
-
 // Linux XP2 RVA 0x2daa6e0
 inline Types::TypeHash Repair::GetOperationHash() {
     return Types::TypeHash::REPAIR;
@@ -74,4 +70,12 @@ inline Types::TypeHash Repair::GetOperationHash() {
 // Linux XP2 RVA 0x2daa710
 inline Repair::ClassParameters::ClassParameters() : eImprovementType(ImprovementTypes::NO_IMPROVEMENT) {}
 
-} // namespace GameCore::Unit::Operations
+inline Repair::ClassParameters * Repair::EditParameters(SharedParameters::Instance * pkParameters) const {
+    return static_cast<ClassParameters *>(pkParameters);
+}
+}
+namespace GameCore::Unit::Operations {
+inline const Repair::ClassParameters * Repair::GetParameters(const SharedParameters::Instance * pkParameters) const {
+    return static_cast<const ClassParameters *>(pkParameters);
+}
+}

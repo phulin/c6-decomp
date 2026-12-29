@@ -112,3 +112,137 @@ HEXVec * RoundArray(HEXVec * pOut, const HEXVec * pIn, unsigned int uiNum);
 HEXVec_i RoundToInt(const HEXVec & pIn);
 
 } // namespace Hex
+
+inline HEXVec::HEXVec() : v{0.0f, 0.0f, 0.0f, 1.0f} {}
+inline HEXVec::HEXVec(float xx, float yy, float zz) : v{xx, yy, zz, 1.0f} {}
+
+// Linux XP2 RVA 0x2166bb0
+inline HEXVec::HEXVec(float xx, float yy) : v{xx, yy, -xx - yy, 1.0f} {}
+
+// Linux XP2 RVA 0x2167980
+inline HEXVec::HEXVec(const HEXVec& rhs) : v{rhs.x, rhs.y, rhs.z, 1.0f} {}
+
+// Inlined at Linux XP2 0x2cf8e5f (Math_Hex.h:249-251).
+inline __attribute__((always_inline)) HEXVec HEXVec::operator/=(float fVal) {
+    x /= fVal;
+    y /= fVal;
+    z = -x - y;
+    return *this;
+}
+
+// Inlined at Linux XP2 0x2d02d0a (Math_Hex.h:233).
+inline __attribute__((always_inline)) HEXVec HEXVec::operator/(float fVal) const {
+    return HEXVec(x / fVal, y / fVal);
+}
+
+// Inlined at Linux XP2 0x2160ea1 (Math_Hex.h:227).
+inline __attribute__((always_inline)) HEXVec HEXVec::operator-(const HEXVec& rhs) const {
+    return HEXVec(x - rhs.x, y - rhs.y);
+}
+
+// Inlined at Linux XP2 0x2161092 (Math_Hex.h:242-243).
+inline __attribute__((always_inline)) HEXVec HEXVec::operator-=(const HEXVec& rhs) {
+    x -= rhs.x;
+    y -= rhs.y;
+    z = -x - y;
+    return *this;
+}
+
+// Inlined at Linux XP2 0x2160fcb (Math_Hex.h:259).
+inline __attribute__((always_inline)) bool HEXVec::operator!=(const HEXVec& rhs) const {
+    return x != rhs.x || y != rhs.y || z != rhs.z;
+}
+
+#include <algorithm>
+#include <cstdlib>
+
+// Inlined at Linux XP2 0x26fa8fe and 0x21cee55 (Math_Hex.h:383).
+// XP2 uses signed products and sums for plot-coordinate differences.
+inline __attribute__((always_inline)) int HEXVec_i::dot(const HEXVec_i& rhs) const {
+    return i * rhs.i + j * rhs.j + k * rhs.k;
+}
+
+// Inlined at Linux XP2 0x2a44b99 (Math_Hex.h:419).
+inline __attribute__((always_inline)) HEXVec_i HEXVec_i::operator+(const HEXVec_i& rhs) const {
+    return HEXVec_i(i + rhs.i, j + rhs.j, k + rhs.k);
+}
+
+// Inlined at Linux XP2 0x26f1659 and 0x26f49b7 (Math_Hex.h:433).
+inline __attribute__((always_inline)) HEXVec_i HEXVec_i::operator-(const HEXVec_i& rhs) const {
+    return HEXVec_i(int(unsigned(i) - unsigned(rhs.i)), int(unsigned(j) - unsigned(rhs.j)),
+                    int(unsigned(k) - unsigned(rhs.k)));
+}
+
+// Inlined at Linux XP2 0x21cece1 (Math_Hex.h:388-391).
+inline __attribute__((always_inline)) int HEXVec_i::hex_length() const {
+    const int a = std::abs(i);
+    const int b = std::abs(j);
+    const int c = std::abs(k);
+    const int ab = a + b;
+    const int ac = a + c;
+    const int bc = b + c;
+    return std::min(std::min(bc, ac), ab);
+}
+
+// Inlined at Linux XP2 0x21cecdc (Math_Hex.h:394).
+inline __attribute__((always_inline)) int HEXVec_i::hex_distance(const HEXVec_i & rhs) const {
+    return (*this - rhs).hex_length();
+}
+
+// Inlined at Linux XP2 0x2a44b7d (Math_Hex.h:426).
+inline __attribute__((always_inline)) HEXVec_i HEXVec_i::operator*(int rhs) const {
+    return HEXVec_i(i * rhs, j * rhs);
+}
+
+// Linux XP2 RVA 0x2d06b60
+inline HEXVec_i::HEXVec_i(const HEXVec_i& rhs) : i(rhs.i), j(rhs.j), k(rhs.k) {}
+
+// Inlined at Linux XP2 0x2d05736 (Math_Hex.h:399-401).
+inline __attribute__((always_inline)) void HEXVec_i::set(int rhsX, int rhsY) {
+    i = rhsX;
+    j = rhsY;
+    k = int(0u - unsigned(i) - unsigned(j));
+}
+
+inline HEXVec_i::HEXVec_i() : i(0), j(0), k(0) {}
+inline HEXVec_i HEXVec_i::operator+=(const HEXVec_i& rhs) {
+    const unsigned sumI = unsigned(rhs.i) + unsigned(i);
+    i = int(sumI);
+    const unsigned sumJ = unsigned(rhs.j) + unsigned(j);
+    j = int(sumJ);
+    k = int(0u - sumI - sumJ);
+    return *this;
+}
+
+namespace Hex {
+
+// Linux XP2 RVA 0x20d2140
+// Linux XP2 RVA 0x20d21d0
+// Linux XP2 RVA 0x20d7830
+// Linux XP2 RVA 0x20d78c0
+// Linux XP2 RVA 0x20ee4c0
+// Linux XP2 RVA 0x20ef850
+// Linux XP2 RVA 0x23b6040
+// Linux XP2 RVA 0x2a44850
+template<class Visitor>
+void EnumerateNeighborhood(const HEXVec_i & center, unsigned radius, Visitor & visit) {
+    static const int aIndex[6] = {1, 2, 0, 4, 5, 3};
+    visit(center);
+    for (unsigned ring = 1; ring <= radius; ++ring) {
+        for (unsigned side = 0; side < 6; ++side) {
+            const HEXVec_i corner = center + HEXVec_i::TRANSLATIONS[side] * static_cast<int>(ring);
+            visit(corner);
+            for (unsigned step = 1; step < ring; ++step) {
+                visit(corner + HEXVec_i::TRANSLATIONS[aIndex[side]] * static_cast<int>(step));
+            }
+        }
+    }
+}
+
+} // namespace Hex
+
+// Linux XP2 RVA 0x20df9f0
+inline HEXVec_i::HEXVec_i(int ii, int jj) : i(ii), j(jj), k(int(0u - unsigned(ii) - unsigned(jj))) {}
+
+// Linux XP2 RVA 0x20e3300
+inline HEXVec_i::HEXVec_i(int ii, int jj, int kk) : i(ii), j(jj), k(kk) {}

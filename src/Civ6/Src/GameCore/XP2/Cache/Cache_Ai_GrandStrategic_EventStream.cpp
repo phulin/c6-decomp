@@ -12,38 +12,24 @@ using EntryNode = GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore:
 
 #include "Reconstruction/src/GameCore/Interfaces/IEngineUtility1.hpp"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Dispatcher.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/InstanceID.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/Instance.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/InstanceCultureAI.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
 #include "Reconstruction/inc/GameCore/Player/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Ai_GrandStrategic.h"
 #include "Reconstruction/inc/GameCore/Functions.hpp"
-#include "Civ6/Src/GameCore/Core/Cache/Cache_System_EventStream_IComponentManager.parts/EntryStatus.auto.inl"
 #include "Civ6/Src/GameCore/Core/Cache/Cache_System_EventStream_IComponentManager.h"
 #include "Reconstruction/inc/Platform/Functions.hpp"
 #include "Reconstruction/inc/GameCore/Cache/Context/Functions.hpp"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_Events.parts/CacheEventStreamID.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.parts/Manager.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/EngineUtilityAccess.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Events.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_Events.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Reconstruction/inc/GameCore/Events/Functions.hpp"
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Ai_GrandStrategic_EventStream.h"
-#include "Civ6/Src/GameCore/Core/Common/Cache_EventStreamNodePolicy.inl"
-#include "CivTech/Libs/Types/Types_Array.parts/ArrayWrapper.inl"
-#include "CivTech/Libs/Types/Types_Vector.parts/Default.inl"
-#include "CivTech/Libs/Types/Types_Vector.parts/LinearBlock.inl"
-#include "CivTech/Libs/Types/Types_Vector.parts/VectorLifetime.inl"
-#include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
-#include "CivTech/Libs/Types/Types_Vector.parts/VectorAt.inl"
-#include "CivTech/Libs/Types/Types_Vector.parts/VectorCapacity.inl"
+#include "CivTech/Libs/Types/Types_Array.h"
+#include "CivTech/Libs/Types/Types_Vector.h"
 
 namespace GameCore::Cache::AiGrandStrategic::EventStream {
 
@@ -53,10 +39,6 @@ static KeyedBlockContainer<BlockAllocatorEventStreamNodePolicy<Entry>, 2688> ms_
 void Manager::Uninitialize() {
     ms_aEventInstances.destroy();
 }
-
-} // namespace GameCore::Cache::AiGrandStrategic::EventStream
-
-namespace GameCore::Cache::AiGrandStrategic::EventStream {
 
 // Linux XP2 RVA 0x2706aa0
 const char * Manager::GetName() const {
@@ -75,10 +57,6 @@ void Manager::OnPlayerCacheUpdate(const GameCore::Events::CacheEventData & kEven
         return;
     }
 }
-
-} // namespace GameCore::Cache::AiGrandStrategic::EventStream
-
-namespace GameCore::Cache::AiGrandStrategic::EventStream {
 
 // Linux XP2 RVA 0x2706b50
 uint Manager::Add(const GameCore::Player::Instance * pkPlayer, bool bChildObjects) {
@@ -126,10 +104,6 @@ void Manager::RegisterEvents() {
     GameCore::Cache::Dispatcher::Register(0x48062f97, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::AiGrandStrategic::EventStream::Manager::OnAiUpdated), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::AiGrandStrategic::EventStream::Manager::OnPlayerCacheUpdate));
 }
 
-} // namespace GameCore::Cache::AiGrandStrategic::EventStream
-
-namespace GameCore::Cache::AiGrandStrategic::EventStream {
-
 // Linux XP2 RVA 0x2706c90
 void Manager::PublishUpdate(uint hEvent, GameCore::PlayerTypes ePlayer) {
     auto* validPlayer = GameCore::Player::Manager::GetInstance().EditValidPlayer(ePlayer);
@@ -141,10 +115,6 @@ void Manager::PublishUpdate(uint hEvent, GameCore::PlayerTypes ePlayer) {
         }
     }
 }
-
-} // namespace GameCore::Cache::AiGrandStrategic::EventStream
-
-namespace GameCore::Cache::AiGrandStrategic::EventStream {
 
 // Linux XP2 RVA 0x2706c40
 void Manager::Destroy(uint uiID) {

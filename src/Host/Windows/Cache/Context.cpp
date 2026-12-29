@@ -6,26 +6,9 @@
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Growth.h"
 #include "Reconstruction/inc/GameCore/Cache/Context/Functions.hpp"
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Context_Instance.h"
-#include "Reconstruction/auto/GameCore/Cache/Context/Functions.inl"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Units.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
-
-namespace GameCore::Cache::Context {
-
-// Linux XP2 RVA 0x2721e10
-const Map::Player::Visibility::Manager& GetPlayerVisibility() {
-    return GetInstance().GetPlayerVisibility();
-}
-
-// Linux XP2 RVA 0x2721e70
-const Unit::Instance* GetUnit(const GameCore::Player::ComponentID& id) {
-    if (!id.IsValid() || !IsInitialized()) return nullptr;
-    const auto& player = GetInstance().GetPlayer(id.GetOwner());
-    return player.GetUnits().Find(id.GetID());
-}
-
-} // namespace GameCore::Cache::Context
 
 // The Windows Lua bindings call these accessors across translation units.
 

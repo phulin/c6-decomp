@@ -54,4 +54,9 @@ private:
     void CalculateGreatWorkValues();
 };
 
-} // namespace GameCore::AI
+inline void CultureAi_GreatWorks::ResetTurn() {
+    m_doneOffTurn = false;
+    m_requests.clear();
+}
+}
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"

@@ -44,10 +44,6 @@ struct ArrayWrapper {
     ::Types::ArrayWrapper<const T> to_array(size_t, size_t) const;
 };
 
-} // namespace Types
-
-namespace Types {
-
 template<class T, std::uint64_t SIZE>
 struct StaticArray {
 private:
@@ -462,5 +458,154 @@ private:
     DynamicArray(DynamicArray &);
     const DynamicArray & operator=(const DynamicArray &);
 };
+
+// Linux XP2 RVA 0x2d08000
+// Linux XP2 RVA 0x2d097d0
+// Linux XP2 RVA 0x2d19b70
+template<class T>
+ArrayWrapper<T>::ArrayWrapper(T* data, size_t count)
+    : m_nCount(static_cast<uint>(count)), m_pElements(data) {}
+
+// Linux XP2 RVA 0x2d06dd0
+// Linux XP2 RVA 0x2d08610
+// Linux XP2 RVA 0x2d09240
+template<class T>
+uint ArrayWrapper<T>::size() const {
+    return m_nCount;
+}
+
+// Linux XP2 RVA 0x2d08620
+// Linux XP2 RVA 0x2d08de0
+// Linux XP2 RVA 0x2d09250
+template<class T>
+T& ArrayWrapper<T>::operator[](size_t index) const {
+    return m_pElements[index];
+}
+
+// Linux XP2 RVA 0x2c489c0
+template<class T, size_t N>
+void StaticArray<T, N>::fill(const T& value) {
+    for (auto& element : m_aData) element = value;
+}
+
+// Linux XP2 RVA 0x2707370
+template<class T, size_t N>
+T& StaticArray<T, N>::at(size_t i) {
+    return m_aData[i];
+}
+
+// Linux XP2 RVA 0x206fcf0
+template<class T, size_t N>
+const T& StaticArray<T, N>::at(size_t i) const {
+    return m_aData[i];
+}
+
+// Linux XP2 RVA 0x204bed0
+template<class T, size_t N>
+T& StaticArray<T, N>::operator[](size_t i) { return at(i); }
+
+// Linux XP2 RVA 0x206fce0
+template<class T, size_t N>
+const T& StaticArray<T, N>::operator[](size_t i) const { return at(i); }
+
+template<class T, size_t N>
+uint StaticArray<T, N>::size() const { return N; }
+
+} // namespace Types
+
+#include <new>
+
+namespace Types::Details {
+
+// Linux XP2 RVA 0x2d076a0
+// Linux XP2 RVA 0x2d1d010
+template<bool Pod>
+template<class T>
+void DynamicArrayUtility<Pod>::construct(T* begin, unsigned count) {
+    if (!Pod) {
+        for (unsigned i = 0; i < count; ++i)
+            ::new (static_cast<void*>(begin + i)) T;
+    }
+}
+
+// Linux XP2 RVA 0x2d076d0
+// Linux XP2 RVA 0x2d1d040
+template<bool Pod>
+template<class T>
+void DynamicArrayUtility<Pod>::destruct(T* begin, unsigned count) {
+    if (!Pod) {
+        for (unsigned i = 0; i < count; ++i)
+            begin[i].~T();
+    }
+}
+
+} // namespace Types::Details
+
+namespace Types {
+
+// Linux XP2 RVA 0x2d072a0
+// Linux XP2 RVA 0x2d1cd10
+template<class T, class MemHook, bool Pod>
+DynamicArray<T, MemHook, Pod>::DynamicArray(MemHook hook)
+    : MemHook(hook), m_pData(nullptr), m_nSize(0) {}
+
+// Linux XP2 RVA 0x2d07430
+// Linux XP2 RVA 0x2d1ce60
+template<class T, class MemHook, bool Pod>
+DynamicArray<T, MemHook, Pod>::~DynamicArray() {
+    deallocate();
+}
+
+// Linux XP2 RVA 0x2d07670
+// Linux XP2 RVA 0x2d1cfe0
+template<class T, class MemHook, bool Pod>
+void DynamicArray<T, MemHook, Pod>::deallocate() {
+    Details::DynamicArrayUtility<Pod>::destruct(m_pData, m_nSize);
+    this->LocalFree(m_pData);
+    m_pData = nullptr;
+    m_nSize = 0;
+}
+
+// Linux XP2 RVA 0x2d073d0
+// Linux XP2 RVA 0x2d1ce00
+template<class T, class MemHook, bool Pod>
+void DynamicArray<T, MemHook, Pod>::resize(size_t count) {
+    if (m_nSize == static_cast<uint>(count)) return;
+    deallocate();
+    if (count == 0) return;
+    m_nSize = static_cast<uint>(count);
+    m_pData = static_cast<T*>(this->LocalAlloc(count * sizeof(T), alignof(T)));
+    Details::DynamicArrayUtility<Pod>::construct(m_pData, m_nSize);
+}
+
+// Linux XP2 RVA 0x2d08600
+// Linux XP2 RVA 0x2d1ded0
+template<class T, class MemHook, bool Pod>
+T& DynamicArray<T, MemHook, Pod>::at(size_t index) {
+    return m_pData[index];
+}
+
+// Linux XP2 RVA 0x2d07ef0
+// Linux XP2 RVA 0x2d1dd80
+template<class T, class MemHook, bool Pod>
+T& DynamicArray<T, MemHook, Pod>::operator[](size_t index) {
+    return at(index);
+}
+
+} // namespace Types
+
+namespace Types {
+
+template<class T, size_t N>
+T* StaticArray<T, N>::begin() { return m_aData; }
+
+template<class T, size_t N>
+const T* StaticArray<T, N>::begin() const { return m_aData; }
+
+template<class T, size_t N>
+T* StaticArray<T, N>::end() { return m_aData + N; }
+
+template<class T, size_t N>
+const T* StaticArray<T, N>::end() const { return m_aData + N; }
 
 } // namespace Types

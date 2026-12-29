@@ -288,3 +288,126 @@ private:
 };
 
 } // namespace GameCore::AI
+
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+namespace GameCore::AI {
+inline void MilitaryDefense::SetNeededDefenders(int num) {
+    m_desiredNumUnits = num;
+}
+}
+namespace GameCore::AI {
+inline MilitaryDefense::MilitaryDefense()
+    : m_player(nullptr), m_type(DefenseType::INVALID), m_subject(UINT32_MAX),
+      m_desiredNumUnits(0), m_currentNumUnits(0) {}
+}
+namespace GameCore::AI {
+inline MilitaryDefense::MilitaryDefense(MilitaryDefense&& other)
+    : m_player(nullptr), m_type(DefenseType::INVALID), m_subject(UINT32_MAX),
+      m_desiredNumUnits(0) {
+    // XP2 leaves m_currentNumUnits unset before the swap in move assignment.
+    *this = std::move(other);
+}
+}
+namespace GameCore::AI {
+inline void MilitaryDefense::Initialize(const GameCore::Player::Instance * player, GameCore::IDType chokepointRegion) {
+    m_player = player;
+    m_subject = chokepointRegion;
+    m_type = DefenseType::CHOKE;
+    m_desiredNumUnits = 1;
+}
+}
+namespace GameCore::AI {
+inline bool MilitaryDefense::IsType(GameCore::AI::MilitaryDefense::DefenseType defType) const {
+    return m_type == defType;
+}
+}
+namespace GameCore::AI {
+inline GameCore::IDType MilitaryDefense::GetId() const {
+    return m_subject;
+}
+}
+namespace GameCore::AI {
+inline void MilitaryDefense::Initialize(const GameCore::City::Instance * city) {
+    m_player = &Context::Globals::GetPlayer(city->GetOwner());
+    m_subject = city->GetID();
+    m_type = DefenseType::CITY;
+    m_desiredNumUnits = 1;
+}
+}
+namespace GameCore::AI {
+inline MilitaryDefense& MilitaryDefense::operator=(MilitaryDefense&& other) {
+    std::swap(m_player, other.m_player);
+    std::swap(m_type, other.m_type);
+    std::swap(m_subject, other.m_subject);
+    std::swap(m_desiredNumUnits, other.m_desiredNumUnits);
+    std::swap(m_currentNumUnits, other.m_currentNumUnits);
+    std::swap(m_assignments, other.m_assignments);
+    return *this;
+}
+}
+namespace GameCore::AI {
+inline MilitaryDefense::~MilitaryDefense() = default;
+}
+
+inline bool GameCore::AI::Military::HasAnalyzedForces() const {
+    return m_doneOffTurn;
+}
+namespace GameCore::AI {
+inline bool Military::CanConstructUnits() const {
+    return m_allowUnitConstruction.get();
+}
+}
+namespace GameCore::AI {
+inline bool Military::IsPreparingForWarWith(GameCore::PlayerTypes player) const {
+    return m_prepareForWarWith.get()[static_cast<std::uint64_t>(player)];
+}
+}
+namespace GameCore::AI {
+inline bool Military::IsOnWarFooting() const {
+    return m_onWarFooting.get();
+}
+}
+namespace GameCore::AI {
+inline GameCore::TechTypes Military::GetDesiredTech() const {
+    return m_mostDesiredTech.get();
+}
+}
+namespace GameCore::AI {
+inline const Military::OperationContainer& Military::GetAllOperations() const {
+    return m_activeOperations;
+}
+}
+namespace GameCore::AI {
+inline int Military::GetRegionalStrengthOf(GameCore::PlayerTypes player) const {
+    return m_regionalMilitaryStrength.get()[static_cast<size_t>(player)];
+}
+}
+namespace GameCore::AI {
+inline GameCore::FixedPoint Military::PseudoYieldBonus(GameCore::PseudoYieldTypes yield) const {
+    return m_pseudoYieldPreferences.get()[static_cast<size_t>(yield)];
+}
+}
+inline const ::Types::Vector<FixedPointT<8>, ::Types::LinearAlloc::Default<1, 0> > & GameCore::AI::Military::GetLevyCosts() const { return m_levyMilitaryCost.get(); }
+inline const ::Types::Vector<FixedPointT<8>, ::Types::LinearAlloc::Default<1, 0> > & GameCore::AI::Military::GetLevyValues() const { return m_levyMilitaryValue.get(); }
+namespace GameCore::AI {
+inline void Military::AllowUnitConstruction(bool allow) {
+    m_allowUnitConstruction = allow;
+}
+}
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x210f9d0
+inline ::Types::Vector<FixedPointT<8>, ::Types::LinearAlloc::Default<1, 0> >& Military::GetScoutUses() {
+    return m_scoutUsePreferences.edit().edit();
+}
+
+// Linux XP2 RVA 0x21143c0
+inline ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0> >& Military::GetAllowedOperationTypes() {
+    return m_allowedOperationTypes.edit();
+}
+
+} // namespace GameCore::AI

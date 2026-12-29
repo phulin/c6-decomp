@@ -5,10 +5,8 @@
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Districts.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
 #include "Reconstruction/src/GameCore/Lua/API.hpp"
-#include "Civ6/Src/GameCore/Shared/Lua_ScopedVirtualInstance.inl"
-#include "Civ6/Src/GameCore/XP2/Cache/ReflectedIDContainer.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IPlayerDistricts.inl"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Districts.inl"
+#include "Civ6/Src/GameCore/Shared/Lua_ScopedVirtualInstance.h"
+#include "Civ6/Src/GameCore/XP2/Cache/ReflectedIDContainer.h"
 
 namespace GameCore::Cache::Lua {
 
@@ -56,8 +54,7 @@ int32 IPlayerDistricts::lMembers(lua_State * L) {
 } // namespace GameCore::Cache::Lua
 
 #ifdef _MSC_VER
-#include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IDistrict.h"
-#include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.parts/RecycledIDContainer.inl"
+#include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
 
 namespace GameCore::Cache::Lua {
 

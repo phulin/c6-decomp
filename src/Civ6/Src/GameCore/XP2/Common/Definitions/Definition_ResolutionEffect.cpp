@@ -1,7 +1,6 @@
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_ResolutionEffect.parts/ResolutionEffect.inl"
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/String/Common/String_Basic.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_ResolutionEffect.h"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 
 namespace GameCore::Definition {
 
@@ -16,12 +15,6 @@ GameCore::Definition::ResolutionEffect * ResolutionEffectCollectionBuilder::Buil
     row->SetWhichEffect(query->GetInt(4));
     return row;
 }
-
-} // namespace GameCore::Definition
-
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_ResolutionEffect.parts/ResolutionEffect.auto.inl"
-
-namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2215020
 void ResolutionEffect::SetModifierId(const char * modifierId) {

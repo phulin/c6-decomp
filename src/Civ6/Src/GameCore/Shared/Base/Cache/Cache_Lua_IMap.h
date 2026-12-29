@@ -81,4 +81,7 @@ protected:
     static int32 lGetUnitsAt(lua_State * L);
 };
 
-} // namespace GameCore::Cache::Lua
+inline const char * IMap::GetInstanceName() { return "Map"; }
+}
+#include "Civ6/Src/GameCore/Core/Cache/Cache_Map_Instance.h"
+#include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"

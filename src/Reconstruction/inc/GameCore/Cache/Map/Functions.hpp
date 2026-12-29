@@ -19,3 +19,13 @@ GameCore::PlotCoord GetAdjacentPlotCoord(const GameCore::PlotCoord & kCoord, Gam
 const GameCore::Cache::Map::Instance & GetInstance();
 
 } // namespace GameCore::Cache::Map
+
+namespace GameCore::Cache::Map {
+inline int CoordRange(int iCoord, int iRange, bool bWrap) {
+    if (bWrap) {
+        if (iCoord < 0) return iRange + iCoord % iRange;
+        if (iCoord >= iRange) return iCoord % iRange;
+    }
+    return iCoord;
+}
+}

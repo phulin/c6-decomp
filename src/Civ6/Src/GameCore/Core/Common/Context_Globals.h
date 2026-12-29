@@ -106,10 +106,6 @@ public:
     static bool IsShuttingDown();
 };
 
-} // namespace GameCore::Context
-
-namespace GameCore::Context {
-
 // Linux XP2 RVA 0x1fcc320
 inline GameCore::Game::Instance * Globals::GetGame() {
     return ms_pkCurrentGame;
@@ -118,6 +114,48 @@ inline GameCore::Game::Instance * Globals::GetGame() {
 // Linux XP2 RVA 0x206d4f0
 inline GameCore::Context::Instance * Globals::GetContext() {
     return ms_pkCurrentContext;
+}
+
+inline GameCore::Configuration::Game::Instance * Globals::EditConfiguration() {
+    return ms_pkConfiguration;
+}
+}
+namespace GameCore::Context {
+inline GameCore::Context::Instance * Globals::EditContext() {
+    return ms_pkCurrentContext;
+}
+}
+
+namespace GameCore::Context {
+
+// Linux XP2 RVA 0x21e3ef0
+inline GameCore::Game::Instance * Globals::EditGame() {
+    return ms_pkCurrentGame;
+}
+
+// Linux XP2 RVA 0x1fe4cb0
+inline const GameCore::Game::GlobalParameters * Globals::GetParameters() {
+    return ms_pkParameters;
+}
+
+// Linux XP2 RVA 0x2103fb0
+inline GameCore::Interfaces::IEngineUtility1 * Globals::GetEngineUtility() {
+    return ms_pkEngineUtility;
+}
+
+// Linux XP2 RVA 0x2171660
+inline GameCore::Interfaces::IScriptSystem1 * Globals::GetScriptSystem() {
+    return ms_pkScriptSystem;
+}
+
+// Linux XP2 RVA 0x1fe31d0
+inline GameCore::Interfaces::ILoggingManager1 * Globals::GetLogging() {
+    return ms_pkLoggingManager;
+}
+
+// Linux XP2 RVA 0x2003e60
+inline const GameCore::Configuration::Game::Instance * Globals::GetConfiguration() {
+    return ms_pkConfiguration;
 }
 
 } // namespace GameCore::Context

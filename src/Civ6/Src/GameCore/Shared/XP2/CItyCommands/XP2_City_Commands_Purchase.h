@@ -25,4 +25,5 @@ public:
     virtual void Start(GameCore::City::Instance * pkCity, GameCore::District::Instance * pkDistrict, const GameCore::City::Commands::Command & kRequest);
 };
 
-} // namespace GameCore::City::Commands::XP2
+inline Purchase::Purchase() = default;
+}

@@ -72,4 +72,7 @@ private:
     GameCore::AI::OffTurnProcessingStatus DoOffTurn(GameCore::AI::ShouldContinueFunction shouldContinue);
 };
 
-} // namespace GameCore::AI
+inline bool CityManager::IsInitialized() const {
+    return m_eState == InitializationState::INITIALIZED;
+}
+}

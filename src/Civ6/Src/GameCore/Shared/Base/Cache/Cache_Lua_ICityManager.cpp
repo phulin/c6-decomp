@@ -1,8 +1,8 @@
-#include "Civ6/Src/GameCore/XP2/Common/AI/Governors.parts/Governors.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Governors.h"
 #include "Civ6/Src/GameCore/XP2/Common/Boost_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.parts/ImprovementBuild.inl"
-#include "CivTech/Libs/Types/Types_Vector.parts/VectorLifetime.inl"
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
+#include "CivTech/Libs/Types/Types_Vector.h"
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
@@ -19,7 +19,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_ValidResource.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Government.h"
@@ -64,36 +63,29 @@
 #include "Reconstruction/inc/GameEffects/Functions.hpp"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_RequirementSystem.h"
-#include "Civ6/Src/GameCore/Shared/Signals.parts/Signal.inl"
+#include "Civ6/Src/GameCore/Shared/Signals.h"
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.h"
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Player.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GameSpeed.h"
 #include "Reconstruction/inc/GameCore/Types/Functions.hpp"
-#include "CivTech/Libs/Telemetry/src/Telemetry.inl"
+#include "CivTech/Libs/Telemetry/src/Telemetry.h"
 #include "Civ6/Src/GameCore/Shared/ScopedRandom.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_District_Instance.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDAccess.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.auto.inl"
 #include "Reconstruction/inc/GameCore/Player/Functions.hpp"
 #include "Reconstruction/inc/Lua/Details/Functions.hpp"
 #include "Reconstruction/inc/GameCore/Functions.hpp"
 #include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_ICity.h"
 #include "Reconstruction/inc/GameCore/Cache/Lua/Functions.hpp"
-#include "Reconstruction/src/GameCore/PlotCoordDefault.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/PlotCoordXY.inl"
 #include "Reconstruction/inc/GameCore/Cache/Lua/Utility/Functions.hpp"
 #include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IDistrict.h"
-#include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_ICity.inl"
 #include "Reconstruction/inc/GameCore/Lua/Functions.hpp"
-#include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IDistrict.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_ICityManager.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Manager.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
 #include "Reconstruction/src/GameCore/Lua/API.hpp"
-#include "Civ6/Src/GameCore/Shared/Lua_StaticVirtualInstance.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_ICityManager.inl"
+#include "Civ6/Src/GameCore/Shared/Lua_StaticVirtualInstance.h"
 
 namespace GameCore::Cache::Lua {
 
@@ -138,10 +130,6 @@ void ICityManager::Register(lua_State* L) {
     RegisterMethods(L);
 }
 
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
-
 // Linux XP2 RVA 0x277c5a0
 int32 ICityManager::lIsCity(lua_State * L) {
     lua_pushboolean(L, lua_gettop(L) > 0 && GameCore::Lua::CheckScopedInstanceType(L, 1, GameCore::Cache::Lua::ICity::GetTypeName()));
@@ -153,10 +141,6 @@ int32 ICityManager::lIsDistrict(lua_State * L) {
     lua_pushboolean(L, lua_gettop(L) > 0 && GameCore::Lua::CheckScopedInstanceType(L, 1, GameCore::Cache::Lua::IDistrict::GetTypeName()));
     return 1;
 }
-
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
 
 // Linux XP2 RVA 0x277c4e0
 int32 ICityManager::lGetCityAt(lua_State * L) {
@@ -186,10 +170,6 @@ int32 ICityManager::lGetDistrictAt(lua_State * L) {
     return 0;
 }
 
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
-
 // Linux XP2 RVA 0x277c430
 int32 ICityManager::lGetCity(lua_State * L) {
     const auto value = lua_gettop(L);
@@ -217,7 +197,6 @@ int32 ICityManager::lGetCity(lua_State * L) {
 
 #ifdef _MSC_VER
 #include "Host/Windows/Actions.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDAccess.inl"
 
 namespace GameCore::Cache::Lua {
 

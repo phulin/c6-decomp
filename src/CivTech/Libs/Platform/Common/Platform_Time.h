@@ -42,3 +42,30 @@ public:
 };
 
 } // namespace Platform
+
+namespace Platform {
+
+// Host calls from SimpleTimer at XP2 0x1fc9534 and 0x1fc956f.
+timestamp_t QueryPlatformCounter();
+double CounterDeltaToSeconds(timestamp_t start, timestamp_t end);
+
+} // namespace Platform
+
+namespace Platform {
+inline SimpleTimer::SimpleTimer() : m_mark(QueryPlatformCounter()) {}
+}
+namespace Platform {
+inline void SimpleTimer::Reset() { Mark(); }
+}
+namespace Platform {
+inline double SimpleTimer::Mark() {
+    const timestamp_t previous = m_mark;
+    m_mark = QueryPlatformCounter();
+    return CounterDeltaToSeconds(previous, m_mark);
+}
+}
+namespace Platform {
+inline double SimpleTimer::Peek() const {
+    return CounterDeltaToSeconds(m_mark, QueryPlatformCounter());
+}
+}

@@ -66,7 +66,7 @@ protected:
 
 } // namespace GameCore::Cache::Game::Economic::EventStream
 
-#include "Civ6/Src/GameCore/Core/Common/Cache_EventStreamNodePolicy.inl"
+#include "Civ6/Src/GameCore/Core/Common/Cache_EventStreamNodePolicy.h"
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Dispatcher.h"
 #include "CivTech/Libs/DataVariant/Data_Variant.h"

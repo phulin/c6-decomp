@@ -68,4 +68,6 @@ public:
     virtual const GameEffects::RequirementSetId & GetSubjectRequirementSetId() const;
 };
 
-} // namespace GameEffects
+inline ModifierFlags::ModifierFlags()
+    : Permanent(false), RunOnce(false), NewOnly(false), Repeatable(false) {}
+}

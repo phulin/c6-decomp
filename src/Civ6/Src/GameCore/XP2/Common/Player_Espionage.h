@@ -314,4 +314,169 @@ private:
     void OnSpySuccessful(GameCore::PlayerTypes ePlayer, GameCore::City::Instance * pkCity, bool bDetected);
 };
 
-} // namespace GameCore::Player
+inline CapturedSpy::CapturedSpy()
+    : m_eOwningPlayer(PlayerTypes(-1)), m_eUnitTypeHash(0), m_iNameIndex(-1), m_iLevel(1),
+      m_ePromotion(UnitPromotionTypes(-1)) {}
+}
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+namespace GameCore::Player {
+inline AutoVariableString CapturedSpy::toString() const {
+    AutoVariableString text;
+    text.reserve(0x100);
+    text.sprintf("m_eOwningPlayer=%i, m_eUnitTypeHash=%i m_iNameIndex=%i, m_iLevel=%i",
+        m_eOwningPlayer, m_eUnitTypeHash, m_iNameIndex, m_iLevel);
+    for (const auto & promotion : m_ePromotions) text.append_sprintf(", promotion=%i", promotion);
+    return text;
+}
+}
+
+namespace GameCore::Player {
+inline AutoVariableString OffMapSpy::toString() const {
+    AutoVariableString text;
+    text.reserve(0x100);
+    text.sprintf("m_iNameIndex=%i, m_iLevel=%i, m_iExperiencePoints=%i, m_iReturnTurn=%i, m_aiController=%i, m_iOldUnitID=%i",
+        m_iNameIndex, m_iLevel, m_iExperiencePoints, m_iReturnTurn, m_aiController, m_iOldUnitID);
+    for (const auto & promotion : m_ePromotions) text.append_sprintf(", promotion=%i", promotion);
+    return text;
+}
+}
+
+namespace GameCore::Player {
+
+// Linux XP2 RVA 0x2af4a50
+inline OffMapSpy::OffMapSpy()
+    : m_eUnitTypeHash(0), m_iNameIndex(-1), m_iLevel(1), m_iExperiencePoints(0),
+      m_iReturnTurn(0), m_aiController(UINT32_MAX),
+      m_kReturnLocation(PlotCoord::INVALID_COORD, PlotCoord::INVALID_COORD),
+      m_eReturnCityOwner(PlayerTypes::NO_PLAYER) {}
+
+inline CityWithSources::CityWithSources()
+    : m_ePlayer(PlayerTypes(-1)), m_uiID(0), m_iExpireTurn(0) {}
+}
+namespace GameCore::Player {
+inline AutoVariableString CityWithSources::toString() const {
+    AutoVariableString text;
+    text.reserve(0x100);
+    text.sprintf("m_ePlayer=%i, m_uiID=%i, m_iExpireTurn=%i", m_ePlayer, m_uiID, m_iExpireTurn);
+    return text;
+}
+}
+
+namespace GameCore::Player {
+inline MissionHistoryRecord::MissionHistoryRecord()
+    : m_iNameIndex(-1), m_eOperation(UnitOperationTypes::NO_OPERATION), m_uiTargetCityID(0),
+      m_eTargetPlayer(PlayerTypes::NO_PLAYER), m_iTargetPlotIndex(-1), m_iCompletionTurn(-1),
+      m_eInitialResult(Rules::EspionageResultTypes::NO_ESPIONAGE_RESULT),
+      m_eEscapeResult(Rules::EspionageResultTypes::NO_ESPIONAGE_RESULT),
+      m_iLevelAfterMission(1), m_iLootInfo(-1) {}
+}
+namespace GameCore::Player {
+inline AutoVariableString MissionHistoryRecord::toString() const {
+    AutoVariableString text;
+    text.reserve(0x100);
+    text.sprintf("m_iNameIndex=%i, m_eOperation=%i, m_uiTargetCityID=%i, m_eTargetPlayer=%i, m_iTargetPlotIndex=%i, m_iCompletionTurn=%i, m_eInitialResult=%i, m_eEscapeResult=%i, m_iLevelAfterMission=%i, m_iLootInfo=%i",
+        m_iNameIndex, m_eOperation, m_uiTargetCityID, m_eTargetPlayer, m_iTargetPlotIndex,
+        m_iCompletionTurn, m_eInitialResult, m_eEscapeResult, m_iLevelAfterMission, m_iLootInfo);
+    return text;
+}
+}
+
+namespace GameCore::Player {
+inline AutoVariableString CounterSpyYieldAward::toString() const {
+    AutoVariableString text;
+    text.reserve(0x100);
+    text.sprintf("m_eYieldType=%i, m_iAmount=%i, m_iPerXLevel=%i",
+        m_eYieldType, m_iAmount, m_iPerXLevel);
+    return text;
+}
+}
+
+namespace GameCore::Player {
+inline AutoVariableString TargetCitySpyYieldPercent::toString() const {
+    AutoVariableString text;
+    text.reserve(0x100);
+    text.sprintf("m_eYieldType=%i, m_iPercent=%i", m_eYieldType, m_iPercent);
+    return text;
+}
+}
+
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+#include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+namespace GameCore::Player {
+inline int Espionage::GetNumSpiesOffMap() const {
+    return m_OffMapSpies.get().size();
+}
+}
+namespace GameCore::Player {
+inline void Espionage::ChangeGlobalOffenseBonus(int iDelta) {
+    m_iGlobalOffenseBonus += iDelta;
+}
+}
+namespace GameCore::Player {
+inline void Espionage::ChangeGlobalDefenseBonus(int iDelta) {
+    m_iGlobalDefenseBonus += iDelta;
+}
+}
+namespace GameCore::Player {
+inline void Espionage::ChangeExtraStealTechBoosts(int iDelta) {
+    m_iExtraStealTechBoosts += iDelta;
+}
+}
+namespace GameCore::Player {
+inline int Espionage::GetGlobalOffenseBonus() const {
+    return m_iGlobalOffenseBonus.get();
+}
+}
+namespace GameCore::Player {
+inline int Espionage::GetGlobalDefenseBonus() const {
+    return m_iGlobalDefenseBonus.get();
+}
+}
+namespace GameCore::Player {
+inline int Espionage::GetExtraStealTechBoosts() const {
+    return m_iExtraStealTechBoosts.get();
+}
+}
+namespace GameCore::Player {
+inline const GameCore::Player::OffMapSpy * Espionage::GetNthOffMapSpy(int iIndex) const {
+    return &m_OffMapSpies.get()[iIndex];
+}
+}
+namespace GameCore::Player {
+inline int Espionage::GetSpyCapacity() const {
+    return m_iSpyCapacity.get();
+}
+}
+namespace GameCore::Player {
+inline const GameCore::Player::CapturedSpyList & Espionage::GetCapturedSpies() const {
+    return m_CapturedSpies.get();
+}
+}
+namespace GameCore::Player {
+inline const GameCore::Player::CapturedSpy * Espionage::GetNthCapturedSpy(int iIndex) const {
+    if (iIndex < 0 || iIndex >= GetNumSpiesCaptured()) return nullptr;
+    return &m_CapturedSpies.get()[iIndex];
+}
+}
+namespace GameCore::Player {
+inline const GameCore::Player::Instance & Espionage::GetPlayer() const {
+    return *m_pPlayer;
+}
+}
+namespace GameCore::Player {
+inline GameCore::Player::Instance & Espionage::EditPlayer() {
+    return *m_pPlayer;
+}
+}
+namespace GameCore::Player {
+inline const GameCore::Player::MissionHistoryList & Espionage::GetMissionHistories() const {
+    return m_MissionHistories.get();
+}
+}
+namespace GameCore::Player {
+inline int Espionage::GetNumSpiesCaptured() const {
+    return m_CapturedSpies.get().size();
+}
+}

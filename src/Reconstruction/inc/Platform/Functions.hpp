@@ -10,3 +10,5 @@ void AssertEnable(bool bEnable);
 void dprintf(const char * format, ...);
 
 } // namespace Platform
+
+inline void Platform::AssertEnable(bool) {}

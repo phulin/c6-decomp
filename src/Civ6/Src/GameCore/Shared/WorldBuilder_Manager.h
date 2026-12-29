@@ -121,10 +121,6 @@ private:
     bool ApplyMetaDataAttribute(const char * pszName, const char * pszValue);
 };
 
-} // namespace GameCore::WorldBuilder
-
-namespace GameCore::WorldBuilder {
-
 // Linux XP2 RVA 0x2d420b0
 inline void Manager::ClearVisibilityPreviewPlayer() {
     SetVisibilityPreviewPlayer(static_cast<GameCore::PlayerTypes>(-1));
@@ -136,3 +132,26 @@ inline GameCore::WorldBuilder::Configuration::Manager & Manager::GetConfiguratio
 }
 
 } // namespace GameCore::WorldBuilder
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Manager.h"
+#include "Civ6/Src/GameCore/Shared/WorldBuilder_Player_Remapping.h"
+namespace GameCore::WorldBuilder {
+inline GameCore::WorldBuilder::City::Manager & Manager::GetCityManager() {
+    return m_kCityManager;
+}
+}
+namespace GameCore::WorldBuilder {
+inline GameCore::WorldBuilder::Mod::Manager & Manager::GetModManager() {
+    return m_kModManager;
+}
+}
+namespace GameCore::WorldBuilder {
+inline GameCore::WorldBuilder::Map::Manager & Manager::GetMapManager() {
+    return m_kMapManager;
+}
+}
+namespace GameCore::WorldBuilder {
+inline GameCore::WorldBuilder::Command::Manager & Manager::GetCommandManager() {
+    return m_kCommandManager;
+}
+}

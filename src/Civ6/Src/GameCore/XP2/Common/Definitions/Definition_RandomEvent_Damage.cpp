@@ -1,4 +1,4 @@
-#include "Civ6/Src/GameCore/Shared/Optional.inl"
+#include "Civ6/Src/GameCore/Shared/Optional.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomEvent_Damage.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomEvent.h"
@@ -61,12 +61,6 @@ RandomEvent_Damage * RandomEvent_DamageCollectionBuilder::BuildDefinition(Databa
 void ResolveReferences_RandomEvent_DamageRandomEventReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::RandomEvent_DamageCollection & rows, const GameCore::Definition::RandomEventCollection & targets) {
     RandomEvent_DamageRandomEventReferencePropertyBuilder::ResolveReferences(db, rows, targets);
 }
-
-} // namespace GameCore::Definition
-
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomEvent_Damage.parts/RandomEvent_Damage.auto.inl"
-
-namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2208ca0
 void RandomEvent_Damage::SetDamageType(const char * damageType) {

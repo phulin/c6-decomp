@@ -27,4 +27,5 @@ protected:
     static int32 lIsVisibleToNonOwner(lua_State * L);
 };
 
-} // namespace GameCore::Cache::Lua
+inline const char * IPlayerVisibilityManager::GetInstanceName() { return "PlayerVisibilityManager"; }
+}

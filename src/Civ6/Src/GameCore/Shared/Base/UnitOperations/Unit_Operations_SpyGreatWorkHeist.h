@@ -58,10 +58,6 @@ protected:
     virtual GameCore::GreatWorkListIndex HasGreatWorkToSteal(const GameCore::Unit::Instance * pkUnit, const GameCore::City::Instance * pkCity) const;
 };
 
-} // namespace GameCore::Unit::Operations
-
-namespace GameCore::Unit::Operations {
-
 // Linux XP2 RVA 0x2db1350
 inline Types::TypeHash SpyGreatWorkHeist::GetOperationHash() {
     return Types::TypeHash::SPY_GREAT_WORK_HEIST;

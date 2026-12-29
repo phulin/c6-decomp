@@ -70,3 +70,18 @@ public:
 };
 
 } // namespace GameCore::Player
+
+namespace GameCore::Player {
+inline uint Improvements::GetImprovementPlotListSize() const {
+    return m_aiImprovements.get().size();
+}
+}
+
+namespace GameCore::Player {
+inline const ImprovementPlotVec& Improvements::GetImprovementPlots() const {
+    return m_aiImprovements.get();
+}
+}
+namespace GameCore::Player {
+inline const GameCore::Player::Instance & Improvements::GetPlayer() const { return *m_pPlayer; }
+}

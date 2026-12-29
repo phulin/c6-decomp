@@ -40,3 +40,16 @@ public:
 };
 
 } // namespace GameCore::Cache::Quests
+
+#include "Civ6/Src/GameCore/Shared/Base/Quests_Manager.h"
+
+namespace GameCore::Cache::Quests {
+inline void Manager::Fill(const GameCore::Quests::Manager*, QuestsManager::Reflection::Constants1*) {}
+}
+namespace GameCore::Cache::Quests {
+inline void Manager::Fill(const GameCore::Quests::Manager*, QuestsManager::Reflection::Variants1*, bool) {}
+}
+
+namespace GameCore::Cache::Quests {
+inline Manager::~Manager() {}
+}

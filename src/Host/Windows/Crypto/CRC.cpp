@@ -5,8 +5,6 @@
 // XP2 has its own copy of the rest of this class.
 namespace Crypto {
 
-CRC::~CRC() = default;
-
 // Linux Civ6 VA 0x39508ca
 unsigned int CRC::Calc(const void* data, int length, unsigned int crc) const {
     const unsigned char* bytes = static_cast<const unsigned char*>(data);

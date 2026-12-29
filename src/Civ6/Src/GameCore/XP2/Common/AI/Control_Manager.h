@@ -135,3 +135,19 @@ private:
 };
 
 } // namespace GameCore::AI::Control
+
+inline bool GameCore::AI::Control::Manager::IsInitialized() const { return m_bInitialized.get(); }
+inline bool GameCore::AI::Control::Manager::HasOutOfTurnProcessing() const { return m_hasOutOfTurnProcessing.get(); }
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Formation_Instance.h"
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
+namespace GameCore::AI::Control {
+inline void Manager::DestroyController(GameCore::AI::Control::Instance * controller) {
+    GameCore::IDType controlId = controller->GetID();
+    if (m_destroying != controlId) {
+        FreeUnits(controlId);
+        m_controllers.Remove(controlId);
+    }
+}
+}

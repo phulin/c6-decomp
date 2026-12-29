@@ -1,7 +1,6 @@
 #pragma once
-#include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.inl"
-#include "Reconstruction/src/GameCore/Map/PlotIndex.inl"
-#include "Civ6/Src/GameCore/Core/Common/Pathfinder_Node.parts/ResultNode.auto.inl"
+#include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
+#include "Civ6/Src/GameCore/Core/Common/Pathfinder_Node.h"
 
 namespace GameCore::Lua {
 

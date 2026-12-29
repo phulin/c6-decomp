@@ -60,10 +60,6 @@ private:
     virtual int GetNeutralizationDuration(const GameCore::Unit::Instance * pkUnit) const;
 };
 
-} // namespace GameCore::Unit::Operations::XP1
-
-namespace GameCore::Unit::Operations::XP1 {
-
 // Linux XP2 RVA 0x20b3e90
 inline Types::TypeHash SpyNeutralizeGovernor::GetOperationHash() {
     return Types::TypeHash::SPY_NEUTRALIZE_GOVERNOR;

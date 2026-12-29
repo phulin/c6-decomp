@@ -74,4 +74,5 @@ private:
     void InitializeData(GameCore::AI::BehaviorTree::Factory::FactoryNodeData & data, GameCore::AI::BehaviorTree::NodeDefinition & definition, GameCore::AI::BehaviorTree::Blackboard & blackboard, const char * dataTag);
 };
 
-} // namespace GameCore::AI::BehaviorTree
+inline Factory::~Factory() = default;
+}

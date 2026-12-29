@@ -29,10 +29,6 @@ public:
     virtual bool CanStart(const GameCore::Unit::Instance * pkUnit, const GameCore::Unit::Operations::Operation & kRequest, const GameCore::Map::Plot::Instance * pkPlot, bool bIsExclusionTest, GameCore::Unit::Operations::ResultsType * pkResults) const;
 };
 
-} // namespace GameCore::Unit::Operations::XP2
-
-namespace GameCore::Unit::Operations::XP2 {
-
 // Linux XP2 RVA 0x2dc7280
 inline Types::TypeHash Pillage::GetOperationHash() {
     return Types::TypeHash::PILLAGE;

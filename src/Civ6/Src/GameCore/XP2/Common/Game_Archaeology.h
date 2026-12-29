@@ -30,10 +30,6 @@ public:
     AutoVariableString toString() const;
 };
 
-} // namespace GameCore::Game
-
-namespace GameCore::Game {
-
 class TempArchaeologicalRecord {
 public:
     int m_iPriority;
@@ -51,10 +47,6 @@ namespace GameCore::Game { class TempArchaeologicalRecord; }
 namespace GameCore::Game {
 
 using TempArchaeologicalMap = eastl::map<int, GameCore::Game::TempArchaeologicalRecord, eastl::less<int>, eastl::allocator>;
-
-} // namespace GameCore::Game
-
-namespace GameCore::Game {
 
 class TempVectorRecord {
 public:
@@ -180,4 +172,39 @@ private:
     GameCore::EraTypes GetRandomEra(GameCore::EraTypes eCurrentEra) const;
 };
 
-} // namespace GameCore::Game
+inline ArchaeologicalRecord::ArchaeologicalRecord(GameCore::Game::ArtifactType eType, GameCore::PlotCoord kActionPlot, GameCore::PlayerTypes eActingPlayerID, GameCore::EraTypes eActingPlayerEra, GameCore::PlayerTypes eTargetPlayerID, GameCore::EraTypes eTargetPlayerEra) : m_eType(eType),
+      m_kActionPlot(kActionPlot),
+      m_eActingPlayerID(eActingPlayerID),
+      m_eActingPlayerEra(eActingPlayerEra),
+      m_eTargetPlayerID(eTargetPlayerID),
+      m_eTargetPlayerEra(eTargetPlayerEra) {}
+}
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+namespace GameCore::Game {
+inline ArchaeologicalRecord::ArchaeologicalRecord() : m_eType(ArtifactType::NO_TYPE),
+      m_kActionPlot(),
+      m_eActingPlayerID(PlayerTypes::NO_PLAYER),
+      m_eActingPlayerEra(EraTypes::NO_ERA),
+      m_eTargetPlayerID(PlayerTypes::NO_PLAYER),
+      m_eTargetPlayerEra(EraTypes::NO_ERA) {}
+}
+
+namespace GameCore::Game {
+inline TempArchaeologicalRecord::TempArchaeologicalRecord(int iPriority, int iMomentIndex)
+    : m_iPriority(iPriority), m_iMomentIndex(iMomentIndex) {}
+}
+namespace GameCore::Game {
+inline TempArchaeologicalRecord::TempArchaeologicalRecord()
+    : m_iPriority(0), m_iMomentIndex(-1) {}
+}
+
+namespace GameCore::Game {
+inline TempVectorRecord::TempVectorRecord(int iMapIndex, int iPriority, int iMomentIndex)
+    : m_iMapIndex(iMapIndex), m_iPriority(iPriority), m_iMomentIndex(iMomentIndex) {}
+}
+
+namespace GameCore::Game {
+inline int Archaeology::GetPlayerCount(GameCore::PlayerTypes ePlayer) {
+    return m_aPlayerCounts[static_cast<uint>(ePlayer)];
+}
+}

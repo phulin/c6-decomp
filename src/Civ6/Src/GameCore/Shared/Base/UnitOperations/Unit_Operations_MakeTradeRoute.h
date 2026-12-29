@@ -74,10 +74,6 @@ public:
     static bool MakeRequest(const GameCore::PlotCoord & kStartLocation, const GameCore::PlotCoord & kGoalLocation, GameCore::ResourceTypes eResource, GameCore::Unit::Operations::Request * pkRequest);
 };
 
-} // namespace GameCore::Unit::Operations
-
-namespace GameCore::Unit::Operations {
-
 // Linux XP2 RVA 0x2da1040
 inline Types::TypeHash MakeTradeRoute::GetOperationHash() {
     return Types::TypeHash::MAKE_TRADE_ROUTE;
@@ -88,4 +84,12 @@ inline ResourceTypes MakeTradeRoute::ClassParameters::GetResource() const {
     return eResource;
 }
 
-} // namespace GameCore::Unit::Operations
+inline MakeTradeRoute::ClassParameters * MakeTradeRoute::EditParameters(SharedParameters::Instance * pkParameters) const {
+    return static_cast<ClassParameters *>(pkParameters);
+}
+}
+namespace GameCore::Unit::Operations {
+inline const MakeTradeRoute::ClassParameters * MakeTradeRoute::GetParameters(const SharedParameters::Instance * pkParameters) const {
+    return static_cast<const ClassParameters *>(pkParameters);
+}
+}

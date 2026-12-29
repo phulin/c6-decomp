@@ -26,7 +26,7 @@ public:
     bool WriteComponents(::Serialization::OStream & saveTo) const;
 };
 
-#include "Reconstruction/src/String/Buffer.inl"
+#include "CivTech/Libs/String/Common/String_Buffer.h"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.inl"
 
 // Linux XP2 RVA 0x2a45d20
@@ -68,10 +68,10 @@ bool CoreComponentContainerReader<Container, Version, MaxNameSize>::ReadComponen
     return success;
 }
 
-#include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.parts/CoreComponentIndex.inl"
-#include "CivTech/Libs/Platform/Common/Platform_Allocators.parts/HeapAllocator.inl"
+#include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+#include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
 #include "Reconstruction/src/Serialization/MemoryOStream.inl"
-#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/OStream.inl"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 #include <cstring>
 
 // Linux XP2 RVA 0x2a45ee0

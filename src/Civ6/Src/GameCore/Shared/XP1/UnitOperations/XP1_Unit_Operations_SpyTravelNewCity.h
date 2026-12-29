@@ -33,10 +33,6 @@ protected:
     virtual bool IsValidTeleportDestination(const GameCore::Unit::Instance * pkUnit, const GameCore::PlotCoord kDestination) const;
 };
 
-} // namespace GameCore::Unit::Operations::XP1
-
-namespace GameCore::Unit::Operations::XP1 {
-
 // Linux XP2 RVA 0x2dc1be0
 inline Types::TypeHash SpyTravelNewCity::GetOperationHash() {
     return Types::TypeHash::SPY_TRAVEL_NEW_CITY;

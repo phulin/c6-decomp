@@ -8,10 +8,6 @@ namespace GameCore::Cache::Game::Gossip {
 
 using OccurrenceRef = GameCore::Game::Gossip::OccurrenceRef;
 
-} // namespace GameCore::Cache::Game::Gossip
-
-namespace GameCore::Cache::Game::Gossip {
-
 using OccurrenceList = GameCore::Game::Gossip::OccurrenceList;
 
 } // namespace GameCore::Cache::Game::Gossip
@@ -21,10 +17,6 @@ using OccurrenceList = GameCore::Game::Gossip::OccurrenceList;
 namespace GameCore::Cache::Game::Gossip {
 
 using TurnVisibilityRef = GameCore::Game::Gossip::TurnVisibilityRef;
-
-} // namespace GameCore::Cache::Game::Gossip
-
-namespace GameCore::Cache::Game::Gossip {
 
 struct VisibleOccurrencEntry {
     GameCore::Cache::Game::Gossip::OccurrenceRef m_pkOccurrence;
@@ -75,10 +67,6 @@ struct OccurenceString {
     GameCore::PlayerTypes GetOtherPlayerID() const;
     OccurenceString();
 };
-
-} // namespace GameCore::Cache::Game::Gossip
-
-namespace GameCore::Cache::Game::Gossip {
 
 // Linux XP2 RVA 0x2757170
  inline OccurenceString::OccurenceString() = default;
@@ -140,4 +128,11 @@ private:
     void PopulateVisibileGossipStringList(GameCore::Cache::Game::Gossip::OccurrenceStringList & kStringList);
 };
 
-} // namespace GameCore::Cache::Game::Gossip
+inline uint OccurenceString::GetTurn() const { return m_uiTurn; }
+}
+namespace GameCore::Cache::Game::Gossip {
+inline Localization::String & OccurenceString::GetShort() { return m_String; }
+}
+namespace GameCore::Cache::Game::Gossip {
+inline int32 OccurenceString::GetType() { return static_cast<int32_t>(m_eType); }
+}

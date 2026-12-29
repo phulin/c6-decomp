@@ -323,3 +323,55 @@ public:
 };
 
 } // namespace GameCore::Congress
+
+// Linux XP2 RVA 0x2038df0
+inline int GameCore::Congress::Policy::GetTarget() const { return eTargetItem; }
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Emergency_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Climate.h"
+namespace GameCore::Congress {
+inline Policy::Policy() : iActivatedTurn(-1), eTargetItem(-1), ePassed(-1) {
+    (void)Player::Manager::GetInstance();
+    if (Player::Manager::HasInstance())
+        std::fill(iPlayerVotes.begin(), iPlayerVotes.end(), 0);
+}
+}
+namespace GameCore::Congress {
+inline int Policy::GetPlayerVotes(PlayerTypes player) const {
+    const int index = static_cast<int>(player);
+    if (index < 0 || index >= static_cast<int>(iPlayerVotes.size())) return 0;
+    return iPlayerVotes[index];
+}
+}
+namespace GameCore::Congress {
+inline CongressPolicyTypes Policy::GetPolicyType() const { return CongressPolicyTypes::NO_POLICYTYPE; }
+}
+
+namespace GameCore::Congress {
+
+// Linux XP2 RVA 0x280cec0
+inline GameCore::PlayerTypes Discussion::GetRequestingPlayer() const { return eProposingPlayer; }
+
+// Linux XP2 RVA 0x2038dc0
+inline GameCore::DiscussionTypes Discussion::GetDiscussionType() const { return eDiscussionPoint; }
+
+} // namespace GameCore::Congress
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Discussion.h"
+#include "Reconstruction/inc/GameCore/Interfaces/ILogFile1.hpp"
+
+namespace GameCore::Congress {
+inline CongressPolicyTypes Discussion::GetPolicyType() const { return CongressPolicyTypes::DISCUSSION; }
+}
+namespace GameCore::Congress {
+inline void Discussion::LogOptionsChosen(Interfaces::ILogFile1*, PlayerTypes, int, int) {}
+}
+
+namespace GameCore::Congress {
+inline const int Manager::GetLastCongressTurn() const { return m_iLastNormalSession.get(); }
+}
+namespace GameCore::Congress {
+inline const int Manager::GetLastSpecialCongressTurn() const { return m_iLastSpecialSession.get(); }
+}
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"

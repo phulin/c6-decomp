@@ -12,11 +12,11 @@ using BlockTypes = eastl::vector<unsigned int, eastl::allocator>;
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Dispatcher.h"
 #include "Reconstruction/src/GameCore/Interfaces/IEngineUtility1.hpp"
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/EngineUtilityAccess.inl"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Civ6/Src/GameCore/Shared/Reporting_Event.h"
-#include "Civ6/Src/GameCore/Shared/Reporting_Value.parts/Value.inl"
+#include "Civ6/Src/GameCore/Shared/Reporting_Value.h"
 #include "Reconstruction/inc/Localization/String.hpp"
 #include "EASTL/vector.h"
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Continent.h"
@@ -24,40 +24,41 @@ using BlockTypes = eastl::vector<unsigned int, eastl::allocator>;
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
 #include "Civ6/Src/GameCore/Shared/Reflection_BaseInstance.h"
 #include "CivTech/Libs/Localization/include/Localization.h"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantValue.inl"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.inl"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantMap.inl"
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Parameters.inl"
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Configuration.inl"
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Logging.inl"
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/EditGame.inl"
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/ScriptSystem.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDAssignment.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDAccess.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDEquality.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDInvalid.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDFromPointer.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDNotEqual.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.inl"
-#include "Reconstruction/src/GameCore/PlotCoordDefault.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/PlotCoordInvalid.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/PlotCoordXY.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/PlotCoordOperations.inl"
-#include "Civ6/Src/GameCore/Shared/Reporting_Event.inl"
-#include "CivTech/Libs/Platform/Common/Platform_Allocators.parts/StaticHeapAllocator.inl"
-#include "CivTech/Libs/Types/Types_BaseMath.inl"
-#include "CivTech/Libs/Types/Types_FastDelegate.parts/FastDelegate1.inl"
-#include "CivTech/Libs/Types/Types_FastDelegate.parts/FastDelegate3.inl"
-#include "CivTech/Libs/String/Common/String_PaletteAllocator.inl"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/ArrayVariant.auto.inl"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Globals.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_Events.parts/CacheEventStreamID.auto.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.inl"
-#include "Reconstruction/auto/GameCore/Interfaces/IEngineUtility1.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.auto.inl"
-#include "Reconstruction/auto/GameCore/Reporting/Event/Functions.inl"
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+#include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+#include "CivTech/Libs/Types/Types_BaseMath.h"
+#include "CivTech/Libs/Types/Types_FastDelegate.h"
+#include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Events.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
+
+namespace GameCore::Reporting::Event {
+inline int Send(Type kEvent, const Player::ComponentID& kID1, const Player::ComponentID& kID2, int iData1, int iData2, int iData3) {
+    if (!IsEnabled() || IsSuspended()) return -1;
+    ParameterMap kParameters;
+    kParameters.SetVariant(0xa1e5a149, kEvent.m_hSubType);
+    AddIDs(kID1, kID2, kParameters);
+    kParameters.SetVariant(0xd6fcf3e4, iData1);
+    kParameters.SetVariant(0xa1fbc372, iData2);
+    kParameters.SetVariant(0x38f292c8, iData3);
+    Cache::Dispatcher::Send(kEvent.m_hType, &kParameters);
+    return Context::Globals::GetEngineUtility()->SendEvent(kEvent.m_hType, kParameters);
+}
+}
+namespace GameCore::Reporting::Event {
+inline int Send(Type kEvent, const Player::ComponentID& kID, const PlotCoord& kPosition, Localization::String& szMessage, int iData1, int iData2) {
+    if (!IsEnabled() || IsSuspended()) return -1;
+    ParameterMap kParameters;
+    kParameters.SetVariant(0xa1e5a149, kEvent.m_hSubType);
+    AddID(kID, kParameters);
+    kParameters.SetVariant(0x8c468e3c, kPosition, ::Data::VariantValueType(0), 0x1000000);
+    kParameters.SetVariant(0xc4d568d1, szMessage.toUTF8());
+    kParameters.SetVariant(0xd6fcf3e4, iData1);
+    kParameters.SetVariant(0xa1fbc372, iData2);
+    Cache::Dispatcher::Send(kEvent.m_hType, &kParameters);
+    return Context::Globals::GetEngineUtility()->SendEvent(kEvent.m_hType, kParameters);
+}
+}
 
 namespace GameCore::Reporting::Event {
 

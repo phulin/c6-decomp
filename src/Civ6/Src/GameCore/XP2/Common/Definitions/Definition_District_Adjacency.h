@@ -66,4 +66,30 @@ public:
     static const char * GetBuilderSql();
 };
 
+// Linux XP2 RVA 0x21d5820
+inline const Adjacency_YieldChange * District_Adjacency::GetYieldChangeReference() const {
+    return m_YieldChangeReference;
+}
+
 } // namespace GameCore::Definition
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Adjacency_YieldChange.h"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+inline void GameCore::Definition::District_Adjacency::SetDatabaseRowId(int32 rowId) {
+    this->m_DatabaseRowId = rowId;
+}
+inline int32 GameCore::Definition::District_Adjacency::GetDatabaseRowId() const noexcept {
+    return m_DatabaseRowId;
+}
+inline void GameCore::Definition::District_Adjacency::SetCollectionIndex(uint32 index) {
+    this->m_CollectionIndex = index;
+}
+
+namespace GameCore::Definition {
+inline void District_Adjacency::SetYieldChangeReference(const GameCore::Definition::Adjacency_YieldChange * change) {
+    m_YieldChangeReference = change;
+}
+}
+namespace GameCore::Definition {
+inline void District_Adjacency::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
+}

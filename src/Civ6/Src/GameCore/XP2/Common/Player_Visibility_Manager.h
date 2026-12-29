@@ -162,3 +162,89 @@ protected:
 };
 
 } // namespace GameCore::Map::Player::Visibility
+
+namespace GameCore::Map {
+inline bool Player::Visibility::Manager::AreVisibilityUpdateMessagesDisabled() const {
+    return m_bDisabledVisibilityUpdateMessages;
+}
+}
+namespace GameCore::Map {
+inline uint Player::Visibility::Manager::GetHiddenVisibilityLayerID(GameCore::HiddenVisibilityTypes eType) const {
+    return m_aHiddenTypeToLayerID[static_cast<int>(eType)];
+}
+}
+namespace GameCore::Map {
+inline uint Player::Visibility::Manager::GetPlayerCount() const {
+    return m_uiPlayerCount;
+}
+}
+
+#include "CivTech/Libs/Types/Types_Vector.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Continent.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
+namespace GameCore::Map {
+inline const GameCore::Map::Player::Visibility::Instance & Player::Visibility::Manager::GetNoVisibilityInstance() const {
+    return *m_pkNoVisibility;
+}
+}
+namespace GameCore::Map {
+inline bool Player::Visibility::Manager::IsValid(GameCore::PlayerTypes ePlayer) const {
+    const auto index = static_cast<uint>(ePlayer);
+    const bool hasIndex = m_pPlayerToIndex != nullptr;
+    return index < 64 && hasIndex && m_pPlayerToIndex[static_cast<int>(ePlayer)] != -1;
+}
+}
+namespace GameCore::Map {
+inline bool Player::Visibility::Manager::IsValid(int iX, int iY) const {
+    return static_cast<uint>(iX) < m_uiGridWidth && static_cast<uint>(iY) < m_uiGridHeight;
+}
+}
+namespace GameCore::Map {
+inline bool Player::Visibility::Manager::IsValid(GameCore::PlotCoord kLocation) const {
+    return static_cast<uint>(kLocation.x) < m_uiGridWidth && static_cast<uint>(kLocation.y) < m_uiGridHeight;
+}
+}
+namespace GameCore::Map {
+inline bool Player::Visibility::Manager::IsValid(uint uiPlotIndex) const {
+    return uiPlotIndex < m_uiGridWidth * m_uiGridHeight;
+}
+}
+namespace GameCore::Map {
+inline GameCore::Map::Player::Visibility::Instance & Player::Visibility::Manager::EditNoVisibilityInstance() {
+    return *m_pkNoVisibility;
+}
+}
+namespace GameCore::Map {
+inline GameCore::Map::Player::Visibility::Instance & Player::Visibility::Manager::EditAllVisibilityInstance() {
+    return *m_pkAllVisibility;
+}
+}
+
+namespace GameCore::Map {
+inline bool Player::Visibility::Manager::IsVisibleToAnyHuman(int iX, int iY) const {
+    return IsVisibleToAnyHuman(iX + iY * m_uiGridWidth);
+}
+}
+namespace GameCore::Map {
+inline bool Player::Visibility::Manager::IsVisibleToAnyPlayer(int iX, int iY) const {
+    return IsVisibleToAnyPlayer(iX + iY * m_uiGridWidth);
+}
+}
+namespace GameCore::Map {
+inline bool Player::Visibility::Manager::IsVisibleToAnyHuman(const GameCore::PlotCoord & kLocation) const {
+    return IsVisibleToAnyHuman(kLocation.x + kLocation.y * m_uiGridWidth);
+}
+}
+
+namespace GameCore::Map {
+
+// Linux XP2 RVA 0x29fb8c0
+inline bool Player::Visibility::Manager::DisableVisibilityUpdateMessages(bool bState) {
+    const bool previous = m_bDisabledVisibilityUpdateMessages;
+    m_bDisabledVisibilityUpdateMessages = bState;
+    return previous;
+}
+
+} // namespace GameCore::Map

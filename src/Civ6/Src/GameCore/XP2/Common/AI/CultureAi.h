@@ -526,3 +526,232 @@ private:
 };
 
 } // namespace GameCore::AI
+
+inline bool GameCore::AI::CivicAnalysis::IsOwned() const {
+    return m_isOwned;
+}
+namespace GameCore::AI {
+inline CivicAnalysis::CivicAnalysis()
+    : m_player(nullptr), m_civic(static_cast<decltype(m_civic)>(-1)), m_isOwned(false),
+    m_isFavored(false), m_hasBoost(false), m_isRepeatable(false), m_soloValue(0), m_fullValue(0),
+    m_turnsToUnlock(-1), m_nextCivicNeeded(static_cast<decltype(m_nextCivicNeeded)>(-1)) {}
+}
+namespace GameCore::AI {
+inline GameCore::CivicTypes CivicAnalysis::NextCivicNeeded() const { return m_nextCivicNeeded; }
+}
+namespace GameCore::AI {
+inline GameCore::FixedPoint CivicAnalysis::Value() const {
+    return m_fullValue;
+}
+}
+namespace GameCore::AI {
+inline void CivicAnalysis::Increase(GameCore::FixedPoint value) {
+    m_fullValue += value;
+}
+}
+namespace GameCore::AI {
+inline GameCore::FixedPoint CivicAnalysis::SoloValue() const {
+    return m_soloValue;
+}
+}
+
+// Linux XP2 RVA 0x2037930
+inline int GameCore::AI::CivicAnalysis::TurnsNeeded() const {
+    return m_turnsToUnlock;
+}
+
+// Linux XP2 RVA 0x203b700
+inline bool GameCore::AI::CivicAnalysis::HasBoost() const {
+    return m_hasBoost;
+}
+
+// Linux XP2 RVA 0x2037960
+inline GameCore::CivicTypes GameCore::AI::CivicAnalysis::GoalCivic() const { return m_civic; }
+
+namespace GameCore::AI {
+inline GreatWorkCollectionAnalysis::GreatWorkCollectionAnalysis()
+    : m_building(static_cast<decltype(m_building)>(-1)), m_collectionType(static_cast<decltype(m_collectionType)>(-1)), m_collectionComplete(false), m_moveToBuilding(static_cast<decltype(m_moveToBuilding)>(-1)),
+      m_neededGreatWork(static_cast<decltype(m_neededGreatWork)>(-1)), m_destinationSlot(-1), m_isInvalid(false) {}
+}
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Policy.h"
+namespace GameCore::AI {
+inline PolicyAnalysis::PolicyAnalysis()
+    : m_policy(static_cast<decltype(m_policy)>(-1)), m_darkAgePolicy(false), m_goldenAgePolicy(false),
+      m_minEraChronology(-1), m_maxEraChronology(-1), m_player(nullptr), m_value(-1) {}
+}
+namespace GameCore::AI {
+inline GameCore::PolicyTypes PolicyAnalysis::Policy() const { return m_policy; }
+}
+namespace GameCore::AI {
+inline GameCore::GovernmentSlotTypes PolicyAnalysis::SlotType() const { return m_slotType; }
+}
+namespace GameCore::AI {
+inline GameCore::FixedPoint PolicyAnalysis::Value() const {
+    return m_value;
+}
+}
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
+// Linux XP2 RVA 0x2037ab0
+inline GameCore::FixedPoint GameCore::AI::ResolutionAnalysis::Value() const {
+    return m_value;
+}
+
+// Linux XP2 RVA 0x2037ad0
+inline int GameCore::AI::ResolutionAnalysis::BestOption() const {
+    return m_bestOption;
+}
+
+namespace GameCore::AI {
+inline ResolutionAnalysis::ResolutionAnalysis()
+    : m_resolution(static_cast<decltype(m_resolution)>(-1)), m_player(nullptr), m_value(-1), m_bestOption(-1),
+      m_optionOneValue(0), m_optionTwoValue(0) {}
+}
+
+inline bool GameCore::AI::RockBandAnalysis::IsNationalPark() const {
+    return m_nationalPark;
+}
+namespace GameCore::AI {
+inline RockBandAnalysis::RockBandAnalysis()
+    : m_player(static_cast<decltype(m_player)>(-1)), m_baseValue(static_cast<decltype(m_baseValue)>(0)), m_district(static_cast<decltype(m_district)>(-1)), m_improvement(static_cast<decltype(m_improvement)>(-1)), m_nationalPark(false) {}
+}
+
+namespace GameCore::AI {
+inline GameCore::PlotCoord RockBandAnalysis::Location() const { return m_location; }
+}
+namespace GameCore::AI {
+inline GameCore::FixedPoint RockBandAnalysis::BaseValue() const {
+    return m_baseValue;
+}
+}
+namespace GameCore::AI {
+inline GameCore::DistrictTypes RockBandAnalysis::District() const {
+    return m_district;
+}
+}
+namespace GameCore::AI {
+inline GameCore::ImprovementTypes RockBandAnalysis::Improvement() const {
+    return m_improvement;
+}
+}
+namespace GameCore::AI {
+inline GameCore::PlayerTypes RockBandAnalysis::Opponent() const {
+    return m_player;
+}
+}
+namespace GameCore::AI {
+inline GameCore::IDType & RockBandAnalysis::BestUnit() {
+    return m_bestUnit;
+}
+}
+namespace GameCore::AI {
+inline const GameCore::IDType & RockBandAnalysis::BestUnit() const {
+    return m_bestUnit;
+}
+}
+
+inline void GameCore::AI::CivicAnalyzer::ResetTurn() {
+    this->m_isUpdated = false;
+}
+inline bool GameCore::AI::CivicAnalyzer::IsUpdated() const {
+    return m_isUpdated;
+}
+
+inline bool GameCore::AI::PolicyAnalyzer::IsUpdated() const {
+    return m_isUpdated;
+}
+inline void GameCore::AI::PolicyAnalyzer::ResetTurn() {
+    this->m_isUpdated = false;
+}
+
+inline void GameCore::AI::ResolutionAnalyzer::ResetTurn() {
+    this->m_isUpdated = false;
+}
+
+inline void GameCore::AI::RockBandAnalyzer::ResetTurn() {
+    this->m_isUpdated = false;
+}
+
+namespace GameCore::AI {
+inline bool CultureAi::HasAnalyzedCivicTree() const {
+    return m_threadedCivicAnalyzer.IsUpdated();
+}
+}
+namespace GameCore::AI {
+inline bool CultureAi::HasAnalyzedPolicyTree() const {
+    return m_threadedPolicyAnalyzer.IsUpdated() && m_doneOffTurn.get();
+}
+}
+namespace GameCore::AI {
+inline bool CultureAi::HasNaturalist() const {
+    return m_numNaturalists.get() > 0;
+}
+}
+inline const ::Types::Vector<GameCore::AI::RockBandAnalysis, ::Types::LinearAlloc::Default<1, 0> > & GameCore::AI::CultureAi::GetRockBandDestinations() const { return m_rockbandAnalyzers.get(); }
+namespace GameCore::AI {
+inline bool CultureAi::IsResolutionDisfavored(GameCore::ResolutionTypes res) const {
+    return m_favoredResolutions.get().at(static_cast<std::size_t>(res)) < 0;
+}
+}
+namespace GameCore::AI {
+inline bool CultureAi::IsResolutionFavored(GameCore::ResolutionTypes res) const {
+    return m_favoredResolutions.get().at(static_cast<std::size_t>(res)) > 0;
+}
+}
+namespace GameCore::AI {
+inline GameCore::FixedPoint CultureAi::GetValueOfGovt(GameCore::GovernmentTypes govt) const {
+    return m_govtValues.get()[static_cast<int>(govt)];
+}
+}
+namespace GameCore::AI {
+inline GameCore::FixedPoint CultureAi::BestPolicyValue(GameCore::GovernmentSlotTypes slotType) const {
+    return m_bestSlotPolicyValues.get().at(static_cast<std::size_t>(slotType));
+}
+}
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
+namespace GameCore::AI {
+inline GameCore::Player::Culture & CultureAi::GetCulture() {
+    return m_player->EditCulture();
+}
+}
+namespace GameCore::AI {
+inline bool CultureAi::IsDiscussionDisfavored(GameCore::DiscussionTypes res) const {
+    return m_favoredDiscussions.get().at(static_cast<std::size_t>(res)) < 0;
+}
+}
+namespace GameCore::AI {
+inline bool CultureAi::IsDiscussionFavored(GameCore::DiscussionTypes res) const {
+    return m_favoredDiscussions.get().at(static_cast<std::size_t>(res)) > 0;
+}
+}
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x2036750
+inline const ::Types::Vector<::Types::Vector<GameCore::AI::ModifierAnalyzer, ::Types::LinearAlloc::Default<1, 0> >, ::Types::LinearAlloc::Default<1, 0> > & CultureAi::GetPolicyAnalyzers() const {
+    return m_policyModifiers;
+}
+
+// Linux XP2 RVA 0x2036760
+inline const ::Types::Vector<::Types::Vector<GameCore::AI::ModifierAnalyzer, ::Types::LinearAlloc::Default<1, 0> >, ::Types::LinearAlloc::Default<1, 0> > & CultureAi::GetGovernmentAnalyzers() const {
+    return m_governmentModifiers;
+}
+
+// Linux XP2 RVA 0x2036770
+inline const ::Types::Vector<::Types::Vector<GameCore::AI::ModifierAnalyzer, ::Types::LinearAlloc::Default<1, 0> >, ::Types::LinearAlloc::Default<1, 0> > & CultureAi::GetCivicAnalyzers() const {
+    return m_civicModifiers;
+}
+
+// Linux XP2 RVA 0x210e430
+inline ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0> > & CultureAi::EditFavoredResolutions() {
+    return m_favoredResolutions.edit();
+}
+
+// Linux XP2 RVA 0x210e4c0
+inline ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0> > & CultureAi::EditFavoredDiscussions() {
+    return m_favoredDiscussions.edit();
+}
+
+} // namespace GameCore::AI

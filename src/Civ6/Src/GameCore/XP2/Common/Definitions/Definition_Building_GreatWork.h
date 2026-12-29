@@ -121,4 +121,105 @@ public:
     static const char * GetBuilderSql();
 };
 
+// Linux XP2 RVA 0x2058fe0
+inline int32 Building_GreatWork::GetNumSlots() const {
+    return m_NumSlots;
+}
+
+// Linux XP2 RVA 0x2058ff0
+inline uint32 Building_GreatWork::GetGreatWorkSlotTypeHash() const {
+    return m_GreatWorkSlotTypeHash;
+}
+
+// Linux XP2 RVA 0x2059000
+inline bool Building_GreatWork::IsThemingUniquePerson() const {
+    return m_ThemingUniquePerson;
+}
+
+// Linux XP2 RVA 0x2059010
+inline bool Building_GreatWork::IsThemingSameEras() const {
+    return m_ThemingSameEras;
+}
+
+// Linux XP2 RVA 0x2059020
+inline int32 Building_GreatWork::GetNonUniquePersonYield() const {
+    return m_NonUniquePersonYield;
+}
+
+// Linux XP2 RVA 0x2059030
+inline int32 Building_GreatWork::GetNonUniquePersonTourism() const {
+    return m_NonUniquePersonTourism;
+}
+
+// Linux XP2 RVA 0x2059040
+inline int32 Building_GreatWork::GetThemingYieldMultiplier() const {
+    return m_ThemingYieldMultiplier;
+}
+
+// Linux XP2 RVA 0x2059050
+inline int32 Building_GreatWork::GetThemingTourismMultiplier() const {
+    return m_ThemingTourismMultiplier;
+}
+
+// Linux XP2 RVA 0x2869cc0
+inline bool Building_GreatWork::IsThemingUniqueCivs() const {
+    return m_ThemingUniqueCivs;
+}
+
+// Linux XP2 RVA 0x2869cd0
+inline bool Building_GreatWork::IsThemingSameObjectType() const {
+    return m_ThemingSameObjectType;
+}
+
 } // namespace GameCore::Definition
+
+inline void GameCore::Definition::Building_GreatWork::SetDatabaseRowId(int32 rowId) {
+    this->m_DatabaseRowId = rowId;
+}
+inline void GameCore::Definition::Building_GreatWork::SetNonUniquePersonTourism(int32 nonUniquePersonTourism) {
+    this->m_NonUniquePersonTourism = nonUniquePersonTourism;
+}
+inline void GameCore::Definition::Building_GreatWork::SetNonUniquePersonYield(int32 nonUniquePersonYield) {
+    this->m_NonUniquePersonYield = nonUniquePersonYield;
+}
+inline void GameCore::Definition::Building_GreatWork::SetNumSlots(int32 numSlots) {
+    this->m_NumSlots = numSlots;
+}
+inline void GameCore::Definition::Building_GreatWork::SetIsThemingSameEras(bool themingSameEras) {
+    this->m_ThemingSameEras = themingSameEras;
+}
+inline void GameCore::Definition::Building_GreatWork::SetIsThemingSameObjectType(bool themingSameObjectType) {
+    this->m_ThemingSameObjectType = themingSameObjectType;
+}
+inline void GameCore::Definition::Building_GreatWork::SetThemingTourismMultiplier(int32 themingTourismMultiplier) {
+    this->m_ThemingTourismMultiplier = themingTourismMultiplier;
+}
+inline void GameCore::Definition::Building_GreatWork::SetIsThemingUniqueCivs(bool themingUniqueCivs) {
+    this->m_ThemingUniqueCivs = themingUniqueCivs;
+}
+inline void GameCore::Definition::Building_GreatWork::SetIsThemingUniquePerson(bool themingUniquePerson) {
+    this->m_ThemingUniquePerson = themingUniquePerson;
+}
+inline void GameCore::Definition::Building_GreatWork::SetThemingYieldMultiplier(int32 themingYieldMultiplier) {
+    this->m_ThemingYieldMultiplier = themingYieldMultiplier;
+}
+inline int32 GameCore::Definition::Building_GreatWork::GetDatabaseRowId() const noexcept {
+    return m_DatabaseRowId;
+}
+inline void GameCore::Definition::Building_GreatWork::SetCollectionIndex(uint32 index) {
+    this->m_CollectionIndex = index;
+}
+
+namespace GameCore::Definition {
+inline void Building_GreatWork::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
+}
+namespace GameCore::Definition {
+inline const GreatWorkObjectTypeReferenceCollection & Building_GreatWork::GetValidObjectTypes() const {
+    return m_ValidObjectTypes;
+}
+}
+namespace GameCore::Definition {
+inline void Building_GreatWork::SetValidObjectTypes(GreatWorkObjectTypeReferenceCollection && validObjectTypes) {
+    m_ValidObjectTypes = std::move(validObjectTypes);
+}
+}

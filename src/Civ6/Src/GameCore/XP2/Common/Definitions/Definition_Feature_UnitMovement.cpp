@@ -1,4 +1,4 @@
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
+#include "CivTech/Libs/String/Common/String_Basic.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature_UnitMovement.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
@@ -20,12 +20,6 @@ GameCore::Definition::Feature_UnitMovement * Feature_UnitMovementCollectionBuild
     row->SetFeatureType(query->GetText(3));
     return row;
 }
-
-} // namespace GameCore::Definition
-
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature_UnitMovement.parts/Feature_UnitMovement.auto.inl"
-
-namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21f9570
 void Feature_UnitMovement::SetFeatureType(const char * featureType) {

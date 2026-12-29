@@ -23,10 +23,6 @@ struct Variants1 {
     bool operator==(const GameCore::PlayerCulture::Reflection::Variants1 &) const;
 };
 
-} // namespace GameCore::PlayerCulture::Reflection
-
-namespace GameCore::PlayerCulture::Reflection {
-
 struct SlotValuePair {
     GameCore::HashID id;
     int index;
@@ -51,4 +47,6 @@ namespace GameCore::PlayerCulture::Reflection {
 
 using SlotValueArray = ::Types::Vector<GameCore::PlayerCulture::Reflection::SlotValuePair, ::Types::LinearAlloc::Default<1, 0> >;
 
-} // namespace GameCore::PlayerCulture::Reflection
+inline SlotValuePair::SlotValuePair(GameCore::HashID vid, int vindex)
+    : id(vid), index(vindex) {}
+}

@@ -1,7 +1,6 @@
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Manager.parts/Manager.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Instance.inl"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Instance.h"
 #include "Reconstruction/inc/GameCore/Cache/Player/Functions.hpp"
 #include "Civ6/Src/GameCore/Shared/XP1/Cache/Cache_Lua_IGovernor.h"
 #include "Reconstruction/inc/GameCore/Cache/Lua/Functions.hpp"
@@ -10,10 +9,8 @@
 #include "Civ6/Src/GameCore/Shared/XP1/Cache/XP1_Cache_Lua_ICity.h"
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "Reconstruction/src/GameCore/Lua/API.hpp"
-#include "Civ6/Src/GameCore/Shared/Lua_ScopedVirtualInstance.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_ICity.inl"
-#include "Civ6/Src/GameCore/Shared/XP1/Cache/Cache_Lua_ICityCulturalIdentity.inl"
-#include "Civ6/Src/GameCore/Shared/XP1/Cache/XP1_Cache_Lua_ICity.inl"
+#include "Civ6/Src/GameCore/Shared/Lua_ScopedVirtualInstance.h"
+#include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_ICity.h"
 
 namespace GameCore::Cache::Lua::XP1 {
 
@@ -30,19 +27,11 @@ void ICity::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "GetAllAssignedGovernors");
 }
 
-} // namespace GameCore::Cache::Lua::XP1
-
-namespace GameCore::Cache::Lua::XP1 {
-
 // Linux XP2 RVA 0x280d940
 int32 ICity::lGetCulturalIdentity(lua_State * L) {
     GameCore::Cache::Lua::ICityCulturalIdentity::Push(L, &GetInstance(L, 1, true)->EditCulturalIdentity());
     return 1;
 }
-
-} // namespace GameCore::Cache::Lua::XP1
-
-namespace GameCore::Cache::Lua::XP1 {
 
 // Linux XP2 RVA 0x280d9e0
 int32 ICity::lGetAssignedGovernor(lua_State * L) {
@@ -55,10 +44,6 @@ int32 ICity::lGetAssignedGovernor(lua_State * L) {
     }
     return 0;
 }
-
-} // namespace GameCore::Cache::Lua::XP1
-
-namespace GameCore::Cache::Lua::XP1 {
 
 // Linux XP2 RVA 0x280da60
 int32 ICity::lGetAllAssignedGovernors(lua_State * L) {
