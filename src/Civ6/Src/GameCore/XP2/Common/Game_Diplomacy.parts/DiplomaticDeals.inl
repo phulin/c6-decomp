@@ -20,8 +20,10 @@ const T DiplomaticRelations::GetSymmetricDealValue(
     const ::Types::Vector<DiplomaticRelationship<T>, ::Types::LinearAlloc::Default<1, 0> > & vector) const {
     const int count = m_maxNumPlayers.get();
     const int symmetricDealCount = (count * (count - 1)) >> 1;
-    const int a = playerA < playerB ? int(playerB) : int(playerA);
-    const int b = playerA < playerB ? int(playerA) : int(playerB);
+    const int a = int(playerA);
+    const int b = int(playerB);
+    if (a < b)
+        return vector[symmetricDealCount - ((b * (b + 1)) >> 1) + a].Value;
     return vector[symmetricDealCount - ((a * (a + 1)) >> 1) + b].Value;
 }
 
@@ -72,8 +74,10 @@ DiplomaticRelationship<T> & DiplomaticRelations::GetSymmetricDeal(
     ::Types::Vector<DiplomaticRelationship<T>, ::Types::LinearAlloc::Default<1, 0> > & vector) {
     const int count = m_maxNumPlayers.get();
     const int symmetricDealCount = (count * (count - 1)) >> 1;
-    const int a = playerA < playerB ? int(playerB) : int(playerA);
-    const int b = playerA < playerB ? int(playerA) : int(playerB);
+    const int a = int(playerA);
+    const int b = int(playerB);
+    if (a < b)
+        return vector[symmetricDealCount - ((b * (b + 1)) >> 1) + a];
     return vector[symmetricDealCount - ((a * (a + 1)) >> 1) + b];
 }
 

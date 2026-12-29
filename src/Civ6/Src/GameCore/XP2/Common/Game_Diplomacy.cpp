@@ -230,12 +230,14 @@ void DiplomaticRelations::SetJointWarTarget(GameCore::PlayerTypes initiator,
 
 // Linux XP2 RVA 0x2983170
 bool DiplomaticRelations::IsAllied(GameCore::PlayerTypes a, GameCore::PlayerTypes b) const {
-    return a != b && GetSymmetricDealValue(a, b, m_TypeofAlliance.get()) != static_cast<GameCore::AllianceTypes>(-1);
+    if (a == b) return false;
+    return GetSymmetricDealValue(a, b, m_TypeofAlliance.get()) != static_cast<GameCore::AllianceTypes>(-1);
 }
 
 // Linux XP2 RVA 0x2983880
 bool DiplomaticRelations::IsPermanentlyAllied(GameCore::PlayerTypes a, GameCore::PlayerTypes b) const {
-    return a != b && GetSymmetricDealValue(a, b, m_isPermanentlyAllied.get());
+    if (a == b) return false;
+    return GetSymmetricDealValue(a, b, m_isPermanentlyAllied.get());
 }
 
 // Linux XP2 RVA 0x2983190
@@ -1225,7 +1227,8 @@ void DiplomaticRelations::RegisterComponent(const char * pszComponentID, GameCor
 
 // Linux XP2 RVA 0x2983bc0
 bool DiplomaticRelations::HasMet(GameCore::PlayerTypes a, GameCore::PlayerTypes b) const {
-    return a == b || GetSymmetricDealValue(a, b, m_hasMet.get());
+    if (a == b) return true;
+    return GetSymmetricDealValue(a, b, m_hasMet.get());
 }
 
 // Linux XP2 RVA 0x2983e70
@@ -1235,7 +1238,8 @@ int DiplomaticRelations::GetMetTurn(GameCore::PlayerTypes a, GameCore::PlayerTyp
 
 // Linux XP2 RVA 0x29838a0
 bool DiplomaticRelations::HasDeclaredFriendship(GameCore::PlayerTypes a, GameCore::PlayerTypes b) const {
-    return a != b && GetSymmetricDealValue(a, b, m_hasDeclaredFriendship.get());
+    if (a == b) return false;
+    return GetSymmetricDealValue(a, b, m_hasDeclaredFriendship.get());
 }
 
 // Linux XP2 RVA 0x29838c0
@@ -1255,7 +1259,8 @@ GameCore::AllianceTypes DiplomaticRelations::GetAllianceType(GameCore::PlayerTyp
 
 // Linux XP2 RVA 0x2984670
 bool DiplomaticRelations::IsInDefensivePact(GameCore::PlayerTypes a, GameCore::PlayerTypes b) const {
-    return a != b && GetSymmetricDealValue(a, b, m_isInDefensivePact.get());
+    if (a == b) return false;
+    return GetSymmetricDealValue(a, b, m_isInDefensivePact.get());
 }
 
 // Linux XP2 RVA 0x2984840
@@ -1265,7 +1270,8 @@ GameCore::TechTypes DiplomaticRelations::GetResearchAgreementTech(GameCore::Play
 
 // Linux XP2 RVA 0x2984e60
 bool DiplomaticRelations::StartedWarWith(GameCore::PlayerTypes a, GameCore::PlayerTypes b) const {
-    return a != b && GetSymmetricDealValue(a, b, m_warInitiator.get()) == a;
+    if (a == b) return false;
+    return GetSymmetricDealValue(a, b, m_warInitiator.get()) == a;
 }
 
 // Linux XP2 RVA 0x2980ea0
@@ -1290,7 +1296,8 @@ GameCore::PlayerTypes DiplomaticRelations::GetJointWarTarget(GameCore::PlayerTyp
 
 // Linux XP2 RVA 0x2985010
 bool DiplomaticRelations::SharesSuzerain(GameCore::PlayerTypes a, GameCore::PlayerTypes b) const {
-    return a == b || GetSymmetricDealValue(a, b, m_SharesSuzerain.get());
+    if (a == b) return true;
+    return GetSymmetricDealValue(a, b, m_SharesSuzerain.get());
 }
 
 // Linux XP2 RVA 0x2985b70

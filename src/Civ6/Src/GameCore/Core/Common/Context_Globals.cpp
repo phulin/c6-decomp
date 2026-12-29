@@ -67,7 +67,12 @@ GameCore::Game::Instance* GameCore::Context::Globals::ms_pkCurrentGame = nullptr
 
 // Linux XP2 RVA 0x290b8a0
 const GameCore::Map::Instance* GameCore::Context::Globals::GetMap() {
+#ifdef _WIN32
+    if (GetGame()) return &GetGame()->GetMap();
+    return nullptr;
+#else
     return &GetGame()->GetMap();
+#endif
 }
 
 namespace GameCore::Context {
@@ -93,17 +98,32 @@ namespace GameCore::Context {
 
 // Linux XP2 RVA 0x290b8b0
 GameCore::Map::Instance * Globals::EditMap() {
+#ifdef _WIN32
+    if (EditGame()) return &EditGame()->EditMap();
+    return nullptr;
+#else
     return &EditGame()->EditMap();
+#endif
 }
 
 // Linux XP2 RVA 0x290ba20
 GameCore::PlayerTypes Globals::GetLocalPlayer() {
+#ifdef _WIN32
+    if (ms_pkCurrentGame) return ms_pkCurrentGame->GetLocalPlayer();
+    return PlayerTypes::NO_PLAYER;
+#else
     return ms_pkCurrentGame->GetLocalPlayer();
+#endif
 }
 
 // Linux XP2 RVA 0x290ba30
 GameCore::PlayerTypes Globals::GetLocalObserver() {
+#ifdef _WIN32
+    if (ms_pkCurrentGame) return ms_pkCurrentGame->GetLocalObserver();
+    return PlayerTypes::NO_PLAYER;
+#else
     return ms_pkCurrentGame->GetLocalObserver();
+#endif
 }
 
 // Linux XP2 RVA 0x290b9f0
@@ -115,15 +135,18 @@ const GameCore::Map::Player::Visibility::Instance& Globals::GetLocalPlayerVisibi
 
 // Linux XP2 RVA 0x290ba40
 const GameCore::Map::Player::Visibility::Instance& Globals::GetLocalObserverVisibility() {
+#ifdef _WIN32
+    const auto observer = GetLocalObserver();
+    return GetMap()->GetPlayerVisibility(observer);
+#else
     const auto* map = GetMap();
     return map->GetPlayerVisibility(GetLocalObserver());
+#endif
 }
 
 // Linux XP2 RVA 0x290ba60
 bool Globals::ObserverCanSeePlayer(PlayerTypes ePlayer) {
-    const auto observer = GetLocalObserver();
-    if (observer != ePlayer) return GetLocalObserver() == PlayerTypes::OBSERVER_ID;
-    return true;
+    return GetLocalObserver() == ePlayer || GetLocalObserver() == PlayerTypes::OBSERVER_ID;
 }
 
 // Linux XP2 RVA 0x290ba80
@@ -154,15 +177,15 @@ void Globals::SetEngineUtility(GameCore::Interfaces::IEngineUtility1 * pkInterfa
 
 // Linux XP2 RVA 0x290bb30
 bool Globals::IsUnserializing() {
-    const bool isUnserializing = WorldBuilder::Manager::GetInstance().IsUnserializing();
-    if (GetContext()) { if (GetContext()->IsLoading()) return true; return isUnserializing; }
+    bool isUnserializing = WorldBuilder::Manager::GetInstance().IsUnserializing();
+    if (GetContext()) isUnserializing |= GetContext()->IsLoading();
     return isUnserializing;
 }
 
 // Linux XP2 RVA 0x290bb60
 bool Globals::IsGenerating() {
     const bool generating = WorldBuilder::Manager::GetInstance().IsGenerating();
-    return Game::Initializer::IsGenerating() || generating;
+    return Game::Initializer::IsGenerating() | generating;
 }
 
 // Linux XP2 RVA 0x290bb80

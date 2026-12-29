@@ -204,9 +204,20 @@ const GameCore::Interfaces::IGameSummary1 * Game::GetGameSummary() const {
     return nullptr;
 }
 
+// The Windows build retrieves the component before allocating the wrapper.
+template<class Wrapper, class Component>
+static __attribute__((always_inline)) inline Wrapper* ExportComponent() {
+#ifdef _WIN32
+    auto& component = Component::Edit();
+    return new Wrapper(&component);
+#else
+    return new Wrapper(&Component::Edit());
+#endif
+}
+
 // Linux XP2 RVA 0x2c86410
 const GameCore::Interfaces::IGameGreatPeople1 * Game::GetGreatPeople() const {
-    return new GameCore::Exports::GameGreatPeople(&GameCore::Game::GreatPeople::Edit());
+    return ExportComponent<GameGreatPeople, GameCore::Game::GreatPeople>();
 }
 
 // Linux XP2 RVA 0x2c86550
@@ -223,7 +234,7 @@ const GameCore::Interfaces::IMap1 * Game::GetMap() const {
 
 // Linux XP2 RVA 0x2c86460
 const GameCore::Interfaces::IGameNationalParks1 * Game::GetNationalParks() const {
-    return new GameCore::Exports::GameNationalParks(&GameCore::Game::NationalParks::Edit());
+    return ExportComponent<GameNationalParks, GameCore::Game::NationalParks>();
 }
 
 // Linux XP2 RVA 0x2c86690
@@ -247,17 +258,17 @@ GameCore::Interfaces::IPlayer1 * Game::GetPlayer(GameCore::PlayerTypes ePlayer) 
 
 // Linux XP2 RVA 0x2c864b0
 const GameCore::Interfaces::IQuestsManager1 * Game::GetQuestsManager() const {
-    return new GameCore::Exports::QuestsManager(&GameCore::Quests::Manager::Edit());
+    return ExportComponent<QuestsManager, GameCore::Quests::Manager>();
 }
 
 // Linux XP2 RVA 0x2c86500
 const GameCore::Interfaces::IGameReligion1 * Game::GetReligion() const {
-    return new GameCore::Exports::GameReligion(&GameCore::Game::Religion::Edit());
+    return ExportComponent<GameReligion, GameCore::Game::Religion>();
 }
 
 // Linux XP2 RVA 0x2c863c0
 const GameCore::Interfaces::ITradeManager1 * Game::GetTradeManager() const {
-    return new GameCore::Exports::TradeManager(&GameCore::Trade::Manager::Edit());
+    return ExportComponent<TradeManager, GameCore::Trade::Manager>();
 }
 
 // Linux XP2 RVA 0x2c863a0

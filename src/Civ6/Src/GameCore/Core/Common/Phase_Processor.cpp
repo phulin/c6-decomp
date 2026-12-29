@@ -279,7 +279,8 @@ const TurnPhaseReferenceVec& Processor::GetTurnPhases() {
 // Linux XP2 RVA 0x2a54f30
 bool Processor::IsAllowTacticalCommands(GameCore::PlayerTypes) {
     const auto* phase = GetCurrentPhaseDefinition();
-    const auto* segment = phase ? phase->GetActiveSegment() : nullptr;
+    if (!phase) return true;
+    const auto* segment = phase->GetActiveSegment();
     if (segment) return segment->IsAllowTacticalCommands();
     return true;
 }
@@ -306,7 +307,8 @@ bool Processor::IsTurnSegmentDisabled(GameCore::TurnSegmentTypes segment) {
 // Linux XP2 RVA 0x2a54fe0
 const char* Processor::GetPhaseName() {
     const auto* phase = GetCurrentPhaseDefinition();
-    const auto* segment = phase ? phase->GetActiveSegment() : nullptr;
+    if (!phase) return nullptr;
+    const auto* segment = phase->GetActiveSegment();
     return segment ? segment->GetName() : nullptr;
 }
 
@@ -362,7 +364,8 @@ const GameCore::Definition::TurnPhaseReference Processor::GetCurrentPhaseDefinit
 // Linux XP2 RVA 0x2a55260
 bool Processor::IsAllowStrategicCommands(GameCore::PlayerTypes) {
     const auto* phase = GetCurrentPhaseDefinition();
-    const auto* segment = phase ? phase->GetActiveSegment() : nullptr;
+    if (!phase) return true;
+    const auto* segment = phase->GetActiveSegment();
     if (segment) return segment->IsAllowStrategicCommands();
     return true;
 }
@@ -370,7 +373,8 @@ bool Processor::IsAllowStrategicCommands(GameCore::PlayerTypes) {
 // Linux XP2 RVA 0x2a55290
 bool Processor::IsAllowTurnUnready(GameCore::PlayerTypes) {
     const auto* phase = GetCurrentPhaseDefinition();
-    const auto* segment = phase ? phase->GetActiveSegment() : nullptr;
+    if (!phase) return true;
+    const auto* segment = phase->GetActiveSegment();
     if (segment) return segment->IsAllowTurnUnready();
     return true;
 }
@@ -396,7 +400,8 @@ GameCore::TurnModeTypes Processor::GetPhaseTurnMode() {
 // Linux XP2 RVA 0x2a55340
 const char* Processor::GetPhaseSound() {
     const auto* phase = GetCurrentPhaseDefinition();
-    const auto* segment = phase ? phase->GetActiveSegment() : nullptr;
+    if (!phase) return nullptr;
+    const auto* segment = phase->GetActiveSegment();
     return segment ? segment->GetSound() : nullptr;
 }
 
@@ -420,7 +425,8 @@ bool Processor::IsCurrentTurnSegment(GameCore::TurnSegmentTypes segment) {
 // Linux XP2 RVA 0x2a553d0
 const char* Processor::GetCurrentTurnSegmentName() {
     const auto* phase = GetCurrentPhaseDefinition();
-    const auto* segment = phase ? phase->GetActiveSegment() : nullptr;
+    if (!phase) return nullptr;
+    const auto* segment = phase->GetActiveSegment();
     return segment ? segment->GetName() : nullptr;
 }
 
