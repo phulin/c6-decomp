@@ -46,19 +46,19 @@ RVA	Name	Source	Evidence
 0x9b4d00	destroy GameCore::Reporting::Notification::GovernorIdleNotification::ms_InstancePool	Civ6/Src/GameCore/XP2/Common/Notifications/Notification_GovernorIdle.cpp	Both Create and Unregister reference the pool. The cleanup deallocates the buffer.
 0x9b4d30	destroy GameCore::Reporting::Notification::GovernorOpportunity::ms_InstancePool	Civ6/Src/GameCore/XP2/Common/Notifications/Notification_GovernorOpportunity.cpp	Both Create and Unregister reference the pool. The cleanup deallocates the buffer.
 0x9b4d60	destroy GameCore::Reporting::Notification::GovernorPromotionNotification::ms_InstancePool	Civ6/Src/GameCore/XP2/Common/Notifications/Notification_GovernorPromotion.cpp	Both Create and Unregister reference the pool. The cleanup deallocates the buffer.
-0x9a8790	Data::VariantJSON::ReadBool	Host/Windows/Data/VariantJSON.cpp	Reconstructed from the serializer table at startup. Full bytes checked in tests/check_windows_json.py.
-0x9a86d0	Data::VariantJSON::ReadInt32	Host/Windows/Data/VariantJSON.cpp	Reconstructed from the serializer table at startup. Full bytes checked in tests/check_windows_json.py.
-0x9a8500	Data::VariantJSON::ReadUInt32	Host/Windows/Data/VariantJSON.cpp	Reconstructed from the serializer table at startup. Full bytes checked in tests/check_windows_json.py.
-0x9a8800	Data::VariantJSON::ReadInt64	Host/Windows/Data/VariantJSON.cpp	Reconstructed from the serializer table at startup. Full bytes checked in tests/check_windows_json.py.
-0x9a8770	Data::VariantJSON::ReadUInt64	Host/Windows/Data/VariantJSON.cpp	Reconstructed from the serializer table at startup. Full bytes checked in tests/check_windows_json.py.
-0x9a85b0	Data::VariantJSON::ReadFloat	Host/Windows/Data/VariantJSON.cpp	Reconstructed from the serializer table at startup. Full bytes checked in tests/check_windows_json.py.
-0x9a8470	Data::VariantJSON::WriteBool	Host/Windows/Data/VariantJSON.cpp	Reconstructed from the serializer table at startup. Full bytes checked in tests/check_windows_json.py.
-0x9a8420	Data::VariantJSON::WriteInt32	Host/Windows/Data/VariantJSON.cpp	Reconstructed from the serializer table at startup. Full bytes checked in tests/check_windows_json.py.
-0x9a8660	Data::VariantJSON::WriteUInt32	Host/Windows/Data/VariantJSON.cpp	Reconstructed from the serializer table at startup. Full bytes checked in tests/check_windows_json.py.
-0x9a8580	Data::VariantJSON::WriteInt64	Host/Windows/Data/VariantJSON.cpp	Reconstructed from the serializer table at startup. Full bytes checked in tests/check_windows_json.py.
-0x9a8930	Data::VariantJSON::WriteInt64 closure	Host/Windows/Data/VariantJSON.cpp	Reconstructed from the serializer table at startup. Full bytes checked in tests/check_windows_json.py.
-0x9a86f0	Data::VariantJSON::WriteUInt64	Host/Windows/Data/VariantJSON.cpp	Reconstructed from the serializer table at startup. Full bytes checked in tests/check_windows_json.py.
-0x9a8620	Data::VariantJSON::WriteFloat	Host/Windows/Data/VariantJSON.cpp	Reconstructed from the serializer table at startup. Full bytes checked in tests/check_windows_json.py.
+0x9a8790	Data::VariantJSON::ReadBool	CivTech/Libs/DataVariant/Data_Variant_JSONSerialization.cpp	Reconstructed from the serializer table at startup. Full bytes checked in tests/check_windows_json.py.
+0x9a86d0	Data::VariantJSON::ReadInt32	CivTech/Libs/DataVariant/Data_Variant_JSONSerialization.cpp	Reconstructed from the serializer table at startup. Full bytes checked in tests/check_windows_json.py.
+0x9a8500	Data::VariantJSON::ReadUInt32	CivTech/Libs/DataVariant/Data_Variant_JSONSerialization.cpp	Reconstructed from the serializer table at startup. Full bytes checked in tests/check_windows_json.py.
+0x9a8800	Data::VariantJSON::ReadInt64	CivTech/Libs/DataVariant/Data_Variant_JSONSerialization.cpp	Reconstructed from the serializer table at startup. Full bytes checked in tests/check_windows_json.py.
+0x9a8770	Data::VariantJSON::ReadUInt64	CivTech/Libs/DataVariant/Data_Variant_JSONSerialization.cpp	Reconstructed from the serializer table at startup. Full bytes checked in tests/check_windows_json.py.
+0x9a85b0	Data::VariantJSON::ReadFloat	CivTech/Libs/DataVariant/Data_Variant_JSONSerialization.cpp	Reconstructed from the serializer table at startup. Full bytes checked in tests/check_windows_json.py.
+0x9a8470	Data::VariantJSON::WriteBool	CivTech/Libs/DataVariant/Data_Variant_JSONSerialization.cpp	Reconstructed from the serializer table at startup. Full bytes checked in tests/check_windows_json.py.
+0x9a8420	Data::VariantJSON::WriteInt32	CivTech/Libs/DataVariant/Data_Variant_JSONSerialization.cpp	Reconstructed from the serializer table at startup. Full bytes checked in tests/check_windows_json.py.
+0x9a8660	Data::VariantJSON::WriteUInt32	CivTech/Libs/DataVariant/Data_Variant_JSONSerialization.cpp	Reconstructed from the serializer table at startup. Full bytes checked in tests/check_windows_json.py.
+0x9a8580	Data::VariantJSON::WriteInt64	CivTech/Libs/DataVariant/Data_Variant_JSONSerialization.cpp	Reconstructed from the serializer table at startup. Full bytes checked in tests/check_windows_json.py.
+0x9a8930	Data::VariantJSON::WriteInt64 closure	CivTech/Libs/DataVariant/Data_Variant_JSONSerialization.cpp	Reconstructed from the serializer table at startup. Full bytes checked in tests/check_windows_json.py.
+0x9a86f0	Data::VariantJSON::WriteUInt64	CivTech/Libs/DataVariant/Data_Variant_JSONSerialization.cpp	Reconstructed from the serializer table at startup. Full bytes checked in tests/check_windows_json.py.
+0x9a8620	Data::VariantJSON::WriteFloat	CivTech/Libs/DataVariant/Data_Variant_JSONSerialization.cpp	Reconstructed from the serializer table at startup. Full bytes checked in tests/check_windows_json.py.
 0x61f420	GameCore::Barbarian::ClansManager::AttemptTribeClaimUniqueUnit	Civ6/Src/GameCore/Shared/Base/BarbarianClans_Manager.cpp	DoTurnActivate calls this method. It contains the tribe claim log message and selects a unit by weight.
 0x61f900	GameCore::Barbarian::ClansManager::CanTribeTrainUnit	Civ6/Src/GameCore/Shared/Base/BarbarianClans_Manager.cpp	Tests the tribe pointer before checking the unit against the tribe data at 0x621470.
 0x6209b0	GameCore::Barbarian::ClansManager::GetBribeClanGoldCost	Civ6/Src/GameCore/Shared/Base/BarbarianClans_Manager.cpp	Used by all three bribe handlers and by GetInciteClanGoldCost. Adjusts for game speed.
@@ -206,11 +206,11 @@ RVA	Name	Source	Evidence
 0xb4b0	GameCore::Cache::Game::Economic::EventStream::Manager::OnImprovementChanged (shared handler)	Civ6/Src/GameCore/Core/Cache/Cache_Game_EconomicManager_EventStream.cpp	RegisterEvents uses a shared implementation for improvement changes, visibility changes and corporation name changes. Gets a plot index and calls Add.
 0xcea0	GameCore::Cache::GameHeroesManager::EventStream::Manager::OnHeroDiscovered (shared handler)	Civ6/Src/GameCore/Core/Cache/Cache_Game_HeroesManager_EventStream.cpp	RegisterEvents uses one implementation for hero discovery, hero creation and changes in what the player can construct. Calls Add at 0xcbb0.
 0x9b50d0	destroy GameEffects::Registry<IRequirementFactory>::GetTypes()::ms_types	Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h	GetTypes registers the destructor and references the vector at 0xb8fbf0.
-0x614520	Data::VariantJSON::Pool::AddChunk	Host/Windows/Data/VariantJSON.cpp	Called by Allocate. Creates the default allocator if needed, then allocates the chunk and 24-byte header.
-0x614db0	Data::VariantJSON::Pool::Allocate	Host/Windows/Data/VariantJSON.cpp	Called by SetString. Rounds the size up to a multiple of eight and gets a new chunk if needed.
-0x6153e0	Data::VariantJSON::SetString	Host/Windows/Data/VariantJSON.cpp	Called by the UTF-8 writer. Uses inline storage up to 13 characters and the pool for longer values.
-0x9a8520	Data::VariantJSON::ReadUTF8	Host/Windows/Data/VariantJSON.cpp	Variant startup table and the string overload of ArrayVariant::Set. Reads inline strings and packed pointers.
-0x9a87b0	Data::VariantJSON::WriteUTF8	Host/Windows/Data/VariantJSON.cpp	Variant startup table. Substitutes an empty string for a null pointer and calls SetString.
+0x614520	Data::VariantJSON::Pool::AddChunk	CivTech/Libs/DataVariant/Data_Variant_JSONSerialization.cpp	Called by Allocate. Creates the default allocator if needed, then allocates the chunk and 24-byte header.
+0x614db0	Data::VariantJSON::Pool::Allocate	CivTech/Libs/DataVariant/Data_Variant_JSONSerialization.cpp	Called by SetString. Rounds the size up to a multiple of eight and gets a new chunk if needed.
+0x6153e0	Data::VariantJSON::SetString	CivTech/Libs/DataVariant/Data_Variant_JSONSerialization.cpp	Called by the UTF-8 writer. Uses inline storage up to 13 characters and the pool for longer values.
+0x9a8520	Data::VariantJSON::ReadUTF8	CivTech/Libs/DataVariant/Data_Variant_JSONSerialization.cpp	Variant startup table and the string overload of ArrayVariant::Set. Reads inline strings and packed pointers.
+0x9a87b0	Data::VariantJSON::WriteUTF8	CivTech/Libs/DataVariant/Data_Variant_JSONSerialization.cpp	Variant startup table. Substitutes an empty string for a null pointer and calls SetString.
 0x44e10	GameCore::Context::Globals::GetLocalObserverVisibility	Civ6/Src/GameCore/Core/Common/Context_Globals.cpp	AddPlotYield uses this wrapper. It calls GetLocalObserver and then GetPlayerVisibility.
 0x5be30	GameCore::Player::Operations::ExecuteScript::Create	Civ6/Src/GameCore/Core/Common/Player_Operations_ExecuteScript.cpp	Only factory between MakeRequest and Start. The allocation filename ends with Player_Operations_ExecuteScript.cpp.
 0x5ffa0	GameCore::Map::Plot::Instance::IsForcedWorkedState	Civ6/Src/GameCore/Core/Common/Plot_Instance.cpp	Used by cache Fill. Same plot field check as the C++ method between IsCoastalLand and IsFreshWater.

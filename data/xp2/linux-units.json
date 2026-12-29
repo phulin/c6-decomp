@@ -4865,5 +4865,20 @@
 ],
 "GatherBuildings.cpp": [
 "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/GatherBuildings.cpp"
+],
+"Data_Variant_JSONSerialization.cpp": [
+"CivTech/Libs/DataVariant/Data_Variant_JSONSerialization.cpp"
+],
+"Data_TypedVariantKeyedContainer.cpp": [
+"CivTech/Libs/DataVariant/Data_TypedVariantKeyedContainer.cpp"
+],
+"Data_TypedVariantManager.cpp": [
+"CivTech/Libs/DataVariant/Data_TypedVariantManager.cpp"
+],
+"Data_TypedVariantSingle.cpp": [
+"CivTech/Libs/DataVariant/Data_TypedVariantSingle.cpp"
+],
+"Data_TypedVariantMap.cpp": [
+"CivTech/Libs/DataVariant/Data_TypedVariantMap.cpp"
 ]
 }

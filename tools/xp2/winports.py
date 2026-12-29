@@ -227,11 +227,6 @@ def inventory(rows, names, known, units, definitions, selected, objects):
                 current = obj.removesuffix('.obj').replace(':', '_') + '.cpp.obj'
                 if current in units:
                     obj = current
-        if obj.startswith('DataVariant:Data_'):
-            stem = obj.partition(':')[2].removesuffix('.obj')
-            current = 'Host_Windows_' + stem + '.cpp.obj'
-            if current in units:
-                obj = current
         members = units.get(obj, ())
         if how == 'verified import jump':
             evidence = 'import'

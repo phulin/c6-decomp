@@ -24,13 +24,13 @@ METHODS = {
 def check():
     sizes={}
     image,_,_=winregistrations.pd.load(cmp.DLL['new'])
-    obj='obj6/Host_Windows_Data_VariantJSON.cpp.obj'
+    obj='obj6/DataVariant_Data_Variant_JSONSerialization.cpp.obj'
     rows=cmp.objfuncs(obj)[1]
     found={}
     for n,c,rs,_ in rows:
-        if n.startswith('??R<lambda_'):
+        if n.startswith('??R<lambda_') and 'JSONResult@Data@@' in n:
             name='SignedWriter'
-        elif n.startswith('?<lambda_invoker_cdecl>@'):
+        elif n.startswith('?<lambda_invoker_cdecl>@') and 'JSONResult@Data@@' in n:
             name='WriteInt64'
         elif '@VariantJSON@Data@@' in n:
             name=n[1:].split('@')[0]

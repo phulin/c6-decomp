@@ -12,7 +12,7 @@
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
-#include "ArrayMap.hpp"
+#include "CivTech/Libs/Types/Types_ArrayMap.h"
 
 #include <cstring>
 
@@ -624,3 +624,65 @@ Serialization::IStream& operator>>(Serialization::IStream& stream, TypedVariantM
 } // namespace Data
 
 #pragma float_control(pop)
+
+#include "CivTech/Libs/Platform/Common/Platform_String.h"
+
+namespace Data {
+
+#define C6_VARIANT_ARRAY(T, tag) \
+    TypedVariant* TypedVariantMap::SetVariant(unsigned key, const T* data, unsigned count) { \
+        return SetVariant(key, VariantValueType::tag, data, sizeof(T), count, 0x01000000); \
+    }
+
+C6_VARIANT_ARRAY(bool, dvt_Bool)
+C6_VARIANT_ARRAY(int, dvt_Int32)
+C6_VARIANT_ARRAY(unsigned, dvt_UInt32)
+C6_VARIANT_ARRAY(std::int64_t, dvt_Int64)
+C6_VARIANT_ARRAY(std::uint64_t, dvt_UInt64)
+C6_VARIANT_ARRAY(float, dvt_Float)
+C6_VARIANT_ARRAY(char, dvt_char8)
+C6_VARIANT_ARRAY(unsigned char, dvt_char8)
+C6_VARIANT_ARRAY(char16_t, dvt_char16)
+#undef C6_VARIANT_ARRAY
+
+TypedVariant* TypedVariantMap::SetVariant(unsigned key, const char* text) {
+    if (text && *text)
+        return SetVariant(key, VariantValueType::dvt_char8, text, 1,
+                          static_cast<unsigned>(Platform::strlen(text)) + 1, 0x01000000);
+    return SetVariant(key, VariantValueType::dvt_char8, nullptr, 1, 0, 0x01000000);
+}
+
+TypedVariant* TypedVariantMap::SetVariant(unsigned key, const char16_t* text) {
+    if (text && *text)
+        return SetVariant(key, VariantValueType::dvt_char16, text, 2,
+                          static_cast<unsigned>(Platform::strlen(text)) + 1, 0x01000000);
+    return SetVariant(key, VariantValueType::dvt_char16, nullptr, 2, 0, 0x01000000);
+}
+
+} // namespace Data
+
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
+namespace Data {
+
+// Linux Civ6 VA 0x3960fd0
+AutoVariableString TypedVariantMap::toString() const {
+    AutoVariableString text;
+    for (auto it = variants.begin(); it != variants.end(); ++it) {
+        const char* name = nullptr;
+        if (manager) manager->FindKey(it->first, nullptr, &name);
+        if (it != variants.begin()) text += ", ";
+        if (name) text += name;
+        else text.append_sprintf("Unknown Variant Key(%u)", it->first);
+        text += '=';
+        text += it->second.toString();
+    }
+    return text;
+}
+
+} // namespace Data
+
+AutoVariableString& operator<<(AutoVariableString& text, const Data::TypedVariantMap& map) {
+    text += map.toString();
+    return text;
+}

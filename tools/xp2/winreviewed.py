@@ -8,7 +8,7 @@ import winunits
 from winreplay import bind
 
 SUMMARY = 'GameSummary_BaseSharedDataProviders'
-JSON = 'Host_Windows_Data_VariantContainers'
+JSON = 'DataVariant_Data_Variant_JSONSerialization'
 LUA = 'Host_Windows_Lua_TypedVariants'
 CONTEXT = 'Export_Context'
 METHODS = {
@@ -22,7 +22,7 @@ METHODS = {
     0x9a86c0: (JSON, 'ReadTypedVariantVector'),
     0x9a89d0: (JSON, 'ReadIntoNewTypedVariantMap'),
     0x9a8a60: (JSON, 'ReadIntoNewTypedVariantVector'),
-    0x9a9480: (JSON, '?ToJSON@VariantJSON@'),
+    0x9a9480: (JSON, '?ToJSON@VariantJSON@Data@@YA?AW4JSONResult@2@AEBVTypedVariantVector@2@'),
     0x9af980: (LUA, '?ToArray@Details@Lua@'),
 }
 
@@ -100,7 +100,7 @@ def check(symbols=None):
     fixed = {}
     callbacks = {}
     for name, (_, rs) in objects[JSON].items():
-        if not name.startswith('??R<lambda_'):
+        if not name.startswith('??R<lambda_') or 'JSONResult@Data@@' in name:
             continue
         ctor, = [s for _, _, s, *_ in rs if s.startswith('??0TypedVariant')]
         kind = ctor[3:].split('@')[0]
@@ -158,7 +158,7 @@ def check(symbols=None):
 
 def check_helpers():
     image, _, _ = winregistrations.pd.load(cmp.DLL['new'])
-    manager = 'Host_Windows_Data_TypedVariantManager'
+    manager = 'DataVariant_Data_TypedVariantManager'
     extra = {
         0x5e5190: ('GameSummary_DataProviders', '?Track@TurnDataProvider@'),
         0x627e30: (SUMMARY, '?OnCombatOccurred@GeneralPlayerDataProvider@'),

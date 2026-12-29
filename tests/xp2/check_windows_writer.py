@@ -19,7 +19,7 @@ METHODS = {
 
 
 def check():
-    path = Path('obj6/Host_Windows_Data_JSONWriter.cpp.obj')
+    path = Path('obj6/DataVariant_Data_Variant_JSONSerialization.cpp.obj')
     dll = Path(cmp.DLL['new'])
     image = winregistrations.pd.load(dll)[0]
     imports = winsymbols.pe_symbols(dll,image)[0]

@@ -22,7 +22,7 @@ def check():
             methods[a]=(f'GameEffects::{kind}::{cls}::{member}',f'src/Civ6/Src/GameCore/{source}')
     for key,a in json.METHODS.items():
         member={'SignedWriter':'WriteInt64 closure','AddChunk':'Pool::AddChunk','Allocate':'Pool::Allocate'}.get(key,key)
-        methods[a]=('Data::VariantJSON::'+member,'src/Host/Windows/Data/VariantJSON.cpp')
+        methods[a]=('Data::VariantJSON::'+member,'src/CivTech/Libs/DataVariant/Data_Variant_JSONSerialization.cpp')
     out=Path('matches/current-report')
     seen.update(winreviewed.check())
     names={int(a,16):n for a,n,*_ in read(out,'source-audit.csv')}

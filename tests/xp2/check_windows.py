@@ -35,11 +35,12 @@ def check_library(build):
     # Compile the library independently so the test only pulls in game code
     # it actually uses. In particular it does not depend on XP2 initialization.
     host = ROOT / 'src/Host/Windows'
-    names = ['CivTech/Libs/DataVariant/Data_Variant.cpp', 'Reconstruction/src/String/Details/BasicStringHeader.cpp',
+    names = ['Reconstruction/src/String/Details/BasicStringHeader.cpp',
              'CivTech/Libs/Platform/Common/Platform_String.cpp', 'CivTech/Libs/Platform/Common/Platform_Memory.cpp', 'Reconstruction/src/Platform/Functions.cpp',
              'CivTech/Libs/Platform/Common/Platform_MemoryBuffer.cpp', 'CivTech/Libs/Crypto/Common/Crypto_Crc32.cpp', 'Reconstruction/src/eastl_allocator.cpp',
-             'CivTech/Libs/DataVariant/Data_TypedVariantVector.cpp', 'CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.cpp']
-    for folder in ('Data', 'Math', 'Platform', 'AutoArchive', 'Crypto', 'Hex', 'String'):
+             'CivTech/Libs/Serialization/Common/Serialization_IOStreams.cpp']
+    names.extend(p.relative_to(ROOT / 'src').as_posix() for p in sorted((ROOT / 'src/CivTech/Libs/DataVariant').glob('*.cpp')))
+    for folder in ('Math', 'Platform', 'AutoArchive', 'Crypto', 'Hex', 'String'):
         names.extend(p.relative_to(ROOT / 'src').as_posix() for p in sorted((host / folder).glob('*.cpp')))
 
     def compile_object(name):

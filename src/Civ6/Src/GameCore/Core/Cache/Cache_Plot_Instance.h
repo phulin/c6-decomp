@@ -148,7 +148,6 @@ inline bool Instance::IsForcedWorkedState() const {
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantContainerTypes.hpp"
 #include "Reconstruction/inc/Data/TypedVariantManager.hpp"
 
-#include "Host/Windows/Data/TypedVariantSingle.hpp"
 
 namespace Data {
 

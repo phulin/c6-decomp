@@ -1,9 +1,8 @@
 #include "Reconstruction/inc/Data/TypedVariantManager.hpp"
 
-#include "TypedVariantSingle.hpp"
+#include "CivTech/Libs/DataVariant/Data_Variant.h"
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantMap.hpp"
 #include "Reconstruction/inc/Data/VariantVector.hpp"
-#include "CivTech/Libs/DataVariant/Data_Variant.h"
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/ArrayVariant.hpp"
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.hpp"
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantVector.hpp"
@@ -20,6 +19,9 @@ namespace Platform { void* memcpy(void* destination, const void* source, std::si
     R"(G:\BuildAgent\work\26d31e7d2eca7bbe\CivTech\Libs\DataVariant\Data_TypedVariantManager.cpp)"
 
 namespace Data {
+
+// Windows XP2 RVA 0x99d7c0 inlines the base constructor.
+TypedVariantManager::TypedVariantManager() {}
 
 TypedVariantManager ms_DefaultTypedManager;
 

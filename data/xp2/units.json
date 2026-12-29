@@ -3291,66 +3291,6 @@
 "Host_Windows_Exports_MergeRegion.obj": [
 "Host/Windows/Exports/MergeRegion.cpp"
 ],
-"Host_Windows_Data_TypedVariantVector.obj": [
-"Host/Windows/Data/TypedVariantVector.cpp"
-],
-"Host_Windows_Data_VariantContainers.obj": [
-"Host/Windows/Data/VariantContainers.cpp"
-],
-"Host_Windows_Data_ArrayMap.obj": [
-"Host/Windows/Data/ArrayMap.cpp"
-],
-"Host_Windows_Data_TypedVariantManager.obj": [
-"Host/Windows/Data/TypedVariantManager.cpp"
-],
-"Host_Windows_Data_VariantManager.obj": [
-"Host/Windows/Data/VariantManager.cpp"
-],
-"Host_Windows_Data_ArrayVariant.obj": [
-"Host/Windows/Data/ArrayVariant.cpp"
-],
-"Host_Windows_Data_TypedVariantSingle.obj": [
-"Host/Windows/Data/TypedVariantSingle.cpp"
-],
-"Host_Windows_Data_TypedVariant.obj": [
-"Host/Windows/Data/TypedVariant.cpp"
-],
-"Host_Windows_Data_TypedVariantVectorMap.obj": [
-"Host/Windows/Data/TypedVariantVectorMap.cpp"
-],
-"Host_Windows_Data_TypedVariantMap.obj": [
-"Host/Windows/Data/TypedVariantMap.cpp"
-],
-"Host_Windows_Data_StreamObjects.obj": [
-"Host/Windows/Data/StreamObjects.cpp"
-],
-"Host_Windows_Data_VariantMap.obj": [
-"Host/Windows/Data/VariantMap.cpp"
-],
-"Host_Windows_Data_KeyedTypedVariant.obj": [
-"Host/Windows/Data/KeyedTypedVariant.cpp"
-],
-"Host_Windows_Data_JSONWriter.obj": [
-"Host/Windows/Data/JSONWriter.cpp"
-],
-"Host_Windows_Data_VariantConversion.obj": [
-"Host/Windows/Data/VariantConversion.cpp"
-],
-"Host_Windows_Data_VariantVector.obj": [
-"Host/Windows/Data/VariantVector.cpp"
-],
-"Host_Windows_Data_VariantJSON.obj": [
-"Host/Windows/Data/VariantJSON.cpp"
-],
-"Host_Windows_Data_VariantContainer.obj": [
-"Host/Windows/Data/VariantContainer.cpp"
-],
-"Host_Windows_Data_TypedVariantKeyedContainer.obj": [
-"Host/Windows/Data/TypedVariantKeyedContainer.cpp"
-],
-"Host_Windows_Data_DebugText.obj": [
-"Host/Windows/Data/DebugText.cpp"
-],
 "Host_Windows_Lua_Value.obj": [
 "Host/Windows/Lua/Value.cpp"
 ],
@@ -3449,6 +3389,21 @@
 ],
 "GatherBuildings.obj": [
 "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/GatherBuildings.cpp"
+],
+"DataVariant:Data_Variant_JSONSerialization.obj": [
+"CivTech/Libs/DataVariant/Data_Variant_JSONSerialization.cpp"
+],
+"DataVariant:Data_TypedVariantKeyedContainer.obj": [
+"CivTech/Libs/DataVariant/Data_TypedVariantKeyedContainer.cpp"
+],
+"DataVariant:Data_TypedVariantManager.obj": [
+"CivTech/Libs/DataVariant/Data_TypedVariantManager.cpp"
+],
+"DataVariant:Data_TypedVariantSingle.obj": [
+"CivTech/Libs/DataVariant/Data_TypedVariantSingle.cpp"
+],
+"DataVariant:Data_TypedVariantMap.obj": [
+"CivTech/Libs/DataVariant/Data_TypedVariantMap.cpp"
 ]
 },
 "definitions": [

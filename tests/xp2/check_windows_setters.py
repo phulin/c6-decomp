@@ -37,7 +37,7 @@ def check():
     image = winregistrations.pd.load(cmp.DLL['new'])[0]
     seen = {}
     for cls, methods in SETTERS.items():
-        obj = 'obj6/Host_Windows_Data_' + cls + '.cpp.obj'
+        obj = 'obj6/DataVariant_Data_' + cls + '.cpp.obj'
         funcs = cmp.objfuncs(obj)[1]
         for suffix, a in methods.items():
             name = f'?SetVariant@{cls}@Data@@UEAAPEAVTypedVariant@2@I{suffix}@Z'
