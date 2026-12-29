@@ -1,3 +1,4 @@
+#include "Reconstruction/inc/AutoVariableBodies.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Exports/Export_CityCommands.h"
 #include "Civ6/Src/GameCore/XP2/Common/Exports/Export_CityOperations.h"
 #include "Civ6/Src/GameCore/XP2/Common/Exports/Export_Context.h"
