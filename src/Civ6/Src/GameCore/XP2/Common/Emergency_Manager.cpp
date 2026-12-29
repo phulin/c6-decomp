@@ -1,3 +1,10 @@
+#include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Emergency_Manager.h"
+#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/Serialization_Helpers.parts/FieldStreams.inl"
+#include "au/Serialization/GameCore/Emergency/Instance.cpp.h"
+#include "au/Serialization/GameCore/Emergency/EmergencySignal.cpp.h"
+#include "au/Serialization/GameCore/Emergency/Manager.cpp.h"
 #include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.parts/RecycledIDContainer.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionReferenceCollection.inl"
@@ -7,9 +14,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Emergency_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_EmergencyAlliance.parts/EmergencyAlliance.inl"
-#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
 #include "Civ6/Src/GameCore/Core/Common/Game_Capabilities.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.h"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Signals.inl"
@@ -75,9 +80,126 @@
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "Reconstruction/src/ASL/StdLib/Sort.inl"
 #include "Reconstruction/src/Platform/Memory.hpp"
-#include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
 #include "au/GameCore/Emergency/Manager.cpp.h"
 #include <algorithm>
+#include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
+#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_Fortify.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_CombatProposals.h"
+#include "au/GameCore/Emergency/EmergencySignal.cpp.h"
+
+namespace Serialization {
+
+static const int InstanceCurrentVersion = 10;
+
+// Linux XP2 RVA 0x2929f00
+OStream& operator<<(OStream& stream, const GameCore::Emergency::Instance& value) {
+    stream << InstanceCurrentVersion;
+    stream << value.eTarget;
+    stream << value.eEmergencyType;
+    stream << value.iStartingTurn;
+    stream << value.iEndingTurn;
+    stream << value.bComplete;
+    stream << value.bExpired;
+    stream << value.m_Members;
+    stream << value.m_Data;
+    stream << value.m_Success;
+    stream << static_cast<unsigned int>(value.m_DataType);
+    stream << value.m_InviteesLooked;
+    stream << value.m_sStringData;
+    stream << value.bForceTargetWin;
+    stream << value.m_PlayerScores;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2929fe0
+IStream& operator>>(IStream& stream, GameCore::Emergency::Instance& value) {
+    int iVersion;
+    stream >> iVersion;
+    const auto& kEmergencyDefinitions = GameCore::Definitions::GetEmergencyAllianceDefinitions();
+    stream >> value.eTarget;
+    stream >> value.eEmergencyType;
+    stream >> value.iStartingTurn;
+    ReadVersioned(stream, value.iEndingTurn, iVersion, 4, value.iStartingTurn);
+    stream >> value.bComplete;
+    stream >> value.bExpired;
+    if (iVersion <= 4) {
+        bool randomBool;
+        stream >> randomBool;
+    }
+    stream >> value.m_Members;
+    stream >> value.m_Data;
+    stream >> value.m_Success;
+    uint32 tempdude;
+    stream >> tempdude;
+    value.m_DataType = static_cast<GameCore::Emergency::Instance::DataTypes>(tempdude);
+    if (iVersion >= 2 && iVersion <= 8) {
+        ::Types::Vector<GameCore::PlayerTypes, ::Types::LinearAlloc::Default<1, 0> > tempPlayerVec;
+        stream >> tempPlayerVec;
+    }
+    value.m_InviteesLooked.clear();
+    ReadVersioned(stream, value.m_InviteesLooked, iVersion, 3, value.m_InviteesLooked);
+    value.m_sStringData.clear();
+    ReadVersioned(stream, value.m_sStringData, iVersion, 6, value.m_sStringData);
+    if (iVersion >= 7 && iVersion <= 8) {
+        int tempInt;
+        ReadVersioned(stream, tempInt, iVersion, 7, 0);
+    }
+    ReadVersioned(stream, value.bForceTargetWin, iVersion, 8, false);
+    value.m_PlayerScores.clear();
+    value.m_PlayerScores.resize(0x40, 0);
+    ReadVersioned(stream, value.m_PlayerScores, iVersion, 10, value.m_PlayerScores);
+    return stream;
+}
+
+static const int SignalStructCurrentVersion = 1;
+
+// Linux XP2 RVA 0x292a200
+OStream& operator<<(OStream& stream, const GameCore::Emergency::EmergencySignal& value) {
+    stream << SignalStructCurrentVersion;
+    stream << value.ePlayer;
+    stream << value.eEmergency;
+    stream << value.eTarget;
+    stream << value.iStartingTurn;
+    stream << static_cast<int>(value.eEvent);
+    return stream;
+}
+
+// Linux XP2 RVA 0x292a270
+IStream& operator>>(IStream& stream, GameCore::Emergency::EmergencySignal& value) {
+    int version;
+    stream >> version;
+    if (version > 0) {
+        stream >> value.ePlayer;
+        stream >> value.eEmergency;
+        stream >> value.eTarget;
+        stream >> value.iStartingTurn;
+        int event;
+        stream >> event;
+        value.eEvent = static_cast<GameCore::Events::EventTypes>(event);
+    }
+    return stream;
+}
+
+// Linux XP2 RVA 0x292a320
+IStream& operator>>(IStream& stream, GameCore::Emergency::Manager& value) {
+    int version;
+    stream >> version;
+    ReadVersioned(stream, value.m_Emergencies, version, 2, value.m_Emergencies);
+    ReadVersioned(stream, value.m_EmergencySignals, version, 3, value.m_EmergencySignals);
+    return stream;
+}
+
+static const int ManagerCurrentVersion = 3;
+
+// Linux XP2 RVA 0x292a2e0
+OStream& operator<<(OStream& stream, const GameCore::Emergency::Manager& value) {
+    stream << ManagerCurrentVersion;
+    stream << value.m_Emergencies;
+    stream << value.m_EmergencySignals;
+    return stream;
+}
+
+} // namespace Serialization
 
 namespace GameCore::Reporting::Event {
 int Send(Type kEvent, int iData1, int iData2);
@@ -681,10 +803,6 @@ void Manager::MembersNeedToLookAtEmergency(GameCore::Emergency::Instance * pEmer
         pEmergency->m_InviteesLooked.resize(pEmergency->m_Members.size() + 1);
     for (auto member : pEmergency->m_Members) pEmergency->SetPlayerExamined(member, false);
 }
-
-} // namespace GameCore::Emergency
-
-namespace GameCore::Emergency {
 
 // Linux XP2 RVA 0x292a3d0
 void Manager::RegisterComponent(const char * pszComponentID, GameCore::Game::CreateComponentFunc kFunc) {
@@ -1758,18 +1876,11 @@ void Manager::ScoreFromDistrict(const Definition::EmergencyScoreSourceReference 
     }
 }
 
-} // namespace GameCore::Emergency
-
-namespace GameCore::Emergency {
-
 uint Manager::ms_uiComponentIndex = ~0u;
 
 // Linux XP2 RVA 0x3c05370
 uint Manager::ms_uiComponentID;
 
-} // namespace GameCore::Emergency
-
-namespace GameCore::Emergency {
 Manager::~Manager() = default;
 }
 

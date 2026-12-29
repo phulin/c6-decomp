@@ -1,14 +1,18 @@
 #include "Civ6/Src/GameCore/XP2/Common/Game_Summary.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.parts/Array.inl"
 #include "au/Serialization/GameCore/GameSummary.cpp.h"
+#include "Civ6/Src/GameCore/Shared/GameSummary_NewRepository.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.inl"
+#include "au/GameCore/GameSummary/Object.cpp.h"
+#include <deque>
 
 namespace Serialization {
 
-static const int CurrentVersion_GameSummary = 4;
+static const int CurrentVersion = 4;
 
 // Linux XP2 RVA 0x2a1f610
 OStream& operator<<(OStream& stream, const GameCore::GameSummary::Instance& value) {
-    stream << CurrentVersion_GameSummary;
+    stream << CurrentVersion;
     stream << value.m_OldRepository;
     stream << value.m_Repository;
     return stream;
@@ -686,3 +690,8 @@ int Instance::GetReligionObjectId(ReligionTypes type) {
 
 } // namespace GameCore::GameSummary
 #endif
+
+using SummaryList = std::deque<GameCore::GameSummary::Object>;
+
+// Linux XP2 RVA 0x2a25ac0
+template std::deque<GameCore::GameSummary::Object>::deque(const SummaryList&);

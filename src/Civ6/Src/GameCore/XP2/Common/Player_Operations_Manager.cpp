@@ -63,6 +63,7 @@
 #include "CivTech/Libs/String/Common/String_Basic.h"
 #include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
 #include "au/GameCore/Player/Operations/Manager.cpp.h"
+#include "au/GameCore/Player/Operations/HandlerEntry.cpp.h"
 
 namespace GameCore::Player::Operations {
 
@@ -973,10 +974,6 @@ bool Manager::CanStart(PlayerTypes ePlayer, const Request & kRequest, const bool
 void GameCore::Player::Operations::Manager::Uninitialize() {
 }
 
-} // namespace GameCore::Player::Operations
-
-namespace GameCore::Player::Operations {
-
 // Linux XP2 RVA 0x2b562f0
 AutoVariableString Manager::toString(const Request& kRequest) {
     ::String::Buffer<256, ::String::ASCII> name;
@@ -1044,3 +1041,9 @@ AutoVariableString Manager::toString(const Request& kRequest) {
 }
 
 } // namespace GameCore::Player::Operations
+
+using Handler = GameCore::Player::Operations::HandlerEntry;
+using HandlerKey = GameCore::Player::Operations::Types::TypeHash;
+
+// Linux XP2 RVA 0x2b59fd0
+template eastl::pair<const HandlerKey, Handler>::pair(const HandlerKey&, const Handler&);

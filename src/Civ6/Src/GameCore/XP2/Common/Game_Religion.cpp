@@ -2,7 +2,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Game_Religion.h"
 #include "Civ6/Src/GameCore/Shared/Serialization_Helpers.parts/FieldStreams.inl"
 #include "au/Serialization/GameCore/Game/ReligionData.cpp.h"
-
 #include <algorithm>
 
 namespace GameCore {
@@ -17,11 +16,11 @@ static constexpr bool operator==(UnitTypes id, int value) { return static_cast<i
 
 namespace Serialization {
 
-static const int CurrentVersion_Game_ReligionData = 7;
+static const int CurrentVersion = 7;
 
 // Linux XP2 RVA 0x2a15560
 OStream& operator<<(OStream& stream, const GameCore::Game::ReligionData& value) {
-    stream << CurrentVersion_Game_ReligionData;
+    stream << CurrentVersion;
     stream << value.m_eReligion;
     stream << value.m_eFounder;
     stream << value.m_iTurnFounded;
@@ -78,11 +77,9 @@ IStream& operator>>(IStream& stream, GameCore::Game::ReligionData& value) {
 
 namespace Serialization {
 
-static const int CurrentVersion_Game_Religion = 7;
-
 // Linux XP2 RVA 0x2a157c0
 OStream& operator<<(OStream& stream, const GameCore::Game::Religion& value) {
-    stream << CurrentVersion_Game_Religion;
+    stream << CurrentVersion;
     stream << value.m_nextPantheonFounder;
     stream << value.m_iMinimumFaithForNextPantheon;
     stream << value.m_kReligions;
@@ -572,10 +569,6 @@ const GameCore::Game::ReligionData * Religion::GetReligion(GameCore::ReligionTyp
     }
     return nullptr;
 }
-
-} // namespace GameCore::Game
-
-namespace GameCore::Game {
 
 // Linux XP2 RVA 0x2a160c0
 void Religion::DoTurn() {

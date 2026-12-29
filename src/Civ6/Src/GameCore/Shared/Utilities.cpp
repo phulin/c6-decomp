@@ -1,7 +1,7 @@
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
-
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "CivTech/Libs/Crypto/Common/Crypto_Crc32.h"
+#include "au/GameCore/Utilities/MakeHash.cpp.h"
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.hpp"
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Operation.h"
@@ -10,10 +10,24 @@
 #include "Civ6/Src/GameCore/XP2/Common/Game_Eras.h"
 #include "Civ6/Src/GameCore/Shared/Utilities.parts/ShuffleArray.inl"
 #include "au/GameCore/Utilities/Functions.cpp.h"
-
 #include <EASTL/hash_map.h>
 
 namespace GameCore::Utilities {
+
+static Crypto::CRC* s_hasher;
+
+// Linux XP2 RVA 0x2d57760
+Crypto::CRC& GetLazyHasher() {
+    if (!s_hasher)
+        s_hasher = new Crypto::CRC(0xedb88320u);
+    return *s_hasher;
+}
+
+// Linux XP2 RVA 0x2d577c0
+unsigned int MakeHash(const char* name) {
+    return GetLazyHasher().CalcString(name, UINT32_MAX);
+}
+
 eastl::hash_map<uint, AliasArray> ms_KeyAliasMap;
 extern const AliasArray ms_kEmptyAliasArray{};
 

@@ -28,12 +28,12 @@ OStream& operator<<(OStream&, const GameCore::Utilities::WeightedVector<T, N>&);
 
 namespace Serialization {
 
-static const int CurrentVersion_Barbarian_Instance = 15;
+static const int CurrentVersion = 15;
 
 // Linux XP2 RVA 0x2825230
 OStream& operator<<(OStream& stream,
                     const GameCore::Barbarian::Instance::ClanPlayerStats& value) {
-    stream << CurrentVersion_Barbarian_Instance;
+    stream << CurrentVersion;
     stream << value.m_iRaidCount;
     stream << value.m_iHireCount;
     stream << value.m_iBribeCount;
@@ -69,7 +69,7 @@ IStream& operator>>(IStream& stream,
 
 // Linux XP2 RVA 0x2824c40
 OStream& operator<<(OStream& stream, const GameCore::Barbarian::Instance& value) {
-    stream << CurrentVersion_Barbarian_Instance;
+    stream << CurrentVersion;
     stream << value.m_player->GetID();
     WriteIndexToHash(stream, static_cast<unsigned int>(value.m_tribeName),
                      GameCore::Definitions::GetBarbarianTribeNameDefinitions());
@@ -245,9 +245,6 @@ IStream& operator>>(IStream& stream, GameCore::Barbarian::Instance& value) {
 #include <climits>
 #include <cmath>
 
-namespace GameCore::Utilities {
-} // namespace GameCore::Utilities
-
 namespace GameCore { extern YieldTypes YIELD_FOOD; }
 
 namespace GameCore::Barbarian {
@@ -263,10 +260,6 @@ inline void Instance::RecalculateLocalFoodYield() {
         });
     m_iLocalFoodYield = m_iLocalFoodYield > 0 ? m_iLocalFoodYield : 1;
 }
-
-} // namespace GameCore::Barbarian
-
-namespace GameCore::Barbarian {
 
 // Linux XP2 RVA 0x28326e0
 int Instance::GetRaidScore() const {
@@ -837,17 +830,9 @@ const Instance::ClanPlayerStats & Instance::GetStats(PlayerTypes ePlayer) const 
     return m_aClanPlayerStats[uint(ePlayer)];
 }
 
-} // namespace GameCore::Barbarian
-
-namespace GameCore::Barbarian {
-
 Instance::ClanPlayerStats & Instance::EditStats(PlayerTypes ePlayer) {
     return m_aClanPlayerStats[uint(ePlayer)];
 }
-
-} // namespace GameCore::Barbarian
-
-namespace GameCore::Barbarian {
 
 void Instance::Reset() {
     auto& trees = m_player->GetBehaviorTreeManager();
@@ -865,18 +850,10 @@ void Instance::Reset() {
     m_iLocalFoodYield = 0;
 }
 
-} // namespace GameCore::Barbarian
-
-namespace GameCore::Barbarian {
-
 const Definition::BarbarianTribeName * Instance::GetTribeNameReference() const {
     if (int(m_tribeName) == -1) return nullptr;
     return Definitions::GetBarbarianTribeNameDefinitions().At(uint(m_tribeName));
 }
-
-} // namespace GameCore::Barbarian
-
-namespace GameCore::Barbarian {
 
 void Instance::ChangeConversionPoints(int iDelta) {
     if (!IsConversionEnabled()) return;
@@ -884,20 +861,12 @@ void Instance::ChangeConversionPoints(int iDelta) {
     SetConversionPoints(next < 0 ? 0 : next);
 }
 
-} // namespace GameCore::Barbarian
-
-namespace GameCore::Barbarian {
-
 PlayerTypes Instance::SelectInciteTarget(PlayerTypes eByPlayer) const {
     const auto & kTargetsForPlayer = GetAvailableInciteTargetsForPlayer(eByPlayer);
     const auto first = kTargetsForPlayer.begin();
     if (first != kTargetsForPlayer.end()) return first->m_Element;
     return PlayerTypes::NO_PLAYER;
 }
-
-} // namespace GameCore::Barbarian
-
-namespace GameCore::Barbarian {
 
 Unit::Instance * Instance::FindFirstRansomUnit(PlayerTypes ePlayer) const {
     for (Unit::Instance & unit : m_player->EditUnits()) {
@@ -907,10 +876,6 @@ Unit::Instance * Instance::FindFirstRansomUnit(PlayerTypes ePlayer) const {
     }
     return nullptr;
 }
-
-} // namespace GameCore::Barbarian
-
-namespace GameCore::Barbarian {
 
 ::Types::Vector<Unit::Instance *, ::Types::LinearAlloc::Default<1, 0> > Instance::CreateUnits(
     const char * tag, const PlotCoord & location, int range, int numUnits, bool bUnitTypeNotTag) {
@@ -955,10 +920,6 @@ namespace GameCore::Barbarian {
     }
     return createdUnits;
 }
-
-} // namespace GameCore::Barbarian
-
-namespace GameCore::Barbarian {
 
 void Instance::ExpelTribeUnitsFromPlayerTerritory(PlayerTypes ePlayer) {
     std::function<bool(const Map::Plot::Instance *, const Unit::Instance *, const Definition::Unit *)> pFunc = [ePlayer](

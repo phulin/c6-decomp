@@ -1,3 +1,10 @@
+#include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
+#include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Trade.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+#include "Civ6/Src/GameCore/Shared/Serialization_Helpers.parts/FieldStreams.inl"
+#include "au/Serialization/GameCore/AI/Trade/City.cpp.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.parts/CivKnowledge.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDNotEqual.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDAssignment.inl"
@@ -7,12 +14,9 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/Instance.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.parts/Instance.inl"
 #include "Reconstruction/src/GameCore/Definition/DefinitionCollectionWithTypeIndexIterators.inl"
-#include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
 #include "CivTech/Libs/Types/Types_Vector.parts/BufferVector.inl"
 #include "Reconstruction/src/ASL/StdLib/Sort.inl"
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
-
-#include "Civ6/Src/GameCore/XP2/Common/AI/Trade.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Manager.h"
@@ -28,8 +32,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/AI/Trade.parts/TradeAiRecruiter.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Manager.h"
-#include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticVisibilitySource.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticVisibilitySource_XP1.h"
@@ -54,8 +56,84 @@
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.h"
 #include "au/GameCore/AI/Trade/Player.cpp.h"
-
 #include <algorithm>
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDEquality.inl"
+#include "Reconstruction/src/GameCore/IndexListDestructor.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Trade_Movement.h"
+#include "au/GameCore/AI/Trade/City.cpp.h"
+#include "au/GameCore/AI/Trade/TradeAiRecruiter.cpp.h"
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x21b4620
+OStream& operator<<(OStream& stream, const GameCore::AI::Trade::City& value) {
+    const int version = 3;
+    stream << version;
+    stream << value.m_city->GetComponentID();
+    stream << value.m_curTradeRoutes;
+    stream << value.m_curTradeUnits;
+    stream << value.m_tradeConnectedCities;
+    stream << value.m_knownFailedConnections;
+    return stream;
+}
+
+// Linux XP2 RVA 0x21b46a0
+IStream& operator>>(IStream& stream, GameCore::AI::Trade::City& value) {
+    int version;
+    stream >> version;
+    GameCore::Player::CityID city;
+    stream >> city;
+    value.m_city = GameCore::City::CManager::EditCity(city);
+    stream >> value.m_curTradeRoutes;
+    stream >> value.m_curTradeUnits;
+    if (version <= 2) {
+        decltype(value.m_knownFailedConnections) connectedCities;
+        stream >> connectedCities;
+    } else {
+        stream >> value.m_tradeConnectedCities;
+    }
+    ReadVersioned(stream, value.m_knownFailedConnections, version, 2, value.m_knownFailedConnections);
+    return stream;
+}
+
+} // namespace Serialization
+
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/Enum.inl"
+#include "Civ6/Src/GameCore/Shared/Serialization_Helpers.parts/FieldStreams.inl"
+#include "au/Serialization/GameCore/AI/Trade/Player.cpp.h"
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x21b4770
+OStream& operator<<(OStream& stream, const GameCore::AI::Trade::Player& value) {
+    const int version = 3;
+    stream << version;
+    stream << value.m_player->GetID();
+    stream << value.m_controlId;
+    stream << value.m_bestTechDrivenRoad;
+    stream << value.m_turnsSinceRailroadTree;
+    return stream;
+}
+
+// Linux XP2 RVA 0x21b47e0
+IStream& operator>>(IStream& stream, GameCore::AI::Trade::Player& value) {
+    int version;
+    stream >> version;
+    GameCore::PlayerTypes player;
+    EnumFromStream(stream, player);
+    value.m_player = &GameCore::Context::Globals::GetPlayer(player);
+    stream >> value.m_controlId;
+    ReadVersioned(stream, value.m_bestTechDrivenRoad, version, 2, GameCore::RouteTypes(-1));
+    ReadVersioned(stream, value.m_turnsSinceRailroadTree, version, 3, -1);
+    value.m_Initialized = true;
+    return stream;
+}
+
+} // namespace Serialization
 
 namespace GameCore::AI {
 extern AiEvent AI_EVENT_NEEDS_RAILROAD;
@@ -274,4 +352,108 @@ namespace GameCore::AI::Trade {
 
 Player::~Player() = default;
 
+// Linux XP2 RVA 0x21b49d0
+City::City()
+    : m_city(nullptr), m_curTradeRoutes(0), m_curTradeUnits(0) {}
+
+// Linux XP2 RVA 0x21b4a30
+void City::Initialize(GameCore::City::Instance * city) { this->m_city = city; }
+
+// Linux XP2 RVA 0x21b4a40
+void City::Update() {
+    const GameCore::Player::Instance & owningPlayer =
+        GameCore::Context::Globals::GetPlayer(m_city->GetOwner());
+    const auto & cityKnowedge = owningPlayer.GetTargets().GetKnowledgeBase().GetKnownCities();
+    const auto & cityLocation = m_city->GetLocation();
+    const auto & visibility = owningPlayer.GetVisibility();
+    const bool checkAllCities = m_tradeConnectedCities.size() == 0;
+    const int RAILROAD_PLACEMENT_VALUE = 5;
+    int checkedPaths = 0;
+    const GameCore::Trade::Manager & tradeManager = GameCore::Trade::Manager::Get();
+
+    for (const auto & knownCity : cityKnowedge) {
+        auto it = std::find_if(m_tradeConnectedCities.begin(), m_tradeConnectedCities.end(),
+            [knownCity](const CityTradeConnection & connection) {
+                return connection.TradeCity == knownCity.GetId();
+            });
+        auto knownFailure = std::find(m_knownFailedConnections.begin(), m_knownFailedConnections.end(),
+                                      knownCity.GetId());
+        if (m_knownFailedConnections.end() != knownFailure) continue;
+
+        if (it == m_tradeConnectedCities.end()) {
+            const GameCore::City::Instance * const otherCity =
+                GameCore::City::CManager::GetCity(knownCity.GetId());
+            if (otherCity == m_city) continue;
+            if (!otherCity) {
+                m_tradeConnectedCities.erase(
+                    std::remove_if(m_tradeConnectedCities.begin(), m_tradeConnectedCities.end(),
+                        [knownCity](const CityTradeConnection & connection) {
+                            return connection.TradeCity == knownCity.GetId();
+                        }),
+                    m_tradeConnectedCities.end());
+                continue;
+            }
+            if (!visibility.IsRevealed(otherCity->GetLocation())) continue;
+            if (!checkAllCities && checkedPaths++ > PATH_CHECKS_PER_TURN - 1) continue;
+
+            if (GameCore::Trade::Movement::TestPath(
+                    owningPlayer.GetID(), cityLocation, otherCity->GetLocation(), 1, nullptr)) {
+                m_tradeConnectedCities.push_back(CityTradeConnection(knownCity.GetId()));
+            } else {
+                m_knownFailedConnections.push_back(knownCity.GetId());
+            }
+        } else {
+            if (knownCity.GetOwner() == m_city->GetOwner()
+                && knownCity.GetId() != m_city->GetComponentID() && !it->RailConnection) {
+                if (tradeManager.BestPathConnectingValue(m_city->GetComponentID(), knownCity.GetId()) >=
+                    RAILROAD_PLACEMENT_VALUE) {
+                    it->RailConnection = true;
+                    it->RailValue = 0;
+                } else {
+                    const int population = std::max(m_city->GetPopulation(), knownCity.GetPopulation());
+                    it->RailValue = int(unsigned(population) * 100);
+                }
+            }
+        }
+    }
+
+    if (checkedPaths == 0) m_knownFailedConnections.clear();
+}
+
+// Linux XP2 RVA 0x21b4fa0
+bool City::HasTradePathTo(const GameCore::Player::CityID & city) const {
+    return std::find_if(m_tradeConnectedCities.begin(), m_tradeConnectedCities.end(),
+        // Linux XP2 RVA 0x21b5f20
+        [city](const CityTradeConnection& connection) { return connection.TradeCity == city; })
+        != m_tradeConnectedCities.end();
+}
+
+// Linux XP2 RVA 0x21b5020
+void City::StartTradeRouteFrom(const GameCore::Player::CityID & origin, const GameCore::Player::CityID &) {
+    if (origin == m_city->GetComponentID()) m_curTradeRoutes = int(unsigned(m_curTradeRoutes) + 1);
+}
+
+// Linux XP2 RVA 0x21b5060
+void City::EndTradeRouteFrom(const GameCore::Player::Instance *, const GameCore::Player::Instance *, GameCore::Player::CityID cityID) {
+    if (m_city && m_city->GetComponentID() == cityID) m_curTradeRoutes = int(unsigned(m_curTradeRoutes) - 1);
+}
+
+// Linux XP2 RVA 0x21b48e0
+AutoVariableString City::toString() const {
+    AutoVariableString text;
+    text.reserve(0x100);
+    text.sprintf("Trade Routes: %i, Cities: ", m_curTradeRoutes);
+    return AutoVariableString("");
+}
+
 } // namespace GameCore::AI::Trade
+
+// Linux XP2 RVA 0x21b4890
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::AI::Trade::City & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}
+
+namespace GameCore::AI::Trade {
+City::~City() = default;
+}

@@ -1,9 +1,12 @@
-#include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
-#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeUtility.parts/SharedData.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/NuclearNodes.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTree.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeData.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Diplomatic.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Operation.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+#include "au/GameCore/AI/BehaviorTree/WillUseNukesNode.cpp.h"
+#include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeUtility.parts/SharedData.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeData.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Targets.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_WMD.h"
@@ -12,7 +15,6 @@
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_WMDs.h"
 #include "Reconstruction/inc/GameCore/Rules/Combat/Functions.hpp"
@@ -22,8 +24,22 @@
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_WMDStrike.h"
 #include "au/GameCore/AI/BehaviorTree/LaunchNukesNode.cpp.h"
-
 #include <functional>
+
+namespace GameCore::AI::BehaviorTree {
+
+// Linux XP2 RVA 0x26f0ab0
+ACTION_STATE WillUseNukesNode::Update(NodeData &, ACTION_STATE, bool, const Player::Instance & owner,
+                                      BehaviorTree & currentTree) {
+    const Operation::Operation * op = currentTree.GetOperation();
+    if (!op) return ACTION_STATE::BT_FAILURE;
+    const PlayerTypes enemy = op->GetEnemyPlayer();
+    if (enemy != PlayerTypes::NO_PLAYER && owner.GetDiplomaticAI().WillUseNukesAgainst(enemy))
+        return ACTION_STATE::BT_SUCCESS;
+    return ACTION_STATE::BT_FAILURE;
+}
+
+} // namespace GameCore::AI::BehaviorTree
 
 namespace GameCore::AI {
 extern AiTargetType TARGET_CIVILIAN;

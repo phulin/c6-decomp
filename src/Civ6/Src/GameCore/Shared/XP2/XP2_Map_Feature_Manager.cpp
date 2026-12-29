@@ -1,7 +1,20 @@
+#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableAccess.inl"
 #include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Feature_Manager.h"
+#include "Civ6/Src/GameCore/Shared/Serialization_Helpers.parts/FieldStreams.inl"
+#include "au/Serialization/GameCore/Map/Feature/FeatureYields.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollectionWithTypeIndex.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomEvent.h"
+#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
+#include "au/Serialization/GameCore/Map/Feature/Ice.cpp.h"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/Enum.inl"
+#include "au/Serialization/GameCore/Map/Feature/Eruption.cpp.h"
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
+#include "au/Serialization/GameCore/Map/Feature/Volcano.cpp.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+#include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.h"
 #include "Reconstruction/inc/GameCore/Game/Functions.hpp"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_RandomEvents.h"
 #include "Reconstruction/inc/GameCore/Map/Functions.hpp"
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
@@ -11,7 +24,217 @@
 #include "Civ6/Src/GameCore/Shared/Reporting_Event.parts/Type.inl"
 #include "Civ6/Src/GameCore/Shared/Reporting_Value.h"
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+#include "au/GameCore/Map/Feature/Volcano.cpp.h"
 #include "au/GameCore/Map/Feature/NaturalWonderVolcano.cpp.h"
+#include "au/GameCore/Map/Feature/Ice.cpp.h"
+#include "au/Serialization/GameCore/Map/Feature/NaturalWonderVolcano.cpp.h"
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x2dd1b80
+IStream& operator>>(IStream& stream, GameCore::Map::Feature::FeatureYields& value) {
+    int version;
+    stream >> version;
+    stream >> value.m_iPlotIndex;
+    stream >> value.m_aExtraYields;
+    return stream;
+}
+
+static const int Ice_CurrentVersion = 2;
+
+// Linux XP2 RVA 0x2dd1bc0
+OStream& operator<<(OStream& stream, const GameCore::Map::Feature::Ice& value) {
+    stream << Ice_CurrentVersion;
+    stream << value.m_iPlotIndex;
+    WriteIndexToHash(stream, static_cast<unsigned int>(value.m_eIceLossEvent), GameCore::Definitions::GetRandomEventDefinitions());
+    return stream;
+}
+
+// Linux XP2 RVA 0x2dd1c00
+IStream& operator>>(IStream& stream, GameCore::Map::Feature::Ice& value) {
+    int version;
+    stream >> version;
+    stream >> value.m_iPlotIndex;
+    if (version == 1) {
+        stream >> value.m_eIceLossEvent;
+    } else {
+        value.m_eIceLossEvent = static_cast<GameCore::RandomEventTypes>(
+            ReadHashToIndex(stream, GameCore::Definitions::GetRandomEventDefinitions()));
+    }
+    return stream;
+}
+
+static const int Eruption_CurrentVersion = 7;
+
+// Linux XP2 RVA 0x2dd1c60
+OStream& operator<<(OStream& stream, const GameCore::Map::Feature::Eruption& value) {
+    stream << Eruption_CurrentVersion;
+    stream << value.m_iTurn;
+    stream << value.m_iDuration;
+    EnumToStream(stream, value.m_eSeverity);
+    return stream;
+}
+
+// Linux XP2 RVA 0x2dd1cb0
+IStream& operator>>(IStream& stream, GameCore::Map::Feature::Eruption& value) {
+    int version;
+    stream >> version;
+    stream >> value.m_iTurn;
+    ReadVersioned(stream, value.m_iDuration, version, 7, 0);
+    EnumFromStream(stream, value.m_eSeverity);
+    return stream;
+}
+
+static const int Volcano_CurrentVersion = 5;
+
+// Linux XP2 RVA 0x2dd1d20
+OStream& operator<<(OStream& stream, const GameCore::Map::Feature::Volcano& value) {
+    stream << Volcano_CurrentVersion;
+    stream << value.m_eVolcano;
+    stream << value.m_iPlotIndex;
+    stream << value.m_uiDiscoveringCivHash;
+    stream << value.m_iTurnActive;
+    stream << value.m_szCustomName;
+    stream << value.m_aEruptions;
+    stream << value.m_affectedPlots;
+    stream << value.m_eruptionChanceBySeverity;
+    stream << value.m_eruptionPeriodsBySeverity;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2dd1dc0
+IStream& operator>>(IStream& stream, GameCore::Map::Feature::Volcano& value) {
+    int version;
+    stream >> version;
+    stream >> value.m_eVolcano;
+    stream >> value.m_iPlotIndex;
+    stream >> value.m_uiDiscoveringCivHash;
+    stream >> value.m_iTurnActive;
+    stream >> value.m_szCustomName;
+    stream >> value.m_aEruptions;
+    ReadVersioned(stream, value.m_affectedPlots, version, 3, value.m_affectedPlots);
+    ReadVersioned(stream, value.m_eruptionChanceBySeverity, version, 3, value.m_eruptionChanceBySeverity);
+    ReadVersioned(stream, value.m_eruptionPeriodsBySeverity, version, 3, value.m_eruptionPeriodsBySeverity);
+    if (version < 3) value.StoreVolcanoData();
+    return stream;
+}
+
+} // namespace Serialization
+
+// Linux XP2 RVA 0x2dd9a40
+bool GameCore::Map::Feature::Volcano::IsNaturalWonder() const {
+    return false;
+}
+
+namespace GameCore::Map::Feature {
+
+// Linux XP2 RVA 0x2dd2150
+int Volcano::GetEruptions(RandomEventSeverityTypes eSeverity) const {
+    int count = 0;
+    for (const auto& event : m_aEruptions)
+        if (static_cast<int>(eSeverity) < 0 || event.m_eSeverity == eSeverity) ++count;
+    return count;
+}
+
+// Linux XP2 RVA 0x2dd2670
+bool Volcano::IsErupting(RandomEventSeverityTypes * pSeverityOut, int * piRemainingTurns) const {
+    if (!m_aEruptions.empty()) {
+        const int turn = Game::GetInstance().GetCurrentGameTurn();
+        const auto& event = m_aEruptions.back();
+        const int end = event.m_iTurn + event.m_iDuration;
+        if (end <= turn) return false;
+        if (pSeverityOut) *pSeverityOut = event.m_eSeverity;
+        if (piRemainingTurns) *piRemainingTurns = event.m_iTurn - turn + event.m_iDuration;
+        return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2dd1e90
+void Volcano::StoreVolcanoData() {
+    if (m_iPlotIndex == -1) return;
+
+    const auto& map = Context::Globals::GetMap();
+    const auto* plot = map->GetPlot(m_iPlotIndex);
+    map->IterateNeighbors(plot, 1, [&affectedPlots = m_affectedPlots](const Map::Plot::Instance* neighbor) {
+        affectedPlots.push_back(neighbor->GetIndex());
+    });
+
+    const auto& randomEvents = Game::RandomEvents::Get();
+    const FixedPointT<8> expectedTurns(randomEvents.GetExpectedGameTurns());
+    const auto realism = Context::Globals::GetConfiguration()->GetRealism();
+    const auto& definitions = Definitions::GetRandomEventDefinitions();
+    const auto end = definitions.end();
+    auto it = definitions.begin();
+    for (; end != it; ++it) {
+        if (!*it || (*it)->GetEffectOperatorTypeHash() != 0x31fbdf53u) continue;
+        const int severity = (*it)->GetSeverity();
+        while (severity >= static_cast<int>(m_eruptionPeriodsBySeverity.size())) {
+            m_eruptionPeriodsBySeverity.push_back(FixedPointT<8>(-1));
+            m_eruptionChanceBySeverity.push_back(FixedPointT<8>(0));
+        }
+        const float frequency = randomEvents.GetFrequency(realism,
+            static_cast<RandomEventTypes>((*it)->GetCollectionIndex()));
+        if (!(frequency > 0.0f)) continue;
+        m_eruptionPeriodsBySeverity[severity] = expectedTurns / FixedPointT<8>(frequency);
+        m_eruptionChanceBySeverity[severity] = FixedPointT<8>(100) / m_eruptionPeriodsBySeverity[severity];
+    }
+}
+
+// Linux XP2 RVA 0x2dd21a0
+void Volcano::SetErupting(const Eruption& kEruption) {
+    m_aEruptions.push_back(kEruption);
+    if (Context::Globals::IsGenerating()) return;
+
+    const Map::Instance& map = Map::GetInstance();
+    Reporting::Event::Send(Reporting::Event::Type(0xfc5eac6eu, 0x280f6a6fu),
+        Reporting::Value(0x8c468e3cu, map.GetPlotXY(m_iPlotIndex)),
+        Reporting::Value(0x15808e44u, true),
+        Reporting::Value(0xf36f4928u, static_cast<int>(Context::Globals::GetMap()
+            ->GetPlayerVisibility().GetVisibility(Context::Globals::GetLocalObserver())
+            .GetRevealedState(m_iPlotIndex))));
+
+    for (int iPlotIndex : m_affectedPlots) {
+        Reporting::Event::Send(Reporting::Event::Type(0xfc5eac6eu, 0x280f6a6fu),
+            Reporting::Value(0x8c468e3cu, map.GetPlotXY(iPlotIndex)),
+            Reporting::Value(0x15808e44u, true),
+            Reporting::Value(0xf36f4928u, static_cast<int>(Context::Globals::GetMap()
+                ->GetPlayerVisibility().GetVisibility(Context::Globals::GetLocalObserver())
+                .GetRevealedState(iPlotIndex))));
+    }
+}
+
+// Linux XP2 RVA 0x2dd2410
+void Volcano::DoTurn(int iCurrentTurn) {
+    if (m_aEruptions.empty()) return;
+    const auto& eruption = m_aEruptions.back();
+    if (eruption.m_iTurn + eruption.m_iDuration != iCurrentTurn) return;
+
+    const Map::Instance& map = Map::GetInstance();
+    Reporting::Event::Send(Reporting::Event::Type(0xfc5eac6eu, 0x280f6a6fu),
+        Reporting::Value(0x8c468e3cu, map.GetPlotXY(m_iPlotIndex)),
+        Reporting::Value(0x15808e44u, false),
+        Reporting::Value(0xf36f4928u, static_cast<int>(Context::Globals::GetMap()
+            ->GetPlayerVisibility().GetVisibility(Context::Globals::GetLocalObserver())
+            .GetRevealedState(m_iPlotIndex))));
+
+    for (int iPlotIndex : m_affectedPlots) {
+        Reporting::Event::Send(Reporting::Event::Type(0xfc5eac6eu, 0x280f6a6fu),
+            Reporting::Value(0x8c468e3cu, map.GetPlotXY(iPlotIndex)),
+            Reporting::Value(0x15808e44u, false),
+            Reporting::Value(0xf36f4928u, static_cast<int>(Context::Globals::GetMap()
+                ->GetPlayerVisibility().GetVisibility(Context::Globals::GetLocalObserver())
+                .GetRevealedState(iPlotIndex))));
+    }
+}
+
+} // namespace GameCore::Map::Feature
+
+// Linux XP2 RVA 0x2dd8530
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Map::Feature::Volcano & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}
 
 // Linux XP2 RVA 0x2dd9a80
 bool GameCore::Map::Feature::NaturalWonderVolcano::IsNaturalWonder() const {
@@ -184,10 +407,6 @@ GameCore::Map::Feature::Manager * Manager::CreateComponent(GameCore::Map::IInsta
         C6_SRC_SHARED_XP2("XP2_Map_Feature_Manager.cpp"),
         457, 0x33, 0) Manager(owner);
 }
-
-} // namespace GameCore::Map::Feature
-
-namespace GameCore::Map::Feature {
 
 // Linux XP2 RVA 0x2dd2b10
 void Manager::RegisterComponent(const char * pszComponentID,
@@ -1617,12 +1836,39 @@ bool Manager::Write(Serialization::OStream& out) const {
     return true;
 }
 
-} // namespace GameCore::Map::Feature
-
-namespace GameCore::Map::Feature {
-
 uint Manager::ms_uiComponentIndex = ~0u;
 
 } // namespace GameCore::Map::Feature
 
 #include "Reconstruction/inc/AutoVariableBodies.hpp"
+
+// Linux XP2 RVA 0x2dd84e0
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Map::Feature::Ice & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}
+
+namespace Serialization {
+
+static const int NaturalWonderVolcano_CurrentVersion = 5;
+
+// Linux XP2 RVA 0x2dd20b0
+OStream& operator<<(OStream& stream, const GameCore::Map::Feature::NaturalWonderVolcano& value) {
+    stream << NaturalWonderVolcano_CurrentVersion;
+    stream << value.m_eNaturalWonderVolcano;
+    stream << value.m_aPlotIndices;
+    stream << value.m_aEruptions;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2dd2100
+IStream& operator>>(IStream& stream, GameCore::Map::Feature::NaturalWonderVolcano& value) {
+    int version;
+    stream >> version;
+    stream >> value.m_eNaturalWonderVolcano;
+    stream >> value.m_aPlotIndices;
+    stream >> value.m_aEruptions;
+    return stream;
+}
+
+} // namespace Serialization

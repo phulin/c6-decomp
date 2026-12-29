@@ -4,11 +4,11 @@
 
 namespace Serialization {
 
-static const int CurrentVersion_Map_Area_Container = 1;
+static const int CurrentVersion = 1;
 
 // Linux XP2 RVA 0x2cec530
 OStream& operator<<(OStream& stream, const GameCore::Map::Area::Container& value) {
-    stream << CurrentVersion_Map_Area_Container;
+    stream << CurrentVersion;
     stream << value.m_kAreas;
     return stream;
 }
@@ -54,10 +54,6 @@ Area::Container::Container(GameCore::Map::Instance * pkParent) : m_pkParent(pkPa
 const GameCore::Map::Area::Instance * Area::Container::Get(int iID) const {
     return m_kAreas.Find(iID);
 }
-
-} // namespace GameCore::Map
-
-namespace GameCore::Map {
 
 // Linux XP2 RVA 0x2cec830
 const GameCore::Map::Area::Instance * Area::Container::First(int * pIterIdx, bool bRev) const {
@@ -134,8 +130,5 @@ void Container::Clear() {
     m_kAreas.Clear();
 }
 
-} // namespace GameCore::Map::Area
-
-namespace GameCore::Map::Area {
 Container::~Container() = default;
 }

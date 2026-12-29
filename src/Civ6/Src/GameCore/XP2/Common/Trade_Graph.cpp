@@ -1,5 +1,47 @@
-#include <algorithm>
+#include "CivTech/Libs/Serialization/Common/Serialization_HeapStreams.parts/HeapMemoryOStream.inl"
 #include "Reconstruction/inc/c6elems.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/World_Congress.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
+#include "Reconstruction/inc/Serialization/MemoryIStream.hpp"
+#include "Civ6/Src/GameCore/Shared/Serialization_Helpers.parts/FieldStreams.inl"
+#include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.parts/FAutoArchiveClassContainer.inl"
+#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableConstructor.inl"
+#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableAccess.inl"
+#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableDestructor.inl"
+#include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
+#include "CivTech/Libs/Types/Types_FastDelegate.parts/FastDelegate1.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Trade_Graph.h"
+#include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+#include "Reconstruction/inc/AutoVariable/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Boost_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+#include "Civ6/Src/GameCore/XP2/Common/Route_Builder.h"
+#include "Civ6/Src/GameCore/Core/Common/Pathfinder_Node.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Religion.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Trade.h"
+#include "Civ6/Src/GameCore/XP2/Common/Trade_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Trade_Route.h"
+#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_MakeTradeRoute.h"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
+#include "Reconstruction/inc/GameCore/Map/Functions.hpp"
+#include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AiScoutUse.h"
+#include "au/GameCore/Trade/Edge.cpp.h"
+#include "au/Serialization/GameCore/Trade/Graph.cpp.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/PlotCoordXY.inl"
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+#include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_Trade.h"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+#include "Reconstruction/src/Types/BitwiseHash.inl"
+#include "au/GameCore/Trade/Vertex.cpp.h"
+#include <algorithm>
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.parts/Manager.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Cities.parts/Cities.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/Instance.inl"
@@ -7,58 +49,287 @@
 #include "CivTech/Libs/Platform/MultiPlatform/Platform_TBBJobManager.parts/JobSet.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDAssignment.inl"
-#include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.parts/FAutoArchiveClassContainer.inl"
-#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableConstructor.inl"
-#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableAccess.inl"
-#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableDestructor.inl"
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
 #include "CivTech/Libs/Types/Types_BlockAllocator.parts/BlockAllocator.inl"
 #include "CivTech/Libs/Types/Types_HashTable.parts/HashTable.inl"
-#include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Trade_Graph.h"
-#include "Reconstruction/inc/AutoVariable/Functions.hpp"
-#include "CivTech/Libs/AutoVariable/FAutoArchive.h"
 #include "Reconstruction/inc/FAutoVariableBase.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Boost_Manager.h"
-#include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/World_Congress.h"
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
-#include "Reconstruction/inc/GameCore/Map/Functions.hpp"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.inl"
-#include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Route_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Route_Builder.h"
 #include "Civ6/Src/GameCore/Core/Common/Pathfinder_Instance.h"
-#include "Civ6/Src/GameCore/Core/Common/Pathfinder_Node.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Religion.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Trade.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include "Civ6/Src/GameCore/XP2/Common/Trade_Route.h"
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Movement.h"
 #include "Civ6/Src/GameCore/Shared/Base/Trade_MovementPathfinder.h"
-#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_MakeTradeRoute.h"
 #include "CivTech/Libs/Platform/MultiPlatform/Platform_TBBJobManager.h"
 #include "CivTech/Libs/Platform/Common/Platform_JobManager.h"
 #include "Reconstruction/src/Platform/Logging.hpp"
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "Reconstruction/src/Platform/String.hpp"
-#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Graph.parts/VertexToIndex.inl"
 #include "CivTech/Libs/Types/Types_HashTable.parts/HashMap.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AiScoutUse.h"
 #include "au/GameCore/Trade/Graph.cpp.h"
-
-#include <algorithm>
-
 #include "Reconstruction/src/Platform/JobManager.hpp"
+#include "au/GameCore/Trade/PathfinderCachingJob.cpp.h"
+#include "Reconstruction/src/Platform/CompareExchange.hpp"
+#include "CivTech/Libs/Types/Types_HashTable.parts/HashTableForwardIterator.inl"
+#include "au/Types/HashInstances.cpp.h"
+
+namespace GameCore::Trade {
+
+// Linux XP2 RVA 0x2bf83c0
+void Edge::Read(Serialization::IStream& loadFrom) {
+    int iVersion;
+    loadFrom >> iVersion;
+    loadFrom >> m_iID;
+    loadFrom >> m_kMostRecentRoute;
+    loadFrom >> m_bHasActiveRoute;
+    loadFrom >> m_iRoutesStarted;
+    loadFrom >> m_iRoutesCompleted;
+    loadFrom >> m_vMostRecentPath;
+    if (iVersion == 2) {
+        PlotIndexFixedArray kCachingJobResult;
+        Serialization::ReadVersioned(loadFrom, kCachingJobResult, iVersion, 2, kCachingJobResult);
+    }
+    loadFrom >> m_iPathTraversalIndex;
+    loadFrom >> m_bPathTraversalGoingForward;
+    loadFrom >> m_kFromVertex;
+    loadFrom >> m_kToVertex;
+}
+
+// Linux XP2 RVA 0x2bf8780
+Edge::Edge()
+    : m_syncArchive(*this, AutoVariableString("Trade::Edge"), AutoVariable::GetSyncManager()),
+      m_iID(AutoVariableString("m_iID"), m_syncArchive, -1, false),
+      m_kMostRecentRoute(AutoVariableString("m_kMostRecentRoute"), m_syncArchive),
+      m_bHasActiveRoute(AutoVariableString("m_bHasActiveRoute"), m_syncArchive, false, false),
+      m_iRoutesStarted(AutoVariableString("m_iRoutesStarted"), m_syncArchive, 0, false),
+      m_iRoutesCompleted(AutoVariableString("m_iRoutesCompleted"), m_syncArchive, 0, false),
+      m_vMostRecentPath(AutoVariableString("m_vMostRecentPath"), m_syncArchive),
+      m_iPathTraversalIndex(AutoVariableString("m_iPathTraversalIndex"), m_syncArchive, 0, false),
+      m_bPathTraversalGoingForward(AutoVariableString("m_bPathTraversalGoingForward"), m_syncArchive, false, false),
+      m_kFromVertex(AutoVariableString("m_kFromVertex"), m_syncArchive),
+      m_kToVertex(AutoVariableString("m_kToVertex"), m_syncArchive) {
+    m_kFromVertex.SetDeltaDesyncCallback(
+        fastdelegate::FastDelegate1<FAutoVariableBase*, void>(&Manager::EdgeVertexesChanged));
+    m_kToVertex.SetDeltaDesyncCallback(
+        fastdelegate::FastDelegate1<FAutoVariableBase*, void>(&Manager::EdgeVertexesChanged));
+}
+
+// Linux XP2 RVA 0x2bf8cc0
+Edge::Edge(const GameCore::Trade::Edge& rhs)
+    : m_syncArchive(*this, AutoVariableString("Trade::Edge"), AutoVariable::GetSyncManager()),
+      m_iID(AutoVariableString("m_iID"), m_syncArchive, -1, false),
+      m_kMostRecentRoute(AutoVariableString("m_kMostRecentRoute"), m_syncArchive),
+      m_bHasActiveRoute(AutoVariableString("m_bHasActiveRoute"), m_syncArchive, false, false),
+      m_iRoutesStarted(AutoVariableString("m_iRoutesStarted"), m_syncArchive, 0, false),
+      m_iRoutesCompleted(AutoVariableString("m_iRoutesCompleted"), m_syncArchive, 0, false),
+      m_vMostRecentPath(AutoVariableString("m_vMostRecentPath"), m_syncArchive),
+      m_iPathTraversalIndex(AutoVariableString("m_iPathTraversalIndex"), m_syncArchive, 0, false),
+      m_bPathTraversalGoingForward(AutoVariableString("m_bPathTraversalGoingForward"), m_syncArchive, false, false),
+      m_kFromVertex(AutoVariableString("m_kFromVertex"), m_syncArchive),
+      m_kToVertex(AutoVariableString("m_kToVertex"), m_syncArchive) {
+    *this = rhs;
+}
+
+// Linux XP2 RVA 0x2bf92f0
+void Edge::Initialize(int iID, const Vertex & fromVertex, const Vertex & toVertex) {
+    m_iID = iID;
+    m_kFromVertex = fromVertex;
+    m_kToVertex = toVertex;
+    AttachAutoArchive();
+}
+
+// Linux XP2 RVA 0x2bf9350
+void Edge::AddNewRoute(const Route & tradeRoute) {
+    if (m_bHasActiveRoute.get()) return;
+    m_kMostRecentRoute = tradeRoute;
+    m_iPathTraversalIndex = 0;
+    m_bHasActiveRoute = true;
+    m_bPathTraversalGoingForward = true;
+    ++m_iRoutesStarted;
+}
+
+// Linux XP2 RVA 0x2bf9400
+void Edge::RemoveCurrentRoute() {
+    if (!m_bHasActiveRoute.get()) return;
+    m_bHasActiveRoute = false;
+    ++m_iRoutesCompleted;
+}
+
+// Linux XP2 RVA 0x2bf94a0
+void Edge::AddNewPathFromCacheResult(const Pathfinder::ResultNodeArray & kReversePath) {
+    auto& path = m_vMostRecentPath.edit();
+    path.clear();
+    if (kReversePath.size() <= 1) return;
+    path.reserve(kReversePath.size() - 1);
+    const auto& map = Map::GetInstance();
+    for (int i = static_cast<int>(kReversePath.size() - 1); i >= 0; --i) {
+        const auto location = kReversePath.at(i).GetLocation();
+        if (map.IsPlot(location)) path.push_back(map.GetPlotIndex(location));
+    }
+}
+
+// Linux XP2 RVA 0x2bf9210
+int Edge::AdvancePathToNextPlot() {
+    if (!IsValid() || !m_bHasActiveRoute.get()) return -1;
+    if (m_vMostRecentPath.get().empty() || m_iPathTraversalIndex.get() < 0) return -1;
+    if (static_cast<unsigned>(m_iPathTraversalIndex.get()) == m_vMostRecentPath.get().size() - 1)
+        m_bPathTraversalGoingForward = false;
+    if (!m_iPathTraversalIndex.get()) m_bPathTraversalGoingForward = true;
+    const int pathDelta = m_bPathTraversalGoingForward.get() ? 1 : -1;
+    m_iPathTraversalIndex += pathDelta;
+    return m_vMostRecentPath.get().at(m_iPathTraversalIndex.get());
+}
+
+// Linux XP2 RVA 0x2bf8150
+void Edge::Write(Serialization::OStream& out) const {
+    const int version = 3;
+    out << version;
+    out << m_iID;
+    out << m_kMostRecentRoute;
+    out << m_bHasActiveRoute;
+    out << m_iRoutesStarted;
+    out << m_iRoutesCompleted;
+    out << m_vMostRecentPath;
+    out << m_iPathTraversalIndex;
+    out << m_bPathTraversalGoingForward;
+    out << m_kFromVertex;
+    out << m_kToVertex;
+}
+
+// Linux XP2 RVA 0x2bf9110
+Edge& Edge::Assign(const Edge& rhs) {
+    Serialization::HeapMemoryOStream<Platform::c_eMPoolGameCore, 0, 1024> out;
+    rhs.Write(out);
+    Serialization::MemoryIStream in;
+    in.Open(out.GetBytes(), out.GetOffset());
+    Read(in);
+    return *this;
+}
+
+} // namespace GameCore::Trade
+
+#include "Reconstruction/inc/AutoVariableBodies.hpp"
+
+namespace GameCore::Trade {
+Edge::~Edge() = default;
+}
+
+namespace Serialization {
+
+static const int CurrentVersion = 1;
+
+// Linux XP2 RVA 0x2bf7fe0
+OStream& operator<<(OStream& stream, const GameCore::Trade::Graph& value) {
+    stream << CurrentVersion;
+    stream << value.m_iTotalEdgesCreated;
+    stream << static_cast<int>(value.m_kOriginMap.size());
+
+    for (auto outer = value.m_kOriginMap.begin(); outer != value.m_kOriginMap.end(); ++outer) {
+        outer->first.Write(stream);
+        stream << static_cast<int>(outer->second.size());
+        for (auto edge = outer->second.begin(); edge != outer->second.end(); ++edge) {
+            edge.key().Write(stream);
+            edge.value()->Write(stream);
+        }
+    }
+    return stream;
+}
+
+// Linux XP2 RVA 0x2bf8210
+IStream& operator>>(IStream& stream, GameCore::Trade::Graph& value) {
+    int version;
+    stream >> version;
+    stream >> value.m_iTotalEdgesCreated;
+
+    int outerCount;
+    stream >> outerCount;
+    for (int i = 0; i < outerCount; ++i) {
+        GameCore::Trade::Vertex origin;
+        origin.Read(stream);
+        auto* originEntry = value.m_kOriginMap.insert(origin).first.operator->();
+
+        int edgeCount;
+        stream >> edgeCount;
+        for (int j = 0; j < edgeCount; ++j) {
+            GameCore::Trade::Vertex destination;
+            destination.Read(stream);
+
+            GameCore::Trade::Edge* edge = value.m_kEdgeAlloc.Alloc();
+            edge->Read(stream);
+            edge->AttachAutoArchive();
+            value.m_kEdgeMap.Set(edge->GetID(), edge);
+            originEntry->second.Set(destination, edge);
+            value.m_kDestinationMap.insert(destination).first->second.Set(origin, edge);
+        }
+    }
+    return stream;
+}
+
+} // namespace Serialization
+
+namespace GameCore::Trade {
+
+// Linux XP2 RVA 0x2bf8680
+PlayerTypes Vertex::GetPlayer() const {
+    if (m_eType == VertexTypes::VERTEX_CITY || m_eType == VertexTypes::VERTEX_UNIT)
+        return static_cast<PlayerTypes>(m_iData1);
+    if (m_eType == VertexTypes::VERTEX_PLOT) {
+        const auto* plot = Context::Globals::GetMap()->GetPlotAtHex(m_iData1, m_iData2);
+        if (plot) return plot->GetOwner();
+    }
+    return PlayerTypes::NO_PLAYER;
+}
+
+// Linux XP2 RVA 0x2bf86d0
+Player::CityID Vertex::AsCityID() const {
+    return Player::CityID(static_cast<PlayerTypes>(m_iData1), m_iData2);
+}
+
+// Linux XP2 RVA 0x2bf86f0
+Player::UnitID Vertex::AsUnitID() const {
+    return Player::UnitID(static_cast<PlayerTypes>(m_iData1), m_iData2);
+}
+
+// Linux XP2 RVA 0x2bf8710
+PlotCoord Vertex::AsPlotCoord() const {
+    return PlotCoord(m_iData1, m_iData2);
+}
+
+// Linux XP2 RVA 0x2bf8730
+bool Vertex::HasActiveTradingPost(PlayerTypes ePlayer) const {
+    if (m_eType != VertexTypes::VERTEX_CITY) return false;
+    const auto* city = City::CManager::GetCity(AsCityID());
+    return city && city->GetTrade().HasActiveTradingPost(ePlayer);
+}
+
+// Linux XP2 RVA 0x2bf7f10
+void Vertex::Write(::Serialization::OStream & saveTo) const {
+    const int version = 1;
+    saveTo << version;
+    saveTo << static_cast<int>(m_eType);
+    saveTo << m_iData1;
+    saveTo << m_iData2;
+}
+
+// Linux XP2 RVA 0x2bf7f90
+void Vertex::Read(::Serialization::IStream & loadFrom) {
+    int version, type;
+    loadFrom >> version;
+    loadFrom >> type;
+    m_eType = static_cast<VertexTypes>(type);
+    loadFrom >> m_iData1;
+    loadFrom >> m_iData2;
+}
+
+} // namespace GameCore::Trade
+
+// Linux XP2 RVA 0x2bfc9c0
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Trade::Vertex & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}
 
 #ifdef _MSC_VER
 namespace Types {
@@ -738,3 +1009,40 @@ bool Graph::Validate() const {
 namespace GameCore::Trade {
 Graph::~Graph() = default;
 }
+
+namespace GameCore::Trade {
+
+// Linux XP2 RVA 0x2bf9630
+void PathfinderCachingJob::Execute(const uint32 threadID) {
+    MovementPathFinder * pkPathfinder = Movement::Edit().AcquirePathFinder();
+    if (pkPathfinder) {
+        const unsigned int uiCount = m_pkWorkInUseEntries->size();
+        for (std::uint64_t i = 0; i < uiCount; ++i) {
+            if (Platform::CompareExchange(
+                    reinterpret_cast<volatile int *>(&m_pkWorkInUseEntries->at(i)), 1, 0) == 0)
+                Execute(pkPathfinder, m_pkWorkEntries->at(i));
+        }
+        pkPathfinder->ReleaseLock();
+    }
+    (void)threadID;
+}
+
+} // namespace GameCore::Trade
+
+// Trade routes keep their graph in these tables.
+template struct Types::HashMap<GameCore::Trade::Vertex, GameCore::Trade::Edge*, VertexToIndex, 51, 0>;
+template struct Types::HashTable_Base<Types::_HashMapValueType<GameCore::Trade::Vertex, GameCore::Trade::Edge*>>;
+template struct Types::HashTableView<Types::_HashMapValueType<GameCore::Trade::Vertex, GameCore::Trade::Edge*>>;
+template class Types::ConstHashTableForwardIterator<Types::_HashMapValueType<GameCore::Trade::Vertex, GameCore::Trade::Edge*>>;
+
+template struct Types::HashTable<GameCore::Trade::Edge*, 51, 0>;
+template struct Types::HashTable_Base<GameCore::Trade::Edge*>;
+template struct Types::HashTableView<GameCore::Trade::Edge*>;
+template class Types::HashTableForwardIterator<GameCore::Trade::Edge*>;
+template class Types::ConstHashTableForwardIterator<GameCore::Trade::Edge*>;
+
+template struct Types::HashTable<unsigned char, 1, 0>;
+template struct Types::HashTable_Base<unsigned char>;
+
+// Script names are looked up in this table.
+template class Types::ConstHashTableForwardIterator<unsigned char>;

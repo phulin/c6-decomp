@@ -1,6 +1,8 @@
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Hero.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.parts/Array.inl"
+#include "au/Serialization/GameCore/Unit/Hero.cpp.h"
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Hero.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.parts/ParentPtr.inl"
 #include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableAccess.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
@@ -23,6 +25,33 @@
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
 #include "Reconstruction/src/Localization/Functions.hpp"
 #include "au/GameCore/Unit/Hero.cpp.h"
+
+namespace Serialization {
+
+static const int CurrentVersion = 5;
+
+// Linux XP2 RVA 0x2c1bb20
+OStream& operator<<(OStream& stream, const GameCore::Unit::Hero& value) {
+    stream << CurrentVersion;
+    stream << value.m_eClass;
+    stream << value.m_kOriginCityID;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2c1bb60
+IStream& operator>>(IStream& stream, GameCore::Unit::Hero& value) {
+    int version;
+    stream >> version;
+    stream >> value.m_eClass;
+    int obsolete;
+    if (version < 4) stream >> obsolete;
+    if (version < 5) stream >> obsolete;
+    if (version < 2) stream >> obsolete;
+    if (version >= 3) stream >> value.m_kOriginCityID;
+    return stream;
+}
+
+} // namespace Serialization
 
 namespace GameCore::Unit {
 
@@ -87,26 +116,14 @@ void Hero::Initialize(Instance* pUnit) {
     Reset();
 }
 
-} // namespace GameCore::Unit
-
-namespace GameCore::Unit {
-
 void Hero::Reset() {
     m_eClass = HeroClassTypes::NO_HERO_CLASS;
     m_kOriginCityID = Player::CityID();
 }
 
-} // namespace GameCore::Unit
-
-namespace GameCore::Unit {
-
 void Hero::SetOriginCityID(const Player::CityID& kCityID) {
     if (kCityID.IsValid()) m_kOriginCityID = kCityID;
 }
-
-} // namespace GameCore::Unit
-
-namespace GameCore::Unit {
 
 void Hero::Set(HeroClassTypes eHeroClass) {
     if (m_pUnit != nullptr) {
@@ -116,10 +133,6 @@ void Hero::Set(HeroClassTypes eHeroClass) {
         if (charges > 0) m_pUnit->SetActionCharges(charges);
     }
 }
-
-} // namespace GameCore::Unit
-
-namespace GameCore::Unit {
 
 Hero::Hero() : m_pUnit(nullptr), m_eClass(HeroClassTypes::NO_HERO_CLASS) {
     Reset();

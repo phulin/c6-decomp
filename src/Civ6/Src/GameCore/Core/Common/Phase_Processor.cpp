@@ -4,7 +4,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollectionWithTypeIndex.inl"
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.parts/Array.inl"
 #include "Reconstruction/src/GameCore/Types/Functions.inl"
-
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TurnPhase.h"
@@ -26,13 +25,12 @@
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 #include "CivTech/Libs/Types/Types_Vector.h"
 #include "au/GameCore/Phase/Processor.cpp.h"
-
 #include <cstdint>
 #include <utility>
 
 namespace GameCore::Phase {
 
-static const int CurrentVersion_GameCore_Phase_Processor = 3;
+static const int CurrentVersion = 3;
 static int ms_currentPhase = -1;
 static GameCore::TurnSegmentTypes ms_lastValidPhase = static_cast<GameCore::TurnSegmentTypes>(-1);
 static GameCore::IndexList<bool,
@@ -75,7 +73,7 @@ void Processor::InitializeTurnPhaseData() {
 
 // Linux XP2 RVA 0x2a547c0
 void Processor::Write(::Serialization::OStream& stream) {
-    stream << CurrentVersion_GameCore_Phase_Processor;
+    stream << CurrentVersion;
     stream << ms_currentPhase;
     stream << ms_phaseTimeLimit;
     stream << ms_TurnSegmentsDisabled;

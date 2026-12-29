@@ -8,11 +8,11 @@
 
 namespace Serialization {
 
-static const int CurrentVersion_Game_GreatPeople = 5;
+static const int CurrentVersion = 5;
 
 // Linux XP2 RVA 0x29cdd50
 OStream& operator<<(OStream& stream, const GameCore::Game::GreatPeople::TimelineEntry& value) {
-    stream << CurrentVersion_Game_GreatPeople;
+    stream << CurrentVersion;
     stream << value.m_eIndividual;
     stream << value.m_eClass;
     stream << value.m_eEra;
@@ -37,7 +37,7 @@ IStream& operator>>(IStream& stream, GameCore::Game::GreatPeople::TimelineEntry&
 
 // Linux XP2 RVA 0x29cde50
 OStream& operator<<(OStream& stream, const GameCore::Game::GreatPeople::RejectionEntry& value) {
-    stream << CurrentVersion_Game_GreatPeople;
+    stream << CurrentVersion;
     stream << value.m_eIndividual;
     stream << value.m_eRejectingPlayer;
     return stream;
@@ -54,7 +54,7 @@ IStream& operator>>(IStream& stream, GameCore::Game::GreatPeople::RejectionEntry
 
 // Linux XP2 RVA 0x29cded0
 OStream& operator<<(OStream& stream, const GameCore::Game::GreatPeople::GuaranteeEntry& value) {
-    stream << CurrentVersion_Game_GreatPeople;
+    stream << CurrentVersion;
     stream << value.m_eClass;
     stream << value.m_ePlayer;
     stream << value.m_eEra;
@@ -73,7 +73,7 @@ IStream& operator>>(IStream& stream, GameCore::Game::GreatPeople::GuaranteeEntry
 
 // Linux XP2 RVA 0x29cdf90
 OStream& operator<<(OStream& stream, const GameCore::Game::GreatPeople& value) {
-    stream << CurrentVersion_Game_GreatPeople;
+    stream << CurrentVersion;
     stream << value.m_bTimelineInitialized;
     stream << value.m_vPastTimeline;
     WriteIndexHashArray(stream, value.m_vPresentTimeline.get().begin(),
@@ -383,10 +383,6 @@ void GreatPeople::RegisterComponent(const char * pszComponentID, GameCore::Game:
     ms_uiComponentID = Utilities::MakeHash(pszComponentID);
 }
 
-} // namespace GameCore::Game
-
-namespace GameCore::Game {
-
 // Linux XP2 RVA 0x29cf8f0
 void GreatPeople::ClaimPerson(GameCore::PlayerTypes ePlayer,
                               GameCore::GreatPersonIndividualTypes eIndividual) {
@@ -567,10 +563,6 @@ void GreatPeople::AddGuarantee(GameCore::PlayerTypes ePlayer,
     m_vGuaranteeList.edit().push_back(kEntry);
 }
 
-} // namespace GameCore::Game
-
-namespace GameCore::Game {
-
 // Linux XP2 RVA 0x29ce8e0
 void GreatPeople::SubscribeToSignals() {
     GameCore::Game::Instance *const pGame = GameCore::Context::Globals::GetGame();
@@ -744,10 +736,6 @@ int GreatPeople::CalculatePersonCost(GameCore::GreatPersonClassTypes, GameCore::
     return iCost - iCost % iPurchaseDivisor;
 }
 
-} // namespace GameCore::Game
-
-namespace GameCore::Game {
-
 // Linux XP2 RVA 0x29cf480
 void GreatPeople::DoTurn() {
     if (!m_bTimelineInitialized.get()) {
@@ -794,10 +782,6 @@ void GreatPeople::OnPlayerEraChanged(GameCore::PlayerTypes ePlayer, GameCore::Er
     if (ePlayer != GameCore::PlayerTypes::NO_PLAYER && eNewEra != GameCore::EraTypes::NO_ERA)
         CheckGuarantees(eNewEra, ePlayer);
 }
-
-} // namespace GameCore::Game
-
-namespace GameCore::Game {
 
 // Linux XP2 RVA 0x29ce200
 GreatPeople * GreatPeople::CreateComponent() {
@@ -1182,10 +1166,6 @@ bool GreatPeople::CanEverEarnClass(GameCore::PlayerTypes ePlayer,
     return bCanEverEarn;
 }
 
-} // namespace GameCore::Game
-
-namespace GameCore::Game {
-
 // Linux XP2 RVA 0x29ceaa0
 void GreatPeople::InitializeLogging() const {
     constexpr unsigned int logType = 0xcfaa18f0u;
@@ -1215,10 +1195,6 @@ void GreatPeople::Reset() {
     m_vRejectionList.edit().clear();
     m_vGuaranteeList.edit().clear();
 }
-
-} // namespace GameCore::Game
-
-namespace GameCore::Game {
 
 // Linux XP2 RVA 0x29d0a00
 GameCore::PlotCoord GreatPeople::GetBestSpawnLocation(
@@ -1279,10 +1255,6 @@ GameCore::PlotCoord GreatPeople::GetBestSpawnLocation(
     else if (kBestOther.IsValid()) kResult = kBestOther;
     return kResult;
 }
-
-} // namespace GameCore::Game
-
-namespace GameCore::Game {
 
 // Linux XP2 RVA 0x29cf630
 void GreatPeople::CheckGuarantees(GameCore::EraTypes eNewEra,
@@ -1469,10 +1441,6 @@ bool GreatPeople::CreatePerson(GameCore::PlayerTypes eRecipient,
     return true;
 }
 
-} // namespace GameCore::Game
-
-namespace GameCore::Game {
-
 // Linux XP2 RVA 0x29d2e40
 void GreatPeople::LogPersonAddedToPresentTimeline(const TimelineEntry& entry) const {
     LogEvent("Added to Present Timeline", entry);
@@ -1482,10 +1450,6 @@ void GreatPeople::LogPersonAddedToPresentTimeline(const TimelineEntry& entry) co
 void GreatPeople::LogPersonGrantedToPlayer(const TimelineEntry& entry) const {
     LogEvent("Granted to Player", entry);
 }
-
-} // namespace GameCore::Game
-
-namespace GameCore::Game {
 
 // Linux XP2 RVA 0x29d32c0
 void GreatPeople::LogEvent(const char* sEvent, const TimelineEntry& entry) const {

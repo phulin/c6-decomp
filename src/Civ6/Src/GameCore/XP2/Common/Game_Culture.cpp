@@ -1,3 +1,9 @@
+#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableAccess.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Culture.h"
+#include "Civ6/Src/GameCore/Shared/Serialization_Helpers.parts/FieldStreams.inl"
+#include "au/Serialization/GameCore/Game/CivicNode.cpp.h"
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
+#include "au/Serialization/GameCore/Game/Culture.cpp.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWork.parts/GreatWork.inl"
 #include "Reconstruction/inc/c6elems.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWork.parts/GreatWorkIndex.inl"
@@ -31,9 +37,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Governor.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Converter.h"
 #include "Reconstruction/inc/GameCore/Types/Functions.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Culture.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableAccess.inl"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Reconstruction/inc/GameCore/Game/Functions.hpp"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
@@ -51,7 +55,6 @@
 #include "Reconstruction/inc/GameCore/Rules/Economic/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Economic.h"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/Boost_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
@@ -86,6 +89,116 @@
 #include "Civ6/Src/GameCore/Shared/Utilities_WeightedVector.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AiScoutUse.h"
 #include "au/GameCore/Game/Culture.cpp.h"
+#include "au/GameCore/Game/GreatWork.cpp.h"
+#include "Reconstruction/src/AutoVariable/ToString.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_Culture.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_Tourism.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Policy.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_StartingCivic.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_GreatPeople.h"
+#include "Civ6/Src/GameCore/XP2/Common/Improvement_Yields.h"
+#include "Civ6/Src/GameCore/XP2/Common/MapGen/Resource_Builder.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
+#include "Civ6/Src/GameCore/Core/Common/Player_Processor.h"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.h"
+#include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
+#include "au/GameCore/Game/CivicNode.cpp.h"
+
+namespace Serialization {
+
+static const int CurrentVersion = 6;
+
+// Linux XP2 RVA 0x2976e00
+OStream& operator<<(OStream& stream, const GameCore::Game::CivicNode& value) {
+    stream << CurrentVersion;
+    stream << value.m_eType;
+    stream << value.m_bActive;
+    stream << value.m_xCost;
+    stream << value.m_vPrereqs;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2976e60
+IStream& operator>>(IStream& stream, GameCore::Game::CivicNode& value) {
+    int version;
+    stream >> version;
+    stream >> value.m_eType;
+    stream >> value.m_bActive;
+    ReadVersioned(stream, value.m_xCost, version, 6, -1);
+    stream >> value.m_vPrereqs;
+    return stream;
+}
+
+} // namespace Serialization
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollectionWithTypeIndex.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWork.h"
+#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/Serialization_Helpers.parts/FieldStreams.inl"
+#include "au/Serialization/GameCore/Game/GreatWork.cpp.h"
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x2976ee0
+OStream& operator<<(OStream& stream, const GameCore::Game::GreatWork& value) {
+    stream << CurrentVersion;
+    WriteIndexToHash(stream, static_cast<unsigned int>(value.m_eType), GameCore::Definitions::GetGreatWorkDefinitions());
+    stream << value.m_ePlayer;
+    stream << value.m_iTurnCreated;
+    stream << value.m_szGreatPersonName;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2976f40
+IStream& operator>>(IStream& stream, GameCore::Game::GreatWork& value) {
+    int version;
+    stream >> version;
+    value.m_eType = static_cast<GameCore::GreatWorkTypes>(ReadHashToIndexVersioned(
+        stream, GameCore::Definitions::GetGreatWorkDefinitions(), version, 3, -1));
+    if (version < 3) {
+        stream >> value.m_eType;
+        if (version == 1 && static_cast<int>(value.m_eType) >= 165)
+            value.m_eType = static_cast<GameCore::GreatWorkTypes>(static_cast<int>(value.m_eType) - 14);
+        if (static_cast<int>(value.m_eType) >=
+            static_cast<int>(GameCore::Definitions::GetGreatWorkDefinitions().GetCount()))
+            value.m_eType = static_cast<GameCore::GreatWorkTypes>(0);
+    }
+    if (version == 3) {
+        GameCore::GreatWorkTypes discarded;
+        ReadVersioned(stream, discarded, version, 3, static_cast<GameCore::GreatWorkTypes>(-1));
+    }
+    stream >> value.m_ePlayer;
+    stream >> value.m_iTurnCreated;
+    stream >> value.m_szGreatPersonName;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2977030
+OStream& operator<<(OStream& stream, const GameCore::Game::Culture& value) {
+    stream << CurrentVersion;
+    stream << value.m_vCivicNodes;
+    stream << value.m_vActiveCivics;
+    stream << value.m_kGreatWorks;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2977090
+IStream& operator>>(IStream& stream, GameCore::Game::Culture& value) {
+    int version;
+    stream >> version;
+    value.ClearCivics();
+    ReadVersioned(stream, value.m_vCivicNodes.edit(), version, 5, value.m_vCivicNodes.get());
+    ReadVersioned(stream, value.m_vActiveCivics.edit(), version, 5, value.m_vActiveCivics.get());
+    stream >> value.m_kGreatWorks;
+    value.ValidateCivics();
+    return stream;
+}
+
+} // namespace Serialization
 
 namespace GameCore { extern GreatWorkObjectTypes GREATWORKOBJECT_RELIC; }
 
@@ -700,3 +813,15 @@ int Culture::FindOrAddGreatWork(GreatWorkTypes eGreatWorkType) {
 }
 
 } // namespace GameCore::Game
+
+// Linux XP2 RVA 0x2979870
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Game::GreatWork & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}
+
+// Linux XP2 RVA 0x2979820
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Game::CivicNode & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}

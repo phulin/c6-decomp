@@ -1,16 +1,113 @@
+#include "CivTech/Libs/Math/Common/Math_Hex.parts/HEXVecConstructors.inl"
+#include "CivTech/Libs/Math/Common/Math_Hex.h"
+#include "Reconstruction/inc/Math/Functions.hpp"
+#include "au/Hex/Functions.cpp.h"
+#include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
+#include "Civ6/Src/GameCore/Shared/Serialization_Helpers.parts/FieldStreams.inl"
+#include "au/Serialization/GameCore/Map/Region/Instance.cpp.h"
+#include "au/Serialization/GameCore/Map/Region/Chokepoint.cpp.h"
 #include <algorithm>
-
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Improvement_Yields.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
-#include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Region_Container.h"
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Region_Builder.parts/RegionSplitter.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Terrain_Builder.h"
 #include "Civ6/Src/GameCore/Core/Common/Pathfinder_Instance.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "au/GameCore/Map/Region/Instance.cpp.h"
+
+// Imported from the host at XP2 PLT 0x1e4ef90.
+namespace Math { float round(float); }
+
+namespace Hex {
+
+// Linux XP2 RVA 0x21679b0
+HEXVec* RoundArray(HEXVec* output, const HEXVec* input, unsigned count) {
+    for (unsigned i = 0; i < count; ++i) {
+        HEXVec rounded;
+        rounded.x = Math::round(input[i].x);
+        rounded.y = Math::round(input[i].y);
+        rounded.z = Math::round(input[i].z);
+        const float sum = rounded.x + rounded.y + rounded.z;
+        if (sum != 0.0f) {
+            // Correct the coordinate furthest from its input, breaking ties in x, y, z order.
+            HEXVec error;
+            if (sum > 0.0f) {
+                error.x = input[i].x - rounded.x;
+                error.y = input[i].y - rounded.y;
+                error.z = input[i].z - rounded.z;
+            } else {
+                error.x = rounded.x - input[i].x;
+                error.y = rounded.y - input[i].y;
+                error.z = rounded.z - input[i].z;
+            }
+            float smallest = error.x < error.y ? error.x : error.y;
+            if (error.z < smallest) smallest = error.z;
+            if (smallest == error.x) rounded.x = -(rounded.y + rounded.z);
+            else if (smallest == error.y) rounded.y = -(rounded.x + rounded.z);
+            else rounded.z = -(rounded.x + rounded.y);
+        }
+        output[i] = rounded;
+    }
+    return output;
+}
+
+} // namespace Hex
+
+namespace Serialization {
+
+static const int CurrentVersion = 1;
+
+// Linux XP2 RVA 0x2d027d0
+OStream& operator<<(OStream& stream, const GameCore::Map::Region::Instance& value) {
+    stream << CurrentVersion;
+    stream << value.m_id;
+    stream << value.m_plotCount;
+    stream << value.m_chokepoint;
+    stream << value.m_area;
+    stream << value.m_joinedRegions;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2d02830
+IStream& operator>>(IStream& stream, GameCore::Map::Region::Instance& value) {
+    int version;
+    stream >> version;
+    stream >> value.m_id;
+    stream >> value.m_plotCount;
+    stream >> value.m_chokepoint;
+    stream >> value.m_area;
+    stream >> value.m_joinedRegions;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2d028a0
+OStream& operator<<(OStream& stream, const GameCore::Map::Region::Chokepoint& value) {
+    stream << CurrentVersion;
+    stream << value.m_id;
+    stream << value.m_initialized;
+    stream << value.m_endPoints;
+    stream << value.m_chokepoints;
+    stream << value.m_joinedAreas;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2d02900
+IStream& operator>>(IStream& stream, GameCore::Map::Region::Chokepoint& value) {
+    value.Reset();
+    int version;
+    stream >> version;
+    stream >> value.m_id;
+    stream >> value.m_initialized;
+    stream >> value.m_endPoints;
+    stream >> value.m_chokepoints;
+    stream >> value.m_joinedAreas;
+    return stream;
+}
+
+} // namespace Serialization
 
 namespace GameCore::Map {
 
@@ -59,9 +156,6 @@ Instance::Instance() : m_plotCount(0), m_chokepoint(false), m_area(~0u), m_eCont
     m_joinedRegions.reserve(4);
 }
 
-} // namespace GameCore::Map::Region
-
-namespace GameCore::Map::Region {
 Instance::~Instance() = default;
 }
 
@@ -129,10 +223,6 @@ bool Chokepoint::JoinRegion(GameCore::IDType region) {
     return true;
 }
 
-} // namespace GameCore::Map::Region
-
-namespace GameCore::Map::Region {
-
 // Linux XP2 RVA 0x2d02b70
 Chokepoint::Chokepoint() : m_initialized(false), m_id(~0u) {}
 
@@ -158,8 +248,5 @@ void Chokepoint::Uninitialize() {
     m_chokepoints.clear();
 }
 
-} // namespace GameCore::Map::Region
-
-namespace GameCore::Map::Region {
 Chokepoint::~Chokepoint() = default;
 }

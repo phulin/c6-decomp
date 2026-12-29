@@ -1,3 +1,16 @@
+#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableAccess.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Targets.h"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/Enum.inl"
+#include "Civ6/Src/GameCore/Shared/Serialization_Helpers.parts/FieldStreams.inl"
+#include "au/Serialization/GameCore/AI/AiTarget.cpp.h"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.parts/IndexList.inl"
+#include "CivTech/Libs/Types/Types_BitField.h"
+#include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollectionWithTypeIndex.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TargetType.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+#include "au/Serialization/GameCore/AI/Targets.cpp.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
 #include "Reconstruction/inc/c6elems.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/AI/CityBuild.h"
@@ -7,17 +20,14 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Sight.h"
 #include "Reconstruction/inc/AutoVariable/Functions.hpp"
-#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableAccess.inl"
 #include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableConstructor.inl"
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.parts/FAutoArchiveClassContainer.inl"
 #include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableDestructor.inl"
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
 #include "Reconstruction/src/GameCore/Message/Functions.inl"
-#include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.parts/IndexList.inl"
 #include "Reconstruction/src/MSVC2012.inl"
 #include "Reconstruction/inc/GameCore/Types/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Targets.parts/TargetsIterators.inl"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Targets.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/GameEffects.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.h"
@@ -32,9 +42,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
 #include "Civ6/Src/GameCore/XP2/Common/Combat_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District_XP2.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TargetType.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/Unit.inl"
 #include "Reconstruction/inc/GameCore/Definitions/GetUnitDefinitions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
@@ -79,6 +87,124 @@
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.parts/Religion.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AiScoutUse.h"
 #include "au/GameCore/AI/Targets.cpp.h"
+#include "Reconstruction/src/AutoVariable/ToString.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.inl"
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+#include "au/GameCore/AI/TargetList.cpp.h"
+#include "au/GameCore/AI/AiTargetText.cpp.h"
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x21a7720
+OStream& operator<<(OStream& stream, const GameCore::AI::AiTarget& value) {
+    const int version = 3;
+    stream << version;
+    EnumToStream(stream, value.TargetType);
+    stream << value.Location;
+    stream << value.TargetId;
+    stream << value.TargetRange;
+    stream << value.TargetPriority;
+    stream << value.RefreshLocation;
+    stream << value.RefreshPriority;
+    stream << value.IsCurrentlyVisible;
+    return stream;
+}
+
+// Linux XP2 RVA 0x21a77b0
+IStream& operator>>(IStream& stream, GameCore::AI::AiTarget& value) {
+    int version;
+    stream >> version;
+    EnumFromStream(stream, value.TargetType);
+    stream >> value.Location;
+    stream >> value.TargetId;
+    ReadVersioned(stream, value.TargetRange, version, 2, 0);
+    stream >> value.TargetPriority;
+    ReadVersioned(stream, value.RefreshLocation, version, 2, false);
+    ReadVersioned(stream, value.RefreshPriority, version, 2, false);
+    ReadVersioned(stream, value.IsCurrentlyVisible, version, 3, true);
+    return stream;
+}
+
+} // namespace Serialization
+
+#include "Civ6/Src/GameCore/Shared/Serialization_Helpers.parts/FieldStreams.inl"
+#include "au/Serialization/GameCore/AI/TargetList.cpp.h"
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x21a7950
+OStream& operator<<(OStream& stream, const GameCore::AI::TargetList& value) {
+    const int version = 1;
+    stream << version;
+    stream << value.m_targets;
+    return stream;
+}
+
+// Linux XP2 RVA 0x21a7990
+IStream& operator>>(IStream& stream, GameCore::AI::TargetList& value) {
+    int version;
+    stream >> version;
+    stream >> value.m_targets;
+    return stream;
+}
+
+template<class Key, class Value>
+OStream& operator<<(OStream&, const eastl::map<Key, Value>&);
+
+template<class Key, class Value>
+IStream& operator>>(IStream&, eastl::map<Key, Value>&);
+
+template<class T, T Bits>
+IStream& operator>>(IStream&, ::Types::StaticBitField<T, Bits>&);
+
+// Linux XP2 RVA 0x21a79c0
+OStream& operator<<(OStream& stream, const GameCore::AI::Targets& value) {
+    const int version = 4;
+    stream << version;
+    stream << value.m_player->GetID();
+    stream << value.m_desiredTargets;
+    stream << value.m_newWarStarted;
+    stream << value.m_knowledgeBase;
+    stream << value.m_operationStartPoints;
+    stream << value.m_releaseTurn;
+    stream << value.m_mapAreaVisibility;
+    stream << value.m_mapVisibility;
+    stream << value.m_targets;
+    return stream;
+}
+
+// Linux XP2 RVA 0x21a7a80
+IStream& operator>>(IStream& stream, GameCore::AI::Targets& value) {
+    int version;
+    stream >> version;
+    int owner;
+    stream >> owner;
+    value.m_player = &GameCore::Context::Globals::GetPlayer(static_cast<GameCore::PlayerTypes>(owner));
+    value.m_prioritizeUnits = value.m_player->IsBarbarian()
+        ? &GameCore::AI::Targets::PrioritizeUnitsNearCamps
+        : &GameCore::AI::Targets::PrioritizeUnitsNearMyCities;
+    if (version <= 2) {
+        // SetBit reads the old word even though this field is discarded.
+        ::Types::StaticBitField<int, 16> tempField;
+        stream >> tempField;
+        value.m_desiredTargets.Reset(true);
+    } else {
+        stream >> value.m_desiredTargets;
+    }
+    ReadVersioned(stream, value.m_newWarStarted, version, 4, false);
+    stream >> value.m_knowledgeBase;
+    stream >> value.m_operationStartPoints;
+    stream >> value.m_releaseTurn;
+    stream >> value.m_mapAreaVisibility;
+    stream >> value.m_mapVisibility;
+    ReadVersioned(stream, value.m_targets.edit(), version, 2, value.m_targets.edit());
+    value.InitializeSignals();
+    value.InitArchive();
+    value.m_Initialized = true;
+    return stream;
+}
+
+} // namespace Serialization
 
 // XP2 sees the owner variable accessor when generating IInstance::GetOwner.
 template const GameCore::PlayerTypes& FAutoVariable<GameCore::PlayerTypes, GameCore::Unit::IInstance>::get() const;
@@ -159,10 +285,6 @@ int Targets::NumUnrevealedTiles() const {
         count += entry.second.NumCells - entry.second.CellsRevealed;
     return int(count);
 }
-
-} // namespace GameCore::AI
-
-namespace GameCore::AI {
 
 // Linux XP2 RVA 0x21a8720
 Targets::Targets()
@@ -908,4 +1030,32 @@ void Targets::RevealedPlot(const GameCore::Unit::Instance * unit,
 
 namespace GameCore::AI {
 Targets::~Targets() = default;
+}
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x21a8d30
+GameCore::AI::TargetList & TargetList::operator=(GameCore::AI::TargetList && rhs) {
+    m_targets = std::move(rhs.m_targets);
+    return *this;
+}
+
+} // namespace GameCore::AI
+
+// Linux XP2 RVA 0x21a8630
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::AI::TargetList & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}
+
+namespace GameCore::AI {
+TargetList::TargetList() = default;
+TargetList::~TargetList() = default;
+}
+
+// Linux XP2 RVA 0x21a85f0
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::AI::AiTarget & readFrom) {
+    saveTo.reserve(saveTo.size() + 32);
+    saveTo.append_sprintf("Type %i at %i, %i", readFrom.TargetType, readFrom.Location.x, readFrom.Location.y);
+    return saveTo;
 }

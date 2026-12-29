@@ -14,7 +14,7 @@
 
 namespace GameCore::Map::Territory {
 
-const int CurrentVersion_GameCore_Map_Territory_Instance = 2;
+const int CurrentVersion = 2;
 
 } // namespace GameCore::Map::Territory
 
@@ -56,7 +56,7 @@ namespace GameCore::Map::Territory {
 
 // Linux XP2 RVA 0x2d03e90
 bool Instance::Write(Serialization::OStream& out) const {
-    out << CurrentVersion_GameCore_Map_Territory_Instance;
+    out << CurrentVersion;
     out << m_iID;
     out << m_ePrimaryTerrainClass;
     out << m_iPlotCount;
@@ -105,10 +105,6 @@ bool Instance::Read(Serialization::IStream& in) {
     m_kCentroid.y = m_iPlotCount ? m_kCentroidDelta.y / m_iPlotCount : -1;
     return true;
 }
-
-} // namespace GameCore::Map::Territory
-
-namespace GameCore::Map::Territory {
 
 // Linux XP2 RVA 0x2d041b0
 void Instance::Initialize(uint iID, GameCore::TerrainClassTypes eType) {
@@ -194,9 +190,6 @@ void Instance::SetIsSea(bool bIsSea) {
     m_bIsSea = bIsSea;
 }
 
-} // namespace GameCore::Map::Territory
-
-namespace GameCore::Map::Territory {
 Instance::Instance() = default;
 }
 

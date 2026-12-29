@@ -24,15 +24,11 @@ IStream& operator>>(IStream& stream, GameCore::Unit::InitiationYieldPopulation& 
     return stream;
 }
 
-} // namespace Serialization
-
-namespace Serialization {
-
-static const int CurrentVersion_Unit_Religion = 8;
+static const int CurrentVersion = 8;
 
 // Linux XP2 RVA 0x2c43ad0
 OStream& operator<<(OStream& stream, const GameCore::Unit::Religion& value) {
-    stream << CurrentVersion_Unit_Religion;
+    stream << CurrentVersion;
     stream << value.m_iReligiousStrength;
     stream << value.m_eReligionType;
     stream << value.m_iSpreadCharges;
@@ -53,10 +49,6 @@ OStream& operator<<(OStream& stream, const GameCore::Unit::Religion& value) {
     stream << value.m_eRelicSource;
     return stream;
 }
-
-} // namespace Serialization
-
-namespace Serialization {
 
 // Linux XP2 RVA 0x2c43bd0
 IStream& operator>>(IStream& stream, GameCore::Unit::Religion& value) {

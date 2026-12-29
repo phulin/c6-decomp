@@ -1,10 +1,24 @@
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Sight.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.parts/Array.inl"
+#include "au/Serialization/GameCore/Unit.cpp.h"
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Terrain.h"
+#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Improvement_Yields.h"
+#include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Experience.h"
+#include "au/GameCore/Unit/Sight/PlotEntry.cpp.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/PlotCoordXY.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/SightModifiers.inl"
 #include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableAccess.inl"
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
 #include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Sight.h"
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.h"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Instance.inl"
@@ -13,15 +27,10 @@
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_Utility.parts/Functions.inl"
 #include "Reconstruction/src/GameCore/Map/PlotCoord.inl"
-#include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Manager.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Terrain.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
-#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
 #include "Reconstruction/inc/GameCore/Definitions/GetTerrainDefinitions.hpp"
 #include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
 #include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
@@ -31,15 +40,37 @@
 #include "Reconstruction/inc/GameCore/Rules/Players/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Player.h"
 #include "Civ6/Src/GameCore/Core/Common/Unit_CInstance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Experience.h"
 #include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/SightAccess.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/SightModifiers.hpp"
 #include "au/GameCore/Unit/Sight/Manager.cpp.h"
-
 #include <algorithm>
 #include <cstddef>
 #include <cstring>
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x2c458e0
+OStream& operator<<(OStream& stream, const GameCore::Unit::Sight::PlotEntry& value) {
+    stream << value.m_iRing;
+    stream << value.m_uiIndex;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2c45910
+IStream& operator>>(IStream& stream, GameCore::Unit::Sight::PlotEntry& value) {
+    stream >> value.m_iRing;
+    stream >> value.m_uiIndex;
+    return stream;
+}
+
+} // namespace Serialization
+
+// Linux XP2 RVA 0x2c45940
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Unit::Sight::PlotEntry & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}
 
 namespace GameCore::Unit::Sight {
 

@@ -14,11 +14,11 @@
 
 namespace Serialization {
 
-static const int CurrentVersion_Player_Influence = 22;
+static const int CurrentVersion = 22;
 
 // Linux XP2 RVA 0x2b1ed50
 OStream& operator<<(OStream& stream, const GameCore::Player::Influence& value) {
-    stream << CurrentVersion_Player_Influence;
+    stream << CurrentVersion;
 
     const GameCore::PlayerTypes player = value.m_pPlayer != nullptr
         ? value.GetPlayer().GetID() : static_cast<GameCore::PlayerTypes>(-1);
@@ -317,10 +317,6 @@ void Influence::Uninitialize() {
     m_syncArchive.SetID(static_cast<std::uint64_t>(0xffffffffu));
     m_isInitialized = false;
 }
-
-} // namespace GameCore::Player
-
-namespace GameCore::Player {
 
 // Linux XP2 RVA 0x2b21830
 void Influence::SetDuplicateFirstTokens(int value) {
@@ -785,10 +781,6 @@ void Influence::DecrementOpenBordersCount(PlayerTypes other) {
         player.GetDiplomacy().HasOpenBordersFrom(GetPlayer().GetID()))
         player.EditDiplomacy().SetHasOpenBordersFrom(GetPlayer().GetID(), false);
 }
-
-} // namespace GameCore::Player
-
-namespace GameCore::Player {
 
 // Linux XP2 RVA 0x2b207a0
 void Influence::DoTurn() {
@@ -1365,10 +1357,6 @@ void Influence::UpdateSuzerain() {
         }
     }
 }
-
-} // namespace GameCore::Player
-
-namespace GameCore::Player {
 
 // Linux XP2 RVA 0x2b21550
 void Influence::LogTokenGiven(PlayerTypes tokenSender, PlayerTypes tokenReceiver, bool hadUnique) const {

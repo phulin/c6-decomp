@@ -1,11 +1,20 @@
 #include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableAccess.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollectionWithTypeIndex.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticVisibilitySource.h"
+#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Game_GossipManager.h"
+#include "Civ6/Src/GameCore/Shared/Serialization_Helpers.parts/FieldStreams.inl"
+#include "au/Serialization/GameCore/Game/Gossip/TurnVisibility.cpp.h"
+#include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Gossip_Occurrence.h"
+#include "au/Serialization/GameCore/Game/Gossip/Manager.cpp.h"
+#include <algorithm>
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
 #include "Reconstruction/inc/c6elems.hpp"
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.parts/FAutoArchiveClassContainer.inl"
 #include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableConstructor.inl"
 #include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableDestructor.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollectionWithTypeIndex.inl"
 #include "Reconstruction/inc/AutoVariable/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.h"
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Player.h"
@@ -17,9 +26,7 @@
 #include "Reconstruction/inc/GameCore/Reporting/Status/Functions.hpp"
 #include "Reconstruction/src/Localization/Functions.hpp"
 #include "Reconstruction/inc/Localization/String.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticVisibilitySource.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Gossip.parts/Gossip.inl"
-#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
 #include "Civ6/Src/GameCore/Shared/Signals.parts/Signal.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Espionage.h"
@@ -93,15 +100,95 @@
 #include "Reconstruction/inc/GameCore/Game/Functions.hpp"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Game_GossipManager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Gossip_Occurrence.h"
 #include "Civ6/Src/GameCore/Core/Common/Game_IInstance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.h"
-#include "Reconstruction/inc/Localization/String.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Game_GossipManager.parts/TurnVisibility.inl"
 #include "au/GameCore/Game/Gossip/Manager.cpp.h"
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+#include "au/GameCore/Game/Gossip/TurnVisibility.cpp.h"
+
+namespace Serialization {
+
+static const int CurrentVersion = 3;
+
+// Linux XP2 RVA 0x29b0fb0
+OStream& operator<<(OStream& stream, const GameCore::Game::Gossip::TurnVisibility& value) {
+    stream << CurrentVersion;
+    stream << value.GetTurn();
+    stream << value.GetViewingPlayer();
+    stream << value.GetViewedPlayer();
+    stream << static_cast<int>(value.GetVisibility());
+    stream << value.GetSource();
+    stream << value.GetSourceNameIndex();
+    return stream;
+}
+
+// Linux XP2 RVA 0x29b1070
+IStream& operator>>(IStream& stream, GameCore::Game::Gossip::TurnVisibility& value) {
+    int version;
+    stream >> version;
+    const int sources = GameCore::Definitions::GetDiplomaticVisibilitySourceDefinitions().GetCount();
+    int field;
+    stream >> field;
+    value.SetTurn(field);
+    stream >> field;
+    value.SetViewingPlayer(static_cast<GameCore::PlayerTypes>(field));
+    stream >> field;
+    value.SetViewedPlayer(static_cast<GameCore::PlayerTypes>(field));
+    stream >> field;
+    value.SetVisibility(static_cast<GameCore::DiplomaticVisibilityTypes>(field));
+    if (version < 2) {
+        stream >> field;
+        if (field < sources) value.SetSource(static_cast<GameCore::DiplomaticVisibilitySources>(field));
+    } else {
+        GameCore::DiplomaticVisibilitySources source;
+        stream >> source;
+        value.SetSource(source);
+    }
+    stream >> field;
+    value.SetSourceNameIndex(field);
+    return stream;
+}
+
+// Linux XP2 RVA 0x29b1160
+OStream& operator<<(OStream& stream, const GameCore::Game::Gossip::Manager& value) {
+    stream << CurrentVersion;
+    stream << value.m_gossipItems;
+    stream << value.m_turnVisibilities;
+    stream << value.m_queuedGossips;
+    return stream;
+}
+
+// Linux XP2 RVA 0x29b11c0
+IStream& operator>>(IStream& loadFrom, GameCore::Game::Gossip::Manager& writeTo) {
+    int iVersion;
+    loadFrom >> iVersion;
+
+    writeTo.m_gossipItems.clear();
+    writeTo.m_turnVisibilities.edit().clear();
+    loadFrom >> writeTo.m_gossipItems;
+    loadFrom >> writeTo.m_turnVisibilities;
+    ReadVersioned(loadFrom, writeTo.m_queuedGossips, iVersion, 3, writeTo.m_queuedGossips);
+
+    GameCore::Game::Gossip::OccurrenceList tempQueuedGossips(writeTo.m_queuedGossips);
+    writeTo.m_queuedGossips.clear();
+    for (auto& gossip : tempQueuedGossips) {
+        auto gossipItem = std::find_if(
+            writeTo.m_gossipItems.begin(), writeTo.m_gossipItems.end(),
+            [&gossip](const std::shared_ptr<GameCore::Game::Gossip::Occurrence>& item) {
+                return gossip->m_eType == item->m_eType &&
+                       gossip->m_iGameTurn == item->m_iGameTurn &&
+                       gossip->m_eViewedPlayer == item->m_eViewedPlayer;
+            });
+        if (!(gossipItem != writeTo.m_gossipItems.end())) continue;
+        writeTo.m_queuedGossips.push_back(*gossipItem);
+    }
+    return loadFrom;
+}
+
+} // namespace Serialization
 
 namespace GameCore::Game::Gossip {
 
@@ -132,10 +219,6 @@ void Manager::RegisterComponent(const char * pszComponentID, GameCore::Game::Cre
     ms_uiComponentIndex = Game::GetInstance().RegisterComponent(pszComponentID, kFunc);
     ms_uiComponentID = Utilities::MakeHash(pszComponentID);
 }
-
-} // namespace GameCore::Game::Gossip
-
-namespace GameCore::Game::Gossip {
 
 // Linux XP2 RVA 0x29b1490
 Manager * Manager::CreateComponent() {
@@ -471,4 +554,10 @@ bool Manager::FormatGossip(Localization::String& result, const OccurrenceRef ite
 
 namespace GameCore::Game::Gossip {
 Manager::~Manager() = default;
+}
+
+// Linux XP2 RVA 0x29b2d20
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Game::Gossip::TurnVisibility & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
 }

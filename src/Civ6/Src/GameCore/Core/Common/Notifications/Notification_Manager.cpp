@@ -24,7 +24,7 @@ IStream& operator>>(IStream&, GameCore::Reporting::Notification::PlayerNotificat
 
 namespace GameCore::Reporting::Notification {
 
-const int CurrentVersion_GameCore_Reporting_Notification_Manager = 1;
+const int CurrentVersion = 1;
 
 // Linux XP2 RVA 0x2d2f900
 void Manager::RegisterParameters() {
@@ -218,7 +218,7 @@ bool Manager::Read(Serialization::IStream& loadFrom) {
 
 // Linux XP2 RVA 0x2d2f890
 bool Manager::Write(Serialization::OStream& writeTo) {
-    writeTo << CurrentVersion_GameCore_Reporting_Notification_Manager;
+    writeTo << CurrentVersion;
     int playerCount = int(PlayerTypes::MAX_PLAYERS);
     writeTo << playerCount;
     for (int i = 0; i < int(PlayerTypes::MAX_PLAYERS); ++i)
@@ -284,9 +284,6 @@ bool Manager::RestoreVisualState(GameCore::Game::Component::VisualStateSequence 
     return true;
 }
 
-} // namespace GameCore::Reporting::Notification
-
-namespace GameCore::Reporting::Notification {
 Manager::Manager() = default;
 }
 

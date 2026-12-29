@@ -55,12 +55,11 @@
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 #include "au/GameCore/AI/CityManager.cpp.h"
-
 #include <algorithm>
 
 namespace GameCore::AI {
 
-static const int CurrentVersion_GameCore_AI_CityManager = 2;
+static const int CurrentVersion = 2;
 
 // Linux XP2 RVA 0x1fcf640
 CityManager::CityManager(GameCore::Player::Instance * pkPlayer)
@@ -146,7 +145,7 @@ void CityManager::DoTurnDeactivate(GameCore::AI::Control::ControlPriority priori
 
 // Linux XP2 RVA 0x1fcf530
 void CityManager::Write(::Serialization::OStream & stream) const {
-    stream << CurrentVersion_GameCore_AI_CityManager;
+    stream << CurrentVersion;
     GameCore::PlayerTypes playerId = m_pkPlayer->GetID();
     stream << playerId;
     stream << m_cityAis;
@@ -231,8 +230,5 @@ GameCore::AI::OffTurnProcessingStatus CityManager::DoOffTurn(
     return status;
 }
 
-} // namespace GameCore::AI
-
-namespace GameCore::AI {
 CityManager::~CityManager() = default;
 }

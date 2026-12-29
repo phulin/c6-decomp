@@ -1,14 +1,19 @@
-#include "Civ6/Src/GameCore/Core/Common/Map_Instance.parts/InitializationParameters.inl"
+#include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Feature_Manager.h"
+#include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.parts/Array.inl"
+#include "au/Serialization/GameCore/Map.cpp.h"
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Landmass.h"
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.parts/RecycledIDContainer.inl"
+#include "Civ6/Src/GameCore/Core/Common/Map_Instance.parts/InstanceValues.hpp"
+#include "au/GameCore/Map/InstanceValues.cpp.h"
+#include "Civ6/Src/GameCore/Core/Common/Map_Instance.parts/InitializationParameters.inl"
 #include "Reconstruction/inc/Data/TypedVariantManager.hpp"
 #include "Reconstruction/inc/AutoVariable/Functions.hpp"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
 #include "Reconstruction/inc/GameCore/Map/Functions.hpp"
 #include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableAccess.inl"
 #include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableConstructor.inl"
 #include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableDestructor.inl"
-#include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.parts/FAutoArchiveClassContainer.inl"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Instance.h"
@@ -34,7 +39,6 @@
 #include "Civ6/Src/GameCore/Core/Common/Map_FeaturePlots.h"
 #include "Civ6/Src/GameCore/XP2/Common/Improvement_Builder.h"
 #include "Civ6/Src/GameCore/XP2/Common/Improvement_Yields.h"
-#include "Civ6/Src/GameCore/Core/Common/Map_Instance.parts/InstanceValues.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Landmass_Builder.h"
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Landmass_Container.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.inl"
@@ -70,8 +74,81 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Discussion.h"
 #include "au/GameCore/Map/Instance.cpp.h"
 
+namespace Serialization {
+
+// Linux XP2 RVA 0x2a46dd0
+OStream& operator<<(OStream& stream, const GameCore::Map::Instance& value) {
+    value.Write(stream);
+    return stream;
+}
+
+// Linux XP2 RVA 0x2a46ff0
+IStream& operator>>(IStream& stream, GameCore::Map::Instance& value) {
+    value.Read(stream);
+    return stream;
+}
+
+// Linux XP2 RVA 0x2bc84b0
+OStream& operator<<(OStream& stream, const GameCore::Map::Plot::Instance& value) {
+    value.Write(stream);
+    return stream;
+}
+
+// Linux XP2 RVA 0x2dd1b00
+IStream& operator>>(IStream& stream, GameCore::Map::Feature::ExtraYield& value) {
+    int version;
+    stream >> version;
+    stream >> value.m_eYield;
+    stream >> value.m_iAmount;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2bc8800
+IStream& operator>>(IStream& stream, GameCore::Map::Plot::Instance& value) {
+    value.Read(stream, 6);
+    return stream;
+}
+
+// Linux XP2 RVA 0x2a47240
+OStream& operator<<(OStream& stream, const GameCore::Map::PlotVector& plots) {
+    stream << GameCore::Map::Plot::Instance::GetSerializationVersion();
+    stream << plots.size();
+    for (auto it = plots.begin(); it != plots.end(); ++it)
+        it->Write(stream);
+    return stream;
+}
+
+// Linux XP2 RVA 0x2a472c0
+IStream& operator>>(IStream& stream, GameCore::Map::PlotVector& plots) {
+    int version;
+    unsigned int count;
+    stream >> version;
+    stream >> count;
+    plots.resize(count);
+    for (unsigned int i = 0; i < count; ++i)
+        plots[i].Read(stream, version);
+    return stream;
+}
+
+} // namespace Serialization
+
 namespace GameCore::Map {
-const int CurrentVersion_GameCore_Map_Instance = 4;
+
+// Linux XP2 RVA 0x2a47330
+InstanceValues::InstanceValues(GameCore::Map::Instance * pkParent)
+    : m_kAreas(pkParent),
+      m_kAreaBuilder(pkParent),
+      m_kLandmasses(pkParent),
+      m_kLandmassBuilder(pkParent),
+      m_kRegions(pkParent),
+      m_kRegionBuilder(pkParent),
+      m_kStartPositioner(pkParent),
+      m_kContinents(),
+      m_kCityPlots(pkParent),
+      m_kFeaturePlots(pkParent),
+      m_kCities(pkParent) {}
+
+const int CurrentVersion = 4;
 }
 
 namespace GameCore::Map {
@@ -105,7 +182,7 @@ Instance::~Instance() {
 
 // Linux XP2 RVA 0x2a46df0
 bool Instance::Write(Serialization::OStream & saveTo) const {
-    saveTo << CurrentVersion_GameCore_Map_Instance;
+    saveTo << CurrentVersion;
     saveTo << GetGridWidth();
     saveTo << GetGridHeight();
     saveTo << GetTopLatitude();
@@ -332,10 +409,6 @@ void Instance::RegisterComponents() {
     EditParent().EditParent().RegisterComponents(0x9946ba81);
 }
 
-} // namespace GameCore::Map
-
-namespace GameCore::Map {
-
 // Linux XP2 RVA 0x2a48070
 GameCore::Map::CityPlots & Instance::GetCityPlots() { return m_pkValues->m_kCityPlots; }
 
@@ -407,10 +480,6 @@ bool Instance::IsKindOf(uint uiType) const { return uiType == 0; }
 
 // Linux XP2 RVA 0x2a496e0
 bool Instance::IsFinalKindOf(uint uiType) const { return uiType == 0; }
-
-} // namespace GameCore::Map
-
-namespace GameCore::Map {
 
 // Linux XP2 RVA 0x2a48740
 const GameCore::Map::Player::Visibility::Instance & Instance::GetPlayerVisibility(GameCore::PlayerTypes ePlayer) const {
@@ -517,10 +586,6 @@ const GameCore::Map::Improvement::Yields & Instance::GetImprovementYields() cons
     return m_pkValues->m_kImprovementYields;
 }
 
-} // namespace GameCore::Map
-
-namespace GameCore::Map {
-
 // Linux XP2 RVA 0x2a48980
 GameCore::Map::Plot::Instance * Instance::EditPlot(int iX, int iY) {
     if (iX == PlotCoord::INVALID_COORD || iY == PlotCoord::INVALID_COORD) return nullptr;
@@ -612,10 +677,6 @@ GameCore::Map::Plot::Instance * Instance::EditPlot(const GameCore::PlotCoord & k
     if (IsPlot(x, y) == false) return nullptr;
     return &m_aPlots.edit()[GetPlotIndex(x, y)];
 }
-
-} // namespace GameCore::Map
-
-namespace GameCore::Map {
 
 // Linux XP2 RVA 0x2a47a70
 void Instance::Uninitialize() {

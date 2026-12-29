@@ -6,11 +6,11 @@
 
 namespace Serialization {
 
-static const int CurrentVersion_Map_Player_Visibility_Manager = 1;
+static const int CurrentVersion = 1;
 
 // Linux XP2 RVA 0x2bc0f50
 OStream& operator<<(OStream& stream, const GameCore::Map::Player::Visibility::Manager& value) {
-    stream << CurrentVersion_Map_Player_Visibility_Manager;
+    stream << CurrentVersion;
     stream << value.m_uiPlayerCount;
     for (unsigned i = 0; i < value.m_uiPlayerCount; ++i) {
         EnumToStream(stream, value.GetVisibilityByIndex(i).GetPlayerID());
@@ -235,10 +235,6 @@ bool Manager::ChangeGroupHiddenVisibilityCount(VisibilityGroup eGroup, PlayerTyp
     }
     return false;
 }
-
-} // namespace GameCore::Map::Player::Visibility
-
-namespace GameCore::Map::Player::Visibility {
 
 static void PropagateVisibilityChanges(GameCore::PlayerTypes ePlayer, int iPlotIndex,
                                 GameCore::RevealedState eVisState,
@@ -1047,8 +1043,5 @@ bool Manager::IsVisibleToPlayerOfCivLevel(int iPlotIndex,
     return false;
 }
 
-} // namespace GameCore::Map::Player::Visibility
-
-namespace GameCore::Map::Player::Visibility {
 Manager::~Manager() = default;
 }

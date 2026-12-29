@@ -125,6 +125,9 @@
 #include "au/GameCore/AI/Homeland.cpp.h"
 #include <algorithm>
 #include <utility>
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+#include "au/GameCore/AI/HomelandAiRecruiter.cpp.h"
 
 namespace GameCore::AI {
 extern MoveType MOVE_ATTACK_CIVILIANS;

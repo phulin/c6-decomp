@@ -1,14 +1,44 @@
+#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableAccess.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Archaeology.h"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/Enum.inl"
 #include "Civ6/Src/GameCore/Shared/Serialization_Helpers.parts/FieldStreams.inl"
+#include "au/Serialization/GameCore/Game/ArchaeologicalRecord.cpp.h"
 #include "au/Serialization/GameCore/Game/Archaeology.cpp.h"
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+#include "au/GameCore/Game/ArchaeologicalRecord.cpp.h"
 
 namespace Serialization {
 
-static const int CurrentVersion_Game_Archaeology = 2;
+static const int CurrentVersion = 2;
+
+// Linux XP2 RVA 0x295ea00
+OStream& operator<<(OStream& stream, const GameCore::Game::ArchaeologicalRecord& value) {
+    stream << CurrentVersion;
+    EnumToStream(stream, value.m_eType);
+    stream << value.m_kActionPlot;
+    stream << value.m_eActingPlayerID;
+    stream << value.m_eActingPlayerEra;
+    stream << value.m_eTargetPlayerID;
+    stream << value.m_eTargetPlayerEra;
+    return stream;
+}
+
+// Linux XP2 RVA 0x295ea70
+IStream& operator>>(IStream& stream, GameCore::Game::ArchaeologicalRecord& value) {
+    int version;
+    stream >> version;
+    EnumFromStream(stream, value.m_eType);
+    stream >> value.m_kActionPlot;
+    stream >> value.m_eActingPlayerID;
+    stream >> value.m_eActingPlayerEra;
+    stream >> value.m_eTargetPlayerID;
+    stream >> value.m_eTargetPlayerEra;
+    return stream;
+}
 
 // Linux XP2 RVA 0x295eae0
 OStream& operator<<(OStream& stream, const GameCore::Game::Archaeology& value) {
-    stream << CurrentVersion_Game_Archaeology;
+    stream << CurrentVersion;
     stream << value.m_vkArchaeologyList;
     stream << value.m_bLandSitesGenerated;
     stream << value.m_bSeaSitesGenerated;
@@ -543,3 +573,9 @@ void Archaeology::WriteRecord(GameCore::Game::ArtifactType eType, GameCore::Plot
 }
 
 } // namespace GameCore::Game
+
+// Linux XP2 RVA 0x29605c0
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Game::ArchaeologicalRecord & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}

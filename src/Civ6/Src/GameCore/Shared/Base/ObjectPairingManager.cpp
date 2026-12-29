@@ -29,11 +29,11 @@ uint Manager::ms_uiComponentID;
 
 namespace Serialization {
 
-static const int CurrentVersion_GameCore_ObjectPairing_Manager = 1;
+static const int CurrentVersion = 1;
 
 // Linux XP2 RVA 0x26961a0
 OStream& operator<<(OStream& saveTo, const GameCore::ObjectPairing::Manager& readFrom) {
-    saveTo << CurrentVersion_GameCore_ObjectPairing_Manager;
+    saveTo << CurrentVersion;
 
     const auto& childLists = readFrom.m_ChildLists.get();
     saveTo << static_cast<unsigned int>(childLists.size());

@@ -1,15 +1,29 @@
-#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableAccess.inl"
 #include "Reconstruction/inc/c6elems.hpp"
+#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableConstructor.inl"
+#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableDestructor.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollectionWithTypeIndex.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticAction.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Discussion.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.parts/IndexList.inl"
+#include "Civ6/Src/GameCore/Shared/GameCore_IndexTypes_Serializer.parts/Functions.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+#include "au/Serialization/GameCore/Player/Diplomacy.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Resources.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Tree.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.parts/Array.inl"
+#include "au/Serialization/GameCore/Player.cpp.h"
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.parts/IncursionData.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_DiplomacyBlackboard.h"
 #include "Reconstruction/inc/AutoVariable/Functions.hpp"
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.parts/FAutoArchiveClassContainer.inl"
-#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableConstructor.inl"
 #include "CivTech/Libs/Types/Types_Vector.parts/VectorLifetime.inl"
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
-#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableAccess.inl"
-#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableDestructor.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.inl"
 #include "Reconstruction/src/GameCore/Message/Functions.inl"
 #include "Civ6/Src/GameCore/Shared/Signals.parts/Signal.inl"
@@ -22,6 +36,635 @@
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/FormationAccess.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AiScoutUse.h"
 #include "au/GameCore/Player/Diplomacy.cpp.h"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/OStream.inl"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.inl"
+#include "Reconstruction/src/Serialization/ContainerStreams.hpp"
+#include "Reconstruction/inc/Serialization/Functions.hpp"
+#include "au/Serialization/GameCore/Player/DiplomacyLists.cpp.h"
+#include "au/GameCore/Player/PromiseData.cpp.h"
+#include "au/GameCore/Player/MessageData.cpp.h"
+#include "au/GameCore/Player/DiploVisibilityAddition.cpp.h"
+#include "au/GameCore/Player/CityWarWeariness.cpp.h"
+#include "au/GameCore/Player/CasusBelliData.cpp.h"
+#include "au/GameCore/Player/DiplomaticYieldModifier.cpp.h"
+#include "au/GameCore/Player/DiplomaticMovementModifier.cpp.h"
+#include "au/GameCore/Player/DiplomaticCombatModifier.cpp.h"
+#include "au/GameCore/Player/DiploActionPrereqOverride.cpp.h"
+#include "au/GameCore/Player/BannedDiploActionsSpecificCivilizations.cpp.h"
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+#include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Formation_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Governor_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
+#include "Reconstruction/src/Types/StaticArrayIterators.inl"
+#include "CivTech/Libs/Types/Types_Pair.parts/pair.inl"
+#include "au/Types/ArrayInstances.cpp.h"
+#include "Civ6/Src/GameCore/Shared/Serialization_Helpers.parts/FieldStreams.inl"
+#include "au/Serialization/GameCore/Player/DiplomaticYieldModifier.cpp.h"
+#include "au/Serialization/GameCore/Player/PromiseData.cpp.h"
+
+namespace Serialization {
+template<class Key, class Value>
+IStream& operator>>(IStream& stream,
+                     eastl::map<Key, Value, eastl::less<Key>, eastl::allocator>& value);
+}
+
+#include "Civ6/Src/GameCore/Shared/Serialization_Helpers.parts/FieldStreams.inl"
+#include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.parts/Array.inl"
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
+#include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
+
+namespace Serialization {
+
+static const int CurrentVersion = 50;
+
+// Linux XP2 RVA 0x2a9bca0
+OStream& operator<<(OStream& stream, const GameCore::Player::DiploVisibilityAddition& value) {
+    stream << CurrentVersion;
+    stream << value.m_iAmount;
+    stream << value.m_eSource;
+    stream << value.m_eSourceType;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2a9bcf0
+IStream& operator>>(IStream& stream, GameCore::Player::DiploVisibilityAddition& value) {
+    int version;
+    stream >> version;
+    stream >> value.m_iAmount;
+    stream >> value.m_eSource;
+    stream >> value.m_eSourceType;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2a9be20
+OStream& operator<<(OStream& stream, const GameCore::Player::PromiseData& value) {
+    stream << CurrentVersion;
+    stream << value.m_TurnMade;
+    stream << value.m_bPromiseSkipped;
+    stream << value.m_bPromiseBroken;
+    stream << value.m_bPromiseBrokenNotificationSent;
+    stream << value.m_bPromiseReportRepeatOffense;
+    stream << value.m_TurnBroken;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2a9bf60
+OStream& operator<<(OStream& stream, const GameCore::Player::CasusBelliData& value) {
+    stream << CurrentVersion;
+    stream << value.m_bColonialWar;
+    stream << value.m_bHolyWar;
+    stream << value.m_bLiberationWar;
+    stream << value.m_bProtectorateWar;
+    stream << value.m_bReconquestWar;
+    stream << value.m_bTerritorialWar;
+    stream << value.m_bGoldenAgeWar;
+    stream << value.m_bRetributionWar;
+    stream << value.m_bIdeologicalWar;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2a9c520
+OStream& operator<<(OStream& stream, const GameCore::Player::Diplomacy& value) {
+    stream << CurrentVersion;
+    stream << value.m_bHadFriendlyMeeting;
+    stream << value.m_bHasDelegation;
+    stream << value.m_bHasEmbassy;
+    stream << value.m_iOpenBordersFromCount;
+    stream << value.m_iOpenBordersEndedTurn;
+    stream << value.m_bCanEnforceBorders;
+    stream << value.m_iDenounced;
+    stream << value.m_iCitiesRazed;
+    stream << value.m_iCitiesLiberated;
+    stream << value.m_iTilesCultureBombed;
+    stream << value.m_iNukesUsedAgainstYou;
+    stream << value.m_bConvertedCity;
+    stream << value.m_bOccupiesOriginalCity;
+    stream << value.m_iOfferedDeal;
+    stream << value.m_iWarWeariness;
+    stream << value.m_iWarmongerModifier;
+    stream << value.m_iEraPlayerMet;
+    stream << value.m_aYieldPerDelegation;
+    stream << value.m_aYieldPerEmbassy;
+    stream << value.m_iEnemyWarWearinessMultiplier;
+    stream << value.m_iDomesticWarWearinessMultiplier;
+    stream << value.m_iOverallWarWearinessMultiplier;
+    stream << value.m_iJointWarExperienceRange;
+    stream << value.m_iJointWarPlunderMultiplier;
+    stream << value.m_iAlliedWarWarmongerDiscount;
+    stream << value.m_iMaxWarmongerPercent;
+    stream << value.m_iAlliancePointsForModifier;
+    stream << value.m_iAlliancePointsForTradeModifier;
+    stream << value.m_iAlliancePointsForCommonEnemyModifier;
+    stream << value.m_xWarmongerScalingMultiplier;
+    stream << value.m_bNoOccupationPenalties;
+    stream << value.m_blackboard;
+    stream << value.m_aWarWearinessAllocations;
+    stream << value.m_aCasusBelliAvailable;
+    stream << value.m_aDiplomaticYieldModifiers;
+    stream << value.m_aDiplomaticMovementModifiers;
+    stream << value.m_aDiplomaticCombatModifiers;
+    stream << value.m_aDiploActionOverrides;
+    stream << value.m_aBannedDiploActionsSpecificCivilizations;
+    stream << value.m_iTurnLastWarInitiated;
+    stream << value.m_iTurnLastWarReceived;
+    stream << value.m_iTurnLastCityLiberated;
+    stream << value.m_iTurnLastSurpriseWarInitiated;
+    stream << value.m_iTurnLastLiberationWarInitiated;
+    stream << value.m_iTurnLastProtectorateWarInitiated;
+    stream << value.m_iTurnLastTerritorialWarInitiated;
+    stream << value.m_iTurnLastCityCaptured;
+    stream << value.m_iNumWarsDeclared;
+    stream << value.m_iNumSurpriseWarsDeclared;
+    stream << value.m_bAllAlliancesProvideSharedVis;
+    stream << value.m_iGrievanceGenerationModifier;
+    stream << value.m_iGrievanceDecayModifier;
+    stream << value.m_bGrievanceDecayDisabled;
+    stream << value.m_AllianceScienceMultiplier;
+    stream << value.m_AllianceTourismMultiplier;
+    stream << value.m_AllianceCultureMultiplier;
+    stream << value.m_AllianceFaithPerCitizen;
+    stream << value.m_AllianceReligiousPressureMultiplier;
+    stream << value.m_AllianceEnvoysMultiplier;
+    stream << value.m_AllianceResearchTurns;
+    stream << value.m_iFavorPerDelegation;
+    stream << value.m_iFavorPerEmbassy;
+    stream << value.m_diplomaticVisibility;
+    stream << value.m_visibilitySource;
+    stream << value.m_aDynamicBonuses;
+    stream << value.m_GossipReportMap;
+    stream << value.m_heldMessages;
+    stream << value.m_PromisesMadeMap;
+    stream << value.m_IncursionsMadeMap;
+    stream << value.m_LastPromisesMadeMap;
+    WriteIndexHashArray(stream, &value.m_abUnitsBlockedEntry.get().front(),
+                        GameCore::Definitions::GetUnitDefinitions());
+    stream << value.m_iAlliancePointsPerPlayer;
+    WriteIndexHashArray(stream, &value.m_aiBannedDiploActions.get().front(),
+                        GameCore::Definitions::GetDiplomaticActionDefinitions());
+    return stream;
+}
+
+// Linux XP2 RVA 0x2a9c9b0
+IStream& operator>>(IStream& stream, GameCore::Player::Diplomacy& value) {
+    GameCore::Player::PlayerDiploInitParameters initParams;
+    initParams.m_bSerialization = true;
+    value.Reset(initParams);
+
+    int iVersion;
+    stream >> iVersion;
+
+    stream >> value.m_bHadFriendlyMeeting;
+    stream >> value.m_bHasDelegation;
+    stream >> value.m_bHasEmbassy;
+
+    if (iVersion <= 33) {
+        GameCore::Player::Diplomacy::DiplomacyBoolArray bOpenBorders;
+        stream >> bOpenBorders;
+        int i = 0;
+        for (bool bBordersWith : bOpenBorders) {
+            value.m_iOpenBordersFromCount.edit()[i] = bBordersWith;
+            ++i;
+        }
+    } else {
+        stream >> value.m_iOpenBordersFromCount;
+    }
+
+    ReadVersioned(stream, value.m_iOpenBordersEndedTurn, iVersion, 19,
+                  value.m_iOpenBordersEndedTurn.get());
+    ReadVersioned(stream, value.m_bCanEnforceBorders, iVersion, 7, false);
+    stream >> value.m_iDenounced;
+    ReadVersioned(stream, value.m_iCitiesRazed.edit(), iVersion, 8, value.m_iCitiesRazed.get());
+    ReadVersioned(stream, value.m_iCitiesLiberated.edit(), iVersion, 8,
+                  value.m_iCitiesLiberated.get());
+    ReadVersioned(stream, value.m_iTilesCultureBombed.edit(), iVersion, 18,
+                  value.m_iTilesCultureBombed.get());
+    ReadVersioned(stream, value.m_iNukesUsedAgainstYou.edit(), iVersion, 10,
+                  value.m_iNukesUsedAgainstYou.get());
+    stream >> value.m_bConvertedCity;
+    stream >> value.m_bOccupiesOriginalCity;
+    ReadVersioned(stream, value.m_iOfferedDeal.edit(), iVersion, 2, value.m_iOfferedDeal.get());
+    ReadVersioned(stream, value.m_iWarWeariness.edit(), iVersion, 3,
+                  value.m_iWarWeariness.get());
+    ReadVersioned(stream, value.m_iWarmongerModifier.edit(), iVersion, 15,
+                  value.m_iWarmongerModifier.get());
+    ReadVersioned(stream, value.m_iEraPlayerMet.edit(), iVersion, 13,
+                  value.m_iEraPlayerMet.get());
+
+    if (iVersion >= 49) {
+        GameCore::IndexSerializer::YieldTypes_ReadArray<int>(
+            stream, value.m_aYieldPerDelegation.edit(), false);
+    } else {
+        value.m_aYieldPerDelegation.edit().Reset(0);
+    }
+
+    if (iVersion >= 49) {
+        GameCore::IndexSerializer::YieldTypes_ReadArray<int>(
+            stream, value.m_aYieldPerEmbassy.edit(), false);
+    } else {
+        value.m_aYieldPerEmbassy.edit().Reset(0);
+    }
+
+    ReadVersioned(stream, value.m_iEnemyWarWearinessMultiplier, iVersion, 4, 0);
+    ReadVersioned(stream, value.m_iDomesticWarWearinessMultiplier, iVersion, 4, 0);
+    ReadVersioned(stream, value.m_iOverallWarWearinessMultiplier, iVersion, 4, 0);
+    ReadVersioned(stream, value.m_iJointWarExperienceRange, iVersion, 5, 0);
+    ReadVersioned(stream, value.m_iJointWarPlunderMultiplier, iVersion, 5, 0);
+    ReadVersioned(stream, value.m_iAlliedWarWarmongerDiscount, iVersion, 14, 0);
+    ReadVersioned(stream, value.m_iMaxWarmongerPercent, iVersion, 23, 0);
+    ReadVersioned(stream, value.m_iAlliancePointsForModifier, iVersion, 35, 0);
+    ReadVersioned(stream, value.m_iAlliancePointsForTradeModifier, iVersion, 36, 0);
+    ReadVersioned(stream, value.m_iAlliancePointsForCommonEnemyModifier, iVersion, 36, 0);
+    ReadVersioned(stream, value.m_xWarmongerScalingMultiplier, iVersion, 15, 0);
+    ReadVersioned(stream, value.m_bNoOccupationPenalties, iVersion, 25, 0);
+    stream >> value.m_blackboard;
+
+    ReadVersioned(stream, value.m_aWarWearinessAllocations.edit(), iVersion, 6,
+                  value.m_aWarWearinessAllocations.get());
+    ReadVersioned(stream, value.m_aCasusBelliAvailable.edit(), iVersion, 17,
+                  value.m_aCasusBelliAvailable.get());
+    ReadVersioned(stream, value.m_aDiplomaticYieldModifiers.edit(), iVersion, 20,
+                  value.m_aDiplomaticYieldModifiers.get());
+    ReadVersioned(stream, value.m_aDiplomaticMovementModifiers.edit(), iVersion, 22,
+                  value.m_aDiplomaticMovementModifiers.get());
+    ReadVersioned(stream, value.m_aDiplomaticCombatModifiers.edit(), iVersion, 27,
+                  value.m_aDiplomaticCombatModifiers.get());
+    ReadVersioned(stream, value.m_aDiploActionOverrides.edit(), iVersion, 28,
+                  value.m_aDiploActionOverrides.get());
+    ReadVersioned(stream, value.m_aBannedDiploActionsSpecificCivilizations.edit(), iVersion, 38,
+                  value.m_aBannedDiploActionsSpecificCivilizations.get());
+
+    ReadVersioned(stream, value.m_iTurnLastWarInitiated, iVersion, 20, 0);
+    ReadVersioned(stream, value.m_iTurnLastWarReceived, iVersion, 20, 0);
+    ReadVersioned(stream, value.m_iTurnLastCityLiberated, iVersion, 20, 0);
+    ReadVersioned(stream, value.m_iTurnLastSurpriseWarInitiated, iVersion, 21, 0);
+    ReadVersioned(stream, value.m_iTurnLastLiberationWarInitiated, iVersion, 26, 0);
+    ReadVersioned(stream, value.m_iTurnLastProtectorateWarInitiated, iVersion, 33, 0);
+    ReadVersioned(stream, value.m_iTurnLastTerritorialWarInitiated, iVersion, 26, 0);
+    ReadVersioned(stream, value.m_iTurnLastCityCaptured, iVersion, 30, 0);
+    ReadVersioned(stream, value.m_iNumWarsDeclared, iVersion, 24, 0);
+    ReadVersioned(stream, value.m_iNumSurpriseWarsDeclared, iVersion, 24, 0);
+    ReadVersioned(stream, value.m_bAllAlliancesProvideSharedVis, iVersion, 32, 0);
+    ReadVersioned(stream, value.m_iGrievanceGenerationModifier, iVersion, 48, 0);
+    ReadVersioned(stream, value.m_iGrievanceDecayModifier, iVersion, 45, 0);
+    ReadVersioned(stream, value.m_bGrievanceDecayDisabled, iVersion, 46, 0);
+
+    ReadVersioned(stream, value.m_AllianceScienceMultiplier, iVersion, 37, 0);
+    ReadVersioned(stream, value.m_AllianceTourismMultiplier, iVersion, 37, 0);
+    ReadVersioned(stream, value.m_AllianceCultureMultiplier, iVersion, 37, 0);
+    ReadVersioned(stream, value.m_AllianceFaithPerCitizen, iVersion, 37, 0);
+    ReadVersioned(stream, value.m_AllianceReligiousPressureMultiplier, iVersion, 37, 0);
+    ReadVersioned(stream, value.m_AllianceEnvoysMultiplier, iVersion, 37, 0);
+    ReadVersioned(stream, value.m_AllianceResearchTurns, iVersion, 37, 0);
+    ReadVersioned(stream, value.m_iFavorPerDelegation, iVersion, 50, 0);
+    ReadVersioned(stream, value.m_iFavorPerEmbassy, iVersion, 50, 0);
+
+    stream >> value.m_diplomaticVisibility;
+    ReadVersioned(stream, value.m_visibilitySource.edit(), iVersion, 26,
+                  value.m_visibilitySource.get());
+    if (iVersion <= 25) {
+        int maxVisSources =
+            GameCore::Definitions::GetDiplomaticVisibilitySourceDefinitions().GetCount();
+        Types::Vector<int, Types::LinearAlloc::DefaultInline<int, 64, 1, 0>> dummyInts;
+        stream >> dummyInts;
+        for (int i = 0; i < 64; ++i) {
+            if (dummyInts[i] < maxVisSources) {
+                value.m_visibilitySource.edit()[i] =
+                    static_cast<GameCore::DiplomaticVisibilitySources>(dummyInts[i]);
+            }
+        }
+    }
+
+    stream >> value.m_aDynamicBonuses;
+    stream >> value.m_GossipReportMap;
+    ReadVersioned(stream, value.m_heldMessages.edit(), iVersion, 16, value.m_heldMessages.get());
+
+    if (iVersion <= 40) {
+        GameCore::Player::OldPromisesMade oldPromisesMadeMap;
+        ReadVersioned(stream, oldPromisesMadeMap, iVersion, 9, oldPromisesMadeMap);
+        auto& promisesMadeMap = value.m_PromisesMadeMap;
+        for (auto& oldPlayerPromises : oldPromisesMadeMap) {
+            for (auto& oldPromise : oldPlayerPromises.second) {
+                GameCore::Player::PromiseData newPromise;
+                newPromise.m_TurnMade = oldPromise.second.m_TurnMade;
+                newPromise.m_bPromiseBroken = oldPromise.second.m_bPromiseBroken;
+                newPromise.m_bPromiseSkipped = oldPromise.second.m_bPromiseSkipped;
+                newPromise.m_bPromiseBrokenNotificationSent = false;
+                newPromise.m_bPromiseReportRepeatOffense = false;
+                newPromise.m_TurnBroken = newPromise.m_bPromiseBroken ? newPromise.m_TurnMade : -1;
+                promisesMadeMap.edit()[oldPlayerPromises.first][oldPromise.first] = newPromise;
+            }
+        }
+    } else {
+        ReadVersioned(stream, value.m_PromisesMadeMap.edit(), iVersion, 9,
+                      value.m_PromisesMadeMap.get());
+    }
+
+    ReadVersioned(stream, value.m_IncursionsMadeMap.edit(), iVersion, 11,
+                  value.m_IncursionsMadeMap.get());
+
+    if (iVersion <= 40) {
+        GameCore::Player::OldPromisesMade oldPromisesMadeMap;
+        ReadVersioned(stream, oldPromisesMadeMap, iVersion, 12, oldPromisesMadeMap);
+        auto& lastPromisesMadeMap = value.m_LastPromisesMadeMap;
+        for (auto& oldPlayerPromises : oldPromisesMadeMap) {
+            for (auto& oldPromise : oldPlayerPromises.second) {
+                GameCore::Player::PromiseData newPromise;
+                newPromise.m_TurnMade = oldPromise.second.m_TurnMade;
+                newPromise.m_bPromiseBroken = oldPromise.second.m_bPromiseBroken;
+                newPromise.m_bPromiseSkipped = oldPromise.second.m_bPromiseSkipped;
+                newPromise.m_bPromiseBrokenNotificationSent = false;
+                newPromise.m_bPromiseReportRepeatOffense = false;
+                newPromise.m_TurnBroken = newPromise.m_bPromiseBroken ? newPromise.m_TurnMade : -1;
+                lastPromisesMadeMap.edit()[oldPlayerPromises.first][oldPromise.first] = newPromise;
+            }
+        }
+    } else {
+        ReadVersioned(stream, value.m_LastPromisesMadeMap.edit(), iVersion, 12,
+                      value.m_LastPromisesMadeMap.get());
+    }
+
+    ReadIndexHashArrayVersioned(stream, &value.m_abUnitsBlockedEntry.edit().front(),
+                                GameCore::Definitions::GetUnitDefinitions(), iVersion, 47, false);
+
+    ReadVersioned(stream, value.m_iAlliancePointsPerPlayer.edit(), iVersion, 29,
+                  value.m_iAlliancePointsPerPlayer.get());
+
+    const GameCore::Definition::DefinitionCollectionWithTypeIndex<
+        GameCore::Definition::DiplomaticAction>& rDiploActionsDefinitions =
+        GameCore::Definitions::GetDiplomaticActionDefinitions();
+    value.m_aiBannedDiploActions.edit().resize(rDiploActionsDefinitions.GetCount());
+    ReadIndexHashArrayVersioned(stream, &value.m_aiBannedDiploActions.edit().front(),
+                                rDiploActionsDefinitions, iVersion, 38, 0);
+
+    if (iVersion == 39) {
+        using DiscussionIndexList = GameCore::IndexList<
+            Types::StaticArray<bool, 64>,
+            GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Discussion>,
+            &GameCore::Definitions::GetDiscussionDefinitions, void>;
+        DiscussionIndexList tempfellow;
+        stream >> tempfellow;
+    }
+
+    if ((iVersion | 1) == 41) {
+        stream >> value.m_bAvailableCongressDiscussions.edit();
+    }
+
+    if (iVersion <= 9) {
+        // Linux XP2 RVA 0x2ab16c0
+        auto clampVisibility = [](GameCore::DiplomaticVisibilityTypes& item) {
+            item = item < GameCore::DiplomaticVisibilityTypes::NUM_VISIBILITY_TYPES
+                       ? item
+                       : GameCore::DiplomaticVisibilityTypes::VISIBILITY_TOP_SECRET;
+        };
+        auto begin = value.m_diplomaticVisibility.edit().begin();
+        auto end = value.m_diplomaticVisibility.edit().end();
+        while (begin != end) {
+            clampVisibility(*begin);
+            ++begin;
+        }
+    }
+
+    return stream;
+}
+
+// Linux XP2 RVA 0x2a6dd30
+OStream& operator<<(OStream& stream, const GameCore::Player::GovernmentSlot& value) {
+    stream << value.m_ePolicyType;
+    stream << value.m_eSlotType;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2a6dd60
+IStream& operator>>(IStream& stream, GameCore::Player::GovernmentSlot& value) {
+    stream >> value.m_ePolicyType;
+    stream >> value.m_eSlotType;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2a6def0
+OStream& operator<<(OStream& stream, const GameCore::Player::TouristCount& value) {
+    stream << value.m_ePlayerTouristsFrom;
+    stream << value.m_iTouristCount;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2a6df20
+IStream& operator>>(IStream& stream, GameCore::Player::TouristCount& value) {
+    stream >> value.m_ePlayerTouristsFrom;
+    stream >> value.m_iTouristCount;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2a9bd40
+OStream& operator<<(OStream& stream, const GameCore::Player::CityWarWeariness& value) {
+    stream << value.m_cityID;
+    stream << value.m_iAmenitiesLost;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2a9bd70
+IStream& operator>>(IStream& stream, GameCore::Player::CityWarWeariness& value) {
+    stream >> value.m_cityID;
+    stream >> value.m_iAmenitiesLost;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2a9bda0
+OStream& operator<<(OStream& stream, const GameCore::Player::OldPromiseData_Do_Not_Use& value) {
+    stream << value.m_TurnMade;
+    stream << value.m_bPromiseSkipped;
+    stream << value.m_bPromiseBroken;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2a9bde0
+IStream& operator>>(IStream& stream, GameCore::Player::OldPromiseData_Do_Not_Use& value) {
+    stream >> value.m_TurnMade;
+    stream >> value.m_bPromiseSkipped;
+    stream >> value.m_bPromiseBroken;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2a9bf40
+OStream& operator<<(OStream& stream, const GameCore::Player::IncursionData& value) {
+    stream << value.m_TurnMade;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2a9bf50
+IStream& operator>>(IStream& stream, GameCore::Player::IncursionData& value) {
+    stream >> value.m_TurnMade;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2a9c0e0
+OStream& operator<<(OStream& stream, const GameCore::Player::MessageData& value) {
+    const int version = 1;
+    stream << version;
+    stream << value.m_isKudo;
+    stream << value.m_isHiddenAgenda;
+    stream << value.m_recipient;
+    stream << value.m_messageHash;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2a9c140
+IStream& operator>>(IStream& stream, GameCore::Player::MessageData& value) {
+    int version;
+    stream >> version;
+    stream >> value.m_isKudo;
+    stream >> value.m_isHiddenAgenda;
+    stream >> value.m_recipient;
+    stream >> value.m_messageHash;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2a9c1a0
+OStream& operator<<(OStream& stream, const GameCore::Player::DiplomaticYieldModifier& value) {
+    const int version = 2;
+    stream << version;
+    stream << value.m_eSource;
+    stream << value.m_iTurnsActive;
+    stream << value.m_eYieldType;
+    stream << value.m_iYieldModifier;
+    stream << value.m_bStackWithOtherDiploYieldModifiers;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2a9c290
+OStream& operator<<(OStream& stream, const GameCore::Player::DiplomaticMovementModifier& value) {
+    const int version = 1;
+    stream << version;
+    stream << value.m_eSource;
+    stream << value.m_iTurnsActive;
+    stream << value.m_iExtraMoves;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2a9c2e0
+IStream& operator>>(IStream& stream, GameCore::Player::DiplomaticMovementModifier& value) {
+    int version;
+    stream >> version;
+    stream >> value.m_eSource;
+    stream >> value.m_iTurnsActive;
+    stream >> value.m_iExtraMoves;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2a9c330
+OStream& operator<<(OStream& stream, const GameCore::Player::DiplomaticCombatModifier& value) {
+    const int version = 1;
+    stream << version;
+    stream << value.m_eSource;
+    stream << value.m_iTurnsActive;
+    stream << value.m_iCombatBonus;
+    stream << value.m_bReligiousOnly;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2a9c390
+IStream& operator>>(IStream& stream, GameCore::Player::DiplomaticCombatModifier& value) {
+    int version;
+    stream >> version;
+    stream >> value.m_eSource;
+    stream >> value.m_iTurnsActive;
+    stream >> value.m_iCombatBonus;
+    stream >> value.m_bReligiousOnly;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2a9c3f0
+OStream& operator<<(OStream& stream, const GameCore::Player::DiploActionPrereqOverride& value) {
+    const int version = 1;
+    stream << version;
+    stream << value.m_eDiploAction;
+    stream << value.m_eCivicType;
+    stream << value.m_eTechType;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2a9c440
+IStream& operator>>(IStream& stream, GameCore::Player::DiploActionPrereqOverride& value) {
+    int version;
+    stream >> version;
+    stream >> value.m_eDiploAction;
+    stream >> value.m_eCivicType;
+    stream >> value.m_eTechType;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2a9c490
+OStream& operator<<(OStream& stream, const GameCore::Player::BannedDiploActionsSpecificCivilizations& value) {
+    const int version = 1;
+    stream << version;
+    stream << value.m_eDiploAction;
+    stream << value.m_eCivilization;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2a9c4e0
+IStream& operator>>(IStream& stream, GameCore::Player::BannedDiploActionsSpecificCivilizations& value) {
+    int version;
+    stream >> version;
+    stream >> value.m_eDiploAction;
+    stream >> value.m_eCivilization;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2b4ed10
+IStream& operator>>(IStream& stream, GameCore::Player::ChopFeatureBehavior& value) {
+    stream >> value.m_eFeatureType;
+    stream >> value.m_bBan;
+    stream >> value.m_eYield;
+    stream >> value.m_iAmount;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2b4ed60
+OStream& operator<<(OStream& stream, const GameCore::Player::AdditionalPillaging& value) {
+    stream << value.m_ePlunderType;
+    stream << value.m_eImprovementType;
+    stream << value.m_eDistrictType;
+    stream << value.m_iAmount;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2b4edb0
+IStream& operator>>(IStream& stream, GameCore::Player::AdditionalPillaging& value) {
+    stream >> value.m_ePlunderType;
+    stream >> value.m_eImprovementType;
+    stream >> value.m_eDistrictType;
+    stream >> value.m_iAmount;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2b6bca0
+OStream& operator<<(OStream& stream, const GameCore::Player::CityResource& value) {
+    stream << value.m_cityID;
+    stream << value.m_eResource;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2b6bcd0
+IStream& operator>>(IStream& stream, GameCore::Player::CityResource& value) {
+    stream >> value.m_cityID;
+    stream >> value.m_eResource;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2ba09c0
+IStream& operator>>(IStream& stream, GameCore::Player::TreeManagement& value) {
+    int version;
+    stream >> version;
+    stream >> value.m_currentDepth;
+    return stream;
+}
+
+} // namespace Serialization
 
 namespace GameCore::Player {
 
@@ -648,10 +1291,6 @@ void Diplomacy::AddBannedDiploActionsSpecificCivilizations(GameCore::AI::Diploma
     const BannedDiploActionsSpecificCivilizations entry{eAction, eCiv};
     m_aBannedDiploActionsSpecificCivilizations.edit().push_back(entry);
 }
-
-} // namespace GameCore::Player
-
-namespace GameCore::Player {
 
 // Linux XP2 RVA 0x2aa6f90
 int Diplomacy::GetAtWarChangeTurn(PlayerTypes ePlayer) const {
@@ -3823,10 +4462,6 @@ static unsigned int ConvertAIDiplomaticActionID(GameCore::AI::DiplomaticActions 
     }
 }
 
-} // namespace GameCore::Player
-
-namespace GameCore::Player {
-
 // Linux XP2 RVA 0x2aa3bf0
 void Diplomacy::UpdateAvailableCasusBelli() {
     bool bValid = false;
@@ -4715,10 +5350,6 @@ void Diplomacy::ChangeYieldPerEmbassy(int iAmount, YieldTypes eYield) {
     m_aYieldPerEmbassy.edit()[index] = iAmount;
 }
 
-} // namespace GameCore::Player
-
-namespace GameCore::Player {
-
 void Diplomacy::ChangeYieldPerDelegation(int iAmount, YieldTypes eYield) {
     if (int(eYield) == -1) return;
     const int index = Definitions::GetYieldDefinitions().Find(unsigned(eYield))->GetCollectionIndex();
@@ -4726,3 +5357,336 @@ void Diplomacy::ChangeYieldPerDelegation(int iAmount, YieldTypes eYield) {
 }
 
 } // namespace GameCore::Player
+
+namespace Serialization {
+const int CurrentGossipTypeCountListVersion = 1;
+const int CurrentOldPromiseTypeMadeListVersion = 1;
+const int CurrentPromiseTypeMadeListVersion = 1;
+const int CurrentIncursionMadeListVersion = 1;
+
+// Linux XP2 RVA 0x2a9e540
+Serialization::OStream& operator<<(Serialization::OStream& saveTo,
+    const GameCore::Player::GossipTypeCountList::value_type& readFrom) {
+    Serialization::operator<<(saveTo, readFrom.first);
+    saveTo.operator<<(readFrom.second);
+    return saveTo;
+}
+
+// Linux XP2 RVA 0x2a9e570
+Serialization::IStream& operator>>(Serialization::IStream& loadFrom,
+    GameCore::Player::GossipTypeCountList::value_type& writeTo) {
+    Serialization::operator>>(loadFrom, writeTo.first);
+    loadFrom.operator>>(writeTo.second);
+    return loadFrom;
+}
+
+// Linux XP2 RVA 0x2a9e5a0
+Serialization::OStream& operator<<(Serialization::OStream& saveTo,
+    const GameCore::Player::GossipTypeCountList& readFrom) {
+    saveTo.operator<<(Serialization::CurrentGossipTypeCountListVersion);
+    const unsigned int count = readFrom.size();
+    saveTo.operator<<(count);
+    auto current = readFrom.begin();
+    const auto end = readFrom.end();
+    while (current != end) {
+        Serialization::operator<<(saveTo, *current);
+        ++current;
+    }
+    return saveTo;
+}
+
+// Linux XP2 RVA 0x2a9e620
+Serialization::IStream& operator>>(Serialization::IStream& loadFrom,
+    GameCore::Player::GossipTypeCountList& writeTo) {
+    int version;
+    loadFrom.operator>>(version);
+    unsigned int count;
+    loadFrom.operator>>(count);
+    while (count--) {
+        GameCore::Player::GossipTypeCountList::value_type value;
+        Serialization::operator>>(loadFrom, value);
+        writeTo.insert(value);
+    }
+    return loadFrom;
+}
+
+// Linux XP2 RVA 0x2a9e6a0
+Serialization::OStream& operator<<(Serialization::OStream& saveTo,
+    const GameCore::Player::OldPromiseTypeMadeList::value_type& readFrom) {
+    Serialization::operator<<(saveTo, readFrom.first);
+    Serialization::operator<<(saveTo, readFrom.second);
+    return saveTo;
+}
+
+// Linux XP2 RVA 0x2a9e6d0
+Serialization::IStream& operator>>(Serialization::IStream& loadFrom,
+    GameCore::Player::OldPromiseTypeMadeList::value_type& writeTo) {
+    Serialization::operator>>(loadFrom, writeTo.first);
+    Serialization::operator>>(loadFrom, writeTo.second);
+    return loadFrom;
+}
+
+// Linux XP2 RVA 0x2a9e700
+Serialization::OStream& operator<<(Serialization::OStream& saveTo,
+    const GameCore::Player::OldPromiseTypeMadeList& readFrom) {
+    saveTo.operator<<(Serialization::CurrentOldPromiseTypeMadeListVersion);
+    const unsigned int count = readFrom.size();
+    saveTo.operator<<(count);
+    auto current = readFrom.begin();
+    const auto end = readFrom.end();
+    while (current != end) {
+        Serialization::operator<<(saveTo, *current);
+        ++current;
+    }
+    return saveTo;
+}
+
+// Linux XP2 RVA 0x2a9e780
+Serialization::IStream& operator>>(Serialization::IStream& loadFrom,
+    GameCore::Player::OldPromiseTypeMadeList& writeTo) {
+    int version;
+    loadFrom.operator>>(version);
+    unsigned int count;
+    loadFrom.operator>>(count);
+    while (count--) {
+        GameCore::Player::OldPromiseTypeMadeList::value_type value;
+        Serialization::operator>>(loadFrom, value);
+        writeTo.insert(value);
+    }
+    return loadFrom;
+}
+
+// Linux XP2 RVA 0x2a9e800
+Serialization::OStream& operator<<(Serialization::OStream& saveTo,
+    const GameCore::Player::PromiseTypeMadeList::value_type& readFrom) {
+    Serialization::operator<<(saveTo, readFrom.first);
+    Serialization::operator<<(saveTo, readFrom.second);
+    return saveTo;
+}
+
+// Linux XP2 RVA 0x2a9e830
+Serialization::IStream& operator>>(Serialization::IStream& loadFrom,
+    GameCore::Player::PromiseTypeMadeList::value_type& writeTo) {
+    Serialization::operator>>(loadFrom, writeTo.first);
+    Serialization::operator>>(loadFrom, writeTo.second);
+    return loadFrom;
+}
+
+// Linux XP2 RVA 0x2a9e860
+Serialization::OStream& operator<<(Serialization::OStream& saveTo,
+    const GameCore::Player::PromiseTypeMadeList& readFrom) {
+    saveTo.operator<<(Serialization::CurrentPromiseTypeMadeListVersion);
+    const unsigned int count = readFrom.size();
+    saveTo.operator<<(count);
+    auto current = readFrom.begin();
+    const auto end = readFrom.end();
+    while (current != end) {
+        Serialization::operator<<(saveTo, *current);
+        ++current;
+    }
+    return saveTo;
+}
+
+// Linux XP2 RVA 0x2a9e8e0
+Serialization::IStream& operator>>(Serialization::IStream& loadFrom,
+    GameCore::Player::PromiseTypeMadeList& writeTo) {
+    int version;
+    loadFrom.operator>>(version);
+    unsigned int count;
+    loadFrom.operator>>(count);
+    while (count--) {
+        GameCore::Player::PromiseTypeMadeList::value_type value;
+        Serialization::operator>>(loadFrom, value);
+        writeTo.insert(value);
+    }
+    return loadFrom;
+}
+
+// Linux XP2 RVA 0x2a9e960
+Serialization::OStream& operator<<(Serialization::OStream& saveTo,
+    const GameCore::Player::IncursionMadeList::value_type& readFrom) {
+    Serialization::operator<<(saveTo, readFrom.first);
+    Serialization::operator<<(saveTo, readFrom.second);
+    return saveTo;
+}
+
+// Linux XP2 RVA 0x2a9e990
+Serialization::IStream& operator>>(Serialization::IStream& loadFrom,
+    GameCore::Player::IncursionMadeList::value_type& writeTo) {
+    Serialization::operator>>(loadFrom, writeTo.first);
+    Serialization::operator>>(loadFrom, writeTo.second);
+    return loadFrom;
+}
+
+// Linux XP2 RVA 0x2a9e9c0
+Serialization::OStream& operator<<(Serialization::OStream& saveTo,
+    const GameCore::Player::IncursionMadeList& readFrom) {
+    saveTo.operator<<(Serialization::CurrentIncursionMadeListVersion);
+    const unsigned int count = readFrom.size();
+    saveTo.operator<<(count);
+    auto current = readFrom.begin();
+    const auto end = readFrom.end();
+    while (current != end) {
+        Serialization::operator<<(saveTo, *current);
+        ++current;
+    }
+    return saveTo;
+}
+
+// Linux XP2 RVA 0x2a9ea40
+Serialization::IStream& operator>>(Serialization::IStream& loadFrom,
+    GameCore::Player::IncursionMadeList& writeTo) {
+    int version;
+    loadFrom.operator>>(version);
+    unsigned int count;
+    loadFrom.operator>>(count);
+    while (count--) {
+        GameCore::Player::IncursionMadeList::value_type value;
+        Serialization::operator>>(loadFrom, value);
+        writeTo.insert(value);
+    }
+    return loadFrom;
+}
+
+} // namespace Serialization
+
+// Linux XP2 RVA 0x2ab1350
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Player::PromiseData & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}
+
+// Linux XP2 RVA 0x2ab13f0
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Player::MessageData & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}
+
+// Linux XP2 RVA 0x2ab1440
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Player::DiploVisibilityAddition & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}
+
+// Linux XP2 RVA 0x2ab1490
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Player::CityWarWeariness & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}
+
+// Linux XP2 RVA 0x2ab14e0
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Player::CasusBelliData & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}
+
+// Linux XP2 RVA 0x2ab1530
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Player::DiplomaticYieldModifier & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}
+
+// Linux XP2 RVA 0x2ab1580
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Player::DiplomaticMovementModifier & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}
+
+// Linux XP2 RVA 0x2ab15d0
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Player::DiplomaticCombatModifier & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}
+
+// Linux XP2 RVA 0x2ab1620
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Player::DiploActionPrereqOverride & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}
+
+// Linux XP2 RVA 0x2ab1670
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Player::BannedDiploActionsSpecificCivilizations & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}
+
+namespace Types {
+
+using Discussions = GameCore::IndexList<bool, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Discussion>, &GameCore::Definitions::GetDiscussionDefinitions, void>;
+
+// Linux XP2 RVA 0x2ab4490
+template bool* StaticArray<bool, 64>::end();
+// Linux XP2 RVA 0x2ab4480
+template bool* StaticArray<bool, 64>::begin();
+// Linux XP2 RVA 0x2adf380
+template const FixedPointT<8>* StaticArray<FixedPointT<8>, 64>::end() const;
+// Linux XP2 RVA 0x2adf370
+template const FixedPointT<8>* StaticArray<FixedPointT<8>, 64>::begin() const;
+// Linux XP2 RVA 0x2acc480
+template const GameCore::Player::CasusBelliData* StaticArray<GameCore::Player::CasusBelliData, 64>::end() const;
+// Linux XP2 RVA 0x2acc470
+template const GameCore::Player::CasusBelliData* StaticArray<GameCore::Player::CasusBelliData, 64>::begin() const;
+// Linux XP2 RVA 0x2ad6350
+template const Discussions* StaticArray<Discussions, 64>::end() const;
+// Linux XP2 RVA 0x2ad6340
+template const Discussions* StaticArray<Discussions, 64>::begin() const;
+// Linux XP2 RVA 0x2ac0fc0
+template const bool* StaticArray<bool, 64>::end() const;
+// Linux XP2 RVA 0x2ac0fb0
+template const bool* StaticArray<bool, 64>::begin() const;
+// Linux XP2 RVA 0x2adf4a0
+template const unsigned* StaticArray<unsigned, 64>::end() const;
+// Linux XP2 RVA 0x2adf490
+template const unsigned* StaticArray<unsigned, 64>::begin() const;
+// Linux XP2 RVA 0x2af5730
+template GameCore::UnitPromotionTypes& Vector<GameCore::UnitPromotionTypes, LinearAlloc::Default<1, 0>>::back();
+// Linux XP2 RVA 0x2af5700
+template unsigned Vector<GameCore::UnitPromotionTypes, LinearAlloc::Default<1, 0>>::push_back();
+// Linux XP2 RVA 0x2131870
+template pair<String::Basic, String::Basic>::pair(pair&&);
+// Linux XP2 RVA 0x21317c0
+template pair<String::Basic, String::Basic>::pair();
+
+} // namespace Types
+
+// Linux XP2 RVA 0x2ae4aa0
+template const GameCore::District::Instance* RecycledIDContainer<GameCore::District::Instance, 8, 16>::BeginIndex(int*) const;
+// Linux XP2 RVA 0x2ae4ab0
+template const GameCore::District::Instance* RecycledIDContainer<GameCore::District::Instance, 8, 16>::NextIndex(int*) const;
+// Linux XP2 RVA 0x2b058b0
+template const GameCore::Formation::Instance* RecycledIDContainer<GameCore::Formation::Instance, 8, 16>::BeginIndex(int*) const;
+// Linux XP2 RVA 0x2b058c0
+template const GameCore::Formation::Instance* RecycledIDContainer<GameCore::Formation::Instance, 8, 16>::NextIndex(int*) const;
+// Linux XP2 RVA 0x2b058a0
+template uint RecycledIDContainer<GameCore::Formation::Instance, 8, 16>::Size() const;
+// Linux XP2 RVA 0x2428080
+template const RecycledIDContainer<GameCore::Governor::Instance, 8, 16>::const_iterator RecycledIDContainer<GameCore::Governor::Instance, 8, 16>::const_iterator::operator++(int);
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x2a9c210
+IStream& operator>>(IStream& stream, GameCore::Player::DiplomaticYieldModifier& value) {
+    int version;
+    stream >> version;
+    stream >> value.m_eSource;
+    stream >> value.m_iTurnsActive;
+    stream >> value.m_eYieldType;
+    stream >> value.m_iYieldModifier;
+    ReadVersioned(stream, value.m_bStackWithOtherDiploYieldModifiers, version, 2, false);
+    return stream;
+}
+
+// Linux XP2 RVA 0x2a9be90
+IStream& operator>>(IStream& stream, GameCore::Player::PromiseData& value) {
+    int version;
+    stream >> version;
+    stream >> value.m_TurnMade;
+    stream >> value.m_bPromiseSkipped;
+    stream >> value.m_bPromiseBroken;
+    ReadVersioned(stream, value.m_bPromiseBrokenNotificationSent, version, 43, false);
+    ReadVersioned(stream, value.m_bPromiseReportRepeatOffense, version, 44, false);
+    stream >> value.m_TurnBroken;
+    return stream;
+}
+
+} // namespace Serialization

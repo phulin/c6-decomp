@@ -5,11 +5,11 @@
 
 namespace Serialization {
 
-static const int CurrentVersion_Game_ParkData = 1;
+static const int CurrentVersion = 1;
 
 // Linux XP2 RVA 0x2a048f0
 OStream& operator<<(OStream& stream, const GameCore::Game::ParkData& value) {
-    stream << CurrentVersion_Game_ParkData;
+    stream << CurrentVersion;
     stream << value.m_eFounder;
     stream << value.m_iTurnFounded;
     stream << value.m_aPlotIndices;
@@ -35,11 +35,9 @@ IStream& operator>>(IStream& stream, GameCore::Game::ParkData& value) {
 
 namespace Serialization {
 
-static const int CurrentVersion_Game_NationalParks = 1;
-
 // Linux XP2 RVA 0x2a049b0
 OStream& operator<<(OStream& stream, const GameCore::Game::NationalParks& value) {
-    stream << CurrentVersion_Game_NationalParks;
+    stream << CurrentVersion;
     stream << value.m_kParks;
     return stream;
 }
@@ -186,10 +184,6 @@ void NationalParks::RegisterComponent(const char * pszComponentID, GameCore::Gam
     ms_uiComponentID = Utilities::MakeHash(pszComponentID);
 }
 
-} // namespace GameCore::Game
-
-namespace GameCore::Game {
-
 // Linux XP2 RVA 0x2a04c70
 NationalParks * NationalParks::CreateComponent() {
     return new (Platform::GetMemBlockType(),
@@ -272,10 +266,6 @@ bool NationalParks::RestoreVisualState(const ParkData * pkPark) {
     }
     return true;
 }
-
-} // namespace GameCore::Game
-
-namespace GameCore::Game {
 
 // Linux XP2 RVA 0x2a05350
 void NationalParks::RemoveParks(City::Instance * pkCity) {

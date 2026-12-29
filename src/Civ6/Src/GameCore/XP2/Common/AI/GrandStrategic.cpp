@@ -1,8 +1,455 @@
-#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableAccess.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/SiteEvaluator.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollectionWithTypeIndex.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.h"
+#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/Enum.inl"
+#include "Civ6/Src/GameCore/Shared/Serialization_Helpers.parts/FieldStreams.inl"
+#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
+#include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
+#include "au/Serialization/GameCore/AI/CitySiteEvaluation.cpp.h"
+#include "Reconstruction/src/AutoVariable/ToString.inl"
+#include "Civ6/Src/GameCore/Shared/GameAttribute.parts/GameAttribute.inl"
+#include "CivTech/Libs/Types/Types_Vector.parts/VectorLifetime.inl"
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/PlotCoordOperations.inl"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/GrandStrategic.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/GrandStrategic.parts/EvalFunc.hpp"
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+#include "Civ6/Src/GameCore/Shared/GameAttribute.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/InfluenceMap.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/AiTypes.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Targets.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_Placement.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Leader.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_PlotEvalCondition.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Converter.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.h"
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+#include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+#include "Reconstruction/inc/GameCore/Map/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Resources.h"
+#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
+#include "CivTech/Libs/String/Common/String_Basic.h"
+#include "au/GameCore/AI/CityPlanner.cpp.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/PlotCoordOperations.inl"
 #include "au/GameCore/AI/CitySettleSiteEvaluation.cpp.h"
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x211e6c0
+OStream& operator<<(OStream& stream, const GameCore::AI::CitySiteEvaluation& value) {
+    const unsigned int version = 4;
+    stream << version;
+    EnumToStream(stream, value.Condition);
+    stream << value.ThresholdValue;
+    stream << value.Value;
+    WriteIndexHashArray(stream, value.YieldValues.data(),
+                        GameCore::Definitions::GetYieldDefinitions());
+    WriteIndexHashArray(stream, value.ResourceValues.data(),
+                        GameCore::Definitions::GetResourceDefinitions());
+    WriteIndexHashArray(stream, value.FeatureValues.data(),
+                        GameCore::Definitions::GetFeatureDefinitions());
+    stream << value.ResourceClassValues;
+    stream << value.TooltipString;
+    return stream;
+}
+
+// Linux XP2 RVA 0x211e790
+IStream& operator>>(IStream& stream, GameCore::AI::CitySiteEvaluation& value) {
+    unsigned int version;
+    stream >> version;
+    EnumFromStream(stream, value.Condition);
+    if (version <= 2) {
+        bool dummy;
+        stream >> dummy;
+    }
+    ReadVersioned(stream, value.ThresholdValue, version, 3, 0);
+    stream >> value.Value;
+    ReadIndexHashArray(stream, value.YieldValues.data(),
+                        GameCore::Definitions::GetYieldDefinitions());
+    ReadIndexHashArray(stream, value.ResourceValues.data(),
+                        GameCore::Definitions::GetResourceDefinitions());
+    ReadIndexHashArrayVersioned(stream, value.FeatureValues.data(),
+                                GameCore::Definitions::GetFeatureDefinitions(), version, 2, 0);
+    ReadVersioned(stream, value.ResourceClassValues, version, 2, value.ResourceClassValues);
+    ReadVersioned(stream, value.TooltipString, version, 4, String::Basic());
+    return stream;
+}
+
+} // namespace Serialization
+
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+#include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/GrandStrategic.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/Enum.inl"
+#include "Civ6/Src/GameCore/Shared/Serialization_Helpers.parts/FieldStreams.inl"
+#include "au/Serialization/GameCore/AI/CityPlanner.cpp.h"
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x211e990
+OStream& operator<<(OStream& stream, const GameCore::AI::CityPlanner& value) {
+    const unsigned int version = 2;
+    stream << version;
+    EnumToStream(stream, value.m_player->GetID());
+    stream << value.m_expansionScore;
+    stream << value.m_turnsSinceCityFounding;
+    return stream;
+}
+
+// Linux XP2 RVA 0x211e9f0
+IStream& operator>>(IStream& stream, GameCore::AI::CityPlanner& value) {
+    unsigned int version;
+    stream >> version;
+    int player;
+    stream >> player;
+    value.m_player = &GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes(player));
+    value.Initialize(value.m_player);
+    stream >> value.m_expansionScore;
+    stream >> value.m_turnsSinceCityFounding;
+    if (version <= 1) {
+        Types::Vector<GameCore::AI::CitySiteEvaluation, Types::LinearAlloc::Default<1, 0>> sites;
+        stream >> sites;
+    }
+    return stream;
+}
+
+} // namespace Serialization
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x211ea90
+void CityPlanner::Initialize(GameCore::Player::Instance * player) {
+    Uninitialize();
+    m_player = player;
+    m_turnsSinceCityFounding = 0;
+    if (GlobalAi::HasAiPersonality(player)) {
+        const LeaderTypes leaderType = GlobalAi::GetLeaderType(player);
+        auto & wonderHandler = Context::Globals::GetGame()->GetGlobalAi().GetWondersHandler();
+        auto & districtHandler = Context::Globals::GetGame()->GetGlobalAi().GetDistrictsHandler();
+        auto & specializationHandler = Context::Globals::GetGame()->GetGlobalAi().GetCitySpecializationHandler();
+        auto & settlePreferenceHandler = Context::Globals::GetGame()->GetGlobalAi().GetCitySiteHandler();
+        if (leaderType != static_cast<LeaderTypes>(-1)) {
+            const auto * leader = Definitions::GetLeaderDefinitions().At(static_cast<unsigned int>(leaderType));
+            const char * leaderName = leader->GetLeaderType();
+            wonderHandler.ExecuteLeaderQuery(m_wonderPreferences, leaderName,
+                m_player->GetCivilizationType(), m_player->GetHandicap());
+            districtHandler.ExecuteLeaderQuery(m_districtPreferences, leaderName,
+                m_player->GetCivilizationType(), m_player->GetHandicap());
+            specializationHandler.ExecuteLeaderQuery(m_defaultCitySpecializationOffsets, leaderName,
+                m_player->GetCivilizationType(), m_player->GetHandicap());
+            settlePreferenceHandler.ExecuteLeaderQuery(m_settlePreferences, leaderName,
+                m_player->GetCivilizationType(), m_player->GetHandicap());
+        } else {
+            m_wonderPreferences.assign(Definitions::GetBuildingDefinitions().GetCount(), 0);
+            m_districtPreferences.assign(Definitions::GetDistrictDefinitions().GetCount(), 0);
+        }
+    }
+    m_expansionScore = 0;
+}
+
+// Linux XP2 RVA 0x211f220
+bool CityPlanner::EvaluateSettleLocation(
+    const GameCore::Map::Plot::Instance * plot,
+    GameCore::AI::CitySettleSiteEvaluation & evaluation,
+    GameCore::AI::PlotEvaluation & scratchpad) const {
+    scratchpad.Reset();
+    evaluation.Location = plot->GetLocation();
+    evaluation.Score = 0;
+
+    const GameCore::PlayerTypes playerId = m_player->GetID();
+    const auto & visibility = Context::Globals::GetPlayerVisibility(playerId);
+    if (!plot || !visibility.IsRevealed(plot->GetLocation()) ||
+        !GameCore::City::Placement::IsValidFoundLocation(playerId, plot->GetLocation())) return false;
+
+    scratchpad.Continent = plot->GetContinentType();
+    if (plot->IsCoastalLand(-1)) scratchpad.IsCoastal = true;
+    if (plot->IsFreshWater()) scratchpad.HasFreshWater = true;
+
+    const auto * map = Context::Globals::GetMap();
+    bool firstCity = true;
+    for (const auto & city : m_player->GetCities().GetList()) {
+        const int distance = map->GetPlotDistance(city.GetLocation(), plot->GetLocation());
+        if (firstCity || distance < scratchpad.MyNearestCity) {
+            scratchpad.MyNearestCity = distance;
+            firstCity = false;
+        }
+    }
+
+    const GameCore::Player::Diplomacy & playerDiplomacy = m_player->GetDiplomacy();
+    const int incursionDistance = Context::Globals::GetParameters()->CITY_MIN_DISTANCE_FOR_INCURSION();
+    for (const auto & knownCity : m_player->GetTargets().GetKnowledgeBase().GetKnownCities()) {
+        if (playerDiplomacy.IsPromiseMade(
+                knownCity.GetOwner(), static_cast<GameCore::PromiseTypes>(0xfadf5055u), nullptr, nullptr, nullptr) &&
+            map->GetPlotDistance(plot->GetLocation(), knownCity.GetLocation()) < incursionDistance)
+            return false;
+    }
+
+    scratchpad.Danger = m_player->GetInfluenceMap().GetInfluence(plot->GetIndex());
+    scratchpad.CulturalPressure = GameCore::City::CulturalIdentity::CalculateLoyaltyPerTurnAtPlot(
+        m_player->GetID(), evaluation.Location, false).AsInt();
+
+    GameCore::Player::Instance * const player = m_player;
+    // Linux XP2 RVA 0x2124190
+    auto plotCheck = [&visibility, &scratchpad, map, plot, player, playerId](
+        const GameCore::Map::Plot::Instance * cell) {
+        if (!visibility.IsRevealed(cell->GetLocation())) return;
+
+        const int distance = map->GetPlotDistance(cell->GetLocation(), plot->GetLocation());
+        if (static_cast<GameCore::PlayerTypes>(-1) != cell->GetOwner()) {
+            if (cell->GetOwner() != playerId) {
+                if (cell->IsCity())
+                    scratchpad.NearestEnemyCity = std::min(distance, scratchpad.NearestEnemyCity);
+                return;
+            }
+        }
+        if (!distance || distance > Context::Globals::GetParameters()->CITY_MIN_RANGE()) return;
+
+        ++scratchpad.NumTerrains[static_cast<int>(cell->GetTerrainType())];
+        for (const auto & yield : Definitions::GetYieldDefinitions()) {
+            const int index = yield->GetCollectionIndex();
+            const int amount = cell->GetYield(static_cast<GameCore::YieldTypes>(index), playerId, true);
+            scratchpad.FullCityYield[index] += amount;
+            if (distance == 1) scratchpad.InnerRingYield[index] += amount;
+        }
+
+        const auto feature = cell->GetFeatureType();
+        if (distance <= 2 && feature != static_cast<GameCore::FeatureTypes>(-1))
+            ++scratchpad.NumFeatures[static_cast<std::uint64_t>(feature)];
+
+        const auto resource = player->GetResources().GetVisibleResource(cell->GetResourceType());
+        if (resource == static_cast<GameCore::ResourceTypes>(-1)) return;
+
+        const int count = cell->GetResourceCount();
+        scratchpad.NumResources[static_cast<std::uint64_t>(resource)] += count;
+        if (distance != 1) return;
+
+        if (!player->GetResources().GetResourceAmount(
+                resource, GameCore::ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true) &&
+            !Definition::Utility::IsResourceBonus(resource))
+            ++scratchpad.NewResourcesInInnerRing;
+        scratchpad.NumResourcesInnerRing[static_cast<std::uint64_t>(resource)] += cell->GetResourceCount();
+    };
+    map->IterateNeighbors(plot, 5, plotCheck);
+
+    scratchpad.IsValid = true;
+    evaluation.Score = ScorePlot(scratchpad, nullptr).Value();
+    return evaluation.Score > GameCore::FixedPoint{0};
+}
+
+namespace SiteEvaluators {
+std::array<EvalFunc, 12> evalFunctions{{
+    // Linux XP2 RVA 0x21244a0
+    [](const CitySiteEvaluation & eval, const PlotEvaluation & plot, const GameCore::Player::Instance &) {
+        if (eval.ThresholdValue > 0) {
+            return plot.NearestEnemyCity < eval.ThresholdValue ? -9999 : 0;
+        } else {
+            return eval.Value * plot.NearestEnemyCity;
+        }
+    },
+    // Linux XP2 RVA 0x2124590
+    [](const CitySiteEvaluation & eval, const PlotEvaluation & plot, const GameCore::Player::Instance &) {
+        if (eval.ThresholdValue > 0) {
+            return plot.MyNearestCity < eval.ThresholdValue ? -9999 : 0;
+        } else {
+            return eval.Value * plot.MyNearestCity;
+        }
+    },
+    // Linux XP2 RVA 0x2124680
+    [](const CitySiteEvaluation & eval, const PlotEvaluation & plot, const GameCore::Player::Instance &) {
+        if (eval.ThresholdValue > 0) {
+            return plot.NewResourcesInInnerRing < eval.ThresholdValue ? -9999 : 0;
+        } else {
+            return eval.Value * plot.NewResourcesInInnerRing;
+        }
+    },
+    // Linux XP2 RVA 0x2124780
+    [](const CitySiteEvaluation & eval, const PlotEvaluation & plot, const GameCore::Player::Instance &) {
+        unsigned total = 0;
+        for (const auto & yield : Definitions::GetYieldDefinitions()) {
+            const int index = yield->GetCollectionIndex();
+            if (!eval.YieldValues[index]) continue;
+            total += unsigned(eval.YieldValues[index]) * plot.InnerRingYield[index];
+        }
+        return static_cast<int>(total);
+    },
+    // Linux XP2 RVA 0x2124900
+    [](const CitySiteEvaluation & eval, const PlotEvaluation & plot, const GameCore::Player::Instance &) {
+        unsigned total = 0;
+        for (const auto & yield : Definitions::GetYieldDefinitions()) {
+            const int index = yield->GetCollectionIndex();
+            if (!eval.YieldValues[index]) continue;
+            total += unsigned(eval.YieldValues[index]) * plot.FullCityYield[index];
+        }
+        return static_cast<int>(total);
+    },
+    // Linux XP2 RVA 0x2124a80
+    [](const CitySiteEvaluation & eval, const PlotEvaluation & plot, const GameCore::Player::Instance &) {
+        if (eval.ThresholdValue > 0) return plot.IsCoastal ? 0 : -9999;
+        return plot.IsCoastal && !plot.HasFreshWater ? eval.Value : 0;
+    },
+    // Linux XP2 RVA 0x2124b80
+    [](const CitySiteEvaluation & eval, const PlotEvaluation & plot, const GameCore::Player::Instance &) {
+        if (eval.ThresholdValue > 0) return plot.HasFreshWater ? 0 : -9999;
+        return plot.HasFreshWater ? eval.Value : 0;
+    },
+    // Linux XP2 RVA 0x2124c70
+    [](const CitySiteEvaluation & eval, const PlotEvaluation & plot, const GameCore::Player::Instance &) {
+        unsigned total = 0;
+        for (const auto & resource : Definitions::GetResourceDefinitions()) {
+            const int index = resource->GetCollectionIndex();
+            if (!eval.ResourceValues[index]) continue;
+            total += unsigned(eval.ResourceValues[index]) * plot.NumResources[index];
+        }
+        return static_cast<int>(total);
+    },
+    // Linux XP2 RVA 0x2124df0
+    [](const CitySiteEvaluation & eval, const PlotEvaluation & plot, const GameCore::Player::Instance &) {
+        unsigned total = 0;
+        for (const auto & feature : Definitions::GetFeatureDefinitions()) {
+            const int index = feature->GetCollectionIndex();
+            if (!eval.FeatureValues[index]) continue;
+            total += unsigned(eval.FeatureValues[index]) * plot.NumFeatures[index];
+        }
+        return static_cast<int>(total);
+    },
+    // Linux XP2 RVA 0x2124f70
+    [](const CitySiteEvaluation & eval, const PlotEvaluation & plot, const GameCore::Player::Instance &) {
+        const uint bonus = Utilities::MakeHash("RESOURCECLASS_BONUS");
+        const uint luxury = Utilities::MakeHash("RESOURCECLASS_LUXURY");
+        const uint strategic = Utilities::MakeHash("RESOURCECLASS_STRATEGIC");
+        unsigned total = 0;
+        for (const auto & resource : Definitions::GetResourceDefinitions()) {
+            const int index = resource->GetCollectionIndex();
+            if (plot.NumResources[index] <= 0) continue;
+            const uint resourceClass = Utilities::MakeHash(resource->GetResourceClassType());
+            if (resourceClass == bonus) {
+                total += unsigned(eval.ResourceClassValues[0]) * plot.NumResources[index];
+            } else if (resourceClass == luxury) {
+                total += unsigned(eval.ResourceClassValues[1]) * plot.NumResources[index];
+            } else if (resourceClass == strategic) {
+                total += unsigned(eval.ResourceClassValues[2]) * plot.NumResources[index];
+            }
+        }
+        return static_cast<int>(total);
+    },
+    // Linux XP2 RVA 0x2125190
+    [](const CitySiteEvaluation & eval, const PlotEvaluation & plot, const GameCore::Player::Instance & player) {
+        int total = 0;
+        if (eval.ThresholdValue > 0 && plot.Continent != static_cast<ContinentTypes>(-1) &&
+            !player.GetCities().HasCityOnContinent(plot.Continent))
+            total = eval.ThresholdValue;
+        if (plot.Continent != static_cast<ContinentTypes>(-1) &&
+            player.GetCities().GetHomeContinent() != static_cast<ContinentTypes>(-1) &&
+            player.GetCities().GetHomeContinent() != plot.Continent)
+            total += eval.Value;
+        return total;
+    },
+    // Linux XP2 RVA 0x21252e0
+    [](const CitySiteEvaluation & eval, const PlotEvaluation & plot, const GameCore::Player::Instance &) {
+        if (eval.ThresholdValue < 0) {
+            return plot.CulturalPressure <= eval.ThresholdValue ? -9999 : 0;
+        } else {
+            return eval.Value * plot.CulturalPressure;
+        }
+    }
+}};
+}
+
+// Linux XP2 RVA 0x211f6e0
+GameAttribute CityPlanner::ScorePlot(
+    const GameCore::AI::PlotEvaluation & plotEval,
+    GameCore::AI::SettleScoreInformation * info) const {
+    GameAttribute score(false, GameCore::FixedPoint{0}, GameCore::FixedPoint{0});
+    score.Base().SetMinValue(GameCore::FixedPoint{0});
+    const auto & plotEvalDefs = Definitions::GetPlotEvalConditionDefinitions();
+
+    if (plotEval.IsValid) {
+        int def = 0;
+        auto curEvaluator = SiteEvaluators::evalFunctions.data();
+        for (const auto & eval : m_settlePreferences) {
+            if (!eval.ThresholdValue && !eval.Value) {
+                ++curEvaluator;
+                ++def;
+                continue;
+            }
+
+            const auto * const & curDef = plotEvalDefs.At(static_cast<unsigned int>(def));
+            const GameCore::FixedPoint curScore = (*curEvaluator)(eval, plotEval, *m_player);
+            if (curScore == GameCore::FixedPoint{-9999}) {
+                if (!m_player->IsHuman()) {
+                    score.Modifier().AddStep(GameCore::FixedPoint{-100},
+                        curDef->GetPoorTooltipString());
+                    break;
+                }
+            } else {
+                if (info) {
+                    if (curScore <= GameCore::FixedPoint{curDef->GetPoorValue()} &&
+                        curDef->GetPoorTooltipString()) {
+                        info->IsGoodReason.push_back(false);
+                        info->Title.push_back(eval.TooltipString);
+                        info->Explanation.push_back(::String::Basic(curDef->GetPoorTooltipString()));
+                    } else if (curScore >= GameCore::FixedPoint{curDef->GetGoodValue()} &&
+                        curDef->GetGoodTooltipString()) {
+                        info->IsGoodReason.push_back(true);
+                        info->Title.push_back(eval.TooltipString);
+                        info->Explanation.push_back(::String::Basic(curDef->GetGoodTooltipString()));
+                    }
+                }
+
+                score.Base().AddStep(curScore, eval.TooltipString.c_str());
+            }
+
+            ++curEvaluator;
+            ++def;
+        }
+
+        score.Base().AddStep(
+            GameCore::FixedPoint{int(0u - plotEval.Danger)},
+            "LOC_SETTLEMENT_RECOMMENDATION_DANGER");
+    }
+
+    if (info) {
+        info->PlotIndex = GameCore::Map::GetInstance().GetPlotIndex(plotEval.Location);
+        info->Score = score.Value();
+    }
+    return score;
+}
+
+// Linux XP2 RVA 0x211ecc0
+AutoVariableString CityPlanner::toString() const {
+    AutoVariableString text;
+    text.reserve(0x40);
+    text.sprintf("Expansion: %d, Turns since last city: %d, Wonders: ",
+        m_expansionScore, m_turnsSinceCityFounding);
+    AutoVariable::toStringVec(text, m_wonderPreferences);
+    text.append("Districts: ");
+    AutoVariable::toStringVec(text, m_districtPreferences);
+    text.append("Evaluators: ");
+    text << m_settlePreferences;
+    return text;
+}
+
+} // namespace GameCore::AI
+
+// Linux XP2 RVA 0x211ec70
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::AI::CityPlanner & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}
 
 // Linux XP2 RVA 0x211ed60
 AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::AI::CitySettleSiteEvaluation & readFrom) {
@@ -625,10 +1072,6 @@ void GrandStrategic::CommemorateEraChange() {
     }
 }
 
-} // namespace GameCore::AI
-
-namespace GameCore::AI {
-
 // Linux XP2 RVA 0x2121260
 void GrandStrategic::AddPlayerAgenda(GameCore::AgendaTypes agenda) {
     auto& agendaHandler = Context::Globals::GetGame()->GetGlobalAi().GetAgendaHandler();
@@ -728,10 +1171,6 @@ bool GrandStrategic::AddPrimaryRegion(GameCore::IDType regionId) {
     return true;
 }
 
-} // namespace GameCore::AI
-
-namespace GameCore::AI {
-
 // XP2 defines this CityPlanner method in GrandStrategic.cpp at line 292.
 // Linux XP2 RVA 0x211f060
 void CityPlanner::InitializeCityPriorities(
@@ -764,3 +1203,336 @@ void CityPlanner::InitializeCityPriorities(
 namespace GameCore::AI {
 GrandStrategic::~GrandStrategic() = default;
 }
+
+// file-local operators declared elsewhere: leave them as external calls
+#define C6_LENIENT
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.parts/Allocator.inl"
+#include "Reconstruction/inc/c6ops.hpp"
+#include "Reconstruction/inc/c6prog.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Trade.h"
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/SiteEvaluator.h"
+#include "Reconstruction/inc/c6elems.hpp"
+#include "Reconstruction/src/Serialization/GameContainers.inl"
+namespace Data { class TypedVariantMap; class VariantMap; Serialization::IStream& operator>>(Serialization::IStream&, TypedVariantMap&); Serialization::OStream& operator<<(Serialization::OStream&, const TypedVariantMap&); Serialization::IStream& operator>>(Serialization::IStream&, VariantMap&); Serialization::OStream& operator<<(Serialization::OStream&, const VariantMap&); }
+namespace Serialization { class IStream; class OStream; OStream& operator<<(OStream&, const GameCore::AI::Control::ControlPriority&); IStream& operator>>(IStream&, GameCore::AI::Control::ControlPriority&); }
+#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariable.inl"
+#include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.parts/IndexList.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/PlotCoordOperations.inl"
+#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
+#include "Reconstruction/inc/GameCore/AI/Functions.hpp"
+#include "Reconstruction/inc/GameCore/Types/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/AI/GrandStrategic.parts/GrandStrategic.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/GrandStrategic.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Economic.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Military.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Religious.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Eras.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+#include "au/GameCore/AI/GrandStrategicScoring.cpp.h"
+#include <algorithm>
+
+namespace GameCore {
+extern PseudoYieldTypes PSEUDOYIELD_GPP_GENERAL;
+extern PseudoYieldTypes PSEUDOYIELD_GPP_MUSICIAN;
+extern PseudoYieldTypes PSEUDOYIELD_GOLDENAGE_POINT;
+extern PseudoYieldTypes PSEUDOYIELD_DISTRICT;
+}
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x2123770
+GameCore::FixedPoint GrandStrategic::GetSettleScoreFor(const GameCore::PlotCoord& location) const {
+    FixedPointT<8> plotScore(-1);
+    for (const auto& settleRegions : m_settleCities.get()) {
+        for (const auto& plotEval : settleRegions) {
+            if (plotEval.Location == location) return plotEval.Score;
+        }
+    }
+    return plotScore;
+}
+
+// Linux XP2 RVA 0x2122b50
+int GrandStrategic::GetBestSettleLocation(GameCore::PlotCoord& location,
+                                          GameCore::PlotCoord excludeLocation) const {
+    FixedPointT<8> bestScore(0);
+    for (const auto& settleCity : m_settleCities.get()) {
+        if (settleCity.HasLocation() && settleCity.begin()->Score > bestScore &&
+            excludeLocation != settleCity.begin()->Location) {
+            bestScore = settleCity.begin()->Score;
+            location = settleCity.begin()->Location;
+        }
+    }
+    return bestScore.AsInt();
+}
+
+// Linux XP2 RVA 0x2123a00
+GameCore::FixedPoint GrandStrategic::YieldBonus(GameCore::YieldTypes yield) const {
+    return m_yieldPriorityBoost[static_cast<std::int64_t>(yield)] +
+           m_victoryManager.get().YieldBonus(yield) +
+           m_yieldSensitivityBoost.get()[static_cast<int>(yield)] +
+           m_pPlayer->GetEconomicAI().YieldBonus(yield) +
+           m_pPlayer->GetReligiousAI().YieldBonus(yield);
+}
+
+// Linux XP2 RVA 0x2123840
+GameCore::FixedPoint GrandStrategic::PseudoYieldBonus(GameCore::PseudoYieldTypes yield) const {
+    const int index = static_cast<int>(yield);
+    FixedPointT<8> value = std::max(
+        FixedPointT<8>(-1.0f),
+        m_pseudoYieldPriorityBoost[index] + m_pseudoYieldAdjustments[index] +
+            m_victoryManager.get().PseudoYieldBonus(yield) + m_pPlayer->GetMilitaryAI().PseudoYieldBonus(yield));
+
+    if (yield >= PSEUDOYIELD_GPP_GENERAL && yield <= PSEUDOYIELD_GPP_MUSICIAN) {
+        const int points = GameCore::Game::Eras::Get().GetPlayerEraScorePerGreatPersonEarned(m_pPlayer->GetID());
+        value += ValueManager::NormalizePseudoYields(
+            FixedPointT<8>(points), PSEUDOYIELD_GOLDENAGE_POINT, m_pPlayer, static_cast<GameCore::PlayerTypes>(-1));
+    }
+    if (yield == PSEUDOYIELD_DISTRICT) {
+        const auto* era = Definitions::GetEraDefinitions().At(
+            static_cast<uint32_t>(m_pPlayer->GetEra()));
+        value += FixedPointT<8>(era->GetChronologyIndex() * 0.5f);
+    }
+    return value;
+}
+
+} // namespace GameCore::AI
+
+// file-local operators declared elsewhere: leave them as external calls
+#define C6_LENIENT
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.parts/Allocator.inl"
+#include "Reconstruction/inc/c6ops.hpp"
+#include "Reconstruction/inc/c6prog.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Trade.h"
+#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableCopy.inl"
+#include "Reconstruction/inc/c6elems.hpp"
+#include "Reconstruction/src/Serialization/GameContainers.inl"
+#include "Reconstruction/src/Database/IDatabaseConnection1.hpp"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
+#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariable.inl"
+#include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.parts/IndexList.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/PlotCoordOperations.inl"
+#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
+#include "Reconstruction/inc/GameCore/IndexSerializer/Functions.hpp"
+#include "Reconstruction/inc/GameCore/AI/Functions.hpp"
+#include "Reconstruction/inc/GameCore/Types/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/AI/GrandStrategic.parts/GrandStrategic.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/GrandStrategic.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/SiteEvaluator.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/AiTypes.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/UnitProduction.h"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+#include "Civ6/Src/GameCore/Core/Common/Context_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Agenda.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civilization.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_CommemorationType.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatPersonClass.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Leader.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_PseudoYield.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_SettlementPreference.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Strategy.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.h"
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+#include "Civ6/Src/GameCore/Shared/Serialization_Helpers.parts/FieldStreams.inl"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
+#include "CivTech/Libs/String/Common/String_Basic.h"
+#include "au/GameCore/AI/GrandStrategicArchive.cpp.h"
+#include <algorithm>
+#include <functional>
+#include <utility>
+
+// The XP2 analysis records can unwind through their last fixed-point copy.
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x211e180
+void GrandStrategic::Write(Serialization::OStream& stream) const {
+    uint version = 12;
+    stream << version;
+    stream << m_pPlayer->GetID();
+    stream << m_cityPlanner;
+    stream << m_primaryRegions;
+    stream << m_expansionRegions;
+    stream << m_tertiaryRegions;
+    stream << m_settleCities;
+    stream << m_doneIslandCheck;
+    stream << m_isOnIsland;
+    stream << m_commemorateEra;
+    stream << m_victoryManager;
+    stream << m_pseudoYieldPriorityBoost;
+    stream << m_pseudoYieldAdjustments;
+    stream << m_unitProduction;
+    stream << m_yieldSensitivityBoost;
+}
+
+// Linux XP2 RVA 0x211e2b0
+void GrandStrategic::Read(Serialization::IStream& stream) {
+    uint version;
+    int owner;
+    stream >> version;
+    stream >> owner;
+    m_pPlayer = &Context::Globals::GetPlayer(static_cast<GameCore::PlayerTypes>(owner));
+
+    stream >> m_cityPlanner;
+    stream >> m_primaryRegions;
+    stream >> m_expansionRegions;
+    Serialization::ReadVersioned(stream, m_tertiaryRegions, version, 9, m_tertiaryRegions);
+
+    if (version < 5) {
+        ::Types::Vector<GameCore::AI::SiteEvaluationJob,
+                        ::Types::LinearAlloc::Default<1, 0> > dummyVar;
+        Serialization::ReadVersioned(stream, dummyVar, version, 3, dummyVar);
+    }
+    if (version < 3) {
+        ::Types::Vector<GameCore::AI::SiteEvaluationJob,
+                        ::Types::LinearAlloc::Default<1, 0> > dummyVar;
+        GameCore::IdList regions;
+        stream >> regions;
+        for (unsigned int region : regions) {
+            dummyVar.push_back();
+            dummyVar.back().Initialize(static_cast<GameCore::PlayerTypes>(owner), region);
+        }
+    }
+
+    Serialization::ReadVersioned(stream, m_settleCities, version, 5, m_settleCities);
+    stream >> m_doneIslandCheck;
+    Serialization::ReadVersioned(stream, m_isOnIsland, version, 6, false);
+    Serialization::ReadVersioned(stream, m_commemorateEra, version, 11, false);
+
+    auto& victoryManager = m_victoryManager.edit();
+    Serialization::ReadVersioned(
+        stream, victoryManager, version, 2, GameCore::AI::VictoryStrategy());
+
+    if (version < 7) {
+        Serialization::ReadVersioned(stream, m_pseudoYieldPriorityBoost,
+                                     version, 4, m_pseudoYieldPriorityBoost);
+    } else {
+        stream >> m_pseudoYieldPriorityBoost;
+    }
+    m_pseudoYieldAdjustments.Reset(FixedPointT<8>(0));
+    Serialization::ReadVersioned(stream, m_pseudoYieldAdjustments,
+                                 version, 10, m_pseudoYieldAdjustments);
+    Serialization::ReadVersioned(stream, m_unitProduction, version, 8, m_unitProduction);
+
+    auto& yieldSensitivityBoost = m_yieldSensitivityBoost.edit();
+    yieldSensitivityBoost.Reset(FixedPointT<8>(0));
+    Serialization::ReadVersioned(stream, m_yieldSensitivityBoost,
+                                 version, 12, m_yieldSensitivityBoost);
+
+    if (m_pPlayer) {
+        InitializeSignals();
+        InitArchive();
+        for (auto& settle : m_settleCities.edit()) {
+            settle.InitializeFromLoad(
+                // Linux XP2 RVA 0x2126320
+                [this](const GameCore::Map::Plot::Instance* plot,
+                       GameCore::AI::CitySettleSiteEvaluation& evaluation,
+                       GameCore::AI::PlotEvaluation& scratchpad) {
+                    return m_cityPlanner.get().EvaluateSettleLocation(
+                        plot, evaluation, scratchpad);
+                });
+        }
+    }
+    m_unitProduction.Initialize(m_pPlayer);
+}
+
+// Linux XP2 RVA 0x21208b0
+void GrandStrategic::InitArchive() {
+    if (m_pPlayer->IsParticipant()) {
+        m_syncArchive.SetID(GameCore::Player::ComponentID{
+            m_pPlayer->GetID(), 0, GameCore::Player::ComponentID::AI_GRANDSTRATEGIC}.GetBits());
+    } else {
+        m_syncArchive.SetID(UINT32_MAX);
+    }
+
+    if (GlobalAi::HasAiPersonality(m_pPlayer)) {
+        const GameCore::LeaderTypes type = GlobalAi::GetLeaderType(m_pPlayer);
+        auto& agendaHandler = Context::Globals::GetGame()->GetGlobalAi().GetAgendaHandler();
+        auto& commemorationHandler =
+            Context::Globals::GetGame()->GetGlobalAi().GetCommemorationsHandler();
+        auto& settlementHandler =
+            Context::Globals::GetGame()->GetGlobalAi().GetCitySettlementHandler();
+        auto& unitPriorityHandler =
+            Context::Globals::GetGame()->GetGlobalAi().GetUnitPriorityHandler();
+        auto& yieldBonusHandler =
+            Context::Globals::GetGame()->GetGlobalAi().GetYieldBonusHandler();
+        auto& yieldSensitivityHandler =
+            Context::Globals::GetGame()->GetGlobalAi().GetYieldSensitivityHandler();
+        auto& pseudoYieldBonusHandler =
+            Context::Globals::GetGame()->GetGlobalAi().GetPseudoYieldBonusHandler();
+        auto& projectHandler = Context::Globals::GetGame()->GetGlobalAi().GetProjectsHandler();
+
+        if (type == static_cast<GameCore::LeaderTypes>(-1)) {
+            m_favoredAgendas.assign(Definitions::GetAgendaDefinitions().GetCount(), 0);
+            m_favoredCommemorations.assign(
+                Definitions::GetCommemorationTypeDefinitions().GetCount(), 0);
+            m_settlementValues.assign(Definitions::GetSettlementPreferenceDefinitions().GetCount(), 0);
+            m_unitPriorityBoost.assign(Definitions::GetUnitDefinitions().GetCount(), 0);
+            m_yieldPriorityBoost.assign(Definitions::GetYieldDefinitions().GetCount(), FixedPointT<8>(0));
+            m_favoredProjects.assign(Definitions::GetProjectDefinitions().GetCount(), 0);
+            m_yieldSensitivity.Reset(FixedPointT<8>(0));
+        } else {
+            const char* leaderName =
+                Definitions::GetLeaderDefinitions().At(static_cast<unsigned int>(type))->GetLeaderType();
+            agendaHandler.ExecuteLeaderQuery(
+                m_favoredAgendas, leaderName,
+                m_pPlayer->GetCivilizationType(), m_pPlayer->GetHandicap());
+            commemorationHandler.ExecuteLeaderQuery(
+                m_favoredCommemorations, leaderName,
+                m_pPlayer->GetCivilizationType(), m_pPlayer->GetHandicap());
+            settlementHandler.ExecuteLeaderQuery(
+                m_settlementValues, leaderName,
+                m_pPlayer->GetCivilizationType(), m_pPlayer->GetHandicap());
+            unitPriorityHandler.ExecuteLeaderQuery(
+                m_unitPriorityBoost, leaderName,
+                m_pPlayer->GetCivilizationType(), m_pPlayer->GetHandicap());
+            yieldBonusHandler.ExecuteLeaderQuery(
+                m_yieldPriorityBoost, leaderName,
+                m_pPlayer->GetCivilizationType(), m_pPlayer->GetHandicap());
+            yieldSensitivityHandler.ExecuteLeaderQuery(
+                m_yieldSensitivity.edit(), leaderName,
+                m_pPlayer->GetCivilizationType(), m_pPlayer->GetHandicap());
+            pseudoYieldBonusHandler.ExecuteLeaderQuery(
+                m_pseudoYieldPriorityBoost.edit(), leaderName,
+                m_pPlayer->GetCivilizationType(), m_pPlayer->GetHandicap());
+            projectHandler.ExecuteLeaderQuery(
+                m_favoredProjects, leaderName,
+                m_pPlayer->GetCivilizationType(), m_pPlayer->GetHandicap());
+        }
+    }
+
+    String::BasicT<Platform::StaticHeapAllocator<5, 0>, String::ASCII> queryStr;
+    queryStr = "SELECT scenario.CommandName, scenario.TargetHeuristic FROM ScenarioSpecificCommand scenario "
+               "WHERE scenario.TraitName IN ( SELECT TraitType FROM CivilizationTraits "
+               "WHERE CivilizationType = ? )";
+    auto* connection = Context::Globals::GetContext()->GetGameplayDatabase();
+    Database::QueryPtr query(connection->Query(queryStr.c_str(), -1));
+    const auto* civilizationDef =
+        Definitions::GetCivilizationDefinitions().Find(
+            static_cast<unsigned int>(m_pPlayer->GetCivilizationType()));
+    if (civilizationDef) {
+        const char* civilizationName = civilizationDef->GetCivilizationType();
+        query->Reset();
+        query->BindText(1, civilizationName, -1);
+        while (query->Step()) {
+            m_scenarioSpecificCommands.push_back();
+            m_scenarioSpecificCommands.back().first = query->GetText(0);
+            m_scenarioSpecificCommands.back().second = query->GetText(1);
+        }
+    }
+}
+
+} // namespace GameCore::AI

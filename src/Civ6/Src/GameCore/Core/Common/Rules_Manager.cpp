@@ -10,7 +10,7 @@
 
 namespace GameCore::Rules {
 
-const uint CurrentVersion_GameCore_Rules_Manager = 1;
+const uint CurrentVersion = 1;
 
 static Manager* ms_pkInstance = nullptr;
 
@@ -79,7 +79,7 @@ void Manager::Read(::Serialization::IStream& stream) {
 
 // Linux XP2 RVA 0x2bec510
 void Manager::Write(::Serialization::OStream& stream) {
-    stream << CurrentVersion_GameCore_Rules_Manager;
+    stream << CurrentVersion;
     stream << 1u;
     Placement::Get().Write(stream);
 }

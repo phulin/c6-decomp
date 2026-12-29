@@ -8,7 +8,7 @@
 
 namespace Serialization {
 
-static const int CurrentVersion_Player_Governors = 6;
+static const int CurrentVersion = 6;
 
 template<class T>
 void SkipEASTLArrayOf(IStream& stream);
@@ -30,7 +30,7 @@ void SkipEASTLArrayOf<GameCore::GovernorTypes>(IStream& stream) {
 
 // Linux XP2 RVA 0x2b09260
 OStream& operator<<(OStream& stream, const GameCore::Player::Governors& value) {
-    stream << CurrentVersion_Player_Governors;
+    stream << CurrentVersion;
     stream << value.m_iGovernorPoints;
     stream << value.m_aPlayerGovernors;
     stream << value.m_iNeutralizedIndefinitely;
@@ -118,10 +118,6 @@ GameCore::Player::Governors * Governors::Create() {
         C6_SRC_XP2_COMMON("Player_Governors.cpp"),
         127, 51, 0) Governors;
 }
-
-} // namespace GameCore::Player
-
-namespace GameCore::Player {
 
 // Linux XP2 RVA 0x2b09410
 const GameCore::Player::Governors & Governors::Get(GameCore::PlayerTypes ePlayer) {
@@ -848,10 +844,6 @@ GameCore::City::Instance * Governors::EditAssignedCity(GameCore::Governor::Insta
     }
     return nullptr;
 }
-
-} // namespace GameCore::Player
-
-namespace GameCore::Player {
 
 uint Governors::ms_uiComponentIndex = ~0u;
 

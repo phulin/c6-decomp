@@ -41,7 +41,7 @@ bool GameCore::Unit::Operations::MakeTradeRoute::CanBeInterrupted() const {
 
 namespace GameCore::Unit::Operations {
 
-static const int CurrentVersion_GameCore_Unit_Operations_MakeTradeRoute = 1;
+static const int CurrentVersion = 1;
 
 // Linux XP2 RVA 0x2da0670
 MakeTradeRoute::MakeTradeRoute() {
@@ -79,7 +79,7 @@ MakeTradeRoute::ClassParameters::ClassParameters() : eResource(ResourceTypes::NO
 
 // Linux XP2 RVA 0x2da04c0
 bool MakeTradeRoute::ClassParameters::Write(Serialization::OStream & saveTo) const {
-    saveTo << CurrentVersion_GameCore_Unit_Operations_MakeTradeRoute;
+    saveTo << CurrentVersion;
     saveTo << uiModifiers;
     saveTo << kLocation0;
     saveTo << kLocation1;
@@ -253,10 +253,6 @@ bool MakeTradeRoute::Deactivate(Unit::Instance * pkUnit, const Node & kNode) {
     if (pkUnit) pkUnit->FinishMoves();
     return BaseHandler::Deactivate(pkUnit, kNode);
 }
-
-} // namespace GameCore::Unit::Operations
-
-namespace GameCore::Unit::Operations {
 
 // Linux XP2 RVA 0x2da05f0
 AutoVariableString MakeTradeRoute::ClassParameters::toString() const {

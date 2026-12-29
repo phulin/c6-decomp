@@ -1,3 +1,7 @@
+#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableAccess.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+#include "Civ6/Src/GameCore/Shared/Serialization_Helpers.parts/FieldStreams.inl"
+#include "au/Serialization/GameCore/Player/ChopFeatureBehavior.cpp.h"
 #include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableCopy.inl"
 #include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollectionWithTypeIndex.inl"
@@ -29,23 +33,30 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_Congress.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Espionage.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Governors.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
 #include "Reconstruction/inc/GameCore/Types/Functions.hpp"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.parts/Array.inl"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/Enum.inl"
-#include "Civ6/Src/GameCore/Shared/Serialization_Helpers.parts/FieldStreams.inl"
 #include "Reconstruction/inc/Serialization/Functions.hpp"
 #include "au/Serialization/GameCore/Player/Instance.cpp.h"
 
 namespace Serialization {
 
-static const int CurrentVersion_Player_Instance = 47;
+// Linux XP2 RVA 0x2b4ecc0
+OStream& operator<<(OStream& stream, const GameCore::Player::ChopFeatureBehavior& value) {
+    stream << static_cast<int>(value.m_eFeatureType);
+    stream << value.m_bBan;
+    stream << value.m_eYield;
+    stream << value.m_iAmount;
+    return stream;
+}
+
+static const int CurrentVersion = 47;
 
 // Linux XP2 RVA 0x2b4ee00
 OStream& operator<<(OStream& stream, const GameCore::Player::Instance& value) {
-    stream << CurrentVersion_Player_Instance;
+    stream << CurrentVersion;
     stream << value.m_id;
     stream << value.m_kStartingValues.GetLocation();
     stream << value.m_iScore;

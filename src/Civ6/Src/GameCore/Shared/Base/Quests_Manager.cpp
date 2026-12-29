@@ -1,12 +1,18 @@
+#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableAccess.inl"
+#include "Civ6/Src/GameCore/XP2/Common/GameQuests/Quests_Logic_BaseQuest.h"
+#include "Civ6/Src/GameCore/Shared/Base/Quests_Manager.h"
+#include "Civ6/Src/GameCore/Shared/Serialization_Helpers.parts/FieldStreams.inl"
+#include "au/Serialization/GameCore/Quests/Manager.cpp.h"
+#include "Reconstruction/inc/GameCore/Game/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
+#include "au/GameCore/Quests/ManagerAccess.cpp.h"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Manager.h"
 #include "Reconstruction/inc/c6elems.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
-#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
-#include "Reconstruction/inc/GameCore/Game/Functions.hpp"
-#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableAccess.inl"
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.parts/FAutoArchiveClassContainer.inl"
 #include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableConstructor.inl"
 #include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableDestructor.inl"
@@ -21,7 +27,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Game_GreatPeople.h"
 #include "Civ6/Src/GameCore/Core/Common/Game_IInstance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
-#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
 #include "Civ6/Src/GameCore/XP2/Common/Improvement_Builder.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
@@ -32,7 +37,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_Trade.h"
 #include "Reconstruction/src/GameCore/Message/Functions.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
-#include "Civ6/Src/GameCore/XP2/Common/GameQuests/Quests_Logic_BaseQuest.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameQuests/Quests_Logic_ClearBarbarianCamp.parts/ClearBarbarianCamp.inl"
 #include "Civ6/Src/GameCore/XP2/Common/GameQuests/Quests_Logic_ConvertCapitalToReligion.parts/ConvertCapitalToReligion.inl"
 #include "Civ6/Src/GameCore/XP2/Common/GameQuests/Quests_Logic_RecruitGreatPersonClass.parts/RecruitGreatPersonClass.inl"
@@ -51,6 +55,82 @@
 #include "CivTech/Libs/Types/Types_FastDelegate.parts/MakeDelegate.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AiScoutUse.h"
 #include "au/GameCore/Quests/Manager.cpp.h"
+
+namespace Serialization {
+
+static const int CurrentVersion = 2;
+
+// Linux XP2 RVA 0x26a6c00
+OStream& operator<<(OStream& saveTo, const GameCore::Quests::Manager& readFrom) {
+    saveTo << CurrentVersion;
+    saveTo << readFrom.m_iNumQuestsEverAssigned;
+    saveTo << readFrom.m_vCurrentQuestData;
+    saveTo << readFrom.m_vCompletedQuestData;
+
+    for (const auto& currentData : readFrom.m_vCurrentQuestData.get()) {
+        if (currentData.m_eType != GameCore::QuestTypes(-1)) {
+            readFrom.m_vpQuestLogic[static_cast<int>(currentData.m_eType)]->WriteParameterData(
+                saveTo, currentData);
+        }
+    }
+    for (const auto& completedData : readFrom.m_vCompletedQuestData.get()) {
+        if (completedData.m_eType != GameCore::QuestTypes(-1)) {
+            readFrom.m_vpQuestLogic[static_cast<int>(completedData.m_eType)]->WriteParameterData(
+                saveTo, completedData);
+        }
+    }
+    return saveTo;
+}
+
+// Linux XP2 RVA 0x26a6d20
+IStream& operator>>(IStream& loadFrom, GameCore::Quests::Manager& writeTo) {
+    int iVersion;
+    loadFrom >> iVersion;
+    loadFrom >> writeTo.m_iNumQuestsEverAssigned;
+    loadFrom >> writeTo.m_vCurrentQuestData;
+    loadFrom >> writeTo.m_vCompletedQuestData;
+
+    if (iVersion >= CurrentVersion) {
+        for (auto& currentData : writeTo.m_vCurrentQuestData.edit()) {
+            if (currentData.m_eType != GameCore::QuestTypes(-1)) {
+                writeTo.m_vpQuestLogic[static_cast<int>(currentData.m_eType)]->ReadParameterData(
+                    loadFrom, currentData);
+            }
+        }
+        for (auto& completedData : writeTo.m_vCompletedQuestData.edit()) {
+            if (completedData.m_eType != GameCore::QuestTypes(-1)) {
+                writeTo.m_vpQuestLogic[static_cast<int>(completedData.m_eType)]->ReadParameterData(
+                    loadFrom, completedData);
+            }
+        }
+    }
+    return loadFrom;
+}
+
+} // namespace Serialization
+
+namespace GameCore::Quests {
+
+uint Manager::ms_uiComponentIndex = ~0u;
+uint Manager::ms_uiComponentID;
+
+// Linux XP2 RVA 0x26a6e50
+const Manager & Manager::Get() {
+    return *static_cast<const Manager*>(Game::GetInstance().GetComponentByIndex(ms_uiComponentIndex));
+}
+
+// Linux XP2 RVA 0x26a6e70
+Manager & Manager::Edit() {
+    return *static_cast<Manager*>(Game::GetInstance().EditComponentByIndex(ms_uiComponentIndex));
+}
+
+// Linux XP2 RVA 0x26a6e90
+void Manager::RegisterComponent(const char * pszComponentID, Game::CreateComponentFunc kFunc) {
+    ms_uiComponentIndex = Game::GetInstance().RegisterComponent(pszComponentID, kFunc);
+    ms_uiComponentID = Utilities::MakeHash(pszComponentID);
+}
+
+} // namespace GameCore::Quests
 
 namespace GameCore {
 QuestTypes QUEST_CONVERT_CAPITAL_TO_RELIGION;

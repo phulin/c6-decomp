@@ -12,9 +12,10 @@
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 #include "au/GameCore/Diplomacy/Deal/Item/Favor.cpp.h"
 #include <algorithm>
+#include "au/GameCore/Diplomacy/Deal/Item/FavorMethods.cpp.h"
 
 namespace GameCore::Diplomacy::Deal::Item {
-const int CurrentVersion_GameCore_Diplomacy_Deal_Item_Favor = 1;
+const int CurrentVersion = 1;
 }
 
 // Linux XP2 RVA 0x2c70310
@@ -64,7 +65,7 @@ void Favor::Read(Serialization::IStream& stream) {
 // Linux XP2 RVA 0x2c70110
 void Favor::Write(Serialization::OStream& stream) {
     Instance::Write(stream);
-    stream << CurrentVersion_GameCore_Diplomacy_Deal_Item_Favor;
+    stream << CurrentVersion;
     stream << m_iAmount;
 }
 
@@ -143,5 +144,35 @@ const char* Favor::ItemDescription(char* pszBuffer, size_t uiBufferSize) const {
     }
     return pszBuffer;
 }
+
+// Linux XP2 RVA 0x3c00528
+uint Favor::ms_uiTypeHash = 0x89431d84;
+
+// Linux XP2 RVA 0x2c703a0
+int Favor::GetAmount() const { return m_iAmount; }
+
+// Linux XP2 RVA 0x2c703b0
+void Favor::SetAmount(int iAmount) { m_iAmount = iAmount; }
+
+// Linux XP2 RVA 0x2c702a0
+Types Favor::GetValueCategory() const { return Types::FAVOR; }
+
+// Linux XP2 RVA 0x2c6fef0
+void Favor::Enact(uint dealId) {
+    Instance::Enact(dealId);
+    DoTransfer();
+}
+
+// Linux XP2 RVA 0x2c70080
+Instance& Favor::operator=(const Instance& rhs) {
+    if (this != &rhs && GetType() == rhs.GetType()) {
+        Instance::operator=(rhs);
+        m_iAmount = static_cast<const Favor&>(rhs).m_iAmount;
+    }
+    return *this;
+}
+
+// Linux XP2 RVA 0x2c70320
+bool Favor::IsEquivalent(const Instance& kItem) const { { if (Instance::IsEquivalent(kItem)) return m_iAmount == static_cast<const Favor&>(kItem).m_iAmount; return false; } }
 
 } // namespace GameCore::Diplomacy::Deal::Item

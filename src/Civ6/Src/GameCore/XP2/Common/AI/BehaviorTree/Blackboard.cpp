@@ -1,12 +1,52 @@
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Blackboard.h"
+#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.parts/Sequence.inl"
+#include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
+#include "au/GameCore/AI/BehaviorTree/StringTable.cpp.h"
+#include <EASTL/algorithm.h>
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Blackboard.parts/Blackboard.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeUtility.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
-#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.parts/Sequence.inl"
 #include "au/GameCore/AI/BehaviorTree/Blackboard.cpp.h"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.inl"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/OStream.inl"
+#include "au/GameCore/AI/BehaviorTree/DataEntry.cpp.h"
+
+namespace GameCore::AI::BehaviorTree {
+
+// Linux XP2 RVA 0x26c42c0
+bool StringTable::GetIndex(uint hash, DataTypes type, uint& index) {
+    auto* entry = eastl::find_if(m_indexTable.begin(), m_indexTable.end(),
+                                 [&hash](const DataEntry& row) { return row.LabelHash == hash; });
+    if (entry == m_indexTable.end()) {
+        m_indexTable.push_back(DataEntry(hash));
+        return false;
+    }
+    const int stored = entry->Indices[static_cast<int>(type)];
+    if (stored == DataEntry::UNINITIALIZED_INDEX) return false;
+    index = stored;
+    return true;
+}
+
+// Linux XP2 RVA 0x26c43b0
+void StringTable::SetIndex(uint hash, DataTypes type, uint index) {
+    auto* entry = eastl::find_if(m_indexTable.begin(), m_indexTable.end(),
+                                 [&hash](const DataEntry& row) { return row.LabelHash == hash; });
+    if (entry == m_indexTable.end()) return;
+    auto& stored = entry->Indices[static_cast<int>(type)];
+    if (stored == DataEntry::UNINITIALIZED_INDEX) stored = static_cast<int>(index);
+}
+
+// Linux XP2 RVA 0x26c3840
+void StringTable::Write(::Serialization::OStream& stream) const {
+    uint version = 1;
+    stream << version;
+    stream << m_indexTable;
+}
+
+} // namespace GameCore::AI::BehaviorTree
 
 namespace Serialization {
 
@@ -219,3 +259,34 @@ AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::AI:
 namespace GameCore::AI::BehaviorTree {
 Blackboard::~Blackboard() = default;
 }
+
+namespace GameCore::AI::BehaviorTree {
+
+// Linux XP2 RVA 0x26c3700
+void DataEntry::Write(::Serialization::OStream& stream) const {
+    const uint version = 1;
+    stream << version;
+    stream << LabelHash;
+    stream << DataTypes::NUM_TREE_DATA_TYPES;
+    for (int i = 0; i < static_cast<int>(DataTypes::NUM_TREE_DATA_TYPES); ++i)
+        stream << Indices[i];
+}
+
+// Linux XP2 RVA 0x26c3790
+void DataEntry::Read(::Serialization::IStream& stream) {
+    uint version;
+    int numTypes;
+    stream >> version;
+    stream >> LabelHash;
+    stream >> numTypes;
+    for (int i = 0; i < numTypes; ++i) {
+        if (i <= 11) {
+            stream >> Indices[i];
+        } else {
+            int dummy;
+            stream >> dummy;
+        }
+    }
+}
+
+} // namespace GameCore::AI::BehaviorTree

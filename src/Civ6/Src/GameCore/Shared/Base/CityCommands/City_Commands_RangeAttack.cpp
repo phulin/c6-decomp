@@ -42,7 +42,7 @@ IStream& operator>>(IStream& loadFrom, GameCore::PlotCoord& writeTo);
 
 namespace GameCore::City::Commands {
 
-static const int CurrentVersion_GameCore_City_Commands_RangeAttack = 1;
+static const int CurrentVersion = 1;
 
 // Linux XP2 RVA 0x281dda0
 void RangeAttack::Register() {
@@ -88,7 +88,7 @@ bool RangeAttack::ClassParameters::Read(const ::Data::TypedVariantMap& parameter
 
 // Linux XP2 RVA 0x281de30
 bool RangeAttack::ClassParameters::Write(Serialization::OStream& saveTo) const {
-    saveTo << CurrentVersion_GameCore_City_Commands_RangeAttack;
+    saveTo << CurrentVersion;
     saveTo << uiModifiers;
     saveTo << kLocation0;
     return true;

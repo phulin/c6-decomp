@@ -34,7 +34,7 @@
 
 namespace GameCore::Unit::Operations {
 
-static const int CurrentVersion_GameCore_Unit_Operations_Repair = 1;
+static const int CurrentVersion = 1;
 
 // Linux XP2 RVA 0x2daa280
 Repair::Repair() {
@@ -43,7 +43,7 @@ Repair::Repair() {
 
 // Linux XP2 RVA 0x2daa160
 bool Repair::ClassParameters::Write(Serialization::OStream & saveTo) const {
-    saveTo << CurrentVersion_GameCore_Unit_Operations_Repair;
+    saveTo << CurrentVersion;
     saveTo << uiModifiers;
     saveTo << eImprovementType;
     return true;

@@ -4,14 +4,17 @@
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 #include "au/Serialization/GameCore/Unit/Operations/OperationQueue.cpp.h"
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+#include "au/GameCore/Unit/Operations/NodeText.cpp.h"
+#include "au/GameCore/Unit/Operations/OperationQueue.cpp.h"
 
 namespace Serialization {
 
-static const int CurrentVersion_Unit_Operations_OperationQueue = 1;
+static const int CurrentVersion = 1;
 
 // Linux XP2 RVA 0x2da66b0
 OStream& operator<<(OStream& saveTo, const GameCore::Unit::Operations::OperationQueue& readFrom) {
-    saveTo << CurrentVersion_Unit_Operations_OperationQueue;
+    saveTo << CurrentVersion;
 
     const uint uiQueueLength = readFrom.GetSize();
     saveTo << uiQueueLength;
@@ -82,3 +85,19 @@ AutoVariableString Operation::toString() const {
 }
 
 } // namespace GameCore::Unit::Operations
+
+// Linux XP2 RVA 0x2da6990
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Unit::Operations::Node & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}
+
+// Linux XP2 RVA 0x2da69e0
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Unit::Operations::OperationQueue & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}
+
+namespace GameCore::Unit::Operations {
+OperationQueue::OperationQueue() = default;
+}

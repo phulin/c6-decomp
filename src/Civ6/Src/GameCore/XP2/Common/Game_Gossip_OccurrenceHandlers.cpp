@@ -1,35 +1,1201 @@
-#include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Gossip_OccurrenceHandlers.h"
+#include "Civ6/Src/GameCore/Shared/Serialization_Helpers.parts/FieldStreams.inl"
+#include "au/Serialization/GameCore/Game/Gossip/AgendaData.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.parts/Array.inl"
+#include "au/Serialization/GameCore/Game/Gossip/OccurrenceHandlers.cpp.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollectionWithTypeIndex.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project.h"
+#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
+#include "au/Serialization/GameCore/Game/Gossip/ProjectData.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.h"
+#include "Civ6/Src/GameCore/XP2/Common/Configuration_Player.h"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+#include "Civ6/Src/GameCore/Core/Common/Context_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Gossip.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Policy.h"
+#include "Reconstruction/inc/GameCore/Game/Functions.hpp"
+#include "Reconstruction/inc/GameCore/Game/Gossip/AgendaKudos/Functions.hpp"
+#include "Reconstruction/inc/GameCore/Game/Gossip/AgendaWarning/Functions.hpp"
+#include "Reconstruction/inc/GameCore/Game/Gossip/Allied/Functions.hpp"
+#include "Reconstruction/inc/GameCore/Game/Gossip/AnarchyBegins/Functions.hpp"
+#include "Reconstruction/inc/GameCore/Game/Gossip/CityStateInfluence/Functions.hpp"
+#include "Reconstruction/inc/GameCore/Game/Gossip/DOWMade/Functions.hpp"
+#include "Reconstruction/inc/GameCore/Game/Gossip/DOWReceived/Functions.hpp"
+#include "Reconstruction/inc/GameCore/Game/Gossip/DeclaredFriendship/Functions.hpp"
+#include "Reconstruction/inc/GameCore/Game/Gossip/Delegation/Functions.hpp"
+#include "Reconstruction/inc/GameCore/Game/Gossip/Denounced/Functions.hpp"
+#include "Reconstruction/inc/GameCore/Game/Gossip/Embassy/Functions.hpp"
+#include "Reconstruction/inc/GameCore/Game/Gossip/GovernmentChanged/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Game_GossipManager.h"
+#include "Reconstruction/src/GameCore/Game/Gossip/OccurrenceInstance.inl"
+#include "Reconstruction/inc/GameCore/Game/Gossip/PolicyEnacted/Functions.hpp"
+#include "Reconstruction/inc/GameCore/Game/Gossip/ResearchAgreement/Functions.hpp"
+#include "Reconstruction/inc/GameCore/Game/Gossip/TradeDeal/Functions.hpp"
+#include "Reconstruction/inc/GameCore/Game/Gossip/TradeRenege/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+#include "Civ6/Src/GameCore/Shared/Signals.parts/Signal.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Influence.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+#include "Reconstruction/inc/GameCore/Rules/Era/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Rules_Era.h"
+#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
+#include "au/GameCore/Game/Gossip/Diplomacy.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
-#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
-#include "Reconstruction/inc/GameCore/Game/Functions.hpp"
 #include "Reconstruction/inc/GameCore/Game/Gossip/ArtifactExtracted/Functions.hpp"
 #include "Reconstruction/inc/GameCore/Game/Gossip/CampDestroyed/Functions.hpp"
 #include "Reconstruction/inc/GameCore/Game/Gossip/GreatPersonCreated/Functions.hpp"
 #include "Reconstruction/inc/GameCore/Game/Gossip/LandUnitPromoted/Functions.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Game_GossipManager.h"
 #include "Reconstruction/inc/GameCore/Game/Gossip/NavalUnitPromoted/Functions.hpp"
-#include "Reconstruction/src/GameCore/Game/Gossip/OccurrenceInstance.inl"
 #include "Reconstruction/inc/GameCore/Game/Gossip/Pillage/Functions.hpp"
 #include "Reconstruction/inc/GameCore/Game/Gossip/SettlerCreated/Functions.hpp"
 #include "Reconstruction/inc/GameCore/Game/Gossip/UnitCreated/Functions.hpp"
 #include "Reconstruction/inc/GameCore/Game/Gossip/WMDBuilt/Functions.hpp"
 #include "Reconstruction/inc/GameCore/Game/Gossip/WMDCityStrike/Functions.hpp"
 #include "Reconstruction/inc/GameCore/Game/Gossip/WMDStrike/Functions.hpp"
-#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Stats.h"
-#include "Civ6/Src/GameCore/Shared/Signals.parts/Signal.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
-#include "Reconstruction/inc/GameCore/Rules/Era/Functions.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Rules_Era.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Experience.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
-#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "au/GameCore/Game/Gossip/Units.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.h"
+#include "Reconstruction/inc/GameCore/Game/Gossip/BeachResortCreated/Functions.hpp"
+#include "Reconstruction/inc/GameCore/Game/Gossip/CulturevateCivic/Functions.hpp"
+#include "Reconstruction/inc/GameCore/Game/Gossip/EraChanged/Functions.hpp"
+#include "Reconstruction/inc/GameCore/Game/Gossip/NationalParkCreated/Functions.hpp"
+#include "Reconstruction/inc/GameCore/Game/Gossip/NaturalWonderFound/Functions.hpp"
+#include "Reconstruction/inc/GameCore/Game/Gossip/RandomEvent/Functions.hpp"
+#include "Reconstruction/inc/GameCore/Game/Gossip/RelicReceived/Functions.hpp"
+#include "Reconstruction/inc/GameCore/Game/Gossip/ResearchedTech/Functions.hpp"
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+#include "au/GameCore/Game/Gossip/World.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Strategy.h"
+#include "Reconstruction/inc/GameCore/Game/Gossip/LaunchingAttack/Functions.hpp"
+#include "Reconstruction/inc/GameCore/Game/Gossip/VictoryStrategyChanged/Functions.hpp"
+#include "Reconstruction/inc/GameCore/Game/Gossip/WarPreparation/Functions.hpp"
+#include "au/GameCore/Game/Gossip/Strategy.cpp.h"
+#include "Reconstruction/inc/GameCore/Game/Gossip/InquisitionLaunched/Functions.hpp"
+#include "Reconstruction/inc/GameCore/Game/Gossip/NewReligiousMajority/Functions.hpp"
+#include "Reconstruction/inc/GameCore/Game/Gossip/PantheonCreated/Functions.hpp"
+#include "Reconstruction/inc/GameCore/Game/Gossip/ReligionFounded/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Religion.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
+#include "au/GameCore/Game/Gossip/Religion.cpp.h"
+#include "Reconstruction/inc/GameCore/Game/Gossip/RockConcert/Functions.hpp"
+#include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+#include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
+#include "au/GameCore/Game/Gossip/RockConcert.cpp.h"
+#include "Reconstruction/inc/GameCore/Game/Gossip/SpyBreachDam/Functions.hpp"
+#include "Reconstruction/inc/GameCore/Game/Gossip/SpyCaptured/Functions.hpp"
+#include "Reconstruction/inc/GameCore/Game/Gossip/SpyDisruptRocketry/Functions.hpp"
+#include "Reconstruction/inc/GameCore/Game/Gossip/SpyFomentUnrest/Functions.hpp"
+#include "Reconstruction/inc/GameCore/Game/Gossip/SpyGreatWorkHeist/Functions.hpp"
+#include "Reconstruction/inc/GameCore/Game/Gossip/SpyNeutralizeGovernor/Functions.hpp"
+#include "Reconstruction/inc/GameCore/Game/Gossip/SpyRecruitPartisans/Functions.hpp"
+#include "Reconstruction/inc/GameCore/Game/Gossip/SpySabotageProduction/Functions.hpp"
+#include "Reconstruction/inc/GameCore/Game/Gossip/SpySiphonFunds/Functions.hpp"
+#include "Reconstruction/inc/GameCore/Game/Gossip/SpyStealTechBoost/Functions.hpp"
+#include "au/GameCore/Game/Gossip/Spies.cpp.h"
+
+namespace Serialization {
+
+static const int CurrentVersion = 6;
+
+// Linux XP2 RVA 0x29b5d30
+OStream& operator<<(OStream& stream, const GameCore::Game::Gossip::AgendaData& value) {
+    stream << CurrentVersion;
+    stream << static_cast<int>(value.eAgendaLeader);
+    stream << static_cast<int>(value.eOtherLeader);
+    stream << static_cast<int>(value.eOtherPlayer);
+    stream << value.uiModifierHash;
+    return stream;
+}
+
+// Linux XP2 RVA 0x29b5da0
+IStream& operator>>(IStream& stream, GameCore::Game::Gossip::AgendaData& value) {
+    int version;
+    stream >> version;
+    int leader;
+    stream >> leader;
+    value.eAgendaLeader = static_cast<GameCore::LeaderTypes>(leader);
+    stream >> leader;
+    value.eOtherLeader = static_cast<GameCore::LeaderTypes>(leader);
+    ReadVersioned(stream, value.eOtherPlayer, version, 5, GameCore::PlayerTypes::NO_PLAYER);
+    stream >> value.uiModifierHash;
+    return stream;
+}
+
+// Linux XP2 RVA 0x29b5e30
+OStream& operator<<(OStream& stream, const GameCore::Game::Gossip::AnarchyData& value) {
+    stream << CurrentVersion;
+    stream << value.eOldGov;
+    stream << value.eNewGov;
+    stream << value.iTurns;
+    return stream;
+}
+
+// Linux XP2 RVA 0x29b5e80
+IStream& operator>>(IStream& stream, GameCore::Game::Gossip::AnarchyData& value) {
+    int version;
+    stream >> version;
+    stream >> value.eNewGov;
+    stream >> value.eOldGov;
+    stream >> value.iTurns;
+    return stream;
+}
+
+// Linux XP2 RVA 0x29b5ed0
+OStream& operator<<(OStream& stream, const GameCore::Game::Gossip::ArtifactData& value) {
+    stream << CurrentVersion;
+    stream << value.eGreatWork;
+    return stream;
+}
+
+// Linux XP2 RVA 0x29b5f00
+IStream& operator>>(IStream& stream, GameCore::Game::Gossip::ArtifactData& value) {
+    int version;
+    stream >> version;
+    stream >> value.eGreatWork;
+    return stream;
+}
+
+// Linux XP2 RVA 0x29b5f30
+OStream& operator<<(OStream& stream, const GameCore::Game::Gossip::CityData& value) {
+    stream << CurrentVersion;
+    stream << value.cityID;
+    return stream;
+}
+
+// Linux XP2 RVA 0x29b5f60
+IStream& operator>>(IStream& stream, GameCore::Game::Gossip::CityData& value) {
+    int version;
+    stream >> version;
+    stream >> value.cityID;
+    return stream;
+}
+
+// Linux XP2 RVA 0x29b5f90
+OStream& operator<<(OStream& stream, const GameCore::Game::Gossip::CityBuildingData& value) {
+    stream << CurrentVersion;
+    stream << value.cityID;
+    stream << value.eBuilding;
+    return stream;
+}
+
+// Linux XP2 RVA 0x29b5fd0
+IStream& operator>>(IStream& stream, GameCore::Game::Gossip::CityBuildingData& value) {
+    int version;
+    stream >> version;
+    stream >> value.cityID;
+    stream >> value.eBuilding;
+    return stream;
+}
+
+// Linux XP2 RVA 0x29b6010
+OStream& operator<<(OStream& stream, const GameCore::Game::Gossip::CityDistrictData& value) {
+    stream << CurrentVersion;
+    stream << value.cityID;
+    stream << value.eDistrict;
+    return stream;
+}
+
+// Linux XP2 RVA 0x29b6050
+IStream& operator>>(IStream& stream, GameCore::Game::Gossip::CityDistrictData& value) {
+    int version;
+    stream >> version;
+    stream >> value.cityID;
+    stream >> value.eDistrict;
+    return stream;
+}
+
+// Linux XP2 RVA 0x29b6090
+OStream& operator<<(OStream& stream, const GameCore::Game::Gossip::CityStateData& value) {
+    stream << CurrentVersion;
+    stream << value.eCityState;
+    stream << value.iInfluenceAdded;
+    return stream;
+}
+
+// Linux XP2 RVA 0x29b60d0
+IStream& operator>>(IStream& stream, GameCore::Game::Gossip::CityStateData& value) {
+    int version;
+    stream >> version;
+    stream >> value.eCityState;
+    stream >> value.iInfluenceAdded;
+    return stream;
+}
+
+// Linux XP2 RVA 0x29b6110
+OStream& operator<<(OStream& stream, const GameCore::Game::Gossip::ConquerCityData& value) {
+    stream << CurrentVersion;
+    stream << value.eOldOwner;
+    stream << value.newCityID;
+    return stream;
+}
+
+// Linux XP2 RVA 0x29b6150
+IStream& operator>>(IStream& stream, GameCore::Game::Gossip::ConquerCityData& value) {
+    int version;
+    stream >> version;
+    stream >> value.eOldOwner;
+    stream >> value.newCityID;
+    return stream;
+}
+
+// Linux XP2 RVA 0x29b6190
+OStream& operator<<(OStream& stream, const GameCore::Game::Gossip::GovernmentData& value) {
+    stream << CurrentVersion;
+    stream << value.eGovernment;
+    return stream;
+}
+
+// Linux XP2 RVA 0x29b61c0
+IStream& operator>>(IStream& stream, GameCore::Game::Gossip::GovernmentData& value) {
+    int version;
+    stream >> version;
+    stream >> value.eGovernment;
+    return stream;
+}
+
+// Linux XP2 RVA 0x29b61f0
+OStream& operator<<(OStream& stream, const GameCore::Game::Gossip::GreatPersonData& value) {
+    stream << CurrentVersion;
+    stream << value.eUnitType;
+    stream << value.eGreatPersonClassType;
+    stream << value.eGreatPersonIndividualType;
+    return stream;
+}
+
+// Linux XP2 RVA 0x29b6240
+IStream& operator>>(IStream& stream, GameCore::Game::Gossip::GreatPersonData& value) {
+    int version;
+    stream >> version;
+    stream >> value.eUnitType;
+    stream >> value.eGreatPersonClassType;
+    stream >> value.eGreatPersonIndividualType;
+    return stream;
+}
+
+// Linux XP2 RVA 0x29b6290
+OStream& operator<<(OStream& stream, const GameCore::Game::Gossip::OtherPlayerData& value) {
+    stream << CurrentVersion;
+    stream << value.eOtherPlayer;
+    return stream;
+}
+
+// Linux XP2 RVA 0x29b62c0
+IStream& operator>>(IStream& stream, GameCore::Game::Gossip::OtherPlayerData& value) {
+    int version;
+    stream >> version;
+    stream >> value.eOtherPlayer;
+    return stream;
+}
+
+// Linux XP2 RVA 0x29b62f0
+OStream& operator<<(OStream& stream, const GameCore::Game::Gossip::PlayerBeliefData& value) {
+    stream << CurrentVersion;
+    stream << value.eBelief;
+    return stream;
+}
+
+// Linux XP2 RVA 0x29b6320
+IStream& operator>>(IStream& stream, GameCore::Game::Gossip::PlayerBeliefData& value) {
+    int version;
+    stream >> version;
+    stream >> value.eBelief;
+    return stream;
+}
+
+// Linux XP2 RVA 0x29b6350
+OStream& operator<<(OStream& stream, const GameCore::Game::Gossip::PlayerCivicData& value) {
+    stream << CurrentVersion;
+    stream << value.eCivic;
+    return stream;
+}
+
+// Linux XP2 RVA 0x29b6380
+IStream& operator>>(IStream& stream, GameCore::Game::Gossip::PlayerCivicData& value) {
+    int version;
+    stream >> version;
+    stream >> value.eCivic;
+    return stream;
+}
+
+// Linux XP2 RVA 0x29b63b0
+OStream& operator<<(OStream& stream, const GameCore::Game::Gossip::PlayerEraData& value) {
+    stream << CurrentVersion;
+    stream << value.eOldEra;
+    stream << value.eNewEra;
+    return stream;
+}
+
+// Linux XP2 RVA 0x29b63f0
+IStream& operator>>(IStream& stream, GameCore::Game::Gossip::PlayerEraData& value) {
+    int version;
+    stream >> version;
+    stream >> value.eOldEra;
+    stream >> value.eNewEra;
+    return stream;
+}
+
+// Linux XP2 RVA 0x29b6430
+OStream& operator<<(OStream& stream, const GameCore::Game::Gossip::PlayerFeatureData& value) {
+    stream << CurrentVersion;
+    stream << value.eFeature;
+    return stream;
+}
+
+// Linux XP2 RVA 0x29b6460
+IStream& operator>>(IStream& stream, GameCore::Game::Gossip::PlayerFeatureData& value) {
+    int version;
+    stream >> version;
+    stream >> value.eFeature;
+    return stream;
+}
+
+// Linux XP2 RVA 0x29b6490
+OStream& operator<<(OStream& stream, const GameCore::Game::Gossip::PlayerReligionData& value) {
+    stream << CurrentVersion;
+    stream << value.eReligion;
+    return stream;
+}
+
+// Linux XP2 RVA 0x29b64c0
+IStream& operator>>(IStream& stream, GameCore::Game::Gossip::PlayerReligionData& value) {
+    int version;
+    stream >> version;
+    stream >> value.eReligion;
+    return stream;
+}
+
+// Linux XP2 RVA 0x29b64f0
+OStream& operator<<(OStream& stream, const GameCore::Game::Gossip::PlayerTechData& value) {
+    stream << CurrentVersion;
+    stream << value.eTech;
+    return stream;
+}
+
+// Linux XP2 RVA 0x29b6520
+IStream& operator>>(IStream& stream, GameCore::Game::Gossip::PlayerTechData& value) {
+    int version;
+    stream >> version;
+    stream >> value.eTech;
+    return stream;
+}
+
+// Linux XP2 RVA 0x29b6550
+OStream& operator<<(OStream& stream, const GameCore::Game::Gossip::PlotData& value) {
+    stream << CurrentVersion;
+    stream << value.kCoord;
+    return stream;
+}
+
+// Linux XP2 RVA 0x29b6580
+IStream& operator>>(IStream& stream, GameCore::Game::Gossip::PlotData& value) {
+    int version;
+    stream >> version;
+    stream >> value.kCoord;
+    return stream;
+}
+
+// Linux XP2 RVA 0x29b65b0
+OStream& operator<<(OStream& stream, const GameCore::Game::Gossip::PolicyData& value) {
+    stream << CurrentVersion;
+    stream << value.ePolicy;
+    return stream;
+}
+
+// Linux XP2 RVA 0x29b65e0
+IStream& operator>>(IStream& stream, GameCore::Game::Gossip::PolicyData& value) {
+    int version;
+    stream >> version;
+    stream >> value.ePolicy;
+    return stream;
+}
+
+// Linux XP2 RVA 0x29b6690
+OStream& operator<<(OStream& stream, const GameCore::Game::Gossip::RandomEventData& value) {
+    stream << CurrentVersion;
+    stream << value.eEvent;
+    return stream;
+}
+
+// Linux XP2 RVA 0x29b66c0
+IStream& operator>>(IStream& stream, GameCore::Game::Gossip::RandomEventData& value) {
+    int version;
+    stream >> version;
+    stream >> value.eEvent;
+    return stream;
+}
+
+// Linux XP2 RVA 0x29b67b0
+OStream& operator<<(OStream& stream, const GameCore::Game::Gossip::SpyData& value) {
+    stream << CurrentVersion;
+    stream << value.eSpyPlayer;
+    stream << value.cityID;
+    stream << value.bDetected;
+    return stream;
+}
+
+// Linux XP2 RVA 0x29b6800
+IStream& operator>>(IStream& stream, GameCore::Game::Gossip::SpyData& value) {
+    int version;
+    stream >> version;
+    stream >> value.eSpyPlayer;
+    stream >> value.cityID;
+    stream >> value.bDetected;
+    return stream;
+}
+
+// Linux XP2 RVA 0x29b68e0
+OStream& operator<<(OStream& stream, const GameCore::Game::Gossip::WMDData& value) {
+    stream << CurrentVersion;
+    stream << value.count;
+    return stream;
+}
+
+// Linux XP2 RVA 0x29b6910
+IStream& operator>>(IStream& stream, GameCore::Game::Gossip::WMDData& value) {
+    int version;
+    stream >> version;
+    stream >> value.count;
+    return stream;
+}
+
+// Linux XP2 RVA 0x29b6940
+OStream& operator<<(OStream& stream, const GameCore::Game::Gossip::WMDStrikeData& value) {
+    stream << CurrentVersion;
+    stream << value.eWMD;
+    return stream;
+}
+
+// Linux XP2 RVA 0x29b6970
+IStream& operator>>(IStream& stream, GameCore::Game::Gossip::WMDStrikeData& value) {
+    int version;
+    stream >> version;
+    stream >> value.eWMD;
+    return stream;
+}
+
+// Linux XP2 RVA 0x29b69a0
+OStream& operator<<(OStream& stream, const GameCore::Game::Gossip::UnitData& value) {
+    stream << CurrentVersion;
+    stream << value.eUnit;
+    return stream;
+}
+
+// Linux XP2 RVA 0x29b69d0
+IStream& operator>>(IStream& stream, GameCore::Game::Gossip::UnitData& value) {
+    int version;
+    stream >> version;
+    stream >> value.eUnit;
+    return stream;
+}
+
+// Linux XP2 RVA 0x29b6a00
+OStream& operator<<(OStream& stream, const GameCore::Game::Gossip::UnitImprovementData& value) {
+    stream << CurrentVersion;
+    stream << value.eUnit;
+    stream << value.eImprovement;
+    return stream;
+}
+
+// Linux XP2 RVA 0x29b6a40
+IStream& operator>>(IStream& stream, GameCore::Game::Gossip::UnitImprovementData& value) {
+    int version;
+    stream >> version;
+    stream >> value.eUnit;
+    stream >> value.eImprovement;
+    return stream;
+}
+
+// Linux XP2 RVA 0x29b6be0
+OStream& operator<<(OStream& stream, const GameCore::Game::Gossip::UnitPromotionData& value) {
+    stream << CurrentVersion;
+    stream << value.eUnit;
+    stream << value.ePromotion;
+    return stream;
+}
+
+// Linux XP2 RVA 0x29b6c20
+IStream& operator>>(IStream& stream, GameCore::Game::Gossip::UnitPromotionData& value) {
+    int version;
+    stream >> version;
+    stream >> value.eUnit;
+    stream >> value.ePromotion;
+    return stream;
+}
+
+// Linux XP2 RVA 0x29b6610
+OStream& operator<<(OStream& stream, const GameCore::Game::Gossip::ProjectData& value) {
+    stream << CurrentVersion;
+    WriteIndexToHash(stream, static_cast<unsigned int>(value.eProject), GameCore::Definitions::GetProjectDefinitions());
+    return stream;
+}
+
+// Linux XP2 RVA 0x29b6650
+IStream& operator>>(IStream& stream, GameCore::Game::Gossip::ProjectData& value) {
+    int version;
+    stream >> version;
+    value.eProject = static_cast<GameCore::ProjectTypes>(ReadHashToIndex(stream, GameCore::Definitions::GetProjectDefinitions()));
+    return stream;
+}
+
+} // namespace Serialization
+
+#include "Civ6/Src/GameCore/Shared/Serialization_Helpers.parts/FieldStreams.inl"
+#include "au/Serialization/GameCore/Game/Gossip/RockConcertData.cpp.h"
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x29b66f0
+OStream& operator<<(OStream& stream, const GameCore::Game::Gossip::RockConcertData& value) {
+    stream << CurrentVersion;
+    stream << value.eBandPlayer;
+    stream << value.cityID;
+    stream << value.szBandName;
+    stream << value.eResult;
+    return stream;
+}
+
+// Linux XP2 RVA 0x29b6750
+IStream& operator>>(IStream& stream, GameCore::Game::Gossip::RockConcertData& value) {
+    int version;
+    stream >> version;
+    stream >> value.eBandPlayer;
+    stream >> value.cityID;
+    stream >> value.szBandName;
+    stream >> value.eResult;
+    return stream;
+}
+
+} // namespace Serialization
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollectionWithTypeIndex.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Strategy.h"
+#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/Serialization_Helpers.parts/FieldStreams.inl"
+#include "au/Serialization/GameCore/Game/Gossip/StrategyData.cpp.h"
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x29b6850
+OStream& operator<<(OStream& stream, const GameCore::Game::Gossip::StrategyData& value) {
+    stream << CurrentVersion;
+    WriteIndexToHash(stream, static_cast<unsigned int>(value.iStrategy), GameCore::Definitions::GetStrategyDefinitions());
+    stream << value.bStarted;
+    return stream;
+}
+
+// Linux XP2 RVA 0x29b68a0
+IStream& operator>>(IStream& stream, GameCore::Game::Gossip::StrategyData& value) {
+    int version;
+    stream >> version;
+    value.iStrategy = static_cast<int>(ReadHashToIndex(stream, GameCore::Definitions::GetStrategyDefinitions()));
+    stream >> value.bStarted;
+    return stream;
+}
+
+} // namespace Serialization
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollectionWithTypeIndex.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
+#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/Serialization_Helpers.parts/FieldStreams.inl"
+#include "au/Serialization/GameCore/Game/Gossip/UnitImprovementBuildingData.cpp.h"
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x29b6a80
+OStream& operator<<(OStream& stream, const GameCore::Game::Gossip::UnitImprovementBuildingData& value) {
+    stream << CurrentVersion;
+    stream << value.eUnit;
+    WriteIndexToHash(stream, static_cast<unsigned int>(value.eImprovement), GameCore::Definitions::GetImprovementDefinitions());
+    WriteIndexToHash(stream, static_cast<unsigned int>(value.eBuilding), GameCore::Definitions::GetBuildingDefinitions());
+    WriteIndexToHash(stream, static_cast<unsigned int>(value.eDistrict), GameCore::Definitions::GetDistrictDefinitions());
+    return stream;
+}
+
+// Linux XP2 RVA 0x29b6af0
+IStream& operator>>(IStream& stream, GameCore::Game::Gossip::UnitImprovementBuildingData& value) {
+    int version;
+    stream >> version;
+    stream >> value.eUnit;
+    value.eImprovement = static_cast<GameCore::ImprovementTypes>(ReadHashToIndexVersioned(
+        stream, GameCore::Definitions::GetImprovementDefinitions(), version, 6, -1));
+    value.eBuilding = static_cast<GameCore::BuildingTypes>(ReadHashToIndexVersioned(
+        stream, GameCore::Definitions::GetBuildingDefinitions(), version, 6, -1));
+    value.eDistrict = static_cast<GameCore::DistrictTypes>(ReadHashToIndexVersioned(
+        stream, GameCore::Definitions::GetDistrictDefinitions(), version, 6, -1));
+    if (version < 6) {
+        stream >> value.eImprovement;
+        stream >> value.eBuilding;
+    }
+    return stream;
+}
+
+} // namespace Serialization
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_GossipManager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Gossip_Occurrence.h"
+#include "Civ6/Src/GameCore/Shared/Serialization_Helpers.parts/FieldStreams.inl"
+#include "au/Serialization/GameCore/Game/Gossip/OccurrenceList.cpp.h"
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x29b6c60
+OStream& operator<<(OStream& stream, const GameCore::Game::Gossip::OccurrenceList& items) {
+    stream << static_cast<unsigned>(items.size());
+    for (auto it = items.begin(); it != items.end(); ++it) {
+        const auto* item = (*it).get();
+        stream << static_cast<unsigned>(item->GetType());
+        item->Write(stream);
+    }
+    return stream;
+}
+
+// Linux XP2 RVA 0x29b6d30
+IStream& operator>>(IStream& stream, GameCore::Game::Gossip::OccurrenceList& items) {
+    unsigned count;
+    stream >> count;
+    auto& manager = GameCore::Game::Gossip::Manager::Edit();
+    for (; count; --count) {
+        unsigned type;
+        stream >> type;
+        auto* item = manager.CreateOccurrence(static_cast<GameCore::GossipTypes>(type));
+        item->Read(stream);
+        // XP2 constructs the shared_ptr from Occurrence*, whose vtable has no
+        // destructor. Deleting a derived occurrence through this base is unsafe.
+        const std::shared_ptr<GameCore::Game::Gossip::Occurrence> occurrence(item);
+        items.push_back(occurrence);
+    }
+    return stream;
+}
+
+} // namespace Serialization
+
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+#include "Reconstruction/inc/Localization/String.hpp"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
+#include "Reconstruction/src/GameCore/Game/Gossip/OccurrenceInstance.inl"
+#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
+#include "CivTech/Libs/Types/Types_ptr64.parts/ptr64.inl"
+#ifdef _MSC_VER
+#include "Reconstruction/src/GameCore/Game/Gossip/Descriptions.inl"
+#endif
+#include "Reconstruction/inc/GameCore/Game/Gossip/OccurrenceFactories.inl"
+#include "au/GameCore/Game/Gossip/Occurrence.cpp.h"
+
+namespace Serialization {
+IStream& operator>>(IStream&, GameCore::GossipTypes&);
+IStream& operator>>(IStream&, GameCore::PlayerTypes&);
+OStream& operator<<(OStream&, const GameCore::GossipTypes&);
+OStream& operator<<(OStream&, const GameCore::PlayerTypes&);
+} // namespace Serialization
+
+namespace GameCore::Game::Gossip {
+
+// Linux XP2 RVA 0x29b6df0
+void Occurrence::Read(Serialization::IStream& loadFrom) {
+    Serialization::operator>>(loadFrom, m_eType);
+    loadFrom >> m_iGameTurn;
+    Serialization::operator>>(loadFrom, m_eViewedPlayer);
+}
+
+// Linux XP2 RVA 0x29b6e30
+void Occurrence::Write(Serialization::OStream& saveTo) const {
+    Serialization::operator<<(saveTo, m_eType);
+    saveTo << m_iGameTurn;
+    Serialization::operator<<(saveTo, m_eViewedPlayer);
+}
+
+} // namespace GameCore::Game::Gossip
+
+// Each kind of gossip listens for one signal and tells the gossip manager.
+namespace GameCore::Game::Gossip {
+
+namespace AgendaKudos {
+
+using Item = OccurrenceInstance<AgendaData, GossipTypes::GOSSIP_AGENDA_KUDOS>;
+Message::Handle ms_hMessage;
+
+// Linux XP2 RVA 0x29b6e70
+void Handler(const Player::Instance* playerA, const Player::Instance* playerB, uint modifierHash) {
+    const auto& configuration = Context::Globals::GetContext()->GetConfiguration();
+    auto* gossip = Item::Create(playerA->GetID());
+    gossip->data.eAgendaLeader = configuration.GetPlayerConfiguration(static_cast<uint>(playerA->GetID())).GetLeaderTypeID();
+    gossip->data.eOtherLeader = configuration.GetPlayerConfiguration(static_cast<uint>(playerB->GetID())).GetLeaderTypeID();
+    gossip->data.eOtherPlayer = playerB->GetID();
+    gossip->data.uiModifierHash = modifierHash;
+    Manager::Edit().AddGossipItem(OccurrenceRef(gossip));
+}
+
+// Linux XP2 RVA 0x29b7050
+void SubscribeToSignals() { ms_hMessage = GetInstance().GetSignals().OnKudoSent.Subscribe(&Handler); }
+
+// Linux XP2 RVA 0x29b70e0
+void UnsubscribeFromSignals() {
+    if (IsInstanced()) GetInstance().GetSignals().OnKudoSent.Unsubscribe(ms_hMessage);
+    ms_hMessage.clear();
+}
+
+// Linux XP2 RVA 0x29b7180
+void Register(Manager& manager) {
+    manager.RegisterType(Item::GetInstanceType(), &Item::CreateBase, &SubscribeToSignals, &UnsubscribeFromSignals);
+}
+
+} // namespace AgendaKudos
+
+namespace AgendaWarning {
+
+using Item = OccurrenceInstance<AgendaData, GossipTypes::GOSSIP_AGENDA_WARNING>;
+Message::Handle ms_hMessage;
+
+// Linux XP2 RVA 0x29b71b0
+void Handler(const Player::Instance* playerA, const Player::Instance* playerB, uint modifierHash) {
+    const auto& configuration = Context::Globals::GetContext()->GetConfiguration();
+    auto* gossip = Item::Create(playerA->GetID());
+    gossip->data.eAgendaLeader = configuration.GetPlayerConfiguration(static_cast<uint>(playerA->GetID())).GetLeaderTypeID();
+    gossip->data.eOtherLeader = configuration.GetPlayerConfiguration(static_cast<uint>(playerB->GetID())).GetLeaderTypeID();
+    gossip->data.eOtherPlayer = playerB->GetID();
+    gossip->data.uiModifierHash = modifierHash;
+    Manager::Edit().AddGossipItem(OccurrenceRef(gossip));
+}
+
+// Linux XP2 RVA 0x29b7390
+void SubscribeToSignals() { ms_hMessage = GetInstance().GetSignals().OnWarningSent.Subscribe(&Handler); }
+
+// Linux XP2 RVA 0x29b7420
+void UnsubscribeFromSignals() {
+    if (IsInstanced()) GetInstance().GetSignals().OnWarningSent.Unsubscribe(ms_hMessage);
+    ms_hMessage.clear();
+}
+
+// Linux XP2 RVA 0x29b74c0
+void Register(Manager& manager) {
+    manager.RegisterType(Item::GetInstanceType(), &Item::CreateBase, &SubscribeToSignals, &UnsubscribeFromSignals);
+}
+
+} // namespace AgendaWarning
+
+namespace Allied {
+
+using Item = OccurrenceInstance<OtherPlayerData, GossipTypes::GOSSIP_ALLIED>;
+Message::Handle ms_hMessage;
+
+// Linux XP2 RVA 0x29b74f0
+void Handler(const Player::Instance* playerA, const Player::Instance* playerB, uint) {
+    auto* gossip = Item::Create(playerA->GetID());
+    gossip->data.eOtherPlayer = playerB->GetID();
+    Manager::Edit().AddGossipItem(OccurrenceRef(gossip));
+}
+
+// Linux XP2 RVA 0x29b7650
+void SubscribeToSignals() { ms_hMessage = GetInstance().GetSignals().OnAllianceDeclared.Subscribe(&Handler); }
+
+// Linux XP2 RVA 0x29b76e0
+void UnsubscribeFromSignals() {
+    if (IsInstanced()) GetInstance().GetSignals().OnAllianceDeclared.Unsubscribe(ms_hMessage);
+    ms_hMessage.clear();
+}
+
+// Linux XP2 RVA 0x29b7780
+void Register(Manager& manager) {
+    manager.RegisterType(Item::GetInstanceType(), &Item::CreateBase, &SubscribeToSignals, &UnsubscribeFromSignals);
+}
+
+} // namespace Allied
+
+namespace AnarchyBegins {
+
+using Item = OccurrenceInstance<AnarchyData, GossipTypes::GOSSIP_ANARCHY_BEGINS>;
+Message::Handle ms_hMessage;
+
+// Linux XP2 RVA 0x29b77b0
+void Handler(const Player::Instance* player, GovernmentTypes newGov, GovernmentTypes, int) {
+    auto* gossip = Item::Create(player->GetID());
+    gossip->data.eNewGov = newGov;
+    Manager::Edit().AddGossipItem(OccurrenceRef(gossip));
+}
+
+// Linux XP2 RVA 0x29b78f0
+void SubscribeToSignals() { ms_hMessage = GetInstance().GetSignals().OnAnarchyBegins.Subscribe(&Handler); }
+
+// Linux XP2 RVA 0x29b7980
+void UnsubscribeFromSignals() {
+    if (IsInstanced()) GetInstance().GetSignals().OnAnarchyBegins.Unsubscribe(ms_hMessage);
+    ms_hMessage.clear();
+}
+
+// Linux XP2 RVA 0x29b7a20
+void Register(Manager& manager) {
+    manager.RegisterType(Item::GetInstanceType(), &Item::CreateBase, &SubscribeToSignals, &UnsubscribeFromSignals);
+}
+
+} // namespace AnarchyBegins
+
+namespace CityStateInfluence {
+
+using Item = OccurrenceInstance<CityStateData, GossipTypes::GOSSIP_CITY_STATE_INFLUENCE>;
+Message::Handle ms_hMessage;
+
+// Linux XP2 RVA 0x29b97a0
+void Handler(Player::Instance* player1, Player::Instance* player2, int, PlayerTypes, bool) {
+    if (!player1->IsMajor()) return;
+    const auto& tokens = player2->GetInfluence();
+    if (tokens.GetTokensReceived(player1->GetID()) < tokens.GetMostTokensReceived()) return;
+    auto* gossip = Item::Create(player1->GetID());
+    gossip->data.eCityState = player2->GetID();
+    Manager::Edit().AddGossipItem(OccurrenceRef(gossip));
+}
+
+// Linux XP2 RVA 0x29b9930
+void SubscribeToSignals() { ms_hMessage = GetInstance().GetSignals().OnPlayerGaveInfluenceToken.Subscribe(&Handler); }
+
+// Linux XP2 RVA 0x29b99c0
+void UnsubscribeFromSignals() {
+    if (IsInstanced()) GetInstance().GetSignals().OnPlayerGaveInfluenceToken.Unsubscribe(ms_hMessage);
+    ms_hMessage.clear();
+}
+
+// Linux XP2 RVA 0x29b9a60
+void Register(Manager& manager) {
+    manager.RegisterType(Item::GetInstanceType(), &Item::CreateBase, &SubscribeToSignals, &UnsubscribeFromSignals);
+}
+
+} // namespace CityStateInfluence
+
+namespace DeclaredFriendship {
+
+using Item = OccurrenceInstance<OtherPlayerData, GossipTypes::GOSSIP_DECLARED_FRIENDSHIP>;
+Message::Handle ms_hMessage;
+
+// Linux XP2 RVA 0x29ba170
+void Handler(const Player::Instance* playerA, const Player::Instance* playerB) {
+    auto* gossip = Item::Create(playerA->GetID());
+    gossip->data.eOtherPlayer = playerB->GetID();
+    Manager::Edit().AddGossipItem(OccurrenceRef(gossip));
+}
+
+// Linux XP2 RVA 0x29ba2d0
+void SubscribeToSignals() { ms_hMessage = GetInstance().GetSignals().OnFriendshipDeclared.Subscribe(&Handler); }
+
+// Linux XP2 RVA 0x29ba360
+void UnsubscribeFromSignals() {
+    if (IsInstanced()) GetInstance().GetSignals().OnFriendshipDeclared.Unsubscribe(ms_hMessage);
+    ms_hMessage.clear();
+}
+
+// Linux XP2 RVA 0x29ba400
+void Register(Manager& manager) {
+    manager.RegisterType(Item::GetInstanceType(), &Item::CreateBase, &SubscribeToSignals, &UnsubscribeFromSignals);
+}
+
+} // namespace DeclaredFriendship
+
+namespace Delegation {
+
+using Item = OccurrenceInstance<OtherPlayerData, GossipTypes::GOSSIP_DELEGATION>;
+Message::Handle ms_hMessage;
+
+// Linux XP2 RVA 0x29ba430
+void Handler(const Player::Instance* playerA, const Player::Instance* playerB) {
+    auto* gossip = Item::Create(playerB->GetID());
+    gossip->data.eOtherPlayer = playerA->GetID();
+    Manager::Edit().AddGossipItem(OccurrenceRef(gossip));
+}
+
+// Linux XP2 RVA 0x29ba5a0
+void SubscribeToSignals() { ms_hMessage = GetInstance().GetSignals().OnDelegationEstablished.Subscribe(&Handler); }
+
+// Linux XP2 RVA 0x29ba630
+void UnsubscribeFromSignals() {
+    if (IsInstanced()) GetInstance().GetSignals().OnDelegationEstablished.Unsubscribe(ms_hMessage);
+    ms_hMessage.clear();
+}
+
+// Linux XP2 RVA 0x29ba6d0
+void Register(Manager& manager) {
+    manager.RegisterType(Item::GetInstanceType(), &Item::CreateBase, &SubscribeToSignals, &UnsubscribeFromSignals);
+}
+
+} // namespace Delegation
+
+namespace Denounced {
+
+using Item = OccurrenceInstance<OtherPlayerData, GossipTypes::GOSSIP_DENOUNCED>;
+Message::Handle ms_hMessage;
+
+// Linux XP2 RVA 0x29ba700
+void Handler(const Player::Instance* playerA, const Player::Instance* playerB) {
+    auto* gossip = Item::Create(playerA->GetID());
+    gossip->data.eOtherPlayer = playerB->GetID();
+    Manager::Edit().AddGossipItem(OccurrenceRef(gossip));
+}
+
+// Linux XP2 RVA 0x29ba860
+void SubscribeToSignals() { ms_hMessage = GetInstance().GetSignals().OnPlayerDenounced.Subscribe(&Handler); }
+
+// Linux XP2 RVA 0x29ba8f0
+void UnsubscribeFromSignals() {
+    if (IsInstanced()) GetInstance().GetSignals().OnPlayerDenounced.Unsubscribe(ms_hMessage);
+    ms_hMessage.clear();
+}
+
+// Linux XP2 RVA 0x29ba990
+void Register(Manager& manager) {
+    manager.RegisterType(Item::GetInstanceType(), &Item::CreateBase, &SubscribeToSignals, &UnsubscribeFromSignals);
+}
+
+} // namespace Denounced
+
+namespace DOWMade {
+
+using Item = OccurrenceInstance<OtherPlayerData, GossipTypes::GOSSIP_MAKE_DOW>;
+Message::Handle ms_hMessage;
+
+// Linux XP2 RVA 0x29bad90
+void Handler(const Player::Instance* playerA, const Player::Instance* playerB, WarTypes, bool) {
+    auto* gossip = Item::Create(playerA->GetID());
+    gossip->data.eOtherPlayer = playerB->GetID();
+    Manager::Edit().AddGossipItem(OccurrenceRef(gossip));
+}
+
+// Linux XP2 RVA 0x29baef0
+void SubscribeToSignals() { ms_hMessage = GetInstance().GetSignals().OnWarDeclared.Subscribe(&Handler); }
+
+// Linux XP2 RVA 0x29baf80
+void UnsubscribeFromSignals() {
+    if (IsInstanced()) GetInstance().GetSignals().OnWarDeclared.Unsubscribe(ms_hMessage);
+    ms_hMessage.clear();
+}
+
+// Linux XP2 RVA 0x29bb020
+void Register(Manager& manager) {
+    manager.RegisterType(Item::GetInstanceType(), &Item::CreateBase, &SubscribeToSignals, &UnsubscribeFromSignals);
+}
+
+} // namespace DOWMade
+
+namespace DOWReceived {
+
+using Item = OccurrenceInstance<OtherPlayerData, GossipTypes::GOSSIP_RECEIVE_DOW>;
+Message::Handle ms_hMessage;
+
+// Linux XP2 RVA 0x29bb050
+void Handler(const Player::Instance* playerA, const Player::Instance* playerB, WarTypes, bool) {
+    auto* gossip = Item::Create(playerB->GetID());
+    gossip->data.eOtherPlayer = playerA->GetID();
+    Manager::Edit().AddGossipItem(OccurrenceRef(gossip));
+}
+
+// Linux XP2 RVA 0x29bb1c0
+void SubscribeToSignals() { ms_hMessage = GetInstance().GetSignals().OnWarDeclared.Subscribe(&Handler); }
+
+// Linux XP2 RVA 0x29bb250
+void UnsubscribeFromSignals() {
+    if (IsInstanced()) GetInstance().GetSignals().OnWarDeclared.Unsubscribe(ms_hMessage);
+    ms_hMessage.clear();
+}
+
+// Linux XP2 RVA 0x29bb2f0
+void Register(Manager& manager) {
+    manager.RegisterType(Item::GetInstanceType(), &Item::CreateBase, &SubscribeToSignals, &UnsubscribeFromSignals);
+}
+
+} // namespace DOWReceived
+
+namespace Embassy {
+
+using Item = OccurrenceInstance<OtherPlayerData, GossipTypes::GOSSIP_EMBASSY>;
+Message::Handle ms_hMessage;
+
+// Linux XP2 RVA 0x29bb320
+void Handler(const Player::Instance* playerA, const Player::Instance* playerB) {
+    auto* gossip = Item::Create(playerB->GetID());
+    gossip->data.eOtherPlayer = playerA->GetID();
+    Manager::Edit().AddGossipItem(OccurrenceRef(gossip));
+}
+
+// Linux XP2 RVA 0x29bb490
+void SubscribeToSignals() { ms_hMessage = GetInstance().GetSignals().OnEmbassyEstablished.Subscribe(&Handler); }
+
+// Linux XP2 RVA 0x29bb520
+void UnsubscribeFromSignals() {
+    if (IsInstanced()) GetInstance().GetSignals().OnEmbassyEstablished.Unsubscribe(ms_hMessage);
+    ms_hMessage.clear();
+}
+
+// Linux XP2 RVA 0x29bb5c0
+void Register(Manager& manager) {
+    manager.RegisterType(Item::GetInstanceType(), &Item::CreateBase, &SubscribeToSignals, &UnsubscribeFromSignals);
+}
+
+} // namespace Embassy
+
+namespace GovernmentChanged {
+
+using Item = OccurrenceInstance<GovernmentData, GossipTypes::GOSSIP_CHANGE_GOVERNMENT>;
+Message::Handle ms_hMessage;
+
+// Linux XP2 RVA 0x29bbb60
+void Handler(const Player::Instance* player, GovernmentTypes government) {
+    auto* gossip = Item::Create(player->GetID());
+    gossip->data.eGovernment = government;
+    Manager::Edit().AddGossipItem(OccurrenceRef(gossip));
+}
+
+// Linux XP2 RVA 0x29bbca0
+void SubscribeToSignals() { ms_hMessage = GetInstance().GetSignals().OnGovernmentEnacted.Subscribe(&Handler); }
+
+// Linux XP2 RVA 0x29bbd30
+void UnsubscribeFromSignals() {
+    if (IsInstanced()) GetInstance().GetSignals().OnGovernmentEnacted.Unsubscribe(ms_hMessage);
+    ms_hMessage.clear();
+}
+
+// Linux XP2 RVA 0x29bbdd0
+void Register(Manager& manager) {
+    manager.RegisterType(Item::GetInstanceType(), &Item::CreateBase, &SubscribeToSignals, &UnsubscribeFromSignals);
+}
+
+} // namespace GovernmentChanged
+
+namespace PolicyEnacted {
+
+using Item = OccurrenceInstance<PolicyData, GossipTypes::GOSSIP_POLICY_ENACTED>;
+Message::Handle ms_hMessage;
+
+// Linux XP2 RVA 0x29bd920
+void Handler(Player::Instance* player, PolicyTypes policy) {
+    const uint type = Utilities::MakeHash("GOSSIP_POLICY_ENACTED");
+    const auto* definition = Definitions::GetGossipDefinitions().Find(type);
+    if (definition) {
+        const int limit = definition->GetErasUntilObsolete();
+        const auto age = Rules::Era::Get().GetEraOfPrereqs(policy);
+        if (static_cast<int>(age) <= static_cast<int>(player->GetEra()) - limit) return;
+    }
+    Definitions::GetPolicyDefinitions();
+    auto* gossip = Item::Create(player->GetID());
+    gossip->data.ePolicy = policy;
+    Manager::Edit().AddGossipItem(OccurrenceRef(gossip));
+}
+
+// Linux XP2 RVA 0x29bdb10
+void SubscribeToSignals() { ms_hMessage = GetInstance().GetSignals().OnPolicyEnacted.Subscribe(&Handler); }
+
+// Linux XP2 RVA 0x29bdba0
+void UnsubscribeFromSignals() {
+    if (IsInstanced()) GetInstance().GetSignals().OnPolicyEnacted.Unsubscribe(ms_hMessage);
+    ms_hMessage.clear();
+}
+
+// Linux XP2 RVA 0x29bdc40
+void Register(Manager& manager) {
+    manager.RegisterType(Item::GetInstanceType(), &Item::CreateBase, &SubscribeToSignals, &UnsubscribeFromSignals);
+}
+
+} // namespace PolicyEnacted
+
+namespace ResearchAgreement {
+
+using Item = OccurrenceInstance<OtherPlayerData, GossipTypes::GOSSIP_RESEARCH_AGREEMENT>;
+Message::Handle ms_hMessage;
+
+// Linux XP2 RVA 0x29be7c0
+void Handler(const Player::Instance* playerA, const Player::Instance* playerB) {
+    auto* gossip = Item::Create(playerA->GetID());
+    gossip->data.eOtherPlayer = playerB->GetID();
+    Manager::Edit().AddGossipItem(OccurrenceRef(gossip));
+}
+
+// Linux XP2 RVA 0x29be920
+void SubscribeToSignals() { ms_hMessage = GetInstance().GetSignals().OnResearchAgreementDeclared.Subscribe(&Handler); }
+
+// Linux XP2 RVA 0x29be9b0
+void UnsubscribeFromSignals() {
+    if (IsInstanced()) GetInstance().GetSignals().OnResearchAgreementDeclared.Unsubscribe(ms_hMessage);
+    ms_hMessage.clear();
+}
+
+// Linux XP2 RVA 0x29bea50
+void Register(Manager& manager) {
+    manager.RegisterType(Item::GetInstanceType(), &Item::CreateBase, &SubscribeToSignals, &UnsubscribeFromSignals);
+}
+
+} // namespace ResearchAgreement
+
+namespace TradeDeal {
+
+using Item = OccurrenceInstance<OtherPlayerData, GossipTypes::GOSSIP_TRADE_DEAL>;
+Message::Handle ms_hMessage;
+
+// Linux XP2 RVA 0x29c1ac0
+void Handler(PlayerTypes playerA, PlayerTypes playerB, const Diplomacy::Deal::Instance&) {
+    if (!Player::Manager::GetInstance().GetPlayer(playerA).IsMajor()) return;
+    auto* gossip = Item::Create(playerA);
+    gossip->data.eOtherPlayer = playerB;
+    Manager::Edit().AddGossipItem(OccurrenceRef(gossip));
+}
+
+// Linux XP2 RVA 0x29c1cc0
+void SubscribeToSignals() { ms_hMessage = GetInstance().GetSignals().OnDealEnacted.Subscribe(&Handler); }
+
+// Linux XP2 RVA 0x29c1d50
+void UnsubscribeFromSignals() {
+    if (IsInstanced()) GetInstance().GetSignals().OnDealEnacted.Unsubscribe(ms_hMessage);
+    ms_hMessage.clear();
+}
+
+// Linux XP2 RVA 0x29c1df0
+void Register(Manager& manager) {
+    manager.RegisterType(Item::GetInstanceType(), &Item::CreateBase, &SubscribeToSignals, &UnsubscribeFromSignals);
+}
+
+} // namespace TradeDeal
+
+namespace TradeRenege {
+
+using Item = OccurrenceInstance<OtherPlayerData, GossipTypes::GOSSIP_TRADE_RENEGE>;
+Message::Handle ms_hMessage;
+
+// Linux XP2 RVA 0x29c1e20
+void Handler(PlayerTypes playerA, PlayerTypes playerB, const Diplomacy::Deal::Item::Instance&) {
+    if (!Player::Manager::GetInstance().GetPlayer(playerA).IsMajor()) return;
+    auto* gossip = Item::Create(playerA);
+    gossip->data.eOtherPlayer = playerB;
+    Manager::Edit().AddGossipItem(OccurrenceRef(gossip));
+}
+
+// Linux XP2 RVA 0x29c1fe0
+void SubscribeToSignals() { ms_hMessage = GetInstance().GetSignals().OnDealItemReneged.Subscribe(&Handler); }
+
+// Linux XP2 RVA 0x29c2070
+void UnsubscribeFromSignals() {
+    if (IsInstanced()) GetInstance().GetSignals().OnDealItemReneged.Unsubscribe(ms_hMessage);
+    ms_hMessage.clear();
+}
+
+// Linux XP2 RVA 0x29c2110
+void Register(Manager& manager) {
+    manager.RegisterType(Item::GetInstanceType(), &Item::CreateBase, &SubscribeToSignals, &UnsubscribeFromSignals);
+}
+
+} // namespace TradeRenege
+
+} // namespace GameCore::Game::Gossip
 
 // Each kind of gossip listens for one signal and tells the gossip manager.
 namespace GameCore::Game::Gossip {
@@ -804,5 +1970,832 @@ void Register(Manager& manager) {
 }
 
 } // namespace WonderStarted
+
+} // namespace GameCore::Game::Gossip
+
+// Each kind of gossip listens for one signal and tells the gossip manager.
+namespace GameCore::Game::Gossip {
+
+namespace BeachResortCreated {
+
+using Item = OccurrenceInstance<PlotData, GossipTypes::GOSSIP_BEACH_RESORT_CREATED>;
+Message::Handle ms_hMessage;
+
+// Linux XP2 RVA 0x29b82d0
+void Handler(Map::Plot::Instance* plot, const ImprovementInitializationParameters& params) {
+    const auto* resort = Definitions::GetImprovementDefinitions().Find(Utilities::MakeHash("IMPROVEMENT_BEACH_RESORT"));
+    if (resort && static_cast<uint>(params.m_eType) != resort->GetCollectionIndex()) return;
+    auto* gossip = Item::Create(plot->GetOwner());
+    gossip->data.kCoord = plot->GetLocation();
+    Manager::Edit().AddGossipItem(OccurrenceRef(gossip));
+}
+
+// Linux XP2 RVA 0x29b84b0
+void SubscribeToSignals() { ms_hMessage = GetInstance().GetSignals().OnImprovementConstructed.Subscribe(&Handler); }
+
+// Linux XP2 RVA 0x29b8540
+void UnsubscribeFromSignals() {
+    if (IsInstanced()) GetInstance().GetSignals().OnImprovementConstructed.Unsubscribe(ms_hMessage);
+    ms_hMessage.clear();
+}
+
+// Linux XP2 RVA 0x29b85e0
+void Register(Manager& manager) {
+    manager.RegisterType(Item::GetInstanceType(), &Item::CreateBase, &SubscribeToSignals, &UnsubscribeFromSignals);
+}
+
+} // namespace BeachResortCreated
+
+namespace CulturevateCivic {
+
+using Item = OccurrenceInstance<PlayerCivicData, GossipTypes::GOSSIP_CULTUREVATE_CIVIC>;
+Message::Handle ms_hMessage;
+
+// Linux XP2 RVA 0x29b9e30
+void Handler(const Player::Instance* player, CivicTypes civic) {
+    if (!player->IsMajor()) return;
+    const auto& eras = Definitions::GetEraDefinitions();
+    const uint type = Utilities::MakeHash("GOSSIP_CULTUREVATE_CIVIC");
+    const auto* definition = Definitions::GetGossipDefinitions().Find(type);
+    const auto* row = Definitions::GetCivicDefinitions().At(static_cast<uint>(civic));
+    if (definition && row) {
+        const int age = eras.Find(Utilities::MakeHash(row->GetEraType()))->GetChronologyIndex();
+        const int limit = definition->GetErasUntilObsolete();
+        if (age <= static_cast<int>(player->GetEra()) - limit) return;
+    }
+    auto* gossip = Item::Create(player->GetID());
+    gossip->data.eCivic = civic;
+    Manager::Edit().AddGossipItem(OccurrenceRef(gossip));
+}
+
+// Linux XP2 RVA 0x29ba010
+void SubscribeToSignals() { ms_hMessage = GetInstance().GetSignals().OnCivicCulturevated.Subscribe(&Handler); }
+
+// Linux XP2 RVA 0x29ba0a0
+void UnsubscribeFromSignals() {
+    if (IsInstanced()) GetInstance().GetSignals().OnCivicCulturevated.Unsubscribe(ms_hMessage);
+    ms_hMessage.clear();
+}
+
+// Linux XP2 RVA 0x29ba140
+void Register(Manager& manager) {
+    manager.RegisterType(Item::GetInstanceType(), &Item::CreateBase, &SubscribeToSignals, &UnsubscribeFromSignals);
+}
+
+} // namespace CulturevateCivic
+
+namespace EraChanged {
+
+using Item = OccurrenceInstance<PlayerEraData, GossipTypes::GOSSIP_ERA_CHANGED>;
+Message::Handle ms_hMessage;
+
+// Linux XP2 RVA 0x29bb5f0
+void Handler(PlayerTypes player, EraTypes oldEra, EraTypes newEra) {
+    auto* gossip = Item::Create(player);
+    gossip->data.eOldEra = oldEra;
+    gossip->data.eNewEra = newEra;
+    Manager::Edit().AddGossipItem(OccurrenceRef(gossip));
+}
+
+// Linux XP2 RVA 0x29bb740
+void SubscribeToSignals() { ms_hMessage = GetInstance().GetSignals().OnPlayerChangeEra.Subscribe(&Handler); }
+
+// Linux XP2 RVA 0x29bb7d0
+void UnsubscribeFromSignals() {
+    if (IsInstanced()) GetInstance().GetSignals().OnPlayerChangeEra.Unsubscribe(ms_hMessage);
+    ms_hMessage.clear();
+}
+
+// Linux XP2 RVA 0x29bb870
+void Register(Manager& manager) {
+    manager.RegisterType(Item::GetInstanceType(), &Item::CreateBase, &SubscribeToSignals, &UnsubscribeFromSignals);
+}
+
+} // namespace EraChanged
+
+namespace NationalParkCreated {
+
+using Item = OccurrenceInstance<PlotData, GossipTypes::GOSSIP_NATIONAL_PARK_CREATED>;
+Message::Handle ms_hMessage;
+
+// Linux XP2 RVA 0x29bc690
+void Handler(PlayerTypes player, PlotCoord coord) {
+    if (!Context::Globals::GetPlayer(player).IsMajor()) return;
+    auto* gossip = Item::Create(player);
+    gossip->data.kCoord = coord;
+    Manager::Edit().AddGossipItem(OccurrenceRef(gossip));
+}
+
+// Linux XP2 RVA 0x29bc850
+void SubscribeToSignals() { ms_hMessage = GetInstance().GetSignals().OnNationalParkConstructed.Subscribe(&Handler); }
+
+// Linux XP2 RVA 0x29bc8e0
+void UnsubscribeFromSignals() {
+    if (IsInstanced()) GetInstance().GetSignals().OnNationalParkConstructed.Unsubscribe(ms_hMessage);
+    ms_hMessage.clear();
+}
+
+// Linux XP2 RVA 0x29bc980
+void Register(Manager& manager) {
+    manager.RegisterType(Item::GetInstanceType(), &Item::CreateBase, &SubscribeToSignals, &UnsubscribeFromSignals);
+}
+
+} // namespace NationalParkCreated
+
+namespace NaturalWonderFound {
+
+using Item = OccurrenceInstance<PlayerFeatureData, GossipTypes::GOSSIP_FIND_NATURAL_WONDER>;
+Message::Handle ms_hMessage;
+
+// Linux XP2 RVA 0x29bc9b0
+void Handler(PlayerTypes player, FeatureTypes feature, PlotCoord) {
+    if (!Context::Globals::GetPlayer(player).IsMajor()) return;
+    auto* gossip = Item::Create(player);
+    gossip->data.eFeature = feature;
+    Manager::Edit().AddGossipItem(OccurrenceRef(gossip));
+}
+
+// Linux XP2 RVA 0x29bcb00
+void SubscribeToSignals() { ms_hMessage = GetInstance().GetSignals().OnFindWonder.Subscribe(&Handler); }
+
+// Linux XP2 RVA 0x29bcb90
+void UnsubscribeFromSignals() {
+    if (IsInstanced()) GetInstance().GetSignals().OnFindWonder.Unsubscribe(ms_hMessage);
+    ms_hMessage.clear();
+}
+
+// Linux XP2 RVA 0x29bcc30
+void Register(Manager& manager) {
+    manager.RegisterType(Item::GetInstanceType(), &Item::CreateBase, &SubscribeToSignals, &UnsubscribeFromSignals);
+}
+
+} // namespace NaturalWonderFound
+
+namespace RandomEvent {
+
+using Item = OccurrenceInstance<RandomEventData, GossipTypes::GOSSIP_RANDOM_EVENT>;
+Message::Handle ms_hMessage;
+
+// Linux XP2 RVA 0x29bedc0
+void Handler(RandomEventTypes event, PlayerTypes player, uint tiles, uint population, uint units) {
+    // Population counts double.
+    const double damage = tiles * 0.5 + population + units;
+    if (!(damage > Context::Globals::GetParameters()->WORLD_CONGRESS_REQUEST_FOR_AID_DAMAGE_MIN())) return;
+    auto* gossip = Item::Create(player);
+    gossip->data.eEvent = event;
+    Manager::Edit().AddGossipItem(OccurrenceRef(gossip));
+}
+
+// Linux XP2 RVA 0x29bef60
+void SubscribeToSignals() { ms_hMessage = GetInstance().GetSignals().OnPlayerHitByRandomEvent.Subscribe(&Handler); }
+
+// Linux XP2 RVA 0x29beff0
+void UnsubscribeFromSignals() {
+    if (IsInstanced()) GetInstance().GetSignals().OnPlayerHitByRandomEvent.Unsubscribe(ms_hMessage);
+    ms_hMessage.clear();
+}
+
+// Linux XP2 RVA 0x29bf090
+void Register(Manager& manager) {
+    manager.RegisterType(Item::GetInstanceType(), &Item::CreateBase, &SubscribeToSignals, &UnsubscribeFromSignals);
+}
+
+} // namespace RandomEvent
+
+namespace RelicReceived {
+
+using Item = OccurrenceInstance<ArtifactData, GossipTypes::GOSSIP_RELIC_RECEIVED>;
+Message::Handle ms_hMessage;
+
+// Linux XP2 RVA 0x29be230
+void Handler(PlayerTypes player, GreatWorkTypes work) {
+    if (!Context::Globals::GetPlayer(player).IsMajor()) return;
+    auto* gossip = Item::Create(player);
+    gossip->data.eGreatWork = work;
+    Manager::Edit().AddGossipItem(OccurrenceRef(gossip));
+}
+
+// Linux XP2 RVA 0x29be380
+void SubscribeToSignals() { ms_hMessage = GetInstance().GetSignals().OnRelicReceived.Subscribe(&Handler); }
+
+// Linux XP2 RVA 0x29be410
+void UnsubscribeFromSignals() {
+    if (IsInstanced()) GetInstance().GetSignals().OnRelicReceived.Unsubscribe(ms_hMessage);
+    ms_hMessage.clear();
+}
+
+// Linux XP2 RVA 0x29be4b0
+void Register(Manager& manager) {
+    manager.RegisterType(Item::GetInstanceType(), &Item::CreateBase, &SubscribeToSignals, &UnsubscribeFromSignals);
+}
+
+} // namespace RelicReceived
+
+namespace ResearchedTech {
+
+using Item = OccurrenceInstance<PlayerTechData, GossipTypes::GOSSIP_RESEARCH_TECH>;
+Message::Handle ms_hMessage;
+
+// Linux XP2 RVA 0x29bea80
+void Handler(Player::Instance* player, TechTypes tech) {
+    if (!player->IsMajor()) return;
+    const auto& eras = Definitions::GetEraDefinitions();
+    const uint type = Utilities::MakeHash("GOSSIP_RESEARCH_TECH");
+    const auto* definition = Definitions::GetGossipDefinitions().Find(type);
+    const auto* row = Definitions::GetTechnologyDefinitions().At(static_cast<uint>(tech));
+    if (definition && row) {
+        const int age = eras.Find(Utilities::MakeHash(row->GetEraType()))->GetChronologyIndex();
+        const int limit = definition->GetErasUntilObsolete();
+        if (age <= static_cast<int>(player->GetEra()) - limit) return;
+    }
+    auto* gossip = Item::Create(player->GetID());
+    gossip->data.eTech = tech;
+    Manager::Edit().AddGossipItem(OccurrenceRef(gossip));
+}
+
+// Linux XP2 RVA 0x29bec60
+void SubscribeToSignals() { ms_hMessage = GetInstance().GetSignals().OnTechnologyResearched.Subscribe(&Handler); }
+
+// Linux XP2 RVA 0x29becf0
+void UnsubscribeFromSignals() {
+    if (IsInstanced()) GetInstance().GetSignals().OnTechnologyResearched.Unsubscribe(ms_hMessage);
+    ms_hMessage.clear();
+}
+
+// Linux XP2 RVA 0x29bed90
+void Register(Manager& manager) {
+    manager.RegisterType(Item::GetInstanceType(), &Item::CreateBase, &SubscribeToSignals, &UnsubscribeFromSignals);
+}
+
+} // namespace ResearchedTech
+
+} // namespace GameCore::Game::Gossip
+
+// Each kind of gossip listens for one signal and tells the gossip manager.
+namespace GameCore::Game::Gossip {
+
+namespace LaunchingAttack {
+
+using Item = OccurrenceInstance<OtherPlayerData, GossipTypes::GOSSIP_ATTACK_LAUNCHED>;
+Message::Handle ms_hMessage;
+
+// Linux XP2 RVA 0x29bc110
+void Handler(const Player::Instance& player, PlayerTypes opponent, const char*) {
+    if (!player.IsMajor()) return;
+    auto* gossip = Item::Create(player.GetID());
+    gossip->data.eOtherPlayer = opponent;
+    Manager::Edit().AddGossipItem(OccurrenceRef(gossip));
+}
+
+// Linux XP2 RVA 0x29bc2a0
+void SubscribeToSignals() { ms_hMessage = GetInstance().GetSignals().OnAiBeginMilitaryOperation.Subscribe(&Handler); }
+
+// Linux XP2 RVA 0x29bc330
+void UnsubscribeFromSignals() {
+    if (IsInstanced()) GetInstance().GetSignals().OnAiBeginMilitaryOperation.Unsubscribe(ms_hMessage);
+    ms_hMessage.clear();
+}
+
+// Linux XP2 RVA 0x29bc3d0
+void Register(Manager& manager) {
+    manager.RegisterType(Item::GetInstanceType(), &Item::CreateBase, &SubscribeToSignals, &UnsubscribeFromSignals);
+}
+
+} // namespace LaunchingAttack
+
+namespace VictoryStrategyChanged {
+
+using Item = OccurrenceInstance<StrategyData, GossipTypes::GOSSIP_VICTORY_STRATEGY_CHANGED>;
+Message::Handle ms_hMessage;
+
+// Linux XP2 RVA 0x29c27e0
+void Handler(const Player::Instance& player, int strategy, bool started) {
+    if (!player.IsMajor()) return;
+    Utilities::MakeHash("GOSSIP_WAR_PREPARATION");
+    Utilities::MakeHash("GOSSIP_ATTACK_LAUNCHED");
+    const auto* definition = Definitions::GetStrategyDefinitions().At(static_cast<uint>(strategy));
+    if (!definition || !definition->GetVictoryReference()) return;
+    auto* gossip = Item::Create(player.GetID());
+    gossip->data.iStrategy = definition->GetCollectionIndex();
+    gossip->data.bStarted = started;
+    Manager::Edit().AddGossipItem(OccurrenceRef(gossip));
+}
+
+// Linux XP2 RVA 0x29c2a10
+void SubscribeToSignals() { ms_hMessage = GetInstance().GetSignals().OnAiStrategyChange.Subscribe(&Handler); }
+
+// Linux XP2 RVA 0x29c2aa0
+void UnsubscribeFromSignals() {
+    if (IsInstanced()) GetInstance().GetSignals().OnAiStrategyChange.Unsubscribe(ms_hMessage);
+    ms_hMessage.clear();
+}
+
+// Linux XP2 RVA 0x29c2b40
+void Register(Manager& manager) {
+    manager.RegisterType(Item::GetInstanceType(), &Item::CreateBase, &SubscribeToSignals, &UnsubscribeFromSignals);
+}
+
+} // namespace VictoryStrategyChanged
+
+namespace WarPreparation {
+
+using Item = OccurrenceInstance<OtherPlayerData, GossipTypes::GOSSIP_WAR_PREPARATION>;
+Message::Handle ms_hMessage;
+
+// Linux XP2 RVA 0x29c33e0
+void Handler(const Player::Instance& player, PlayerTypes opponent) {
+    if (!player.IsMajor()) return;
+    auto* gossip = Item::Create(player.GetID());
+    gossip->data.eOtherPlayer = opponent;
+    Manager::Edit().AddGossipItem(OccurrenceRef(gossip));
+}
+
+// Linux XP2 RVA 0x29c3570
+void SubscribeToSignals() { ms_hMessage = GetInstance().GetSignals().OnAiBeginWarPreparation.Subscribe(&Handler); }
+
+// Linux XP2 RVA 0x29c3600
+void UnsubscribeFromSignals() {
+    if (IsInstanced()) GetInstance().GetSignals().OnAiBeginWarPreparation.Unsubscribe(ms_hMessage);
+    ms_hMessage.clear();
+}
+
+// Linux XP2 RVA 0x29c36a0
+void Register(Manager& manager) {
+    manager.RegisterType(Item::GetInstanceType(), &Item::CreateBase, &SubscribeToSignals, &UnsubscribeFromSignals);
+}
+
+} // namespace WarPreparation
+
+} // namespace GameCore::Game::Gossip
+
+// Each kind of gossip listens for one signal and tells the gossip manager.
+namespace GameCore::Game::Gossip {
+
+namespace InquisitionLaunched {
+
+using Item = OccurrenceInstance<PlayerReligionData, GossipTypes::GOSSIP_INQUISITION_LAUNCHED>;
+Message::Handle ms_hMessage;
+
+// Linux XP2 RVA 0x29bc400
+void Handler(PlayerTypes player, ReligionTypes religion) {
+    auto* gossip = Item::Create(player);
+    gossip->data.eReligion = religion;
+    Manager::Edit().AddGossipItem(OccurrenceRef(gossip));
+}
+
+// Linux XP2 RVA 0x29bc530
+void SubscribeToSignals() { ms_hMessage = GetInstance().GetSignals().OnInquisitionLaunched.Subscribe(&Handler); }
+
+// Linux XP2 RVA 0x29bc5c0
+void UnsubscribeFromSignals() {
+    if (IsInstanced()) GetInstance().GetSignals().OnInquisitionLaunched.Unsubscribe(ms_hMessage);
+    ms_hMessage.clear();
+}
+
+// Linux XP2 RVA 0x29bc660
+void Register(Manager& manager) {
+    manager.RegisterType(Item::GetInstanceType(), &Item::CreateBase, &SubscribeToSignals, &UnsubscribeFromSignals);
+}
+
+} // namespace InquisitionLaunched
+
+namespace NewReligiousMajority {
+
+using Item = OccurrenceInstance<PlayerReligionData, GossipTypes::GOSSIP_NEW_RELIGIOUS_MAJORITY>;
+Message::Handle ms_hMessage;
+
+// Linux XP2 RVA 0x29bcf70
+void Handler(City::Instance* city, ReligionTypes, ReligionTypes newReligion) {
+    if (newReligion == ReligionTypes::NO_RELIGION) return;
+    const auto& owner = Context::Globals::GetPlayer(city->GetOwner());
+    if (owner.GetReligion().GetReligionInMajorityOfCities() != newReligion) return;
+    // Only report the city that made the majority.
+    if ((owner.GetStats().GetNumMyCitiesFollowingSpecificReligion(newReligion) - 1) > owner.GetStats().GetNumCities() / 2) return;
+    auto* gossip = Item::Create(city->GetOwner());
+    gossip->data.eReligion = newReligion;
+    Manager::Edit().AddGossipItem(OccurrenceRef(gossip));
+}
+
+// Linux XP2 RVA 0x29bd180
+void SubscribeToSignals() { ms_hMessage = GetInstance().GetSignals().OnCityChangesReligion.Subscribe(&Handler); }
+
+// Linux XP2 RVA 0x29bd210
+void UnsubscribeFromSignals() {
+    if (IsInstanced()) GetInstance().GetSignals().OnCityChangesReligion.Unsubscribe(ms_hMessage);
+    ms_hMessage.clear();
+}
+
+// Linux XP2 RVA 0x29bd2b0
+void Register(Manager& manager) {
+    manager.RegisterType(Item::GetInstanceType(), &Item::CreateBase, &SubscribeToSignals, &UnsubscribeFromSignals);
+}
+
+} // namespace NewReligiousMajority
+
+namespace PantheonCreated {
+
+using Item = OccurrenceInstance<PlayerBeliefData, GossipTypes::GOSSIP_CREATE_PANTHEON>;
+Message::Handle ms_hMessage;
+
+// Linux XP2 RVA 0x29bd2e0
+void Handler(PlayerTypes player, BeliefTypes belief) {
+    auto* gossip = Item::Create(player);
+    gossip->data.eBelief = belief;
+    Manager::Edit().AddGossipItem(OccurrenceRef(gossip));
+}
+
+// Linux XP2 RVA 0x29bd410
+void SubscribeToSignals() { ms_hMessage = GetInstance().GetSignals().OnPantheonFounded.Subscribe(&Handler); }
+
+// Linux XP2 RVA 0x29bd4a0
+void UnsubscribeFromSignals() {
+    if (IsInstanced()) GetInstance().GetSignals().OnPantheonFounded.Unsubscribe(ms_hMessage);
+    ms_hMessage.clear();
+}
+
+// Linux XP2 RVA 0x29bd540
+void Register(Manager& manager) {
+    manager.RegisterType(Item::GetInstanceType(), &Item::CreateBase, &SubscribeToSignals, &UnsubscribeFromSignals);
+}
+
+} // namespace PantheonCreated
+
+namespace ReligionFounded {
+
+using Item = OccurrenceInstance<PlayerReligionData, GossipTypes::GOSSIP_FOUND_RELIGION>;
+Message::Handle ms_hMessage;
+
+// Linux XP2 RVA 0x29be4e0
+void Handler(PlayerTypes player, ReligionTypes religion) {
+    auto* gossip = Item::Create(player);
+    gossip->data.eReligion = religion;
+    Manager::Edit().AddGossipItem(OccurrenceRef(gossip));
+}
+
+// Linux XP2 RVA 0x29be660
+void SubscribeToSignals() { ms_hMessage = GetInstance().GetSignals().OnReligionFounded.Subscribe(&Handler); }
+
+// Linux XP2 RVA 0x29be6f0
+void UnsubscribeFromSignals() {
+    if (IsInstanced()) GetInstance().GetSignals().OnReligionFounded.Unsubscribe(ms_hMessage);
+    ms_hMessage.clear();
+}
+
+// Linux XP2 RVA 0x29be790
+void Register(Manager& manager) {
+    manager.RegisterType(Item::GetInstanceType(), &Item::CreateBase, &SubscribeToSignals, &UnsubscribeFromSignals);
+}
+
+} // namespace ReligionFounded
+
+} // namespace GameCore::Game::Gossip
+
+namespace GameCore::Game::Gossip::RockConcert {
+
+using Concert = OccurrenceInstance<RockConcertData, GossipTypes::GOSSIP_ROCK_CONCERT>;
+Message::Handle ms_hMessage;
+
+// Linux XP2 RVA 0x29bf0c0
+void Handler(Unit::Instance* band, PlotCoord location, int, RockBandResultTypes result) {
+    const auto owner = Context::Globals::GetMap()->GetPlot(location)->GetOwner();
+    if (owner == PlayerTypes::NO_PLAYER) return;
+
+    auto* item = Concert::Create(owner);
+    item->data.eBandPlayer = band->GetOwner();
+    item->data.szBandName = band->GetExperience().GetVeteranName().c_str();
+    item->data.eResult = result;
+    item->data.cityID = Context::Globals::GetMap()->GetPlot(location)
+                            ->GetCityAttributes().GetOwningCity().GetID();
+    Manager::Edit().AddGossipItem(OccurrenceRef(item));
+}
+
+// Linux XP2 RVA 0x29bf2b0
+void SubscribeToSignals() { ms_hMessage = GetInstance().GetSignals().OnUnitTourismBomb.Subscribe(&Handler); }
+
+// Linux XP2 RVA 0x29bf340
+void UnsubscribeFromSignals() {
+    if (IsInstanced()) GetInstance().GetSignals().OnUnitTourismBomb.Unsubscribe(ms_hMessage);
+    ms_hMessage.clear();
+}
+
+// Linux XP2 RVA 0x29bf3e0
+void Register(Manager& manager) {
+    manager.RegisterType(Concert::GetInstanceType(), &Concert::CreateBase, &SubscribeToSignals, &UnsubscribeFromSignals);
+}
+
+} // namespace GameCore::Game::Gossip::RockConcert
+
+// Each kind of gossip listens for one signal and tells the gossip manager.
+namespace GameCore::Game::Gossip {
+
+namespace SpyBreachDam {
+
+using Item = OccurrenceInstance<SpyData, GossipTypes::GOSSIP_SPY_BREACH_DAM>;
+Message::Handle ms_hMessage;
+
+// Linux XP2 RVA 0x29bf6f0
+void Handler(PlayerTypes spyPlayer, City::Instance* city, bool detected) {
+    if (!Context::Globals::GetPlayer(city->GetOwner()).IsMajor()) return;
+    auto* gossip = Item::Create(city->GetOwner());
+    gossip->data.eSpyPlayer = spyPlayer;
+    gossip->data.cityID = city->GetID();
+    gossip->data.bDetected = detected;
+    Manager::Edit().AddGossipItem(OccurrenceRef(gossip));
+}
+
+// Linux XP2 RVA 0x29bf930
+void SubscribeToSignals() { ms_hMessage = GetInstance().GetSignals().OnSpyBreachDam.Subscribe(&Handler); }
+
+// Linux XP2 RVA 0x29bf9c0
+void UnsubscribeFromSignals() {
+    if (IsInstanced()) GetInstance().GetSignals().OnSpyBreachDam.Unsubscribe(ms_hMessage);
+    ms_hMessage.clear();
+}
+
+// Linux XP2 RVA 0x29bfa60
+void Register(Manager& manager) {
+    manager.RegisterType(Item::GetInstanceType(), &Item::CreateBase, &SubscribeToSignals, &UnsubscribeFromSignals);
+}
+
+} // namespace SpyBreachDam
+
+namespace SpyCaptured {
+
+using Item = OccurrenceInstance<SpyData, GossipTypes::GOSSIP_SPY_CAPTURED>;
+Message::Handle ms_hMessage;
+
+// Linux XP2 RVA 0x29bfa90
+void Handler(PlayerTypes spyPlayer, City::Instance* city, bool detected) {
+    if (!Context::Globals::GetPlayer(city->GetOwner()).IsMajor()) return;
+    auto* gossip = Item::Create(city->GetOwner());
+    gossip->data.eSpyPlayer = spyPlayer;
+    gossip->data.cityID = city->GetID();
+    gossip->data.bDetected = detected;
+    Manager::Edit().AddGossipItem(OccurrenceRef(gossip));
+}
+
+// Linux XP2 RVA 0x29bfc60
+void SubscribeToSignals() { ms_hMessage = GetInstance().GetSignals().OnSpyCaptured.Subscribe(&Handler); }
+
+// Linux XP2 RVA 0x29bfcf0
+void UnsubscribeFromSignals() {
+    if (IsInstanced()) GetInstance().GetSignals().OnSpyCaptured.Unsubscribe(ms_hMessage);
+    ms_hMessage.clear();
+}
+
+// Linux XP2 RVA 0x29bfd90
+void Register(Manager& manager) {
+    manager.RegisterType(Item::GetInstanceType(), &Item::CreateBase, &SubscribeToSignals, &UnsubscribeFromSignals);
+}
+
+} // namespace SpyCaptured
+
+namespace SpyDisruptRocketry {
+
+using Item = OccurrenceInstance<SpyData, GossipTypes::GOSSIP_SPY_DISRUPT_ROCKETRY>;
+Message::Handle ms_hMessage;
+
+// Linux XP2 RVA 0x29bfdc0
+void Handler(PlayerTypes spyPlayer, City::Instance* city, bool detected) {
+    if (!Context::Globals::GetPlayer(city->GetOwner()).IsMajor()) return;
+    auto* gossip = Item::Create(city->GetOwner());
+    gossip->data.eSpyPlayer = spyPlayer;
+    gossip->data.cityID = city->GetID();
+    gossip->data.bDetected = detected;
+    Manager::Edit().AddGossipItem(OccurrenceRef(gossip));
+}
+
+// Linux XP2 RVA 0x29c0000
+void SubscribeToSignals() { ms_hMessage = GetInstance().GetSignals().OnSpyDisruptRocketry.Subscribe(&Handler); }
+
+// Linux XP2 RVA 0x29c0090
+void UnsubscribeFromSignals() {
+    if (IsInstanced()) GetInstance().GetSignals().OnSpyDisruptRocketry.Unsubscribe(ms_hMessage);
+    ms_hMessage.clear();
+}
+
+// Linux XP2 RVA 0x29c0130
+void Register(Manager& manager) {
+    manager.RegisterType(Item::GetInstanceType(), &Item::CreateBase, &SubscribeToSignals, &UnsubscribeFromSignals);
+}
+
+} // namespace SpyDisruptRocketry
+
+namespace SpyFomentUnrest {
+
+using Item = OccurrenceInstance<SpyData, GossipTypes::GOSSIP_SPY_FOMENT_UNREST>;
+Message::Handle ms_hMessage;
+
+// Linux XP2 RVA 0x29c0160
+void Handler(PlayerTypes spyPlayer, City::Instance* city, bool detected) {
+    if (!Context::Globals::GetPlayer(city->GetOwner()).IsMajor()) return;
+    auto* gossip = Item::Create(city->GetOwner());
+    gossip->data.eSpyPlayer = spyPlayer;
+    gossip->data.cityID = city->GetID();
+    gossip->data.bDetected = detected;
+    Manager::Edit().AddGossipItem(OccurrenceRef(gossip));
+}
+
+// Linux XP2 RVA 0x29c03a0
+void SubscribeToSignals() { ms_hMessage = GetInstance().GetSignals().OnSpyFomentUnrest.Subscribe(&Handler); }
+
+// Linux XP2 RVA 0x29c0430
+void UnsubscribeFromSignals() {
+    if (IsInstanced()) GetInstance().GetSignals().OnSpyFomentUnrest.Unsubscribe(ms_hMessage);
+    ms_hMessage.clear();
+}
+
+// Linux XP2 RVA 0x29c04d0
+void Register(Manager& manager) {
+    manager.RegisterType(Item::GetInstanceType(), &Item::CreateBase, &SubscribeToSignals, &UnsubscribeFromSignals);
+}
+
+} // namespace SpyFomentUnrest
+
+namespace SpyGreatWorkHeist {
+
+using Item = OccurrenceInstance<SpyData, GossipTypes::GOSSIP_SPY_GREAT_WORK_HEIST>;
+Message::Handle ms_hMessage;
+
+// Linux XP2 RVA 0x29c0500
+void Handler(PlayerTypes spyPlayer, City::Instance* city, bool detected) {
+    if (!Context::Globals::GetPlayer(city->GetOwner()).IsMajor()) return;
+    auto* gossip = Item::Create(city->GetOwner());
+    gossip->data.eSpyPlayer = spyPlayer;
+    gossip->data.cityID = city->GetID();
+    gossip->data.bDetected = detected;
+    Manager::Edit().AddGossipItem(OccurrenceRef(gossip));
+}
+
+// Linux XP2 RVA 0x29c0740
+void SubscribeToSignals() { ms_hMessage = GetInstance().GetSignals().OnSpyGreatWorkHeist.Subscribe(&Handler); }
+
+// Linux XP2 RVA 0x29c07d0
+void UnsubscribeFromSignals() {
+    if (IsInstanced()) GetInstance().GetSignals().OnSpyGreatWorkHeist.Unsubscribe(ms_hMessage);
+    ms_hMessage.clear();
+}
+
+// Linux XP2 RVA 0x29c0870
+void Register(Manager& manager) {
+    manager.RegisterType(Item::GetInstanceType(), &Item::CreateBase, &SubscribeToSignals, &UnsubscribeFromSignals);
+}
+
+} // namespace SpyGreatWorkHeist
+
+namespace SpyNeutralizeGovernor {
+
+using Item = OccurrenceInstance<SpyData, GossipTypes::GOSSIP_SPY_NEUTRALIZE_GOVERNOR>;
+Message::Handle ms_hMessage;
+
+// Linux XP2 RVA 0x29c08a0
+void Handler(PlayerTypes spyPlayer, City::Instance* city, bool detected) {
+    if (!Context::Globals::GetPlayer(city->GetOwner()).IsMajor()) return;
+    auto* gossip = Item::Create(city->GetOwner());
+    gossip->data.eSpyPlayer = spyPlayer;
+    gossip->data.cityID = city->GetID();
+    gossip->data.bDetected = detected;
+    Manager::Edit().AddGossipItem(OccurrenceRef(gossip));
+}
+
+// Linux XP2 RVA 0x29c0ae0
+void SubscribeToSignals() { ms_hMessage = GetInstance().GetSignals().OnSpyNeutralizeGovernor.Subscribe(&Handler); }
+
+// Linux XP2 RVA 0x29c0b70
+void UnsubscribeFromSignals() {
+    if (IsInstanced()) GetInstance().GetSignals().OnSpyNeutralizeGovernor.Unsubscribe(ms_hMessage);
+    ms_hMessage.clear();
+}
+
+// Linux XP2 RVA 0x29c0c10
+void Register(Manager& manager) {
+    manager.RegisterType(Item::GetInstanceType(), &Item::CreateBase, &SubscribeToSignals, &UnsubscribeFromSignals);
+}
+
+} // namespace SpyNeutralizeGovernor
+
+namespace SpyRecruitPartisans {
+
+using Item = OccurrenceInstance<SpyData, GossipTypes::GOSSIP_SPY_RECRUIT_PARTISANS>;
+Message::Handle ms_hMessage;
+
+// Linux XP2 RVA 0x29c0c40
+void Handler(PlayerTypes spyPlayer, City::Instance* city, bool detected) {
+    if (!Context::Globals::GetPlayer(city->GetOwner()).IsMajor()) return;
+    auto* gossip = Item::Create(city->GetOwner());
+    gossip->data.eSpyPlayer = spyPlayer;
+    gossip->data.cityID = city->GetID();
+    gossip->data.bDetected = detected;
+    Manager::Edit().AddGossipItem(OccurrenceRef(gossip));
+}
+
+// Linux XP2 RVA 0x29c0e80
+void SubscribeToSignals() { ms_hMessage = GetInstance().GetSignals().OnSpyRecruitPartisans.Subscribe(&Handler); }
+
+// Linux XP2 RVA 0x29c0f10
+void UnsubscribeFromSignals() {
+    if (IsInstanced()) GetInstance().GetSignals().OnSpyRecruitPartisans.Unsubscribe(ms_hMessage);
+    ms_hMessage.clear();
+}
+
+// Linux XP2 RVA 0x29c0fb0
+void Register(Manager& manager) {
+    manager.RegisterType(Item::GetInstanceType(), &Item::CreateBase, &SubscribeToSignals, &UnsubscribeFromSignals);
+}
+
+} // namespace SpyRecruitPartisans
+
+namespace SpySabotageProduction {
+
+using Item = OccurrenceInstance<SpyData, GossipTypes::GOSSIP_SPY_SABOTAGE_PRODUCTION>;
+Message::Handle ms_hMessage;
+
+// Linux XP2 RVA 0x29c0fe0
+void Handler(PlayerTypes spyPlayer, City::Instance* city, bool detected) {
+    if (!Context::Globals::GetPlayer(city->GetOwner()).IsMajor()) return;
+    auto* gossip = Item::Create(city->GetOwner());
+    gossip->data.eSpyPlayer = spyPlayer;
+    gossip->data.cityID = city->GetID();
+    gossip->data.bDetected = detected;
+    Manager::Edit().AddGossipItem(OccurrenceRef(gossip));
+}
+
+// Linux XP2 RVA 0x29c1220
+void SubscribeToSignals() { ms_hMessage = GetInstance().GetSignals().OnSpySabotageProduction.Subscribe(&Handler); }
+
+// Linux XP2 RVA 0x29c12b0
+void UnsubscribeFromSignals() {
+    if (IsInstanced()) GetInstance().GetSignals().OnSpySabotageProduction.Unsubscribe(ms_hMessage);
+    ms_hMessage.clear();
+}
+
+// Linux XP2 RVA 0x29c1350
+void Register(Manager& manager) {
+    manager.RegisterType(Item::GetInstanceType(), &Item::CreateBase, &SubscribeToSignals, &UnsubscribeFromSignals);
+}
+
+} // namespace SpySabotageProduction
+
+namespace SpySiphonFunds {
+
+using Item = OccurrenceInstance<SpyData, GossipTypes::GOSSIP_SPY_SIPHON_FUNDS>;
+Message::Handle ms_hMessage;
+
+// Linux XP2 RVA 0x29c1380
+void Handler(PlayerTypes spyPlayer, City::Instance* city, bool detected) {
+    if (!Context::Globals::GetPlayer(city->GetOwner()).IsMajor()) return;
+    auto* gossip = Item::Create(city->GetOwner());
+    gossip->data.eSpyPlayer = spyPlayer;
+    gossip->data.cityID = city->GetID();
+    gossip->data.bDetected = detected;
+    Manager::Edit().AddGossipItem(OccurrenceRef(gossip));
+}
+
+// Linux XP2 RVA 0x29c15c0
+void SubscribeToSignals() { ms_hMessage = GetInstance().GetSignals().OnSpySiphonFunds.Subscribe(&Handler); }
+
+// Linux XP2 RVA 0x29c1650
+void UnsubscribeFromSignals() {
+    if (IsInstanced()) GetInstance().GetSignals().OnSpySiphonFunds.Unsubscribe(ms_hMessage);
+    ms_hMessage.clear();
+}
+
+// Linux XP2 RVA 0x29c16f0
+void Register(Manager& manager) {
+    manager.RegisterType(Item::GetInstanceType(), &Item::CreateBase, &SubscribeToSignals, &UnsubscribeFromSignals);
+}
+
+} // namespace SpySiphonFunds
+
+namespace SpyStealTechBoost {
+
+using Item = OccurrenceInstance<SpyData, GossipTypes::GOSSIP_SPY_STEAL_TECH_BOOST>;
+Message::Handle ms_hMessage;
+
+// Linux XP2 RVA 0x29c1720
+void Handler(PlayerTypes spyPlayer, City::Instance* city, bool detected) {
+    if (!Context::Globals::GetPlayer(city->GetOwner()).IsMajor()) return;
+    auto* gossip = Item::Create(city->GetOwner());
+    gossip->data.eSpyPlayer = spyPlayer;
+    gossip->data.cityID = city->GetID();
+    gossip->data.bDetected = detected;
+    Manager::Edit().AddGossipItem(OccurrenceRef(gossip));
+}
+
+// Linux XP2 RVA 0x29c1960
+void SubscribeToSignals() { ms_hMessage = GetInstance().GetSignals().OnSpyStealTechBoost.Subscribe(&Handler); }
+
+// Linux XP2 RVA 0x29c19f0
+void UnsubscribeFromSignals() {
+    if (IsInstanced()) GetInstance().GetSignals().OnSpyStealTechBoost.Unsubscribe(ms_hMessage);
+    ms_hMessage.clear();
+}
+
+// Linux XP2 RVA 0x29c1a90
+void Register(Manager& manager) {
+    manager.RegisterType(Item::GetInstanceType(), &Item::CreateBase, &SubscribeToSignals, &UnsubscribeFromSignals);
+}
+
+} // namespace SpyStealTechBoost
 
 } // namespace GameCore::Game::Gossip

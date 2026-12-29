@@ -46,14 +46,14 @@ IStream& operator>>(IStream& loadFrom, GameCore::PlotCoord& location);
 
 namespace GameCore::City::Commands {
 
-static const int CurrentVersion_GameCore_City_Commands_WMDStrike = 1;
+static const int CurrentVersion = 1;
 
 // Linux XP2 RVA 0x281fce0
 WMDStrike::ClassParameters::ClassParameters() : eWMDType(WMDTypes::NO_WMD) {}
 
 // Linux XP2 RVA 0x281f210
 bool WMDStrike::ClassParameters::Write(Serialization::OStream& saveTo) const {
-    saveTo << CurrentVersion_GameCore_City_Commands_WMDStrike;
+    saveTo << CurrentVersion;
     saveTo << uiModifiers;
     Serialization::EnumToStream(saveTo, eWMDType);
     Serialization::operator<<(saveTo, kLocation0);

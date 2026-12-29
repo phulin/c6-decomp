@@ -1,16 +1,58 @@
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableAccess.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_FalloutManager.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.parts/Array.inl"
+#include "au/Serialization/GameCore/Game/FalloutManager.cpp.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Civ6/Src/GameCore/Shared/Serialization_Helpers.parts/FieldStreams.inl"
 #include "au/Serialization/GameCore/Game/Fallout/Manager.cpp.h"
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+#include "au/GameCore/Game/Fallout/Instance.cpp.h"
 
 namespace Serialization {
 
-static const int CurrentVersion_Game_Fallout_Manager = 4;
+static const int CurrentVersion = 4;
+
+// Linux XP2 RVA 0x29a7ff0
+OStream& operator<<(OStream& stream, const GameCore::Game::Fallout::Instance& value) {
+    stream << CurrentVersion;
+    stream << value.iTurnsRemaining;
+    stream << value.bPreventWork;
+    return stream;
+}
+
+// Linux XP2 RVA 0x29a8070
+OStream& operator<<(OStream& stream, const GameCore::Game::Fallout::NuclearReactors& value) {
+    stream << CurrentVersion;
+    stream << value.iPlotIndex;
+    stream << value.eBuildingOwner;
+    stream << value.iBuildingAge;
+    stream << value.iLastAccidentTurn;
+    return stream;
+}
+
+// Linux XP2 RVA 0x29a80d0
+IStream& operator>>(IStream& stream, GameCore::Game::Fallout::NuclearReactors& value) {
+    int version;
+    stream >> version;
+    stream >> value.iPlotIndex;
+    stream >> value.eBuildingOwner;
+    stream >> value.iBuildingAge;
+    stream >> value.iLastAccidentTurn;
+    return stream;
+}
+
+// Linux XP2 RVA 0x29a8030
+IStream& operator>>(IStream& stream, GameCore::Game::Fallout::Instance& value) {
+    int version;
+    stream >> version;
+    stream >> value.iTurnsRemaining;
+    if (version >= 2) stream >> value.bPreventWork;
+    return stream;
+}
 
 // Linux XP2 RVA 0x29a8130
 OStream& operator<<(OStream& stream, const GameCore::Game::Fallout::Manager& value) {
-    stream << CurrentVersion_Game_Fallout_Manager;
+    stream << CurrentVersion;
     stream << value.m_Plots;
     stream << value.m_aNuclearReactors;
     stream << value.m_damageOverride;
@@ -257,10 +299,6 @@ void Manager::RegisterComponent(const char * pszComponentID, GameCore::Game::Cre
     ms_uiComponentIndex = Game::GetInstance().RegisterComponent(pszComponentID, kFunc);
     ms_uiComponentID = Utilities::MakeHash(pszComponentID);
 }
-
-} // namespace GameCore::Game::Fallout
-
-namespace GameCore::Game::Fallout {
 
 // Linux XP2 RVA 0x29a8690
 void Manager::UpdateFallout() {
@@ -630,4 +668,10 @@ bool GameCore::Game::Fallout::Manager::RestoreVisualState(Component::VisualState
 
 namespace GameCore::Game::Fallout {
 Manager::~Manager() = default;
+}
+
+// Linux XP2 RVA 0x29aa570
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Game::Fallout::Instance & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
 }

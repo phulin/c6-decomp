@@ -36,12 +36,11 @@
 #include "Civ6/Src/GameCore/Shared/Serialization_Helpers.parts/FieldStreams.inl"
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "au/GameCore/Unit/Commands/Promote.cpp.h"
-
 #include <EASTL/fixed_vector.h>
 
 namespace GameCore::Unit::Commands {
 
-static const int CurrentVersion_GameCore_Unit_Commands_Promote = 1;
+static const int CurrentVersion = 1;
 
 // Linux XP2 RVA 0x2d8fa50
 bool Promote::ClassParameters::Read(const ::Data::TypedVariantMap& kParameters) {
@@ -52,7 +51,7 @@ bool Promote::ClassParameters::Read(const ::Data::TypedVariantMap& kParameters) 
 
 // Linux XP2 RVA 0x2d8f9d0
 bool Promote::ClassParameters::Write(Serialization::OStream& saveTo) const {
-    saveTo << CurrentVersion_GameCore_Unit_Commands_Promote;
+    saveTo << CurrentVersion;
     saveTo << uiModifiers;
     Serialization::operator<<(saveTo, ePromotion);
     return true;

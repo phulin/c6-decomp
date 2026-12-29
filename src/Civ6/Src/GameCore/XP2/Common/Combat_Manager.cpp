@@ -1,3 +1,17 @@
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Signals.inl"
+#include "Reconstruction/inc/GameCore/Combat/Functions.hpp"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+#include "Civ6/Src/GameCore/Shared/Signals.parts/Signal.inl"
+#include "Reconstruction/inc/GameCore/Reporting/Notification/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/Reporting_Notification.parts/Type.inl"
+#include "Civ6/Src/GameCore/Core/Common/Unit_CManager.h"
+#include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+#include "Reconstruction/src/Localization/Functions.hpp"
+#include "Reconstruction/inc/Localization/String.hpp"
+#include "au/GameCore/Combat/Functions.cpp.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/PlotCoordXY.inl"
 #include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era.parts/Era.inl"
@@ -17,7 +31,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_CombatProposals.parts/CaptureCombat.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/ForceRetreat.inl"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Logging.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Signals.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.parts/CombatParameters.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/Instance.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/InstanceEditDiplomacy.inl"
@@ -60,7 +73,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_WMD.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatPersonClass.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Converter.h"
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Reconstruction/inc/GameCore/Interfaces/ILoggingManager1.hpp"
 #include "Reconstruction/inc/GameCore/Interfaces/ILogFile1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
@@ -82,8 +94,6 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Events.h"
 #include "Reconstruction/inc/GameCore/Reporting/Event/Functions.hpp"
 #include "Civ6/Src/GameCore/Shared/Reporting_Event.parts/Type.inl"
-#include "Reconstruction/inc/GameCore/Reporting/Notification/Functions.hpp"
-#include "Civ6/Src/GameCore/Shared/Reporting_Notification.parts/Type.inl"
 #include "Reconstruction/inc/GameCore/Reporting/Status/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Game_FalloutManager.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_GreatPeople.h"
@@ -91,7 +101,6 @@
 #include "Reconstruction/inc/GameCore/Rules/Economic/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Espionage.h"
 #include "Reconstruction/inc/GameCore/Rules/Espionage/Functions.hpp"
-#include "Reconstruction/src/Localization/Functions.hpp"
 #include "Reconstruction/inc/GameCore/Rules/Combat/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Combat.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Placement.h"
@@ -109,7 +118,6 @@
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.parts/UnitContainer.inl"
 #include "CivTech/Libs/Types/Types_Vector.parts/DefaultInline.inl"
 #include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
-#include "Civ6/Src/GameCore/Core/Common/Unit_CManager.h"
 #include "Civ6/Src/GameCore/Shared/Base/Unit_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/Formation_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Formation_Movement.h"
@@ -122,14 +130,10 @@
 #include "Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.parts/GlobalAi.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitCapture.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Signals.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.inl"
-#include "Reconstruction/inc/Localization/String.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Combat_Results.h"
-#include "Reconstruction/inc/GameCore/Combat/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
-#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Parameters.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.parts/GlobalParameters.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
@@ -146,6 +150,25 @@
 #include "Civ6/Src/GameCore/XP2/Common/Game_Stats.h"
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
 #include "au/GameCore/Combat/Manager.cpp.h"
+
+namespace GameCore::Combat {
+
+// Linux XP2 RVA 0x28c9640
+void SendUnitDeathNotification(const Unit::Instance* pkUnit,
+        const Unit::Instance* pkKillerUnit, const PlotCoord& kLocation,
+        Localization::String& szDeathReportString) {
+    Localization::String szSummary;
+    {
+        szSummary = Localization::Lookup("LOC_NOTIFICATION_UNIT_DIED");
+    }
+    szDeathReportString << Unit::CManager::GetTypeName(pkUnit);
+    Reporting::Notification::Send(pkUnit->GetOwner(),
+        0x3f11d594, kLocation,
+        szSummary, szDeathReportString);
+    Context::Globals::GetGame()->GetSignals().OnUnitKilledInCombat.Dispatch(pkUnit, pkKillerUnit);
+}
+
+} // namespace GameCore::Combat
 
 // XP2 keeps the unwind path through FreeLinearBlock in the local
 // cityPopulation vector destructor (0x28df910).

@@ -18,6 +18,13 @@
 #include "Reconstruction/inc/Localization/String.hpp"
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
 #include "au/GameCore/Cache/Player/Culture.cpp.h"
+#include "au/GameCore/Cache/Player/CultureUpdate.cpp.h"
+#include "CivTech/Libs/Types/Types_Vector.parts/DefaultInline.inl"
+#include "CivTech/Libs/Types/Types_Array.parts/StaticArray.inl"
+#include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
+#include "CivTech/Libs/Types/Types_Vector.parts/VectorAt.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Resources.h"
+#include "au/GameCore/Cache/SnapshotContainers.cpp.h"
 
 namespace GameCore::Cache::Player {
 
@@ -90,10 +97,6 @@ bool Culture::DoesLockExist(GameCore::GovernmentTypes) const {
     return true;
 }
 
-} // namespace GameCore::Cache::Player
-
-namespace GameCore::Cache::Player {
-
 // Linux XP2 RVA 0x27ca580
 GameCore::FixedPoint Culture::GetCultureYield() const {
     return m_kValues.m_CultureYield.Value();
@@ -103,10 +106,6 @@ GameCore::FixedPoint Culture::GetCultureYield() const {
 GameCore::FixedPoint Culture::GetLifetimeCulture() const {
     return m_kValues.m_Variants.m_xLifetimeCulture;
 }
-
-} // namespace GameCore::Cache::Player
-
-namespace GameCore::Cache::Player {
 
 // Linux XP2 RVA 0x27ca080
 Culture::Culture(GameCore::Cache::Player::Instance* pkPlayer) : m_pkPlayer(pkPlayer) {}
@@ -326,9 +325,6 @@ void Culture::SetGovernmentChangeConsidered(bool bNewValue) {
     GameCore::Context::Globals::EditPlayer(m_pkPlayer->GetID()).EditCulture().SetGovernmentChangeConsidered(bNewValue);
 }
 
-} // namespace GameCore::Cache::Player
-
-namespace GameCore::Cache::Player {
 Culture::~Culture() = default;
 }
 
@@ -400,10 +396,6 @@ bool Culture::IsEverAutoThemable(GameCore::BuildingTypes eBuilding) const {
     return GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetCulture().IsEverAutoThemable(eBuilding);
 }
 
-} // namespace GameCore::Cache::Player
-
-namespace GameCore::Cache::Player {
-
 // Linux XP2 RVA 0x27ca780
 bool Culture::CanPolicyBeSlotted(GameCore::HashID ePolicyHash) const {
     const auto indexT = GameCore::Types::GetIndexT<GameCore::PolicyTypes>(ePolicyHash);
@@ -458,10 +450,6 @@ bool Culture::IsPolicyUnlocked(GameCore::HashID ePolicyHash) const {
     return true;
 }
 
-} // namespace GameCore::Cache::Player
-
-namespace GameCore::Cache::Player {
-
 // Linux XP2 RVA 0x27caff0
 int Culture::GetIncrementingBonus(GameCore::GovernmentBonusTypes eBonus) const {
     return 0;
@@ -512,3 +500,45 @@ std::string Culture::GetCultureYieldToolTip() const {
 
 } // namespace GameCore::Cache::Player
 #endif
+
+namespace GameCore::Cache::Player {
+
+// Linux XP2 RVA 0x27ca0d0
+void Culture::Initialize(const GameCore::Player::Culture* pkSource, bool) { Update(pkSource, false, false); }
+
+// Linux XP2 RVA 0x27ca0e0
+void Culture::Update(const GameCore::Player::Culture* pkCulture, bool, bool bSyncCheck) {
+    if (bSyncCheck) Check(pkCulture, m_kValues);
+    Fill(pkCulture, m_kValues);
+    GetTurnsLeftForCivics(pkCulture, m_TurnsLeftForCivic, m_kValues.m_CultureYield.Value());
+}
+
+// Linux XP2 RVA 0x27ca150
+void Culture::Check(const GameCore::Player::Culture* pkCulture, const Values& kValues) {
+    Values kCurrent;
+    Fill(pkCulture, kCurrent);
+    const auto sOld = kValues.m_CultureYield.GenerateToolTip();
+    const auto sNew = kCurrent.m_CultureYield.GenerateToolTip();
+}
+
+} // namespace GameCore::Cache::Player
+
+using Heap = ::Types::LinearAlloc::Default<1, 0>;
+using VisibilityList = ::Types::Vector<GameCore::DiplomaticVisibilityTypes, Heap>;
+using CityResourceList = ::Types::Vector<GameCore::Player::CityResource, Heap>;
+
+template class ::Types::LinearAlloc::DefaultInline<unsigned int, 256, 1, 0>;
+
+template class ::Types::LinearAlloc::DefaultInlineStatic<unsigned int, 256, Platform::StaticHeapAllocator<1, 0>>;
+
+template GameCore::DiplomaticVisibilityTypes& Types::StaticArray<GameCore::DiplomaticVisibilityTypes, 64>::operator[](size_t);
+template GameCore::AI::DiplomaticTrust& Types::StaticArray<GameCore::AI::DiplomaticTrust, 64>::operator[](size_t);
+template GameCore::AI::DiplomaticThreat& Types::StaticArray<GameCore::AI::DiplomaticThreat, 64>::operator[](size_t);
+
+template GameCore::DiplomaticVisibilityTypes& VisibilityList::operator[](size_t);
+template const GameCore::DiplomaticVisibilityTypes& VisibilityList::at(size_t) const;
+template const GameCore::AgendaTypes& ::Types::Vector<GameCore::AgendaTypes, Heap>::at(size_t) const;
+
+template GameCore::Player::CityResource* CityResourceList::data();
+template const GameCore::Player::CityResource* CityResourceList::data() const;
+template void CityResourceList::resize(size_t);

@@ -68,6 +68,7 @@
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/OStream.inl"
 #include "Civ6/Src/GameCore/Shared/Signals.parts/Signal.inl"
 #include "au/GameCore/Map/Plot/Instance.cpp.h"
+#include "au/GameCore/Map/Plot/Properties.cpp.h"
 
 namespace Data {
 ::Serialization::OStream& operator<<(::Serialization::OStream&, const TypedVariantMap&);
@@ -80,10 +81,6 @@ namespace GameCore::Map::Plot {
 GameCore::Map::Improvement::Instance Instance::EditImprovement() {
     return Improvement::Instance(this);
 }
-
-} // namespace GameCore::Map::Plot
-
-namespace GameCore::Map::Plot {
 
 // Linux XP2 RVA 0x2bc8d20
 // Linux XP2 RVA 0x2bc8d50
@@ -427,10 +424,6 @@ void Plot::Instance::InitializeCityAttributes() {
     m_iCityAttributeIndex = 0;
 }
 
-} // namespace GameCore::Map
-
-namespace GameCore::Map {
-
 // Linux XP2 RVA 0x2bc8d90
 int Plot::Instance::GetIndex() const {
     return Context::Globals::GetMap()->GetPlotIndex(m_kConstants.m_iX, m_kConstants.m_iY);
@@ -472,10 +465,6 @@ void Plot::Instance::UpdateRiverCrossing() {
 void Plot::Instance::UpdateCliffCrossing() {
     for (int i = 0; i < 6; ++i) UpdateCliffCrossing(static_cast<DirectionTypes>(i));
 }
-
-} // namespace GameCore::Map
-
-namespace GameCore::Map {
 
 // Linux XP2 RVA 0x2bc8c70
 Plot::Instance::Instance() : m_pkArea(nullptr), m_pkLandmass(nullptr), m_pkRegion(nullptr), m_pkProperties(nullptr) { Initialize(PlotCoord::INVALID_COORD, PlotCoord::INVALID_COORD); }
@@ -628,10 +617,6 @@ bool Instance::IsAdjacentOwned() const {
     return false;
 }
 
-} // namespace GameCore::Map::Plot
-
-namespace GameCore::Map::Plot {
-
 // Linux XP2 RVA 0x2bc9b00
 bool Instance::IsFreshWater() const {
     if (IsWater() || IsImpassable() || IsMountain()) return false;
@@ -651,10 +636,6 @@ bool Instance::IsFreshWater() const {
     }
     return false;
 }
-
-} // namespace GameCore::Map::Plot
-
-namespace GameCore::Map::Plot {
 
 // Linux XP2 RVA 0x2bc9510
 int Instance::GetMovementCost() const {
@@ -1002,3 +983,33 @@ AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Map
     saveTo += readFrom.toString();
     return saveTo;
 }
+
+namespace GameCore::Map {
+
+// The shared fallback for plots without a property map (XP2 0x3c066e0).
+static Data::TypedVariantMap ms_kEmptyMap;
+
+} // namespace GameCore::Map
+
+namespace GameCore::Map::Plot {
+
+// Linux XP2 RVA 0x2bca7f0
+const Instance::PropertyMap& Instance::GetDynamicProperties() const {
+    return m_pkProperties ? *m_pkProperties : GameCore::Map::ms_kEmptyMap;
+}
+
+// Linux XP2 RVA 0x2bca810
+const Instance::PropertyMap& Instance::GetDynamicProperties(GameCore::Map::Properties::Types eType) const {
+    if (eType == Properties::Dynamic) {
+        return GetDynamicProperties();
+    } else {
+        const Data::TypedVariant& kValue = GetDynamicProperties().GetVariant(static_cast<uint>(eType));
+        const PropertyMap* pkProperties = kValue;
+        if (pkProperties != nullptr) {
+            return *pkProperties;
+        }
+    }
+    return ms_kEmptyMap;
+}
+
+} // namespace GameCore::Map::Plot

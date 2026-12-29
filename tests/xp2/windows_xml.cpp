@@ -4,7 +4,7 @@
 #include <cstdio>
 
 #include "Host/Windows/XML/Traverser.cpp"
-#include "CivTech/Libs/Platform/Common/Platform_MemoryBuffer.parts/MemoryBuffer.cpp"
+#include "CivTech/Libs/Platform/Common/Platform_MemoryBuffer.cpp"
 #include "Reconstruction/src/Platform/String.cpp"
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.parts/Allocator.cpp"
 #include "Reconstruction/src/String/Details/BasicStringHeader.cpp"

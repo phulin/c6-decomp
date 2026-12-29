@@ -4,11 +4,11 @@
 
 namespace Serialization {
 
-static const int CurrentVersion_Map_Landmass = 1;
+static const int CurrentVersion = 1;
 
 // Linux XP2 RVA 0x2d025c0
 OStream& operator<<(OStream& stream, const GameCore::Map::Landmass::Instance& value) {
-    stream << CurrentVersion_Map_Landmass;
+    stream << CurrentVersion;
     stream << value.m_iID;
     stream << value.m_iNumPlots;
     stream << value.m_bWater;
@@ -55,10 +55,6 @@ bool GameCore::Map::Landmass::Instance::IsWater() const {
     return m_bWater;
 }
 
-namespace GameCore::Map {
-
-} // namespace GameCore::Map
-
 namespace GameCore::Map::Landmass {
 
 // Linux XP2 RVA 0x2d02680
@@ -101,10 +97,6 @@ void Instance::ChangePlotCount(int iChange) {
         m_kCentroid.y = -1;
     }
 }
-
-} // namespace GameCore::Map::Landmass
-
-namespace GameCore::Map::Landmass {
 
 Instance::~Instance() = default;
 

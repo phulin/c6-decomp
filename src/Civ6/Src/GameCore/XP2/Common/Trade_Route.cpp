@@ -10,11 +10,11 @@
 
 namespace Serialization {
 
-static const int CurrentVersion_Trade_Route = 4;
+static const int CurrentVersion = 4;
 
 // Linux XP2 RVA 0x2c113f0
 OStream& operator<<(OStream& stream, const GameCore::Trade::Route& value) {
-    stream << CurrentVersion_Trade_Route;
+    stream << CurrentVersion;
     stream << value.m_iID;
     stream << value.m_iStartTurn;
     stream << value.m_kTraderUnit;

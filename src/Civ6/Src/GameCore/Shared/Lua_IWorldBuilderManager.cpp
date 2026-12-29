@@ -13,6 +13,7 @@
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Manager.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
 #include "au/GameCore/Lua/IWorldBuilderManager.cpp.h"
+#include "au/GameCore/Lua/IWorldBuilderManager_Inactive.cpp.h"
 
 namespace GameCore::Lua {
 
@@ -42,10 +43,6 @@ void IWorldBuilderManager::RegisterMembers(lua_State * L) {
     RegisterMethod(L, lSetWBAdvancedMode, "SetWBAdvancedMode");
 }
 
-} // namespace GameCore::Lua
-
-namespace GameCore::Lua {
-
 // Linux XP2 RVA 0x2d410d0
 int32 IWorldBuilderManager::lEndUndoBlock(lua_State * L) {
     GetInstance(L, 1)->GetCommandManager().EndBlock();
@@ -64,10 +61,6 @@ int32 IWorldBuilderManager::lStartUndoBlock(lua_State * L) {
     return 0;
 }
 
-} // namespace GameCore::Lua
-
-namespace GameCore::Lua {
-
 // Linux XP2 RVA 0x2d40f30
 int32 IWorldBuilderManager::lCityManager(lua_State * L) {
     GameCore::Lua::IWorldBuilderCityManager::Push(L, &GetInstance(L, 1)->GetCityManager());
@@ -85,10 +78,6 @@ int32 IWorldBuilderManager::lModManager(lua_State * L) {
     GameCore::Lua::IWorldBuilderModManager::Push(L, &GetInstance(L, 1)->GetModManager());
     return 1;
 }
-
-} // namespace GameCore::Lua
-
-namespace GameCore::Lua {
 
 // Linux XP2 RVA 0x2d41080
 int32 IWorldBuilderManager::lCanRedo(lua_State * L) {
@@ -158,6 +147,11 @@ int32 IWorldBuilderManager::lUndo(lua_State * L) {
 int32 IWorldBuilderManager::lUnitManager(lua_State * L) {
     GameCore::Lua::IWorldBuilderUnitManager::Push(L, &GetInstance(L, 1)->GetUnitManager());
     return 1;
+}
+
+// Linux XP2 RVA 0x2d411c0
+void IWorldBuilderManager_Inactive::RegisterMembers(lua_State * L) {
+    RegisterMethod(L, lIsActive, "IsActive");
 }
 
 } // namespace GameCore::Lua

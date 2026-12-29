@@ -16,12 +16,12 @@ extern template bool& Types::Vector<bool, Types::LinearAlloc::Default<1, 0>>::op
 
 namespace Serialization {
 
-static const int CurrentVersion_City_Districts = 4;
+static const int CurrentVersion = 4;
 
 // Linux XP2 RVA 0x2884a40
 OStream& operator<<(OStream& stream, const GameCore::City::Districts& value) {
     GameCore::Definitions::GetDistrictDefinitions();
-    stream << CurrentVersion_City_Districts;
+    stream << CurrentVersion;
     stream << value.m_kDistricts;
     stream << value.m_iExtraDistricts;
     return stream;
@@ -189,10 +189,6 @@ bool Districts::HasPrereqDistrictAt(GameCore::DistrictTypes eDistrictType, const
     return HasPrereqDistrictAt(eDistrictType, Context::Globals::GetMap()->GetPlotIndex(kLocation));
 }
 
-} // namespace GameCore::City
-
-namespace GameCore::City {
-
 // Linux XP2 RVA 0x2884f30
 void Districts::Destroy(GameCore::District::Instance * pkDistrict) {
     if (!pkDistrict) return;
@@ -283,10 +279,6 @@ void Districts::SetPillaged(GameCore::District::Instance * pkDistrict, bool bPil
         pkDistrict->GetLocation(), static_cast<int>(districtType), percent);
     Rules::Appeal::Get().Update(pkDistrict->GetLocation());
 }
-
-} // namespace GameCore::City
-
-namespace GameCore::City {
 
 // Linux XP2 RVA 0x2884cf0
 void Districts::DestroyAll() {
@@ -628,10 +620,6 @@ bool Districts::IsOccupiedByEnemy(GameCore::DistrictTypes eDistrictType) const {
 bool Districts::IsOccupiedByEnemy(const GameCore::District::Instance * pkDistrict) const {
     return !pkDistrict ? false : Rules::Movement::Get().IsOccupiedByEnemy(pkDistrict->GetOwner(), pkDistrict->GetPlot()->GetIndex(), true);
 }
-
-} // namespace GameCore::City
-
-namespace GameCore::City {
 
 // Linux XP2 RVA 0x2884e10
 GameCore::District::Instance * Districts::Create(GameCore::PlotCoord kLocation, GameCore::DistrictTypes eDistrictType, bool bComplete, bool bOriginalCompletion) {

@@ -12,6 +12,8 @@
 #include "Reconstruction/src/GameCore/Interfaces/IEngineUtility1.hpp"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "au/GameCore/Game/Capabilities/Manager.cpp.h"
+#include "Reconstruction/inc/GameCore/Game/Capabilities/Functions.hpp"
+#include "au/GameCore/Game/Capabilities/Functions.cpp.h"
 
 namespace GameCore::Game::Capabilities {
 
@@ -102,6 +104,11 @@ Manager& Manager::Edit() {
     if (auto* context = Context::Globals::EditContext()) return *context->EditCapabilities();
     static Manager ms_kEmpty(nullptr);
     return ms_kEmpty;
+}
+
+// Linux XP2 RVA 0x2965910
+const Manager& Get() {
+    return Manager::Get();
 }
 
 } // namespace GameCore::Game::Capabilities

@@ -41,6 +41,17 @@
 #include "CivTech/Libs/Types/Types_Vector.parts/DefaultInline.inl"
 #include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
 #include "au/GameCore/Map/Territory/Builder.cpp.h"
+#include "CivTech/Libs/Types/Types_Array.parts/ArrayWrapper.inl"
+#include "CivTech/Libs/Types/Types_BaseMath.parts/TFGXInt2.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/PlotCoordOperations.inl"
+#include "Civ6/Src/GameCore/Core/Common/MapGen/Territory_Builder.parts/OceanSplitter.hpp"
+#include "Civ6/Src/GameCore/Core/Common/MapGen/Territory_Builder.h"
+#include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Territory.h"
+#include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+#include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Landmass.h"
+#include "CivTech/Libs/Math/Common/Math_Hex.h"
+#include "au/GameCore/Map/Territory/OceanSplitter.cpp.h"
 
 // Use the existing instantiation in Platform/StaticHeapAllocator.cpp for the water region vector.
 
@@ -345,3 +356,25 @@ namespace GameCore::Map::Territory {
 uint Builder::ms_uiComponentIndex = ~0u;
 
 } // namespace GameCore::Map::Territory
+
+namespace Platform {
+void* memcpy(void* destination, const void* source, size_t bytes);
+}
+
+// Linux XP2 RVA 0x2d1cf70
+GameCore::Map::Territory::OceanSplitter::MarkData::MarkData() : mMark(0) {}
+
+// Linux XP2 RVA 0x2d1d090
+GameCore::Map::Territory::OceanSplitter::MarkData::MarkData(uint8 mark) : mMark(mark) {}
+
+// Linux XP2 RVA 0x2d1d160
+void GameCore::Map::Territory::OceanSplitter::CopyMarkGrid(MarkGrid& kDst, MarkGrid& kSrc) {
+    MarkData* destination = kDst.m_pData;
+    MarkData* source = kSrc.m_pData;
+    const std::int64_t width = kDst.GetDims().i;
+    const std::int64_t height = kDst.GetDims().j;
+    const size_t count = static_cast<size_t>(width * height);
+    Platform::memcpy(destination, source, count);
+}
+
+#include "CivTech/Libs/Types/Types_Array.parts/DynamicArray.inl"

@@ -1,3 +1,7 @@
+#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableCopy.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/InfluenceMap.h"
+#include "Civ6/Src/GameCore/Shared/Serialization_Helpers.parts/FieldStreams.inl"
+#include "au/Serialization/GameCore/AI/InfluenceMap.cpp.h"
 #include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableAccess.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Types.h"
 #include "Civ6/Src/GameCore/Core/Common/Pathfinder_Node.h"
@@ -9,7 +13,6 @@
 #include "Reconstruction/inc/AutoVariable/Functions.hpp"
 #include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/InfluenceMap.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/UnitPlanning_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/InfluenceMap.parts/UnitInfluenceJob.inl"
@@ -52,8 +55,34 @@
 #include "CivTech/Libs/Platform/MultiPlatform/Platform_TBBJobManager.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AiScoutUse.h"
 #include "au/GameCore/AI/InfluenceMap.cpp.h"
-
 #include <algorithm>
+#include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.inl"
+#include "Reconstruction/src/GameCore/Map/PlotIndex.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/ConductRaid.inl"
+#include "au/GameCore/AI/UnitInfluenceJob.cpp.h"
+#include "Reconstruction/src/Platform/CompareExchange.hpp"
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x2140e00
+OStream& operator<<(OStream& stream, const GameCore::AI::InfluenceMap& value) {
+    const unsigned int version = 2;
+    stream << version;
+    stream << value.m_influence;
+    stream << value.m_religiousInfluence;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2140e50
+IStream& operator>>(IStream& stream, GameCore::AI::InfluenceMap& value) {
+    unsigned int version;
+    stream >> version;
+    stream >> value.m_influence;
+    ReadVersioned(stream, value.m_religiousInfluence, version, 2, value.m_religiousInfluence);
+    return stream;
+}
+
+} // namespace Serialization
 
 namespace GameCore::AI {
 
@@ -354,3 +383,17 @@ const Map::Plot::Instance* InfluenceMap::GetSafestMovePlotFor(Unit::Instance* un
 } // namespace GameCore::AI
 
 #include "Reconstruction/inc/AutoVariableBodies.hpp"
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x21434c0
+void UnitInfluenceJob::Execute(const uint32) {
+    const uint uiCount = m_paAvailableUnits->size();
+    for (uint uiIndex = 0; uiIndex < uiCount; ++uiIndex) {
+        if (Platform::CompareExchange(
+                reinterpret_cast<volatile int *>(&m_paAvailableUnits->at(uiIndex)), 1, 0) == 0)
+            ExecuteIndex(uiIndex);
+    }
+}
+
+} // namespace GameCore::AI

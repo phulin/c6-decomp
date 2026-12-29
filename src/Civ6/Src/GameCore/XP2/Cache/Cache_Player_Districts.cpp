@@ -13,6 +13,10 @@
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Districts.h"
 #include "au/GameCore/Cache/Player/Districts.cpp.h"
+#include "Reconstruction/src/Platform/Memory.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
+#include "Reconstruction/inc/Localization/String.hpp"
+#include "au/GameCore/Cache/Player/DistrictsUpdate.cpp.h"
 
 namespace GameCore::Cache::Player {
 
@@ -25,18 +29,11 @@ void Districts::Uninitialize() {
     m_kDistricts.Clear();
 }
 
-} // namespace GameCore::Cache::Player
-
-namespace GameCore::Cache::Player {
-
 // Linux XP2 RVA 0x27d15f0
 GameCore::Cache::District::Instance * Districts::Find(GameCore::IDType id) const {
     return m_kDistricts.Find(id);
 }
 
-} // namespace GameCore::Cache::Player
-
-namespace GameCore::Cache::Player {
 Districts::~Districts() = default;
 }
 
@@ -81,6 +78,18 @@ void Districts::Update(const GameCore::Cache::District::EventStream::Entry & kEv
     }
     value->Update(kEventEntry, bUpdateChildObjects);
     GameCore::Cache::Context::EditMap().Update(kEventEntry);
+}
+
+// Linux XP2 RVA 0x27d13f0
+void Districts::Initialize(const GameCore::Player::Districts * pkPlayerDistricts, bool bInitailizeChildObjects) {
+    auto end = pkPlayerDistricts->End();
+    auto begin = pkPlayerDistricts->Begin();
+    while (begin != end) {
+        auto& value = *begin;
+        auto* addAt = m_kDistricts.AddAt(value.GetID());
+        addAt->Initialize(&value, bInitailizeChildObjects);
+        ++begin;
+    }
 }
 
 } // namespace GameCore::Cache::Player

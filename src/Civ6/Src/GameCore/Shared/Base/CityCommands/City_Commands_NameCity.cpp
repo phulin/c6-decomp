@@ -19,7 +19,7 @@
 
 namespace GameCore::City::Commands {
 
-static const int CurrentVersion_GameCore_City_Commands_NameCity = 1;
+static const int CurrentVersion = 1;
 
 // Linux XP2 RVA 0x281c2f0
 void NameCity::Register() {
@@ -28,7 +28,7 @@ void NameCity::Register() {
 
 // Linux XP2 RVA 0x281c380
 bool NameCity::ClassParameters::Write(Serialization::OStream& saveTo) const {
-    saveTo << CurrentVersion_GameCore_City_Commands_NameCity;
+    saveTo << CurrentVersion;
     saveTo << uiModifiers;
     Serialization::operator<<(saveTo, sName);
     return true;

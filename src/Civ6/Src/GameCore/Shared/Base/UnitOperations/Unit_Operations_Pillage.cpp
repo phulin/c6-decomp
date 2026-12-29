@@ -51,11 +51,11 @@ namespace GameCore { extern YieldTypes YIELD_CULTURE, YIELD_FAITH, YIELD_GOLD, Y
 
 namespace GameCore::Unit::Operations {
 
-static const int CurrentVersion_GameCore_Unit_Operations_Pillage = 1;
+static const int CurrentVersion = 1;
 
 // Linux XP2 RVA 0x2da5280
 bool Pillage::ClassParameters::Write(Serialization::OStream & saveTo) const {
-    saveTo << CurrentVersion_GameCore_Unit_Operations_Pillage;
+    saveTo << CurrentVersion;
     saveTo << uiModifiers;
     saveTo << eImprovementType;
     return true;

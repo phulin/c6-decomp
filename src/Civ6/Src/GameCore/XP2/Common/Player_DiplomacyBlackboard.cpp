@@ -1,21 +1,259 @@
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Logging.inl"
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.parts/ParentPtr.inl"
 #include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
-#include "CivTech/Libs/String/Common/String_Basic.h"
+#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.parts/Sequence.inl"
+#include "Reconstruction/src/AutoVariable/ToString.inl"
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_DiplomacyBlackboard.h"
+#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.h"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+#include "Civ6/Src/GameCore/Shared/Serialization_Helpers.parts/FieldStreams.inl"
+#include "au/Serialization/GameCore/Player/DiplomacyBlackboard.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+#include "Civ6/Src/GameCore/Shared/Random.h"
+#include "au/GameCore/Player/DiplomaticModifierTracker.cpp.h"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Logging.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.parts/ParentPtr.inl"
+#include "CivTech/Libs/String/Common/String_Basic.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.h"
 #include "Reconstruction/inc/GameCore/Interfaces/ILoggingManager1.hpp"
 #include "Reconstruction/inc/GameCore/Interfaces/ILogFile1.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Player_DiplomacyBlackboard.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
 #include "Reconstruction/src/Localization/Functions.hpp"
 #include "Reconstruction/inc/Localization/String.hpp"
 #include "au/GameCore/Player/DiplomacyBlackboardValues.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Instance.h"
+#include "Civ6/Src/GameCore/Shared/Base/BarbarianClans_Manager.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+#include "Civ6/Src/GameCore/XP2/Common/Emergency_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_FalloutManager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_RandomEvents.h"
+#include "Civ6/Src/GameCore/XP2/Common/Governor_Instance.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.h"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.parts/Array.inl"
+#include "Reconstruction/src/Serialization/GameContainers.inl"
+#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesArray.parts/StaticArray.inl"
+#include "au/Serialization/GameContainerInstances.cpp.h"
+
+namespace Serialization {
+
+template<class Key, class Value>
+OStream& operator<<(OStream& stream,
+                    const eastl::map<Key, Value, eastl::less<Key>, eastl::allocator>& value);
+template<class Key, class Value>
+IStream& operator>>(IStream& stream,
+                    eastl::map<Key, Value, eastl::less<Key>, eastl::allocator>& value);
+
+static const int CurrentVersion = 13;
+
+// Linux XP2 RVA 0x2ada390
+OStream& operator<<(OStream& stream, const GameCore::Player::DiplomacyBlackboard& value) {
+    stream << CurrentVersion;
+    stream << value.m_fixedPointArrays;
+    stream << value.m_uintArrays;
+    stream << value.m_boolArrays;
+    stream << value.m_diplomaticModifiers;
+    stream << value.m_warmongerScratchPlayer;
+    stream << value.m_warmongerScratchValue;
+    stream << value.m_warmongerScalingMultiplier;
+    stream << value.m_aiOneSidedTradeValue;
+    stream << value.m_aiBrokenPromises;
+    stream << value.m_aiKeptPromises;
+    stream << value.m_aiNoPromises;
+    stream << value.m_aiFirstImpressions;
+    stream << value.m_aiBrokenPromiseTurn;
+    stream << value.m_aiBrokenPledges;
+    stream << value.m_aiKeptPledges;
+    stream << value.m_aiNoPledges;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2ada4a0
+IStream& operator>>(IStream& stream, GameCore::Player::DiplomacyBlackboard& value) {
+    int version;
+    stream >> version;
+    stream >> value.m_fixedPointArrays;
+    stream >> value.m_uintArrays;
+    stream >> value.m_boolArrays;
+    stream >> value.m_diplomaticModifiers;
+    ReadVersioned(stream, value.m_warmongerScratchPlayer, version, 3,
+                  GameCore::PlayerTypes(-1));
+    ReadVersioned(stream, value.m_warmongerScratchValue, version, 3, FixedPointT<8>(0));
+    ReadVersioned(stream, value.m_warmongerScalingMultiplier, version, 4, FixedPointT<8>(1));
+
+    if (version <= 8) {
+        Types::StaticArray<int, 64> obsolete;
+        ReadVersioned(stream, obsolete, version, 5, obsolete);
+        ReadVersioned(stream, obsolete, version, 5, obsolete);
+        ReadVersioned(stream, obsolete, version, 8, obsolete);
+    }
+    ReadVersioned(stream, value.m_aiOneSidedTradeValue, version, 5,
+                  value.m_aiOneSidedTradeValue);
+    ReadVersioned(stream, value.m_aiBrokenPromises, version, 6, value.m_aiBrokenPromises);
+    ReadVersioned(stream, value.m_aiKeptPromises, version, 7, value.m_aiKeptPromises);
+    ReadVersioned(stream, value.m_aiNoPromises, version, 7, value.m_aiNoPromises);
+    ReadVersioned(stream, value.m_aiFirstImpressions, version, 13, value.m_aiFirstImpressions);
+
+    if (version <= 12) {
+        for (std::uint64_t i = 0; i < 64; ++i) {
+            value.m_aiFirstImpressions[i] =
+                GameCore::Context::Globals::GetGame()->GetRandNum(100, "Random Diplomatic Value");
+        }
+    }
+
+    if (version <= 11) {
+        Types::StaticArray<bool, 64> obsolete;
+        ReadVersioned(stream, obsolete, version, 11, obsolete);
+    } else {
+        ReadVersioned(stream, value.m_aiBrokenPromiseTurn, version, 12,
+                      value.m_aiBrokenPromiseTurn);
+    }
+    ReadVersioned(stream, value.m_aiBrokenPledges, version, 10, value.m_aiBrokenPledges);
+    ReadVersioned(stream, value.m_aiKeptPledges, version, 10, value.m_aiKeptPledges);
+    ReadVersioned(stream, value.m_aiNoPledges, version, 10, value.m_aiNoPledges);
+    return stream;
+}
+
+} // namespace Serialization
 
 namespace GameCore::Player {
+
+// Linux XP2 RVA 0x2ada980
+AutoVariableString DiplomacyBlackboard::toString() const {
+    AutoVariableString text;
+    text.reserve(0x2000);
+    text.sprintf("Warmonger %d=%3.2f, multiplier = %3.2f, ",
+        m_warmongerScratchPlayer, m_warmongerScratchValue.AsFloat(),
+        m_warmongerScalingMultiplier.AsFloat());
+    for (const auto & modifiers : m_diplomaticModifiers) {
+        text.append_sprintf("Player %d mods: ", 0);
+        for (const auto & modifier : modifiers) text.append_sprintf("MOD %d %s", modifier.first, modifier.second.toString().c_str());
+    }
+    for (const auto & entry : m_fixedPointArrays) {
+        text.append_sprintf("FP %d: ", entry.first);
+        text << entry.second;
+    }
+    for (const auto & entry : m_uintArrays) {
+        text.append_sprintf("int %d: ", entry.first);
+        text << entry.second;
+    }
+    for (const auto & entry : m_boolArrays) {
+        text.append_sprintf("bool %d: ", entry.first);
+        text << entry.second;
+    }
+    for (int player = 0; player < 64; ++player) {
+        text.append_sprintf("Player %d promises: %d broken, %d kept, %d refused, %d turn broken, %d extra Trade ", static_cast<int>(player),
+            m_aiBrokenPromises[player], m_aiKeptPromises[player], m_aiNoPromises[player],
+            m_aiBrokenPromiseTurn[player], m_aiOneSidedTradeValue[player]);
+        text.append_sprintf("Player %d pledges: %d broken, %d kept, %d refused, ", static_cast<int>(player),
+            m_aiBrokenPledges[player], m_aiKeptPledges[player], m_aiNoPledges[player]);
+    }
+    return text;
+}
+
+} // namespace GameCore::Player
+
+// Linux XP2 RVA 0x2ada930
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Player::DiplomacyBlackboard & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}
+
+#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/Enum.inl"
+#include "Civ6/Src/GameCore/Shared/Serialization_Helpers.parts/FieldStreams.inl"
+#include "au/Serialization/GameCore/Player/DiplomaticModifierTracker.cpp.h"
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x2ada7c0
+OStream& operator<<(OStream& stream, const GameCore::Player::DiplomaticModifierTracker& value) {
+    stream << CurrentVersion;
+    stream << value.m_isActive;
+    stream << value.m_currentValue;
+    stream << value.m_initialValue;
+    stream << value.m_maxValue;
+    stream << value.m_increment;
+    stream << value.m_incrementTurns;
+    stream << value.m_cooldownTurns;
+    stream << value.m_accumulationTurnCount;
+    stream << value.m_reduction;
+    stream << value.m_modifierName;
+    EnumToStream(stream, value.m_visibility);
+    return stream;
+}
+
+// Linux XP2 RVA 0x2ada870
+IStream& operator>>(IStream& stream, GameCore::Player::DiplomaticModifierTracker& value) {
+    int version;
+    stream >> version;
+    stream >> value.m_isActive;
+    stream >> value.m_currentValue;
+    stream >> value.m_initialValue;
+    stream >> value.m_maxValue;
+    stream >> value.m_increment;
+    stream >> value.m_incrementTurns;
+    stream >> value.m_cooldownTurns;
+    stream >> value.m_accumulationTurnCount;
+    stream >> value.m_reduction;
+    ReadVersioned(stream, value.m_modifierName, version, 2, "Unknown");
+    EnumFromStream(stream, value.m_visibility);
+    return stream;
+}
+
+} // namespace Serialization
+
+namespace GameCore::Player {
+
+// Linux XP2 RVA 0x2adaf80
+bool DiplomaticModifierTracker::Initialize(FixedPoint value, FixedPoint max, FixedPoint accumulateAmount,
+                                           int accumulateTurns, int cooldownTurns, FixedPoint reduction,
+                                           const char* modifierName, DiplomaticVisibilityTypes visibility) {
+    m_initialValue = value;
+    m_maxValue = max;
+    m_increment = accumulateAmount;
+    m_incrementTurns = accumulateTurns;
+    m_reduction = reduction;
+    m_cooldownTurns = cooldownTurns;
+    m_modifierName = modifierName;
+    m_visibility = visibility;
+    if (m_increment * m_maxValue < FixedPoint(0)) m_increment *= FixedPoint(-1);
+    if (m_reduction * value > FixedPoint(0)) m_reduction *= FixedPoint(-1);
+    if (m_isActive && m_incrementTurns <= 1) {
+        m_increment = m_maxValue - m_currentValue;
+        Update();
+    }
+    if (m_currentValue.Abs() > m_maxValue.Abs()) m_currentValue = m_maxValue;
+    return true;
+}
+
+// Linux XP2 RVA 0x2adb110
+void DiplomaticModifierTracker::Update() {
+    m_accumulationTurnCount = int(unsigned(m_accumulationTurnCount) + 1);
+    if (m_isActive) {
+        if (m_accumulationTurnCount >= m_incrementTurns && m_currentValue != m_maxValue) {
+            m_accumulationTurnCount = 0;
+            m_currentValue += m_increment;
+            if (m_increment == FixedPoint(0) || m_maxValue == FixedPoint(0)) m_currentValue = m_maxValue;
+            else if (m_maxValue > FixedPoint(0))
+                m_currentValue = m_currentValue < m_maxValue ? m_currentValue : m_maxValue;
+            else
+                m_currentValue = m_currentValue > m_maxValue ? m_currentValue : m_maxValue;
+        }
+    }
+    if (!m_isActive && m_currentValue != FixedPoint(0) && m_accumulationTurnCount >= m_cooldownTurns) {
+        m_accumulationTurnCount = 0;
+        const auto previous = m_currentValue;
+        if (m_currentValue != FixedPoint(0)) {
+            if (m_currentValue * m_reduction > FixedPoint(0)) m_currentValue -= m_reduction;
+            else m_currentValue += m_reduction;
+            if (m_currentValue * previous < FixedPoint(0)) m_currentValue = 0;
+        }
+    }
+}
 
 static GameCore::FixedPoint ms_EmptyFixedPoint;
 static unsigned int ms_EmptyUint;
@@ -289,3 +527,168 @@ int64 DiplomacyBlackboard::GetId(uint32 id, uint32 tag) const {
 }
 
 } // namespace GameCore::Player
+
+// Streams of whole containers. The element operators live beside their types.
+namespace Serialization {
+OStream& operator<<(OStream&, const GameCore::Emergency::Instance&);
+IStream& operator>>(IStream&, GameCore::Emergency::Instance&);
+OStream& operator<<(OStream&, const GameCore::Emergency::EmergencySignal&);
+IStream& operator>>(IStream&, GameCore::Emergency::EmergencySignal&);
+OStream& operator<<(OStream&, const GameCore::Player::OldPromiseData_Do_Not_Use&);
+IStream& operator>>(IStream&, GameCore::Player::OldPromiseData_Do_Not_Use&);
+OStream& operator<<(OStream&, const GameCore::PromiseTypes&);
+IStream& operator>>(IStream&, GameCore::PromiseTypes&);
+OStream& operator<<(OStream&, const GameCore::Barbarian::Instance::ClanPlayerStats&);
+IStream& operator>>(IStream&, GameCore::Barbarian::Instance::ClanPlayerStats&);
+OStream& operator<<(OStream&, const GameCore::Barbarian::UniqueUnitClaimData&);
+IStream& operator>>(IStream&, GameCore::Barbarian::UniqueUnitClaimData&);
+OStream& operator<<(OStream&, const GameCore::BeliefTypes&);
+IStream& operator>>(IStream&, GameCore::BeliefTypes&);
+OStream& operator<<(OStream&, const GameCore::BuildingTypes&);
+IStream& operator>>(IStream&, GameCore::BuildingTypes&);
+OStream& operator<<(OStream&, const GameCore::CommemorationTypes&);
+IStream& operator>>(IStream&, GameCore::CommemorationTypes&);
+OStream& operator<<(OStream&, const GameCore::DiscussionTypes&);
+IStream& operator>>(IStream&, GameCore::DiscussionTypes&);
+OStream& operator<<(OStream&, const GameCore::Game::Fallout::NuclearReactors&);
+IStream& operator>>(IStream&, GameCore::Game::Fallout::NuclearReactors&);
+OStream& operator<<(OStream&, const GameCore::Game::HistoricalEvent&);
+IStream& operator>>(IStream&, GameCore::Game::HistoricalEvent&);
+OStream& operator<<(OStream&, const GameCore::Governor::GrievenceScoreModifier&);
+IStream& operator>>(IStream&, GameCore::Governor::GrievenceScoreModifier&);
+OStream& operator<<(OStream&, const GameCore::GovernorTypes&);
+IStream& operator>>(IStream&, GameCore::GovernorTypes&);
+OStream& operator<<(OStream&, const GameCore::Player::ComponentID&);
+IStream& operator>>(IStream&, GameCore::Player::ComponentID&);
+OStream& operator<<(OStream&, const GameCore::Player::DiplomaticModifierTracker&);
+IStream& operator>>(IStream&, GameCore::Player::DiplomaticModifierTracker&);
+OStream& operator<<(OStream&, const GameCore::Player::IncursionData&);
+IStream& operator>>(IStream&, GameCore::Player::IncursionData&);
+OStream& operator<<(OStream&, const GameCore::Player::TouristCount&);
+IStream& operator>>(IStream&, GameCore::Player::TouristCount&);
+OStream& operator<<(OStream&, const GameCore::PlayerTypes&);
+IStream& operator>>(IStream&, GameCore::PlayerTypes&);
+OStream& operator<<(OStream&, const GameCore::PlotCoord&);
+IStream& operator>>(IStream&, GameCore::PlotCoord&);
+OStream& operator<<(OStream&, const GameCore::Unit::EspionageBonus&);
+IStream& operator>>(IStream&, GameCore::Unit::EspionageBonus&);
+OStream& operator<<(OStream&, const GameCore::Unit::EspionageTimeReduction&);
+IStream& operator>>(IStream&, GameCore::Unit::EspionageTimeReduction&);
+OStream& operator<<(OStream&, const GameCore::Unit::InitiationYieldPopulation&);
+IStream& operator>>(IStream&, GameCore::Unit::InitiationYieldPopulation&);
+} // namespace Serialization
+
+// Linux XP2 RVA 0x2829050
+template Serialization::OStream& Serialization::operator<< <GameCore::Barbarian::Instance::ClanPlayerStats>(Serialization::OStream&, eastl::vector<GameCore::Barbarian::Instance::ClanPlayerStats, eastl::allocator> const&);
+// Linux XP2 RVA 0x263ccc0
+template Serialization::OStream& Serialization::operator<< <GameCore::Barbarian::UniqueUnitClaimData>(Serialization::OStream&, eastl::vector<GameCore::Barbarian::UniqueUnitClaimData, eastl::allocator> const&);
+// Linux XP2 RVA 0x2a17590
+template Serialization::OStream& Serialization::operator<< <GameCore::BeliefTypes>(Serialization::OStream&, eastl::vector<GameCore::BeliefTypes, eastl::allocator> const&);
+// Linux XP2 RVA 0x2a175f0
+template Serialization::OStream& Serialization::operator<< <GameCore::BuildingTypes>(Serialization::OStream&, eastl::vector<GameCore::BuildingTypes, eastl::allocator> const&);
+// Linux XP2 RVA 0x299d300
+template Serialization::OStream& Serialization::operator<< <GameCore::CommemorationTypes>(Serialization::OStream&, eastl::vector<GameCore::CommemorationTypes, eastl::allocator> const&);
+// Linux XP2 RVA 0x2c4ec10
+template Serialization::OStream& Serialization::operator<< <GameCore::DiscussionTypes, Types::LinearAlloc::Default<1u, 0u> >(Serialization::OStream&, Types::Vector<GameCore::DiscussionTypes, Types::LinearAlloc::Default<1u, 0u> > const&);
+// Linux XP2 RVA 0x29aa720
+template Serialization::OStream& Serialization::operator<< <GameCore::Game::Fallout::NuclearReactors>(Serialization::OStream&, eastl::vector<GameCore::Game::Fallout::NuclearReactors, eastl::allocator> const&);
+// Linux XP2 RVA 0x2a13260
+template Serialization::OStream& Serialization::operator<< <GameCore::Game::HistoricalEvent>(Serialization::OStream&, eastl::vector<GameCore::Game::HistoricalEvent, eastl::allocator> const&);
+// Linux XP2 RVA 0x2118c10
+template Serialization::OStream& Serialization::operator<< <GameCore::GovernorTypes>(Serialization::OStream&, eastl::vector<GameCore::GovernorTypes, eastl::allocator> const&);
+// Linux XP2 RVA 0x2828f90
+template Serialization::OStream& Serialization::operator<< <GameCore::Player::ComponentID, Types::LinearAlloc::Default<1u, 0u> >(Serialization::OStream&, Types::Vector<GameCore::Player::ComponentID, Types::LinearAlloc::Default<1u, 0u> > const&);
+// Linux XP2 RVA 0x2ab5210
+template Serialization::OStream& Serialization::operator<< <GameCore::Player::IncursionData, Types::LinearAlloc::Default<1u, 0u> >(Serialization::OStream&, Types::Vector<GameCore::Player::IncursionData, Types::LinearAlloc::Default<1u, 0u> > const&);
+// Linux XP2 RVA 0x2a7de60
+template Serialization::OStream& Serialization::operator<< <GameCore::Player::TouristCount>(Serialization::OStream&, eastl::vector<GameCore::Player::TouristCount, eastl::allocator> const&);
+// Linux XP2 RVA 0x2dce4b0
+template Serialization::OStream& Serialization::operator<< <GameCore::PlayerTypes>(Serialization::OStream&, eastl::vector<GameCore::PlayerTypes, eastl::allocator> const&);
+// Linux XP2 RVA 0x2de9850
+template Serialization::OStream& Serialization::operator<< <GameCore::PlotCoord>(Serialization::OStream&, eastl::vector<GameCore::PlotCoord, eastl::allocator> const&);
+// Linux XP2 RVA 0x2c167a0
+template Serialization::OStream& Serialization::operator<< <GameCore::Unit::EspionageBonus>(Serialization::OStream&, eastl::vector<GameCore::Unit::EspionageBonus, eastl::allocator> const&);
+// Linux XP2 RVA 0x2c16800
+template Serialization::OStream& Serialization::operator<< <GameCore::Unit::EspionageTimeReduction>(Serialization::OStream&, eastl::vector<GameCore::Unit::EspionageTimeReduction, eastl::allocator> const&);
+// Linux XP2 RVA 0x2c442d0
+template Serialization::OStream& Serialization::operator<< <GameCore::Unit::InitiationYieldPopulation>(Serialization::OStream&, eastl::vector<GameCore::Unit::InitiationYieldPopulation, eastl::allocator> const&);
+// Linux XP2 RVA 0x2adc7c0
+template Serialization::OStream& Serialization::operator<< <std::int64_t, Types::StaticArray<FixedPointT<8u>, 64ul> >(Serialization::OStream&, eastl::map<std::int64_t, Types::StaticArray<FixedPointT<8u>, 64ul>, eastl::less<std::int64_t>, eastl::allocator> const&);
+// Linux XP2 RVA 0x2adc880
+template Serialization::OStream& Serialization::operator<< <std::int64_t, Types::StaticArray<bool, 64ul> >(Serialization::OStream&, eastl::map<std::int64_t, Types::StaticArray<bool, 64ul>, eastl::less<std::int64_t>, eastl::allocator> const&);
+// Linux XP2 RVA 0x2adc820
+template Serialization::OStream& Serialization::operator<< <std::int64_t, Types::StaticArray<unsigned int, 64ul> >(Serialization::OStream&, eastl::map<std::int64_t, Types::StaticArray<unsigned int, 64ul>, eastl::less<std::int64_t>, eastl::allocator> const&);
+// Linux XP2 RVA 0x2addc70
+template Serialization::OStream& Serialization::operator<< <unsigned int, GameCore::Player::DiplomaticModifierTracker>(Serialization::OStream&, eastl::map<unsigned int, GameCore::Player::DiplomaticModifierTracker, eastl::less<unsigned int>, eastl::allocator> const&);
+// Linux XP2 RVA 0x2d1fe70
+template Serialization::OStream& Serialization::operator<< <unsigned int>(Serialization::OStream&, eastl::vector<unsigned int, eastl::allocator> const&);
+// Linux XP2 RVA 0x282a820
+template Serialization::IStream& Serialization::operator>><GameCore::Barbarian::Instance::ClanPlayerStats>(Serialization::IStream&, eastl::vector<GameCore::Barbarian::Instance::ClanPlayerStats, eastl::allocator>&);
+// Linux XP2 RVA 0x263e470
+template Serialization::IStream& Serialization::operator>><GameCore::Barbarian::UniqueUnitClaimData>(Serialization::IStream&, eastl::vector<GameCore::Barbarian::UniqueUnitClaimData, eastl::allocator>&);
+// Linux XP2 RVA 0x2a17650
+template Serialization::IStream& Serialization::operator>><GameCore::BeliefTypes>(Serialization::IStream&, eastl::vector<GameCore::BeliefTypes, eastl::allocator>&);
+// Linux XP2 RVA 0x2a17660
+template Serialization::IStream& Serialization::operator>><GameCore::BuildingTypes>(Serialization::IStream&, eastl::vector<GameCore::BuildingTypes, eastl::allocator>&);
+// Linux XP2 RVA 0x299e7b0
+template Serialization::IStream& Serialization::operator>><GameCore::CommemorationTypes>(Serialization::IStream&, eastl::vector<GameCore::CommemorationTypes, eastl::allocator>&);
+// Linux XP2 RVA 0x2c510c0
+template Serialization::IStream& Serialization::operator>><GameCore::DiscussionTypes, Types::LinearAlloc::Default<1u, 0u> >(Serialization::IStream&, Types::Vector<GameCore::DiscussionTypes, Types::LinearAlloc::Default<1u, 0u> >&);
+// Linux XP2 RVA 0x29aa7c0
+template Serialization::IStream& Serialization::operator>><GameCore::Game::Fallout::NuclearReactors>(Serialization::IStream&, eastl::vector<GameCore::Game::Fallout::NuclearReactors, eastl::allocator>&);
+// Linux XP2 RVA 0x2a13d60
+template Serialization::IStream& Serialization::operator>><GameCore::Game::HistoricalEvent>(Serialization::IStream&, eastl::vector<GameCore::Game::HistoricalEvent, eastl::allocator>&);
+// Linux XP2 RVA 0x2a38800
+template Serialization::IStream& Serialization::operator>><GameCore::Governor::GrievenceScoreModifier>(Serialization::IStream&, eastl::vector<GameCore::Governor::GrievenceScoreModifier, eastl::allocator>&);
+// Linux XP2 RVA 0x2119960
+template Serialization::IStream& Serialization::operator>><GameCore::GovernorTypes>(Serialization::IStream&, eastl::vector<GameCore::GovernorTypes, eastl::allocator>&);
+// Linux XP2 RVA 0x2829130
+template Serialization::IStream& Serialization::operator>><GameCore::Player::ComponentID, Types::LinearAlloc::Default<1u, 0u> >(Serialization::IStream&, Types::Vector<GameCore::Player::ComponentID, Types::LinearAlloc::Default<1u, 0u> >&);
+// Linux XP2 RVA 0x2ab5270
+template Serialization::IStream& Serialization::operator>><GameCore::Player::IncursionData, Types::LinearAlloc::Default<1u, 0u> >(Serialization::IStream&, Types::Vector<GameCore::Player::IncursionData, Types::LinearAlloc::Default<1u, 0u> >&);
+// Linux XP2 RVA 0x2a7dec0
+template Serialization::IStream& Serialization::operator>><GameCore::Player::TouristCount>(Serialization::IStream&, eastl::vector<GameCore::Player::TouristCount, eastl::allocator>&);
+// Linux XP2 RVA 0x2938620
+template Serialization::IStream& Serialization::operator>><GameCore::PlayerTypes, Types::LinearAlloc::Default<1u, 0u> >(Serialization::IStream&, Types::Vector<GameCore::PlayerTypes, Types::LinearAlloc::Default<1u, 0u> >&);
+// Linux XP2 RVA 0x2dce510
+template Serialization::IStream& Serialization::operator>><GameCore::PlayerTypes>(Serialization::IStream&, eastl::vector<GameCore::PlayerTypes, eastl::allocator>&);
+// Linux XP2 RVA 0x2de98c0
+template Serialization::IStream& Serialization::operator>><GameCore::PlotCoord>(Serialization::IStream&, eastl::vector<GameCore::PlotCoord, eastl::allocator>&);
+// Linux XP2 RVA 0x2c16860
+template Serialization::IStream& Serialization::operator>><GameCore::Unit::EspionageBonus>(Serialization::IStream&, eastl::vector<GameCore::Unit::EspionageBonus, eastl::allocator>&);
+// Linux XP2 RVA 0x2c172c0
+template Serialization::IStream& Serialization::operator>><GameCore::Unit::EspionageTimeReduction>(Serialization::IStream&, eastl::vector<GameCore::Unit::EspionageTimeReduction, eastl::allocator>&);
+// Linux XP2 RVA 0x2c44530
+template Serialization::IStream& Serialization::operator>><GameCore::Unit::InitiationYieldPopulation>(Serialization::IStream&, eastl::vector<GameCore::Unit::InitiationYieldPopulation, eastl::allocator>&);
+// Linux XP2 RVA 0x2adc940
+template Serialization::IStream& Serialization::operator>><std::int64_t, Types::StaticArray<FixedPointT<8u>, 64ul> >(Serialization::IStream&, eastl::map<std::int64_t, Types::StaticArray<FixedPointT<8u>, 64ul>, eastl::less<std::int64_t>, eastl::allocator>&);
+// Linux XP2 RVA 0x2adc960
+template Serialization::IStream& Serialization::operator>><std::int64_t, Types::StaticArray<bool, 64ul> >(Serialization::IStream&, eastl::map<std::int64_t, Types::StaticArray<bool, 64ul>, eastl::less<std::int64_t>, eastl::allocator>&);
+// Linux XP2 RVA 0x2adc950
+template Serialization::IStream& Serialization::operator>><std::int64_t, Types::StaticArray<unsigned int, 64ul> >(Serialization::IStream&, eastl::map<std::int64_t, Types::StaticArray<unsigned int, 64ul>, eastl::less<std::int64_t>, eastl::allocator>&);
+// Linux XP2 RVA 0x2b981b0
+template Serialization::IStream& Serialization::operator>><short>(Serialization::IStream&, eastl::vector<short, eastl::allocator>&);
+// Linux XP2 RVA 0x2adeaf0
+template Serialization::IStream& Serialization::operator>><unsigned int, GameCore::Player::DiplomaticModifierTracker>(Serialization::IStream&, eastl::map<unsigned int, GameCore::Player::DiplomaticModifierTracker, eastl::less<unsigned int>, eastl::allocator>&);
+// Linux XP2 RVA 0x2c026b0
+template Serialization::IStream& Serialization::operator>><unsigned int, Types::LinearAlloc::DefaultInline<unsigned int, 128u, 51u, 0u> >(Serialization::IStream&, Types::Vector<unsigned int, Types::LinearAlloc::DefaultInline<unsigned int, 128u, 51u, 0u> >&);
+// Linux XP2 RVA 0x2d1fce0
+template Serialization::IStream& Serialization::operator>><unsigned int>(Serialization::IStream&, eastl::vector<unsigned int, eastl::allocator>&);
+// Linux XP2 RVA 0x28290b0
+template Serialization::OStream& Serialization::operator<< <GameCore::PlayerTypes, 1>(Serialization::OStream&, GameCore::Utilities::WeightedVector<GameCore::PlayerTypes, 1> const&);
+// Linux XP2 RVA 0x2938690
+template Serialization::OStream& Serialization::operator<< <GameCore::Emergency::EmergencySignal>(Serialization::OStream&, eastl::list<GameCore::Emergency::EmergencySignal, eastl::allocator> const&);
+// Linux XP2 RVA 0x2938630
+template Serialization::OStream& Serialization::operator<< <GameCore::Emergency::Instance>(Serialization::OStream&, eastl::list<GameCore::Emergency::Instance, eastl::allocator> const&);
+// Linux XP2 RVA 0x282b5d0
+template Serialization::IStream& Serialization::operator>><GameCore::PlayerTypes, 1>(Serialization::IStream&, GameCore::Utilities::WeightedVector<GameCore::PlayerTypes, 1>&);
+// Linux XP2 RVA 0x2abc770
+template Serialization::IStream& Serialization::operator>><GameCore::PlayerTypes, eastl::vector_map<GameCore::PromiseTypes, GameCore::Player::OldPromiseData_Do_Not_Use, eastl::less<GameCore::PromiseTypes>, eastl::allocator> >(Serialization::IStream&, eastl::map<GameCore::PlayerTypes, eastl::vector_map<GameCore::PromiseTypes, GameCore::Player::OldPromiseData_Do_Not_Use, eastl::less<GameCore::PromiseTypes>, eastl::allocator>, eastl::less<GameCore::PlayerTypes>, eastl::allocator>&);
+// Linux XP2 RVA 0x293a210
+template Serialization::IStream& Serialization::operator>><GameCore::Emergency::EmergencySignal>(Serialization::IStream&, eastl::list<GameCore::Emergency::EmergencySignal, eastl::allocator>&);
+// Linux XP2 RVA 0x2939c20
+template Serialization::IStream& Serialization::operator>><GameCore::Emergency::Instance>(Serialization::IStream&, eastl::list<GameCore::Emergency::Instance, eastl::allocator>&);
+// Linux XP2 RVA 0x2a42ae0
+template Serialization::OStream& Serialization::operator<< <unsigned short>(Serialization::OStream&, eastl::vector<unsigned short, eastl::allocator> const&);
+// Linux XP2 RVA 0x2a42b40
+template Serialization::IStream& Serialization::operator>><unsigned short>(Serialization::IStream&, eastl::vector<unsigned short, eastl::allocator>&);

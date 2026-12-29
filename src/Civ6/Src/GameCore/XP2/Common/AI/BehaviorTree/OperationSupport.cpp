@@ -1,5 +1,37 @@
-#include "Reconstruction/src/ASL/StdLib/Sort.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeUtility.parts/SharedData.inl"
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/OperationSupport.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/NodeDataStructs.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeData.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTree.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/OperationSupport.parts/OpRecruitEvaluator.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Control_Contract.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Control_Contract.parts/Handle.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Control_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Control_Factory.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Contracts.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Military.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Operation.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/UnitProduction.h"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Logging.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/Unit.inl"
+#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+#include "Reconstruction/inc/GameCore/Interfaces/ILogFile1.hpp"
+#include "Reconstruction/inc/GameCore/Interfaces/ILoggingManager1.hpp"
+#include "Civ6/Src/GameCore/Core/Common/Messages/Messages_PlayerOperations.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/Instance.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Influence.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Operations_Manager.h"
+#include "Civ6/Src/GameCore/Core/Common/Player_Operations_Types.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerOperations.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_IDList.h"
+#include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.parts/RecycledIDContainer.inl"
+#include "au/GameCore/AI/BehaviorTree/RecruitUnitsNode.cpp.h"
+#include "Reconstruction/src/ASL/StdLib/Sort.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/TPlotCoord2.inl"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/GeographyAccess.inl"
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.parts/Instance.inl"
@@ -7,26 +39,18 @@
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/FormationAccess.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/Instance.inl"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.inl"
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
 #include "CivTech/Libs/Types/Types_Vector.parts/VectorEraseRange.inl"
-#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeUtility.parts/SharedData.inl"
-#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/OperationSupport.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTree.parts/BehaviorTree.inl"
-#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeData.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Operation.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Operation.parts/OperationTeamMovement.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/GrandStrategic.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/UnitPlanning_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/UnitProduction.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Parameters.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitAiType.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
-#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Formation_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Formation_Movement.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.parts/WaterDamageParameters.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_Utility.parts/CoordRange.inl"
@@ -34,33 +58,250 @@
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Area.h"
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
-#include "Reconstruction/inc/GameCore/Interfaces/ILogFile1.hpp"
-#include "Reconstruction/inc/GameCore/Interfaces/ILoggingManager1.hpp"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
 #include "Civ6/Src/GameCore/Core/Common/UnitCommands/Unit_Commands_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/UnitCommands/Unit_Commands_Paradrop.h"
 #include "Civ6/Src/GameCore/Core/Common/UnitCommands/Unit_Commands_Request.h"
 #include "Civ6/Src/GameCore/Core/Common/UnitCommands/Unit_Commands_BaseHandler.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/MovementModifiers.hpp"
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Manager.h"
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_MoveTo.h"
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Placement.h"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_IDList.h"
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.hpp"
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
 #include "CivTech/Libs/Math/Common/Math_Hex.parts/HEXVec_i.inl"
 #include "CivTech/Libs/Math/Common/Math_Hex.parts/HEXVecConstructors.inl"
-
 #include <algorithm>
 #include <climits>
 #include "Reconstruction/src/GameCore/PlotCoordDefault.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/PlotCoordXY.inl"
 #include "au/GameCore/AI/BehaviorTree/OperationMoveNode.cpp.h"
+#include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
+#include "Reconstruction/inc/GameCore/Rules/Units/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Rules_Units.h"
+#include "Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_FormArmy.h"
+#include "Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_FormCorps.h"
+#include "au/GameCore/AI/BehaviorTree/OperationMakeFormation.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/GrandStrategic.parts/GrandStrategicUnitProduction.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+#include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
+#include "au/GameCore/AI/BehaviorTree/OperationChangeTarget.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Manager.h"
+#include "au/GameCore/AI/BehaviorTree/OperationIsReadyNode.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Operation.parts/OperationTargetPoint.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Operation.parts/OperationEnemyPlayer.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.parts/GlobalAi.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Instance.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+#include "au/GameCore/AI/BehaviorTree/OperationDiplomacy.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/OperationSupport.parts/NavalEscortEvaluator.hpp"
+#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_HarvestResource.h"
+#include "au/GameCore/AI/BehaviorTree/NavalEscortEvaluator.cpp.h"
+#include "Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_ExecuteScript.parts/ExecuteScript.inl"
+#include "au/GameCore/AI/BehaviorTree/UseScriptedCommand.cpp.h"
+
+namespace GameCore::AI::BehaviorTree {
+
+// Linux XP2 RVA 0x26f9550
+ACTION_STATE RecruitUnitsNode::Update(
+    NodeData & data, ACTION_STATE currentState, bool,
+    const GameCore::Player::Instance & owner, BehaviorTree & currentTree) {
+    auto & myData = data.RecruitUnits;
+    GameCore::AI::Operation::Operation * operation = currentTree.EditOperation();
+    if (!operation) return ACTION_STATE::BT_ERROR;
+
+    bool numUnitsChanged = false;
+    if (currentState == ACTION_STATE::BT_READY) {
+        GameCore::IdList myUnits;
+        owner.GetAiControlManager().GetMyUnits(currentTree.GetControlId(), myUnits);
+        if (int(myUnits.size()) != myData.LastNumUnits) {
+            for (GameCore::IDType unitId : myUnits) {
+                GameCore::Unit::Instance * unit = owner.GetUnits().Find(unitId);
+                if (unit) operation->AssignToTeam(unit, 0);
+            }
+            numUnitsChanged = true;
+            operation->UpdateUnits(false, false);
+        }
+        myData.LastNumUnits = int(myUnits.size());
+        myData.UnitToMake = GameCore::UnitTypes(-1);
+    }
+
+    bool allowStealing = myData.AllowStealing.Get() ? *myData.AllowStealing.Get() : false;
+    bool ongoing = myData.OperationInProgress.Get() ? *myData.OperationInProgress.Get() : false;
+    bool allowCreation = myData.AllowCreation.Get() ? *myData.AllowCreation.Get() : true;
+    int range = myData.AllowedRange.Get() ? *myData.AllowedRange.Get() : -1;
+
+    GameCore::AI::BehaviorTree::OpRecruitEvaluator evaluator(*operation, ongoing, range);
+    owner.GetAiControlManager().RecruitUnits(
+        currentTree.GetRecruitPriority(), currentTree.GetControlId(), &evaluator,
+        currentTree.GetPresentValue().AsInt(), allowStealing);
+
+    GameCore::IdList myUnits;
+    owner.GetAiControlManager().GetMyUnits(currentTree.GetControlId(), myUnits);
+    myData.CurNumUnits = int(myUnits.size());
+    for (GameCore::IDType unitId : myUnits) {
+        GameCore::Unit::Instance * unit = owner.GetUnits().Find(unitId);
+        if (unit) {
+            unit->SetAIType(GameCore::AI::UnitProduction::DefaultUnitAi(
+                static_cast<GameCore::UnitTypes>(unit->GetType())));
+        }
+    }
+
+    if (numUnitsChanged || myData.CurNumUnits > myData.LastNumUnits) {
+        operation->UpdateUnits(true, false);
+    }
+
+    GameCore::Interfaces::ILogFile1 * log =
+        GameCore::Context::Globals::GetLogging()->GetLogFile(0x52137a3fu);
+    if (log) {
+        log->Message("%d, %d, %s, Operation Recruit, %d units, Recruited %d, Contract for: %s",
+                     GameCore::Context::Globals::GetGame()->GetCurrentGameTurn(), owner.GetID(), operation->GetOpDef().OpName.c_str(),
+                     myData.CurNumUnits, myData.CurNumUnits - myData.LastNumUnits,
+                     operation->GetNeededUnit() != GameCore::UnitTypes(-1)
+                         ? GameCore::Definitions::GetUnitDefinitions()
+                               .At(static_cast<unsigned int>(operation->GetNeededUnit()))->GetUnitType()
+                         : "NONE");
+    }
+
+    if (myData.RecruitedToReady) {
+        if (myUnits.size() == 0) {
+            if (myUnits.size() == 0) return ACTION_STATE::BT_FAILURE;
+            if (!ongoing && !operation->IsReady()) myData.RecruitedToReady = false;
+        }
+    }
+
+    bool hasContract = false;
+    if (myData.UnitContract.Get()) {
+        const GameCore::AI::Control::Handle contract =
+            currentTree.GetContract(static_cast<unsigned int>(*myData.UnitContract.Get()));
+        if (contract.get()) {
+            if (contract->GetProgress() ==
+                GameCore::AI::Control::Contract::ContractProgress::CP_FAILED) {
+                return ACTION_STATE::BT_FAILURE;
+            }
+            hasContract = true;
+            if (contract->GetProgress() ==
+                GameCore::AI::Control::Contract::ContractProgress::CP_COMPLETED) {
+                currentTree.RemoveContract(static_cast<unsigned int>(*myData.UnitContract.Get()));
+            }
+        }
+    }
+
+    if (allowCreation && operation->GetNeededUnit() != GameCore::UnitTypes(-1)) {
+        myData.UnitToMake = operation->GetNeededUnit();
+    }
+    if (myData.RecruitedToReady || operation->IsReady() || ongoing) {
+        myData.RecruitedToReady = true;
+        return ACTION_STATE::BT_SUCCESS;
+    } else if (!hasContract && (!allowCreation || myData.UnitToMake == GameCore::UnitTypes(-1))) {
+        return ACTION_STATE::BT_FAILURE;
+    }
+    return ACTION_STATE::BT_RUNNING;
+}
+
+// Linux XP2 RVA 0x26f9ba0
+void RecruitUnitsNode::Execute(
+    NodeData & data, BehaviorTree & currentTree, Manager &, GameCore::Player::Instance & player) {
+    auto & myData = data.RecruitUnits;
+
+    if (!player.IsHuman() && myData.UnitToMake != GameCore::UnitTypes(-1) &&
+        myData.UnitContract.Get()) {
+        auto * unitContract = currentTree.GetContract(static_cast<unsigned int>(*myData.UnitContract.Get()))
+                                 .As<GameCore::AI::Control::UnitRequestContract>();
+        if (unitContract) {
+            if (unitContract->GetProgress() !=
+                    GameCore::AI::Control::Contract::ContractProgress::CP_ACCEPTED &&
+                unitContract->GetProgress() !=
+                    GameCore::AI::Control::Contract::ContractProgress::CP_IN_PROGRESS) {
+                currentTree.RemoveContract(unitContract->GetId());
+                unitContract = nullptr;
+            } else if (unitContract->GetUnit() != myData.UnitToMake) {
+                unitContract->CancelContract();
+                currentTree.RemoveContract(unitContract->GetId());
+                unitContract = nullptr;
+            }
+        }
+
+        if (!unitContract) {
+            int value = myData.RecruitValue.Get() ? *myData.RecruitValue.Get() : 0;
+            GameCore::AI::Control::Handle contract =
+                GameCore::Context::Globals::GetGame()->GetGlobalAi().GetControlFactory()
+                    .CreateContract(GameCore::AI::Control::ContractType::CreateUnit);
+            unitContract = contract.As<GameCore::AI::Control::UnitRequestContract>();
+            if (!unitContract) return;
+            const GameCore::UnitTypes unit = myData.UnitToMake;
+            if (GameCore::Definitions::GetUnitDefinitions().At(static_cast<unsigned int>(unit))->GetBombard() > 0)
+                value = int(3u * unsigned(value));
+
+            contract = unitContract->Initialize(
+                unit, player.GetID(), currentTree.GetControlId(),
+                currentTree.GetRequestPriority(), value, GameCore::IDType(-1), true);
+            int timeLimit;
+            if (myData.TimeLimit.Get()) {
+                timeLimit = *myData.TimeLimit.Get();
+            } else {
+                timeLimit = -1;
+            }
+            unitContract->SetTimeLimit(timeLimit);
+            currentTree.ManageContract(contract);
+            player.GetAiControlManager().SubmitContract(contract);
+            *myData.UnitContract.Get() = int(contract->GetId());
+        }
+    }
+
+    if (!player.IsHuman()) {
+        bool allowLevying = myData.AllowLevying.Get() ? *myData.AllowLevying.Get() : false;
+        GameCore::AI::Operation::Operation * operation = currentTree.EditOperation();
+        if (allowLevying && !operation->IsFullStrength()) {
+            const GameCore::AI::Military & military = player.GetMilitaryAI();
+            const auto & costs = military.GetLevyCosts();
+            const auto & values = military.GetLevyValues();
+            const GameCore::Player::Influence & playerInfluence = player.GetInfluence();
+            for (unsigned int i = 0; i < costs.size(); ++i) {
+                if (values[i] > GameCore::FixedPoint(0) &&
+                    values[i] + currentTree.GetPresentValue() > costs[i] &&
+                    playerInfluence.CanLevyMilitary(GameCore::PlayerTypes(i))) {
+                    GameCore::Player::Operations::Request request;
+                    GameCore::Player::Operations::ParameterMap parameters;
+                    parameters.SetVariant(
+                        GameCore::Player::Operations::Parameters::PARAM_PLAYER_ONE, i);
+                    GameCore::Player::Operations::Manager::MakeRequest(
+                        player.GetID(), GameCore::Player::Operations::Types::LEVY_MILITARY,
+                        parameters, &request);
+                    if (GameCore::Player::Operations::Manager::CanStart(
+                            player.GetID(), request, false, nullptr)) {
+                        GameCore::Messages::PlayerOperation levyOperation(player.GetID(), request);
+                        levyOperation.Execute();
+                    }
+
+                    for (GameCore::Unit::Instance & unit : player.EditUnits()) {
+                        if (unit.IsLevied() && unit.GetOriginalOwner() == GameCore::PlayerTypes(i)) {
+                            unit.SetAiController(currentTree.GetControlId());
+                        }
+                    }
+
+                    GameCore::Interfaces::ILogFile1 * log =
+                        GameCore::Context::Globals::GetLogging()->GetLogFile(0x52137a3fu);
+                    if (log) {
+                        log->Message("%d, %d, %s, Operation Recruit, LEVIED FROM %d",
+                                     GameCore::Context::Globals::GetGame()->GetCurrentGameTurn(),
+                                     player.GetID(), operation->GetOpDef().OpName.c_str(), i);
+                    }
+                    break;
+                }
+            }
+        }
+    }
+
+    myData.UnitToMake = GameCore::UnitTypes(-1);
+}
+
+} // namespace GameCore::AI::BehaviorTree
 
 // The equality operation is visible when XP2 instantiates inequality.
 template bool GameCore::TPlotCoord2<int>::operator==(const GameCore::TPlotCoord2<int>&) const;
@@ -507,6 +748,484 @@ void OperationMoveNode::Execute(NodeData & data, BehaviorTree & currentTree, Man
                                  unit->GetLocation().x, unit->GetLocation().y);
                 }
             }
+        }
+    }
+}
+
+// Linux XP2 RVA 0x26fc9a0
+ACTION_STATE OperationMakeFormation::Update(NodeData &, const Player::Instance &, BehaviorTree & currentTree) {
+    if (!currentTree.GetOperation()) return ACTION_STATE::BT_ERROR;
+    return ACTION_STATE::BT_SUCCESS;
+}
+
+// Linux XP2 RVA 0x26fc9d0
+void OperationMakeFormation::Execute(NodeData &, BehaviorTree & currentTree, Manager &, Player::Instance & player) {
+    const Map::Instance * map = Context::Globals::GetMap();
+    const Operation::Operation * op = currentTree.GetOperation();
+    Interfaces::ILogFile1 * log = Context::Globals::GetLogging()->GetLogFile(0x52137a3fu);
+
+    for (const Operation::OperationTeam & team : *op) {
+        for (const unsigned int & unitId : team) {
+            Unit::Instance * unit = player.GetUnits().Find(unitId);
+            if (!unit || unit->IsDelayedDeath() || !unit->IsCombat()) continue;
+            if (!(unit->GetMovesRemaining() > FixedPoint(0))) continue;
+            if (unit->GetMilitaryFormation() == MilitaryFormationTypes::ARMY_MILITARY_FORMATION) continue;
+            if (!Rules::Units::Get().CanFormMilitaryFormation(
+                    player.GetID(), unit->GetDomain(),
+                    unit->GetMilitaryFormation() == MilitaryFormationTypes::STANDARD_MILITARY_FORMATION
+                        ? MilitaryFormationTypes::CORPS_MILITARY_FORMATION
+                        : MilitaryFormationTypes::ARMY_MILITARY_FORMATION,
+                    nullptr)) continue;
+
+            PlotCoord bestLocation;
+            int bestDistance = -1;
+            for (const unsigned int & otherId : team) {
+                if (otherId != unitId) {
+                    const Unit::Instance * other = player.GetUnits().Find(otherId);
+                    if (other && other->GetType() == unit->GetType() &&
+                        other->GetMilitaryFormation() <= unit->GetMilitaryFormation()) {
+                        const int distance = map->GetPlotDistance(unit->GetLocation(), other->GetLocation());
+                        if (bestDistance < 0 || distance < bestDistance) {
+                            bestLocation = other->GetLocation();
+                            bestDistance = distance;
+                        }
+                    }
+                }
+            }
+            if (!bestLocation.IsValid()) continue;
+
+            if (bestDistance >= 2) {
+                PlotCoord goal;
+                PlotCoord startPos = unit->GetLocation();
+                if (unit->GetAiPlanner()->CanReach(bestLocation, 2, false, 1, &goal) && goal.IsValid()) {
+                    Unit::Operations::Request request = Unit::Operations::MoveTo::MakeRequest(goal.x, goal.y, 0);
+                    Unit::Operations::Manager::Edit().Add(unit, request, Unit::Operations::USE_REQUEST);
+                    log->Message("%d, %d, %s, Operation Make Formation MOVE, %d %d, %d %d",
+                                 Context::Globals::GetGame()->GetCurrentGameTurn(), player.GetID(),
+                                 op->GetOpDef().OpName.c_str(), startPos.x, startPos.y,
+                                 unit->GetLocation().x, unit->GetLocation().y);
+                }
+                if (map->GetPlotDistance(unit->GetLocation(), bestLocation) == 1) {
+                    Unit::Commands::Request request;
+                    if (unit->GetMilitaryFormation() == MilitaryFormationTypes::STANDARD_MILITARY_FORMATION) {
+                        Unit::Commands::FormCorps::MakeRequests(player.GetID(), unit->GetID(), &request);
+                        log->Message("%d, %d, %s, Operation Make Formation FORM CORPS",
+                                     Context::Globals::GetGame()->GetCurrentGameTurn(), player.GetID(),
+                                     op->GetOpDef().OpName.c_str());
+                    } else {
+                        Unit::Commands::FormArmy::MakeRequests(player.GetID(), unit->GetID(), &request);
+                        log->Message("%d, %d, %s, Operation Make Formation FORM ARMY",
+                                     Context::Globals::GetGame()->GetCurrentGameTurn(), player.GetID(),
+                                     op->GetOpDef().OpName.c_str());
+                    }
+                    if (Unit::Commands::Manager::Edit().CanStart(unit, request, false, nullptr))
+                        Unit::Commands::Manager::Edit().Start(unit, request);
+                }
+            }
+            unit->SetProcessedTurn(true);
+        }
+    }
+}
+
+} // namespace GameCore::AI::BehaviorTree
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/Instance.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Operation.parts/OperationTargetPoint.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/FormationAccess.inl"
+#include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeUtility.parts/SharedData.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/OperationSupport.parts/NavalEscortEvaluator.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeData.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Control_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Formation_Instance.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_IDList.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/PlotCoordOperations.inl"
+#include "Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_Formation.h"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Containers.h"
+#include "au/GameCore/AI/BehaviorTree/OperationNavalEscort.cpp.h"
+
+namespace GameCore::AI::BehaviorTree {
+
+// Linux XP2 RVA 0x26fcfa0
+ACTION_STATE OperationNavalEscort::Update(NodeData & data, const Player::Instance & owner, BehaviorTree & currentTree) {
+    OperationNavalEscortData & myData = data.OperationNavalEscort;
+    Operation::Operation * op = currentTree.EditOperation();
+    if (!op) return ACTION_STATE::BT_FAILURE;
+
+    myData.EscortsNeeded = 0;
+    myData.EscortsRecruited = 0;
+    int extraLandUnits = 0;
+    Unit::InstanceArray formationUnits;
+    for (const Operation::OperationTeam & team : *op) {
+        for (const unsigned int & unitId : team) {
+            const Unit::Instance * unit = owner.GetUnits().Find(unitId);
+            if (!unit || unit->IsDelayedDeath()) continue;
+            if (unit->GetDomain() == DomainTypes::DOMAIN_LAND && unit->IsEmbarked()) {
+                unit->GetFormation()->GetUnits(&formationUnits);
+                int landUnits = 0;
+                int seaUnits = 0;
+                for (const Unit::Instance * member : formationUnits) {
+                    if (member->GetDomain() == DomainTypes::DOMAIN_LAND) ++landUnits;
+                    else if (member->GetDomain() == DomainTypes::DOMAIN_SEA) ++seaUnits;
+                }
+                if (seaUnits == 0) {
+                    ++myData.EscortsNeeded;
+                    if (landUnits > 1) extraLandUnits += landUnits - 1;
+                }
+            } else if (unit->GetDomain() == DomainTypes::DOMAIN_SEA && unit->GetFormation()->GetUnitCount() == 1) {
+                --myData.EscortsNeeded;
+            }
+        }
+    }
+
+    myData.EscortsNeeded -= extraLandUnits;
+    if (myData.EscortsNeeded > 0) {
+        IdList myUnits;
+        owner.GetAiControlManager().GetMyUnits(currentTree.GetControlId(), myUnits);
+        const int unitsBefore = myUnits.size();
+        NavalEscortEvaluator evaluator(myData.EscortsNeeded, op->GetTargetPoint(), -1);
+        owner.GetAiControlManager().RecruitUnits(currentTree.GetRecruitPriority(), currentTree.GetControlId(), &evaluator,
+                                                 currentTree.GetPresentValue().AsInt(), false);
+        owner.GetAiControlManager().GetMyUnits(currentTree.GetControlId(), myUnits);
+        myData.EscortsRecruited = myUnits.size() - unitsBefore;
+    }
+    return ACTION_STATE::BT_SUCCESS;
+}
+
+// Linux XP2 RVA 0x26fd370
+void OperationNavalEscort::Execute(NodeData & data, BehaviorTree & currentTree, Manager &, Player::Instance & player) {
+    OperationNavalEscortData & myData = data.OperationNavalEscort;
+    const Operation::OPERATION_POINTS movePoint = myData.MovePosition.Get()
+        ? static_cast<Operation::OPERATION_POINTS>(*myData.MovePosition.Get()) : Operation::OP_TARGET_POSITION;
+    const Map::Instance * map = Context::Globals::GetMap();
+    const Operation::Operation * op = currentTree.GetOperation();
+    if (player.IsHuman()) return;
+
+    const PlotCoord & target = op->begin()->GetOpPosition(movePoint);
+    IdList myUnits;
+    player.GetAiControlManager().GetMyUnits(currentTree.GetControlId(), myUnits);
+    ::Types::Vector<Unit::Instance *, ::Types::LinearAlloc::Default<1, 0>> freeEscorts;
+    freeEscorts.reserve(myUnits.size());
+    ::Types::Vector<Unit::Instance *, ::Types::LinearAlloc::Default<1, 0>> busyEscorts;
+    busyEscorts.reserve(myUnits.size());
+    ::Types::Vector<Unit::Instance *, ::Types::LinearAlloc::Default<1, 0>> unescorted;
+    unescorted.reserve(myUnits.size());
+
+    bool needsEscort = false;
+    for (const unsigned int & unitId : myUnits) {
+        Unit::Instance * unit = player.GetUnits().Find(unitId);
+        if (!unit || unit->IsDelayedDeath()) continue;
+        if (unit->GetDomain() == DomainTypes::DOMAIN_SEA) {
+            if (unit->GetFormation()->GetUnitCount() > 1) busyEscorts.push_back(unit);
+            else freeEscorts.push_back(unit);
+        } else if (unit->GetDomain() == DomainTypes::DOMAIN_LAND && unit->IsEmbarked()) {
+            if (unit->GetFormation()->GetDomain() != DomainTypes::DOMAIN_SEA) {
+                needsEscort = true;
+                if (unit->GetFormation()->GetDomain() != DomainTypes::DOMAIN_SEA) unescorted.push_back(unit);
+            }
+        }
+    }
+    if (!needsEscort) {
+        for (const auto & unit : freeEscorts) unit->SetAiController(UINT32_MAX);
+    }
+
+    for (const auto & unit : busyEscorts) {
+        if (unit->GetMovesRemaining() > FixedPoint(0)) {
+            Unit::Operations::Request request = Unit::Operations::MoveTo::MakeRequest(target.x, target.y, 0);
+            Unit::Operations::Manager::Edit().Add(unit, request, Unit::Operations::USE_REQUEST);
+            if (unit->GetFormation()->GetUnitCount() == 1 && unit->GetMovesRemaining() > FixedPoint(0))
+                freeEscorts.push_back(unit);
+        }
+    }
+
+    for (const auto & unit : unescorted) {
+        int escortDistance = 0;
+        Unit::Instance * escort = nullptr;
+        for (const auto & candidate : freeEscorts) {
+            const int distance = map->GetPlotDistance(unit->GetLocation(), candidate->GetLocation());
+            if (!escort || distance < escortDistance) {
+                escort = candidate;
+                escortDistance = distance;
+            }
+        }
+        if (escort) {
+            Unit::Operations::Request request =
+                Unit::Operations::MoveTo::MakeRequest(unit->GetLocation().x, unit->GetLocation().y, 0);
+            Unit::Operations::Manager::Edit().Add(escort, request, Unit::Operations::USE_REQUEST);
+            if (escort->GetLocation() == unit->GetLocation()) {
+                Unit::Commands::Request enterFormation;
+                Unit::Commands::EnterFormation::MakeRequests(escort->GetComponentID(), &enterFormation);
+                if (Unit::Commands::Manager::Edit().CanStart(escort, enterFormation, false, nullptr))
+                    Unit::Commands::Manager::Edit().Execute(escort, enterFormation);
+            }
+            if (unit->GetFormation()->GetMovesRemaining() > FixedPoint(0)) {
+                if (unit->GetLocation() != escort->GetLocation()) {
+                    request = Unit::Operations::MoveTo::MakeRequest(escort->GetLocation().x, escort->GetLocation().y, 8);
+                    Unit::Operations::Manager::Edit().Add(unit, request, Unit::Operations::USE_REQUEST);
+                    if (escort->GetLocation() == unit->GetLocation()) {
+                        Unit::Commands::Request enterFormation;
+                        Unit::Commands::EnterFormation::MakeRequests(unit->GetComponentID(), &enterFormation);
+                        if (Unit::Commands::Manager::Edit().CanStart(unit, enterFormation, false, nullptr))
+                            Unit::Commands::Manager::Edit().Execute(unit, enterFormation);
+                    }
+                }
+                request = Unit::Operations::MoveTo::MakeRequest(
+                    target.x, target.y, unit->GetFormation()->GetDomain() == DomainTypes::DOMAIN_SEA ? 0 : 8);
+                Unit::Operations::Manager::Edit().Add(unit, request, Unit::Operations::USE_REQUEST);
+            }
+        }
+    }
+}
+
+// Linux XP2 RVA 0x26fdac0
+GameCore::AI::BehaviorTree::ACTION_STATE OperationChangeTarget::Update(
+    GameCore::AI::BehaviorTree::NodeData & data,
+    const GameCore::Player::Instance & owner,
+    GameCore::AI::BehaviorTree::BehaviorTree & currentTree) {
+    auto & myData = data.OperationChangeTarget;
+    myData.Fighting = myData.SwapTarget = false;
+
+    auto * op = currentTree.EditOperation();
+    auto * log = GameCore::Context::Globals::GetLogging()->GetLogFile(0x52137a3fu);
+
+    if (!op->IsTargetValid(false) ||
+        (myData.AlwaysSwap.Get() && *myData.AlwaysSwap.Get() && op->HasBackupTarget())) {
+        myData.SwapTarget = op->HasBackupTarget();
+        if (log) {
+            log->Message("%d, %d, %s, Operation Change Target INVALID, %s",
+                         GameCore::Context::Globals::GetGame()->GetCurrentGameTurn(),
+                         owner.GetID(), op->GetOpDef().OpName.c_str(),
+                         myData.SwapTarget ? "Changing to backup" : "No backup");
+        }
+        if (myData.SwapTarget) {
+            op->SwitchToBackupTarget();
+            return ACTION_STATE::BT_SUCCESS;
+        }
+        return ACTION_STATE::BT_FAILURE;
+    }
+
+    if (myData.FailOnInvalid.Get() && *myData.FailOnInvalid.Get() &&
+        !op->MeetsMinimumRequirements()) {
+        if (log) {
+            log->Message("%d, %d, %s, Operation Change Target INVALID TEAM",
+                         GameCore::Context::Globals::GetGame()->GetCurrentGameTurn(),
+                         owner.GetID(), op->GetOpDef().OpName.c_str());
+        }
+        return ACTION_STATE::BT_FAILURE;
+    }
+
+    if (myData.RequiredAiTag.Get()) {
+        unsigned int leaderHash;
+        if (myData.RequiredAiTag.Get()) {
+            leaderHash = GameCore::Utilities::MakeHash(myData.RequiredAiTag.Get()->c_str());
+        } else {
+            leaderHash = UINT32_MAX;
+        }
+        GameCore::UnitAITypes requiredType = static_cast<GameCore::UnitAITypes>(-1);
+        const auto & aiTypes = GameCore::Definitions::GetUnitAiTypeDefinitions();
+        const auto aiTypeRef = std::find_if(aiTypes.begin(), aiTypes.end(),
+            [&leaderHash](const GameCore::Definition::UnitAiType * const & type) {
+                return type->GetAiTypeHash() == leaderHash;
+            });
+        if (aiTypeRef != aiTypes.end())
+            requiredType = GameCore::UnitAITypes((*aiTypeRef)->GetCollectionIndex());
+
+        bool hasRequiredUnit = false;
+        for (const auto & team : *op) {
+            for (const auto & unitId : team) {
+                auto * unit = owner.GetUnits().Find(unitId);
+                if (!unit) continue;
+                if (!owner.GetGrandStrategicAI().GetUnitProduction().HasUnitAiType(
+                        unit->GetType(), requiredType)) continue;
+                hasRequiredUnit = true;
+                if (unit->GetAiPlanner() &&
+                    unit->GetAiPlanner()->CanReach(op->GetTargetPoint(), 1, true, 0, nullptr))
+                    return ACTION_STATE::BT_SUCCESS;
+            }
+        }
+        if (!hasRequiredUnit) {
+            if (log) {
+                log->Message("%d, %d, %s, Operation Change Target MISSING REQURED UNIT",
+                             GameCore::Context::Globals::GetGame()->GetCurrentGameTurn(),
+                             owner.GetID(), op->GetOpDef().OpName.c_str());
+            }
+            return ACTION_STATE::BT_FAILURE;
+        }
+    }
+
+    const GameCore::Player::Instance * const enemyPlayer =
+        op->GetEnemyPlayer() == GameCore::PlayerTypes(-1) ? nullptr :
+        &GameCore::Player::Manager::GetInstance().GetPlayer(op->GetEnemyPlayer());
+
+    const auto swapAdvantage = owner.GetMilitaryAI().GetOperationAdvantage(
+        myData.StrengthWithBackup.Get() ? *myData.StrengthWithBackup.Get() : GameCore::FixedPoint(0),
+        enemyPlayer, GameCore::FixedPoint(op->GetTargetStrength()));
+    const auto failAdvantage = owner.GetMilitaryAI().GetOperationAdvantage(
+        myData.StrengthForFailure.Get() ? *myData.StrengthForFailure.Get() : GameCore::FixedPoint(-1),
+        enemyPlayer, GameCore::FixedPoint(op->GetTargetStrength()));
+
+    if (op->GetTargetStrength() <= 0) return ACTION_STATE::BT_SUCCESS;
+
+    const int combatStrength = op->GetCombatStrength();
+    const int swapAdjustment = swapAdvantage.AsInt();
+    if (combatStrength < op->GetTargetStrength() + swapAdjustment && op->HasBackupTarget()) {
+        myData.SwapTarget = true;
+        if (log) {
+            log->Message("%d, %d, %s, Operation Change Target WEAK, %s",
+                         GameCore::Context::Globals::GetGame()->GetCurrentGameTurn(),
+                         owner.GetID(), op->GetOpDef().OpName.c_str(),
+                         myData.SwapTarget ? "Changing to backup" : "No backup");
+        }
+        op->SwitchToBackupTarget();
+        return ACTION_STATE::BT_SUCCESS;
+    }
+
+    if (!op->HasBackupTarget()) {
+        const int failedCombatStrength = op->GetCombatStrength();
+        const int failAdjustment = failAdvantage.AsInt();
+        if (failedCombatStrength < op->GetTargetStrength() + failAdjustment) {
+            if (log) {
+                log->Message("%d, %d, %s, Operation Change Target TOO WEAK",
+                             GameCore::Context::Globals::GetGame()->GetCurrentGameTurn(),
+                             owner.GetID(), op->GetOpDef().OpName.c_str());
+            }
+            return ACTION_STATE::BT_FAILURE;
+        }
+    }
+    return ACTION_STATE::BT_SUCCESS;
+}
+
+// Linux XP2 RVA 0x26fe1f0
+void OperationChangeTarget::Execute(GameCore::AI::BehaviorTree::NodeData &, GameCore::AI::BehaviorTree::BehaviorTree & currentTree, GameCore::AI::BehaviorTree::Manager &, GameCore::Player::Instance &) {
+    currentTree.GetOperation();
+}
+
+// Linux XP2 RVA 0x26fe440
+GameCore::AI::BehaviorTree::ACTION_STATE OperationIsReadyNode::Update(GameCore::AI::BehaviorTree::NodeData &, GameCore::AI::BehaviorTree::ACTION_STATE, bool, const GameCore::Player::Instance &, GameCore::AI::BehaviorTree::BehaviorTree & currentTree) {
+    auto* operation = currentTree.EditOperation();
+    if (!operation) return ACTION_STATE::BT_ERROR;
+    return operation->IsReady() ? ACTION_STATE::BT_SUCCESS : ACTION_STATE::BT_FAILURE;
+}
+
+// Linux XP2 RVA 0x26fe4b0
+void OperationIsReadyNode::Execute(GameCore::AI::BehaviorTree::NodeData &, GameCore::AI::BehaviorTree::BehaviorTree & currentTree, GameCore::AI::BehaviorTree::Manager &, GameCore::Player::Instance &) {
+    currentTree.GetOperation();
+}
+
+} // namespace GameCore::AI::BehaviorTree
+
+namespace GameCore::AI {
+extern DiplomaticActions INDEX_DIPLOACTION_DECLARE_SURPRISE_WAR;
+extern DiplomaticActions INDEX_DIPLOACTION_DENOUNCE;
+}
+
+namespace GameCore::AI::BehaviorTree {
+
+// Linux XP2 RVA 0x26fe4c0
+ACTION_STATE OperationDiplomacy::Update(NodeData & data, const Player::Instance & owner, BehaviorTree & currentTree) {
+    DiplomacyData & myData = data.Diplomacy;
+    const Operation::Operation * op = currentTree.EditOperation();
+    if (!op) return ACTION_STATE::BT_ERROR;
+    if (!myData.DesiresDenouncement.Get() && !myData.HasDenounced.Get() &&
+        !myData.DesiresWarDeclaration.Get() && !myData.IsAtWar.Get())
+        return ACTION_STATE::BT_ERROR;
+
+    const PlayerTypes enemy = op->GetEnemyPlayer();
+    if (enemy == PlayerTypes::NO_PLAYER) return ACTION_STATE::BT_ERROR;
+
+    // XP2 succeeds here when the enemy has not been denounced yet.
+    if (myData.HasDenounced.Get() && *myData.HasDenounced.Get() && !owner.GetDiplomacy().HasDenounced(enemy))
+        return ACTION_STATE::BT_SUCCESS;
+    if (myData.IsAtWar.Get() && *myData.IsAtWar.Get() && !owner.GetDiplomacy().IsAtWarWith(enemy))
+        return ACTION_STATE::BT_FAILURE;
+    if (!myData.Contract.Get()) return ACTION_STATE::BT_SUCCESS;
+
+    if (myData.DesiresDenouncement.Get() && *myData.DesiresDenouncement.Get()) {
+        if (owner.GetDiplomacy().HasDenounced(enemy) || owner.IsAtWarWith(enemy)) return ACTION_STATE::BT_SUCCESS;
+        return ACTION_STATE::BT_SUCCESS;
+    }
+    if (myData.DesiresWarDeclaration.Get() && *myData.DesiresWarDeclaration.Get())
+        return owner.IsAtWarWith(enemy) ? ACTION_STATE::BT_SUCCESS : ACTION_STATE::BT_RUNNING;
+    return ACTION_STATE::BT_SUCCESS;
+}
+
+// Linux XP2 RVA 0x26fe750
+void OperationDiplomacy::Execute(NodeData & data, BehaviorTree & currentTree, Manager &, Player::Instance & player) {
+    DiplomacyData & myData = data.Diplomacy;
+    const PlayerTypes enemy = currentTree.EditOperation()->GetEnemyPlayer();
+    if (player.IsHuman()) return;
+
+    DiplomaticActions action = DiplomaticActions(-1);
+    if (myData.DesiresDenouncement.Get() && *myData.DesiresDenouncement.Get()) {
+        if (player.GetDiplomacy().HasDenounced(enemy) || player.GetDiplomacy().IsAtWarWith(enemy)) return;
+        action = INDEX_DIPLOACTION_DENOUNCE;
+    }
+    if (myData.DesiresWarDeclaration.Get() && *myData.DesiresWarDeclaration.Get()) {
+        currentTree.EditOperation()->SetWarReady(true);
+        if (player.GetDiplomacy().IsAtWarWith(enemy)) return;
+        action = INDEX_DIPLOACTION_DECLARE_SURPRISE_WAR;
+    }
+    if (action == DiplomaticActions(-1)) return;
+    if (!myData.Contract.Get() &&
+        currentTree.GetContract(*myData.Contract.Get()).As<Control::DiplomaticActionContract>()) {
+        auto contract = Context::Globals::GetGame()->GetGlobalAi().GetControlFactory().CreateContract(
+            Control::ContractType::DiplomaticAction);
+        if (!contract.As<Control::DiplomaticActionContract>()) return;
+
+        const int priority = myData.PresentValue.Get() ? *myData.PresentValue.Get() : 0;
+        contract = contract.As<Control::DiplomaticActionContract>()->Initialize(player.GetID(), currentTree.EditOperation()->GetEnemyPlayer(), action,
+                                                  currentTree.GetControlId(), priority);
+        player.GetAiControlManager().SubmitContract(contract);
+        currentTree.ManageContract(contract);
+        if (myData.Contract.Get()) *myData.Contract.Get() = contract.As<Control::DiplomaticActionContract>()->GetId();
+    }
+}
+
+// Linux XP2 RVA 0x2702f30
+bool NavalEscortEvaluator::ChooseUnitsFrom(
+    ::Types::Vector<GameCore::Unit::Instance *,
+                    ::Types::LinearAlloc::Default<1, 0> > & availableUnits) {
+    const GameCore::Map::Instance *const map =
+        GameCore::Context::Globals::GetMap();
+    ::Types::Vector<GameCore::Unit::Instance *,
+                    ::Types::LinearAlloc::Default<1, 0> > desiredUnits;
+    desiredUnits.reserve(availableUnits.size());
+
+    int furthestRange = 0;
+    for (GameCore::Unit::Instance *const unit : availableUnits) {
+        if (unit->GetDomain() == GameCore::DomainTypes::DOMAIN_SEA &&
+            unit->GetFormation()->GetUnitCount() == 1 &&
+            unit->GetFormationClass() == GameCore::FormationClassTypes::FORMATION_CLASS_NAVAL) {
+            int range = map->GetPlotDistance(unit->GetLocation(), m_opCenter);
+            if ((m_range < 0 || range < m_range) &&
+                (desiredUnits.size() < m_escortsNeeded || range < furthestRange)) {
+                desiredUnits.push_back(unit);
+                furthestRange = std::max(range, furthestRange);
+            }
+        }
+    }
+
+    // XP2 queries the selected count before copying, even though the result is unused.
+    (void)desiredUnits.size();
+    availableUnits = desiredUnits;
+    return availableUnits.size() != 0;
+}
+
+// Linux XP2 RVA 0x26fe220
+void UseScriptedCommand::Execute(NodeData &, BehaviorTree & currentTree, Manager &, Player::Instance & player) {
+    for (const auto & command : player.GetGrandStrategicAI().GetScriptedUnitCommands()) {
+        IdList myUnits;
+        player.GetAiControlManager().GetMyUnits(currentTree.GetControlId(), myUnits);
+        Unit::Commands::Request request;
+        for (unsigned int unitId : myUnits) {
+            Unit::Instance * unit = player.GetUnits().Find(unitId);
+            if (!unit || unit->IsDelayedDeath()) continue;
+            Unit::Commands::ExecuteScript::MakeRequests(player.GetID(), unit->GetID(), &request);
+            Unit::Commands::ExecuteScript::EditParameters(request.pkParameters)->sFunctionName = command.first.c_str();
+            if (Unit::Commands::Manager::Edit().CanStart(unit, request, false, nullptr))
+                Unit::Commands::Manager::Edit().Start(unit, request);
         }
     }
 }

@@ -11,11 +11,11 @@
 
 namespace Serialization {
 
-static const int CurrentVersion_Map_Area_Instance = 2;
+static const int CurrentVersion = 2;
 
 // Linux XP2 RVA 0x2d00dc0
 OStream& operator<<(OStream& saveTo, const GameCore::Map::Area::Instance& readFrom) {
-    saveTo << CurrentVersion_Map_Area_Instance;
+    saveTo << CurrentVersion;
     saveTo << readFrom.m_iID;
     saveTo << readFrom.m_iPlotCount;
     saveTo << readFrom.m_iCoastalPlotCount;
@@ -203,10 +203,6 @@ int Instance::GetTotalImprovements() const {
     return total;
 }
 
-} // namespace GameCore::Map::Area
-
-namespace GameCore::Map::Area {
-
 // Linux XP2 RVA 0x2d011d0
 void Instance::Reset() {
     m_bWater = false;
@@ -236,9 +232,6 @@ void Instance::Reset() {
     }
 }
 
-} // namespace GameCore::Map::Area
-
-namespace GameCore::Map::Area {
 Instance::Instance() = default;
 }
 

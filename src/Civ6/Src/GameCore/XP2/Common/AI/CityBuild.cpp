@@ -1,4 +1,9 @@
 #include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableAccess.inl"
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/CityBuild.h"
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
+#include "au/GameCore/AI/CityPlotReservationInfo.cpp.h"
+
 #ifdef C6_LINUX
 // XP2 keeps the exception cleanup when constructing a tracked PlotCoord.
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
@@ -1140,10 +1145,6 @@ void CityBuild::QueueNextBuild() {
     }
 }
 
-} // namespace GameCore::AI
-
-namespace GameCore::AI {
-
 // Linux XP2 RVA 0x1fd81c0
 void CityBuild::AddPlayerAgenda(GameCore::AgendaTypes agenda) {
     auto& player = Player::Manager::GetInstance().GetPlayer(m_pCity->GetOwner());
@@ -1157,10 +1158,6 @@ void CityBuild::AssignDefender(GameCore::Unit::Instance * defender) {
     defender->SetAIType(UnitAITypes::UNITAI_DEFENDER);
     defender->SetBarbarianTribeIndex(int(m_pCity->GetID()));
 }
-
-} // namespace GameCore::AI
-
-namespace GameCore::AI {
 
 // Linux XP2 RVA 0x1fded80
 int CityBuild::NumUnimprovedResources(GameCore::ResourceTypes resource) const {
@@ -2998,10 +2995,6 @@ bool CityBuild::DesiresGarrison(const GameCore::Unit::Instance* unit) const {
             m_pCity->GetDistrict().GetGarrisonedUnit() == unit);
 }
 
-} // namespace GameCore::AI
-
-namespace GameCore::AI {
-
 // Linux XP2 RVA 0x1fd9060
 void CityBuild::LogAnalyzedPlots() {
     auto* log = Context::Globals::GetLogging()->GetLogFile(0xcbf885acu);
@@ -3063,3 +3056,10 @@ void CityBuild::LogAnalyzedPlots() {
 } // namespace GameCore::AI
 
 #include "Reconstruction/inc/AutoVariableBodies.hpp"
+
+// Linux XP2 RVA 0x1fd3b60
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::AI::CityPlotReservationInfo & readFrom) {
+    saveTo.reserve(saveTo.size() + 64);
+    saveTo.append_sprintf("Control %d Value %3.1f, Tag %d", readFrom.Controller, readFrom.Value.AsFloat(), readFrom.Tag);
+    return saveTo;
+}

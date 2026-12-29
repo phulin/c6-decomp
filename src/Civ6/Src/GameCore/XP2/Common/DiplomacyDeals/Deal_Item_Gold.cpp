@@ -17,7 +17,7 @@
 #include "au/GameCore/Diplomacy/Deal/Item/Gold.cpp.h"
 
 namespace GameCore::Diplomacy::Deal::Item {
-const int CurrentVersion_GameCore_Diplomacy_Deal_Item_Gold = 1;
+const int CurrentVersion = 1;
 }
 
 // Linux XP2 RVA 0x2c70c50
@@ -112,7 +112,7 @@ void Gold::Read(Serialization::IStream& stream) {
 // Linux XP2 RVA 0x2c70940
 void Gold::Write(Serialization::OStream& stream) {
     Instance::Write(stream);
-    stream << CurrentVersion_GameCore_Diplomacy_Deal_Item_Gold;
+    stream << CurrentVersion;
     stream << m_iAmount;
 }
 

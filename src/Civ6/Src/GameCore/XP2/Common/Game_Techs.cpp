@@ -2,24 +2,47 @@
 #include "Civ6/Src/GameCore/XP2/Common/Game_Techs.h"
 #include "Civ6/Src/GameCore/Shared/Serialization_Helpers.parts/FieldStreams.inl"
 #include "au/Serialization/GameCore/Game/TechNode.cpp.h"
+#include "Reconstruction/src/AutoVariable/ToString.inl"
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Boost_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_BoostName.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernmentTier.h"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_Tourism.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Policy.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_GreatPeople.h"
+#include "Civ6/Src/GameCore/XP2/Common/Improvement_Yields.h"
+#include "Civ6/Src/GameCore/XP2/Common/MapGen/Resource_Builder.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
+#include "Civ6/Src/GameCore/Core/Common/Player_Processor.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Techs.h"
+#include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
+#include "au/GameCore/Game/TechNode.cpp.h"
 
 namespace Serialization {
 
-static const int CurrentVersion_Game_TechNode = 3;
+static const int CurrentVersion = 3;
 
 // Linux XP2 RVA 0x2a2c0c0
 OStream& operator<<(OStream& stream, const GameCore::Game::TechNode& value) {
-    stream << CurrentVersion_Game_TechNode;
+    stream << CurrentVersion;
     stream << value.m_eType;
     stream << value.m_bActive;
     stream << value.m_xCost;
     stream << value.m_vPrereqs;
     return stream;
 }
-
-} // namespace Serialization
-
-namespace Serialization {
 
 // Linux XP2 RVA 0x2a2c120
 IStream& operator>>(IStream& stream, GameCore::Game::TechNode& value) {
@@ -39,11 +62,9 @@ IStream& operator>>(IStream& stream, GameCore::Game::TechNode& value) {
 
 namespace Serialization {
 
-static const int CurrentVersion_Game_Techs = 3;
-
 // Linux XP2 RVA 0x2a2c1b0
 OStream& operator<<(OStream& stream, const GameCore::Game::Techs& value) {
-    stream << CurrentVersion_Game_Techs;
+    stream << CurrentVersion;
     stream << value.m_vTechNodes.get();
     stream << value.m_vActiveTechs.get();
     return stream;
@@ -386,10 +407,6 @@ void Techs::RegisterComponent(const char * pszComponentID, GameCore::Game::Creat
     ms_uiComponentID = Utilities::MakeHash(pszComponentID);
 }
 
-} // namespace GameCore::Game
-
-namespace GameCore::Game {
-
 // Linux XP2 RVA 0x2a2c290
 void Techs::ValidateTechs() {
     const auto& definitions = Definitions::GetTechnologyDefinitions();
@@ -422,4 +439,10 @@ void Techs::ValidateTechs() {
 
 namespace GameCore::Game {
 Techs::~Techs() = default;
+}
+
+// Linux XP2 RVA 0x2a2d6e0
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Game::TechNode & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
 }

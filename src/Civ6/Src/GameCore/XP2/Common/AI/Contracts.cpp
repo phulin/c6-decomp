@@ -57,6 +57,24 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resolution.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Discussion.h"
 #include "au/GameCore/AI/Control/UnitRequestContract.cpp.h"
+#include "Reconstruction/inc/GameCore/Game/Functions.hpp"
+#include "Reconstruction/inc/c6elems.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.h"
+#include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Research.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Techs.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Techs.h"
+#include "au/GameCore/AI/Control/TechResearchContract.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/CultureAi.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_PseudoYield.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitOperation.h"
+#include "au/GameCore/AI/Control/CivicResearchContract.cpp.h"
+#include "au/GameCore/AI/Control/PurchasePlotContract.cpp.h"
+#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/AutoVariable.inl"
+#include "au/Serialization/ContractInstances.cpp.h"
 
 namespace GameCore::AI::Control {
 
@@ -177,10 +195,6 @@ bool UnitRequestContract::Update(const GameCore::AI::Economic &) { return true; 
 // Linux XP2 RVA 0x200bd40
 bool UnitRequestContract::Update(const GameCore::AI::Religious &) { return true; }
 
-} // namespace GameCore::AI::Control
-
-namespace GameCore::AI::Control {
-
 // Linux XP2 RVA 0x200b800
 bool UnitRequestContract::Validate(const GameCore::AI::Economic & controller) const {
     if (m_desiredDistrict != static_cast<DistrictTypes>(-1)) return false;
@@ -221,10 +235,6 @@ bool UnitRequestContract::Validate(const GameCore::AI::Religious& controller) co
     }
     return false;
 }
-
-} // namespace GameCore::AI::Control
-
-namespace GameCore::AI::Control {
 
 // Linux XP2 RVA 0x200aa00
 bool UnitRequestContract::Update(const GameCore::AI::CityBuild& controller) {
@@ -534,10 +544,6 @@ void UnitRequestContract::Write(Serialization::OStream& stream) const {
     stream << m_keepControl;
 }
 
-} // namespace GameCore::AI::Control
-
-namespace GameCore::AI::Control {
-
 // Linux XP2 RVA 0x200bf70
 void UnitRequestContract::LogContract(Interfaces::ILogFile1* log, const CityBuild& controller) const {
     if (!log) return;
@@ -559,3 +565,382 @@ void UnitRequestContract::LogContract(Interfaces::ILogFile1* log, const CityBuil
 } // namespace GameCore::AI::Control
 
 #include "Reconstruction/inc/AutoVariableBodies.hpp"
+
+namespace GameCore::AI::Control {
+
+// Linux XP2 RVA 0x200c310
+TechResearchContract::TechResearchContract()
+    : m_goalTech("m_goalTech", m_syncArchive, static_cast<TechTypes>(-1), false),
+      m_nextTech("m_nextTech", m_syncArchive, static_cast<TechTypes>(-1), false),
+      m_bestController("m_bestController", m_syncArchive, GameCore::INVALID_ID, false) {}
+
+// Linux XP2 RVA 0x200c460
+GameCore::AI::Control::Handle TechResearchContract::Initialize(GameCore::TechTypes goalTech, int priority, int presentValue, GameCore::PlayerTypes owner) {
+    m_goalTech = goalTech;
+    SetPresentValue(FixedPoint{presentValue});
+    return InitializeBase(owner, UINT32_MAX, priority);
+}
+
+// Linux XP2 RVA 0x200c4e0
+bool TechResearchContract::Execute(Research& controller) {
+    const TechTypes goalTech = m_goalTech.get();
+    controller.IncreasePriority(goalTech, GetPresentValue());
+    return true;
+}
+
+// Linux XP2 RVA 0x200c520
+bool TechResearchContract::Update(const Research& controller) {
+    const auto& player = Context::Globals::GetPlayer(GetPlayer());
+    const auto& playerTechs = player.GetTechs();
+    const auto& gameTechs = Game::Techs::Get();
+    (void)Definitions::GetTechnologyDefinitions();
+
+    if (m_goalTech == static_cast<TechTypes>(-1)) {
+        CancelContract();
+        return false;
+    }
+
+    if (GetProgress() == ContractProgress::CP_IN_PROGRESS &&
+        controller.GetCurrentResearch() != m_nextTech.get()) {
+        CancelContract();
+        return false;
+    }
+
+    if (playerTechs.HasTech(m_goalTech.get())) {
+        SetStatus(ContractProgress::CP_COMPLETED);
+    } else if (playerTechs.GetResearchingTech() == m_goalTech.get()) {
+        m_nextTech = m_goalTech.get();
+        SetStatus(ContractProgress::CP_IN_PROGRESS);
+    } else if (playerTechs.CanResearch(m_goalTech.get())) {
+        m_nextTech = m_goalTech.get();
+    } else if (m_nextTech == static_cast<TechTypes>(-1) || !playerTechs.CanResearch(m_nextTech.get())) {
+        ::Types::Vector<TechTypes, ::Types::LinearAlloc::Default<1, 0>> neededTechs;
+        neededTechs.push_back(m_goalTech.get());
+
+        while (neededTechs.size() != 0) {
+            TechTypes tech = neededTechs.back();
+            neededTechs.pop_back();
+
+            const auto& prerequisites = gameTechs.GetTechPrerequisites(tech);
+            bool canResearchTech = true;
+            for (const auto prereq : prerequisites) {
+                if (!playerTechs.HasTech(prereq)) {
+                    neededTechs.push_back(prereq);
+                    canResearchTech = false;
+                }
+            }
+
+            if (canResearchTech) {
+                m_nextTech = tech;
+                break;
+            }
+        }
+    } else {
+        return true;
+    }
+
+    return true;
+}
+
+// Linux XP2 RVA 0x200c740
+bool TechResearchContract::Validate(const Research& controller) const {
+    return m_goalTech != static_cast<TechTypes>(-1) && !controller.HasTech(m_goalTech.get()) &&
+           GetProgress() != decltype(GetProgress())::CP_COMPLETED;
+}
+
+// Linux XP2 RVA 0x200c860
+void TechResearchContract::Read(Serialization::IStream& stream) {
+    Contract::Read(stream);
+    unsigned version;
+    stream >> version;
+    m_goalTech = TechTypes(Serialization::ReadHashToIndexVersioned(
+        stream, Definitions::GetTechnologyDefinitions(), version, 2, -1));
+    m_nextTech = TechTypes(Serialization::ReadHashToIndexVersioned(
+        stream, Definitions::GetTechnologyDefinitions(), version, 2, -1));
+    if (version == 1) {
+        stream >> m_goalTech;
+        stream >> m_nextTech;
+    }
+    stream >> m_bestController;
+}
+
+// Linux XP2 RVA 0x200c950
+void TechResearchContract::Write(Serialization::OStream& stream) const {
+    Contract::Write(stream);
+    stream << 2u;
+    Serialization::WriteIndexToHash(stream, static_cast<unsigned>(m_goalTech.get()), Definitions::GetTechnologyDefinitions());
+    Serialization::WriteIndexToHash(stream, static_cast<unsigned>(m_nextTech.get()), Definitions::GetTechnologyDefinitions());
+    stream << m_bestController;
+}
+
+// Linux XP2 RVA 0x200c7a0
+void TechResearchContract::LogContract(Interfaces::ILogFile1* log, const Research& controller) const {
+    if (log)
+        log->Message("%d, %d, Tech Contract %d, %s, %3.1f", Game::GetInstance().GetCurrentGameTurn(),
+                     controller.GetOwner(), GetId(),
+                     Definitions::GetTechnologyDefinitions().At(uint(m_goalTech.get()))->GetTechnologyType(),
+                     GetPresentValue().AsFloat());
+}
+
+} // namespace GameCore::AI::Control
+
+#include "Reconstruction/inc/AutoVariableBodies.hpp"
+
+namespace GameCore::AI::Control {
+
+// Linux XP2 RVA 0x200c9d0
+CivicResearchContract::CivicResearchContract()
+    : m_goalCivic("m_goalCivic", m_syncArchive, static_cast<CivicTypes>(-1), false),
+      m_nextCivic("m_nextCivic", m_syncArchive, static_cast<CivicTypes>(-1), false) {}
+
+// Linux XP2 RVA 0x200cac0
+Handle CivicResearchContract::Initialize(CivicTypes goalCivic, int priority, int presentValue, PlayerTypes owner) {
+    if (goalCivic == static_cast<CivicTypes>(-1)) SetStatus(decltype(GetProgress())::CP_INVALID);
+    m_goalCivic = goalCivic;
+    SetPresentValue(FixedPoint{presentValue});
+    return InitializeBase(owner, UINT32_MAX, priority);
+}
+
+// Linux XP2 RVA 0x200cb50
+bool CivicResearchContract::Execute(CultureAi& controller) {
+    controller.IncreasePriority(m_goalCivic.get(), GetPresentValue());
+    return true;
+}
+
+// Linux XP2 RVA 0x200cb90
+bool CivicResearchContract::Update(const CultureAi& controller) {
+    const auto& culture = controller.GetCulture();
+    if (m_goalCivic == static_cast<CivicTypes>(-1)) return false;
+    if (culture.HasCivic(m_goalCivic.get())) {
+        SetStatus(decltype(GetProgress())::CP_COMPLETED);
+    } else if (culture.IsProgressingCivic(m_goalCivic.get())) {
+        m_nextCivic = m_goalCivic.get();
+        SetStatus(decltype(GetProgress())::CP_IN_PROGRESS);
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x200cc30
+bool CivicResearchContract::Validate(const CultureAi& controller) const {
+    return m_goalCivic != static_cast<CivicTypes>(-1) && !controller.GetCulture().HasCivic(m_goalCivic.get()) &&
+           GetProgress() != decltype(GetProgress())::CP_COMPLETED;
+}
+
+// Linux XP2 RVA 0x200cc90
+void CivicResearchContract::Read(Serialization::IStream& stream) {
+    Contract::Read(stream);
+    unsigned version;
+    stream >> version;
+    m_goalCivic = CivicTypes(Serialization::ReadHashToIndex(stream, Definitions::GetCivicDefinitions()));
+    m_nextCivic = CivicTypes(Serialization::ReadHashToIndex(stream, Definitions::GetCivicDefinitions()));
+}
+
+// Linux XP2 RVA 0x200cd10
+void CivicResearchContract::Write(Serialization::OStream& stream) const {
+    Contract::Write(stream);
+    stream << 1u;
+    Serialization::WriteIndexToHash(stream, static_cast<unsigned>(m_goalCivic.get()), Definitions::GetCivicDefinitions());
+    Serialization::WriteIndexToHash(stream, static_cast<unsigned>(m_nextCivic.get()), Definitions::GetCivicDefinitions());
+}
+
+} // namespace GameCore::AI::Control
+
+#include "Reconstruction/inc/AutoVariableBodies.hpp"
+
+namespace GameCore::AI::Control {
+
+// Linux XP2 RVA 0x200cd80
+PurchasePlotContract::PurchasePlotContract()
+    : m_purchasePlot("m_purchasePlot", m_syncArchive) {}
+
+// Linux XP2 RVA 0x200ce00
+GameCore::AI::Control::Handle PurchasePlotContract::Initialize(const GameCore::PlotCoord & location, GameCore::PlayerTypes player, GameCore::IDType owner, int priority) {
+    m_purchasePlot = location;
+    return InitializeBase(player, owner, priority);
+}
+
+// Linux XP2 RVA 0x200ce50
+bool PurchasePlotContract::Execute(GameCore::AI::Economic & controller) {
+    return controller.TryPurchasePlot(m_purchasePlot.get());
+}
+
+// Linux XP2 RVA 0x200ce70
+bool PurchasePlotContract::Update(const GameCore::AI::Economic & controller) {
+    const GameCore::Map::Plot::Instance *const & plot =
+        GameCore::Context::Globals::GetMap()->GetPlot(m_purchasePlot.get());
+    return plot->GetOwner() == GameCore::PlayerTypes::NO_PLAYER;
+}
+
+// Linux XP2 RVA 0x200cea0
+bool PurchasePlotContract::Validate(const GameCore::AI::Economic & controller) const {
+    return controller.CanPurchasePlot(m_purchasePlot.get());
+}
+
+// Linux XP2 RVA 0x200cec0
+void PurchasePlotContract::Read(Serialization::IStream& stream) {
+    Contract::Read(stream);
+    unsigned version;
+    stream >> version;
+    stream >> m_purchasePlot;
+}
+
+// Linux XP2 RVA 0x200cf00
+void PurchasePlotContract::Write(Serialization::OStream& stream) const {
+    Contract::Write(stream);
+    stream << 1u;
+    stream << m_purchasePlot;
+}
+
+} // namespace GameCore::AI::Control
+
+#include "Reconstruction/inc/AutoVariableBodies.hpp"
+
+#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableConstructor.inl"
+#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableDestructor.inl"
+#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableAccess.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollection.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollectionWithTypeIndex.inl"
+#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/Serialization_Helpers.parts/FieldStreams.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Diplomatic.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticAction.h"
+#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Agreements.h"
+#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_DeclareWar.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
+#include "au/GameCore/AI/Control/DiplomaticActionContract.cpp.h"
+
+namespace GameCore::AI {
+extern DiplomaticActions INDEX_DIPLOACTION_DENOUNCE;
+extern DiplomaticActions INDEX_DIPLOACTION_DECLARE_SURPRISE_WAR;
+}
+
+namespace GameCore::AI::Control {
+
+// Linux XP2 RVA 0x200cf40
+DiplomaticActionContract::DiplomaticActionContract()
+    : m_enemy("m_enemy", m_syncArchive, static_cast<PlayerTypes>(-1), false),
+      m_action("m_action", m_syncArchive, static_cast<DiplomaticActions>(-1), false) {}
+
+// Linux XP2 RVA 0x200d030
+GameCore::AI::Control::Handle DiplomaticActionContract::Initialize(GameCore::PlayerTypes player, GameCore::PlayerTypes enemy, GameCore::AI::DiplomaticActions action, GameCore::IDType owner, int priority) {
+    m_enemy = enemy;
+    m_action = action;
+    return InitializeBase(player, owner, priority);
+}
+
+// Linux XP2 RVA 0x200d0a0
+bool DiplomaticActionContract::Execute(GameCore::AI::Diplomatic& controller) {
+    controller.ChangeDealValue(m_action.get(), m_enemy.get(), GetPresentValue());
+    return true;
+}
+
+// Linux XP2 RVA 0x200d0f0
+bool DiplomaticActionContract::Update(const GameCore::AI::Diplomatic& controller) {
+    if (m_enemy == static_cast<GameCore::PlayerTypes>(-1)) return false;
+
+    const auto& player = GameCore::Context::Globals::GetPlayer(controller.GetPlayerId());
+    if (m_action == GameCore::AI::INDEX_DIPLOACTION_DENOUNCE) {
+        if (player.GetDiplomacy().HasDenounced(m_enemy.get()) ||
+            player.GetDiplomacy().IsAtWarWith(m_enemy.get())) {
+            CompleteContract();
+            return true;
+        }
+        if (controller.WantsToBefriend(m_enemy.get())) FailContract();
+        return true;
+    }
+
+    if (m_action == GameCore::AI::INDEX_DIPLOACTION_DECLARE_SURPRISE_WAR) {
+        if (player.GetDiplomacy().IsAtWarWith(m_enemy.get())) {
+            CompleteContract();
+            return true;
+        }
+        if (!player.GetDiplomacy().CanDeclareWarOn(
+                m_enemy.get(), GameCore::WarTypes::SURPRISE_WAR, false, false, -1, nullptr) ||
+            controller.WantsToBefriend(m_enemy.get())) {
+            FailContract();
+        }
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x200d250
+bool DiplomaticActionContract::Validate(const GameCore::AI::Diplomatic&) const {
+    if (m_enemy == GetPlayer() || m_enemy == static_cast<GameCore::PlayerTypes>(-1)) return false;
+    return true;
+}
+
+// Linux XP2 RVA 0x200d2a0
+void DiplomaticActionContract::Read(Serialization::IStream& stream) {
+    Contract::Read(stream);
+    unsigned version;
+    stream >> version;
+    stream >> m_enemy;
+    m_action = DiplomaticActions(Serialization::ReadHashToIndexVersioned(
+        stream, Definitions::GetDiplomaticActionDefinitions(), version, 2, -1));
+    if (version < 2) stream >> m_action;
+}
+
+// Linux XP2 RVA 0x200d330
+void DiplomaticActionContract::Write(Serialization::OStream& stream) const {
+    Contract::Write(stream);
+    stream << 2u;
+    stream << m_enemy;
+    Serialization::WriteIndexToHash(stream, static_cast<unsigned>(m_action.get()), Definitions::GetDiplomaticActionDefinitions());
+}
+
+} // namespace GameCore::AI::Control
+
+#include "Reconstruction/inc/AutoVariableBodies.hpp"
+
+// Linux XP2 RVA 0x20192e0
+template Serialization::OStream& operator<< <FixedPointT<8u>, GameCore::AI::Control::Contract>(Serialization::OStream&, FAutoVariable<FixedPointT<8u>, GameCore::AI::Control::Contract> const&);
+// Linux XP2 RVA 0x200e570
+template Serialization::OStream& operator<< <GameCore::PlayerTypes, GameCore::AI::Control::DiplomaticActionContract>(Serialization::OStream&, FAutoVariable<GameCore::PlayerTypes, GameCore::AI::Control::DiplomaticActionContract> const&);
+// Linux XP2 RVA 0x2019280
+template Serialization::OStream& operator<< <GameCore::PlayerTypes, GameCore::AI::Control::Contract>(Serialization::OStream&, FAutoVariable<GameCore::PlayerTypes, GameCore::AI::Control::Contract> const&);
+// Linux XP2 RVA 0x2019260
+template Serialization::OStream& operator<< <GameCore::AI::Control::Contract::ContractProgress, GameCore::AI::Control::Contract>(Serialization::OStream&, FAutoVariable<GameCore::AI::Control::Contract::ContractProgress, GameCore::AI::Control::Contract> const&);
+// Linux XP2 RVA 0x200ded0
+template Serialization::OStream& operator<< <GameCore::PlotCoord, GameCore::AI::Control::UnitRequestContract>(Serialization::OStream&, FAutoVariable<GameCore::PlotCoord, GameCore::AI::Control::UnitRequestContract> const&);
+// Linux XP2 RVA 0x200e3e0
+template Serialization::OStream& operator<< <GameCore::PlotCoord, GameCore::AI::Control::PurchasePlotContract>(Serialization::OStream&, FAutoVariable<GameCore::PlotCoord, GameCore::AI::Control::PurchasePlotContract> const&);
+// Linux XP2 RVA 0x200df10
+template Serialization::OStream& operator<< <bool, GameCore::AI::Control::UnitRequestContract>(Serialization::OStream&, FAutoVariable<bool, GameCore::AI::Control::UnitRequestContract> const&);
+// Linux XP2 RVA 0x20192a0
+template Serialization::OStream& operator<< <int, GameCore::AI::Control::Contract>(Serialization::OStream&, FAutoVariable<int, GameCore::AI::Control::Contract> const&);
+// Linux XP2 RVA 0x200def0
+template Serialization::OStream& operator<< <unsigned int, GameCore::AI::Control::UnitRequestContract>(Serialization::OStream&, FAutoVariable<unsigned int, GameCore::AI::Control::UnitRequestContract> const&);
+// Linux XP2 RVA 0x200e230
+template Serialization::OStream& operator<< <unsigned int, GameCore::AI::Control::TechResearchContract>(Serialization::OStream&, FAutoVariable<unsigned int, GameCore::AI::Control::TechResearchContract> const&);
+// Linux XP2 RVA 0x20192c0
+template Serialization::OStream& operator<< <unsigned int, GameCore::AI::Control::Contract>(Serialization::OStream&, FAutoVariable<unsigned int, GameCore::AI::Control::Contract> const&);
+// Linux XP2 RVA 0x2019240
+template Serialization::IStream& operator>><FixedPointT<8u>, GameCore::AI::Control::Contract>(Serialization::IStream&, FAutoVariable<FixedPointT<8u>, GameCore::AI::Control::Contract>&);
+// Linux XP2 RVA 0x200e4f0
+template Serialization::IStream& operator>><GameCore::PlayerTypes, GameCore::AI::Control::DiplomaticActionContract>(Serialization::IStream&, FAutoVariable<GameCore::PlayerTypes, GameCore::AI::Control::DiplomaticActionContract>&);
+// Linux XP2 RVA 0x20191b0
+template Serialization::IStream& operator>><GameCore::PlayerTypes, GameCore::AI::Control::Contract>(Serialization::IStream&, FAutoVariable<GameCore::PlayerTypes, GameCore::AI::Control::Contract>&);
+// Linux XP2 RVA 0x200e550
+template Serialization::IStream& operator>><GameCore::AI::DiplomaticActions, GameCore::AI::Control::DiplomaticActionContract>(Serialization::IStream&, FAutoVariable<GameCore::AI::DiplomaticActions, GameCore::AI::Control::DiplomaticActionContract>&);
+// Linux XP2 RVA 0x2019190
+template Serialization::IStream& operator>><GameCore::AI::Control::Contract::ContractProgress, GameCore::AI::Control::Contract>(Serialization::IStream&, FAutoVariable<GameCore::AI::Control::Contract::ContractProgress, GameCore::AI::Control::Contract>&);
+// Linux XP2 RVA 0x200de40
+template Serialization::IStream& operator>><GameCore::PlotCoord, GameCore::AI::Control::UnitRequestContract>(Serialization::IStream&, FAutoVariable<GameCore::PlotCoord, GameCore::AI::Control::UnitRequestContract>&);
+// Linux XP2 RVA 0x200e3c0
+template Serialization::IStream& operator>><GameCore::PlotCoord, GameCore::AI::Control::PurchasePlotContract>(Serialization::IStream&, FAutoVariable<GameCore::PlotCoord, GameCore::AI::Control::PurchasePlotContract>&);
+// Linux XP2 RVA 0x200e1c0
+template Serialization::IStream& operator>><GameCore::TechTypes, GameCore::AI::Control::TechResearchContract>(Serialization::IStream&, FAutoVariable<GameCore::TechTypes, GameCore::AI::Control::TechResearchContract>&);
+// Linux XP2 RVA 0x200de80
+template Serialization::IStream& operator>><bool, GameCore::AI::Control::UnitRequestContract>(Serialization::IStream&, FAutoVariable<bool, GameCore::AI::Control::UnitRequestContract>&);
+// Linux XP2 RVA 0x20191d0
+template Serialization::IStream& operator>><int, GameCore::AI::Control::Contract>(Serialization::IStream&, FAutoVariable<int, GameCore::AI::Control::Contract>&);
+// Linux XP2 RVA 0x200de60
+template Serialization::IStream& operator>><unsigned int, GameCore::AI::Control::UnitRequestContract>(Serialization::IStream&, FAutoVariable<unsigned int, GameCore::AI::Control::UnitRequestContract>&);
+// Linux XP2 RVA 0x200e1e0
+template Serialization::IStream& operator>><unsigned int, GameCore::AI::Control::TechResearchContract>(Serialization::IStream&, FAutoVariable<unsigned int, GameCore::AI::Control::TechResearchContract>&);
+// Linux XP2 RVA 0x2019220
+template Serialization::IStream& operator>><unsigned int, GameCore::AI::Control::Contract>(Serialization::IStream&, FAutoVariable<unsigned int, GameCore::AI::Control::Contract>&);

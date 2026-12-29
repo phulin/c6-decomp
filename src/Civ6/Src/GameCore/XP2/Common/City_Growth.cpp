@@ -5,19 +5,20 @@
 #include "Civ6/Src/GameCore/Shared/Serialization_Helpers.parts/FieldStreams.inl"
 #include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
 #include "au/Serialization/GameCore/City/Growth.cpp.h"
-
 #include <climits>
 #include <cstddef>
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+#include "au/GameCore/City/FeatureAppealModifier.cpp.h"
 
 namespace Serialization {
 
-static const int CurrentVersion_City_Growth = 23;
+static const int CurrentVersion = 23;
 
 // Linux XP2 RVA 0x2889970
 OStream& operator<<(OStream& stream, const GameCore::City::Growth& value) {
     const auto& features = GameCore::Definitions::GetFeatureDefinitions();
 
-    stream << CurrentVersion_City_Growth;
+    stream << CurrentVersion;
     stream << value.m_xFood;
     stream << value.m_xOtherGrowthModifier;
     stream << value.m_iHousingFromWaterModifier;
@@ -246,10 +247,6 @@ GameCore::HappinessTypes Growth::GetHappiness() const {
     return Rules::Economic::Get().GetHappinessFromSurplusAmenities(surplus);
 }
 
-} // namespace GameCore::City
-
-namespace GameCore::City {
-
 // Linux XP2 RVA 0x288a180
 Growth::Growth()
     : m_pCity(),
@@ -290,10 +287,6 @@ Growth::Growth()
     m_bUniversalFreshWaterHousingBonus = false;
     m_aFeatureAppealModifiers.clear();
 }
-
-} // namespace GameCore::City
-
-namespace GameCore::City {
 
 // Linux XP2 RVA 0x288a2b0
 void Growth::DoCityGrowth() {
@@ -805,4 +798,10 @@ AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Cit
 
 namespace GameCore::City {
 Growth::~Growth() = default;
+}
+
+// Linux XP2 RVA 0x288c2e0
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::City::FeatureAppealModifier & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
 }

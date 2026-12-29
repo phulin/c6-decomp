@@ -14,6 +14,9 @@
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Resources_EventStream.h"
 #include "au/GameCore/Cache/Player/Resources.cpp.h"
+#include <cstring>
+#include "Reconstruction/inc/Localization/String.hpp"
+#include "au/GameCore/Cache/Player/ResourcesUpdate.cpp.h"
 
 namespace GameCore::Cache::Player {
 
@@ -49,10 +52,6 @@ void Resources::Update(const GameCore::Cache::PlayerResources::EventStream::Entr
     m_kValues.m_aiResourceStockpileCap = kEventData.m_kValues.m_aiResourceStockpileCap;
 }
 
-} // namespace GameCore::Cache::Player
-
-namespace GameCore::Cache::Player {
-
 // Linux XP2 RVA 0x27e8050
 void Resources::GetResourceAllocationCities(GameCore::ResourceTypes resource, ::Types::Vector<unsigned int, ::Types::LinearAlloc::Default<1, 0> > & cityIDs) const {
     cityIDs.clear();
@@ -75,9 +74,6 @@ void Resources::GetCityResourceAllocations(uint cityID, ::Types::Vector<GameCore
     }
 }
 
-} // namespace GameCore::Cache::Player
-
-namespace GameCore::Cache::Player {
 Resources::~Resources() = default;
 }
 
@@ -92,10 +88,6 @@ bool Resources::HasExportedResource(GameCore::ResourceTypes resource) const {
 bool Resources::HasResource(GameCore::ResourceTypes resource) const {
     return GetResourceAmount(resource) > 0;
 }
-
-} // namespace GameCore::Cache::Player
-
-namespace GameCore::Cache::Player {
 
 // Linux XP2 RVA 0x27e8200
 void Resources::GetResourcesExtractedByCity(uint cityID, GameCore::Player::ResourceSourceArray & kList) {
@@ -124,10 +116,6 @@ bool Resources::IsResourceExtractableAt(const GameCore::Cache::Map::Plot::Instan
 bool Resources::IsResourceVisible(GameCore::ResourceTypes resource) const {
     return GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetResources().IsResourceVisible(resource);
 }
-
-} // namespace GameCore::Cache::Player
-
-namespace GameCore::Cache::Player {
 
 // Linux XP2 RVA 0x27e7f50
 int Resources::GetBonusResourcePerTurn(GameCore::ResourceTypes resource) const {
@@ -168,6 +156,38 @@ int Resources::GetResourceStockpileCap(GameCore::ResourceTypes eResource) const 
 // Linux XP2 RVA 0x27e7f80
 int Resources::GetUnitResourceDemandPerTurn(GameCore::ResourceTypes resource) const {
     return m_kValues.m_aUnitResourceDemandPerTurn[static_cast<size_t>(GameCore::Types::GetIndex(resource))];
+}
+
+// Linux XP2 RVA 0x27e7c00
+void Resources::Initialize(const GameCore::Player::Resources* pkSource, bool bInitializeChildObjects) { Update(pkSource, bInitializeChildObjects, false); }
+
+// Linux XP2 RVA 0x27e7c10
+void Resources::Update(const GameCore::Player::Resources* pkResources, bool bUpdateChildObjects, bool bSyncCheck) {
+    if (bSyncCheck) Check(pkResources, m_kValues);
+    Fill(pkResources, m_kValues, bUpdateChildObjects);
+}
+
+// Linux XP2 RVA 0x27e7cc0
+void Resources::Check(const GameCore::Player::Resources* pkResources, const Values&) {
+    Values kValues;
+    Fill(pkResources, kValues, C6_CACHE_FULL);
+}
+
+// Linux XP2 RVA 0x27e7d20
+void Resources::Fill(const GameCore::Player::Resources* pkResources, Values& kValues, bool) {
+    pkResources->GetAvailableResourceAmounts(kValues.m_aiResources);
+    pkResources->GetExportedResourceAmounts(kValues.m_aiExportedResources);
+    const uint uiCount = pkResources->GetCityResourceAllocation().size();
+    kValues.m_aCityResourceAllocation.resize(uiCount);
+    std::memcpy(kValues.m_aCityResourceAllocation.data(), pkResources->GetCityResourceAllocation().data(),
+                uiCount * sizeof(GameCore::Player::CityResource));
+    pkResources->GetReservedResourceAmounts(kValues.m_aiReservedResources);
+    pkResources->GetAccumulatedResourcesPerTurn(kValues.m_aAccumulatedResourcePerTurn);
+    pkResources->GetCityStateResourcesPerTurn(kValues.m_aImportedResourcePerTurn);
+    pkResources->GetBonusResourcesPerTurn(kValues.m_aBonusResourcePerTurn);
+    pkResources->GetUnitResourceDemandsPerTurn(kValues.m_aUnitResourceDemandPerTurn);
+    pkResources->GetPowerResourceDemandsPerTurn(kValues.m_aPowerResourceDemandPerTurn);
+    pkResources->GetResourceStockpileCaps(kValues.m_aiResourceStockpileCap);
 }
 
 } // namespace GameCore::Cache::Player

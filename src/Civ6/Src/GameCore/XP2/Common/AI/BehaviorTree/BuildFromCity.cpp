@@ -21,6 +21,13 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "au/GameCore/AI/BehaviorTree/BuildFromCityNode.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Control_Contract.h"
+#include "au/GameCore/AI/BehaviorTree/CancelContractNode.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Operation.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+#include "Civ6/Src/GameCore/Shared/Signals.parts/Signal.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+#include "au/GameCore/AI/BehaviorTree/LockUnitsNode.cpp.h"
 
 namespace GameCore::AI::BehaviorTree {
 
@@ -147,6 +154,44 @@ void BuildFromCityNode::Execute(NodeData & data, BehaviorTree & currentTree, Man
     if (contract->GetProgress() != Control::Contract::ContractProgress::CP_ACCEPTED) return;
     currentTree.ManageContract(contract);
     if (myData.ContractId.Get()) *myData.ContractId.Get() = contract->GetId();
+}
+
+// Linux XP2 RVA 0x26dd7b0
+ACTION_STATE CancelContractNode::Update(NodeData & data, ACTION_STATE, bool, const Player::Instance &, BehaviorTree &) {
+    CancelContractData & myData = data.CancelContract;
+    if (myData.ContractId.Get()) return ACTION_STATE::BT_SUCCESS;
+    return ACTION_STATE::BT_ERROR;
+}
+
+// Linux XP2 RVA 0x26dd890
+void CancelContractNode::Execute(NodeData & data, BehaviorTree & currentTree, Manager &, Player::Instance &) {
+    CancelContractData & myData = data.CancelContract;
+    int & contractId = *myData.ContractId.Get();
+    auto contract = currentTree.GetContract(contractId);
+    if (contract != nullptr) contract->CancelContract();
+}
+
+// Linux XP2 RVA 0x26dd900
+ACTION_STATE LockUnitsNode::Update(NodeData& data, ACTION_STATE, bool,
+                                  const Player::Instance& owner, BehaviorTree& currentTree) {
+    auto& myData = data.LockUnits;
+    if (myData.Lock.Get()) {
+        if (*myData.Lock.Get())
+            currentTree.SetAllowRecruiting(false);
+        else
+            currentTree.SetAllowRecruiting(true);
+    } else {
+        currentTree.SetAllowRecruiting(false);
+    }
+
+    if (myData.SendReadySignal.Get() && *myData.SendReadySignal.Get()) {
+        const auto* operation = currentTree.GetOperation();
+        if (!operation)
+            return ACTION_STATE::BT_ERROR;
+        Context::Globals::GetGame()->GetSignals().OnAiBeginMilitaryOperation.Dispatch(
+            owner, operation->GetEnemyPlayer(), operation->GetOpDef().OpName.c_str());
+    }
+    return ACTION_STATE::BT_SUCCESS;
 }
 
 } // namespace GameCore::AI::BehaviorTree

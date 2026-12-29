@@ -1,3 +1,12 @@
+#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableAccess.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.parts/Array.inl"
+#include "au/Serialization/GameCore/Game/EconomicManager.cpp.h"
+#include "Civ6/Src/GameCore/Shared/Serialization_Helpers.parts/FieldStreams.inl"
+#include "au/Serialization/GameCore/Game/Economic/PlayerIndustry.cpp.h"
+#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
+#include "au/Serialization/GameCore/Game/Economic/PlayerCorporation.cpp.h"
+#include "au/Serialization/GameCore/Game/Economic/Manager.cpp.h"
 #include "Reconstruction/src/String/Base.inl"
 #include "Reconstruction/inc/c6elems.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
@@ -18,8 +27,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWork_ImprovementType.parts/GreatWork_ImprovementType.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_MODE.parts/Improvement_MODE.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.parts/EconomicParameters.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.h"
-#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableAccess.inl"
 #include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableConstructor.inl"
 #include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableDestructor.inl"
 #include "Civ6/Src/GameCore/Core/Common/Game_Capabilities.h"
@@ -95,6 +102,85 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AiScoutUse.h"
 #include "au/GameCore/Game/Economic/Manager.cpp.h"
 #include <algorithm>
+#include "au/GameCore/Game/Economic/ResourceMonopolySummary.cpp.h"
+#include "Reconstruction/src/AutoVariable/ToString.inl"
+#include "au/GameCore/Game/Economic/PlayerIndustry.cpp.h"
+#include "au/GameCore/Game/Economic/PlayerCorporation.cpp.h"
+
+namespace Serialization {
+
+static const int CurrentVersion = 2;
+
+// Linux XP2 RVA 0x2646140
+OStream& operator<<(OStream& stream, const GameCore::Game::Economic::ResourceMonopolySummary& value) {
+    stream << CurrentVersion;
+    stream << value.m_ePlayer;
+    stream << value.m_iResourceAmount;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2646180
+IStream& operator>>(IStream& stream, GameCore::Game::Economic::ResourceMonopolySummary& value) {
+    int version;
+    stream >> version;
+    stream >> value.m_ePlayer;
+    stream >> value.m_iResourceAmount;
+    return stream;
+}
+
+// Linux XP2 RVA 0x26461c0
+OStream& operator<<(OStream& stream, const GameCore::Game::Economic::PlayerIndustry& value) {
+    stream << CurrentVersion;
+    stream << value.m_ePlayer;
+    stream << value.m_eResource;
+    stream << value.m_bDisabled;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2646210
+IStream& operator>>(IStream& stream, GameCore::Game::Economic::PlayerIndustry& value) {
+    int version;
+    stream >> version;
+    stream >> value.m_ePlayer;
+    stream >> value.m_eResource;
+    ReadVersioned(stream, value.m_bDisabled, version, 2, false);
+    return stream;
+}
+
+// Linux XP2 RVA 0x2646280
+OStream& operator<<(OStream& stream, const GameCore::Game::Economic::PlayerCorporation& value) {
+    stream << CurrentVersion;
+    stream << value.m_ePlayer;
+    stream << value.m_eResource;
+    stream << value.m_bDisabled;
+    stream << value.m_kLocation;
+    stream << value.m_sName;
+    return stream;
+}
+
+// Linux XP2 RVA 0x26462e0
+IStream& operator>>(IStream& stream, GameCore::Game::Economic::PlayerCorporation& value) {
+    int version;
+    stream >> version;
+    stream >> value.m_ePlayer;
+    stream >> value.m_eResource;
+    ReadVersioned(stream, value.m_bDisabled, version, 2, false);
+    ReadVersioned(stream, value.m_kLocation, version, 2, GameCore::PlotCoord());
+    ReadVersioned(stream, value.m_sName, version, 2, String::Base<String::UTF8>::EmptyString);
+    return stream;
+}
+
+// Linux XP2 RVA 0x26463a0
+OStream& operator<<(OStream& stream, const GameCore::Game::Economic::Manager& value) {
+    stream << CurrentVersion;
+    stream << value.m_aPlayerControlledResources;
+    stream << value.m_aResourceMonopolies;
+    stream << value.m_aPlayerIndustries;
+    stream << value.m_aPlayerCorporations;
+    return stream;
+}
+
+} // namespace Serialization
 
 namespace GameCore {
 extern GreatWorkObjectTypes GREATWORKOBJECT_PRODUCT;
@@ -120,10 +206,6 @@ void Manager::RegisterComponent(const char * pszComponentID, GameCore::Game::Cre
     ms_uiComponentID = Utilities::MakeHash(pszComponentID);
 }
 
-} // namespace GameCore::Game::Economic
-
-namespace GameCore::Game::Economic {
-
 // Linux XP2 RVA 0x2646e50
 void Manager::Uninitialize() {
     m_aResourceMonopolies.edit().clear();
@@ -133,10 +215,6 @@ void Manager::Uninitialize() {
     m_aPlayerCorporations.edit().clear();
     UnsubscribeFromSignals();
 }
-
-} // namespace GameCore::Game::Economic
-
-namespace GameCore::Game::Economic {
 
 // Linux XP2 RVA 0x2646520
 Manager * Manager::CreateComponent() {
@@ -850,19 +928,11 @@ void Manager::UnsubscribeFromSignals() {
     m_kOnResourceVisibilityChanged.Unsubscribe();
 }
 
-} // namespace GameCore::Game::Economic
-
-namespace GameCore::Game::Economic {
-
 int Manager::GetNumControlledResources(GameCore::PlayerTypes player,
                                        GameCore::ResourceTypes resource) const {
     return m_aPlayerControlledResources.get()[static_cast<unsigned int>(player)]
         [static_cast<unsigned int>(resource)];
 }
-
-} // namespace GameCore::Game::Economic
-
-namespace GameCore::Game::Economic {
 
 void Manager::GetMapResources(eastl::vector<int, eastl::allocator> & buffer) const {
     for (int i = 0; i < m_iNumResources; ++i) {
@@ -871,19 +941,11 @@ void Manager::GetMapResources(eastl::vector<int, eastl::allocator> & buffer) con
     }
 }
 
-} // namespace GameCore::Game::Economic
-
-namespace GameCore::Game::Economic {
-
 void Manager::GetResourceMonopolies(
     eastl::vector<ResourceMonopolySummary, eastl::allocator> & buffer) const {
     for (unsigned int i = 0; i < m_aResourceMonopolies.get().size(); ++i)
         buffer.push_back(m_aResourceMonopolies.get()[i]);
 }
-
-} // namespace GameCore::Game::Economic
-
-namespace GameCore::Game::Economic {
 
 GameCore::PlayerTypes Manager::GetCorporationPlayer(GameCore::ResourceTypes resource) {
     GameCore::PlayerTypes player = GameCore::PlayerTypes::NO_PLAYER;
@@ -892,20 +954,12 @@ GameCore::PlayerTypes Manager::GetCorporationPlayer(GameCore::ResourceTypes reso
     return player;
 }
 
-} // namespace GameCore::Game::Economic
-
-namespace GameCore::Game::Economic {
-
 bool Manager::HasIndustryOf(GameCore::PlayerTypes player, GameCore::ResourceTypes resource) const {
     if (player == GameCore::PlayerTypes::NO_PLAYER) return false;
     for (const PlayerIndustry & industry : m_aPlayerIndustries.get())
         if (industry.m_ePlayer == player && industry.m_eResource == resource) return true;
     return false;
 }
-
-} // namespace GameCore::Game::Economic
-
-namespace GameCore::Game::Economic {
 
 void Manager::EstablishIndustry(GameCore::PlayerTypes player, GameCore::PlotCoord location) {
     const GameCore::Map::Instance * map = Context::Globals::GetMap();
@@ -921,10 +975,6 @@ void Manager::EstablishIndustry(GameCore::PlayerTypes player, GameCore::PlotCoor
     }
     HandleLogging(::String::Basic("Industry Established"), resource, 2, player);
 }
-
-} // namespace GameCore::Game::Economic
-
-namespace GameCore::Game::Economic {
 
 void Manager::DeactivateCorporation(GameCore::PlayerTypes player, GameCore::PlotCoord location) {
     const GameCore::Map::Instance * map = Context::Globals::GetMap();
@@ -942,10 +992,6 @@ void Manager::DeactivateCorporation(GameCore::PlayerTypes player, GameCore::Plot
     }
 }
 
-} // namespace GameCore::Game::Economic
-
-namespace GameCore::Game::Economic {
-
 void Manager::ReactivateCorporation(GameCore::PlayerTypes player, GameCore::PlotCoord location) {
     const GameCore::Map::Instance * map = Context::Globals::GetMap();
     const GameCore::Map::Plot::Instance * plot = map->GetPlot(location);
@@ -962,10 +1008,6 @@ void Manager::ReactivateCorporation(GameCore::PlayerTypes player, GameCore::Plot
     }
 }
 
-} // namespace GameCore::Game::Economic
-
-namespace GameCore::Game::Economic {
-
 void Manager::RemoveIndustry(GameCore::PlayerTypes player, GameCore::PlotCoord location) {
     const GameCore::Map::Instance * map = Context::Globals::GetMap();
     const GameCore::Map::Plot::Instance * plot = map->GetPlot(location);
@@ -980,10 +1022,6 @@ void Manager::RemoveIndustry(GameCore::PlayerTypes player, GameCore::PlotCoord l
         }
     }
 }
-
-} // namespace GameCore::Game::Economic
-
-namespace GameCore::Game::Economic {
 
 void Manager::RemoveCorporation(GameCore::PlayerTypes player, GameCore::PlotCoord location) {
     const GameCore::Map::Instance * map = Context::Globals::GetMap();
@@ -1095,6 +1133,52 @@ const ::String::BasicU8 Manager::GetCorporationName(GameCore::PlayerTypes player
             corporation.m_sName != String::Base<String::UTF8>::EmptyString)
             return corporation.m_sName;
     return ::String::BasicU8(String::Base<String::UTF8>::EmptyString);
+}
+
+} // namespace GameCore::Game::Economic
+
+// Linux XP2 RVA 0x264bd80
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Game::Economic::ResourceMonopolySummary & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}
+
+// Linux XP2 RVA 0x264bdd0
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Game::Economic::PlayerIndustry & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}
+
+// Linux XP2 RVA 0x264be20
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Game::Economic::PlayerCorporation & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}
+
+namespace GameCore::Game::Economic {
+
+PlayerCorporation::PlayerCorporation()
+    : m_ePlayer(GameCore::PlayerTypes::NO_PLAYER),
+      m_eResource(GameCore::ResourceTypes::NO_RESOURCE),
+      m_bDisabled(false),
+      m_kLocation(),
+      m_sName(String::Base<String::UTF8>::EmptyString) {}
+}
+#include "Reconstruction/src/AutoVariable/ToString.inl"
+namespace GameCore::Game::Economic {
+inline AutoVariableString PlayerCorporation::toString() const {
+    AutoVariableString text;
+    text += "m_ePlayer: ";
+    text << m_ePlayer;
+    text += "m_eResource: ";
+    text << m_eResource;
+    text += "m_bDisabled: ";
+    text << m_bDisabled;
+    text += "m_kLocation: ";
+    text << m_kLocation;
+    text += "m_sName: ";
+    text += m_sName.c_str();
+    return text;
 }
 
 } // namespace GameCore::Game::Economic

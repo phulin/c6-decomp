@@ -12,11 +12,11 @@
 
 namespace Serialization {
 
-static const int CurrentVersion_City_Gold = 11;
+static const int CurrentVersion = 11;
 
 // Linux XP2 RVA 0x2887340
 OStream& operator<<(OStream& stream, const GameCore::City::Gold& value) {
-    stream << CurrentVersion_City_Gold;
+    stream << CurrentVersion;
     stream << value.m_iPlotCostModifier;
     WriteIndexHashArray(stream, value.m_aiUnitCostModifier.data(),
                         GameCore::Definitions::GetUnitDefinitions());
@@ -178,10 +178,6 @@ void Gold::Initialize(Instance* pCity) {
     m_aiUnitFaithPurchaseEnabled.clear();
     m_aiUnitFaithPurchaseEnabled.resize(unitCount, 0);
 }
-
-} // namespace GameCore::City
-
-namespace GameCore::City {
 
 // Linux XP2 RVA 0x28887b0
 int Gold::GetPurchaseCostByHash(GameCore::YieldTypes ePurchaseYield,
@@ -449,10 +445,6 @@ int Gold::GetDistrictPurchaseCost(GameCore::YieldTypes ePurchaseYield,
     return cost - cost % divisor;
 }
 
-} // namespace GameCore::City
-
-namespace GameCore::City {
-
 // Linux XP2 RVA 0x28882b0
 bool Gold::IsBuildingFaithPurchaseEnabled(GameCore::HashID itemHash) const {
     const auto& buildings = Definitions::GetBuildingDefinitions();
@@ -502,10 +494,6 @@ void Gold::SetUnitFaithPurchaseByTag(std::string& kTag, bool bNewValue) {
         }
     }
 }
-
-} // namespace GameCore::City
-
-namespace GameCore::City {
 
 // Linux XP2 RVA 0x2889060
 GameCore::FixedPoint Gold::GetGoldFromCitizens() const {

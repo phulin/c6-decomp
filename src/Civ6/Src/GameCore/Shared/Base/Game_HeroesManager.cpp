@@ -1,4 +1,10 @@
+#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableAccess.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollectionWithTypeIndex.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_HeroClass.h"
+#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/Base/Game_HeroesManager.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.parts/Array.inl"
+#include "au/Serialization/GameCore/Game/HeroesManager.cpp.h"
 #include "Reconstruction/inc/c6elems.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/Instance.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/Unit.inl"
@@ -7,7 +13,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/HeroesAccess.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.parts/Manager.inl"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Configuration.inl"
-#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableAccess.inl"
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.parts/FAutoArchiveClassContainer.inl"
 #include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableConstructor.inl"
@@ -21,7 +26,6 @@
 #include "CivTech/Libs/String/Common/String_Base.h"
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
-#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
 #include "Reconstruction/inc/GameCore/Game/Functions.hpp"
 #include "Civ6/Src/GameCore/Shared/Base/Game_HeroesManager.parts/HeroTrackingData.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
@@ -36,7 +40,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWork.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWorkObjectType.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_HeroClass.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_HeroClassProgression.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_HeroClassUnitCommand.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
@@ -100,6 +103,33 @@
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_Fortify.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AiScoutUse.h"
 #include "au/GameCore/Game/HeroesManager.cpp.h"
+
+namespace Serialization {
+
+static const int CurrentVersion = 3;
+
+// Linux XP2 RVA 0x2654a30
+OStream& operator<<(OStream& stream, const GameCore::Game::HeroesManager& value) {
+    stream << CurrentVersion;
+    WriteIndexHashArray(stream, value.m_abHeroClaimPlayers.get().data(),
+                        GameCore::Definitions::GetHeroClassDefinitions());
+    WriteIndexHashArray(stream, value.m_abValidHeroClasses.get().data(),
+                        GameCore::Definitions::GetHeroClassDefinitions());
+    return stream;
+}
+
+// Linux XP2 RVA 0x2654aa0
+IStream& operator>>(IStream& stream, GameCore::Game::HeroesManager& value) {
+    int version;
+    stream >> version;
+    ReadIndexHashArrayVersioned(stream, value.m_abHeroClaimPlayers.edit().data(),
+                                 GameCore::Definitions::GetHeroClassDefinitions(), version, 2, -1);
+    ReadIndexHashArrayVersioned(stream, value.m_abValidHeroClasses.edit().data(),
+                                 GameCore::Definitions::GetHeroClassDefinitions(), version, 3, true);
+    return stream;
+}
+
+} // namespace Serialization
 
 // XP2 looks up HeroClass definitions without an exception cleanup.
 template GameCore::Definition::HeroClass* const& std::vector<GameCore::Definition::HeroClass*>::operator[](size_t) const;
@@ -697,10 +727,6 @@ void HeroesManager::InitializePostLoad() {
     ValidatePlayerHeroDiscoveryOrders(false);
 }
 
-} // namespace GameCore::Game
-
-namespace GameCore::Game {
-
 void HeroesManager::ValidatePlayerHeroDiscoveryOrders(const bool bForceRebuild) {
     Player::Manager& kPlayerManager = Player::Manager::EditInstance();
     for (const PlayerTypes ePlayer : kPlayerManager.GetAliveMajorIDs()) {
@@ -712,10 +738,6 @@ void HeroesManager::ValidatePlayerHeroDiscoveryOrders(const bool bForceRebuild) 
         pkPlayer->EditHeroes().RebuildHeroDiscoveryOrder();
     }
 }
-
-} // namespace GameCore::Game
-
-namespace GameCore::Game {
 
 void HeroesManager::UnsubscribeFromSignals() {
     m_kOnGameStarted.Unsubscribe();
@@ -738,10 +760,6 @@ void HeroesManager::UnsubscribeFromSignals() {
     m_kOnCheckNewFaithPurchases.Unsubscribe();
 }
 
-} // namespace GameCore::Game
-
-namespace GameCore::Game {
-
 bool HeroesManager::IsAllowedToUse(const PlayerTypes ePlayer) const {
     if (!IsActive())
         return false;
@@ -757,10 +775,6 @@ bool HeroesManager::IsAllowedToUse(const PlayerTypes ePlayer) const {
     return static_cast<int>(Capabilities::Manager::Get().GetAllowance(ePlayer, 0x82ef2304u)) == 1;
 }
 
-} // namespace GameCore::Game
-
-namespace GameCore::Game {
-
 HeroClassTypes HeroesManager::GetProjectHeroClass(const ProjectTypes eProject) const {
     const auto* project = Definitions::GetProjectDefinitions().At(static_cast<uint>(eProject));
     if (!project)
@@ -771,10 +785,6 @@ HeroClassTypes HeroesManager::GetProjectHeroClass(const ProjectTypes eProject) c
     }
     return HeroClassTypes(-1);
 }
-
-} // namespace GameCore::Game
-
-namespace GameCore::Game {
 
 int HeroesManager::GetHeroClassBaseCharges(const HeroClassTypes eHeroClassType) {
     if (eHeroClassType == HeroClassTypes(-1))
@@ -788,10 +798,6 @@ int HeroesManager::GetHeroClassBaseCharges(const HeroClassTypes eHeroClassType) 
     const auto* unitMode = Definitions::GetUnit_MODEDefinitions().Find(unit->GetTypeHash());
     return unitMode ? unitMode->GetActionCharges() : 0;
 }
-
-} // namespace GameCore::Game
-
-namespace GameCore::Game {
 
 void HeroesManager::CreateHeroEpicGreatWork(const PlayerTypes eActingPlayer,
                                              const Unit::Hero& kHero,
@@ -813,10 +819,6 @@ void HeroesManager::CreateHeroEpicGreatWork(const PlayerTypes eActingPlayer,
     TryPlaceHeroEpic(kHero, GreatWorkListIndex(iGreatWork));
 }
 
-} // namespace GameCore::Game
-
-namespace GameCore::Game {
-
 void HeroesManager::OnEncounterUnit(const PlayerTypes ePlayer, const UnitTypes eEncounteredUnitType) {
     if (eEncounteredUnitType == UnitTypes(-1))
         return;
@@ -830,10 +832,6 @@ void HeroesManager::OnEncounterUnit(const PlayerTypes ePlayer, const UnitTypes e
         return;
     player->EditHeroes().DiscoverHeroOnEncounter(eHeroClassType);
 }
-
-} // namespace GameCore::Game
-
-namespace GameCore::Game {
 
 void HeroesManager::OnUnitTriggerGoodyHut(const Unit::Instance* pkUnit, const GoodyHutTypes eGoodyHut) {
     if (!pkUnit || eGoodyHut == GoodyHutTypes(-1))
@@ -850,27 +848,15 @@ void HeroesManager::OnUnitTriggerGoodyHut(const Unit::Instance* pkUnit, const Go
         player.EditHeroes().GoodyHutAttemptDiscoverHero(false);
 }
 
-} // namespace GameCore::Game
-
-namespace GameCore::Game {
-
 bool HeroesManager::IsHeroProject(const ProjectTypes eProject) const {
     return GetProjectHeroClass(eProject) != HeroClassTypes(-1);
 }
-
-} // namespace GameCore::Game
-
-namespace GameCore::Game {
 
 HeroesManager* HeroesManager::CreateComponent() {
     return new (Platform::GetMemBlockType(),
         C6_SRC_SHARED_BASE("Game_HeroesManager.cpp"),
         0x65, 0x33, 0) HeroesManager();
 }
-
-} // namespace GameCore::Game
-
-namespace GameCore::Game {
 
 void HeroesManager::Reset() {
     const int heroClassCount = static_cast<int>(Definitions::GetHeroClassDefinitions().GetCount());
@@ -893,10 +879,6 @@ void HeroesManager::Reset() {
         m_iLowLifespanThreshold, GameSpeed_ScalingTypes(0x50b150fa));
 }
 
-} // namespace GameCore::Game
-
-namespace GameCore::Game {
-
 void HeroesManager::RebuildValidHeroClasses() {
     const float cityStateCount = static_cast<float>(Player::Manager::Get().GetAliveMinorsCount());
     const float majorCount = static_cast<float>(Player::Manager::Get().GetAliveMajorsCount());
@@ -910,10 +892,6 @@ void HeroesManager::RebuildValidHeroClasses() {
         m_abValidHeroClasses.edit()[heroClass->GetCollectionIndex()] = isValid;
     }
 }
-
-} // namespace GameCore::Game
-
-namespace GameCore::Game {
 
 void HeroesManager::ResurrectKill(const Unit::Instance* pkHeroUnit,
                                   const Unit::Instance* pkVictimUnit,
@@ -938,10 +916,6 @@ void HeroesManager::ResurrectKill(const Unit::Instance* pkHeroUnit,
     Unit::Manager::Edit().RestoreMovement(pkNewUnit);
     kPlayer.EditStats().UnitConstructed(pkNewUnit);
 }
-
-} // namespace GameCore::Game
-
-namespace GameCore::Game {
 
 void HeroesManager::OnCombatOcurred(const Combat::Results& kResults) {
     Unit::Instance* pkAttacker = kResults.GetUnit(Combat::MEMBER_ATTACKER);
@@ -982,10 +956,6 @@ void HeroesManager::OnCombatOcurred(const Combat::Results& kResults) {
     LogEvent(eHeroClass, pkHeroUnit->GetOwner(), "Killed in combat");
 }
 
-} // namespace GameCore::Game
-
-namespace GameCore::Game {
-
 void HeroesManager::ApplyHeroClassProgression(
     Unit::Instance* pkUnit, const Definition::HeroClassProgression& kProgression) const {
     if (!pkUnit)
@@ -1004,10 +974,6 @@ void HeroesManager::ApplyHeroClassProgression(
     if (kProgression.GetAbilityCharges().IsValid())
         pkUnit->SetActionCharges(kProgression.GetAbilityCharges().Get());
 }
-
-} // namespace GameCore::Game
-
-namespace GameCore::Game {
 
 void HeroesManager::OnUnitPropertyChanged(Unit::Instance* pkUnit, const uint uiKey) {
     if (!pkUnit || !pkUnit->IsHero())
@@ -1037,10 +1003,6 @@ void HeroesManager::OnUnitPropertyChanged(Unit::Instance* pkUnit, const uint uiK
     SendHeroExpiredNotifications(*pkUnit, pkUnit->GetLocation(), false);
     LogEvent(eHeroClass, pkUnit->GetOwner(), String::Basic("Lifespan expired"));
 }
-
-} // namespace GameCore::Game
-
-namespace GameCore::Game {
 
 void HeroesManager::CreateHeroAntiquitySite(const PlayerTypes eActingPlayer,
                                              const Unit::Hero& kHero,
@@ -1083,10 +1045,6 @@ void HeroesManager::CreateHeroAntiquitySite(const PlayerTypes eActingPlayer,
             pkHeroInfo->GetArtifactGreatWorkTypeHash());
 }
 
-} // namespace GameCore::Game
-
-namespace GameCore::Game {
-
 void HeroesManager::OnUnitDestroyed(Unit::Instance* pkUnit) {
     if (!pkUnit || !pkUnit->IsHero())
         return;
@@ -1110,10 +1068,6 @@ void HeroesManager::OnUnitDestroyed(Unit::Instance* pkUnit) {
         pkEditCity->EditGold().SetUnitFaithPurchaseEnabled(eUnitType, true);
 }
 
-} // namespace GameCore::Game
-
-namespace GameCore::Game {
-
 Player::CityID HeroesManager::GetHeroOriginCityID(const HeroClassTypes eHeroClassType) const {
     if (eHeroClassType == HeroClassTypes(-1))
         return Player::CityID();
@@ -1131,10 +1085,6 @@ Player::CityID HeroesManager::GetHeroOriginCityID(const HeroClassTypes eHeroClas
     }
     return Player::CityID();
 }
-
-} // namespace GameCore::Game
-
-namespace GameCore::Game {
 
 FixedPoint HeroesManager::CalculateLoyaltyChangePerTurn(
     const City::Instance& kCity, const Unit::Instance* pUnit) const {
@@ -1155,10 +1105,6 @@ FixedPoint HeroesManager::CalculateLoyaltyChangePerTurn(
     return FixedPoint(loyaltyChange);
 }
 
-} // namespace GameCore::Game
-
-namespace GameCore::Game {
-
 void HeroesManager::Initialize(Game::IInstance* parent) {
     m_pkParent = parent;
     m_syncArchive.SetID(Player::ComponentID(PlayerTypes::NO_PLAYER, 0,
@@ -1167,10 +1113,6 @@ void HeroesManager::Initialize(Game::IInstance* parent) {
     SubscribeToSignals();
     InitializeLogging();
 }
-
-} // namespace GameCore::Game
-
-namespace GameCore::Game {
 
 void HeroesManager::InitializeLogging() {
     ::String::Basic statsHeader(
@@ -1189,10 +1131,6 @@ void HeroesManager::InitializeLogging() {
         0x6f716dadu, L"Game_HeroesManager_Events.csv", 0, eventsHeader.c_str());
     Context::Globals::GetLogging()->SetTypeEnabled(0x6f716dadu, true);
 }
-
-} // namespace GameCore::Game
-
-namespace GameCore::Game {
 
 void HeroesManager::Uninitialize() {
     m_syncArchive.SetID(0xffffffffu);

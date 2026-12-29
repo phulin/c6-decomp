@@ -1,3 +1,9 @@
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+#include "Civ6/Src/GameCore/Shared/Serialization_Helpers.parts/FieldStreams.inl"
+#include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.parts/Array.inl"
+#include "au/Serialization/GameCore/City/CulturalIdentity.cpp.h"
+#include <climits>
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDAccess.inl"
 #include "Reconstruction/inc/c6elems.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/AI/SiteEvaluator.h"
@@ -5,7 +11,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Sight.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Logging.inl"
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.h"
 #include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableAccess.inl"
 #include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableConstructor.inl"
@@ -15,8 +20,6 @@
 #include "CivTech/Libs/String/Common/String_Basic.h"
 #include <algorithm>
 #include <cmath>
-#include <climits>
-#include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.parts/InstanceLiberator.inl"
 #include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
@@ -73,6 +76,90 @@
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AiScoutUse.h"
 #include "au/GameCore/City/CulturalIdentity.cpp.h"
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+#include "au/GameCore/City/PlayerIdentityPresence.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_CulturalIdentity.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+#include "au/GameCore/City/CulturalIdentity/Trade.cpp.h"
+
+namespace Serialization {
+
+static const int CurrentVersion = 14;
+
+// Linux XP2 RVA 0x2872120
+OStream& operator<<(OStream& stream, const GameCore::City::PlayerIdentityPresence& value) {
+    stream << CurrentVersion;
+    stream << value.ePlayer;
+    stream << value.xIdentityTotal;
+    stream << value.bRejectedCity;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2872170
+IStream& operator>>(IStream& stream, GameCore::City::PlayerIdentityPresence& value) {
+    int version;
+    stream >> version;
+    stream >> value.ePlayer;
+    if (version < 6) {
+        int oldIdentity;
+        GameCore::FixedPoint oldPressure;
+        stream >> oldIdentity;
+        stream >> oldPressure;
+        value.xIdentityTotal = oldIdentity * 20;
+    } else {
+        stream >> value.xIdentityTotal;
+    }
+    ReadVersioned(stream, value.bRejectedCity, version, 14, false);
+    return stream;
+}
+
+// Linux XP2 RVA 0x2872220
+OStream& operator<<(OStream& stream, const GameCore::City::CulturalIdentity& value) {
+    stream << CurrentVersion;
+    stream << value.m_xLoyalty;
+    stream << value.m_xLastLoyaltyChange;
+    stream << value.m_aIdentitiesPresent;
+    stream << value.m_eConversionOutcome;
+    stream << value.m_iTurnsToConversion;
+    stream << value.m_eTransferTo;
+    stream << value.m_xIdentityPressureFromAges;
+    stream << value.m_xIdentityPressureFromGovernorOnDomestic;
+    stream << value.m_xIdentityPressureFromGovernorOnForeign;
+    stream << value.m_xIdentityPressureFromModifiers;
+    stream << value.m_iTurnLastNotifiedLosingCulturalIdentity;
+    stream << value.m_eMartialLawTarget;
+    stream << value.m_iAlwaysLoyalFlagCount;
+    stream << value.m_xIdentityPerTurnFromModifiers;
+    stream << value.m_eLoyaltyLevel;
+    stream << value.m_xExtraIdentityPerTurnPerCitizen;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2872340
+IStream& operator>>(IStream& stream, GameCore::City::CulturalIdentity& value) {
+    int version;
+    stream >> version;
+    ReadVersioned(stream, value.m_xLoyalty, version, 6, 100);
+    ReadVersioned(stream, value.m_xLastLoyaltyChange, version, 11, 0);
+    stream >> value.m_aIdentitiesPresent;
+    ReadVersioned(stream, value.m_eConversionOutcome, version, 2, static_cast<GameCore::IdentityConversionOutcome>(0));
+    ReadVersioned(stream, value.m_iTurnsToConversion, version, 2, -1);
+    ReadVersioned(stream, value.m_eTransferTo, version, 5, static_cast<GameCore::PlayerTypes>(-1));
+    ReadVersioned(stream, value.m_xIdentityPressureFromAges, version, 3, 0);
+    ReadVersioned(stream, value.m_xIdentityPressureFromGovernorOnDomestic, version, 9, 0);
+    ReadVersioned(stream, value.m_xIdentityPressureFromGovernorOnForeign, version, 9, 0);
+    ReadVersioned(stream, value.m_xIdentityPressureFromModifiers, version, 6, 0);
+    ReadVersioned(stream, value.m_iTurnLastNotifiedLosingCulturalIdentity, version, 4, INT_MIN);
+    ReadVersioned(stream, value.m_eMartialLawTarget, version, 7, static_cast<GameCore::PlayerTypes>(-1));
+    ReadVersioned(stream, value.m_iAlwaysLoyalFlagCount, version, 8, 0);
+    ReadVersioned(stream, value.m_xIdentityPerTurnFromModifiers, version, 10, 0);
+    ReadVersioned(stream, value.m_eLoyaltyLevel, version, 12, static_cast<GameCore::LoyaltyLevels>(-1));
+    ReadVersioned(stream, value.m_xExtraIdentityPerTurnPerCitizen, version, 13, 0);
+    return stream;
+}
+
+} // namespace Serialization
 
 template const GameCore::PlayerTypes& FAutoVariable<GameCore::PlayerTypes, GameCore::City::Instance>::get() const;
 
@@ -1158,3 +1245,31 @@ GameCore::FixedPoint CulturalIdentity::CalculateIdentityPerTurnAtLocation(
 namespace GameCore::City {
 CulturalIdentity::~CulturalIdentity() = default;
 }
+
+// Linux XP2 RVA 0x2877f80
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::City::PlayerIdentityPresence & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}
+
+namespace GameCore::City {
+
+// Linux XP2 RVA 0x2875b90
+GameCore::FixedPoint CulturalIdentity::GetIdentityPerTurnFromTradeRoutes() const {
+    GameCore::PlayerTypes ePlayer = GetCity().GetOwner();
+    FixedPoint xIdentityPerTurnFromTradeRoutes(0);
+    const GameCore::Player::Instance& kPlayer = Context::Globals::GetPlayer(ePlayer);
+    FixedPoint xIdentityPerDomesticRoute = kPlayer.GetCulturalIdentity()
+        .GetIdentityPerTurnForDomesticTradeRouteOrigin();
+    if (xIdentityPerDomesticRoute != FixedPoint(0)) {
+        GetCity().GetTrade().IterateOutgoingRoutes(
+            [ePlayer, xIdentityPerDomesticRoute, &xIdentityPerTurnFromTradeRoutes](
+                    const GameCore::Trade::Route& kRoute) {
+                if (kRoute.GetDestinationCity().GetOwner() == ePlayer)
+                    xIdentityPerTurnFromTradeRoutes += xIdentityPerDomesticRoute;
+            });
+    }
+    return xIdentityPerTurnFromTradeRoutes;
+}
+
+} // namespace GameCore::City

@@ -9,11 +9,11 @@
 
 namespace Serialization {
 
-static const int CurrentVersion_City_Trade = 12;
+static const int CurrentVersion = 12;
 
 // Linux XP2 RVA 0x28c71e0
 OStream& operator<<(OStream& stream, const GameCore::City::Trade& value) {
-    stream << CurrentVersion_City_Trade;
+    stream << CurrentVersion;
     stream << value.m_vbConstructedTradingPosts;
     stream << value.m_iNumForeignRoutesPassingThrough;
     WriteIndexHashArray(stream, value.m_axFlatYieldBonusToOthersForDomestic.begin(),

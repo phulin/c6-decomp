@@ -1,21 +1,32 @@
+#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableAccess.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Espionage.h"
+#include "Civ6/Src/GameCore/Shared/Serialization_Helpers.parts/FieldStreams.inl"
+#include "au/Serialization/GameCore/Player/CapturedSpy.cpp.h"
+#include "Reconstruction/src/GameCore/InvalidID.hpp"
+#include "au/Serialization/GameCore/Player/OffMapSpy.cpp.h"
+#include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
+#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableCopy.inl"
+#include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.parts/Array.inl"
+#include "au/Serialization/GameCore/Player/Espionage.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollectionWithTypeIndex.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitOperation.h"
+#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/Enum.inl"
+#include "au/Serialization/GameCore/Player/MissionHistoryRecord.cpp.h"
 #include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.parts/IInstanceComponentID.inl"
 #include "Reconstruction/inc/c6elems.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Sight.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/UnitTypeHash.inl"
-#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableAccess.inl"
 #include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableDestructor.inl"
 #include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableConstructor.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Espionage.h"
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.parts/FAutoArchiveClassContainer.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.parts/ParentPtr.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/PlotCoordOperations.inl"
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
-#include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AiScoutUse.h"
 #include "au/GameCore/Player/Espionage.cpp.h"
-
 #include "Reconstruction/inc/AutoVariable/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Manager.h"
 #include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
@@ -23,8 +34,6 @@
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitOperation.h"
-#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.h"
 #include "Civ6/Src/GameCore/Shared/Signals.parts/Signal.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
@@ -57,8 +66,201 @@
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_SpyListeningPost.h"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "Reconstruction/src/Localization/Functions.hpp"
-
 #include <algorithm>
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+#include "au/GameCore/Player/CityWithSources.cpp.h"
+#include "au/GameCore/Player/CounterSpyYieldAward.cpp.h"
+#include "au/GameCore/Player/TargetCitySpyYieldPercent.cpp.h"
+
+namespace Serialization {
+
+static const int CurrentVersion = 17;
+
+// Linux XP2 RVA 0x2aefe20
+OStream& operator<<(OStream& stream, const GameCore::Player::CapturedSpy& value) {
+    stream << CurrentVersion;
+    stream << value.m_eOwningPlayer;
+    stream << value.m_eUnitTypeHash;
+    stream << value.m_iNameIndex;
+    stream << value.m_iLevel;
+    stream << value.m_ePromotion;
+    stream << value.m_ePromotions;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2aefe90
+IStream& operator>>(IStream& stream, GameCore::Player::CapturedSpy& value) {
+    int version;
+    stream >> version;
+    stream >> value.m_eOwningPlayer;
+    ReadVersioned(stream, value.m_eUnitTypeHash, version, 7, 0);
+    stream >> value.m_iNameIndex;
+    ReadVersioned(stream, value.m_iLevel, version, 7, 1);
+    ReadVersioned(stream, value.m_ePromotion, version, 7, static_cast<GameCore::UnitPromotionTypes>(-1));
+    ReadVersioned(stream, value.m_ePromotions, version, 8, value.m_ePromotions);
+    return stream;
+}
+
+// Linux XP2 RVA 0x2aeff70
+OStream& operator<<(OStream& stream, const GameCore::Player::OffMapSpy& value) {
+    stream << CurrentVersion;
+    stream << value.m_eUnitTypeHash;
+    stream << value.m_iNameIndex;
+    stream << value.m_iLevel;
+    stream << value.m_iExperiencePoints;
+    stream << value.m_iReturnTurn;
+    stream << value.m_kReturnLocation;
+    stream << value.m_eReturnCityOwner;
+    stream << value.m_aiController;
+    stream << value.m_ePromotions;
+    stream << value.m_iOldUnitID;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2af0010
+IStream& operator>>(IStream& stream, GameCore::Player::OffMapSpy& value) {
+    int version;
+    stream >> version;
+    stream >> value.m_eUnitTypeHash;
+    stream >> value.m_iNameIndex;
+    stream >> value.m_iLevel;
+    ReadVersioned(stream, value.m_iExperiencePoints, version, 12, 0);
+    if (version <= 12) {
+        GameCore::UnitPromotionTypes discarded;
+        stream >> discarded;
+    }
+    stream >> value.m_iReturnTurn;
+    stream >> value.m_kReturnLocation;
+    ReadVersioned(stream, value.m_eReturnCityOwner, version, 13, static_cast<GameCore::PlayerTypes>(-1));
+    ReadVersioned(stream, value.m_aiController, version, 5, GameCore::INVALID_ID);
+    ReadVersioned(stream, value.m_ePromotions, version, 8, value.m_ePromotions);
+    ReadVersioned(stream, value.m_iOldUnitID, version, 14, GameCore::INVALID_ID);
+    return stream;
+}
+
+// Linux XP2 RVA 0x2af0150
+OStream& operator<<(OStream& stream, const GameCore::Player::CityWithSources& value) {
+    stream << CurrentVersion;
+    stream << value.m_ePlayer;
+    stream << value.m_uiID;
+    stream << value.m_iExpireTurn;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2af01a0
+IStream& operator>>(IStream& stream, GameCore::Player::CityWithSources& value) {
+    int version;
+    stream >> version;
+    stream >> value.m_ePlayer;
+    stream >> value.m_uiID;
+    stream >> value.m_iExpireTurn;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2af03a0
+OStream& operator<<(OStream& stream, const GameCore::Player::CounterSpyYieldAward& value) {
+    stream << CurrentVersion;
+    stream << value.m_eYieldType;
+    stream << value.m_iAmount;
+    stream << value.m_iPerXLevel;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2af03f0
+IStream& operator>>(IStream& stream, GameCore::Player::CounterSpyYieldAward& value) {
+    int version;
+    stream >> version;
+    stream >> value.m_eYieldType;
+    stream >> value.m_iAmount;
+    stream >> value.m_iPerXLevel;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2af0440
+OStream& operator<<(OStream& stream, const GameCore::Player::TargetCitySpyYieldPercent& value) {
+    stream << CurrentVersion;
+    stream << value.m_eYieldType;
+    stream << value.m_iPercent;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2af0480
+IStream& operator>>(IStream& stream, GameCore::Player::TargetCitySpyYieldPercent& value) {
+    int version;
+    stream >> version;
+    stream >> value.m_eYieldType;
+    stream >> value.m_iPercent;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2af04c0
+OStream& operator<<(OStream& stream, const GameCore::Player::Espionage& value) {
+    stream << CurrentVersion;
+    stream << value.m_iSpyCapacity;
+    stream << value.m_CapturedSpies;
+    stream << value.m_OffMapSpies;
+    stream << value.m_CitiesWithSources;
+    stream << value.m_iGlobalOffenseBonus;
+    stream << value.m_iGlobalDefenseBonus;
+    stream << value.m_iExtraStealTechBoosts;
+    stream << value.m_MissionHistories;
+    stream << value.m_aCounterSpyYieldAward;
+    stream << value.m_aTargetCitySpyYieldPercent;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2af0580
+IStream& operator>>(IStream& stream, GameCore::Player::Espionage& value) {
+    int version;
+    stream >> version;
+    stream >> value.m_iSpyCapacity;
+    stream >> value.m_CapturedSpies;
+    ReadVersioned(stream, value.m_OffMapSpies, version, 3, value.m_OffMapSpies);
+    ReadVersioned(stream, value.m_CitiesWithSources, version, 4, value.m_CitiesWithSources);
+    ReadVersioned(stream, value.m_iGlobalOffenseBonus, version, 2, 0);
+    ReadVersioned(stream, value.m_iGlobalDefenseBonus, version, 2, 0);
+    ReadVersioned(stream, value.m_iExtraStealTechBoosts, version, 6, 0);
+    ReadVersioned(stream, value.m_MissionHistories, version, 10, value.m_MissionHistories);
+    ReadVersioned(stream, value.m_aCounterSpyYieldAward, version, 16, value.m_aCounterSpyYieldAward);
+    ReadVersioned(stream, value.m_aTargetCitySpyYieldPercent, version, 17, value.m_aTargetCitySpyYieldPercent);
+    return stream;
+}
+
+// Linux XP2 RVA 0x2af01f0
+OStream& operator<<(OStream& stream, const GameCore::Player::MissionHistoryRecord& value) {
+    stream << CurrentVersion;
+    stream << value.m_iNameIndex;
+    WriteIndexToHash(stream, static_cast<unsigned int>(value.m_eOperation), GameCore::Definitions::GetUnitOperationDefinitions());
+    stream << value.m_uiTargetCityID;
+    stream << value.m_eTargetPlayer;
+    stream << value.m_iTargetPlotIndex;
+    stream << value.m_iCompletionTurn;
+    EnumToStream(stream, value.m_eInitialResult);
+    EnumToStream(stream, value.m_eEscapeResult);
+    stream << value.m_iLevelAfterMission;
+    stream << value.m_iLootInfo;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2af02a0
+IStream& operator>>(IStream& stream, GameCore::Player::MissionHistoryRecord& value) {
+    int version;
+    stream >> version;
+    stream >> value.m_iNameIndex;
+    value.m_eOperation = static_cast<GameCore::UnitOperationTypes>(
+        ReadHashToIndexVersioned(stream, GameCore::Definitions::GetUnitOperationDefinitions(), version, 9, -1));
+    stream >> value.m_uiTargetCityID;
+    stream >> value.m_eTargetPlayer;
+    ReadVersioned(stream, value.m_iTargetPlotIndex, version, 15, -1);
+    stream >> value.m_iCompletionTurn;
+    EnumFromStream(stream, value.m_eInitialResult);
+    EnumFromStream(stream, value.m_eEscapeResult);
+    stream >> value.m_iLevelAfterMission;
+    ReadVersioned(stream, value.m_iLootInfo, version, 11, -1);
+    return stream;
+}
+
+} // namespace Serialization
 
 namespace GameCore::Player {
 
@@ -592,10 +794,6 @@ void Espionage::AddCounterSpyYieldAwardPerLevel(GameCore::YieldTypes eYield, int
     m_aCounterSpyYieldAward.edit().push_back(entry);
 }
 
-} // namespace GameCore::Player
-
-namespace GameCore::Player {
-
 void Espionage::OnSpySuccessful(GameCore::PlayerTypes ePlayer, GameCore::City::Instance * pkCity, bool) {
     if (ePlayer == static_cast<GameCore::PlayerTypes>(-1) || ePlayer != GetPlayer().GetID() || !pkCity) return;
     const auto & yields = m_aTargetCitySpyYieldPercent.get();
@@ -607,10 +805,6 @@ void Espionage::OnSpySuccessful(GameCore::PlayerTypes ePlayer, GameCore::City::I
     }
 }
 
-} // namespace GameCore::Player
-
-namespace GameCore::Player {
-
 GameCore::FixedPoint Espionage::GetCounterSpyYieldAwardPerLevel(GameCore::YieldTypes eYield) const {
     const GameCore::YieldTypes yield = GameCore::Types::GetIndex(eYield);
     GameCore::FixedPoint result(0);
@@ -621,10 +815,6 @@ GameCore::FixedPoint Espionage::GetCounterSpyYieldAwardPerLevel(GameCore::YieldT
     }
     return result;
 }
-
-} // namespace GameCore::Player
-
-namespace GameCore::Player {
 
 void Espionage::ChangeTargetCitySpyYieldPercent(GameCore::YieldTypes eYield, int iPercent) {
     if (eYield == static_cast<GameCore::YieldTypes>(-1)) return;
@@ -663,6 +853,32 @@ AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Pla
 
 // Linux XP2 RVA 0x2af3d40
 AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Player::OffMapSpy & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}
+
+// Linux XP2 RVA 0x2af3d90
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Player::CityWithSources & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}
+
+#include "au/GameCore/Player/MissionHistoryRecord.cpp.h"
+
+// Linux XP2 RVA 0x2af3de0
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Player::MissionHistoryRecord & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}
+
+// Linux XP2 RVA 0x2af3e30
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Player::CounterSpyYieldAward & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}
+
+// Linux XP2 RVA 0x2af3e80
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Player::TargetCitySpyYieldPercent & readFrom) {
     saveTo += readFrom.toString();
     return saveTo;
 }

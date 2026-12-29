@@ -1,9 +1,1139 @@
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
-#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
+#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableAccess.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.h"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/Enum.inl"
+#include "Civ6/Src/GameCore/Shared/Serialization_Helpers.parts/FieldStreams.inl"
+#include "au/Serialization/GameCore/AI/UnitInfo.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollectionWithTypeIndex.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
+#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
+#include "au/Serialization/GameCore/AI/DistrictDefenses.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+#include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
+#include "au/Serialization/GameCore/AI/ArmyKnowledge.cpp.h"
+#include "au/Serialization/GameCore/AI/TradeKnowledge.cpp.h"
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+#include "au/GameCore/AI/BarbarianKnowledgeText.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_Buildings.parts/Buildings.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDAssignment.inl"
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.inl"
+#include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.parts/IndexList.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.parts/CityKnowledge.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.parts/CityKnowledgeOwner.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
+#include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_Resources.h"
+#include "Civ6/Src/GameCore/Shared/Base/CityCommands/City_Commands_RangeAttack.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.h"
+#include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
+#include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+#include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+#include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
+#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_TeleportTo.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.h"
+#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.parts/Sequence.inl"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
+#include "Reconstruction/inc/GameCore/Interfaces/ILogFile1.hpp"
+#include "au/GameCore/AI/CityKnowledge.cpp.h"
+#include <numeric>
+#include <algorithm>
+#include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Area.h"
+#include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+#include "CivTech/Libs/Types/Types_Vector.parts/VectorAt.inl"
+#include "au/GameCore/AI/ArmyKnowledge.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Experience.h"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.parts/WarKnowledgeOpponent.inl"
+#include "au/GameCore/AI/WarKnowledge.cpp.h"
 #include "au/GameCore/AI/CityTradeInfo.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.parts/TradeKnowledge.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+#include "Reconstruction/inc/GameCore/Interfaces/ILoggingManager1.hpp"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDAccess.inl"
+#include "CivTech/Libs/String/Common/String_Basic.h"
+#include "au/GameCore/AI/CivKnowledgeLog.cpp.h"
+#include "CivTech/Libs/Types/Types_Vector.parts/VectorLifetime.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/SiteEvaluator.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/DiplomaticState.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Targets.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/DiplomaticActions.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/CultureAi.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Military.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Operation.h"
+#include "Reconstruction/src/Serialization/GameContainers.inl"
+#include "CivTech/Libs/Types/Types_Vector.parts/DefaultInline.inl"
+#include "au/Serialization/AIContainerInstances.cpp.h"
+#include "Reconstruction/src/AutoVariable/ToString.inl"
+#include "au/GameCore/AI/CityKnowledgeText.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.parts/CivKnowledge.inl"
+#include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.parts/RecycledIDContainer.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Cities.parts/Cities.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.parts/Yield.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/Instance.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/InstanceID.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Instance.parts/Instance.inl"
+#include "Reconstruction/src/GameCore/Definition/DefinitionCollectionWithTypeIndexIterators.inl"
+#include "CivTech/Libs/Types/Types_Vector.parts/BufferVector.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/CityBuild.h"
+#include "Civ6/Src/GameCore/Shared/Utilities_FixedPointBufferVector.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Trade.h"
+#include "Reconstruction/inc/GameCore/Rules/Economic/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Rules_Economic.h"
+#include "au/GameCore/AI/TradeKnowledge.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.parts/BarbarianKnowledge.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Combat_Manager.h"
+#include "au/GameCore/AI/BarbarianKnowledge.cpp.h"
+
+#ifdef C6_LINUX
+// XP2 calls the shared assignment operator from the FixedPoint copy constructor.
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+extern template FixedPointT<8>& FixedPointT<8>::operator=(const FixedPointT<8>&);
+#endif
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTree.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Blackboard.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeData.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/CityBuild.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/GrandStrategic.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Control_Factory.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Control_Contract.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Control_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Control_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/AiTypes.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Economic.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Targets.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/FlavorManager.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Homeland.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Moves.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Operation.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Research.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Tactical.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Trade.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Diplomatic.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AllowedMove.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollectionWithTypeIndex.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_NodeDefinition.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.parts/Array.inl"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/Enum.inl"
+#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.parts/Sequence.inl"
+#include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
+#include "au/Serialization/GameCore/AI.cpp.h"
+#include <cstring>
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x1fd2c80
+OStream& operator<<(OStream& stream, const GameCore::AI::CityPlotReservationInfo& value) {
+    const int version = 1;
+    stream << version;
+    stream << value.Controller;
+    stream << value.Value;
+    stream << value.Tag;
+    return stream;
+}
+
+// Linux XP2 RVA 0x1fd2cd0
+IStream& operator>>(IStream& stream, GameCore::AI::CityPlotReservationInfo& value) {
+    int version;
+    stream >> version;
+    stream >> value.Controller;
+    stream >> value.Value;
+    stream >> value.Tag;
+    return stream;
+}
+
+// Linux XP2 RVA 0x1fd2f90
+OStream& operator<<(OStream& stream, const GameCore::AI::CityBuild& value) {
+    value.Write(stream);
+    return stream;
+}
+
+// Linux XP2 RVA 0x1fd3340
+IStream& operator>>(IStream& stream, GameCore::AI::CityBuild& value) {
+    value.Read(stream);
+    return stream;
+}
+
+// Linux XP2 RVA 0x1ffc7c0
+OStream& operator<<(OStream& stream, const GameCore::AI::CityKnowledge& value) {
+    value.Write(stream);
+    return stream;
+}
+
+// Linux XP2 RVA 0x1ffc970
+IStream& operator>>(IStream& stream, GameCore::AI::CityKnowledge& value) {
+    value.Read(stream);
+    return stream;
+}
+
+// Linux XP2 RVA 0x1ffd090
+OStream& operator<<(OStream& stream, const GameCore::AI::PlayerKnowledge& value) {
+    const unsigned int version = 1;
+    stream << version;
+    stream << value.m_playerId;
+    stream << value.m_victoryProgress;
+    return stream;
+}
+
+// Linux XP2 RVA 0x1ffd0e0
+IStream& operator>>(IStream& stream, GameCore::AI::PlayerKnowledge& value) {
+    unsigned int version;
+    stream >> version;
+    stream >> value.m_playerId;
+    stream >> value.m_victoryProgress;
+    return stream;
+}
+
+// Linux XP2 RVA 0x1ffd120
+OStream& operator<<(OStream& stream, const GameCore::AI::WarKnowledge& value) {
+    const unsigned int version = 1;
+    stream << version;
+    stream << value.m_opponent;
+    stream << value.m_goalScore;
+    stream << value.m_currentTally;
+    stream << value.m_isActive;
+    return stream;
+}
+
+// Linux XP2 RVA 0x1ffd180
+IStream& operator>>(IStream& stream, GameCore::AI::WarKnowledge& value) {
+    unsigned int version;
+    stream >> version;
+    stream >> value.m_opponent;
+    stream >> value.m_goalScore;
+    stream >> value.m_currentTally;
+    stream >> value.m_isActive;
+    return stream;
+}
+
+// Linux XP2 RVA 0x1ffd300
+OStream& operator<<(OStream& stream, const GameCore::AI::CivKnowledge& value) {
+    value.Write(stream);
+    return stream;
+}
+
+// Linux XP2 RVA 0x1ffd410
+IStream& operator>>(IStream& stream, GameCore::AI::CivKnowledge& value) {
+    value.Read(stream);
+    return stream;
+}
+
+// Linux XP2 RVA 0x2018250
+OStream& operator<<(OStream& stream, const GameCore::AI::Control::Handle& value) {
+    const int version = 1;
+    stream << version;
+    stream << value.m_player;
+    stream << value.m_id;
+    return stream;
+}
+
+// Linux XP2 RVA 0x20182a0
+IStream& operator>>(IStream& stream, GameCore::AI::Control::Handle& value) {
+    int version;
+    stream >> version;
+    stream >> value.m_player;
+    stream >> value.m_id;
+    return stream;
+}
+
+// Linux XP2 RVA 0x201c890
+OStream& operator<<(OStream& stream, const GameCore::AI::Control::Factory& value) {
+    const int version = 1;
+    stream << version;
+    stream << value.m_currentContractId;
+    return stream;
+}
+
+// Linux XP2 RVA 0x201c8d0
+IStream& operator>>(IStream& stream, GameCore::AI::Control::Factory& value) {
+    int version;
+    stream >> version;
+    stream >> value.m_currentContractId;
+    return stream;
+}
+
+// Linux XP2 RVA 0x201cde0
+OStream& operator<<(OStream& stream, const GameCore::AI::Control::Instance& value) {
+    value.Write(stream);
+    return stream;
+}
+
+// Linux XP2 RVA 0x201ce50
+IStream& operator>>(IStream& stream, GameCore::AI::Control::Instance& value) {
+    value.Read(stream);
+    return stream;
+}
+
+// Linux XP2 RVA 0x201cf60
+OStream& operator<<(OStream& stream, const GameCore::AI::Control::Manager& value) {
+    value.Write(stream);
+    return stream;
+}
+
+// Linux XP2 RVA 0x201d0a0
+IStream& operator>>(IStream& stream, GameCore::AI::Control::Manager& value) {
+    value.Read(stream);
+    return stream;
+}
+
+// Linux XP2 RVA 0x205b750
+OStream& operator<<(OStream& stream, const GameCore::AI::TradeItem& value) {
+    const unsigned int version = 1;
+    stream << version;
+    stream << value.GameTurn;
+    stream << value.OtherPlayer;
+    stream << value.ItemType;
+    stream << value.ItemSubType;
+    stream << value.ItemValue;
+    return stream;
+}
+
+// Linux XP2 RVA 0x205b7c0
+IStream& operator>>(IStream& stream, GameCore::AI::TradeItem& value) {
+    unsigned int version;
+    stream >> version;
+    stream >> value.GameTurn;
+    stream >> value.OtherPlayer;
+    stream >> value.ItemType;
+    stream >> value.ItemSubType;
+    stream >> value.ItemValue;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2083db0
+IStream& operator>>(IStream& stream, GameCore::AI::DiplomaticPreference& value) {
+    int raw;
+    stream >> raw;
+    value = static_cast<GameCore::AI::DiplomaticPreference>(raw);
+    return stream;
+}
+
+// Linux XP2 RVA 0x20a30f0
+OStream& operator<<(OStream& stream, const GameCore::AI::Economic& value) {
+    value.Write(stream);
+    return stream;
+}
+
+// Linux XP2 RVA 0x20a3240
+IStream& operator>>(IStream& stream, GameCore::AI::Economic& value) {
+    value.Read(stream);
+    return stream;
+}
+
+// Linux XP2 RVA 0x20ba5e0
+OStream& operator<<(OStream& stream, const GameCore::AI::FlavorManager& value) {
+    value.Write(stream);
+    return stream;
+}
+
+// Linux XP2 RVA 0x20ba660
+IStream& operator>>(IStream& stream, GameCore::AI::FlavorManager& value) {
+    value.Read(stream);
+    return stream;
+}
+
+// Linux XP2 RVA 0x20f4140
+OStream& operator<<(OStream& stream, const GameCore::AI::MayhemTracker& value) {
+    const int version = 1;
+    stream << version;
+    stream << value.m_currentMayhem;
+    return stream;
+}
+
+// Linux XP2 RVA 0x20f4180
+IStream& operator>>(IStream& stream, GameCore::AI::MayhemTracker& value) {
+    int version;
+    stream >> version;
+    stream >> value.m_currentMayhem;
+    return stream;
+}
+
+// Linux XP2 RVA 0x20f41b0
+OStream& operator<<(OStream& stream, const GameCore::AI::GlobalAi& value) {
+    value.Write(stream);
+    return stream;
+}
+
+// Linux XP2 RVA 0x20f42b0
+IStream& operator>>(IStream& stream, GameCore::AI::GlobalAi& value) {
+    value.Read(stream);
+    return stream;
+}
+
+// Linux XP2 RVA 0x211e160
+OStream& operator<<(OStream& stream, const GameCore::AI::GrandStrategic& value) {
+    value.Write(stream);
+    return stream;
+}
+
+// Linux XP2 RVA 0x211e290
+IStream& operator>>(IStream& stream, GameCore::AI::GrandStrategic& value) {
+    value.Read(stream);
+    return stream;
+}
+
+// Linux XP2 RVA 0x211e900
+OStream& operator<<(OStream& stream, const GameCore::AI::CitySettleSiteEvaluation& value) {
+    const unsigned int version = 1;
+    stream << version;
+    stream << value.Location;
+    stream << value.Score;
+    return stream;
+}
+
+// Linux XP2 RVA 0x211e950
+IStream& operator>>(IStream& stream, GameCore::AI::CitySettleSiteEvaluation& value) {
+    unsigned int version;
+    stream >> version;
+    stream >> value.Location;
+    stream >> value.Score;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2134860
+OStream& operator<<(OStream& stream, const GameCore::AI::Homeland& value) {
+    value.Write(stream);
+    return stream;
+}
+
+// Linux XP2 RVA 0x21348f0
+IStream& operator>>(IStream& stream, GameCore::AI::Homeland& value) {
+    value.Read(stream);
+    return stream;
+}
+
+// Linux XP2 RVA 0x215bc20
+OStream& operator<<(OStream& stream, const GameCore::AI::Operation::TeamRequirement& value) {
+    const unsigned int version = 2;
+    stream << version;
+    stream << value.UnitTagHash;
+    stream << value.UnitRequirementHash;
+    stream << value.MinUnits;
+    stream << value.MaxUnits;
+    stream << value.MinPercentage;
+    stream << value.MaxPercentage;
+    stream << value.ReconsiderUntilReady;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2183d00
+OStream& operator<<(OStream& stream, const GameCore::AI::Research& value) {
+    value.Write(stream);
+    return stream;
+}
+
+// Linux XP2 RVA 0x2183e20
+IStream& operator>>(IStream& stream, GameCore::AI::Research& value) {
+    value.Read(stream);
+    return stream;
+}
+
+// Linux XP2 RVA 0x2195460
+OStream& operator<<(OStream& stream, const GameCore::AI::Tactical& value) {
+    value.Write(stream);
+    return stream;
+}
+
+// Linux XP2 RVA 0x21954f0
+IStream& operator>>(IStream& stream, GameCore::AI::Tactical& value) {
+    value.Read(stream);
+    return stream;
+}
+
+// Linux XP2 RVA 0x21a78b0
+OStream& operator<<(OStream& stream, const GameCore::AI::ExplorationInfo& value) {
+    const int version = 1;
+    stream << version;
+    stream << value.NumCells;
+    stream << value.CellsVisible;
+    stream << value.CellsRevealed;
+    return stream;
+}
+
+// Linux XP2 RVA 0x21a7900
+IStream& operator>>(IStream& stream, GameCore::AI::ExplorationInfo& value) {
+    int version = 1;
+    stream >> version;
+    stream >> value.NumCells;
+    stream >> value.CellsVisible;
+    stream >> value.CellsRevealed;
+    return stream;
+}
+
+// Linux XP2 RVA 0x21b4580
+OStream& operator<<(OStream& stream, const GameCore::AI::Trade::CityTradeConnection& value) {
+    const int version = 1;
+    stream << version;
+    stream << value.TradeCity;
+    stream << value.RailConnection;
+    stream << value.RailValue;
+    return stream;
+}
+
+// Linux XP2 RVA 0x21b45d0
+IStream& operator>>(IStream& stream, GameCore::AI::Trade::CityTradeConnection& value) {
+    int version;
+    stream >> version;
+    stream >> value.TradeCity;
+    stream >> value.RailConnection;
+    stream >> value.RailValue;
+    return stream;
+}
+
+// Linux XP2 RVA 0x26b38b0
+OStream& operator<<(OStream& stream, const GameCore::AI::BehaviorTree::BehaviorTree& value) {
+    value.Write(stream);
+    return stream;
+}
+
+// Linux XP2 RVA 0x26b3a40
+IStream& operator>>(IStream& stream, GameCore::AI::BehaviorTree::BehaviorTree& value) {
+    value.Read(stream);
+    return stream;
+}
+
+// Linux XP2 RVA 0x26c3820
+OStream& operator<<(OStream& stream, const GameCore::AI::BehaviorTree::StringTable& value) {
+    value.Write(stream);
+    return stream;
+}
+
+// Linux XP2 RVA 0x26c3880
+IStream& operator>>(IStream& stream, GameCore::AI::BehaviorTree::StringTable& value) {
+    value.Read(stream);
+    return stream;
+}
+
+// Linux XP2 RVA 0x26c38d0
+OStream& operator<<(OStream& stream, const GameCore::AI::BehaviorTree::Blackboard& value) {
+    value.Write(stream);
+    return stream;
+}
+
+// Linux XP2 RVA 0x26c39e0
+IStream& operator>>(IStream& stream, GameCore::AI::BehaviorTree::Blackboard& value) {
+    value.Read(stream);
+    return stream;
+}
+
+// Linux XP2 RVA 0x26e4040
+OStream& operator<<(OStream& stream, const GameCore::AI::BehaviorTree::Manager& value) {
+    value.Write(stream);
+    return stream;
+}
+
+// Linux XP2 RVA 0x26e40c0
+IStream& operator>>(IStream& stream, GameCore::AI::BehaviorTree::Manager& value) {
+    value.Read(stream);
+    return stream;
+}
+
+// Linux XP2 RVA 0x26e9eb0
+OStream& operator<<(OStream& stream, const GameCore::AI::BehaviorTree::DecisionState& value) {
+    const int version = 1;
+    stream << version;
+    stream << value.FirstChild;
+    stream << value.Jump;
+    stream << value.LastChild;
+    stream << value.Parent;
+    stream << value.StartAt;
+    return stream;
+}
+
+// Linux XP2 RVA 0x26e9f20
+IStream& operator>>(IStream& stream, GameCore::AI::BehaviorTree::DecisionState& value) {
+    int version;
+    stream >> version;
+    stream >> value.FirstChild;
+    stream >> value.Jump;
+    stream >> value.LastChild;
+    stream >> value.Parent;
+    stream >> value.StartAt;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2d4fb10
+OStream& operator<<(OStream& stream, const GameCore::AI::Control::ControlPriority& value) {
+    const int raw = static_cast<int>(value);
+    stream << raw;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2d4fb40
+IStream& operator>>(IStream& stream, GameCore::AI::Control::ControlPriority& value) {
+    int raw;
+    stream >> raw;
+    value = static_cast<GameCore::AI::Control::ControlPriority>(raw);
+    return stream;
+}
+
+// Linux XP2 RVA 0x1ffcfe0
+OStream& operator<<(OStream& stream, const GameCore::AI::BarbarianKnowledge& value) {
+    stream << 1u;
+    stream << value.m_campLocation;
+    stream << value.m_turnsSinceObservation;
+    WriteIndexToHash(stream, static_cast<uint>(value.m_guard), GameCore::Definitions::GetUnitDefinitions());
+    return stream;
+}
+
+// Linux XP2 RVA 0x1ffd040
+IStream& operator>>(IStream& stream, GameCore::AI::BarbarianKnowledge& value) {
+    uint version;
+    stream >> version;
+    stream >> value.m_campLocation;
+    stream >> value.m_turnsSinceObservation;
+    value.m_guard = static_cast<GameCore::UnitTypes>(ReadHashToIndex(stream, GameCore::Definitions::GetUnitDefinitions()));
+    return stream;
+}
+
+// Linux XP2 RVA 0x215a380
+OStream& operator<<(OStream& stream, const GameCore::AI::Move& value) {
+    uint version = 2;
+    stream << version;
+    if (version == 1)
+        EnumToStream(stream, value.m_move);
+    else
+        WriteIndexToHash(stream, static_cast<uint>(value.m_move), GameCore::Definitions::GetAllowedMoveDefinitions());
+    stream << value.m_priority;
+    return stream;
+}
+
+// Linux XP2 RVA 0x215a3f0
+IStream& operator>>(IStream& stream, GameCore::AI::Move& value) {
+    uint version;
+    stream >> version;
+    if (version == 1)
+        EnumFromStream(stream, value.m_move);
+    else
+        value.m_move = static_cast<GameCore::AI::MoveType>(
+            ReadHashToIndex(stream, GameCore::Definitions::GetAllowedMoveDefinitions()));
+    stream >> value.m_priority;
+    return stream;
+}
+
+// Linux XP2 RVA 0x215a450
+OStream& operator<<(OStream& stream, const GameCore::AI::MoveList& value) {
+    stream << 1u;
+    stream << value.m_baseMoves;
+    stream << value.m_moves;
+    return stream;
+}
+
+// Linux XP2 RVA 0x215a4a0
+IStream& operator>>(IStream& stream, GameCore::AI::MoveList& value) {
+    uint version;
+    stream >> version;
+    stream >> value.m_baseMoves;
+    stream >> value.m_moves;
+    return stream;
+}
+
+// Linux XP2 RVA 0x26e9e90
+OStream& operator<<(OStream& stream, const GameCore::AI::BehaviorTree::ACTION_STATE& state) {
+    EnumToStream(stream, state);
+    return stream;
+}
+
+// Linux XP2 RVA 0x26e9ea0
+IStream& operator>>(IStream& stream, GameCore::AI::BehaviorTree::ACTION_STATE& state) {
+    EnumFromStream(stream, state);
+    return stream;
+}
+
+// Linux XP2 RVA 0x26e9f80
+OStream& operator<<(OStream& stream, const GameCore::AI::BehaviorTree::NodeDefinition& value) {
+    const int version = 3;
+    stream << version;
+    EnumToStream(stream, value.NodeShape);
+    WriteIndexToHash(stream, static_cast<uint>(value.NodeType), GameCore::Definitions::GetNodeDefinitionDefinitions());
+    value.Data.WriteNodeData(stream, value.NodeType);
+    stream << value.NumSharedData;
+    return stream;
+}
+
+// Linux XP2 RVA 0x26eaf70
+IStream& operator>>(IStream& stream, GameCore::AI::BehaviorTree::NodeDefinition& value) {
+    int version;
+    stream >> version;
+    std::memset(&value.Data, 0, sizeof(value.Data));
+    EnumFromStream(stream, value.NodeShape);
+    if (version < 2) EnumFromStream(stream, value.NodeType);
+    value.NodeType = static_cast<GameCore::AI::BehaviorTree::NODE_TYPE>(
+        ReadHashToIndexVersioned(stream, GameCore::Definitions::GetNodeDefinitionDefinitions(),
+                                 version, 2, static_cast<int>(value.NodeType)));
+    value.Data.ReadNodeData(stream, value.NodeType);
+    ReadVersioned(stream, value.NumSharedData, version, 3, 0);
+    return stream;
+}
+
+// Linux XP2 RVA 0x1ffcc40
+OStream& operator<<(OStream& stream, const GameCore::AI::UnitInfo& value) {
+    const unsigned int version = 2;
+    stream << version;
+    stream << value.UnitId;
+    stream << value.KnownDamage;
+    EnumToStream(stream, value.MilitaryFormation);
+    stream << value.Location;
+    stream << value.AreaId;
+    stream << value.RegionId;
+    stream << value.TurnsSinceObservation;
+    return stream;
+}
+
+// Linux XP2 RVA 0x1ffccc0
+IStream& operator>>(IStream& stream, GameCore::AI::UnitInfo& value) {
+    unsigned int first;
+    stream >> first;
+    unsigned int version = first;
+    if (version >= 1 && version <= 2) {
+        stream >> value.UnitId;
+    } else {
+        value.UnitId = version;
+        version = 0;
+    }
+    ReadVersioned(stream, value.KnownDamage, version, 1, 0);
+    ReadVersioned(stream, value.MilitaryFormation, version, 2, GameCore::MilitaryFormationTypes(0));
+    stream >> value.Location;
+    stream >> value.AreaId;
+    stream >> value.RegionId;
+    stream >> value.TurnsSinceObservation;
+    return stream;
+}
+
+// Linux XP2 RVA 0x1ffcd90
+OStream& operator<<(OStream& stream, const GameCore::AI::DistrictDefenses& value) {
+    const unsigned int version = 2;
+    stream << version;
+    stream << value.DistrictId;
+    WriteIndexToHash(stream, static_cast<unsigned int>(value.District),
+                     GameCore::Definitions::GetDistrictDefinitions());
+    stream << value.Location;
+    stream << value.GarrisonDefense;
+    stream << value.OuterDefense;
+    stream << value.AttackStrength;
+    return stream;
+}
+
+// Linux XP2 RVA 0x1ffce10
+IStream& operator>>(IStream& stream, GameCore::AI::DistrictDefenses& value) {
+    unsigned int version;
+    stream >> version;
+    stream >> value.DistrictId;
+    value.District = static_cast<GameCore::DistrictTypes>(
+        ReadHashToIndex(stream, GameCore::Definitions::GetDistrictDefinitions()));
+    ReadVersioned(stream, value.Location, version, 2, GameCore::PlotCoord{});
+    stream >> value.GarrisonDefense;
+    stream >> value.OuterDefense;
+    stream >> value.AttackStrength;
+    return stream;
+}
+
+// Linux XP2 RVA 0x1ffcf20
+IStream& operator>>(IStream& stream, GameCore::AI::ArmyKnowledge& value) {
+    unsigned int version;
+    stream >> version;
+    bool hasUnits;
+    ReadVersioned(stream, hasUnits, version, 4, false);
+    if (version <= 2) {
+        stream >> value.m_armySize;
+        value.m_armySize.resize(GameCore::Definitions::GetUnitDefinitions().GetCount());
+    } else if (hasUnits) {
+        value.m_armySize.resize(GameCore::Definitions::GetUnitDefinitions().GetCount());
+        ReadIndexHashArray(stream, &value.m_armySize.front(), GameCore::Definitions::GetUnitDefinitions());
+    }
+    return stream;
+}
+
+// Linux XP2 RVA 0x1ffd1e0
+OStream& operator<<(OStream& stream, const GameCore::AI::TradeKnowledge& value) {
+    const unsigned int version = 1;
+    stream << version;
+    stream << value.m_owner;
+    stream << value.m_bestTradeCity.m_kFromCity;
+    stream << value.m_bestTradeCity.m_kToCity;
+    stream << value.m_bestTradeCity.m_kTradeYieldValuesForOriginCity;
+    stream << value.m_bestTradeCity.m_kTradeYieldValuesForDestinationCity;
+    stream << value.m_bestTradeCity.m_eBestYieldForDestinationCity;
+    stream << value.m_bestTradeCity.m_eBestYieldForOriginCity;
+    stream << value.m_bestTradeCity.m_xTotalValue;
+    return stream;
+}
+
+// Linux XP2 RVA 0x1ffd270
+IStream& operator>>(IStream& stream, GameCore::AI::TradeKnowledge& value) {
+    unsigned int version;
+    stream >> version;
+    stream >> value.m_owner;
+    stream >> value.m_bestTradeCity.m_kFromCity;
+    stream >> value.m_bestTradeCity.m_kToCity;
+    stream >> value.m_bestTradeCity.m_kTradeYieldValuesForOriginCity;
+    stream >> value.m_bestTradeCity.m_kTradeYieldValuesForDestinationCity;
+    stream >> value.m_bestTradeCity.m_eBestYieldForDestinationCity;
+    stream >> value.m_bestTradeCity.m_eBestYieldForOriginCity;
+    stream >> value.m_bestTradeCity.m_xTotalValue;
+    return stream;
+}
+
+} // namespace Serialization
+
+// Linux XP2 RVA 0x1ffd8e0
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::AI::BarbarianKnowledge & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}
+
+template bool& ::Types::Vector<bool, ::Types::LinearAlloc::Default<1, 0>>::operator[](size_t);
 
 namespace GameCore::AI {
+
+// Linux XP2 RVA 0x1ffeab0
+void CityKnowledge::LogCityKnowledge(int gameTurn, PlayerTypes owner, Interfaces::ILogFile1* log) const {
+    if (!log) return;
+    const int totalYield = std::accumulate(m_expectedYield.begin(), m_expectedYield.end(), 0);
+    const int totalResources = std::accumulate(m_ownedResources.begin(), m_ownedResources.end(), 0);
+    log->Message("%d, %d, CITY, %d:%d, %d, %d, %d, %3.2f, %d, %d, %d, %d, %d, %s original capital, %s capital",
+                 gameTurn, owner, m_location.x, m_location.y, m_turnsSinceObservation, m_population,
+                 m_currentLoyalty.AsInt(), m_loyaltyChangePerTurn.AsFloat(), GetNumDefensiveDistricts(),
+                 GetNumDefenses(), GetDefense(false), totalYield, totalResources,
+                 m_isOriginalCapital ? "Is" : "Not", m_isCapital ? "Is" : "Not");
+}
+
+// Linux XP2 RVA 0x1ffe8c0
+int CityKnowledge::GetNumWonders() const {
+    int numWonders = 0;
+    for (unsigned i = 0; i < Definitions::GetBuildingDefinitions().GetCount(); ++i) {
+        if ((m_hasBuildings[i] || m_buildingsInProgress[i]) &&
+            Definitions::GetBuildingDefinitions().At(i)->IsIsWonder()) {
+            ++numWonders;
+        }
+    }
+    return numWonders;
+}
+
+// Linux XP2 RVA 0x1ffe7c0
+int CityKnowledge::GetNumDefenses() const {
+    int numDefenses = 0;
+    for (const auto & defense : m_cityDefenses) {
+        numDefenses += defense.GarrisonDefense > 0;
+        numDefenses += defense.OuterDefense > 0;
+    }
+    return numDefenses;
+}
+
+// Linux XP2 RVA 0x1ffe710
+void CityKnowledge::Update(GameCore::BuildingTypes wonder, const GameCore::PlotCoord & location) {
+    const auto * plot = Context::Globals::GetMap()->GetPlot(location);
+    if (!plot) return;
+    const auto * city = GameCore::City::CManager::GetCity(plot->GetCityAttributes().GetOwningCity());
+    if (!city) return;
+    if (m_turnsSinceObservation != 0) Update(*city);
+    if (plot->GetCityAttributes().IsWonderComplete()) {
+        m_buildingsInProgress[int(wonder)] = false;
+        m_hasBuildings[int(wonder)] = true;
+    } else {
+        m_buildingsInProgress[int(wonder)] = true;
+    }
+}
+
+// Linux XP2 RVA 0x1ffe960
+int CityKnowledge::GetDefense(bool fullValue) const {
+    int bestDefense = 0;
+    for (const auto & defense : m_cityDefenses) {
+        if (bestDefense <= defense.GarrisonDefense.AsInt() - 10)
+            bestDefense = defense.GarrisonDefense.AsInt() - 10;
+        if (bestDefense <= defense.OuterDefense.AsInt())
+            bestDefense = defense.OuterDefense.AsInt();
+    }
+    if (!fullValue) return bestDefense;
+
+    GameCore::FixedPoint total(0);
+    for (const auto & defense : m_cityDefenses) {
+        if (defense.OuterDefense > 0)
+            total += bestDefense + 10;
+        else
+            total += defense.GarrisonDefense;
+    }
+    return total.AsInt();
+}
+
+// Linux XP2 RVA 0x1ffe280
+void CityKnowledge::Update(const GameCore::City::Instance & city) {
+    m_turnsSinceObservation = 0;
+    const auto * plot = city.GetPlot();
+    m_population = city.GetPopulation();
+    m_location = city.GetLocation();
+    m_isOriginalCapital = city.IsOriginalCapital();
+    m_isCapital = city.IsCapital();
+    m_isOccupied = city.IsOccupied(true);
+    m_region = plot->GetRegion() ? plot->GetRegion()->GetID() : GameCore::IDType(-1);
+    m_cityReligion = city.GetReligion().GetMajorityReligion();
+    m_currentLoyalty = city.GetCulturalIdentity().GetLoyalty();
+    m_loyaltyChangePerTurn = city.GetCulturalIdentity().GetLastLoyaltyChnage();
+    m_nextCivIdentity = city.GetCulturalIdentity().GetPotentialTransferPlayer();
+
+    const auto yieldCount = Definitions::GetYieldDefinitions().GetCount();
+    for (unsigned i = 0; i < yieldCount; ++i)
+        m_expectedYield[i] = city.GetYield(GameCore::YieldTypes(i)).AsInt();
+}
+
+// Linux XP2 RVA 0x1ffe090
+CityKnowledge::CityKnowledge(const GameCore::Player::CityID & id)
+    : m_id(id), m_turnsSinceObservation(-1), m_population(0), m_currentLoyalty(0),
+      m_loyaltyChangePerTurn(0), m_nextCivIdentity(GameCore::PlayerTypes(-1)) {
+    const auto buildingCount = Definitions::GetBuildingDefinitions().GetCount();
+    const auto districtCount = Definitions::GetDistrictDefinitions().GetCount();
+    const auto yieldCount = Definitions::GetYieldDefinitions().GetCount();
+    m_hasBuildings.assign(buildingCount, false);
+    m_buildingsInProgress.assign(buildingCount, false);
+    m_cityDistricts.assign(districtCount, 0);
+    m_expectedYield.assign(yieldCount, 0);
+    m_greatWorksInCity.clear();
+    m_ownedResources.Reset(0);
+}
+
+// Linux XP2 RVA 0x1ffe3f0
+void CityKnowledge::Update(const GameCore::District::Instance & district) {
+    const auto * city = district.GetCity();
+    if (!city) return;
+    if (m_turnsSinceObservation != 0) Update(*city);
+    m_cityDistricts[int(district.GetType())] = 1;
+
+    ::Types::Vector<GameCore::BuildingTypes, ::Types::LinearAlloc::Default<1, 0> > districtBuildings;
+    city->GetBuildings().GetBuildingsAtLocation(district.GetPlot()->GetIndex(), districtBuildings);
+    for (const GameCore::BuildingTypes bldg : districtBuildings) m_hasBuildings[int(bldg)] = true;
+
+    m_greatWorksInCity.clear();
+    const auto & cityBuildings = city->GetBuildings();
+    if (cityBuildings.GetNumGreatWorks(GameCore::GreatWorkObjectTypes(-1)) > 0) {
+        for (const GameCore::City::GreatWorkBuilding & gwBuilding : cityBuildings.GetGreatWorkBuildings()) {
+            for (const GameCore::City::GreatWorkSlot & gwSlot : gwBuilding.m_kSlots) {
+                if (int(gwSlot.m_eGreatWorkIndex) != -1)
+                    m_greatWorksInCity.push_back(gwSlot.m_eGreatWorkIndex);
+            }
+        }
+    }
+    city->GetResources().GetLocalResourceTypes(m_ownedResources.edit(), true);
+
+    if (district.GetMaxDamage(GameCore::DefenseTypes::DISTRICT_DEFENSE_GARRISON) <= 0) return;
+    auto * defenseInfo = std::find_if(m_cityDefenses.begin(), m_cityDefenses.end(),
+        [&district](const DistrictDefenses & defense) {
+            return defense.DistrictId == district.GetComponentID();
+        });
+    if (defenseInfo == m_cityDefenses.end()) {
+        m_cityDefenses.push_back();
+        defenseInfo = &m_cityDefenses.back();
+        defenseInfo->DistrictId = district.GetComponentID();
+        defenseInfo->District = district.GetType();
+    }
+    defenseInfo->Location = district.GetLocation();
+    defenseInfo->GarrisonDefense = district.GetDefenseStrength(false);
+    defenseInfo->OuterDefense = district.HasWalls() ? defenseInfo->GarrisonDefense : GameCore::FixedPoint(0);
+    defenseInfo->AttackStrength = district.GetAttackStrength(false);
+}
+
+// Linux XP2 RVA 0x1ffdeb0
+CityKnowledge::CityKnowledge()
+    : m_turnsSinceObservation(0), m_population(0), m_currentLoyalty(0),
+      m_loyaltyChangePerTurn(0), m_nextCivIdentity(static_cast<PlayerTypes>(-1)) {
+    const auto buildingCount = Definitions::GetBuildingDefinitions().GetCount();
+    const auto districtCount = Definitions::GetDistrictDefinitions().GetCount();
+    const auto yieldCount = Definitions::GetYieldDefinitions().GetCount();
+    m_hasBuildings.assign(buildingCount, false);
+    m_buildingsInProgress.assign(buildingCount, false);
+    m_cityDistricts.assign(districtCount, 0);
+    m_expectedYield.assign(yieldCount, 0);
+    m_greatWorksInCity.clear();
+    m_ownedResources.Reset(0);
+}
+
+} // namespace GameCore::AI
+
+namespace GameCore::Definition {
+// Find comes before At, which uses the same vector access.
+template const Unit* DefinitionCollectionWithTypeIndex<Unit>::Find(uint32_t) const;
+}
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x1ffec80
+void ArmyKnowledge::IncrementTurn() {
+    for (auto& units : m_armySize) {
+        auto* info = units.begin();
+        while (info != units.end()) {
+            if (!info) {
+                ++info;
+            } else if (info->TurnsSinceObservation++ > 20) {
+                info = units.erase(info);
+            } else {
+                ++info;
+            }
+        }
+    }
+}
+
+// Linux XP2 RVA 0x1ffed10
+void ArmyKnowledge::AddUnit(GameCore::UnitTypes unit, const GameCore::PlotCoord& location,
+                            uint damage, GameCore::MilitaryFormationTypes formation,
+                            uint unitId) {
+    const int unitType = static_cast<int>(unit);
+    if (unitType >= static_cast<int>(m_armySize.size())) return;
+
+    const auto* map = Context::Globals::GetMap();
+    const auto* plot = map->GetPlot(location);
+    const GameCore::IDType plotArea = plot->GetArea()->GetID();
+    GameCore::IDType plotRegion;
+    if (plot->GetRegion()) plotRegion = plot->GetRegion()->GetID();
+    else plotRegion = static_cast<GameCore::IDType>(-1);
+
+    bool foundUnit = false;
+    for (auto& it : m_armySize[unitType]) {
+        if (it.UnitId != unitId) continue;
+        foundUnit = true;
+        it.TurnsSinceObservation = 0;
+        it.Location = location;
+        it.AreaId = plotArea;
+        it.RegionId = plotRegion;
+        it.KnownDamage = static_cast<int>(damage);
+        it.MilitaryFormation = formation;
+        break;
+    }
+    if (foundUnit) return;
+
+    m_armySize[unitType].push_back();
+    m_armySize[unitType].back().UnitId = unitId;
+    m_armySize[unitType].back().Location = location;
+    m_armySize[unitType].back().AreaId = plotArea;
+    m_armySize[unitType].back().RegionId = plotRegion;
+    m_armySize[unitType].back().KnownDamage = static_cast<int>(damage);
+    m_armySize[unitType].back().MilitaryFormation = formation;
+    m_armySize[unitType].back().TurnsSinceObservation = 0;
+}
+
+// Linux XP2 RVA 0x1ffef20
+GameCore::IDType ArmyKnowledge::GetUnit(uint unitType, uint index) const {
+    if (unitType < m_armySize.size()) {
+        if (index < m_armySize[unitType].size()) return m_armySize[unitType][index].UnitId;
+        return static_cast<GameCore::IDType>(-1);
+    }
+    return static_cast<GameCore::IDType>(-1);
+}
+
+// Linux XP2 RVA 0x1fff100
+int ArmyKnowledge::UnitsIn(uint index, GameCore::IDType area, GameCore::IDType region,
+                           GameCore::AI::ArmyKnowledge::UnitInfoList& info) const {
+    if (index >= m_armySize.size()) return 0;
+    const auto* map = Context::Globals::GetMap();
+    (void)map;
+    info.clear();
+    for (const auto& unit : m_armySize[index]) {
+        if (unit.AreaId == area || unit.RegionId == region) info.push_back(unit);
+    }
+    return static_cast<int>(info.size());
+}
+
+// Linux XP2 RVA 0x1fff270
+void ArmyKnowledge::LogArmyKnowledge(int gameTurn, PlayerTypes owner, Interfaces::ILogFile1* log) const {
+    if (!log || m_armySize.size() == 0) return;
+    ::String::BasicA units("");
+    ::String::BasicA text;
+    for (size_t i = 0; i < Definitions::GetUnitDefinitions().GetCount(); ++i) {
+        if (m_armySize.at(i).size() == 0) continue;
+        // Linux XP2 RVA 0x2002370
+        const auto newest = std::max_element(m_armySize.at(i).begin(), m_armySize.at(i).end(), [](const UnitInfo& a, const UnitInfo& b) {
+            return a.TurnsSinceObservation < b.TurnsSinceObservation;
+        });
+        const int turnsSince = newest != m_armySize.at(i).end() ? static_cast<int>(newest->TurnsSinceObservation) : -1;
+        text.Format("%s %d %d,", Definitions::GetUnitDefinitions().At(static_cast<uint>(i))->GetUnitType(),
+                    m_armySize.at(i).size(), turnsSince);
+        units += text;
+    }
+    log->Message("%d, %d, ARMY,, %s", gameTurn, owner, units.c_str());
+}
+
+// Linux XP2 RVA 0x1ffeee0
+int ArmyKnowledge::operator[](uint index) const {
+    return index < m_armySize.size() ? int(m_armySize[index].size()) : 0;
+}
+
+// Linux XP2 RVA 0x1ffd7c0
+AutoVariableString ArmyKnowledge::toString() const {
+    AutoVariableString text;
+    int unitType = 0;
+    for (auto units = m_armySize.begin(), end = m_armySize.end(); units != end; ++units) {
+        text.append_sprintf("Unit %d (%d), ", unitType, units->size());
+        for (auto unit = units->begin(), last = units->end(); unit != last; ++unit) {
+            text.append_sprintf("ID %d, Last seen %d turns at %d %d, damage %d, Formation %d, region %d area %d, ",
+                unit->UnitId, unit->TurnsSinceObservation, unit->Location.x, unit->Location.y,
+                unit->KnownDamage, unit->MilitaryFormation, unit->RegionId, unit->AreaId);
+        }
+        ++unitType;
+    }
+    return text;
+}
+
+} // namespace GameCore::AI
+
+// Linux XP2 RVA 0x1ffd770
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::AI::ArmyKnowledge & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x1fff9f0
+void WarKnowledge::LogWarKnowledge(int gameTurn, PlayerTypes owner, Interfaces::ILogFile1* log) const {
+    if (m_opponent != PlayerTypes(-1) && log)
+        log->Message("%d, %d, WAR %d, , %s active, %3.2f, %3.2f", gameTurn, owner, m_opponent,
+                     m_isActive ? "Is" : "Not", m_currentTally.AsFloat(), m_goalScore.AsFloat());
+}
+
+// Linux XP2 RVA 0x1fff8b0
+void WarKnowledge::CityAttacked(GameCore::Player::CityID city, const GameCore::AI::CityKnowledge & knowledge, bool mine) {
+    const auto value = ValueManager::CityValue(knowledge, nullptr);
+    m_currentTally += value * FixedPointT<8>(mine ? -1 : 1) * FixedPointT<8>(0.02f);
+}
+
+// Linux XP2 RVA 0x1fff950
+void WarKnowledge::LoseCity(GameCore::Player::CityID city, const GameCore::AI::CityKnowledge & knowledge, bool isMyCity) {
+    const auto value = ValueManager::CityValue(knowledge, nullptr);
+    m_currentTally += value * FixedPointT<8>(0.3f) * FixedPointT<8>(isMyCity ? -1 : 1);
+}
+
+// Linux XP2 RVA 0x1fff6b0
+void WarKnowledge::EnemyKilledMyUnit(const GameCore::Unit::Instance * unit) {
+    const int baseValue = unit->GetDefinition()->GetCost();
+    const int score = (baseValue >> 2) + ((baseValue >> 4) * (unit->GetExperience().GetLevel() - 1));
+    m_currentTally -= GameCore::FixedPoint{score};
+}
+
+// Linux XP2 RVA 0x1fff720
+void WarKnowledge::KilledEnemyUnit(const GameCore::Unit::Instance * unit) {
+    const int baseValue = unit->GetDefinition()->GetCost();
+    const int score = (baseValue >> 2) + ((baseValue >> 4) * (unit->GetExperience().GetLevel() - 1));
+    m_currentTally += GameCore::FixedPoint{score};
+}
 
 // Linux XP2 RVA 0x1fffbe0
 void CityTradeInfo::Clear() {
@@ -537,3 +1667,384 @@ AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::AI:
     saveTo += readFrom.toString();
     return saveTo;
 }
+
+namespace GameCore::Definition {
+// Find comes before At, which uses the same vector access.
+template const Yield* DefinitionCollectionWithTypeIndex<Yield>::Find(uint32_t) const;
+}
+
+// Emitted first, so that the compiler knows they cannot throw.
+// (conversion instantiation removed)
+// (conversion instantiation removed)
+// (conversion instantiation removed)
+template const GameCore::AI::BarbarianKnowledge* ::Types::Vector<GameCore::AI::BarbarianKnowledge, ::Types::LinearAlloc::Default<1, 0>>::begin() const;
+template const GameCore::AI::WarKnowledge* ::Types::Vector<GameCore::AI::WarKnowledge, ::Types::LinearAlloc::Default<1, 0>>::begin() const;
+template const FixedPointT<8>& ::Types::Vector<FixedPointT<8>, ::Types::LinearAlloc::Default<1, 0>>::operator[](size_t) const;
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x2002070
+void CivKnowledge::LogCivKnowledge() const {
+    Interfaces::ILogFile1* log = Context::Globals::GetLogging()->GetLogFile(0x17115e42u);
+    if (!log || !log->IsEnabled()) return;
+    const int gameTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
+    ::String::Basic yields("");
+    ::String::Basic text;
+    for (size_t i = 0; i < Definitions::GetYieldDefinitions().GetCount(); ++i) {
+        text.Format("%s %3.2f +/- %3.2f,", Definitions::GetYieldDefinitions().At(static_cast<uint>(i))->GetYieldType(),
+                    m_yieldAverage[i].AsFloat(), m_yieldError[i].AsFloat());
+        yields += text;
+    }
+    log->Message("%d, %d, START LOG, , %s", gameTurn, m_owner, yields.c_str());
+    const CityTradeInfo& trade = m_tradeKnowledge.GetBestTradeCity();
+    log->Message("%d, %d, TRADE, TO %d, VAL %3.2f", gameTurn, m_owner, trade.m_kToCity.GetPlayer(),
+                 trade.m_xTotalValue.AsFloat());
+    for (const CityKnowledge& city : m_knownCities) city.LogCityKnowledge(gameTurn, m_owner, log);
+    for (const ArmyKnowledge& army : m_playerArmies) army.LogArmyKnowledge(gameTurn, m_owner, log);
+    for (const BarbarianKnowledge& camp : m_barbarians) camp.LogBarbarianKnowledge(gameTurn, m_owner, log);
+    for (const WarKnowledge& war : m_warKnowledge) war.LogWarKnowledge(gameTurn, m_owner, log);
+}
+
+} // namespace GameCore::AI
+
+// Streams of whole containers. The element operators live beside their types.
+namespace Serialization {
+OStream& operator<<(OStream&, const GameCore::AI::MilitaryDefense::Assignment&);
+IStream& operator>>(IStream&, GameCore::AI::MilitaryDefense::Assignment&);
+OStream& operator<<(OStream&, const GameCore::AI::DiplomaticActions&);
+IStream& operator>>(IStream&, GameCore::AI::DiplomaticActions&);
+OStream& operator<<(OStream&, const GameCore::AI::TriggeredTransition&);
+IStream& operator>>(IStream&, GameCore::AI::TriggeredTransition&);
+OStream& operator<<(OStream&, const GameCore::AI::DiplomaticTransition&);
+IStream& operator>>(IStream&, GameCore::AI::DiplomaticTransition&);
+OStream& operator<<(OStream&, const GameCore::AI::SiteEvaluationJob&);
+IStream& operator>>(IStream&, GameCore::AI::SiteEvaluationJob&);
+OStream& operator<<(OStream&, const GameCore::AI::AiTarget&);
+IStream& operator>>(IStream&, GameCore::AI::AiTarget&);
+OStream& operator<<(OStream&, const GameCore::AI::BarbarianKnowledge&);
+IStream& operator>>(IStream&, GameCore::AI::BarbarianKnowledge&);
+OStream& operator<<(OStream&, const GameCore::AI::CityKnowledge&);
+IStream& operator>>(IStream&, GameCore::AI::CityKnowledge&);
+OStream& operator<<(OStream&, const GameCore::AI::CitySiteEvaluation&);
+IStream& operator>>(IStream&, GameCore::AI::CitySiteEvaluation&);
+OStream& operator<<(OStream&, const GameCore::AI::DiplomaticActionHandler&);
+IStream& operator>>(IStream&, GameCore::AI::DiplomaticActionHandler&);
+OStream& operator<<(OStream&, const GameCore::AI::DiplomaticState&);
+IStream& operator>>(IStream&, GameCore::AI::DiplomaticState&);
+OStream& operator<<(OStream&, const GameCore::AI::ExplorationInfo&);
+IStream& operator>>(IStream&, GameCore::AI::ExplorationInfo&);
+OStream& operator<<(OStream&, const GameCore::AI::GreatWorkCollectionAnalysis&);
+IStream& operator>>(IStream&, GameCore::AI::GreatWorkCollectionAnalysis&);
+OStream& operator<<(OStream&, const GameCore::AI::MilitaryDefense&);
+IStream& operator>>(IStream&, GameCore::AI::MilitaryDefense&);
+OStream& operator<<(OStream&, const GameCore::AI::Operation::TeamRequirement&);
+IStream& operator>>(IStream&, GameCore::AI::Operation::TeamRequirement&);
+OStream& operator<<(OStream&, const GameCore::AI::PlayerKnowledge&);
+IStream& operator>>(IStream&, GameCore::AI::PlayerKnowledge&);
+OStream& operator<<(OStream&, const GameCore::AI::UnitInfo&);
+IStream& operator>>(IStream&, GameCore::AI::UnitInfo&);
+OStream& operator<<(OStream&, const GameCore::AI::WarKnowledge&);
+IStream& operator>>(IStream&, GameCore::AI::WarKnowledge&);
+} // namespace Serialization
+
+// Linux XP2 RVA 0x21abd50
+template Serialization::OStream& Serialization::operator<< <GameCore::AI::AiTarget, Types::LinearAlloc::Default<1u, 0u> >(Serialization::OStream&, Types::Vector<GameCore::AI::AiTarget, Types::LinearAlloc::Default<1u, 0u> > const&);
+// Linux XP2 RVA 0x2004c90
+template Serialization::OStream& Serialization::operator<< <GameCore::AI::BarbarianKnowledge, Types::LinearAlloc::Default<1u, 0u> >(Serialization::OStream&, Types::Vector<GameCore::AI::BarbarianKnowledge, Types::LinearAlloc::Default<1u, 0u> > const&);
+// Linux XP2 RVA 0x2004c30
+template Serialization::OStream& Serialization::operator<< <GameCore::AI::CityKnowledge, Types::LinearAlloc::Default<1u, 0u> >(Serialization::OStream&, Types::Vector<GameCore::AI::CityKnowledge, Types::LinearAlloc::Default<1u, 0u> > const&);
+// Linux XP2 RVA 0x208c410
+template Serialization::OStream& Serialization::operator<< <GameCore::AI::DiplomaticActionHandler, Types::LinearAlloc::DefaultInline<GameCore::AI::DiplomaticActionHandler, 64u, 1u, 0u> >(Serialization::OStream&, Types::Vector<GameCore::AI::DiplomaticActionHandler, Types::LinearAlloc::DefaultInline<GameCore::AI::DiplomaticActionHandler, 64u, 1u, 0u> > const&);
+// Linux XP2 RVA 0x2096760
+template Serialization::OStream& Serialization::operator<< <GameCore::AI::DiplomaticState, Types::LinearAlloc::DefaultInline<GameCore::AI::DiplomaticState, 64u, 1u, 0u> >(Serialization::OStream&, Types::Vector<GameCore::AI::DiplomaticState, Types::LinearAlloc::DefaultInline<GameCore::AI::DiplomaticState, 64u, 1u, 0u> > const&);
+// Linux XP2 RVA 0x214da60
+template Serialization::OStream& Serialization::operator<< <GameCore::AI::MilitaryDefense, Types::LinearAlloc::Default<1u, 0u> >(Serialization::OStream&, Types::Vector<GameCore::AI::MilitaryDefense, Types::LinearAlloc::Default<1u, 0u> > const&);
+// Linux XP2 RVA 0x21657f0
+template Serialization::OStream& Serialization::operator<< <GameCore::AI::Operation::TeamRequirement, Types::LinearAlloc::Default<1u, 0u> >(Serialization::OStream&, Types::Vector<GameCore::AI::Operation::TeamRequirement, Types::LinearAlloc::Default<1u, 0u> > const&);
+// Linux XP2 RVA 0x2004cf0
+template Serialization::OStream& Serialization::operator<< <GameCore::AI::PlayerKnowledge, Types::LinearAlloc::Default<1u, 0u> >(Serialization::OStream&, Types::Vector<GameCore::AI::PlayerKnowledge, Types::LinearAlloc::Default<1u, 0u> > const&);
+// Linux XP2 RVA 0x2005500
+template Serialization::OStream& Serialization::operator<< <GameCore::AI::UnitInfo, Types::LinearAlloc::Default<1u, 0u> >(Serialization::OStream&, Types::Vector<GameCore::AI::UnitInfo, Types::LinearAlloc::Default<1u, 0u> > const&);
+// Linux XP2 RVA 0x2004d90
+template Serialization::OStream& Serialization::operator<< <GameCore::AI::WarKnowledge, Types::LinearAlloc::Default<1u, 0u> >(Serialization::OStream&, Types::Vector<GameCore::AI::WarKnowledge, Types::LinearAlloc::Default<1u, 0u> > const&);
+// Linux XP2 RVA 0x21abe80
+template Serialization::OStream& Serialization::operator<< <unsigned int, GameCore::AI::ExplorationInfo>(Serialization::OStream&, eastl::map<unsigned int, GameCore::AI::ExplorationInfo, eastl::less<unsigned int>, eastl::allocator> const&);
+// Linux XP2 RVA 0x21abdb0
+template Serialization::IStream& Serialization::operator>><GameCore::AI::AiTarget, Types::LinearAlloc::Default<1u, 0u> >(Serialization::IStream&, Types::Vector<GameCore::AI::AiTarget, Types::LinearAlloc::Default<1u, 0u> >&);
+// Linux XP2 RVA 0x20047d0
+template Serialization::IStream& Serialization::operator>><GameCore::AI::BarbarianKnowledge, Types::LinearAlloc::Default<1u, 0u> >(Serialization::IStream&, Types::Vector<GameCore::AI::BarbarianKnowledge, Types::LinearAlloc::Default<1u, 0u> >&);
+// Linux XP2 RVA 0x20047c0
+template Serialization::IStream& Serialization::operator>><GameCore::AI::CityKnowledge, Types::LinearAlloc::Default<1u, 0u> >(Serialization::IStream&, Types::Vector<GameCore::AI::CityKnowledge, Types::LinearAlloc::Default<1u, 0u> >&);
+// Linux XP2 RVA 0x2126500
+template Serialization::IStream& Serialization::operator>><GameCore::AI::CitySiteEvaluation, Types::LinearAlloc::Default<1u, 0u> >(Serialization::IStream&, Types::Vector<GameCore::AI::CitySiteEvaluation, Types::LinearAlloc::Default<1u, 0u> >&);
+// Linux XP2 RVA 0x208c470
+template Serialization::IStream& Serialization::operator>><GameCore::AI::DiplomaticActionHandler, Types::LinearAlloc::DefaultInline<GameCore::AI::DiplomaticActionHandler, 64u, 1u, 0u> >(Serialization::IStream&, Types::Vector<GameCore::AI::DiplomaticActionHandler, Types::LinearAlloc::DefaultInline<GameCore::AI::DiplomaticActionHandler, 64u, 1u, 0u> >&);
+// Linux XP2 RVA 0x20967c0
+template Serialization::IStream& Serialization::operator>><GameCore::AI::DiplomaticState, Types::LinearAlloc::DefaultInline<GameCore::AI::DiplomaticState, 64u, 1u, 0u> >(Serialization::IStream&, Types::Vector<GameCore::AI::DiplomaticState, Types::LinearAlloc::DefaultInline<GameCore::AI::DiplomaticState, 64u, 1u, 0u> >&);
+// Linux XP2 RVA 0x203d160
+template Serialization::IStream& Serialization::operator>><GameCore::AI::GreatWorkCollectionAnalysis, Types::LinearAlloc::Default<1u, 0u> >(Serialization::IStream&, Types::Vector<GameCore::AI::GreatWorkCollectionAnalysis, Types::LinearAlloc::Default<1u, 0u> >&);
+// Linux XP2 RVA 0x214df80
+template Serialization::IStream& Serialization::operator>><GameCore::AI::MilitaryDefense, Types::LinearAlloc::Default<1u, 0u> >(Serialization::IStream&, Types::Vector<GameCore::AI::MilitaryDefense, Types::LinearAlloc::Default<1u, 0u> >&);
+// Linux XP2 RVA 0x2165850
+template Serialization::IStream& Serialization::operator>><GameCore::AI::Operation::TeamRequirement, Types::LinearAlloc::Default<1u, 0u> >(Serialization::IStream&, Types::Vector<GameCore::AI::Operation::TeamRequirement, Types::LinearAlloc::Default<1u, 0u> >&);
+// Linux XP2 RVA 0x2008bb0
+template Serialization::IStream& Serialization::operator>><GameCore::AI::PlayerKnowledge, Types::LinearAlloc::Default<1u, 0u> >(Serialization::IStream&, Types::Vector<GameCore::AI::PlayerKnowledge, Types::LinearAlloc::Default<1u, 0u> >&);
+// Linux XP2 RVA 0x20056f0
+template Serialization::IStream& Serialization::operator>><GameCore::AI::UnitInfo, Types::LinearAlloc::Default<1u, 0u> >(Serialization::IStream&, Types::Vector<GameCore::AI::UnitInfo, Types::LinearAlloc::Default<1u, 0u> >&);
+// Linux XP2 RVA 0x2008f30
+template Serialization::IStream& Serialization::operator>><GameCore::AI::WarKnowledge, Types::LinearAlloc::Default<1u, 0u> >(Serialization::IStream&, Types::Vector<GameCore::AI::WarKnowledge, Types::LinearAlloc::Default<1u, 0u> >&);
+// Linux XP2 RVA 0x20025d0
+template Serialization::IStream& Serialization::operator>><Types::Vector<GameCore::AI::UnitInfo, Types::LinearAlloc::Default<1u, 0u> >, Types::LinearAlloc::Default<1u, 0u> >(Serialization::IStream&, Types::Vector<Types::Vector<GameCore::AI::UnitInfo, Types::LinearAlloc::Default<1u, 0u> >, Types::LinearAlloc::Default<1u, 0u> >&);
+// Linux XP2 RVA 0x21ac090
+template Serialization::IStream& Serialization::operator>><unsigned int, GameCore::AI::ExplorationInfo>(Serialization::IStream&, eastl::map<unsigned int, GameCore::AI::ExplorationInfo, eastl::less<unsigned int>, eastl::allocator>&);
+// Linux XP2 RVA 0x21abf00
+template Serialization::IStream& Serialization::operator>><int, 16>(Serialization::IStream&, Types::StaticBitField<int, 16>&);
+// Linux XP2 RVA 0x214d6a0
+template Serialization::OStream& Serialization::operator<< <GameCore::AI::MilitaryDefense::Assignment, Types::LinearAlloc::Default<1u, 0u> >(Serialization::OStream&, Types::Vector<GameCore::AI::MilitaryDefense::Assignment, Types::LinearAlloc::Default<1u, 0u> > const&);
+// Linux XP2 RVA 0x214d720
+template Serialization::IStream& Serialization::operator>><GameCore::AI::MilitaryDefense::Assignment, Types::LinearAlloc::Default<1u, 0u> >(Serialization::IStream&, Types::Vector<GameCore::AI::MilitaryDefense::Assignment, Types::LinearAlloc::Default<1u, 0u> >&);
+// Linux XP2 RVA 0x20967d0
+template Serialization::OStream& Serialization::operator<< <GameCore::AI::DiplomaticActions>(Serialization::OStream&, eastl::vector<GameCore::AI::DiplomaticActions, eastl::allocator> const&);
+// Linux XP2 RVA 0x2096870
+template Serialization::IStream& Serialization::operator>><GameCore::AI::DiplomaticActions>(Serialization::IStream&, eastl::vector<GameCore::AI::DiplomaticActions, eastl::allocator>&);
+// Linux XP2 RVA 0x2096950
+template Serialization::OStream& Serialization::operator<< <GameCore::AI::TriggeredTransition>(Serialization::OStream&, eastl::vector<GameCore::AI::TriggeredTransition, eastl::allocator> const&);
+// Linux XP2 RVA 0x2098aa0
+template Serialization::IStream& Serialization::operator>><GameCore::AI::TriggeredTransition>(Serialization::IStream&, eastl::vector<GameCore::AI::TriggeredTransition, eastl::allocator>&);
+// Linux XP2 RVA 0x20968f0
+template Serialization::OStream& Serialization::operator<< <GameCore::AI::DiplomaticTransition>(Serialization::OStream&, eastl::vector<GameCore::AI::DiplomaticTransition, eastl::allocator> const&);
+// Linux XP2 RVA 0x2098410
+template Serialization::IStream& Serialization::operator>><GameCore::AI::DiplomaticTransition>(Serialization::IStream&, eastl::vector<GameCore::AI::DiplomaticTransition, eastl::allocator>&);
+// Linux XP2 RVA 0x2133ac0
+template Serialization::IStream& Serialization::operator>><GameCore::AI::SiteEvaluationJob, Types::LinearAlloc::Default<1u, 0u> >(Serialization::IStream&, Types::Vector<GameCore::AI::SiteEvaluationJob, Types::LinearAlloc::Default<1u, 0u> >&);
+// Linux XP2 RVA 0x2194790
+template Serialization::OStream& Serialization::operator<< <GameCore::AI::PlotEvaluation, Types::LinearAlloc::Default<1u, 0u> >(Serialization::OStream&, Types::Vector<GameCore::AI::PlotEvaluation, Types::LinearAlloc::Default<1u, 0u> > const&);
+// Linux XP2 RVA 0x21947f0
+template Serialization::IStream& Serialization::operator>><GameCore::AI::PlotEvaluation, Types::LinearAlloc::Default<1u, 0u> >(Serialization::IStream&, Types::Vector<GameCore::AI::PlotEvaluation, Types::LinearAlloc::Default<1u, 0u> >&);
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x1ffc7e0
+void CityKnowledge::Write(Serialization::OStream & stream) const {
+    const uint version = 7;
+    stream << version;
+    Serialization::EnumToStream(stream, m_id.GetOwner());
+    stream << m_id.GetID();
+    stream << m_turnsSinceObservation;
+    stream << m_population;
+    stream << m_location;
+    stream << m_region;
+    stream << m_isOriginalCapital;
+    stream << m_isCapital;
+    stream << m_isOccupied;
+    stream << m_cityReligion;
+    stream << m_currentLoyalty;
+    stream << m_loyaltyChangePerTurn;
+    stream << m_nextCivIdentity;
+    stream << m_cityDefenses;
+    Serialization::WriteIndexHashArray(stream, &m_expectedYield.front(),
+                                       Definitions::GetYieldDefinitions());
+    Serialization::WriteIndexHashArray(stream, &m_hasBuildings.front(),
+                                       Definitions::GetBuildingDefinitions());
+    Serialization::WriteIndexHashArray(stream, &m_buildingsInProgress.front(),
+                                       Definitions::GetBuildingDefinitions());
+    Serialization::WriteIndexHashArray(stream, &m_cityDistricts.front(),
+                                       Definitions::GetDistrictDefinitions());
+    stream << m_greatWorksInCity;
+    stream << m_ownedResources;
+}
+
+// Linux XP2 RVA 0x1ffc990
+void CityKnowledge::Read(Serialization::IStream & stream) {
+    uint version;
+    stream >> version;
+    GameCore::PlayerTypes owner;
+    uint id;
+    Serialization::EnumFromStream(stream, owner);
+    stream >> id;
+    m_id = GameCore::Player::CityID(owner, id);
+    stream >> m_turnsSinceObservation;
+    stream >> m_population;
+    stream >> m_location;
+    stream >> m_region;
+    Serialization::ReadVersioned(stream, m_isOriginalCapital, version, 5, false);
+    stream >> m_isCapital;
+    Serialization::ReadVersioned(stream, m_isOccupied, version, 4, false);
+    Serialization::ReadVersioned(stream, m_cityReligion, version, 2,
+                                 GameCore::ReligionTypes(-1));
+    Serialization::ReadVersioned(stream, m_currentLoyalty, version, 6,
+                                 GameCore::FixedPoint(100));
+    Serialization::ReadVersioned(stream, m_loyaltyChangePerTurn, version, 6,
+                                 GameCore::FixedPoint(0));
+    Serialization::ReadVersioned(stream, m_nextCivIdentity, version, 6,
+                                 GameCore::PlayerTypes(-1));
+    stream >> m_cityDefenses;
+    Serialization::ReadIndexHashArray(stream, &m_expectedYield.front(),
+                                      Definitions::GetYieldDefinitions());
+    Serialization::ReadIndexHashArray(stream, &m_hasBuildings.front(),
+                                      Definitions::GetBuildingDefinitions());
+    Serialization::ReadIndexHashArray(stream, &m_buildingsInProgress.front(),
+                                      Definitions::GetBuildingDefinitions());
+    Serialization::ReadIndexHashArrayVersioned(stream, &m_cityDistricts.front(),
+                                               Definitions::GetDistrictDefinitions(), version, 3, 0);
+    Serialization::ReadVersioned(stream, m_greatWorksInCity, version, 7, m_greatWorksInCity);
+    Serialization::ReadVersioned(stream, m_ownedResources, version, 7, m_ownedResources);
+}
+
+// Linux XP2 RVA 0x1ffd9d0
+AutoVariableString CityKnowledge::toString() const {
+    AutoVariableString text;
+    text.sprintf("City %d %d at %d %d, Region %d, %s capital, Pop %d, last seen %d, religion %d, yields: ",
+        m_id.GetOwner(), m_id.GetID(), m_location.x, m_location.y, m_region,
+        (m_isCapital ? "Is" : "Is not"), m_population, m_turnsSinceObservation, m_cityReligion);
+    text << m_expectedYield;
+    text.append("Bldgs: ");
+    text << m_hasBuildings;
+    text << m_buildingsInProgress;
+    text.append("Districts: ");
+    text << m_cityDistricts;
+    text.append_sprintf("Religion %d, Defenses: ", m_cityReligion);
+    for (auto defense = m_cityDefenses.begin(), end = m_cityDefenses.end(); defense != end; ++defense) {
+        text.append_sprintf("District %d %d type %d Garrison %3.1f, Outer Def %3.1f, Attack %3.1f ",
+                defense->DistrictId.GetOwner(), defense->DistrictId.GetID(), defense->District,
+                defense->GarrisonDefense.AsFloat(), defense->OuterDefense.AsFloat(), defense->AttackStrength.AsFloat());
+    }
+    return text;
+}
+
+} // namespace GameCore::AI
+
+// Linux XP2 RVA 0x1ffd980
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::AI::CityKnowledge & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}
+
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_VictoryManager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_RequirementSet.h"
+#include "au/GameCore/AI/PlayerKnowledge.cpp.h"
+
+#include <algorithm>
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x1fffad0
+void PlayerKnowledge::Update() {
+    if (m_playerId == static_cast<GameCore::PlayerTypes>(-1)) {
+        return;
+    }
+
+    m_victoryProgress = 0;
+    const GameCore::Player::Instance & player =
+        GameCore::Context::Globals::GetPlayer(m_playerId);
+    const GameCore::Game::VictoryManager & victoryManager =
+        GameCore::Context::Globals::GetGame()->GetVictoryManager();
+
+    int totalProgress;
+    int curProgress;
+    for (const auto & victory : victoryManager.GetVictoryRequirements()) {
+        if (victory.TeamId != player.GetTeam()) {
+            continue;
+        }
+        if (!victory.RequirementSet) {
+            continue;
+        }
+        if (victory.RequirementSet->GetProgress(curProgress, totalProgress) &&
+            totalProgress > 0) {
+            const GameCore::FixedPoint progress =
+                GameCore::FixedPoint(curProgress) / GameCore::FixedPoint(totalProgress);
+            m_victoryProgress = std::max(m_victoryProgress, progress);
+        }
+    }
+}
+
+} // namespace GameCore::AI
+
+// XP2 has the archived player ID accessor before it emits GetID.
+template const GameCore::PlayerTypes& FAutoVariable<GameCore::PlayerTypes,GameCore::Player::Instance>::get() const;
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x1fffcf0
+void TradeKnowledge::CalculateBestTradeRouteValue() {
+    m_bestTradeCity.Clear();
+    const GameCore::Player::Instance* player = GameCore::Player::Manager::GetInstance().GetValidPlayer(m_owner);
+    if (!player) return;
+
+    uint uiYieldCount = GameCore::Definitions::GetYieldDefinitions().GetCount();
+    GameCore::FixedPointBufferVector aTradeRouteOriginYields(
+        static_cast<GameCore::FixedPoint*>(
+            __builtin_alloca(sizeof(GameCore::FixedPoint) * uiYieldCount)),
+        uiYieldCount);
+    GameCore::FixedPointBufferVector aTradeRouteDestinationYields(
+        static_cast<GameCore::FixedPoint*>(
+            __builtin_alloca(sizeof(GameCore::FixedPoint) * uiYieldCount)),
+        uiYieldCount);
+    GameCore::AI::CityTradeInfo kTemp;
+
+    for (const auto& city : player->GetCities().GetList()) {
+        const auto& cityTrade = city.GetCityBuildAI().GetTrade();
+        for (const auto& cityKnowledge : player->GetTargets().GetKnowledgeBase().GetKnownCities()) {
+            if (!cityTrade.HasTradePathTo(cityKnowledge.GetId())) continue;
+
+            kTemp.Clear();
+            GameCore::FixedPoint xValue{0};
+            GameCore::FixedPoint xHighestOriginValue{0};
+            GameCore::FixedPoint xHighestDestinationValue{0};
+            if (cityKnowledge.GetOwner() != player->GetID() &&
+                !player->IsAtWarWith(cityKnowledge.GetOwner())) {
+                GameCore::Rules::Economic::Get().CalculateTradeRouteOriginYields(
+                    city.GetComponentID(), cityKnowledge.GetId(), &aTradeRouteOriginYields,
+                    static_cast<GameCore::ResourceTypes>(-1), true);
+
+                for (const auto& yield : GameCore::Definitions::GetYieldDefinitions()) {
+                    const auto yieldType = static_cast<GameCore::YieldTypes>(yield->GetCollectionIndex());
+                    xValue = GameCore::AI::ValueManager::NormalizeYields(
+                        aTradeRouteOriginYields[static_cast<size_t>(yieldType)], yieldType, player);
+                    kTemp.m_kTradeYieldValuesForOriginCity[static_cast<unsigned int>(yieldType)] = xValue;
+                    kTemp.m_xTotalValue += xValue;
+                    if (xValue >= xHighestOriginValue) {
+                        xHighestOriginValue = xValue;
+                        kTemp.m_eBestYieldForOriginCity = yieldType;
+                    }
+                }
+            } else if (cityKnowledge.GetOwner() == player->GetID()) {
+                GameCore::Rules::Economic::Get().CalculateTradeRouteOriginYields(
+                    city.GetComponentID(), cityKnowledge.GetId(), &aTradeRouteOriginYields,
+                    static_cast<GameCore::ResourceTypes>(-1), true);
+                GameCore::Rules::Economic::Get().CalculateTradeRouteDestinationYields(
+                    city.GetComponentID(), cityKnowledge.GetId(), &aTradeRouteDestinationYields,
+                    static_cast<GameCore::ResourceTypes>(-1), true);
+
+                for (const auto& yield : GameCore::Definitions::GetYieldDefinitions()) {
+                    const auto yieldType = static_cast<GameCore::YieldTypes>(yield->GetCollectionIndex());
+                    xValue = GameCore::AI::ValueManager::NormalizeYields(
+                        aTradeRouteOriginYields[static_cast<size_t>(yieldType)], yieldType, player);
+                    kTemp.m_kTradeYieldValuesForOriginCity[static_cast<unsigned int>(yieldType)] = xValue;
+                    kTemp.m_xTotalValue += xValue;
+                    if (xValue >= xHighestOriginValue) {
+                        xHighestOriginValue = xValue;
+                        kTemp.m_eBestYieldForOriginCity = yieldType;
+                    }
+
+                    xValue = GameCore::AI::ValueManager::NormalizeYields(
+                        aTradeRouteDestinationYields[static_cast<size_t>(yieldType)], yieldType, player);
+                    kTemp.m_kTradeYieldValuesForDestinationCity[static_cast<unsigned int>(yieldType)] = xValue;
+                    kTemp.m_xTotalValue += xValue;
+                    if (xValue >= xHighestDestinationValue) {
+                        xHighestDestinationValue = xValue;
+                        kTemp.m_eBestYieldForDestinationCity = yieldType;
+                    }
+                }
+            }
+
+            if (m_bestTradeCity.m_xTotalValue < kTemp.m_xTotalValue)
+                m_bestTradeCity = std::move(kTemp);
+        }
+    }
+}
+
+} // namespace GameCore::AI

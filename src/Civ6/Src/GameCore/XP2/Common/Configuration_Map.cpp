@@ -9,17 +9,15 @@
 #include "CivTech/Libs/String/Common/String_Buffer.h"
 #include "Reconstruction/src/String/Buffer.inl"
 #include "au/GameCore/Configuration/Map/Instance.cpp.h"
-
 #include <cstddef>
+#include "Reconstruction/inc/GameCore/Configuration/Map/Functions.hpp"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+#include "au/GameCore/Configuration/Map/Functions.cpp.h"
 
 namespace GameCore::Configuration::Map {
 
 // Linux XP2 RVA 0x28ea2c0
 Instance::Instance() : m_pkParent(nullptr), m_pkVariants(nullptr) { Reset(); }
-
-} // namespace GameCore::Configuration::Map
-
-namespace GameCore::Configuration::Map {
 
 constexpr const char* mapSource =
     C6_SRC_XP2_COMMON("Configuration_Map.cpp");
@@ -98,10 +96,6 @@ void Instance::SetWorldBuilder(bool bState) {
 void Instance::BindEntries() {
     Utility::SetDefaultValue(m_pkVariants, Key_MapSize, 0, false);
 }
-
-} // namespace GameCore::Configuration::Map
-
-namespace GameCore::Configuration::Map {
 
 // Linux XP2 RVA 0x28ea460
 bool Instance::GetScript(char16_t* pszBuffer, unsigned int uiBufferLength) const {
@@ -209,6 +203,16 @@ void Instance::SetMapSize(GameCore::MapSizeTypes eMapSize) {
 // Linux XP2 RVA 0x28eaa10
 unsigned int Instance::GetRandomSeed() const {
     return m_pkVariants->GetVariant(Key_RandomSeed);
+}
+
+// Linux XP2 RVA 0x28eaa30
+const Instance& GetInstance() {
+    return Context::Globals::GetConfiguration()->GetMapConfiguration();
+}
+
+// Linux XP2 RVA 0x28eaa40
+Instance& EditInstance() {
+    return Context::Globals::EditConfiguration()->EditMapConfiguration();
 }
 
 } // namespace GameCore::Configuration::Map

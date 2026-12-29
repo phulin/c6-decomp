@@ -1,10 +1,137 @@
 #include "Civ6/Src/GameCore/XP2/Common/AI/GameCollectionAnalyzers.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/GameEffects.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Targets.h"
+#include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+#include "au/GameCore/AI/AllCapitalCitiesAnalyzer.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/District_Instance.parts/Instance.inl"
+#include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
+#include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
+#include "au/GameCore/AI/AllCapitalDistrictsAnalyzer.cpp.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
 #include "au/GameCore/AI/AllPlayersAnalyzer.cpp.h"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+#include "au/GameCore/AI/AllianceCombatsAnalyzer.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
+#include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
+#include "au/GameCore/AI/AllianceUnitsAnalyzer.cpp.h"
+#include "Civ6/Src/GameCore/Core/Common/City_Utility.h"
+#include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+#include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.inl"
+#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_TeleportTo.h"
+#include "au/GameCore/AI/CityPlotYieldAnalyzer.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
+#include "au/GameCore/AI/PlayerCapitalCityAnalyzer.cpp.h"
+#include "au/GameCore/AI/PlayerCitiesAnalyzer.cpp.h"
+#include "au/GameCore/AI/UnitCombatAnalyzer.cpp.h"
+#include "au/GameCore/AI/AllCitiesAnalyzer.cpp.h"
+#include "au/GameCore/AI/AllDistrictsAnalyzer.cpp.h"
+#include "au/GameCore/AI/AlliancePlayersAnalyzer.cpp.h"
+#include "au/GameCore/AI/CityDistrictsAnalyzer.cpp.h"
+#include "au/GameCore/AI/CityTrainedUnitsAnalyzer.cpp.h"
+#include "au/GameCore/AI/MajorPlayersAnalyzer.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/Instance.inl"
+#include "au/GameCore/AI/PlayerCapitalDistrictsAnalyzer.cpp.h"
+#include "au/GameCore/AI/PlayerPlotYieldsAnalyzer.cpp.h"
+#include "Civ6/Src/GameCore/Core/Common/Unit_CInstance.h"
+#include "au/GameCore/AI/PlayerUnitsAnalyzer.cpp.h"
+#include "au/GameCore/AI/SinglePlotYieldsAnalyzer.cpp.h"
+#include "au/GameCore/AI/UnitNearestCityAnalyzer.cpp.h"
 
 namespace GameCore::AI {
+
+// Linux XP2 RVA 0x20bb640
+void AllCapitalCitiesAnalyzer::Reset(GameCore::AI::GameModifierAnalysis & analysis) const {
+    analysis.City = nullptr;
+    analysis.CollectionIndex.FoundItem = false;
+    if (analysis.Player) {
+        analysis.CollectionIndex.IteratorIndex = 0;
+    }
+}
+
+// Linux XP2 RVA 0x20bb670
+bool AllCapitalCitiesAnalyzer::GetNext(GameCore::AI::GameModifierAnalysis & analysis) const {
+    if (!analysis.Player) {
+        return false;
+    }
+
+    const GameCore::AI::CivKnowledge & knowledge = analysis.Player->GetTargets().GetKnowledgeBase();
+    for (; analysis.CollectionIndex.IteratorIndex <
+           static_cast<int>(knowledge.GetKnownCities().size());) {
+        const GameCore::City::Instance * city = GameCore::City::CManager::GetCity(
+            knowledge.GetKnownCities()[analysis.CollectionIndex.IteratorIndex++].GetId());
+        if (city && city->IsCapital()) {
+            analysis.City = city;
+            return true;
+        }
+    }
+
+    return false;
+}
+
+// Linux XP2 RVA 0x20bb740
+void AllCapitalCitiesAnalyzer::ClearCollection(GameCore::AI::GameModifierAnalysis & analysis) const {
+    analysis.City = nullptr;
+}
+
+// Linux XP2 RVA 0x20bb750
+void AllCapitalDistrictsAnalyzer::Reset(GameCore::AI::GameModifierAnalysis & analysis) const {
+    if (analysis.Player) {
+        analysis.CollectionIndex.IteratorIndex = 0;
+        analysis.CollectionIndex.IteratorIndex2 = 0;
+    }
+}
+
+// Linux XP2 RVA 0x20bb770
+bool AllCapitalDistrictsAnalyzer::GetNext(GameCore::AI::GameModifierAnalysis & analysis) const {
+    if (!analysis.Player) {
+        return false;
+    }
+
+    const GameCore::AI::CivKnowledge & knowledge = analysis.Player->GetTargets().GetKnowledgeBase();
+    for (; analysis.CollectionIndex.IteratorIndex <
+           static_cast<int>(knowledge.GetKnownCities().size());
+         ++analysis.CollectionIndex.IteratorIndex, analysis.CollectionIndex.IteratorIndex2 = 0) {
+        const GameCore::City::Instance * city = GameCore::City::CManager::GetCity(
+            knowledge.GetKnownCities()[analysis.CollectionIndex.IteratorIndex].GetId());
+        if (!city) {
+            continue;
+        }
+        if (!city->IsCapital()) {
+            continue;
+        }
+
+        const GameCore::City::Districts & districts = city->GetDistricts();
+        ::Types::Vector<unsigned int, ::Types::LinearAlloc::Default<1, 0> > districtIDs =
+            districts.GetList();
+        while (analysis.CollectionIndex.IteratorIndex2 < districtIDs.size()) {
+            const unsigned int districtID =
+                districtIDs[analysis.CollectionIndex.IteratorIndex2++];
+            const GameCore::District::Instance * testDistrict =
+                districts.GetDistrictByID(districtID);
+            if (!testDistrict->IsMarkedForDelete()) {
+                analysis.DistrictInstance = testDistrict;
+                return true;
+            }
+        }
+    }
+
+    return false;
+}
+
+// Linux XP2 RVA 0x20bb900
+void AllCapitalDistrictsAnalyzer::ClearCollection(GameCore::AI::GameModifierAnalysis & analysis) const {
+    analysis.DistrictInstance = nullptr;
+}
 
 // Linux XP2 RVA 0x20bbbc0
 void AllPlayersAnalyzer::Reset(GameCore::AI::GameModifierAnalysis & analysis) const {
@@ -135,6 +262,660 @@ bool AllianceCitiesAnalyzer::GetNext(GameCore::AI::GameModifierAnalysis & analys
 
 // Linux XP2 RVA 0x20bbef0
 void AllianceCitiesAnalyzer::ClearCollection(GameCore::AI::GameModifierAnalysis & analysis) const {
+    analysis.City = nullptr;
+}
+
+// Linux XP2 RVA 0x20bc070
+void AllianceCombatsAnalyzer::ClearCollection(GameCore::AI::GameModifierAnalysis & analysis) const {
+    analysis.Unit1 = static_cast<UnitTypes>(-1);
+    analysis.Count = 0;
+}
+
+// Linux XP2 RVA 0x20bbf00
+void AllianceCombatsAnalyzer::Reset(GameCore::AI::GameModifierAnalysis & analysis) const {
+    if (!analysis.Player && analysis.Unit)
+        analysis.Player = &Context::Globals::GetPlayer(analysis.Unit->GetOwner());
+    analysis.CollectionIndex.IteratorIndex = -1;
+}
+
+// Linux XP2 RVA 0x20bbf40
+bool AllianceCombatsAnalyzer::GetNext(GameCore::AI::GameModifierAnalysis & analysis) const {
+    if (!analysis.Player) return false;
+
+    const GameCore::AI::CivKnowledge & knowledge = analysis.Player->GetTargets().GetKnowledgeBase();
+    int & numUnits = analysis.CollectionIndex.IteratorIndex;
+    while (++numUnits < int(GameCore::Definitions::GetUnitDefinitions().GetCount())) {
+        int count = 0;
+        for (const GameCore::PlayerTypes & playerId : GameCore::Player::Manager::GetInstance().GetAliveIDs()) {
+            if (playerId != analysis.Player->GetID() && analysis.Player->GetDiplomacy().IsAtWarWith(playerId))
+                count += knowledge.GetArmyKnowledge(playerId)[static_cast<unsigned int>(numUnits)];
+        }
+        if (count) {
+            analysis.Unit1 = UnitTypes(numUnits);
+            analysis.Count = count;
+            return true;
+        }
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x20bc190
+void AllianceUnitsAnalyzer::Reset(GameCore::AI::GameModifierAnalysis & analysis) const {
+    analysis.Unit = nullptr;
+    auto& cursor = analysis.CollectionIndex;
+    cursor.FoundItem = false;
+    if (analysis.Player) {
+        cursor.IteratorIndex = cursor.IteratorIndex2 = 0;
+        cursor.IteratorIndex3 = 0;
+    }
+}
+
+// Linux XP2 RVA 0x20bc1d0
+bool AllianceUnitsAnalyzer::GetNext(GameCore::AI::GameModifierAnalysis & analysis) const {
+    auto& cursor = analysis.CollectionIndex;
+    if (analysis.Player == nullptr) return false;
+    if (analysis.Opponent == static_cast<GameCore::PlayerTypes>(-1)) return false;
+    if (cursor.FoundItem) return false;
+
+    while (cursor.IteratorIndex <= analysis.Player->GetUnits().GetList().GetLastIndex()) {
+        analysis.Unit = analysis.Player->GetUnits().GetList().GetAtIndex(cursor.IteratorIndex++);
+        if (analysis.Unit) return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x20bc2a0
+void AllianceUnitsAnalyzer::ClearCollection(GameCore::AI::GameModifierAnalysis & analysis) const {
+    analysis.Unit = nullptr;
+}
+
+// Linux XP2 RVA 0x20bc3b0
+void CityPlotYieldAnalyzer::Reset(GameCore::AI::GameModifierAnalysis & analysis) const {
+    analysis.CollectionIndex.FoundItem = false;
+    analysis.CollectionIndex.IteratorIndex = 0;
+}
+
+// Linux XP2 RVA 0x20bc3d0
+bool CityPlotYieldAnalyzer::GetNext(GameCore::AI::GameModifierAnalysis & analysis) const {
+    if (!analysis.City) {
+        return false;
+    }
+
+    const int numPlots = GameCore::City::CityHexspace::GetNumPlots();
+    while (analysis.CollectionIndex.IteratorIndex < numPlots) {
+        const auto & plot = GameCore::City::CityHexspace::GetPlotFromCityIndex(
+            analysis.City, analysis.CollectionIndex.IteratorIndex++);
+        if (plot && plot->GetCityAttributes().GetOwningCity() == analysis.City->GetComponentID()) {
+            analysis.Plot = plot;
+            return true;
+        }
+    }
+
+    return false;
+}
+
+// Linux XP2 RVA 0x20bc480
+void CityPlotYieldAnalyzer::ClearCollection(GameCore::AI::GameModifierAnalysis & analysis) const {
+    analysis.Plot = nullptr;
+}
+
+} // namespace GameCore::AI
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/Targets.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+#include "au/GameCore/AI/MajorMinorPlayersAnalyzer.cpp.h"
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x20bc4e0
+void MajorMinorPlayersAnalyzer::Reset(GameCore::AI::GameModifierAnalysis & analysis) const {
+    analysis.CollectionIndex.IteratorIndex = 0;
+}
+
+// Linux XP2 RVA 0x20bc4f0
+bool MajorMinorPlayersAnalyzer::GetNext(GameCore::AI::GameModifierAnalysis & analysis) const {
+    const GameCore::AI::CivKnowledge & knowledge = analysis.Player->GetTargets().GetKnowledgeBase();
+    const GameCore::Player::Manager & playerManager = GameCore::Player::Manager::GetInstance();
+    const GameCore::Player::List & majorPlayers = playerManager.GetAliveMajors();
+    const GameCore::Player::List & minorPlayers = playerManager.GetAliveMinors();
+
+    while (analysis.CollectionIndex.IteratorIndex < majorPlayers.size() + minorPlayers.size()) {
+        GameCore::Player::Instance * pkPlayer;
+        if (analysis.CollectionIndex.IteratorIndex < majorPlayers.size()) {
+            pkPlayer = majorPlayers[analysis.CollectionIndex.IteratorIndex];
+        } else {
+            pkPlayer = minorPlayers[analysis.CollectionIndex.IteratorIndex - majorPlayers.size()];
+        }
+
+        if (pkPlayer->IsAlive()) {
+            analysis.Player = pkPlayer;
+            return true;
+        }
+
+        ++analysis.CollectionIndex.IteratorIndex;
+    }
+
+    return false;
+}
+
+// Linux XP2 RVA 0x20bc5e0
+void MajorMinorPlayersAnalyzer::ClearCollection(GameCore::AI::GameModifierAnalysis & analysis) const {
+    analysis.Player = nullptr;
+}
+
+// Linux XP2 RVA 0x20bc7b0
+void PlayerCapitalCityAnalyzer::Reset(GameCore::AI::GameModifierAnalysis & analysis) const {
+    analysis.City = nullptr;
+    analysis.CollectionIndex.FoundItem = false;
+}
+
+// Linux XP2 RVA 0x20bc7c0
+bool PlayerCapitalCityAnalyzer::GetNext(GameCore::AI::GameModifierAnalysis & analysis) const {
+    if (analysis.CollectionIndex.FoundItem || !analysis.Player) {
+        return false;
+    }
+
+    for (auto city = analysis.Player->GetCities().Begin();
+         city != analysis.Player->GetCities().End(); ++city) {
+        if (city->IsCapital()) {
+            analysis.City = &*city;
+            analysis.CollectionIndex.FoundItem = true;
+            return true;
+        }
+    }
+
+    return false;
+}
+
+// Linux XP2 RVA 0x20bc8b0
+void PlayerCapitalCityAnalyzer::ClearCollection(GameCore::AI::GameModifierAnalysis & analysis) const {
+    analysis.City = nullptr;
+}
+
+// Linux XP2 RVA 0x20bca60
+void PlayerCitiesAnalyzer::Reset(GameCore::AI::GameModifierAnalysis & analysis) const {
+    analysis.City = nullptr;
+    if (analysis.Player) {
+        analysis.CollectionIndex.IteratorIndex = 0;
+        analysis.CollectionIndex.IteratorIndex2 = 0;
+    }
+}
+
+// Linux XP2 RVA 0x20bca80
+bool PlayerCitiesAnalyzer::GetNext(GameCore::AI::GameModifierAnalysis & analysis) const {
+    if (analysis.Player) {
+        while (analysis.CollectionIndex.IteratorIndex <=
+               analysis.Player->GetCities().GetList().GetLastIndex()) {
+            analysis.City = analysis.Player->GetCities().GetList().GetAtIndex(
+                analysis.CollectionIndex.IteratorIndex++);
+            if (analysis.City && !analysis.City->IsDelayedDeath()) {
+                ++analysis.CollectionIndex.IteratorIndex2;
+                return true;
+            }
+        }
+
+        const int DESIRED_NUM_CITIES = 5;
+        if (analysis.CollectionIndex.IteratorIndex2++ < DESIRED_NUM_CITIES) {
+            analysis.City = nullptr;
+            return true;
+        }
+    }
+
+    return false;
+}
+
+// Linux XP2 RVA 0x20bcb40
+void PlayerCitiesAnalyzer::ClearCollection(GameCore::AI::GameModifierAnalysis & analysis) const {
+    analysis.City = nullptr;
+}
+
+} // namespace GameCore::AI
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Districts.h"
+#include "au/GameCore/AI/PlayerDistrictsAnalyzer.cpp.h"
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x20bcb50
+void PlayerDistrictsAnalyzer::Reset(GameCore::AI::GameModifierAnalysis & analysis) const {
+    analysis.DistrictInstance = nullptr;
+    if (analysis.Player) {
+        analysis.CollectionIndex.IteratorIndex = 0;
+    } else if (analysis.District != static_cast<DistrictTypes>(-1)) {
+        analysis.CollectionIndex.IteratorIndex = 0;
+        analysis.CollectionIndex.FoundItem = false;
+    }
+}
+
+// Linux XP2 RVA 0x20bcb90
+bool PlayerDistrictsAnalyzer::GetNext(GameCore::AI::GameModifierAnalysis & analysis) const {
+    if (analysis.Player) {
+        while (analysis.CollectionIndex.IteratorIndex <=
+               analysis.Player->GetDistricts().GetList().GetLastIndex()) {
+            analysis.DistrictInstance = analysis.Player->GetDistricts().GetList().GetAtIndex(
+                analysis.CollectionIndex.IteratorIndex++);
+            if (analysis.DistrictInstance) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    if (analysis.District != static_cast<DistrictTypes>(-1) && !analysis.CollectionIndex.FoundItem) {
+        analysis.CollectionIndex.FoundItem = true;
+        return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x20bcc50
+void PlayerDistrictsAnalyzer::ClearCollection(GameCore::AI::GameModifierAnalysis & analysis) const {
+    analysis.DistrictInstance = nullptr;
+}
+
+// Linux XP2 RVA 0x20bcde0
+void UnitCombatAnalyzer::Reset(GameCore::AI::GameModifierAnalysis & analysis) const {
+    if (!analysis.Player && analysis.Unit) {
+        analysis.Player = &GameCore::Context::Globals::GetPlayer(analysis.Unit->GetOwner());
+    }
+    analysis.CollectionIndex.IteratorIndex = -1;
+}
+
+// Linux XP2 RVA 0x20bce20
+bool UnitCombatAnalyzer::GetNext(GameCore::AI::GameModifierAnalysis & analysis) const {
+    if (!analysis.Player) return false;
+    const auto& knowledge = analysis.Player->GetTargets().GetKnowledgeBase();
+    auto& index = analysis.CollectionIndex.IteratorIndex;
+    while (++index < int(Definitions::GetUnitDefinitions().GetCount())) {
+        const int count = knowledge.GetTotalHostileArmiesOfType(UnitTypes(index));
+        const int currentIndex = index;
+        if (count) {
+            analysis.Unit1 = UnitTypes(currentIndex);
+            analysis.Count = count;
+            return true;
+        }
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x20bcec0
+void UnitCombatAnalyzer::ClearCollection(GameCore::AI::GameModifierAnalysis & analysis) const {
+    analysis.Unit1 = static_cast<UnitTypes>(-1);
+    analysis.Count = 0;
+}
+
+// Linux XP2 RVA 0x20bb910
+void AllCitiesAnalyzer::Reset(GameCore::AI::GameModifierAnalysis & analysis) const {
+    analysis.City = nullptr;
+    analysis.CollectionIndex.FoundItem = false;
+    if (analysis.Player) analysis.CollectionIndex.IteratorIndex = 0;
+}
+
+// Linux XP2 RVA 0x20bb940
+bool AllCitiesAnalyzer::GetNext(GameCore::AI::GameModifierAnalysis & analysis) const {
+    if (!analysis.Player) {
+        return false;
+    }
+
+    const GameCore::AI::CivKnowledge & knowledge = analysis.Player->GetTargets().GetKnowledgeBase();
+    for (; analysis.CollectionIndex.IteratorIndex <
+           static_cast<int>(knowledge.GetKnownCities().size());) {
+        analysis.City = GameCore::City::CManager::GetCity(
+            knowledge.GetKnownCities()[analysis.CollectionIndex.IteratorIndex++].GetId());
+        if (analysis.City) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+// Linux XP2 RVA 0x20bba00
+void AllCitiesAnalyzer::ClearCollection(GameCore::AI::GameModifierAnalysis & analysis) const {
+    analysis.City = nullptr;
+}
+
+// Linux XP2 RVA 0x20bba10
+void AllDistrictsAnalyzer::Reset(GameCore::AI::GameModifierAnalysis & analysis) const {
+    if (analysis.Player) {
+        analysis.CollectionIndex.IteratorIndex = 0;
+        analysis.CollectionIndex.IteratorIndex2 = 0;
+    }
+}
+
+// Linux XP2 RVA 0x20bba30
+bool AllDistrictsAnalyzer::GetNext(GameCore::AI::GameModifierAnalysis & analysis) const {
+    if (!analysis.Player) {
+        return false;
+    }
+
+    const GameCore::AI::CivKnowledge & knowledge = analysis.Player->GetTargets().GetKnowledgeBase();
+    for (; analysis.CollectionIndex.IteratorIndex <
+           static_cast<int>(knowledge.GetKnownCities().size());
+         ++analysis.CollectionIndex.IteratorIndex, analysis.CollectionIndex.IteratorIndex2 = 0) {
+        const GameCore::City::Instance * city = GameCore::City::CManager::GetCity(
+            knowledge.GetKnownCities()[analysis.CollectionIndex.IteratorIndex].GetId());
+        if (!city) {
+            continue;
+        }
+
+        const GameCore::City::Districts & districts = city->GetDistricts();
+        ::Types::Vector<unsigned int, ::Types::LinearAlloc::Default<1, 0> > districtIDs = districts.GetList();
+        while (analysis.CollectionIndex.IteratorIndex2 < districtIDs.size()) {
+            const unsigned int districtID = districtIDs[analysis.CollectionIndex.IteratorIndex2++];
+            const GameCore::District::Instance * testDistrict = districts.GetDistrictByID(districtID);
+            if (!testDistrict->IsMarkedForDelete()) {
+                analysis.DistrictInstance = testDistrict;
+                return true;
+            }
+        }
+    }
+
+    return false;
+}
+
+// Linux XP2 RVA 0x20bbbb0
+void AllDistrictsAnalyzer::ClearCollection(GameCore::AI::GameModifierAnalysis & analysis) const {
+    analysis.DistrictInstance = nullptr;
+}
+
+// Linux XP2 RVA 0x20bc080
+void AlliancePlayersAnalyzer::Reset(GameCore::AI::GameModifierAnalysis & analysis) const {
+    analysis.CollectionIndex.FoundItem = false;
+    analysis.CollectionIndex.IteratorIndex = 0;
+}
+
+// Linux XP2 RVA 0x20bc0a0
+bool AlliancePlayersAnalyzer::GetNext(GameCore::AI::GameModifierAnalysis & analysis) const {
+    if (!analysis.Player || analysis.Opponent == static_cast<PlayerTypes>(-1) || analysis.CollectionIndex.FoundItem)
+        return false;
+    analysis.CollectionIndex.FoundItem = true;
+    return true;
+}
+
+} // namespace GameCore::AI
+
+#include "au/GameCore/AI/AllianceTradeRoutesAnalyzer.cpp.h"
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x20bc140
+void AllianceTradeRoutesAnalyzer::Reset(GameCore::AI::GameModifierAnalysis & analysis) const {
+    analysis.CollectionIndex.FoundItem = false;
+}
+
+// Linux XP2 RVA 0x20bc150
+bool AllianceTradeRoutesAnalyzer::GetNext(GameCore::AI::GameModifierAnalysis & analysis) const {
+    if (!analysis.Player || analysis.Opponent == static_cast<PlayerTypes>(-1) || analysis.CollectionIndex.FoundItem)
+        return false;
+    analysis.CollectionIndex.FoundItem = true;
+    return true;
+}
+
+} // namespace GameCore::AI
+
+#include "au/GameCore/AI/AllianceTrainedUnitsAnalyzer.cpp.h"
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x20bc0e0
+void AllianceTrainedUnitsAnalyzer::Reset(GameCore::AI::GameModifierAnalysis & analysis) const {
+    analysis.Unit = nullptr;
+    analysis.CollectionIndex.FoundItem = false;
+}
+
+// Linux XP2 RVA 0x20bc100
+bool AllianceTrainedUnitsAnalyzer::GetNext(GameCore::AI::GameModifierAnalysis & analysis) const {
+    if (!analysis.Player || analysis.Opponent == static_cast<PlayerTypes>(-1) || analysis.CollectionIndex.FoundItem)
+        return false;
+    analysis.CollectionIndex.FoundItem = true;
+    return true;
+}
+
+// Linux XP2 RVA 0x20bc2b0
+void CityDistrictsAnalyzer::Reset(GameCore::AI::GameModifierAnalysis & analysis) const {
+    analysis.CollectionIndex.FoundItem = false;
+    analysis.CollectionIndex.IteratorIndex = 0;
+}
+
+// Linux XP2 RVA 0x20bc2d0
+bool CityDistrictsAnalyzer::GetNext(GameCore::AI::GameModifierAnalysis & analysis) const {
+    if (!analysis.City) {
+        return false;
+    }
+
+    const int numDistricts = analysis.City->GetDistricts().GetNumDistricts(
+        false, false, false, false, false);
+    while (analysis.CollectionIndex.IteratorIndex < numDistricts) {
+        analysis.DistrictInstance = analysis.City->GetDistricts().GetDistrictByIndex(
+            analysis.CollectionIndex.IteratorIndex++);
+        if (analysis.DistrictInstance) {
+            analysis.Plot = analysis.DistrictInstance->GetPlot();
+            if (analysis.DistrictInstance) {
+                return true;
+            }
+        } else {
+            analysis.Plot = nullptr;
+        }
+    }
+
+    return false;
+}
+
+// Linux XP2 RVA 0x20bc390
+void CityDistrictsAnalyzer::ClearCollection(GameCore::AI::GameModifierAnalysis & analysis) const {
+    analysis.DistrictInstance = nullptr;
+    analysis.Plot = nullptr;
+}
+
+// Linux XP2 RVA 0x20bc490
+void CityTrainedUnitsAnalyzer::Reset(GameCore::AI::GameModifierAnalysis & analysis) const {
+    analysis.CollectionIndex.FoundItem = false;
+    analysis.CollectionIndex.IteratorIndex = 0;
+}
+
+// Linux XP2 RVA 0x20bc4b0
+bool CityTrainedUnitsAnalyzer::GetNext(GameCore::AI::GameModifierAnalysis & analysis) const {
+    if (!analysis.City || analysis.CollectionIndex.FoundItem) return false;
+    analysis.CollectionIndex.FoundItem = true;
+    return true;
+}
+
+// Linux XP2 RVA 0x20bc5f0
+void MajorPlayersAnalyzer::Reset(GameCore::AI::GameModifierAnalysis & analysis) const {
+    analysis.CollectionIndex.IteratorIndex = 0;
+}
+
+// Linux XP2 RVA 0x20bc600
+bool MajorPlayersAnalyzer::GetNext(GameCore::AI::GameModifierAnalysis & analysis) const {
+    analysis.Player->GetTargets().GetKnowledgeBase();
+    const auto & playerManager = GameCore::Player::Manager::GetInstance();
+    const auto & majorPlayers = playerManager.GetAliveMajors();
+    playerManager.GetAliveMinors();
+
+    while (analysis.CollectionIndex.IteratorIndex < majorPlayers.size()) {
+        const auto * player = majorPlayers[analysis.CollectionIndex.IteratorIndex];
+        if (player->IsAlive()) {
+            analysis.Opponent = player->GetID();
+            ++analysis.CollectionIndex.IteratorIndex;
+            return true;
+        }
+        ++analysis.CollectionIndex.IteratorIndex;
+    }
+
+    return false;
+}
+
+// Linux XP2 RVA 0x20bc6a0
+void MajorPlayersAnalyzer::ClearCollection(GameCore::AI::GameModifierAnalysis & analysis) const {
+    analysis.Opponent = static_cast<PlayerTypes>(-1);
+}
+
+} // namespace GameCore::AI
+
+#include "au/GameCore/AI/MinorPlayersAnalyzer.cpp.h"
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x20bc6b0
+void MinorPlayersAnalyzer::Reset(GameCore::AI::GameModifierAnalysis & analysis) const {
+    analysis.CollectionIndex.IteratorIndex = 0;
+}
+
+// Linux XP2 RVA 0x20bc6c0
+bool MinorPlayersAnalyzer::GetNext(GameCore::AI::GameModifierAnalysis & analysis) const {
+    analysis.Player->GetTargets().GetKnowledgeBase();
+    const auto & players = GameCore::Player::Manager::GetInstance().GetAliveMinors();
+    while (analysis.CollectionIndex.IteratorIndex < players.size()) {
+        const auto * player = players[analysis.CollectionIndex.IteratorIndex];
+        if (player->IsAlive()) {
+            analysis.Opponent = player->GetID();
+            return true;
+        }
+        ++analysis.CollectionIndex.IteratorIndex;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x20bc760
+void MinorPlayersAnalyzer::ClearCollection(GameCore::AI::GameModifierAnalysis & analysis) const {
+    analysis.Opponent = static_cast<GameCore::PlayerTypes>(-1);
+}
+
+} // namespace GameCore::AI
+
+#include "au/GameCore/AI/OwnerAnalyzer.cpp.h"
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x20bc770
+void OwnerAnalyzer::Reset(GameCore::AI::GameModifierAnalysis & analysis) const {
+    analysis.CollectionIndex.FoundItem = false;
+}
+
+// Linux XP2 RVA 0x20bc780
+bool OwnerAnalyzer::GetNext(GameCore::AI::GameModifierAnalysis & analysis) const {
+    if (analysis.CollectionIndex.FoundItem) return false;
+    analysis.CollectionIndex.FoundItem = true;
+    return true;
+}
+
+// Linux XP2 RVA 0x20bc8c0
+void PlayerCapitalDistrictsAnalyzer::Reset(GameCore::AI::GameModifierAnalysis & analysis) const {
+    analysis.CollectionIndex.IteratorIndex = 0;
+}
+
+// Linux XP2 RVA 0x20bc8d0
+bool PlayerCapitalDistrictsAnalyzer::GetNext(GameCore::AI::GameModifierAnalysis & analysis) const {
+    if (!analysis.Player) {
+        return false;
+    }
+
+    auto city = analysis.Player->GetCities().Begin();
+    while (city != analysis.Player->GetCities().End()) {
+        if (city->IsCapital()) {
+            const GameCore::City::Districts & districts = city->GetDistricts();
+            ::Types::Vector<unsigned int, ::Types::LinearAlloc::Default<1, 0> > districtIDs =
+                districts.GetList();
+            while (analysis.CollectionIndex.IteratorIndex < districtIDs.size()) {
+                const GameCore::District::Instance * testDistrict =
+                    districts.GetDistrictByID(districtIDs[analysis.CollectionIndex.IteratorIndex++]);
+                if (!testDistrict->IsMarkedForDelete()) {
+                    analysis.DistrictInstance = testDistrict;
+                    return true;
+                }
+            }
+        }
+        ++city;
+    }
+
+    return false;
+}
+
+// Linux XP2 RVA 0x20bca50
+void PlayerCapitalDistrictsAnalyzer::ClearCollection(
+    GameCore::AI::GameModifierAnalysis & analysis) const {
+    analysis.DistrictInstance = nullptr;
+}
+
+// Linux XP2 RVA 0x20bcc60
+void PlayerPlotYieldsAnalyzer::Reset(GameCore::AI::GameModifierAnalysis & analysis) const {
+    if (analysis.Plot) analysis.CollectionIndex.IteratorIndex = 0;
+}
+
+// Linux XP2 RVA 0x20bcc80
+bool PlayerPlotYieldsAnalyzer::GetNext(GameCore::AI::GameModifierAnalysis & analysis) const {
+    if (!analysis.Plot || analysis.CollectionIndex.IteratorIndex > 0) return false;
+    analysis.CollectionIndex.IteratorIndex = 1;
+    return true;
+}
+
+// Linux XP2 RVA 0x20bccc0
+void PlayerUnitsAnalyzer::Reset(GameCore::AI::GameModifierAnalysis & analysis) const {
+    analysis.Unit = nullptr;
+    if (analysis.Player) analysis.CollectionIndex.IteratorIndex = 0;
+}
+
+// Linux XP2 RVA 0x20bcce0
+bool PlayerUnitsAnalyzer::GetNext(GameCore::AI::GameModifierAnalysis & analysis) const {
+    if (!analysis.Player) {
+        return false;
+    }
+
+    while (analysis.CollectionIndex.IteratorIndex <=
+           analysis.Player->GetUnits().GetList().GetLastIndex()) {
+        analysis.Unit = analysis.Player->GetUnits().GetList().GetAtIndex(
+            analysis.CollectionIndex.IteratorIndex++);
+        if (analysis.Unit && !analysis.Unit->IsDelayedDeath()) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+// Linux XP2 RVA 0x20bcd70
+void PlayerUnitsAnalyzer::ClearCollection(GameCore::AI::GameModifierAnalysis & analysis) const {
+    analysis.Unit = nullptr;
+}
+
+// Linux XP2 RVA 0x20bcd80
+void SinglePlotYieldsAnalyzer::Reset(GameCore::AI::GameModifierAnalysis & analysis) const {
+    if (analysis.Plot) analysis.CollectionIndex.IteratorIndex = 0;
+}
+
+// Linux XP2 RVA 0x20bcda0
+bool SinglePlotYieldsAnalyzer::GetNext(GameCore::AI::GameModifierAnalysis & analysis) const {
+    if (!analysis.Plot || analysis.CollectionIndex.IteratorIndex > 0) return false;
+    analysis.CollectionIndex.IteratorIndex = 1;
+    return true;
+}
+
+// Linux XP2 RVA 0x20bced0
+void UnitNearestCityAnalyzer::Reset(GameCore::AI::GameModifierAnalysis & analysis) const {
+    if (analysis.Unit) {
+        analysis.CollectionIndex.IteratorIndex = 0;
+    }
+}
+
+// Linux XP2 RVA 0x20bcef0
+bool UnitNearestCityAnalyzer::GetNext(GameCore::AI::GameModifierAnalysis & analysis) const {
+    if (!analysis.Unit || analysis.CollectionIndex.IteratorIndex > 0) {
+        return false;
+    }
+
+    const GameCore::Player::Instance & player =
+        GameCore::Context::Globals::GetPlayer(analysis.Unit->GetOwner());
+    analysis.City = player.GetCities().FindClosest(
+        analysis.Unit->GetPlot(), true, analysis.Unit->GetOwner());
+    analysis.CollectionIndex.IteratorIndex = 1;
+    return true;
+}
+
+// Linux XP2 RVA 0x20bcf70
+void UnitNearestCityAnalyzer::ClearCollection(
+    GameCore::AI::GameModifierAnalysis & analysis) const {
     analysis.City = nullptr;
 }
 

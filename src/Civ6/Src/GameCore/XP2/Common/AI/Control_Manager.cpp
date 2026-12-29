@@ -84,8 +84,13 @@
 #include "Reconstruction/src/ASL/StdLib/Sort.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AiScoutUse.h"
 #include "au/GameCore/AI/Control/Manager.cpp.h"
-
 #include <algorithm>
+#include "Civ6/Src/GameCore/XP2/Common/Player_Signals.parts/Signals.inl"
+#include "Civ6/Src/GameCore/Shared/Signals.parts/CollectorOr.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/GameEffects.h"
+#include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
+#include "au/GameCore/Player/Signals.cpp.h"
+#include "au/GameCore/AI/Control/UnitEvaluator.cpp.h"
 
 // (conversion instantiation removed)
 template void ::Types::Vector<unsigned, ::Types::LinearAlloc::Default<1, 0>>::Destroy(unsigned*, unsigned);
@@ -197,10 +202,6 @@ void Manager::InitializePostLoad() {
         if (contract) contract->InitializePostLoad();
     }
 }
-
-} // namespace GameCore::AI::Control
-
-namespace GameCore::AI::Control {
 
 // Linux XP2 RVA 0x201dbd0
 void Manager::InitArchive() {
@@ -654,3 +655,30 @@ void Manager::Read(Serialization::IStream & stream) {
 } // namespace GameCore::AI::Control
 
 #include "Reconstruction/inc/AutoVariableBodies.hpp"
+
+namespace GameCore::Player {
+
+template Signals::CollectorFirstValid<PlotCoord>::CollectorFirstValid();
+template Signals::CollectorVector<::Types::Vector<unsigned, ::Types::LinearAlloc::Default<1, 0>>>::CollectorVector();
+
+// Linux XP2 RVA 0x2026f80
+Signals::CollectorOne::CollectorOne()
+    : m_result(false) {}
+
+// Linux XP2 RVA 0x2026f90
+auto Signals::CollectorOne::Result() -> const CollectorResult& { return m_result; }
+
+// Linux XP2 RVA 0x2027000
+bool Signals::CollectorOne::operator()(AI::OffTurnProcessingStatus res) {
+    m_result |= res != AI::OffTurnProcessingStatus::NOT_PROCESSED;
+    return res != AI::OffTurnProcessingStatus::PROCESSED_STOP;
+}
+
+} // namespace GameCore::Player
+
+template GameCore::Message::CollectorOr<bool>::CollectorOr();
+
+// Linux XP2 RVA 0x213d5d0
+bool GameCore::AI::Control::UnitEvaluator::IsDoneRecruiting() const {
+    return false;
+}

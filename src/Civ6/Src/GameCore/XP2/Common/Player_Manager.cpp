@@ -5,11 +5,11 @@
 
 namespace Serialization {
 
-static const int CurrentVersion_Player_Manager = 1;
+static const int CurrentVersion = 1;
 
 // Linux XP2 RVA 0x2b51060
 OStream& operator<<(OStream& stream, const GameCore::Player::Manager& value) {
-    stream << CurrentVersion_Player_Manager;
+    stream << CurrentVersion;
     stream << value.m_uiPlayerCount;
     for (unsigned i = 0; i < value.m_uiPlayerCount; ++i) {
         const auto* player = value.m_aIndexToPlayer[i];

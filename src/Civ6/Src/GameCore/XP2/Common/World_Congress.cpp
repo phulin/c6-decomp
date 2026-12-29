@@ -1,3 +1,39 @@
+#include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
+#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableAccess.inl"
+#include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.parts/IndexList.inl"
+#include "Civ6/Src/GameCore/XP2/Common/World_Congress.h"
+#include "Civ6/Src/GameCore/XP2/Common/World_Congress_Resolutions.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollectionWithTypeIndex.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Policy.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resolution.h"
+#include "Reconstruction/inc/GameCore/Definitions/GetPolicyDefinitions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.parts/Array.inl"
+#include "Civ6/Src/GameCore/Shared/Serialization_Helpers.parts/FieldStreams.inl"
+#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.parts/Sequence.inl"
+#include "au/Serialization/GameCore/Congress/Manager.cpp.h"
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+#include "Reconstruction/inc/GameCore/Interfaces/ILogFile1.hpp"
+#include "Reconstruction/inc/GameCore/Game/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Discussion.h"
+#include "Civ6/Src/GameCore/Core/Common/Phase_Processor.h"
+#include "Civ6/Src/GameCore/XP2/Common/World_Congress.parts/Discussion.inl"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_ResolutionEffect.h"
+#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Emergency_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Climate.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Trade.h"
+#include "Civ6/Src/GameCore/Shared/Utilities_WeightedVector.h"
+#include "au/GameCore/Congress/Discussion.cpp.h"
+#include <algorithm>
 #include "Reconstruction/src/GameCore/Congress/ResolutionTargets.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AiScoutUse.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
@@ -14,16 +50,11 @@
 #include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
 #include "Reconstruction/src/FAutoVariableArithmetic.inl"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Parameters.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollectionWithTypeIndex.inl"
-#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableAccess.inl"
 #include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableDestructor.inl"
 #include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableConstructor.inl"
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.parts/FAutoArchiveClassContainer.inl"
-#include "Civ6/Src/GameCore/XP2/Common/World_Congress.h"
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "Reconstruction/inc/GameCore/Types/Functions.hpp"
-#include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
-#include <algorithm>
 #include <EASTL/algorithm.h>
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Logging.inl"
@@ -31,7 +62,6 @@
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/ScriptSystem.inl"
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
 #include "Reconstruction/inc/GameCore/Interfaces/ILoggingManager1.hpp"
-#include "Reconstruction/inc/GameCore/Interfaces/ILogFile1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Discussion.parts/Discussion.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_EmergencyAlliance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_EmergencyAlliance_XP2.h"
@@ -39,25 +69,17 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resolution.parts/Resolution.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resolution.parts/ResolutionEras.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_ResolutionEffect.parts/ResolutionEffect.inl"
-#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Emergency_Manager.parts/Instance.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Emergency_Manager.parts/InstanceState.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Emergency_Manager.h"
 #include "Civ6/Src/GameCore/Core/Common/Game_Capabilities.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Climate.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Eras.h"
-#include "Reconstruction/inc/GameCore/Game/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.parts/GlobalParameters.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Civ6/Src/GameCore/Shared/Lua_Args_Handle.parts/Handle.inl"
 #include "Reconstruction/inc/GameCore/Lua/Utility/Functions.hpp"
-#include "Civ6/Src/GameCore/Core/Common/Phase_Processor.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Congress.parts/Congress.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Influence.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
 #include "Reconstruction/inc/GameCore/Rules/Diplomacy/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Diplomacy.h"
@@ -67,7 +89,6 @@
 #include "Reconstruction/inc/GameCore/Reporting/Notification/Functions.hpp"
 #include "Civ6/Src/GameCore/Shared/Reporting_Notification.parts/Type.inl"
 #include "Reconstruction/inc/AutoVariable/Functions.hpp"
-#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.hpp"
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
 #include "Reconstruction/inc/Data/TypedVariantManager.hpp"
@@ -75,7 +96,6 @@
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantVector.hpp"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Signals.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
 #include "Reconstruction/inc/GameCore/Rules/Economic/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Economic.h"
 #include "Reconstruction/inc/GameEffects/Functions.hpp"
@@ -87,8 +107,154 @@
 #include "CivTech/Libs/String/Common/String_Base.h"
 #include "CivTech/Libs/Types/Types_FastDelegate.parts/MakeDelegate.inl"
 #include "Civ6/Src/GameCore/Shared/Signals.parts/Signal.inl"
-#include "Civ6/Src/GameCore/Shared/Utilities_WeightedVector.h"
 #include "Civ6/Src/GameCore/Shared/Utilities_WeightedVector.parts/WeightedVector.inl"
+
+namespace Serialization {
+
+static const int CongressManagerCurrentVersion = 11;
+
+// Linux XP2 RVA 0x2c496e0
+OStream& operator<<(OStream& stream, const GameCore::Congress::Manager& value) {
+    stream << CongressManagerCurrentVersion;
+    stream << value.m_iAccumulateStartVotes.get();
+    stream << value.m_iLastNormalSession.get();
+    stream << value.m_iLastSpecialSession.get();
+    stream << value.m_iEstablishedTurns.get();
+    stream << value.m_Resolutions.get();
+    stream << value.m_Discussions.get();
+    stream << value.m_ResolutionsForInjection.get();
+    stream << value.m_LastResolutionsOfTypes.get();
+    return stream;
+}
+
+// Linux XP2 RVA 0x2c49780
+IStream& operator>>(IStream& stream, GameCore::Congress::Manager& value) {
+    int version;
+    stream >> version;
+    ReadVersioned(stream, value.m_iAccumulateStartVotes.edit(), version, 2, 0);
+    ReadVersioned(stream, value.m_iLastNormalSession.edit(), version, 8, -1);
+    ReadVersioned(stream, value.m_iLastSpecialSession.edit(), version, 10, -1);
+    ReadVersioned(stream, value.m_iEstablishedTurns.edit(), version, 9, 0);
+    if (version >= 3 && version <= 4) {
+        {
+            int m_bResolutionsUnlocked;
+            stream >> m_bResolutionsUnlocked;
+        }
+        if (version == 4) {
+            GameCore::IndexList<int,
+                GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Policy>,
+                &GameCore::Definitions::GetPolicyDefinitions, void> tempFella;
+            stream >> tempFella;
+        }
+    }
+    value.m_Resolutions.edit().clear();
+    ReadVersioned(stream, value.m_Resolutions.edit(), version, 5, value.m_Resolutions.get());
+    value.m_Discussions.edit().clear();
+    ReadVersioned(stream, value.m_Discussions.edit(), version, 5, value.m_Discussions.get());
+    if (version == 5) {
+        using IntVector = ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>>;
+        using IntVectorVector = ::Types::Vector<IntVector, ::Types::LinearAlloc::Default<1, 0>>;
+        ::Types::Vector<IntVectorVector, ::Types::LinearAlloc::Default<1, 0>> resOptions;
+        stream >> resOptions;
+    }
+    value.m_ResolutionsForInjection.edit().clear();
+    ReadVersioned(stream, value.m_ResolutionsForInjection.edit(), version, 7,
+                  value.m_ResolutionsForInjection.get());
+    ReadVersioned(stream, value.m_LastResolutionsOfTypes.edit(), version, 11,
+                  value.m_LastResolutionsOfTypes.get());
+    return stream;
+}
+
+} // namespace Serialization
+
+#include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
+#include "Civ6/Src/GameCore/Shared/Serialization_Helpers.parts/FieldStreams.inl"
+#include "au/Serialization/GameCore/Congress/Discussion.cpp.h"
+
+namespace Serialization {
+
+static const int CongressDiscussionCurrentVersion = 6;
+
+// Linux XP2 RVA 0x2c49a10
+OStream& operator<<(OStream& stream, const GameCore::Congress::Discussion& value) {
+    stream << CongressDiscussionCurrentVersion;
+    stream << value.eTargetItem;
+    stream << value.iPlayerVotes;
+    stream << value.eProposingPlayer;
+    stream << value.eDiscussionPoint;
+    stream << value.vPossibleDiscussions;
+    stream << value.ePassed;
+    stream << value.iActivatedTurn;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2c49aa0
+IStream& operator>>(IStream& stream, GameCore::Congress::Discussion& value) {
+    int version;
+    stream >> version;
+    ReadVersioned(stream, value.eTargetItem, version, 1, static_cast<GameCore::PlayerTypes>(-1));
+    if (version <= 2) {
+        ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>> oldDiscussions;
+        stream >> oldDiscussions;
+    }
+    ReadVersioned(stream, value.iPlayerVotes, version, 3, value.iPlayerVotes);
+    ReadVersioned(stream, value.eProposingPlayer, version, 1, static_cast<GameCore::PlayerTypes>(-1));
+    ReadVersioned(stream, value.eDiscussionPoint, version, 1, static_cast<GameCore::DiscussionTypes>(-1));
+    value.vPossibleDiscussions.clear();
+    ReadVersioned(stream, value.vPossibleDiscussions, version, 1, value.vPossibleDiscussions);
+    if ((version | 1) == 5) {
+        bool passed;
+        stream >> passed;
+        value.ePassed = passed ? 1 : -1;
+    }
+    ReadVersioned(stream, value.ePassed, version, 6, true);
+    ReadVersioned(stream, value.iActivatedTurn, version, 5, -1);
+    return stream;
+}
+
+} // namespace Serialization
+
+namespace GameCore::Congress {
+
+// Linux XP2 RVA 0x2c4e3c0
+Discussion::Discussion() {
+    eProposingPlayer = PlayerTypes::NO_PLAYER;
+    vPossibleDiscussions.clear();
+    eDiscussionPoint = DiscussionTypes::NO_DISCUSSION;
+}
+
+// Linux XP2 RVA 0x2c4e410
+Discussion::Discussion(PlayerTypes target, PlayerTypes proposer) {
+    iActivatedTurn = -1;
+    eProposingPlayer = proposer;
+    eTargetItem = static_cast<int>(target);
+    vPossibleDiscussions.clear();
+    eDiscussionPoint = DiscussionTypes::NO_DISCUSSION;
+}
+
+// Linux XP2 RVA 0x2c4e570
+bool Discussion::IsVotingAllowed() const {
+    return Phase::Processor::IsCurrentTurnSegment(TurnSegmentTypes::TURNSEG_WORLDCONGRESS_1) ||
+           Phase::Processor::IsCurrentTurnSegment(TurnSegmentTypes::TURNSEG_WORLDCONGRESS_2);
+}
+
+// Linux XP2 RVA 0x2c4e4d0
+void Discussion::LogVotes(Interfaces::ILogFile1* log, PlayerTypes player, int numVotes) {
+    if (log && log->IsEnabled())
+        log->Message("%d, DISCUSSION VOTES, %s, %d, %d", Game::GetInstance().GetCurrentGameTurn(),
+                     Definitions::GetDiscussionDefinitions().Find(uint(eDiscussionPoint))->GetDiscussionType(), player,
+                     numVotes);
+}
+
+} // namespace GameCore::Congress
+
+// Linux XP2 RVA 0x2c49c90
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Congress::Discussion & readFrom) {
+    saveTo.reserve(saveTo.size() + 32);
+    saveTo.append_sprintf("Congress Discussion");
+    return saveTo;
+}
+
 #ifdef C6_NATIVE_SCRIPTS
 #include "Host/Scripting/WorldCongress.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AiScoutUse.h"
@@ -1230,10 +1396,6 @@ bool Manager::GetDiscussionsToVoteOn(DiscussionVector& outputVec,
     }
     return false;
 }
-
-} // namespace GameCore::Congress
-
-namespace GameCore::Congress {
 
 uint Manager::ms_uiComponentIndex = ~0u;
 

@@ -9,11 +9,11 @@
 
 namespace Serialization {
 
-static const int CurrentVersion_Player_Goody_Hut = 1;
+static const int CurrentVersion = 1;
 
 // Linux XP2 RVA 0x2b06130
 OStream& operator<<(OStream& stream, const GameCore::Player::Goody_Hut& value) {
-    stream << CurrentVersion_Player_Goody_Hut;
+    stream << CurrentVersion;
     WriteIndexHashArray(stream, &value.m_aiPlayerGoodies.get().front(),
                         GameCore::Definitions::GetGoodyHutDefinitions());
     return stream;
@@ -135,10 +135,6 @@ Goody_Hut::Goody_Hut(GameCore::Player::Instance * pkParent)
     : m_syncArchive(*this, "PlayerGoodyHut", AutoVariable::GetSyncManager()),
       m_pkParent(pkParent),
       m_aiPlayerGoodies("m_aiPlayerGoodies", m_syncArchive) {}
-
-} // namespace GameCore::Player
-
-namespace GameCore::Player {
 
 // Linux XP2 RVA 0x2b06380
 void Goody_Hut::Uninitialize() {

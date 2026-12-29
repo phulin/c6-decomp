@@ -51,7 +51,6 @@
 #include "CivTech/Libs/String/Common/String_Buffer.h"
 #include "Reconstruction/src/String/Buffer.inl"
 #include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
-
 #include "Reconstruction/src/Platform/Logging.hpp"
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "Reconstruction/src/Platform/String.hpp"
@@ -71,7 +70,7 @@ static ::Types::StaticArray<uint, 64> ms_AIUpdatesThisTurn;
 static uint ms_uiActiveCount;
 static bool ms_humanFirstActivated;
 static PlayerTypes ms_ePlayerProcessingAutomation;
-static const int CurrentVersion_GameCore_Player_Processor = 2;
+static const int CurrentVersion = 2;
 
 // Linux XP2 RVA 0x2b5a7b0
 void Processor::Initialize(Game::Instance * pkGame) {
@@ -505,7 +504,7 @@ void Processor::Read(::Serialization::IStream & stream) {
 
 // Linux XP2 RVA 0x2b5a6f0
 void Processor::Write(::Serialization::OStream & stream) {
-    stream << CurrentVersion_GameCore_Player_Processor;
+    stream << CurrentVersion;
     Serialization::operator<<<bool, 64>(stream, ms_abNeedsTurnActivateEvent);
     Serialization::operator<<<bool, 64>(stream, ms_abNeedsFirstTurnActivate);
     Serialization::operator<<<bool, 64>(stream, ms_abNeedsTurnActivate);

@@ -19,12 +19,11 @@
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "au/GameCore/Unit/Commands/NameUnit.cpp.h"
-
 #include <cstring>
 
 namespace GameCore::Unit::Commands {
 
-static const int CurrentVersion_GameCore_Unit_Commands_NameUnit = 1;
+static const int CurrentVersion = 1;
 
 // Linux XP2 RVA 0x2d8c9b0
 void NameUnit::Register() {
@@ -38,7 +37,7 @@ NameUnit::NameUnit() {
 
 // Linux XP2 RVA 0x2d8ca70
 bool NameUnit::ClassParameters::Write(Serialization::OStream& saveTo) const {
-    saveTo << CurrentVersion_GameCore_Unit_Commands_NameUnit;
+    saveTo << CurrentVersion;
     saveTo << uiModifiers;
     Serialization::operator<<(saveTo, sName);
     return true;

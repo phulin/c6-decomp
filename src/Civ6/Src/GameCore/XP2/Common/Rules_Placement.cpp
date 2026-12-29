@@ -75,7 +75,7 @@ void ExpelOptions::Clear() {
 
 namespace GameCore::Rules::Placement {
 
-static const uint CurrentVersion_GameCore_Rules_Placement_Instance = 1;
+static const uint CurrentVersion = 1;
 
 // Linux XP2 RVA 0x2bef0f0
 bool Instance::IsKindOf(uint type) const {
@@ -85,10 +85,6 @@ bool Instance::IsKindOf(uint type) const {
 
 // Linux XP2 RVA 0x2bef110
 bool Instance::IsFinalKindOf(uint type) const { return type == 0xf3e6941e; }
-
-} // namespace GameCore::Rules::Placement
-
-namespace GameCore::Rules::Placement {
 
 // Linux XP2 RVA 0x2bef1b0
 void Instance::InitializePostLoad() {
@@ -237,10 +233,6 @@ void Instance::ExecuteForcedUnitRebase(GameCore::Player::Instance* pkPlayer) {
     }
 }
 
-} // namespace GameCore::Rules::Placement
-
-namespace GameCore::Rules::Placement {
-
 static Instance* ms_pkInstance = nullptr;
 
 // Linux XP2 RVA 0x2bef060
@@ -262,7 +254,7 @@ void Instance::Read(::Serialization::IStream& stream) { stream >> m_uiLastReadVe
 // Linux XP2 RVA 0x2bef160
 void Instance::Write(::Serialization::OStream& stream) {
     stream << GetID();
-    stream << CurrentVersion_GameCore_Rules_Placement_Instance;
+    stream << CurrentVersion;
 }
 
 // Linux XP2 RVA 0x2bef1a0
@@ -273,10 +265,6 @@ void Instance::Uninitialize() {
     delete ms_pkInstance;
     ms_pkInstance = nullptr;
 }
-
-} // namespace GameCore::Rules::Placement
-
-namespace GameCore::Rules::Placement {
 
 // Linux XP2 RVA 0x2befcf0
 void Instance::GetExpelFailedFunction(ExpelOptions* options) {
@@ -300,10 +288,6 @@ void Instance::GetExpelPlayerTerritoryCheckFunction(ExpelOptions* options) {
 void Instance::GetExpelCityTerritoryCheckFunction(ExpelOptions* options) {
     if (options) options->ExpelTerrioryCheckHandler = GetExpelCityTerritoryCheckFunction(options->eReason);
 }
-
-} // namespace GameCore::Rules::Placement
-
-namespace GameCore::Rules::Placement {
 
 // Linux XP2 RVA 0x2befcd0
 ExpelOptions::ExpelFailedHandlerFunc Instance::GetExpelFailedFunction(Player::Diplomacy::ExpelReason) {

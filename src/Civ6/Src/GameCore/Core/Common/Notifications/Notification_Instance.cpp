@@ -30,6 +30,7 @@
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 #include "au/GameCore/Reporting/Notification/Instance.cpp.h"
+#include "au/GameCore/Reporting/Notification/PoolType.cpp.h"
 
 namespace Serialization {
 IStream& operator>>(IStream&, GameCore::Player::NotificationID&);
@@ -59,7 +60,7 @@ bool GameCore::Reporting::Notification::Instance::CanUserDismiss() const { retur
 namespace GameCore::Reporting::Notification {
 
 static PoolType ms_InstancePool;
-static const int CurrentVersion_GameCore_Reporting_Notification_Instance = 5;
+static const int CurrentVersion = 5;
 
 // Linux XP2 RVA 0x2d2d6a0
 Instance::Instance(Notifications::Types eType) : m_eType(eType), m_eSeverity(Notifications::Severity::Types::LOW),
@@ -379,7 +380,7 @@ bool Instance::Read(Serialization::IStream& loadFrom) {
 
 // Linux XP2 RVA 0x2d2e0b0
 bool Instance::Write(Serialization::OStream& writeTo) const {
-    writeTo << CurrentVersion_GameCore_Reporting_Notification_Instance;
+    writeTo << CurrentVersion;
     writeTo << m_ID;
     writeTo << m_eType;
     writeTo << m_eSeverity;
@@ -401,9 +402,6 @@ bool Instance::Write(Serialization::OStream& writeTo) const {
     return true;
 }
 
-} // namespace GameCore::Reporting::Notification
-
-namespace GameCore::Reporting::Notification {
 Instance::~Instance() = default;
 }
 
@@ -430,10 +428,6 @@ bool Instance::IsVisibleInUI() const {
     return true;
 }
 
-} // namespace GameCore::Reporting::Notification
-
-namespace GameCore::Reporting::Notification {
-
 // Linux XP2 RVA 0x2cd0490
 int Instance::GetExpireTurn() const {
     return m_iExpireOnTurnDelta + m_iAddedOnTurn;
@@ -452,6 +446,12 @@ bool Instance::IsAutoNotify() const {
 // Linux XP2 RVA 0x2cd0650
 bool Instance::IsLocationValid() const {
     return m_kLocation.IsValid();
+}
+
+// Linux XP2 RVA 0x2d2e670
+void PoolType::Clear() {
+    for (auto it = begin(); it != end(); ++it) delete *it;
+    clear();
 }
 
 } // namespace GameCore::Reporting::Notification

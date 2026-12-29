@@ -44,6 +44,7 @@
 #include "Reconstruction/inc/GameCore/YieldMonitor/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Yield_Monitor.h"
 #include "au/GameCore/Cache/Game/Instance.cpp.h"
+#include "au/GameCore/Cache/Game/Functions.cpp.h"
 
 namespace GameCore::Cache::Game {
 
@@ -127,10 +128,6 @@ int Instance::GetGameEndTurn() const {
     return m_kValues.m_kConstants.m_iGameEndTurn;
 }
 
-} // namespace GameCore::Cache::Game
-
-namespace GameCore::Cache::Game {
-
 // Linux XP2 RVA 0x2762b60
 const GameCore::Cache::Game::Instance & GetInstance() { return GameCore::Cache::Context::GetGame(); }
 
@@ -199,10 +196,6 @@ uint Instance::RegisterComponent(const char* pszComponentName, GameCore::Game::C
     return UINT32_MAX;
 }
 
-} // namespace GameCore::Cache::Game
-
-namespace GameCore::Cache::Game {
-
 // Linux XP2 RVA 0x2763910
 const char * Instance::GetCurrentTurnPhaseSound() const {
     return GameCore::Phase::Processor::GetPhaseSound();
@@ -221,17 +214,9 @@ void Instance::Update(const GameCore::Cache::Game::EventStream::GameEntry & kEnt
     m_kProperties = kEntry.m_kProperties;
 }
 
-} // namespace GameCore::Cache::Game
-
-namespace GameCore::Cache::Game {
-
 GameCore::Cache::Context::Instance & Instance::EditParent() {
     return *m_pkParent;
 }
-
-} // namespace GameCore::Cache::Game
-
-namespace GameCore::Cache::Game {
 
 // Linux XP2 RVA 0x27638f0
 GameCore::TurnPhaseTypes Instance::GetCurrentTurnPhase() const {
@@ -309,3 +294,30 @@ void Instance::Initialize(const GameCore::Game::Instance* pkGame, bool children)
 
 } // namespace GameCore::Cache::Game
 #endif
+
+namespace GameCore::Cache::Game {
+
+// Linux XP2 RVA 0x2762b70
+GameCore::Cache::Game::Instance & EditInstance() { return GameCore::Cache::Context::EditGame(); }
+
+} // namespace GameCore::Cache::Game
+
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Game_Reflection.h"
+#include "au/GameCore/Cache/Game/InstanceValues.cpp.h"
+
+namespace GameCore::Cache::Game {
+
+// Linux XP2 RVA 0x2763380
+void Instance::Fill(const GameCore::Game::Instance* pkGame, GameCore::Game::Reflection::Constants1* pkData) {
+    pkData->m_eLocalPlayer = pkGame->GetLocalPlayer();
+    pkData->m_iMaxTurns = pkGame->GetMaxGameTurns();
+    pkData->m_iGameEndTurn = pkGame->GetGameEndTurn();
+}
+
+// Linux XP2 RVA 0x27633c0
+void Instance::Fill(const GameCore::Game::Instance* pkGame, GameCore::Game::Reflection::Variants1* pkData, bool) {
+    pkData->m_iCurrentTurn = pkGame->GetCurrentGameTurn();
+}
+
+} // namespace GameCore::Cache::Game

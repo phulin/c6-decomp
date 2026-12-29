@@ -10,11 +10,11 @@
 
 namespace Serialization {
 
-static const int CurrentVersion_Player_Treasury = 10;
+static const int CurrentVersion = 10;
 
 // Linux XP2 RVA 0x2b99260
 OStream& operator<<(OStream& stream, const GameCore::Player::Treasury& value) {
-    stream << CurrentVersion_Player_Treasury;
+    stream << CurrentVersion;
     stream << value.m_xGoldBalance;
     stream << value.m_xGoldRateChange;
     stream << value.m_xCachedNetIncomeExcludingTrade;

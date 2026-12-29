@@ -1,24 +1,139 @@
+#include "Reconstruction/inc/Functions.hpp"
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.hpp"
+#include "Reconstruction/inc/Data/TypedVariantManager.hpp"
+#include "Civ6/Src/GameCore/Shared/GameAttribute.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/DiplomaticActions.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Targets.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Blackboard.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeData.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Religious.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/BoostSupport.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/GrandStrategic.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/CityBuild.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/SiteEvaluator.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/CultureAi.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Control_Factory.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Control_Contract.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Culture_GreatWorks.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/DiplomaticState.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Espionage.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/EspionageManager.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/GameEffects.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Governors.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Moves.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Operation.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/UnitPlanning_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/ReligiousManager.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Research.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Trade.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Diplomatic.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/VictoryStrategy.h"
+#include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Manager.h"
+#include "Civ6/Src/GameCore/Shared/Base/BarbarianClans_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_Citizens.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_Combat.h"
+#include "Civ6/Src/GameCore/Core/Common/CityCommands/City_Commands_Request.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_Culture.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_Power.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_Gold.h"
+#include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_Resources.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_Trade.h"
+#include "Civ6/Src/GameCore/XP2/Common/World_Congress.h"
+#include "Civ6/Src/GameCore/XP2/Common/World_Congress_Resolutions.h"
+#include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/FreeCities_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Archaeology.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Culture.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Climate.h"
+#include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_FalloutManager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Gossip_Occurrence.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_GossipManager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_History_Moment.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_NationalParks.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Religion.h"
+#include "Civ6/Src/GameCore/Shared/XP1/Game_SecretSocietyManager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Techs.h"
+#include "Civ6/Src/GameCore/XP2/Common/Governor_Instance.h"
+#include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Feature_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Types.h"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+#include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_River_Manager.h"
+#include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Terrain_Manager.h"
+#include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+#include "Civ6/Src/GameCore/Shared/Base/ObjectPairingManager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Operation_Request.h"
+#include "Civ6/Src/GameCore/Core/Common/Pathfinder_Node.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Religion.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Espionage.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Resources.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Congress.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_DiplomacyBlackboard.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Districts.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Governors.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_GreatPeoplePoints.h"
+#include "Civ6/Src/GameCore/Shared/Base/Player_Heroes.h"
+#include "Civ6/Src/GameCore/Core/Common/Player_Operations_Types.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Tree.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameQuests/Quests_QuestData.h"
+#include "Civ6/Src/GameCore/Shared/Random.h"
+#include "Civ6/Src/GameCore/XP2/Common/Trade_Route.h"
+#include "Civ6/Src/GameCore/XP2/Common/Trade_Graph.h"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Archaeology.h"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/AttackRangeModifiers.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/CombatModifiers.hpp"
+#include "Civ6/Src/GameCore/Core/Common/UnitCommands/Unit_Commands_Request.h"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.h"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Experience.h"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_GreatPerson.h"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/HealthModifiers.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/HealthReligionModifiers.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Hero.h"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/MovementModifiers.hpp"
+#include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.h"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.h"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Sight.h"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/SightModifiers.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.h"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+#include "CivTech/SDKSources/HavokScript/source/virtualMachine/vm-types.h"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
+#include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
+#include "au/Functions.cpp.h"
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantValue.inl"
 #include "Reconstruction/inc/GameCore/Configuration/Player/Functions.hpp"
 #include "Reconstruction/inc/GameCore/AI/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Player.h"
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/CityBuild.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/CultureAi.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Diplomatic.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Governors.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/GrandStrategic.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Homeland.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/InfluenceMap.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Military.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/UnitPlanning_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Religious.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Research.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Tactical.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Targets.h"
 #include "Civ6/Src/GameCore/XP2/Common/Analysis/Analysis_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Manager.h"
 #include "Civ6/Src/GameCore/Core/Common/CityCommands/City_Commands_Manager.h"
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.h"
@@ -34,10 +149,8 @@
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Map_Generator.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
 #include "Civ6/Src/GameCore/Core/Common/Player_Processor.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Civ6/Src/GameCore/Core/Common/Rules_Manager.h"
 #include "Civ6/Src/GameCore/Shared/Scripting_Manager.h"
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Manager.h"
@@ -54,11 +167,22 @@
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "CivTech/Libs/String/Common/String_Basic.h"
 #include "Reconstruction/src/Platform/Memory.hpp"
-#include "Reconstruction/inc/Functions.hpp"
 #include "Civ6/Src/GameCore/Core/Common/Context_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civilization.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Leader.h"
 #include "au/GameCore/Configuration/Player/Instance.cpp.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantKeyPairArray.inl"
+#include "au/Data/VariantKeyPairArray.cpp.h"
+#include "au/GameCore/Configuration/Player/Functions.cpp.h"
+
+// Linux XP2 RVA 0x28ead60
+bool IsNullOrEmpty(const char * text) { return !text || !*text; }
+
+// Linux XP2 RVA 0x29b2cd0
+AutoVariableString & operator<<(AutoVariableString & out, const GameCore::Game::Gossip::Occurrence & event) {
+    out += event.toString();
+    return out;
+}
 
 namespace Platform { int _stricmp(const char*, const char*); }
 
@@ -69,17 +193,9 @@ bool Instance::IsInUse() const {
     return IsPossibleParticipant() || IsObserver();
 }
 
-} // namespace GameCore::Configuration::Player
-
-namespace GameCore::Configuration::Player {
-
 // Linux XP2 RVA 0x28ead70
 Instance::Instance()
     : m_eID(PlayerTypes::NO_PLAYER), m_pkParent(nullptr), m_pkVariants(nullptr), m_pkParentManager(nullptr) {}
-
-} // namespace GameCore::Configuration::Player
-
-namespace GameCore::Configuration::Player {
 
 extern Data::VariantKey Key_AgendaTypeID;
 extern Data::VariantKey Key_AgendaTypeName;
@@ -630,15 +746,39 @@ bool Instance::SetCivilizationDefaults() {
     return SetLeaderDefaults();
 }
 
-} // namespace GameCore::Configuration::Player
-
-namespace GameCore::Configuration::Player {
-
 // Linux XP2 RVA 0x28ec310
 bool Instance::IsAlive() const {
     auto* variant = m_pkVariants->FindVariant(GameCore::Configuration::Player::Key_IsAlive);
     if (variant) return static_cast<int>(*variant) != 0;
     return true;
+}
+
+} // namespace GameCore::Configuration::Player
+
+namespace Data {
+
+// Linux XP2 RVA 0x28ec3a0
+template<unsigned Size, unsigned MaxNameSize>
+auto VariantKeyPairArray<Size, MaxNameSize>::operator[](uint index) const -> const KeyPair& {
+    return m_keys[index];
+}
+
+// Linux XP2 RVA 0x28ec3b0
+template<unsigned KeyNameSize>
+VariantKey VariantKeyPair<KeyNameSize>::GetKey() const { return m_key; }
+
+template struct VariantKeyPairArray<64, 64>;
+template struct VariantKeyPair<64>;
+
+::Serialization::IStream& operator>>(::Serialization::IStream&, TypedVariantMap&);
+}
+
+namespace GameCore::Configuration::Player {
+
+// Linux XP2 RVA 0x28ec380
+::Serialization::IStream& operator>>(::Serialization::IStream& stream, Instance& value) {
+    stream >> *value.m_pkVariants;
+    return stream;
 }
 
 } // namespace GameCore::Configuration::Player

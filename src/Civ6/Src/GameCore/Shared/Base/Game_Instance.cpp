@@ -58,6 +58,9 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitOperation.h"
 #include "au/GameCore/Game/Instance.cpp.h"
+#include "Reconstruction/inc/GameCore/Game/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+#include "au/GameCore/Game/Functions.cpp.h"
 
 // The shared GameEffects unit instantiates this signal destructor (0x241b350).
 namespace GameCore::Message::SignalBase {
@@ -569,6 +572,16 @@ uint Instance::DecrementGameStateLock() {
         --m_uiGameStateLock;
     }
     return m_uiGameStateLock;
+}
+
+// Linux XP2 RVA 0x2660660
+bool IsInstanced() {
+    return Context::Globals::GetGame() != nullptr;
+}
+
+// Linux XP2 RVA 0x2660650
+GameCore::Game::Instance & GetInstance() {
+    return *Context::Globals::GetGame();
 }
 
 } // namespace GameCore::Game

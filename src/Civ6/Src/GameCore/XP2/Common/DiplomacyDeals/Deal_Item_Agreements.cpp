@@ -48,6 +48,7 @@
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
 #include "au/GameCore/Diplomacy/Deal/Item/Agreements.cpp.h"
+#include "au/GameCore/Diplomacy/Deal/Item/AgreementsMethods.cpp.h"
 
 namespace Data {
 Serialization::IStream& operator>>(Serialization::IStream&, TypedVariantMap&);
@@ -155,11 +156,7 @@ bool Agreements::ValidateAssociated(Instance& other) const {
                static_cast<const Cities&>(other).GetCity()->IsOccupied(true);
 }
 
-} // namespace GameCore::Diplomacy::Deal::Item
-
-namespace GameCore::Diplomacy::Deal::Item {
-
-const int CurrentVersion_GameCore_Diplomacy_Deal_Item_Agreements = 2;
+const int CurrentVersion = 2;
 const int CurrentParameterVersion = 1;
 
 // Linux XP2 RVA 0x2c6b280
@@ -372,7 +369,7 @@ void Agreements::Read(Serialization::IStream& kLoadFrom) {
 // Linux XP2 RVA 0x2c6bdc0
 void Agreements::Write(Serialization::OStream& kSaveTo) {
     Instance::Write(kSaveTo);
-    kSaveTo << CurrentVersion_GameCore_Diplomacy_Deal_Item_Agreements;
+    kSaveTo << CurrentVersion;
 }
 
 // Linux XP2 RVA 0x2c6bde0
@@ -786,6 +783,34 @@ const char* Agreements::ItemDescription(char* pszBuffer, size_t uiBufferSize) co
         break;
     }
     return pszBuffer;
+}
+
+// Linux XP2 RVA 0x3c0051c
+uint Agreements::ms_uiTypeHash = 0x8bbf84cc;
+
+// Linux XP2 RVA 0x2c6bc90
+bool Agreements::IsBidirectional() const {
+    if (GetAgreementType() == AgreementTypes::OPEN_BORDERS ||
+        GetAgreementType() == AgreementTypes::THIRD_PARTY_WAR) return false;
+    return true;
+}
+
+// Linux XP2 RVA 0x2c6d190
+Types Agreements::GetValueCategory() const { return GetAgreementType() == AgreementTypes::RESEARCH_AGREEMENT ? Types::TECHNOLOGY : Types::NONE; }
+
+// Linux XP2 RVA 0x2c6d170
+uint Agreements::TranslateValueType(uint uiForSubType, uint eValueType) {
+    if (uiForSubType == static_cast<uint>(AgreementTypes::RESEARCH_AGREEMENT))
+        return static_cast<uint>(GameCore::Types::GetIndex(static_cast<TechTypes>(eValueType)));
+    return eValueType;
+}
+
+// Linux XP2 RVA 0x2c6bf20
+Instance& Agreements::operator=(const Instance& rhs) {
+    if (this != &rhs && GetType() == rhs.GetType()) {
+        Instance::operator=(rhs);
+    }
+    return *this;
 }
 
 } // namespace GameCore::Diplomacy::Deal::Item

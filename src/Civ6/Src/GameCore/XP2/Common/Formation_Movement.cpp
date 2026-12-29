@@ -67,6 +67,7 @@
 #include "Civ6/Src/GameCore/Shared/Base/Unit_Manager.h"
 #include "au/GameCore/Formation/Movement.cpp.h"
 #include <functional>
+#include "au/GameCore/Formation/MovementCost/Values.cpp.h"
 
 namespace GameCore::Formation {
 
@@ -1174,10 +1175,6 @@ void Movement::Initialize(GameCore::Map::Instance * parent) {
     }
 }
 
-} // namespace GameCore::Formation
-
-namespace GameCore::Formation {
-
 template<class Planning>
 int Movement::BreadthFirstPlanningPathNodeAdd(
     GameCore::Pathfinder::WorkingNode * parent, GameCore::Pathfinder::WorkingNode * node,
@@ -1302,3 +1299,22 @@ template int Movement::BreadthFirstPlanningChildNodeAdd<GameCore::AI::Planning::
     const void *, GameCore::Pathfinder::Instance *);
 
 } // namespace GameCore::Formation
+
+namespace GameCore::Formation::MovementCost {
+
+// Linux XP2 RVA 0x2945e70
+void Values::ChangeRegularCost(GameCore::FixedPoint xValue) {
+    xRegularCost += xValue;
+}
+
+// Linux XP2 RVA 0x2945eb0
+void Values::UpdateSoftMaximumCost(GameCore::FixedPoint xMaximumToApply) {
+    if (xMaximumToApply < xSoftMaximumCost) xSoftMaximumCost = xMaximumToApply;
+}
+
+// Linux XP2 RVA 0x2945ee0
+void Values::ChangeToPlotExitCost(GameCore::FixedPoint xValue) {
+    xToPlotExitMoves += xValue;
+}
+
+} // namespace GameCore::Formation::MovementCost

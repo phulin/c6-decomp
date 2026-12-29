@@ -154,7 +154,7 @@ Serialization::OStream & operator<<(Serialization::OStream &, const TypedVariant
 }
 
 namespace GameCore::Diplomacy::Deal::Item {
-const int CurrentVersion_GameCore_Diplomacy_Deal_Item_Instance = 5;
+const int CurrentVersion = 5;
 const int CurrentParameterVersion = 1;
 }
 
@@ -200,7 +200,7 @@ void Instance::Read(Serialization::IStream & kLoadFrom) {
 
 // Linux XP2 RVA 0x2c72150
 void Instance::Write(Serialization::OStream & kSaveTo) {
-    kSaveTo << CurrentVersion_GameCore_Diplomacy_Deal_Item_Instance;
+    kSaveTo << CurrentVersion;
     kSaveTo << m_id;
     kSaveTo << m_uiParentID;
     Serialization::EnumToStream(kSaveTo, m_eType);

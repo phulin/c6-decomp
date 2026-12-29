@@ -7,11 +7,11 @@
 
 namespace Serialization {
 
-static const int CurrentVersion_City_Citizens = 2;
+static const int CurrentVersion = 2;
 
 // Linux XP2 RVA 0x286e7b0
 OStream& operator<<(OStream& stream, const GameCore::City::Citizens& value) {
-    stream << CurrentVersion_City_Citizens;
+    stream << CurrentVersion;
 
     WriteArray(stream, &value.m_aiWorkingPlot.front(), value.m_aiWorkingPlot.size());
     WriteArray(stream, &value.m_aiForcedWorkingPlot.front(), value.m_aiForcedWorkingPlot.size());

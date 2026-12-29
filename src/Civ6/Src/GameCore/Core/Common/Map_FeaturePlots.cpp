@@ -22,11 +22,12 @@
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 #include "au/GameCore/Map/FeaturePlots.cpp.h"
+#include "au/GameCore/Map/FeatureLayout.cpp.h"
 
 namespace GameCore::Map {
 
 static FeatureLayoutCache ms_kFeatureLayoutCache;
-static const int CurrentVersion_GameCore_Map_FeaturePlots = 1;
+static const int CurrentVersion = 1;
 
 // Linux XP2 RVA 0x2a428c0
 FeaturePlots::FeaturePlots(Map::Instance* parent) : m_bInitialized(false), m_pkParent(parent) {
@@ -90,7 +91,7 @@ const GameCore::Map::FeatureLayout * FeaturePlots::GetLayoutIndex(uint uiIndex) 
 
 // Linux XP2 RVA 0x2a427c0
 void FeaturePlots::Write(Serialization::OStream& out) const {
-    out << CurrentVersion_GameCore_Map_FeaturePlots;
+    out << CurrentVersion;
     out << ms_kFeatureLayoutCache;
 }
 
@@ -100,10 +101,6 @@ void FeaturePlots::Read(Serialization::IStream& in) {
     in >> version;
     in >> ms_kFeatureLayoutCache;
 }
-
-} // namespace GameCore::Map
-
-namespace GameCore::Map {
 
 // Linux XP2 RVA 0x2a429b0
 void FeaturePlots::Clear(int x, int y) {
@@ -140,5 +137,19 @@ IStream& operator>>(IStream& stream, GameCore::Map::FeaturePlots& value) {
 namespace GameCore::Map {
 
 FeaturePlots::~FeaturePlots() = default;
+
+// Linux XP2 RVA 0x2a42840
+void FeatureLayout::Add(uint uiPlotIndex) {
+    m_uiLowestPlot = static_cast<std::uint16_t>(uiPlotIndex);
+    if (m_kPlots.size() != 0) {
+        auto plot = m_kPlots.begin();
+        while (plot != m_kPlots.end()) {
+            const auto & prior = *plot;
+            if (prior < m_uiLowestPlot) m_uiLowestPlot = prior;
+            ++plot;
+        }
+    }
+    m_kPlots.push_back(static_cast<std::uint16_t>(uiPlotIndex));
+}
 
 } // namespace GameCore::Map

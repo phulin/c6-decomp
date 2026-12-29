@@ -1,3 +1,15 @@
+#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableAccess.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollectionWithTypeIndex.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.h"
+#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
+#include "Civ6/Src/GameCore/Shared/Serialization_Helpers.parts/FieldStreams.inl"
+#include "au/Serialization/GameCore/District/AdjacencyBonusMirror.cpp.h"
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatPersonClass.h"
+#include "Civ6/Src/GameCore/Shared/GameCore_IndexTypes_Serializer.parts/Functions.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+#include "au/Serialization/GameCore/District/Instance.cpp.h"
 #include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchivePriority.inl"
 #include "Reconstruction/inc/c6elems.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
@@ -12,8 +24,6 @@
 #include "Reconstruction/inc/AutoVariable/Functions.hpp"
 #include <cstring>
 #include <algorithm>
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
-#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District_XP2.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
@@ -27,9 +37,7 @@
 #include "Reconstruction/inc/GameCore/Reporting/Event/Functions.hpp"
 #include "Civ6/Src/GameCore/Shared/Reporting_Event.parts/Type.inl"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
-#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableAccess.inl"
 #include "Civ6/Src/GameCore/XP2/Common/District_Instance.parts/InstanceLocation.inl"
-#include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
@@ -43,7 +51,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building_YieldChange.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitAbility.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_GreatPeople.h"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.h"
@@ -54,7 +61,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Route_Builder.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Signals.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Districts.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Influence.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
@@ -72,6 +78,143 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AiScoutUse.h"
 #include "au/GameCore/District/Instance.cpp.h"
 #include "Reconstruction/src/FAutoVariableArithmetic.inl"
+#include "au/GameCore/District/AppealYieldChange.cpp.h"
+#include "au/GameCore/District/AdjacencyBonusMirror.cpp.h"
+
+namespace Serialization {
+
+static const int CurrentVersion = 15;
+
+// Linux XP2 RVA 0x291cc10
+OStream& operator<<(OStream& stream, const GameCore::District::AdjacencyBonusMirror& value) {
+    stream << CurrentVersion;
+    WriteIndexToHash(stream, static_cast<unsigned int>(value.m_eYieldToMirror), GameCore::Definitions::GetYieldDefinitions());
+    WriteIndexToHash(stream, static_cast<unsigned int>(value.m_eYieldToGrant), GameCore::Definitions::GetYieldDefinitions());
+    stream << value.m_iMirrorCount;
+    return stream;
+}
+
+// Linux XP2 RVA 0x291cc70
+IStream& operator>>(IStream& stream, GameCore::District::AdjacencyBonusMirror& value) {
+    int version;
+    stream >> version;
+    value.m_eYieldToMirror = static_cast<GameCore::YieldTypes>(ReadHashToIndex(stream, GameCore::Definitions::GetYieldDefinitions()));
+    value.m_eYieldToGrant = static_cast<GameCore::YieldTypes>(ReadHashToIndex(stream, GameCore::Definitions::GetYieldDefinitions()));
+    stream >> value.m_iMirrorCount;
+    return stream;
+}
+
+} // namespace Serialization
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollectionWithTypeIndex.inl"
+#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/Serialization_Helpers.parts/FieldStreams.inl"
+#include "au/Serialization/GameCore/District/AppealYieldChange.cpp.h"
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x291ccd0
+OStream& operator<<(OStream& stream, const GameCore::District::AppealYieldChange& value) {
+    stream << CurrentVersion;
+    WriteIndexToHash(stream, static_cast<unsigned int>(value.m_eYield), GameCore::Definitions::GetYieldDefinitions());
+    stream << value.m_iRequiredAppeal;
+    stream << value.m_iYieldChange;
+    return stream;
+}
+
+// Linux XP2 RVA 0x291cd20
+IStream& operator>>(IStream& stream, GameCore::District::AppealYieldChange& value) {
+    int version;
+    stream >> version;
+    value.m_eYield = static_cast<GameCore::YieldTypes>(ReadHashToIndex(stream, GameCore::Definitions::GetYieldDefinitions()));
+    stream >> value.m_iRequiredAppeal;
+    stream >> value.m_iYieldChange;
+    return stream;
+}
+
+// Linux XP2 RVA 0x291cd70
+OStream& operator<<(OStream& stream, const GameCore::District::Instance& value) {
+    stream << CurrentVersion;
+    stream << value.m_id;
+    stream << value.m_kLocation;
+    stream << value.m_iCityID;
+    stream << value.m_eDistrictType;
+    stream << value.m_iGarrisonDamage;
+    stream << value.m_iOuterDefensesDamage;
+    stream << value.m_iLastTurnDamaged;
+    stream << value.m_iRemainingAttacks;
+    stream << value.m_iCost;
+    stream << value.m_bIsComplete;
+    value.m_kProperties.get().Serialize(
+        stream, Data::VariantSerializationOptions::SaveKeyNames);
+    stream << value.m_aYieldChanges;
+    stream << value.m_aBaseYieldChanges;
+    stream << value.m_aYieldAdjacencyModifiers;
+    stream << value.m_iExtraRegionalRange;
+    stream << value.m_iExtraRegionalEntertainment;
+    stream << value.m_iExtraEntertainment;
+    stream << value.m_aExtraRegionalYields;
+    stream << value.m_aTourismAdjacencyYieldModifier;
+    stream << value.m_iTourismChange;
+    stream << value.m_aYieldAdjacencyMirrors;
+    WriteIndexHashArray(stream, value.m_aGreatPersonPointChanges.get().begin(),
+                        GameCore::Definitions::GetGreatPersonClassDefinitions());
+    stream << value.m_iGreatPersonPointMultiplier;
+    stream << value.m_iGreatPersonPointAdder;
+    stream << value.m_iAirSlotsModifier;
+    stream << value.m_iWithinOneHexEspionageDefenseBonus;
+    stream << value.m_bUnderSiege;
+    stream << value.m_bPillaged;
+    return stream;
+}
+
+// Linux XP2 RVA 0x291cf60
+IStream& operator>>(IStream& stream, GameCore::District::Instance& value) {
+    int version;
+    stream >> version;
+    stream >> value.m_id;
+    stream >> value.m_kLocation;
+    stream >> value.m_iCityID;
+    stream >> value.m_eDistrictType;
+    stream >> value.m_iGarrisonDamage;
+    stream >> value.m_iOuterDefensesDamage;
+    stream >> value.m_iLastTurnDamaged;
+    stream >> value.m_iRemainingAttacks;
+    stream >> value.m_iCost;
+    stream >> value.m_bIsComplete;
+    value.m_kProperties.edit().Unserialize(stream, nullptr);
+
+    GameCore::IndexSerializer::YieldTypes_ReadArray(stream, value.m_aYieldChanges.edit(), false);
+    using YieldIndexList = GameCore::IndexList<
+        int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>,
+        &GameCore::Definitions::GetYieldDefinitions, void>;
+    ReadVersioned(stream, value.m_aBaseYieldChanges, version, 9, YieldIndexList(0));
+    GameCore::IndexSerializer::YieldTypes_ReadArray(
+        stream, value.m_aYieldAdjacencyModifiers.edit(), false);
+    ReadVersioned(stream, value.m_iExtraRegionalRange, version, 2, 0);
+    ReadVersioned(stream, value.m_iExtraRegionalEntertainment, version, 2, 0);
+    ReadVersioned(stream, value.m_iExtraEntertainment, version, 10, 0);
+    ReadVersioned(stream, value.m_aExtraRegionalYields, version, 2, YieldIndexList(0));
+    ReadVersioned(stream, value.m_aTourismAdjacencyYieldModifier, version, 14,
+                  YieldIndexList(0));
+    ReadVersioned(stream, value.m_iTourismChange, version, 3, 0);
+    if (version >= 4) {
+        stream >> value.m_aYieldAdjacencyMirrors;
+    }
+    ReadIndexHashArrayVersioned(
+        stream, value.m_aGreatPersonPointChanges.edit().begin(),
+        GameCore::Definitions::GetGreatPersonClassDefinitions(), version, 5, 0);
+    ReadVersioned(stream, value.m_iGreatPersonPointMultiplier, version, 11, 0);
+    ReadVersioned(stream, value.m_iGreatPersonPointAdder, version, 12, 0);
+    ReadVersioned(stream, value.m_iAirSlotsModifier, version, 6, 0);
+    ReadVersioned(stream, value.m_iWithinOneHexEspionageDefenseBonus, version, 15, 0);
+    ReadVersioned(stream, value.m_bUnderSiege, version, 7, false);
+    ReadVersioned(stream, value.m_bPillaged, version, 13, false);
+    value.m_syncArchive.SetID(value.GetComponentID().GetBits());
+    return stream;
+}
+
+} // namespace Serialization
 
 namespace GameCore { extern int NUM_YIELD_TYPES; }
 
@@ -788,3 +931,15 @@ bool GameCore::District::Instance::RestoreVisibility() {
 }
 
 #include "Reconstruction/inc/AutoVariableBodies.hpp"
+
+// Linux XP2 RVA 0x2920b50
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::District::AppealYieldChange & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}
+
+// Linux XP2 RVA 0x2920b00
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::District::AdjacencyBonusMirror & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}

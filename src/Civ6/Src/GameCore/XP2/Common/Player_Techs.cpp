@@ -10,11 +10,11 @@
 
 namespace Serialization {
 
-static const int CurrentVersion_Player_Techs = 6;
+static const int CurrentVersion = 6;
 
 // Linux XP2 RVA 0x2b89f90
 OStream& operator<<(OStream& stream, const GameCore::Player::Techs& value) {
-    stream << CurrentVersion_Player_Techs;
+    stream << CurrentVersion;
     stream << value.m_kResearchQueue;
     stream << value.m_xResearchOverflow;
     stream << value.m_xScienceRateChange;
@@ -156,10 +156,6 @@ Techs::Techs(GameCore::Player::Instance* pPlayer)
       m_iNumRandomTechBoostsOnNewEra("m_iNumRandomTechBoostsOnNewEra", m_syncArchive),
       m_iNumTechsRepeated("m_iNumTechsRepeated", m_syncArchive),
       m_iFreeTechBoostWonderEra("m_iFreeTechBoostWonderEra", m_syncArchive) {}
-
-} // namespace GameCore::Player
-
-namespace GameCore::Player {
 
 // Linux XP2 RVA 0x2b8a940
 void Techs::Uninitialize() {

@@ -122,7 +122,7 @@ void GUIDToString(char*, unsigned int, const ::Types::GUID&, bool);
 void FAutoArchive_ShutdownClassNameMap();
 
 namespace GameCore::Context {
-static const int CurrentVersion_GameCore_Context_Instance = 5;
+static const int CurrentVersion = 5;
 }
 
 // Linux XP2 RVA 0x290c000
@@ -181,10 +181,6 @@ GameCore::WorldBuilder::Manager * Instance::CreateWorldBuilderManager() {
         642, 51, 0) WorldBuilder::Manager;
 }
 
-} // namespace GameCore::Context
-
-namespace GameCore::Context {
-
 // Linux XP2 RVA 0x290c9c0
 const GameCore::Game::Capabilities::Manager * Instance::GetCapabilities() const {
     return m_pkCapabilities.get();
@@ -197,7 +193,7 @@ GameCore::Game::Capabilities::Manager * Instance::EditCapabilities() {
 
 // Linux XP2 RVA 0x290bbf0
 GameCore::Serializer::Result Instance::Write(::Serialization::OStream& saveTo) const {
-    saveTo << CurrentVersion_GameCore_Context_Instance;
+    saveTo << CurrentVersion;
     ::Data::TypedVariantMap metaData;
     MakeMetaData(metaData);
     ::Data::operator<<(saveTo, metaData);
@@ -518,9 +514,6 @@ GameCore::Cache::Context::Instance * Instance::CreateCacheContext() {
         648, 51, 0) GameCore::Cache::Context::Instance;
 }
 
-} // namespace GameCore::Context
-
-namespace GameCore::Context {
 Instance::~Instance() {}
 }
 

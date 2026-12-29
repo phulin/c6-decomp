@@ -38,7 +38,7 @@ IStream& operator>>(IStream& loadFrom, GameCore::PlotCoord& writeTo);
 
 namespace GameCore::City::Commands {
 
-static const int CurrentVersion_GameCore_City_Commands_SwapTileOwner = 1;
+static const int CurrentVersion = 1;
 
 // Linux XP2 RVA 0x281f010
 SwapTileOwner::ClassParameters::ClassParameters() : eDirective(0) {}
@@ -50,7 +50,7 @@ void SwapTileOwner::Register() {
 
 // Linux XP2 RVA 0x281eb30
 bool SwapTileOwner::ClassParameters::Write(Serialization::OStream& saveTo) const {
-    saveTo << CurrentVersion_GameCore_City_Commands_SwapTileOwner;
+    saveTo << CurrentVersion;
     saveTo << uiModifiers;
     saveTo << eDirective;
     saveTo << kLocation0;

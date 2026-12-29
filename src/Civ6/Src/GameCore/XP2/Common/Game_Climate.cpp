@@ -1,34 +1,98 @@
-#include "Civ6/Src/GameCore/Interfaces/GameCore_GameComponentID.parts/OneOffID.inl"
-#include "Reconstruction/inc/c6elems.hpp"
+#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableAccess.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Climate.h"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/Enum.inl"
+#include "Civ6/Src/GameCore/Shared/Serialization_Helpers.parts/FieldStreams.inl"
+#include "au/Serialization/GameCore/Game/Climate/Storm.cpp.h"
+#include "au/Serialization/GameCore/Game/Climate/Drought.cpp.h"
+#include "au/Serialization/GameCore/Game/Climate/OneOff.cpp.h"
+#include "au/Serialization/GameCore/Game/Climate/CarbonSequestered.cpp.h"
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
+#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableCopy.inl"
+#include "au/Serialization/GameCore/Game/Climate/Manager.cpp.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Types.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Climate.parts/Drought.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDAccess.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.inl"
+#include "Reconstruction/src/GameCore/Game/Climate/Footprint.inl"
+#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableConstructor.inl"
+#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableDestructor.inl"
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+#include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.hpp"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantKey.hpp"
+#include "Reconstruction/inc/GameCore/Configuration/Game/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.h"
+#include "Civ6/Src/GameCore/XP2/Common/Configuration_Map.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollectionWithTypeIndex.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GameSpeed.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_MapTemperature.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource_Consumption.h"
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Instance.inl"
+#include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.parts/Instance.inl"
+#include "Civ6/Src/GameCore/Shared/Optional.parts/Optional.inl"
+#include "Reconstruction/src/GameCore/Types/Functions.inl"
+#include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_GameComponentID.parts/DroughtID.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_GameComponentID.parts/OneOffID.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_GameComponentID.h"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+#include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_RandomEvents.h"
+#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RealismSetting.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Map.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Map_XP2.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomEvent.parts/RandomEvent.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomEvent_PillagedImprovement.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/GrandStrategic.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AiScoutUse.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resolution.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitOperation.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Discussion.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticAction.h"
+#include "au/GameCore/Game/Climate/ClimateData.cpp.h"
+#include "CivTech/Libs/Types/Types_Vector.parts/VectorLifetime.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Climate.parts/ClimateDataModel.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomEvent.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Repository.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Terrain.h"
+#include "Civ6/Src/GameCore/XP2/Common/Improvement_Yields.h"
+#include "Civ6/Src/GameCore/XP2/Common/Route_Builder.h"
+#include "Civ6/Src/GameCore/XP2/Common/MapGen/Terrain_Builder.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Trade.h"
+#include "Civ6/Src/GameCore/Shared/Base/Rules_Player_Shared.h"
+#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_TeleportTo.h"
+#include "au/GameCore/Game/Climate/ClimateDataHandler.cpp.h"
+#include "Reconstruction/inc/c6elems.hpp"
 #include "Reconstruction/src/FAutoVariableArithmetic.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Climate.parts/NotificationData.inl"
 #include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Logging.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.parts/AliveIDs.inl"
-#include "Civ6/Src/GameCore/Shared/Optional.parts/Optional.inl"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.inl"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/ContinentAccess.inl"
-#include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.inl"
-#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableAccess.inl"
-#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableDestructor.inl"
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.parts/FAutoArchiveClassContainer.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature.parts/Feature.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature.parts/FeatureHash.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollectionWithTypeIndex.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollection.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionReferenceCollection.inl"
 #include "Reconstruction/inc/AutoVariable/Functions.hpp"
 #include "Reconstruction/inc/GameCore/Game/Functions.hpp"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Climate.parts/Manager.inl"
-#include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomEvent.parts/RandomEvent.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Map.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Map_XP2.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Continent.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_CoastalLowland.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DeforestationEffect.h"
@@ -45,45 +109,25 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature_XP2.parts/Feature_XP2.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DeforestationLevel.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource_Consumption.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Repository.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Terrain.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Climate.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Climate.parts/OneOff.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Game_RandomEvents.h"
 #include "Civ6/Src/GameCore/Core/Common/Game_IInstance.h"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
 #include "Civ6/Src/GameCore/Shared/Signals.parts/Signal.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_RandomEvents.parts/PossibleEvent.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Improvement_Yields.h"
 #include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Feature_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/Improvement_Builder.h"
-#include "Civ6/Src/GameCore/XP2/Common/MapGen/Terrain_Builder.h"
 #include "Reconstruction/inc/GameCore/Map/Functions.hpp"
-#include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
 #include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Terrain_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Route_Builder.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/Instance.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.parts/Manager.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_NameManager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Trade.h"
-#include "Civ6/Src/GameCore/Shared/Base/Rules_Player_Shared.h"
 #include "Reconstruction/inc/GameCore/Rules/Economic/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Economic.h"
-#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_TeleportTo.h"
-#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
 #include "Reconstruction/inc/GameCore/Reporting/Event/Functions.hpp"
 #include "Civ6/Src/GameCore/Shared/Reporting_Event.parts/Type.inl"
 #include "Reconstruction/inc/GameCore/Reporting/Notification/Functions.hpp"
@@ -92,7 +136,6 @@
 #include "Reconstruction/inc/GameCore/Interfaces/ILoggingManager1.hpp"
 #include "Reconstruction/src/Localization/Functions.hpp"
 #include "Reconstruction/inc/Localization/String.hpp"
-#include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantValueType.hpp"
 #include "Civ6/Src/GameCore/Shared/Reporting_Value.h"
@@ -101,10 +144,939 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Converter.h"
 #include "CivTech/Libs/Types/Types_FastDelegate.parts/MakeDelegate.inl"
 #include "Reconstruction/src/Platform/Memory.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AiScoutUse.h"
 #include "au/GameCore/Game/Climate/Manager.cpp.h"
+#include "au/GameCore/Game/Climate/Storm.cpp.h"
+#include "au/GameCore/Game/Climate/Drought.cpp.h"
+
+namespace Serialization {
+
+static const int CurrentVersion = 28;
+
+// Linux XP2 RVA 0x2966b00
+OStream& operator<<(OStream& stream, const GameCore::Game::Climate::Storm& value) {
+    stream << CurrentVersion;
+    stream << value.m_eStormType;
+    EnumToStream(stream, value.m_eSeverity);
+    stream << value.m_bActive;
+    stream << value.m_iStartTurn;
+    stream << value.m_iStartPlot;
+    stream << value.m_iCurrentPlot;
+    stream << value.m_eCurrentDirection;
+    stream << value.m_aTurnEndPlots;
+    stream << value.m_aPlotsAffected;
+    stream << value.m_szName;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2966ba0
+IStream& operator>>(IStream& stream, GameCore::Game::Climate::Storm& value) {
+    int version;
+    stream >> version;
+    if (version >= 16) stream >> value.m_eStormType;
+    else EnumFromStream(stream, value.m_eStormType);
+    EnumFromStream(stream, value.m_eSeverity);
+    stream >> value.m_bActive;
+    stream >> value.m_iStartTurn;
+    ReadVersioned(stream, value.m_iStartPlot, version, 26, -1);
+    ReadVersioned(stream, value.m_iCurrentPlot, version, 7, -1);
+    ReadVersioned(stream, value.m_eCurrentDirection, version, 14, static_cast<GameCore::DirectionTypes>(-1));
+    stream >> value.m_aTurnEndPlots;
+    ReadVersioned(stream, value.m_aPlotsAffected, version, 6, value.m_aPlotsAffected);
+    ReadVersioned(stream, value.m_szName, version, 10, "");
+    return stream;
+}
+
+// Linux XP2 RVA 0x2966ce0
+OStream& operator<<(OStream& stream, const GameCore::Game::Climate::Drought& value) {
+    stream << CurrentVersion;
+    stream << value.m_eDroughtType;
+    EnumToStream(stream, value.m_eSeverity);
+    stream << value.m_bActive;
+    stream << value.m_iStartTurn;
+    stream << value.m_iStartPlot;
+    stream << value.m_iEndTurn;
+    stream << value.m_iCurrentPlot;
+    stream << value.m_aTurnEndPlots;
+    stream << value.m_szName;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2966e70
+IStream& operator>>(IStream& stream, GameCore::Game::Climate::Drought& value) {
+    int version;
+    stream >> version;
+    if (version >= 16) stream >> value.m_eDroughtType;
+    else EnumFromStream(stream, value.m_eDroughtType);
+    EnumFromStream(stream, value.m_eSeverity);
+    stream >> value.m_bActive;
+    stream >> value.m_iStartTurn;
+    ReadVersioned(stream, value.m_iStartPlot, version, 26, -1);
+    stream >> value.m_iEndTurn;
+    stream >> value.m_iCurrentPlot;
+    stream >> value.m_aTurnEndPlots;
+    stream >> value.m_szName;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2966e00
+OStream& operator<<(OStream& stream, const GameCore::Game::Climate::OneOff& value) {
+    stream << CurrentVersion;
+    stream << value.m_eEventType;
+    EnumToStream(stream, value.m_eSeverity);
+    stream << value.m_iStartTurn;
+    stream << value.m_iStartPlot;
+    stream << value.m_szName;
+    stream << value.m_vPlots;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2966d70
+IStream& operator>>(IStream& stream, GameCore::Game::Climate::OneOff& value) {
+    int version;
+    stream >> version;
+    stream >> value.m_eEventType;
+    EnumFromStream(stream, value.m_eSeverity);
+    stream >> value.m_iStartTurn;
+    ReadVersioned(stream, value.m_iStartPlot, version, 26, -1);
+    stream >> value.m_szName;
+    stream >> value.m_vPlots;
+    return stream;
+}
+
+} // namespace Serialization
+
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/Enum.inl"
+#include "Civ6/Src/GameCore/Shared/Serialization_Helpers.parts/FieldStreams.inl"
+#include "au/Serialization/GameCore/Game/Climate/ResourceConsumed.cpp.h"
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x2966f40
+OStream& operator<<(OStream& stream, const GameCore::Game::Climate::ResourceConsumed& value) {
+    stream << CurrentVersion;
+    EnumToStream(stream, value.m_ePlayer);
+    stream << value.m_eResource;
+    stream << value.m_xAmount;
+    stream << value.m_xLastTurnAmount;
+    stream << value.m_xRawAmount;
+    stream << value.m_xRawLastTurnAmount;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2966fb0
+IStream& operator>>(IStream& stream, GameCore::Game::Climate::ResourceConsumed& value) {
+    int version;
+    stream >> version;
+    EnumFromStream(stream, value.m_ePlayer);
+    if (version >= 16) stream >> value.m_eResource;
+    else EnumFromStream(stream, value.m_eResource);
+    if (version >= 23) {
+        stream >> value.m_xAmount;
+    } else {
+        int amount;
+        stream >> amount;
+        value.m_xAmount = amount;
+    }
+    if (version >= 23) {
+        stream >> value.m_xLastTurnAmount;
+    } else if (version < 19) {
+        value.m_xLastTurnAmount = 0;
+    } else {
+        int lastAmount;
+        stream >> lastAmount;
+        value.m_xLastTurnAmount = lastAmount;
+    }
+    if (version >= 28) {
+        stream >> value.m_xRawAmount;
+        stream >> value.m_xRawLastTurnAmount;
+    } else {
+        value.m_xRawAmount = value.m_xAmount;
+        value.m_xRawLastTurnAmount = value.m_xLastTurnAmount;
+    }
+    return stream;
+}
+
+// Linux XP2 RVA 0x29670c0
+OStream& operator<<(OStream& stream, const GameCore::Game::Climate::CarbonSequestered& value) {
+    stream << CurrentVersion;
+    EnumToStream(stream, value.m_ePlayer);
+    stream << value.m_iAmount;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2967100
+IStream& operator>>(IStream& stream, GameCore::Game::Climate::CarbonSequestered& value) {
+    int version;
+    stream >> version;
+    EnumFromStream(stream, value.m_ePlayer);
+    stream >> value.m_iAmount;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2967140
+OStream& operator<<(OStream& saveTo, const GameCore::Game::Climate::Manager& readFrom) {
+    saveTo << CurrentVersion;
+    saveTo << readFrom.GetValues().m_aResourcesExpended;
+    saveTo << readFrom.GetValues().m_aCO2ByUsageType;
+    saveTo << readFrom.GetValues().m_aCarbonSequestered;
+    saveTo << readFrom.GetValues().m_iClimateChangeForLastSeaLevelEvent;
+    saveTo << readFrom.GetValues().m_iSeverityForLastSeaLevelEvent;
+    saveTo << readFrom.GetValues().m_iTilesFlooded;
+    saveTo << readFrom.GetValues().m_iTilesSubmerged;
+    saveTo << readFrom.GetValues().m_iTotalForestedTiles;
+    saveTo << readFrom.GetValues().m_iTurnFirstResourceConsumed;
+    saveTo << readFrom.GetValues().m_iCumulativeDeforestationPoints;
+    saveTo << readFrom.GetValues().m_iCO2FootprintModifier;
+    saveTo << readFrom.GetValues().m_eDeforestationType;
+    saveTo << readFrom.GetValues().m_iNextIceLossTurns;
+    saveTo << readFrom.GetValues().m_iNextSeaLevelRiseTurns;
+    saveTo << readFrom.GetValues().m_bHaltFloodFertility;
+    saveTo << readFrom.GetValues().m_bHaltStormFertility;
+    saveTo << readFrom.GetValues().m_iFertilityRemovalChance;
+    saveTo << readFrom.GetValues().m_aThisTurnCO2Footprint;
+    saveTo << readFrom.GetValues().m_aLastTurnCO2Footprint;
+    saveTo << readFrom.GetValues().m_iLastTurnWorstCO2Footprint;
+    saveTo << readFrom.GetValues().m_iLastTurnAverageCO2Footprint;
+    saveTo << readFrom.GetValues().m_aStorms;
+    saveTo << readFrom.GetValues().m_aDroughts;
+    saveTo << readFrom.GetValues().m_aOneOffs;
+    return saveTo;
+}
+
+// Linux XP2 RVA 0x2967380
+IStream& operator>>(IStream& loadFrom, GameCore::Game::Climate::Manager& writeTo) {
+    int iVersion;
+    loadFrom >> iVersion;
+    ReadVersioned(loadFrom, writeTo.EditValues().m_aResourcesExpended, iVersion, 2,
+                  writeTo.EditValues().m_aResourcesExpended);
+    ReadVersioned(loadFrom, writeTo.EditValues().m_aCO2ByUsageType, iVersion, 22,
+                  writeTo.EditValues().m_aCO2ByUsageType);
+    ReadVersioned(loadFrom, writeTo.EditValues().m_aCarbonSequestered, iVersion, 8,
+                  writeTo.EditValues().m_aCarbonSequestered);
+    ReadVersioned(loadFrom, writeTo.EditValues().m_iClimateChangeForLastSeaLevelEvent, iVersion,
+                  3, -1);
+    ReadVersioned(loadFrom, writeTo.EditValues().m_iSeverityForLastSeaLevelEvent, iVersion, 4, 0);
+    ReadVersioned(loadFrom, writeTo.EditValues().m_iTilesFlooded, iVersion, 9, 0);
+    ReadVersioned(loadFrom, writeTo.EditValues().m_iTilesSubmerged, iVersion, 9, 0);
+    ReadVersioned(loadFrom, writeTo.EditValues().m_iTotalForestedTiles, iVersion, 11, -1);
+    ReadVersioned(loadFrom, writeTo.EditValues().m_iTurnFirstResourceConsumed, iVersion, 11, -1);
+    ReadVersioned(loadFrom, writeTo.EditValues().m_iCumulativeDeforestationPoints, iVersion, 11, 0);
+    ReadVersioned(loadFrom, writeTo.EditValues().m_iCO2FootprintModifier, iVersion, 11, 0);
+    if (iVersion >= 12) {
+        loadFrom >> writeTo.EditValues().m_eDeforestationType;
+    } else {
+        writeTo.EditValues().m_eDeforestationType =
+            static_cast<GameCore::DeforestationTypes>(-1);
+    }
+    ReadVersioned(loadFrom, writeTo.EditValues().m_iNextIceLossTurns, iVersion, 17, -1);
+    ReadVersioned(loadFrom, writeTo.EditValues().m_iNextSeaLevelRiseTurns, iVersion, 17, -1);
+    ReadVersioned(loadFrom, writeTo.EditValues().m_bHaltFloodFertility, iVersion, 20, false);
+    ReadVersioned(loadFrom, writeTo.EditValues().m_bHaltStormFertility, iVersion, 20, false);
+    ReadVersioned(loadFrom, writeTo.EditValues().m_iFertilityRemovalChance, iVersion, 21, 0);
+    ReadVersioned(loadFrom, writeTo.EditValues().m_aThisTurnCO2Footprint, iVersion, 13,
+                  writeTo.EditValues().m_aThisTurnCO2Footprint);
+    ReadVersioned(loadFrom, writeTo.EditValues().m_aLastTurnCO2Footprint, iVersion, 13,
+                  writeTo.EditValues().m_aLastTurnCO2Footprint);
+    ReadVersioned(loadFrom, writeTo.EditValues().m_iLastTurnWorstCO2Footprint, iVersion, 18, 0);
+    ReadVersioned(loadFrom, writeTo.EditValues().m_iLastTurnAverageCO2Footprint, iVersion, 24, 0);
+    ReadVersioned(loadFrom, writeTo.EditValues().m_aStorms, iVersion, 5,
+                  writeTo.EditValues().m_aStorms);
+    ReadVersioned(loadFrom, writeTo.EditValues().m_aDroughts, iVersion, 15,
+                  writeTo.EditValues().m_aDroughts);
+    if (iVersion == 25 || iVersion == 26) {
+        ReadVersioned(loadFrom, writeTo.EditValues().m_aOneOffs, iVersion, 25,
+                      writeTo.EditValues().m_aOneOffs);
+    }
+    ReadVersioned(loadFrom, writeTo.EditValues().m_aOneOffs, iVersion, 25,
+                  writeTo.EditValues().m_aOneOffs);
+    writeTo.PostUnserialize();
+    return loadFrom;
+}
+
+} // namespace Serialization
+
+namespace GameCore::Configuration::Map {
+extern Data::VariantKey Key_StartingTemperatureAverageValue;
+extern Data::VariantKey Key_MapTemperatureType;
+}
 
 namespace GameCore::Game::Climate {
+
+// Linux XP2 RVA 0x2967d70
+ClimateData::ClimateData(FAutoArchive & kParentArchive)
+    : m_aResourcesExpended(AutoVariableString("m_aResourcesExpended"), kParentArchive),
+      m_aCO2ByUsageType(AutoVariableString("m_aCO2ByUsageType"), kParentArchive),
+      m_aCarbonSequestered(AutoVariableString("m_aCarbonSequestered"), kParentArchive),
+      m_iClimateChangeForLastSeaLevelEvent(AutoVariableString("m_iClimateChangeForLastSeaLevelEvent"), kParentArchive),
+      m_iSeverityForLastSeaLevelEvent(AutoVariableString("m_iSeverityForLastSeaLevelEvent"), kParentArchive),
+      m_iTilesFlooded(AutoVariableString("m_iTilesFlooded"), kParentArchive),
+      m_iTilesSubmerged(AutoVariableString("m_iTilesSubmerged"), kParentArchive),
+      m_iTotalForestedTiles(AutoVariableString("m_iTotalForestedTiles"), kParentArchive),
+      m_iTurnFirstResourceConsumed(AutoVariableString("m_iTurnFirstResourceConsumed"), kParentArchive),
+      m_iCumulativeDeforestationPoints(AutoVariableString("m_iCumulativeDeforestationPoints"), kParentArchive),
+      m_iCO2FootprintModifier(AutoVariableString("m_iCO2FootprintModifier"), kParentArchive),
+      m_eDeforestationType(AutoVariableString("m_eDeforestationType"), kParentArchive),
+      m_iNextIceLossTurns(AutoVariableString("m_iNextIceLossTurns"), kParentArchive),
+      m_iNextSeaLevelRiseTurns(AutoVariableString("m_iNextSeaLevelRiseTurns"), kParentArchive),
+      m_bHaltFloodFertility(AutoVariableString("m_bHaltFloodFertility"), kParentArchive),
+      m_bHaltStormFertility(AutoVariableString("m_bHaltStormFertility"), kParentArchive),
+      m_iFertilityRemovalChance(AutoVariableString("m_iFertilityRemovalChance"), kParentArchive),
+      m_aThisTurnCO2Footprint(AutoVariableString("m_aThisTurnCO2Footprint"), kParentArchive),
+      m_aLastTurnCO2Footprint(AutoVariableString("m_aLastTurnCO2Footprint"), kParentArchive),
+      m_iLastTurnWorstCO2Footprint(AutoVariableString("m_iLastTurnWorstCO2Footprint"), kParentArchive),
+      m_iLastTurnAverageCO2Footprint(AutoVariableString("m_iLastTurnAverageCO2Footprint"), kParentArchive),
+      m_aStorms(AutoVariableString("m_aStorms"), kParentArchive),
+      m_aDroughts(AutoVariableString("m_aDroughts"), kParentArchive),
+      m_aOneOffs(AutoVariableString("m_aOneOffs"), kParentArchive) {}
+
+// Linux XP2 RVA 0x29686e0
+void ClimateData::Initialize() {
+    m_aResourcesExpended.edit().clear();
+    m_aCarbonSequestered.edit().clear();
+    m_iClimateChangeForLastSeaLevelEvent = -1;
+    m_iSeverityForLastSeaLevelEvent = 0;
+    m_iTilesFlooded = 0;
+    m_iTilesSubmerged = 0;
+    m_iTotalForestedTiles = -1;
+    m_iTurnFirstResourceConsumed = -1;
+    m_iCumulativeDeforestationPoints = 0;
+    m_iCO2FootprintModifier = 0;
+    m_eDeforestationType = static_cast<GameCore::DeforestationTypes>(-1);
+    m_iNextIceLossTurns = -1;
+    m_iNextSeaLevelRiseTurns = -1;
+    m_bHaltFloodFertility = false;
+    m_bHaltStormFertility = false;
+    m_iFertilityRemovalChance = 0;
+    m_aThisTurnCO2Footprint.edit().clear();
+    m_aThisTurnCO2Footprint.edit().resize(64, 0);
+    auto&& r_ = m_aLastTurnCO2Footprint.edit();
+    r_.clear();
+    r_.resize(64, 0);
+    m_iLastTurnWorstCO2Footprint = 0;
+    m_iLastTurnAverageCO2Footprint = 0;
+    m_aStorms.edit().clear();
+    m_aDroughts.edit().clear();
+    m_aOneOffs.edit().clear();
+    InitializeLists();
+}
+
+// Linux XP2 RVA 0x2968950
+void ClimateData::InitializeLists() {
+    m_aActiveStorms.clear();
+    uint uiID = 0;
+    for (const GameCore::Game::Climate::Storm & kStorm : m_aStorms.get()) {
+        if (kStorm.m_bActive) m_aActiveStorms.push_back(GameCore::StormID(uiID));
+        ++uiID;
+    }
+
+    m_aActiveDroughts.clear();
+    uiID = 0;
+    for (const GameCore::Game::Climate::Drought & kDrought : m_aDroughts.get()) {
+        if (kDrought.m_bActive) m_aActiveDroughts.push_back(GameCore::DroughtID(uiID));
+        ++uiID;
+    }
+
+    m_aActiveOneOffs.clear();
+    uiID = 0;
+    for (const GameCore::Game::Climate::OneOff & kEvent : m_aOneOffs.get()) {
+        const auto * pEventDef = GameCore::Definitions::GetRandomEventDefinitions().Find(static_cast<uint>(kEvent.m_eEventType));
+        if (pEventDef && pEventDef->GetDuration() + kEvent.m_iStartTurn > (GameCore::Context::Globals::GetGame()->GetCurrentGameTurn() + 1))
+            m_aActiveOneOffs.push_back(GameCore::OneOffID(uiID));
+        ++uiID;
+    }
+    auto & aCO2ByUsageType = m_aCO2ByUsageType.edit();
+    const int iZero = 0;
+    aCO2ByUsageType.assign(static_cast<uint>(4), iZero);
+}
+
+// Linux XP2 RVA 0x2968d10
+GameCore::FixedPoint ClimateData::GetCurrentAverageTemperature() const {
+    GameCore::FixedPoint xStartingTemperatureAverage(8.5f);
+    const auto & kConfiguration = GameCore::Configuration::Game::GetInstance();
+    const Data::TypedVariantMap & kMapConfigValues = kConfiguration.GetMapConfiguration().GetValues();
+    const Data::TypedVariant * pkValue = kMapConfigValues.FindVariant(GameCore::Configuration::Map::Key_StartingTemperatureAverageValue);
+    if (pkValue) {
+        xStartingTemperatureAverage = static_cast<float>(*pkValue);
+    } else {
+        pkValue = kMapConfigValues.FindVariant(GameCore::Configuration::Map::Key_MapTemperatureType);
+        if (pkValue) {
+            const uint uiMapTemperatureType = static_cast<uint>(*pkValue);
+            const auto & pMapTemperatures = GameCore::Definitions::GetMapTemperatureDefinitions();
+            const auto * pTemperature = pMapTemperatures.Find(uiMapTemperatureType);
+            if (pTemperature && pTemperature->GetAverageStartingTemperature().IsValid())
+                xStartingTemperatureAverage = pTemperature->GetAverageStartingTemperature().Get();
+        }
+    }
+    GameCore::FixedPoint xCurrentAverageTemperature = xStartingTemperatureAverage + GameCore::FixedPoint(GetTemperatureChange());
+    return xCurrentAverageTemperature;
+}
+
+// Linux XP2 RVA 0x2968e30
+int ClimateData::GetPlayerCO2Footprint(GameCore::PlayerTypes ePlayer, bool bLastTurn) const {
+    int64 iPlayerCO2Footprint = 0;
+    const auto & kResources = GameCore::Definitions::GetResourceDefinitions();
+    for (GameCore::Definition::Resource * const & resource : kResources) {
+        const auto & kResourceConsumptions = GameCore::Definitions::GetResource_ConsumptionDefinitions();
+        const auto * const & resourceConsumption = kResourceConsumptions.Find(resource->GetTypeHash());
+        if (resourceConsumption) {
+            const int64 iConsumption = GetPlayerResourceConsumption(ePlayer, static_cast<GameCore::ResourceTypes>(resource->GetCollectionIndex()), bLastTurn);
+            const int64 iPowerCreated = static_cast<int64>(resourceConsumption->GetPowerProvided()) * iConsumption;
+            if (iPowerCreated > 0)
+                iPlayerCO2Footprint += iPowerCreated * resourceConsumption->GetCO2perkWh();
+        }
+    }
+    const auto & kConfiguration = *GameCore::Context::Globals::GetConfiguration();
+    const GameCore::GameSpeedTypes eCurrentSpeed = kConfiguration.GetGameSpeedType();
+    const uint uiIndex = static_cast<uint>(GameCore::Types::GetIndex(eCurrentSpeed));
+    const auto & kSpeeds = GameCore::Definitions::GetGameSpeedDefinitions();
+    const int64 iMultiplier = kSpeeds.At(uiIndex)->GetCostMultiplier();
+    if (0 < iMultiplier) iPlayerCO2Footprint = (iPlayerCO2Footprint / iMultiplier) * 100;
+    iPlayerCO2Footprint -= GetPlayerCarbonSequestered(ePlayer);
+    if (iPlayerCO2Footprint <= INT64_C(2147483647999)) return static_cast<int>(iPlayerCO2Footprint / 1000);
+    return 2147483647;
+}
+
+// Linux XP2 RVA 0x29690e0
+int ClimateData::GetPlayerResourceCO2Footprint(GameCore::PlayerTypes ePlayer, GameCore::ResourceTypes eResource, bool bLastTurn) const {
+    int64 iPlayerCO2Footprint = 0;
+    const auto & kResources = GameCore::Definitions::GetResourceDefinitions();
+    const auto & kResourceConsumptions = GameCore::Definitions::GetResource_ConsumptionDefinitions();
+    const auto * pResource = kResources.Find(static_cast<uint>(eResource));
+    if (pResource) {
+        const auto * pResourceConsumption = kResourceConsumptions.Find(pResource->GetResourceTypeHash());
+        if (pResourceConsumption) {
+            const int64 iConsumption = GetPlayerResourceConsumption(ePlayer, eResource, bLastTurn);
+            const int64 iPowerCreated = static_cast<int64>(pResourceConsumption->GetPowerProvided()) * iConsumption;
+            if (iPowerCreated > 0)
+                iPlayerCO2Footprint = iPowerCreated * pResourceConsumption->GetCO2perkWh();
+        }
+    }
+    const auto & kConfiguration = *GameCore::Context::Globals::GetConfiguration();
+    const GameCore::GameSpeedTypes eCurrentSpeed = kConfiguration.GetGameSpeedType();
+    const uint uiIndex = static_cast<uint>(GameCore::Types::GetIndex(eCurrentSpeed));
+    const auto & kSpeeds = GameCore::Definitions::GetGameSpeedDefinitions();
+    const int64 iMultiplier = kSpeeds.At(uiIndex)->GetCostMultiplier();
+    if (iMultiplier > 0) iPlayerCO2Footprint = (iPlayerCO2Footprint / iMultiplier) * 100;
+    if (iPlayerCO2Footprint <= INT64_C(2147483647999)) {
+        return static_cast<int>(iPlayerCO2Footprint / 1000);
+    }
+    return 2147483647;
+}
+
+// Linux XP2 RVA 0x29692e0
+GameCore::RandomEventTypes ClimateData::GetActiveStormTypeAtPlot(int iPlotIndex) const {
+    GameCore::Game::Climate::PlotIndexVector kPlots;
+    for (const GameCore::StormID kStormID : m_aActiveStorms) {
+        const GameCore::Game::Climate::Storm * pkStorm = GetStormByID(kStormID);
+        if (pkStorm) {
+            GetStormPlots(*pkStorm, kPlots);
+            if (eastl::find(kPlots.begin(), kPlots.end(), iPlotIndex) != kPlots.end())
+                return pkStorm->m_eStormType;
+        }
+    }
+    return static_cast<GameCore::RandomEventTypes>(-1);
+}
+
+// Linux XP2 RVA 0x2969640
+const GameCore::Game::Climate::Storm * ClimateData::GetActiveStormAtPlot(int iPlotIndex) const {
+    GameCore::Game::Climate::PlotIndexVector kPlots;
+    for (const GameCore::StormID kStormID : m_aActiveStorms) {
+        const GameCore::Game::Climate::Storm * pkStorm = GetStormByID(kStormID);
+        if (pkStorm) {
+            GetStormPlots(*pkStorm, kPlots);
+            if (eastl::find(kPlots.begin(), kPlots.end(), iPlotIndex) != kPlots.end())
+                return pkStorm;
+        }
+    }
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x2969760
+GameCore::StormID ClimateData::GetActiveStormIDAtPlot(int iPlotIndex) const {
+    GameCore::Game::Climate::PlotIndexVector kPlots;
+    for (const GameCore::StormID kStormID : m_aActiveStorms) {
+        const GameCore::Game::Climate::Storm * pkStorm = GetStormByID(kStormID);
+        if (pkStorm) {
+            GetStormPlots(*pkStorm, kPlots);
+            if (eastl::find(kPlots.begin(), kPlots.end(), iPlotIndex) != kPlots.end())
+                return kStormID;
+        }
+    }
+    return GameCore::StormID();
+}
+
+// Linux XP2 RVA 0x2969a50
+int ClimateData::GetPreviousStormDistanceFromPlot(int iPlotIndex) const {
+    int iReturnValue = INT_MAX;
+    const GameCore::Map::Instance * pkMap = GameCore::Context::Globals::GetMap();
+    for (const GameCore::Game::Climate::Storm & kStorm : m_aStorms.get()) {
+        const int iCurrentIndex = kStorm.GetTurnEndPlot();
+        if (iCurrentIndex >= 0) {
+            const int iDistance = pkMap->GetPlotDistance(iPlotIndex, iCurrentIndex);
+            if (iDistance < iReturnValue) iReturnValue = iDistance;
+        }
+    }
+    return iReturnValue;
+}
+
+// Linux XP2 RVA 0x2969450
+uint ClimateData::GetStormPlots(const GameCore::Game::Climate::Storm & kStorm, GameCore::Game::Climate::PlotIndexVector & aReturnValue) const {
+    aReturnValue.clear();
+    const auto & kRandomEventDefinitions = GameCore::Definitions::GetRandomEventDefinitions();
+    if (kStorm.m_bActive) {
+        const int iCurrentPlot = kStorm.m_iCurrentPlot;
+        if (iCurrentPlot >= 0) {
+            const auto * pCurrentPlot = GameCore::Context::Globals::GetMap()->GetPlot(iCurrentPlot);
+            const GameCore::PlotCoord kLocation = pCurrentPlot->GetLocation();
+            aReturnValue.push_back(iCurrentPlot);
+
+            const auto * pRandomEvent = kRandomEventDefinitions.Find(static_cast<uint32>(kStorm.m_eStormType));
+            if (pRandomEvent) {
+                const int iHexes = pRandomEvent->GetHexes();
+                if (iHexes > 1) {
+                    if (iHexes == 3) {
+                        const auto * pPlot = GameCore::Context::Globals::GetMap()->GetAdjacentPlot(kLocation, static_cast<GameCore::DirectionTypes>(0));
+                        if (pPlot) aReturnValue.push_back(pPlot->GetIndex());
+
+                        pPlot = GameCore::Context::Globals::GetMap()->GetAdjacentPlot(kLocation, static_cast<GameCore::DirectionTypes>(5));
+                        if (pPlot) aReturnValue.push_back(pPlot->GetIndex());
+                    } else if (iHexes == 7) {
+                        for (int iDirection = 0; iDirection < 6; ++iDirection) {
+                            const auto * pPlot = GameCore::Context::Globals::GetMap()->GetAdjacentPlot(kLocation, static_cast<GameCore::DirectionTypes>(iDirection));
+                            if (pPlot) aReturnValue.push_back(pPlot->GetIndex());
+                        }
+                    } else if (iHexes == 19) {
+                        for (uint iDX = -2; iDX < 3; ++iDX) {
+                            for (int iDY = -2; iDY < 3; ++iDY) {
+                                const auto * pPlot = GameCore::Context::Globals::GetMap()->GetPlotFromDeltaWithRangeCheck(kLocation, iDX, iDY, 2);
+                                if (pPlot) aReturnValue.push_back(pPlot->GetIndex());
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    return aReturnValue.size();
+}
+
+// Linux XP2 RVA 0x2969b20
+bool ClimateData::IsStormRevealed(const GameCore::Game::Climate::Storm & kStorm, GameCore::PlayerTypes ePlayer) const {
+    const auto & kPlayer = GameCore::Context::Globals::GetPlayer(ePlayer);
+    GameCore::Game::Climate::PlotIndexVector aPlots;
+    GetStormPlots(kStorm, aPlots);
+    bool bRevealed = false;
+    auto it = aPlots.begin();
+    const auto end = aPlots.end();
+    if (it != end) {
+        do {
+            const int iPlot = *it;
+            bRevealed = kPlayer.GetVisibility().IsRevealed(static_cast<uint>(iPlot));
+            ++it;
+        } while (it != end && !bRevealed);
+    }
+    return bRevealed;
+}
+
+// Linux XP2 RVA 0x2969ad0
+uint ClimateData::GetStormPlots(const GameCore::StormID kID, GameCore::Game::Climate::PlotIndexVector & aReturnValue) const {
+    const GameCore::Game::Climate::Storm * pkStorm = GetStormByID(kID);
+    if (pkStorm) return GetStormPlots(*pkStorm, aReturnValue);
+    aReturnValue.clear();
+    return 0;
+}
+
+// Linux XP2 RVA 0x2969be0
+bool ClimateData::IsStormRevealed(const GameCore::StormID kID, GameCore::PlayerTypes ePlayer) const {
+    bool bReturnValue = false;
+    const GameCore::Player::Instance & kPlayer = GameCore::Context::Globals::GetPlayer(ePlayer);
+    GameCore::Game::Climate::PlotIndexVector kPlots;
+    GetStormPlots(kID, kPlots);
+    auto it = kPlots.begin();
+    const auto end = kPlots.end();
+    if (it != end) {
+        do {
+            const int iPlotIndex = *it;
+            bReturnValue = kPlayer.GetVisibility().IsRevealed(static_cast<uint>(iPlotIndex));
+            ++it;
+        } while (it != end && !bReturnValue);
+    }
+    return bReturnValue;
+}
+
+// Linux XP2 RVA 0x2969cb0
+bool ClimateData::HasHexSufferedStorm(int iPlotIndex) const {
+    const GameCore::Map::Instance * pkMap = GameCore::Context::Globals::GetMap();
+    (void)pkMap;
+    for (const GameCore::Game::Climate::Storm & kStorm : m_aStorms.get()) {
+        if (eastl::find(kStorm.m_aPlotsAffected.begin(), kStorm.m_aPlotsAffected.end(), iPlotIndex) != kStorm.m_aPlotsAffected.end())
+            return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2969e40
+GameCore::RandomEventTypes ClimateData::GetActiveDroughtTypeAtPlot(int iPlotIndex) const {
+    GameCore::Game::Climate::PlotIndexVector kPlots;
+    for (const GameCore::DroughtID kDroughtID : m_aActiveDroughts) {
+        const GameCore::Game::Climate::Drought * pkDrought = GetDroughtByID(kDroughtID);
+        if (pkDrought && pkDrought->IsActive()) {
+            GetDroughtPlots(*pkDrought, kPlots);
+            if (eastl::find(kPlots.begin(), kPlots.end(), iPlotIndex) != kPlots.end())
+                return pkDrought->m_eDroughtType;
+        }
+    }
+    return static_cast<GameCore::RandomEventTypes>(-1);
+}
+
+// Linux XP2 RVA 0x2969fc0
+uint ClimateData::GetDroughtPlots(const GameCore::Game::Climate::Drought & kDrought, GameCore::Game::Climate::PlotIndexVector & aReturnValue) const {
+    aReturnValue.clear();
+    aReturnValue = kDrought.m_aTurnEndPlots;
+    return aReturnValue.size();
+}
+
+// Linux XP2 RVA 0x2969ff0
+const GameCore::Game::Climate::Drought * ClimateData::GetActiveDroughtAtPlot(int iPlotIndex) const {
+    GameCore::Game::Climate::PlotIndexVector kPlots;
+    for (const GameCore::DroughtID kDroughtID : m_aActiveDroughts) {
+        const GameCore::Game::Climate::Drought * pkDrought = GetDroughtByID(kDroughtID);
+        if (pkDrought && pkDrought->IsActive()) {
+            GetDroughtPlots(*pkDrought, kPlots);
+            if (eastl::find(kPlots.begin(), kPlots.end(), iPlotIndex) != kPlots.end()) return pkDrought;
+        }
+    }
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x296a120
+GameCore::DroughtID ClimateData::GetActiveDroughtIDAtPlot(int iPlotIndex) const {
+    GameCore::Game::Climate::PlotIndexVector kPlots;
+    for (const GameCore::DroughtID kDroughtID : m_aActiveDroughts) {
+        const GameCore::Game::Climate::Drought * pkDrought = GetDroughtByID(kDroughtID);
+        if (pkDrought && pkDrought->IsActive()) {
+            GetDroughtPlots(*pkDrought, kPlots);
+            if (eastl::find(kPlots.begin(), kPlots.end(), iPlotIndex) != kPlots.end()) return kDroughtID;
+        }
+    }
+    return GameCore::DroughtID();
+}
+
+// Linux XP2 RVA 0x296a420
+int ClimateData::GetPreviousDroughtDistanceFromPlot(int iPlotIndex) const {
+    int iReturnValue = INT_MAX;
+    const GameCore::Map::Instance * pkMap = GameCore::Context::Globals::GetMap();
+    for (const GameCore::Game::Climate::Drought & kDrought : m_aDroughts.get()) {
+        const int iCurrentIndex = kDrought.GetTurnEndPlot();
+        if (iCurrentIndex >= 0) {
+            const int iDistance = pkMap->GetPlotDistance(iPlotIndex, iCurrentIndex);
+            if (iDistance < iReturnValue) iReturnValue = iDistance;
+        }
+    }
+    return iReturnValue;
+}
+
+// Linux XP2 RVA 0x296a530
+bool ClimateData::IsDroughtRevealed(const GameCore::Game::Climate::Drought & kDrought, GameCore::PlayerTypes ePlayer) const {
+    if (kDrought.IsActive()) {
+        const GameCore::Player::Instance & kPlayer = GameCore::Context::Globals::GetPlayer(ePlayer);
+        GameCore::Game::Climate::PlotIndexVector kPlots;
+        GetDroughtPlots(kDrought, kPlots);
+        for (int iPlotIndex : kPlots)
+            if (kPlayer.GetVisibility().IsRevealed(static_cast<uint>(iPlotIndex))) return true;
+        return false;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x296a810
+uint ClimateData::GetOneOffPlots(const GameCore::OneOffID kID, GameCore::Game::Climate::PlotIndexVector & kPlots) const {
+    const GameCore::Game::Climate::OneOff * pOneOff = GetOneOffByID(kID);
+    if (pOneOff) return GetOneOffPlots(*pOneOff, kPlots);
+    kPlots.clear();
+    return 0;
+}
+
+// Linux XP2 RVA 0x296a860
+uint ClimateData::GetOneOffPlots(const GameCore::Game::Climate::OneOff & kOneOff, GameCore::Game::Climate::PlotIndexVector & kPlots) const {
+    kPlots.clear();
+    kPlots = kOneOff.GetPlots();
+    return kPlots.size();
+}
+
+// Linux XP2 RVA 0x2968b20
+int ClimateData::GetClimateChangeFromRealism() const {
+    const auto realism = RandomEvents::Get().GetRealism();
+    const auto* row = Definitions::GetRealismSettingDefinitions().At(static_cast<unsigned>(realism));
+    return row ? row->GetClimateChangePoints() : 0;
+}
+
+// Linux XP2 RVA 0x2968b60
+int ClimateData::GetClimateChangeFromTemperature() const {
+    return FixedPointT<8>(GetTemperatureChange() * 2.0f).AsInt();
+}
+
+// Linux XP2 RVA 0x2968b90
+float ClimateData::GetTemperatureChange() const {
+    const auto* map = Context::Globals::GetMap();
+    if (!map) return 0.0f;
+    const auto* size = Definitions::GetMapDefinitions().At(static_cast<unsigned>(map->GetMapSize()));
+    if (!size) return 0.0f;
+    const auto* row = Definitions::GetMap_XP2Definitions().Find(size->GetMapSizeTypeHash());
+    if (!row) return 0.0f;
+    const int perDegree = row->GetCO2For1DegreeTempRise();
+    if (perDegree < 1000) return 0.0f;
+    const float divisor = static_cast<float>(perDegree / 1000);
+    const float footprint = static_cast<float>(GetTotalCO2Footprint());
+    return footprint / divisor;
+}
+
+// Linux XP2 RVA 0x2968c50
+int ClimateData::GetTotalCO2Footprint() const {
+    std::int64_t total = 0;
+    for (const auto* player : Player::Manager::GetInstance().GetWasEverAliveMajors())
+        total += GetPlayerCO2Footprint(player->GetID(), false);
+    const int percent = static_cast<int>(GetCO2FootprintModifier() + 100u);
+    const auto product = static_cast<std::int64_t>(static_cast<std::uint64_t>(total) * percent);
+    constexpr int maximum = std::numeric_limits<int>::max();
+    if (product <= static_cast<std::int64_t>(maximum) * 100 + 99) return static_cast<int>(product / 100);
+    return maximum;
+}
+
+// Linux XP2 RVA 0x296a6e0
+bool ClimateData::IsDroughtRelatedImprovement(RandomEventTypes event, ImprovementTypes improvement) const {
+    auto&& v_ = Definitions::GetRandomEventDefinitions();
+    const auto* row = v_.Find(static_cast<unsigned>(event));
+    if (row) {
+        for (const auto* entry : row->GetPillagedImprovementCollection()) {
+            const auto* definition = Definitions::GetImprovementDefinitions().Find(entry->GetImprovementType());
+            if (definition->GetCollectionIndex() == static_cast<unsigned>(improvement)) return true;
+        }
+        return false;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2968b00
+int ClimateData::GetClimateChangeLevel() const {
+    return GetClimateChangeFromRealism() + GetClimateChangeFromTemperature();
+}
+
+// Linux XP2 RVA 0x2968f90
+int ClimateData::GetPlayerResourceConsumption(GameCore::PlayerTypes ePlayer, GameCore::ResourceTypes eResource, bool bLastTurn) const {
+    for (const auto& item : m_aResourcesExpended.get()) {
+        if (item.m_ePlayer == ePlayer && item.m_eResource == eResource) {
+            if (!bLastTurn) return item.m_xAmount.AsInt();
+            else return item.m_xLastTurnAmount.AsInt();
+        }
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x2969060
+int ClimateData::GetPlayerRawResourceConsumption(GameCore::PlayerTypes ePlayer, GameCore::ResourceTypes eResource, bool bLastTurn) const {
+    for (const auto& item : m_aResourcesExpended.get()) {
+        if (item.m_ePlayer == ePlayer && item.m_eResource == eResource) {
+            if (!bLastTurn) return item.m_xRawAmount.AsInt();
+            else return item.m_xRawLastTurnAmount.AsInt();
+        }
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x2969010
+int ClimateData::GetPlayerCarbonSequestered(GameCore::PlayerTypes ePlayer) const {
+    for (const auto& item : m_aCarbonSequestered.get())
+        if (item.m_ePlayer == ePlayer) return item.m_iAmount;
+    return 0;
+}
+
+// Linux XP2 RVA 0x2969880
+int ClimateData::GetNumStorms(GameCore::RandomEventTypes eEvent, GameCore::RandomEventSeverityTypes eSeverity) const {
+    int count = 0;
+    for (const auto& site : m_aStorms.get())
+        if (site.m_eStormType == eEvent && site.m_eSeverity == eSeverity) ++count;
+    return count;
+}
+
+// Linux XP2 RVA 0x29698e0
+int ClimateData::GetNumStorms() const {
+    return static_cast<int>(m_aStorms.get().size());
+}
+
+// Linux XP2 RVA 0x29698f0
+int ClimateData::GetNumActiveStorms(GameCore::RandomEventTypes eEvent, GameCore::RandomEventSeverityTypes eSeverity) const {
+    int count = 0;
+    for (auto id : m_aActiveStorms) {
+        const auto* site = GetStormByID(id);
+        if (site && site->m_eStormType == eEvent && site->m_eSeverity == eSeverity) ++count;
+    }
+    return count;
+}
+
+// Linux XP2 RVA 0x29699a0
+int ClimateData::GetNumActiveStorms() const {
+    return static_cast<int>(m_aActiveStorms.size());
+}
+
+// Linux XP2 RVA 0x29699b0
+const GameCore::Game::Climate::Storm * ClimateData::GetStormByIndex(int iStormIndex) const {
+    if (iStormIndex < 0 || iStormIndex >= static_cast<int>(m_aStorms.get().size())) return nullptr;
+    return &m_aStorms.get()[iStormIndex];
+}
+
+// Linux XP2 RVA 0x29699f0
+const GameCore::Game::Climate::Storm * ClimateData::GetActiveStormByIndex(int iStormIndex) const {
+    if (static_cast<uint>(iStormIndex) < m_aActiveStorms.size()) return GetStormByID(m_aActiveStorms[iStormIndex]);
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x2969400
+const GameCore::Game::Climate::Storm * ClimateData::GetStormByID(const GameCore::StormID kID) const {
+    // XP2 calls GetID() once before the bounds check.
+    static_cast<void>(kID.GetID());
+    if (kID.GetID() < m_aStorms.get().size()) return &m_aStorms.get()[kID.GetID()];
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x29691f0
+bool ClimateData::HaveActiveStorm() const {
+    return m_aActiveStorms.size() != 0;
+}
+
+// Linux XP2 RVA 0x2969210
+GameCore::StormID ClimateData::GetFirstActiveStorm() const {
+    if (HaveActiveStorm()) return m_aActiveStorms[0];
+    return StormID();
+}
+
+// Linux XP2 RVA 0x2969260
+GameCore::StormID ClimateData::GetNextActiveStorm(const GameCore::StormID kID) const {
+    for (auto it = m_aActiveStorms.begin(); it != m_aActiveStorms.end(); ++it) {
+        if (*it == kID) {
+            if (++it != m_aActiveStorms.end()) return *it;
+            break;
+        }
+    }
+    return StormID();
+}
+
+// Linux XP2 RVA 0x296a250
+int ClimateData::GetNumDroughts(GameCore::RandomEventTypes eEvent, GameCore::RandomEventSeverityTypes eSeverity) const {
+    int count = 0;
+    for (const auto& site : m_aDroughts.get())
+        if (site.m_eDroughtType == eEvent && site.m_eSeverity == eSeverity) ++count;
+    return count;
+}
+
+// Linux XP2 RVA 0x296a2b0
+int ClimateData::GetNumDroughts() const {
+    return static_cast<int>(m_aDroughts.get().size());
+}
+
+// Linux XP2 RVA 0x296a2c0
+int ClimateData::GetNumActiveDroughts(GameCore::RandomEventTypes eEvent, GameCore::RandomEventSeverityTypes eSeverity) const {
+    int count = 0;
+    for (auto id : m_aActiveDroughts) {
+        const auto* site = GetDroughtByID(id);
+        if (site && site->m_eDroughtType == eEvent && site->m_eSeverity == eSeverity) ++count;
+    }
+    return count;
+}
+
+// Linux XP2 RVA 0x296a370
+int ClimateData::GetNumActiveDroughts() const {
+    return static_cast<int>(m_aActiveDroughts.size());
+}
+
+// Linux XP2 RVA 0x296a3c0
+const GameCore::Game::Climate::Drought * ClimateData::GetActiveDroughtByIndex(int iDroughtIndex) const {
+    if (static_cast<uint>(iDroughtIndex) < m_aActiveDroughts.size()) return GetDroughtByID(m_aActiveDroughts[iDroughtIndex]);
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x2969f70
+const GameCore::Game::Climate::Drought * ClimateData::GetDroughtByID(const GameCore::DroughtID kID) const {
+    // XP2 calls GetID() once before the bounds check.
+    static_cast<void>(kID.GetID());
+    if (kID.GetID() < m_aDroughts.get().size()) return &m_aDroughts.get()[kID.GetID()];
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x296a4a0
+uint ClimateData::GetDroughtPlots(const GameCore::DroughtID kID, GameCore::Game::Climate::PlotIndexVector & aReturnValue) const {
+    if (const auto* drought = GetDroughtByID(kID)) return GetDroughtPlots(*drought, aReturnValue);
+    aReturnValue.clear();
+    return 0;
+}
+
+// Linux XP2 RVA 0x296a7c0
+const GameCore::Game::Climate::OneOff * ClimateData::GetOneOffByID(const GameCore::OneOffID kID) const {
+    // XP2 calls GetID() once before the bounds check.
+    static_cast<void>(kID.GetID());
+    if (kID.GetID() < m_aOneOffs.get().size()) return &m_aOneOffs.get()[kID.GetID()];
+    return nullptr;
+}
+
+} // namespace GameCore::Game::Climate
+
+// Linux XP2 RVA 0x29729a0
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Game::Climate::ResourceConsumed & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}
+
+// Linux XP2 RVA 0x29729f0
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Game::Climate::CarbonSequestered & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}
+
+#include "Reconstruction/inc/AutoVariableBodies.hpp"
+
+namespace GameCore::Game::Climate {
+ClimateData::ClimateData() {}
+}
+
+namespace GameCore::Game::Climate {
+
+// Linux XP2 RVA 0x296aad0
+void ClimateDataHandler::SetStormInactive(const GameCore::StormID kID) {
+    if (GameCore::Game::Climate::Storm * pStorm = EditStormByID(kID))
+        pStorm->m_bActive = false;
+
+    for (auto it = m_aActiveStorms.begin(); it != m_aActiveStorms.end(); ++it) {
+        if (*it == kID) {
+            m_aActiveStorms.erase(it);
+            break;
+        }
+    }
+}
+
+// Linux XP2 RVA 0x296acb0
+void ClimateDataHandler::SetDroughtInactive(const GameCore::DroughtID kID) {
+    if (GameCore::Game::Climate::Drought * pDrought = EditDroughtByID(kID))
+        pDrought->m_bActive = false;
+
+    for (auto it = m_aActiveDroughts.begin(); it != m_aActiveDroughts.end(); ++it) {
+        if (*it == kID) {
+            m_aActiveDroughts.erase(it);
+            break;
+        }
+    }
+}
+
+// Linux XP2 RVA 0x296add0
+void ClimateDataHandler::SetOneOffInactive(const GameCore::OneOffID kID) {
+    if (EditOneOffByID(kID)) {
+        for (auto it = m_aActiveOneOffs.begin(); it != m_aActiveOneOffs.end(); ++it) {
+            if (*it == kID) {
+                m_aActiveOneOffs.erase(it);
+                break;
+            }
+        }
+    }
+}
 
 uint Manager::ms_uiComponentIndex = ~0u;
 uint Manager::ms_uiComponentID = 0;
@@ -2041,3 +3013,34 @@ bool GameCore::Game::Climate::Manager::RestoreVisualState(Component::VisualState
 }
 
 #include "Reconstruction/inc/AutoVariableBodies.hpp"
+
+// Linux XP2 RVA 0x2972a40
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Game::Climate::Storm & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}
+
+// Linux XP2 RVA 0x2972a90
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Game::Climate::Drought & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_Climate.parts/OneOff.inl"
+#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomEvent.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomEvent_PillagedImprovement.h"
+#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_GameComponentID.h"
+#include "Civ6/Src/GameCore/XP2/Common/Improvement_Yields.h"
+#include "Civ6/Src/GameCore/XP2/Common/MapGen/Terrain_Builder.h"
+#include "au/GameCore/Game/Climate/OneOff.cpp.h"
+
+// Linux XP2 RVA 0x2972ae0
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Game::Climate::OneOff & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}

@@ -5,6 +5,11 @@
 #include "Reconstruction/inc/GameCore/Map/Functions.hpp"
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
 #include "au/GameCore/Cache/Map/Instance.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Manager.h"
+#include "au/GameCore/Barbarian/ManagerAccessors.cpp.h"
+#include "Reconstruction/inc/GameCore/Cache/Map/Functions.hpp"
+#include "Reconstruction/inc/GameCore/Cache/Context/Functions.hpp"
+#include "au/GameCore/Cache/Map/Functions.cpp.h"
 
 namespace GameCore::Cache::Map {
 
@@ -88,10 +93,6 @@ int Instance::GetLandResourceCount(GameCore::ResourceTypes eIndex) const {
 void Instance::RegisterComponents() {
     EditParent().EditParent().RegisterComponents(0x9946ba81);
 }
-
-} // namespace GameCore::Cache::Map
-
-namespace GameCore::Cache::Map {
 
 // Linux XP2 RVA 0x27c3d20
 const GameCore::Cache::Map::Plot::Instance * Instance::GetPlot(int iX, int iY) const {
@@ -194,10 +195,6 @@ GameCore::Cache::Map::Plot::Instance * Instance::EditPlotUnchecked(const GameCor
     return m_aPlots + GetPlotIndex(kLocation.x, kLocation.y);
 }
 
-} // namespace GameCore::Cache::Map
-
-namespace GameCore::Cache::Map {
-
 // Linux XP2 RVA 0x27c3b00
 const Instance& GetInstance() {
     return Context::GetMap();
@@ -228,10 +225,6 @@ void Instance::Update(const GameCore::Cache::District::EventStream::Entry & kEve
         attributes.SetDistrict(kEventEntry.m_kConstants.m_id);
     }
 }
-
-} // namespace GameCore::Cache::Map
-
-namespace GameCore::Cache::Map {
 
 // Linux XP2 RVA 0x27c2f00
 Instance::Instance(GameCore::Cache::Game::Instance* pkParent)
@@ -273,10 +266,6 @@ void Instance::Fill(const GameCore::Map::Instance * pkMap, GameCore::Map::Reflec
     pkData->m_aiResourceCount = pkMap->m_aiResourceCount.get();
     pkData->m_aiLandResourceCount = pkMap->m_aiLandResourceCount.get();
 }
-
-} // namespace GameCore::Cache::Map
-
-namespace GameCore::Cache::Map {
 
 // Linux XP2 RVA 0x27c3120
 void Instance::Initialize(const GameCore::Map::Instance* map, bool initializeChildren) {
@@ -355,4 +344,19 @@ void Instance::Update(const EventStream::PlotEntry& event, const Plot::Instance&
     }
 }
 
+// Linux XP2 RVA 0x27c3b10
+GameCore::Cache::Map::Instance & EditInstance() { return GameCore::Cache::Context::EditMap(); }
+
 } // namespace GameCore::Cache::Map
+
+#ifdef _MSC_VER
+#include "Reconstruction/auto/GameCore/Map/Functions.inl"
+namespace GameCore::Cache::Map {
+
+PlotCoord GetAdjacentPlotCoord(const PlotCoord& location, DirectionTypes direction,
+                               int width, int height, bool wrapX, bool wrapY) {
+    return GameCore::Map::GetAdjacentPlotCoord(location, direction, width, height, wrapX, wrapY);
+}
+
+} // namespace GameCore::Cache::Map
+#endif

@@ -4,11 +4,11 @@
 
 namespace Serialization {
 
-static const int CurrentVersion_Trade_Manager = 1;
+static const int CurrentVersion = 1;
 
 // Linux XP2 RVA 0x2c050b0
 OStream& operator<<(OStream& stream, const GameCore::Trade::Manager& value) {
-    stream << CurrentVersion_Trade_Manager;
+    stream << CurrentVersion;
     stream << value.m_kGraph;
     stream << value.m_iTotalRoutesCreated;
     return stream;
@@ -1649,10 +1649,6 @@ void Manager::DisableInternationalMinorsRoutesForPlayer(PlayerTypes disablePlaye
     }
     CleanupRemovedRoutes(removed, true, RouteEndedReason::DISABLED_BY_EFFECT);
 }
-
-} // namespace GameCore::Trade
-
-namespace GameCore::Trade {
 
 uint Manager::ms_uiComponentIndex = ~0u;
 

@@ -1,11 +1,11 @@
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Gossip_Manager.h"
-#include "Reconstruction/inc/GameCore/Cache/Game/Functions.hpp"
+#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableAccess.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Reconstruction/inc/GameCore/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Gossip_Manager.h"
+#include "Reconstruction/inc/GameCore/Cache/Game/Functions.hpp"
 #include <memory>
 #include "EASTL/list.h"
 #include "EASTL/vector.h"
-#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableAccess.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_GossipManager.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Gossip_Occurrence.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_GossipManager.parts/TurnVisibility.inl"
@@ -13,6 +13,20 @@
 #include "au/GameCore/Cache/Game/Gossip/Manager.cpp.h"
 
 namespace GameCore::Cache::Game::Gossip {
+
+// Linux XP2 RVA 0x2755ff0
+void OccurrenceStringList::SetViewedPlayer(GameCore::PlayerTypes ePlayer) {
+    if (m_eViewedPlayer == ePlayer) return;
+    m_eViewedPlayer = ePlayer;
+    clear();
+}
+
+// Linux XP2 RVA 0x2755fe0
+void OccurrenceStringList::SetViewingPlayer(GameCore::PlayerTypes ePlayer) {
+    if (m_eViewingPlayer == ePlayer) return;
+    m_eViewingPlayer = ePlayer;
+    clear();
+}
 
 constexpr auto SOURCE_FILE = C6_SRC_XP2_CACHE("Cache_Game_Gossip_Manager.cpp");
 
@@ -56,9 +70,6 @@ void Manager::Uninitialize() {
     m_kCachedStrings.clear();
 }
 
-} // namespace GameCore::Cache::Game::Gossip
-
-namespace GameCore::Cache::Game::Gossip {
 Manager::~Manager() = default;
 }
 

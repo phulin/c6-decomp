@@ -4,11 +4,11 @@
 
 namespace Serialization {
 
-static const int CurrentVersion_Player_Formations = 1;
+static const int CurrentVersion = 1;
 
 // Linux XP2 RVA 0x2b04d70
 OStream& operator<<(OStream& stream, const GameCore::Player::Formations& value) {
-    stream << CurrentVersion_Player_Formations;
+    stream << CurrentVersion;
     stream << value.m_kFormations;
     return stream;
 }
@@ -36,10 +36,6 @@ namespace GameCore::Player {
 
 // Linux XP2 RVA 0x2b04e10
 void Formations::Uninitialize() { Reset(); }
-
-} // namespace GameCore::Player
-
-namespace GameCore::Player {
 
 // Linux XP2 RVA 0x2b04dd0
 Formations::Formations(GameCore::Player::Instance * pkParent)
@@ -83,8 +79,5 @@ void Formations::Destroy(Formation::Instance* formation) {
     }
 }
 
-} // namespace GameCore::Player
-
-namespace GameCore::Player {
 Formations::~Formations() = default;
 }

@@ -2,7 +2,6 @@
 #include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
 #include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableAccess.inl"
 #include "Civ6/Src/GameCore/Core/Common/Game_Processor.h"
-
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.h"
@@ -53,7 +52,7 @@ static bool ms_bTurnComplete;
 static bool ms_bAdvanceTurn;
 static bool ms_bNewGame;
 static bool ms_bNeedsUpdate;
-static const int CurrentVersion_GameCore_Game_Processor = 2;
+static const int CurrentVersion = 2;
 
 // Linux XP2 RVA 0x2a0b120
 void Processor::Read(::Serialization::IStream & stream) {
@@ -75,7 +74,7 @@ void Processor::Read(::Serialization::IStream & stream) {
 
 // Linux XP2 RVA 0x2a0b1c0
 void Processor::Write(::Serialization::OStream & stream) {
-    stream << CurrentVersion_GameCore_Game_Processor;
+    stream << CurrentVersion;
     Serialization::operator<<<int, 64>(stream, ms_aiLastTurnInitialAIProcessed);
     Serialization::operator<<<int, 64>(stream, ms_aiTurnOrder);
     stream << ms_iLastTurnAIProcessed;

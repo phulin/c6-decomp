@@ -1,5 +1,12 @@
-#include <climits>
 #include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableAccess.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollectionWithTypeIndex.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_HeroClass.h"
+#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/Base/Player_Heroes.h"
+#include "Civ6/Src/GameCore/Shared/Serialization_Helpers.parts/FieldStreams.inl"
+#include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.parts/Array.inl"
+#include "au/Serialization/GameCore/Player/Heroes.cpp.h"
+#include <climits>
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.parts/FAutoArchiveClassContainer.inl"
 #include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableConstructor.inl"
 #include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableDestructor.inl"
@@ -7,15 +14,12 @@
 #include "Reconstruction/inc/AutoVariable/Functions.hpp"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Player_Heroes.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollectionWithTypeIndex.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Game_HeroesManager.parts/HeroesManager.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Eras.h"
 #include "Reconstruction/inc/GameCore/Rules/Era/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Era.h"
 #include "Civ6/Src/GameCore/Shared/Base/Rules_Era_Shared.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
-#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
 #include "Reconstruction/inc/GameCore/Types/Functions.hpp"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "Reconstruction/src/GameCore/Message/Functions.inl"
@@ -28,7 +32,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_HeroClass.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
@@ -59,6 +62,72 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resolution.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Discussion.h"
 #include "au/GameCore/Player/Heroes.cpp.h"
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+#include "au/GameCore/Player/HeroClaimData.cpp.h"
+#include "au/Serialization/GameCore/Player/HeroClaimData.cpp.h"
+#include "au/GameCore/Player/HeroDiscoveryWeightData.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_HeroClass.parts/HeroClass.inl"
+#include "au/GameCore/Player/HeroesLogging.cpp.h"
+
+namespace Serialization {
+
+static const int CurrentVersion = 6;
+
+// Linux XP2 RVA 0x269b4c0
+OStream& operator<<(OStream& stream, const GameCore::Player::HeroDiscoveryWeightData& value) {
+    stream << CurrentVersion;
+    stream << value.m_eHeroClass;
+    stream << value.m_iWeight;
+    return stream;
+}
+
+// Linux XP2 RVA 0x269b500
+IStream& operator>>(IStream& stream, GameCore::Player::HeroDiscoveryWeightData& value) {
+    int version;
+    stream >> version;
+    stream >> value.m_eHeroClass;
+    stream >> value.m_iWeight;
+    return stream;
+}
+
+// Linux XP2 RVA 0x269b540
+OStream& operator<<(OStream& stream, const GameCore::Player::HeroClaimData& value) {
+    stream << CurrentVersion;
+    stream << value.m_eHeroClass;
+    stream << value.m_eClaimEra;
+    stream << value.m_iClaimTurn;
+    stream << value.m_eLastAppearanceEra;
+    return stream;
+}
+
+// Linux XP2 RVA 0x269b310
+OStream& operator<<(OStream& stream, const GameCore::Player::Heroes& value) {
+    stream << CurrentVersion;
+    WriteIndexHashArray(stream, value.m_abHeroesDiscovered.get().data(),
+                        GameCore::Definitions::GetHeroClassDefinitions());
+    stream << value.m_iGoodyHutDiscoveryChance;
+    stream << value.m_aiPlayerInfluenceChances;
+    stream << value.m_aiPlayerSuzerainCount;
+    stream << value.m_aeHeroDiscoveryOrder;
+    stream << value.m_aeHeroClaims;
+    return stream;
+}
+
+// Linux XP2 RVA 0x269b3a0
+IStream& operator>>(IStream& stream, GameCore::Player::Heroes& value) {
+    int version;
+    stream >> version;
+    ReadIndexHashArray(stream, value.m_abHeroesDiscovered.edit().data(),
+                       GameCore::Definitions::GetHeroClassDefinitions());
+    stream >> value.m_iGoodyHutDiscoveryChance;
+    ReadVersioned(stream, value.m_aiPlayerInfluenceChances.edit(), version, 2, value.m_aiPlayerInfluenceChances.get());
+    ReadVersioned(stream, value.m_aiPlayerSuzerainCount.edit(), version, 4, value.m_aiPlayerSuzerainCount.get());
+    ReadVersioned(stream, value.m_aeHeroDiscoveryOrder.edit(), version, 3, value.m_aeHeroDiscoveryOrder.get());
+    ReadVersioned(stream, value.m_aeHeroClaims.edit(), version, 5, value.m_aeHeroClaims.get());
+    return stream;
+}
+
+} // namespace Serialization
 
 namespace GameCore::Player {
 
@@ -219,10 +288,6 @@ void Heroes::Initialize(GameCore::Player::Instance* pkPlayer) {
     if (project) m_eDiscoverHeroProject = static_cast<ProjectTypes>(project->GetCollectionIndex());
 }
 
-} // namespace GameCore::Player
-
-namespace GameCore::Player {
-
 int Heroes::GetHeroTotalLifespanMod(GameCore::HeroClassTypes eHeroClass) const {
     int result = static_cast<int>(m_pkParent->GetDynamicProperties().GetVariant(0x625f6199u));
     const auto origin = Game::HeroesManager::Get().GetHeroOriginCityID(eHeroClass);
@@ -234,20 +299,12 @@ int Heroes::GetHeroTotalLifespanMod(GameCore::HeroClassTypes eHeroClass) const {
     return result;
 }
 
-} // namespace GameCore::Player
-
-namespace GameCore::Player {
-
 GameCore::EraTypes Heroes::GetCurrentEra() const {
     GameCore::EraTypes era = Game::Eras::Get().GetCurrentEra();
     if (era == GameCore::EraTypes::NO_ERA || era == GameCore::EraTypes::ERA_UNDEFINED)
         era = Rules::Era::Get().GetFirstEra();
     return era;
 }
-
-} // namespace GameCore::Player
-
-namespace GameCore::Player {
 
 void Heroes::DiscoverHeroOnEncounter(GameCore::HeroClassTypes eHeroClass) {
     if (m_pkParent->IsMajor() && !IsHeroDiscovered(eHeroClass)) {
@@ -259,10 +316,6 @@ void Heroes::DiscoverHeroOnEncounter(GameCore::HeroClassTypes eHeroClass) {
     }
 }
 
-} // namespace GameCore::Player
-
-namespace GameCore::Player {
-
 void Heroes::RegisterClaimData(GameCore::HeroClassTypes eHeroClassType) {
     HeroClaimData data;
     data.m_eHeroClass = eHeroClassType;
@@ -271,10 +324,6 @@ void Heroes::RegisterClaimData(GameCore::HeroClassTypes eHeroClassType) {
     data.m_eLastAppearanceEra = data.m_eClaimEra;
     m_aeHeroClaims.edit().push_back(data);
 }
-
-} // namespace GameCore::Player
-
-namespace GameCore::Player {
 
 bool Heroes::CanAIClaimHeroNow(GameCore::HeroClassTypes eHeroClassType) const {
     if (!m_pkParent->IsAI()) return true;
@@ -297,10 +346,6 @@ bool Heroes::CanAIClaimHeroNow(GameCore::HeroClassTypes eHeroClassType) const {
     return false;
 }
 
-} // namespace GameCore::Player
-
-namespace GameCore::Player {
-
 void Heroes::SetHeroLastAppearanceEra(GameCore::HeroClassTypes eHeroClassType,
                                      GameCore::EraTypes eEraType) {
     auto& claims = m_aeHeroClaims.edit();
@@ -312,10 +357,6 @@ void Heroes::SetHeroLastAppearanceEra(GameCore::HeroClassTypes eHeroClassType,
     }
 }
 
-} // namespace GameCore::Player
-
-namespace GameCore::Player {
-
 GameCore::EraTypes Heroes::GetHeroLastAppearanceEra(GameCore::HeroClassTypes eHeroClassType) const {
     const auto& claims = m_aeHeroClaims.get();
     for (const auto& claim : claims) {
@@ -324,10 +365,6 @@ GameCore::EraTypes Heroes::GetHeroLastAppearanceEra(GameCore::HeroClassTypes eHe
     return static_cast<GameCore::EraTypes>(-1);
 }
 
-} // namespace GameCore::Player
-
-namespace GameCore::Player {
-
 bool Heroes::IsHeroUnitAlive(GameCore::HeroClassTypes eHeroClassType) const {
     if (eHeroClassType == static_cast<GameCore::HeroClassTypes>(-1)) return false;
     for (const auto& unit : m_pkParent->GetUnits()) {
@@ -335,10 +372,6 @@ bool Heroes::IsHeroUnitAlive(GameCore::HeroClassTypes eHeroClassType) const {
     }
     return false;
 }
-
-} // namespace GameCore::Player
-
-namespace GameCore::Player {
 
 void Heroes::OnBuildingConstructed(GameCore::City::Instance* pkCity,
                                    GameCore::BuildingTypes eBuilding, int, bool) {
@@ -355,10 +388,6 @@ void Heroes::OnBuildingConstructed(GameCore::City::Instance* pkCity,
     RefreshHeroDiscoveryProject();
 }
 
-} // namespace GameCore::Player
-
-namespace GameCore::Player {
-
 void Heroes::RefreshHeroDiscoveryProject() {
     if (m_eDiscoverHeroProject == ProjectTypes::NO_PROJECT) return;
     if (!CanDiscoverHeroes()) {
@@ -367,10 +396,6 @@ void Heroes::RefreshHeroDiscoveryProject() {
         Context::Globals::EditPlayer(m_pkParent->GetID()).AddSpecialAllowedProject(m_eDiscoverHeroProject);
     }
 }
-
-} // namespace GameCore::Player
-
-namespace GameCore::Player {
 
 void Heroes::Reset() {
     m_iGoodyHutDiscoveryChance = 0;
@@ -385,10 +410,6 @@ void Heroes::Reset() {
     m_aeHeroDiscoveryOrder.edit().clear();
     m_aeHeroClaims.edit().clear();
 }
-
-} // namespace GameCore::Player
-
-namespace GameCore::Player {
 
 bool Heroes::AIAttemptDiscoverHero() {
     if (!m_pkParent->IsMajor()) return false;
@@ -418,10 +439,6 @@ bool Heroes::AIAttemptDiscoverHero() {
     }
     return true;
 }
-
-} // namespace GameCore::Player
-
-namespace GameCore::Player {
 
 bool Heroes::CouldClaimHeroNow(GameCore::HeroClassTypes eHeroClassType) const {
     const auto& manager = Game::HeroesManager::Get();
@@ -456,10 +473,6 @@ bool Heroes::CouldClaimHeroNow(GameCore::HeroClassTypes eHeroClassType) const {
     if (bDomainMet && bDistrictMet) return true;
     return false;
 }
-
-} // namespace GameCore::Player
-
-namespace GameCore::Player {
 
 GameCore::HeroClassTypes Heroes::GoodyHutAttemptDiscoverHero(bool bForce) {
     if (!CanDiscoverHeroes()) return static_cast<GameCore::HeroClassTypes>(-1);
@@ -504,10 +517,6 @@ GameCore::HeroClassTypes Heroes::GoodyHutAttemptDiscoverHero(bool bForce) {
         String::Basic("Discovered by: Goody Hut"));
     return eDiscoveredHero;
 }
-
-} // namespace GameCore::Player
-
-namespace GameCore::Player {
 
 GameCore::HeroClassTypes Heroes::InfluenceCityStateAttemptDiscoverHero(
     GameCore::Player::Instance* pkToPlayer, bool bForce) {
@@ -577,10 +586,6 @@ GameCore::HeroClassTypes Heroes::InfluenceCityStateAttemptDiscoverHero(
     return eDiscoveredHero;
 }
 
-} // namespace GameCore::Player
-
-namespace GameCore::Player {
-
 GameCore::HeroClassTypes Heroes::NewContinentAttemptDiscoverHero(
     GameCore::ContinentTypes eContinent, bool bForce) {
     if (!CanDiscoverHeroes())
@@ -619,10 +624,6 @@ GameCore::HeroClassTypes Heroes::NewContinentAttemptDiscoverHero(
     return eDiscoveredHero;
 }
 
-} // namespace GameCore::Player
-
-namespace GameCore::Player {
-
 GameCore::HeroClassTypes Heroes::NaturalWonderAttemptDiscoverHero(
     GameCore::FeatureTypes eNaturalWonderFeature, bool bForce) {
     if (!CanDiscoverHeroes()) return static_cast<GameCore::HeroClassTypes>(-1);
@@ -658,10 +659,6 @@ GameCore::HeroClassTypes Heroes::NaturalWonderAttemptDiscoverHero(
     return eDiscoveredHero;
 }
 
-} // namespace GameCore::Player
-
-namespace GameCore::Player {
-
 void Heroes::OnPlayerPropertyChanged(const GameCore::Player::Instance* pkPlayer,
                                      uint uiKey, int iDelta) {
     if (pkPlayer->GetID() != m_pkParent->GetID() || uiKey != 0x625f6199u)
@@ -684,10 +681,6 @@ void Heroes::OnPlayerPropertyChanged(const GameCore::Player::Instance* pkPlayer,
                               static_cast<int>(uiKey));
     }
 }
-
-} // namespace GameCore::Player
-
-namespace GameCore::Player {
 
 void Heroes::OnCityPropertyChanged(const GameCore::City::Instance* pkCity,
                                    uint uiKey, int iDelta) {
@@ -718,17 +711,9 @@ void Heroes::OnCityPropertyChanged(const GameCore::City::Instance* pkCity,
     }
 }
 
-} // namespace GameCore::Player
-
-namespace GameCore::Player {
-
 bool Heroes::IsAllowedToUse() const {
     return Game::HeroesManager::Get().IsAllowedToUse(m_pkParent->GetID());
 }
-
-} // namespace GameCore::Player
-
-namespace GameCore::Player {
 
 void Heroes::Uninitialize() {
     m_syncArchive.SetID(UINT32_MAX);
@@ -740,14 +725,10 @@ void Heroes::Uninitialize() {
     UnsubscribeFromSignals();
 }
 
-} // namespace GameCore::Player
-
-namespace GameCore::Player {
-
 Heroes::~Heroes() = default;
-}
-namespace GameCore::Player {
-inline String::Basic Heroes::DiscoveryOrderToString() const {
+
+// Linux XP2 RVA 0x269c3c0
+String::Basic Heroes::DiscoveryOrderToString() const {
     String::Basic strLogString("Rebuilding Discovery Order");
     const auto& kHeroInfos = Definitions::GetHeroClassDefinitions();
     for (const auto& entry : m_aeHeroDiscoveryOrder.get()) {
@@ -779,3 +760,30 @@ inline String::Basic Heroes::DiscoveryOrderToString() const {
 }
 
 } // namespace GameCore::Player
+
+// Linux XP2 RVA 0x269e010
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Player::HeroClaimData & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x269b5a0
+IStream& operator>>(IStream& stream, GameCore::Player::HeroClaimData& value) {
+    int version;
+    stream >> version;
+    stream >> value.m_eHeroClass;
+    stream >> value.m_eClaimEra;
+    stream >> value.m_iClaimTurn;
+    ReadVersioned(stream, value.m_eLastAppearanceEra, version, 6, value.m_eLastAppearanceEra);
+    return stream;
+}
+
+} // namespace Serialization
+
+// Linux XP2 RVA 0x269dfc0
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Player::HeroDiscoveryWeightData & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}

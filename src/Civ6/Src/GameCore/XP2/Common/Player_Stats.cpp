@@ -14,11 +14,11 @@
 
 namespace Serialization {
 
-static const int CurrentVersion_Player_Stats = 27;
+static const int CurrentVersion = 27;
 
 // Linux XP2 RVA 0x2b7c710
 OStream& operator<<(OStream& stream, const GameCore::Player::Stats& value) {
-    stream << CurrentVersion_Player_Stats;
+    stream << CurrentVersion;
     stream << value.m_iMaxMeleeStrengthTrained;
     stream << value.m_iMaxRangedStrengthTrained;
     stream << value.m_iMaxBombardStrengthTrained;
@@ -476,10 +476,6 @@ TrackedValue & Stats::ChangeDiplomaticVictoryPoints() {
     return m_iDiplomaticVictoryPoints.edit();
 }
 
-} // namespace GameCore::Player
-
-namespace GameCore::Player {
-
 // Linux XP2 RVA 0x2b801c0
 GameCore::FixedPoint Stats::GetScienceVictoryPointsPerTurn() const {
     return m_xScienceVictoryPointsPerTurn.get();
@@ -694,10 +690,6 @@ void Stats::UpdateMaxBombardStrengthTrained(int iNewUnitStrength) {
 int Stats::GetNewFavor() const {
     return m_iCurrentTurnFavor.get() - m_iLastTurnFavor.get();
 }
-
-} // namespace GameCore::Player
-
-namespace GameCore::Player {
 
 // Linux XP2 RVA 0x2b84ba0
 bool Stats::IsWonderLostPlot(int iPlotIndex) const {
@@ -1665,10 +1657,6 @@ void Stats::LogStats() {
 namespace GameCore::Player {
 
 void Stats::OnPlayerPlacedFeature(GameCore::Map::Plot::Instance * pPlot, GameCore::FeatureTypes placedFeatureType) {}
-
-} // namespace GameCore::Player
-
-namespace GameCore::Player {
 
 bool Stats::IsUnitAffectMaxStrengthStats(GameCore::UnitTypes eUnitType) const {
     if (int(eUnitType) == -1) return false;

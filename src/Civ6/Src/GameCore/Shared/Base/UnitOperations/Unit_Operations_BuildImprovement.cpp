@@ -78,7 +78,7 @@
 
 namespace GameCore::Unit::Operations {
 
-static const int CurrentVersion_GameCore_Unit_Operations_BuildImprovement = 1;
+static const int CurrentVersion = 1;
 
 // Linux XP2 RVA 0x2d97f20
 static const GameCore::Definition::Improvement * GetImprovementReference(GameCore::ImprovementTypes eImprovementType) {
@@ -94,7 +94,7 @@ static const GameCore::Definition::Improvement * GetImprovementReference(GameCor
 
 // Linux XP2 RVA 0x2d97180
 bool BuildImprovement::ClassParameters::Write(Serialization::OStream & saveTo) const {
-    saveTo << CurrentVersion_GameCore_Unit_Operations_BuildImprovement;
+    saveTo << CurrentVersion;
     saveTo << uiModifiers;
     Serialization::operator<<(saveTo, eImprovementType);
     return true;

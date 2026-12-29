@@ -1,3 +1,8 @@
+#include "Civ6/Src/GameCore/Shared/Base/BarbarianClans_Manager.h"
+#include "Civ6/Src/GameCore/Shared/Serialization_Helpers.parts/FieldStreams.inl"
+#include "au/Serialization/GameCore/Barbarian/ClansManager.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.parts/Array.inl"
+#include "au/Serialization/GameCore/Barbarian.cpp.h"
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.parts/RecycledIDContainer.inl"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Logging.inl"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Parameters.inl"
@@ -5,7 +10,6 @@
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
 #include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableAccess.inl"
 #include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Manager.parts/Manager.inl"
-
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/Unit.inl"
 #include "Civ6/Src/GameCore/Core/Common/Game_Capabilities.h"
@@ -60,7 +64,6 @@
 #include "Civ6/Src/GameCore/Shared/Utilities_WeightedVector.parts/WeightedVector.inl"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "Reconstruction/src/Localization/Functions.hpp"
-#include "Civ6/Src/GameCore/Shared/Base/BarbarianClans_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Placement.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Placement.parts/Placement.inl"
@@ -117,10 +120,41 @@
 #include "Civ6/Src/GameCore/Shared/Random.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.parts/ParentPtr.inl"
 #include "CivTech/Libs/Types/Types_FastDelegate.parts/MakeDelegate.inl"
-
 #include <algorithm>
 #include "Reconstruction/inc/GameCore/Interfaces/ILogFile1.hpp"
 #include "au/GameCore/Barbarian/ClansManager.cpp.h"
+
+namespace Serialization {
+
+static const int CurrentVersion = 3;
+
+// Linux XP2 RVA 0x2636cb0
+OStream& operator<<(OStream& stream, const GameCore::Barbarian::ClansManager& value) {
+    stream << CurrentVersion;
+    stream << value.m_aUniqueUnitClaims;
+    stream << value.m_iUniqueUnitClaimCounter;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2636d00
+IStream& operator>>(IStream& stream, GameCore::Barbarian::ClansManager& value) {
+    int version;
+    stream >> version;
+    ReadVersioned(stream, value.m_aUniqueUnitClaims, version, 2, value.m_aUniqueUnitClaims);
+    ReadVersioned(stream, value.m_iUniqueUnitClaimCounter, version, 3, 0);
+    return stream;
+}
+
+// Linux XP2 RVA 0x2636d80
+OStream& operator<<(OStream& stream, const GameCore::Barbarian::UniqueUnitClaimData& value) {
+    stream << CurrentVersion;
+    stream << value.m_eUnitType;
+    stream << value.m_iTribeIndex;
+    stream << value.m_iTurnClaimed;
+    return stream;
+}
+
+} // namespace Serialization
 
 namespace GameCore { extern YieldTypes YIELD_GOLD; extern YieldTypes YIELD_FAITH; }
 namespace GameCore::Configuration::Player { extern Data::VariantKey Key_SlotStatus; }
@@ -689,10 +723,6 @@ void ClansManager::InitializeLogging() {
     Context::Globals::GetLogging()->SetTypeEnabled(0xcd7a5a71u, true);
 }
 
-} // namespace GameCore::Barbarian
-
-namespace GameCore::Barbarian {
-
 void ClansManager::UnsubscribeFromSignals() {
     m_kOnTribeCreated.Unsubscribe();
     m_kOnTribeDestroyed.Unsubscribe();
@@ -709,20 +739,12 @@ void ClansManager::UnsubscribeFromSignals() {
     m_kOnCityBuilt.Unsubscribe();
 }
 
-} // namespace GameCore::Barbarian
-
-namespace GameCore::Barbarian {
-
 int ClansManager::GetUniqueUnitClaimTribe(UnitTypes eUnitType) const {
     if (int(eUnitType) != -1)
         for (const auto& claim : m_aUniqueUnitClaims)
             if (claim.m_eUnitType == eUnitType) return claim.m_iTribeIndex;
     return -1;
 }
-
-} // namespace GameCore::Barbarian
-
-namespace GameCore::Barbarian {
 
 bool ClansManager::IsClanExcludeUnitType(UnitTypes eUnitType) const {
     if (int(eUnitType) == -1) return true;
@@ -731,20 +753,12 @@ bool ClansManager::IsClanExcludeUnitType(UnitTypes eUnitType) const {
     return property && bool(*property);
 }
 
-} // namespace GameCore::Barbarian
-
-namespace GameCore::Barbarian {
-
 void ClansManager::Initialize(Manager * pkParent) {
     m_pBarbarianManager = ParentPtr<Manager>(pkParent);
     Reset();
     SubscribeToSignals();
     InitializeLogging();
 }
-
-} // namespace GameCore::Barbarian
-
-namespace GameCore::Barbarian {
 
 int ClansManager::GetTribePriorityForPlot(BarbarianTribeTypes eTribeType, Map::Plot::Instance * pkPlot) const {
     if (int(eTribeType) == -1 || !pkPlot) return 0;
@@ -764,10 +778,6 @@ int ClansManager::GetTribePriorityForPlot(BarbarianTribeTypes eTribeType, Map::P
     if (noConditions) priority = 1;
     return coastal && tribe->IsIsCoastal() ? int(unsigned(priority) * 3u) : priority;
 }
-
-} // namespace GameCore::Barbarian
-
-namespace GameCore::Barbarian {
 
 void ClansManager::DoTurnActivate(bool bFirstActivation) {
     if (!IsActive() || !bFirstActivation) return;
@@ -803,10 +813,6 @@ void ClansManager::DoTurnActivate(bool bFirstActivation) {
     }
     LogStats();
 }
-
-} // namespace GameCore::Barbarian
-
-namespace GameCore::Barbarian {
 
 AutoVariableString ClansManager::toString() const {
     AutoVariableString text;

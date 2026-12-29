@@ -8,11 +8,11 @@
 
 namespace Serialization {
 
-static const int CurrentVersion_Game_Stats = 4;
+static const int CurrentVersion = 4;
 
 // Linux XP2 RVA 0x2a1b4b0
 OStream& operator<<(OStream& stream, const GameCore::Game::Stats& value) {
-    stream << CurrentVersion_Game_Stats;
+    stream << CurrentVersion;
     WriteIndexHashArray(stream, &value.m_aiNumUnitsConstructed.get().front(),
                         GameCore::Definitions::GetUnitDefinitions());
     stream << value.m_wondersBuilt;
@@ -118,10 +118,6 @@ void Stats::RegisterComponent(const char * pszComponentID, GameCore::Game::Creat
     ms_uiComponentIndex = Game::GetInstance().RegisterComponent(pszComponentID, kFunc);
     ms_uiComponentID = Utilities::MakeHash(pszComponentID);
 }
-
-} // namespace GameCore::Game
-
-namespace GameCore::Game {
 
 // Linux XP2 RVA 0x2a1bda0
 void Stats::Initialize(Game::IInstance* parent) {

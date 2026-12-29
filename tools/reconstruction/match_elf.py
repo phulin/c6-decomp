@@ -1050,16 +1050,6 @@ def local_target(image, obj, rel, aliases, depth, caller, memo=None, enclosing=N
                 and closure_key(local) == closure_key(peer)):
             targets = theirs.get("_ZZ" + peer[2:] + "E" + sym.name[len(prefix):], ())
     owner = None
-    if kind == "constant" and not targets and sym.size == 4 and "CurrentVersion_" in sym.name:
-        # Grouped sources use a suffix to avoid clashes between file-local
-        # save versions. Recover the original name only in the same namespace
-        # and the caller's original DWARF unit, even for a unique spelling.
-        version = re.fullmatch(r"(_ZN\w+)L(\d+)(CurrentVersion_\w+)E", sym.name)
-        if version and int(version[2]) == len(version[3]):
-            owner = image.unit_file(caller)
-            if owner:
-                peers = theirs.get(version[1] + "L14CurrentVersionE", ())
-                targets = [t for t in peers if image.local_files.get(t) == owner]
     if (kind == "function" and len(targets) > 1 and not closure_key(sym.name)
             and all(image.local_files.get(t) for t in targets)):
         owner = image.unit_file(caller)

@@ -18,7 +18,7 @@
 
 namespace GameCore::Unit::Operations {
 
-static const int CurrentVersion_GameCore_Unit_Operations_ExecuteScript = 1;
+static const int CurrentVersion = 1;
 
 // Linux XP2 RVA 0x2d9d0c0
 void ExecuteScript::Register() {
@@ -129,7 +129,7 @@ bool ExecuteScript::ClassParameters::Read(const Data::TypedVariantMap& input) {
 
 // Linux XP2 RVA 0x2d9d160
 bool ExecuteScript::ClassParameters::Write(Serialization::OStream& out) const {
-    out << CurrentVersion_GameCore_Unit_Operations_ExecuteScript;
+    out << CurrentVersion;
     out << uiModifiers;
     kParameters.Serialize(out, Data::VariantSerializationOptions::SaveKeyNames);
     return true;

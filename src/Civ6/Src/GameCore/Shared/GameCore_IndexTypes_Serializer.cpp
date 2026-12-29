@@ -18,7 +18,7 @@ extern int NUM_YIELD_TYPES;
 namespace GameCore::IndexSerializer {
 
 static int serialVersion = 1;
-static const int CurrentVersion_GameCore_IndexSerializer_Functions = 1;
+static const int CurrentVersion = 1;
 
 // Linux XP2 RVA 0x2d341d0
 void Initialize() {
@@ -39,7 +39,7 @@ void InitializePostLoad() {
 
 // Linux XP2 RVA 0x2d34280
 void SaveVersion(::Serialization::OStream & writeTo) {
-    writeTo << CurrentVersion_GameCore_IndexSerializer_Functions;
+    writeTo << CurrentVersion;
 }
 
 // Linux XP2 RVA 0x2d34290

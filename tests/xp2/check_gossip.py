@@ -36,7 +36,7 @@ def check(target, methods, literals, addresses):
 
 
 if __name__ == '__main__':
-    source = 'Civ6/Src/GameCore/XP2/Common/Game_Gossip_OccurrenceHandlers.parts/ProjectData.cpp'
+    source = 'Civ6/Src/GameCore/XP2/Common/Game_Gossip_OccurrenceHandlers.cpp'
     unit, = [key for key, files in winunits.regular_units().items() if source in files]
     obj = build_windows.BUILD / (unit + '.cpp.obj')
     methods = [(n, c, r) for n, c, r, _ in cmp.objfuncs(obj)[1]

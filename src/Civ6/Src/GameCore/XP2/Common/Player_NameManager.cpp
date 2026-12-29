@@ -6,11 +6,11 @@
 
 namespace Serialization {
 
-static const int CurrentVersion_Player_NameManager = 2;
+static const int CurrentVersion = 2;
 
 // Linux XP2 RVA 0x2b54eb0
 OStream& operator<<(OStream& stream, const GameCore::Player::NameManager& value) {
-    stream << CurrentVersion_Player_NameManager;
+    stream << CurrentVersion;
     const auto& usage = value.m_aiCitizenNameUsageCount.get();
     stream << static_cast<unsigned>(usage.size());
     WriteArray(stream, &usage.front(), usage.size());

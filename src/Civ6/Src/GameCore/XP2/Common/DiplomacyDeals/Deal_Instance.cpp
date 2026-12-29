@@ -6,11 +6,11 @@
 
 namespace Serialization {
 
-static const int CurrentVersion_Diplomacy_Deal_Instance = 5;
+static const int CurrentVersion = 5;
 
 // Linux XP2 RVA 0x2c67c20
 OStream& operator<<(OStream& stream, const GameCore::Diplomacy::Deal::Instance& value) {
-    stream << CurrentVersion_Diplomacy_Deal_Instance;
+    stream << CurrentVersion;
     stream << value.m_id;
     stream << value.m_ePlayer1;
     stream << value.m_ePlayer2;
@@ -547,10 +547,6 @@ void Instance::FromVariants(const ParameterMap& map) {
     Serialization::MemoryIStream stream(bytes, count * elementSize);
     stream >> *this;
 }
-
-} // namespace GameCore::Diplomacy::Deal
-
-namespace GameCore::Diplomacy::Deal {
 
 uint Instance::GetID() const { return m_id; }
 

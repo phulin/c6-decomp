@@ -28,6 +28,8 @@
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
 #include "au/GameCore/Diplomacy/Deal/Item/Resources.cpp.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.hpp"
+#include "au/GameCore/Diplomacy/Deal/Item/ResourcesMethods.cpp.h"
 
 namespace Serialization {
 IStream & operator>>(IStream &, GameCore::ResourceTypes &);
@@ -55,7 +57,7 @@ bool GameCore::Diplomacy::Deal::Item::Resources::HasPossibleAmounts() const {
 
 namespace GameCore::Diplomacy::Deal::Item {
 
-const int CurrentVersion_GameCore_Diplomacy_Deal_Item_Resources = 2;
+const int CurrentVersion = 2;
 const int CurrentParameterVersion = 1;
 
 // Linux XP2 RVA 0x2c72be0
@@ -163,7 +165,7 @@ void Resources::Read(Serialization::IStream & kLoadFrom) {
 // Linux XP2 RVA 0x2c732c0
 void Resources::Write(Serialization::OStream & kSaveTo) {
     Instance::Write(kSaveTo);
-    kSaveTo << CurrentVersion_GameCore_Diplomacy_Deal_Item_Resources;
+    kSaveTo << CurrentVersion;
     kSaveTo << m_iAmount;
 }
 
@@ -330,6 +332,46 @@ const char* Resources::GetValueTypeNameID(char* pszBuffer, size_t uiBufferSize) 
         return pszBuffer;
     }
     return pszBuffer;
+}
+
+// Linux XP2 RVA 0x3c00534
+uint Resources::ms_uiTypeHash = 0xc03f9783;
+
+// Linux XP2 RVA 0x2c738c0
+int Resources::GetAmount() const { return m_iAmount; }
+
+// Linux XP2 RVA 0x2c738d0
+void Resources::SetAmount(int iAmount) { m_iAmount = iAmount; }
+
+// Linux XP2 RVA 0x2c73770
+Types Resources::GetValueCategory() const { return Types::RESOURCES; }
+
+// Linux XP2 RVA 0x2c72d90
+void Resources::DoTurn(uint dealId) { if (IsExpired()) Revoke(); }
+
+// Linux XP2 RVA 0x2c73800
+bool Resources::IsEquivalent(const Instance& kItem) const {
+    if (Instance::IsEquivalent(kItem) && GetResource() == static_cast<const Resources&>(kItem).GetResource() &&
+           (GetDuration() != 0 || GetParentID() == kItem.GetParentID())) return true;
+    return false;
+}
+
+// Linux XP2 RVA 0x2c73860
+bool Resources::IsMutuallyExclusiveWith(const Instance& kItem) const {
+    if (GetType() == kItem.GetType() && m_uiSubType == kItem.GetSubType() &&
+        m_eFromPlayer == kItem.GetFromPlayer()) {
+        if (m_eToPlayer == kItem.GetToPlayer()) return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2c73220
+Instance& Resources::operator=(const Instance& rhs) {
+    if (this != &rhs && GetType() == rhs.GetType()) {
+        Instance::operator=(rhs);
+        m_iAmount = static_cast<const Resources&>(rhs).m_iAmount;
+    }
+    return *this;
 }
 
 } // namespace GameCore::Diplomacy::Deal::Item

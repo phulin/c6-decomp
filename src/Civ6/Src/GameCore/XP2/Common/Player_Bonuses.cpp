@@ -9,11 +9,11 @@
 
 namespace Serialization {
 
-static const int CurrentVersion_Player_Bonuses = 4;
+static const int CurrentVersion = 4;
 
 // Linux XP2 RVA 0x2a562e0
 OStream& operator<<(OStream& stream, const GameCore::Player::Bonuses& value) {
-    stream << CurrentVersion_Player_Bonuses;
+    stream << CurrentVersion;
     WriteIndexHashArray(stream, &value.m_iFlatBonuses.get().front(),
                         GameCore::Definitions::GetGovernmentBonusNameDefinitions());
     return stream;
@@ -160,10 +160,6 @@ void Bonuses::Initialize(GameCore::Player::IInstance* player) {
         ComponentID(m_pPlayer->GetID(), 0, ComponentID::PLAYER_BONUSES).GetBits());
     Reset();
 }
-
-} // namespace GameCore::Player
-
-namespace GameCore::Player {
 
 uint Bonuses::ms_uiComponentIndex = ~0u;
 

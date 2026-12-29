@@ -1,3 +1,50 @@
+#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableAccess.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/CultureAi.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollectionWithTypeIndex.inl"
+#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+#include "Civ6/Src/GameCore/Shared/Serialization_Helpers.parts/FieldStreams.inl"
+#include "au/Serialization/GameCore/AI/CivicAnalysis.cpp.h"
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
+#include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/CultureAi.parts/CultureAiAnalyzers.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/GrandStrategic.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Government.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Policy.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Culture.h"
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/Instance.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/InstanceCultureAI.inl"
+#include "au/GameCore/AI/CivicAnalysis.cpp.h"
+#include <algorithm>
+#include <utility>
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWorkObjectType.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+#include "au/Serialization/GameCore/AI/GreatWorkCollectionAnalysis.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernmentSlot.h"
+#include "au/Serialization/GameCore/AI/PolicyAnalysis.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Policy_XP1.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Eras.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/AiTypes.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Eras.h"
+#include "au/GameCore/AI/PolicyAnalysis.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resolution.h"
+#include "au/Serialization/GameCore/AI/ResolutionAnalysis.cpp.h"
+#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableCopy.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/GameEffects.h"
+#include "Civ6/Src/GameCore/Core/Common/Player_Operations_Types.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_PseudoYield.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.parts/ParentPtr.inl"
+#include "au/Serialization/GameCore/AI/CultureAi.cpp.h"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Instance.inl"
 #include "Reconstruction/inc/c6elems.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/AI/CityBuild.h"
@@ -6,7 +53,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Types.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Sight.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.parts/GlobalAiCongressSupport.inl"
 #include "Civ6/Src/GameCore/XP2/Common/World_Congress.parts/Policy.inl"
@@ -19,65 +65,43 @@
 #include "Reconstruction/inc/AutoVariable/Functions.hpp"
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.parts/FAutoArchiveClassContainer.inl"
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
-#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableAccess.inl"
 #include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableConstructor.inl"
 #include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableDestructor.inl"
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include "Reconstruction/src/ASL/StdLib/Sort.inl"
 #include "Reconstruction/src/GameCore/AI/ResolutionChoice.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Economic.h"
 #include "Reconstruction/inc/GameCore/Rules/Economic/Functions.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/AI/CultureAi.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/CultureAi.parts/CivicAnalysis.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/DiplomaticSupport.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Contract.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Contract.parts/Handle.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/CultureAi.parts/CultureAiAnalyzers.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Economic.h"
 #include "Reconstruction/inc/GameCore/AI/Functions.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/AI/GameEffects.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/GrandStrategic.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Utilities_ListManagement.parts/Handler.inl"
-#include "Civ6/Src/GameCore/XP2/Common/AI/AiTypes.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/World_Congress.parts/Discussion.inl"
 #include "Civ6/Src/GameCore/XP2/Common/World_Congress.h"
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Logging.inl"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Parameters.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_CongressAiChange.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollectionWithTypeIndex.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Discussion.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Discussion.parts/DiscussionEmergency.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_EmergencyAlliance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_EmergencyAlliance.parts/EmergencyAlliance.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_EmergencyAlliance_XP2.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Government.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernmentSlot.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatPersonIndividual.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWork.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWorkObjectType.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Leader.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Policy.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_PseudoYield.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resolution.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_VotingBlocker.h"
-#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Emergency_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Archaeology.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Culture.h"
 #include "Reconstruction/inc/GameCore/Game/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.parts/GlobalParameters.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_NationalParks.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
 #include "Reconstruction/inc/GameCore/Interfaces/ILogFile1.hpp"
@@ -91,15 +115,10 @@
 #include "Civ6/Src/GameCore/Shared/Signals.parts/Signal.inl"
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_CivicsCommand.h"
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_PlayerOperations.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.parts/ParentPtr.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Congress.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Culture.parts/Culture.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/Instance.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Operations_Manager.h"
-#include "Civ6/Src/GameCore/Core/Common/Player_Operations_Types.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerOperations.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Signals.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
@@ -115,12 +134,557 @@
 #include "Civ6/Src/GameCore/Shared/Utilities_WeightedVector.parts/WeightedVector.inl"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.parts/RecycledIDContainer.inl"
-#include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
 #include "CivTech/Libs/Types/Types_FastDelegate.parts/MakeDelegate.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AiScoutUse.h"
 #include "au/GameCore/AI/CultureAi.cpp.h"
+#include "au/GameCore/AI/ResolutionChoice.cpp.h"
+#include "au/GameCore/AI/PolicyAnalyzer.cpp.h"
+#include "au/GameCore/AI/ResolutionAnalysis.cpp.h"
+#include "au/GameCore/AI/ResolutionAnalyzer.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
+#include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
+#include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
+#include "Reconstruction/inc/GameCore/GENERALIZEDASSIGNMENT_ALGORITHM/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Improvement_Builder.h"
+#include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
+#include "Civ6/Src/GameCore/XP2/Common/Requirement_Results.h"
+#include "Civ6/Src/GameCore/XP2/Common/Rules_Tourism.h"
+#include "au/GameCore/AI/RockBandAnalyzer.cpp.h"
+#include "au/GameCore/AI/RockBandAnalysis.cpp.h"
 
-#include <algorithm>
+namespace Serialization {
+
+// Linux XP2 RVA 0x20280d0
+OStream& operator<<(OStream& stream, const GameCore::AI::CivicAnalysis& value) {
+    const unsigned int version = 2;
+    stream << version;
+    stream << value.m_player->GetID();
+    WriteIndexToHash(stream, static_cast<unsigned int>(value.m_civic),
+                     GameCore::Definitions::GetCivicDefinitions());
+    WriteIndexToHash(stream, static_cast<unsigned int>(value.m_nextCivicNeeded),
+                     GameCore::Definitions::GetCivicDefinitions());
+    stream << value.m_isOwned;
+    stream << value.m_isFavored;
+    stream << value.m_hasBoost;
+    stream << value.m_isRepeatable;
+    stream << value.m_soloValue;
+    stream << value.m_fullValue;
+    stream << value.m_turnsToUnlock;
+    return stream;
+}
+
+// Linux XP2 RVA 0x20281a0
+IStream& operator>>(IStream& stream, GameCore::AI::CivicAnalysis& value) {
+    unsigned int version;
+    stream >> version;
+    GameCore::PlayerTypes player;
+    stream >> player;
+    value.m_player = &GameCore::Player::Manager::GetInstance().GetPlayer(player);
+    value.m_civic = static_cast<GameCore::CivicTypes>(
+        ReadHashToIndex(stream, GameCore::Definitions::GetCivicDefinitions()));
+    value.m_nextCivicNeeded = static_cast<GameCore::CivicTypes>(
+        ReadHashToIndex(stream, GameCore::Definitions::GetCivicDefinitions()));
+    stream >> value.m_isOwned;
+    stream >> value.m_isFavored;
+    stream >> value.m_hasBoost;
+    ReadVersioned(stream, value.m_isRepeatable, version, 2,
+                  value.m_civic != GameCore::CivicTypes(-1) &&
+                      GameCore::Definitions::GetCivicDefinitions().At(
+                          static_cast<unsigned int>(value.m_civic))->IsRepeatable());
+    stream >> value.m_soloValue;
+    stream >> value.m_fullValue;
+    stream >> value.m_turnsToUnlock;
+    if (value.m_civic != GameCore::CivicTypes(-1)) {
+        value.Initialize(value.m_civic, value.m_player);
+    }
+    return stream;
+}
+
+} // namespace Serialization
+
+// (conversion instantiation removed)
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x20282c0
+void CivicAnalysis::Initialize(GameCore::CivicTypes civic,
+    const GameCore::Player::Instance * player) {
+    m_player = player;
+    m_civic = civic;
+    m_unlockedGovts.clear();
+    m_unlockedPolicies.clear();
+
+    m_isRepeatable = GameCore::Definitions::GetCivicDefinitions().At(
+        static_cast<uint>(civic))->IsRepeatable();
+    const auto * civicDef = GameCore::Definitions::GetCivicDefinitions().At(
+        static_cast<uint>(civic));
+
+    m_unlockedGovts.reserve(civicDef->GetGovernmentCollection().GetCount());
+    for (const auto & govt : civicDef->GetGovernmentCollection()) {
+        GameCore::GovernmentTypes govtType =
+            static_cast<GameCore::GovernmentTypes>(govt->GetCollectionIndex());
+        m_unlockedGovts.push_back(govtType);
+    }
+
+    m_unlockedPolicies.reserve(civicDef->GetPolicyCollection().GetCount());
+    for (const auto & policy : civicDef->GetPolicyCollection()) {
+        GameCore::PolicyTypes policyType =
+            static_cast<GameCore::PolicyTypes>(policy->GetCollectionIndex());
+        m_unlockedPolicies.push_back(policyType);
+    }
+}
+
+// Linux XP2 RVA 0x202acd0
+void CivicAnalysis::CalculateFullValue(
+    const ::Types::Vector<GameCore::AI::CivicAnalysis,
+        ::Types::LinearAlloc::Default<1, 0> > & civicAnalysis,
+    bool isFavored) {
+    if (m_turnsToUnlock < 0)
+        return;
+
+    m_fullValue = 0;
+    ::Types::Vector<GameCore::CivicTypes, ::Types::LinearAlloc::Default<1, 0> > neededCivics;
+    ::Types::Vector<GameCore::CivicTypes, ::Types::LinearAlloc::Default<1, 0> > depthCivics;
+    neededCivics.push_back(m_civic);
+    const auto & gameCivics = GameCore::Game::Culture::Get();
+
+    int currentDepth = 0;
+    while (currentDepth < ALLOWED_DEPTH && neededCivics.size() > 0) {
+        ++currentDepth;
+        for (GameCore::CivicTypes civic : neededCivics) {
+            if (civic != static_cast<GameCore::CivicTypes>(-1)
+                && static_cast<int>(civic) < static_cast<int>(civicAnalysis.size())) {
+                m_fullValue += std::max(
+                    civicAnalysis[static_cast<int>(civic)].m_soloValue, FixedPoint{0});
+                const auto & prereqs = gameCivics.GetCivicPrerequisites(civic);
+                depthCivics.reserve(prereqs.size());
+                for (GameCore::CivicTypes prereq : prereqs) {
+                    if (std::find(depthCivics.begin(), depthCivics.end(), prereq)
+                        == depthCivics.end()) {
+                        depthCivics.push_back(prereq);
+                    }
+                }
+            }
+        }
+
+        neededCivics = std::move(depthCivics);
+        depthCivics.clear();
+    }
+
+    if (isFavored)
+        m_fullValue *= FixedPoint{1.5f};
+}
+
+// Linux XP2 RVA 0x202a870
+void CivicAnalysis::Execute(const uint32) {
+    if (m_civic == static_cast<GameCore::CivicTypes>(-1) || !m_player)
+        return;
+
+    m_turnsToUnlock = -1;
+    m_isFavored = false;
+    m_soloValue = 0;
+    m_nextCivicNeeded = m_civic;
+
+    const auto & playerCivics = m_player->GetCulture();
+    const auto & gameCivics = GameCore::Game::Culture::Get();
+    const GameCore::CivicTypes * currentResearch =
+        playerCivics.GetCivicQueue().Front();
+    GameCore::CivicTypes researchType = currentResearch
+        ? *currentResearch : static_cast<GameCore::CivicTypes>(-1);
+
+    if (m_isRepeatable || (!m_isOwned && !playerCivics.HasCivic(m_civic))) {
+        int estimatedTurns = 0;
+
+        if (!m_hasBoost && playerCivics.HasBoostBeenTriggered(m_civic))
+            m_hasBoost = true;
+
+        ::Types::Vector<GameCore::CivicTypes, ::Types::LinearAlloc::Default<1, 0> > neededCivics;
+        ::Types::Vector<GameCore::CivicTypes, ::Types::LinearAlloc::Default<1, 0> > depthCivics;
+        neededCivics.push_back(m_civic);
+
+        int currentDepth = 0;
+        while (currentDepth < ALLOWED_DEPTH && neededCivics.size() > 0) {
+            ++currentDepth;
+            for (const GameCore::CivicTypes civic : neededCivics) {
+                int numTurnsLeft = m_player->GetCulture().GetTurnsLeft(civic);
+                estimatedTurns += numTurnsLeft > 0 ? numTurnsLeft : gameCivics.GetCivicCost(civic, false);
+                if (!m_player->GetCulture().CanProgress(civic)) {
+                    const auto & prereqs = gameCivics.GetCivicPrerequisites(civic);
+                    depthCivics.reserve(static_cast<unsigned int>(prereqs.size()));
+                    for (GameCore::CivicTypes prereq : prereqs) {
+                        if (!playerCivics.HasCivic(prereq) &&
+                            std::find(depthCivics.begin(), depthCivics.end(), prereq) == depthCivics.end()) {
+                            depthCivics.push_back(prereq);
+                            if (prereq != researchType)
+                                m_nextCivicNeeded = prereq;
+                        }
+                    }
+                }
+            }
+
+            neededCivics = std::move(depthCivics);
+            depthCivics.clear();
+        }
+
+        if (neededCivics.size() == 0) {
+            m_turnsToUnlock = std::max(0, estimatedTurns);
+            const FixedPoint discountRate = m_player->GetGrandStrategicAI().GetPlayerDiscount();
+            m_soloValue = ValueManager::Value(m_civic, discountRate, m_turnsToUnlock,
+                GameCore::Context::Globals::GetGame()->GetGlobalAi().GetHorizon(
+                    ValueHorizon::STANDARD), *m_player, m_unlockedPolicies, m_unlockedGovts,
+                m_player->GetCultureAI().GetPolicyAnalyzers(),
+                m_player->GetCultureAI().GetGovernmentAnalyzers(),
+                &m_player->GetCultureAI().GetCivicAnalyzers()[static_cast<int>(m_civic)]);
+        }
+    } else {
+        m_isOwned = true;
+        m_soloValue = 0;
+    }
+
+    m_fullValue = m_soloValue;
+}
+
+// Linux XP2 RVA 0x202b4d0
+void CivicAnalyzer::Execute(const uint32 nThreadID) {
+    if (m_analyzers)
+        for (GameCore::AI::CivicAnalysis & analyzer : *m_analyzers) analyzer.Execute(nThreadID);
+    m_isUpdated = true;
+}
+
+// Linux XP2 RVA 0x202a400
+AutoVariableString CivicAnalysis::toString() const {
+    AutoVariableString text;
+    text.reserve(0x80);
+    text.sprintf("Civic %d, %s / %s / %s, %d turns, %3.1f solo, %3.1f full",
+        m_civic, (m_isOwned ? "Owned" : "Unowned"), (m_isFavored ? "Favored" : "Normal"),
+        (m_hasBoost ? "Boosted" : "Unboosted"), m_turnsToUnlock, m_soloValue.AsFloat(),
+        m_fullValue.AsFloat());
+    return text;
+}
+
+} // namespace GameCore::AI
+
+// Linux XP2 RVA 0x202a3b0
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::AI::CivicAnalysis & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x2028400
+OStream& operator<<(OStream& stream, const GameCore::AI::GreatWorkCollectionAnalysis& value) {
+    const unsigned int version = 4;
+    stream << version;
+    stream << value.m_homeCity;
+    WriteIndexToHash(stream, static_cast<unsigned int>(value.m_building),
+                     GameCore::Definitions::GetBuildingDefinitions());
+    WriteIndexToHash(stream, static_cast<unsigned int>(value.m_collectionType),
+                     GameCore::Definitions::GetGreatWorkObjectTypeDefinitions());
+    stream << value.m_collectionComplete;
+    stream << value.m_moveToCity;
+    WriteIndexToHash(stream, static_cast<unsigned int>(value.m_moveToBuilding),
+                     GameCore::Definitions::GetBuildingDefinitions());
+    stream << value.m_moveFromCity;
+    stream << value.m_neededGreatWork;
+    stream << value.m_destinationSlot;
+    WriteIndexHashArray(stream, value.m_ownedGreatWorks.data(),
+                        GameCore::Definitions::GetGreatWorkObjectTypeDefinitions());
+    stream << value.m_greatWorksInBuilding;
+    stream << value.m_isInvalid;
+    return stream;
+}
+
+// Linux XP2 RVA 0x20284f0
+IStream& operator>>(IStream& stream, GameCore::AI::GreatWorkCollectionAnalysis& value) {
+    unsigned int version;
+    stream >> version;
+    stream >> value.m_homeCity;
+    value.m_building = static_cast<GameCore::BuildingTypes>(
+        ReadHashToIndex(stream, GameCore::Definitions::GetBuildingDefinitions()));
+    value.m_collectionType = static_cast<GameCore::GreatWorkObjectTypes>(
+        ReadHashToIndex(stream, GameCore::Definitions::GetGreatWorkObjectTypeDefinitions()));
+    ReadVersioned(stream, value.m_collectionComplete, version, 3, false);
+    stream >> value.m_moveToCity;
+    value.m_moveToBuilding = static_cast<GameCore::BuildingTypes>(
+        ReadHashToIndex(stream, GameCore::Definitions::GetBuildingDefinitions()));
+    stream >> value.m_moveFromCity;
+    stream >> value.m_neededGreatWork;
+    ReadVersioned(stream, value.m_destinationSlot, version, 4, -1);
+    value.m_ownedGreatWorks.assign(
+        GameCore::Definitions::GetGreatWorkObjectTypeDefinitions().GetCount(), 0u);
+    ReadIndexHashArrayVersioned(stream, value.m_ownedGreatWorks.data(),
+                                GameCore::Definitions::GetGreatWorkObjectTypeDefinitions(), version, 2, 0);
+    ReadVersioned(stream, value.m_greatWorksInBuilding, version, 3, value.m_greatWorksInBuilding);
+    ReadVersioned(stream, value.m_isInvalid, version, 2, false);
+    return stream;
+}
+
+// Linux XP2 RVA 0x2028680
+OStream& operator<<(OStream& stream, const GameCore::AI::PolicyAnalysis& value) {
+    const unsigned int version = 4;
+    stream << version;
+    stream << value.m_player->GetID();
+    WriteIndexToHash(stream, static_cast<unsigned int>(value.m_policy),
+                     GameCore::Definitions::GetPolicyDefinitions());
+    WriteIndexToHash(stream, static_cast<unsigned int>(value.m_slotType),
+                     GameCore::Definitions::GetGovernmentSlotDefinitions());
+    stream << value.m_darkAgePolicy;
+    stream << value.m_goldenAgePolicy;
+    stream << value.m_minEraChronology;
+    stream << value.m_maxEraChronology;
+    stream << value.m_value;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2028730
+IStream& operator>>(IStream& stream, GameCore::AI::PolicyAnalysis& value) {
+    unsigned int version;
+    stream >> version;
+    GameCore::PlayerTypes player;
+    stream >> player;
+    value.m_player = &GameCore::Player::Manager::GetInstance().GetPlayer(player);
+    value.m_policy = static_cast<GameCore::PolicyTypes>(
+        ReadHashToIndex(stream, GameCore::Definitions::GetPolicyDefinitions()));
+    value.m_slotType = static_cast<GameCore::GovernmentSlotTypes>(
+        ReadHashToIndexVersioned(stream, GameCore::Definitions::GetGovernmentSlotDefinitions(), version, 2, -1));
+    ReadVersioned(stream, value.m_darkAgePolicy, version, 3, false);
+    ReadVersioned(stream, value.m_goldenAgePolicy, version, 4, false);
+    ReadVersioned(stream, value.m_minEraChronology, version, 3, -1);
+    ReadVersioned(stream, value.m_maxEraChronology, version, 3, -1);
+    stream >> value.m_value;
+    value.Initialize(value.m_policy, value.m_player);
+    return stream;
+}
+
+} // namespace Serialization
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x2028880
+void PolicyAnalysis::Initialize(GameCore::PolicyTypes policy, const GameCore::Player::Instance * player) {
+    const Definition::Policy_XP1* extension = nullptr;
+    if (policy != static_cast<PolicyTypes>(-1)) {
+        m_policy = policy;
+        m_slotType = static_cast<GovernmentSlotTypes>(static_cast<int>(Definitions::GetPolicyDefinitions().At(static_cast<unsigned>(policy))->GetSlotReference()->GetCollectionIndex()));
+        if (Definitions::GetPolicyDefinitions().At(static_cast<unsigned>(policy))) extension = Definitions::GetPolicy_XP1Definitions().Find(Definitions::GetPolicyDefinitions().At(static_cast<unsigned>(policy))->GetTypeHash());
+    } else {
+        m_policy = policy;
+        m_slotType = static_cast<GovernmentSlotTypes>(-1);
+    }
+    m_darkAgePolicy = extension && extension->IsRequiresDarkAge();
+    m_goldenAgePolicy = extension && extension->IsRequiresGoldenAge();
+    m_minEraChronology = extension ? extension->GetMinimumGameEraReference()->GetChronologyIndex() : -1;
+    m_maxEraChronology = extension ? extension->GetMaximumGameEraReference()->GetChronologyIndex() : -1;
+    m_player = player;
+}
+
+// Linux XP2 RVA 0x202b010
+void PolicyAnalysis::Execute(const uint32) {
+    if (!m_player || m_policy == static_cast<GameCore::PolicyTypes>(-1)) return;
+
+    m_value = -1;
+    const auto * const & policyForPrereq =
+        GameCore::Definitions::GetPolicyDefinitions().At(static_cast<unsigned>(m_policy));
+    const GameCore::CivicTypes prereqCivic = policyForPrereq->GetPrereqCivicReference()
+        ? static_cast<GameCore::CivicTypes>(static_cast<int>(
+              GameCore::Definitions::GetPolicyDefinitions().At(static_cast<unsigned>(m_policy))
+                  ->GetPrereqCivicReference()->GetCollectionIndex()))
+        : static_cast<GameCore::CivicTypes>(-1);
+
+    if (!m_darkAgePolicy) {
+        if (prereqCivic == static_cast<GameCore::CivicTypes>(-1)) return;
+        if (!m_player->GetCulture().HasCivic(prereqCivic)
+            && m_player->GetCultureAI().CivicValue(prereqCivic) <= GameCore::FixedPoint{0}) {
+            return;
+        }
+    }
+
+    const auto * const & policyDef = GameCore::Definitions::GetPolicyDefinitions()
+        .At(static_cast<unsigned>(m_policy));
+    (void)policyDef;
+    const GameCore::FixedPoint discountRate = m_player->GetGrandStrategicAI().GetPlayerDiscount();
+    const int eraChronology = GameCore::Definitions::GetEraDefinitions()
+        .At(static_cast<unsigned>(m_player->GetEras().GetGameEra()))->GetChronologyIndex();
+    if (m_darkAgePolicy && !m_player->GetEras().HasDarkAge()) return;
+    if (m_goldenAgePolicy && !m_player->GetEras().HasGoldenAge()) return;
+    if (m_minEraChronology >= 0 && eraChronology < m_minEraChronology) return;
+    if (m_maxEraChronology >= 0 && eraChronology > m_maxEraChronology) return;
+
+    m_value = GameCore::AI::ValueManager::Value(
+        m_policy, discountRate, 0,
+        GameCore::Context::Globals::GetGame()->GetGlobalAi().GetHorizon(
+            GameCore::AI::ValueHorizon::SHORT),
+        *m_player,
+        &m_player->GetCultureAI().GetPolicyAnalyzers()[static_cast<std::int64_t>(m_policy)]);
+}
+
+} // namespace GameCore::AI
+
+// Linux XP2 RVA 0x202a5a0
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::AI::PolicyAnalysis & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x2028950
+OStream& operator<<(OStream& stream, const GameCore::AI::ResolutionAnalysis& value) {
+    const unsigned int version = 2;
+    stream << version;
+    stream << value.m_player->GetID();
+    WriteIndexToHash(stream, static_cast<unsigned int>(value.m_resolution),
+                     GameCore::Definitions::GetResolutionDefinitions());
+    stream << value.m_value;
+    stream << value.m_optionOneValue;
+    stream << value.m_optionTwoValue;
+    stream << value.m_bestOption;
+    return stream;
+}
+
+// Linux XP2 RVA 0x20289e0
+IStream& operator>>(IStream& stream, GameCore::AI::ResolutionAnalysis& value) {
+    unsigned int version;
+    stream >> version;
+    GameCore::PlayerTypes player;
+    stream >> player;
+    value.m_player = &GameCore::Player::Manager::GetInstance().GetPlayer(player);
+    value.m_resolution = static_cast<GameCore::ResolutionTypes>(
+        ReadHashToIndex(stream, GameCore::Definitions::GetResolutionDefinitions()));
+    stream >> value.m_value;
+    ReadVersioned(stream, value.m_optionOneValue, version, 2, GameCore::FixedPoint(0));
+    ReadVersioned(stream, value.m_optionTwoValue, version, 2, GameCore::FixedPoint(0));
+    ReadVersioned(stream, value.m_bestOption, version, 2, 0);
+    value.Initialize(value.m_resolution, value.m_player);
+    return stream;
+}
+
+} // namespace Serialization
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollectionWithTypeIndex.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
+#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/Serialization_Helpers.parts/FieldStreams.inl"
+#include "au/Serialization/GameCore/AI/RockBandAnalysis.cpp.h"
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x2028be0
+IStream& operator>>(IStream& stream, GameCore::AI::RockBandAnalysis& value) {
+    unsigned int version;
+    stream >> version;
+    stream >> value.m_player;
+    stream >> value.m_baseValue;
+    stream >> value.m_location;
+    value.m_district = static_cast<GameCore::DistrictTypes>(ReadHashToIndex(stream, GameCore::Definitions::GetDistrictDefinitions()));
+    value.m_improvement = static_cast<GameCore::ImprovementTypes>(ReadHashToIndex(stream, GameCore::Definitions::GetImprovementDefinitions()));
+    stream >> value.m_nationalPark;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2028b50
+OStream& operator<<(OStream& stream, const GameCore::AI::RockBandAnalysis& value) {
+    const unsigned int version = 1;
+    stream << version;
+    stream << value.m_player;
+    stream << value.m_baseValue;
+    stream << value.m_location;
+    WriteIndexToHash(stream, static_cast<unsigned int>(value.m_district),
+                     GameCore::Definitions::GetDistrictDefinitions());
+    WriteIndexToHash(stream, static_cast<unsigned int>(value.m_improvement),
+                     GameCore::Definitions::GetImprovementDefinitions());
+    stream << value.m_nationalPark;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2028c60
+OStream& operator<<(OStream& stream, const GameCore::AI::CultureAi& value) {
+    const unsigned int version = 15;
+    stream << version;
+    stream << value.m_player->GetID();
+    stream << value.m_managedContracts;
+    stream << value.m_boostManager;
+    stream << value.m_doneOffTurn;
+    WriteIndexHashArray(stream, value.m_congressPseudoYieldPreferences.get().data(),
+                        GameCore::Definitions::GetPseudoYieldDefinitions());
+    WriteIndexHashArray(stream, value.m_pseudoYieldPreferences.get().data(),
+                        GameCore::Definitions::GetPseudoYieldDefinitions());
+    WriteIndexHashArray(stream, value.m_bestSlotPolicyValues.get().data(),
+                        GameCore::Definitions::GetGovernmentSlotDefinitions());
+    WriteIndexHashArray(stream, value.m_civicAnalyzers.get().data(),
+                        GameCore::Definitions::GetCivicDefinitions());
+    WriteIndexHashArray(stream, value.m_policyAnalyzers.get().data(),
+                        GameCore::Definitions::GetPolicyDefinitions());
+    WriteIndexHashArray(stream, value.m_resolutionAnalyzers.get().data(),
+                        GameCore::Definitions::GetResolutionDefinitions());
+    WriteIndexHashArray(stream, value.m_govtValues.get().data(),
+                        GameCore::Definitions::GetGovernmentDefinitions());
+    stream << value.m_rockbandAnalyzers;
+    stream << value.m_greatWorkManager;
+    stream << value.m_nationalParkSpots;
+    stream << value.m_numNaturalists;
+    stream << value.m_mustChangePolicies;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2028e20
+IStream& operator>>(IStream& stream, GameCore::AI::CultureAi& value) {
+    unsigned int version;
+    stream >> version;
+    GameCore::PlayerTypes player;
+    stream >> player;
+    value.m_player = &GameCore::Player::Manager::GetInstance().GetPlayer(player);
+    stream >> value.m_managedContracts;
+    stream >> value.m_boostManager;
+    ReadVersioned(stream, value.m_doneOffTurn, version, 4, false);
+    value.InitArchive();
+    value.InitializeLists();
+    ReadIndexHashArrayVersioned(stream, value.m_congressPseudoYieldPreferences.edit().data(),
+                                GameCore::Definitions::GetPseudoYieldDefinitions(), version, 15,
+                                GameCore::FixedPoint(0));
+    ReadIndexHashArrayVersioned(stream, value.m_pseudoYieldPreferences.edit().data(),
+                                GameCore::Definitions::GetPseudoYieldDefinitions(), version, 3,
+                                GameCore::FixedPoint(0));
+    ReadIndexHashArrayVersioned(stream, value.m_bestSlotPolicyValues.edit().data(),
+                                GameCore::Definitions::GetGovernmentSlotDefinitions(), version, 9,
+                                GameCore::FixedPoint(0));
+    ReadIndexHashArrayVersioned(stream, value.m_civicAnalyzers.edit().data(),
+                                GameCore::Definitions::GetCivicDefinitions(), version, 2,
+                                GameCore::AI::CivicAnalysis());
+    if (version >= 5) {
+        ReadIndexHashArrayVersioned(stream, value.m_policyAnalyzers.edit().data(),
+                                    GameCore::Definitions::GetPolicyDefinitions(), version, 5,
+                                    GameCore::AI::PolicyAnalysis());
+    }
+    if (version < 10) {
+        Types::Vector<GameCore::AI::GreatWorkCollectionAnalysis, Types::LinearAlloc::Default<1, 0>> temp;
+        ReadVersioned(stream, temp, version, 6, temp);
+    }
+    if (version >= 13) {
+        ReadIndexHashArrayVersioned(stream, value.m_resolutionAnalyzers.edit().data(),
+                                    GameCore::Definitions::GetResolutionDefinitions(), version, 13,
+                                    GameCore::AI::ResolutionAnalysis());
+    }
+    ReadIndexHashArrayVersioned(stream, value.m_govtValues.edit().data(),
+                                GameCore::Definitions::GetGovernmentDefinitions(), version, 12,
+                                GameCore::FixedPoint(0));
+    ReadVersioned(stream, value.m_rockbandAnalyzers, version, 14, value.m_rockbandAnalyzers);
+    value.m_greatWorkManager.edit().Initialize(value.m_player.edit());
+    ReadVersioned(stream, value.m_greatWorkManager, version, 11, value.m_greatWorkManager);
+    ReadVersioned(stream, value.m_nationalParkSpots, version, 7, value.m_nationalParkSpots);
+    ReadVersioned(stream, value.m_numNaturalists, version, 7, value.m_numNaturalists);
+    ReadVersioned(stream, value.m_mustChangePolicies, version, 8, false);
+    value.m_threadedCivicAnalyzer.ResetTurn();
+    value.m_threadedPolicyAnalyzer.ResetTurn();
+    value.m_threadedResolutionAnalyzer.ResetTurn();
+    value.m_threadedRockbandAnalyzer.ResetTurn();
+    return stream;
+}
+
+} // namespace Serialization
 
 // XP2 sees the vector subscript definitions before the civic and government At methods.
 template GameCore::Definition::Civic* const& std::vector<GameCore::Definition::Civic*>::operator[](size_type) const;
@@ -804,10 +1368,6 @@ GameCore::FixedPoint CultureAi::GetGreatWorkValue(GameCore::GreatWorkListIndex g
     return gwValue;
 }
 
-} // namespace GameCore::AI
-
-namespace GameCore::AI {
-
 // Linux XP2 RVA 0x2031100
 void CultureAi::AddPlayerAgenda(GameCore::AgendaTypes agenda) {
     auto& civics = Context::Globals::GetGame()->GetGlobalAi().GetCivicsHandler();
@@ -1363,3 +1923,204 @@ void CultureAi::DoTurnActivate(GameCore::AI::Control::ControlPriority priority,
 } // namespace GameCore::AI
 
 #include "Reconstruction/inc/AutoVariableBodies.hpp"
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x2037b10
+template bool TryToSubmitChoiceAndOption(Congress::Manager&, PlayerTypes, ResolutionTypes, int, DistrictTypes);
+// Linux XP2 RVA 0x2037c20
+template bool TryToSubmitChoiceAndOption(Congress::Manager&, PlayerTypes, ResolutionTypes, int, FeatureTypes);
+// Linux XP2 RVA 0x2037d30
+template bool TryToSubmitChoiceAndOption(Congress::Manager&, PlayerTypes, ResolutionTypes, int, GovernmentTypes);
+// Linux XP2 RVA 0x2037e40
+template bool TryToSubmitChoiceAndOption(Congress::Manager&, PlayerTypes, ResolutionTypes, int, GreatPersonClassTypes);
+// Linux XP2 RVA 0x2037f50
+template bool TryToSubmitChoiceAndOption(Congress::Manager&, PlayerTypes, ResolutionTypes, int, GreatWorkObjectTypes);
+// Linux XP2 RVA 0x2038060
+template bool TryToSubmitChoiceAndOption(Congress::Manager&, PlayerTypes, ResolutionTypes, int, MinorCivBonusTypes);
+// Linux XP2 RVA 0x2038170
+template bool TryToSubmitChoiceAndOption(Congress::Manager&, PlayerTypes, ResolutionTypes, int, PlayerTypes);
+// Linux XP2 RVA 0x2038280
+template bool TryToSubmitChoiceAndOption(Congress::Manager&, PlayerTypes, ResolutionTypes, int, PolicyTypes);
+// Linux XP2 RVA 0x2038390
+template bool TryToSubmitChoiceAndOption(Congress::Manager&, PlayerTypes, ResolutionTypes, int, ProjectTypes);
+// Linux XP2 RVA 0x20384a0
+template bool TryToSubmitChoiceAndOption(Congress::Manager&, PlayerTypes, ResolutionTypes, int, ReligionTypes);
+// Linux XP2 RVA 0x20385b0
+template bool TryToSubmitChoiceAndOption(Congress::Manager&, PlayerTypes, ResolutionTypes, int, ResourceTypes);
+// Linux XP2 RVA 0x20386c0
+template bool TryToSubmitChoiceAndOption(Congress::Manager&, PlayerTypes, ResolutionTypes, int, YieldTypes);
+// Linux XP2 RVA 0x20387d0
+template bool TryToSubmitChoiceAndOption(Congress::Manager&, PlayerTypes, ResolutionTypes, int, UnitPromotionClassTypes);
+// Linux XP2 RVA 0x2038960
+template bool TryToSubmitChoiceAndOption(Congress::Manager&, PlayerTypes, ResolutionTypes, int, BuildingTypes);
+// Linux XP2 RVA 0x2038a70
+template bool TryToSubmitChoiceAndOption(Congress::Manager&, PlayerTypes, ResolutionTypes, int, GovernorTypes);
+// Linux XP2 RVA 0x2038b80
+template bool TryToSubmitChoiceAndOption(Congress::Manager&, PlayerTypes, ResolutionTypes, int, UnitOperationTypes);
+
+// Linux XP2 RVA 0x202b590
+void PolicyAnalyzer::Execute(const uint32 nThreadID) {
+    if (m_analyzers)
+        for (auto& analysis : *m_analyzers) analysis.Execute(nThreadID);
+    m_isUpdated = true;
+}
+
+} // namespace GameCore::AI
+
+// Linux XP2 RVA 0x202a650
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::AI::ResolutionAnalysis & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x202b640
+void ResolutionAnalyzer::Execute(const uint32) {
+    if (m_analyzers)
+        for (auto& row : *m_analyzers) row.Execute();
+    m_isUpdated = true;
+}
+
+// Linux XP2 RVA 0x202b6d0
+void RockBandAnalyzer::Execute(const uint32 nThreadID) {
+    const GameCore::Map::Instance * const map = GameCore::Context::Globals::GetMap();
+    if (m_analyzers) {
+        m_analyzers->clear();
+        const GameCore::Map::Player::Visibility::Instance & playerVis = map->GetPlayerVisibility(m_owner);
+        for (int i = 0; i < map->GetPlotCount(); ++i) {
+            if (playerVis.IsRevealed(i)) {
+                const GameCore::Map::Plot::Instance * const plot = map->GetPlot(i);
+                if (plot->GetOwner() != GameCore::PlayerTypes::NO_PLAYER && plot->GetOwner() != m_owner) {
+                    if (GameCore::Player::Manager::GetInstance().IsMajor(plot->GetOwner())) {
+                        GameCore::FixedPoint baseValue{0};
+                        GameCore::DistrictTypes toursimDistrict = GameCore::DistrictTypes::NO_DISTRICT;
+                        GameCore::ImprovementTypes tourismImprovement = GameCore::ImprovementTypes::NO_IMPROVEMENT;
+                        bool isNationalPark = false;
+                        GameCore::City::BuildingTypeArray buildingList;
+                        const GameCore::City::Instance * city =
+                            GameCore::City::CManager::GetCity(plot->GetCityAttributes().GetOwningCity());
+                        if (city) {
+                            city->GetBuildings().GetBuildingsAtLocation(i, buildingList);
+                            for (GameCore::BuildingTypes buildingType : buildingList) {
+                                baseValue += GameCore::FixedPoint{
+                                    GameCore::Rules::Tourism::GetTourismBombValueBuilding(buildingType)};
+                            }
+                            if (!plot->GetCityAttributes().IsDistrictPillaged() &&
+                                plot->GetCityAttributes().IsWonderComplete()) {
+                                baseValue += GameCore::FixedPoint{
+                                    GameCore::Rules::Tourism::GetTourismBombValueWonders()};
+                            }
+
+                            const GameCore::District::Instance * district = city->GetDistricts().GetDistrictAt(i);
+                            if (district)
+                                toursimDistrict = district->GetType();
+                            tourismImprovement = plot->GetImprovementType();
+                            isNationalPark = GameCore::Game::NationalParks::Get().IsNationalPark(plot->GetLocation());
+                            if (baseValue > GameCore::FixedPoint{0} ||
+                                toursimDistrict != GameCore::DistrictTypes::NO_DISTRICT ||
+                                tourismImprovement != GameCore::ImprovementTypes::NO_IMPROVEMENT ||
+                                isNationalPark) {
+                                m_analyzers->emplace_back().Initialize(
+                                    plot->GetOwner(), plot->GetLocation(), baseValue, toursimDistrict,
+                                    tourismImprovement, isNationalPark);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        m_analyzers->resize(m_analyzers->size());
+        ::Types::Vector<const GameCore::Unit::Instance *, ::Types::LinearAlloc::Default<1, 0> > rockBandUnits;
+        const GameCore::Player::Instance & player = GameCore::Player::Manager::GetInstance().GetPlayer(m_owner);
+        rockBandUnits.reserve(player.GetUnits().GetCount());
+        for (const GameCore::Unit::Instance & unit : player.GetUnits()) {
+            if (GameCore::Rules::Tourism::CanEverTourismBomb(&unit)) {
+                rockBandUnits.push_back(&unit);
+            }
+        }
+
+        if (rockBandUnits.size() > 0) {
+            const auto setup = [](GameCore::GENERALIZEDASSIGNMENT_ALGORITHM::IntVector &) {};
+            // Linux XP2 RVA 0x2031b40
+            const auto profit = [&rockBandUnits, this, map](unsigned int unitIndex, unsigned int analyzerIndex, int) {
+                const GameCore::Unit::Instance * const & unit = rockBandUnits[unitIndex];
+                const GameCore::AI::RockBandAnalysis & analyzerInfo = m_analyzers->at(analyzerIndex);
+                GameCore::Requirements::Results res;
+                if (analyzerInfo.Location().IsValid() &&
+                    GameCore::Rules::Tourism::CanTourismBomb(
+                        map->GetPlot(analyzerInfo.Location()), unit, res)) {
+                    GameCore::FixedPoint score = analyzerInfo.BaseValue();
+                    if (analyzerInfo.District() != GameCore::DistrictTypes::NO_DISTRICT) {
+                        score += GameCore::FixedPoint{
+                            unit->GetRockBand().GetModifiedTourismBombValueDistrict(analyzerInfo.District())};
+                    }
+                    if (analyzerInfo.Improvement() != GameCore::ImprovementTypes::NO_IMPROVEMENT) {
+                        score += GameCore::FixedPoint{
+                            unit->GetRockBand().GetModifiedRockbandLevelImprovement(analyzerInfo.Improvement())};
+                    }
+                    if (analyzerInfo.IsNationalPark()) {
+                        score += GameCore::FixedPoint{
+                            unit->GetRockBand().GetModifiedRockbandLevelNationaPark()};
+                    }
+                    if (map->GetPlot(analyzerInfo.Location())->IsNaturalWonder()) {
+                        score += GameCore::FixedPoint{
+                            unit->GetRockBand().GetModifiedRockbandLevelNaturalWonder()};
+                    }
+
+                    const GameCore::Player::Instance & opponent =
+                        GameCore::Player::Manager::GetInstance().GetPlayer(analyzerInfo.Opponent());
+                    score += GameCore::FixedPoint{opponent.GetCulture().GetStaycationers()};
+                    score -= GameCore::FixedPoint{
+                        map->GetPlotDistance(unit->GetLocation(), analyzerInfo.Location()) * 2};
+                    return score.AsInt();
+                }
+                return 0;
+            };
+            const auto unitWeight = [](unsigned int, unsigned int) { return 1u; };
+            const auto plotCapacity = [](unsigned int) { return 1u; };
+            // Linux XP2 RVA 0x2031fe0
+            const auto assign = [&rockBandUnits, this](unsigned int unitIndex, int analyzerIndex,
+                                                       int oldAnalyzerIndex, int) {
+                const GameCore::Unit::Instance * const & unit = rockBandUnits[unitIndex];
+                if (oldAnalyzerIndex >= 0) {
+                    GameCore::AI::RockBandAnalysis & analyzerInfo =
+                        m_analyzers->at(static_cast<std::uint64_t>(oldAnalyzerIndex));
+                    analyzerInfo.BestUnit() = 0xffffffff;
+                }
+                GameCore::AI::RockBandAnalysis & analyzerInfo =
+                    m_analyzers->at(static_cast<std::uint64_t>(analyzerIndex));
+                analyzerInfo.BestUnit() = unit->GetID();
+                return -1;
+            };
+            // Linux XP2 RVA 0x2032180
+            const auto singleKnapsack = [](GameCore::GENERALIZEDASSIGNMENT_ALGORITHM::IntVector weights,
+                                           GameCore::GENERALIZEDASSIGNMENT_ALGORITHM::IntVector profits,
+                                           unsigned int capacity) {
+                GameCore::GENERALIZEDASSIGNMENT_ALGORITHM::IntVector selected;
+                selected.assign(static_cast<unsigned int>(weights.size()), 0);
+                if (capacity) {
+                    const auto best = std::max_element(profits.begin(), profits.end());
+                    if (best != profits.end() && *best > 0) {
+                        selected[static_cast<unsigned int>(best - profits.begin())] = 1;
+                    }
+                }
+                return selected;
+            };
+            GameCore::GENERALIZEDASSIGNMENT_ALGORITHM::IntVector assignments =
+                GameCore::GENERALIZEDASSIGNMENT_ALGORITHM::generalized_assignment(
+                    static_cast<unsigned int>(rockBandUnits.size()), static_cast<unsigned int>(m_analyzers->size()),
+                    setup, profit, unitWeight, plotCapacity, assign, singleKnapsack, 1);
+        }
+    }
+    m_isUpdated = true;
+}
+} // namespace GameCore::AI
+
+// Linux XP2 RVA 0x202a700
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::AI::RockBandAnalysis & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}

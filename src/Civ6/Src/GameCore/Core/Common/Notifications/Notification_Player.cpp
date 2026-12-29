@@ -7,12 +7,12 @@
 
 namespace Serialization {
 
-static const int CurrentVersion_Reporting_Notification_PlayerNotifications = 1;
+static const int CurrentVersion = 1;
 
 // Linux XP2 RVA 0x2d305c0
 OStream& operator<<(OStream& saveTo,
                     const GameCore::Reporting::Notification::PlayerNotifications& readFrom) {
-    saveTo << CurrentVersion_Reporting_Notification_PlayerNotifications;
+    saveTo << CurrentVersion;
     saveTo << readFrom.m_ePlayer;
     saveTo << readFrom.m_uiNextID;
     saveTo << static_cast<int>(readFrom.m_lstNotifications.size());

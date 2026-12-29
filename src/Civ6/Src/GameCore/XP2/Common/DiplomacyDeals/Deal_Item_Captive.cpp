@@ -21,7 +21,7 @@
 #include <memory>
 
 namespace GameCore::Diplomacy::Deal::Item {
-const int CurrentVersion_GameCore_Diplomacy_Deal_Item_Captive = 2;
+const int CurrentVersion = 2;
 }
 
 // Linux XP2 RVA 0x2c6e4e0
@@ -108,7 +108,7 @@ void Captive::Read(Serialization::IStream& stream) {
 // Linux XP2 RVA 0x2c6e070
 void Captive::Write(Serialization::OStream& stream) {
     Instance::Write(stream);
-    stream << CurrentVersion_GameCore_Diplomacy_Deal_Item_Captive;
+    stream << CurrentVersion;
 }
 
 // Linux XP2 RVA 0x2c6e090

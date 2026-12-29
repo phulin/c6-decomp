@@ -1,23 +1,36 @@
-#include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.parts/IndexList.inl"
-#include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
-#include "Reconstruction/src/AutoVariable/ToString.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/SiteEvaluator.h"
-#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/GrandStrategic.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollectionWithTypeIndex.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Terrain.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.h"
 #include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/GameCore_IndexTypes_Serializer.parts/Functions.inl"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/Enum.inl"
+#include "Civ6/Src/GameCore/Shared/Serialization_Helpers.parts/FieldStreams.inl"
+#include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
+#include "au/Serialization/GameCore/AI/PlotEvaluation.cpp.h"
+#include "Reconstruction/src/AutoVariable/ToString.inl"
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+#include "au/GameCore/AI/CitySiteEvaluationText.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.parts/IndexList.inl"
+#include "au/GameCore/AI/PlotEvaluation.cpp.h"
 #include <algorithm>
+#include "CivTech/Libs/Types/Types_Vector.parts/VectorLifetime.inl"
+#include "Reconstruction/inc/GameCore/Types/Functions.hpp"
+#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
+#include "au/GameCore/AI/CitySiteEvaluation.cpp.h"
 #include "Civ6/Src/GameCore/Shared/GameAttribute.parts/GameAttribute.inl"
-#include "Civ6/Src/GameCore/XP2/Common/AI/GrandStrategic.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Placement.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_ValidResource.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_ValidTerrain.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.h"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
 #include "Reconstruction/inc/GameCore/Interfaces/ILogFile1.hpp"
@@ -31,14 +44,244 @@
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Region_Container.h"
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Resources.h"
-#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "CivTech/Libs/String/Common/String_Basic.h"
-#include "CivTech/Libs/Types/Types_Vector.parts/VectorLifetime.inl"
 #include "au/GameCore/AI/SiteEvaluationJob.cpp.h"
 
-#include <algorithm>
+namespace Serialization {
+
+// Linux XP2 RVA 0x2191a70
+OStream& operator<<(OStream& saveTo, const GameCore::AI::SiteEvaluationJob& readFrom) {
+    const int version = 1;
+    saveTo << version;
+    EnumToStream(saveTo, readFrom.m_playerId);
+    saveTo << readFrom.m_scanSize;
+    saveTo << readFrom.m_regionId;
+    saveTo << readFrom.m_settleSpot;
+    saveTo << readFrom.m_results;
+    saveTo << readFrom.m_hasGoodSpot;
+    saveTo << readFrom.m_completed;
+    return saveTo;
+}
+
+// Linux XP2 RVA 0x2191af0
+IStream& operator>>(IStream& loadFrom, GameCore::AI::SiteEvaluationJob& writeTo) {
+    int version;
+    loadFrom >> version;
+    EnumFromStream(loadFrom, writeTo.m_playerId);
+    loadFrom >> writeTo.m_scanSize;
+    loadFrom >> writeTo.m_regionId;
+    loadFrom >> writeTo.m_settleSpot;
+    loadFrom >> writeTo.m_results;
+    loadFrom >> writeTo.m_hasGoodSpot;
+    loadFrom >> writeTo.m_completed;
+    writeTo.m_planner = &GameCore::Player::Manager::GetInstance().GetPlayer(writeTo.m_playerId)
+                             .GetGrandStrategicAI().GetCityPlanner();
+    return loadFrom;
+}
+
+// Linux XP2 RVA 0x2191b90
+OStream& operator<<(OStream& stream, const GameCore::AI::PlotEvaluation& value) {
+    const int version = 5;
+    stream << version;
+    stream << value.Location;
+    stream << value.MyNearestCity;
+    stream << value.NearestEnemyCity;
+    stream << value.Danger;
+    stream << value.CulturalPressure;
+    stream << value.IsCoastal;
+    stream << value.HasFreshWater;
+    stream << value.IsValid;
+    stream << value.NewResourcesInInnerRing;
+    stream << value.PlotScore;
+    stream << value.InnerRingYield;
+    stream << value.FullCityYield;
+    stream << value.NumTerrains;
+    WriteIndexHashArray(stream, value.NumResourcesInnerRing.data(),
+                        GameCore::Definitions::GetResourceDefinitions());
+    WriteIndexHashArray(stream, value.NumResources.data(),
+                        GameCore::Definitions::GetResourceDefinitions());
+    WriteIndexHashArray(stream, value.NumFeatures.data(),
+                        GameCore::Definitions::GetFeatureDefinitions());
+    return stream;
+}
+
+// Linux XP2 RVA 0x2191cd0
+IStream& operator>>(IStream& stream, GameCore::AI::PlotEvaluation& value) {
+    int version;
+    stream >> version;
+    stream >> value.Location;
+    stream >> value.MyNearestCity;
+    stream >> value.NearestEnemyCity;
+    ReadVersioned(stream, value.Danger, version, 3, 0);
+    ReadVersioned(stream, value.CulturalPressure, version, 5, 0);
+    stream >> value.IsCoastal;
+    stream >> value.HasFreshWater;
+    stream >> value.IsValid;
+    stream >> value.NewResourcesInInnerRing;
+    stream >> value.PlotScore;
+    GameCore::IndexSerializer::YieldTypes_ReadArray(stream, value.InnerRingYield, true);
+    GameCore::IndexSerializer::YieldTypes_ReadArray(stream, value.FullCityYield, true);
+    ReadVersioned(stream, value.NumTerrains, version, 4, decltype(value.NumTerrains)(0));
+    if (version <= 3) {
+        const int OLD_NUM_TERRAIN_TYPES = 18;
+        int temp[OLD_NUM_TERRAIN_TYPES];
+        ReadArray(stream, temp, OLD_NUM_TERRAIN_TYPES);
+    }
+    const unsigned int numResources = GameCore::Definitions::GetResourceDefinitions().GetCount();
+    const unsigned int numFeatures = GameCore::Definitions::GetFeatureDefinitions().GetCount();
+    value.NumResourcesInnerRing.assign(numResources, 0);
+    value.NumResources.assign(numResources, 0);
+    value.NumFeatures.assign(numFeatures, 0);
+    ReadIndexHashArray(stream, value.NumResourcesInnerRing.data(),
+                        GameCore::Definitions::GetResourceDefinitions());
+    ReadIndexHashArray(stream, value.NumResources.data(),
+                        GameCore::Definitions::GetResourceDefinitions());
+    ReadIndexHashArrayVersioned(stream, value.NumFeatures.data(),
+                                GameCore::Definitions::GetFeatureDefinitions(), version, 2, 0);
+    return stream;
+}
+
+} // namespace Serialization
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x2191fa0
+AutoVariableString CitySiteEvaluation::toString() const {
+    AutoVariableString text;
+    text.reserve(0x40);
+    text.sprintf("Condition %d, Threshold %d, Value %d, Yields: ",
+        Condition, ThresholdValue, Value);
+    AutoVariable::toStringVec(text, YieldValues);
+    text.append("Resources: ");
+    AutoVariable::toStringVec(text, ResourceValues);
+    text.append("Features: ");
+    AutoVariable::toStringVec(text, FeatureValues);
+    text.append("Resource classes: ");
+    AutoVariable::toStringVec(text, ResourceClassValues);
+    return text;
+}
+
+} // namespace GameCore::AI
+
+// Linux XP2 RVA 0x2191f50
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::AI::CitySiteEvaluation & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}
+
+namespace GameCore { extern int NUM_YIELD_TYPES; }
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x2192370
+void PlotEvaluation::Initialize() {
+    const auto resources = Definitions::GetResourceDefinitions().GetCount();
+    const auto features = Definitions::GetFeatureDefinitions().GetCount();
+    NumResourcesInnerRing.assign(resources, 0);
+    NumResources.assign(resources, 0);
+    NumFeatures.assign(features, 0);
+    Reset();
+}
+
+// Linux XP2 RVA 0x2192400
+void PlotEvaluation::Reset() {
+    Location.SetInvalid();
+    Continent = static_cast<ContinentTypes>(-1);
+    InnerRingYield.Reset(0);
+    FullCityYield.Reset(0);
+    NumTerrains.Reset(0);
+    NewResourcesInInnerRing = 0;
+    MyNearestCity = NearestEnemyCity = Danger = CulturalPressure = 0;
+    IsCoastal = HasFreshWater = IsValid = false;
+    std::fill(NumResourcesInnerRing.begin(), NumResourcesInnerRing.end(), 0);
+    std::fill(NumResources.begin(), NumResources.end(), 0);
+    std::fill(NumFeatures.begin(), NumFeatures.end(), 0);
+}
+
+// Linux XP2 RVA 0x21920b0
+AutoVariableString PlotEvaluation::toString() const {
+    AutoVariableString text;
+    text.reserve(0x40);
+    text.sprintf("Plot %d, %d, Continent %d, Nearest City %d, enemy %d, danger %d, pressure %d, %s coastal, %s freshwater, %s valid, %d new resources, Score %d, Inner ring yield: ",
+        Location.x, Location.y, Continent, MyNearestCity, NearestEnemyCity, Danger,
+        CulturalPressure, (IsCoastal ? "Is" : "Not"), (HasFreshWater ? "Is" : "Not"),
+        (IsValid ? "Is" : "Not"), PlotScore.AsInt(), NewResourcesInInnerRing);
+    for (int yield = 0; yield < NUM_YIELD_TYPES; ++yield) {
+        text << InnerRingYield[yield];
+        text << FullCityYield[yield];
+    }
+    for (uint terrain = 0; terrain < NumTerrains.get().size(); ++terrain) text << NumTerrains[terrain];
+    text << NumResourcesInnerRing;
+    text << NumResources;
+    text << NumFeatures;
+    return text;
+}
+
+} // namespace GameCore::AI
+
+// Linux XP2 RVA 0x2192060
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::AI::PlotEvaluation & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}
+
+namespace GameCore::AI {
+extern CitySiteConditions YIELD_TOTAL;
+extern CitySiteConditions YIELD_INNER;
+extern CitySiteConditions SPECIFIC_RESOURCE;
+extern CitySiteConditions SPECIFIC_FEATURE;
+extern CitySiteConditions RESOURCE_CLASS;
+}
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x2192520
+CitySiteEvaluation::CitySiteEvaluation() : ThresholdValue(0), Value(0) {
+    ResourceValues.assign(Definitions::GetResourceDefinitions().GetCount(), 0);
+    FeatureValues.assign(Definitions::GetFeatureDefinitions().GetCount(), 0);
+    YieldValues.assign(Definitions::GetYieldDefinitions().GetCount(), 0);
+    ResourceClassValues.assign(3, 0);
+}
+
+// Linux XP2 RVA 0x2192660
+void CitySiteEvaluation::AddSubValue(int value, const ::String::Basic & subType) {
+    if (Condition == YIELD_TOTAL || Condition == YIELD_INNER) {
+        if (const auto* yield = Definitions::GetYieldDefinitions().Find(
+                Utilities::MakeHash(subType.c_str())))
+            YieldValues[yield->GetCollectionIndex()] += value;
+        return;
+    }
+    if (Condition == SPECIFIC_RESOURCE) {
+        if (const auto* resource = Definitions::GetResourceDefinitions().Find(
+                Utilities::MakeHash(subType.c_str())))
+            ResourceValues[resource->GetCollectionIndex()] += value;
+        return;
+    }
+    if (Condition == SPECIFIC_FEATURE) {
+        const auto& features = Definitions::GetFeatureDefinitions();
+        const auto* matchedFeature = features.Find(Utilities::MakeHash(subType.c_str()));
+        if (!matchedFeature) return;
+        if (matchedFeature->IsNaturalWonder()) {
+            const auto& allFeatures = Definitions::GetFeatureDefinitions();
+            for (const auto& feature : allFeatures) {
+                if (feature->IsNaturalWonder())
+                    FeatureValues[matchedFeature->GetCollectionIndex()] += value;
+            }
+        } else {
+            FeatureValues[matchedFeature->GetCollectionIndex()] += value;
+        }
+        return;
+    }
+    if (Condition == RESOURCE_CLASS) {
+        const auto hash = Utilities::MakeHash(subType.c_str());
+        if (hash == Utilities::MakeHash("RESOURCECLASS_BONUS")) ResourceClassValues[0] += value;
+        else if (hash == Utilities::MakeHash("RESOURCECLASS_LUXURY")) ResourceClassValues[1] += value;
+        else if (hash == Utilities::MakeHash("RESOURCECLASS_STRATEGIC")) ResourceClassValues[2] += value;
+    }
+}
+
+} // namespace GameCore::AI
 
 namespace GameCore { extern int NUM_YIELD_TYPES; }
 

@@ -47,6 +47,10 @@
 #include "au/GameCore/Diplomacy/Deal/Manager.cpp.h"
 #include <algorithm>
 #include <utility>
+#include "Reconstruction/inc/GameCore/Diplomacy/Deal/Functions.hpp"
+#include "Reconstruction/inc/GameCore/Game/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+#include "au/GameCore/Diplomacy/Deal/Functions.cpp.h"
 
 #ifdef _MSC_VER
 // WorkingDeal owns two unique_ptrs. EASTL's default allocator always compares
@@ -62,7 +66,7 @@ inline void vector<GameCore::Diplomacy::Deal::WorkingDeal, allocator>::swap(this
 
 namespace GameCore::Diplomacy::Deal {
 
-static const int CurrentVersion_GameCore_Diplomacy_Deal_Manager = 2;
+static const int CurrentVersion = 2;
 
 static MasterDealArray ms_aDeals;
 static PlayerDealsArray ms_aPlayerDeals;
@@ -626,7 +630,7 @@ bool Manager::Read(Serialization::IStream& loadFrom) {
 
 // Linux XP2 RVA 0x2c75720
 bool Manager::Write(Serialization::OStream& writeTo) {
-    writeTo << CurrentVersion_GameCore_Diplomacy_Deal_Manager;
+    writeTo << CurrentVersion;
     writeTo << ms_uiNextEnactedDealID;
     uint uiSize = ms_aDeals.size();
     writeTo << uiSize;

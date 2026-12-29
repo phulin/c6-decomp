@@ -4,14 +4,19 @@
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/Enum.inl"
 #include "Civ6/Src/GameCore/Shared/Serialization_Helpers.parts/FieldStreams.inl"
 #include "au/Serialization/GameCore/Game/History/Moment.cpp.h"
+#include "CivTech/Libs/Types/Types_Vector.parts/VectorSize.inl"
+#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
+#include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.parts/StringStreams.inl"
+#include "au/Serialization/StringStreams.cpp.h"
 
 namespace Serialization {
 
-static const int CurrentVersion_Game_History_Moment = 8;
+static const int CurrentVersion = 8;
 
 // Linux XP2 RVA 0x29df6f0
 OStream& operator<<(OStream& stream, const GameCore::Game::History::Moment& value) {
-    stream << CurrentVersion_Game_History_Moment;
+    stream << CurrentVersion;
     EnumToStream(stream, value.m_eTypeHash);
     stream << value.m_iTurn;
     stream << value.m_kActionPlot;
@@ -529,3 +534,13 @@ AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Gam
     saveTo += readFrom.toString();
     return saveTo;
 }
+
+namespace Serialization {
+
+using StringAllocator = Platform::StaticHeapAllocator<5, 0>;
+template OStream& operator<<(OStream&, const String::BasicT<StringAllocator, String::ASCII>&);
+template OStream& operator<<(OStream&, const String::BasicT<StringAllocator, String::UTF8>&);
+template IStream& operator>>(IStream&, String::BasicT<StringAllocator, String::ASCII>&);
+template IStream& operator>>(IStream&, String::BasicT<StringAllocator, String::UTF8>&);
+
+} // namespace Serialization

@@ -33,6 +33,9 @@
 #include "Reconstruction/inc/GameCore/Cache/Context/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Manager.h"
 #include "au/GameCore/Cache/City/Manager.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Instance.h"
+#include "Civ6/Src/GameCore/Core/Common/City_Utility.h"
+#include "au/GameCore/Cache/City/CityIndex.cpp.h"
 
 namespace GameCore::Cache::City {
 
@@ -133,10 +136,6 @@ const GameCore::Cache::District::Instance * Manager::GetDistrictAt(const GameCor
     return nullptr;
 }
 
-} // namespace GameCore::Cache::City
-
-namespace GameCore::Cache::City {
-
 // Linux XP2 RVA 0x271c170
 const GameCore::Cache::City::Instance * Manager::GetCityAt(const GameCore::PlotCoord & kLocation) {
     if (kLocation.IsValid()) {
@@ -146,10 +145,6 @@ const GameCore::Cache::City::Instance * Manager::GetCityAt(const GameCore::PlotC
     }
     return nullptr;
 }
-
-} // namespace GameCore::Cache::City
-
-namespace GameCore::Cache::City {
 
 // Linux XP2 RVA 0x271c1f0
 const GameCore::Cache::District::Instance * Manager::GetDistrict(const GameCore::Player::ComponentID & kDistrictID) {
@@ -178,3 +173,17 @@ const Map::Plot::CityAttributes& Manager::GetAttributes(const Map::Plot::Instanc
 
 } // namespace GameCore::Cache::City
 #endif
+
+namespace GameCore::Cache::City {
+
+// Linux XP2 RVA 0x271c410
+int Manager::GetCityIndexFromPlot(const GameCore::Player::ComponentID& kCityID, const PlotCoord& kPlot) {
+    if (const auto* pkCity = GetCity(kCityID)) {
+        const auto& kMap = Context::GetMap();
+        return GameCore::City::CityHexspace::GetCityIndexFromPlot(pkCity->GetLocation(), kPlot, kMap.GetGridWidth(),
+                                                                kMap.GetGridHeight(), kMap.IsWrapX(), kMap.IsWrapY());
+    }
+    return -1;
+}
+
+} // namespace GameCore::Cache::City

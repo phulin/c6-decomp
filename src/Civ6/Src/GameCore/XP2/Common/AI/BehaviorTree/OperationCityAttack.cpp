@@ -1,36 +1,462 @@
-#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeUtility.parts/SharedData.inl"
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/OperationCityAttack.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTree.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeData.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Control_Manager.h"
-#include "Reconstruction/inc/GameCore/AI/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/AI/CityBuild.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Operation.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Targets.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/UnitPlanning_Manager.h"
+#include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
-#include "Civ6/Src/GameCore/XP2/Common/Formation_Instance.h"
-#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
-#include "Reconstruction/inc/GameCore/Interfaces/ILogFile1.hpp"
-#include "Reconstruction/inc/GameCore/Interfaces/ILoggingManager1.hpp"
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+#include "au/GameCore/AI/BehaviorTree/IsCityThreatenedNode.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeUtility.parts/SharedData.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Targets.parts/TargetList.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeData.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Tactical.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Control_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Targets.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+#include "Reconstruction/inc/GameCore/Interfaces/ILogFile1.hpp"
+#include "Reconstruction/inc/GameCore/Interfaces/ILoggingManager1.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/Instance.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDAccess.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_IDList.h"
+#include "au/GameCore/AI/BehaviorTree/OperationAttackCityNode.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Control_Factory.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Control_Contract.parts/Handle.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Contracts.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.parts/GlobalAi.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/GrandStrategic.parts/GrandStrategic.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/UnitProduction.h"
+#include "Reconstruction/inc/GameCore/Definitions/GetDistrictDefinitions.hpp"
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Instance.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/PlotCoordOperations.inl"
+#include "Reconstruction/inc/GameCore/Rules/Movement/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Rules_Movement.h"
+#include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.parts/IInstance.inl"
+#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_AirAttack.h"
+#include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Manager.h"
+#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_ReBase.h"
+#include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
+#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
+#include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.parts/RecycledIDContainer.inl"
+#include "au/GameCore/AI/BehaviorTree/OperationAirstrikeCityNode.cpp.h"
+#include <EASTL/vector.h>
+#include <algorithm>
+#include "Civ6/Src/GameCore/XP2/Common/AI/Operation.parts/OperationTeam.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/UnitPlanning_Manager.h"
+#include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+#include "Civ6/Src/GameCore/Core/Common/Unit_CManager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/Instance.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Placement.h"
+#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_Fortify.h"
+#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_MoveTo.h"
+#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_SwapUnits.h"
+#include "au/GameCore/AI/BehaviorTree/OperationGarrisonCityNode.cpp.h"
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
+#include "Reconstruction/inc/GameCore/AI/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Formation_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Combat.h"
 #include "Reconstruction/inc/GameCore/Rules/Combat/Functions.hpp"
-#include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.parts/IInstance.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_CoastalRaid.h"
-#include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Manager.h"
-#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_MoveTo.h"
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_Pillage.h"
-#include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Placement.h"
 #include "au/GameCore/AI/BehaviorTree/OperationPillageCityNode.cpp.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.inl"
+#include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
+#include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
+#include "Civ6/Src/GameCore/Core/Common/Unit_CInstance.h"
+#include "au/GameCore/AI/BehaviorTree/CanAlphaStrikeCityNode.cpp.h"
+
+namespace GameCore::AI::BehaviorTree {
+
+// Linux XP2 RVA 0x26f4ae0
+ACTION_STATE IsCityThreatenedNode::Update(NodeData &, ACTION_STATE, bool,
+                                           const GameCore::Player::Instance &,
+                                           BehaviorTree & currentTree) {
+    const GameCore::AI::Operation::Operation * op = currentTree.GetOperation();
+    if (!op) return ACTION_STATE::BT_FAILURE;
+    if (op->IsFinished()) return ACTION_STATE::BT_SUCCESS;
+
+    GameCore::PlotCoord goalLocation = op->GetTargetPoint();
+    if (!goalLocation.IsValid()) return ACTION_STATE::BT_SUCCESS;
+
+    const GameCore::Map::Plot::Instance * plot =
+        GameCore::Context::Globals::GetMap()->GetPlot(goalLocation);
+    const GameCore::Player::CityID cityId = plot->GetCityAttributes().GetOwningCity();
+    const GameCore::City::Instance * city = GameCore::City::CManager::GetCity(cityId);
+    if (!city) return ACTION_STATE::BT_FAILURE;
+
+    return city->GetCityBuildAI().IsUnderThreat()
+        ? ACTION_STATE::BT_SUCCESS
+        : ACTION_STATE::BT_FAILURE;
+}
+
+} // namespace GameCore::AI::BehaviorTree
+
+namespace GameCore::AI {
+extern AiTargetType TARGET_ENEMY_COMBAT_DISTRICT;
+}
+
+namespace GameCore::AI::BehaviorTree {
+
+// Linux XP2 RVA 0x26f4ec0
+ACTION_STATE OperationAttackCityNode::Update(NodeData &, const GameCore::Player::Instance & owner, BehaviorTree & currentTree) {
+    if (currentTree.GetOperation()->IsFinished()) return ACTION_STATE::BT_SUCCESS;
+
+    const auto * map = Context::Globals::GetMap();
+    const auto * targetPlot = map->GetPlot(currentTree.GetOperation()->GetTargetPoint());
+    const GameCore::DistrictTypes district = targetPlot->GetCityAttributes().GetDistrictType();
+    if (!targetPlot->IsCity()) {
+        if (static_cast<int>(district) == -1) return ACTION_STATE::BT_FAILURE;
+        const auto * definition = Definitions::GetDistrictDefinitions().At(static_cast<uint>(district));
+        if (!definition->IsZOC()) return ACTION_STATE::BT_FAILURE;
+    }
+
+    GameCore::IdList myUnits;
+    owner.GetAiControlManager().GetMyUnits(currentTree.GetControlId(), myUnits);
+    return myUnits.size() == 0 ? ACTION_STATE::BT_FAILURE : ACTION_STATE::BT_RUNNING;
+}
+
+// Linux XP2 RVA 0x26f4fe0
+const char * OperationAttackCityNode::Log(const NodeData &, ACTION_STATE, const BehaviorTree &, ::String::Basic & output) {
+    return output.c_str();
+}
+
+// Linux XP2 RVA 0x26f4ff0
+void OperationAttackCityNode::Execute(NodeData & data, BehaviorTree & currentTree, Manager & manager, GameCore::Player::Instance & player) {
+    const GameCore::AI::Operation::OPERATION_POINTS movePoint = GameCore::AI::Operation::OP_TARGET_POSITION;
+    const GameCore::AI::Operation::OPERATION_POINTS teamPoint = GameCore::AI::Operation::OP_CURRENT_TEAM_POSITION;
+    const auto * op = currentTree.GetOperation();
+    const GameCore::Map::Instance * map = Context::Globals::GetMap();
+    if (player.IsHuman()) return;
+
+    GameCore::Interfaces::ILogFile1 * log = Context::Globals::GetLogging()->GetLogFile(0x52137a3fu);
+    using UnitList = ::Types::Vector<const GameCore::Unit::Instance *, ::Types::LinearAlloc::Default<1, 0>>;
+    for (const auto & team : *op) {
+        UnitList teamUnits;
+        teamUnits.reserve(team.size());
+        for (const unsigned int & unitId : team) {
+            GameCore::Unit::Instance * const & unit = player.GetUnits().Find(unitId);
+            if (unit && !unit->IsDelayedDeath() && unit->CanMove()) teamUnits.push_back(unit);
+        }
+
+        const GameCore::PlotCoord & targetLocation = op->GetTargetPoint();
+        const int CITY_RANGE = 3;
+        GameCore::AI::TargetList targetList = player.GetTargets().GetTargetList().Filter([map, targetLocation, CITY_RANGE](const GameCore::AI::AiTarget & target) {
+            return target.TargetType == GameCore::AI::TARGET_ENEMY_COMBAT_DISTRICT
+                && map->GetPlotDistance(target.Location, targetLocation) <= CITY_RANGE;
+        });
+
+        GameCore::AI::CombatOrderVector orders;
+        player.GetTacticalAI().PlanCombatMoves(teamUnits, targetList, orders, false, true);
+
+        const int gameTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
+        for (const GameCore::AI::CombatOrders & order : orders) {
+            if (order.MoveIndex >= 0 && log) {
+                GameCore::Unit::Instance * const unit = player.GetUnits().Find(order.SourceUnit.GetID());
+                log->Message("%d, %d, %s, Operation City Attack, %s, %d:%d, Move %d:%d, Attack %d:%d",
+                    gameTurn, player.GetID(), op->GetOpDef().OpName.c_str(), unit->GetDefinition()->GetUnitType(),
+                    unit->GetLocation().x, unit->GetLocation().y,
+                    order.MovePosition.x, order.MovePosition.y,
+                    order.AttackPosition.x, order.AttackPosition.y);
+            }
+        }
+
+        player.GetTacticalAI().ExecuteAttack(orders);
+        if (op->begin() == op->end()) {
+            log->Message("%d, %d, %s, Exiting OperationAttackCityNode::Execute() early because operation was completed",
+                gameTurn, player.GetID(), op->GetOpDef().OpName.c_str());
+            break;
+        }
+    }
+}
+
+} // namespace GameCore::AI::BehaviorTree
+
+namespace GameCore::AI {
+extern AiTargetType TARGET_ENEMY_IMPROVEMENT;
+extern AiTargetType TARGET_ENEMY_COMBAT_DISTRICT;
+extern AiTargetType TARGET_ENEMY_PASSIVE_DISTRICT;
+}
+
+namespace GameCore::AI::BehaviorTree {
+
+// Linux XP2 RVA 0x26f54e0
+ACTION_STATE OperationAirstrikeCityNode::Update(NodeData &, const GameCore::Player::Instance &, BehaviorTree & currentTree) {
+    const auto * op = currentTree.GetOperation();
+    if (op->IsFinished()) return ACTION_STATE::BT_SUCCESS;
+    const auto * plot = Context::Globals::GetMap()->GetPlot(op->GetTargetPoint());
+    const DistrictTypes district = plot->GetCityAttributes().GetDistrictType();
+    if (!plot->IsCity() &&
+        (district == DistrictTypes(-1) ||
+         !Definitions::GetDistrictDefinitions().At(static_cast<unsigned int>(district))->IsZOC()))
+        return ACTION_STATE::BT_FAILURE;
+    return ACTION_STATE::BT_SUCCESS;
+}
+
+// Linux XP2 RVA 0x26f55c0
+void OperationAirstrikeCityNode::Execute(NodeData & data, BehaviorTree & currentTree, Manager &,
+                                         GameCore::Player::Instance & player) {
+    auto & myData = data.OperationAirAssault;
+    const auto * op = currentTree.GetOperation();
+    if (!op) return;
+    const auto * map = Context::Globals::GetMap();
+    if (player.IsHuman()) return;
+
+    auto * log = Context::Globals::GetLogging()->GetLogFile(0x52137a3fu);
+    ::Types::Vector<Unit::Instance *, ::Types::LinearAlloc::Default<1, 0>> teamUnits;
+    teamUnits.reserve(10);
+    for (const auto & team : *op) {
+        for (const unsigned int & unitId : team) {
+            Unit::Instance * const & unit = player.GetUnits().Find(unitId);
+            if (unit && unit->GetDomain() == DomainTypes::DOMAIN_AIR && unit->GetBombardCombat() > 0 &&
+                !unit->IsDelayedDeath() && unit->CanMove()) {
+                teamUnits.push_back(unit);
+            }
+        }
+
+        const PlotCoord & targetLocation = op->GetTargetPoint();
+        for (auto & unit : player.EditUnits()) {
+            if (unit.GetAiController() == UINT32_MAX && unit.GetDomain() == DomainTypes::DOMAIN_AIR &&
+                unit.GetBombardCombat() > 0 && !unit.IsDelayedDeath() && unit.CanMove() &&
+                map->GetPlotDistance(unit.GetLocation(), targetLocation) <= unit.GetRange()) {
+                teamUnits.push_back(&unit);
+            }
+        }
+    }
+
+    if (teamUnits.size() > 0) {
+        ::Types::Vector<AiTargetType, ::Types::LinearAlloc::Default<1, 0>> prioritizedTargets;
+        prioritizedTargets.assign(3, AiTargetType::NO_AI_TARGET);
+        if (myData.ImprovementPriority.Get()) {
+            int index = std::max(0, std::min(2, *myData.ImprovementPriority.Get() - 1));
+            prioritizedTargets[index] = TARGET_ENEMY_IMPROVEMENT;
+        }
+        if (myData.CombatDistrictPriority.Get()) {
+            int index = std::max(0, std::min(2, *myData.CombatDistrictPriority.Get() - 1));
+            prioritizedTargets[index] = TARGET_ENEMY_COMBAT_DISTRICT;
+        }
+        if (myData.PassiveDistrictPriority.Get()) {
+            int index = std::max(0, std::min(2, *myData.PassiveDistrictPriority.Get() - 1));
+            prioritizedTargets[index] = TARGET_ENEMY_PASSIVE_DISTRICT;
+        }
+
+        const int CITY_RANGE = 3;
+        const PlotCoord & targetLocation = op->GetTargetPoint();
+        int gameTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
+        for (const auto & targetType : prioritizedTargets) {
+            if (targetType == AiTargetType::NO_AI_TARGET) continue;
+
+            // Linux XP2 RVA 0x26f6200
+            TargetList targetList = player.GetTargets().GetTargetList().Filter(
+                // Linux XP2 RVA 0x26f8490
+                [map, targetLocation, targetType, CITY_RANGE](const AiTarget & target) {
+                    return target.TargetType == targetType &&
+                           map->GetPlotDistance(target.Location, targetLocation) <= CITY_RANGE;
+                });
+            for (auto & target : targetList) {
+                for (auto & unit : teamUnits) {
+                    if (unit->CanMove() && map->GetPlotDistance(unit->GetLocation(), target.Location) <= unit->GetRange()) {
+                        Unit::Operations::Request req;
+                        Unit::Operations::AirAttack::MakeRequest(target.Location, &req);
+                        Unit::Operations::Manager::Edit().Add(unit, req, Unit::Operations::USE_REQUEST);
+                        if (log) {
+                            log->Message("%d, %d, %s, Operation Air Attack, %s, %d:%d, Attack %d:%d",
+                                gameTurn, player.GetID(), op->GetOpDef().OpName.c_str(), unit->GetDefinition()->GetUnitType(),
+                                unit->GetLocation().x, unit->GetLocation().y, target.Location.x, target.Location.y);
+                        }
+                    }
+                }
+            }
+        }
+
+        for (auto & unit : teamUnits) {
+            if (unit->CanMove()) {
+                eastl::vector<unsigned int, eastl::allocator> targetPlots;
+                targetPlots.reserve(64);
+                Rules::Movement::Get().GetReBaseLocations(unit, unit->GetPlot(), targetPlots);
+
+                int bestDistance = map->GetPlotDistance(unit->GetLocation(), op->GetTargetPoint());
+                PlotCoord bestPlot = unit->GetLocation();
+                for (const auto & plot : targetPlots) {
+                    const auto * const curPlot = map->GetPlot(plot);
+                    if (curPlot->GetLocation() != unit->GetLocation() &&
+                        (bestDistance < 0 || map->GetPlotDistance(curPlot->GetLocation(), op->GetTargetPoint()) < bestDistance)) {
+                        bestDistance = map->GetPlotDistance(curPlot->GetLocation(), op->GetTargetPoint());
+                        bestPlot = curPlot->GetLocation();
+                    }
+                }
+
+                if (bestPlot.IsValid() && bestPlot != unit->GetLocation()) {
+                    if (log) {
+                        log->Message("%d, %d, %s, Operation Air Attack, %s, %d:%d, ReBase %d:%d",
+                            gameTurn, player.GetID(), op->GetOpDef().OpName.c_str(), unit->GetDefinition()->GetUnitType(),
+                            unit->GetLocation().x, unit->GetLocation().y, bestPlot.x, bestPlot.y);
+                    }
+                    Unit::Operations::Request req;
+                    Unit::Operations::ReBase::MakeRequest(bestPlot, &req);
+                    Unit::Operations::Manager::Edit().Add(unit, req, Unit::Operations::USE_REQUEST);
+                    unit->FinishMoves();
+                    unit->SetProcessedTurn(true);
+                } else {
+                    auto * editableOp = currentTree.EditOperation();
+                    editableOp->RemoveUnit(unit);
+                }
+            }
+        }
+    } else {
+        const auto contract = currentTree.GetContract(myData.ContractId);
+        using Progress = Control::Contract::ContractProgress;
+        if (!contract.get() || (contract->GetProgress() != Progress::CP_ACCEPTED &&
+                                contract->GetProgress() != Progress::CP_IN_PROGRESS)) {
+            const char * const unitTypeToMake = myData.AirBomberUnitType.Get()
+                ? myData.AirBomberUnitType.Get()->c_str() : "UNITTYPE_AIR_SIEGE";
+            UnitTypes unitToMake = player.GetGrandStrategicAI().GetUnitProduction().GetBestUnitWith(
+                Utilities::MakeHash(unitTypeToMake));
+            if (static_cast<int>(unitToMake) == -1) return;
+
+            int value = myData.PresentValue.Get() ? *myData.PresentValue.Get() : 0;
+            auto contract = Context::Globals::GetGame()->GetGlobalAi().GetControlFactory().CreateContract(
+                Control::ContractType::CreateUnit);
+            auto * unitContract = contract.As<Control::UnitRequestContract>();
+            if (unitContract) {
+                contract = unitContract->Initialize(unitToMake, player.GetID(), currentTree.GetControlId(),
+                                                    currentTree.GetRequestPriority(), value, UINT32_MAX, true);
+                currentTree.ManageContract(contract);
+                player.GetAiControlManager().SubmitContract(contract);
+                myData.ContractId = contract->GetId();
+            }
+        }
+    }
+}
+
+// Linux XP2 RVA 0x26f62b0
+ACTION_STATE OperationGarrisonCityNode::Update(NodeData &, const GameCore::Player::Instance & owner,
+                                                BehaviorTree & currentTree) {
+    const GameCore::AI::Operation::Operation * op = currentTree.GetOperation();
+    if (op->IsFinished()) return ACTION_STATE::BT_SUCCESS;
+
+    GameCore::IdList myUnits;
+    owner.GetAiControlManager().GetMyUnits(currentTree.GetControlId(), myUnits);
+    return myUnits.size() <= 0 ? ACTION_STATE::BT_FAILURE : ACTION_STATE::BT_RUNNING;
+}
+
+// Linux XP2 RVA 0x26f6360
+void OperationGarrisonCityNode::Execute(NodeData &, BehaviorTree & currentTree, Manager &,
+                                        GameCore::Player::Instance & player) {
+    int combatStrengthAtCity = 0;
+    int rangedStrengthAtCity = 0;
+    int bestStrengthThatCanGetToCity = 0;
+    int bestRangedStrengthThatCanGetToCity = 0;
+    GameCore::Unit::Instance * garrisonedUnit = nullptr;
+    GameCore::Unit::Instance * unitToMove = nullptr;
+
+    const GameCore::AI::Operation::Operation * op = currentTree.GetOperation();
+    GameCore::PlotCoord target(op->GetTargetPoint());
+
+    GameCore::IdList myUnits;
+    player.GetAiControlManager().GetMyUnits(currentTree.GetControlId(), myUnits);
+
+    for (const unsigned int & unitId : myUnits) {
+        GameCore::Unit::Instance * unit = player.GetUnits().Find(unitId);
+        if (unit->GetLocation() == target) {
+            garrisonedUnit = unit;
+            combatStrengthAtCity = unit->GetCombat(false);
+            rangedStrengthAtCity = std::max(unit->GetRangedCombat(), unit->GetBombardCombat() - 5);
+            continue;
+        }
+
+        if (!unit->GetAiPlanner()) continue;
+        if (!unit->GetAiPlanner()->CanReach(target, 1, false, 0, nullptr)) continue;
+
+        if (unit->GetRangedCombat() > bestRangedStrengthThatCanGetToCity &&
+            unit->GetRangedCombat() > rangedStrengthAtCity) {
+            bestRangedStrengthThatCanGetToCity = unit->GetRangedCombat();
+            unitToMove = unit;
+        } else if (unit->GetBombardCombat() - 5 > bestRangedStrengthThatCanGetToCity &&
+                   rangedStrengthAtCity == 0) {
+            bestRangedStrengthThatCanGetToCity = unit->GetBombardCombat() - 5;
+            unitToMove = unit;
+        }
+
+        if (unit->GetCombat(false) > bestStrengthThatCanGetToCity &&
+            unit->GetCombat(false) > combatStrengthAtCity) {
+            bestStrengthThatCanGetToCity = unit->GetCombat(false);
+            if (!unitToMove && bestRangedStrengthThatCanGetToCity == 0 && rangedStrengthAtCity == 0)
+                unitToMove = unit;
+        }
+    }
+
+    bool fortifyCity = true;
+    for (const GameCore::AI::Operation::OperationTeam & team : *op) {
+        if (team.GetStrengthAdvantage() > 10) fortifyCity = false;
+    }
+
+    if (!garrisonedUnit) {
+        const GameCore::Map::ComponentIDFixedVector & plotUnits = GameCore::Context::Globals::GetMap()->GetUnits().GetUnits(target, 0u);
+        for (const GameCore::Player::ComponentID & unitId : plotUnits) {
+            GameCore::Unit::Instance * unit = GameCore::Unit::CManager::EditUnit(unitId);
+            if (unit && (unit->GetFormationClass() == static_cast<GameCore::FormationClassTypes>(0) ||
+                unit->GetFormationClass() == static_cast<GameCore::FormationClassTypes>(3))) {
+                garrisonedUnit = unit;
+                break;
+            }
+        }
+    }
+
+    if (garrisonedUnit) {
+        garrisonedUnit->SetProcessedTurn(true);
+        if (rangedStrengthAtCity >= bestRangedStrengthThatCanGetToCity &&
+            (rangedStrengthAtCity > 0 || combatStrengthAtCity >= bestStrengthThatCanGetToCity)) {
+            unitToMove = nullptr;
+        }
+        if (!unitToMove) {
+            if (!garrisonedUnit->GetRange() && fortifyCity) {
+                GameCore::Unit::Operations::Manager::Edit().Add(
+                    garrisonedUnit, GameCore::Unit::Operations::Fortify::MakeRequest(),
+                    GameCore::Unit::Operations::USE_REQUEST);
+                garrisonedUnit->FinishMoves();
+            }
+            garrisonedUnit->SetAIType(static_cast<GameCore::UnitAITypes>(4));
+        } else {
+            unitToMove->SetProcessedTurn(true);
+            GameCore::PlotCoord approach;
+            unitToMove->GetAiPlanner()->CanReach(target, 1, true, 1, &approach);
+            if (approach.IsValid() && approach != unitToMove->GetLocation()) {
+                GameCore::Unit::Operations::Manager::Edit().Add(
+                    unitToMove, GameCore::Unit::Operations::MoveTo::MakeRequest(approach.x, approach.y, 0),
+                    GameCore::Unit::Operations::USE_REQUEST);
+            }
+            GameCore::Unit::Operations::Manager::Edit().Add(
+                unitToMove, GameCore::Unit::Operations::SwapUnits::MakeRequest(target.x, target.y, 0),
+                GameCore::Unit::Operations::USE_REQUEST);
+            if (unitToMove->GetLocation() == target) unitToMove->FinishMoves();
+            unitToMove->SetAIType(static_cast<GameCore::UnitAITypes>(4));
+            garrisonedUnit->SetAIType(GameCore::AI::UnitProduction::DefaultUnitAi(garrisonedUnit->GetType()));
+        }
+    } else if (unitToMove) {
+        unitToMove->SetProcessedTurn(true);
+        const GameCore::Map::ComponentIDFixedVector & plotUnits =
+            GameCore::Context::Globals::GetMap()->GetUnits().GetUnits(target, unitToMove->GetLocationLayer());
+        if (GameCore::Unit::Placement::GetFriendlyUnitsOfTypeCount(unitToMove, plotUnits, false)) return;
+
+        GameCore::Unit::Operations::Manager::Edit().Add(
+            unitToMove, GameCore::Unit::Operations::MoveTo::MakeRequest(target.x, target.y, 0),
+            GameCore::Unit::Operations::USE_REQUEST);
+        if (unitToMove->GetLocation() == target && !unitToMove->GetRangedCombat()) unitToMove->FinishMoves();
+    }
+}
+
+} // namespace GameCore::AI::BehaviorTree
 
 namespace GameCore::AI {
 extern AiTargetType TARGET_ENEMY_IMPROVEMENT;
@@ -548,6 +974,67 @@ void OperationSiegeCityNode::Execute(NodeData &, BehaviorTree & currentTree, Man
             unit, rangedAttack, GameCore::Unit::Operations::USE_REQUEST);
         unit->SetProcessedTurn(true);
     }
+}
+
+} // namespace GameCore::AI::BehaviorTree
+
+namespace GameCore::AI {
+extern AiTargetType TARGET_ENEMY_COMBAT_DISTRICT;
+}
+
+namespace GameCore::AI::BehaviorTree {
+
+// Linux XP2 RVA 0x26f4bc0
+ACTION_STATE CanAlphaStrikeCityNode::Update(NodeData &, ACTION_STATE, bool,
+                                             const GameCore::Player::Instance & owner,
+                                             BehaviorTree & currentTree) {
+    const GameCore::AI::Operation::Operation * op = currentTree.GetOperation();
+    if (!op) return ACTION_STATE::BT_FAILURE;
+    if (op->IsFinished()) return ACTION_STATE::BT_FAILURE;
+
+    GameCore::PlotCoord goalLocation = op->GetTargetPoint();
+    if (!goalLocation.IsValid()) return ACTION_STATE::BT_FAILURE;
+
+    const GameCore::Player::CityID cityId =
+        GameCore::Context::Globals::GetMap()->GetPlot(goalLocation)->GetCityAttributes().GetOwningCity();
+    const auto & city = GameCore::City::CManager::GetCity(cityId);
+    if (!city) return ACTION_STATE::BT_FAILURE;
+
+    GameCore::Player::DistrictID cityCenterId = city->GetDistrict().GetComponentID();
+    const GameCore::Map::Instance * const map = GameCore::Context::Globals::GetMap();
+    (void)map;
+
+    int expectedGarrisonDamage = 0;
+    for (const GameCore::AI::Operation::OperationTeam & team : *op) {
+        ::Types::Vector<const GameCore::Unit::Instance *, ::Types::LinearAlloc::Default<1, 0> > teamUnits;
+        teamUnits.reserve(team.size());
+
+        for (const unsigned int & unitId : team) {
+            const auto & unit = owner.GetUnits().Find(unitId);
+            if (unit && !unit->IsDelayedDeath() && unit->CanMove()) {
+                if (unit->GetAiPlanner()) {
+                    const auto * cityTarget = unit->GetAiPlanner()->TargetInfo(
+                        cityCenterId, GameCore::AI::TARGET_ENEMY_COMBAT_DISTRICT);
+                    if (cityTarget && cityTarget->NumAttackPositions > 0) {
+                        const int bestDamage = *std::max_element(
+                            cityTarget->ExpectedDamage,
+                            cityTarget->ExpectedDamage + cityTarget->NumAttackPositions);
+                        expectedGarrisonDamage = static_cast<int>(
+                            static_cast<unsigned int>(expectedGarrisonDamage) +
+                            static_cast<unsigned int>(bestDamage));
+                    }
+                }
+                teamUnits.push_back(unit);
+            }
+        }
+    }
+
+    if (expectedGarrisonDamage >= 0.5f * (
+            city->GetDistrict().GetMaxDamage(GameCore::DefenseTypes::DISTRICT_DEFENSE_GARRISON) -
+            city->GetDistrict().GetDamage(GameCore::DefenseTypes::DISTRICT_DEFENSE_GARRISON)))
+        return ACTION_STATE::BT_SUCCESS;
+
+    return ACTION_STATE::BT_FAILURE;
 }
 
 } // namespace GameCore::AI::BehaviorTree

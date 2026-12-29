@@ -4,11 +4,11 @@
 
 namespace Serialization {
 
-static const int CurrentVersion_Unit_Archaeology = 4;
+static const int CurrentVersion = 4;
 
 // Linux XP2 RVA 0x2c11e30
 OStream& operator<<(OStream& stream, const GameCore::Unit::Archaeology& value) {
-    stream << CurrentVersion_Unit_Archaeology;
+    stream << CurrentVersion;
     stream << value.m_kVariants.m_kHomeCityID;
     stream << value.m_kVariants.m_eHomeBuilding;
     stream << value.m_kVariants.m_iArtifactIndex;

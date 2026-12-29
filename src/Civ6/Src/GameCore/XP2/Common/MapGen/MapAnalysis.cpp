@@ -21,11 +21,37 @@
 #include "CivTech/Libs/String/Common/String_Basic.h"
 #include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
 #include "Reconstruction/src/String/Buffer.inl"
-
 #include <algorithm>
 #include <cmath>
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/PlotCoordXY.inl"
 #include "au/GameCore/Map/MapAnalysis.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollectionWithTypeIndex.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionReferenceCollection.inl"
+#include "Civ6/Src/GameCore/Core/Common/Map_Utility.parts/CoordRange.inl"
+#include "Civ6/Src/GameCore/Core/Common/Map_Utility.parts/WrapCoordDifference.inl"
+#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Terrain.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TerrainClass.h"
+#include "Reconstruction/inc/GameCore/Types/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.parts/Manager.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+#include "Civ6/Src/GameCore/Core/Common/Context_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.h"
+#include "Civ6/Src/GameCore/XP2/Common/Configuration_Player.h"
+#include "Reconstruction/inc/GameCore/Reporting/ConfigurationEvent/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/Reporting_ConfigurationEvent.h"
+#include "CivTech/Libs/Math/Common/Math_Hex.h"
+#include <EASTL/vector.h>
+#include <cstdint>
+#include "Civ6/Src/GameCore/Core/Cache/Cache_Map_Instance.h"
+#include "Reconstruction/inc/GameCore/Cache/Map/Functions.hpp"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+#include "au/GameCore/Map/Functions.cpp.h"
+#include <cstdlib>
+#include "au/GameCore/Map/MergeRegion.cpp.h"
+#include <EASTL/fixed_string.h>
+#include "au/GameCore/Map/RegionCell.cpp.h"
 
 // Linux XP2 RVA 0x2cf55b0
 void GameCore::Map::MapAnalysis::Initialize() {
@@ -56,9 +82,6 @@ bool IsInCircle(const GameCore::PlotCoord& aIn, const GameCore::PlotCoord& bIn,
 // Linux XP2 RVA 0x2cf54a0
 MapAnalysis::MapAnalysis() : m_isInitialized(false) {}
 
-} // namespace GameCore::Map
-
-namespace GameCore::Map {
 static CircumCircleFuncPtr CircumCircleFunc;
 
 static bool CircumCircleStd(const GameCore::PlotCoord& a,
@@ -649,10 +672,6 @@ void MapAnalysis::MarkMapCells(const GameCore::PlotCoord& a,
     }
 }
 
-} // namespace GameCore::Map
-
-namespace GameCore::Map {
-
 // Linux XP2 RVA 0x2cf55c0
 void MapAnalysis::Uninitialize() {
     m_isInitialized = false;
@@ -817,8 +836,831 @@ void MapAnalysis::FindChokePoints() {
     }
 }
 
-} // namespace GameCore::Map
-
-namespace GameCore::Map {
 MapAnalysis::~MapAnalysis() = default;
 }
+
+namespace GameCore::Map {
+
+// Linux XP2 RVA 0x2a474d0
+const GameCore::Map::Instance & GetInstance() {
+    return *Context::Globals::GetMap();
+}
+
+// Linux XP2 RVA 0x2a474e0
+const GameCore::Map::Instance & Get() {
+    return *Context::Globals::GetMap();
+}
+
+// Linux XP2 RVA 0x2a47570
+GameCore::Map::Instance & EditInstance() {
+    return *Context::Globals::EditMap();
+}
+
+// Linux XP2 RVA 0x2a47580
+GameCore::Map::Instance & Edit() {
+    return *Context::Globals::EditMap();
+}
+
+// XP2's terrain class lookup table is process-global and initialized with the
+// terrain definitions before map plots ask for their class.
+static eastl::vector<GameCore::TerrainClassTypes, eastl::allocator> ms_aTerrainTypeToTerrainClassType;
+
+// Linux XP2 RVA 0x2a4f620
+GameCore::TerrainClassTypes GetTerrainClassType(GameCore::TerrainTypes eType) {
+    const uint uiIndex = static_cast<uint>(eType);
+    if (uiIndex < ms_aTerrainTypeToTerrainClassType.size())
+        return ms_aTerrainTypeToTerrainClassType[uiIndex];
+    return static_cast<GameCore::TerrainClassTypes>(-1);
+}
+
+// Linux XP2 RVA 0x2a4f650
+void InitializeUtilities() {
+    const GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Terrain>& kTerrainTypesDef =
+        GameCore::Definitions::GetTerrainDefinitions();
+    ms_aTerrainTypeToTerrainClassType.resize(kTerrainTypesDef.size());
+    for (uint uiIndex = 0; uiIndex < ms_aTerrainTypeToTerrainClassType.size(); ++uiIndex) {
+        const GameCore::Definition::Terrain* pTerrainDef = kTerrainTypesDef.At(uiIndex);
+        const GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::TerrainClass>& kClassDefs =
+            pTerrainDef->GetTerrainClasses();
+        const uint uiClassDefCount = kClassDefs.GetCount();
+        if (uiClassDefCount == true) {
+            const GameCore::Definition::TerrainClass* const pClassDef = kClassDefs.At(0);
+            ms_aTerrainTypeToTerrainClassType[uiIndex] = GameCore::Types::GetIndex(
+                static_cast<GameCore::TerrainClassTypes>(pClassDef->GetTypeHash()));
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2cf0bc0
+bool VertOrderLeft(const GameCore::PlotCoord& a, const GameCore::PlotCoord& b) {
+    if (b.x == a.x) {
+        if (a.y % 2 == b.y % 2) return b.y > a.y;
+        return !(a.y % 2);
+    }
+    return a.x < b.x;
+}
+
+// Linux XP2 RVA 0x2cf0c00
+GameCore::PlotCoord CoordToPlot(const FloatCoord& coord, FloatCoord& delta, bool findCenter) {
+    int baseY = coord.y.Floor();
+    int baseX = coord.x.Floor();
+    GameCore::FixedPoint deltaX = coord.x - GameCore::FixedPoint(baseX);
+    GameCore::FixedPoint deltaY = coord.y - GameCore::FixedPoint(baseY);
+    baseX += baseY >= 0 ? (baseY >> 1) : (baseY - 1) / 2;
+    if (findCenter) {
+        if ((deltaY < GameCore::FixedPoint(0.3333f) && deltaX > GameCore::FixedPoint((1.0f - deltaY.AsFloat()) * 0.5f)) ||
+            (deltaX >= deltaY && deltaY >= GameCore::FixedPoint(0.3333f) && deltaY < GameCore::FixedPoint(0.6667f) &&
+             deltaY < GameCore::FixedPoint((2.0f - deltaX.AsFloat()) * 0.5f))) {
+            ++baseX;
+            deltaX -= GameCore::FixedPoint(1.0f);
+        } else if ((deltaX < GameCore::FixedPoint(0.3333f) && deltaY > GameCore::FixedPoint((1.0f - deltaX.AsFloat()) * 0.5f)) ||
+                   (deltaX < deltaY && deltaX >= GameCore::FixedPoint(0.3333f) && deltaY >= GameCore::FixedPoint(0.3333f) && deltaY < GameCore::FixedPoint(0.6667f) &&
+                    deltaX < GameCore::FixedPoint((2.0f - deltaY.AsFloat()) * 0.5f))) {
+            baseX += baseY % 2;
+            ++baseY;
+            deltaY -= GameCore::FixedPoint(1.0f);
+        } else if (deltaX > GameCore::FixedPoint(0.5f) || deltaY > GameCore::FixedPoint(0.5f)) {
+            baseX += baseY % 2 + 1;
+            ++baseY;
+            deltaX -= GameCore::FixedPoint(1.0f);
+            deltaY -= GameCore::FixedPoint(1.0f);
+        }
+    }
+    delta.x = deltaX;
+    delta.y = deltaY;
+    return {baseX, baseY};
+}
+
+// Linux XP2 RVA 0x2cf12b0
+bool onSegment(const FloatCoord& a, const GameCore::PlotCoord& x, const GameCore::PlotCoord& y) {
+    if ((a.x == GameCore::FixedPoint(x.x) && a.y == GameCore::FixedPoint(x.y)) ||
+        (a.x == GameCore::FixedPoint(y.y) && a.y == GameCore::FixedPoint(y.y))) return false;
+    if (a.x * GameCore::FixedPoint(2) + a.y <=
+            GameCore::FixedPoint(2 * x.x + x.y > 2 * y.x + y.y ? 2 * x.x + x.y : 2 * y.x + y.y) &&
+        a.x * GameCore::FixedPoint(2) + a.y >=
+            GameCore::FixedPoint(2 * x.x + x.y < 2 * y.x + y.y ? 2 * x.x + x.y : 2 * y.x + y.y) &&
+        a.y <= GameCore::FixedPoint(x.y > y.y ? x.y : y.y) &&
+        a.y >= GameCore::FixedPoint(x.y < y.y ? x.y : y.y)) return true;
+    return false;
+}
+
+// Linux XP2 RVA 0x2cf14b0
+bool onSegment(const GameCore::PlotCoord& a, const FloatCoord& x, const FloatCoord& y) {
+    return static_cast<float>(a.x) == x.x.AsFloat() && static_cast<float>(a.y) == x.y.AsFloat() || static_cast<float>(a.x) == y.y.AsFloat() && static_cast<float>(a.y) == y.y.AsFloat() ? false : static_cast<float>(2 * a.x + a.y) <=
+               (x.x * GameCore::FixedPoint(2) + x.y > y.x * GameCore::FixedPoint(2) + y.y
+                    ? x.x * GameCore::FixedPoint(2) + x.y : y.x * GameCore::FixedPoint(2) + y.y).AsFloat() &&
+           static_cast<float>(2 * a.x + a.y) >=
+               (x.x * GameCore::FixedPoint(2) + x.y < y.x * GameCore::FixedPoint(2) + y.y
+                    ? x.x * GameCore::FixedPoint(2) + x.y : y.x * GameCore::FixedPoint(2) + y.y).AsFloat() &&
+           static_cast<float>(a.y) <= (x.y > y.y ? x.y : y.y).AsFloat() &&
+           static_cast<float>(a.y) >= (x.y < y.y ? x.y : y.y).AsFloat();
+}
+
+// Linux XP2 RVA 0x2cf9600
+GameCore::FixedPoint DistToLineSq(const GameCore::PlotCoord& endA,
+                                  const GameCore::PlotCoord& endB,
+                                  const FloatCoord& point) {
+    const GameCore::FixedPoint deltaX(
+        static_cast<float>(endB.x - endA.x) + static_cast<float>(endB.y - endA.y) * 0.5f);
+    const GameCore::FixedPoint rawDeltaY(static_cast<float>(endB.y - endA.y));
+    const GameCore::FixedPoint pointX = point.x + point.y / GameCore::FixedPoint(2);
+    const GameCore::FixedPoint rawPointY = point.y;
+    const GameCore::FixedPoint rawNumerator =
+        pointX * rawDeltaY - rawPointY * deltaX -
+        GameCore::FixedPoint((static_cast<float>(endA.x) +
+                              static_cast<float>(endA.y) * 0.5f) * static_cast<float>(endB.y)) +
+        GameCore::FixedPoint((static_cast<float>(endB.x) +
+                              static_cast<float>(endB.y) * 0.5f) * static_cast<float>(endA.y));
+    return rawNumerator * rawNumerator * GameCore::FixedPoint(0.75f) /
+        (deltaX * deltaX + rawDeltaY * rawDeltaY * GameCore::FixedPoint(0.75f));
+}
+
+} // namespace GameCore::Map
+
+namespace GameCore::Configuration::Player {
+extern ::Data::VariantKey Key_StartingPosition;
+}
+
+namespace GameCore::Map {
+
+// Linux XP2 RVA 0x2d0f1d0
+void SetPlayerStartPositionConfig(GameCore::PlayerTypes ePlayer, int iPlot) {
+    GameCore::Player::Manager& kManager = GameCore::Player::Manager::GetInstance();
+    if (!kManager.IsValidRange(ePlayer)) return;
+    const GameCore::PlotCoord kLocation = GetInstance().IsPlot(iPlot) ? GetInstance().GetPlotXY(iPlot) : GameCore::PlotCoord();
+    auto& kConfig = GameCore::Context::Globals::EditContext()->EditConfiguration()
+        .EditPlayerConfiguration(static_cast<uint>(ePlayer));
+    kConfig.SetStartingPosition(kLocation);
+    if (kManager.IsValid(ePlayer)) {
+        kManager.GetPlayer(ePlayer).EditStartingValues().SetLocation(
+            kManager.GetPlayer(ePlayer), kLocation);
+    }
+    GameCore::Reporting::ConfigurationEvent::Type kType(
+        0x6d134254u, GameCore::Configuration::Player::Key_StartingPosition);
+    auto& kRootValues = GameCore::Context::Globals::EditContext()->EditConfiguration().EditRootValues();
+    GameCore::Reporting::ConfigurationEvent::Send(kType, ePlayer, kRootValues);
+}
+
+extern CircumCircleFuncPtr CircumCircleFunc;
+}
+
+namespace GameCore::Map {
+
+// Linux XP2 RVA 0x2cf1030
+MergeRegion::MergeRegion(const GameCore::Map::PlotList & verts, int a, int b, int c)
+    : m_pVerts(&verts) {
+    m_vertIndices.push_back(a);
+    if (b > 0) m_vertIndices.push_back(b);
+    if (c > 0) m_vertIndices.push_back(c);
+    m_edges.reserve(3);
+    if (m_vertIndices.size() > 1) {
+        m_edges.push_back();
+        m_edges.back().verts[0] = 0;
+        m_edges.back().verts[1] = 1;
+    }
+    if (m_vertIndices.size() > 2) {
+        if (MapAnalysis::orientation(verts[a], verts[b], verts[c])) {
+            m_edges.push_back();
+            m_edges.back().verts[0] = 2;
+            m_edges.back().verts[1] = 0;
+            m_triangles.push_back();
+            m_triangles.back().edges[0] = 0;
+            m_triangles.back().edges[1] = 1;
+            m_triangles.back().edges[2] = 2;
+        }
+        m_edges.push_back();
+        m_edges.back().verts[0] = 1;
+        m_edges.back().verts[1] = 2;
+    }
+}
+
+// Linux XP2 RVA 0x2cf1ab0
+MergeRegion::MergeRegion(const GameCore::Map::PlotList & verts, MergeRegion & left,
+                         MergeRegion & right)
+    : m_pVerts(&verts) {
+    eastl::vector<int, eastl::allocator> leftVertsFromBottom(left.m_vertIndices);
+    std::stable_sort(leftVertsFromBottom.begin(), leftVertsFromBottom.end(),
+                     // Linux XP2 RVA 0x2cf9b60
+                     [&verts](const int & a, const int & b) {
+                         if (verts[a].y != verts[b].y) return verts[a].y < verts[b].y;
+                         return verts[a].x < verts[b].x;
+                     });
+
+    eastl::vector<int, eastl::allocator> rightVertsFromBottom(right.m_vertIndices);
+    std::stable_sort(rightVertsFromBottom.begin(), rightVertsFromBottom.end(),
+                     // Linux XP2 RVA 0x2cfa780
+                     [&verts](const int & a, const int & b) {
+                         if (verts[a].y != verts[b].y) return verts[a].y < verts[b].y;
+                         return verts[a].x < verts[b].x;
+                     });
+
+    uint leftVert = 0;
+    uint rightVert = 0;
+    while (leftVert < leftVertsFromBottom.size() &&
+           rightVert < rightVertsFromBottom.size()) {
+        bool validEdge = true;
+        for (Edge edge : left.m_edges) {
+            if (MapAnalysis::intersects(verts[leftVertsFromBottom[leftVert]], verts[rightVertsFromBottom[rightVert]],
+                                        verts[left.m_vertIndices[edge.verts[0]]],
+                                        verts[left.m_vertIndices[edge.verts[1]]])) {
+                validEdge = false;
+                break;
+            }
+        }
+        if (validEdge) {
+            for (Edge edge : right.m_edges) {
+                if (MapAnalysis::intersects(verts[leftVertsFromBottom[leftVert]], verts[rightVertsFromBottom[rightVert]],
+                                            verts[right.m_vertIndices[edge.verts[0]]],
+                                            verts[right.m_vertIndices[edge.verts[1]]])) {
+                    validEdge = false;
+                    break;
+                }
+            }
+        }
+        if (!validEdge) {
+            if (leftVert + 1 == leftVertsFromBottom.size()) {
+                ++rightVert;
+            } else if (rightVert + 1 == rightVertsFromBottom.size()) {
+                ++leftVert;
+            } else if (verts[leftVertsFromBottom[leftVert + 1]].y < verts[rightVertsFromBottom[rightVert + 1]].y) {
+                ++leftVert;
+            } else if (verts[rightVertsFromBottom[rightVert + 1]].y < verts[leftVertsFromBottom[leftVert + 1]].y) {
+                ++rightVert;
+            } else if (verts[leftVertsFromBottom[leftVert + 1]].x < verts[rightVertsFromBottom[rightVert + 1]].x) {
+                ++leftVert;
+            } else {
+                ++rightVert;
+            }
+        } else {
+            m_lrEdges.push_back();
+            for (uint i = 0; i < left.m_vertIndices.size(); ++i) {
+                if (leftVertsFromBottom[leftVert] == left.m_vertIndices[i]) {
+                    m_lrEdges.back().verts[0] = i;
+                    break;
+                }
+            }
+            for (uint i = 0; i < right.m_vertIndices.size(); ++i) {
+                if (rightVertsFromBottom[rightVert] == right.m_vertIndices[i]) {
+                    m_lrEdges.back().verts[1] = i;
+                    break;
+                }
+            }
+            break;
+        }
+    }
+
+    if (m_lrEdges.size() > 0) {
+        eastl::fixed_vector<int, 16, true, eastl::allocator> omitFromConsiderationScratch;
+        while (MakeTriangle(left, right, omitFromConsiderationScratch)) {}
+    }
+
+    uint numLeftIndices = left.m_vertIndices.size();
+    uint numLrEdges = m_lrEdges.size();
+    uint numLeftEdges = left.m_edges.size();
+    std::swap(m_vertIndices, left.m_vertIndices);
+    std::swap(m_edges, left.m_edges);
+    std::swap(m_triangles, left.m_triangles);
+    m_vertIndices.insert(m_vertIndices.end(), right.m_vertIndices.begin(), right.m_vertIndices.end());
+    for (Edge & edge : right.m_edges) {
+        edge.verts[0] += numLeftIndices;
+        edge.verts[1] += numLeftIndices;
+    }
+    for (Edge & edge : m_lrEdges) edge.verts[1] += numLeftIndices;
+    m_edges.insert(m_edges.end(), m_lrEdges.begin(), m_lrEdges.end());
+    m_edges.insert(m_edges.end(), right.m_edges.begin(), right.m_edges.end());
+
+    for (TempTri & temp : m_lrTris) {
+        m_triangles.push_back();
+        m_triangles.back().edges[0] = temp.edges[0] +
+            (temp.right[0] ? numLeftEdges + numLrEdges : (!temp.left[0] ? numLeftEdges : 0));
+        m_triangles.back().edges[1] = temp.edges[1] +
+            (temp.right[1] ? numLeftEdges + numLrEdges : (!temp.left[1] ? numLeftEdges : 0));
+        m_triangles.back().edges[2] = temp.edges[2] +
+            (temp.right[2] ? numLeftEdges + numLrEdges : (!temp.left[2] ? numLeftEdges : 0));
+    }
+    for (Tri & tri : right.m_triangles) {
+        tri.edges[0] += numLeftEdges + numLrEdges;
+        tri.edges[1] += numLeftEdges + numLrEdges;
+        tri.edges[2] += numLeftEdges + numLrEdges;
+    }
+    m_triangles.insert(m_triangles.end(), right.m_triangles.begin(), right.m_triangles.end());
+    m_lrEdges.clear();
+    m_lrTris.clear();
+}
+
+// Linux XP2 RVA 0x2cf2580
+bool MergeRegion::MakeTriangle(MergeRegion & left, MergeRegion & right,
+                               eastl::fixed_vector<int, 16, true, eastl::allocator> & omitFromConsiderationScratch) {
+    const Edge curEdge = m_lrEdges.back();
+    const int leftEnd = curEdge.verts[0];
+    const int rightEnd = curEdge.verts[1];
+    omitFromConsiderationScratch.clear();
+    const GameCore::PlotCoord ab = m_pVerts->at(left.m_vertIndices[leftEnd]) -
+                                   m_pVerts->at(right.m_vertIndices[rightEnd]);
+
+    int rightSideCandidate = -1;
+    int leftSideCandidate = -1;
+    while (rightSideCandidate == -1) {
+        float bestCos = 0.0f, nextBestCos = 0.0f;
+        float bestSideLength = 0.0f, nextBestSideLength = 0.0f;
+        int bestCandidate = -1, nextBestCandidate = -1;
+        const int rightIndices = right.m_vertIndices.size();
+        auto & redges = right.m_edges;
+        const uint rvisize = right.m_vertIndices.size();
+        const std::size_t allocSize = static_cast<std::size_t>(rvisize) * rvisize * sizeof(int);
+        int * reverseEdgeLookup = static_cast<int *>(std::calloc(allocSize, 1));
+        for (uint i = 0; i < redges.size(); ++i) {
+            reverseEdgeLookup[redges[i].verts[0] * rvisize + redges[i].verts[1]] = 1;
+        }
+        for (int i = 0; rightIndices > i; ++i) {
+            if (i == rightEnd || std::find(omitFromConsiderationScratch.begin(), omitFromConsiderationScratch.end(), i)
+                                    != omitFromConsiderationScratch.end()) continue;
+            bool isConnected = false;
+            if (reverseEdgeLookup[i * rvisize + rightEnd] != 0 ||
+                reverseEdgeLookup[rightEnd * rvisize + i] != 0) {
+                isConnected = true;
+            }
+            if (!isConnected) continue;
+            if (MapAnalysis::orientation(m_pVerts->at(left.m_vertIndices[leftEnd]),
+                                      m_pVerts->at(right.m_vertIndices[rightEnd]),
+                                         m_pVerts->at(right.m_vertIndices[i])) != 2) continue;
+            const GameCore::PlotCoord bc = m_pVerts->at(right.m_vertIndices[i]) - m_pVerts->at(right.m_vertIndices[rightEnd]);
+            const float bcLength = std::sqrt(HexMagnitudeSq(bc));
+            const float cosine = HexDotProduct(ab, bc) / bcLength;
+            if (bestCandidate == -1 || cosine > bestCos) {
+                nextBestSideLength = bestSideLength;
+                nextBestCos = bestCos;
+                nextBestCandidate = bestCandidate;
+                bestSideLength = bcLength;
+                bestCos = cosine;
+                bestCandidate = i;
+            } else if (nextBestCandidate == -1 || cosine > nextBestCos) {
+                nextBestSideLength = bcLength;
+                nextBestCos = cosine;
+                nextBestCandidate = i;
+            }
+        }
+        std::free(reverseEdgeLookup);
+
+        if (bestCandidate == -1) break;
+        if (nextBestCandidate != -1 &&
+            IsInCircle(m_pVerts->at(left.m_vertIndices[leftEnd]),
+                       m_pVerts->at(right.m_vertIndices[rightEnd]),
+                       m_pVerts->at(right.m_vertIndices[bestCandidate]),
+                       m_pVerts->at(right.m_vertIndices[nextBestCandidate]))) {
+            omitFromConsiderationScratch.base_type::push_back(bestCandidate);
+            for (uint i = 0; i < redges.size(); ++i) {
+                const Edge edge = redges[i];
+                if ((edge.verts[0] == bestCandidate || edge.verts[1] == bestCandidate) &&
+                    (edge.verts[0] == rightEnd || edge.verts[1] == rightEnd)) {
+                    for (auto tri = right.m_triangles.begin(); tri != right.m_triangles.end();) {
+                        if (tri->edges[0] == i || tri->edges[1] == i || tri->edges[2] == i)
+                            tri = right.m_triangles.erase(tri);
+                        else
+                            ++tri;
+                    }
+                    for (auto tri = m_lrTris.begin(); tri != m_lrTris.end();) {
+                        if (tri->right[0] && tri->edges[0] == i)
+                            tri = m_lrTris.erase(tri);
+                        else
+                            ++tri;
+                    }
+                    for (Tri & rightTri : right.m_triangles) {
+                        if (rightTri.edges[0] >= i) --rightTri.edges[0];
+                        if (rightTri.edges[1] >= i) --rightTri.edges[1];
+                        if (rightTri.edges[2] >= i) --rightTri.edges[2];
+                    }
+                    for (TempTri & lrTri : m_lrTris) {
+                        if (lrTri.right[0] && lrTri.edges[0] >= i) --lrTri.edges[0];
+                        if (lrTri.right[1] && lrTri.edges[1] >= i) --lrTri.edges[1];
+                        if (lrTri.right[2] && lrTri.edges[2] >= i) --lrTri.edges[2];
+                    }
+                    redges.erase(redges.begin() + i);
+                    break;
+                }
+            }
+        } else {
+            rightSideCandidate = bestCandidate;
+        }
+    }
+
+    omitFromConsiderationScratch.clear();
+    while (leftSideCandidate == -1) {
+        float bestCos = 0.0f, nextBestCos = 0.0f;
+        float bestSideLength = 0.0f, nextBestSideLength = 0.0f;
+        int bestCandidate = -1, nextBestCandidate = -1;
+        const int leftIndices = left.m_vertIndices.size();
+        auto & ledges = left.m_edges;
+        const uint lvisize = left.m_vertIndices.size();
+        const std::size_t allocSize = static_cast<std::size_t>(lvisize) * lvisize * sizeof(int);
+        int * reverseEdgeLookup = static_cast<int *>(std::calloc(allocSize, 1));
+        for (uint i = 0; i < ledges.size(); ++i) {
+            reverseEdgeLookup[ledges[i].verts[0] * lvisize + ledges[i].verts[1]] = 1;
+        }
+        for (int i = 0; i < leftIndices; ++i) {
+            if (i == leftEnd || std::find(omitFromConsiderationScratch.begin(), omitFromConsiderationScratch.end(), i)
+                                    != omitFromConsiderationScratch.end()) continue;
+            bool isConnected = false;
+            if (reverseEdgeLookup[i * lvisize + leftEnd] != 0 ||
+                reverseEdgeLookup[leftEnd * lvisize + i] != 0) {
+                isConnected = true;
+            }
+            if (!isConnected) continue;
+            if (MapAnalysis::orientation(m_pVerts->at(left.m_vertIndices[leftEnd]),
+                                      m_pVerts->at(right.m_vertIndices[rightEnd]),
+                                         m_pVerts->at(left.m_vertIndices[i])) != 2) continue;
+            const GameCore::PlotCoord bc = m_pVerts->at(left.m_vertIndices[leftEnd]) - m_pVerts->at(left.m_vertIndices[i]);
+            const float bcLength = std::sqrt(HexMagnitudeSq(bc));
+            const float cosine = HexDotProduct(ab, bc) / bcLength;
+            if (bestCandidate == -1 || cosine > bestCos) {
+                nextBestSideLength = bestSideLength;
+                nextBestCos = bestCos;
+                nextBestCandidate = bestCandidate;
+                bestSideLength = bcLength;
+                bestCos = cosine;
+                bestCandidate = i;
+            } else if (nextBestCandidate == -1 || cosine > nextBestCos) {
+                nextBestSideLength = bcLength;
+                nextBestCos = cosine;
+                nextBestCandidate = i;
+            }
+        }
+        std::free(reverseEdgeLookup);
+
+        if (bestCandidate == -1) break;
+        if (nextBestCandidate != -1 &&
+            IsInCircle(m_pVerts->at(left.m_vertIndices[leftEnd]),
+                       m_pVerts->at(right.m_vertIndices[rightEnd]),
+                       m_pVerts->at(left.m_vertIndices[bestCandidate]),
+                       m_pVerts->at(left.m_vertIndices[nextBestCandidate]))) {
+            omitFromConsiderationScratch.base_type::push_back(bestCandidate);
+            for (uint i = 0; i < ledges.size(); ++i) {
+                const Edge edge = ledges[i];
+                if ((edge.verts[0] == bestCandidate || edge.verts[1] == bestCandidate) &&
+                    (edge.verts[0] == leftEnd || edge.verts[1] == leftEnd)) {
+                    for (auto tri = left.m_triangles.begin(); tri != left.m_triangles.end();) {
+                        if (tri->edges[0] == i || tri->edges[1] == i || tri->edges[2] == i)
+                            tri = left.m_triangles.erase(tri);
+                        else
+                            ++tri;
+                    }
+                    for (auto tri = m_lrTris.begin(); tri != m_lrTris.end();) {
+                        if (tri->left[0] && tri->edges[0] == i)
+                            tri = m_lrTris.erase(tri);
+                        else
+                            ++tri;
+                    }
+                    for (Tri & leftTri : left.m_triangles) {
+                        if (leftTri.edges[0] >= i) --leftTri.edges[0];
+                        if (leftTri.edges[1] >= i) --leftTri.edges[1];
+                        if (leftTri.edges[2] >= i) --leftTri.edges[2];
+                    }
+                    for (TempTri & lrTri : m_lrTris) {
+                        if (lrTri.left[0] && lrTri.edges[0] >= i) --lrTri.edges[0];
+                        if (lrTri.left[1] && lrTri.edges[1] >= i) --lrTri.edges[1];
+                        if (lrTri.left[2] && lrTri.edges[2] >= i) --lrTri.edges[2];
+                    }
+                    ledges.erase(ledges.begin() + i);
+                    break;
+                }
+            }
+        } else {
+            leftSideCandidate = bestCandidate;
+        }
+    }
+
+    if (leftSideCandidate == -1) {
+        if (rightSideCandidate == -1) return false;
+        m_lrEdges.push_back();
+        m_lrEdges.back().verts[0] = leftEnd;
+        m_lrEdges.back().verts[1] = rightSideCandidate;
+        m_lrTris.push_back();
+        m_lrTris.back().edges[0] = -1;
+        m_lrTris.back().left[0] = false;
+        m_lrTris.back().right[0] = true;
+        for (uint i = 0; i < right.m_edges.size(); ++i) {
+            if ((right.m_edges[i].verts[0] == rightEnd || right.m_edges[i].verts[0] == rightSideCandidate) &&
+                (right.m_edges[i].verts[1] == rightEnd || right.m_edges[i].verts[1] == rightSideCandidate)) {
+                m_lrTris.back().edges[0] = i;
+            }
+        }
+        m_lrTris.back().edges[1] = m_lrEdges.size() - 1;
+        m_lrTris.back().left[1] = false;
+        m_lrTris.back().right[1] = false;
+        m_lrTris.back().edges[2] = m_lrEdges.size() - 2;
+        m_lrTris.back().left[2] = false;
+        m_lrTris.back().right[2] = false;
+    } else if (rightSideCandidate == -1) {
+        m_lrEdges.push_back();
+        m_lrEdges.back().verts[0] = leftSideCandidate;
+        m_lrEdges.back().verts[1] = rightEnd;
+        m_lrTris.push_back();
+        m_lrTris.back().edges[0] = -1;
+        m_lrTris.back().left[0] = true;
+        m_lrTris.back().right[0] = false;
+        for (uint i = 0; i < left.m_edges.size(); ++i) {
+            if ((left.m_edges[i].verts[0] == leftEnd || left.m_edges[i].verts[0] == leftSideCandidate) &&
+                (left.m_edges[i].verts[1] == leftEnd || left.m_edges[i].verts[1] == leftSideCandidate)) {
+                m_lrTris.back().edges[0] = i;
+            }
+        }
+        m_lrTris.back().edges[1] = m_lrEdges.size() - 2;
+        m_lrTris.back().left[1] = false;
+        m_lrTris.back().right[1] = false;
+        m_lrTris.back().edges[2] = m_lrEdges.size() - 1;
+        m_lrTris.back().left[2] = false;
+        m_lrTris.back().right[2] = false;
+    } else {
+        m_lrEdges.push_back();
+        if (IsInCircle(m_pVerts->at(left.m_vertIndices[leftEnd]),
+                          m_pVerts->at(right.m_vertIndices[rightEnd]),
+                          m_pVerts->at(right.m_vertIndices[rightSideCandidate]),
+                          m_pVerts->at(left.m_vertIndices[leftSideCandidate]))) {
+            m_lrEdges.back().verts[0] = leftSideCandidate;
+            m_lrEdges.back().verts[1] = rightEnd;
+            m_lrTris.push_back();
+            m_lrTris.back().edges[0] = -1;
+            m_lrTris.back().left[0] = true;
+            m_lrTris.back().right[0] = false;
+            for (uint i = 0; i < left.m_edges.size(); ++i) {
+                if ((left.m_edges[i].verts[0] == leftEnd || left.m_edges[i].verts[0] == leftSideCandidate) &&
+                    (left.m_edges[i].verts[1] == leftEnd || left.m_edges[i].verts[1] == leftSideCandidate)) {
+                    m_lrTris.back().edges[0] = i;
+                }
+            }
+            m_lrTris.back().edges[1] = m_lrEdges.size() - 2;
+            m_lrTris.back().left[1] = false;
+            m_lrTris.back().right[1] = false;
+            m_lrTris.back().edges[2] = m_lrEdges.size() - 1;
+            m_lrTris.back().left[2] = false;
+            m_lrTris.back().right[2] = false;
+        } else {
+            m_lrEdges.back().verts[0] = leftEnd;
+            m_lrEdges.back().verts[1] = rightSideCandidate;
+            m_lrTris.push_back();
+            m_lrTris.back().edges[0] = -1;
+            m_lrTris.back().left[0] = false;
+            m_lrTris.back().right[0] = true;
+            for (uint i = 0; i < right.m_edges.size(); ++i) {
+                if ((right.m_edges[i].verts[0] == rightEnd || right.m_edges[i].verts[0] == rightSideCandidate) &&
+                    (right.m_edges[i].verts[1] == rightEnd || right.m_edges[i].verts[1] == rightSideCandidate)) {
+                    m_lrTris.back().edges[0] = i;
+                }
+            }
+            m_lrTris.back().edges[1] = m_lrEdges.size() - 1;
+            m_lrTris.back().left[1] = false;
+            m_lrTris.back().right[1] = false;
+            m_lrTris.back().edges[2] = m_lrEdges.size() - 2;
+            m_lrTris.back().left[2] = false;
+            m_lrTris.back().right[2] = false;
+        }
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x2cf3a80
+void MergeRegion::PruneUnitFaces() {
+    Tri * faceIt = m_triangles.begin();
+    while (faceIt != m_triangles.end()) {
+        bool oneLongFace = false;
+        bool isUnitFace = true;
+        for (unsigned int edgeIt : faceIt->edges) {
+            if (std::fabs(HexMagnitudeSq(
+                    m_pVerts->at(m_edges[edgeIt].verts[0]) -
+                    m_pVerts->at(m_edges[edgeIt].verts[1])) - 3.0f) > 0.001f) {
+                if (oneLongFace || !(std::fabs(HexMagnitudeSq(
+                        m_pVerts->at(m_edges[edgeIt].verts[0]) -
+                        m_pVerts->at(m_edges[edgeIt].verts[1])) - 9.0f) < 0.001f)) {
+                    isUnitFace = false;
+                    break;
+                }
+                oneLongFace = true;
+            }
+        }
+        if (isUnitFace) faceIt = m_triangles.erase(faceIt);
+        else ++faceIt;
+    }
+}
+
+// Linux XP2 RVA 0x2cf3c50
+void MergeRegion::LogRegion() {
+    if (!Context::Globals::GetLogging()->GetLogFile(0x94ee4ab3u)) return;
+    for (uint i = 0; i < m_triangles.size(); ++i) {
+        const int a = m_edges[m_triangles[i].edges[0]].verts[0];
+        const int b = m_edges[m_triangles[i].edges[0]].verts[1];
+        int c = m_edges[m_triangles[i].edges[1]].verts[0];
+        const int other = m_edges[m_triangles[i].edges[1]].verts[1];
+        if (c == a || c == b) c = other;
+        m_edges[m_triangles[i].edges[2]].verts[0];
+        m_edges[m_triangles[i].edges[2]].verts[1];
+        const PlotCoord& plotA = m_pVerts->at(m_vertIndices[a]);
+        const PlotCoord& plotB = m_pVerts->at(m_vertIndices[b]);
+        const PlotCoord& plotC = m_pVerts->at(m_vertIndices[c]);
+        Context::Globals::GetLogging()->GetLogFile(0x94ee4ab3u)->Message(", %d:%d, %d:%d, %d:%d", Hexspace::XToPlotX(plotA.x, plotA.y), plotA.y,
+                     Hexspace::XToPlotX(plotB.x, plotB.y), plotB.y, Hexspace::XToPlotX(plotC.x, plotC.y), plotC.y);
+    }
+}
+
+// Linux XP2 RVA 0x2cf3e70
+void MergeRegion::CreateDualGraph(GameCore::Map::RegionGraph & graph) {
+    graph.reserve(m_triangles.size());
+    GameCore::FixedPoint radius;
+    FloatCoord center;
+    for (uint i = 0; i < m_triangles.size(); ++i) {
+        int vertA = m_edges[m_triangles[i].edges[0]].verts[0];
+        int vertB = m_edges[m_triangles[i].edges[0]].verts[1];
+        int vertC = m_edges[m_triangles[i].edges[1]].verts[0];
+        if (vertC == vertA || vertC == vertB)
+            vertC = m_edges[m_triangles[i].edges[1]].verts[1];
+        if (!CircumCircleFunc(m_pVerts->at(m_vertIndices[vertA]),
+                              m_pVerts->at(m_vertIndices[vertB]),
+                              m_pVerts->at(m_vertIndices[vertC]), center, radius))
+            continue;
+
+        int cell = -1;
+        for (uint graphCell = 0; graphCell < graph.size(); ++graphCell) {
+            if ((graph[graphCell].Center().x - center.x).Abs() < GameCore::FixedPoint(0.001f) &&
+                (graph[graphCell].Center().y - center.y).Abs() < GameCore::FixedPoint(0.001f)) {
+                cell = graphCell;
+                m_triangles[i].dualCell = cell;
+                graph[graphCell].AddFace(i);
+                break;
+            }
+        }
+        if (cell == -1) {
+            cell = graph.size();
+            m_triangles[i].dualCell = cell;
+            graph.push_back();
+            graph.back().Set(center, radius, i);
+        }
+
+        const uint edgeA = m_triangles[i].edges[0];
+        const uint edgeB = m_triangles[i].edges[1];
+        const uint edgeC = m_triangles[i].edges[2];
+        for (uint j = 0; j < i; ++j) {
+            for (uint edge = 0; edge < 3; ++edge) {
+                const Edge & edgeRef = m_edges[m_triangles[j].edges[edge]];
+                const GameCore::PlotCoord testEdge =
+                    m_pVerts->at(m_vertIndices[edgeRef.verts[0]]) -
+                    m_pVerts->at(m_vertIndices[edgeRef.verts[1]]);
+                if (std::fabs(HexMagnitudeSq(testEdge) - 3.0f) < 0.001f) continue;
+                if (m_triangles[j].edges[edge] == edgeA || m_triangles[j].edges[edge] == edgeB ||
+                    m_triangles[j].edges[edge] == edgeC) {
+                    int graphCell = m_triangles[j].dualCell;
+                    if (cell != graphCell) {
+                        graph[cell].LinkTo(graphCell);
+                        graph[graphCell].LinkTo(cell);
+                    }
+                    break;
+                }
+            }
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2cf4440
+uint MergeRegion::FindTriangleContainingPoint(const FloatCoord & point,
+                                              GameCore::PlotCoord & endPointA,
+                                              GameCore::PlotCoord & endPointB) {
+    for (uint i = 0; i < m_triangles.size(); ++i) {
+        const Edge & edge0 = m_edges[m_triangles[i].edges[0]];
+        const Edge & edge1 = m_edges[m_triangles[i].edges[1]];
+        const GameCore::PlotCoord & vertA = m_pVerts->at(m_vertIndices[edge0.verts[0]]);
+        const GameCore::PlotCoord & vertB = m_pVerts->at(m_vertIndices[edge0.verts[1]]);
+        const GameCore::PlotCoord & vertC = (edge0.verts[0] == edge1.verts[0] || edge0.verts[1] == edge1.verts[0])
+            ? m_pVerts->at(m_vertIndices[edge1.verts[1]])
+            : m_pVerts->at(m_vertIndices[edge1.verts[0]]);
+        GameCore::PlotCoord vecBA = vertB - vertA;
+        GameCore::PlotCoord vecCA = vertC - vertA;
+        GameCore::FixedPoint a = (Cross(point, vecCA) - Cross(vertA, vecCA)) /
+                                 Cross(vecBA, vecCA);
+        GameCore::FixedPoint b = -(Cross(point, vecBA) - Cross(vertA, vecBA)) /
+                                 Cross(vecBA, vecCA);
+        if (a >= GameCore::FixedPoint(0.0f) && b >= GameCore::FixedPoint(0.0f) &&
+            a + b <= GameCore::FixedPoint(1.0f)) {
+            GameCore::FixedPoint bestDist(-1);
+            GameCore::FixedPoint dist =
+                Cross(FloatCoord(point.x - GameCore::FixedPoint(vertA.x),
+                                 point.y - GameCore::FixedPoint(vertA.y)), vertB - vertA).Abs() /
+                GameCore::FixedPoint(std::sqrt(HexMagnitudeSq(vertB - vertA)));
+            if (bestDist < GameCore::FixedPoint(0.0f) || dist < bestDist) {
+                bestDist = dist;
+                endPointA = vertA;
+                endPointB = vertB;
+            }
+            dist =
+                Cross(FloatCoord(point.x - GameCore::FixedPoint(vertB.x),
+                                 point.y - GameCore::FixedPoint(vertB.y)), vertC - vertB).Abs() /
+                GameCore::FixedPoint(std::sqrt(HexMagnitudeSq(vertC - vertB)));
+            if (bestDist < GameCore::FixedPoint(0.0f) || dist < bestDist) {
+                bestDist = dist;
+                endPointA = vertB;
+                endPointB = vertC;
+            }
+            dist =
+                Cross(FloatCoord(point.x - GameCore::FixedPoint(vertC.x),
+                                 point.y - GameCore::FixedPoint(vertC.y)), vertA - vertC).Abs() /
+                GameCore::FixedPoint(std::sqrt(HexMagnitudeSq(vertA - vertC)));
+            if (bestDist < GameCore::FixedPoint(0.0f) || dist < bestDist) {
+                bestDist = dist;
+                endPointA = vertC;
+                endPointB = vertA;
+            }
+            return i;
+        }
+    }
+    return static_cast<uint>(-1);
+}
+
+// Linux XP2 RVA 0x2cf37d0
+MergeRegion::MergeRegion(GameCore::Map::MergeRegion && rhs) : m_pVerts(rhs.m_pVerts) {
+    *this = std::move(rhs);
+}
+
+// Linux XP2 RVA 0x2cf3890
+GameCore::Map::MergeRegion & MergeRegion::operator=(GameCore::Map::MergeRegion && rhs) {
+    if (this == &rhs) return *this;
+    m_pVerts = rhs.m_pVerts;
+    m_vertIndices = std::move(rhs.m_vertIndices);
+    m_edges = std::move(rhs.m_edges);
+    m_triangles = std::move(rhs.m_triangles);
+    m_lrEdges = std::move(rhs.m_lrEdges);
+    m_lrTris = std::move(rhs.m_lrTris);
+    return *this;
+}
+
+} // namespace GameCore::Map
+
+// Emitted first, so that the compiler knows it cannot throw.
+template FixedPointT<8>::FixedPointT(int);
+
+namespace GameCore::Map {
+
+// Linux XP2 RVA 0x2cf4e50
+GameCore::Map::RegionCell & RegionCell::operator=(GameCore::Map::RegionCell && rhs) {
+    if (this == &rhs) return *this;
+    m_hexCoord = rhs.m_hexCoord;
+    m_radius = rhs.m_radius;
+    m_regionFaces = std::move(rhs.m_regionFaces);
+    m_linkedCells = std::move(rhs.m_linkedCells);
+    m_chokePointCells = std::move(rhs.m_chokePointCells);
+    m_isRegion = rhs.m_isRegion;
+    m_isChokePoint = rhs.m_isChokePoint;
+    m_hasBeenPruned = rhs.m_hasBeenPruned;
+    return *this;
+}
+
+// Linux XP2 RVA 0x2cf4ec0
+void RegionCell::Log(Interfaces::ILogFile1* log) {
+    if (!log || !log->IsEnabled()) return;
+    ::String::Buffer<128, ::String::ASCII> text;
+    eastl::fixed_string<char, 512, true> links;
+    eastl::fixed_string<char, 512, true> chokePoints;
+    for (const int cell : m_linkedCells) {
+        text.Format("%d: ", cell);
+        links.append(text.c_str(), text.GetLength());
+    }
+    FloatCoord delta;
+    PlotCoord plot = CoordToPlot(m_hexCoord, delta, false);
+    const FixedPoint y = delta.y + FixedPoint(plot.y);
+    const FixedPoint x = delta.x + FixedPoint(plot.x);
+    for (uint i = 0; i < m_chokePointCells.size(); i += 2) {
+        text.Format("%d-%d: ", m_chokePointCells[i], m_chokePointCells[i + 1]);
+        chokePoints.append(text.c_str(), text.GetLength());
+    }
+    char* region = "";
+    if (m_isRegion) region = "REGION";
+    char* choke = "";
+    if (m_isChokePoint) choke = "CHOKE";
+    log->Message(", %3.2f:%3.2f, %3.2f, %s, %s, %s, %s", x.AsFloat(), y.AsFloat(), m_radius.AsFloat(), links.c_str(),
+                 region, choke, chokePoints.c_str());
+}
+
+// Linux XP2 RVA 0x2cf5270
+void RegionCell::RemoveLink(int link) {
+    for (auto it = m_linkedCells.begin(); it != m_linkedCells.end();) {
+        if (*it == link) {
+            it = m_linkedCells.erase(it);
+        } else {
+            if (*it > link) --*it;
+            ++it;
+        }
+    }
+    for (uint i = 0; i < m_chokePointCells.size();) {
+        if (m_chokePointCells[i] == link || m_chokePointCells[i + 1] == link) {
+            m_chokePointCells.erase(m_chokePointCells.begin() + (i + 1));
+            m_chokePointCells.erase(m_chokePointCells.begin() + i);
+        } else {
+            if (m_chokePointCells[i] > link) --m_chokePointCells[i];
+            if (m_chokePointCells[i + 1] > link) --m_chokePointCells[i + 1];
+            i += 2;
+        }
+    }
+}
+
+RegionCell::RegionCell(GameCore::Map::RegionCell && other)
+    : m_radius(0.0f), m_isRegion(false), m_isChokePoint(false), m_hasBeenPruned(false) {
+    *this = std::move(other);
+}
+
+} // namespace GameCore::Map

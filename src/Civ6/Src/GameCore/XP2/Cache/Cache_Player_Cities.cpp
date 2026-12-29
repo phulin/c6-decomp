@@ -26,6 +26,10 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "au/GameCore/Cache/Player/Cities.cpp.h"
+#include "Reconstruction/src/Platform/Memory.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+#include "Reconstruction/inc/Localization/String.hpp"
+#include "au/GameCore/Cache/Player/CitiesUpdate.cpp.h"
 
 namespace GameCore::Cache::Player {
 
@@ -38,18 +42,11 @@ void Cities::Uninitialize() {
     m_kCities.Clear();
 }
 
-} // namespace GameCore::Cache::Player
-
-namespace GameCore::Cache::Player {
-
 // Linux XP2 RVA 0x27c9300
 GameCore::Cache::City::Instance * Cities::Find(GameCore::IDType id) const {
     return m_kCities.Find(id);
 }
 
-} // namespace GameCore::Cache::Player
-
-namespace GameCore::Cache::Player {
 Cities::~Cities() = default;
 }
 
@@ -75,10 +72,6 @@ GameCore::Cache::City::Instance * Cities::GetNextRebelledCity() const {
     if (nextRebelledCityID != static_cast<GameCore::IDType>(-1)) return Find(nextRebelledCityID);
     return nullptr;
 }
-
-} // namespace GameCore::Cache::Player
-
-namespace GameCore::Cache::Player {
 
 // Linux XP2 RVA 0x27c9310
 GameCore::Cache::City::Instance * Cities::GetCapitalCity() const {
@@ -144,10 +137,6 @@ void Cities::Update(const GameCore::Cache::CityCitizens::EventStream::Entry & kE
     if (value) value->Update(kEventEntry, bUpdateChildObjects);
 }
 
-} // namespace GameCore::Cache::Player
-
-namespace GameCore::Cache::Player {
-
 // Linux XP2 RVA 0x27c9460
 const GameCore::Cache::City::Instance * Cities::FindClosest(const GameCore::PlotCoord kFromLocation, int * piDistance) const {
     const auto& map = GameCore::Cache::Map::GetInstance();
@@ -178,6 +167,15 @@ bool Cities::IsCityWithinRange(const GameCore::PlotCoord kFromLocation, int iRan
         }
     }
     return false;
+}
+
+// Linux XP2 RVA 0x27c9000
+void Cities::Initialize(const GameCore::Player::Cities* pkSource, bool bInitializeChildObjects) {
+    const auto itEnd = pkSource->End();
+    for (auto it = pkSource->Begin(); it != itEnd; ++it) {
+        const auto& kCity = *it;
+        m_kCities.AddAt(kCity.GetID())->Initialize(&kCity, bInitializeChildObjects);
+    }
 }
 
 } // namespace GameCore::Cache::Player

@@ -1,3 +1,11 @@
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.h"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+#include "Reconstruction/inc/GameCore/Map/Functions.hpp"
+#include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
+#include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.h"
+#include "au/GameCore/Player/StartingValues.cpp.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/Alive.inl"
 #include "Reconstruction/inc/c6elems.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Player_DiplomacyBlackboard.h"
@@ -33,14 +41,30 @@
 #include "Civ6/Src/GameCore/XP2/Common/AI/ReligiousManager.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Manager.h"
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AiScoutUse.h"
 #include "au/GameCore/Player/Instance.cpp.h"
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+#include "au/GameCore/Player/AdditionalPillaging.cpp.h"
+
+// Linux XP2 RVA 0x2b2c810
+void GameCore::Player::StartingValues::SetLocation(GameCore::Player::Instance & kParent,
+                                                    const GameCore::PlotCoord & kLocation) {
+    const auto startingPosition = GameCore::Context::Globals::GetConfiguration()
+                                      ->GetPlayerConfiguration(static_cast<uint>(kParent.GetID()))
+                                      .GetStartingPosition();
+    if (startingPosition != kLocation) {
+        auto & map = GameCore::Map::EditInstance();
+        if (kLocation.IsValid()) {
+            map.GetStartPositioner().SetStartPosition(map.GetPlotIndex(kLocation), kParent.GetID());
+        } else if (startingPosition.IsValid()) {
+            map.GetStartPositioner().ClearStartPosition(map.GetPlotIndex(startingPosition));
+        }
+    }
+    m_kLocation = kLocation;
+}
 
 // The shared GameEffects unit instantiates this signal destructor (0x241b350).
-namespace GameCore::Message::SignalBase {
-} // namespace GameCore::Message::SignalBase
 
 namespace GameCore { extern YieldTypes YIELD_CULTURE, YIELD_GOLD, YIELD_SCIENCE, YIELD_FAITH; }
 namespace GameCore::Configuration::Player { extern Data::VariantKey Key_IsAlive; }
@@ -1025,10 +1049,6 @@ void Instance::ChangeCO2GenerationReduction(GameCore::ResourceUsageType eUsageTy
         m_aCO2GenerationReductions.edit()[index] += iDiscount;
 }
 
-} // namespace GameCore::Player
-
-namespace GameCore::Player {
-
 // Linux XP2 RVA 0x2b31280
 ContinentTypes Instance::GetCapitalContinent() const {
     return GetCities().GetHomeContinent();
@@ -1324,4 +1344,18 @@ const char* GameCore::Player::Instance::GetCivilizationDescription() const {
 #include "Reconstruction/inc/AutoVariableBodies.hpp"
 
 void GameCore::Player::Instance::InitializeCivilization() {
+}
+
+// Linux XP2 RVA 0x2b32ed0
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Player::AdditionalPillaging & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}
+
+#include "au/GameCore/Player/ChopFeatureBehavior.cpp.h"
+
+// Linux XP2 RVA 0x2b32e80
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Player::ChopFeatureBehavior & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
 }

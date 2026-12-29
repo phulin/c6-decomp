@@ -33,6 +33,8 @@
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Map_Generator.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
 #include "au/GameCore/Map/StartPositioner.cpp.h"
+#include "au/GameCore/Map/StartPosInfo.cpp.h"
+#include <cstring>
 
 namespace GameCore { extern YieldTypes YIELD_GOLD; }
 
@@ -119,10 +121,6 @@ void StartPositioner::SetPlotStartPositionState(int iPlot, bool bIsStartPos) {
         GameCore::Reporting::Event::Send(eventType, location);
     }
 }
-
-} // namespace GameCore::Map
-
-namespace GameCore::Map {
 
 int ms_iGoldExchangeRate = -1;
 int ms_iBonusResourceFertility = -1;
@@ -601,10 +599,6 @@ int StartPositioner::FindLargestLandmass() const {
     return id;
 }
 
-} // namespace GameCore::Map
-
-namespace GameCore::Map {
-
 // Linux XP2 RVA 0x2d0e6d0
 void StartPositioner::AddAreaInfo(const GameCore::Map::Plot::Instance* pkPlot,
                                   unsigned int uiFertility) {
@@ -780,9 +774,6 @@ bool StartPositioner::RestoreVisualState() {
     return true;
 }
 
-} // namespace GameCore::Map
-
-namespace GameCore::Map {
 StartPositioner::~StartPositioner() = default;
 }
 
@@ -805,5 +796,11 @@ int StartPositioner::GetRegionEdgePenalty(const GameCore::Map::Plot::Instance* p
     iPenalty = std::abs(dy) + std::abs(dx);
     return iPenalty;
 }
+
+// Linux XP2 RVA 0x2d0f800
+StartPosInfo::StartPosInfo(GameCore::LeaderTypes eLeader) : m_eType(StartPosType::LEADER), m_eLeader(GameCore::Types::GetIndex(eLeader)) {}
+
+// Linux XP2 RVA 0x2d0f820
+StartPosInfo::StartPosInfo(GameCore::CivilizationTypes eCiv) : m_eType(StartPosType::CIV), m_eCiv(GameCore::Types::GetIndex(eCiv)) {}
 
 } // namespace GameCore::Map

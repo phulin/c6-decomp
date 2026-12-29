@@ -1,14 +1,44 @@
+#include "Civ6/Src/GameCore/Shared/WorldBuilder_Command_Instance.h"
+#include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.h"
+#include "au/GameCore/WorldBuilder/Command/Instance.cpp.h"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Command_Manager.h"
+#include "au/GameCore/WorldBuilder/Command/BlockCommand.cpp.h"
 #include "Reconstruction/inc/GameCore/Functions.hpp"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Manager.h"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Command_Manager.parts/Manager.inl"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Map_Manager.h"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Player_Manager.h"
-#include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.h"
-#include "Civ6/Src/GameCore/Shared/WorldBuilder_Command_Instance.h"
 #include "au/GameCore/WorldBuilder/Command/Manager.cpp.h"
 
+// Linux XP2 RVA 0x2d5a810
+bool GameCore::WorldBuilder::Command::Instance::IsValid() const {
+    return true;
+}
+
 namespace GameCore::WorldBuilder::Command {
+Instance::Instance() = default;
+}
+
+namespace GameCore::WorldBuilder::Command {
+Instance::~Instance() = default;
+}
+
+namespace GameCore::WorldBuilder::Command {
+
+// Linux XP2 RVA 0x2d5cd80
+bool BlockCommand::CanUndo() const {
+    return m_bCanUndo;
+}
+
+// Linux XP2 RVA 0x2d5cd70
+const char * BlockCommand::GetName() const {
+    return "Block Command";
+}
+
+// Linux XP2 RVA 0x2d5d600
+bool BlockCommand::IsClosed() const {
+    return m_bIsClosed;
+}
 
 // Linux XP2 RVA 0x2d5cfb0
 Manager::Manager()
@@ -70,18 +100,10 @@ template bool Manager::Do<Map::CommandSetRevealed, bool&, PlayerTypes&, PlotCoor
 template bool Manager::Do<Player::CommandSetStartPos, const PlotCoord&, GameCore::Map::StartPosInfo>(
     const PlotCoord&, GameCore::Map::StartPosInfo&&);
 
-} // namespace GameCore::WorldBuilder::Command
-
-namespace GameCore::WorldBuilder::Command {
-
 // Linux XP2 RVA 0x2d5d430
 GameCore::WorldBuilder::Command::Manager & Manager::GetInstance() {
     return GameCore::WorldBuilder::Manager::GetInstance().GetCommandManager();
 }
-
-} // namespace GameCore::WorldBuilder::Command
-
-namespace GameCore::WorldBuilder::Command {
 
 void Manager::Initialize() {
     return;

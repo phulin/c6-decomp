@@ -26,7 +26,7 @@
 namespace GameCore::City::Operations {
 
 static const uint BuildClassParameters_CurrentVersion = 1;
-static const int CurrentVersion_GameCore_City_Operations_Build = 2;
+static const int CurrentVersion = 2;
 
 // Linux XP2 RVA 0x2822950
 void Build::ClassParameters::SetModifiers(uint value) { uiModifiers = value; }
@@ -389,7 +389,7 @@ bool Build::MakeRequest(GameCore::ProjectTypes eProjectType, Request * pkRequest
 
 // Linux XP2 RVA 0x2822620
 bool Build::Write(::Serialization::OStream & saveTo, const Operation & kOperation) const {
-    saveTo << CurrentVersion_GameCore_City_Operations_Build;
+    saveTo << CurrentVersion;
     saveTo << kOperation.eOperation;
     saveTo << kOperation.eDirective;
     saveTo << kOperation.iFlags;
