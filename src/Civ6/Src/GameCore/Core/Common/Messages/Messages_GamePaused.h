@@ -51,7 +51,7 @@ inline const char * GamePaused::GetInstanceName() { return ms_szIntanceName; }
 namespace GameCore::Messages {
 inline BaseMessage* GamePaused::CreateMessage() {
     return new (Platform::GetMemBlockType(),
-                C6_SRC_CORE_COMMON_MESSAGES("Messages_GamePaused.h"),
+                C6_BUILD_PATH(R"(g:\buildagent\work\26d31e7d2eca7bbe\civ6\src\gamecore\core\common\messages\Messages_GamePaused.h)", "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Messages/Messages_GamePaused.h"),
                 28, 51, 0) GamePaused();
 }
 }

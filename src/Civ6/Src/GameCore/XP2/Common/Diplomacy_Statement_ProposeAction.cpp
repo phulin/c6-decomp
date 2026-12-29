@@ -9,6 +9,9 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
+static constexpr const char* kSourceFile = C6_GAME_FILE(R"(XP2\Common\Diplomacy_Statement_ProposeAction.cpp)", "XP2/Common/Diplomacy_Statement_ProposeAction.cpp");
+
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Instance.h"
 #include "CivTech/Libs/Localization/include/Localization.h"
@@ -131,14 +134,14 @@ void ProposeAction::ToVariants(ParameterMap& kMap, const Session::Instance* pkSe
     Instance::ToVariants(kMap, pkSession);
     if (m_pkProposedAction) {
         auto* actionMap = new (Platform::GetMemBlockType(),
-            C6_SRC_XP2_COMMON("Diplomacy_Statement_ProposeAction.cpp"),
+            kSourceFile,
             160, 51, 0) Data::TypedVariantMap;
         m_pkProposedAction->ToVariants(*actionMap);
         kMap.SetVariant(0x88916b23u, actionMap);
     }
     if (m_pkCounterAction) {
         auto* actionMap = new (Platform::GetMemBlockType(),
-            C6_SRC_XP2_COMMON("Diplomacy_Statement_ProposeAction.cpp"),
+            kSourceFile,
             167, 51, 0) Data::TypedVariantMap;
         m_pkCounterAction->ToVariants(*actionMap);
         kMap.SetVariant(0x88916b23u, actionMap);

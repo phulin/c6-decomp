@@ -136,7 +136,7 @@ Localization::String HeroAreaDamageHeal::GetCommandHelpText(
 // Linux XP2 RVA 0x2d839c0
 HeroAreaDamageHeal* HeroAreaDamageHeal::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_COMMANDS("Unit_Commands_Hero_AreaDamageHeal.cpp"),
+        C6_GAME_FILE(R"(Shared\Base\UnitCommands\Unit_Commands_Hero_AreaDamageHeal.cpp)", "Shared/Base/UnitCommands/Unit_Commands_Hero_AreaDamageHeal.cpp"),
         32, 51, 0) HeroAreaDamageHeal();
 }
 

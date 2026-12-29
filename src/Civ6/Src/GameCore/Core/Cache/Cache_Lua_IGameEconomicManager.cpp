@@ -146,7 +146,7 @@ namespace GameCore::Cache::Lua {
 void IGameEconomicManager::Register(lua_State* L) {
     if (!ms_pkInitializer) {
         ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
-            C6_SRC_CORE_CACHE("Cache_Lua_IGameEconomicManager.cpp"),
+            C6_GAME_FILE(R"(Core\Cache\Cache_Lua_IGameEconomicManager.cpp)", "Core/Cache/Cache_Lua_IGameEconomicManager.cpp"),
             25, 51, 0) IGameEconomicManager());
     }
 }

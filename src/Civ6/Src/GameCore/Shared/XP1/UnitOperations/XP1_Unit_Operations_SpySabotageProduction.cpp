@@ -142,7 +142,7 @@ bool SpySabotageProduction::CanStart(const GameCore::Unit::Instance * pkUnit,
 // Linux XP2 RVA 0x2dc0900
 SpySabotageProduction * SpySabotageProduction::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_XP1_UNIT_OPERATIONS("XP1_Unit_Operations_SpySabotageProduction.cpp"),
+        C6_GAME_FILE(R"(Shared\XP1\UnitOperations\XP1_Unit_Operations_SpySabotageProduction.cpp)", "Shared/XP1/UnitOperations/XP1_Unit_Operations_SpySabotageProduction.cpp"),
         35, 51, 0) SpySabotageProduction();
 }
 

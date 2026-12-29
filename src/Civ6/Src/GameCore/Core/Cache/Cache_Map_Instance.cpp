@@ -1,6 +1,9 @@
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
+static constexpr const char* kSourceFile = C6_GAME_FILE(R"(Core\Cache\Cache_Map_Instance.cpp)", "Core/Cache/Cache_Map_Instance.cpp");
+
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Map_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.h"
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.h"
@@ -289,13 +292,13 @@ void Instance::Fill(const GameCore::Map::Instance * pkMap, GameCore::Map::Reflec
 // Linux XP2 RVA 0x27c3120
 void Instance::Initialize(const GameCore::Map::Instance* map, bool initializeChildren) {
     Fill(map, &m_kConstants);
-    Fill(map, &m_kCounts, C6_CACHE_FULL);
-    Fill(map, &m_kResources, C6_CACHE_FULL);
+    Fill(map, &m_kCounts, ::GameCore::Cache::FullCopy);
+    Fill(map, &m_kResources, ::GameCore::Cache::FullCopy);
     if (m_uiAllocatedGidSize != uint(m_kConstants.m_iGridSize) || !m_aPlots) {
         m_uiAllocatedGidSize = m_kConstants.m_iGridSize;
         delete[] m_aPlots;
         constexpr const char* source =
-            C6_SRC_CORE_CACHE("Cache_Map_Instance.cpp");
+            kSourceFile;
         m_aPlots = new (Platform::GetMemBlockType(), source, 71, 19, 0) Plot::Instance[m_kConstants.m_iGridSize];
     }
     if (!initializeChildren) return;
@@ -321,8 +324,8 @@ void Instance::Initialize(const GameCore::Map::Instance* map, bool initializeChi
 
 // Linux XP2 RVA 0x27c3580
 void Instance::Update(const GameCore::Map::Instance * pkMap, bool bUpdateChildObjects, bool bSyncCheck) {
-    Fill(pkMap, &m_kCounts, C6_CACHE_FULL);
-    Fill(pkMap, &m_kResources, C6_CACHE_FULL);
+    Fill(pkMap, &m_kCounts, ::GameCore::Cache::FullCopy);
+    Fill(pkMap, &m_kResources, ::GameCore::Cache::FullCopy);
     if (bUpdateChildObjects) {
         for (int i = 0; i < m_kConstants.m_iGridSize; ++i)
             m_aPlots[i].Update(pkMap->GetPlot(i), true);
@@ -376,7 +379,7 @@ void Instance::InitPlots() {
         const int count = GetPlotCount();
         if (!count) return;
         constexpr const char* source =
-            C6_SRC_CORE_CACHE("Cache_Map_Instance.cpp");
+            kSourceFile;
         m_aPlots = new (Platform::GetMemBlockType(), source, 280, 51, 0)
             Plot::Instance[count];
     }

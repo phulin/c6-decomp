@@ -52,7 +52,6 @@ IStream& operator>>(IStream& stream, GameCore::Game::History::Manager& value) {
 
 } // namespace Serialization
 
-#include "Reconstruction/src/Platform/SourcePaths.hpp"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.h"
@@ -332,7 +331,7 @@ uint Manager::ms_uiComponentID = 0;
 // Linux XP2 RVA 0x29d9fc0
 Manager * Manager::CreateComponent() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_XP2_COMMON("Game_History_Manager.cpp"),
+        C6_GAME_FILE(R"(XP2\Common\Game_History_Manager.cpp)", "XP2/Common/Game_History_Manager.cpp"),
         67, 51, 0) Manager();
 }
 

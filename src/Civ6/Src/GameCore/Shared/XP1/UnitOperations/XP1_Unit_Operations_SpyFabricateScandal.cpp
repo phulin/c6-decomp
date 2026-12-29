@@ -460,7 +460,7 @@ Localization::String SpyFabricateScandal::GetOperationDetailText(
 // Linux XP2 RVA 0x2dbaea0
 SpyFabricateScandal * SpyFabricateScandal::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_XP1_UNIT_OPERATIONS("XP1_Unit_Operations_SpyFabricateScandal.cpp"),
+        C6_GAME_FILE(R"(Shared\XP1\UnitOperations\XP1_Unit_Operations_SpyFabricateScandal.cpp)", "Shared/XP1/UnitOperations/XP1_Unit_Operations_SpyFabricateScandal.cpp"),
         40, 51, 0) SpyFabricateScandal();
 }
 

@@ -844,7 +844,7 @@ void GreatPeople::OnPlayerEraChanged(GameCore::PlayerTypes ePlayer, GameCore::Er
 // Linux XP2 RVA 0x29ce200
 GreatPeople * GreatPeople::CreateComponent() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_XP2_COMMON("Game_GreatPeople.cpp"),
+        C6_GAME_FILE(R"(XP2\Common\Game_GreatPeople.cpp)", "XP2/Common/Game_GreatPeople.cpp"),
         184, 51, 0) GreatPeople();
 }
 

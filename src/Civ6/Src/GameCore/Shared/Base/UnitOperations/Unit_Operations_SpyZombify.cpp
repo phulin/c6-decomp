@@ -304,7 +304,7 @@ void SpyZombify::Register() {
 // Linux XP2 RVA 0x2db63e0
 SpyZombify * SpyZombify::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_SpyZombify.cpp"),
+        C6_GAME_FILE(R"(Shared\Base\UnitOperations\Unit_Operations_SpyZombify.cpp)", "Shared/Base/UnitOperations/Unit_Operations_SpyZombify.cpp"),
         39, 51, 0) SpyZombify();
 }
 

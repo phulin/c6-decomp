@@ -13,6 +13,15 @@ namespace GameCore::Player { class ComponentID; }
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
+namespace GameCore::Cache {
+// Game-wide cache copies pass different flags in the two releases.
+#ifdef _WIN32
+constexpr bool FullCopy = true;
+#else
+constexpr bool FullCopy = false;
+#endif
+} // namespace GameCore::Cache
+
 namespace GameCore::Cache::Context {
 
 class Instance {

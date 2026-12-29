@@ -62,7 +62,7 @@ namespace GameCore::Cache::PlayerGreatPeoplePoints::EventStream {
 // Linux XP2 RVA 0x27db030
 void Manager::Initialize() {
     Dispatcher::Register(new (Platform::GetMemBlockType(),
-        C6_SRC_XP2_CACHE("Cache_Player_GreatPeoplePoints_EventStream.cpp"),
+        C6_GAME_FILE(R"(XP2\Cache\Cache_Player_GreatPeoplePoints_EventStream.cpp)", "XP2/Cache/Cache_Player_GreatPeoplePoints_EventStream.cpp"),
         30, 51, 0) Manager);
     Dispatcher::RegisterEntryType("PLAYER_GREATPEOPLEPOINTS");
     RegisterEvents();
@@ -128,7 +128,7 @@ void Manager::Destroy(uint uiID) {
 
 // Linux XP2 RVA 0x27db2b0
 void Manager::PublishGreatPeoplePointsCacheUpdate(uint hEvent, GameCore::PlayerTypes ePlayer) {
-    const auto add = Add(&GameCore::Context::Globals::GetPlayer(ePlayer), C6_CACHE_FULL);
+    const auto add = Add(&GameCore::Context::Globals::GetPlayer(ePlayer), ::GameCore::Cache::FullCopy);
     auto* engineUtility = GameCore::Context::Globals::GetEngineUtility();
     engineUtility->SendCacheUpdate(hEvent, GameCore::Events::CacheEventStreamID(0xd8e21d4e, add));
 }

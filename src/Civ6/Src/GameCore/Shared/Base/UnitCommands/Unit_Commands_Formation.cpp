@@ -15,6 +15,9 @@
 #include "Civ6/Src/GameCore/Shared/Base/Unit_Manager.h"
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Manager.h"
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
+static constexpr const char* kSourceFile = C6_GAME_FILE(R"(Shared\Base\UnitCommands\Unit_Commands_Formation.cpp)", "Shared/Base/UnitCommands/Unit_Commands_Formation.cpp");
+
 #include "CivTech/Libs/Types/Types_Vector.h"
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
 #include "Civ6/Src/GameCore/XP2/Common/Governor_Instance.h"
@@ -184,7 +187,7 @@ void EnterFormation::Start(GameCore::Unit::Instance* pkUnit,
 // Linux XP2 RVA 0x2d830d0
 SharedParameters::InstanceRef EnterFormation::MakeParameters() const {
     return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_COMMANDS("Unit_Commands_Formation.cpp"),
+        kSourceFile,
         217, 51, 0) ClassParameters());
 }
 
@@ -244,7 +247,7 @@ bool ExitFormation::MakeRequests(Request* request) {
 // Linux XP2 RVA 0x2d82930
 EnterFormation* EnterFormation::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_COMMANDS("Unit_Commands_Formation.cpp"),
+        kSourceFile,
         25, 51, 0) EnterFormation();
 }
 
@@ -261,7 +264,7 @@ EnterFormation::EnterFormation() {
 // Linux XP2 RVA 0x2d831e0
 ExitFormation* ExitFormation::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_COMMANDS("Unit_Commands_Formation.cpp"),
+        kSourceFile,
         224, 51, 0) ExitFormation();
 }
 

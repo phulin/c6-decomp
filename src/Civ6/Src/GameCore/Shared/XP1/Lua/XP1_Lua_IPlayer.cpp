@@ -15,7 +15,7 @@ namespace GameCore::Lua::XP1 {
 void IPlayer::Register(lua_State* L) {
     if (!ms_pkInitializer) {
         ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
-            C6_SRC_SHARED_XP1_LUA("XP1_Lua_IPlayer.cpp"),
+            C6_GAME_FILE(R"(Shared\XP1\Lua\XP1_Lua_IPlayer.cpp)", "Shared/XP1/Lua/XP1_Lua_IPlayer.cpp"),
             25, 51, 0) IPlayer());
     }
     GameCore::Lua::IPlayer::Register(L);

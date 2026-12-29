@@ -184,7 +184,7 @@ void BuildingProduction::Start(GameCore::Unit::Instance* pkUnit, const Command& 
 // Linux XP2 RVA 0x2d7e9d0
 BuildingProduction* BuildingProduction::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_XP2_COMMON_UNIT_COMMANDS("Unit_Commands_BuildingProduction.cpp"),
+        C6_GAME_FILE(R"(XP2\Common\UnitCommands\Unit_Commands_BuildingProduction.cpp)", "XP2/Common/UnitCommands/Unit_Commands_BuildingProduction.cpp"),
         32, 51, 0) BuildingProduction();
 }
 

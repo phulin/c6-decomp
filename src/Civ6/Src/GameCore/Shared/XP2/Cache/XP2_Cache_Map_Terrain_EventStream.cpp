@@ -1,3 +1,4 @@
+#include "Civ6/Src/GameCore/Core/Cache/Cache_Context_Instance.h"
 #include "Reconstruction/inc/Libraries.hpp"
 
 namespace GameCore::Cache::Map::Terrain::EventStream { class CoastalLowLandEntry; }
@@ -53,7 +54,7 @@ namespace GameCore::Cache::Map::Terrain::EventStream {
 // Linux XP2 RVA 0x2815770
 void Manager::Initialize() {
     Dispatcher::Register(new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_XP2_CACHE("XP2_Cache_Map_Terrain_EventStream.cpp"),
+        C6_GAME_FILE(R"(Shared\XP2\Cache\XP2_Cache_Map_Terrain_EventStream.cpp)", "Shared/XP2/Cache/XP2_Cache_Map_Terrain_EventStream.cpp"),
         29, 51, 0) Manager);
     Dispatcher::RegisterEntryType("COASTALLOWLAND");
     RegisterEvents();
@@ -123,7 +124,7 @@ void Manager::RegisterEvents() {
 void Manager::PublishMapPlotCacheUpdate(uint hEvent, GameCore::Cache::Map::Terrain::EventStream::Command eCommand, const GameCore::PlotCoord & kLocation) {
     auto* plot = GameCore::Map::GetInstance().GetPlot(kLocation);
     if (plot) {
-        const auto add = Add(static_cast<GameCore::Cache::Map::Terrain::EventStream::Type>(-1936136707), eCommand, plot, C6_CACHE_FULL);
+        const auto add = Add(static_cast<GameCore::Cache::Map::Terrain::EventStream::Type>(-1936136707), eCommand, plot, ::GameCore::Cache::FullCopy);
         if (add != 0xffffffff) {
             auto* engineUtility = GameCore::Context::Globals::GetEngineUtility();
             engineUtility->SendCacheUpdate(hEvent, GameCore::Events::CacheEventStreamID(0x8c98e5fd, add));

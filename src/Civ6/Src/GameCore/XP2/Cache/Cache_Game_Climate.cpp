@@ -302,7 +302,7 @@ void Manager::RegisterComponent(const char* pszComponentID, GameCore::Game::Crea
 // Linux XP2 RVA 0x272ffd0
 Manager* Manager::CreateComponent() {
     return new (Platform::GetMemBlockType(),
-                C6_SRC_XP2_CACHE("Cache_Game_Climate.cpp"), 302, 51, 0) Manager();
+                C6_GAME_FILE(R"(XP2\Cache\Cache_Game_Climate.cpp)", "XP2/Cache/Cache_Game_Climate.cpp"), 302, 51, 0) Manager();
 }
 
 // Linux XP2 RVA 0x27300d0

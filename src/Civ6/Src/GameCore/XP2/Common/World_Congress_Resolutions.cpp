@@ -244,7 +244,7 @@ void Resolution::InitializeTarget(uint hash) {
         if (eResolution == ResolutionTypes::NO_RESOLUTION) return;
         hash = Definitions::GetResolutionDefinitions().At(static_cast<uint>(eResolution))->GetTargetKindHash();
     }
-    const char* const source = C6_SRC_XP2_COMMON("World_Congress_Resolutions.cpp");
+    const char* const source = C6_GAME_FILE(R"(XP2\Common\World_Congress_Resolutions.cpp)", "XP2/Common/World_Congress_Resolutions.cpp");
     switch (hash) {
     case 0x971e421c: m_target.reset(new (Platform::GetMemBlockType(), source, 0xb5, 51, 0) ResolutionPlayerTarget()); break;
     case 0x2999974a: m_target.reset(new (Platform::GetMemBlockType(), source, 0xb8, 51, 0) ResolutionReligionTarget()); break;

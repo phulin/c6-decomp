@@ -175,7 +175,7 @@ void Manager::RegisterComponent(const char* pszComponentID, Game::CreateComponen
 // Linux XP2 RVA 0x283eae0
 Manager* Manager::CreateComponent() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_XP2_COMMON("Boost_Manager.cpp"),
+        C6_GAME_FILE(R"(XP2\Common\Boost_Manager.cpp)", "XP2/Common/Boost_Manager.cpp"),
         73, 51, 0) Manager();
 }
 

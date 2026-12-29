@@ -121,7 +121,7 @@ cannot_start:
 // Linux XP2 RVA 0x2dbdec0
 SpyGainSources * SpyGainSources::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_XP1_UNIT_OPERATIONS("XP1_Unit_Operations_SpyGainSources.cpp"),
+        C6_GAME_FILE(R"(Shared\XP1\UnitOperations\XP1_Unit_Operations_SpyGainSources.cpp)", "Shared/XP1/UnitOperations/XP1_Unit_Operations_SpyGainSources.cpp"),
         31, 51, 0) SpyGainSources();
 }
 

@@ -155,7 +155,7 @@ void ProjectProduction::Start(GameCore::Unit::Instance* pkUnit, const Command& k
 // Linux XP2 RVA 0x2d8f4a0
 ProjectProduction* ProjectProduction::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_XP2_COMMON_UNIT_COMMANDS("Unit_Commands_ProjectProduction.cpp"),
+        C6_GAME_FILE(R"(XP2\Common\UnitCommands\Unit_Commands_ProjectProduction.cpp)", "XP2/Common/UnitCommands/Unit_Commands_ProjectProduction.cpp"),
         32, 51, 0) ProjectProduction();
 }
 

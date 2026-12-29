@@ -69,6 +69,9 @@
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
+static constexpr const char* kSourceFile = C6_GAME_FILE(R"(Shared\XP2\XP2_Map_River_Manager.cpp)", "Shared/XP2/XP2_Map_River_Manager.cpp");
+
 #include "CivTech/Libs/Database/include/Database_Interfaces.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
@@ -675,7 +678,7 @@ namespace GameCore::Map::River {
 // Linux XP2 RVA 0x2de6300
 GameCore::Map::River::Manager * Manager::CreateComponent(GameCore::Map::IInstance * owner) {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_XP2("XP2_Map_River_Manager.cpp"),
+        kSourceFile,
         1059, 51, 0) Manager(owner);
 }
 
@@ -949,7 +952,7 @@ bool Manager::Read(Serialization::IStream & loadFrom, uint uiBlockSize) {
     loadFrom >> uiRiverCount;
     while (uiRiverCount--) {
         Instance * pkRiver = new (Platform::GetMemBlockType(),
-            C6_SRC_SHARED_XP2("XP2_Map_River_Manager.cpp"),
+            kSourceFile,
             0x454, 0x33, 0) Instance();
         loadFrom >> *pkRiver;
         EditRiverModel().m_aRivers.push_back(pkRiver);
@@ -978,7 +981,7 @@ Instance * Manager::AddRiver(int iRiverID) {
     auto&& r_ = EditRiverModel();
     if (iRiverID >= r_.m_NextRiverID.get()) r_.m_NextRiverID = iRiverID + 1;
     pkRiver = new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_XP2("XP2_Map_River_Manager.cpp"),
+        kSourceFile,
         0x4c6, 0x33, 0) Instance();
     r_.m_aRivers.push_back(pkRiver);
     pkRiver->m_uiDiscoveringCivHash = 0;

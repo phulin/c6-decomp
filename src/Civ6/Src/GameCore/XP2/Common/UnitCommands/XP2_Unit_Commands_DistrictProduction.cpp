@@ -189,7 +189,7 @@ void DistrictProduction::Start(GameCore::Unit::Instance* pkUnit,
 // Linux XP2 RVA 0x2d93180
 DistrictProduction* DistrictProduction::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_XP2_COMMON_UNIT_COMMANDS("XP2_Unit_Commands_DistrictProduction.cpp"),
+        C6_GAME_FILE(R"(XP2\Common\UnitCommands\XP2_Unit_Commands_DistrictProduction.cpp)", "XP2/Common/UnitCommands/XP2_Unit_Commands_DistrictProduction.cpp"),
         34, 51, 0) DistrictProduction();
 }
 

@@ -13,6 +13,9 @@
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Economic.h"
 #include "Civ6/Src/GameCore/Shared/Utilities.h"
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
+static constexpr const char* kSourceFile = C6_GAME_FILE(R"(XP2\Common\Diplomacy_Action_SetOpenBorders.cpp)", "XP2/Common/Diplomacy_Action_SetOpenBorders.cpp");
+
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Instance.h"
 #include "CivTech/Libs/Localization/include/Localization.h"
@@ -102,7 +105,7 @@ bool SetOpenBorders::IsValid() const {
 // Linux XP2 RVA 0x2910000
 Instance * SetOpenBorders::Create(Types::Type eStatementTypeID) {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_XP2_COMMON("Diplomacy_Action_SetOpenBorders.cpp"),
+        kSourceFile,
         121, 51, 0) SetOpenBorders(eStatementTypeID);
 }
 
@@ -110,7 +113,7 @@ Instance * SetOpenBorders::Create(Types::Type eStatementTypeID) {
 SetOpenBorders * SetOpenBorders::Create(PlayerTypes eFromPlayer,
                                         PlayerTypes eToPlayer, bool bState) {
     SetOpenBorders * action = new (Platform::GetMemBlockType(),
-        C6_SRC_XP2_COMMON("Diplomacy_Action_SetOpenBorders.cpp"),
+        kSourceFile,
         129, 51, 0) SetOpenBorders(Types::Type::SET_OPEN_BORDERS);
     action->SetFromPlayer(eFromPlayer);
     action->SetToPlayer(eToPlayer);

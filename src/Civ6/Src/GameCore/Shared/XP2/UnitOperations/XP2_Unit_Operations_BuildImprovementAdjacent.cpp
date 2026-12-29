@@ -48,6 +48,9 @@
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_BaseHandler.h"
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
+static constexpr const char* kSourceFile = C6_GAME_FILE(R"(Shared\XP2\UnitOperations\XP2_Unit_Operations_BuildImprovementAdjacent.cpp)", "Shared/XP2/UnitOperations/XP2_Unit_Operations_BuildImprovementAdjacent.cpp");
+
 #include "Civ6/Src/GameCore/Shared/SharedParameters.h"
 #include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
@@ -541,7 +544,7 @@ bool BuildImprovementAdjacent::MakeRequest(ImprovementTypes eImprovement,
 // Linux XP2 RVA 0x2dc4c60
 SharedParameters::InstanceRef BuildImprovementAdjacent::MakeParameters() const {
     return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_XP2_UNIT_OPERATIONS("XP2_Unit_Operations_BuildImprovementAdjacent.cpp"),
+        kSourceFile,
         556, 51, 0) ClassParameters());
 }
 
@@ -557,7 +560,7 @@ AutoVariableString BuildImprovementAdjacent::ClassParameters::toString() const {
 // Linux XP2 RVA 0x2dc3ae0
 BuildImprovementAdjacent * BuildImprovementAdjacent::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_XP2_UNIT_OPERATIONS("XP2_Unit_Operations_BuildImprovementAdjacent.cpp"),
+        kSourceFile,
         49, 51, 0) BuildImprovementAdjacent();
 }
 

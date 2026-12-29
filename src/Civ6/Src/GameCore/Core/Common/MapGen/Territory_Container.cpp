@@ -120,7 +120,7 @@ const int CurrentVersion = 1;
 // Linux XP2 RVA 0x2d1e300
 GameCore::Map::Territory::Container * Container::CreateComponent(GameCore::Map::IInstance * owner) {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_CORE_COMMON_MAP_GEN("Territory_Container.cpp"),
+        C6_GAME_FILE(R"(Core\Common\MapGen\Territory_Container.cpp)", "Core/Common/MapGen/Territory_Container.cpp"),
         21, 0x33, 0) Container(owner);
 }
 

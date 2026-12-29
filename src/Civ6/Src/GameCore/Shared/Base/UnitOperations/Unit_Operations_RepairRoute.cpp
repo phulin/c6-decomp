@@ -78,7 +78,7 @@ void RepairRoute::Start(Unit::Instance * pkUnit, const Node & kNode, StartData &
 // Linux XP2 RVA 0x2daa890
 RepairRoute * RepairRoute::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_RepairRoute.cpp"),
+        C6_GAME_FILE(R"(Shared\Base\UnitOperations\Unit_Operations_RepairRoute.cpp)", "Shared/Base/UnitOperations/Unit_Operations_RepairRoute.cpp"),
         24, 51, 0) RepairRoute();
 }
 

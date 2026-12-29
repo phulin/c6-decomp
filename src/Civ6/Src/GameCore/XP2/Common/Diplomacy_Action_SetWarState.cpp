@@ -11,6 +11,9 @@
 #include "Civ6/Src/GameCore/Shared/Reporting_Event.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
+static constexpr const char* kSourceFile = C6_GAME_FILE(R"(XP2\Common\Diplomacy_Action_SetWarState.cpp)", "XP2/Common/Diplomacy_Action_SetWarState.cpp");
+
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Instance.h"
 #include "CivTech/Libs/Localization/include/Localization.h"
@@ -90,7 +93,7 @@ bool SetWarState::TestProcess(::Data::TypedVariantMap * pkResults) const {
 GameCore::Diplomacy::Action::Instance * SetWarState::Create(
     GameCore::Diplomacy::Action::Types::Type eStatementTypeID) {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_XP2_COMMON("Diplomacy_Action_SetWarState.cpp"),
+        kSourceFile,
         224, 51, 0) SetWarState(eStatementTypeID);
 }
 
@@ -99,7 +102,7 @@ SetWarState * SetWarState::Create(GameCore::PlayerTypes eFromPlayer,
                                   GameCore::PlayerTypes eToPlayer,
                                   GameCore::WarTypes eType, bool bJointWar) {
     SetWarState * action = new (Platform::GetMemBlockType(),
-        C6_SRC_XP2_COMMON("Diplomacy_Action_SetWarState.cpp"),
+        kSourceFile,
         232, 51, 0) SetWarState(Types::Type::SET_WAR_STATE);
     action->SetFromPlayer(eFromPlayer);
     action->SetToPlayer(eToPlayer);

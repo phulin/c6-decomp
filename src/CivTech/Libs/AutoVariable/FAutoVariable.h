@@ -12007,7 +12007,6 @@ FAutoVariable<T, Owner>& FAutoVariable<T, Owner>::operator=(T&& rhs) {
 #include "CivTech/Libs/Platform/Common/Platform_Log.h"
 #include "CivTech/Libs/Platform/Common/Platform_String.h"
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
-#include "Reconstruction/src/Platform/AllocationSites.hpp"
 
 namespace Platform { int memcmp(const void*, const void*, std::uint64_t); }
 
@@ -12031,7 +12030,7 @@ namespace Platform { int memcmp(const void*, const void*, std::uint64_t); }
         uint uiTotalLength = uiTimestampLength + uiLen; \
         const uint uiFullLength = uiTotalLength + 1; \
         if (uiTotalLength > uiMaxBufferSize) { \
-            const char* const file = Platform::AllocationSites::AutoVariable; \
+            const char* const file = C6_SOURCE_FILE(R"(CivTech\Libs\AutoVariable\FAutoVariable.h)", "CivTech/Libs/AutoVariable/FAutoVariable.h"); \
             char* szHeapTmp = static_cast<char*>(Platform::Malloc(uiFullLength, file, line, 3, 0)); \
             char* szHeapTmp2 = static_cast<char*>(Platform::Malloc(uiFullLength, file, line, 3, 0)); \
             Platform::memset(szHeapTmp, 0, uiFullLength); \

@@ -13,7 +13,7 @@ namespace GameCore::Cache::Lua::XP2 {
 void ICityBuildQueue::Register(lua_State* L) {
     if (!ms_pkInitializer) {
         ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
-            C6_SRC_SHARED_XP2_CACHE("XP2_Cache_Lua_ICityBuildQueue.cpp"),
+            C6_GAME_FILE(R"(Shared\XP2\Cache\XP2_Cache_Lua_ICityBuildQueue.cpp)", "Shared/XP2/Cache/XP2_Cache_Lua_ICityBuildQueue.cpp"),
             21, 51, 0) ICityBuildQueue());
     }
 }

@@ -89,7 +89,6 @@ IStream& operator>>(IStream& stream, GameCore::Game::Fallout::Manager& value) {
 
 } // namespace Serialization
 
-#include "Reconstruction/src/Platform/SourcePaths.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Types.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
@@ -497,7 +496,7 @@ void Manager::DoTurn() {
 // Linux XP2 RVA 0x29a82d0
 Manager* Manager::CreateComponent() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_XP2_COMMON("Game_FalloutManager.cpp"),
+        C6_GAME_FILE(R"(XP2\Common\Game_FalloutManager.cpp)", "XP2/Common/Game_FalloutManager.cpp"),
         135, 51, 0) Manager();
 }
 

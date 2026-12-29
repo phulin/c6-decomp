@@ -24,6 +24,9 @@
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Upgrade_Manager.h"
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
+static constexpr const char* kSourceFile = C6_GAME_FILE(R"(Shared\Base\UnitCommands\Unit_Commands_Upgrade.cpp)", "Shared/Base/UnitCommands/Unit_Commands_Upgrade.cpp");
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
@@ -207,7 +210,7 @@ void Upgrade::Start(GameCore::Unit::Instance* pkUnit, const Command& kCommand) {
 // Linux XP2 RVA 0x2d91fa0
 SharedParameters::InstanceRef Upgrade::MakeParameters() const {
     return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_COMMANDS("Unit_Commands_Upgrade.cpp"),
+        kSourceFile,
         202, 51, 0) ClassParameters());
 }
 
@@ -219,7 +222,7 @@ GameCore::UnitCommandTypes Upgrade::GetCommandType() {
 // Linux XP2 RVA 0x2d91830
 GameCore::Unit::Commands::Upgrade * Upgrade::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_COMMANDS("Unit_Commands_Upgrade.cpp"),
+        kSourceFile,
         34, 51, 0) Upgrade();
 }
 

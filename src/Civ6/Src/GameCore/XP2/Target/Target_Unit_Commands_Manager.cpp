@@ -149,7 +149,7 @@ namespace GameCore::XP2::Unit::Commands {
 // Linux XP2 RVA 0x2d7be40
 Manager* Manager::CreateComponent() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_XP2_TARGET("Target_Unit_Commands_Manager.cpp"),
+        C6_GAME_FILE(R"(XP2\Target\Target_Unit_Commands_Manager.cpp)", "XP2/Target/Target_Unit_Commands_Manager.cpp"),
         57, 51, 0) Manager();
 }
 

@@ -41,6 +41,9 @@
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/DiplomaticActions.h"
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
+static constexpr const char* kSourceFile = C6_GAME_FILE(R"(Shared\Base\Game_Instance.cpp)", "Shared/Base/Game_Instance.cpp");
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Game_Component.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/GrandStrategic.h"
@@ -365,7 +368,7 @@ Instance::Instance(GameCore::Context::Instance * pkParent)
 // Linux XP2 RVA 0x2660c10
 void Instance::CreateComponents() {
     m_pkFixedParameters = new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE("Game_Instance.cpp"), 167, 51, 0)
+        kSourceFile, 167, 51, 0)
         GameCore::Game::GlobalParameters(nullptr);
     for (const auto& entry : m_kComponentRegistry) {
         AddComponent(entry.m_kCreator(), entry.m_szID.c_str());
@@ -375,16 +378,16 @@ void Instance::CreateComponents() {
     m_pkMap->RegisterComponents();
     m_pkMap->CreateComponents();
     m_pkGlobalAi = new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE("Game_Instance.cpp"), 179, 51, 0)
+        kSourceFile, 179, 51, 0)
         GameCore::AI::GlobalAi();
     m_pkVictoryManager = new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE("Game_Instance.cpp"), 180, 51, 0)
+        kSourceFile, 180, 51, 0)
         GameCore::Game::VictoryManager();
     m_pkAnalysisManager = new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE("Game_Instance.cpp"), 181, 51, 0)
+        kSourceFile, 181, 51, 0)
         GameCore::Analysis::Manager();
     m_pkGameSummary = new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE("Game_Instance.cpp"), 182, 51, 0)
+        kSourceFile, 182, 51, 0)
         GameCore::GameSummary::Instance(this);
     m_pkPlayers->CreateComponents();
 }
@@ -465,7 +468,7 @@ bool Instance::Initialize() {
     m_uiGameStateLock = 0;
     EditSyncRandom().Lock();
     m_pkGameSignals.reset(new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE("Game_Instance.cpp"), 261, 51, 0)
+        kSourceFile, 261, 51, 0)
         GameCore::Game::Signals);
     m_GameEffects.reset(new GameEffects::Instance());
     m_pkFixedParameters->Initialize(m_pkParent->GetGameplayDatabase());
@@ -525,14 +528,14 @@ int Instance::CalculateMaxTurn() {
 // Linux XP2 RVA 0x26615a0
 GameCore::Player::Manager * Instance::CreatePlayerManager() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE("Game_Instance.cpp"), 413, 51, 0)
+        kSourceFile, 413, 51, 0)
         GameCore::Player::Manager();
 }
 
 // Linux XP2 RVA 0x2661610
 GameCore::Map::Instance * Instance::CreateMap() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE("Game_Instance.cpp"), 419, 51, 0)
+        kSourceFile, 419, 51, 0)
         GameCore::Map::Instance(this);
 }
 

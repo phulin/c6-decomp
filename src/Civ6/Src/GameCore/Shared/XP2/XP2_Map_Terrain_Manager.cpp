@@ -452,7 +452,7 @@ void Manager::DiscoverTerritory(GameCore::Map::Territory::Instance * pkTerritory
 // Linux XP2 RVA 0x2dedb50
 GameCore::Map::Terrain::Manager * Manager::CreateComponent(GameCore::Map::IInstance * parent) {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_XP2("XP2_Map_Terrain_Manager.cpp"),
+        C6_GAME_FILE(R"(Shared\XP2\XP2_Map_Terrain_Manager.cpp)", "Shared/XP2/XP2_Map_Terrain_Manager.cpp"),
         280, 0x33, 0) Manager(parent);
 }
 

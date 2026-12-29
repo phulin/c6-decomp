@@ -54,7 +54,7 @@ inline const char * GameTurnComplete::GetInstanceName() { return ms_szIntanceNam
 namespace GameCore::Messages {
 inline BaseMessage* GameTurnComplete::CreateMessage() {
     return new (Platform::GetMemBlockType(),
-                C6_SRC_CORE_COMMON_MESSAGES("Messages_GameTurnComplete.h"),
+                C6_BUILD_PATH(R"(g:\buildagent\work\26d31e7d2eca7bbe\civ6\src\gamecore\core\common\messages\Messages_GameTurnComplete.h)", "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Messages/Messages_GameTurnComplete.h"),
                 28, 51, 0) GameTurnComplete();
 }
 }

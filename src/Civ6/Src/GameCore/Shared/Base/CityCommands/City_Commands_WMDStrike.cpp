@@ -29,6 +29,9 @@
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_CombatProposals.h"
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
+static constexpr const char* kSourceFile = C6_GAME_FILE(R"(Shared\Base\CityCommands\City_Commands_WMDStrike.cpp)", "Shared/Base/CityCommands/City_Commands_WMDStrike.cpp");
+
 #include "CivTech/Libs/Types/Types_Vector.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
@@ -253,7 +256,7 @@ void WMDStrike::Register() {
 // Linux XP2 RVA 0x281f8c0
 SharedParameters::InstanceRef WMDStrike::MakeParameters() const {
     return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_CITY_COMMANDS("City_Commands_WMDStrike.cpp"),
+        kSourceFile,
         256, 51, 0) ClassParameters());
 }
 
@@ -285,7 +288,7 @@ AutoVariableString WMDStrike::ClassParameters::toString() const {
 // Linux XP2 RVA 0x281f1b0
 GameCore::City::Commands::WMDStrike * WMDStrike::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_CITY_COMMANDS("City_Commands_WMDStrike.cpp"),
+        kSourceFile,
         35, 51, 0) WMDStrike();
 }
 

@@ -32,7 +32,7 @@ namespace GameCore::Cache::Lua {
 void ICityGold::Register(lua_State* L) {
     if (!ms_pkInitializer) {
         ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
-            C6_SRC_SHARED_BASE_CACHE("Cache_Lua_ICityGold.cpp"),
+            C6_GAME_FILE(R"(Shared\Base\Cache\Cache_Lua_ICityGold.cpp)", "Shared/Base/Cache/Cache_Lua_ICityGold.cpp"),
             27, 51, 0) ICityGold());
     }
 }

@@ -14,6 +14,9 @@
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_BaseHandler.h"
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
+static constexpr const char* kSourceFile = C6_GAME_FILE(R"(Shared\Base\UnitOperations\Unit_Operations_RouteTo.cpp)", "Shared/Base/UnitOperations/Unit_Operations_RouteTo.cpp");
+
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
 #include "Civ6/Src/GameCore/XP2/Common/Governor_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
@@ -113,14 +116,14 @@ void RouteTo::Start(Unit::Instance * pkUnit, const Node & kNode, StartData & kCa
 // Linux XP2 RVA 0x2dab620
 SharedParameters::InstanceRef RouteTo::MakeParameters() const {
     return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_RouteTo.cpp"),
+        kSourceFile,
         109, 51, 0) ClassParameters());
 }
 
 // Linux XP2 RVA 0x2dab390
 GameCore::Unit::Operations::RouteTo * RouteTo::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_RouteTo.cpp"),
+        kSourceFile,
         22, 51, 0) RouteTo();
 }
 

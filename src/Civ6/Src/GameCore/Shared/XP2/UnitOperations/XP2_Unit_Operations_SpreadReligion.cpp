@@ -191,7 +191,7 @@ void SpreadReligion::Start(GameCore::Unit::Instance * pkUnit,
 // Linux XP2 RVA 0x2dc8580
 SpreadReligion * SpreadReligion::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_XP2_UNIT_OPERATIONS("XP2_Unit_Operations_SpreadReligion.cpp"),
+        C6_GAME_FILE(R"(Shared\XP2\UnitOperations\XP2_Unit_Operations_SpreadReligion.cpp)", "Shared/XP2/UnitOperations/XP2_Unit_Operations_SpreadReligion.cpp"),
         36, 51, 0) SpreadReligion();
 }
 

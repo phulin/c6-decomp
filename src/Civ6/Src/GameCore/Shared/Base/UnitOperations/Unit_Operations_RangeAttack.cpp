@@ -21,6 +21,9 @@
 #include "Civ6/Src/GameCore/Shared/SharedParameters.h"
 #include "CivTech/Libs/Types/Types_Vector.h"
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
+static constexpr const char* kSourceFile = C6_GAME_FILE(R"(Shared\Base\UnitOperations\Unit_Operations_RangeAttack.cpp)", "Shared/Base/UnitOperations/Unit_Operations_RangeAttack.cpp");
+
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
 #include "Civ6/Src/GameCore/XP2/Common/Governor_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
@@ -207,14 +210,14 @@ bool RangeAttack::MakeRequest(const PlotCoord & kLocation, Request * pkRequest) 
 // Linux XP2 RVA 0x2da7530
 SharedParameters::InstanceRef RangeAttack::MakeParameters() const {
     return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_RangeAttack.cpp"),
+        kSourceFile,
         230, 51, 0) ClassParameters());
 }
 
 // Linux XP2 RVA 0x2da6c50
 RangeAttack * RangeAttack::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_RangeAttack.cpp"),
+        kSourceFile,
         27, 51, 0) RangeAttack();
 }
 

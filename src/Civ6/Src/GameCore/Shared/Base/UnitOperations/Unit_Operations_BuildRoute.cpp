@@ -23,6 +23,9 @@
 #include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
 #include "CivTech/Libs/String/Common/String_Basic.h"
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
+static constexpr const char* kSourceFile = C6_GAME_FILE(R"(Shared\Base\UnitOperations\Unit_Operations_BuildRoute.cpp)", "Shared/Base/UnitOperations/Unit_Operations_BuildRoute.cpp");
+
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Governor_Instance.h"
@@ -191,7 +194,7 @@ void BuildRoute::SetAsRequestRouteType(SharedParameters::InstanceRef pkOperation
 // Linux XP2 RVA 0x2d991f0
 SharedParameters::InstanceRef BuildRoute::MakeParameters() const {
     return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_BuildRoute.cpp"),
+        kSourceFile,
         206, 51, 0) ClassParameters());
 }
 
@@ -203,7 +206,7 @@ void BuildRoute::Register() {
 // Linux XP2 RVA 0x2d98cc0
 BuildRoute * BuildRoute::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_BuildRoute.cpp"),
+        kSourceFile,
         30, 51, 0) BuildRoute();
 }
 

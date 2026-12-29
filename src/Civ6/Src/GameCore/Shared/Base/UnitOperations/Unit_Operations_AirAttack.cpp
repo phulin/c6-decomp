@@ -17,6 +17,9 @@
 #include "CivTech/Libs/Types/Types_Vector.h"
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
+static constexpr const char* kSourceFile = C6_GAME_FILE(R"(Shared\Base\UnitOperations\Unit_Operations_AirAttack.cpp)", "Shared/Base/UnitOperations/Unit_Operations_AirAttack.cpp");
+
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
 #include "Civ6/Src/GameCore/XP2/Common/Governor_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
@@ -159,7 +162,7 @@ bool AirAttack::CanStart(const Unit::Instance * pkUnit, const Operation & kReque
 // Linux XP2 RVA 0x2d951b0
 SharedParameters::InstanceRef AirAttack::MakeParameters() const {
     return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_AirAttack.cpp"),
+        kSourceFile,
         170, 51, 0) ClassParameters());
 }
 
@@ -178,7 +181,7 @@ bool AirAttack::MakeRequest(const PlotCoord & kWhere, Request * pkRequest) {
 // Linux XP2 RVA 0x2d94cf0
 AirAttack * AirAttack::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_AirAttack.cpp"),
+        kSourceFile,
         27, 51, 0) AirAttack();
 }
 

@@ -8,6 +8,9 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
+static constexpr const char* kSourceFile = C6_GAME_FILE(R"(XP2\Common\Diplomacy_Action_SetDenounced.cpp)", "XP2/Common/Diplomacy_Action_SetDenounced.cpp");
+
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Instance.h"
 #include "CivTech/Libs/Localization/include/Localization.h"
@@ -81,7 +84,7 @@ bool SetDenounced::IsValid() const {
 GameCore::Diplomacy::Action::Instance * SetDenounced::Create(
     GameCore::Diplomacy::Action::Types::Type eStatementTypeID) {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_XP2_COMMON("Diplomacy_Action_SetDenounced.cpp"),
+        kSourceFile,
         95, 51, 0) SetDenounced(eStatementTypeID);
 }
 
@@ -90,7 +93,7 @@ SetDenounced * SetDenounced::Create(
     GameCore::PlayerTypes from, GameCore::PlayerTypes to, bool state,
     const GameCore::Diplomacy::AI::AiStateInformation * info) {
     SetDenounced * action = new (Platform::GetMemBlockType(),
-        C6_SRC_XP2_COMMON("Diplomacy_Action_SetDenounced.cpp"),
+        kSourceFile,
         103, 51, 0) SetDenounced(Types::Type::DENOUNCE);
     action->SetFromPlayer(from);
     action->SetToPlayer(to);

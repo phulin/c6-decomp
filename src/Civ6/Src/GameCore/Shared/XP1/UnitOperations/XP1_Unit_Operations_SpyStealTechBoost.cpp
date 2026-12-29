@@ -162,7 +162,7 @@ GameCore::TechTypes SpyStealTechBoost::_FindBestBoostToSteal(GameCore::PlayerTyp
 // Linux XP2 RVA 0x2dc1120
 SpyStealTechBoost * SpyStealTechBoost::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_XP1_UNIT_OPERATIONS("XP1_Unit_Operations_SpyStealTechBoost.cpp"),
+        C6_GAME_FILE(R"(Shared\XP1\UnitOperations\XP1_Unit_Operations_SpyStealTechBoost.cpp)", "Shared/XP1/UnitOperations/XP1_Unit_Operations_SpyStealTechBoost.cpp"),
         40, 51, 0) SpyStealTechBoost();
 }
 

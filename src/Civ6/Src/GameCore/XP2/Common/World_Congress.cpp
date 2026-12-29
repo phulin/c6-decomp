@@ -765,7 +765,7 @@ void Manager::RegisterComponent(const char* name, Game::CreateComponentFunc fact
 // Linux XP2 RVA 0x2c49d80
 Manager* Manager::CreateComponent() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_XP2_COMMON("World_Congress.cpp"),
+        C6_GAME_FILE(R"(XP2\Common\World_Congress.cpp)", "XP2/Common/World_Congress.cpp"),
         0xcd, 0x33, 0) Manager();
 }
 

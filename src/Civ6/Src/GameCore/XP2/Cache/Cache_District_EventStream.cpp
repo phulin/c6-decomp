@@ -51,7 +51,7 @@ namespace GameCore::Cache::District::EventStream {
 // Linux XP2 RVA 0x2725cc0
 void Manager::Initialize() {
     Dispatcher::Register(new (Platform::GetMemBlockType(),
-        C6_SRC_XP2_CACHE("Cache_District_EventStream.cpp"),
+        C6_GAME_FILE(R"(XP2\Cache\Cache_District_EventStream.cpp)", "XP2/Cache/Cache_District_EventStream.cpp"),
         33, 51, 0) Manager);
     Dispatcher::RegisterEntryType("DISTRICT");
     RegisterEvents();
@@ -154,7 +154,7 @@ static void PublishDistrictCacheUpdate(uint event, GameCore::Player::ComponentID
     } else {
         auto district = GameCore::City::CManager::GetDistrict(id);
         if (!district) return;
-        index = Manager::Add(command, district, C6_CACHE_FULL);
+        index = Manager::Add(command, district, ::GameCore::Cache::FullCopy);
     }
     if (index != 0xffffffff)
         GameCore::Context::Globals::GetEngineUtility()->SendCacheUpdate(event, Events::CacheEventStreamID(0x80d3734, index));

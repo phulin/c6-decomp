@@ -103,7 +103,7 @@ void Retrain::Start(Unit::Instance * pkUnit, const Node & kNode, StartData & kCa
 // Linux XP2 RVA 0x2dab220
 GameCore::Unit::Operations::Retrain * Retrain::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_Retrain.cpp"),
+        C6_GAME_FILE(R"(Shared\Base\UnitOperations\Unit_Operations_Retrain.cpp)", "Shared/Base/UnitOperations/Unit_Operations_Retrain.cpp"),
         21, 51, 0) Retrain();
 }
 

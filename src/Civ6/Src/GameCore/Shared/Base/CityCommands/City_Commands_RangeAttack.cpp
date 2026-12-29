@@ -28,6 +28,9 @@
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 #include "CivTech/Libs/Types/Types_Vector.h"
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
+static constexpr const char* kSourceFile = C6_GAME_FILE(R"(Shared\Base\CityCommands\City_Commands_RangeAttack.cpp)", "Shared/Base/CityCommands/City_Commands_RangeAttack.cpp");
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
 #include "CivTech/Libs/Localization/include/Localization.h"
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Graph.h"
@@ -93,7 +96,7 @@ void RangeAttack::Register() {
 // Linux XP2 RVA 0x281e470
 SharedParameters::InstanceRef RangeAttack::MakeParameters() const {
     return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_CITY_COMMANDS("City_Commands_RangeAttack.cpp"),
+        kSourceFile,
         197, 51, 0) ClassParameters());
 }
 
@@ -236,7 +239,7 @@ AutoVariableString RangeAttack::ClassParameters::toString() const {
 // Linux XP2 RVA 0x281ddd0
 GameCore::City::Commands::RangeAttack * RangeAttack::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_CITY_COMMANDS("City_Commands_RangeAttack.cpp"),
+        kSourceFile,
         25, 51, 0) RangeAttack();
 }
 

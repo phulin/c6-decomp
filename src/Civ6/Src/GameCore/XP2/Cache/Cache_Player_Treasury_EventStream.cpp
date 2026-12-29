@@ -135,7 +135,7 @@ namespace GameCore::Cache::PlayerTreasury::EventStream {
 // Linux XP2 RVA 0x27f10e0
 void Manager::Initialize() {
     Dispatcher::Register(new (Platform::GetMemBlockType(),
-        C6_SRC_XP2_CACHE("Cache_Player_Treasury_EventStream.cpp"),
+        C6_GAME_FILE(R"(XP2\Cache\Cache_Player_Treasury_EventStream.cpp)", "XP2/Cache/Cache_Player_Treasury_EventStream.cpp"),
         32, 51, 0) Manager);
     Dispatcher::RegisterEntryType("PLAYER_TREASURY");
     RegisterEvents();
@@ -188,7 +188,7 @@ void Manager::RegisterEvents() {
 
 // Linux XP2 RVA 0x27f1a20
 void Manager::PublishUpdate(uint hEvent, PlayerTypes ePlayer) {
-    const auto id = Add(&GameCore::Context::Globals::GetPlayer(ePlayer), C6_CACHE_FULL);
+    const auto id = Add(&GameCore::Context::Globals::GetPlayer(ePlayer), ::GameCore::Cache::FullCopy);
     GameCore::Context::Globals::GetEngineUtility()->SendCacheUpdate(
         hEvent, GameCore::Events::CacheEventStreamID(0xcdf04e2f, id));
 }

@@ -120,7 +120,7 @@ static Instance* ms_pkInstance = nullptr;
 IInstance* Create() {
     if (!ms_pkInstance) {
         ms_pkInstance = new (Platform::GetMemBlockType(),
-            C6_SRC_XP2_COMMON("Rules_Diplomacy.cpp"),
+            C6_GAME_FILE(R"(XP2\Common\Rules_Diplomacy.cpp)", "XP2/Common/Rules_Diplomacy.cpp"),
             33, 51, 0) Instance;
     }
     return ms_pkInstance;

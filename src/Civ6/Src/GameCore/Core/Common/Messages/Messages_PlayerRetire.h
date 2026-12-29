@@ -54,7 +54,7 @@ inline const char * PlayerRetire::GetInstanceName() { return ms_szIntanceName; }
 namespace GameCore::Messages {
 inline BaseMessage* PlayerRetire::CreateMessage() {
     return new (Platform::GetMemBlockType(),
-                C6_SRC_CORE_COMMON_MESSAGES("Messages_PlayerRetire.h"),
+                C6_BUILD_PATH(R"(g:\buildagent\work\26d31e7d2eca7bbe\civ6\src\gamecore\core\common\messages\Messages_PlayerRetire.h)", "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Messages/Messages_PlayerRetire.h"),
                 28, 51, 0) PlayerRetire();
 }
 }

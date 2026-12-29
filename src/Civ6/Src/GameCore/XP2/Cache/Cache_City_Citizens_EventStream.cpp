@@ -103,7 +103,7 @@ using EventEntryVector = GameCore::Cache::KeyedBlockContainer<GameCore::Cache::B
 // Linux XP2 RVA 0x2710770
 void Manager::Initialize() {
     Dispatcher::Register(new (Platform::GetMemBlockType(),
-        C6_SRC_XP2_CACHE("Cache_City_Citizens_EventStream.cpp"),
+        C6_GAME_FILE(R"(XP2\Cache\Cache_City_Citizens_EventStream.cpp)", "XP2/Cache/Cache_City_Citizens_EventStream.cpp"),
         30, 51, 0) Manager);
     Dispatcher::RegisterEntryType("CITY_CITIZENS");
     RegisterEvents();
@@ -118,7 +118,7 @@ const char * Manager::GetName() const {
 void Manager::PublishUpdate(unsigned int hEvent, const GameCore::Player::ComponentID & kID) {
     const auto * pkCity = GameCore::City::CManager::GetCity(kID);
     if (pkCity) {
-        const auto id = Add(pkCity, C6_CACHE_FULL);
+        const auto id = Add(pkCity, ::GameCore::Cache::FullCopy);
         GameCore::Context::Globals::GetEngineUtility()->SendCacheUpdate(
             hEvent, GameCore::Events::CacheEventStreamID(0x878f03af, id));
     }
@@ -134,7 +134,7 @@ void Manager::OnCityCitizensCacheUpdate(const GameCore::Events::CacheEventData &
 
 // Linux XP2 RVA 0x2710a10
 void Manager::OnFocusChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
-    const auto add = Add(GameCore::City::CManager::GetCity(pkEventData->kCity1), C6_CACHE_FULL);
+    const auto add = Add(GameCore::City::CManager::GetCity(pkEventData->kCity1), ::GameCore::Cache::FullCopy);
     auto* engineUtility = GameCore::Context::Globals::GetEngineUtility();
     engineUtility->SendCacheUpdate(hEvent, GameCore::Events::CacheEventStreamID(0x878f03af, add));
 }

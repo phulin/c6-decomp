@@ -37,6 +37,9 @@
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_BaseHandler.h"
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
+static constexpr const char* kSourceFile = C6_GAME_FILE(R"(Shared\Base\UnitOperations\Unit_Operations_Pillage.cpp)", "Shared/Base/UnitOperations/Unit_Operations_Pillage.cpp");
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
 #include "CivTech/Libs/Localization/include/Localization.h"
@@ -312,7 +315,7 @@ deleteOperation:
 // Linux XP2 RVA 0x2da5be0
 SharedParameters::InstanceRef Pillage::MakeParameters() const {
     return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_Pillage.cpp"),
+        kSourceFile,
         419, 51, 0) ClassParameters());
 }
 
@@ -324,7 +327,7 @@ Request Pillage::MakeRequest() {
 // Linux XP2 RVA 0x2da5210
 Pillage * Pillage::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_Pillage.cpp"),
+        kSourceFile,
         45, 51, 0) Pillage();
 }
 

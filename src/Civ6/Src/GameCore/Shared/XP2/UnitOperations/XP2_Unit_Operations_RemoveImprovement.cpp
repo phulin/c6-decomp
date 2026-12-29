@@ -92,7 +92,7 @@ bool RemoveImprovement::CanStart(const GameCore::Unit::Instance * pkUnit,
 // Linux XP2 RVA 0x2dc7910
 RemoveImprovement * RemoveImprovement::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_XP2_UNIT_OPERATIONS("XP2_Unit_Operations_RemoveImprovement.cpp"),
+        C6_GAME_FILE(R"(Shared\XP2\UnitOperations\XP2_Unit_Operations_RemoveImprovement.cpp)", "Shared/XP2/UnitOperations/XP2_Unit_Operations_RemoveImprovement.cpp"),
         32, 51, 0) RemoveImprovement();
 }
 

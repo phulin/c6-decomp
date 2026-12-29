@@ -6,6 +6,9 @@
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
+static constexpr const char* kSourceFile = C6_GAME_FILE(R"(XP2\Common\Diplomacy_Action_StatementResult.cpp)", "XP2/Common/Diplomacy_Action_StatementResult.cpp");
+
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/MapChanges.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Targets.h"
@@ -97,14 +100,14 @@ void StatementResult::FromVariants(const ::Data::TypedVariantMap& kMap) {
 // Linux XP2 RVA 0x2910e10
 Instance* StatementResult::Create(Types::Type eStatementTypeID) {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_XP2_COMMON("Diplomacy_Action_StatementResult.cpp"),
+        kSourceFile,
         94, 51, 0) StatementResult(eStatementTypeID);
 }
 
 // Linux XP2 RVA 0x2910e80
 StatementResult* StatementResult::Create(const Statement::Instance& kStatement) {
     auto* action = new (Platform::GetMemBlockType(),
-        C6_SRC_XP2_COMMON("Diplomacy_Action_StatementResult.cpp"),
+        kSourceFile,
         102, 51, 0) StatementResult(Types::Type::STATEMENT_RESULT);
     action->SetFromPlayer(kStatement.GetFromPlayer());
     action->SetToPlayer(kStatement.GetToPlayer());
@@ -115,7 +118,7 @@ StatementResult* StatementResult::Create(const Statement::Instance& kStatement) 
 // Linux XP2 RVA 0x2910f30
 StatementResult* StatementResult::Create(const Statement::ParameterMap& kMap) {
     auto* action = new (Platform::GetMemBlockType(),
-        C6_SRC_XP2_COMMON("Diplomacy_Action_StatementResult.cpp"),
+        kSourceFile,
         115, 51, 0) StatementResult(Types::Type::STATEMENT_RESULT);
     if (const auto* fromPlayer = kMap.FindVariant(0x9c594affu))
         action->SetFromPlayer(static_cast<PlayerTypes>(static_cast<int>(*fromPlayer)));

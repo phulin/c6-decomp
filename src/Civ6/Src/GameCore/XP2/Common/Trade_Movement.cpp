@@ -216,7 +216,7 @@ void Movement::Initialize(GameCore::Map::Instance * pkParent) {
 
         while (m_kPathFinders.size() < m_uiMaxPathFinders) {
             MovementPathFinderPtr pkPathfinder(new (Platform::GetMemBlockType(),
-                C6_SRC_XP2_COMMON("Trade_Movement.cpp"),
+                C6_GAME_FILE(R"(XP2\Common\Trade_Movement.cpp)", "XP2/Common/Trade_Movement.cpp"),
                 0x6a, 0x33, 0) MovementPathFinder());
             pkPathfinder->Initialize(kParams);
             pkPathfinder->SetScratchPointer1(nullptr);

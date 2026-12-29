@@ -61,7 +61,7 @@ void Greeting::Process(Session::Instance* pkSession) {
 // Linux XP2 RVA 0x291a5d0
 Instance* Greeting::Create(Types::Type eStatementTypeID) {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_XP2_COMMON("Diplomacy_Statement_Greeting.cpp"),
+        C6_GAME_FILE(R"(XP2\Common\Diplomacy_Statement_Greeting.cpp)", "XP2/Common/Diplomacy_Statement_Greeting.cpp"),
         127, 51, 0) Greeting(eStatementTypeID);
 }
 

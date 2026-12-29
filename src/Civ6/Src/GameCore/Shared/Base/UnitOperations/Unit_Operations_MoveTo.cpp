@@ -55,6 +55,9 @@
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_TeleportTo.h"
 #include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
+static constexpr const char* kSourceFile = C6_GAME_FILE(R"(Shared\Base\UnitOperations\Unit_Operations_MoveTo.cpp)", "Shared/Base/UnitOperations/Unit_Operations_MoveTo.cpp");
+
 #include "CivTech/Libs/Types/Types_Vector.h"
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
 #include "Civ6/Src/GameCore/XP2/Common/Governor_Instance.h"
@@ -342,14 +345,14 @@ bool MoveTo::ChangeSelectionCycle(Unit::Instance * pkUnit) {
 // Linux XP2 RVA 0x2da4d30
 SharedParameters::InstanceRef MoveTo::MakeParameters() const {
     return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_MoveTo.cpp"),
+        kSourceFile,
         374, 51, 0) ClassParameters());
 }
 
 // Linux XP2 RVA 0x2da4270
 GameCore::Unit::Operations::MoveTo * MoveTo::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_MoveTo.cpp"),
+        kSourceFile,
         27, 51, 0) MoveTo();
 }
 

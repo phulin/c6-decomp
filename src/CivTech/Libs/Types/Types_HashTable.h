@@ -921,10 +921,10 @@ void HashMap<Key, Value, Index, Pool, Tag>::Resize(uint nResize) {
     if (nResize != 0) {
         this->m_nCapacity = nResize;
         this->m_pHashes = new (Platform::GetMemBlockType(),
-            C6_SRC_TYPES("Types_HashTable.h"),
+            C6_SOURCE_FILE(R"(CivTech\Libs\Types\Types_HashTable.h)", "CivTech/Libs/Types/Types_HashTable.h"),
             2129, Pool, Tag) uint[this->m_nCapacity];
         this->m_pValues = new (Platform::GetMemBlockType(),
-            C6_SRC_TYPES("Types_HashTable.h"),
+            C6_SOURCE_FILE(R"(CivTech\Libs\Types\Types_HashTable.h)", "CivTech/Libs/Types/Types_HashTable.h"),
             2130, Pool, Tag) INTERNAL_VALUE_T[this->m_nCapacity];
         this->CopyFrom(kOld);
     }
@@ -990,10 +990,10 @@ void HashTable<T, Pool, Tag>::Resize(uint nResize) {
     if (nResize != 0) {
         this->m_nCapacity = nResize;
         this->m_pHashes = new (Platform::GetMemBlockType(),
-            C6_SRC_TYPES("Types_HashTable.h"),
+            C6_SOURCE_FILE(R"(CivTech\Libs\Types\Types_HashTable.h)", "CivTech/Libs/Types/Types_HashTable.h"),
             2428, Pool, Tag) uint[this->m_nCapacity];
         this->m_pValues = new (Platform::GetMemBlockType(),
-            C6_SRC_TYPES("Types_HashTable.h"),
+            C6_SOURCE_FILE(R"(CivTech\Libs\Types\Types_HashTable.h)", "CivTech/Libs/Types/Types_HashTable.h"),
             2429, Pool, Tag) T[this->m_nCapacity];
         this->CopyFrom(kOld);
     }
@@ -1078,7 +1078,7 @@ HashMap<Key, Value, Index, Pool, Tag>::HashMap(
     m_nElements = rhs.m_nElements;
     m_nMaxProbe = rhs.m_nMaxProbe;
     if (!m_nCapacity) return;
-    const char* file = C6_SRC_TYPES("Types_HashTable.h");
+    const char* file = C6_SOURCE_FILE(R"(CivTech\Libs\Types\Types_HashTable.h)", "CivTech/Libs/Types/Types_HashTable.h");
     std::unique_ptr<INTERNAL_VALUE_T[]> values(new (Platform::GetMemBlockType(), file,
         1793, Pool, Tag) INTERNAL_VALUE_T[m_nCapacity]);
     m_pHashes = new (Platform::GetMemBlockType(), file, 1794, Pool, Tag) uint[m_nCapacity];

@@ -19,6 +19,9 @@
 #include "Civ6/Src/GameCore/Core/Common/Player_Processor.h"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
+static constexpr const char* kSourceFile = C6_GAME_FILE(R"(Shared\Base\CityCommands\City_Commands_CityFocus.cpp)", "Shared/Base/CityCommands/City_Commands_CityFocus.cpp");
+
 #include "CivTech/Libs/Localization/include/Localization.h"
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Graph.h"
 #include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
@@ -113,7 +116,7 @@ bool SetFocus::CanStart(const GameCore::City::Instance* pkCity, const GameCore::
 // Linux XP2 RVA 0x2819840
 SharedParameters::InstanceRef SetFocus::MakeParameters() const {
     return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_CITY_COMMANDS("City_Commands_CityFocus.cpp"),
+        kSourceFile,
         144, 51, 0) ClassParameters());
 }
 
@@ -160,7 +163,7 @@ AutoVariableString SetFocus::ClassParameters::toString() const {
 // Linux XP2 RVA 0x28194b0
 GameCore::City::Commands::SetFocus * SetFocus::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_CITY_COMMANDS("City_Commands_CityFocus.cpp"),
+        kSourceFile,
         17, 51, 0) SetFocus();
 }
 

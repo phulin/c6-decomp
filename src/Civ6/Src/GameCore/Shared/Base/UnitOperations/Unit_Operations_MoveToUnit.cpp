@@ -6,6 +6,9 @@
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_BaseHandler.h"
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
+static constexpr const char* kSourceFile = C6_GAME_FILE(R"(Shared\Base\UnitOperations\Unit_Operations_MoveToUnit.cpp)", "Shared/Base/UnitOperations/Unit_Operations_MoveToUnit.cpp");
+
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
 #include "Civ6/Src/GameCore/XP2/Common/Governor_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
@@ -106,14 +109,14 @@ bool MoveToUnit::TimerComplete(Unit::Instance * pkUnit, const Node & kNode, Proc
 // Linux XP2 RVA 0x2da5100
 SharedParameters::InstanceRef MoveToUnit::MakeParameters() const {
     return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_MoveToUnit.cpp"),
+        kSourceFile,
         136, 51, 0) ClassParameters());
 }
 
 // Linux XP2 RVA 0x2da4e40
 MoveToUnit * MoveToUnit::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_MoveToUnit.cpp"),
+        kSourceFile,
         20, 51, 0) MoveToUnit();
 }
 

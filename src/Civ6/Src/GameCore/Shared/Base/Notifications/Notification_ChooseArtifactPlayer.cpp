@@ -82,7 +82,7 @@ Instance* ChooseArtifactPlayer::Create(Notifications::Types eType, PlayerTypes e
     const ::Data::TypedVariantKeyedContainer*) {
     return Instance::Create([](Notifications::Types) -> Instance* {
         return new (Platform::GetMemBlockType(),
-            C6_SRC_SHARED_BASE_NOTIFICATIONS("Notification_ChooseArtifactPlayer.cpp"),
+            C6_GAME_FILE(R"(Shared\Base\Notifications\Notification_ChooseArtifactPlayer.cpp)", "Shared/Base/Notifications/Notification_ChooseArtifactPlayer.cpp"),
             68, 51, 0) ChooseArtifactPlayer();
     },
         &ms_InstancePool, eType, ePlayer, bIsAuto, nullptr);

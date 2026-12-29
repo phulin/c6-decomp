@@ -127,7 +127,7 @@ void Manager::Register(const char* name, CreateRuleFunc creator) {
 void Manager::Create() {
     if (!ms_pkInstance) {
         ms_pkInstance = new (Platform::GetMemBlockType(),
-            C6_SRC_CORE_COMMON("Rules_Manager.cpp"),
+            C6_GAME_FILE(R"(Core\Common\Rules_Manager.cpp)", "Core/Common/Rules_Manager.cpp"),
             0xcf, 51, 0) Manager;
     }
 }

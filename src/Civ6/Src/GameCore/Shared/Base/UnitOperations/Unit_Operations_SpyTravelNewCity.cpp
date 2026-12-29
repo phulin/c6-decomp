@@ -27,6 +27,9 @@
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Espionage.h"
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Manager.h"
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
+static constexpr const char* kSourceFile = C6_GAME_FILE(R"(Shared\Base\UnitOperations\Unit_Operations_SpyTravelNewCity.cpp)", "Shared/Base/UnitOperations/Unit_Operations_SpyTravelNewCity.cpp");
+
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
 #include "CivTech/Libs/Types/Types_Vector.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Instance.h"
@@ -256,7 +259,7 @@ int SpyTravelNewCity::GetTimeToComplete(Unit::Instance * pkUnit) const {
 // Linux XP2 RVA 0x2db5ff0
 SharedParameters::InstanceRef SpyTravelNewCity::MakeParameters() const {
     return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_SpyTravelNewCity.cpp"),
+        kSourceFile,
         205, 51, 0) ClassParameters());
 }
 
@@ -280,7 +283,7 @@ void SpyTravelNewCity::Register() {
 // Linux XP2 RVA 0x2db5920
 SpyTravelNewCity * SpyTravelNewCity::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_SpyTravelNewCity.cpp"),
+        kSourceFile,
         36, 51, 0) SpyTravelNewCity();
 }
 

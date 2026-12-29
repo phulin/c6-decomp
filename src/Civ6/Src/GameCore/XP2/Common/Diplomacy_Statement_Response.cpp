@@ -2,6 +2,9 @@
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement.h"
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.h"
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
+static constexpr const char* kSourceFile = C6_GAME_FILE(R"(XP2\Common\Diplomacy_Statement_Response.cpp)", "XP2/Common/Diplomacy_Statement_Response.cpp");
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Diplomacy_Types.h"
 
 namespace GameCore::Diplomacy::Statement {
@@ -15,7 +18,7 @@ bool Response::IsValid() const { return true; }
 // Linux XP2 RVA 0x291c0b0
 Instance* Response::Create(Types::Type eStatementTypeID) {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_XP2_COMMON("Diplomacy_Statement_Response.cpp"),
+        kSourceFile,
         58, 51, 0) Response(eStatementTypeID);
 }
 
@@ -43,7 +46,7 @@ namespace GameCore::Diplomacy::Statement {
 
 Response* Response::Create(PlayerTypes eFromPlayer, PlayerTypes eToPlayer) {
     Response* pResponse = new (Platform::GetMemBlockType(),
-        C6_SRC_XP2_COMMON("Diplomacy_Statement_Response.cpp"),
+        kSourceFile,
         66, 51, 0) Response(Types::Type::RESPONSE);
     pResponse->SetFromPlayer(eFromPlayer);
     pResponse->SetToPlayer(eToPlayer);

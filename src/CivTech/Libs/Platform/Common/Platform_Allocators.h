@@ -80,7 +80,6 @@ inline void Allocator::LocalFree(void* data) { Free(data); }
 }
 
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
-#include "Reconstruction/src/Platform/AllocationSites.hpp"
 
 namespace Platform {
 
@@ -94,7 +93,7 @@ namespace Platform {
 template<int Pool, int Tag>
 void* HeapAllocator<Pool, Tag>::Allocate(size_t bytes, size_t alignment) {
     return MallocAligned(bytes, alignment,
-        Platform::AllocationSites::PlatformAllocators, 67, Pool, Tag);
+        C6_SOURCE_FILE(R"(CivTech\Libs\Platform\Common\Platform_Allocators.h)", "CivTech/Libs/Platform/Common/Platform_Allocators.h"), 67, Pool, Tag);
 }
 
 // Linux XP2 RVA 0x2d07530
@@ -110,7 +109,7 @@ void HeapAllocator<Pool, Tag>::Free(void* data) {
 template<int Pool, int Tag>
 void* StaticHeapAllocator<Pool, Tag>::StaticAlloc(size_t bytes, size_t alignment) {
     return MallocAligned(bytes, alignment,
-        Platform::AllocationSites::PlatformAllocators, 159, Pool, Tag);
+        C6_SOURCE_FILE(R"(CivTech\Libs\Platform\Common\Platform_Allocators.h)", "CivTech/Libs/Platform/Common/Platform_Allocators.h"), 159, Pool, Tag);
 }
 
 // Linux XP2 RVA 0x1fcd9f0
@@ -125,7 +124,7 @@ void StaticHeapAllocator<Pool, Tag>::StaticFree(void* data) {
 template<int Pool, int Tag>
 void* StaticHeapAllocator<Pool, Tag>::LocalAlloc(size_t bytes, size_t alignment) {
     return MallocAligned(bytes, alignment,
-        Platform::AllocationSites::PlatformAllocators, 171, Pool, Tag);
+        C6_SOURCE_FILE(R"(CivTech\Libs\Platform\Common\Platform_Allocators.h)", "CivTech/Libs/Platform/Common/Platform_Allocators.h"), 171, Pool, Tag);
 }
 
 // Linux XP2 RVA 0x2724ca0

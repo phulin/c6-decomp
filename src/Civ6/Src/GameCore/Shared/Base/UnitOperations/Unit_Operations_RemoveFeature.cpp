@@ -300,7 +300,7 @@ int RemoveFeature::ObtainYield(GameCore::Player::Instance * pkPlayer, GameCore::
 // Linux XP2 RVA 0x2da8b00
 RemoveFeature * RemoveFeature::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_RemoveFeature.cpp"),
+        C6_GAME_FILE(R"(Shared\Base\UnitOperations\Unit_Operations_RemoveFeature.cpp)", "Shared/Base/UnitOperations/Unit_Operations_RemoveFeature.cpp"),
         44, 51, 0) RemoveFeature();
 }
 

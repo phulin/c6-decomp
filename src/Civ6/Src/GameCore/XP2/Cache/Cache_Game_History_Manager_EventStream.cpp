@@ -77,7 +77,7 @@ namespace GameCore::Cache::GameHistoryManager::EventStream {
 // Linux XP2 RVA 0x275f9b0
 void Manager::Initialize() {
     Dispatcher::Register(new (Platform::GetMemBlockType(),
-        C6_SRC_XP2_CACHE("Cache_Game_History_Manager_EventStream.cpp"),
+        C6_GAME_FILE(R"(XP2\Cache\Cache_Game_History_Manager_EventStream.cpp)", "XP2/Cache/Cache_Game_History_Manager_EventStream.cpp"),
         35, 51, 0) Manager);
     Dispatcher::RegisterEntryType("GAME_HISTORY_REBUILD");
     Dispatcher::RegisterEntryType("GAME_HISTORY_MOMENT");
@@ -136,7 +136,7 @@ void Manager::OnGameHistoryCacheUpdate(const GameCore::Events::CacheEventData & 
 
 // Linux XP2 RVA 0x275fd50
 void Manager::OnGameHistoryMomentRecorded(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
-    const auto add = Add(static_cast<GameCore::Cache::GameHistoryManager::EventStream::Type>(-1510104096), GameCore::Context::Globals::GetGame(), C6_CACHE_FULL);
+    const auto add = Add(static_cast<GameCore::Cache::GameHistoryManager::EventStream::Type>(-1510104096), GameCore::Context::Globals::GetGame(), ::GameCore::Cache::FullCopy);
     if (add != 0xffffffff) {
         auto* engineUtility = GameCore::Context::Globals::GetEngineUtility();
         engineUtility->SendCacheUpdate(hEvent, GameCore::Events::CacheEventStreamID(0xa5fda3e0, add));

@@ -205,7 +205,7 @@ Localization::String HeroResourceInspire::GetCommandHelpText(
 // Linux XP2 RVA 0x2d88b40
 HeroResourceInspire* HeroResourceInspire::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_COMMANDS("Unit_Commands_Hero_ResourceInspire.cpp"),
+        C6_GAME_FILE(R"(Shared\Base\UnitCommands\Unit_Commands_Hero_ResourceInspire.cpp)", "Shared/Base/UnitCommands/Unit_Commands_Hero_ResourceInspire.cpp"),
         34, 51, 0) HeroResourceInspire();
 }
 

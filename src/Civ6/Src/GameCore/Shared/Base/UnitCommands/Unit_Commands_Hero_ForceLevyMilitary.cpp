@@ -114,7 +114,7 @@ void HeroForceLevyMilitary::Register() {
 // Linux XP2 RVA 0x2d85f10
 HeroForceLevyMilitary* HeroForceLevyMilitary::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_COMMANDS("Unit_Commands_Hero_ForceLevyMilitary.cpp"),
+        C6_GAME_FILE(R"(Shared\Base\UnitCommands\Unit_Commands_Hero_ForceLevyMilitary.cpp)", "Shared/Base/UnitCommands/Unit_Commands_Hero_ForceLevyMilitary.cpp"),
         35, 51, 0) HeroForceLevyMilitary();
 }
 

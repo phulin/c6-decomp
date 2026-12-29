@@ -140,7 +140,7 @@ Bonuses::~Bonuses() {
 // Linux XP2 RVA 0x2a565b0
 GameCore::Player::Bonuses * Bonuses::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_XP2_COMMON("Player_Bonuses.cpp"),
+        C6_GAME_FILE(R"(XP2\Common\Player_Bonuses.cpp)", "XP2/Common/Player_Bonuses.cpp"),
         72, 51, 0) Bonuses;
 }
 

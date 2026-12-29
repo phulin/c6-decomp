@@ -86,7 +86,7 @@ void Favor::Write(Serialization::OStream& stream) {
 // Linux XP2 RVA 0x2c70150
 Favor* Favor::Create() {
     return new (Platform::GetMemBlockType(),
-                C6_SRC_XP2_COMMON_DIPLOMACY_DEALS("Deal_Item_Favor.cpp"),
+                C6_GAME_FILE(R"(XP2\Common\DiplomacyDeals\Deal_Item_Favor.cpp)", "XP2/Common/DiplomacyDeals/Deal_Item_Favor.cpp"),
                 114, 51, 0)
         Favor();
 }

@@ -26,6 +26,9 @@
 #include "Civ6/Src/GameCore/Shared/Reporting_Event.h"
 #include "CivTech/Libs/Types/Types_Vector.h"
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
+static constexpr const char* kSourceFile = C6_GAME_FILE(R"(Shared\Base\UnitCommands\Unit_Commands_Hero_TransformUnit.cpp)", "Shared/Base/UnitCommands/Unit_Commands_Hero_TransformUnit.cpp");
+
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Governor_Instance.h"
@@ -137,7 +140,7 @@ Localization::String HeroTransformUnit::GetCommandHelpText(
 // Linux XP2 RVA 0x2d89e20
 HeroTransformUnit* HeroTransformUnit::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_COMMANDS("Unit_Commands_Hero_TransformUnit.cpp"),
+        kSourceFile,
         40, 51, 0) HeroTransformUnit();
 }
 
@@ -258,7 +261,7 @@ bool HeroTransformUnit::PlotHasValidTarget(
 // Linux XP2 RVA 0x2d8a690
 SharedParameters::InstanceRef HeroTransformUnit::MakeParameters() const {
     return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_COMMANDS("Unit_Commands_Hero_TransformUnit.cpp"),
+        kSourceFile,
         203, 51, 0) ClassParameters());
 }
 

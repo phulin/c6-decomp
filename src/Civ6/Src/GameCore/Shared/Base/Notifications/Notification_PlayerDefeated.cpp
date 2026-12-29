@@ -90,7 +90,7 @@ Instance* PlayerDefeated::Create(Notifications::Types eType, PlayerTypes ePlayer
     const ::Data::TypedVariantKeyedContainer* pkParameters) {
     return Instance::Create([](Notifications::Types) -> Instance* {
         return new (Platform::GetMemBlockType(),
-            C6_SRC_SHARED_BASE_NOTIFICATIONS("Notification_PlayerDefeated.cpp"),
+            C6_GAME_FILE(R"(Shared\Base\Notifications\Notification_PlayerDefeated.cpp)", "Shared/Base/Notifications/Notification_PlayerDefeated.cpp"),
             90, 51, 0) PlayerDefeated();
     },
         &ms_InstancePool, eType, ePlayer, bIsAuto, pkParameters);

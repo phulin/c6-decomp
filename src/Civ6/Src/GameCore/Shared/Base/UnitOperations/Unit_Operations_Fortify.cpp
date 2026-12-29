@@ -115,7 +115,7 @@ Request Fortify::MakeRequest() {
 // Linux XP2 RVA 0x2d9de20
 Fortify * Fortify::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_Fortify.cpp"),
+        C6_GAME_FILE(R"(Shared\Base\UnitOperations\Unit_Operations_Fortify.cpp)", "Shared/Base/UnitOperations/Unit_Operations_Fortify.cpp"),
         21, 51, 0) Fortify();
 }
 

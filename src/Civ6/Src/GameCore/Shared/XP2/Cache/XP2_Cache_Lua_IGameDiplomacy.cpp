@@ -14,7 +14,7 @@ namespace GameCore::Cache::Lua::XP2 {
 void IGameDiplomacy::Register(lua_State* L) {
     if (!ms_pkInitializer) {
         ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
-            C6_SRC_SHARED_XP2_CACHE("XP2_Cache_Lua_IGameDiplomacy.cpp"),
+            C6_GAME_FILE(R"(Shared\XP2\Cache\XP2_Cache_Lua_IGameDiplomacy.cpp)", "Shared/XP2/Cache/XP2_Cache_Lua_IGameDiplomacy.cpp"),
             18, 51, 0) IGameDiplomacy());
     }
 }

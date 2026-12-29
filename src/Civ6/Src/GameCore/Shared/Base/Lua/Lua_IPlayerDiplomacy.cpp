@@ -43,7 +43,7 @@ namespace GameCore::Lua {
 void IPlayerDiplomacy::Register(lua_State* L) {
     if (!ms_pkInitializer) {
         ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
-            C6_SRC_SHARED_BASE_LUA("Lua_IPlayerDiplomacy.cpp"),
+            C6_GAME_FILE(R"(Shared\Base\Lua\Lua_IPlayerDiplomacy.cpp)", "Shared/Base/Lua/Lua_IPlayerDiplomacy.cpp"),
             28, 51, 0) IPlayerDiplomacy());
     }
 }

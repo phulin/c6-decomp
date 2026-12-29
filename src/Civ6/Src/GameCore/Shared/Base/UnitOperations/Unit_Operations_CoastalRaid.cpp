@@ -43,6 +43,9 @@
 #include "CivTech/Libs/Types/Types_Vector.h"
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Manager.h"
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
+static constexpr const char* kSourceFile = C6_GAME_FILE(R"(Shared\Base\UnitOperations\Unit_Operations_CoastalRaid.cpp)", "Shared/Base/UnitOperations/Unit_Operations_CoastalRaid.cpp");
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
 #include "CivTech/Libs/Localization/include/Localization.h"
@@ -366,7 +369,7 @@ bool CoastalRaid::CanRaidPlot(const GameCore::Unit::Instance * pkUnit,
 // Linux XP2 RVA 0x2d9ade0
 SharedParameters::InstanceRef CoastalRaid::MakeParameters() const {
     return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_CoastalRaid.cpp"),
+        kSourceFile,
         445, 51, 0) ClassParameters());
 }
 
@@ -385,7 +388,7 @@ bool CoastalRaid::MakeRequest(PlotCoord location, Request * pkRequest) {
 // Linux XP2 RVA 0x2d9a0a0
 CoastalRaid * CoastalRaid::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_CoastalRaid.cpp"),
+        kSourceFile,
         41, 51, 0) CoastalRaid();
 }
 

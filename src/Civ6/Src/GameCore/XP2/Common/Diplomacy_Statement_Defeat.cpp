@@ -4,6 +4,9 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
+static constexpr const char* kSourceFile = C6_GAME_FILE(R"(XP2\Common\Diplomacy_Statement_Defeat.cpp)", "XP2/Common/Diplomacy_Statement_Defeat.cpp");
+
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/MapChanges.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Targets.h"
@@ -73,7 +76,7 @@ bool Defeat::IsValid() const { return true; }
 // Linux XP2 RVA 0x2919380
 Instance* Defeat::Create(Types::Type eStatementTypeID) {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_XP2_COMMON("Diplomacy_Statement_Defeat.cpp"),
+        kSourceFile,
         75, 51, 0) Defeat(eStatementTypeID);
 }
 
@@ -98,7 +101,7 @@ namespace GameCore::Diplomacy::Statement {
 
 Defeat* Defeat::Create(PlayerTypes eFromPlayer, PlayerTypes eToPlayer, const AI::AiStateInformation* pkAiState) {
     auto* statement = new (Platform::GetMemBlockType(),
-        C6_SRC_XP2_COMMON("Diplomacy_Statement_Defeat.cpp"),
+        kSourceFile,
         83, 51, 0) Defeat(Types::Type::DEFEAT);
     statement->SetFromPlayer(eFromPlayer);
     statement->SetToPlayer(eToPlayer);

@@ -37,7 +37,7 @@ Instance* CivicDiscovered::Create(Notifications::Types eType, PlayerTypes ePlaye
     const ::Data::TypedVariantKeyedContainer* pkParameters) {
     return Instance::Create([](Notifications::Types) -> Instance* {
         return new (Platform::GetMemBlockType(),
-            C6_SRC_SHARED_BASE_NOTIFICATIONS("Notification_CivicDiscovered.cpp"),
+            C6_GAME_FILE(R"(Shared\Base\Notifications\Notification_CivicDiscovered.cpp)", "Shared/Base/Notifications/Notification_CivicDiscovered.cpp"),
             47, 51, 0) CivicDiscovered();
     },
         &ms_InstancePool, eType, ePlayer, bIsAuto, pkParameters);

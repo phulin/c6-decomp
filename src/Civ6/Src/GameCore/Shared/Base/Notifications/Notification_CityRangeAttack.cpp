@@ -103,7 +103,7 @@ Instance* CityRangeAttack::Create(Notifications::Types eType, PlayerTypes ePlaye
     const ::Data::TypedVariantKeyedContainer*) {
     return Instance::Create([](Notifications::Types) -> Instance* {
         return new (Platform::GetMemBlockType(),
-            C6_SRC_SHARED_BASE_NOTIFICATIONS("Notification_CityRangeAttack.cpp"),
+            C6_GAME_FILE(R"(Shared\Base\Notifications\Notification_CityRangeAttack.cpp)", "Shared/Base/Notifications/Notification_CityRangeAttack.cpp"),
             79, 51, 0) CityRangeAttack();
     },
         &ms_InstancePool, eType, ePlayer, bIsAuto, nullptr);

@@ -44,7 +44,7 @@ Instance* DedicationQuest::Create(Notifications::Types eType, PlayerTypes ePlaye
     const ::Data::TypedVariantKeyedContainer* pkParameters) {
     return Instance::Create([](Notifications::Types) -> Instance* {
         return new (Platform::GetMemBlockType(),
-            C6_SRC_XP2_COMMON_NOTIFICATIONS("Notification_DedicationQuest.cpp"),
+            C6_GAME_FILE(R"(XP2\Common\Notifications\Notification_DedicationQuest.cpp)", "XP2/Common/Notifications/Notification_DedicationQuest.cpp"),
             56, 51, 0) DedicationQuest();
     },
         &ms_InstancePool, eType, ePlayer, bIsAuto, pkParameters);

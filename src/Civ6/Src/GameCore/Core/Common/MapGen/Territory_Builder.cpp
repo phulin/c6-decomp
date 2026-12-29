@@ -548,7 +548,7 @@ namespace GameCore::Map::Territory {
 // Linux XP2 RVA 0x2d1a3b0
 GameCore::Map::Territory::Builder * Builder::CreateComponent(GameCore::Map::IInstance * owner) {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_CORE_COMMON_MAP_GEN("Territory_Builder.cpp"),
+        C6_GAME_FILE(R"(Core\Common\MapGen\Territory_Builder.cpp)", "Core/Common/MapGen/Territory_Builder.cpp"),
         29, 0x33, 0) Builder(owner);
 }
 

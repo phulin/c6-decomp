@@ -1,3 +1,4 @@
+#include "Civ6/Src/GameCore/Core/Cache/Cache_Context_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Techs.h"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
@@ -16,7 +17,7 @@
 namespace GameCore::Cache::Game {
 
 // Linux XP2 RVA 0x2769f00
-void Techs::Initialize(const GameCore::Game::Techs* pkGame, bool) { Fill(pkGame, m_kValues, C6_CACHE_FULL); }
+void Techs::Initialize(const GameCore::Game::Techs* pkGame, bool) { Fill(pkGame, m_kValues, ::GameCore::Cache::FullCopy); }
 
 // Linux XP2 RVA 0x2769f10
 void Techs::Fill(const GameCore::Game::Techs* pkGame, Values& kValues, bool) {
@@ -39,7 +40,7 @@ bool Techs::Values::operator==(const Values& rhs) const { return m_vActiveTechNo
 // Linux XP2 RVA 0x2769ff0
 void Techs::Update(const GameCore::Game::Techs* pkGame, bool, bool bSyncCheck) {
     if (bSyncCheck) Check(pkGame, m_kValues);
-    Fill(pkGame, m_kValues, C6_CACHE_FULL);
+    Fill(pkGame, m_kValues, ::GameCore::Cache::FullCopy);
 }
 
 Techs::Techs() = default;
@@ -86,7 +87,7 @@ void Techs::Uninitialize() {}
 // Linux XP2 RVA 0x276a020
 void Techs::Check(const GameCore::Game::Techs* pkGame, const Values&) {
     Values kValues;
-    Fill(pkGame, kValues, C6_CACHE_FULL);
+    Fill(pkGame, kValues, ::GameCore::Cache::FullCopy);
 }
 
 } // namespace GameCore::Cache::Game

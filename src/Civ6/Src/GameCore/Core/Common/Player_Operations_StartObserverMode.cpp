@@ -58,7 +58,7 @@ namespace GameCore::Player::Operations {
 // Linux XP2 RVA 0x2b5a590
 GameCore::Player::Operations::BaseHandler * StartObserverMode::Create() {
     return new (Platform::GetMemBlockType(),
-                C6_SRC_CORE_COMMON("Player_Operations_StartObserverMode.cpp"),
+                C6_GAME_FILE(R"(Core\Common\Player_Operations_StartObserverMode.cpp)", "Core/Common/Player_Operations_StartObserverMode.cpp"),
                 80, 51, 0) StartObserverMode();
 }
 

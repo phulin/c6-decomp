@@ -113,7 +113,7 @@ PlayerTypes GetPlayerOrLocalObserver(const ::Data::TypedVariantMap* values) {
 // Linux XP2 RVA 0x27bbdd0
 void Manager::Initialize() {
     Dispatcher::Register(new (Platform::GetMemBlockType(),
-        C6_SRC_CORE_CACHE("Cache_Map_EventStream.cpp"),
+        C6_GAME_FILE(R"(Core\Cache\Cache_Map_EventStream.cpp)", "Core/Cache/Cache_Map_EventStream.cpp"),
         103, 51, 0) Manager);
     Dispatcher::RegisterEntryType("PLOT");
     Dispatcher::RegisterEntryType("PLOT_PROPERTIES");
@@ -442,7 +442,7 @@ void Manager::Process(GameCore::Cache::Map::EventStream::Type eType, uint uiID) 
 void Manager::PublishMapPlotCacheUpdate(uint hEvent, GameCore::Cache::Map::EventStream::Command eCommand, const GameCore::PlotCoord & kLocation) {
     auto* plot = GameCore::Context::Globals::GetMap()->GetPlot(kLocation);
     if (plot) {
-        const auto add = Add(static_cast<GameCore::Cache::Map::EventStream::Type>(2010226114), eCommand, plot, C6_CACHE_FULL);
+        const auto add = Add(static_cast<GameCore::Cache::Map::EventStream::Type>(2010226114), eCommand, plot, ::GameCore::Cache::FullCopy);
         if (add != 0xffffffff) {
             auto* engineUtility = GameCore::Context::Globals::GetEngineUtility();
             engineUtility->SendCacheUpdate(hEvent, GameCore::Events::CacheEventStreamID(0x77d19dc2, add));
@@ -455,7 +455,7 @@ void Manager::PublishVisibilityCacheUpdate(uint hEvent, GameCore::Cache::Map::Ev
     if (ePlayer != static_cast<GameCore::PlayerTypes>(-1)) {
         auto& playerVisibility = GameCore::Context::Globals::GetPlayerVisibility(ePlayer);
         if (GameCore::Context::Globals::GetMap()->GetPlot(kLocation)) {
-            const auto add = Add(static_cast<GameCore::Cache::Map::EventStream::Type>(-1511087680), eCommand, ePlayer, &playerVisibility, GameCore::Cache::Context::GetMap().GetPlotIndex(kLocation), eLayer, C6_CACHE_FULL);
+            const auto add = Add(static_cast<GameCore::Cache::Map::EventStream::Type>(-1511087680), eCommand, ePlayer, &playerVisibility, GameCore::Cache::Context::GetMap().GetPlotIndex(kLocation), eLayer, ::GameCore::Cache::FullCopy);
             if (add != 0xffffffff) {
                 auto* engineUtility = GameCore::Context::Globals::GetEngineUtility();
                 engineUtility->SendCacheUpdate(hEvent, GameCore::Events::CacheEventStreamID(0xa5eea1c0, add));

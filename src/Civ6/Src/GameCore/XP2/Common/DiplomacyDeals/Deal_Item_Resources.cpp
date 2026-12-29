@@ -234,7 +234,7 @@ void Resources::WriteParameters(Serialization::OStream & kSaveTo) {
 // Linux XP2 RVA 0x2c73410
 Resources * Resources::Create() {
     return new (Platform::GetMemBlockType(),
-                C6_SRC_XP2_COMMON_DIPLOMACY_DEALS("Deal_Item_Resources.cpp"),
+                C6_GAME_FILE(R"(XP2\Common\DiplomacyDeals\Deal_Item_Resources.cpp)", "XP2/Common/DiplomacyDeals/Deal_Item_Resources.cpp"),
                 0x103, 0x33, 0) Resources();
 }
 

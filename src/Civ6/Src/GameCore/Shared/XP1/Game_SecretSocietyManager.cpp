@@ -514,7 +514,7 @@ void SecretSocietyManager::OnGovernorAppointed(const Governor::Instance* governo
 
 SecretSocietyManager * SecretSocietyManager::CreateComponent() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_XP1("Game_SecretSocietyManager.cpp"),
+        C6_GAME_FILE(R"(Shared\XP1\Game_SecretSocietyManager.cpp)", "Shared/XP1/Game_SecretSocietyManager.cpp"),
         99, 51, 0) SecretSocietyManager();
 }
 

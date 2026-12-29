@@ -30,7 +30,7 @@ void IMap::RegisterMembers(lua_State * L) {
 void IMap::Register(lua_State* L) {
     if (!ms_pkInitializer) {
         ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
-            C6_SRC_SHARED_XP1_CACHE("XP1_Cache_Lua_IMap.cpp"),
+            C6_GAME_FILE(R"(Shared\XP1\Cache\XP1_Cache_Lua_IMap.cpp)", "Shared/XP1/Cache/XP1_Cache_Lua_IMap.cpp"),
             24, 51, 0) IMap());
     }
     RegisterMethods(L);

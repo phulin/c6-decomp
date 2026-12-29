@@ -62,7 +62,7 @@ namespace GameCore::Cache::PlayerWMDs::EventStream {
 // Linux XP2 RVA 0x27f6380
 void Manager::Initialize() {
     Dispatcher::Register(new (Platform::GetMemBlockType(),
-        C6_SRC_XP2_CACHE("Cache_Player_WMDs_EventStream.cpp"),
+        C6_GAME_FILE(R"(XP2\Cache\Cache_Player_WMDs_EventStream.cpp)", "XP2/Cache/Cache_Player_WMDs_EventStream.cpp"),
         30, 51, 0) Manager);
     Dispatcher::RegisterEntryType("PLAYER_WMDS");
     RegisterEvents();

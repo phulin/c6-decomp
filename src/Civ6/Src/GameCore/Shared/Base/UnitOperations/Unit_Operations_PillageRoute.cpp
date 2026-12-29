@@ -127,7 +127,7 @@ void PillageRoute::Start(Unit::Instance * pkUnit, const Node & kNode, StartData 
 // Linux XP2 RVA 0x2da5e60
 PillageRoute * PillageRoute::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_PillageRoute.cpp"),
+        C6_GAME_FILE(R"(Shared\Base\UnitOperations\Unit_Operations_PillageRoute.cpp)", "Shared/Base/UnitOperations/Unit_Operations_PillageRoute.cpp"),
         30, 51, 0) PillageRoute();
 }
 

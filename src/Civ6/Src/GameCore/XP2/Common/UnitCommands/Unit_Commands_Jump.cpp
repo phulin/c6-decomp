@@ -21,6 +21,9 @@
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Manager.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
+static constexpr const char* kSourceFile = C6_GAME_FILE(R"(XP2\Common\UnitCommands\Unit_Commands_Jump.cpp)", "XP2/Common/UnitCommands/Unit_Commands_Jump.cpp");
+
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Governor_Instance.h"
@@ -186,14 +189,14 @@ void Jump::Start(GameCore::Unit::Instance* pkUnit, const Command& kCommand) {
 // Linux XP2 RVA 0x2d8b120
 SharedParameters::InstanceRef Jump::MakeParameters() const {
     return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
-        C6_SRC_XP2_COMMON_UNIT_COMMANDS("Unit_Commands_Jump.cpp"),
+        kSourceFile,
         235, 51, 0) ClassParameters());
 }
 
 // Linux XP2 RVA 0x2d8a990
 Jump* Jump::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_XP2_COMMON_UNIT_COMMANDS("Unit_Commands_Jump.cpp"),
+        kSourceFile,
         37, 51, 0) Jump();
 }
 

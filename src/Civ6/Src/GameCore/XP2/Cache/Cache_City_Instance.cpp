@@ -1,3 +1,4 @@
+#include "Civ6/Src/GameCore/Core/Cache/Cache_Context_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_District_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Advisor.h"
@@ -107,7 +108,7 @@ namespace GameCore::Cache::City {
 // Linux XP2 RVA 0x271a7c0
 void Instance::Fill(const GameCore::City::Instance * pkCity, GameCore::Cache::City::Instance::Values & kValues) {
     Fill(pkCity, &kValues.m_kConstants);
-    Fill(pkCity, &kValues.m_kVariants, C6_CACHE_FULL);
+    Fill(pkCity, &kValues.m_kVariants, ::GameCore::Cache::FullCopy);
     pkCity->GetCityYields(kValues.m_axCityYields);
     pkCity->GetCityBuildingYields(kValues.m_aCityBuildingYields);
     pkCity->GetCityBuildingPotentialYields(kValues.m_aCityBuildingPotentialYieldsWithCityPower, true);

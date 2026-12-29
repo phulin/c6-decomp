@@ -166,7 +166,7 @@ eastl::vector<Player::UnitID, eastl::allocator> ReligiousHeal::GetHealTargets(
 // Linux XP2 RVA 0x2da82d0
 ReligiousHeal * ReligiousHeal::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_ReligiousHeal.cpp"),
+        C6_GAME_FILE(R"(Shared\Base\UnitOperations\Unit_Operations_ReligiousHeal.cpp)", "Shared/Base/UnitOperations/Unit_Operations_ReligiousHeal.cpp"),
         33, 51, 0) ReligiousHeal();
 }
 

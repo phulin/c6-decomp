@@ -2,6 +2,9 @@
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Action_SetEmbassy.h"
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.h"
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
+static constexpr const char* kSourceFile = C6_GAME_FILE(R"(XP2\Common\Diplomacy_Statement_Embassy.cpp)", "XP2/Common/Diplomacy_Statement_Embassy.cpp");
+
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Action.h"
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Diplomacy_Types.h"
@@ -16,14 +19,14 @@ bool Embassy::GetNotificationText(Localization::String& kMessage, Localization::
 // Linux XP2 RVA 0x2919ae0
 Instance* Embassy::Create(Types::Type eStatementTypeID) {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_XP2_COMMON("Diplomacy_Statement_Embassy.cpp"),
+        kSourceFile,
         56, 51, 0) Embassy(eStatementTypeID);
 }
 
 // Linux XP2 RVA 0x2919b50
 Embassy* Embassy::Create(PlayerTypes eFromPlayer, PlayerTypes eToPlayer) {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_XP2_COMMON("Diplomacy_Statement_Embassy.cpp"),
+        kSourceFile,
         64, 51, 0) Embassy(Types::Type::RESIDENT_EMBASSY, eFromPlayer, eToPlayer);
 }
 

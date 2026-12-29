@@ -124,7 +124,7 @@ void Wake::Start(GameCore::Unit::Instance* pkUnit, const Command& kCommand) {
 // Linux XP2 RVA 0x2d920e0
 GameCore::Unit::Commands::Wake * Wake::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_COMMANDS("Unit_Commands_Wake.cpp"),
+        C6_GAME_FILE(R"(Shared\Base\UnitCommands\Unit_Commands_Wake.cpp)", "Shared/Base/UnitCommands/Unit_Commands_Wake.cpp"),
         17, 51, 0) Wake();
 }
 

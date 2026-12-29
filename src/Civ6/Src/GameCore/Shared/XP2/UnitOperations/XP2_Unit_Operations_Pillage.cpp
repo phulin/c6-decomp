@@ -191,7 +191,7 @@ bool Pillage::CanStart(const GameCore::Unit::Instance * pkUnit,
 // Linux XP2 RVA 0x2dc6d00
 Pillage * Pillage::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_XP2_UNIT_OPERATIONS("XP2_Unit_Operations_Pillage.cpp"),
+        C6_GAME_FILE(R"(Shared\XP2\UnitOperations\XP2_Unit_Operations_Pillage.cpp)", "Shared/XP2/UnitOperations/XP2_Unit_Operations_Pillage.cpp"),
         47, 51, 0) Pillage();
 }
 

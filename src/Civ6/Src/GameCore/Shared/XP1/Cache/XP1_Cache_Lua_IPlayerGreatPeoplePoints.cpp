@@ -11,7 +11,7 @@ namespace GameCore::Cache::Lua::XP1 {
 void IPlayerGreatPeoplePoints::Register(lua_State* L) {
     if (!ms_pkInitializer) {
         ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
-            C6_SRC_SHARED_XP1_CACHE("XP1_Cache_Lua_IPlayerGreatPeoplePoints.cpp"),
+            C6_GAME_FILE(R"(Shared\XP1\Cache\XP1_Cache_Lua_IPlayerGreatPeoplePoints.cpp)", "Shared/XP1/Cache/XP1_Cache_Lua_IPlayerGreatPeoplePoints.cpp"),
             19, 51, 0) IPlayerGreatPeoplePoints());
     }
 }

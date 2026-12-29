@@ -137,7 +137,7 @@ inline eastl::vector<QuestData, eastl::allocator>& Manager::GetCurrentQuestData(
 } // namespace GameCore::Quests
 
 #include "Civ6/Src/GameCore/XP2/Common/GameQuests/Quests_Logic_BaseQuest.h"
-#include "Reconstruction/src/Platform/AllocationSites.hpp"
+#include "CivTech/Libs/Platform/Common/Platform_Memory.h"
 
 namespace GameCore::Quests {
 
@@ -147,7 +147,7 @@ void Manager::AllocateAndRegisterQuest(GameCore::QuestTypes q) {
     if (static_cast<int>(q) > static_cast<int>(m_vpQuestLogic.get().size())) return;
 
     m_vpQuestLogic[static_cast<int>(q)].reset(new (Platform::GetMemBlockType(),
-        Platform::AllocationSites::QuestsManager,
+        C6_BUILD_PATH(R"(g:\buildagent\work\26d31e7d2eca7bbe\civ6\src\gamecore\shared\base\Quests_Manager.h)", "../../../Civ6/Src/GameCore/Shared/Base/Quests_Manager.h"),
         119, 51, 0) MethodT0);
     m_vpQuestLogic[static_cast<int>(q)]->SubscribeToSignals();
 }

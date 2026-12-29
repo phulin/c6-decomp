@@ -13,6 +13,9 @@
 #include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
+static constexpr const char* kSourceFile = C6_GAME_FILE(R"(Shared\Base\CityCommands\City_Commands_NameCity.cpp)", "Shared/Base/CityCommands/City_Commands_NameCity.cpp");
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Instance.h"
 #include "CivTech/Libs/Localization/include/Localization.h"
 #include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
@@ -123,7 +126,7 @@ void NameCity::Start(GameCore::City::Instance* pkCity,
 // Linux XP2 RVA 0x281c690
 SharedParameters::InstanceRef NameCity::MakeParameters() const {
     return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_CITY_COMMANDS("City_Commands_NameCity.cpp"),
+        kSourceFile,
         128, 51, 0) ClassParameters());
 }
 
@@ -145,7 +148,7 @@ AutoVariableString NameCity::ClassParameters::toString() const {
 // Linux XP2 RVA 0x281c320
 GameCore::City::Commands::NameCity * NameCity::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_CITY_COMMANDS("City_Commands_NameCity.cpp"),
+        kSourceFile,
         21, 51, 0) NameCity();
 }
 

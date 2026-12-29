@@ -255,7 +255,7 @@ bool BuildRoute::MakeRequest(Request * pkRequest) {
 // Linux XP2 RVA 0x2dc5380
 BuildRoute * BuildRoute::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_XP2_UNIT_OPERATIONS("XP2_Unit_Operations_BuildRoute.cpp"),
+        C6_GAME_FILE(R"(Shared\XP2\UnitOperations\XP2_Unit_Operations_BuildRoute.cpp)", "Shared/XP2/UnitOperations/XP2_Unit_Operations_BuildRoute.cpp"),
         36, 51, 0) BuildRoute();
 }
 

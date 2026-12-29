@@ -120,7 +120,7 @@ void Cancel::Start(GameCore::Unit::Instance* pkUnit, const Command& kCommand) {
 // Linux XP2 RVA 0x2d7eff0
 GameCore::Unit::Commands::Cancel * Cancel::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_COMMANDS("Unit_Commands_Cancel.cpp"),
+        C6_GAME_FILE(R"(Shared\Base\UnitCommands\Unit_Commands_Cancel.cpp)", "Shared/Base/UnitCommands/Unit_Commands_Cancel.cpp"),
         16, 51, 0) Cancel();
 }
 

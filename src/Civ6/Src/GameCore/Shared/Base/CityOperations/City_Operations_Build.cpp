@@ -15,6 +15,9 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
+static constexpr const char* kSourceFile = C6_GAME_FILE(R"(Shared\Base\CityOperations\City_Operations_Build.cpp)", "Shared/Base/CityOperations/City_Operations_Build.cpp");
+
 #include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/MapChanges.h"
@@ -517,14 +520,14 @@ bool Build::Read(::Serialization::IStream & loadFrom, Operation & kOperation) {
 // Linux XP2 RVA 0x28228c0
 GameCore::SharedParameters::InstanceRef Build::MakeParameters() const {
     return GameCore::SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_CITY_OPERATIONS("City_Operations_Build.cpp"),
+        kSourceFile,
         645, 51, 0) ClassParameters());
 }
 
 // Linux XP2 RVA 0x28219d0
 GameCore::City::Operations::Build * Build::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_CITY_OPERATIONS("City_Operations_Build.cpp"),
+        kSourceFile,
         103, 51, 0) Build();
 }
 

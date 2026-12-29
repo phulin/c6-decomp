@@ -124,7 +124,7 @@ Instance* ChooseCityProduction::Create(Notifications::Types eType, PlayerTypes e
     const ::Data::TypedVariantKeyedContainer*) {
     return Instance::Create([](Notifications::Types) -> Instance* {
         return new (Platform::GetMemBlockType(),
-            C6_SRC_SHARED_BASE_NOTIFICATIONS("Notification_ChooseCityProduction.cpp"),
+            C6_GAME_FILE(R"(Shared\Base\Notifications\Notification_ChooseCityProduction.cpp)", "Shared/Base/Notifications/Notification_ChooseCityProduction.cpp"),
             71, 51, 0) ChooseCityProduction();
     },
         &ms_InstancePool, eType, ePlayer, bIsAuto, nullptr);

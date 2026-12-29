@@ -129,7 +129,7 @@ void Manager::RegisterComponent(const char* pszComponentID, Game::CreateComponen
 // Linux XP2 RVA 0x2696500
 Manager* Manager::CreateComponent() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE("ObjectPairingManager.cpp"),
+        C6_GAME_FILE(R"(Shared\Base\ObjectPairingManager.cpp)", "Shared/Base/ObjectPairingManager.cpp"),
         80, 51, 0) Manager();
 }
 

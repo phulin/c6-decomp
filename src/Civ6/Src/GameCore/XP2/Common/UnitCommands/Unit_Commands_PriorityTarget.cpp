@@ -18,6 +18,9 @@
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Sight.h"
 #include "CivTech/Libs/Types/Types_Vector.h"
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
+static constexpr const char* kSourceFile = C6_GAME_FILE(R"(XP2\Common\UnitCommands\Unit_Commands_PriorityTarget.cpp)", "XP2/Common/UnitCommands/Unit_Commands_PriorityTarget.cpp");
+
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
 #include "Civ6/Src/GameCore/XP2/Common/Governor_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
@@ -169,14 +172,14 @@ void PriorityTarget::Start(GameCore::Unit::Instance* pkUnit, const Command& kCom
 // Linux XP2 RVA 0x2d8f120
 SharedParameters::InstanceRef PriorityTarget::MakeParameters() const {
     return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
-        C6_SRC_XP2_COMMON_UNIT_COMMANDS("Unit_Commands_PriorityTarget.cpp"),
+        kSourceFile,
         185, 51, 0) ClassParameters());
 }
 
 // Linux XP2 RVA 0x2d8ea90
 PriorityTarget* PriorityTarget::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_XP2_COMMON_UNIT_COMMANDS("Unit_Commands_PriorityTarget.cpp"),
+        kSourceFile,
         31, 51, 0) PriorityTarget();
 }
 

@@ -61,7 +61,7 @@ namespace GameCore::Cache::GameGreatPeople::EventStream {
 // Linux XP2 RVA 0x2759130
 void Manager::Initialize() {
     Dispatcher::Register(new (Platform::GetMemBlockType(),
-        C6_SRC_XP2_CACHE("Cache_Game_GreatPeople_EventStream.cpp"),
+        C6_GAME_FILE(R"(XP2\Cache\Cache_Game_GreatPeople_EventStream.cpp)", "XP2/Cache/Cache_Game_GreatPeople_EventStream.cpp"),
         30, 51, 0) Manager);
     Dispatcher::RegisterEntryType("GAME_GREAT_PEOPLE");
     RegisterEvents();
@@ -106,7 +106,7 @@ void Manager::GetStatus(GameCore::Cache::System::EventStream::EntryStatusList & 
 
 // Linux XP2 RVA 0x2759360
 void Manager::OnGreatPeopleTimelineChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
-    const auto add = Add(GameCore::Context::Globals::GetGame(), C6_CACHE_FULL);
+    const auto add = Add(GameCore::Context::Globals::GetGame(), ::GameCore::Cache::FullCopy);
     if (add != 0xffffffff) {
         auto* engineUtility = GameCore::Context::Globals::GetEngineUtility();
         engineUtility->SendCacheUpdate(hEvent, GameCore::Events::CacheEventStreamID(0xae498b64, add));

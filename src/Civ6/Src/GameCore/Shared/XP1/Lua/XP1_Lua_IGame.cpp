@@ -38,7 +38,7 @@ void IGame::RegisterMembers(lua_State * L) {
 void IGame::Register(lua_State* L) {
     if (!ms_pkInitializer) {
         ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
-            C6_SRC_SHARED_XP1_LUA("XP1_Lua_IGame.cpp"),
+            C6_GAME_FILE(R"(Shared\XP1\Lua\XP1_Lua_IGame.cpp)", "Shared/XP1/Lua/XP1_Lua_IGame.cpp"),
             22, 51, 0) IGame());
     }
     RegisterMethods(L);

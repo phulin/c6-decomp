@@ -78,7 +78,7 @@ namespace GameCore::Cache::Lua {
 void IGameHeroesManager::Register(lua_State* L) {
     if (!ms_pkInitializer) {
         ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
-            C6_SRC_SHARED_BASE_CACHE("Cache_Lua_IGameHeroesManager.cpp"),
+            C6_GAME_FILE(R"(Shared\Base\Cache\Cache_Lua_IGameHeroesManager.cpp)", "Shared/Base/Cache/Cache_Lua_IGameHeroesManager.cpp"),
             25, 51, 0) IGameHeroesManager());
     }
 }

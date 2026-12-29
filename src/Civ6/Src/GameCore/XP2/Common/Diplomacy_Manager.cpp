@@ -1,4 +1,3 @@
-#include "Reconstruction/src/Platform/SourcePaths.hpp"
 #include "CivTech/Libs/String/Common/String_Buffer.h"
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Action.h"
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.h"
@@ -92,6 +91,9 @@
 #include "Civ6/Src/GameCore/Shared/Reporting_Event.h"
 #include "Civ6/Src/GameCore/Shared/Base/Notifications/Notification_DiplomacySession.h"
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
+static constexpr const char* kSourceFile = C6_GAME_FILE(R"(XP2\Common\Diplomacy_Manager.cpp)", "XP2/Common/Diplomacy_Manager.cpp");
+
 #include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 
@@ -563,7 +565,7 @@ bool Manager::RequestSession(Statement::Instance * pkInitialStatement) {
         auto * session = FindOpenSession(id);
         if (!session) {
             session = new (Platform::GetMemBlockType(),
-                C6_SRC_XP2_COMMON("Diplomacy_Manager.cpp"), 0x21a, 0x33, 0)
+                kSourceFile, 0x21a, 0x33, 0)
                 Session::Instance();
             session->SetID(id);
             session->SetFromPlayer(pkInitialStatement->GetFromPlayer());
@@ -605,7 +607,7 @@ bool Manager::RestoreSession(Statement::Instance * pkStatement) {
     Session::Instance * session = FindOpenSession(id);
     if (!session) {
         session = new (Platform::GetMemBlockType(),
-            C6_SRC_XP2_COMMON("Diplomacy_Manager.cpp"), 0x254, 0x33, 0)
+            kSourceFile, 0x254, 0x33, 0)
             Session::Instance();
         session->SetID(id);
         session->SetFromPlayer(pkStatement->GetFromPlayer());
@@ -631,7 +633,7 @@ bool Manager::RequestSession(PlayerTypes eFromPlayer, PlayerTypes eToPlayer, Sta
         const SessionID id = Session::MakeID(eFromPlayer, eToPlayer);
         if (!HasOpenSession(id)) {
             auto * session = new (Platform::GetMemBlockType(),
-                C6_SRC_XP2_COMMON("Diplomacy_Manager.cpp"), 0x280, 0x33, 0)
+                kSourceFile, 0x280, 0x33, 0)
                 Session::Instance();
             session->SetID(id);
             session->SetFromPlayer(eFromPlayer);
@@ -1193,7 +1195,7 @@ bool Manager::ProcessStatement(Statement::Instance * pkStatement) {
         Session::Instance * session = FindOpenSession(pkStatement->GetSessionID());
         if (!session) {
             session = new (Platform::GetMemBlockType(),
-                C6_SRC_XP2_COMMON("Diplomacy_Manager.cpp"), 0x339, 0x33, 0)
+                kSourceFile, 0x339, 0x33, 0)
                 Session::Instance();
             session->SetID(pkStatement->GetSessionID());
             session->SetFromPlayer(pkStatement->GetFromPlayer());

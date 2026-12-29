@@ -76,7 +76,7 @@ namespace GameCore::Cache::PlayerDiplomacy::EventStream {
 // Linux XP2 RVA 0x27cf400
 void Manager::Initialize() {
     Dispatcher::Register(new (Platform::GetMemBlockType(),
-        C6_SRC_XP2_CACHE("Cache_Player_Diplomacy_EventStream.cpp"),
+        C6_GAME_FILE(R"(XP2\Cache\Cache_Player_Diplomacy_EventStream.cpp)", "XP2/Cache/Cache_Player_Diplomacy_EventStream.cpp"),
         34, 51, 0) Manager);
     Dispatcher::RegisterEntryType("PLAYER_DIPLOMACY");
     RegisterEvents();
@@ -165,7 +165,7 @@ void Manager::Process(uint uiID) {
 // Linux XP2 RVA 0x27cf9c0
 void Manager::PublishUpdate(uint hEvent, GameCore::PlayerTypes ePlayer) {
     if (GameCore::Cache::Player::Manager::GetInstance().IsValid(ePlayer) && GameCore::Player::Manager::GetInstance().IsValid(ePlayer)) {
-        const auto add = Add(&GameCore::Player::Manager::GetInstance().GetPlayer(ePlayer), C6_CACHE_FULL);
+        const auto add = Add(&GameCore::Player::Manager::GetInstance().GetPlayer(ePlayer), ::GameCore::Cache::FullCopy);
         if (add != 0xffffffff) {
             auto* engineUtility = GameCore::Context::Globals::GetEngineUtility();
             engineUtility->SendCacheUpdate(hEvent, GameCore::Events::CacheEventStreamID(0x233209fd, add));

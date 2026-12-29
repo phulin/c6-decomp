@@ -144,7 +144,7 @@ bool SpyCounterspy::CanStart(const GameCore::Unit::Instance * pkUnit,
 // Linux XP2 RVA 0x2dba5a0
 SpyCounterspy * SpyCounterspy::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_XP1_UNIT_OPERATIONS("XP1_Unit_Operations_SpyCounterspy.cpp"),
+        C6_GAME_FILE(R"(Shared\XP1\UnitOperations\XP1_Unit_Operations_SpyCounterspy.cpp)", "Shared/XP1/UnitOperations/XP1_Unit_Operations_SpyCounterspy.cpp"),
         35, 51, 0) SpyCounterspy();
 }
 

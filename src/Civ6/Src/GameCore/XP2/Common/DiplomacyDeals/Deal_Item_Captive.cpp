@@ -141,7 +141,7 @@ void Captive::Write(Serialization::OStream& stream) {
 // Linux XP2 RVA 0x2c6e090
 Captive* Captive::Create() {
     return new (Platform::GetMemBlockType(),
-                C6_SRC_XP2_COMMON_DIPLOMACY_DEALS("Deal_Item_Captive.cpp"),
+                C6_GAME_FILE(R"(XP2\Common\DiplomacyDeals\Deal_Item_Captive.cpp)", "XP2/Common/DiplomacyDeals/Deal_Item_Captive.cpp"),
                 180, 51, 0)
         Captive();
 }

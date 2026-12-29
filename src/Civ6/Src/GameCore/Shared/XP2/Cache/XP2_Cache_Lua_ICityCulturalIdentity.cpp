@@ -10,7 +10,7 @@ namespace GameCore::Cache::Lua::XP2 {
 void ICityCulturalIdentity::Register(lua_State* L) {
     if (!ms_pkInitializer) {
         ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
-            C6_SRC_SHARED_XP2_CACHE("XP2_Cache_Lua_ICityCulturalIdentity.cpp"),
+            C6_GAME_FILE(R"(Shared\XP2\Cache\XP2_Cache_Lua_ICityCulturalIdentity.cpp)", "Shared/XP2/Cache/XP2_Cache_Lua_ICityCulturalIdentity.cpp"),
             24, 51, 0) ICityCulturalIdentity());
     }
 }

@@ -17,6 +17,9 @@
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_BaseHandler.h"
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
+static constexpr const char* kSourceFile = C6_GAME_FILE(R"(Shared\Base\UnitOperations\Unit_Operations_SwapUnits.cpp)", "Shared/Base/UnitOperations/Unit_Operations_SwapUnits.cpp");
+
 #include "CivTech/Libs/Types/Types_Vector.h"
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
 #include "Civ6/Src/GameCore/XP2/Common/Governor_Instance.h"
@@ -156,14 +159,14 @@ Unit::Instance * SwapUnits::GetSwapUnit(const Unit::Instance * pkUnit,
 // Linux XP2 RVA 0x2db7b30
 SharedParameters::InstanceRef SwapUnits::MakeParameters() const {
     return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_SwapUnits.cpp"),
+        kSourceFile,
         90, 51, 0) ClassParameters());
 }
 
 // Linux XP2 RVA 0x2db7700
 SwapUnits * SwapUnits::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_SwapUnits.cpp"),
+        kSourceFile,
         21, 51, 0) SwapUnits();
 }
 

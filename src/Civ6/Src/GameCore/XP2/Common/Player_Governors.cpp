@@ -369,7 +369,7 @@ namespace GameCore::Player {
 // Linux XP2 RVA 0x2b09560
 GameCore::Player::Governors * Governors::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_XP2_COMMON("Player_Governors.cpp"),
+        C6_GAME_FILE(R"(XP2\Common\Player_Governors.cpp)", "XP2/Common/Player_Governors.cpp"),
         127, 51, 0) Governors;
 }
 

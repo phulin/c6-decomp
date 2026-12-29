@@ -1,3 +1,4 @@
+#include "Civ6/Src/GameCore/Core/Cache/Cache_Context_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Map_Utility.h"
@@ -27,7 +28,7 @@
 namespace GameCore::Cache::Game {
 
 // Linux XP2 RVA 0x2764210
-void NationalParks::Initialize(const GameCore::Game::NationalParks* pkGame, bool) { Fill(pkGame, m_kValues, C6_CACHE_FULL); }
+void NationalParks::Initialize(const GameCore::Game::NationalParks* pkGame, bool) { Fill(pkGame, m_kValues, ::GameCore::Cache::FullCopy); }
 
 // Linux XP2 RVA 0x2764220
 void NationalParks::Fill(const GameCore::Game::NationalParks* pkGame, Values& kValues, bool) {
@@ -36,7 +37,7 @@ void NationalParks::Fill(const GameCore::Game::NationalParks* pkGame, Values& kV
     kValues.m_kParks.resize(uiCount);
     auto* pkEntry = kValues.m_kParks.data();
     for (uint i = 0; i < uiCount; ++i) {
-        Fill(&vParks[i], *pkEntry, C6_CACHE_FULL);
+        Fill(&vParks[i], *pkEntry, ::GameCore::Cache::FullCopy);
         ++pkEntry;
     }
 }
@@ -44,13 +45,13 @@ void NationalParks::Fill(const GameCore::Game::NationalParks* pkGame, Values& kV
 // Linux XP2 RVA 0x27642a0
 void NationalParks::Update(const GameCore::Game::NationalParks* pkGame, bool, bool bSyncCheck) {
     if (bSyncCheck) Check(pkGame, m_kValues);
-    Fill(pkGame, m_kValues, C6_CACHE_FULL);
+    Fill(pkGame, m_kValues, ::GameCore::Cache::FullCopy);
 }
 
 // Linux XP2 RVA 0x27642d0
 void NationalParks::Check(const GameCore::Game::NationalParks* pkGame, const Values&) {
     Values kValues;
-    Fill(pkGame, kValues, C6_CACHE_FULL);
+    Fill(pkGame, kValues, ::GameCore::Cache::FullCopy);
 }
 
 // Linux XP2 RVA 0x2764320

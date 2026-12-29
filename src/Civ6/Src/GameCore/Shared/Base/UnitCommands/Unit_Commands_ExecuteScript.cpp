@@ -6,6 +6,9 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCore_UnitCommands.h"
 #include "Civ6/Src/GameCore/Core/Common/UnitCommands/Unit_Commands_Manager.h"
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
+static constexpr const char* kSourceFile = C6_GAME_FILE(R"(Shared\Base\UnitCommands\Unit_Commands_ExecuteScript.cpp)", "Shared/Base/UnitCommands/Unit_Commands_ExecuteScript.cpp");
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IScriptSystem.h"
 #include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
@@ -103,7 +106,7 @@ void ExecuteScript::Start(GameCore::Unit::Instance* pkUnit, const Command& kComm
 // Linux XP2 RVA 0x2d80a40
 SharedParameters::InstanceRef ExecuteScript::MakeParameters() const {
     return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_COMMANDS("Unit_Commands_ExecuteScript.cpp"),
+        kSourceFile,
         166, 51, 0) ClassParameters());
 }
 
@@ -149,7 +152,7 @@ bool ExecuteScript::MakeRequests(const GameCore::PlayerTypes playerId, GameCore:
 // Linux XP2 RVA 0x2d80690
 ExecuteScript* ExecuteScript::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_COMMANDS("Unit_Commands_ExecuteScript.cpp"),
+        kSourceFile,
         22, 51, 0) ExecuteScript();
 }
 

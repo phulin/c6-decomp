@@ -19,6 +19,9 @@
 #include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.h"
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_BaseHandler.h"
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
+static constexpr const char* kSourceFile = C6_GAME_FILE(R"(Shared\Base\UnitOperations\Unit_Operations_AutomateExplore.cpp)", "Shared/Base/UnitOperations/Unit_Operations_AutomateExplore.cpp");
+
 #include "CivTech/Libs/Types/Types_Vector.h"
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
 #include "Civ6/Src/GameCore/XP2/Common/Governor_Instance.h"
@@ -244,14 +247,14 @@ bool AutomateExplore::CheckComplete(Unit::Instance * pkUnit, const Node & kNode,
 // Linux XP2 RVA 0x2d963b0
 SharedParameters::InstanceRef AutomateExplore::MakeParameters() const {
     return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_AutomateExplore.cpp"),
+        kSourceFile,
         161, 51, 0) ClassParameters());
 }
 
 // Linux XP2 RVA 0x2d95dd0
 AutomateExplore * AutomateExplore::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_AutomateExplore.cpp"),
+        kSourceFile,
         31, 51, 0) AutomateExplore();
 }
 

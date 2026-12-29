@@ -323,7 +323,7 @@ void SpyRecruitPartisans::ResolveOperation(Unit::Instance *pkUnit) {
 // Linux XP2 RVA 0x2dbfa10
 SpyRecruitPartisans * SpyRecruitPartisans::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_XP1_UNIT_OPERATIONS("XP1_Unit_Operations_SpyRecruitPartisans.cpp"),
+        C6_GAME_FILE(R"(Shared\XP1\UnitOperations\XP1_Unit_Operations_SpyRecruitPartisans.cpp)", "Shared/XP1/UnitOperations/XP1_Unit_Operations_SpyRecruitPartisans.cpp"),
         35, 51, 0) SpyRecruitPartisans();
 }
 

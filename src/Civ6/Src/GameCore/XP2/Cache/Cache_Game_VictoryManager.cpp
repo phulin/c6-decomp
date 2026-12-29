@@ -1,3 +1,4 @@
+#include "Civ6/Src/GameCore/Core/Cache/Cache_Context_Instance.h"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
@@ -9,7 +10,7 @@
 namespace GameCore::Cache::Game {
 
 // Linux XP2 RVA 0x276aca0
-void VictoryManager::Initialize(const GameCore::Game::VictoryManager* pkGame, bool) { Fill(pkGame, m_kValues, C6_CACHE_FULL); }
+void VictoryManager::Initialize(const GameCore::Game::VictoryManager* pkGame, bool) { Fill(pkGame, m_kValues, ::GameCore::Cache::FullCopy); }
 
 // Linux XP2 RVA 0x276acb0
 void VictoryManager::Fill(const GameCore::Game::VictoryManager* pkGame, Values& kValues, bool) {
@@ -19,7 +20,7 @@ void VictoryManager::Fill(const GameCore::Game::VictoryManager* pkGame, Values& 
 // Linux XP2 RVA 0x276acd0
 void VictoryManager::Update(const GameCore::Game::VictoryManager* pkGame, bool, bool bSyncCheck) {
     if (bSyncCheck) Check(pkGame, m_kValues);
-    Fill(pkGame, m_kValues, C6_CACHE_FULL);
+    Fill(pkGame, m_kValues, ::GameCore::Cache::FullCopy);
 }
 
 // Linux XP2 RVA 0x276ad50
@@ -112,7 +113,7 @@ void VictoryManager::Uninitialize() {}
 // Linux XP2 RVA 0x276ad00
 void VictoryManager::Check(const GameCore::Game::VictoryManager* pkGame, const Values&) {
     Values kValues;
-    Fill(pkGame, kValues, C6_CACHE_FULL);
+    Fill(pkGame, kValues, ::GameCore::Cache::FullCopy);
 }
 
 } // namespace GameCore::Cache::Game

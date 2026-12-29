@@ -44,6 +44,9 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_StartEra.h"
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
+static constexpr const char* kSourceFile = C6_GAME_FILE(R"(XP2\Common\Configuration_Game.cpp)", "XP2/Common/Configuration_Game.cpp");
+
 #include "CivTech/Libs/Platform/Common/Platform_Log.h"
 #include "CivTech/Libs/Platform/Common/Platform_String.h"
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
@@ -286,11 +289,11 @@ uint32 Instance::GetSyncRandomSeed() const {
             const uint uiTotalLength = uiFullLength + 1;
             char* szHeapTmp = static_cast<char*>(Platform::Malloc(
                 uiTotalLength,
-                C6_SRC_XP2_COMMON("Configuration_Game.cpp"),
+                kSourceFile,
                 0xa9, 3, 0));
             char* szHeapTmp2 = static_cast<char*>(Platform::Malloc(
                 uiTotalLength,
-                C6_SRC_XP2_COMMON("Configuration_Game.cpp"),
+                kSourceFile,
                 0xa9, 3, 0));
             Platform::memset(szHeapTmp, 0, uiTotalLength);
             Platform::memset(szHeapTmp2, 0, uiTotalLength);
@@ -547,7 +550,7 @@ void Instance::InitializeGameVariants() {
         return;
     }
     m_pkGameVariants = new (Platform::GetMemBlockType(),
-                            C6_SRC_XP2_COMMON("Configuration_Game.cpp"),
+                            kSourceFile,
                             483, 51, 0) MapType;
     m_pkRootVariants->SetVariant(Key_Game, m_pkGameVariants);
 }
@@ -556,7 +559,7 @@ void Instance::InitializeGameVariants() {
 void Instance::AllocateMap() {
     if (m_pkRootVariants) return;
     m_pkRootVariants = new (Platform::GetMemBlockType(),
-                            C6_SRC_XP2_COMMON("Configuration_Game.cpp"),
+                            kSourceFile,
                             448, 51, 0) MapType;
     m_bOwnsValues = true;
 }

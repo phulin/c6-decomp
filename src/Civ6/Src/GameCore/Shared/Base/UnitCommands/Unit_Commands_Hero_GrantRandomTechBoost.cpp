@@ -182,7 +182,7 @@ void HeroGrantRandomTechBoost::Register() {
 // Linux XP2 RVA 0x2d86d60
 HeroGrantRandomTechBoost* HeroGrantRandomTechBoost::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_COMMANDS("Unit_Commands_Hero_GrantRandomTechBoost.cpp"),
+        C6_GAME_FILE(R"(Shared\Base\UnitCommands\Unit_Commands_Hero_GrantRandomTechBoost.cpp)", "Shared/Base/UnitCommands/Unit_Commands_Hero_GrantRandomTechBoost.cpp"),
         36, 51, 0) HeroGrantRandomTechBoost();
 }
 

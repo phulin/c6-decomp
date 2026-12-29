@@ -332,7 +332,7 @@ uint Stats::ms_uiComponentID = 0;
 // Linux XP2 RVA 0x2a1b7f0
 Stats * Stats::CreateComponent() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_XP2_COMMON("Game_Stats.cpp"),
+        C6_GAME_FILE(R"(XP2\Common\Game_Stats.cpp)", "XP2/Common/Game_Stats.cpp"),
         69, 51, 0) Stats();
 }
 

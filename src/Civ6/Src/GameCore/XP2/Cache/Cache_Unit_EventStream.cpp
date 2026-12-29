@@ -77,7 +77,7 @@ namespace GameCore::Cache::Unit::EventStream {
 // Linux XP2 RVA 0x27fe7d0
 void Manager::Initialize() {
     Dispatcher::Register(new (Platform::GetMemBlockType(),
-        C6_SRC_XP2_CACHE("Cache_Unit_EventStream.cpp"),
+        C6_GAME_FILE(R"(XP2\Cache\Cache_Unit_EventStream.cpp)", "XP2/Cache/Cache_Unit_EventStream.cpp"),
         40, 51, 0) Manager);
     Dispatcher::RegisterEntryType("UNIT");
     RegisterEvents();
@@ -237,7 +237,7 @@ void Manager::RegisterEvents() {
 
 // Linux XP2 RVA 0x27ff8e0
 void Manager::PublishCreate(uint hEvent, const GameCore::Player::ComponentID & kID, uint uiMapLayer) {
-    const auto add = Add(static_cast<GameCore::Cache::Unit::EventStream::Command>(0), GameCore::Unit::CManager::GetUnit(kID), uiMapLayer, C6_CACHE_FULL);
+    const auto add = Add(static_cast<GameCore::Cache::Unit::EventStream::Command>(0), GameCore::Unit::CManager::GetUnit(kID), uiMapLayer, ::GameCore::Cache::FullCopy);
     auto* engineUtility = GameCore::Context::Globals::GetEngineUtility();
     engineUtility->SendCacheUpdate(hEvent, GameCore::Events::CacheEventStreamID(0x15d11e18, add));
     GameCore::Cache::UnitExperience::EventStream::Manager::PublishUpdate(0xa479f83f, kID);
@@ -254,7 +254,7 @@ void Manager::Destroy(uint uiID) {
 
 // Linux XP2 RVA 0x27ff990
 void Manager::PublishDestroy(uint hEvent, const GameCore::Player::ComponentID & kID) {
-    const auto add = Add(static_cast<GameCore::Cache::Unit::EventStream::Command>(1), GameCore::Unit::CManager::GetUnit(kID), 0, C6_CACHE_FULL);
+    const auto add = Add(static_cast<GameCore::Cache::Unit::EventStream::Command>(1), GameCore::Unit::CManager::GetUnit(kID), 0, ::GameCore::Cache::FullCopy);
     auto* engineUtility = GameCore::Context::Globals::GetEngineUtility();
     engineUtility->SendCacheUpdate(hEvent, GameCore::Events::CacheEventStreamID(0x15d11e18, add));
 }
@@ -262,7 +262,7 @@ void Manager::PublishDestroy(uint hEvent, const GameCore::Player::ComponentID & 
 // Linux XP2 RVA 0x27ff860
 void Manager::PublishUpdate(uint hEvent, const GameCore::Player::ComponentID & kID) {
     if (kID.IsValid()) {
-        const auto add = Add(static_cast<GameCore::Cache::Unit::EventStream::Command>(2), GameCore::Unit::CManager::GetUnit(kID), 0, C6_CACHE_FULL);
+        const auto add = Add(static_cast<GameCore::Cache::Unit::EventStream::Command>(2), GameCore::Unit::CManager::GetUnit(kID), 0, ::GameCore::Cache::FullCopy);
         if (add != 0xffffffff) {
             auto* engineUtility = GameCore::Context::Globals::GetEngineUtility();
             engineUtility->SendCacheUpdate(hEvent, GameCore::Events::CacheEventStreamID(0x15d11e18, add));

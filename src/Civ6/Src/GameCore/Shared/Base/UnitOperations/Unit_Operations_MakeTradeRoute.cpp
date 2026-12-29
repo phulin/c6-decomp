@@ -81,6 +81,9 @@
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
+static constexpr const char* kSourceFile = C6_GAME_FILE(R"(Shared\Base\UnitOperations\Unit_Operations_MakeTradeRoute.cpp)", "Shared/Base/UnitOperations/Unit_Operations_MakeTradeRoute.cpp");
+
 #include "CivTech/Libs/Database/include/Database_Interfaces.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
@@ -122,7 +125,7 @@ bool MakeTradeRoute::MakeRequest(const PlotCoord & kStartLocation, const PlotCoo
 // Linux XP2 RVA 0x2da0fc0
 SharedParameters::InstanceRef MakeTradeRoute::MakeParameters() const {
     return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_MakeTradeRoute.cpp"),
+        kSourceFile,
         308, 51, 0) ClassParameters());
 }
 
@@ -320,7 +323,7 @@ void MakeTradeRoute::Register() {
 // Linux XP2 RVA 0x2da0450
 MakeTradeRoute * MakeTradeRoute::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_MakeTradeRoute.cpp"),
+        kSourceFile,
         32, 51, 0) MakeTradeRoute();
 }
 

@@ -102,7 +102,7 @@ Instance* CommandUnits::Create(Notifications::Types eType, PlayerTypes ePlayer, 
     const ::Data::TypedVariantKeyedContainer*) {
     return Instance::Create([](Notifications::Types) -> Instance* {
         return new (Platform::GetMemBlockType(),
-            C6_SRC_SHARED_BASE_NOTIFICATIONS("Notification_CommandUnits.cpp"),
+            C6_GAME_FILE(R"(Shared\Base\Notifications\Notification_CommandUnits.cpp)", "Shared/Base/Notifications/Notification_CommandUnits.cpp"),
             94, 51, 0) CommandUnits();
     },
         &ms_InstancePool, eType, ePlayer, bIsAuto, nullptr);

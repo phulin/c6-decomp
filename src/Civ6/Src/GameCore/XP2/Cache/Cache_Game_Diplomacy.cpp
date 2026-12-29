@@ -1,3 +1,4 @@
+#include "Civ6/Src/GameCore/Core/Cache/Cache_Context_Instance.h"
 #include "EASTL/vector.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Diplomacy.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
@@ -38,7 +39,7 @@
 namespace GameCore::Cache::Game {
 
 // Linux XP2 RVA 0x2747190
-void DiplomaticRelations::Initialize(const GameCore::Game::DiplomaticRelations* pkGame, bool) { Fill(pkGame, m_kValues, C6_CACHE_FULL); }
+void DiplomaticRelations::Initialize(const GameCore::Game::DiplomaticRelations* pkGame, bool) { Fill(pkGame, m_kValues, ::GameCore::Cache::FullCopy); }
 
 // Linux XP2 RVA 0x27471a0
 void DiplomaticRelations::Fill(const GameCore::Game::DiplomaticRelations* pkGame, Values& kValues, bool) {
@@ -63,7 +64,7 @@ void DiplomaticRelations::Fill(const GameCore::Game::DiplomaticRelations* pkGame
 // Linux XP2 RVA 0x27472c0
 void DiplomaticRelations::Update(const GameCore::Game::DiplomaticRelations* pkGame, bool, bool bSyncCheck) {
     if (bSyncCheck) Check(pkGame, m_kValues);
-    Fill(pkGame, m_kValues, C6_CACHE_FULL);
+    Fill(pkGame, m_kValues, ::GameCore::Cache::FullCopy);
 }
 
 DiplomaticRelations::DiplomaticRelations() = default;
@@ -129,7 +130,7 @@ void DiplomaticRelations::Uninitialize() {}
 // Linux XP2 RVA 0x27472f0
 void DiplomaticRelations::Check(const GameCore::Game::DiplomaticRelations* pkGame, const Values&) {
     Values kValues;
-    Fill(pkGame, kValues, C6_CACHE_FULL);
+    Fill(pkGame, kValues, ::GameCore::Cache::FullCopy);
 }
 
 } // namespace GameCore::Cache::Game

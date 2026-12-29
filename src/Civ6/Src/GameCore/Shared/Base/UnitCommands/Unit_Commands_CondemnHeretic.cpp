@@ -199,7 +199,7 @@ Request CondemnHeretic::MakeRequest() {
 // Linux XP2 RVA 0x2d7f1b0
 CondemnHeretic* CondemnHeretic::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_COMMANDS("Unit_Commands_CondemnHeretic.cpp"),
+        C6_GAME_FILE(R"(Shared\Base\UnitCommands\Unit_Commands_CondemnHeretic.cpp)", "Shared/Base/UnitCommands/Unit_Commands_CondemnHeretic.cpp"),
         29, 51, 0) CondemnHeretic();
 }
 

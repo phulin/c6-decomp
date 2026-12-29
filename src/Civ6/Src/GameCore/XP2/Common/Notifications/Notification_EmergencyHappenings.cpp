@@ -47,7 +47,7 @@ Instance* EmergencyHappenings::Create(Notifications::Types eType, PlayerTypes eP
     const ::Data::TypedVariantKeyedContainer* pkParameters) {
     return Instance::Create([](Notifications::Types) -> Instance* {
         return new (Platform::GetMemBlockType(),
-            C6_SRC_XP2_COMMON_NOTIFICATIONS("Notification_EmergencyHappenings.cpp"),
+            C6_GAME_FILE(R"(XP2\Common\Notifications\Notification_EmergencyHappenings.cpp)", "XP2/Common/Notifications/Notification_EmergencyHappenings.cpp"),
             56, 51, 0) EmergencyHappenings();
     },
         &ms_InstancePool, eType, ePlayer, bIsAuto, pkParameters);

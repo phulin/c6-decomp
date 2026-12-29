@@ -9,6 +9,9 @@
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Units.h"
 #include "Civ6/Src/GameCore/Core/Common/Cache_Game_Component.h"
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
+static constexpr const char* kSourceFile = C6_GAME_FILE(R"(XP2\Cache\Cache_Game_Instance.cpp)", "XP2/Cache/Cache_Game_Instance.cpp");
+
 #include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Manager.h"
 #include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.h"
 #include "Civ6/Src/GameCore/Shared/Base/Game_HeroesManager.h"
@@ -100,7 +103,7 @@
 
 namespace GameCore::Cache::Game {
 
-static const char* const source = C6_SRC_XP2_CACHE("Cache_Game_Instance.cpp");
+static const char* const source = kSourceFile;
 
 // Linux XP2 RVA 0x2762b40
 bool Instance::IsKindOf(uint uiType) const { return uiType == 0x49ec56a8u; }
@@ -172,13 +175,13 @@ const GameCore::Cache::Game::Instance & GetInstance() { return GameCore::Cache::
 Instance::Instance(GameCore::Cache::Context::Instance * pkParent)
     : m_pkParent(pkParent), m_pkMap(nullptr), m_pkVictoryManager(nullptr) {
     m_pkVictoryManager = new (Platform::GetMemBlockType(),
-        C6_SRC_XP2_CACHE("Cache_Game_Instance.cpp"),
+        kSourceFile,
         85, 51, 0) VictoryManager;
 }
 
 // Linux XP2 RVA 0x2763530
 void Instance::Update(const GameCore::Game::Instance * pkGame, bool bUpdateChildObjects, bool bSyncCheck) {
-    Fill(pkGame, &m_kValues.m_kVariants, C6_CACHE_FULL);
+    Fill(pkGame, &m_kValues.m_kVariants, ::GameCore::Cache::FullCopy);
     Fill(pkGame, &m_kValues.m_kConstants);
     if (bUpdateChildObjects) {
         m_kPlayerManager.Update(&pkGame->GetPlayerManager(), bUpdateChildObjects, bSyncCheck);

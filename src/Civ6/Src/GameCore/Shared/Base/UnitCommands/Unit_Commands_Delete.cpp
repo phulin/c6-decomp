@@ -113,7 +113,7 @@ Request Delete::MakeRequest() {
 // Linux XP2 RVA 0x2d7fa10
 Delete* Delete::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_COMMANDS("Unit_Commands_Delete.cpp"),
+        C6_GAME_FILE(R"(Shared\Base\UnitCommands\Unit_Commands_Delete.cpp)", "Shared/Base/UnitCommands/Unit_Commands_Delete.cpp"),
         28, 51, 0) Delete();
 }
 

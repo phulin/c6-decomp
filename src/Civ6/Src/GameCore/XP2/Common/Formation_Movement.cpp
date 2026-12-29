@@ -1327,7 +1327,7 @@ void Movement::Initialize(GameCore::Map::Instance * parent) {
         kParams.GetExtraChildDelegate = fastdelegate::MakeDelegate(this, &Movement::PathNodeGetExtraChildren);
         while (m_kPathFinders.size() < m_uiMaxPathFinders) {
             MovementPathFinderPtr pkPathfinder(new (Platform::GetMemBlockType(),
-                C6_SRC_XP2_COMMON("Formation_Movement.cpp"),
+                C6_GAME_FILE(R"(XP2\Common\Formation_Movement.cpp)", "XP2/Common/Formation_Movement.cpp"),
                 211, 51, 0) MovementPathFinder());
             pkPathfinder->Initialize(kParams);
             m_kPathFinders.push_back(std::move(pkPathfinder));

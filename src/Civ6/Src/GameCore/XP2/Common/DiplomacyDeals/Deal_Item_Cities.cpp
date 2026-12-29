@@ -212,7 +212,7 @@ void Cities::Write(Serialization::OStream& kSaveTo) {
 // Linux XP2 RVA 0x2c6ed00
 Cities* Cities::Create() {
     return new (Platform::GetMemBlockType(),
-                C6_SRC_XP2_COMMON_DIPLOMACY_DEALS("Deal_Item_Cities.cpp"),
+                C6_GAME_FILE(R"(XP2\Common\DiplomacyDeals\Deal_Item_Cities.cpp)", "XP2/Common/DiplomacyDeals/Deal_Item_Cities.cpp"),
                 0xf2, 0x33, 0) Cities();
 }
 

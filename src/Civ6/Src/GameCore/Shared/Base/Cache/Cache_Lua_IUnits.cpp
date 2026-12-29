@@ -47,7 +47,7 @@ void IUnits::RegisterMembers(lua_State * L) {
 void IUnits::Register(lua_State* L) {
     if (!ms_pkInitializer) {
         ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
-            C6_SRC_SHARED_BASE_CACHE("Cache_Lua_IUnits.cpp"),
+            C6_GAME_FILE(R"(Shared\Base\Cache\Cache_Lua_IUnits.cpp)", "Shared/Base/Cache/Cache_Lua_IUnits.cpp"),
             43, 51, 0) IUnits());
     }
     RegisterMethods(L);

@@ -65,7 +65,7 @@ void Unlevy::Start(GameCore::Unit::Instance* pkUnit, const Command& kCommand) {
 // Linux XP2 RVA 0x2d91580
 Unlevy* Unlevy::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_COMMANDS("Unit_Commands_Unlevy.cpp"),
+        C6_GAME_FILE(R"(Shared\Base\UnitCommands\Unit_Commands_Unlevy.cpp)", "Shared/Base/UnitCommands/Unit_Commands_Unlevy.cpp"),
         26, 51, 0) Unlevy();
 }
 

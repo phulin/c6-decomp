@@ -631,7 +631,7 @@ void DiplomaticRelations::Uninitialize() {
 // Linux XP2 RVA 0x2980fd0
 DiplomaticRelations * DiplomaticRelations::CreateComponent() {
     return new (Platform::GetMemBlockType(),
-                C6_SRC_XP2_COMMON("Game_Diplomacy.cpp"),
+                C6_GAME_FILE(R"(XP2\Common\Game_Diplomacy.cpp)", "XP2/Common/Game_Diplomacy.cpp"),
                 0x102, 0x33, 0) DiplomaticRelations();
 }
 

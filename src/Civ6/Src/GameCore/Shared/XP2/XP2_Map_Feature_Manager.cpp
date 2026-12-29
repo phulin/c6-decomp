@@ -581,7 +581,7 @@ namespace GameCore::Map::Feature {
 // Linux XP2 RVA 0x2dd2b80
 GameCore::Map::Feature::Manager * Manager::CreateComponent(GameCore::Map::IInstance * owner) {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_XP2("XP2_Map_Feature_Manager.cpp"),
+        C6_GAME_FILE(R"(Shared\XP2\XP2_Map_Feature_Manager.cpp)", "Shared/XP2/XP2_Map_Feature_Manager.cpp"),
         457, 0x33, 0) Manager(owner);
 }
 

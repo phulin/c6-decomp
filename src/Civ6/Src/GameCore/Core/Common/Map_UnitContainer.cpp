@@ -179,7 +179,7 @@ SparseComponentIDGrid::SparseComponentIDGrid(
     m_uiNumAllocated = 0;
     if (m_uiMaxIndex) {
         m_paEntries = new (Platform::GetMemBlockType(),
-            C6_SRC_CORE_COMMON("Map_UnitContainer.cpp"),
+            C6_GAME_FILE(R"(Core\Common\Map_UnitContainer.cpp)", "Core/Common/Map_UnitContainer.cpp"),
             95, 51, 0) ComponentIDFixedVector*[m_uiMaxIndex];
         std::memset(m_paEntries, 0, m_uiMaxIndex * sizeof(*m_paEntries));
     } else {

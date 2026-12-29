@@ -473,7 +473,7 @@ void Agreements::WriteParameters(Serialization::OStream& kSaveTo) {
 // Linux XP2 RVA 0x2c6bf60
 Agreements* Agreements::Create() {
     return new (Platform::GetMemBlockType(),
-                C6_SRC_XP2_COMMON_DIPLOMACY_DEALS("Deal_Item_Agreements.cpp"),
+                C6_GAME_FILE(R"(XP2\Common\DiplomacyDeals\Deal_Item_Agreements.cpp)", "XP2/Common/DiplomacyDeals/Deal_Item_Agreements.cpp"),
                 0x1e4, 0x33, 0) Agreements();
 }
 

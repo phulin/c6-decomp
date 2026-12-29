@@ -40,6 +40,9 @@
 #include "CivTech/Libs/Types/Types_Vector.h"
 #include "CivTech/Libs/Platform/Common/Platform_Log.h"
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
+static constexpr const char* kSourceFile = C6_GAME_FILE(R"(Core\Common\Player_Processor.cpp)", "Core/Common/Player_Processor.cpp");
+
 #include "CivTech/Libs/Platform/Common/Platform_String.h"
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Instance.h"
@@ -157,10 +160,10 @@ void Processor::SetTurnActive(Instance & kPlayer, bool bState) {
             const uint allocationSize = combinedLength + 1;
             const std::uint64_t bufferSize = allocationSize;
             char* event = static_cast<char*>(Platform::Malloc(
-                bufferSize, C6_SRC_CORE_COMMON("Player_Processor.cpp"),
+                bufferSize, kSourceFile,
                 0x144, 3, 0));
             char* fullMessage = static_cast<char*>(Platform::Malloc(
-                bufferSize, C6_SRC_CORE_COMMON("Player_Processor.cpp"),
+                bufferSize, kSourceFile,
                 0x144, 3, 0));
             Platform::memset(event, 0, bufferSize);
             Platform::memset(fullMessage, 0, bufferSize);
@@ -433,11 +436,11 @@ void Processor::DoAutomation(Instance & kPlayer) {
                     const std::uint64_t bufferSize = allocationSize;
                     char* event = static_cast<char*>(Platform::Malloc(
                         bufferSize,
-                        C6_SRC_CORE_COMMON("Player_Processor.cpp"),
+                        kSourceFile,
                         0x300, 3, 0));
                     char* fullMessage = static_cast<char*>(Platform::Malloc(
                         bufferSize,
-                        C6_SRC_CORE_COMMON("Player_Processor.cpp"),
+                        kSourceFile,
                         0x300, 3, 0));
                     Platform::memset(event, 0, bufferSize);
                     Platform::memset(fullMessage, 0, bufferSize);
@@ -664,10 +667,10 @@ bool Processor::RequestTurnUnready(PlayerTypes ePlayer, Events::TurnRequest::Req
             const uint allocationSize = combinedLength + 1;
             const std::uint64_t bufferSize = allocationSize;
             char * event = static_cast<char *>(Platform::Malloc(
-                bufferSize, C6_SRC_CORE_COMMON("Player_Processor.cpp"),
+                bufferSize, kSourceFile,
                 0x186, 3, 0));
             char * fullMessage = static_cast<char *>(Platform::Malloc(
-                bufferSize, C6_SRC_CORE_COMMON("Player_Processor.cpp"),
+                bufferSize, kSourceFile,
                 0x186, 3, 0));
             Platform::memset(event, 0, bufferSize);
             Platform::memset(fullMessage, 0, bufferSize);

@@ -183,7 +183,7 @@ void HeroCreateRandomResource::Register() {
 // Linux XP2 RVA 0x2d84be0
 HeroCreateRandomResource* HeroCreateRandomResource::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_COMMANDS("Unit_Commands_Hero_CreateRandomResource.cpp"),
+        C6_GAME_FILE(R"(Shared\Base\UnitCommands\Unit_Commands_Hero_CreateRandomResource.cpp)", "Shared/Base/UnitCommands/Unit_Commands_Hero_CreateRandomResource.cpp"),
         34, 51, 0) HeroCreateRandomResource();
 }
 

@@ -1,3 +1,4 @@
+#include "Civ6/Src/GameCore/Core/Cache/Cache_Context_Instance.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
@@ -190,7 +191,7 @@ void Resources::Update(const GameCore::Player::Resources* pkResources, bool bUpd
 // Linux XP2 RVA 0x27e7cc0
 void Resources::Check(const GameCore::Player::Resources* pkResources, const Values&) {
     Values kValues;
-    Fill(pkResources, kValues, C6_CACHE_FULL);
+    Fill(pkResources, kValues, ::GameCore::Cache::FullCopy);
 }
 
 // Linux XP2 RVA 0x27e7d20

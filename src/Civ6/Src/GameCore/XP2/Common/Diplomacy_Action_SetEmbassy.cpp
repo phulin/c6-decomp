@@ -11,6 +11,9 @@
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Economic.h"
 #include "Civ6/Src/GameCore/Shared/Utilities.h"
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
+static constexpr const char* kSourceFile = C6_GAME_FILE(R"(XP2\Common\Diplomacy_Action_SetEmbassy.cpp)", "XP2/Common/Diplomacy_Action_SetEmbassy.cpp");
+
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Instance.h"
 #include "CivTech/Libs/Localization/include/Localization.h"
@@ -91,7 +94,7 @@ void SetEmbassy::Process() {
 // Linux XP2 RVA 0x290f6b0
 Instance * SetEmbassy::Create(Types::Type eStatementTypeID) {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_XP2_COMMON("Diplomacy_Action_SetEmbassy.cpp"),
+        kSourceFile,
         111, 51, 0) SetEmbassy(eStatementTypeID);
 }
 
@@ -99,7 +102,7 @@ Instance * SetEmbassy::Create(Types::Type eStatementTypeID) {
 SetEmbassy * SetEmbassy::Create(PlayerTypes eFromPlayer,
                                 PlayerTypes eToPlayer, bool bState) {
     SetEmbassy * action = new (Platform::GetMemBlockType(),
-        C6_SRC_XP2_COMMON("Diplomacy_Action_SetEmbassy.cpp"),
+        kSourceFile,
         119, 51, 0) SetEmbassy(Types::Type::SET_EMBASSY);
     action->SetFromPlayer(eFromPlayer);
     action->SetToPlayer(eToPlayer);

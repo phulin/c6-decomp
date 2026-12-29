@@ -12,7 +12,7 @@ namespace GameCore::Lua::XP2 {
 void IGameDiplomacy::Register(lua_State* L) {
     if (!ms_pkInitializer) {
         ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
-            C6_SRC_SHARED_XP2_LUA("XP2_Lua_IGameDiplomacy.cpp"),
+            C6_GAME_FILE(R"(Shared\XP2\Lua\XP2_Lua_IGameDiplomacy.cpp)", "Shared/XP2/Lua/XP2_Lua_IGameDiplomacy.cpp"),
             21, 51, 0) IGameDiplomacy());
     }
 }

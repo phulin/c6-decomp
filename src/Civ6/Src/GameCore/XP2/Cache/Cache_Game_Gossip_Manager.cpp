@@ -1,3 +1,4 @@
+#include "Civ6/Src/GameCore/Core/Cache/Cache_Context_Instance.h"
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
@@ -46,7 +47,7 @@ void OccurrenceStringList::SetViewingPlayer(GameCore::PlayerTypes ePlayer) {
     clear();
 }
 
-constexpr auto SOURCE_FILE = C6_SRC_XP2_CACHE("Cache_Game_Gossip_Manager.cpp");
+constexpr auto SOURCE_FILE = C6_GAME_FILE(R"(XP2\Cache\Cache_Game_Gossip_Manager.cpp)", "XP2/Cache/Cache_Game_Gossip_Manager.cpp");
 
 // Linux XP2 RVA 0x2756000
 Manager::Manager() {
@@ -57,7 +58,7 @@ Manager::Manager() {
 // Linux XP2 RVA 0x2756130
 void Manager::Initialize(const GameCore::Game::Gossip::Manager* pkParent) {
     m_pkParent = pkParent;
-    Update(pkParent, C6_CACHE_FULL, false);
+    Update(pkParent, ::GameCore::Cache::FullCopy, false);
 }
 
 // Linux XP2 RVA 0x2756140

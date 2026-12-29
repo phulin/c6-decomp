@@ -1,3 +1,4 @@
+#include "Civ6/Src/GameCore/Core/Cache/Cache_Context_Instance.h"
 #include "Civ6/Src/GameCore/Shared/Optional.h"
 #include "CivTech/Libs/Types/Types_Vector.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Techs.h"
@@ -91,7 +92,7 @@ void Techs::Update(const GameCore::Player::Techs* pkTechs, bool bUpdateChildObje
 // Linux XP2 RVA 0x27ec6b0
 void Techs::Check(const GameCore::Player::Techs* pkTechs, const Values& kValues) {
     Values kCurrent;
-    Fill(pkTechs, kCurrent, C6_CACHE_FULL);
+    Fill(pkTechs, kCurrent, ::GameCore::Cache::FullCopy);
     const auto sOld = kValues.m_ScienceYield.GenerateToolTip();
     const auto sNew = kCurrent.m_ScienceYield.GenerateToolTip();
 }

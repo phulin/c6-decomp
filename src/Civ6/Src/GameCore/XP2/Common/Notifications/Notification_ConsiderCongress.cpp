@@ -95,7 +95,7 @@ Instance* ConsiderCongress::Create(Notifications::Types eType, PlayerTypes ePlay
     const ::Data::TypedVariantKeyedContainer*) {
     return Instance::Create([](Notifications::Types) -> Instance* {
         return new (Platform::GetMemBlockType(),
-            C6_SRC_XP2_COMMON_NOTIFICATIONS("Notification_ConsiderCongress.cpp"),
+            C6_GAME_FILE(R"(XP2\Common\Notifications\Notification_ConsiderCongress.cpp)", "XP2/Common/Notifications/Notification_ConsiderCongress.cpp"),
             66, 51, 0) ConsiderCongress();
     },
         &ms_InstancePool, eType, ePlayer, bIsAuto, nullptr);

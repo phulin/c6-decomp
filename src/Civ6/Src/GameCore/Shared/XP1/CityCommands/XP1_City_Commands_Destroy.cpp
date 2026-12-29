@@ -200,7 +200,7 @@ void Destroy::Start(GameCore::City::Instance* pkCity,
 // Linux XP2 RVA 0x281ff30
 GameCore::City::Commands::XP1::Destroy * Destroy::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_XP1_CITY_COMMANDS("XP1_City_Commands_Destroy.cpp"),
+        C6_GAME_FILE(R"(Shared\XP1\CityCommands\XP1_City_Commands_Destroy.cpp)", "Shared/XP1/CityCommands/XP1_City_Commands_Destroy.cpp"),
         27, 51, 0) Destroy();
 }
 

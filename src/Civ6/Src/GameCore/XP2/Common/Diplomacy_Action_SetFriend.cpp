@@ -10,6 +10,9 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
+static constexpr const char* kSourceFile = C6_GAME_FILE(R"(XP2\Common\Diplomacy_Action_SetFriend.cpp)", "XP2/Common/Diplomacy_Action_SetFriend.cpp");
+
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Instance.h"
 #include "CivTech/Libs/Localization/include/Localization.h"
@@ -117,7 +120,7 @@ bool SetFriend::IsValid() const {
 // Linux XP2 RVA 0x290fb30
 Instance* SetFriend::Create(Types::Type eStatementTypeID) {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_XP2_COMMON("Diplomacy_Action_SetFriend.cpp"),
+        kSourceFile,
         118, 51, 0) SetFriend(eStatementTypeID);
 }
 
@@ -140,7 +143,7 @@ namespace GameCore::Diplomacy::Action {
 SetFriend* SetFriend::Create(PlayerTypes eFromPlayer, PlayerTypes eToPlayer,
                              bool bState, bool bStopAsking) {
     SetFriend* action = new (Platform::GetMemBlockType(),
-        C6_SRC_XP2_COMMON("Diplomacy_Action_SetFriend.cpp"),
+        kSourceFile,
         126, 51, 0) SetFriend(Types::Type::DECLARE_FRIEND);
     action->SetFromPlayer(eFromPlayer);
     action->SetToPlayer(eToPlayer);

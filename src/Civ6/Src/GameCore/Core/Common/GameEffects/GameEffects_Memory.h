@@ -8400,7 +8400,6 @@ struct Allocator {
 } // namespace GameEffects::Memory
 
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
-#include "Reconstruction/src/Platform/AllocationSites.hpp"
 
 #include <new>
 #include <utility>
@@ -8433,7 +8432,7 @@ template<class T>
 typename Allocator<T>::pointer Allocator<T>::allocate(size_type n, const void*) {
     C6_ASSERT(alignof(T) <= alignof(std::max_align_t));
     return static_cast<pointer>(Platform::Malloc(n * sizeof(T),
-        Platform::AllocationSites::GameEffectsMemory,
+        C6_BUILD_PATH(R"(g:\buildagent\work\26d31e7d2eca7bbe\civ6\src\gamecore\core\common\gameeffects\GameEffects_Memory.h)", "../../../Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"),
         57, 51, 0x7ad33f55));
 }
 

@@ -187,7 +187,7 @@ void PlunderTradeRoute::Start(GameCore::Unit::Instance* pkUnit,
 // Linux XP2 RVA 0x2d93a30
 PlunderTradeRoute* PlunderTradeRoute::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_XP2_COMMON_UNIT_COMMANDS("XP2_Unit_Commands_PlunderTradeRoute.cpp"),
+        C6_GAME_FILE(R"(XP2\Common\UnitCommands\XP2_Unit_Commands_PlunderTradeRoute.cpp)", "XP2/Common/UnitCommands/XP2_Unit_Commands_PlunderTradeRoute.cpp"),
         31, 51, 0) PlunderTradeRoute();
 }
 

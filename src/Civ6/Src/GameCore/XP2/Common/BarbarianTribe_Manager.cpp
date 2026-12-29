@@ -389,7 +389,7 @@ uint Manager::ms_uiComponentID;
 // Linux XP2 RVA 0x282ddc0
 Manager* Manager::CreateComponent() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_XP2_COMMON("BarbarianTribe_Manager.cpp"),
+        C6_GAME_FILE(R"(XP2\Common\BarbarianTribe_Manager.cpp)", "XP2/Common/BarbarianTribe_Manager.cpp"),
         0x8e, 0x33, 0) Manager();
 }
 

@@ -61,7 +61,7 @@ Instance* ChooseEscapeRoute::Create(Notifications::Types eType, PlayerTypes ePla
     const ::Data::TypedVariantKeyedContainer*) {
     return Instance::Create([](Notifications::Types) -> Instance* {
         return new (Platform::GetMemBlockType(),
-            C6_SRC_SHARED_BASE_NOTIFICATIONS("Notification_ChooseEscapeRoute.cpp"),
+            C6_GAME_FILE(R"(Shared\Base\Notifications\Notification_ChooseEscapeRoute.cpp)", "Shared/Base/Notifications/Notification_ChooseEscapeRoute.cpp"),
             67, 51, 0) ChooseEscapeRoute();
     },
         &ms_InstancePool, eType, ePlayer, bIsAuto, nullptr);

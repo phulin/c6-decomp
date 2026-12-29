@@ -2805,7 +2805,7 @@ void ProtoSignal<R(Args...), Collector>::SignalLink::Unlink() {
 template<class Collector, class R, class... Args>
 size_t ProtoSignal<R(Args...), Collector>::SignalLink::AddBefore(const CallbackFunction& callback) {
     auto* link = new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED("Signals.h"), 117, 51, 0) SignalLink(callback);
+        C6_SOURCE_FILE(R"(Civ6\Src\GameCore\Shared\Signals.h)", "Civ6/Src/GameCore/Shared/Signals.h"), 117, 51, 0) SignalLink(callback);
     link->Prev = Prev;
     link->Next = this;
     Prev->Next = link;
@@ -2818,7 +2818,7 @@ template<class Collector, class R, class... Args>
 void ProtoSignal<R(Args...), Collector>::EnsureRing() {
     if (m_callbackRing) return;
     m_callbackRing = new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED("Signals.h"), 148, 51, 0) SignalLink({});
+        C6_SOURCE_FILE(R"(Civ6\Src\GameCore\Shared\Signals.h)", "Civ6/Src/GameCore/Shared/Signals.h"), 148, 51, 0) SignalLink({});
     m_callbackRing->Inc_Ref();
     m_callbackRing->Next = m_callbackRing;
     m_callbackRing->Prev = m_callbackRing;

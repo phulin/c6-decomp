@@ -85,7 +85,7 @@ inline const char * DiplomacySession::GetInstanceName() { return ms_szIntanceNam
 namespace GameCore::Messages {
 inline BaseMessage* DiplomacySession::CreateMessage() {
     return new (Platform::GetMemBlockType(),
-                C6_SRC_CORE_COMMON_MESSAGES("Messages_DiplomacySession.h"),
+                C6_BUILD_PATH(R"(g:\buildagent\work\26d31e7d2eca7bbe\civ6\src\gamecore\core\common\messages\Messages_DiplomacySession.h)", "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Messages/Messages_DiplomacySession.h"),
                 31, 51, 0) DiplomacySession();
 }
 }

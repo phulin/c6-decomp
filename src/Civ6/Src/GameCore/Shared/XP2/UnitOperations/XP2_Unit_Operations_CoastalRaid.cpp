@@ -306,7 +306,7 @@ bool CoastalRaid::CanStart(const GameCore::Unit::Instance * pkUnit,
 // Linux XP2 RVA 0x2dc5df0
 CoastalRaid * CoastalRaid::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_XP2_UNIT_OPERATIONS("XP2_Unit_Operations_CoastalRaid.cpp"),
+        C6_GAME_FILE(R"(Shared\XP2\UnitOperations\XP2_Unit_Operations_CoastalRaid.cpp)", "Shared/XP2/UnitOperations/XP2_Unit_Operations_CoastalRaid.cpp"),
         42, 51, 0) CoastalRaid();
 }
 

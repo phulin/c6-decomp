@@ -2,6 +2,9 @@
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Action_SetAllied.h"
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.h"
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
+static constexpr const char* kSourceFile = C6_GAME_FILE(R"(XP2\Common\Diplomacy_Statement_MakeAlliance.cpp)", "XP2/Common/Diplomacy_Statement_MakeAlliance.cpp");
+
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Action.h"
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Diplomacy_Types.h"
@@ -16,7 +19,7 @@ bool MakeAlliance::GetNotificationText(Localization::String& kMessage, Localizat
 // Linux XP2 RVA 0x291a7f0
 Instance* MakeAlliance::Create(Types::Type eStatementTypeID) {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_XP2_COMMON("Diplomacy_Statement_MakeAlliance.cpp"),
+        kSourceFile,
         56, 51, 0) MakeAlliance(eStatementTypeID);
 }
 
@@ -46,7 +49,7 @@ namespace GameCore::Diplomacy::Statement {
 
 MakeAlliance* MakeAlliance::Create(PlayerTypes eFromPlayer, PlayerTypes eToPlayer) {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_XP2_COMMON("Diplomacy_Statement_MakeAlliance.cpp"),
+        kSourceFile,
         64, 51, 0) MakeAlliance(Types::Type::MAKE_ALLIANCE, eFromPlayer, eToPlayer);
 }
 

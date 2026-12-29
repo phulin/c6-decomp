@@ -104,7 +104,6 @@ enum class CloudNotificationVariantKeys : uint { MatchID = static_cast<uint>(-12
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Manager.h"
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
-#include "Reconstruction/src/Platform/SourcePaths.hpp"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeData.h"
@@ -721,7 +720,7 @@ void Context::WriteHistoryLog() {
 // Linux XP2 RVA 0x2c7c6d0
 Context::Context() : m_pkContext(nullptr) {
 #ifdef _MSC_VER
-    m_pkContext = new (Platform::GetMemBlockType(), C6_SRC_XP2_COMMON(R"(Exports\Export_Context.cpp)"),
+    m_pkContext = new (Platform::GetMemBlockType(), C6_GAME_FILE(R"(XP2\Common\Exports\Export_Context.cpp)", "XP2/Common/Exports\\Export_Context.cpp"),
                        107, 51, 0) GameCore::XP2::Context::Instance();
 #else
     m_pkContext = new (Platform::GetMemBlockType(), "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Exports/Export_Context.cpp", 114, 51, 0) GameCore::XP2::Context::Instance();

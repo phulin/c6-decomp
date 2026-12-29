@@ -29,7 +29,7 @@ void IDealManager::RegisterMembers(lua_State * L) {
 void IDealManager::Register(lua_State* L) {
     if (!ms_pkInitializer) {
         ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
-            C6_SRC_SHARED_BASE_CACHE("Cache_Lua_IDealManager.cpp"),
+            C6_GAME_FILE(R"(Shared\Base\Cache\Cache_Lua_IDealManager.cpp)", "Shared/Base/Cache/Cache_Lua_IDealManager.cpp"),
             33, 51, 0) IDealManager());
     }
     RegisterMethods(L);

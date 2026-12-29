@@ -151,7 +151,7 @@ bool RemoveHeresy::CanStart(const GameCore::Unit::Instance * pkUnit,
 // Linux XP2 RVA 0x2da9780
 RemoveHeresy * RemoveHeresy::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_RemoveHeresy.cpp"),
+        C6_GAME_FILE(R"(Shared\Base\UnitOperations\Unit_Operations_RemoveHeresy.cpp)", "Shared/Base/UnitOperations/Unit_Operations_RemoveHeresy.cpp"),
         34, 51, 0) RemoveHeresy();
 }
 

@@ -1,3 +1,4 @@
+#include "Civ6/Src/GameCore/Core/Cache/Cache_Context_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
@@ -73,9 +74,9 @@ void GreatPeoplePoints::Initialize(const GameCore::Player::GreatPeoplePoints* pk
 void GreatPeoplePoints::Update(const GameCore::Player::GreatPeoplePoints* pkSource, bool, bool bSyncCheck) {
     if (bSyncCheck) {
         GameCore::PlayerGreatPeoplePoints::Reflection::Variants1 kVariants;
-        Fill(pkSource, &kVariants, C6_CACHE_FULL);
+        Fill(pkSource, &kVariants, ::GameCore::Cache::FullCopy);
     }
-    Fill(pkSource, &m_Variants, C6_CACHE_FULL);
+    Fill(pkSource, &m_Variants, ::GameCore::Cache::FullCopy);
 }
 
 // Linux XP2 RVA 0x27dae60

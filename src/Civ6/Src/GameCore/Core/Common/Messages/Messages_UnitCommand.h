@@ -50,7 +50,7 @@ inline const char * UnitCommand::GetInstanceName() { return ms_szIntanceName; }
 namespace GameCore::Messages {
 inline BaseMessage* UnitCommand::CreateMessage() {
     return new (Platform::GetMemBlockType(),
-                C6_SRC_CORE_COMMON_MESSAGES("Messages_UnitCommand.h"),
+                C6_BUILD_PATH(R"(g:\buildagent\work\26d31e7d2eca7bbe\civ6\src\gamecore\core\common\messages\Messages_UnitCommand.h)", "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Messages/Messages_UnitCommand.h"),
                 29, 51, 0) UnitCommand();
 }
 }

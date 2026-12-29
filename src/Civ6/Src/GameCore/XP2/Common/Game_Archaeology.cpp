@@ -212,7 +212,7 @@ void Archaeology::RegisterComponent(const char * pszComponentID, GameCore::Game:
 // Linux XP2 RVA 0x295ed70
 GameCore::Game::Archaeology * Archaeology::CreateComponent() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_XP2_COMMON("Game_Archaeology.cpp"),
+        C6_GAME_FILE(R"(XP2\Common\Game_Archaeology.cpp)", "XP2/Common/Game_Archaeology.cpp"),
         127, 51, 0) Archaeology();
 }
 

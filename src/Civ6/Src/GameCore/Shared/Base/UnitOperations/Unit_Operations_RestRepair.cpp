@@ -242,7 +242,7 @@ bool RestRepair::CannotHealThisTerritory(const Unit::Instance * pkUnit) const {
 // Linux XP2 RVA 0x2daaab0
 RestRepair * RestRepair::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_RestRepair.cpp"),
+        C6_GAME_FILE(R"(Shared\Base\UnitOperations\Unit_Operations_RestRepair.cpp)", "Shared/Base/UnitOperations/Unit_Operations_RestRepair.cpp"),
         33, 51, 0) RestRepair();
 }
 

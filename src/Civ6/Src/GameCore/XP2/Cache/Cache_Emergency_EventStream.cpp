@@ -60,7 +60,7 @@ namespace GameCore::Cache::Emergency::EventStream {
 // Linux XP2 RVA 0x2728870
 void Manager::Initialize() {
     Dispatcher::Register(new (Platform::GetMemBlockType(),
-        C6_SRC_XP2_CACHE("Cache_Emergency_EventStream.cpp"),
+        C6_GAME_FILE(R"(XP2\Cache\Cache_Emergency_EventStream.cpp)", "XP2/Cache/Cache_Emergency_EventStream.cpp"),
         36, 51, 0) Manager);
     Dispatcher::RegisterEntryType("EMERGENCY_INSTANCE");
     Dispatcher::RegisterEntryType("EMERGENCY_MANAGER");

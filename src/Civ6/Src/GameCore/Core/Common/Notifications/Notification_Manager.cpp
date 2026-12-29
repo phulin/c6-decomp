@@ -26,6 +26,9 @@ using NotificationCreatorMap = eastl::hash_map<unsigned int, GameCore::Reporting
 #include "Civ6/Src/GameCore/Core/Common/Notifications/Notification_Player.h"
 #include "Civ6/Src/GameCore/Shared/Utilities.h"
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
+static constexpr const char* kSourceFile = C6_GAME_FILE(R"(Core\Common\Notifications\Notification_Manager.cpp)", "Core/Common/Notifications/Notification_Manager.cpp");
+
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/MapChanges.h"
@@ -292,7 +295,7 @@ bool Manager::Write(Serialization::OStream& writeTo) {
 // Linux XP2 RVA 0x2d2ef80
 PlayerNotifications* Manager::CreatePlayerNotification() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_CORE_COMMON_NOTIFICATIONS("Notification_Manager.cpp"),
+        kSourceFile,
         114, 51, 0) PlayerNotifications();
 }
 
@@ -359,7 +362,7 @@ namespace GameCore::Reporting::Notification {
 // Linux XP2 RVA 0x2d2ed00
 Manager* Manager::CreateComponent() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_CORE_COMMON_NOTIFICATIONS("Notification_Manager.cpp"),
+        kSourceFile,
         46, 51, 0) Manager();
 }
 

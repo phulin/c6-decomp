@@ -124,7 +124,7 @@ bool DeclareWar::IsValid() const { return true; }
 // Linux XP2 RVA 0x2919090
 Instance* DeclareWar::Create(Types::Type eStatementTypeID) {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_XP2_COMMON("Diplomacy_Statement_DeclareWar.cpp"),
+        C6_GAME_FILE(R"(XP2\Common\Diplomacy_Statement_DeclareWar.cpp)", "XP2/Common/Diplomacy_Statement_DeclareWar.cpp"),
         120, 51, 0) DeclareWar(eStatementTypeID);
 }
 

@@ -172,7 +172,7 @@ bool CauseDisaster::MakeRequest(GameCore::Player::UnitID kUnitID, GameCore::Unit
 // Linux XP2 RVA 0x2d99430
 XP3::CauseDisaster * CauseDisaster::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_XP2_UNIT_OPERATIONS("Unit_Operations_CauseDisaster.cpp"),
+        C6_GAME_FILE(R"(Shared\XP2\UnitOperations\Unit_Operations_CauseDisaster.cpp)", "Shared/XP2/UnitOperations/Unit_Operations_CauseDisaster.cpp"),
         39, 51, 0) CauseDisaster();
 }
 

@@ -96,7 +96,7 @@ namespace GameCore::Cache::Player::EventStream {
 // Linux XP2 RVA 0x27d1e90
 void Manager::Initialize() {
     Dispatcher::Register(new (Platform::GetMemBlockType(),
-        C6_SRC_XP2_CACHE("Cache_Player_EventStream.cpp"),
+        C6_GAME_FILE(R"(XP2\Cache\Cache_Player_EventStream.cpp)", "XP2/Cache/Cache_Player_EventStream.cpp"),
         46, 51, 0) Manager);
     Dispatcher::RegisterEntryType("PLAYER");
     Dispatcher::RegisterEntryType("PLAYER_MANAGER");
@@ -301,7 +301,7 @@ void Manager::RegisterEvents() {
 // Linux XP2 RVA 0x27d2a90
 void Manager::PublishCacheUpdate(uint hEvent, GameCore::PlayerTypes ePlayer) {
     if (GameCore::Context::Globals::GetPlayerManager().IsValid(ePlayer)) {
-        const auto add = Add(&GameCore::Context::Globals::GetPlayer(ePlayer), C6_CACHE_FULL);
+        const auto add = Add(&GameCore::Context::Globals::GetPlayer(ePlayer), ::GameCore::Cache::FullCopy);
         auto* engineUtility = GameCore::Context::Globals::GetEngineUtility();
         engineUtility->SendCacheUpdate(hEvent, GameCore::Events::CacheEventStreamID(0x971e421c, add));
     }
@@ -309,7 +309,7 @@ void Manager::PublishCacheUpdate(uint hEvent, GameCore::PlayerTypes ePlayer) {
 
 // Linux XP2 RVA 0x27d2b50
 void Manager::PublishInitializationCacheUpdate(uint hEvent, GameCore::PlayerTypes ePlayer, bool bState) {
-    const auto addInitialization = AddInitialization(ePlayer, bState, C6_CACHE_FULL);
+    const auto addInitialization = AddInitialization(ePlayer, bState, ::GameCore::Cache::FullCopy);
     auto* engineUtility = GameCore::Context::Globals::GetEngineUtility();
     engineUtility->SendCacheUpdate(hEvent, GameCore::Events::CacheEventStreamID(0xf11ec265, addInitialization));
 }

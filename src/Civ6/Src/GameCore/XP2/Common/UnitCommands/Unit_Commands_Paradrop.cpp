@@ -30,6 +30,9 @@
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Manager.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
+static constexpr const char* kSourceFile = C6_GAME_FILE(R"(XP2\Common\UnitCommands\Unit_Commands_Paradrop.cpp)", "XP2/Common/UnitCommands/Unit_Commands_Paradrop.cpp");
+
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Governor_Instance.h"
@@ -243,7 +246,7 @@ bool Paradrop::IsDepartingFromAirfield(const GameCore::Unit::Instance* pkUnit,
 // Linux XP2 RVA 0x2d8d9f0
 SharedParameters::InstanceRef Paradrop::MakeParameters() const {
     return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
-        C6_SRC_XP2_COMMON_UNIT_COMMANDS("Unit_Commands_Paradrop.cpp"),
+        kSourceFile,
         326, 51, 0) ClassParameters());
 }
 
@@ -258,7 +261,7 @@ bool Paradrop::MakeRequests(const GameCore::PlotCoord& kLocation, Request* reque
 // Linux XP2 RVA 0x2d8d070
 Paradrop* Paradrop::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_XP2_COMMON_UNIT_COMMANDS("Unit_Commands_Paradrop.cpp"),
+        kSourceFile,
         41, 51, 0) Paradrop();
 }
 

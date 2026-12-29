@@ -26,6 +26,9 @@
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 #include "CivTech/Libs/Types/Types_Vector.h"
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
+static constexpr const char* kSourceFile = C6_GAME_FILE(R"(Shared\Base\CityCommands\City_Commands_SwapTileOwner.cpp)", "Shared/Base/CityCommands/City_Commands_SwapTileOwner.cpp");
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
 #include "CivTech/Libs/Localization/include/Localization.h"
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Graph.h"
@@ -145,7 +148,7 @@ void SwapTileOwner::Start(GameCore::City::Instance* pkCity,
 // Linux XP2 RVA 0x281eee0
 SharedParameters::InstanceRef SwapTileOwner::MakeParameters() const {
     return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_CITY_COMMANDS("City_Commands_SwapTileOwner.cpp"),
+        kSourceFile,
         146, 51, 0) ClassParameters());
 }
 
@@ -174,7 +177,7 @@ AutoVariableString SwapTileOwner::ClassParameters::toString() const {
 // Linux XP2 RVA 0x281ead0
 GameCore::City::Commands::SwapTileOwner * SwapTileOwner::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_CITY_COMMANDS("City_Commands_SwapTileOwner.cpp"),
+        kSourceFile,
         21, 51, 0) SwapTileOwner();
 }
 

@@ -38,6 +38,9 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
+static constexpr const char* kSourceFile = C6_GAME_FILE(R"(Shared\Base\CityCommands\City_Commands_Purchase.cpp)", "Shared/Base/CityCommands/City_Commands_Purchase.cpp");
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
 #include "CivTech/Libs/Localization/include/Localization.h"
@@ -184,7 +187,7 @@ Purchase::Purchase() {
 // Linux XP2 RVA 0x281d580
 SharedParameters::InstanceRef Purchase::MakeParameters() const {
     return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_CITY_COMMANDS("City_Commands_Purchase.cpp"),
+        kSourceFile,
         411, 51, 0) ClassParameters());
 }
 
@@ -446,7 +449,7 @@ void Purchase::Register() {
 // Linux XP2 RVA 0x281c930
 GameCore::City::Commands::Purchase * Purchase::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_CITY_COMMANDS("City_Commands_Purchase.cpp"),
+        kSourceFile,
         39, 51, 0) Purchase();
 }
 

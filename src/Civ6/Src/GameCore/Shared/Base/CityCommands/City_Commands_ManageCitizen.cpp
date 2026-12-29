@@ -25,6 +25,9 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
+static constexpr const char* kSourceFile = C6_GAME_FILE(R"(Shared\Base\CityCommands\City_Commands_ManageCitizen.cpp)", "Shared/Base/CityCommands/City_Commands_ManageCitizen.cpp");
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
 #include "CivTech/Libs/Localization/include/Localization.h"
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Graph.h"
@@ -115,7 +118,7 @@ bool ManageCitizen::CanStart(const GameCore::City::Instance* pkCity, const GameC
 // Linux XP2 RVA 0x281aab0
 SharedParameters::InstanceRef ManageCitizen::MakeParameters() const {
     return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_CITY_COMMANDS("City_Commands_ManageCitizen.cpp"),
+        kSourceFile,
         138, 51, 0) ClassParameters());
 }
 
@@ -161,7 +164,7 @@ AutoVariableString ManageCitizen::ClassParameters::toString() const {
 // Linux XP2 RVA 0x281a7c0
 GameCore::City::Commands::ManageCitizen * ManageCitizen::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_CITY_COMMANDS("City_Commands_ManageCitizen.cpp"),
+        kSourceFile,
         25, 51, 0) ManageCitizen();
 }
 

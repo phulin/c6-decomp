@@ -15,7 +15,7 @@ namespace GameCore::Cache::Lua {
 void IGameDiplomacy::Register(lua_State* L) {
     if (!ms_pkInitializer) {
         ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
-            C6_SRC_SHARED_BASE_CACHE("Cache_Lua_IGameDiplomacy.cpp"),
+            C6_GAME_FILE(R"(Shared\Base\Cache\Cache_Lua_IGameDiplomacy.cpp)", "Shared/Base/Cache/Cache_Lua_IGameDiplomacy.cpp"),
             25, 51, 0) IGameDiplomacy());
     }
 }

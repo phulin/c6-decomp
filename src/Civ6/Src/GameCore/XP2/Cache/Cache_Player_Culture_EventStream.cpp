@@ -88,7 +88,7 @@ using EventEntryVector = GameCore::Cache::KeyedBlockContainer<GameCore::Cache::B
 // Linux XP2 RVA 0x27cbd50
 void Manager::Initialize() {
     Dispatcher::Register(new (Platform::GetMemBlockType(),
-        C6_SRC_XP2_CACHE("Cache_Player_Culture_EventStream.cpp"),
+        C6_GAME_FILE(R"(XP2\Cache\Cache_Player_Culture_EventStream.cpp)", "XP2/Cache/Cache_Player_Culture_EventStream.cpp"),
         32, 51, 0) Manager);
     Dispatcher::RegisterEntryType("PLAYER_CULTURE");
     RegisterEvents();
@@ -103,7 +103,7 @@ const char * Manager::GetName() const {
 void Manager::PublishUpdate(uint hEvent, PlayerTypes ePlayer) {
     auto* player = GameCore::Player::Manager::GetInstance().EditValidPlayer(ePlayer);
     if (!player) return;
-    const auto id = Add(player, C6_CACHE_FULL);
+    const auto id = Add(player, ::GameCore::Cache::FullCopy);
     if (id == ~0u) return;
     GameCore::Context::Globals::GetEngineUtility()->SendCacheUpdate(
         hEvent, GameCore::Events::CacheEventStreamID(0x3afc843a, id));

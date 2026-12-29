@@ -426,7 +426,7 @@ Request ActivateGreatPerson::MakeRequest() {
 // Linux XP2 RVA 0x2d7c1e0
 ActivateGreatPerson* ActivateGreatPerson::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_COMMANDS("Unit_Commands_ActivateGreatPerson.cpp"),
+        C6_GAME_FILE(R"(Shared\Base\UnitCommands\Unit_Commands_ActivateGreatPerson.cpp)", "Shared/Base/UnitCommands/Unit_Commands_ActivateGreatPerson.cpp"),
         38, 51, 0) ActivateGreatPerson();
 }
 

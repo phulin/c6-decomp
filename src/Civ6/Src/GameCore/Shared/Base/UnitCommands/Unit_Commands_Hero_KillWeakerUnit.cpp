@@ -22,6 +22,9 @@
 #include "CivTech/Libs/Types/Types_Vector.h"
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_Fortify.h"
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
+static constexpr const char* kSourceFile = C6_GAME_FILE(R"(Shared\Base\UnitCommands\Unit_Commands_Hero_KillWeakerUnit.cpp)", "Shared/Base/UnitCommands/Unit_Commands_Hero_KillWeakerUnit.cpp");
+
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
@@ -79,14 +82,14 @@ void HeroKillWeakerUnit::Register() {
 
 SharedParameters::InstanceRef HeroKillWeakerUnit::MakeParameters() const {
     return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_COMMANDS("Unit_Commands_Hero_KillWeakerUnit.cpp"),
+        kSourceFile,
         196, 51, 0) ClassParameters());
 }
 
 // Linux XP2 RVA 0x2d874a0
 HeroKillWeakerUnit* HeroKillWeakerUnit::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_COMMANDS("Unit_Commands_Hero_KillWeakerUnit.cpp"),
+        kSourceFile,
         37, 51, 0) HeroKillWeakerUnit();
 }
 

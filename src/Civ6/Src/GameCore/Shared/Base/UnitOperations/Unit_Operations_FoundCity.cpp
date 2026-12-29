@@ -184,7 +184,7 @@ bool FoundCity::MakeRequest(const Player::UnitID kWho, Request * pkRequest) {
 // Linux XP2 RVA 0x2d9e100
 FoundCity * FoundCity::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_FoundCity.cpp"),
+        C6_GAME_FILE(R"(Shared\Base\UnitOperations\Unit_Operations_FoundCity.cpp)", "Shared/Base/UnitOperations/Unit_Operations_FoundCity.cpp"),
         38, 51, 0) FoundCity();
 }
 

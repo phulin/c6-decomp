@@ -73,7 +73,6 @@
 #include "CivTech/Libs/Platform/Common/Platform_Assert.h"
 #include "CivTech/Libs/Platform/Common/Platform_dprintf.h"
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
-#include "Reconstruction/src/Platform/AllocationSites.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AiScoutUse.h"
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/DiplomaticActions.h"
@@ -404,7 +403,7 @@ namespace GameCore::Quests {
 // Linux XP2 RVA 0x26a6f10
 Manager* Manager::CreateComponent() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE("Quests_Manager.cpp"),
+        C6_GAME_FILE(R"(Shared\Base\Quests_Manager.cpp)", "Shared/Base/Quests_Manager.cpp"),
         107, 51, 0) Manager();
 }
 

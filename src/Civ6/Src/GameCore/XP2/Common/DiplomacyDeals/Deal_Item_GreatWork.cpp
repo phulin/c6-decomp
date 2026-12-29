@@ -224,7 +224,7 @@ void GreatWork::Write(Serialization::OStream& stream) {
 // Linux XP2 RVA 0x2c71780
 GreatWork* GreatWork::Create() {
     return new (Platform::GetMemBlockType(),
-                C6_SRC_XP2_COMMON_DIPLOMACY_DEALS("Deal_Item_GreatWork.cpp"),
+                C6_GAME_FILE(R"(XP2\Common\DiplomacyDeals\Deal_Item_GreatWork.cpp)", "XP2/Common/DiplomacyDeals/Deal_Item_GreatWork.cpp"),
                 226, 51, 0)
         GreatWork();
 }

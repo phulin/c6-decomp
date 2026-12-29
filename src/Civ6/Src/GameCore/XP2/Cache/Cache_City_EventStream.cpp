@@ -139,7 +139,7 @@ using EventEntryVector = GameCore::Cache::KeyedBlockContainer<GameCore::Cache::B
 // Linux XP2 RVA 0x2715d30
 void GameCore::Cache::City::EventStream::Manager::Initialize() {
     Dispatcher::Register(new (Platform::GetMemBlockType(),
-        C6_SRC_XP2_CACHE("Cache_City_EventStream.cpp"),
+        C6_GAME_FILE(R"(XP2\Cache\Cache_City_EventStream.cpp)", "XP2/Cache/Cache_City_EventStream.cpp"),
         44, 51, 0) GameCore::Cache::City::EventStream::Manager);
     Dispatcher::RegisterEntryType("CITY");
     RegisterEvents();
@@ -174,7 +174,7 @@ static void PublishCityCacheCreate(GameCore::Player::ComponentID id) {
 // Linux XP2 RVA 0x2717690
 static void PublishCityCacheUpdate(uint event, GameCore::Player::ComponentID id) {
     if (!id.IsValid()) return;
-    const auto idInStream = Manager::Add(Command::UPDATE, GameCore::City::CManager::GetCity(id), C6_CACHE_FULL);
+    const auto idInStream = Manager::Add(Command::UPDATE, GameCore::City::CManager::GetCity(id), ::GameCore::Cache::FullCopy);
     if (idInStream == ~0u) return;
     GameCore::Context::Globals::GetEngineUtility()->SendCacheUpdate(
         event, GameCore::Events::CacheEventStreamID(0xe431107f, idInStream));

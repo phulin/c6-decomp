@@ -157,7 +157,7 @@ void Gold::Write(Serialization::OStream& stream) {
 // Linux XP2 RVA 0x2c70980
 Gold* Gold::Create() {
     return new (Platform::GetMemBlockType(),
-                C6_SRC_XP2_COMMON_DIPLOMACY_DEALS("Deal_Item_Gold.cpp"),
+                C6_GAME_FILE(R"(XP2\Common\DiplomacyDeals\Deal_Item_Gold.cpp)", "XP2/Common/DiplomacyDeals/Deal_Item_Gold.cpp"),
                 144, 51, 0)
         Gold();
 }

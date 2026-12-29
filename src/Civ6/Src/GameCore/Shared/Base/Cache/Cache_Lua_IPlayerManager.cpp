@@ -42,7 +42,7 @@ void IPlayerManager::RegisterMembers(lua_State * L) {
 void IPlayerManager::Register(lua_State* L) {
     if (!ms_pkInitializer) {
         ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
-            C6_SRC_SHARED_BASE_CACHE("Cache_Lua_IPlayerManager.cpp"),
+            C6_GAME_FILE(R"(Shared\Base\Cache\Cache_Lua_IPlayerManager.cpp)", "Shared/Base/Cache/Cache_Lua_IPlayerManager.cpp"),
             29, 51, 0) IPlayerManager());
     }
     RegisterMethods(L);

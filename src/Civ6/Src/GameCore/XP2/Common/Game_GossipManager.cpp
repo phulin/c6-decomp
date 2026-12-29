@@ -408,7 +408,7 @@ void Manager::RegisterComponent(const char * pszComponentID, GameCore::Game::Cre
 // Linux XP2 RVA 0x29b1490
 Manager * Manager::CreateComponent() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_XP2_COMMON("Game_GossipManager.cpp"),
+        C6_GAME_FILE(R"(XP2\Common\Game_GossipManager.cpp)", "XP2/Common/Game_GossipManager.cpp"),
         0x7e, 0x33, 0) Manager();
 }
 

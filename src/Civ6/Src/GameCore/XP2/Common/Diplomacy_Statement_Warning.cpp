@@ -14,6 +14,9 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
+static constexpr const char* kSourceFile = C6_GAME_FILE(R"(XP2\Common\Diplomacy_Statement_Warning.cpp)", "XP2/Common/Diplomacy_Statement_Warning.cpp");
+
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Instance.h"
 #include "CivTech/Libs/Localization/include/Localization.h"
@@ -178,7 +181,7 @@ void Warning::Process(GameCore::Diplomacy::Session::Instance * pkSession) {
 // Linux XP2 RVA 0x291c930
 Instance * Warning::Create(Types::Type eStatementTypeID) {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_XP2_COMMON("Diplomacy_Statement_Warning.cpp"),
+        kSourceFile,
         240, 51, 0) Warning(eStatementTypeID);
 }
 
@@ -187,7 +190,7 @@ Warning * Warning::Create(Types::Type eStatementTypeID, GameCore::PlayerTypes eF
                           GameCore::PlayerTypes eToPlayer,
                           const GameCore::Diplomacy::AI::AiStateInformation * pkAiState) {
     auto * statement = new (Platform::GetMemBlockType(),
-        C6_SRC_XP2_COMMON("Diplomacy_Statement_Warning.cpp"),
+        kSourceFile,
         248, 51, 0) Warning(eStatementTypeID);
     statement->SetFromPlayer(eFromPlayer);
     statement->SetToPlayer(eToPlayer);

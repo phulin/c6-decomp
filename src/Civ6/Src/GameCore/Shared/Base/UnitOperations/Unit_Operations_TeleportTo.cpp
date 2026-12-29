@@ -20,6 +20,9 @@
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_BaseHandler.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Placement.h"
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
+static constexpr const char* kSourceFile = C6_GAME_FILE(R"(Shared\Base\UnitOperations\Unit_Operations_TeleportTo.cpp)", "Shared/Base/UnitOperations/Unit_Operations_TeleportTo.cpp");
+
 #include "CivTech/Libs/Types/Types_Vector.h"
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Instance.h"
@@ -73,7 +76,7 @@ void TeleportTo::Register() {
 // Linux XP2 RVA 0x2db8490
 SharedParameters::InstanceRef TeleportTo::MakeParameters() const {
     return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_TeleportTo.cpp"),
+        kSourceFile,
         129, 51, 0) ClassParameters());
 }
 
@@ -172,7 +175,7 @@ void TeleportTo::Start(Unit::Instance * pkUnit, const Node & kNode, StartData &)
 // Linux XP2 RVA 0x2db7f00
 TeleportTo * TeleportTo::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_TeleportTo.cpp"),
+        kSourceFile,
         34, 51, 0) TeleportTo();
 }
 

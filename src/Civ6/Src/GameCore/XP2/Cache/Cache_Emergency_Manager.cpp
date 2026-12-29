@@ -1,3 +1,4 @@
+#include "Civ6/Src/GameCore/Core/Cache/Cache_Context_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Emergency_EventStream.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_EmergencyAlliance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_EmergencyReward.h"
@@ -85,7 +86,7 @@ Manager::~Manager() {}
 
 // Linux XP2 RVA 0x272ccd0
 void Manager::Initialize(const GameCore::Emergency::Manager* pkEmergencyManager, bool) {
-    Fill(pkEmergencyManager, m_kValues, C6_CACHE_FULL);
+    Fill(pkEmergencyManager, m_kValues, ::GameCore::Cache::FullCopy);
 }
 
 // Linux XP2 RVA 0x272cce0
@@ -375,14 +376,14 @@ void Manager::Fill(const GameCore::Emergency::Manager* pkEmergencyManager, Value
 // Linux XP2 RVA 0x272e720
 void Manager::Update(const GameCore::Emergency::Manager* pkEmergencyManager, bool, bool bSyncCheck) {
     if (bSyncCheck) Check(pkEmergencyManager, m_kValues);
-    Fill(pkEmergencyManager, m_kValues, C6_CACHE_FULL);
+    Fill(pkEmergencyManager, m_kValues, ::GameCore::Cache::FullCopy);
     GameCore::Reporting::Event::Send(0x281d81d2);
 }
 
 // Linux XP2 RVA 0x272e770
 void Manager::Check(const GameCore::Emergency::Manager* pkEmergencyManager, const Values&) {
     Values kValues;
-    Fill(pkEmergencyManager, kValues, C6_CACHE_FULL);
+    Fill(pkEmergencyManager, kValues, ::GameCore::Cache::FullCopy);
 }
 
 // Linux XP2 RVA 0x272e710

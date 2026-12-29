@@ -13,6 +13,9 @@
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Economic.h"
 #include "Civ6/Src/GameCore/Shared/Utilities.h"
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
+static constexpr const char* kSourceFile = C6_GAME_FILE(R"(XP2\Common\Diplomacy_Action_SetDelegation.cpp)", "XP2/Common/Diplomacy_Action_SetDelegation.cpp");
+
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Instance.h"
 #include "CivTech/Libs/Localization/include/Localization.h"
@@ -116,7 +119,7 @@ bool SetDelegation::IsValid() const {
 // Linux XP2 RVA 0x290eea0
 Instance * SetDelegation::Create(Types::Type eStatementTypeID) {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_XP2_COMMON("Diplomacy_Action_SetDelegation.cpp"),
+        kSourceFile,
         124, 51, 0) SetDelegation(eStatementTypeID);
 }
 
@@ -124,7 +127,7 @@ Instance * SetDelegation::Create(Types::Type eStatementTypeID) {
 SetDelegation * SetDelegation::Create(PlayerTypes eFromPlayer,
                                       PlayerTypes eToPlayer, bool bState) {
     SetDelegation * action = new (Platform::GetMemBlockType(),
-        C6_SRC_XP2_COMMON("Diplomacy_Action_SetDelegation.cpp"),
+        kSourceFile,
         132, 51, 0) SetDelegation(Types::Type::SET_DELEGATION);
     action->SetFromPlayer(eFromPlayer);
     action->SetToPlayer(eToPlayer);

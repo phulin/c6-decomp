@@ -179,7 +179,7 @@ void Processor::SetInitialAIProcessed(GameCore::PlayerTypes ePlayer) {
         if (totalLength >= 0x118) { \
             const uint allocationSize = totalLength + 1; \
             const char* const allocationPath = \
-                C6_SRC_CORE_COMMON("Game_Processor.cpp"); \
+                C6_GAME_FILE(R"(Core\Common\Game_Processor.cpp)", "Core/Common/Game_Processor.cpp"); \
             char* event = static_cast<char*>(Platform::Malloc( \
                 allocationSize, allocationPath, line, 3, 0)); \
             char* fullMessage = static_cast<char*>(Platform::Malloc( \

@@ -25,7 +25,7 @@ namespace GameCore::Lua {
 void IPlayerCulture::Register(lua_State* L) {
     if (!ms_pkInitializer) {
         ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
-            C6_SRC_SHARED_BASE_LUA("Lua_IPlayerCulture.cpp"),
+            C6_GAME_FILE(R"(Shared\Base\Lua\Lua_IPlayerCulture.cpp)", "Shared/Base/Lua/Lua_IPlayerCulture.cpp"),
             27, 51, 0) IPlayerCulture());
     }
 }

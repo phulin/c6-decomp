@@ -54,6 +54,9 @@
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_BaseHandler.h"
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
+static constexpr const char* kSourceFile = C6_GAME_FILE(R"(Shared\XP2\UnitOperations\XP2_Unit_Operations_BuildImprovement.cpp)", "Shared/XP2/UnitOperations/XP2_Unit_Operations_BuildImprovement.cpp");
+
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 #include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
 #include "CivTech/Libs/String/Common/String_Basic.h"
@@ -153,7 +156,7 @@ void BuildImprovement::SetAsRequestImprovementType(Request * pkOperationRequest,
 // Linux XP2 RVA 0x2dc38b0
 SharedParameters::InstanceRef BuildImprovement::MakeParameters() const {
     return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_XP2_UNIT_OPERATIONS("XP2_Unit_Operations_BuildImprovement.cpp"),
+        kSourceFile,
         754, 51, 0) ClassParameters());
 }
 
@@ -625,7 +628,7 @@ void BuildImprovement::Start(GameCore::Unit::Instance * pkUnit,
 // Linux XP2 RVA 0x2dc2050
 BuildImprovement * BuildImprovement::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_XP2_UNIT_OPERATIONS("XP2_Unit_Operations_BuildImprovement.cpp"),
+        kSourceFile,
         56, 51, 0) BuildImprovement();
 }
 

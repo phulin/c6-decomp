@@ -145,7 +145,7 @@ bool SpyGreatWorkHeist::CanStart(const GameCore::Unit::Instance * pkUnit,
 // Linux XP2 RVA 0x2dbe1c0
 SpyGreatWorkHeist * SpyGreatWorkHeist::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_XP1_UNIT_OPERATIONS("XP1_Unit_Operations_SpyGreatWorkHeist.cpp"),
+        C6_GAME_FILE(R"(Shared\XP1\UnitOperations\XP1_Unit_Operations_SpyGreatWorkHeist.cpp)", "Shared/XP1/UnitOperations/XP1_Unit_Operations_SpyGreatWorkHeist.cpp"),
         40, 51, 0) SpyGreatWorkHeist();
 }
 

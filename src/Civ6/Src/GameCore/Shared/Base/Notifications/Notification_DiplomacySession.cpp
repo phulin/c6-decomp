@@ -108,7 +108,7 @@ Instance* DiplomacySession::Create(Notifications::Types eType, PlayerTypes ePlay
     const ::Data::TypedVariantKeyedContainer* pkParameters) {
     return Instance::Create([](Notifications::Types) -> Instance* {
         return new (Platform::GetMemBlockType(),
-            C6_SRC_SHARED_BASE_NOTIFICATIONS("Notification_DiplomacySession.cpp"),
+            C6_GAME_FILE(R"(Shared\Base\Notifications\Notification_DiplomacySession.cpp)", "Shared/Base/Notifications/Notification_DiplomacySession.cpp"),
             350, 51, 0) DiplomacySession();
     },
         &ms_InstancePool, eType, ePlayer, bIsAuto, pkParameters);

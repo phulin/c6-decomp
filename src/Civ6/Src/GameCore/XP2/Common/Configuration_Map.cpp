@@ -24,7 +24,7 @@ namespace GameCore::Configuration::Map {
 Instance::Instance() : m_pkParent(nullptr), m_pkVariants(nullptr) { Reset(); }
 
 constexpr const char* mapSource =
-    C6_SRC_XP2_COMMON("Configuration_Map.cpp");
+    C6_GAME_FILE(R"(XP2\Common\Configuration_Map.cpp)", "XP2/Common/Configuration_Map.cpp");
 
 } // namespace GameCore::Configuration::Map
 

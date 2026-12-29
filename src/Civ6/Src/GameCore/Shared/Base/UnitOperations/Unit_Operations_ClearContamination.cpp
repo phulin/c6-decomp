@@ -104,7 +104,7 @@ void ClearContamination::Start(Unit::Instance * pkUnit, const Node &, StartData 
 // Linux XP2 RVA 0x2d99bf0
 ClearContamination * ClearContamination::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_ClearContamination.cpp"),
+        C6_GAME_FILE(R"(Shared\Base\UnitOperations\Unit_Operations_ClearContamination.cpp)", "Shared/Base/UnitOperations/Unit_Operations_ClearContamination.cpp"),
         33, 51, 0) ClearContamination();
 }
 

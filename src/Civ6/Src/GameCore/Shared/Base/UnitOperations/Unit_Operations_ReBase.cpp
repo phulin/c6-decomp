@@ -22,6 +22,9 @@
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Manager.h"
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_BaseHandler.h"
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
+static constexpr const char* kSourceFile = C6_GAME_FILE(R"(Shared\Base\UnitOperations\Unit_Operations_ReBase.cpp)", "Shared/Base/UnitOperations/Unit_Operations_ReBase.cpp");
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Instance.h"
@@ -91,7 +94,7 @@ bool ReBase::MakeRequest(const PlotCoord & kLocation, Request * pkRequest) {
 // Linux XP2 RVA 0x2da81c0
 SharedParameters::InstanceRef ReBase::MakeParameters() const {
     return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_ReBase.cpp"),
+        kSourceFile,
         234, 51, 0) ClassParameters());
 }
 
@@ -211,7 +214,7 @@ bool ReBase::CanStart(const GameCore::Unit::Instance * pkUnit, const Operation &
 // Linux XP2 RVA 0x2da7970
 ReBase * ReBase::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_ReBase.cpp"),
+        kSourceFile,
         35, 51, 0) ReBase();
 }
 

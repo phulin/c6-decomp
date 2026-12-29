@@ -150,7 +150,7 @@ bool SkipTurn::CanStart(const Unit::Instance * pkUnit, const Operation & kReques
 // Linux XP2 RVA 0x2dac840
 GameCore::Unit::Operations::SkipTurn * SkipTurn::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_SkipTurn.cpp"),
+        C6_GAME_FILE(R"(Shared\Base\UnitOperations\Unit_Operations_SkipTurn.cpp)", "Shared/Base/UnitOperations/Unit_Operations_SkipTurn.cpp"),
         23, 51, 0) SkipTurn();
 }
 

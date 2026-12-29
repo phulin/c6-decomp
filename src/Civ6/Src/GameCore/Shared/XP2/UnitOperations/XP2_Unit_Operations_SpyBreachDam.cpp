@@ -412,7 +412,7 @@ Localization::String SpyBreachDam::GetOperationDetailText(
 // Linux XP2 RVA 0x2dc8d20
 SpyBreachDam * SpyBreachDam::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_XP2_UNIT_OPERATIONS("XP2_Unit_Operations_SpyBreachDam.cpp"),
+        C6_GAME_FILE(R"(Shared\XP2\UnitOperations\XP2_Unit_Operations_SpyBreachDam.cpp)", "Shared/XP2/UnitOperations/XP2_Unit_Operations_SpyBreachDam.cpp"),
         37, 51, 0) SpyBreachDam();
 }
 

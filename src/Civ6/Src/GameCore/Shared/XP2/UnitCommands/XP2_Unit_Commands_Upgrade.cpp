@@ -254,7 +254,7 @@ void Upgrade::Start(GameCore::Unit::Instance* pkUnit, const GameCore::Unit::Comm
 // Linux XP2 RVA 0x2d941a0
 GameCore::Unit::Commands::XP2::Upgrade * Upgrade::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_XP2_UNIT_COMMANDS("XP2_Unit_Commands_Upgrade.cpp"),
+        C6_GAME_FILE(R"(Shared\XP2\UnitCommands\XP2_Unit_Commands_Upgrade.cpp)", "Shared/XP2/UnitCommands/XP2_Unit_Commands_Upgrade.cpp"),
         43, 51, 0) Upgrade();
 }
 

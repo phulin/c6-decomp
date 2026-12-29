@@ -300,7 +300,7 @@ void Instance::Layer::Initialize(uint uiPlotCount, uint uiGridWidth) {
     m_uiGridWidth = uiGridWidth;
     if (!m_pCount && uiPlotCount) {
         m_pCount = new (Platform::GetMemBlockType(),
-            C6_SRC_XP2_COMMON("Player_Visibility_Instance.cpp"),
+            C6_GAME_FILE(R"(XP2\Common\Player_Visibility_Instance.cpp)", "XP2/Common/Player_Visibility_Instance.cpp"),
             206, 51, 0) EntryType[uiPlotCount];
         Platform::memset(m_pCount, 0, uiPlotCount * sizeof(EntryType));
     }

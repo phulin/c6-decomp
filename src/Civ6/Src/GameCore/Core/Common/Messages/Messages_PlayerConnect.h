@@ -57,7 +57,7 @@ inline const char * PlayerConnectionChange::GetInstanceName() { return ms_szInta
 namespace GameCore::Messages {
 inline BaseMessage* PlayerConnectionChange::CreateMessage() {
     return new (Platform::GetMemBlockType(),
-                C6_SRC_CORE_COMMON_MESSAGES("Messages_PlayerConnect.h"),
+                C6_BUILD_PATH(R"(g:\buildagent\work\26d31e7d2eca7bbe\civ6\src\gamecore\core\common\messages\Messages_PlayerConnect.h)", "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Messages/Messages_PlayerConnect.h"),
                 30, 51, 0) PlayerConnectionChange();
 }
 }

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "CivTech/Libs/Platform/Common/Platform_Memory.h"
 #include "Reconstruction/inc/Libraries.hpp"
 
 namespace Serialization { class IStream; }
@@ -53,7 +54,7 @@ inline const char * PlayerSnapshotStatus::GetInstanceName() { return ms_szIntanc
 
 inline BaseMessage* PlayerSnapshotStatus::CreateMessage() {
     return new (Platform::GetMemBlockType(),
-                C6_SRC_CORE_COMMON_MESSAGES("Messages_PlayerSnapshotStatus.h"),
+                C6_BUILD_PATH(R"(g:\buildagent\work\26d31e7d2eca7bbe\civ6\src\gamecore\core\common\messages\Messages_PlayerSnapshotStatus.h)", "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Messages/Messages_PlayerSnapshotStatus.h"),
                 29, 51, 0) PlayerSnapshotStatus();
 }
 

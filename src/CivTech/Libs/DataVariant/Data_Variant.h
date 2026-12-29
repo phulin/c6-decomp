@@ -1,5 +1,6 @@
 #pragma once
 
+#include "CivTech/Libs/Platform/Common/Platform_Memory.h"
 #include "CivTech/Libs/String/Common/String_Buffer.h"
 
 #include "Reconstruction/inc/Libraries.hpp"
@@ -1387,7 +1388,7 @@ inline unsigned int TypedVariantMap::GetSize() const { return variants.size(); }
 inline void ArrayVariant::Set(const char* value, uint flags) {
     if (HasFlag(ElementFlags::OwnsMemory) || !value || !*value) return;
     const uint count = static_cast<uint>(String::SafeLength(value)) + 1;
-    void* buffer = Platform::Malloc(count, C6_SRC_DATA_VARIANT("Data_Variant.h"),
+    void* buffer = Platform::Malloc(count, C6_SOURCE_FILE(R"(CivTech\Libs\DataVariant\Data_Variant.h)", "CivTech/Libs/DataVariant/Data_Variant.h"),
                                     392, 1, 0);
     if (!buffer) return;
     Set(sizeof(char), count, buffer, flags | static_cast<uint>(ElementFlags::OwnsMemory));

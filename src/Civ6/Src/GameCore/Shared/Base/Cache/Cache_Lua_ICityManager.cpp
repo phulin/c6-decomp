@@ -122,7 +122,7 @@ void ICityManager::RegisterMembers(lua_State * L) {
 void ICityManager::Register(lua_State* L) {
     if (!ms_pkInitializer) {
         ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
-            C6_SRC_SHARED_BASE_CACHE("Cache_Lua_ICityManager.cpp"),
+            C6_GAME_FILE(R"(Shared\Base\Cache\Cache_Lua_ICityManager.cpp)", "Shared/Base/Cache/Cache_Lua_ICityManager.cpp"),
             38, 51, 0) ICityManager());
     }
     RegisterMethods(L);

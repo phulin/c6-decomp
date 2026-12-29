@@ -62,7 +62,7 @@ namespace GameCore::Cache::GameEras::EventStream {
 // Linux XP2 RVA 0x274d0d0
 void Manager::Initialize() {
     Dispatcher::Register(new (Platform::GetMemBlockType(),
-        C6_SRC_XP2_CACHE("Cache_Game_Eras_EventStream.cpp"),
+        C6_GAME_FILE(R"(XP2\Cache\Cache_Game_Eras_EventStream.cpp)", "XP2/Cache/Cache_Game_Eras_EventStream.cpp"),
         30, 51, 0) Manager);
     Dispatcher::RegisterEntryType("GAME_ERAS");
     RegisterEvents();
@@ -107,7 +107,7 @@ void Manager::GetStatus(GameCore::Cache::System::EventStream::EntryStatusList & 
 
 // Linux XP2 RVA 0x274d5c0
 void Manager::OnTurnBegin(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
-    const auto add = Add(GameCore::Context::Globals::GetGame(), C6_CACHE_FULL);
+    const auto add = Add(GameCore::Context::Globals::GetGame(), ::GameCore::Cache::FullCopy);
     if (add != 0xffffffff) {
         auto* engineUtility = GameCore::Context::Globals::GetEngineUtility();
         engineUtility->SendCacheUpdate(hEvent, GameCore::Events::CacheEventStreamID(0x5ecabc4b, add));
@@ -116,7 +116,7 @@ void Manager::OnTurnBegin(uint hEvent, const GameCore::Events::EventData1 * pkEv
 
 // Linux XP2 RVA 0x274d420
 void Manager::OnGameEraChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
-    const auto add = Add(GameCore::Context::Globals::GetGame(), C6_CACHE_FULL);
+    const auto add = Add(GameCore::Context::Globals::GetGame(), ::GameCore::Cache::FullCopy);
     if (add != 0xffffffff) {
         auto* engineUtility = GameCore::Context::Globals::GetEngineUtility();
         engineUtility->SendCacheUpdate(hEvent, GameCore::Events::CacheEventStreamID(0x5ecabc4b, add));
@@ -125,7 +125,7 @@ void Manager::OnGameEraChanged(uint hEvent, const GameCore::Events::EventData1 *
 
 // Linux XP2 RVA 0x274d4a0
 void Manager::OnPlayerAgeChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
-    const auto add = Add(GameCore::Context::Globals::GetGame(), C6_CACHE_FULL);
+    const auto add = Add(GameCore::Context::Globals::GetGame(), ::GameCore::Cache::FullCopy);
     if (add != 0xffffffff) {
         auto* engineUtility = GameCore::Context::Globals::GetEngineUtility();
         engineUtility->SendCacheUpdate(hEvent, GameCore::Events::CacheEventStreamID(0x5ecabc4b, add));
@@ -134,7 +134,7 @@ void Manager::OnPlayerAgeChanged(uint hEvent, const GameCore::Events::EventData1
 
 // Linux XP2 RVA 0x274d500
 void Manager::OnPlayerEraScoreChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
-    const auto add = Add(GameCore::Context::Globals::GetGame(), C6_CACHE_FULL);
+    const auto add = Add(GameCore::Context::Globals::GetGame(), ::GameCore::Cache::FullCopy);
     if (add != 0xffffffff) {
         auto* engineUtility = GameCore::Context::Globals::GetEngineUtility();
         engineUtility->SendCacheUpdate(hEvent, GameCore::Events::CacheEventStreamID(0x5ecabc4b, add));
@@ -143,7 +143,7 @@ void Manager::OnPlayerEraScoreChanged(uint hEvent, const GameCore::Events::Event
 
 // Linux XP2 RVA 0x274d560
 void Manager::PlayerEraTransitionBegins(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
-    const auto add = Add(GameCore::Context::Globals::GetGame(), C6_CACHE_FULL);
+    const auto add = Add(GameCore::Context::Globals::GetGame(), ::GameCore::Cache::FullCopy);
     if (add != 0xffffffff) {
         auto* engineUtility = GameCore::Context::Globals::GetEngineUtility();
         engineUtility->SendCacheUpdate(hEvent, GameCore::Events::CacheEventStreamID(0x5ecabc4b, add));

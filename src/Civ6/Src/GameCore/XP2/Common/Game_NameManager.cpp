@@ -44,7 +44,6 @@ IStream& operator>>(IStream& stream, GameCore::Game::NameManager& value) {
 
 } // namespace Serialization
 
-#include "Reconstruction/src/Platform/SourcePaths.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civilization.h"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
@@ -358,7 +357,7 @@ uint NameManager::ms_uiComponentID = 0;
 // Linux XP2 RVA 0x29ff930
 GameCore::Game::NameManager * NameManager::CreateComponent() {
     return new (Platform::GetMemBlockType(),
-                C6_SRC_XP2_COMMON("Game_NameManager.cpp"),
+                C6_GAME_FILE(R"(XP2\Common\Game_NameManager.cpp)", "XP2/Common/Game_NameManager.cpp"),
                 0x59, 0x33, 0) NameManager;
 }
 

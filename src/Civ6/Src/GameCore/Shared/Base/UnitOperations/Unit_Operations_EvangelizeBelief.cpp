@@ -134,7 +134,7 @@ void EvangelizeBelief::Start(GameCore::Unit::Instance * pkUnit,
 // Linux XP2 RVA 0x2d9cd00
 EvangelizeBelief * EvangelizeBelief::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_EvangelizeBelief.cpp"),
+        C6_GAME_FILE(R"(Shared\Base\UnitOperations\Unit_Operations_EvangelizeBelief.cpp)", "Shared/Base/UnitOperations/Unit_Operations_EvangelizeBelief.cpp"),
         32, 51, 0) EvangelizeBelief();
 }
 

@@ -172,7 +172,7 @@ void ConvertBarbarians::Start(Unit::Instance * pkUnit, const Node &,
 // Linux XP2 RVA 0x2d9b2b0
 ConvertBarbarians * ConvertBarbarians::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_ConvertBarbarians.cpp"),
+        C6_GAME_FILE(R"(Shared\Base\UnitOperations\Unit_Operations_ConvertBarbarians.cpp)", "Shared/Base/UnitOperations/Unit_Operations_ConvertBarbarians.cpp"),
         28, 51, 0) ConvertBarbarians();
 }
 

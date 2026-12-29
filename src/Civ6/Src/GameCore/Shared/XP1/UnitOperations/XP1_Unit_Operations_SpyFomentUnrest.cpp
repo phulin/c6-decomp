@@ -326,7 +326,7 @@ Localization::String SpyFomentUnrest::GetOperationDetailText(
 // Linux XP2 RVA 0x2dbced0
 SpyFomentUnrest * SpyFomentUnrest::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_XP1_UNIT_OPERATIONS("XP1_Unit_Operations_SpyFomentUnrest.cpp"),
+        C6_GAME_FILE(R"(Shared\XP1\UnitOperations\XP1_Unit_Operations_SpyFomentUnrest.cpp)", "Shared/XP1/UnitOperations/XP1_Unit_Operations_SpyFomentUnrest.cpp"),
         36, 51, 0) SpyFomentUnrest();
 }
 

@@ -32,7 +32,7 @@ namespace GameCore::Cache::Lua {
 void IUnitExperience::Register(lua_State* L) {
     if (!ms_pkInitializer) {
         ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
-            C6_SRC_SHARED_BASE_CACHE("Cache_Lua_IUnitExperience.cpp"),
+            C6_GAME_FILE(R"(Shared\Base\Cache\Cache_Lua_IUnitExperience.cpp)", "Shared/Base/Cache/Cache_Lua_IUnitExperience.cpp"),
             26, 51, 0) IUnitExperience());
     }
 }

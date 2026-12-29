@@ -1,3 +1,4 @@
+#include "Civ6/Src/GameCore/Core/Cache/Cache_Context_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Culture.h"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
 #include "EASTL/vector.h"
@@ -14,7 +15,7 @@
 namespace GameCore::Cache::Game {
 
 // Linux XP2 RVA 0x2746430
-void Culture::Initialize(const GameCore::Game::Culture* pkGame, bool) { Fill(pkGame, m_kValues, C6_CACHE_FULL); }
+void Culture::Initialize(const GameCore::Game::Culture* pkGame, bool) { Fill(pkGame, m_kValues, ::GameCore::Cache::FullCopy); }
 
 // Linux XP2 RVA 0x2746440
 void Culture::Fill(const GameCore::Game::Culture* pkGame, Values& kValues, bool) {
@@ -37,7 +38,7 @@ bool Culture::Values::operator==(const Values& rhs) const { return m_vActiveCivi
 // Linux XP2 RVA 0x2746520
 void Culture::Update(const GameCore::Game::Culture* pkGame, bool, bool bSyncCheck) {
     if (bSyncCheck) Check(pkGame, m_kValues);
-    Fill(pkGame, m_kValues, C6_CACHE_FULL);
+    Fill(pkGame, m_kValues, ::GameCore::Cache::FullCopy);
 }
 
 Culture::Culture() = default;
@@ -70,7 +71,7 @@ void Culture::Uninitialize() {}
 // Linux XP2 RVA 0x2746550
 void Culture::Check(const GameCore::Game::Culture* pkGame, const Values&) {
     Values kValues;
-    Fill(pkGame, kValues, C6_CACHE_FULL);
+    Fill(pkGame, kValues, ::GameCore::Cache::FullCopy);
 }
 
 } // namespace GameCore::Cache::Game

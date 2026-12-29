@@ -97,7 +97,7 @@ bool NameUnit::CanStart(const GameCore::Unit::Instance* pkUnit,
 // Linux XP2 RVA 0x2d937f0
 GameCore::Unit::Commands::XP2::NameUnit * NameUnit::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_XP2_COMMON_UNIT_COMMANDS("XP2_Unit_Commands_NameUnit.cpp"),
+        C6_GAME_FILE(R"(XP2\Common\UnitCommands\XP2_Unit_Commands_NameUnit.cpp)", "XP2/Common/UnitCommands/XP2_Unit_Commands_NameUnit.cpp"),
         28, 51, 0) NameUnit();
 }
 

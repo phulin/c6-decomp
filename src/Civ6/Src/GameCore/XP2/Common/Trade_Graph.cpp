@@ -205,6 +205,9 @@
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_RequirementSystem.h"
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
+static constexpr const char* kSourceFile = C6_GAME_FILE(R"(XP2\Common\Trade_Graph.cpp)", "XP2/Common/Trade_Graph.cpp");
+
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GameSpeed.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
@@ -909,10 +912,10 @@ void Graph::EdgeVertexesChanged(FAutoVariableBase * desyncedVariableBase) {
             const uint uiTotalLength = uiFullLength + 1;
             const std::uint64_t bufferSize = uiTotalLength;
             char * szHeapTmp = static_cast<char *>(Platform::Malloc(
-                bufferSize, C6_SRC_XP2_COMMON("Trade_Graph.cpp"),
+                bufferSize, kSourceFile,
                 0x3e3, 3, 0));
             char * szHeapTmp2 = static_cast<char *>(Platform::Malloc(
-                bufferSize, C6_SRC_XP2_COMMON("Trade_Graph.cpp"),
+                bufferSize, kSourceFile,
                 0x3e3, 3, 0));
             Platform::memset(szHeapTmp, 0, bufferSize);
             Platform::memset(szHeapTmp2, 0, bufferSize);

@@ -73,6 +73,9 @@
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 #include "CivTech/Libs/Platform/Common/Platform_Log.h"
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
+static constexpr const char* kSourceFile = C6_GAME_FILE(R"(Core\Common\Context_Instance.cpp)", "Core/Common/Context_Instance.cpp");
+
 #include "CivTech/Libs/Platform/Common/Platform_String.h"
 #include "Civ6/Src/GameCore/Shared/Reflection_BaseInstance.h"
 #include "CivTech/Libs/String/Common/String_Buffer.h"
@@ -379,21 +382,21 @@ const GameCore::Definition::Repository * Instance::GetDefinitions() const {
 // Linux XP2 RVA 0x290d590
 GameCore::Tutorial::Instance * Instance::CreateTutorial() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_CORE_COMMON("Context_Instance.cpp"),
+        kSourceFile,
         630, 51, 0) Tutorial::Instance(this);
 }
 
 // Linux XP2 RVA 0x290d610
 GameCore::Scripting::Manager * Instance::CreateScriptingManager() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_CORE_COMMON("Context_Instance.cpp"),
+        kSourceFile,
         636, 51, 0) GameCore::Scripting::Manager;
 }
 
 // Linux XP2 RVA 0x290d680
 GameCore::WorldBuilder::Manager * Instance::CreateWorldBuilderManager() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_CORE_COMMON("Context_Instance.cpp"),
+        kSourceFile,
         642, 51, 0) WorldBuilder::Manager;
 }
 
@@ -613,11 +616,11 @@ void Instance::InitializeSyncRandomSeed(int seed) {
             const std::uint64_t allocationSize = messageLength + 1;
             char* event = static_cast<char*>(Platform::Malloc(
                 allocationSize,
-                C6_SRC_CORE_COMMON("Context_Instance.cpp"),
+                kSourceFile,
                 0x1df, 3, 0));
             char* fullMessage = static_cast<char*>(Platform::Malloc(
                 allocationSize,
-                C6_SRC_CORE_COMMON("Context_Instance.cpp"),
+                kSourceFile,
                 0x1df, 3, 0));
             Platform::memset(event, 0, allocationSize);
             Platform::memset(fullMessage, 0, allocationSize);
@@ -719,14 +722,14 @@ void Instance::ShutdownGame() {
 // Linux XP2 RVA 0x290d510
 GameCore::Game::Instance* Instance::CreateGame() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_CORE_COMMON("Context_Instance.cpp"),
+        kSourceFile,
         624, 51, 0) GameCore::Game::Instance(this);
 }
 
 // Linux XP2 RVA 0x290d6f0
 GameCore::Cache::Context::Instance * Instance::CreateCacheContext() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_CORE_COMMON("Context_Instance.cpp"),
+        kSourceFile,
         648, 51, 0) GameCore::Cache::Context::Instance;
 }
 
@@ -755,13 +758,13 @@ bool Instance::ValidateDatabase(Database::IDatabaseConnection1* database) const 
 // Linux XP2 RVA 0x290cda0
 void Instance::StartupGame() {
     m_pkDefinitions.reset(new (Platform::GetMemBlockType(),
-        C6_SRC_CORE_COMMON("Context_Instance.cpp"),
+        kSourceFile,
         0x20c, 51, 0) GameCore::Definition::Repository);
     m_pkCapabilities.reset(new (Platform::GetMemBlockType(),
-        C6_SRC_CORE_COMMON("Context_Instance.cpp"),
+        kSourceFile,
         0x20d, 51, 0) GameCore::Game::Capabilities::Manager(m_pGameplayDatabase.get()));
     m_pkTags.reset(new (Platform::GetMemBlockType(),
-        C6_SRC_CORE_COMMON("Context_Instance.cpp"),
+        kSourceFile,
         0x20e, 51, 0) GameCore::Tag::Repository(m_pGameplayDatabase.get()));
     m_pkDefinitions->Initialize(m_pGameplayDatabase.get());
     GameCore::IndexSerializer::Initialize();

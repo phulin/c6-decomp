@@ -2,6 +2,9 @@
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Action_SetFriend.h"
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.h"
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
+static constexpr const char* kSourceFile = C6_GAME_FILE(R"(XP2\Common\Diplomacy_Statement_DeclareFriend.cpp)", "XP2/Common/Diplomacy_Statement_DeclareFriend.cpp");
+
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Action.h"
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Diplomacy_Types.h"
@@ -16,14 +19,14 @@ bool DeclareFriend::GetNotificationText(Localization::String& kMessage, Localiza
 // Linux XP2 RVA 0x2918d40
 Instance* DeclareFriend::Create(Types::Type eStatementTypeID) {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_XP2_COMMON("Diplomacy_Statement_DeclareFriend.cpp"),
+        kSourceFile,
         61, 51, 0) DeclareFriend(eStatementTypeID);
 }
 
 // Linux XP2 RVA 0x2918db0
 DeclareFriend* DeclareFriend::Create(PlayerTypes eFromPlayer, PlayerTypes eToPlayer) {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_XP2_COMMON("Diplomacy_Statement_DeclareFriend.cpp"),
+        kSourceFile,
         69, 51, 0) DeclareFriend(Types::Type::DECLARE_FRIEND, eFromPlayer, eToPlayer);
 }
 

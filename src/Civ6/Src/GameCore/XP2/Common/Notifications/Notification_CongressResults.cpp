@@ -46,7 +46,7 @@ Instance* CongressResults::Create(Notifications::Types eType, PlayerTypes ePlaye
     const ::Data::TypedVariantKeyedContainer* pkParameters) {
     return Instance::Create([](Notifications::Types) -> Instance* {
         return new (Platform::GetMemBlockType(),
-            C6_SRC_XP2_COMMON_NOTIFICATIONS("Notification_CongressResults.cpp"),
+            C6_GAME_FILE(R"(XP2\Common\Notifications\Notification_CongressResults.cpp)", "XP2/Common/Notifications/Notification_CongressResults.cpp"),
             35, 51, 0) CongressResults();
     },
         &ms_InstancePool, eType, ePlayer, bIsAuto, pkParameters);

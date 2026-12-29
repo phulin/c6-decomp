@@ -102,7 +102,7 @@ void Manager::RegisterComponent(const char* pszComponentID,
 // Linux XP2 RVA 0x2da1320
 Manager* Manager::CreateComponent() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_CORE_COMMON_UNIT_OPERATIONS("Unit_Operations_Manager.cpp"),
+        C6_GAME_FILE(R"(Core\Common\UnitOperations\Unit_Operations_Manager.cpp)", "Core/Common/UnitOperations/Unit_Operations_Manager.cpp"),
         37, 51, 0) Manager();
 }
 

@@ -129,7 +129,7 @@ void HarvestWonder::Start(GameCore::Unit::Instance* pkUnit, const Command& kComm
 // Linux XP2 RVA 0x2d835b0
 HarvestWonder* HarvestWonder::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_COMMANDS("Unit_Commands_HarvestWonder.cpp"),
+        C6_GAME_FILE(R"(Shared\Base\UnitCommands\Unit_Commands_HarvestWonder.cpp)", "Shared/Base/UnitCommands/Unit_Commands_HarvestWonder.cpp"),
         28, 51, 0) HarvestWonder();
 }
 

@@ -63,7 +63,7 @@ using EventEntryVector = GameCore::Cache::KeyedBlockContainer<GameCore::Cache::B
 // Linux XP2 RVA 0x2803560
 void Manager::Initialize() {
     Dispatcher::Register(new (Platform::GetMemBlockType(),
-        C6_SRC_XP2_CACHE("Cache_Unit_GreatPerson_EventStream.cpp"),
+        C6_GAME_FILE(R"(XP2\Cache\Cache_Unit_GreatPerson_EventStream.cpp)", "XP2/Cache/Cache_Unit_GreatPerson_EventStream.cpp"),
         30, 51, 0) Manager);
     Dispatcher::RegisterEntryType("UNIT_GREATPERSON");
     RegisterEvents();
@@ -125,7 +125,7 @@ void Manager::Process(uint uiID) {
 
 // Linux XP2 RVA 0x28037c0
 void Manager::PublishUpdate(uint hEvent, const GameCore::Player::ComponentID & kID) {
-    const auto add = Add(GameCore::Unit::CManager::GetUnit(kID), C6_CACHE_FULL);
+    const auto add = Add(GameCore::Unit::CManager::GetUnit(kID), ::GameCore::Cache::FullCopy);
     auto* engineUtility = GameCore::Context::Globals::GetEngineUtility();
     engineUtility->SendCacheUpdate(hEvent, GameCore::Events::CacheEventStreamID(0x7f23f62e, add));
 }

@@ -105,7 +105,7 @@ namespace GameCore::Cache::Lua::XP2 {
 void IPlayer::Register(lua_State* L) {
     if (!ms_pkInitializer)
         ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
-            C6_SRC_SHARED_XP2_CACHE("XP2_Cache_Lua_IPlayer.cpp"),
+            C6_GAME_FILE(R"(Shared\XP2\Cache\XP2_Cache_Lua_IPlayer.cpp)", "Shared/XP2/Cache/XP2_Cache_Lua_IPlayer.cpp"),
             26, 51, 0) IPlayer());
     XP1::IPlayer::Register(L);
 }

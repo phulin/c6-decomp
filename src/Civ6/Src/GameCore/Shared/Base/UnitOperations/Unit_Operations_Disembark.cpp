@@ -69,7 +69,7 @@ void Disembark::Start(Unit::Instance * pkUnit, const Node & kNode, StartData & k
 // Linux XP2 RVA 0x2d9ca40
 GameCore::Unit::Operations::Disembark * Disembark::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_Disembark.cpp"),
+        C6_GAME_FILE(R"(Shared\Base\UnitOperations\Unit_Operations_Disembark.cpp)", "Shared/Base/UnitOperations/Unit_Operations_Disembark.cpp"),
         17, 51, 0) Disembark();
 }
 

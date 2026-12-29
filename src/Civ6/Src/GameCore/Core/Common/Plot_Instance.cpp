@@ -46,6 +46,9 @@
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_TeleportTo.h"
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
 
+static constexpr const char* kSourceFile = C6_GAME_FILE(R"(Core\Common\Plot_Instance.cpp)", "Core/Common/Plot_Instance.cpp");
+
+
 #include "Reconstruction/inc/Libraries.hpp"
 
 namespace Serialization { class IStream; }
@@ -1068,7 +1071,7 @@ int Instance::GetWorkerCount() const {
 Instance::PropertyMap& Instance::EditDynamicProperties() {
     if (!m_pkProperties) {
         m_pkProperties = new (Platform::GetMemBlockType(),
-            C6_SRC_CORE_COMMON("Plot_Instance.cpp"),
+            kSourceFile,
             0x659, 0x33, 0) Data::TypedVariantMap();
     }
     return *m_pkProperties;
@@ -1081,7 +1084,7 @@ Instance::PropertyMap& Instance::EditDynamicProperties(GameCore::Map::Properties
     if (!pkPropertiesValue) {
         pkPropertiesValue = EditDynamicProperties().SetVariant(static_cast<uint>(eType),
             new (Platform::GetMemBlockType(),
-                 C6_SRC_CORE_COMMON("Plot_Instance.cpp"),
+                 kSourceFile,
                  0x666, 0x33, 0) Data::TypedVariantMap(
                      GameCore::Map::GetInstance().GetPropertyValueManager()));
     }

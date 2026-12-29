@@ -14,6 +14,9 @@
 #include "Civ6/Src/GameCore/Shared/Reporting_Event.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
+static constexpr const char* kSourceFile = C6_GAME_FILE(R"(Shared\Base\UnitOperations\Unit_Operations_DesignatePark.cpp)", "Shared/Base/UnitOperations/Unit_Operations_DesignatePark.cpp");
+
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Governor_Instance.h"
@@ -74,7 +77,7 @@ void DesignatePark::Register() {
 // Linux XP2 RVA 0x2d9c920
 SharedParameters::InstanceRef DesignatePark::MakeParameters() const {
     return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_DesignatePark.cpp"),
+        kSourceFile,
         138, 51, 0) ClassParameters());
 }
 
@@ -148,7 +151,7 @@ GameCore::Unit::Operations::Request DesignatePark::MakeRequest(int iX, int iY) {
 // Linux XP2 RVA 0x2d9c4b0
 DesignatePark * DesignatePark::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_DesignatePark.cpp"),
+        kSourceFile,
         36, 51, 0) DesignatePark();
 }
 

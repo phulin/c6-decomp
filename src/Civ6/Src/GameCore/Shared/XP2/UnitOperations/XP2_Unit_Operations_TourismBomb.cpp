@@ -25,6 +25,9 @@
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_BaseHandler.h"
 #include "Civ6/Src/GameCore/Shared/SharedParameters.h"
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
+static constexpr const char* kSourceFile = C6_GAME_FILE(R"(Shared\XP2\UnitOperations\XP2_Unit_Operations_TourismBomb.cpp)", "Shared/XP2/UnitOperations/XP2_Unit_Operations_TourismBomb.cpp");
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
 #include "CivTech/Libs/Localization/include/Localization.h"
@@ -77,7 +80,7 @@ void TourismBomb::Register() {
 // Linux XP2 RVA 0x2dca760
 SharedParameters::InstanceRef TourismBomb::MakeParameters() const {
     return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_XP2_UNIT_OPERATIONS("XP2_Unit_Operations_TourismBomb.cpp"),
+        kSourceFile,
         240, 51, 0) ClassParameters());
 }
 
@@ -228,7 +231,7 @@ GameCore::Unit::Operations::Request TourismBomb::MakeRequest(const GameCore::Plo
 // Linux XP2 RVA 0x2dc9f40
 TourismBomb * TourismBomb::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_XP2_UNIT_OPERATIONS("XP2_Unit_Operations_TourismBomb.cpp"),
+        kSourceFile,
         45, 51, 0) TourismBomb();
 }
 

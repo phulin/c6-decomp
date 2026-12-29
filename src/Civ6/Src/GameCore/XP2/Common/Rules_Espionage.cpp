@@ -134,7 +134,7 @@ static void AddCityName(Localization::String& summary, const City::Instance* cit
 IInstance* Create() {
     if (!ms_pkInstance) {
         ms_pkInstance = new (Platform::GetMemBlockType(),
-            C6_SRC_XP2_COMMON("Rules_Espionage.cpp"),
+            C6_GAME_FILE(R"(XP2\Common\Rules_Espionage.cpp)", "XP2/Common/Rules_Espionage.cpp"),
             51, 51, 0) Instance;
     }
     return ms_pkInstance;

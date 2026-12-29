@@ -1,3 +1,4 @@
+#include "Civ6/Src/GameCore/Core/Cache/Cache_Context_Instance.h"
 #include "CivTech/Libs/Localization/include/Localization.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Religion.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
@@ -23,7 +24,7 @@
 namespace GameCore::Cache::Game {
 
 // Linux XP2 RVA 0x2766d00
-void Religion::Initialize(const GameCore::Game::Religion* pkGame, bool) { Fill(pkGame, m_kValues, C6_CACHE_FULL); }
+void Religion::Initialize(const GameCore::Game::Religion* pkGame, bool) { Fill(pkGame, m_kValues, ::GameCore::Cache::FullCopy); }
 
 // Linux XP2 RVA 0x2766d10
 void Religion::Fill(const GameCore::Game::Religion* pkGame, Values& kValues, bool) {
@@ -45,13 +46,13 @@ void Religion::Fill(const GameCore::Game::Religion* pkGame, Values& kValues, boo
 // Linux XP2 RVA 0x2766e00
 void Religion::Update(const GameCore::Game::Religion* pkGame, bool, bool bSyncCheck) {
     if (bSyncCheck) Check(pkGame, m_kValues);
-    Fill(pkGame, m_kValues, C6_CACHE_FULL);
+    Fill(pkGame, m_kValues, ::GameCore::Cache::FullCopy);
 }
 
 // Linux XP2 RVA 0x2766e30
 void Religion::Check(const GameCore::Game::Religion* pkGame, const Values&) {
     Values kValues;
-    Fill(pkGame, kValues, C6_CACHE_FULL);
+    Fill(pkGame, kValues, ::GameCore::Cache::FullCopy);
 }
 
 // Linux XP2 RVA 0x2766e80

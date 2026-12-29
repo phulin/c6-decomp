@@ -165,7 +165,7 @@ void ExtractArtifact::Start(GameCore::Unit::Instance * pkUnit,
 // Linux XP2 RVA 0x2d9d810
 ExtractArtifact * ExtractArtifact::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_ExtractArtifact.cpp"),
+        C6_GAME_FILE(R"(Shared\Base\UnitOperations\Unit_Operations_ExtractArtifact.cpp)", "Shared/Base/UnitOperations/Unit_Operations_ExtractArtifact.cpp"),
         41, 51, 0) ExtractArtifact();
 }
 

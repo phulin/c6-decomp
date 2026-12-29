@@ -152,7 +152,7 @@ void RemoveFeature::Start(GameCore::Unit::Instance * pkUnit,
 // Linux XP2 RVA 0x2dc72e0
 RemoveFeature * RemoveFeature::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_XP2_UNIT_OPERATIONS("XP2_Unit_Operations_RemoveFeature.cpp"),
+        C6_GAME_FILE(R"(Shared\XP2\UnitOperations\XP2_Unit_Operations_RemoveFeature.cpp)", "Shared/XP2/UnitOperations/XP2_Unit_Operations_RemoveFeature.cpp"),
         35, 51, 0) RemoveFeature();
 }
 

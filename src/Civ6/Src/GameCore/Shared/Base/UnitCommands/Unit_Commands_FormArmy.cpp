@@ -4,6 +4,9 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCore_UnitCommands.h"
 #include "Civ6/Src/GameCore/Core/Common/UnitCommands/Unit_Commands_Manager.h"
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
+static constexpr const char* kSourceFile = C6_GAME_FILE(R"(Shared\Base\UnitCommands\Unit_Commands_FormArmy.cpp)", "Shared/Base/UnitCommands/Unit_Commands_FormArmy.cpp");
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
@@ -91,7 +94,7 @@ void FormArmy::Register() {
 // Linux XP2 RVA 0x2d81780
 SharedParameters::InstanceRef FormArmy::MakeParameters() const {
     return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_COMMANDS("Unit_Commands_FormArmy.cpp"),
+        kSourceFile,
         246, 51, 0) ClassParameters());
 }
 
@@ -263,7 +266,7 @@ void FormArmy::Start(GameCore::Unit::Instance* pkUnit, const Command& kCommand) 
 // Linux XP2 RVA 0x2d80d20
 FormArmy* FormArmy::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_COMMANDS("Unit_Commands_FormArmy.cpp"),
+        kSourceFile,
         33, 51, 0) FormArmy();
 }
 

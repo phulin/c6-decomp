@@ -146,7 +146,7 @@ void LaunchInquisition::Start(GameCore::Unit::Instance * pkUnit,
 // Linux XP2 RVA 0x2d9ffd0
 LaunchInquisition * LaunchInquisition::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_LaunchInquisition.cpp"),
+        C6_GAME_FILE(R"(Shared\Base\UnitOperations\Unit_Operations_LaunchInquisition.cpp)", "Shared/Base/UnitOperations/Unit_Operations_LaunchInquisition.cpp"),
         32, 51, 0) LaunchInquisition();
 }
 

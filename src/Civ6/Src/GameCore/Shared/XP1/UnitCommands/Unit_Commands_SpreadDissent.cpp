@@ -24,6 +24,9 @@
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Placement.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.h"
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
+static constexpr const char* kSourceFile = C6_GAME_FILE(R"(Shared\XP1\UnitCommands\Unit_Commands_SpreadDissent.cpp)", "Shared/XP1/UnitCommands/Unit_Commands_SpreadDissent.cpp");
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
 #include "CivTech/Libs/Localization/include/Localization.h"
@@ -158,7 +161,7 @@ void SpreadDissent::Register() {
 // Linux XP2 RVA 0x2d90d30
 SpreadDissent* SpreadDissent::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_XP1_UNIT_COMMANDS("Unit_Commands_SpreadDissent.cpp"),
+        kSourceFile,
         39, 51, 0) SpreadDissent();
 }
 
@@ -220,7 +223,7 @@ bool SpreadDissent::CanStart(const GameCore::Unit::Instance* pkUnit, const Comma
 // Linux XP2 RVA 0x2d91300
 SharedParameters::InstanceRef SpreadDissent::MakeParameters() const {
     return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_XP1_UNIT_COMMANDS("Unit_Commands_SpreadDissent.cpp"),
+        kSourceFile,
         203, 51, 0) ClassParameters());
 }
 

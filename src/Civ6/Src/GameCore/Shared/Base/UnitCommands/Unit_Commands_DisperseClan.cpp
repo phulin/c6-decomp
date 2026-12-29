@@ -88,7 +88,7 @@ Localization::String DisperseClan::GetCommandHelpText(
 // Linux XP2 RVA 0x2d7fd20
 DisperseClan* DisperseClan::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_COMMANDS("Unit_Commands_DisperseClan.cpp"),
+        C6_GAME_FILE(R"(Shared\Base\UnitCommands\Unit_Commands_DisperseClan.cpp)", "Shared/Base/UnitCommands/Unit_Commands_DisperseClan.cpp"),
         29, 51, 0) DisperseClan();
 }
 

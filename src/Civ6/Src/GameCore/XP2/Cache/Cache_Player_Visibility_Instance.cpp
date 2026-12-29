@@ -13,6 +13,9 @@
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
+static constexpr const char* kSourceFile = C6_GAME_FILE(R"(XP2\Cache\Cache_Player_Visibility_Instance.cpp)", "XP2/Cache/Cache_Player_Visibility_Instance.cpp");
+
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
@@ -67,7 +70,7 @@ void Instance::Layer::Initialize(uint uiPlotCount, uint uiGridWidth) {
     if (!uiPlotCount) return;
     if (!m_pCount) {
         m_pCount = new (Platform::GetMemBlockType(),
-            C6_SRC_XP2_CACHE("Cache_Player_Visibility_Instance.cpp"),
+            kSourceFile,
             89, 51, 0) EntryType[uiPlotCount];
     }
     Platform::memset(m_pCount, 0, uiPlotCount * sizeof(EntryType));
@@ -100,7 +103,7 @@ void Instance::Initialize(uint uiPlotCount, uint uiGridWidth) {
     m_pkPlotVisibilityLayer = &GetLayer(0x11351026);
     if (m_uiPlotCount) {
         if (!m_pbRevealed) m_pbRevealed = new (Platform::GetMemBlockType(),
-            C6_SRC_XP2_CACHE("Cache_Player_Visibility_Instance.cpp"),
+            kSourceFile,
             131, 51, 0) bool[uiPlotCount];
         Platform::memset(m_pbRevealed, 0, uiPlotCount * sizeof(bool));
     }

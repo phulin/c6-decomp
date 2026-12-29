@@ -72,7 +72,7 @@ namespace GameCore::Cache::PlayerReligion::EventStream {
 // Linux XP2 RVA 0x27e5b20
 void Manager::Initialize() {
     Dispatcher::Register(new (Platform::GetMemBlockType(),
-        C6_SRC_XP2_CACHE("Cache_Player_Religion_EventStream.cpp"),
+        C6_GAME_FILE(R"(XP2\Cache\Cache_Player_Religion_EventStream.cpp)", "XP2/Cache/Cache_Player_Religion_EventStream.cpp"),
         32, 51, 0) Manager);
     Dispatcher::RegisterEntryType("PLAYER_RELIGION");
     RegisterEvents();
@@ -163,7 +163,7 @@ void Manager::Process(uint uiID) {
 // Linux XP2 RVA 0x27e6460
 void Manager::PublishReligionCacheUpdate(uint hEvent, GameCore::PlayerTypes ePlayer) {
     if (GameCore::Player::Manager::GetInstance().IsValid(ePlayer)) {
-        const auto add = Add(&GameCore::Context::Globals::GetPlayer(ePlayer), C6_CACHE_FULL);
+        const auto add = Add(&GameCore::Context::Globals::GetPlayer(ePlayer), ::GameCore::Cache::FullCopy);
         auto* engineUtility = GameCore::Context::Globals::GetEngineUtility();
         engineUtility->SendCacheUpdate(hEvent, GameCore::Events::CacheEventStreamID(0x8618ce6, add));
     }

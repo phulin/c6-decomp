@@ -15,6 +15,9 @@
 #include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
+static constexpr const char* kSourceFile = C6_GAME_FILE(R"(Shared\Base\UnitCommands\Unit_Commands_NameUnit.cpp)", "Shared/Base/UnitCommands/Unit_Commands_NameUnit.cpp");
+
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
 #include "Civ6/Src/GameCore/XP2/Common/Governor_Instance.h"
 #include "CivTech/Libs/Localization/include/Localization.h"
@@ -153,7 +156,7 @@ void NameUnit::Start(GameCore::Unit::Instance* pkUnit,
 // Linux XP2 RVA 0x2d8cdb0
 SharedParameters::InstanceRef NameUnit::MakeParameters() const {
     return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_COMMANDS("Unit_Commands_NameUnit.cpp"),
+        kSourceFile,
         156, 51, 0) ClassParameters());
 }
 
@@ -166,7 +169,7 @@ bool NameUnit::ClassParameters::Read(const ::Data::TypedVariantMap& parameters) 
 // Linux XP2 RVA 0x2d8ca30
 GameCore::Unit::Commands::NameUnit * NameUnit::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_COMMANDS("Unit_Commands_NameUnit.cpp"),
+        kSourceFile,
         24, 51, 0) NameUnit();
 }
 

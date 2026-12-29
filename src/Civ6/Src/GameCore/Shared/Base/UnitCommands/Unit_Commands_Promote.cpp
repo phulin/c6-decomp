@@ -32,6 +32,9 @@
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 #include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
+static constexpr const char* kSourceFile = C6_GAME_FILE(R"(Shared\Base\UnitCommands\Unit_Commands_Promote.cpp)", "Shared/Base/UnitCommands/Unit_Commands_Promote.cpp");
+
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Governor_Instance.h"
@@ -142,7 +145,7 @@ void Promote::Register() {
 // Linux XP2 RVA 0x2d8ff70
 SharedParameters::InstanceRef Promote::MakeParameters() const {
     return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_COMMANDS("Unit_Commands_Promote.cpp"),
+        kSourceFile,
         182, 51, 0) ClassParameters());
 }
 
@@ -225,7 +228,7 @@ bool Promote::MakeRequests(GameCore::UnitPromotionTypes ePromotionType, Request*
 // Linux XP2 RVA 0x2d8f990
 GameCore::Unit::Commands::Promote * Promote::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_COMMANDS("Unit_Commands_Promote.cpp"),
+        kSourceFile,
         24, 51, 0) Promote();
 }
 

@@ -26,6 +26,9 @@
 #include "Civ6/Src/GameCore/Shared/Reporting_Event.h"
 #include "Civ6/Src/GameCore/Shared/Signals.h"
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
+static constexpr const char* kSourceFile = C6_GAME_FILE(R"(Shared\XP2\UnitOperations\Unit_Operations_SacrificeUnit.cpp)", "Shared/XP2/UnitOperations/Unit_Operations_SacrificeUnit.cpp");
+
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Governor_Instance.h"
@@ -103,7 +106,7 @@ void SacrificeUnit::Register() {
 // Linux XP2 RVA 0x2dac010
 SharedParameters::InstanceRef SacrificeUnit::MakeParameters() const {
     return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_XP2_UNIT_OPERATIONS("Unit_Operations_SacrificeUnit.cpp"),
+        kSourceFile,
         227, 51, 0) ClassParameters());
 }
 
@@ -239,7 +242,7 @@ bool SacrificeUnit::MakeRequest(const GameCore::PlotCoord & kWhere, GameCore::Un
 // Linux XP2 RVA 0x2dab730
 XP3::SacrificeUnit * SacrificeUnit::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_XP2_UNIT_OPERATIONS("Unit_Operations_SacrificeUnit.cpp"),
+        kSourceFile,
         43, 51, 0) SacrificeUnit();
 }
 

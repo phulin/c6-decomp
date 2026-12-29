@@ -17,6 +17,9 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
 #include "Civ6/Src/GameCore/Shared/Reporting_Event.h"
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
+static constexpr const char* kSourceFile = C6_GAME_FILE(R"(Shared\Base\UnitCommands\Unit_Commands_Hero_RestoreUnitMoves.cpp)", "Shared/Base/UnitCommands/Unit_Commands_Hero_RestoreUnitMoves.cpp");
+
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
 #include "Civ6/Src/GameCore/XP2/Common/Governor_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
@@ -89,7 +92,7 @@ bool HeroRestoreUnitMoves::PlotHasValidTarget(const GameCore::Unit::Instance* pk
 
 SharedParameters::InstanceRef HeroRestoreUnitMoves::MakeParameters() const {
     return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_COMMANDS("Unit_Commands_Hero_RestoreUnitMoves.cpp"),
+        kSourceFile,
         166, 51, 0) ClassParameters());
 }
 
@@ -101,7 +104,7 @@ void HeroRestoreUnitMoves::Register() {
 // Linux XP2 RVA 0x2d89460
 HeroRestoreUnitMoves* HeroRestoreUnitMoves::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_COMMANDS("Unit_Commands_Hero_RestoreUnitMoves.cpp"),
+        kSourceFile,
         35, 51, 0) HeroRestoreUnitMoves();
 }
 

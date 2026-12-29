@@ -265,7 +265,7 @@ static Instance* ms_pkInstance = nullptr;
 IInstance* Create() {
     if (!ms_pkInstance) {
         ms_pkInstance = new (Platform::GetMemBlockType(),
-            C6_SRC_XP2_COMMON("Rules_Units.cpp"),
+            C6_GAME_FILE(R"(XP2\Common\Rules_Units.cpp)", "XP2/Common/Rules_Units.cpp"),
             53, 51, 0) Instance;
     }
     return ms_pkInstance;

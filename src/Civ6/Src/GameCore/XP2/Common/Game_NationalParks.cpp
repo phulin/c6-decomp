@@ -235,7 +235,7 @@ void NationalParks::RegisterComponent(const char * pszComponentID, GameCore::Gam
 // Linux XP2 RVA 0x2a04c70
 NationalParks * NationalParks::CreateComponent() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_XP2_COMMON("Game_NationalParks.cpp"),
+        C6_GAME_FILE(R"(XP2\Common\Game_NationalParks.cpp)", "XP2/Common/Game_NationalParks.cpp"),
         132, 51, 0) NationalParks();
 }
 

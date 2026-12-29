@@ -33,7 +33,7 @@ static void GetOriginAndDestination(lua_State* L, int iFromIndex,
 void ITradeManager::Register(lua_State* L) {
     if (!ms_pkInitializer) {
         ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
-            C6_SRC_SHARED_BASE_CACHE("Cache_Lua_ITradeManager.cpp"),
+            C6_GAME_FILE(R"(Shared\Base\Cache\Cache_Lua_ITradeManager.cpp)", "Shared/Base/Cache/Cache_Lua_ITradeManager.cpp"),
             27, 51, 0) ITradeManager());
     }
 }

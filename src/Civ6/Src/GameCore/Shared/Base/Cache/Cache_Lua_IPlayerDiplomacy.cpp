@@ -35,7 +35,7 @@ namespace GameCore::Cache::Lua {
 void IPlayerDiplomacy::Register(lua_State* L) {
     if (!ms_pkInitializer) {
         ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
-            C6_SRC_SHARED_BASE_CACHE("Cache_Lua_IPlayerDiplomacy.cpp"),
+            C6_GAME_FILE(R"(Shared\Base\Cache\Cache_Lua_IPlayerDiplomacy.cpp)", "Shared/Base/Cache/Cache_Lua_IPlayerDiplomacy.cpp"),
             38, 51, 0) IPlayerDiplomacy());
     }
 }

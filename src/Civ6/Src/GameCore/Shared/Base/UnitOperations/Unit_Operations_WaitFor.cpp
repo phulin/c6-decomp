@@ -8,6 +8,9 @@
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Manager.h"
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
+static constexpr const char* kSourceFile = C6_GAME_FILE(R"(Shared\Base\UnitOperations\Unit_Operations_WaitFor.cpp)", "Shared/Base/UnitOperations/Unit_Operations_WaitFor.cpp");
+
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
 #include "Civ6/Src/GameCore/XP2/Common/Governor_Instance.h"
 #include "CivTech/Libs/Localization/include/Localization.h"
@@ -67,14 +70,14 @@ bool WaitFor::CheckComplete(Unit::Instance * pkUnit, const Node & kNode, Process
 // Linux XP2 RVA 0x2dba360
 SharedParameters::InstanceRef WaitFor::MakeParameters() const {
     return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_WaitFor.cpp"),
+        kSourceFile,
         78, 51, 0) ClassParameters());
 }
 
 // Linux XP2 RVA 0x2dba0d0
 WaitFor * WaitFor::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_WaitFor.cpp"),
+        kSourceFile,
         22, 51, 0) WaitFor();
 }
 

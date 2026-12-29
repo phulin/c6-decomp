@@ -218,7 +218,7 @@ Request FoundReligion::MakeRequest() {
 // Linux XP2 RVA 0x2d9e810
 FoundReligion * FoundReligion::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_FoundReligion.cpp"),
+        C6_GAME_FILE(R"(Shared\Base\UnitOperations\Unit_Operations_FoundReligion.cpp)", "Shared/Base/UnitOperations/Unit_Operations_FoundReligion.cpp"),
         44, 51, 0) FoundReligion();
 }
 

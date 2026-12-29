@@ -1055,7 +1055,7 @@ bool HeroesManager::IsHeroProject(const ProjectTypes eProject) const {
 
 HeroesManager* HeroesManager::CreateComponent() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE("Game_HeroesManager.cpp"),
+        C6_GAME_FILE(R"(Shared\Base\Game_HeroesManager.cpp)", "Shared/Base/Game_HeroesManager.cpp"),
         0x65, 0x33, 0) HeroesManager();
 }
 

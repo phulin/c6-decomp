@@ -2,6 +2,9 @@
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Action_SetAllied.h"
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.h"
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
+static constexpr const char* kSourceFile = C6_GAME_FILE(R"(XP2\Common\Diplomacy_Action_SetAllied.cpp)", "XP2/Common/Diplomacy_Action_SetAllied.cpp");
+
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Action.h"
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
@@ -15,14 +18,14 @@ bool SetAllied::IsValid() const { return true; }
 // Linux XP2 RVA 0x290e9b0
 Instance* SetAllied::Create(Types::Type eStatementTypeID) {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_XP2_COMMON("Diplomacy_Action_SetAllied.cpp"),
+        kSourceFile,
         99, 51, 0) SetAllied(eStatementTypeID);
 }
 
 // Linux XP2 RVA 0x290ea20
 SetAllied* SetAllied::Create(PlayerTypes eFromPlayer, PlayerTypes eToPlayer, bool bState) {
     auto* action = new (Platform::GetMemBlockType(),
-        C6_SRC_XP2_COMMON("Diplomacy_Action_SetAllied.cpp"),
+        kSourceFile,
         107, 51, 0) SetAllied(Types::Type::ALLY);
     action->SetFromPlayer(eFromPlayer);
     action->SetToPlayer(eToPlayer);

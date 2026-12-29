@@ -25,6 +25,9 @@
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
 #include "Civ6/Src/GameCore/Shared/Base/Unit_Manager.h"
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
+static constexpr const char* kSourceFile = C6_GAME_FILE(R"(Shared\Base\UnitCommands\Unit_Commands_Hero_NavalGoldRaid.cpp)", "Shared/Base/UnitCommands/Unit_Commands_Hero_NavalGoldRaid.cpp");
+
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_Fortify.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Improvement.h"
@@ -214,7 +217,7 @@ void HeroNavalGoldRaid::Register() {
 
 SharedParameters::InstanceRef HeroNavalGoldRaid::MakeParameters() const {
     return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_COMMANDS("Unit_Commands_Hero_NavalGoldRaid.cpp"),
+        kSourceFile,
         210, 51, 0) ClassParameters());
 }
 
@@ -229,7 +232,7 @@ Localization::String HeroNavalGoldRaid::GetCommandHelpText(
 // Linux XP2 RVA 0x2d87f80
 HeroNavalGoldRaid* HeroNavalGoldRaid::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_COMMANDS("Unit_Commands_Hero_NavalGoldRaid.cpp"),
+        kSourceFile,
         38, 51, 0) HeroNavalGoldRaid();
 }
 

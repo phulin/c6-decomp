@@ -132,6 +132,9 @@ using PlayerWorkingDealsArray = eastl::vector<GameCore::Diplomacy::Deal::PlayerW
 #include "Civ6/Src/GameCore/Shared/Base/Notifications/Notification_DiplomacySession.h"
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
+static constexpr const char* kSourceFile = C6_GAME_FILE(R"(XP2\Common\DiplomacyDeals\Deal_Manager.cpp)", "XP2/Common/DiplomacyDeals/Deal_Manager.cpp");
+
 #include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
@@ -434,7 +437,7 @@ Instance* Manager::GetWorkingDeal(Direction eDirection, PlayerTypes eThisPlayer,
 // Linux XP2 RVA 0x2c74350
 DealRef Manager::CreateDeal(PlayerTypes eFromPlayer, PlayerTypes eToPlayer) {
     DealRef deal(new (Platform::GetMemBlockType(),
-        C6_SRC_XP2_COMMON_DIPLOMACY_DEALS("Deal_Manager.cpp"),
+        kSourceFile,
         0x1b2, 0x33, 0) Instance());
     deal->m_ePlayer1 = eFromPlayer;
     deal->m_ePlayer2 = eToPlayer;
@@ -768,7 +771,7 @@ bool Manager::Read(Serialization::IStream& loadFrom) {
         ms_aDeals.reserve(uiSize);
         while (uiSize--) {
             Instance* pkDeal = new (Platform::GetMemBlockType(),
-                C6_SRC_XP2_COMMON_DIPLOMACY_DEALS("Deal_Manager.cpp"),
+                kSourceFile,
                 0x3ad, 0x33, 0x2d) Instance();
             Serialization::operator>>(loadFrom, *pkDeal);
             DealRef kDeal(pkDeal);

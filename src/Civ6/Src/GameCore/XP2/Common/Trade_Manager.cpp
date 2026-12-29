@@ -323,7 +323,7 @@ namespace GameCore::Trade {
 // Linux XP2 RVA 0x2c05290
 Manager * Manager::CreateComponent() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_XP2_COMMON("Trade_Manager.cpp"),
+        C6_GAME_FILE(R"(XP2\Common\Trade_Manager.cpp)", "XP2/Common/Trade_Manager.cpp"),
         0x61, 0x33, 0) Manager();
 }
 

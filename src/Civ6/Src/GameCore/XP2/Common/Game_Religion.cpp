@@ -304,7 +304,7 @@ uint Religion::ms_uiComponentID = 0;
 // Linux XP2 RVA 0x2a15cf0
 Religion * Religion::CreateComponent() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_XP2_COMMON("Game_Religion.cpp"),
+        C6_GAME_FILE(R"(XP2\Common\Game_Religion.cpp)", "XP2/Common/Game_Religion.cpp"),
         216, 51, 0) Religion();
 }
 

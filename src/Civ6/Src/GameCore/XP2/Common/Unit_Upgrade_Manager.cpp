@@ -355,7 +355,7 @@ void Manager::RegisterComponent(const char* pszComponentID, Game::CreateComponen
 // Linux XP2 RVA 0x2c48ae0
 Upgrade::Manager* Manager::CreateComponent() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_XP2_COMMON("Unit_Upgrade_Manager.cpp"),
+        C6_GAME_FILE(R"(XP2\Common\Unit_Upgrade_Manager.cpp)", "XP2/Common/Unit_Upgrade_Manager.cpp"),
         42, 51, 0) Manager();
 }
 

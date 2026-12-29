@@ -59,7 +59,7 @@ using EventEntryVector = GameCore::Cache::KeyedBlockContainer<GameCore::Cache::B
 // Linux XP2 RVA 0x28081c0
 void Manager::Initialize() {
     Dispatcher::Register(new (Platform::GetMemBlockType(),
-        C6_SRC_XP2_CACHE("Cache_Unit_RockBand_EventStream.cpp"),
+        C6_GAME_FILE(R"(XP2\Cache\Cache_Unit_RockBand_EventStream.cpp)", "XP2/Cache/Cache_Unit_RockBand_EventStream.cpp"),
         30, 51, 0) Manager);
     Dispatcher::RegisterEntryType("UNIT_ROCKBAND");
     RegisterEvents();
@@ -130,7 +130,7 @@ void Manager::RegisterEvents() {
 void Manager::PublishUpdate(uint hEvent, const GameCore::Player::ComponentID & kID) {
     auto* unit = GameCore::Unit::CManager::GetUnit(kID);
     if (unit) {
-        const auto add = Add(unit, C6_CACHE_FULL);
+        const auto add = Add(unit, ::GameCore::Cache::FullCopy);
         auto* engineUtility = GameCore::Context::Globals::GetEngineUtility();
         engineUtility->SendCacheUpdate(hEvent, GameCore::Events::CacheEventStreamID(0xd1cca6fc, add));
     }

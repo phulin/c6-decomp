@@ -44,7 +44,7 @@ Instance* GovernorIdleNotification::Create(Notifications::Types eType, PlayerTyp
     const ::Data::TypedVariantKeyedContainer*) {
     return Instance::Create([](Notifications::Types) -> Instance* {
         return new (Platform::GetMemBlockType(),
-            C6_SRC_XP2_COMMON_NOTIFICATIONS("Notification_GovernorIdle.cpp"),
+            C6_GAME_FILE(R"(XP2\Common\Notifications\Notification_GovernorIdle.cpp)", "XP2/Common/Notifications/Notification_GovernorIdle.cpp"),
             66, 51, 0) GovernorIdleNotification();
     },
         &ms_InstancePool, eType, ePlayer, bIsAuto, nullptr);

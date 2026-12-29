@@ -82,7 +82,7 @@ void Manager::RegisterComponent(const char* pszComponentID, GameCore::Map::Creat
 // Linux XP2 RVA 0x2815220
 Manager* Manager::CreateComponent(GameCore::Map::IInstance* pkParent) {
     return new (Platform::GetMemBlockType(),
-                C6_SRC_SHARED_XP2_CACHE("XP2_Cache_Map_River_Manager.cpp"), 21, 51, 0) Manager(pkParent);
+                C6_GAME_FILE(R"(Shared\XP2\Cache\XP2_Cache_Map_River_Manager.cpp)", "Shared/XP2/Cache/XP2_Cache_Map_River_Manager.cpp"), 21, 51, 0) Manager(pkParent);
 }
 
 // Linux XP2 RVA 0x28152d0

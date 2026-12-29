@@ -138,7 +138,7 @@ bool SpyDisruptRocketry::CanStart(const GameCore::Unit::Instance * pkUnit,
 // Linux XP2 RVA 0x2dbaa80
 SpyDisruptRocketry * SpyDisruptRocketry::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_XP1_UNIT_OPERATIONS("XP1_Unit_Operations_SpyDisruptRocketry.cpp"),
+        C6_GAME_FILE(R"(Shared\XP1\UnitOperations\XP1_Unit_Operations_SpyDisruptRocketry.cpp)", "Shared/XP1/UnitOperations/XP1_Unit_Operations_SpyDisruptRocketry.cpp"),
         35, 51, 0) SpyDisruptRocketry();
 }
 

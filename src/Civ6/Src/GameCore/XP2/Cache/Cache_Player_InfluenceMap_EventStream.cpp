@@ -78,7 +78,7 @@ namespace GameCore::Cache::PlayerInfluenceMap::EventStream {
 // Linux XP2 RVA 0x27de9e0
 void Manager::Initialize() {
     Dispatcher::Register(new (Platform::GetMemBlockType(),
-        C6_SRC_XP2_CACHE("Cache_Player_InfluenceMap_EventStream.cpp"),
+        C6_GAME_FILE(R"(XP2\Cache\Cache_Player_InfluenceMap_EventStream.cpp)", "XP2/Cache/Cache_Player_InfluenceMap_EventStream.cpp"),
         30, 51, 0) Manager);
     Dispatcher::RegisterEntryType("PLAYER_INFLUENCE_MAP");
     RegisterEvents();
@@ -134,7 +134,7 @@ void Manager::Process(uint uiID) {
 
 // Linux XP2 RVA 0x27dec30
 void Manager::OnPlayerTurnActivated(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
-    const auto add = Add(&GameCore::Context::Globals::GetPlayer(static_cast<GameCore::PlayerTypes>(pkEventData->iData1)), C6_CACHE_FULL);
+    const auto add = Add(&GameCore::Context::Globals::GetPlayer(static_cast<GameCore::PlayerTypes>(pkEventData->iData1)), ::GameCore::Cache::FullCopy);
     auto* engineUtility = GameCore::Context::Globals::GetEngineUtility();
     engineUtility->SendCacheUpdate(hEvent, GameCore::Events::CacheEventStreamID(0x914ba068, add));
 }

@@ -101,7 +101,7 @@ namespace GameCore::Player::Operations {
 
 BaseHandler * BribeClan::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE("Player_Operations_BribeClan.cpp"),
+        C6_GAME_FILE(R"(Shared\Base\Player_Operations_BribeClan.cpp)", "Shared/Base/Player_Operations_BribeClan.cpp"),
         201, 51, 0) BribeClan();
 }
 

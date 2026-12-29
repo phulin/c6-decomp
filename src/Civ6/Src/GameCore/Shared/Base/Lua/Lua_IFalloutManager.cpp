@@ -24,7 +24,7 @@ namespace GameCore::Lua {
 void IGameFalloutManager::Register(lua_State* L) {
     if (!ms_pkInitializer) {
         ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
-            C6_SRC_SHARED_BASE_LUA("Lua_IFalloutManager.cpp"),
+            C6_GAME_FILE(R"(Shared\Base\Lua\Lua_IFalloutManager.cpp)", "Shared/Base/Lua/Lua_IFalloutManager.cpp"),
             19, 51, 0) IGameFalloutManager());
     }
 }

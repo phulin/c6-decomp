@@ -37,7 +37,7 @@ Instance* BoostTech::Create(Notifications::Types eType, PlayerTypes ePlayer, boo
     const ::Data::TypedVariantKeyedContainer* pkParameters) {
     return Instance::Create([](Notifications::Types) -> Instance* {
         return new (Platform::GetMemBlockType(),
-            C6_SRC_SHARED_BASE_NOTIFICATIONS("Notification_BoostTech.cpp"),
+            C6_GAME_FILE(R"(Shared\Base\Notifications\Notification_BoostTech.cpp)", "Shared/Base/Notifications/Notification_BoostTech.cpp"),
             46, 51, 0) BoostTech();
     },
         &ms_InstancePool, eType, ePlayer, bIsAuto, pkParameters);

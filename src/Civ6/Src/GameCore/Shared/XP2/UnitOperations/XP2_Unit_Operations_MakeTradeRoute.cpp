@@ -123,7 +123,7 @@ void MakeTradeRoute::Start(GameCore::Unit::Instance * pkUnit,
 // Linux XP2 RVA 0x2dc6930
 MakeTradeRoute * MakeTradeRoute::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_XP2_UNIT_OPERATIONS("XP2_Unit_Operations_MakeTradeRoute.cpp"),
+        C6_GAME_FILE(R"(Shared\XP2\UnitOperations\XP2_Unit_Operations_MakeTradeRoute.cpp)", "Shared/XP2/UnitOperations/XP2_Unit_Operations_MakeTradeRoute.cpp"),
         37, 51, 0) MakeTradeRoute();
 }
 

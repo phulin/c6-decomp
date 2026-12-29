@@ -1,3 +1,4 @@
+#include "Civ6/Src/GameCore/Core/Cache/Cache_Context_Instance.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Player_Reflection.h"
 
 #include "Reconstruction/inc/Libraries.hpp"
@@ -465,7 +466,7 @@ namespace GameCore::Cache::Player {
 // Linux XP2 RVA 0x27e2430
 void Instance::Initialize(const GameCore::Player::Instance* pkPlayer, bool bInitializeChildObjects) {
     Fill(pkPlayer, &m_kConstant);
-    Fill(pkPlayer, &m_kVariant, C6_CACHE_FULL);
+    Fill(pkPlayer, &m_kVariant, ::GameCore::Cache::FullCopy);
     if (!bInitializeChildObjects) return;
 
     m_kProperties.Copy(pkPlayer->GetDynamicProperties(), nullptr, false);
@@ -524,9 +525,9 @@ void Instance::Fill(const GameCore::Player::Instance* pkPlayer, GameCore::Player
 void Instance::Update(const GameCore::Player::Instance* pkPlayer, bool bUpdateChildObjects, bool bSyncCheck) {
     if (bSyncCheck) {
         GameCore::Player::Reflection::Variants1 kVariants;
-        Fill(pkPlayer, &kVariants, C6_CACHE_FULL);
+        Fill(pkPlayer, &kVariants, ::GameCore::Cache::FullCopy);
     }
-    Fill(pkPlayer, &m_kVariant, C6_CACHE_FULL);
+    Fill(pkPlayer, &m_kVariant, ::GameCore::Cache::FullCopy);
     if (!bUpdateChildObjects) return;
 
     m_kProperties.Copy(pkPlayer->GetDynamicProperties(), nullptr, false);
@@ -564,7 +565,7 @@ bool Instance::IsBarbarian() const {
 Instance::Instance(GameCore::PlayerTypes id)
     : m_pkValues(nullptr) {
     m_pkValues = new (Platform::GetMemBlockType(),
-        C6_SRC_XP2_CACHE("Cache_Player_Instance.cpp"),
+        C6_GAME_FILE(R"(XP2\Cache\Cache_Player_Instance.cpp)", "XP2/Cache/Cache_Player_Instance.cpp"),
         113, 51, 0) GameCore::Cache::Player::InstanceValues(this);
     m_kVariant.m_bIsAlive = false;
     m_kVariant.m_bIsHuman = false;

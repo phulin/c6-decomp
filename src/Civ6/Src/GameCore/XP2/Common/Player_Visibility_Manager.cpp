@@ -100,6 +100,9 @@ IStream& operator>>(IStream& stream, GameCore::Map::Player::Visibility::Manager&
 #include "CivTech/Libs/Platform/Common/Platform_Assert.h"
 #include "CivTech/Libs/Platform/Common/Platform_dprintf.h"
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
+static constexpr const char* kSourceFile = C6_GAME_FILE(R"(XP2\Common\Player_Visibility_Manager.cpp)", "XP2/Common/Player_Visibility_Manager.cpp");
+
 #include "CivTech/Libs/String/Common/String_Buffer.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Graph.h"
@@ -884,12 +887,12 @@ static void PropagateVisibilityChanges(GameCore::PlayerTypes ePlayer, int iPlotI
 // Linux XP2 RVA 0x2bc1180
 void Manager::InitializeCachedValues() {
     m_pkNoVisibility.reset(new (Platform::GetMemBlockType(),
-        C6_SRC_XP2_COMMON("Player_Visibility_Manager.cpp"),
+        kSourceFile,
         227, 0x33, 0) Instance());
     m_pkNoVisibility->Initialize(this, GameCore::PlayerTypes::NO_PLAYER,
         m_uiGridWidth, m_uiGridHeight, m_bWrapX, m_bWrapY);
     m_pkAllVisibility.reset(new (Platform::GetMemBlockType(),
-        C6_SRC_XP2_COMMON("Player_Visibility_Manager.cpp"),
+        kSourceFile,
         231, 0x33, 0) Instance());
     m_pkAllVisibility->Initialize(this, GameCore::PlayerTypes::OBSERVER_ID,
         m_uiGridWidth, m_uiGridHeight, m_bWrapX, m_bWrapY);
@@ -944,7 +947,7 @@ void Manager::InitializePlayer(GameCore::PlayerTypes ePlayer) {
     auto * instance = m_aAllocatedPlayerVisibility[index].get();
     if (!instance) {
         instance = new (Platform::GetMemBlockType(),
-            C6_SRC_XP2_COMMON("Player_Visibility_Manager.cpp"),
+            kSourceFile,
             170, 0x33, 0) Instance();
         m_aAllocatedPlayerVisibility[index].reset(instance);
     }
@@ -1121,7 +1124,7 @@ bool Manager::InitializeIndex(int iPlayerIndex, GameCore::PlayerTypes ePlayer) {
         if (index >= m_aAllocatedPlayerVisibility.size())
             m_aAllocatedPlayerVisibility.resize(index + 1);
         auto * instance = new (Platform::GetMemBlockType(),
-            C6_SRC_XP2_COMMON("Player_Visibility_Manager.cpp"),
+            kSourceFile,
             211, 0x33, 0) Instance();
         m_aAllocatedPlayerVisibility[index].reset(instance);
         return instance->Initialize(this, ePlayer, m_uiGridWidth, m_uiGridHeight, m_bWrapX, m_bWrapY);

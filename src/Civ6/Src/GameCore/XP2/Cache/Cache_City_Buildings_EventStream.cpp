@@ -75,7 +75,7 @@ using EventEntryVector = GameCore::Cache::KeyedBlockContainer<GameCore::Cache::B
 // Linux XP2 RVA 0x270e570
 void Manager::Initialize() {
     Dispatcher::Register(new (Platform::GetMemBlockType(),
-        C6_SRC_XP2_CACHE("Cache_City_Buildings_EventStream.cpp"),
+        C6_GAME_FILE(R"(XP2\Cache\Cache_City_Buildings_EventStream.cpp)", "XP2/Cache/Cache_City_Buildings_EventStream.cpp"),
         33, 51, 0) Manager);
     Dispatcher::RegisterEntryType("CITY_BUILDINGS");
     RegisterEvents();
@@ -148,7 +148,7 @@ void Manager::OnBuildingRemoved(uint hEvent, const GameCore::Events::EventData1 
         if (plot) {
             auto* city = GameCore::City::CManager::GetCity(plot->GetCityAttributes().GetOwningCity());
             if (city) {
-                const auto add = Add(city, C6_CACHE_FULL);
+                const auto add = Add(city, ::GameCore::Cache::FullCopy);
                 auto* engineUtility = GameCore::Context::Globals::GetEngineUtility();
                 engineUtility->SendCacheUpdate(hEvent, GameCore::Events::CacheEventStreamID(0x658f2ca0, add));
             }
@@ -158,14 +158,14 @@ void Manager::OnBuildingRemoved(uint hEvent, const GameCore::Events::EventData1 
 
 // Linux XP2 RVA 0x270eb30
 void Manager::OnCityTransfered(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
-    const auto add = Add(GameCore::City::CManager::GetCity(pkEventData->kCity1), C6_CACHE_FULL);
+    const auto add = Add(GameCore::City::CManager::GetCity(pkEventData->kCity1), ::GameCore::Cache::FullCopy);
     auto* engineUtility = GameCore::Context::Globals::GetEngineUtility();
     engineUtility->SendCacheUpdate(hEvent, GameCore::Events::CacheEventStreamID(0x658f2ca0, add));
 }
 
 // Linux XP2 RVA 0x270e8f0
 void Manager::OnBuildingChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
-    const auto add = Add(GameCore::City::CManager::GetCity(pkEventData->kCity1), C6_CACHE_FULL);
+    const auto add = Add(GameCore::City::CManager::GetCity(pkEventData->kCity1), ::GameCore::Cache::FullCopy);
     auto* engineUtility = GameCore::Context::Globals::GetEngineUtility();
     engineUtility->SendCacheUpdate(hEvent, GameCore::Events::CacheEventStreamID(0x658f2ca0, add));
 }
@@ -180,7 +180,7 @@ void Manager::OnGreatPersonActivated(uint hEvent, const GameCore::Events::EventD
     const auto owner = pkEventData->kUnit1.GetOwner();
     if (GameCore::Player::Manager::GetInstance().IsValid(owner)) {
         for (auto& city : GameCore::Player::Manager::GetInstance().GetPlayer(owner).GetCities()) {
-            const auto id = Add(GameCore::City::CManager::GetCity(city.GetComponentID()), C6_CACHE_FULL);
+            const auto id = Add(GameCore::City::CManager::GetCity(city.GetComponentID()), ::GameCore::Cache::FullCopy);
             GameCore::Context::Globals::GetEngineUtility()->SendCacheUpdate(hEvent, GameCore::Events::CacheEventStreamID(0x658f2ca0, id));
         }
     }
@@ -192,7 +192,7 @@ void Manager::OnPolicyChanged(uint hEvent, const GameCore::Events::EventData1 * 
         const auto player = static_cast<GameCore::PlayerTypes>(pkEventData->iData1);
         if (GameCore::Player::Manager::GetInstance().IsValid(player)) {
             for (auto& city : GameCore::Player::Manager::GetInstance().GetPlayer(player).GetCities()) {
-                const auto id = Add(GameCore::City::CManager::GetCity(city.GetComponentID()), C6_CACHE_FULL);
+                const auto id = Add(GameCore::City::CManager::GetCity(city.GetComponentID()), ::GameCore::Cache::FullCopy);
                 GameCore::Context::Globals::GetEngineUtility()->SendCacheUpdate(hEvent, GameCore::Events::CacheEventStreamID(0x658f2ca0, id));
             }
         }

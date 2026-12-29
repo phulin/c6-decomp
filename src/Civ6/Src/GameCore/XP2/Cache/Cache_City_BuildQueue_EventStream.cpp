@@ -103,7 +103,7 @@ using EventEntryVector = GameCore::Cache::KeyedBlockContainer<GameCore::Cache::B
 // Linux XP2 RVA 0x270c160
 void Manager::Initialize() {
     Dispatcher::Register(new (Platform::GetMemBlockType(),
-        C6_SRC_XP2_CACHE("Cache_City_BuildQueue_EventStream.cpp"),
+        C6_GAME_FILE(R"(XP2\Cache\Cache_City_BuildQueue_EventStream.cpp)", "XP2/Cache/Cache_City_BuildQueue_EventStream.cpp"),
         30, 51, 0) Manager);
     Dispatcher::RegisterEntryType("CITY_BUILDQUEUE");
     RegisterEvents();
@@ -118,7 +118,7 @@ const char * Manager::GetName() const {
 void Manager::PublishUpdate(uint hEvent, const GameCore::Player::ComponentID & kID) {
     const auto * city = GameCore::City::CManager::GetCity(kID);
     if (city) {
-        const auto id = Add(city, C6_CACHE_FULL);
+        const auto id = Add(city, ::GameCore::Cache::FullCopy);
         GameCore::Context::Globals::GetEngineUtility()->SendCacheUpdate(
             hEvent, GameCore::Events::CacheEventStreamID(0x5253e6ee, id));
     }

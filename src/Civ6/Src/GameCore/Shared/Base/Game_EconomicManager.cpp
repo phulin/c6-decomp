@@ -413,7 +413,7 @@ void Manager::Uninitialize() {
 // Linux XP2 RVA 0x2646520
 Manager * Manager::CreateComponent() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE("Game_EconomicManager.cpp"),
+        C6_GAME_FILE(R"(Shared\Base\Game_EconomicManager.cpp)", "Shared/Base/Game_EconomicManager.cpp"),
         156, 51, 0) Manager();
 }
 

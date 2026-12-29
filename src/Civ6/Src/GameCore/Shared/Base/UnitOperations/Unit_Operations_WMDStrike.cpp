@@ -29,6 +29,9 @@
 #include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
+static constexpr const char* kSourceFile = C6_GAME_FILE(R"(Shared\Base\UnitOperations\Unit_Operations_WMDStrike.cpp)", "Shared/Base/UnitOperations/Unit_Operations_WMDStrike.cpp");
+
 #include "CivTech/Libs/Types/Types_Vector.h"
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Instance.h"
@@ -105,7 +108,7 @@ void WMDStrike::Register() {
 // Linux XP2 RVA 0x2db9bc0
 SharedParameters::InstanceRef WMDStrike::MakeParameters() const {
     return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_WMDStrike.cpp"),
+        kSourceFile,
         284, 51, 0) ClassParameters());
 }
 
@@ -261,7 +264,7 @@ bool WMDStrike::MakeRequest(GameCore::WMDTypes eWMD, const GameCore::PlotCoord &
 // Linux XP2 RVA 0x2db93e0
 WMDStrike * WMDStrike::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_WMDStrike.cpp"),
+        kSourceFile,
         34, 51, 0) WMDStrike();
 }
 

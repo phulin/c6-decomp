@@ -247,7 +247,7 @@ Request HarvestResource::MakeRequest() {
 // Linux XP2 RVA 0x2d9f060
 HarvestResource * HarvestResource::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_HarvestResource.cpp"),
+        C6_GAME_FILE(R"(Shared\Base\UnitOperations\Unit_Operations_HarvestResource.cpp)", "Shared/Base/UnitOperations/Unit_Operations_HarvestResource.cpp"),
         46, 51, 0) HarvestResource();
 }
 

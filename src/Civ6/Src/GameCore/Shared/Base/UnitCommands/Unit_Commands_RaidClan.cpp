@@ -180,7 +180,7 @@ void RaidClan::Start(GameCore::Unit::Instance* pkUnit, const Command& kCommand) 
 
 RaidClan* RaidClan::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_COMMANDS("Unit_Commands_RaidClan.cpp"),
+        C6_GAME_FILE(R"(Shared\Base\UnitCommands\Unit_Commands_RaidClan.cpp)", "Shared/Base/UnitCommands/Unit_Commands_RaidClan.cpp"),
         32, 51, 0) RaidClan();
 }
 

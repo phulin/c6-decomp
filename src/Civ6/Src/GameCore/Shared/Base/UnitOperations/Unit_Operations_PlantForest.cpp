@@ -129,7 +129,7 @@ void PlantForest::Start(Unit::Instance * pkUnit, const Node &, StartData & kCall
 // Linux XP2 RVA 0x2da6250
 PlantForest * PlantForest::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_PlantForest.cpp"),
+        C6_GAME_FILE(R"(Shared\Base\UnitOperations\Unit_Operations_PlantForest.cpp)", "Shared/Base/UnitOperations/Unit_Operations_PlantForest.cpp"),
         35, 51, 0) PlantForest();
 }
 

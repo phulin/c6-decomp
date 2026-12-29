@@ -38,7 +38,7 @@ namespace GameCore::Lua {
 void IPlayerResources::Register(lua_State* L) {
     if (!ms_pkInitializer) {
         ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
-            C6_SRC_SHARED_BASE_LUA("Lua_IPlayerResources.cpp"),
+            C6_GAME_FILE(R"(Shared\Base\Lua\Lua_IPlayerResources.cpp)", "Shared/Base/Lua/Lua_IPlayerResources.cpp"),
             28, 51, 0) IPlayerResources());
     }
 }

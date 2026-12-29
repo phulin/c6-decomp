@@ -2,6 +2,9 @@
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Action_SetOpenBorders.h"
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.h"
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
+static constexpr const char* kSourceFile = C6_GAME_FILE(R"(XP2\Common\Diplomacy_Statement_OpenBorders.cpp)", "XP2/Common/Diplomacy_Statement_OpenBorders.cpp");
+
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Action.h"
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Diplomacy_Types.h"
@@ -24,14 +27,14 @@ void OpenBorders::FromVariants(const ParameterMap& kMap) {
 // Linux XP2 RVA 0x291b7c0
 Instance* OpenBorders::Create(Types::Type eStatementTypeID) {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_XP2_COMMON("Diplomacy_Statement_OpenBorders.cpp"),
+        kSourceFile,
         55, 51, 0) OpenBorders(eStatementTypeID);
 }
 
 // Linux XP2 RVA 0x291b830
 OpenBorders* OpenBorders::Create(PlayerTypes eFromPlayer, PlayerTypes eToPlayer) {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_XP2_COMMON("Diplomacy_Statement_OpenBorders.cpp"),
+        kSourceFile,
         63, 51, 0) OpenBorders(Types::Type::OPEN_BORDERS, eFromPlayer, eToPlayer);
 }
 

@@ -167,7 +167,7 @@ bool InciteClan::CanStart(bool bIsExclusionTest, ResultsType * pkResults) const 
 
 BaseHandler * InciteClan::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE("Player_Operations_InciteClan.cpp"),
+        C6_GAME_FILE(R"(Shared\Base\Player_Operations_InciteClan.cpp)", "Shared/Base/Player_Operations_InciteClan.cpp"),
         265, 51, 0) InciteClan();
 }
 

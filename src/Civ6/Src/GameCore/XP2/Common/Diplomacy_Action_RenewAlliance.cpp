@@ -13,6 +13,9 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
+static constexpr const char* kSourceFile = C6_GAME_FILE(R"(XP2\Common\Diplomacy_Action_RenewAlliance.cpp)", "XP2/Common/Diplomacy_Action_RenewAlliance.cpp");
+
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Instance.h"
 #include "CivTech/Libs/Localization/include/Localization.h"
@@ -130,7 +133,7 @@ bool RenewAlliance::IsValid() const {
 // Linux XP2 RVA 0x290e770
 Instance* RenewAlliance::Create(Types::Type eStatementTypeID) {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_XP2_COMMON("Diplomacy_Action_RenewAlliance.cpp"),
+        kSourceFile,
         128, 51, 0) RenewAlliance(eStatementTypeID);
 }
 
@@ -138,7 +141,7 @@ Instance* RenewAlliance::Create(Types::Type eStatementTypeID) {
 RenewAlliance* RenewAlliance::Create(PlayerTypes eFromPlayer,
                                      PlayerTypes eToPlayer, bool bState) {
     auto* action = new (Platform::GetMemBlockType(),
-        C6_SRC_XP2_COMMON("Diplomacy_Action_RenewAlliance.cpp"),
+        kSourceFile,
         136, 51, 0) RenewAlliance(Types::Type::RENEW_ALLIANCE);
     action->SetFromPlayer(eFromPlayer);
     action->SetToPlayer(eToPlayer);

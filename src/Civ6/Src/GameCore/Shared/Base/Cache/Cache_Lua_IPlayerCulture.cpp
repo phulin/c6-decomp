@@ -27,7 +27,7 @@ namespace GameCore::Cache::Lua {
 void IPlayerCulture::Register(lua_State* L) {
     if (!ms_pkInitializer) {
         ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
-            C6_SRC_SHARED_BASE_CACHE("Cache_Lua_IPlayerCulture.cpp"),
+            C6_GAME_FILE(R"(Shared\Base\Cache\Cache_Lua_IPlayerCulture.cpp)", "Shared/Base/Cache/Cache_Lua_IPlayerCulture.cpp"),
             34, 51, 0) IPlayerCulture());
     }
 }

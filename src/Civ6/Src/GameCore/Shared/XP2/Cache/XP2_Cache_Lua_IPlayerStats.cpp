@@ -12,7 +12,7 @@ namespace GameCore::Cache::Lua::XP2 {
 void IPlayerStats::Register(lua_State* L) {
     if (!ms_pkInitializer) {
         ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
-            C6_SRC_SHARED_XP2_CACHE("XP2_Cache_Lua_IPlayerStats.cpp"),
+            C6_GAME_FILE(R"(Shared\XP2\Cache\XP2_Cache_Lua_IPlayerStats.cpp)", "Shared/XP2/Cache/XP2_Cache_Lua_IPlayerStats.cpp"),
             19, 51, 0) IPlayerStats());
     }
 }

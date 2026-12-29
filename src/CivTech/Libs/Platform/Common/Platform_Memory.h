@@ -8,8 +8,16 @@ enum eMPoolType { c_eMPoolTypeNone = 0, c_eMPoolTypeContainer = 1, c_eMPoolTypeS
 
 } // namespace Platform
 
-#include "Reconstruction/src/Platform/SourcePaths.hpp"
 #include <cstddef>
+
+// Allocation records and log messages keep the original __FILE__ spelling.
+#ifdef _WIN32
+#define C6_BUILD_PATH(win, posix) win
+#else
+#define C6_BUILD_PATH(win, posix) posix
+#endif
+#define C6_SOURCE_FILE(win, posix) C6_BUILD_PATH(R"(G:\BuildAgent\work\26d31e7d2eca7bbe\)" win, "../../../" posix)
+#define C6_GAME_FILE(win, posix) C6_BUILD_PATH(R"(G:\BuildAgent\work\26d31e7d2eca7bbe\Civ6\Src\GameCore\)" win, "../../Public/Mac/../../../Civ6/Src/GameCore/" posix)
 
 namespace Platform {
 

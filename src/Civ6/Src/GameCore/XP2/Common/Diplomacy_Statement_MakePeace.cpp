@@ -2,6 +2,9 @@
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Action_SetWarState.h"
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.h"
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
+static constexpr const char* kSourceFile = C6_GAME_FILE(R"(XP2\Common\Diplomacy_Statement_MakePeace.cpp)", "XP2/Common/Diplomacy_Statement_MakePeace.cpp");
+
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Action.h"
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Diplomacy_Types.h"
@@ -24,14 +27,14 @@ void MakePeace::FromVariants(const ParameterMap& kMap) {
 // Linux XP2 RVA 0x291b580
 Instance* MakePeace::Create(Types::Type eStatementTypeID) {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_XP2_COMMON("Diplomacy_Statement_MakePeace.cpp"),
+        kSourceFile,
         58, 51, 0) MakePeace(eStatementTypeID);
 }
 
 // Linux XP2 RVA 0x291b5f0
 MakePeace* MakePeace::Create(PlayerTypes eFromPlayer, PlayerTypes eToPlayer) {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_XP2_COMMON("Diplomacy_Statement_MakePeace.cpp"),
+        kSourceFile,
         66, 51, 0) MakePeace(Types::Type::MAKE_PEACE, eFromPlayer, eToPlayer);
 }
 

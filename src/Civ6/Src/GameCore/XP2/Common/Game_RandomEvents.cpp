@@ -20,7 +20,6 @@
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
-#include "Reconstruction/src/Platform/SourcePaths.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Climate.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomEvent.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
@@ -332,7 +331,7 @@ void RandomEvents::Initialize(Game::IInstance* parent) {
 // Linux XP2 RVA 0x2a0f040
 RandomEvents* RandomEvents::CreateComponent() {
     return new (Platform::GetMemBlockType(),
-                C6_SRC_XP2_COMMON("Game_RandomEvents.cpp"),
+                C6_GAME_FILE(R"(XP2\Common\Game_RandomEvents.cpp)", "XP2/Common/Game_RandomEvents.cpp"),
                 190, 0x33, 0) RandomEvents();
 }
 

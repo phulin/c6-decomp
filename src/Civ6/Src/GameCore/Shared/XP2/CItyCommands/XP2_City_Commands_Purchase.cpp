@@ -353,7 +353,7 @@ void Purchase::Start(GameCore::City::Instance* pkCity,
 // Linux XP2 RVA 0x2704f60
 GameCore::City::Commands::XP2::Purchase * Purchase::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_XP2_CITY_COMMANDS("XP2_City_Commands_Purchase.cpp"),
+        C6_GAME_FILE(R"(Shared\XP2\CItyCommands\XP2_City_Commands_Purchase.cpp)", "Shared/XP2/CItyCommands/XP2_City_Commands_Purchase.cpp"),
         47, 51, 0) Purchase();
 }
 

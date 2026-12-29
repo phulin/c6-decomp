@@ -316,7 +316,7 @@ GameCore::FixedPoint SpreadReligion::ComputePressure(
 // Linux XP2 RVA 0x2dacd20
 SpreadReligion * SpreadReligion::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_SpreadReligion.cpp"),
+        C6_GAME_FILE(R"(Shared\Base\UnitOperations\Unit_Operations_SpreadReligion.cpp)", "Shared/Base/UnitOperations/Unit_Operations_SpreadReligion.cpp"),
         34, 51, 0) SpreadReligion();
 }
 

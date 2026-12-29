@@ -69,7 +69,7 @@ void Embark::Start(Unit::Instance * pkUnit, const Node & kNode, StartData & kCal
 // Linux XP2 RVA 0x2d9cbb0
 GameCore::Unit::Operations::Embark * Embark::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_Embark.cpp"),
+        C6_GAME_FILE(R"(Shared\Base\UnitOperations\Unit_Operations_Embark.cpp)", "Shared/Base/UnitOperations/Unit_Operations_Embark.cpp"),
         18, 51, 0) Embark();
 }
 

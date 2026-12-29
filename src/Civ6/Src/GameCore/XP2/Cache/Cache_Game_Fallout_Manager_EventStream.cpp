@@ -37,7 +37,7 @@ using ReactorEventEntryVector = GameCore::Cache::KeyedBlockContainer<GameCore::C
 // Linux XP2 RVA 0x2752e20
 void Manager::Initialize() {
     Dispatcher::Register(new (Platform::GetMemBlockType(),
-        C6_SRC_XP2_CACHE("Cache_Game_Fallout_Manager_EventStream.cpp"),
+        C6_GAME_FILE(R"(XP2\Cache\Cache_Game_Fallout_Manager_EventStream.cpp)", "XP2/Cache/Cache_Game_Fallout_Manager_EventStream.cpp"),
         34, 51, 0) Manager);
     Dispatcher::RegisterEntryType("GAME_FALLOUT_MANAGER");
     Dispatcher::RegisterEntryType("GAME_REACTOR_MANAGER");

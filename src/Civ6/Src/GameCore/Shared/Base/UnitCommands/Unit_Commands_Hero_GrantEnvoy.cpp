@@ -140,7 +140,7 @@ void HeroGrantEnvoy::Register() {
 // Linux XP2 RVA 0x2d865e0
 HeroGrantEnvoy* HeroGrantEnvoy::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_COMMANDS("Unit_Commands_Hero_GrantEnvoy.cpp"),
+        C6_GAME_FILE(R"(Shared\Base\UnitCommands\Unit_Commands_Hero_GrantEnvoy.cpp)", "Shared/Base/UnitCommands/Unit_Commands_Hero_GrantEnvoy.cpp"),
         35, 51, 0) HeroGrantEnvoy();
 }
 

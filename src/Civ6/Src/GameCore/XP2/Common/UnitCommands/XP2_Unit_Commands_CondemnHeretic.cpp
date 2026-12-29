@@ -206,7 +206,7 @@ void CondemnHeretic::Start(GameCore::Unit::Instance* pkUnit,
 // Linux XP2 RVA 0x2d927f0
 CondemnHeretic* CondemnHeretic::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_XP2_COMMON_UNIT_COMMANDS("XP2_Unit_Commands_CondemnHeretic.cpp"),
+        C6_GAME_FILE(R"(XP2\Common\UnitCommands\XP2_Unit_Commands_CondemnHeretic.cpp)", "XP2/Common/UnitCommands/XP2_Unit_Commands_CondemnHeretic.cpp"),
         33, 51, 0) CondemnHeretic();
 }
 

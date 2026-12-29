@@ -20,7 +20,7 @@ static Instance* ms_pkInstance = nullptr;
 IInstance* Create() {
     if (!ms_pkInstance) {
         ms_pkInstance = new (Platform::GetMemBlockType(),
-            C6_SRC_XP2_COMMON("Rules_Civilizations.cpp"),
+            C6_GAME_FILE(R"(XP2\Common\Rules_Civilizations.cpp)", "XP2/Common/Rules_Civilizations.cpp"),
             22, 51, 0) Instance;
     }
     return ms_pkInstance;

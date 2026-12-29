@@ -1,4 +1,7 @@
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
+static constexpr const char* kSourceFile = C6_GAME_FILE(R"(XP2\Target\Target_Game_Instance.cpp)", "XP2/Target/Target_Game_Instance.cpp");
+
 #include "Civ6/Src/GameCore/XP2/Target/Target_Game_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Target/Target_Map_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Target/Target_Notification_Manager.h"
@@ -289,7 +292,7 @@ Instance::Instance(GameCore::Context::Instance * pkParent)
 // Linux XP2 RVA 0x2d76b90
 GameCore::Player::Manager * Instance::CreatePlayerManager() {
     auto * manager = new (Platform::GetMemBlockType(),
-        C6_SRC_XP2_TARGET("Target_Game_Instance.cpp"), 192, 51, 0)
+        kSourceFile, 192, 51, 0)
         GameCore::Player::Manager();
     GameCore::Player::Manager::SetInstance(manager);
     GameCore::Player::Bonuses::Register("Bonuses", GameCore::Player::Bonuses::Create);
@@ -447,7 +450,7 @@ void Instance::InitializeComponents() {
 // Linux XP2 RVA 0x2d77f20
 GameCore::Map::Instance * Instance::CreateMap() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_XP2_TARGET("Target_Game_Instance.cpp"), 369, 51, 0)
+        kSourceFile, 369, 51, 0)
         GameCore::XP2::Map::Instance(this);
 }
 

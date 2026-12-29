@@ -1,3 +1,4 @@
+#include "Civ6/Src/GameCore/Core/Cache/Cache_Context_Instance.h"
 #include "EASTL/vector.h"
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_GreatPeople.h"
@@ -29,7 +30,7 @@
 namespace GameCore::Cache::Game {
 
 // Linux XP2 RVA 0x2757bd0
-void GreatPeople::Initialize(const GameCore::Game::GreatPeople* pkGame, bool) { Fill(pkGame, m_kValues, C6_CACHE_FULL); }
+void GreatPeople::Initialize(const GameCore::Game::GreatPeople* pkGame, bool) { Fill(pkGame, m_kValues, ::GameCore::Cache::FullCopy); }
 
 // Linux XP2 RVA 0x2757be0
 void GreatPeople::Fill(const GameCore::Game::GreatPeople* pkGame, Values& kValues, bool) {
@@ -75,7 +76,7 @@ void GreatPeople::Fill(const GameCore::Game::GreatPeople* pkGame, Values& kValue
 // Linux XP2 RVA 0x2757e10
 void GreatPeople::Update(const GameCore::Game::GreatPeople* pkGame, bool, bool bSyncCheck) {
     if (bSyncCheck) Check(pkGame, m_kValues);
-    Fill(pkGame, m_kValues, C6_CACHE_FULL);
+    Fill(pkGame, m_kValues, ::GameCore::Cache::FullCopy);
 }
 
 // Linux XP2 RVA 0x2757e90
@@ -171,7 +172,7 @@ void GreatPeople::Uninitialize() {}
 // Linux XP2 RVA 0x2757e40
 void GreatPeople::Check(const GameCore::Game::GreatPeople* pkGame, const Values&) {
     Values kValues;
-    Fill(pkGame, kValues, C6_CACHE_FULL);
+    Fill(pkGame, kValues, ::GameCore::Cache::FullCopy);
 }
 
 } // namespace GameCore::Cache::Game

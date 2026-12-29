@@ -21,6 +21,9 @@ public:
 } // namespace GameCore::Definition
 
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
+static constexpr const char* kSourceFile = C6_GAME_FILE(R"(Shared\Base\Definition_IProperties.cpp)", "Shared/Base/Definition_IProperties.cpp");
+
 #include "CivTech/Libs/Database/include/Database_Interfaces.h"
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
@@ -78,7 +81,7 @@ void IProperties::_ResolveProperties(::Database::IDatabaseQuery1* pQuery,
 
         if (!m_pkProperties) {
             m_pkProperties = new (Platform::GetMemBlockType(),
-                C6_SRC_SHARED_BASE("Definition_IProperties.cpp"),
+                kSourceFile,
                 123, 51, 0) ::Data::TypedVariantVectorMap(ms_kProperyManagerAccessor.Get());
         }
 
@@ -121,7 +124,7 @@ namespace GameCore::Definition {
 PropertyManager * PropertyManagerAccessor::Get() {
     if (!m_pkPropertyManager) {
         m_pkPropertyManager = new (Platform::GetMemBlockType(),
-            C6_SRC_SHARED_BASE("Definition_IProperties.cpp"),
+            kSourceFile,
             30, 51, 0) PropertyManager();
     }
     return m_pkPropertyManager;

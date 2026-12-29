@@ -86,7 +86,7 @@ Instance* AcknowledgeEmergency::Create(Notifications::Types eType, PlayerTypes e
     const ::Data::TypedVariantKeyedContainer*) {
     return Instance::Create([](Notifications::Types) -> Instance* {
         return new (Platform::GetMemBlockType(),
-            C6_SRC_XP2_COMMON_NOTIFICATIONS("Notification_AcknowledgeEmergency.cpp"),
+            C6_GAME_FILE(R"(XP2\Common\Notifications\Notification_AcknowledgeEmergency.cpp)", "XP2/Common/Notifications/Notification_AcknowledgeEmergency.cpp"),
             66, 51, 0) AcknowledgeEmergency();
     },
         &ms_InstancePool, eType, ePlayer, bIsAuto, nullptr);

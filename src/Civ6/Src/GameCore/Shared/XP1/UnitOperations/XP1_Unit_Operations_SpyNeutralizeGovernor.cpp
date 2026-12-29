@@ -331,7 +331,7 @@ Localization::String SpyNeutralizeGovernor::GetOperationDetailText(
 // Linux XP2 RVA 0x2dbe900
 SpyNeutralizeGovernor * SpyNeutralizeGovernor::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_XP1_UNIT_OPERATIONS("XP1_Unit_Operations_SpyNeutralizeGovernor.cpp"),
+        C6_GAME_FILE(R"(Shared\XP1\UnitOperations\XP1_Unit_Operations_SpyNeutralizeGovernor.cpp)", "Shared/XP1/UnitOperations/XP1_Unit_Operations_SpyNeutralizeGovernor.cpp"),
         40, 51, 0) SpyNeutralizeGovernor();
 }
 

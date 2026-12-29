@@ -76,7 +76,7 @@ Instance* ChooseTech::Create(Notifications::Types eType, PlayerTypes ePlayer, bo
     const ::Data::TypedVariantKeyedContainer*) {
     return Instance::Create([](Notifications::Types) -> Instance* {
         return new (Platform::GetMemBlockType(),
-            C6_SRC_SHARED_BASE_NOTIFICATIONS("Notification_ChooseTech.cpp"),
+            C6_GAME_FILE(R"(Shared\Base\Notifications\Notification_ChooseTech.cpp)", "Shared/Base/Notifications/Notification_ChooseTech.cpp"),
             65, 51, 0) ChooseTech();
     },
         &ms_InstancePool, eType, ePlayer, bIsAuto, nullptr);

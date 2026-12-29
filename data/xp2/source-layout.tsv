@@ -15790,7 +15790,7 @@ src/Math/Functions.cpp	src/CivTech/Libs/Math/Common/Math_Scalar.h	CivTech/Libs/M
 src/Math/Functions.cpp	src/CivTech/Libs/Math/SSE/Math_Scalar_SSE.h	CivTech/Libs/Math/SSE/Math_Scalar_SSE.h	0	declaration
 src/Path/FixedBuffer.cpp	src/CivTech/Libs/FileSystem/Common/Path_Buffer.h		0	includes
 src/Path/FixedBuffer.inl	src/CivTech/Libs/FileSystem/Common/Path_Buffer.h	CivTech/Libs/FileSystem/Common/Path_Buffer.h	18	definition
-src/Platform/AllocationSites.hpp	src/Reconstruction/src/Platform/AllocationSites.hpp		0	unknown
+src/Platform/AllocationSites.hpp	src/CivTech/Libs/Platform/Common/Platform_Memory.h		0	inferred
 src/Platform/Allocator.cpp	src/CivTech/Libs/Platform/Common/Platform_Memory.cpp	CivTech/Libs/Platform/Common/Platform_Allocators.h	43	windows map
 src/Platform/CompareExchange.hpp	src/CivTech/Libs/Platform/Common/Platform_Atomics.h		0	inferred
 src/Platform/DebugPrint.inl	src/CivTech/Libs/Platform/Common/Platform_dprintf.h	CivTech/Libs/Platform/Common/Platform_dprintf.h	26	definition
@@ -15813,7 +15813,7 @@ src/Platform/Memory.hpp	src/CivTech/Libs/Platform/Common/Platform_Memory.h		0	in
 src/Platform/MemoryBuffer.cpp	src/CivTech/Libs/Platform/Common/Platform_MemoryBuffer.cpp	CivTech/Libs/Platform/Common/Platform_MemoryBuffer.h	108	definition
 src/Platform/ReadWriteLock.inl	src/CivTech/Libs/Platform/Common/Platform_Atomics.h	CivTech/Libs/Platform/Common/Platform_Atomics.h	30	definition
 src/Platform/SimpleTimer.cpp	src/CivTech/Libs/Platform/Windows/Platform_Time.cpp		0	unknown
-src/Platform/SourcePaths.hpp	src/Reconstruction/src/Platform/SourcePaths.hpp		0	unknown
+src/Platform/SourcePaths.hpp	src/CivTech/Libs/Platform/Common/Platform_Memory.h		0	inferred
 src/Platform/StaticHeapAllocator.cpp	src/Civ6/Src/GameCore/Shared/XP2/XP2_Map_Terrain_Manager.cpp		0	owner
 src/Platform/StaticHeapAllocator.cpp	src/Civ6/Src/GameCore/Shared/XP2/UnitOperations/XP2_Unit_Operations_SpyBreachDam.cpp		0	owner
 src/Platform/StaticHeapAllocator.inl	src/CivTech/Libs/Platform/Common/Platform_Allocators.h	CivTech/Libs/Platform/Common/Platform_Allocators.h	157	definition

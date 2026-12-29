@@ -189,7 +189,7 @@ bool Build::CanStart(const GameCore::City::Instance * pkCity,
 // Linux XP2 RVA 0x2824330
 GameCore::City::Operations::XP2::Build * Build::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_XP2_CITY_OPERATIONS("XP2_City_Operations_Build.cpp"),
+        C6_GAME_FILE(R"(Shared\XP2\CityOperations\XP2_City_Operations_Build.cpp)", "Shared/XP2/CityOperations/XP2_City_Operations_Build.cpp"),
         29, 51, 0) Build();
 }
 

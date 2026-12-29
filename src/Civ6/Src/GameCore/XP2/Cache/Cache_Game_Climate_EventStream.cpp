@@ -74,7 +74,7 @@ using EventOneOffEntryVector = GameCore::Cache::KeyedBlockContainer<GameCore::Ca
 // Linux XP2 RVA 0x273cbc0
 void Manager::Initialize() {
     Dispatcher::Register(new (Platform::GetMemBlockType(),
-        C6_SRC_XP2_CACHE("Cache_Game_Climate_EventStream.cpp"),
+        C6_GAME_FILE(R"(XP2\Cache\Cache_Game_Climate_EventStream.cpp)", "XP2/Cache/Cache_Game_Climate_EventStream.cpp"),
         48, 51, 0) Manager);
     Dispatcher::RegisterEntryType("GAME_CLIMATE_EVENT");
     Dispatcher::RegisterEntryType("GAME_CLIMATE_RESOURCE_CONSUMED");
@@ -113,12 +113,12 @@ void Manager::OnClimateCacheUpdate(const GameCore::Events::CacheEventData & kEve
 
 // Linux XP2 RVA 0x273d910
 void Manager::OnClimateEvent(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
-    Add(hEvent, static_cast<GameCore::Cache::Game::Climate::EventStream::Type>(-1129745441), static_cast<GameCore::Cache::Game::Climate::EventStream::Command>(0), 0xffffffff, C6_CACHE_FULL);
+    Add(hEvent, static_cast<GameCore::Cache::Game::Climate::EventStream::Type>(-1129745441), static_cast<GameCore::Cache::Game::Climate::EventStream::Command>(0), 0xffffffff, ::GameCore::Cache::FullCopy);
 }
 
 // Linux XP2 RVA 0x273d8e0
 void Manager::OnResourceConsumedToMap(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
-    Add(hEvent, static_cast<GameCore::Cache::Game::Climate::EventStream::Type>(30713988), static_cast<GameCore::Cache::Game::Climate::EventStream::Command>(1), 0xffffffff, C6_CACHE_FULL);
+    Add(hEvent, static_cast<GameCore::Cache::Game::Climate::EventStream::Type>(30713988), static_cast<GameCore::Cache::Game::Climate::EventStream::Command>(1), 0xffffffff, ::GameCore::Cache::FullCopy);
 }
 
 // Linux XP2 RVA 0x273d830
@@ -194,32 +194,32 @@ void Manager::GetStatus(GameCore::Cache::System::EventStream::EntryStatusList & 
 
 // Linux XP2 RVA 0x273d990
 void Manager::OnCarbonSequestered(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
-    Add(hEvent, static_cast<GameCore::Cache::Game::Climate::EventStream::Type>(200534196), static_cast<GameCore::Cache::Game::Climate::EventStream::Command>(1), static_cast<unsigned int>(pkEventVariantMap->GetVariant(0x57c6ed)), C6_CACHE_FULL);
+    Add(hEvent, static_cast<GameCore::Cache::Game::Climate::EventStream::Type>(200534196), static_cast<GameCore::Cache::Game::Climate::EventStream::Command>(1), static_cast<unsigned int>(pkEventVariantMap->GetVariant(0x57c6ed)), ::GameCore::Cache::FullCopy);
 }
 
 // Linux XP2 RVA 0x273d9c0
 void Manager::OnDroughtAdded(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
-    Add(hEvent, static_cast<GameCore::Cache::Game::Climate::EventStream::Type>(1965328811), static_cast<GameCore::Cache::Game::Climate::EventStream::Command>(1), static_cast<unsigned int>(pkEventVariantMap->GetVariant(0x57c6ed)), C6_CACHE_FULL);
+    Add(hEvent, static_cast<GameCore::Cache::Game::Climate::EventStream::Type>(1965328811), static_cast<GameCore::Cache::Game::Climate::EventStream::Command>(1), static_cast<unsigned int>(pkEventVariantMap->GetVariant(0x57c6ed)), ::GameCore::Cache::FullCopy);
 }
 
 // Linux XP2 RVA 0x273d9f0
 void Manager::OnDroughtRemoved(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
-    Add(hEvent, static_cast<GameCore::Cache::Game::Climate::EventStream::Type>(1965328811), static_cast<GameCore::Cache::Game::Climate::EventStream::Command>(2), static_cast<unsigned int>(pkEventVariantMap->GetVariant(0x57c6ed)), C6_CACHE_FULL);
+    Add(hEvent, static_cast<GameCore::Cache::Game::Climate::EventStream::Type>(1965328811), static_cast<GameCore::Cache::Game::Climate::EventStream::Command>(2), static_cast<unsigned int>(pkEventVariantMap->GetVariant(0x57c6ed)), ::GameCore::Cache::FullCopy);
 }
 
 // Linux XP2 RVA 0x273da20
 void Manager::OnOneOff(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
-    Add(hEvent, static_cast<GameCore::Cache::Game::Climate::EventStream::Type>(1158933002), static_cast<GameCore::Cache::Game::Climate::EventStream::Command>(1), static_cast<unsigned int>(pkEventVariantMap->GetVariant(0x57c6ed)), C6_CACHE_FULL);
+    Add(hEvent, static_cast<GameCore::Cache::Game::Climate::EventStream::Type>(1158933002), static_cast<GameCore::Cache::Game::Climate::EventStream::Command>(1), static_cast<unsigned int>(pkEventVariantMap->GetVariant(0x57c6ed)), ::GameCore::Cache::FullCopy);
 }
 
 // Linux XP2 RVA 0x273d930
 void Manager::OnStormAdded(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
-    Add(hEvent, static_cast<GameCore::Cache::Game::Climate::EventStream::Type>(1988864317), static_cast<GameCore::Cache::Game::Climate::EventStream::Command>(1), static_cast<unsigned int>(pkEventVariantMap->GetVariant(0x57c6ed)), C6_CACHE_FULL);
+    Add(hEvent, static_cast<GameCore::Cache::Game::Climate::EventStream::Type>(1988864317), static_cast<GameCore::Cache::Game::Climate::EventStream::Command>(1), static_cast<unsigned int>(pkEventVariantMap->GetVariant(0x57c6ed)), ::GameCore::Cache::FullCopy);
 }
 
 // Linux XP2 RVA 0x273d960
 void Manager::OnStormChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
-    Add(hEvent, static_cast<GameCore::Cache::Game::Climate::EventStream::Type>(1988864317), static_cast<GameCore::Cache::Game::Climate::EventStream::Command>(0), static_cast<unsigned int>(pkEventVariantMap->GetVariant(0x57c6ed)), C6_CACHE_FULL);
+    Add(hEvent, static_cast<GameCore::Cache::Game::Climate::EventStream::Type>(1988864317), static_cast<GameCore::Cache::Game::Climate::EventStream::Command>(0), static_cast<unsigned int>(pkEventVariantMap->GetVariant(0x57c6ed)), ::GameCore::Cache::FullCopy);
 }
 
 // Linux XP2 RVA 0x273d580

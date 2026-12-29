@@ -11,6 +11,9 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "CivTech/Libs/String/Common/String_Basic.h"
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
+static constexpr const char* kSourceFile = C6_GAME_FILE(R"(Shared\Base\UnitOperations\Unit_Operations_ExecuteScript.cpp)", "Shared/Base/UnitOperations/Unit_Operations_ExecuteScript.cpp");
+
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
 #include "Civ6/Src/GameCore/XP2/Common/Governor_Instance.h"
 #include "CivTech/Libs/Localization/include/Localization.h"
@@ -143,7 +146,7 @@ bool ExecuteScript::TurnStartCheck(Unit::Instance *) {
 // Linux XP2 RVA 0x2d9d590
 SharedParameters::InstanceRef ExecuteScript::MakeParameters() const {
     return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_ExecuteScript.cpp"),
+        kSourceFile,
         156, 51, 0) ClassParameters());
 }
 
@@ -173,7 +176,7 @@ bool ExecuteScript::ClassParameters::Write(Serialization::OStream& out) const {
 // Linux XP2 RVA 0x2d9d0f0
 ExecuteScript * ExecuteScript::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_ExecuteScript.cpp"),
+        kSourceFile,
         30, 51, 0) ExecuteScript();
 }
 

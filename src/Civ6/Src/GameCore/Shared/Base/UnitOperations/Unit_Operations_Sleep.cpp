@@ -142,7 +142,7 @@ bool Sleep::CanStart(const Unit::Instance * pkUnit, const Operation & kRequest, 
 // Linux XP2 RVA 0x2dacab0
 GameCore::Unit::Operations::Sleep * Sleep::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_BASE_UNIT_OPERATIONS("Unit_Operations_Sleep.cpp"),
+        C6_GAME_FILE(R"(Shared\Base\UnitOperations\Unit_Operations_Sleep.cpp)", "Shared/Base/UnitOperations/Unit_Operations_Sleep.cpp"),
         21, 51, 0) Sleep();
 }
 

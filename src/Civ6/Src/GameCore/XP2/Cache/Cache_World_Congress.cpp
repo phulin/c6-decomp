@@ -114,7 +114,7 @@ void Manager::RegisterComponent(const char* pszComponentID, GameCore::Game::Crea
 // Linux XP2 RVA 0x280b710
 Manager* Manager::CreateComponent() {
     return new (Platform::GetMemBlockType(),
-                C6_SRC_XP2_CACHE("Cache_World_Congress.cpp"), 35, 51, 0) Manager();
+                C6_GAME_FILE(R"(XP2\Cache\Cache_World_Congress.cpp)", "XP2/Cache/Cache_World_Congress.cpp"), 35, 51, 0) Manager();
 }
 
 // Linux XP2 RVA 0x280b810

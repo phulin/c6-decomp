@@ -20,6 +20,9 @@
 #include "CivTech/Libs/Platform/Common/Platform_dprintf.h"
 #include "CivTech/Libs/Platform/Common/Platform_Log.h"
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
+static constexpr const char* kSourceFile = C6_GAME_FILE(R"(Core\Common\Phase_Processor.cpp)", "Core/Common/Phase_Processor.cpp");
+
 #include "CivTech/Libs/Platform/Common/Platform_String.h"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
@@ -182,7 +185,7 @@ bool Processor::ActivateNextTurnPhase(bool& phaseChanged) {
                 if (uiTotalLength >= 0x118) {
                     const uint uiFullLength = uiTotalLength + 1;
                     const char* const allocationPath =
-                        C6_SRC_CORE_COMMON("Phase_Processor.cpp");
+                        kSourceFile;
                     char* szHeapTmp = static_cast<char*>(Platform::Malloc(
                         uiFullLength, allocationPath, 0x81, 3, 0));
                     char* szHeapTmp2 = static_cast<char*>(Platform::Malloc(
@@ -251,7 +254,7 @@ bool Processor::ActivateNextTurnPhase(bool& phaseChanged) {
             if (uiTotalLength >= 0x118) {
                 const uint uiFullLength = uiTotalLength + 1;
                 const char* const allocationPath =
-                    C6_SRC_CORE_COMMON("Phase_Processor.cpp");
+                    kSourceFile;
                 char* szHeapTmp = static_cast<char*>(Platform::Malloc(
                     uiFullLength, allocationPath, 0xad, 3, 0));
                 char* szHeapTmp2 = static_cast<char*>(Platform::Malloc(
@@ -296,7 +299,7 @@ bool Processor::ActivateNextTurnPhase(bool& phaseChanged) {
         if (uiTotalLength >= 0x118) {
             const uint uiFullLength = uiTotalLength + 1;
             const char* const allocationPath =
-                C6_SRC_CORE_COMMON("Phase_Processor.cpp");
+                kSourceFile;
             char* szHeapTmp = static_cast<char*>(Platform::Malloc(
                 uiFullLength, allocationPath, 0xb4, 3, 0));
             char* szHeapTmp2 = static_cast<char*>(Platform::Malloc(

@@ -137,7 +137,7 @@ bool Repair::CanStart(const GameCore::Unit::Instance * pkUnit,
 // Linux XP2 RVA 0x2dc7b90
 Repair * Repair::Create() {
     return new (Platform::GetMemBlockType(),
-        C6_SRC_SHARED_XP2_UNIT_OPERATIONS("XP2_Unit_Operations_Repair.cpp"),
+        C6_GAME_FILE(R"(Shared\XP2\UnitOperations\XP2_Unit_Operations_Repair.cpp)", "Shared/XP2/UnitOperations/XP2_Unit_Operations_Repair.cpp"),
         36, 51, 0) Repair();
 }
 
