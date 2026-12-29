@@ -81,7 +81,11 @@ The full report writes these name pairs to `closure-types.csv`. With
 entries of the 2024 DLL. Look up a function by its address in the DLL
 (`rva`). This remains unique even when several generated functions share
 a compiler symbol. Every entry has a display name and `name_evidence`.
-An estimate can change as better information becomes available.
+When a compiled function matches at an estimated address, the display
+name follows the matching compiler symbol. The label `matched symbol`
+identifies one matching implementation. Other functions can share that
+address. Reviewed names and original DLL lambda IDs are kept separately
+from this rule.
 
 The `linkage` column holds the best available compiler symbol. The
 `object` and `output` columns identify the object and source file where

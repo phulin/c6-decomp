@@ -162,9 +162,26 @@ def related_sources(entries, objects, units, index, creators):
                     owners[symbol].add(source)
 
 
+def matched_names(rows):
+    """Replace an estimated C++ signature with the symbol that actually linked.
+
+    Keep hand-reviewed names, DLL exports, and original lambda IDs. A
+    matched symbol can be one of several aliases for the same address.
+    """
+    import winsymbols
+
+    pending = {a:r[6] for a,r in rows.items()
+               if r[1] == 'match' and r[3] in ('estimate', 'regional estimate', 'archive slot agreement')
+               and '__cdecl ' in r[2] and '<lambda_' not in r[2] and '<lambda_' not in r[6]}
+    signatures = winsymbols.demangle(set(pending.values()))
+    return {a:signatures[n] for a,n in pending.items()
+            if '__cdecl ' in signatures.get(n, '') and signatures[n] != rows[a][2]}
+
+
 def inventory(rows, names, known, units, definitions, selected, objects):
     from wincoverage import REPORT
     import winsymbols
+    matched = matched_names(rows)
     dedicated = {r['rva']: r for r in selected}
     # A nonmatching body can be an unrelated folded method from the
     # earlier layout. Prefer the full 2024 signature, including overloads.
@@ -185,6 +202,8 @@ def inventory(rows, names, known, units, definitions, selected, objects):
     result = []
     for a, row in rows.items():
         addr, _, label, how, _, obj, symbol = row[:7]
+        if a in matched:
+            label, how = matched[a], 'matched symbol'
         if addr in dedicated:
             rec = dedicated[addr]
             obj = owners[rec['output'].removeprefix('src/')]

@@ -71,6 +71,17 @@ class RegistrationTests(unittest.TestCase):
         rows[0][6] = 'other'
         self.assertFalse(candidates({'a': False}))
 
+    @patch('winsymbols.demangle', return_value={'f':'void __cdecl A::f(int)'})
+    def test_fix_estimated_signatures_only_after_matching(self, _):
+        row = ['0x10', 'match', 'void __cdecl A::g(int)', 'estimate', 8, 'a', 'f']
+        self.assertEqual(winports.matched_names({16:row}), {16:'void __cdecl A::f(int)'})
+        row[1] = 'different code'
+        self.assertFalse(winports.matched_names({16:row}))
+        row[1], row[3] = 'match', 'manual review'
+        self.assertFalse(winports.matched_names({16:row}))
+        row[3], row[6] = 'estimate', '?f@<lambda_abc>'
+        self.assertFalse(winports.matched_names({16:row}))
+
     def test_inventory_preserves_repeated_symbols_and_name_only_rows(self):
         row = dict(self.row, name='initializer', object='a', name_evidence='estimate')
         rows = [row, dict(row, rva='0x20'), dict(row, rva='0x30', linkage='', output='')]
