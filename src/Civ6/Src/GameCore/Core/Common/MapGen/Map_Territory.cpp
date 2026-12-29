@@ -318,3 +318,7 @@ int Instance::GetMinLatitude() const {
 }
 
 } // namespace GameCore::Map::Territory
+
+using Territory = GameCore::Map::Territory::Instance;
+template Territory* RecycledIDContainer<Territory, 8, 16>::EndIndex(int*);
+template Territory* RecycledIDContainer<Territory, 8, 16>::PrevIndex(int*);

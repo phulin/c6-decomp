@@ -434,3 +434,10 @@ SpyBreachDam::SpyBreachDam() {
 }
 
 } // namespace GameCore::Unit::Operations::XP2
+
+#include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+
+// Linux XP2 RVA 0x2053660
+namespace Platform {
+template void StaticHeapAllocator<51, 0>::StaticFree(void*);
+}

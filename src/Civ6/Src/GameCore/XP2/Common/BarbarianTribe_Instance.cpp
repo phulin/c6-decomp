@@ -1266,3 +1266,8 @@ int Instance::GetPlayerBribeTurnsRemaining(PlayerTypes ePlayer) const {
 }
 
 } // namespace GameCore::Barbarian
+
+// Linux XP2 RVA 0x2708f60
+namespace GameCore::Utilities {
+template WeightedVector<PlayerTypes, 1>::const_iterator WeightedVector<PlayerTypes, 1>::begin() const;
+}

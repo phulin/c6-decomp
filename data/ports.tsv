@@ -42,7 +42,7 @@ rva	output	evidence	linkage
 0x1fcc340	src/Civ6/Src/GameCore/XP2/Common/AI/BoostSupport.cpp	included	_ZN8GameCore2AI8GlobalAi19GetTechBoostHandlerEv
 0x1fcc600	src/Civ6/Src/GameCore/XP2/Common/AI/BoostSupport.cpp	included	_ZNK8GameCore6Player8Instance11GetHandicapEv
 0x1fcc610	src/Civ6/Src/GameCore/XP2/Common/AI/BoostSupport.cpp	included	_ZN8GameCore2AI8GlobalAi15GetBoostSupportEv
-0x1fcc8b0	src/Reconstruction/src/FixedPointT.cpp	included	_ZN11FixedPointTILj8EEC2Ei
+0x1fcc8b0	src/Civ6/Src/GameCore/Shared/XP2/XP2_Map_River_Manager.cpp	included	_ZN11FixedPointTILj8EEC2Ei
 0x1fcc8c0	src/Civ6/Src/GameCore/XP2/Common/AI/AIGlobals.cpp	included	_ZN11FixedPointTILj8EEC2ERKS0_
 0x1fcc8d0	src/Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/ChooseDistrict.cpp	included	_ZN8GameCore6Player8Instance19GetGrandStrategicAIEv
 0x1fcc8e0	src/Civ6/Src/GameCore/XP2/Common/AI/BoostSupport.cpp	included	_ZNK8GameCore2AI8GlobalAi10GetHorizonENS0_12ValueHorizonE
@@ -2650,14 +2650,14 @@ rva	output	evidence	linkage
 0x2100af0	src/Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.cpp	included	_ZNK8GameCore4Game16GlobalParameters19MAYHEM_DENOUNCEMENTEv
 0x2100b00	src/Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.cpp	included	_ZNK8GameCore4Game16GlobalParameters23MAYHEM_CAPTURE_CIVILIANEv
 0x2100d30	src/Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.cpp	included	_ZN8Platform6JobSetC2Ev
-0x2101890	src/Reconstruction/src/Platform/JobSet.cpp	native	_ZN8Platform6JobSetD2Ev
+0x2101890	src/Civ6/Src/GameCore/XP2/Common/Trade_Graph.cpp	native	_ZN8Platform6JobSetD2Ev
 0x2101ba0	src/Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.cpp	included	_ZNK8GameCore4Game16GlobalParameters16AI_DISCOUNT_RATEEv
 0x2103f00	src/Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.cpp	included	_ZN8GameCore6Player8Instance17GetStartingValuesEv
 0x2103f10	src/Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.cpp	included	_ZNK8GameCore6Player14StartingValues11GetLocationEv
 0x2103f20	src/Civ6/Src/GameCore/Core/Common/Map_IInstance.cpp	native	_ZNK8GameCore3Map9IInstance30GetPlotFromDeltaWithRangeCheckENS_9PlotCoordEiii
 0x2103f80	src/Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.cpp	included	_ZNK8GameCore3Map9IInstance12GetPlotAtHexEii
 0x2103fb0	src/Civ6/Src/GameCore/Shared/Reporting_Event.cpp	included	_ZN8GameCore7Context7Globals16GetEngineUtilityEv
-0x2103fc0	src/Reconstruction/src/Platform/JobSet.cpp	native	_ZN8Platform6JobSet4WaitEPKcj
+0x2103fc0	src/Civ6/Src/GameCore/XP2/Common/Trade_Graph.cpp	native	_ZN8Platform6JobSet4WaitEPKcj
 0x2103ff0	src/Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.cpp	included	_ZNK8GameCore6Player8Instance12WasEverAliveEv
 0x2104020	src/Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.cpp	included	_ZNK8GameCore10Definition6Leader19IsIsBarbarianLeaderEv
 0x2104030	src/Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.cpp	included	_ZNK8GameCore10Definition6Leader18GetCollectionIndexEv

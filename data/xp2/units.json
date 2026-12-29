@@ -3147,23 +3147,14 @@
 "Definition_IProperties.obj": [
 "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.cpp"
 ],
-"FixedPointT.obj": [
-"Reconstruction/src/FixedPointT.cpp"
-],
 "String_Details_BasicStringHeader.obj": [
 "Reconstruction/src/String/Details/BasicStringHeader.cpp"
 ],
 "Platform_SimpleTimer.obj": [
 "Reconstruction/src/Platform/SimpleTimer.cpp"
 ],
-"Platform_StaticHeapAllocator.obj": [
-"Reconstruction/src/Platform/StaticHeapAllocator.cpp"
-],
 "Platform_Functions.obj": [
 "Reconstruction/src/Platform/Functions.cpp"
-],
-"GameCore_PlotCoord.obj": [
-"Reconstruction/src/GameCore/PlotCoord.cpp"
 ],
 "Cache_BarbarianTribe_Manager.obj": [
 "Civ6/Src/GameCore/Core/Cache/Cache_BarbarianTribe_Manager.cpp"
@@ -3225,14 +3216,8 @@
 "Map_Utility.obj": [
 "Civ6/Src/GameCore/Core/Common/Map_Utility.cpp"
 ],
-"GameCore_Unit_ArchivedInt.obj": [
-"Reconstruction/src/GameCore/Unit/ArchivedInt.cpp"
-],
 "Lua_Table.obj": [
 "Reconstruction/src/Lua/Table.cpp"
-],
-"Serialization_AutoVariable.obj": [
-"Reconstruction/src/Serialization/AutoVariable.cpp"
 ],
 "String_Hash.obj": [
 "Reconstruction/src/String/Hash.cpp"
@@ -3242,9 +3227,6 @@
 ],
 "Host_Windows_Database.obj": [
 "Host/Windows/Database.cpp"
-],
-"Host_Windows_Gossip.obj": [
-"Host/Windows/Gossip.cpp"
 ],
 "Host_Windows_AutoArchive_Text.obj": [
 "Host/Windows/AutoArchive/Text.cpp"
@@ -3273,23 +3255,11 @@
 "Host_Windows_Hex_Vector.obj": [
 "Host/Windows/Hex/Vector.cpp"
 ],
-"Host_Windows_Cache_Collections.obj": [
-"Host/Windows/Cache/Collections.cpp"
-],
 "Host_Windows_Math_RandomPCG32.obj": [
 "Host/Windows/Math/RandomPCG32.cpp"
 ],
 "Host_Windows_Math_Round.obj": [
 "Host/Windows/Math/Round.cpp"
-],
-"Host_Windows_Exports_Definitions.obj": [
-"Host/Windows/Exports/Definitions.cpp"
-],
-"Host_Windows_Exports_Plot.obj": [
-"Host/Windows/Exports/Plot.cpp"
-],
-"Host_Windows_Exports_MergeRegion.obj": [
-"Host/Windows/Exports/MergeRegion.cpp"
 ],
 "Host_Windows_Lua_Value.obj": [
 "Host/Windows/Lua/Value.cpp"
@@ -3341,15 +3311,6 @@
 ],
 "Serialization:Serialization_MemoryStreams.obj": [
 "CivTech/Libs/Serialization/Common/Serialization_MemoryStreams.cpp"
-],
-"GameCore_Utilities_WeightedVector.obj": [
-"Reconstruction/src/GameCore/Utilities/WeightedVector.cpp"
-],
-"Localization_Functions.obj": [
-"Reconstruction/src/Localization/Functions.cpp"
-],
-"Platform_JobSet.obj": [
-"Reconstruction/src/Platform/JobSet.cpp"
 ],
 "DataVariant:Data_TypedVariant.obj": [
 "CivTech/Libs/DataVariant/Data_TypedVariant.cpp"

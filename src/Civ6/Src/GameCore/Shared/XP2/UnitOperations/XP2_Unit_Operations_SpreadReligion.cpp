@@ -212,3 +212,8 @@ SpreadReligion::SpreadReligion() {
 }
 
 } // namespace GameCore::Unit::Operations::XP2
+
+#include <utility>
+
+// Linux XP2 RVA 0x2bea170
+template Localization::String& operator<<(Localization::String&, const char (&)[1]);

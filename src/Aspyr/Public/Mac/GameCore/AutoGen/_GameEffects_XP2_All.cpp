@@ -1223,3 +1223,13 @@
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_UnitDeathXTurnsAgo.cpp"
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_Victory_Helpers.cpp"
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Serialization.cpp"
+
+#include "Reconstruction/src/Localization/Functions.hpp"
+#include <utility>
+
+// Linux XP2 RVA 0x24239f0
+template Localization::String& operator<<(Localization::String&, bool);
+// Linux XP2 RVA 0x2423840
+template Localization::String& operator<<(Localization::String&, const char (&)[27]);
+// Linux XP2 RVA 0x2423820
+template Localization::String& operator<<(Localization::String&, const char (&)[37]);

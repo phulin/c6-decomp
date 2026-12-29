@@ -344,3 +344,10 @@ const GameCore::City::Instance::BuildingYields * Instance::GetBuildingYields(uin
 }
 
 } // namespace GameCore::Cache::City
+
+#include "Civ6/Src/GameCore/XP2/Cache/ReflectedIDContainer.h"
+
+using CacheCity = GameCore::Cache::City::Instance;
+template uint ReflectedIDContainer<CacheCity, 8, 16>::Size() const;
+template const CacheCity* ReflectedIDContainer<CacheCity, 8, 16>::BeginIndex(int*) const;
+template const CacheCity* ReflectedIDContainer<CacheCity, 8, 16>::NextIndex(int*) const;

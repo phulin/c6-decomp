@@ -479,3 +479,21 @@ typename ReflectedIDContainer<T, InstancesPerBlock, IndexBitsTotal>::const_itera
 
 template<class T, unsigned InstancesPerBlock, unsigned IndexBitsTotal>
 typename ReflectedIDContainer<T, InstancesPerBlock, IndexBitsTotal>::const_iterator ReflectedIDContainer<T, InstancesPerBlock, IndexBitsTotal>::End() const { return const_iterator(nullptr); }
+
+template<class T, unsigned N, unsigned B>
+uint ReflectedIDContainer<T, N, B>::Size() const { return m_uiCount; }
+
+template<class T, unsigned N, unsigned B>
+const T* ReflectedIDContainer<T, N, B>::BeginIndex(int* index) const {
+    *index = 0;
+    return NextIndex(index);
+}
+
+template<class T, unsigned N, unsigned B>
+const T* ReflectedIDContainer<T, N, B>::NextIndex(int* index) const {
+    while (*index <= GetLastIndex()) {
+        auto* value = GetAtIndex((*index)++);
+        if (value) return value;
+    }
+    return nullptr;
+}

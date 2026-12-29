@@ -2229,3 +2229,9 @@ void Instance::ChangeUpgradeDiscount(int iDiscount) {
 }
 
 } // namespace GameCore::Unit
+
+#include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+
+namespace GameCore::Unit { class Instance; }
+
+template const int& FAutoVariable<int, GameCore::Unit::Instance>::get() const;

@@ -1781,3 +1781,19 @@ bool Instance::RemoveEdge(int iPlotIndex, DirectionTypes eDirection) {
 }
 
 } // namespace GameCore::Map::River
+
+// Linux XP2 RVA 0x1fcdc00
+template FixedPointT<8>& FixedPointT<8>::operator=(const FixedPointT<8>&);
+// Linux XP2 RVA 0x1fceb60
+template FixedPointT<8>::FixedPointT();
+// Linux XP2 RVA 0x1fcc8b0
+template FixedPointT<8>::FixedPointT(int);
+// Linux XP2 RVA 0x1fcc8c0
+template FixedPointT<8>::FixedPointT(const FixedPointT&);
+
+#include <utility>
+
+// Linux XP2 RVA 0x241ecf0
+template Localization::String& operator<<(Localization::String&, Localization::String);
+// Linux XP2 RVA 0x2421a70
+template Localization::String& operator<<(Localization::String&, int);

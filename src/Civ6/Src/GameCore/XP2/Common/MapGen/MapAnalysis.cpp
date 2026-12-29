@@ -1789,3 +1789,22 @@ MergeRegion::MergeRegion(const MergeRegion&) = default;
 
 } // namespace GameCore::Map
 #endif
+
+// Linux XP2 RVA 0x1fe5230
+template bool FixedPointT<8>::operator==(const FixedPointT&) const;
+
+#include "CivTech/Libs/Types/Types_BaseMath.h"
+
+// Linux XP2 RVA 0x2cfbe10
+namespace GameCore {
+template TPlotCoord2<FixedPointT<8>>::TPlotCoord2(FixedPointT<8>, FixedPointT<8>);
+}
+// Linux XP2 RVA 0x2cfc510
+namespace GameCore {
+template bool TPlotCoord2<FixedPointT<8>>::operator==(const TPlotCoord2<FixedPointT<8>>&) const;
+}
+
+namespace GameCore::Map {
+
+MergeRegion& MergeRegion::operator=(const MergeRegion&) = default;
+}

@@ -441,3 +441,12 @@ ActivateGreatPerson::ActivateGreatPerson() {
 }
 
 } // namespace GameCore::Unit::Commands
+
+#include <utility>
+
+// Linux XP2 RVA 0x2d7d0f0
+template Localization::String& operator<<(Localization::String&, const char (&)[20]);
+// Linux XP2 RVA 0x2d7d110
+template Localization::String& operator<<(Localization::String&, const char (&)[21]);
+// Linux XP2 RVA 0x2d7d0d0
+template Localization::String& operator<<(Localization::String&, const char (&)[29]);

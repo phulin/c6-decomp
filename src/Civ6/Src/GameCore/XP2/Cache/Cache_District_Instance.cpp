@@ -193,3 +193,8 @@ void Instance::Uninitialize() {
 }
 
 } // namespace GameCore::Cache::District
+
+using CacheDistrict = GameCore::Cache::District::Instance;
+template uint ReflectedIDContainer<CacheDistrict, 8, 16>::Size() const;
+template const CacheDistrict* ReflectedIDContainer<CacheDistrict, 8, 16>::BeginIndex(int*) const;
+template const CacheDistrict* ReflectedIDContainer<CacheDistrict, 8, 16>::NextIndex(int*) const;

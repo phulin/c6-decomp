@@ -209,3 +209,10 @@ Pillage::Pillage() {
 }
 
 } // namespace GameCore::Unit::Operations::XP2
+
+#include <utility>
+
+// Linux XP2 RVA 0x2da5ca0
+template Localization::String& operator<<(Localization::String&, const char (&)[15]);
+// Linux XP2 RVA 0x2da5cc0
+template Localization::String& operator<<(Localization::String&, const char (&)[23]);

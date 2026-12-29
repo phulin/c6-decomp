@@ -397,6 +397,8 @@ Plot::~Plot() = default;
 #ifdef _MSC_VER
 namespace GameCore::Exports {
 
+static ::Data::TypedVariantVectorMap emptyProperties;
+
 // Windows XP2 RVA 0x5a1090
 const Interfaces::IPlot1::PropertyMap& Plot::GetCachedProperties() const {
     if (m_pkCachePlot) return m_pkCachePlot->GetCachedProperties();

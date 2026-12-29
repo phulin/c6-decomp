@@ -579,3 +579,8 @@ BuildImprovementAdjacent::BuildImprovementAdjacent() {
 }
 
 } // namespace GameCore::Unit::Operations::XP2
+
+#include <utility>
+
+// Linux XP2 RVA 0x241ed50
+template Localization::String& operator<<(Localization::String&, float);

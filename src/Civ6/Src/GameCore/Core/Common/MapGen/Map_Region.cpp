@@ -264,3 +264,10 @@ GameCore::IDType Region::Instance::GetLink(uint link) const {
 }
 
 } // namespace GameCore::Map
+
+#include "CivTech/Libs/Types/Types_BaseMath.h"
+
+// Linux XP2 RVA 0x2d03240
+namespace GameCore {
+template TPlotCoord2<int> TPlotCoord2<int>::operator-(TPlotCoord2<int>) const;
+}

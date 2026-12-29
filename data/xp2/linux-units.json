@@ -3101,15 +3101,6 @@
 "XP2_Map_Terrain_Manager.cpp": [
 "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Terrain_Manager.cpp"
 ],
-"FixedPointT.cpp": [
-"Reconstruction/src/FixedPointT.cpp"
-],
-"GameCore/PlotCoord.cpp": [
-"Reconstruction/src/GameCore/PlotCoord.cpp"
-],
-"GameCore/Unit/ArchivedInt.cpp": [
-"Reconstruction/src/GameCore/Unit/ArchivedInt.cpp"
-],
 "Lua/Table.cpp": [
 "Reconstruction/src/Lua/Table.cpp"
 ],
@@ -3118,12 +3109,6 @@
 ],
 "Platform/SimpleTimer.cpp": [
 "Reconstruction/src/Platform/SimpleTimer.cpp"
-],
-"Platform/StaticHeapAllocator.cpp": [
-"Reconstruction/src/Platform/StaticHeapAllocator.cpp"
-],
-"Serialization/AutoVariable.cpp": [
-"Reconstruction/src/Serialization/AutoVariable.cpp"
 ],
 "String/Details/BasicStringHeader.cpp": [
 "Reconstruction/src/String/Details/BasicStringHeader.cpp"
@@ -4823,15 +4808,6 @@
 ],
 "Serialization_MemoryStreams.cpp": [
 "CivTech/Libs/Serialization/Common/Serialization_MemoryStreams.cpp"
-],
-"WeightedVector.cpp": [
-"Reconstruction/src/GameCore/Utilities/WeightedVector.cpp"
-],
-"Functions.cpp": [
-"Reconstruction/src/Localization/Functions.cpp"
-],
-"JobSet.cpp": [
-"Reconstruction/src/Platform/JobSet.cpp"
 ],
 "Data_TypedVariant.cpp": [
 "CivTech/Libs/DataVariant/Data_TypedVariant.cpp"

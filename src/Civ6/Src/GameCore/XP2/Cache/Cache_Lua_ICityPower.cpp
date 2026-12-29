@@ -255,3 +255,8 @@ namespace GameCore::Cache::Lua {
 void ICityPower::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
 } // namespace GameCore::Cache::Lua
+
+#include <utility>
+
+// Linux XP2 RVA 0x277e9e0
+template Localization::String& operator<<(Localization::String&, char*);

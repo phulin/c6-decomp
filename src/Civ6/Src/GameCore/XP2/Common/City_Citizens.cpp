@@ -575,3 +575,6 @@ int Citizens::GetPlotWorkers(const GameCore::PlotCoord & kLocation) const {
 }
 
 } // namespace GameCore::City
+
+template Serialization::IStream& operator>>(
+    Serialization::IStream&, FAutoVariable<GameCore::City::Citizens, GameCore::City::Instance>&);

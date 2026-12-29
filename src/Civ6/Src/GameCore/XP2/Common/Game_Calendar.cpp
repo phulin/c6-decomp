@@ -324,3 +324,10 @@ void Calendar::MakeDateStr(Localization::String& out, int turn, CalendarTypes ca
 
 } // namespace GameCore::Game
 #endif
+
+#include <utility>
+
+// Linux XP2 RVA 0x29651b0
+template Localization::String& operator<<(Localization::String&, const char (&)[3]);
+// Linux XP2 RVA 0x2965140
+template Localization::String& operator<<(Localization::String&, const char (&)[5]);

@@ -92,7 +92,7 @@ if __name__ == '__main__':
         ['tests/Platform/AlignedAllocation.cpp', 'src/CivTech/Libs/Platform/Common/Platform_Memory.cpp'],
         ['tests/Platform/Runtime.cpp', 'src/CivTech/Libs/Platform/Common/Platform_Memory.cpp', 'src/CivTech/Libs/Platform/Common/Platform_String.cpp',
          'src/Reconstruction/src/Platform/SimpleTimer.cpp', 'src/Reconstruction/src/Platform/Functions.cpp'],
-        ['tests/Platform/Host.cpp', 'src/Reconstruction/src/Platform/Functions.cpp', 'src/Reconstruction/src/Platform/JobSet.cpp',
+        ['tests/Platform/Host.cpp', 'src/Reconstruction/src/Platform/Functions.cpp', 'src/CivTech/Libs/Platform/Common/Platform_JobManager.cpp',
          'src/CivTech/Libs/Platform/Common/Platform_String.cpp', 'src/CivTech/Libs/Platform/Common/Platform_Memory.cpp', 'src/Host/Windows/Telemetry.cpp'],
         ['tests/Platform/Streams.cpp', 'src/CivTech/Libs/Platform/Common/Platform_Memory.cpp', 'src/CivTech/Libs/Platform/Common/Platform_MemoryBuffer.cpp',
          'src/CivTech/Libs/Serialization/Common/Serialization_MemoryStreams.cpp', 'src/CivTech/Libs/Serialization/Common/Serialization_IOStreams.cpp'],

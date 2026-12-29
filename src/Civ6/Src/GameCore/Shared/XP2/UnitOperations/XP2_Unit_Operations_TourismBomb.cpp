@@ -248,3 +248,6 @@ TourismBomb::TourismBomb() {
 }
 
 } // namespace GameCore::Unit::Operations::XP2
+
+// Linux XP2 RVA 0x1fe29c0
+template bool GameCore::TPlotCoord2<int>::operator==(const GameCore::TPlotCoord2<int>&) const;

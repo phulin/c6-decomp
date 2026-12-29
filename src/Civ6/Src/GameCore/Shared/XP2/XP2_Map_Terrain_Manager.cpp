@@ -1527,3 +1527,16 @@ GameCore::Map::Terrain::Manager & Terrain::Manager::Edit(GameCore::Map::IInstanc
 }
 
 } // namespace GameCore::Map
+
+// Linux XP2 RVA 0x1fcda00
+template GameCore::TPlotCoord2<int>::TPlotCoord2(int, int);
+
+// Linux XP2 RVA 0x1fcd9f0
+namespace Platform {
+template void StaticHeapAllocator<1, 0>::StaticFree(void*);
+}
+
+#include <utility>
+
+// Linux XP2 RVA 0x241c9a0
+template Localization::String& operator<<(Localization::String&, const char*);

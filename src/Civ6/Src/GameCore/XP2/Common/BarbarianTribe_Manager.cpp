@@ -1298,3 +1298,8 @@ void Manager::RemoveTribe(int iTribeIndex) {
 }
 
 } // namespace GameCore::Barbarian
+
+// Linux XP2 RVA 0x2708f80
+namespace GameCore::Utilities {
+template WeightedVector<PlayerTypes, 1>::WeightedElement::WeightedElement(const WeightedElement&);
+}

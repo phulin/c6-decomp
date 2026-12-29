@@ -290,3 +290,8 @@ Definition::UnitReference Unit::Instance::GetDefinition() const {
 
 } // namespace GameCore::Cache
 #endif
+
+using CacheUnit = GameCore::Cache::Unit::Instance;
+template uint ReflectedIDContainer<CacheUnit, 8, 16>::Size() const;
+template const CacheUnit* ReflectedIDContainer<CacheUnit, 8, 16>::BeginIndex(int*) const;
+template const CacheUnit* ReflectedIDContainer<CacheUnit, 8, 16>::NextIndex(int*) const;

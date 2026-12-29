@@ -1514,3 +1514,12 @@ namespace GameCore::Exports {
 Definitions::~Definitions() = default;
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Definition {
+
+template<class T>
+DefinitionCollectionWithTypeIndex<T>::DefinitionCollectionWithTypeIndex(const DefinitionCollectionWithTypeIndex&) = default;
+template DefinitionCollectionWithTypeIndex<UnitAbility>::DefinitionCollectionWithTypeIndex(
+    const DefinitionCollectionWithTypeIndex<UnitAbility>&);
+
+} // namespace GameCore::Definition
