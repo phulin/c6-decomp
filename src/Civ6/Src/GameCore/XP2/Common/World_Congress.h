@@ -381,21 +381,6 @@ inline const int Manager::GetLastSpecialCongressTurn() const { return m_iLastSpe
 namespace GameCore::Congress {
 
 template<class T>
-inline void Resolution::GetResolutionTargets(PlayerTypes player, PossibleResolutionVector<T>& output) const {
-    if (m_target && static_cast<uint>(player) <= 63) output = m_target->GetPossibleResolutionTargetsFor(player, T{});
-}
-template<>
-inline void Resolution::GetResolutionTargets<String::Basic>(PlayerTypes player, PossibleResolutionVector<String::Basic>& output) const {
-    if (m_target && static_cast<uint>(player) <= 63) m_target->GetPossibleResolutionTargetStrings(player, output);
-}
-
-template<class T>
-inline void Resolution::SubmitTargetAndOption(PlayerTypes player, const T& target, int option) {
-    if (static_cast<uint>(player) <= 63) iSelectedOption[static_cast<int>(player)] = option;
-    if (m_target) m_target->SubmitTarget(player, target);
-}
-
-template<class T>
 inline void Manager::GetPossibleResolutionTargets(PlayerTypes player, ResolutionTypes type, ::Types::Vector<T, ::Types::LinearAlloc::Default<1, 0>>& output) const {
     type = ::GameCore::Types::GetIndex(type);
     const Resolution* it = std::find_if(m_Resolutions.get().begin(), m_Resolutions.get().end(), [type](const Resolution& entry) { return entry.GetResolutionType() == type; });

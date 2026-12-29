@@ -230,6 +230,22 @@ using LuaAnalog_ = std::conditional_t<std::is_same<T, unsigned int>::value, lua_
 
 } // namespace Lua::Details
 
+namespace Lua {
+
+template<>
+inline float Details::Get<float>(lua_State* L, int index) { return static_cast<float>(lua_tonumber(L, index)); }
+
+template<>
+inline bool Details::Get<bool>(lua_State* L, int index) { return lua_toboolean(L, index); }
+
+template<>
+inline void Details::ArgValidator<double>::Validate(lua_Number&, bool&, lua_State*) {}
+
+template<>
+inline double Details::FromLuaAnalog<double>::Convert(lua_Number value) { return value; }
+
+} // namespace Lua
+
 #include "CivTech/Libs/Lua/Lua_Types.h"
 
 int luaL_ref(lua_State* L, int table);

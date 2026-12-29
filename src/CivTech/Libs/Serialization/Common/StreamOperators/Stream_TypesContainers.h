@@ -760,7 +760,7 @@ IStream& operator>>(IStream& stream, String::BasicT<A, E>& value) {
 
 } // namespace Serialization
 
-#include "Reconstruction/inc/EastlVectorMap.hpp"
+#include "CivTech/SDKSources/EASTL/EASTL/vector_map.h"
 #include "CivTech/Libs/Types/Types_HashTable.h"
 #include "CivTech/Libs/Types/Types_BitField.h"
 #include <EASTL/list.h>

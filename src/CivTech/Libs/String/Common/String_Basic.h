@@ -370,3 +370,58 @@ public:
 Temp Format(const char*, ...);
 
 } // namespace String
+
+#include "CivTech/Libs/String/Common/String_PlatformFunctions.h"
+
+namespace String {
+
+template<class A, Encoding E>
+inline void BasicT<A, E>::Append(const CharType* text, size_t count) {
+    if (count) {
+        const size_t capacity = GetAllocSize();
+        const size_t length = GetLength();
+        const size_t total = length + count;
+        if (length + count + 1 > capacity) {
+            CharType* data = Alloc(length + count + 1 > capacity * 2 ? length + count + 1 : capacity * 2);
+            Platform::memcpy(data, this->m_sz, length);
+            // The appended range may come from this string.
+            Platform::memcpy(data + length, text, count);
+            Free(this->m_sz);
+            this->m_sz = data;
+        } else {
+            std::memmove(str() + length, text, count);
+        }
+        str()[total] = 0;
+        UpdateLength(total);
+    }
+}
+
+template<class A, Encoding E>
+inline void BasicT<A, E>::Append(const CharType* text) {
+    if (text) Append(text, SafeLength(text));
+}
+
+// Linux Civ6 VA 0x3c793cc
+template<class A, Encoding E>
+inline void BasicT<A, E>::Append(CharType character) { Append(&character, 1); }
+
+template<class A, Encoding E>
+inline const BasicT<A, E>& BasicT<A, E>::operator+=(const CharType* text) {
+    Append(text, SafeLength(text));
+    return *this;
+}
+
+template<class A, Encoding E>
+template<class OtherAlloc>
+inline const BasicT<A, E>& BasicT<A, E>::operator+=(const BasicT<OtherAlloc, E>& other) {
+    Append(other.c_str(), other.GetLength());
+    return *this;
+}
+
+template<class A, Encoding E>
+template<size_t Count>
+inline void BasicT<A, E>::AppendLiteral(const CharType (&text)[Count]) {
+    Append(text, Count - 1);
+}
+
+} // namespace String

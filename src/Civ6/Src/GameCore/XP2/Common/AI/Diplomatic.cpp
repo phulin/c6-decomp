@@ -549,16 +549,7 @@ IStream& operator>>(IStream& stream, GameCore::AI::Diplomatic& value) {
 
 } // namespace Serialization
 
-#ifdef _MSC_VER
-// XP2's EASTL swap fallback copies elements for unequal allocators.
-// The default allocators are interchangeable and deal items are move-only.
-namespace eastl {
-template <>
-inline void vector<GameCore::Diplomacy::Deal::ItemArray::value_type, allocator>::swap(this_type& other) {
-    DoSwap(other);
-}
-}
-#endif
+#include "CivTech/SDKSources/EASTL/EASTL/vector.h"
 
 namespace GameCore::AI {
 

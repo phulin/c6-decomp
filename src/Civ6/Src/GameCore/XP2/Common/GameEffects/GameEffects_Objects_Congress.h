@@ -15,7 +15,7 @@ namespace GameEffects::Objects {
 class Congress final : public GameEffects::Objects::ModifierObject, public GameEffects::IGameInterface {
 public:
     // XP2 declaration 0x23e99c0
-    Congress() = default;
+    Congress();
     // XP2 declaration 0x23e9a00
     virtual ~Congress();
     // XP2 declaration 0x23e9a20

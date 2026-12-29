@@ -294,6 +294,12 @@ T Value::GetAs() const {
     return result;
 }
 
+// Linux Civ6 VA 0x3255ff0
+inline Value::operator bool() const { return GetAs<bool>(); }
+
+// Linux Civ6 VA 0x3bf5400
+inline Value::operator double() const { return GetAs<double>(); }
+
 // Linux XP2 RVA 0x27a0fc0
 inline Value::operator int() const { return GetAs<int>(); }
 

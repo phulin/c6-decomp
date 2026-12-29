@@ -6,7 +6,7 @@
 
 using KeyType = uint;
 
-#include "Reconstruction/inc/EastlVectorMap.hpp"
+#include "CivTech/SDKSources/EASTL/EASTL/vector_map.h"
 
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
 #include "CivTech/Libs/Types/Types_BlockAllocator.h"

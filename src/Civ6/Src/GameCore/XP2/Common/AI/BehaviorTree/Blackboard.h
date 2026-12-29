@@ -55,7 +55,7 @@ class StringTable {
     GameCore::AI::BehaviorTree::StringTable::DataList m_indexTable;
 public:
     // XP2 declaration 0x26c42b0
-    StringTable() = default;
+    StringTable();
     // XP2 declaration 0x26c42c0
     bool GetIndex(uint stringHash, GameCore::AI::BehaviorTree::DataTypes dataType, unsigned int & index);
     // XP2 declaration 0x26c43b0
@@ -217,12 +217,6 @@ inline DataEntry::DataEntry()
 }
 
 namespace GameCore::AI::BehaviorTree {
-
-// Linux XP2 template SharedData.Reinit
-template<class T>
-void SharedData<T>::Reinit(Blackboard& board) {
-    m_storage = m_dataType == -1 ? nullptr : board.GetList<T>(static_cast<DataTypes>(m_dataType));
-}
 
 // Linux XP2 template Blackboard.GetList
 template<class T>

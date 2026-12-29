@@ -1,3 +1,4 @@
+#include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
 #include "CivTech/Libs/Math/Common/Math_Hex.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
@@ -15,7 +16,6 @@
 #include "Civ6/Src/GameCore/Core/Common/Map_CityContainer.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_Component.h"
 #include "Civ6/Src/GameCore/XP2/Common/Improvement_Yields.h"
-#include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Landmass_Container.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Region_Container.h"
@@ -234,44 +234,6 @@ void IInstance::IterateNeighbors(const GameCore::Map::Plot::Instance * pPlot, ui
 }
 
 } // namespace GameCore::Map
-
-namespace Hex {
-
-// Linux XP2 RVA 0x2a44b30
-template<class Visitor>
-void EnumerateRing(const HEXVec_i & center, unsigned radius, Visitor & visit) {
-    static const int aIndex[6] = {1, 2, 0, 4, 5, 3};
-    if (!radius) {
-        visit(center);
-        return;
-    }
-    for (unsigned side = 0; side < 6; ++side) {
-        const HEXVec_i corner = center + HEXVec_i::TRANSLATIONS[side] * static_cast<int>(radius);
-        visit(corner);
-        for (unsigned step = 1; step < radius; ++step) {
-            visit(corner + HEXVec_i::TRANSLATIONS[aIndex[side]] * static_cast<int>(step));
-        }
-    }
-}
-
-// Linux XP2 RVA 0x2a44de0
-template<class Visitor>
-void EnumerateRingClockwise(const HEXVec_i & center, unsigned radius, Visitor & visit) {
-    static const int aIndex[6] = {2, 3, 4, 5, 0, 1};
-    if (!radius) {
-        visit(center);
-        return;
-    }
-    for (unsigned side = 0; side < 6; ++side) {
-        const HEXVec_i corner = center + HEXVec_i::TRANSLATIONS_CLOCKWISE[side] * static_cast<int>(radius);
-        visit(corner);
-        for (unsigned step = 1; step < radius; ++step) {
-            visit(corner + HEXVec_i::TRANSLATIONS_CLOCKWISE[aIndex[side]] * static_cast<int>(step));
-        }
-    }
-}
-
-} // namespace Hex
 
 namespace GameCore::Map {
 

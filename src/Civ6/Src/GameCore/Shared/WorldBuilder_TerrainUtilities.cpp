@@ -1,5 +1,5 @@
-#include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+#include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Terrain_Builder.h"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_TerrainUtilities.h"
@@ -32,14 +32,7 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
 
-namespace Platform { int strcmp(const char*, const char*); }
-
-namespace String {
-
-// Linux XP2 RVA 0x2d73a10
-static bool Equals(const char* left, const char* right) { return Platform::strcmp(left, right) == 0; }
-
-} // namespace String
+#include "CivTech/Libs/String/Common/String_PlatformFunctions.h"
 
 namespace GameCore::WorldBuilder::Terrain {
 

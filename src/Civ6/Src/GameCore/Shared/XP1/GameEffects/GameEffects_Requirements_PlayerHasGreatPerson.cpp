@@ -106,8 +106,6 @@ GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factori
 
 #ifdef _WIN32
 
-#include "Reconstruction/inc/GameEffects/Requirements/PlayerHasGreatPersonClass.hpp"
-
 namespace GameEffects::Requirements {
 
 void PlayerHasGreatPersonClass::GetTypeInfo(GameEffects::TypeInfo &) {}

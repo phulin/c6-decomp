@@ -1,7 +1,7 @@
 #pragma once
 
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
-#include "Reconstruction/inc/EastlVectorMap.hpp"
+#include "CivTech/SDKSources/EASTL/EASTL/vector_map.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "CivTech/Libs/String/Common/String_Basic.h"
 #include "CivTech/Libs/Types/Types_HashTable.h"

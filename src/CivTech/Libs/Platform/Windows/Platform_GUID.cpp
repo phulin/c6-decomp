@@ -2,18 +2,10 @@
 #include "CivTech/Libs/Platform/Common/Platform_String.h"
 #include <cstring>
 
-extern "C" __declspec(dllimport) long __stdcall CoCreateGuid(Types::guid_t*);
-
 namespace Platform {
 
 void ClearGUID(Types::guid_t& id) {
     std::memset(&id, 0, sizeof(id));
-}
-
-void CreateGUID(Types::guid_t& id) {
-    Types::guid_t value;
-    ::CoCreateGuid(&value);
-    id = value;
 }
 
 bool IsEmptyGUID(const Types::guid_t& id) {

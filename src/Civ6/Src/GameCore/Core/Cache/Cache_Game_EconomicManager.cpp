@@ -166,3 +166,9 @@ __declspec(noinline) void Manager::Update(const EventStream::Entry&) { Update(m_
 
 } // namespace GameCore::Cache::Game::Economic
 #endif
+
+namespace GameCore::Cache::Game::Economic {
+
+Manager::Manager() = default;
+
+} // namespace GameCore::Cache::Game::Economic

@@ -2267,6 +2267,9 @@
 "String_Basic.cpp": [
 "CivTech/Libs/String/Common/String_Basic.cpp"
 ],
+"String_PlatformFunctions.cpp": [
+"CivTech/Libs/String/Common/String_PlatformFunctions.cpp"
+],
 "Map_Area.cpp": [
 "Civ6/Src/GameCore/Core/Common/MapGen/Map_Area.cpp"
 ],

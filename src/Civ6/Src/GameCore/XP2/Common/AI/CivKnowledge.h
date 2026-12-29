@@ -179,7 +179,7 @@ class ArmyKnowledge {
     GameCore::AI::ArmyKnowledge::ArmyInfoList m_armySize;
 public:
     // XP2 declaration 0x1ffec30
-    ArmyKnowledge() = default;
+    ArmyKnowledge();
     // XP2 declaration 0x1ffec40
     ~ArmyKnowledge();
     // XP2 declaration 0x1ffec50
@@ -429,7 +429,6 @@ namespace GameCore::Player { class Instance; }
 namespace GameCore::Unit { class Instance; }
 namespace Serialization { class IStream; }
 namespace Serialization { class OStream; }
-
 
 namespace GameCore::AI { class CivKnowledge; }
 namespace Serialization {

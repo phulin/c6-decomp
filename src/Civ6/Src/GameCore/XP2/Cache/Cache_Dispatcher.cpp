@@ -1,3 +1,4 @@
+#include "CivTech/Libs/String/Common/String_PlatformFunctions.h"
 #include "Reconstruction/inc/Libraries.hpp"
 
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
@@ -180,23 +181,7 @@ inline Entry::Entry(Dispatcher::SendEventHandler kSendHandler, Dispatcher::Cache
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_GameComponentID.h"
 
-namespace Platform {
-char * strcpy(char * destination, const char * source);
-int strcmp(const char * left, const char * right);
-}
-
-namespace String {
-static char * Copy(char * destination, const char * source);
-static int Compare(const char * left, const char * right);
-
-static char * Copy(char * destination, const char * source) {
-    return Platform::strcpy(destination, source);
-}
-
-static int Compare(const char * left, const char * right) {
-    return Platform::strcmp(left, right);
-}
-}
+#include "CivTech/Libs/String/Common/String_PlatformFunctions.h"
 
 namespace GameCore::Cache {
 

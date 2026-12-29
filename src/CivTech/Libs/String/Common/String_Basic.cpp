@@ -1,3 +1,4 @@
+#include "CivTech/Libs/String/Common/String_PlatformFunctions.h"
 #include "CivTech/Libs/String/Common/String_Basic.h"
 #include "CivTech/Libs/String/Common/String_Buffer.h"
 
@@ -51,13 +52,11 @@ const char* GetUniversalEmptyBasicString() {
 
 namespace Platform {
 int strcmp(const char*, const char*);
+int _wcsicmp(const wchar_t*, const wchar_t*);
 int vsnprintf(char*, std::size_t, const char*, va_list);
 }
 
 namespace String {
-template<>
-const char* const Base<UTF8>::EmptyString = "";
-
 template<>
 bool Base<ASCII>::Equals(const char* text) const {
     return text && Platform::strcmp(m_sz, text) == 0;
@@ -65,15 +64,8 @@ bool Base<ASCII>::Equals(const char* text) const {
 
 template<>
 int Base<WIDE_CHAR>::CompareNoCase(const wchar_t* text) const {
-    return text ? ::_wcsicmp(m_sz, text) : 1;
+    return text ? Platform::_wcsicmp(m_sz, text) : 1;
 }
-
-static std::size_t GetFormatedLength(const char* format, va_list arguments) {
-    return static_cast<uint32>(::_vscprintf(format, arguments));
-}
-
-static std::size_t CharacterCount(const char* text) { return text ? std::strlen(text) : 0; }
-static std::size_t CharacterCount(const wchar_t* text) { return text ? std::wcslen(text) : 0; }
 
 template<class A, Encoding E>
 const bool BasicT<A, E>::operator!=(const BasicT& other) const {
@@ -93,55 +85,6 @@ __declspec(noinline) static std::size_t CountMatches(const char* text, const cha
     for (const char* found = std::strstr(text, pattern); found; found = std::strstr(found + length, pattern))
         ++count;
     return count;
-}
-
-template<class A, Encoding E>
-inline void BasicT<A, E>::Append(const CharType* text, size_t count) {
-    if (count) {
-        const size_t capacity = GetAllocSize();
-        const size_t length = GetLength();
-        const size_t total = length + count;
-        if (length + count + 1 > capacity) {
-            CharType* data = Alloc(length + count + 1 > capacity * 2 ? length + count + 1 : capacity * 2);
-            Platform::memcpy(data, this->m_sz, length);
-            // The appended range may come from this string.
-            Platform::memcpy(data + length, text, count);
-            Free(this->m_sz);
-            this->m_sz = data;
-        } else {
-            std::memmove(str() + length, text, count);
-        }
-        str()[total] = 0;
-        UpdateLength(total);
-    }
-}
-
-template<class A, Encoding E>
-inline void BasicT<A, E>::Append(const CharType* text) {
-    if (text) Append(text, CharacterCount(text));
-}
-
-// Linux Civ6 VA 0x3c793cc
-template<class A, Encoding E>
-inline void BasicT<A, E>::Append(CharType character) { Append(&character, 1); }
-
-template<class A, Encoding E>
-inline const BasicT<A, E>& BasicT<A, E>::operator+=(const CharType* text) {
-    Append(text, CharacterCount(text));
-    return *this;
-}
-
-template<class A, Encoding E>
-template<class OtherAlloc>
-inline const BasicT<A, E>& BasicT<A, E>::operator+=(const BasicT<OtherAlloc, E>& other) {
-    Append(other.c_str(), other.GetLength());
-    return *this;
-}
-
-template<class A, Encoding E>
-template<size_t Count>
-inline void BasicT<A, E>::AppendLiteral(const CharType (&text)[Count]) {
-    Append(text, Count - 1);
 }
 
 template<class A, Encoding E>
@@ -201,7 +144,7 @@ inline void BasicT<A, E>::Replace(const CharType* from, const CharType* to) {
     int index = FindIndex(this->m_sz, from);
     if (index == -1) return;
     const size_t fromLength = std::strlen(from);
-    const size_t toLength = CharacterCount(to);
+    const size_t toLength = SafeLength(to);
     if (toLength == 0) {
         CharType* at = str();
         int change = 0;
@@ -272,57 +215,6 @@ inline void BasicT<A, E>::Replace(const CharType* from, const CharType* to) {
             GetHeader()->uiLength += static_cast<uint32>(growth);
         }
     }
-}
-
-template<unsigned Size, Encoding E>
-const bool Buffer<Size, E>::FormatV(const CharType* format, va_list arguments) {
-    va_list copy;
-    va_copy(copy, arguments);
-    const size_t length = GetFormatedLength(format, copy);
-    va_end(copy);
-    if (length < Size) {
-        Platform::vsnprintf(m_szBuffer, Size, format, arguments);
-        m_uiLength = static_cast<uint32>(length);
-        return true;
-    }
-    return false;
-}
-
-template<unsigned Size, Encoding E>
-const bool Buffer<Size, E>::Format(const CharType* format, ...) {
-    va_list arguments;
-    va_start(arguments, format);
-    const bool result = FormatV(format, arguments);
-    va_end(arguments);
-    return result;
-}
-
-template<unsigned Size, Encoding E>
-template<unsigned OtherSize>
-const bool Buffer<Size, E>::Assign(const Buffer<OtherSize, E>& text) { return Assign(text.c_str(), text.GetLength()); }
-
-template<unsigned Size, Encoding E>
-const bool Buffer<Size, E>::Append(const CharType* text, size_t length) {
-    if (!length) return true;
-    const size_t total = m_uiLength + length;
-    if (total < Size) {
-        Platform::memcpy(m_szBuffer + m_uiLength, text, length * sizeof(CharType));
-        m_szBuffer[total] = 0;
-        m_uiLength = static_cast<uint32>(total);
-        return true;
-    }
-    if (m_uiLength + 1 < Size) {
-        Platform::memcpy(m_szBuffer + m_uiLength, text, (Size - m_uiLength) * sizeof(CharType));
-        m_szBuffer[Size - 1] = 0;
-        m_uiLength = Size - 1;
-    }
-    return false;
-}
-
-template<unsigned Size, Encoding E>
-const Buffer<Size, E>& Buffer<Size, E>::operator+=(const CharType* text) {
-    Append(text, CharacterCount(text));
-    return *this;
 }
 
 using Heap = Platform::StaticHeapAllocator<5, 0>;

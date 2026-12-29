@@ -113,3 +113,95 @@ void RegisterScriptData(lua_State * L) {
 }
 
 } // namespace GameCore::Lua::Utility
+
+#ifdef _MSC_VER
+#include "Civ6/Src/GameCore/Shared/XP2/Cache/XP2_Cache_Lua_IGame.h"
+#include "Civ6/Src/GameCore/Shared/XP1/Cache/XP1_Cache_Lua_IMap.h"
+#include "Civ6/Src/GameCore/Shared/XP2/Cache/XP2_Cache_Lua_IPlayer.h"
+#include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IUnits.h"
+#include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_ICities.h"
+#include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IPlayerVisibility.h"
+#include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IPlayerVisibilityManager.h"
+#include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IUnitManager.h"
+#include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IDiplomacyManager.h"
+#include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IDealManager.h"
+#include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_ICityManager.h"
+#include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IPlayerManager.h"
+#include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_ICalendar.h"
+#include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IDefinitions.h"
+#include "Civ6/Src/GameCore/Shared/XP1/Cache/XP1_Cache_Lua_ICityGrowth.h"
+#include "Civ6/Src/GameCore/Shared/XP1/Cache/XP1_Cache_Lua_IPlayerCities.h"
+#include "Civ6/Src/GameCore/Shared/XP1/Cache/XP1_Cache_Lua_IPlayerGreatPeoplePoints.h"
+#include "Civ6/Src/GameCore/Shared/XP2/Cache/XP2_Cache_Lua_ICity.h"
+#include "Civ6/Src/GameCore/Shared/XP2/Cache/XP2_Cache_Lua_ICityBuildQueue.h"
+#include "Civ6/Src/GameCore/Shared/XP2/Cache/XP2_Cache_Lua_ICityCulturalIdentity.h"
+#include "Civ6/Src/GameCore/Shared/XP2/Cache/XP2_Cache_Lua_IFalloutManager.h"
+#include "Civ6/Src/GameCore/Shared/XP2/Cache/XP2_Cache_Lua_IGameDiplomacy.h"
+#include "Civ6/Src/GameCore/Shared/XP2/Cache/XP2_Cache_Lua_IGovernor.h"
+#include "Civ6/Src/GameCore/Shared/XP2/Cache/XP2_Cache_Lua_IPlayerCulture.h"
+#include "Civ6/Src/GameCore/Shared/XP2/Cache/XP2_Cache_Lua_IPlayerDiplomacy.h"
+#include "Civ6/Src/GameCore/Shared/XP2/Cache/XP2_Cache_Lua_IPlayerInfluence.h"
+#include "Civ6/Src/GameCore/Shared/XP2/Cache/XP2_Cache_Lua_IPlayerResources.h"
+#include "Civ6/Src/GameCore/Shared/XP2/Cache/XP2_Cache_Lua_IPlayerStats.h"
+#include "Civ6/Src/GameCore/Shared/XP2/Cache/XP2_Cache_Lua_IPlayerTrade.h"
+#include "Civ6/Src/GameCore/Shared/XP2/Cache/XP2_Cache_Lua_IUnit.h"
+#include "Civ6/Src/GameCore/Shared/WorldBuilder_Manager.h"
+namespace GameCore::Lua::Utility {
+
+void RegisterScriptDataForUI(lua_State*, lua_State* L) {
+    IEnums::RegisterForUI(L);
+    INotificationManager::Register(L);
+    IAutoplayManager::Register(L);
+    if (WorldBuilder::Manager::GetInstance().IsActive()) {
+        IMapResourceBuilder::Register(L);
+        IMapTerrainBuilder::Register(L);
+        IWorldBuilderManager::Register(L);
+    } else {
+        IWorldBuilderManager_Inactive::Register(L);
+    }
+    IGameEffects::Register(L);
+    ICombatManager::Register(L);
+    Cache::Lua::XP2::IGame::Register(L);
+    Cache::Lua::XP1::IMap::Register(L);
+    Cache::Lua::XP2::IPlayer::Register(L);
+    Cache::Lua::IUnits::Register(L);
+    Cache::Lua::ICities::Register(L);
+    Cache::Lua::IPlayerVisibility::Register(L);
+    Cache::Lua::IPlayerVisibilityManager::Register(L);
+    Cache::Lua::IUnitManager::Register(L);
+    Cache::Lua::IDiplomacyManager::Register(L);
+    Cache::Lua::IDealManager::Register(L);
+    Cache::Lua::ICityManager::Register(L);
+    Cache::Lua::IPlayerManager::Register(L);
+    Cache::Lua::ICalendar::Register(L);
+    Cache::Lua::IDefinitions::Register(L);
+    IReportingEvents::Register(L);
+    IGameCapabilities::Register(L);
+    IGameRandomEvents::Register(L);
+    IMapTerrainManager::Register(L);
+    IMapRiverManager::Register(L);
+    IMapFeatureManager::Register(L);
+    IGameClimate::Register(L);
+    IGameSummary::Register(L);
+    IMapTerritories::Register(L);
+    IMapRoutes::Register(L);
+    Cache::Lua::XP1::ICityGrowth::Register(L);
+    Cache::Lua::XP1::IPlayerCities::Register(L);
+    Cache::Lua::XP1::IPlayerGreatPeoplePoints::Register(L);
+    Cache::Lua::XP2::ICity::Register(L);
+    Cache::Lua::XP2::ICityBuildQueue::Register(L);
+    Cache::Lua::XP2::ICityCulturalIdentity::Register(L);
+    Cache::Lua::XP2::IGameFalloutManager::Register(L);
+    Cache::Lua::XP2::IGameDiplomacy::Register(L);
+    Cache::Lua::XP2::IGovernor::Register(L);
+    Cache::Lua::XP2::IPlayerCulture::Register(L);
+    Cache::Lua::XP2::IPlayerDiplomacy::Register(L);
+    Cache::Lua::XP2::IPlayerInfluence::Register(L);
+    Cache::Lua::XP2::IPlayerResources::Register(L);
+    Cache::Lua::XP2::IPlayerStats::Register(L);
+    Cache::Lua::XP2::IPlayerTrade::Register(L);
+    Cache::Lua::XP2::IUnit::Register(L);
+}
+
+} // namespace GameCore::Lua::Utility
+#endif

@@ -570,30 +570,6 @@ AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Tra
     return saveTo;
 }
 
-#ifdef _MSC_VER
-namespace Types {
-
-// Linux XP2 0x2c04380. Preserve the probe sequence, including empty slots.
-// The graph owns the edges, so copies of the index share their edge pointers.
-template<>
-HashMap<GameCore::Trade::Vertex, GameCore::Trade::Edge*, VertexToIndex, 51, 0>::HashMap(
-    const HashMap& rhs) : BASE_TYPE(), m_fMaxLoadFactor(rhs.m_fMaxLoadFactor) {
-    m_nCapacity = rhs.m_nCapacity;
-    m_nElements = rhs.m_nElements;
-    m_nMaxProbe = rhs.m_nMaxProbe;
-    if (!m_nCapacity) return;
-    const char* file = C6_SRC_TYPES("Types_HashTable.h");
-    std::unique_ptr<INTERNAL_VALUE_T[]> values(new (Platform::GetMemBlockType(), file,
-        1793, 51, 0) INTERNAL_VALUE_T[m_nCapacity]);
-    m_pHashes = new (Platform::GetMemBlockType(), file, 1794, 51, 0) uint[m_nCapacity];
-    m_pValues = values.release();
-    for (uint j = 0; j < m_nCapacity; ++j) m_pHashes[j] = rhs.m_pHashes[j];
-    for (uint j = 0; j < m_nCapacity; ++j) m_pValues[j] = rhs.m_pValues[j];
-}
-
-} // namespace Types
-#endif
-
 namespace GameCore::Trade {
 
 // Linux XP2 RVA 0x2bf9740

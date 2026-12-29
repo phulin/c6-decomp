@@ -1845,3 +1845,9 @@ ArmyKnowledge::~ArmyKnowledge() = default;
 TradeKnowledge::~TradeKnowledge() = default;
 
 } // namespace GameCore::AI
+
+namespace GameCore::AI {
+
+ArmyKnowledge::ArmyKnowledge() = default;
+
+} // namespace GameCore::AI

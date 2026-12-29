@@ -672,3 +672,39 @@ AutoVariableString& operator<<(AutoVariableString& text, const Data::TypedVarian
     text += map.toString();
     return text;
 }
+
+namespace Data {
+
+// Linux Civ6 VA 0x395ef70
+void TypedVariant::Serialize(Serialization::OStream& stream, VariantSerializationOptions options) const {
+    const short type = static_cast<short>(m_type.m_type);
+    stream << type;
+    const short modifiers = static_cast<short>(m_type.m_modifiers);
+    stream << modifiers;
+    m_value.Serialize(stream, options);
+}
+
+// Linux Civ6 VA 0x395efd0
+Serialization::OStream& operator<<(Serialization::OStream& stream, const TypedVariant& value) {
+    value.Serialize(stream, VariantSerializationOptions::NoOptions);
+    return stream;
+}
+
+// Linux Civ6 VA 0x395eff0
+void TypedVariant::Unserialize(Serialization::IStream& stream, TypedVariantManager* manager) {
+    Clear();
+    short value;
+    stream >> value;
+    m_type.m_type = static_cast<VariantValueType>(value);
+    stream >> value;
+    m_type.m_modifiers = static_cast<VariantModifierType>(value);
+    m_value.Unserialize(stream, manager);
+}
+
+// Linux Civ6 VA 0x395f050
+Serialization::IStream& operator>>(Serialization::IStream& stream, TypedVariant& value) {
+    value.Unserialize(stream, nullptr);
+    return stream;
+}
+
+} // namespace Data

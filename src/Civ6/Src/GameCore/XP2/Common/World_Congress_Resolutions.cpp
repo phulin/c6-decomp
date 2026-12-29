@@ -399,9 +399,6 @@ template void Resolution::SubmitTargetAndOption<GovernorTypes>(PlayerTypes, cons
 // Linux XP2 RVA 0x2050f50
 template void Resolution::SubmitTargetAndOption<UnitOperationTypes>(PlayerTypes, const UnitOperationTypes&, int);
 
-// Linux XP2 RVA 0x2c58420
-template void Resolution::GetResolutionTargets<String::Basic>(PlayerTypes, TargetVector<String::Basic>&) const;
-
 // Linux XP2 RVA 0x2c56970
 void Resolution::FindResolutionOptions() {
     if (m_target) m_target->FindResolutionOptions();
@@ -2927,3 +2924,13 @@ OStream& operator<<(OStream& stream, const GameCore::Congress::ResolutionTarget&
 }
 
 } // namespace Serialization
+
+namespace GameCore::Congress {
+
+// Linux XP2 RVA 0x2c58420
+template<>
+void Resolution::GetResolutionTargets<String::Basic>(PlayerTypes player, PossibleResolutionVector<String::Basic>& output) const {
+    if (m_target && static_cast<uint>(player) <= 63) m_target->GetPossibleResolutionTargetStrings(player, output);
+}
+
+} // namespace GameCore::Congress

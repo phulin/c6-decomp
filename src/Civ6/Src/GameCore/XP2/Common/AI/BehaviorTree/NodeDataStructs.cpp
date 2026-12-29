@@ -1758,3 +1758,13 @@ AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::AI:
     saveTo << readFrom.Data.ToStringNodeData(readFrom.NodeType);
     return saveTo;
 }
+
+namespace GameCore::AI::BehaviorTree {
+
+// Linux XP2 template SharedData.Reinit
+template<class T>
+void SharedData<T>::Reinit(Blackboard& board) {
+    m_storage = m_dataType == -1 ? nullptr : board.GetList<T>(static_cast<DataTypes>(m_dataType));
+}
+
+} // namespace GameCore::AI::BehaviorTree

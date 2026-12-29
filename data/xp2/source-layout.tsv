@@ -2807,8 +2807,8 @@ inc/Database/LogTypes.hpp	src/CivTech/Libs/Database/include/Database_Prototypes.
 inc/Database/OpenFlags.hpp	src/CivTech/Libs/Database/include/Database_Prototypes.h	CivTech/Libs/Database/include/Database_Prototypes.h	28	type
 inc/Database/QueryCache.hpp	src/CivTech/Libs/Database/include/DatabaseUtility_QueryCache.h	CivTech/Libs/Database/include/DatabaseUtility_QueryCache.h	10	type
 inc/Database/XMLSerializer.hpp	src/CivTech/Libs/Database/include/DatabaseUtility_XmlSerializer.h	CivTech/Libs/Database/include/DatabaseUtility_XmlSerializer.h	20	type
-inc/EastlHashes.hpp	src/Reconstruction/inc/EastlHashes.hpp		0	unknown
-inc/EastlVectorMap.hpp	src/Reconstruction/inc/EastlVectorMap.hpp		0	unknown
+inc/EastlHashes.hpp	src/CivTech/SDKSources/EASTL/EASTL/functional.h	CivTech/SDKSources/EASTL/EASTL/functional.h	0	definition
+inc/EastlVectorMap.hpp	src/CivTech/SDKSources/EASTL/EASTL/vector_map.h	CivTech/SDKSources/EASTL/EASTL/vector_map.h	0	definition
 inc/FAutoArchive.hpp	src/CivTech/Libs/AutoVariable/FAutoArchive.h	CivTech/Libs/AutoVariable/FAutoArchive.h	143	declaration
 inc/FAutoArchiveClassContainer.hpp	src/CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h	CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h	131	type
 inc/FAutoArchiveClassContainerBase.hpp	src/CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h	CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h	35	type
@@ -9297,7 +9297,7 @@ inc/GameEffects/Requirements/PlayerHasGivenInfluenceTokens.hpp	src/Civ6/Src/Game
 inc/GameEffects/Requirements/PlayerHasGoldenAge.hpp	src/Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Requirements_PlayerHasGoldenAge.h	Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Requirements_PlayerHasGoldenAge.h	17	type
 inc/GameEffects/Requirements/PlayerHasGoldenHordeVictory.hpp	src/Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_PlayerHasGoldenHordeVictory.h	Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_PlayerHasGoldenHordeVictory.h	25	type
 inc/GameEffects/Requirements/PlayerHasGreatPerson.hpp	src/Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Requirements_PlayerHasGreatPerson.h	Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Requirements_PlayerHasGreatPerson.h	17	type
-inc/GameEffects/Requirements/PlayerHasGreatPersonClass.hpp	src/Reconstruction/inc/GameEffects/Requirements/PlayerHasGreatPersonClass.hpp		0	unknown
+inc/GameEffects/Requirements/PlayerHasGreatPersonClass.hpp	src/Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Requirements_PlayerHasGreatPerson.h	Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Requirements_PlayerHasGreatPerson.h	0	inferred
 inc/GameEffects/Requirements/PlayerHasHighestRankInAnyVictory.hpp	src/Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Requirements_PlayerHasHighestRankInAnyVictory.h	Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Requirements_PlayerHasHighestRankInAnyVictory.h	18	type
 inc/GameEffects/Requirements/PlayerHasHighestScore.hpp	src/Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_PlayerHasHighestScore.h	Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_PlayerHasHighestScore.h	18	type
 inc/GameEffects/Requirements/PlayerHasImprovement.hpp	src/Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_PlayerHasImprovement.h	Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_PlayerHasImprovement.h	17	type

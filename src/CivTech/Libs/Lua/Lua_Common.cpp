@@ -109,3 +109,34 @@ bool CCallWithErrorHandling(lua_State* L, lua_CFunction function, void* data) {
 } // namespace Details
 
 } // namespace Lua
+
+#ifdef _MSC_VER
+namespace Lua::Details {
+
+// Linux Civ6 VA 0x3bf2540
+void Push(lua_State* L, const Table& table) {
+    LockAccess();
+    lua_State* const owner = table.GetLuaState();
+    bool pushed = false;
+    if (owner) {
+        if (owner == L) {
+            pushed = table.Push();
+        } else if (SharedLuaRegistry::Get()) {
+            CheckStack(L, 1);
+            const int reference = table.GetRef();
+            if (reference != NO_REFERENCE) lua_rawgeti(L, REGISTRY, reference);
+            else lua_pushnil(L);
+            pushed = true;
+        } else {
+            Error("Can't push table. It belongs to a different Lua state");
+        }
+    }
+    if (!pushed) {
+        CheckStack(L, 1);
+        lua_pushnil(L);
+    }
+    UnlockAccess();
+}
+
+} // namespace Lua::Details
+#endif

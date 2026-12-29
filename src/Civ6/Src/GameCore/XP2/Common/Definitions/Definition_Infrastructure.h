@@ -5962,3 +5962,10 @@ auto DefinitionCollectionWithTypeIndex<T>::cend() const -> const_iterator {
 }
 
 } // namespace GameCore::Definition
+
+namespace GameCore::Definition {
+
+template<class T>
+DefinitionCollectionWithTypeIndex<T>::DefinitionCollectionWithTypeIndex(const DefinitionCollectionWithTypeIndex&) = default;
+
+} // namespace GameCore::Definition

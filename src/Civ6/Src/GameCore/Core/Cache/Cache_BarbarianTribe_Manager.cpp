@@ -165,3 +165,9 @@ bool Manager::IsClanExcludeUnitType(UnitTypes type) const {
 
 } // namespace GameCore::Cache::Barbarian
 #endif
+
+namespace GameCore::Cache::Barbarian {
+
+Manager::Manager() = default;
+
+} // namespace GameCore::Cache::Barbarian

@@ -20,7 +20,7 @@ class Manager {
     GameCore::Cache::Barbarian::Manager::Values m_kValues;
 public:
     // XP2 declaration 0x2708980
-    Manager() = default;
+    Manager();
     // XP2 declaration 0x2708990
     ~Manager();
     // XP2 declaration 0x27089a0

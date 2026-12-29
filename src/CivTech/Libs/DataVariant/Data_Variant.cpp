@@ -39,9 +39,6 @@ namespace Platform { void* memcpy(void*, const void*, std::size_t); }
 
 namespace Data {
 
-template<class T>
-T* ArrayVariant::GetAs() const { return static_cast<T*>(m_pBuffer); }
-
 // Linux XP2 RVA 0x2724970
 template GameCore::PlotCoord* ArrayVariant::GetAs() const;
 // Linux XP2 RVA 0x2724980
@@ -846,6 +843,60 @@ void AppendArray(AutoVariableString& text, const ArrayVariant& value, VariantVal
 
 } // namespace
 
+// Linux Civ6 VA 0x39673c0
+TypedVariant::operator const TypedVariantKeyedContainer*() const {
+    if (m_type.GetType() == VariantValueType::dvt_TypedVariantMap || m_type.GetType() == VariantValueType::dvt_TypedVariantVectorMap)
+        return static_cast<const TypedVariantKeyedContainer*>(m_value.m_pBuffer);
+    return nullptr;
+}
+
+// Linux Civ6 VA 0x39673f0
+TypedVariant::operator TypedVariantKeyedContainer*() {
+    if (m_type.GetType() == VariantValueType::dvt_TypedVariantMap || m_type.GetType() == VariantValueType::dvt_TypedVariantVectorMap)
+        return static_cast<TypedVariantKeyedContainer*>(m_value.m_pBuffer);
+    return nullptr;
+}
+
+// Linux Civ6 VA 0x3967420
+TypedVariant::operator const VariantContainer*() const {
+    if (m_type.GetType() == VariantValueType::dvt_VariantMap || m_type.GetType() == VariantValueType::dvt_VariantVector
+        || m_type.GetType() == VariantValueType::dvt_TypedVariantMap
+        || m_type.GetType() == VariantValueType::dvt_TypedVariantVector
+        || m_type.GetType() == VariantValueType::dvt_TypedVariantVectorMap) {
+        return static_cast<const VariantContainer*>(m_value.m_pBuffer);
+    }
+    return nullptr;
+}
+
+// Linux Civ6 VA 0x3967480
+TypedVariant::operator VariantContainer*() {
+    if (m_type.GetType() == VariantValueType::dvt_VariantMap || m_type.GetType() == VariantValueType::dvt_VariantVector
+        || m_type.GetType() == VariantValueType::dvt_TypedVariantMap
+        || m_type.GetType() == VariantValueType::dvt_TypedVariantVector
+        || m_type.GetType() == VariantValueType::dvt_TypedVariantVectorMap) {
+        return static_cast<VariantContainer*>(m_value.m_pBuffer);
+    }
+    return nullptr;
+}
+
+// Linux Civ6 VA 0x39674e0
+ArrayVariant::operator const VariantContainer*() const {
+    if (HasFlag(Flags::IsChildVariantMap) || HasFlag(Flags::IsChildTypedVariantMap) || HasFlag(Flags::IsChildVariantVector)
+        || HasFlag(Flags::IsChildTypedVariantVector) || HasFlag(Flags::IsChildTypedVariantVectorMap)) {
+        return static_cast<const VariantContainer*>(m_pBuffer);
+    }
+    return nullptr;
+}
+
+// Linux Civ6 VA 0x3967540
+ArrayVariant::operator VariantContainer*() {
+    if (HasFlag(Flags::IsChildVariantMap) || HasFlag(Flags::IsChildTypedVariantMap) || HasFlag(Flags::IsChildVariantVector)
+        || HasFlag(Flags::IsChildTypedVariantVector) || HasFlag(Flags::IsChildTypedVariantVectorMap)) {
+        return static_cast<VariantContainer*>(m_pBuffer);
+    }
+    return nullptr;
+}
+
 // Linux Civ6 VA 0x396b550, 0x39675a0
 AutoVariableString TypedVariant::toString() const {
     AutoVariableString text(TypeName(GetType()));
@@ -903,5 +954,11 @@ AutoVariableString VariantMap::toString() const {
 
 AutoVariableString& operator<<(AutoVariableString& text, const Data::VariantMap& map) {
     text += map.toString();
+    return text;
+}
+
+// Linux Civ6 VA 0x396a690
+AutoVariableString& operator<<(AutoVariableString& text, const Data::TypedVariant& value) {
+    text += value.toString();
     return text;
 }

@@ -495,6 +495,9 @@
 "String_4DLLs:String_Basic.obj": [
 "CivTech/Libs/String/Common/String_Basic.cpp"
 ],
+"String_4DLLs:String_PlatformFunctions.obj": [
+"CivTech/Libs/String/Common/String_PlatformFunctions.cpp"
+],
 "Cache_Player_Trade.obj": [
 "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Trade.cpp"
 ],
@@ -3347,6 +3350,9 @@
 ],
 "Platform_4DLLs:Platform_GUID.obj": [
 "CivTech/Libs/Platform/Windows/Platform_GUID.cpp"
+],
+"Platform_4DLLs:Platform_WinGUID.obj": [
+"CivTech/Libs/Platform/Windows/Platform_WinGUID.cpp"
 ],
 "Platform_4DLLs:Platform_CriticalSection.obj": [
 "CivTech/Libs/Platform/Windows/Platform_CriticalSection.cpp"

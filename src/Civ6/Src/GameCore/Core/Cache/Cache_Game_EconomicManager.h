@@ -30,7 +30,7 @@ protected:
     GameCore::Cache::Game::Economic::Manager::Values m_kValues;
 public:
     // XP2 declaration 0x2747e30
-    Manager() = default;
+    Manager();
     // XP2 declaration 0x2747e40
     ~Manager();
     // XP2 declaration 0x2747e50

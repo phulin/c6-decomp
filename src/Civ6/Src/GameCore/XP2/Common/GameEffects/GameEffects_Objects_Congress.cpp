@@ -132,3 +132,9 @@ namespace GameEffects::Objects {
 Congress::~Congress() {}
 
 } // namespace GameEffects::Objects
+
+namespace GameEffects::Objects {
+
+Congress::Congress() = default;
+
+} // namespace GameEffects::Objects

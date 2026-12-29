@@ -16,12 +16,6 @@ VariantContainerTypes TypedVariantVector::GetType() const {
 
 #include <cstring>
 
-// Linux Civ6 VA 0x396a690
-AutoVariableString& operator<<(AutoVariableString& text, const Data::TypedVariant& value) {
-    text += value.toString();
-    return text;
-}
-
 namespace Data {
 
 extern TypedVariantManager ms_DefaultTypedManager;

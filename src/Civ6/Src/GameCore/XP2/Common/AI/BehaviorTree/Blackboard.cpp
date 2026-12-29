@@ -406,3 +406,9 @@ namespace GameCore::AI::BehaviorTree {
 Blackboard::JobHolder::~JobHolder() = default;
 
 } // namespace GameCore::AI::BehaviorTree
+
+namespace GameCore::AI::BehaviorTree {
+
+StringTable::StringTable() = default;
+
+} // namespace GameCore::AI::BehaviorTree

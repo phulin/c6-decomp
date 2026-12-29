@@ -11895,11 +11895,6 @@ __attribute__((always_inline)) FAutoVariable<T, Owner>& FAutoVariable<T, Owner>:
 #include <memory>
 #include <utility>
 
-// XP2 inlines the dirty-set update into both edit and prefix increment.
-__forceinline void FAutoArchive::touch(FAutoVariableBase& variable) {
-    dirty.insert(&variable);
-}
-
 template<class T, class Owner>
 __attribute__((always_inline)) const T& FAutoVariable<T, Owner>::get() const { return m_value; }
 

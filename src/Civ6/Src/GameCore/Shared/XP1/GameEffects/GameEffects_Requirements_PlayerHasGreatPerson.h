@@ -37,3 +37,25 @@ private:
 };
 
 } // namespace GameEffects::Requirements
+
+#ifdef _WIN32
+namespace GameEffects::Requirements {
+
+class PlayerHasGreatPersonClass final : public GameEffects::Requirements::SimpleRequirement {
+    GameCore::Message::Handle m_OnGreatPersonCreated;
+    GameCore::Message::Handle m_OnGreatPersonActivated;
+    GameCore::Message::Handle m_OnUnitRetreated;
+    GameCore::Message::Handle m_OnUnitDestroyed;
+    GameCore::GreatPersonClassTypes m_eGreatPersonClass;
+public:
+    ~PlayerHasGreatPersonClass() override;
+    static const char * GetTypeName();
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+private:
+    bool OnInitialize(const GameEffects::RequirementParameters & parameters) override;
+    GameEffects::RequirementState Test() override;
+    void OnUnitChanged(GameCore::Unit::Instance * pkUnit);
+};
+
+} // namespace GameEffects::Requirements
+#endif

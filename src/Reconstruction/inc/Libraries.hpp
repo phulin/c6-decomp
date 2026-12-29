@@ -34,4 +34,4 @@
 #include <EASTL/hash_set.h>
 #include <EASTL/string.h>
 #include <EASTL/string_view.h>
-#include "Reconstruction/inc/EastlHashes.hpp"
+#include "CivTech/SDKSources/EASTL/EASTL/functional.h"

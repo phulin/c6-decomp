@@ -243,12 +243,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_HeroClass.h"
 
 namespace GameCore::AI {
-inline bool GameEffectAnalysis::AnalyzeDefault(GameModifierAnalysis&, const AnalysisData*) const {
-    return true;
-}
-}
-
-namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20bd1c0
 GameEffectAnalysis::AnalysisData* CityDistrictProductionEffect::InitializeData(

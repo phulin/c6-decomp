@@ -135,3 +135,21 @@ inline eastl::vector<QuestData, eastl::allocator>& Manager::GetCurrentQuestData(
 }
 
 } // namespace GameCore::Quests
+
+#include "Civ6/Src/GameCore/XP2/Common/GameQuests/Quests_Logic_BaseQuest.h"
+#include "Reconstruction/src/Platform/AllocationSites.hpp"
+
+namespace GameCore::Quests {
+
+template<class MethodT0>
+void Manager::AllocateAndRegisterQuest(GameCore::QuestTypes q) {
+    if (static_cast<int>(q) < 0) return;
+    if (static_cast<int>(q) > static_cast<int>(m_vpQuestLogic.get().size())) return;
+
+    m_vpQuestLogic[static_cast<int>(q)].reset(new (Platform::GetMemBlockType(),
+        Platform::AllocationSites::QuestsManager,
+        119, 51, 0) MethodT0);
+    m_vpQuestLogic[static_cast<int>(q)]->SubscribeToSignals();
+}
+
+} // namespace GameCore::Quests

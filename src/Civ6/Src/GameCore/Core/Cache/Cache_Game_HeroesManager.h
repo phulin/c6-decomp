@@ -42,7 +42,7 @@ private:
     GameCore::Cache::Game::HeroesManager::Values m_kValues;
 public:
     // XP2 declaration 0x275aab0
-    HeroesManager() = default;
+    HeroesManager();
     // XP2 declaration 0x275aac0
     ~HeroesManager();
     // XP2 declaration 0x275aad0

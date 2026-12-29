@@ -1517,8 +1517,6 @@ Definitions::~Definitions() = default;
 
 namespace GameCore::Definition {
 
-template<class T>
-DefinitionCollectionWithTypeIndex<T>::DefinitionCollectionWithTypeIndex(const DefinitionCollectionWithTypeIndex&) = default;
 template DefinitionCollectionWithTypeIndex<UnitAbility>::DefinitionCollectionWithTypeIndex(
     const DefinitionCollectionWithTypeIndex<UnitAbility>&);
 

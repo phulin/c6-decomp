@@ -17,7 +17,6 @@ uint32 ProbeLength(uint32 index, uint32 slot, uint32 nCapacity);
 
 } // namespace Types::HashTable_Internal
 
-
 namespace Types {
 
 template<class VALUE_T>
@@ -236,7 +235,6 @@ struct HashTable_Base {
 };
 
 } // namespace Types
-
 
 namespace Types::Indexing {
 
@@ -1067,3 +1065,27 @@ HashTable<T, Pool, Tag>& HashTable<T, Pool, Tag>::operator=(const HashTable& rhs
 }
 
 } // namespace Types
+
+#ifdef _MSC_VER
+namespace Types {
+
+// Linux XP2 0x2c04380. Preserve the probe sequence, including empty slots.
+// The graph owns the edges, so copies of the index share their edge pointers.
+template<class Key, class Value, class Index, int Pool, unsigned Tag>
+HashMap<Key, Value, Index, Pool, Tag>::HashMap(
+    const HashMap& rhs) : BASE_TYPE(), m_fMaxLoadFactor(rhs.m_fMaxLoadFactor) {
+    m_nCapacity = rhs.m_nCapacity;
+    m_nElements = rhs.m_nElements;
+    m_nMaxProbe = rhs.m_nMaxProbe;
+    if (!m_nCapacity) return;
+    const char* file = C6_SRC_TYPES("Types_HashTable.h");
+    std::unique_ptr<INTERNAL_VALUE_T[]> values(new (Platform::GetMemBlockType(), file,
+        1793, Pool, Tag) INTERNAL_VALUE_T[m_nCapacity]);
+    m_pHashes = new (Platform::GetMemBlockType(), file, 1794, Pool, Tag) uint[m_nCapacity];
+    m_pValues = values.release();
+    for (uint j = 0; j < m_nCapacity; ++j) m_pHashes[j] = rhs.m_pHashes[j];
+    for (uint j = 0; j < m_nCapacity; ++j) m_pValues[j] = rhs.m_pValues[j];
+}
+
+} // namespace Types
+#endif

@@ -301,3 +301,41 @@ inline HEXVec* RoundArray(HEXVec* output, const HEXVec* input, unsigned count) {
 }
 
 } // namespace Hex
+
+namespace Hex {
+
+// Linux XP2 RVA 0x2a44b30
+template<class Visitor>
+void EnumerateRing(const HEXVec_i & center, unsigned radius, Visitor & visit) {
+    static const int aIndex[6] = {1, 2, 0, 4, 5, 3};
+    if (!radius) {
+        visit(center);
+        return;
+    }
+    for (unsigned side = 0; side < 6; ++side) {
+        const HEXVec_i corner = center + HEXVec_i::TRANSLATIONS[side] * static_cast<int>(radius);
+        visit(corner);
+        for (unsigned step = 1; step < radius; ++step) {
+            visit(corner + HEXVec_i::TRANSLATIONS[aIndex[side]] * static_cast<int>(step));
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2a44de0
+template<class Visitor>
+void EnumerateRingClockwise(const HEXVec_i & center, unsigned radius, Visitor & visit) {
+    static const int aIndex[6] = {2, 3, 4, 5, 0, 1};
+    if (!radius) {
+        visit(center);
+        return;
+    }
+    for (unsigned side = 0; side < 6; ++side) {
+        const HEXVec_i corner = center + HEXVec_i::TRANSLATIONS_CLOCKWISE[side] * static_cast<int>(radius);
+        visit(corner);
+        for (unsigned step = 1; step < radius; ++step) {
+            visit(corner + HEXVec_i::TRANSLATIONS_CLOCKWISE[aIndex[side]] * static_cast<int>(step));
+        }
+    }
+}
+
+} // namespace Hex

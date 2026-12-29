@@ -560,9 +560,6 @@ typename List<T, Pool, SubID>::iterator List<T, Pool, SubID>::erase(iterator it)
 
 namespace Types {
 
-template<class T, class A>
-const T& SparseVector<T, A>::operator[](unsigned index) const { return m_vec[index]; }
-
 template<class Allocator>
 const Allocator& CustomList_Tail_Member<Allocator>::get_allocator() const { return m_kAllocator; }
 

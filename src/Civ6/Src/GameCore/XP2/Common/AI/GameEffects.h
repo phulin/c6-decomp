@@ -272,3 +272,11 @@ inline GameRequirementAnalysis::DataPtr GameRequirementAnalysis::clone(DataPtr) 
 }
 
 } // namespace GameCore::AI
+
+namespace GameCore::AI {
+
+inline bool GameEffectAnalysis::AnalyzeDefault(GameModifierAnalysis&, const AnalysisData*) const {
+    return true;
+}
+
+} // namespace GameCore::AI

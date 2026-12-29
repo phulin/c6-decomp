@@ -23,3 +23,60 @@ struct TranslatorHelper {
 };
 
 } // namespace String::Translator::Details
+
+#include <cstdarg>
+#include <cstring>
+#include <cwchar>
+
+namespace Platform {
+int strcmp(const char*, const char*);
+int wcscmp(const wchar_t*, const wchar_t*);
+char* strcpy(char*, const char*);
+int vsnprintf(char*, std::size_t, const char*, va_list);
+int vscprintf(const char*, va_list);
+}
+
+namespace String {
+
+static char * Copy(char * destination, const char * source) {
+    return Platform::strcpy(destination, source);
+}
+
+static int Compare(const char * left, const char * right) {
+    return Platform::strcmp(left, right);
+}
+
+// Linux XP2 RVA 0x20f2e80
+// Linux XP2 RVA 0x2d73a10 (World Builder)
+inline bool Equals(const char* left, const char* right) { return Platform::strcmp(left, right) == 0; }
+
+std::size_t GetFormatedLength(const char* format, va_list arguments);
+
+// XP2 0x2c6a040 in Deal_Instance.cpp. Each translation unit has a
+// local copy of the character-count helper.
+static std::size_t Length(const char* text) {
+    return std::strlen(text);
+}
+
+// Linux XP2 RVA 0x28eaaf0
+static std::size_t Length(const wchar_t* text) {
+    return std::wcslen(text);
+}
+
+// Linux XP2 RVA 0x21643d0
+// Linux XP2 RVA 0x2d4ced0 (ArrayVariant)
+static std::size_t SafeLength(const char* text) {
+    return text ? std::strlen(text) : 0;
+}
+
+// Linux XP2 RVA 0x2d735f0
+static std::size_t SafeLength(const wchar_t* text) {
+    return text ? std::wcslen(text) : 0;
+}
+
+// Linux XP2 RVA 0x2905630
+static bool Equals(const wchar_t* left, const wchar_t* right) {
+    return Platform::wcscmp(left, right) == 0;
+}
+
+} // namespace String

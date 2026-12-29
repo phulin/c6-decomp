@@ -35,7 +35,7 @@ namespace String {
 
 // Linux Civ6 VA 0x468f900 (ASCII), 0x468f908 (UTF8)
 template<Encoding E>
-const typename Base<E>::CharType Base<E>::Terminator{};
+const typename Base<E>::CharType Base<E>::Terminator = 0;
 
 // Linux Civ6 VA 0x3c77874 (ASCII), 0x3c7805e (UTF8)
 template<Encoding E>
@@ -77,12 +77,9 @@ template<::String::Encoding TEncoding> class TempT;
 
 } // namespace String
 
-namespace Platform { int strcmp(const char*, const char*); }
+#include "CivTech/Libs/String/Common/String_PlatformFunctions.h"
 
 namespace String {
-
-// Linux XP2 RVA 0x20f2e80
-inline bool Equals(const char* left, const char* right) { return Platform::strcmp(left, right) == 0; }
 
 // Linux XP2 RVA 0x20f3400
 inline const bool operator==(const Base<ASCII>::CharType* szLhs, const Base<ASCII>& sRhs) {

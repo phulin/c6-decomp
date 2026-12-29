@@ -1930,9 +1930,7 @@ template void Types::StaticArray<int, 64ul>::fill(int const&);
 
 // Linux XP2 RVA 0x2a0d770
 template AutoVariableString& operator<<(AutoVariableString&, const eastl::fixed_vector<GameCore::PlayerTypes, 65, true>&);
-// Linux XP2 RVA 0x2b54140
-template<class T>
-std::size_t eastl::hash<T>::operator()(const T& value) const { return static_cast<std::size_t>(value); }
+
 template struct eastl::hash<GameCore::TeamTypes>;
 // Linux XP2 RVA 0x29b5ca0
 template struct eastl::hash<GameCore::GossipTypes>;

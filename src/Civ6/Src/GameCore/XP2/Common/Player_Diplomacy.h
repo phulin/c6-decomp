@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Reconstruction/inc/Libraries.hpp"
-#include "Reconstruction/inc/EastlVectorMap.hpp"
+#include "CivTech/SDKSources/EASTL/EASTL/vector_map.h"
 
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 

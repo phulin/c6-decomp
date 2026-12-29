@@ -1684,3 +1684,9 @@ IStream& operator>>(IStream& stream, GameCore::Barbarian::UniqueUnitClaimData& v
 }
 
 } // namespace Serialization
+
+namespace GameCore::Barbarian {
+
+ClansManager::ClansManager() = default;
+
+} // namespace GameCore::Barbarian

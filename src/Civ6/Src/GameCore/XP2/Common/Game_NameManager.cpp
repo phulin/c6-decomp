@@ -97,7 +97,7 @@ Iterator UnsortedUnique(Iterator first, Iterator last) {
 
 } // namespace Collection
 
-namespace String { static bool IsNullOrEmpty(const char * text); }
+#include "CivTech/Libs/String/Common/String_Functions.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AiScoutUse.h"
@@ -796,13 +796,6 @@ bool NameManager::GenerateUnitName(const GameCore::Unit::Instance & unit,
 }
 
 } // namespace GameCore::Game
-
-namespace String {
-// Linux XP2 RVA 0x2a00970
-static bool IsNullOrEmpty(const char * text) {
-    return !text || !*text;
-}
-} // namespace String
 
 #include "Reconstruction/inc/AutoVariableBodies.hpp"
 

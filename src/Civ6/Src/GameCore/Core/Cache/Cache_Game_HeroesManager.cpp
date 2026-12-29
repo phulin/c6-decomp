@@ -156,3 +156,9 @@ HeroesManager::~HeroesManager() = default;
 void HeroesManager::Update(const Values& kValues) { m_kValues = kValues; }
 
 } // namespace GameCore::Cache::Game
+
+namespace GameCore::Cache::Game {
+
+HeroesManager::HeroesManager() = default;
+
+} // namespace GameCore::Cache::Game

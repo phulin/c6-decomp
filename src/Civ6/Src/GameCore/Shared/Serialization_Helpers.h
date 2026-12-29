@@ -160,7 +160,7 @@ IStream& ReadVersioned(IStream&, T&, int, int&&, Default&&);
 } // namespace Serialization
 
 #include "Reconstruction/inc/Libraries.hpp"
-#include "Reconstruction/inc/EastlVectorMap.hpp"
+#include "CivTech/SDKSources/EASTL/EASTL/vector_map.h"
 
 namespace GameCore::AI { class ActionEvalVector; }
 namespace GameCore::AI { struct AiTarget; }
@@ -2599,5 +2599,73 @@ bool WriteArray(::Serialization::OStream & saveTo, const uint16 * pArray, size_t
 ::Serialization::IStream & operator>>(::Serialization::IStream & loadFrom, std::string & writeTo);
 // XP2 declaration 0x23f8480
 ::Serialization::IStream & operator>>(::Serialization::IStream & loadFrom, GameEffects::ModifierObjectReferenceList & writeTo);
+
+} // namespace Serialization
+
+namespace Serialization {
+
+// Linux XP2 template Serialization.WriteIndexHashArray
+template<class T, class Collection>
+bool WriteIndexHashArray(OStream& out, const T* values, const Collection& definitions) {
+    const uint count = definitions.GetCount();
+    out << count;
+    for (uint i = 0; i < count; ++i) {
+        out << static_cast<uint>(definitions.At(i)->GetTypeHash());
+        out << values[i];
+    }
+    return true;
+}
+
+// Linux XP2 template Serialization.ReadIndexHashArray
+template<class T, class Collection>
+bool ReadIndexHashArray(IStream& in, T* values, const Collection& definitions) {
+    uint count;
+    in >> count;
+    for (uint i = 0; i < count; ++i) {
+        uint hash;
+        in >> hash;
+        const auto index = HashToIndex(hash, definitions);
+        if (index >= 0) {
+            in >> values[index];
+        } else {
+            T discarded;
+            in >> discarded;
+        }
+    }
+    return true;
+}
+
+// Linux XP2 template Serialization.ReadIndexHashArrayVersioned
+template<class T, class Default, class Collection>
+bool ReadIndexHashArrayVersioned(IStream& in, T* values, const Collection& definitions,
+                                 int version, int&& required, Default&& fallback) {
+    if (version < required) {
+        for (const auto& row : definitions) values[row->GetCollectionIndex()] = fallback;
+        return true;
+    }
+    return ReadIndexHashArray(in, values, definitions);
+}
+
+// Linux XP2 template Serialization.ReadArrayVersioned
+template<class T, class Default>
+int ReadArrayVersioned(IStream& in, T* values, std::size_t capacity,
+                       int version, int&& required, Default fallback) {
+    uint count;
+    if (version < required) {
+        for (uint i = 0; i < capacity; ++i) values[i] = fallback;
+        count = static_cast<uint>(capacity);
+    } else {
+        in >> count;
+        for (uint i = 0; i < count; ++i) {
+            if (i >= capacity) {
+                T discarded;
+                in >> discarded;
+            } else {
+                in >> values[i];
+            }
+        }
+    }
+    return static_cast<int>(count);
+}
 
 } // namespace Serialization

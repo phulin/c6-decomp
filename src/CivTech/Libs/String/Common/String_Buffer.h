@@ -228,8 +228,7 @@ BufferIOPath<N>::BufferIOPath(const ::Types::IOPath* text)
 
 } // namespace String
 
-#include <cstring>
-#include <cwchar>
+#include "CivTech/Libs/String/Common/String_PlatformFunctions.h"
 
 namespace Platform {
 void* memcpy(void*, const void*, std::size_t);
@@ -237,32 +236,6 @@ int wcscmp(const wchar_t*, const wchar_t*);
 }
 
 namespace String {
-
-// XP2 0x2c6a040 in Deal_Instance.cpp. Each translation unit has a
-// local copy of the character-count helper.
-static std::size_t Length(const char* text) {
-    return std::strlen(text);
-}
-
-// Linux XP2 RVA 0x28eaaf0
-static std::size_t Length(const wchar_t* text) {
-    return std::wcslen(text);
-}
-
-// Linux XP2 RVA 0x21643d0
-static std::size_t SafeLength(const char* text) {
-    return text ? std::strlen(text) : 0;
-}
-
-// Linux XP2 RVA 0x2d735f0
-static std::size_t SafeLength(const wchar_t* text) {
-    return text ? std::wcslen(text) : 0;
-}
-
-// Linux XP2 RVA 0x2905630
-static bool Equals(const wchar_t* left, const wchar_t* right) {
-    return Platform::wcscmp(left, right) == 0;
-}
 
 // Linux XP2 RVA 0x2c6af90
 template<unsigned N, Encoding E>
@@ -380,6 +353,61 @@ const bool Buffer<N, E>::operator==(const Buffer& other) const {
 template<unsigned N, Encoding E>
 const bool Buffer<N, E>::operator==(const CharType* text) const {
     return text && ::String::Equals(this->m_sz, text);
+}
+
+} // namespace String
+
+namespace String {
+
+template<unsigned Size, Encoding E>
+const bool Buffer<Size, E>::FormatV(const CharType* format, va_list arguments) {
+    va_list copy;
+    va_copy(copy, arguments);
+    const size_t length = GetFormatedLength(format, copy);
+    va_end(copy);
+    if (length < Size) {
+        Platform::vsnprintf(m_szBuffer, Size, format, arguments);
+        m_uiLength = static_cast<uint32>(length);
+        return true;
+    }
+    return false;
+}
+
+template<unsigned Size, Encoding E>
+const bool Buffer<Size, E>::Format(const CharType* format, ...) {
+    va_list arguments;
+    va_start(arguments, format);
+    const bool result = FormatV(format, arguments);
+    va_end(arguments);
+    return result;
+}
+
+template<unsigned Size, Encoding E>
+template<unsigned OtherSize>
+const bool Buffer<Size, E>::Assign(const Buffer<OtherSize, E>& text) { return Assign(text.c_str(), text.GetLength()); }
+
+template<unsigned Size, Encoding E>
+const bool Buffer<Size, E>::Append(const CharType* text, size_t length) {
+    if (!length) return true;
+    const size_t total = m_uiLength + length;
+    if (total < Size) {
+        Platform::memcpy(m_szBuffer + m_uiLength, text, length * sizeof(CharType));
+        m_szBuffer[total] = 0;
+        m_uiLength = static_cast<uint32>(total);
+        return true;
+    }
+    if (m_uiLength + 1 < Size) {
+        Platform::memcpy(m_szBuffer + m_uiLength, text, (Size - m_uiLength) * sizeof(CharType));
+        m_szBuffer[Size - 1] = 0;
+        m_uiLength = Size - 1;
+    }
+    return false;
+}
+
+template<unsigned Size, Encoding E>
+const Buffer<Size, E>& Buffer<Size, E>::operator+=(const CharType* text) {
+    Append(text, SafeLength(text));
+    return *this;
 }
 
 } // namespace String

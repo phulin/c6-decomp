@@ -13,6 +13,16 @@ namespace Serialization { class OStream; }
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
+namespace GameCore::Trade { struct Vertex; }
+
+namespace eastl {
+// XP2 Trade_Graph.h:193, DIE 0x980d8cd.
+template<>
+struct hash<GameCore::Trade::Vertex> {
+    std::size_t operator()(const GameCore::Trade::Vertex&) const;
+};
+}
+
 namespace GameCore::Trade {
 
 struct Vertex {
@@ -137,7 +147,6 @@ namespace GameCore::Trade { class MovementPathFinder; }
 #include "CivTech/Libs/Platform/MultiPlatform/Platform_TBBJobManager.h"
 #include "CivTech/Libs/Types/Types_Vector.h"
 
-
 namespace GameCore::Trade {
 
 class PathfinderCachingJob : public ::Platform::Job {
@@ -202,7 +211,6 @@ struct VertexToIndex;
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
 #include "CivTech/Libs/Types/Types_BlockAllocator.h"
 #include "CivTech/Libs/Types/Types_HashTable.h"
-
 
 namespace GameCore::Trade { class Graph; }
 namespace Serialization {

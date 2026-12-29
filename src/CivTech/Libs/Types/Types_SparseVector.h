@@ -229,3 +229,10 @@ bool SparseVector<T, A>::FreeIfDeleted(unsigned uiIndex) {
 }
 
 } // namespace Types
+
+namespace Types {
+
+template<class T, class A>
+const T& SparseVector<T, A>::operator[](unsigned index) const { return m_vec[index]; }
+
+} // namespace Types

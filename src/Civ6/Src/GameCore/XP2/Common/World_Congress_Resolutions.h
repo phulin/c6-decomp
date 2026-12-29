@@ -1527,3 +1527,21 @@ const TargetVector<T>& ResolutionTarget::GetPossibleResolutionTargetsFor(PlayerT
 }
 
 } // namespace GameCore::Congress
+
+namespace GameCore::Congress {
+
+template<class T>
+inline void Resolution::GetResolutionTargets(PlayerTypes player, PossibleResolutionVector<T>& output) const {
+    if (m_target && static_cast<uint>(player) <= 63) output = m_target->GetPossibleResolutionTargetsFor(player, T{});
+}
+
+template<>
+void Resolution::GetResolutionTargets<String::Basic>(PlayerTypes player, PossibleResolutionVector<String::Basic>& output) const;
+
+template<class T>
+inline void Resolution::SubmitTargetAndOption(PlayerTypes player, const T& target, int option) {
+    if (static_cast<uint>(player) <= 63) iSelectedOption[static_cast<int>(player)] = option;
+    if (m_target) m_target->SubmitTarget(player, target);
+}
+
+} // namespace GameCore::Congress
