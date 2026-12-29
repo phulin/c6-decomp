@@ -1,10 +1,10 @@
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+#include "CivTech/Libs/Platform/Common/Platform_String.h"
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
 #include "CivTech/Libs/Types/Types_BaseMath.h"
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
-
 
 namespace Data {
 
@@ -51,9 +51,6 @@ KeyedTypedVariant& KeyedTypedVariant::operator=(const KeyedTypedVariant& source)
 
 namespace Platform {
 void* memcpy(void* destination, const void* source, std::size_t bytes);
-namespace Details {
-template<class T> std::size_t impl_strlen(const T* text);
-}
 } // namespace Platform
 
 // Allocation records name the original source file.
@@ -63,13 +60,7 @@ template<class T> std::size_t impl_strlen(const T* text);
 namespace Data {
 
 extern TypedVariantManager ms_DefaultTypedManager;
-
-namespace {
-TypedVariant s_EmptyVariant;
-
-std::size_t Length(const char* text) { return text ? std::strlen(text) : 0; }
-std::size_t Length(const char16_t* text) { return text ? Platform::Details::impl_strlen(text) : 0; }
-} // namespace
+static TypedVariant ms_EmptyTypedVariant;
 
 // Linux Civ6 VA 0x3964b20
 TypedVariantVectorMap::TypedVariantVectorMap() { SetManager(&ms_DefaultTypedManager); }
@@ -134,7 +125,7 @@ KeyedTypedVariant* TypedVariantVectorMap::FindEntry(unsigned int key) {
 // Linux Civ6 VA 0x3964e80
 const TypedVariant& TypedVariantVectorMap::GetVariant(unsigned int key) const {
     auto entry = FindEntry(key);
-    return entry != entries.end() ? entry->m_kVariant : s_EmptyVariant;
+    return entry != entries.end() ? entry->m_kVariant : ms_EmptyTypedVariant;
 }
 
 // Linux Civ6 VA 0x3964ec0
@@ -143,7 +134,7 @@ const TypedVariant* TypedVariantVectorMap::GetVariantAtIndex(unsigned int index,
         if (key) *key = entries[index].m_key;
         return &entries[index].m_kVariant;
     }
-    return &s_EmptyVariant;
+    return &ms_EmptyTypedVariant;
 }
 
 // Linux Civ6 VA 0x3964f10
@@ -152,7 +143,7 @@ TypedVariant* TypedVariantVectorMap::GetVariantAtIndex(unsigned int index, unsig
         if (key) *key = entries[index].m_key;
         return &entries[index].m_kVariant;
     }
-    return &s_EmptyVariant;
+    return &ms_EmptyTypedVariant;
 }
 
 // Linux Civ6 VA 0x3964f60
@@ -640,8 +631,6 @@ Serialization::IStream& operator>>(Serialization::IStream& stream, TypedVariantV
 } // namespace Data
 
 #pragma float_control(pop)
-
-#include "CivTech/Libs/Platform/Common/Platform_String.h"
 
 namespace Data {
 

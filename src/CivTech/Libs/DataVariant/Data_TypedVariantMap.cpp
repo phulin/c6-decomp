@@ -1,6 +1,7 @@
 // XP2 compares float values without a separate unordered branch.
 #pragma float_control(precise, off, push)
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+#include "CivTech/Libs/Platform/Common/Platform_String.h"
 
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
 #include "Reconstruction/src/Platform/Memory.hpp"
@@ -11,9 +12,6 @@
 
 namespace Platform {
 void* memcpy(void* destination, const void* source, std::size_t bytes);
-namespace Details {
-template<class T> std::size_t impl_strlen(const T* text);
-}
 } // namespace Platform
 
 // Allocation records name the original source file.
@@ -28,14 +26,11 @@ template<class T> std::size_t impl_strlen(const T* text);
 namespace Data {
 
 extern TypedVariantManager ms_DefaultTypedManager;
+static TypedVariant ms_EmptyTypedVariant;
 
 namespace {
 using Entry = eastl::pair<const unsigned int, TypedVariant>;
 
-TypedVariant s_EmptyVariant;
-
-std::size_t Length(const char* text) { return text ? std::strlen(text) : 0; }
-std::size_t Length(const char16_t* text) { return text ? Platform::Details::impl_strlen(text) : 0; }
 } // namespace
 
 // Linux Civ6 VA 0x395f070
@@ -86,7 +81,7 @@ TypedVariant* TypedVariantMap::FindVariant(unsigned int key) {
 const TypedVariant& TypedVariantMap::GetVariant(unsigned int key) const {
     auto entry = variants.find(key);
     if (entry != variants.end()) return (*entry).second;
-    return s_EmptyVariant;
+    return ms_EmptyTypedVariant;
 }
 
 // Linux Civ6 VA 0x395f4e0
@@ -99,7 +94,7 @@ const TypedVariant* TypedVariantMap::GetVariantAtIndex(unsigned int index, unsig
             }
         }
     }
-    return &s_EmptyVariant;
+    return &ms_EmptyTypedVariant;
 }
 
 // Linux Civ6 VA 0x395f5c0
@@ -112,7 +107,7 @@ TypedVariant* TypedVariantMap::GetVariantAtIndex(unsigned int index, unsigned in
             }
         }
     }
-    return &s_EmptyVariant;
+    return &ms_EmptyTypedVariant;
 }
 
 // Linux Civ6 VA 0x395f690
@@ -617,8 +612,6 @@ Serialization::IStream& operator>>(Serialization::IStream& stream, TypedVariantM
 } // namespace Data
 
 #pragma float_control(pop)
-
-#include "CivTech/Libs/Platform/Common/Platform_String.h"
 
 namespace Data {
 

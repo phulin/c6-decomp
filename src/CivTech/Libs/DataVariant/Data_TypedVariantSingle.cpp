@@ -3,6 +3,7 @@
 namespace Data {
 
 extern TypedVariantManager ms_DefaultTypedManager;
+static TypedVariant ms_EmptyTypedVariant;
 
 // Windows XP2 RVA 0x9a1100
 TypedVariantSingle::TypedVariantSingle() { SetManager(&ms_DefaultTypedManager); }

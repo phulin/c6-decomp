@@ -17,6 +17,7 @@ namespace Data {
 TypedVariantManager::TypedVariantManager() {}
 
 TypedVariantManager ms_DefaultTypedManager;
+static TypedVariant ms_EmptyTypedVariant;
 
 // Linux Civ6 VA 0x395e390
 TypedVariant& TypedVariantManager::CreateVariant(TypedVariant& variant, VariantValueType type, const void* data,
@@ -37,12 +38,10 @@ TypedVariant& TypedVariantManager::CreateVariant(TypedVariant& variant, VariantV
     return variant;
 }
 
-static std::size_t Length(const char* text) { return text ? std::strlen(text) : 0; }
-
 // Linux Civ6 VA 0x395e310
 TypedVariant& TypedVariantManager::CreateVariant(TypedVariant& variant, const char* value) {
     if (value && *value)
-        return CreateVariant(variant, VariantValueType::dvt_char8, value, 1, Length(value) + 1,
+        return CreateVariant(variant, VariantValueType::dvt_char8, value, 1, static_cast<unsigned>(Platform::strlen(value)) + 1,
                              static_cast<unsigned int>(Flags::OwnsMemory));
     return CreateVariant(variant, VariantValueType::dvt_char8, nullptr, 0, 0,
                          static_cast<unsigned int>(Flags::OwnsMemory));
@@ -73,6 +72,35 @@ TypedVariant& TypedVariantManager::CreateVariantVectorMap(TypedVariant& variant)
     variant.Clear();
     variant.Set(map, static_cast<unsigned int>(Flags::OwnsMemory));
     return variant;
+}
+
+// Windows XP2 RVA 0x99dcc0
+TypedVariant& TypedVariantManager::CreateVariantContainer(TypedVariant& value, VariantContainerTypes type) {
+    auto* container = CreateVariantContainer(type);
+    value.Clear();
+    if (container) {
+        constexpr unsigned flags = static_cast<unsigned>(Flags::OwnsMemory);
+        switch (type) {
+        case VariantContainerTypes::VARIANT_MAP:
+            value.Set(static_cast<VariantMap*>(container), flags);
+            break;
+        case VariantContainerTypes::VARIANT_VECTOR:
+            value.Set(static_cast<VariantVector*>(container), flags);
+            break;
+        case VariantContainerTypes::TYPED_VARIANT_MAP:
+            value.Set(static_cast<TypedVariantMap*>(container), flags);
+            break;
+        case VariantContainerTypes::TYPED_VARIANT_VECTOR_MAP:
+            value.Set(static_cast<TypedVariantVectorMap*>(container), flags);
+            break;
+        case VariantContainerTypes::TYPED_VARIANT_VECTOR:
+            value.Set(static_cast<TypedVariantVector*>(container), flags);
+            break;
+        default:
+            break;
+        }
+    }
+    return value;
 }
 
 // Windows XP2 RVA 0x99dd60
@@ -113,6 +141,24 @@ VariantContainer* TypedVariantManager::CreateVariantContainer(VariantContainerTy
     }
 }
 
+// Windows XP2 RVA 0x99d860
+TypedVariantKeyedContainer* TypedVariantManager::CreateKeyedTypedVariantContainer(VariantContainerTypes type) {
+    switch (type) {
+    case VariantContainerTypes::TYPED_VARIANT_MAP: {
+        TypedVariantKeyedContainer* container = new (Platform::GetMemBlockType(), DATA_TYPED_VARIANT_MANAGER_CPP, 264, 3, 0) TypedVariantMap;
+        container->SetManager(this);
+        return container;
+    }
+    case VariantContainerTypes::TYPED_VARIANT_VECTOR_MAP: {
+        TypedVariantKeyedContainer* container = new (Platform::GetMemBlockType(), DATA_TYPED_VARIANT_MANAGER_CPP, 272, 3, 0) TypedVariantVectorMap;
+        container->SetManager(this);
+        return container;
+    }
+    default:
+        return nullptr;
+    }
+}
+
 // Linux Civ6 VA 0x395ebd0
 TypedVariant& TypedVariantManager::CreateVariant(TypedVariant& variant, const TypedVariant& source) {
     variant.Clear();
@@ -125,10 +171,6 @@ void TypedVariantManager::DestroyVariant(TypedVariant& variant) { variant.Destro
 
 // Linux Civ6 VA 0x395ec10
 TypedVariantManager& TypedVariantManager::GetDefault() { return ms_DefaultTypedManager; }
-
-} // namespace Data
-
-namespace Data {
 
 TypedVariant& TypedVariantManager::CreateVariant(TypedVariant& value, const unsigned* data, unsigned count) {
     return CreateVariant(value, VariantValueType::dvt_UInt32, data, sizeof(*data), count,

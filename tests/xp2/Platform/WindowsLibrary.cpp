@@ -1,5 +1,4 @@
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Plot_Instance.h"
-#include "Civ6/Src/GameCore/Core/Cache/Cache_Map_EventStream.h"
 #include "CivTech/Libs/Crypto/Common/Crypto_Crc32.h"
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
@@ -14,6 +13,7 @@
 #include <cassert>
 #include <cstdio>
 #include <cwchar>
+#include <memory>
 
 namespace Serialization {
 template IStream& IStream::operator>>(int&);
@@ -40,22 +40,15 @@ IO_RESULT CloseFile(FileData&);
 }
 
 static void CheckPlotProperties() {
-    using GameCore::Cache::Map::EventStream::PlotPropertiesEntry;
     Data::TypedVariantVectorMap cache;
     Data::TypedVariantMap live;
     live.SetVariant(1, "before");
     {
-        PlotPropertiesEntry queued;
-        queued.m_hKey = 1;
-        queued.m_uiPlotIndex = 17;
-        queued.m_eCommand = static_cast<GameCore::Cache::Map::EventStream::Command>(12);
-        auto* single = new Data::TypedVariantSingle(live.EditManager());
-        single->SetVariant(live.GetVariant(1));
-        queued.m_pkProperties = single;
-        PlotPropertiesEntry applied(std::move(queued));
-        assert(!queued.m_pkProperties && applied.m_pkProperties == single);
+        std::unique_ptr<Data::VariantContainer> single(
+            live.EditManager()->CreateVariantContainer(Data::VariantContainerTypes::TYPED_VARIANT_SINGLE));
+        static_cast<Data::TypedVariantSingle&>(*single).SetVariant(live.GetVariant(1));
         live.SetVariant(1, "after");
-        Data::CopyPlotProperty(cache, applied.m_hKey, *applied.m_pkProperties);
+        Data::CopyPlotProperty(cache, 1, *single);
     }
     assert(std::strcmp(cache.GetVariant(1).GetValue().m_pchBuffer, "before") == 0);
     live.SetVariant(2, 45);
@@ -77,7 +70,28 @@ static void CheckPlotProperties() {
     assert(child && static_cast<int>(child->GetVariant(4)) == -1);
 }
 
+static void CheckVariantFactories() {
+    using Kind = Data::VariantContainerTypes;
+    Data::TypedVariantManager manager;
+    for (auto type : {Kind::TYPED_VARIANT_MAP, Kind::TYPED_VARIANT_VECTOR_MAP}) {
+        auto* keyed = manager.CreateKeyedTypedVariantContainer(type);
+        assert(keyed && keyed->GetType() == type && keyed->GetManager() == &manager);
+        delete keyed;
+    }
+    assert(!manager.CreateKeyedTypedVariantContainer(Kind::TYPED_VARIANT_VECTOR));
+    Data::TypedVariant value;
+    auto& result = manager.CreateVariantContainer(value, Kind::TYPED_VARIANT_MAP);
+    assert(&result == &value && value.GetType() == Data::VariantValueType::dvt_TypedVariantMap);
+    auto* child = static_cast<Data::TypedVariantMap*>(value);
+    assert(child && child->GetManager() == &manager);
+    manager.DestroyVariant(value);
+    value.Set(17);
+    manager.CreateVariantContainer(value, static_cast<Kind>(-1));
+    assert(value.GetType() == Data::VariantValueType::dvt_None);
+}
+
 int main() {
+    CheckVariantFactories();
     CheckPlotProperties();
     Math::RandomPCG32 random;
     random.Seed(42);

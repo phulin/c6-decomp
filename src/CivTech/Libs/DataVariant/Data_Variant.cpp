@@ -1,4 +1,5 @@
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+#include "CivTech/Libs/Platform/Common/Platform_String.h"
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Events.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
@@ -6,8 +7,6 @@
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
 #include "CivTech/Libs/Types/Types_BaseMath.h"
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
-
-#include "CivTech/Libs/Platform/Common/Platform_String.h"
 
 namespace Data {
 
@@ -30,7 +29,6 @@ template TypedVariant* TypedVariantMap::SetVariant(
     VariantValueType, unsigned);
 
 } // namespace Data
-
 
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include <cstring>
@@ -79,7 +77,6 @@ template Entry* Storage::begin();
 template unsigned Storage::size() const;
 } // namespace Types
 
-
 #include "CivTech/Libs/Crypto/Common/Crypto_Crc32.h"
 
 namespace Platform {
@@ -108,9 +105,6 @@ VariantKey VariantManager::DefaultKeyCreator(const char* name) {
     static const Crypto::CRC s_kCRC(0xedb88320);
     return s_kCRC.CalcString(name, 0xffffffff);
 }
-
-// Linux Civ6 VA 0x395ec20
-VariantManager::VariantManager() {}
 
 // Linux Civ6 VA 0x396a0b0 0x396a120
 VariantManager::~VariantManager() { allocator.Release(); }
@@ -219,11 +213,6 @@ bool VariantManager::FreeArrayBuffer(ArrayVariant* array) {
 void VariantManager::RegisterDefaultKeyCreator(VariantKey (*creator)(const char*)) {
     s_KeyCreator = creator ? creator : DefaultKeyCreator;
 }
-
-} // namespace Data
-
-
-namespace Data {
 
 extern VariantManager ms_DefaultManager;
 
@@ -427,10 +416,6 @@ Serialization::IStream& operator>>(Serialization::IStream& stream, ArrayVariant&
     return stream;
 }
 
-} // namespace Data
-
-namespace Data {
-
 // Linux Civ6 VA 0x3969dd0
 void VariantVector::Copy(const VariantVector& source) {
     Clear();
@@ -516,9 +501,6 @@ void VariantVector::Clear() { entries.clear(); }
 
 namespace Platform {
 void* memcpy(void* destination, const void* source, std::size_t bytes);
-namespace Details {
-template<class T> std::size_t impl_strlen(const T* text);
-}
 } // namespace Platform
 
 // Civ6's EASTL has no forwarding pair constructors or map insertion. Constant
@@ -538,8 +520,6 @@ using ArrayEntry = eastl::pair<const unsigned int, ArrayVariant>;
 Variant s_EmptyVariant;
 ArrayVariant s_EmptyArrayVariant;
 
-std::size_t Length(const char* text) { return text ? std::strlen(text) : 0; }
-std::size_t Length(const char16_t* text) { return text ? Platform::Details::impl_strlen(text) : 0; }
 } // namespace
 
 // Linux Civ6 VA 0x3968610
@@ -677,13 +657,13 @@ Variant* VariantMap::SetVariant(unsigned int key, float value) {
 
 // Linux Civ6 VA 0x39690e0
 ArrayVariant* VariantMap::SetVariant(unsigned int key, const char* value) {
-    if (value && *value) return SetVariant(key, value, 1, Length(value) + 1);
+    if (value && *value) return SetVariant(key, value, 1, static_cast<unsigned>(Platform::strlen(value)) + 1);
     return SetVariant(key, nullptr, 0, 0);
 }
 
 // Linux Civ6 VA 0x3969300
 ArrayVariant* VariantMap::SetVariant(unsigned int key, const char16_t* value) {
-    if (value && *value) return SetVariant(key, value, 2, Length(value) + 1);
+    if (value && *value) return SetVariant(key, value, 2, static_cast<unsigned>(Platform::strlen(value)) + 1);
     return SetVariant(key, nullptr, 0, 0);
 }
 

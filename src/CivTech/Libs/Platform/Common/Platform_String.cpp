@@ -1,3 +1,4 @@
+#include "CivTech/Libs/Platform/Common/Platform_String.h"
 #include <cctype>
 #include <cstdarg>
 #include <cstdio>
@@ -180,5 +181,3 @@ int Vsnprintf(char* __restrict dest, std::size_t size,
 }
 } // namespace EA::StdC
 #endif
-
-#include "CivTech/Libs/Platform/Common/Platform_String.h"

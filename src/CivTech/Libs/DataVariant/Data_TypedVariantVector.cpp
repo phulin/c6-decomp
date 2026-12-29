@@ -1,7 +1,7 @@
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+#include "CivTech/Libs/Platform/Common/Platform_String.h"
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
-
 
 namespace Data {
 
@@ -16,10 +16,6 @@ VariantContainerTypes TypedVariantVector::GetType() const {
 
 #include <cstring>
 
-namespace Platform { namespace Details {
-template<class T> std::size_t impl_strlen(const T* text);
-} }
-
 // Linux Civ6 VA 0x396a690
 AutoVariableString& operator<<(AutoVariableString& text, const Data::TypedVariant& value) {
     text += value.toString();
@@ -29,10 +25,9 @@ AutoVariableString& operator<<(AutoVariableString& text, const Data::TypedVarian
 namespace Data {
 
 extern TypedVariantManager ms_DefaultTypedManager;
+static TypedVariant ms_EmptyTypedVariant;
 
 namespace {
-std::size_t Length(const char* text) { return text ? std::strlen(text) : 0; }
-std::size_t Length(const char16_t* text) { return text ? Platform::Details::impl_strlen(text) : 0; }
 
 void CreateType(TypedVariantManager* manager, TypedVariant& variant, VariantValueType type) {
     variant.SetType(type);
@@ -130,7 +125,7 @@ TypedVariant* TypedVariantVector::AddVariant(float value) {
 
 // Linux Civ6 VA 0x39637a0
 TypedVariant* TypedVariantVector::AddVariant(const char* value) {
-    if (value && *value) return AddVariant(VariantValueType::dvt_char8, value, 1, Length(value) + 1);
+    if (value && *value) return AddVariant(VariantValueType::dvt_char8, value, 1, static_cast<unsigned>(Platform::strlen(value)) + 1);
     return AddVariant(VariantValueType::dvt_char8, nullptr, 0, 0);
 }
 
@@ -146,7 +141,7 @@ TypedVariant* TypedVariantVector::AddVariant(VariantValueType type, const void* 
 
 // Linux Civ6 VA 0x39638a0
 TypedVariant* TypedVariantVector::AddVariant(const char16_t* value) {
-    if (value && *value) return AddVariant(VariantValueType::dvt_char16, value, 2, Length(value) + 1);
+    if (value && *value) return AddVariant(VariantValueType::dvt_char16, value, 2, static_cast<unsigned>(Platform::strlen(value)) + 1);
     return AddVariant(VariantValueType::dvt_char16, nullptr, 0, 0);
 }
 

@@ -28,7 +28,6 @@ struct VariantType {
 
 } // namespace Data
 
-
 namespace Data {
 
 struct Variant {
@@ -62,7 +61,6 @@ namespace Data { class VariantMap; }
 namespace Data { class VariantVector; }
 namespace Serialization { class IStream; }
 namespace Serialization { class OStream; }
-
 
 namespace Data {
 
@@ -329,7 +327,7 @@ struct ArrayVariant;
 // 0x396a479 and 0x396a4bf. Nonvirtual declarations are partial.
 class VariantManager {
 public:
-    VariantManager();
+    VariantManager() = default;
     virtual ~VariantManager();
     virtual VariantKey CreateKey(const char*) const;
     virtual bool CreateArrayBuffer(unsigned int, unsigned int, ArrayVariant*);
@@ -384,7 +382,9 @@ public:
     TypedVariant& CreateVariant(TypedVariant&, const TypedVariant&);
     TypedVariant& CreateVariant(TypedVariant&, const char*);
     // Civ6 0x395e680. XP2 0x23ae35b uses the returned variant directly.
+    TypedVariant& CreateVariantContainer(TypedVariant&, VariantContainerTypes);
     VariantContainer* CreateVariantContainer(VariantContainerTypes);
+    TypedVariantKeyedContainer* CreateKeyedTypedVariantContainer(VariantContainerTypes);
     TypedVariant& CreateVariantMap(TypedVariant&);
     // Civ6 0x395e720 and 0x395e7c0 likewise return the destination.
     TypedVariant& CreateVariantVector(TypedVariant&);
@@ -854,9 +854,9 @@ inline uint ArrayVariant::GetElementCount() const {
 }
 namespace Data {
 inline void ArrayVariant::Clear() {
-    m_pBuffer = nullptr;
     m_uiElementSize = 0;
     m_uiElementCount = 0;
+    m_pBuffer = nullptr;
 }
 }
 namespace Data {
@@ -1302,6 +1302,12 @@ inline void TypedVariant::Set(VariantMap* map, uint flags) {
     m_type.m_type = VariantValueType::dvt_VariantMap;
     m_type.m_modifiers = VariantModifierType::dvt_NoModifiers;
     m_value.Set(map, flags);
+}
+
+inline void TypedVariant::Set(VariantVector* vector, uint flags) {
+    m_type.m_type = VariantValueType::dvt_VariantVector;
+    m_type.m_modifiers = VariantModifierType::dvt_NoModifiers;
+    m_value.Set(vector, flags);
 }
 
 // Linux Civ6 VA 0x31f8930
