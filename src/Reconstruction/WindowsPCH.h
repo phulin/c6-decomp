@@ -383,7 +383,7 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Gossip.h"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.h"
-#include "Reconstruction/src/GameCore/Lua/API.hpp"
+#include "CivTech/SDKSources/HavokScript/source/lua.h"
 #include "Civ6/Src/GameCore/Shared/Base/Quests_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomAgendaForCivic.h"

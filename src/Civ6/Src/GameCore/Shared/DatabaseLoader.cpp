@@ -2,7 +2,6 @@
 #include "Civ6/Src/GameCore/Shared/TempReaders.h"
 #include "CivTech/Libs/Database/include/Database_Interfaces.h"
 #include "CivTech/Libs/String/Common/String_Buffer.h"
-#include "Reconstruction/inc/value_type.hpp"
 #include "WIP/ASL.Shared/Public/Emu/MSVC/ASL.MSVCXhash2012.h"
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_map"
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_set"

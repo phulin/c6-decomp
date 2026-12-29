@@ -1,3 +1,4 @@
+#include "CivTech/Libs/Lua/Lua_Common.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
 #include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IPlayer.h"
@@ -7,7 +8,7 @@
 #include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IPlayerVisibility.h"
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_PlayerReference.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
-#include "Reconstruction/src/GameCore/Lua/API.hpp"
+#include "CivTech/SDKSources/HavokScript/source/lua.h"
 #include "Civ6/Src/GameCore/Shared/Lua_ScopedVirtualInstance.h"
 
 namespace GameCore::Cache::Lua {

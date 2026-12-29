@@ -715,7 +715,7 @@ inline WorldCongressResolutionVoteSuccessful::~WorldCongressResolutionVoteSucces
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_map"
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_set"
 #include "Civ6/Src/GameCore/XP2/Common/Player_DiplomacyBlackboard.h"
-#include "Reconstruction/src/GameCore/Lua/API.hpp"
+#include "CivTech/SDKSources/HavokScript/source/lua.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Religion.h"
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Player.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"

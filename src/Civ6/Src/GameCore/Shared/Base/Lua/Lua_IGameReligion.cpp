@@ -7,7 +7,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Belief.h"
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_FoundReligion.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
-#include "Reconstruction/src/GameCore/Lua/API.hpp"
+#include "CivTech/SDKSources/HavokScript/source/lua.h"
 #include "Civ6/Src/GameCore/Shared/Lua_ScopedVirtualInstance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Sight.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"

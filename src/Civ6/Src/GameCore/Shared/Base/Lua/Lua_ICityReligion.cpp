@@ -1,7 +1,7 @@
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_ICityReligion.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
-#include "Reconstruction/src/GameCore/Lua/API.hpp"
+#include "CivTech/SDKSources/HavokScript/source/lua.h"
 #include "Civ6/Src/GameCore/Shared/Lua_ScopedInstance.h"
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.h"

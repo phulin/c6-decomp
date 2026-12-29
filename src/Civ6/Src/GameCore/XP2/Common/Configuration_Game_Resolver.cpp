@@ -1,3 +1,4 @@
+#include "CivTech/Libs/Platform/Common/Platform_String.h"
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
 #include "CivTech/Libs/Database/include/Database_Interfaces.h"
 #include "Civ6/Src/GameCore/Shared/GameCore_InternalTypes.h"
@@ -87,7 +88,7 @@ using CityStateTypeArray = std::vector<unsigned int, std::allocator<unsigned int
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.h"
-#include "Reconstruction/src/GameCore/Lua/API.hpp"
+#include "CivTech/SDKSources/HavokScript/source/lua.h"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Mod_Manager.h"
 
 #include <algorithm>

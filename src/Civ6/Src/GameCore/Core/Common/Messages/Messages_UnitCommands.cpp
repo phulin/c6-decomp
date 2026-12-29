@@ -2,7 +2,7 @@
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_UnitCommand.h"
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_BaseMessage.h"
 #include "Civ6/Src/GameCore/Shared/GameCore_InternalTypes.h"
-#include "Reconstruction/src/GameCore/Lua/API.hpp"
+#include "CivTech/SDKSources/HavokScript/source/lua.h"
 #include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
 #include "CivTech/Libs/DataVariant/Data_Variant.h"

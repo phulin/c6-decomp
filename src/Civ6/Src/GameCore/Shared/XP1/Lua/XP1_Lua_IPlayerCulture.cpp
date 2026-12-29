@@ -1,6 +1,6 @@
 #include "Civ6/Src/GameCore/Shared/XP1/Lua/XP1_Lua_IPlayerCulture.h"
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
-#include "Reconstruction/src/GameCore/Lua/API.hpp"
+#include "CivTech/SDKSources/HavokScript/source/lua.h"
 #include "Civ6/Src/GameCore/Shared/Lua_ScopedVirtualInstance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
 #include "CivTech/Libs/Localization/include/Localization.h"

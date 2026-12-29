@@ -2,7 +2,7 @@
 #include "Civ6/Src/GameCore/Core/Common/Map_FeaturePlots.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
-#include "Reconstruction/src/GameCore/Lua/API.hpp"
+#include "CivTech/SDKSources/HavokScript/source/lua.h"
 #include "Civ6/Src/GameCore/Shared/Lua_ScopedInstance.h"
 #include "Civ6/Src/GameCore/Core/Common/Feature_Instance.h"
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"

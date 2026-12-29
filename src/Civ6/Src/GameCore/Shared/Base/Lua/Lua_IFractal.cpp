@@ -1,5 +1,6 @@
+#include "CivTech/Libs/Lua/Lua_Common.h"
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_IFractal.h"
-#include "Reconstruction/src/GameCore/Lua/API.hpp"
+#include "CivTech/SDKSources/HavokScript/source/lua.h"
 #include "Civ6/Src/GameCore/Shared/Fractal_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
@@ -68,7 +69,7 @@ static bool HasFlag(lua_State* L, int idx, const char* flag) {
 
 // Linux XP2 RVA 0x2cb2040
 static int GetFractalFlags(lua_State* L, int idx) {
-    luaL_checktype(L, idx, detail::table);
+    luaL_checktype(L, idx, LUA_TTABLE);
     const int top = lua_gettop(L);
     int flags = 0;
     if (HasFlag(L, idx, "FRAC_WRAP_X")) flags |= 1;

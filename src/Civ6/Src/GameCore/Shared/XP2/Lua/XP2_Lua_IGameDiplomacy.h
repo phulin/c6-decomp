@@ -26,7 +26,7 @@ protected:
 
 } // namespace GameCore::Lua::XP2
 
-#include "Reconstruction/src/GameCore/Lua/API.hpp"
+#include "CivTech/SDKSources/HavokScript/source/lua.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
 #include "CivTech/Libs/Lua/Lua_Types.h"
 #include "CivTech/Libs/Localization/include/Localization.h"

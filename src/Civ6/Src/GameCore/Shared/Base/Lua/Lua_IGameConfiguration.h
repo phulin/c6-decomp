@@ -51,7 +51,7 @@ protected:
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Instance.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IScriptSystem.h"
-#include "Reconstruction/src/GameCore/Lua/API.hpp"
+#include "CivTech/SDKSources/HavokScript/source/lua.h"
 #include "Civ6/Src/GameCore/Shared/Utilities.h"
 namespace GameCore::Lua {
 inline const char * IGameConfiguration::GetInstanceName() { return "GameConfiguration"; }

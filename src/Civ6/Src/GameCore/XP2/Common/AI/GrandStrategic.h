@@ -102,7 +102,7 @@ public:
 
 } // namespace GameCore::AI
 
-#include "Reconstruction/inc/MSVC2012.hpp"
+#include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_set"
 
 namespace GameCore::AI { struct CitySettleSiteEvaluation; }
 namespace GameCore::AI { struct PlotEvaluation; }

@@ -7,7 +7,7 @@
 #include "CivTech/Libs/Types/Types_Vector.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IUtility.h"
 
-#include "Reconstruction/src/GameCore/Lua/API.hpp"
+#include "CivTech/SDKSources/HavokScript/source/lua.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
 
 // Linux XP2 template GameCore.ExecuteGameCore

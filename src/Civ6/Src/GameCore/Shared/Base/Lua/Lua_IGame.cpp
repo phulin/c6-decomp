@@ -1,3 +1,4 @@
+#include "CivTech/Libs/Platform/Common/Platform_String.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "CivTech/Libs/Platform/Common/Platform_Assert.h"
 #include "CivTech/Libs/Platform/Common/Platform_dprintf.h"
@@ -27,7 +28,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_Trade.h"
 #include "Civ6/Src/GameCore/Shared/Base/Quests_Manager.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
-#include "Reconstruction/src/GameCore/Lua/API.hpp"
+#include "CivTech/SDKSources/HavokScript/source/lua.h"
 #include "Civ6/Src/GameCore/Shared/Lua_StaticVirtualInstance.h"
 #include "Civ6/Src/GameCore/Core/Lua/Lua_DynamicPropertiesHelpers.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"

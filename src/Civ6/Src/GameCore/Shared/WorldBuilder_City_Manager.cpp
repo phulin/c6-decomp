@@ -37,7 +37,7 @@
 #include "CivTech/Libs/Types/Types_BaseMath.h"
 #include "CivTech/Libs/String/Common/String_Buffer.h"
 #include "CivTech/Libs/String/Common/String_Basic.h"
-#include "Reconstruction/src/GameCore/Lua/API.hpp"
+#include "CivTech/SDKSources/HavokScript/source/lua.h"
 
 namespace GameCore::WorldBuilder::City {
 

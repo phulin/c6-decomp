@@ -1,3 +1,4 @@
+#include "Civ6/Src/GameCore/Shared/Lua_ScopedInstanceHelpers.h"
 #include "Civ6/Src/GameCore/Core/Common/Notifications/Notification_Player.h"
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_INotificationInstance.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"

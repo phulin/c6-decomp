@@ -1,5 +1,6 @@
+#include "CivTech/Libs/Lua/Lua_Common.h"
 #include "Civ6/Src/GameCore/XP2/Common/Lua/Lua_IEnums.h"
-#include "Reconstruction/src/GameCore/Lua/API.hpp"
+#include "CivTech/SDKSources/HavokScript/source/lua.h"
 
 #include "Civ6/Src/GameCore/Shared/Utilities.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"

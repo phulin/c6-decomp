@@ -230,7 +230,6 @@ class TrackedValue;
 struct lua_State;
 
 #include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
-#include "Reconstruction/inc/DWORD.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeData.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/AiTypes.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Contract.h"
@@ -242,8 +241,6 @@ struct lua_State;
 #include "Civ6/Src/GameCore/Shared/GameCore_InternalTypes.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
-#include "Reconstruction/inc/HANDLE.hpp"
-#include "Reconstruction/inc/LPVOID.hpp"
 #include "CivTech/Libs/Types/Types_GUID.h"
 
 // XP2 declaration 0x2c9b120

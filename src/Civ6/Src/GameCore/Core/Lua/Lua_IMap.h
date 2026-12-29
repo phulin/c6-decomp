@@ -86,7 +86,7 @@ protected:
 inline const char * IMap::GetInstanceName() { return "Map"; }
 }
 
-#include "Reconstruction/src/GameCore/Lua/API.hpp"
+#include "CivTech/SDKSources/HavokScript/source/lua.h"
 #include "Civ6/Src/GameCore/Core/Lua/Lua_IMapPlot.h"
 
 namespace GameCore::Lua {

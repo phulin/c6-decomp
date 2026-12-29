@@ -88,7 +88,7 @@
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_IUnit.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
-#include "Reconstruction/src/GameCore/Lua/API.hpp"
+#include "CivTech/SDKSources/HavokScript/source/lua.h"
 #include "Civ6/Src/GameCore/Shared/Lua_ScopedVirtualInstance.h"
 #include "Civ6/Src/GameCore/Shared/Lua_StaticInstance.h"
 #include "Civ6/Src/GameCore/Core/Lua/Lua_DynamicPropertiesHelpers.h"

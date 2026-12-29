@@ -1285,7 +1285,6 @@ struct FixedBuffer : public ::Types::LinearAlloc::Fixed_BaseInternal<T > {
 
 #include "CivTech/Libs/Types/Types_Array.h"
 
-#include "Reconstruction/inc/value_type.hpp"
 
 namespace Types {
 

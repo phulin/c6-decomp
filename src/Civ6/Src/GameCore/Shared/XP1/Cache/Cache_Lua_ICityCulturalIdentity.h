@@ -107,7 +107,7 @@ inline int32 ICityCulturalIdentity::lIsAlwaysFullyLoyal(lua_State * L) {
 }
 }
 
-#include "Reconstruction/src/GameCore/Lua/API.hpp"
+#include "CivTech/SDKSources/HavokScript/source/lua.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Instance.h"
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Context_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.h"

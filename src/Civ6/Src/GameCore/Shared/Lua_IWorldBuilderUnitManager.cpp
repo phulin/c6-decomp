@@ -7,7 +7,7 @@
 #include "Civ6/Src/GameCore/Shared/Lua_IWorldBuilderUnitManager.h"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Unit_Manager.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
-#include "Reconstruction/src/GameCore/Lua/API.hpp"
+#include "CivTech/SDKSources/HavokScript/source/lua.h"
 #include "Civ6/Src/GameCore/Shared/Lua_ScopedInstance.h"
 
 namespace GameCore::Lua {

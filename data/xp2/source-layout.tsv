@@ -2775,7 +2775,7 @@ inc/CoreComponentContainer.hpp	src/Civ6/Src/GameCore/Core/Common/Core_Component_
 inc/CoreComponentContainerReader.hpp	src/Civ6/Src/GameCore/Core/Common/Core_Component_Container_Serializer.h	Civ6/Src/GameCore/Core/Common/Core_Component_Container_Serializer.h	8	type
 inc/CoreComponentContainerWriter.hpp	src/Civ6/Src/GameCore/Core/Common/Core_Component_Container_Serializer.h	Civ6/Src/GameCore/Core/Common/Core_Component_Container_Serializer.h	63	type
 inc/Crypto/CRC.hpp	src/CivTech/Libs/Crypto/Common/Crypto_Crc32.h	CivTech/Libs/Crypto/Common/Crypto_Crc32.h	101	type
-inc/DWORD.hpp	src/Reconstruction/inc/DWORD.hpp		0	unknown
+inc/DWORD.hpp	src/CivTech/Libs/Platform/Windows/Platform_BaseTypes.h		0	inferred
 inc/Data/ArrayVariant.hpp	src/CivTech/Libs/DataVariant/Data_Variant.h	CivTech/Libs/DataVariant/Data_Variant.h	234	type
 inc/Data/JSONOptions.hpp	src/CivTech/Libs/DataVariant/Data_Variant_JSONSerialization.h	CivTech/Libs/DataVariant/Data_Variant_JSONSerialization.h	22	type
 inc/Data/JSONResult.hpp	src/CivTech/Libs/DataVariant/Data_Variant_JSONSerialization.h	CivTech/Libs/DataVariant/Data_Variant_JSONSerialization.h	15	type
@@ -2820,13 +2820,13 @@ inc/FGXInt3.hpp	src/CivTech/Libs/Types/Types_BaseMath.h	CivTech/Libs/Types/Types
 inc/FGXVector2.hpp	src/CivTech/Libs/Types/Types_BaseMath.h	CivTech/Libs/Types/Types_BaseMath.h	205	type
 inc/FGXVector3.hpp	src/CivTech/Libs/Types/Types_BaseMath.h	CivTech/Libs/Types/Types_BaseMath.h	338	type
 inc/FGXVector4.hpp	src/CivTech/Libs/Types/Types_BaseMath.h	CivTech/Libs/Types/Types_BaseMath.h	510	type
-inc/FGameSyncInterface.hpp	src/Reconstruction/inc/FGameSyncInterface.hpp		0	unknown
+inc/FGameSyncInterface.hpp	src/CivTech/Libs/AutoVariable/FGameSyncInterface.h		0	inferred
 inc/FixedPointT.hpp	src/CivTech/Libs/Math/Common/Math_FixedPointT.h	CivTech/Libs/Math/Common/Math_FixedPointT.h	23	type
 inc/Functions.hpp	src/Civ6/Src/GameCore/Shared/GameCore_InternalTypes.h		0	inferred
 inc/Functions.hpp	src/Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ObjectPool.cpp	Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ObjectPool.cpp	0	declaration
 inc/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Configuration_Player.cpp	Civ6/Src/GameCore/XP2/Common/Configuration_Player.cpp	0	declaration
 inc/Functions.hpp	src/Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Validation.cpp	Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Validation.cpp	0	declaration
-inc/Functions.hpp	src/Reconstruction/src/GameCore/Lua/API.hpp		0	inferred
+inc/Functions.hpp	src/CivTech/SDKSources/HavokScript/source/lua.h		0	inferred
 inc/Functions.hpp	src/Civ6/Src/GameCore/Shared/ToString_Helpers.h		0	inferred
 inc/GCOperations.hpp	src/CivTech/SDKSources/HavokScript/source/lua.h	CivTech/SDKSources/HavokScript/source/lua.h	1838	type
 inc/GameAttribute.hpp	src/Civ6/Src/GameCore/Shared/GameAttribute.h	Civ6/Src/GameCore/Shared/GameAttribute.h	449	type
@@ -9496,7 +9496,7 @@ inc/GameEffects/UnitSubType.hpp	src/Civ6/Src/GameCore/XP2/Common/GameEffects/Gam
 inc/GameEffects/ValidateDefinitionResult.hpp	src/Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h	Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h	65	type
 inc/GameEffects/Validation.hpp	src/Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Validation.h	Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Validation.h	27	type
 inc/GameplayDatabase_t.hpp	src/Civ6/Src/GameCore/XP2/UnitTests/GameplayDatabaseTests.h	Civ6/Src/GameCore/XP2/UnitTests/GameplayDatabaseTests.h	7	type
-inc/HANDLE.hpp	src/Reconstruction/inc/HANDLE.hpp		0	unknown
+inc/HANDLE.hpp	src/CivTech/Libs/Platform/Windows/Platform_BaseTypes.h		0	inferred
 inc/HEXVec.hpp	src/CivTech/Libs/Math/Common/Math_Hex.h	CivTech/Libs/Math/Common/Math_Hex.h	119	type
 inc/HEXVec_i.hpp	src/CivTech/Libs/Math/Common/Math_Hex.h	CivTech/Libs/Math/Common/Math_Hex.h	360	type
 inc/Hex/DynamicHexGrid.hpp	src/CivTech/Libs/Math/Common/Math_HexGrid.h	CivTech/Libs/Math/Common/Math_HexGrid.h	750	type
@@ -9520,7 +9520,7 @@ inc/HksValue.hpp	src/CivTech/SDKSources/HavokScript/source/virtualMachine/vm-typ
 inc/IndexContainer.hpp	src/Civ6/Src/GameCore/Core/Common/Map_SparseAttributeTable.h	Civ6/Src/GameCore/Core/Common/Map_SparseAttributeTable.h	31	type
 inc/IndexType.hpp	src/Civ6/Src/GameCore/Core/Common/Map_SparseAttributeTable.h	Civ6/Src/GameCore/Core/Common/Map_SparseAttributeTable.h	30	type
 inc/KeyType.hpp	src/Civ6/Src/GameCore/Core/Common/Cache_EventStreamNodePolicy.h	Civ6/Src/GameCore/Core/Common/Cache_EventStreamNodePolicy.h	35	type
-inc/LPVOID.hpp	src/Reconstruction/inc/LPVOID.hpp		0	unknown
+inc/LPVOID.hpp	src/CivTech/Libs/Platform/Windows/Platform_BaseTypes.h		0	inferred
 inc/Libraries.hpp	src/Reconstruction/inc/Libraries.hpp		0	unknown
 inc/Localization/ParameterArgument.hpp	src/CivTech/Libs/Localization/include/Localization.h	CivTech/Libs/Localization/include/Localization.h	63	type
 inc/Localization/String.hpp	src/CivTech/Libs/Localization/include/Localization.h		0	inferred
@@ -9539,7 +9539,7 @@ inc/Lua/String.hpp	src/CivTech/Libs/Lua/Lua_Types.h	CivTech/Libs/Lua/Lua_Types.h
 inc/Lua/Table.hpp	src/CivTech/Libs/Lua/Lua_Types.h	CivTech/Libs/Lua/Lua_Types.h	218	type
 inc/Lua/Type.hpp	src/CivTech/Libs/Lua/Lua_Common.h	CivTech/Libs/Lua/Lua_Common.h	36	type
 inc/Lua/Value.hpp	src/CivTech/Libs/Lua/Lua_Types.h	CivTech/Libs/Lua/Lua_Types.h	53	type
-inc/MSVC2012.hpp	src/Reconstruction/inc/MSVC2012.hpp		0	unknown
+inc/MSVC2012.hpp	src/WIP/ASL.Shared/Public/Emu/MSVC/ASL.MSVCXhash2012.h		0	inferred
 inc/Math/Functions.hpp	src/CivTech/Libs/Math/Common/Math_Scalar.h	CivTech/Libs/Math/Common/Math_Scalar.h	0	declaration
 inc/Math/Functions.hpp	src/CivTech/Libs/Math/SSE/Math_Scalar_SSE.h	CivTech/Libs/Math/SSE/Math_Scalar_SSE.h	0	declaration
 inc/Math/RandomPCG32.hpp	src/CivTech/Libs/Math/Common/Math_Random.h	CivTech/Libs/Math/Common/Math_Random.h	61	type
@@ -9742,17 +9742,12 @@ inc/hks_debug_map.hpp	src/CivTech/SDKSources/HavokScript/source/virtualMachine/h
 inc/int16.hpp	src/CivTech/Libs/Platform/Windows/Platform_BaseTypes.h	CivTech/Libs/Platform/Windows/Platform_BaseTypes.h	23	type
 inc/int32.hpp	src/CivTech/Libs/Platform/Windows/Platform_BaseTypes.h	CivTech/Libs/Platform/Windows/Platform_BaseTypes.h	24	type
 inc/int64.hpp	src/CivTech/Libs/Platform/Windows/Platform_BaseTypes.h	CivTech/Libs/Platform/Windows/Platform_BaseTypes.h	25	type
-inc/jmp_buf.hpp	src/Reconstruction/inc/jmp_buf.hpp		0	unknown
-inc/ldiv_t.hpp	src/Reconstruction/inc/ldiv_t.hpp		0	unknown
-inc/lldiv_t.hpp	src/Reconstruction/inc/lldiv_t.hpp		0	unknown
 inc/lua_Alloc.hpp	src/CivTech/SDKSources/HavokScript/source/Platform/Memory/hks_dlmalloc_interface.h	CivTech/SDKSources/HavokScript/source/Platform/Memory/hks_dlmalloc_interface.h	14	type
 inc/lua_CFunction.hpp	src/CivTech/SDKSources/HavokScript/source/virtualMachine/vm-types.h	CivTech/SDKSources/HavokScript/source/virtualMachine/vm-types.h	97	type
 inc/lua_Hook.hpp	src/CivTech/SDKSources/HavokScript/source/virtualMachine/vm-types.h	CivTech/SDKSources/HavokScript/source/virtualMachine/vm-types.h	160	type
 inc/lua_Integer.hpp	src/CivTech/SDKSources/HavokScript/source/virtualMachine/hksExtendedApi.h	CivTech/SDKSources/HavokScript/source/virtualMachine/hksExtendedApi.h	62	type
 inc/lua_Number.hpp	src/CivTech/SDKSources/HavokScript/source/virtualMachine/hksExtendedApi.h	CivTech/SDKSources/HavokScript/source/virtualMachine/hksExtendedApi.h	69	type
 inc/lua_State.hpp	src/CivTech/SDKSources/HavokScript/source/virtualMachine/State.h	CivTech/SDKSources/HavokScript/source/virtualMachine/State.h	277	type
-inc/max_align_t.hpp	src/Reconstruction/inc/max_align_t.hpp		0	unknown
-inc/mbstate_t.hpp	src/Reconstruction/inc/mbstate_t.hpp		0	unknown
 inc/size_type.hpp	src/CivTech/SDKSources/EASTL/EASTL/string.h	CivTech/SDKSources/EASTL/EASTL/string.h	292	type
 inc/uchar.hpp	src/CivTech/Libs/Platform/Windows/Platform_BaseTypes.h	CivTech/Libs/Platform/Windows/Platform_BaseTypes.h	13	type
 inc/uint.hpp	src/CivTech/Libs/Platform/Windows/Platform_BaseTypes.h	CivTech/Libs/Platform/Windows/Platform_BaseTypes.h	12	type
@@ -9760,9 +9755,7 @@ inc/uint16.hpp	src/CivTech/Libs/Platform/Windows/Platform_BaseTypes.h	CivTech/Li
 inc/uint32.hpp	src/CivTech/Libs/Platform/Windows/Platform_BaseTypes.h	CivTech/Libs/Platform/Windows/Platform_BaseTypes.h	29	type
 inc/uint64.hpp	src/CivTech/Libs/Platform/Windows/Platform_BaseTypes.h	CivTech/Libs/Platform/Windows/Platform_BaseTypes.h	30	type
 inc/uint8.hpp	src/CivTech/Libs/Platform/Windows/Platform_BaseTypes.h	CivTech/Libs/Platform/Windows/Platform_BaseTypes.h	27	type
-inc/value_type.hpp	src/Reconstruction/inc/value_type.hpp		0	unknown
 inc/wchar.hpp	src/CivTech/Libs/Platform/Windows/Platform_BaseTypes.h	CivTech/Libs/Platform/Windows/Platform_BaseTypes.h	32	type
-inc/wctrans_t.hpp	src/Reconstruction/inc/wctrans_t.hpp		0	unknown
 inc/word.hpp	src/CivTech/Libs/Platform/Windows/Platform_BaseTypes.h	CivTech/Libs/Platform/Windows/Platform_BaseTypes.h	18	type
 src/ASL/StdLib/Lower_bound.inl	src/WIP/ASL.Shared/Public/Emu/MSVC/Override/algorithm	WIP/ASL.Shared/Public/Emu/MSVC/Override/algorithm	0	owner
 src/ASL/StdLib/Sort.inl	src/WIP/ASL.Shared/Public/Emu/MSVC/Override/algorithm	WIP/ASL.Shared/Public/Emu/MSVC/Override/algorithm	0	owner
@@ -13142,7 +13135,7 @@ src/GameCore/Interfaces/IYieldManager1.cpp	src/Civ6/Src/GameCore/Interfaces/Game
 src/GameCore/InvalidID.hpp	src/Civ6/Src/GameCore/Interfaces/GameCoreTypes.h		0	inferred
 src/GameCore/LayeredPlotCoord.cpp	src/Civ6/Src/GameCore/Interfaces/GameCoreTypes.h		0	includes
 src/GameCore/LocalOptions/Functions.cpp	src/Civ6/Src/GameCore/Core/Common/LocalOptions.cpp	Civ6/Src/GameCore/Core/Common/LocalOptions.cpp	22	definition
-src/GameCore/Lua/API.hpp	src/Reconstruction/src/GameCore/Lua/API.hpp		0	unknown
+src/GameCore/Lua/API.hpp	src/CivTech/SDKSources/HavokScript/source/lua.h		0	inferred
 src/GameCore/Lua/Args/Functions.inl	src/Civ6/Src/GameCore/Shared/Lua_Args_Templates.h	Civ6/Src/GameCore/Shared/Lua_Args_Templates.h	0	owner
 src/GameCore/Lua/Args/Handle.cpp	src/Civ6/Src/GameCore/Shared/Lua_Args_Handle.cpp	Civ6/Src/GameCore/Shared/Lua_Args_Handle.cpp	13	definition
 src/GameCore/Lua/Args/Handle.inl	src/Civ6/Src/GameCore/Shared/Lua_Args_Handle.h	Civ6/Src/GameCore/Shared/Lua_Args_Handle.h	40	definition
@@ -15790,7 +15783,7 @@ src/Lua/API.cpp	src/Civ6/Src/GameCore/Core/Lua/Lua_IMapPlot.cpp	Civ6/Src/GameCor
 src/Lua/Details/Conversions.inl	src/CivTech/Libs/Lua/Lua_Common.h	CivTech/Libs/Lua/Lua_Common.h	379	definition
 src/Lua/Details/Functions.cpp	src/Civ6/Src/GameCore/Core/Lua/Lua_Utility.cpp	Civ6/Src/GameCore/Core/Lua/Lua_Utility.cpp	48	definition
 src/Lua/Details/Push.inl	src/CivTech/Libs/Lua/Lua_Common.h	CivTech/Libs/Lua/Lua_Common.h	445	definition
-src/Lua/HavokScript.cpp	src/Reconstruction/src/GameCore/Lua/API.hpp		0	includes
+src/Lua/HavokScript.cpp	src/CivTech/SDKSources/HavokScript/source/lua.h		0	inferred
 src/Lua/Table.cpp	src/CivTech/Libs/Lua/Lua_Types.cpp		0	unknown
 src/Lua/Table.inl	src/CivTech/Libs/Lua/Lua_Types.h	CivTech/Libs/Lua/Lua_Types.h	222	definition
 src/Lua/Value.inl	src/CivTech/Libs/Lua/Lua_Types.h	CivTech/Libs/Lua/Lua_Types.h	89	definition

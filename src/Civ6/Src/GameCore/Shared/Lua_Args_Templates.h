@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Reconstruction/src/GameCore/Lua/API.hpp"
+#include "CivTech/SDKSources/HavokScript/source/lua.h"
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
 
 #include <string>

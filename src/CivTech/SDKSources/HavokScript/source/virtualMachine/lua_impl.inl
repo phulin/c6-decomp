@@ -1,6 +1,5 @@
 #pragma once
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/vm-types.h"
-#include "CivTech/SDKSources/HavokScript/source/lua.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/UserData.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/Kernel/Closure.h"

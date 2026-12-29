@@ -101,7 +101,7 @@ struct PushAnalog {
 
 } // namespace Lua::Details
 
-#include "Reconstruction/src/GameCore/Lua/API.hpp"
+#include "CivTech/SDKSources/HavokScript/source/lua.h"
 #include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
 
 #include <limits>
@@ -254,6 +254,10 @@ void lua_pushvalue(lua_State* L, int index);
 int lua_equal(lua_State* L, int left, int right);
 int lua_next(lua_State* L, int index);
 int lua_pcall(lua_State* L, int arguments, int results, int handler);
+namespace Lua::Details {
+bool CCallWithErrorHandling(lua_State*, lua_CFunction, void*);
+}
+
 int lua_cpcall(lua_State* L, lua_CFunction function, void* data);
 
 namespace Lua {

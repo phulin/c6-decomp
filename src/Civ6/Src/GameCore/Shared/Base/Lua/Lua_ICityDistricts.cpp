@@ -1,3 +1,4 @@
+#include "Civ6/Src/GameCore/Shared/Lua_ScopedInstanceHelpers.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
 #include "Civ6/Src/GameCore/Core/Lua/Lua_DynamicPropertiesHelpers.h"
@@ -6,7 +7,7 @@
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_ICityDistricts.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
-#include "Reconstruction/src/GameCore/Lua/API.hpp"
+#include "CivTech/SDKSources/HavokScript/source/lua.h"
 #include "Civ6/Src/GameCore/Shared/Lua_ScopedInstance.h"
 #include "CivTech/Libs/Localization/include/Localization.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"

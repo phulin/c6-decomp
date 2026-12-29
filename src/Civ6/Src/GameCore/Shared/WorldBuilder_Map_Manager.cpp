@@ -30,7 +30,7 @@
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
 #include "CivTech/Libs/Localization/include/Localization.h"
 #include "CivTech/Libs/String/Common/String_Basic.h"
-#include "Reconstruction/src/GameCore/Lua/API.hpp"
+#include "CivTech/SDKSources/HavokScript/source/lua.h"
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Terrain_Builder.h"
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Resource_Builder.h"
 #include "Civ6/Src/GameCore/XP2/Common/Map_Visibility_Builder.h"

@@ -2,10 +2,28 @@
 
 #include "WIP/ASL.Shared/Public/Emu/MSVC/ASL.MSVCXhash2012.h"
 
-#ifndef C6_STD_HASH
+#ifdef C6_STD_HASH
+#include <unordered_map>
+namespace std { namespace MSVC2012 {
+using std::unordered_map;
+using std::unordered_multimap;
+} }
+#else
 namespace std::MSVC2012 {
 
 namespace Detail {
+
+template<class Key, class Mapped, class Compare, class Alloc, bool Multi>
+class _Umap_traits : public Compare {
+public:
+    using key_type = Key;
+    using key_compare = Compare;
+    _Umap_traits() = default;
+    explicit _Umap_traits(const Compare& compare);
+    using value_type = std::pair<const Key, Mapped>;
+    using allocator_type = Alloc;
+    using iterator = typename std::list<value_type, Alloc>::iterator;
+};
 
 // Linux XP2 RVA 0x2449a70
 // Linux XP2 RVA 0x2449d30
@@ -14,6 +32,30 @@ _Umap_traits<Key, Mapped, Compare, Alloc, Multi>::_Umap_traits(const Compare& co
     : Compare(compare) {}
 
 } // namespace Detail
+
+template<class Key, class Mapped, class H, class Eq, class Alloc>
+class unordered_map : public Detail::_Hash<Detail::_Umap_traits<
+    Key, Mapped, Detail::_Uhash_compare<Key, H, Eq>, Alloc, false>> {
+public:
+    using _Mybase = Detail::_Hash<Detail::_Umap_traits<
+        Key, Mapped, Detail::_Uhash_compare<Key, H, Eq>, Alloc, false>>;
+    unordered_map();
+    unordered_map(std::initializer_list<std::pair<const Key, Mapped>> entries);
+    Mapped& operator[](const Key& key);
+    Mapped& operator[](Key&& key);
+};
+
+// XP2 0x29fc860 and 0x29fc890. Random leader pools allow multiple aliases.
+template<class Key, class Mapped, class H, class Eq, class Alloc>
+class unordered_multimap : public Detail::_Hash<Detail::_Umap_traits<
+    Key, Mapped, Detail::_Uhash_compare<Key, H, Eq>, Alloc, true>> {
+public:
+    using _Mybase = Detail::_Hash<Detail::_Umap_traits<
+        Key, Mapped, Detail::_Uhash_compare<Key, H, Eq>, Alloc, true>>;
+    unordered_multimap();
+    template<class... Args>
+    typename _Mybase::iterator emplace(Args&&... args);
+};
 
 // Linux XP2 RVA 0x241cd80
 // Linux XP2 RVA 0x241cdb0
@@ -61,7 +103,8 @@ Mapped& unordered_map<Key, Mapped, H, Eq, Alloc>::operator[](const Key& key) {
     return it->second;
 }
 
-// Set operations used by the civic and technology prerequisite walks.
+C6_ASSERT(sizeof(unordered_map<unsigned, void*, hash<unsigned>, std::equal_to<unsigned>,
+                                   std::allocator<std::pair<const unsigned, void*>>>) == 72);
 
 } // namespace std::MSVC2012
 #endif

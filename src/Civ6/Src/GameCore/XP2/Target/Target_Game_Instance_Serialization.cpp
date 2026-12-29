@@ -198,7 +198,6 @@
 #include "Civ6/Src/GameCore/XP2/UnitTests/UnitTest_Game.h"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Player_Serializer.h"
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/algorithm"
-#include "Reconstruction/inc/MSVC2012.hpp"
 #include "CivTech/Libs/FileSystem/Common/Path_Buffer.h"
 #include "CivTech/Libs/String/Common/String_Buffer.h"
 #include "CivTech/Libs/String/Common/String_Base.h"

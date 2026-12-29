@@ -6,7 +6,7 @@
 #include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Lua_IGameCulture.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
-#include "Reconstruction/src/GameCore/Lua/API.hpp"
+#include "CivTech/SDKSources/HavokScript/source/lua.h"
 #include "Civ6/Src/GameCore/Shared/Lua_ScopedInstance.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Culture.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Culture.h"

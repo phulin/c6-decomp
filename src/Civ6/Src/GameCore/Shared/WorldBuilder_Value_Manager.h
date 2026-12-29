@@ -119,7 +119,6 @@ private:
 
 } // namespace GameCore::WorldBuilder
 
-#include "Reconstruction/inc/MSVC2012.hpp"
 
 namespace GameCore::WorldBuilder { class ChangedObjectEntry; }
 
@@ -248,7 +247,7 @@ inline bool ValueChangeHandler::Validate(const GameCore::Player::ComponentID&, u
 
 } // namespace GameCore::WorldBuilder
 
-#include "Reconstruction/src/GameCore/Lua/API.hpp"
+#include "CivTech/SDKSources/HavokScript/source/lua.h"
 #include "WIP/ASL.Shared/Public/Emu/MSVC/ASL.MSVCXhash2012.h"
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_map"
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_set"

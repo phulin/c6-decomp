@@ -4,7 +4,7 @@
 #include "Civ6/Src/GameCore/Core/Lua/Lua_IMapPortal.h"
 #include "Civ6/Src/GameCore/Shared/Scripting_Manager.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
-#include "Reconstruction/src/GameCore/Lua/API.hpp"
+#include "CivTech/SDKSources/HavokScript/source/lua.h"
 #include "Civ6/Src/GameCore/Shared/Lua_ScopedInstance.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/GameEffects.h"
 #include "CivTech/Libs/FileSystem/Common/Path_Buffer.h"

@@ -124,7 +124,6 @@
 #include "Civ6/Src/GameCore/XP2/UnitTests/UnitTest_Game.h"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Player_Serializer.h"
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/algorithm"
-#include "Reconstruction/inc/MSVC2012.hpp"
 #include "WIP/ASL.Shared/Public/Emu/MSVC/ASL.MSVCXhash2012.h"
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_map"
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_set"

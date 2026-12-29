@@ -1,3 +1,5 @@
+#include "CivTech/Libs/Lua/Lua_Common.h"
+#include "Civ6/Src/GameCore/Shared/Lua_ScopedInstanceHelpers.h"
 #include "Civ6/Src/GameCore/Shared/Lua_ScopedVirtualInstance.h"
 #include "Civ6/Src/GameCore/Shared/Lua_StaticInstance.h"
 #include "Civ6/Src/GameCore/Shared/Lua_StaticVirtualInstance.h"

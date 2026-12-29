@@ -59,3 +59,5 @@ public:
 };
 
 #undef C6_HKS_EXPORT
+
+void hks_pushnamedcclosure(lua_State*, lua_CFunction, int, const char*, int);

@@ -1,3 +1,4 @@
+#include "Civ6/Src/GameCore/Shared/Lua_ScopedInstanceHelpers.h"
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IScriptSystem.h"
@@ -8,7 +9,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Instance.h"
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_IDeal.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
-#include "Reconstruction/src/GameCore/Lua/API.hpp"
+#include "CivTech/SDKSources/HavokScript/source/lua.h"
 #include "Civ6/Src/GameCore/Shared/Lua_ScopedInstance.h"
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/MapChanges.h"

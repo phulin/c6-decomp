@@ -1,4 +1,4 @@
-#include "Reconstruction/src/GameCore/Lua/API.hpp"
+#include "CivTech/SDKSources/HavokScript/source/lua.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/String/InternString.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/hksStruct.h"
 

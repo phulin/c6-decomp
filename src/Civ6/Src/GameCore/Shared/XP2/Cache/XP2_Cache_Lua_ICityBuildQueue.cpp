@@ -3,7 +3,7 @@
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_BuildQueue.h"
 #include "Civ6/Src/GameCore/Shared/XP2/Cache/XP2_Cache_Lua_ICityBuildQueue.h"
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
-#include "Reconstruction/src/GameCore/Lua/API.hpp"
+#include "CivTech/SDKSources/HavokScript/source/lua.h"
 #include "Civ6/Src/GameCore/Shared/Lua_ScopedVirtualInstance.h"
 #include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_ICityBuildQueue.h"
 

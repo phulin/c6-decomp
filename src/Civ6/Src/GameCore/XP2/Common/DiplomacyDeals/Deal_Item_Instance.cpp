@@ -177,7 +177,7 @@ Instance& Instance::operator=(const Instance& rhs) {
 
 #include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
 #include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
-#include "Reconstruction/src/GameCore/Lua/API.hpp"
+#include "CivTech/SDKSources/HavokScript/source/lua.h"
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_MakeTradeRoute.h"
 #include "CivTech/Libs/Platform/Common/Platform_String.h"
 #include "CivTech/Libs/String/Common/String_Buffer.h"

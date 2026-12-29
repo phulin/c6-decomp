@@ -25,7 +25,7 @@ protected:
 
 } // namespace GameCore::Lua
 
-#include "Reconstruction/src/GameCore/Lua/API.hpp"
+#include "CivTech/SDKSources/HavokScript/source/lua.h"
 #include "Civ6/Src/GameCore/Core/Common/Game_Capabilities.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
 namespace GameCore::Lua {

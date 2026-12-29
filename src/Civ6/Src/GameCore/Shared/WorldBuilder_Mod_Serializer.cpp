@@ -16,7 +16,7 @@
 #include "CivTech/Libs/String/Common/String_Buffer.h"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.h"
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
-#include "Reconstruction/src/GameCore/Lua/API.hpp"
+#include "CivTech/SDKSources/HavokScript/source/lua.h"
 
 namespace Platform {
 int _stricmp(const char*, const char*);

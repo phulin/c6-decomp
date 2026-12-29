@@ -15,7 +15,7 @@
 #include "CivTech/Libs/String/Common/String_Encoding.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Lua_ICityPower.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
-#include "Reconstruction/src/GameCore/Lua/API.hpp"
+#include "CivTech/SDKSources/HavokScript/source/lua.h"
 #include "Civ6/Src/GameCore/Shared/Lua_ScopedInstance.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
 #include "CivTech/Libs/Types/Types_BaseMath.h"

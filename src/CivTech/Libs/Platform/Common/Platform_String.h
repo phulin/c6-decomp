@@ -10,6 +10,7 @@ namespace Details {
 template<class T> std::size_t impl_strlen(const T*);
 }
 
+int strcmp(const char* left, const char* right);
 int sprintf(char* destination, const char* format, ...);
 int vscprintf_dargs(const char* format, ...);
 int snprintf(char* destination, std::size_t size, const char* format, ...);

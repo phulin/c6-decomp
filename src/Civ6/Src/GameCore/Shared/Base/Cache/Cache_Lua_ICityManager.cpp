@@ -1,3 +1,4 @@
+#include "Civ6/Src/GameCore/Shared/Lua_ScopedInstanceHelpers.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Governors.h"
 #include "Civ6/Src/GameCore/XP2/Common/Boost_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
@@ -81,7 +82,7 @@
 #include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_ICityManager.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Manager.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
-#include "Reconstruction/src/GameCore/Lua/API.hpp"
+#include "CivTech/SDKSources/HavokScript/source/lua.h"
 #include "Civ6/Src/GameCore/Shared/Lua_StaticVirtualInstance.h"
 
 namespace GameCore::Cache::Lua {

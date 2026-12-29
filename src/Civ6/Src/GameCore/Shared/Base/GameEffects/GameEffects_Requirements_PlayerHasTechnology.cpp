@@ -44,7 +44,6 @@ template int TechTypesHash::operator()(GameCore::TechTypes) const;
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Techs.h"
 
-#include "Reconstruction/inc/MSVC2012.hpp"
 
 struct TechTypesHash;
 

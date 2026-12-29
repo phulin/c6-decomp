@@ -60,7 +60,7 @@ inline const char * ICityBuildings::GetTypeName() { return "CacheCityBuildings";
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Buildings.h"
-#include "Reconstruction/src/GameCore/Lua/API.hpp"
+#include "CivTech/SDKSources/HavokScript/source/lua.h"
 #include "CivTech/Libs/Types/Types_Vector.h"
 #include "CivTech/Libs/Localization/include/Localization.h"
 #include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"

@@ -11766,7 +11766,7 @@ FAutoVariable<T, Owner>::FAutoVariable(
     const AutoVariableString& name, FAutoArchive& owner, const T& value, bool track)
     : FAutoVariableBase(name, owner, track), m_owner(&owner), m_value(value) {}
 
-#include "Reconstruction/inc/FGameSyncInterface.hpp"
+#include "CivTech/Libs/AutoVariable/FGameSyncInterface.h"
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
 #include "CivTech/Libs/Serialization/Common/Serialization_MemoryStreams.h"

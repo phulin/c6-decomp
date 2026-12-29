@@ -1,7 +1,7 @@
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_IQuestsManager.h"
 #include "Civ6/Src/GameCore/Shared/Base/Quests_Manager.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
-#include "Reconstruction/src/GameCore/Lua/API.hpp"
+#include "CivTech/SDKSources/HavokScript/source/lua.h"
 #include "Civ6/Src/GameCore/Shared/Lua_ScopedInstance.h"
 #include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"

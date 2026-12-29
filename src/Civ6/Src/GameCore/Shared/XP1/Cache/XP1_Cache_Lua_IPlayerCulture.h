@@ -24,7 +24,7 @@ protected:
 
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Culture.h"
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
-#include "Reconstruction/src/GameCore/Lua/API.hpp"
+#include "CivTech/SDKSources/HavokScript/source/lua.h"
 #include "Civ6/Src/GameCore/Shared/Lua_ScopedVirtualInstance.h"
 namespace GameCore::Cache::Lua::XP1 {
 inline int32 IPlayerCulture::lGetPolicyToUnlock(lua_State * L) {

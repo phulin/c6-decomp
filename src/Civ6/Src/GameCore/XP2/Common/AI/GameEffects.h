@@ -143,7 +143,7 @@ C6_ASSERT(sizeof(GameRequirementAnalysis::AnalysisData) == 8);
 
 } // namespace GameCore::AI
 
-#include "Reconstruction/inc/MSVC2012.hpp"
+#include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_map"
 
 namespace GameCore::AI { struct GameModifierAnalysis; }
 

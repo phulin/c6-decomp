@@ -3,7 +3,6 @@
 #include "Reconstruction/inc/Libraries.hpp"
 
 #include "CivTech/SDKSources/EASTL/EASTL/string.h"
-#include "Reconstruction/inc/value_type.hpp"
 
 namespace GameEffects::Memory {
 

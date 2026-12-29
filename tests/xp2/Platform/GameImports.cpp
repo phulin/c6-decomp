@@ -1,5 +1,5 @@
 #include "CivTech/Libs/Localization/include/Localization.h"
-#include "Reconstruction/src/GameCore/Lua/API.hpp"
+#include "CivTech/SDKSources/HavokScript/source/lua.h"
 
 namespace Database {
 class IDatabaseConnection1;

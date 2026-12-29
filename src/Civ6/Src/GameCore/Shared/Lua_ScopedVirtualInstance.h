@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Civ6/Src/GameCore/Shared/Lua_ScopedInstanceHelpers.h"
 #include "Reconstruction/inc/Libraries.hpp"
 
 struct lua_State;
@@ -280,9 +281,9 @@ InstanceType* ScopedVirtualInstance<Derived, InstanceType>::GetInstance(lua_Stat
     bool missing = true;
     InstanceType* result = nullptr;
     if (CheckScopedInstanceType(L, idx, Derived::GetTypeName())) {
-        if (lua_type(L, idx) == detail::table) {
+        if (lua_type(L, idx) == LUA_TTABLE) {
             lua_getfield(L, idx, "__instance");
-            if (lua_type(L, -1) == detail::lightUserdata) {
+            if (lua_type(L, -1) == LUA_TLIGHTUSERDATA) {
                 result = static_cast<InstanceType*>(lua_touserdata(L, -1));
                 if (result) missing = false;
             }

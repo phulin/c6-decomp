@@ -41,7 +41,7 @@
 #include "Civ6/Src/GameCore/Shared/Lua_StaticVirtualInstance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
-#include "Reconstruction/src/GameCore/Lua/API.hpp"
+#include "CivTech/SDKSources/HavokScript/source/lua.h"
 #include "Civ6/Src/GameCore/Shared/Lua_ScopedInstance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"

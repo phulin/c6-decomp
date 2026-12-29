@@ -6,7 +6,7 @@
 #include "CivTech/Libs/String/Common/String_Buffer.h"
 
 #ifdef _MSC_VER
-#include "Reconstruction/src/GameCore/Lua/API.hpp"
+#include "CivTech/SDKSources/HavokScript/source/lua.h"
 
 namespace Lua {
 

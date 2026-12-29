@@ -56,4 +56,4 @@ inline int32 IUnitRockBand::lGetAlbumSales(lua_State* L) {
 namespace GameCore::Lua {
 inline const char * IUnitRockBand::GetTypeName() { return "Unit::RockBand"; }
 }
-#include "Reconstruction/src/GameCore/Lua/API.hpp"
+#include "CivTech/SDKSources/HavokScript/source/lua.h"

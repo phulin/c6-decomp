@@ -5,6 +5,9 @@
 using uint = unsigned int;
 using uchar = unsigned char;
 using BOOL = int;
+using DWORD = unsigned int;
+using HANDLE = void*;
+using LPVOID = void*;
 using byte = unsigned char;
 using word = unsigned short;
 using dword = unsigned int;

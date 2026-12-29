@@ -1,7 +1,7 @@
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_IAiMilitary.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Military.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
-#include "Reconstruction/src/GameCore/Lua/API.hpp"
+#include "CivTech/SDKSources/HavokScript/source/lua.h"
 #include "Civ6/Src/GameCore/Shared/Lua_ScopedInstance.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/OperationEvaluator.h"
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"

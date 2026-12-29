@@ -2,10 +2,27 @@
 
 #include "WIP/ASL.Shared/Public/Emu/MSVC/ASL.MSVCXhash2012.h"
 
-#ifndef C6_STD_HASH
+#ifdef C6_STD_HASH
+#include <unordered_set>
+namespace std { namespace MSVC2012 {
+using std::unordered_set;
+} }
+#else
 namespace std::MSVC2012 {
 
 namespace Detail {
+
+template<class Key, class Compare, class Alloc, bool Multi>
+class _Uset_traits : public Compare {
+public:
+    using key_type = Key;
+    using key_compare = Compare;
+    _Uset_traits() = default;
+    explicit _Uset_traits(const Compare& compare);
+    using value_type = Key;
+    using allocator_type = Alloc;
+    using iterator = typename std::list<value_type, Alloc>::const_iterator;
+};
 
 // Linux XP2 RVA 0x251fe60
 template<class Key, class Compare, class Alloc, bool Multi>
@@ -13,6 +30,17 @@ _Uset_traits<Key, Compare, Alloc, Multi>::_Uset_traits(const Compare& compare)
     : Compare(compare) {}
 
 } // namespace Detail
+
+template<class Key, class H, class Eq, class Alloc>
+class unordered_set : public Detail::_Hash<Detail::_Uset_traits<
+    Key, Detail::_Uhash_compare<Key, H, Eq>, Alloc, false>> {
+public:
+    using iterator = typename std::list<Key, Alloc>::const_iterator;
+    using _Mybase = Detail::_Hash<Detail::_Uset_traits<
+        Key, Detail::_Uhash_compare<Key, H, Eq>, Alloc, false>>;
+    unordered_set();
+    std::pair<iterator, bool> insert(const Key& key);
+};
 
 // Linux XP2 RVA 0x2425860
 template<class Key, class H, class Eq, class Alloc>
@@ -24,6 +52,8 @@ template<class Key, class H, class Eq, class Alloc>
 auto unordered_set<Key, H, Eq, Alloc>::insert(const Key& key) -> std::pair<iterator, bool> {
     return _Mybase::insert(key);
 }
+
+C6_ASSERT(sizeof(unordered_set<int, hash<int>, std::equal_to<int>, std::allocator<int>>) == 72);
 
 } // namespace std::MSVC2012
 #endif

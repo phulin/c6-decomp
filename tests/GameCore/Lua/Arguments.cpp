@@ -1,4 +1,5 @@
-#include "Reconstruction/src/GameCore/Lua/API.hpp"
+#include "CivTech/Libs/Platform/Common/Platform_String.h"
+#include "CivTech/SDKSources/HavokScript/source/lua.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
 #include "Civ6/Src/GameCore/Core/Lua/Lua_IMapPlot.h"
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_IPlayerTechs.h"

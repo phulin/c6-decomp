@@ -1,4 +1,5 @@
-#include "Reconstruction/src/GameCore/Lua/API.hpp"
+#include "Civ6/Src/GameCore/Shared/Lua_ScopedInstanceHelpers.h"
+#include "CivTech/SDKSources/HavokScript/source/lua.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/lua_impl.inl"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.h"

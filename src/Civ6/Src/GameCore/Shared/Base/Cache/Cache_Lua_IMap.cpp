@@ -22,7 +22,7 @@
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Context_Instance.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
-#include "Reconstruction/src/GameCore/Lua/API.hpp"
+#include "CivTech/SDKSources/HavokScript/source/lua.h"
 #include "Civ6/Src/GameCore/Shared/Lua_StaticVirtualInstance.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/GameEffects.h"
 #include "CivTech/Libs/Localization/include/Localization.h"

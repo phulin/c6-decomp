@@ -36,7 +36,6 @@ template int CivicTypesHash::operator()(GameCore::CivicTypes) const;
 #include "Civ6/Src/GameCore/Shared/Signals.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
 
-#include "Reconstruction/inc/MSVC2012.hpp"
 
 struct CivicTypesHash;
 

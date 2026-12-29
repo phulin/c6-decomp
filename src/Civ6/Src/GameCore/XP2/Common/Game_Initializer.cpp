@@ -1,3 +1,4 @@
+#include "CivTech/Libs/Platform/Common/Platform_String.h"
 #include "Reconstruction/inc/Libraries.hpp"
 
 namespace GameCore::Game {
@@ -81,7 +82,6 @@ using LeaderInfo = std::tuple<std::basic_string<char>, std::basic_string<char> >
 #include "Civ6/Src/GameCore/XP2/UnitTests/UnitTest_Game.h"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Player_Serializer.h"
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/algorithm"
-#include "Reconstruction/inc/MSVC2012.hpp"
 #include "WIP/ASL.Shared/Public/Emu/MSVC/ASL.MSVCXhash2012.h"
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_map"
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_set"
@@ -211,7 +211,7 @@ using LeaderInfo = std::tuple<std::basic_string<char>, std::basic_string<char> >
 #include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.h"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.h"
-#include "Reconstruction/src/GameCore/Lua/API.hpp"
+#include "CivTech/SDKSources/HavokScript/source/lua.h"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Mod_Manager.h"
 #include "CivTech/Libs/Platform/Common/Platform_JobManager.h"
 

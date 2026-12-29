@@ -1,7 +1,6 @@
 #pragma once
 
 #include "Reconstruction/inc/Libraries.hpp"
-#include "Reconstruction/inc/MSVC2012.hpp"
 
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
 

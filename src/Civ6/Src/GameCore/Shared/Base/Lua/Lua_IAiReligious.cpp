@@ -1,7 +1,7 @@
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_IAiReligious.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Religious.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
-#include "Reconstruction/src/GameCore/Lua/API.hpp"
+#include "CivTech/SDKSources/HavokScript/source/lua.h"
 #include "Civ6/Src/GameCore/Shared/Lua_ScopedInstance.h"
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/MapChanges.h"

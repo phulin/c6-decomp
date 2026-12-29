@@ -1,4 +1,6 @@
-#include "Reconstruction/src/GameCore/Lua/API.hpp"
+#include "CivTech/Libs/Platform/Common/Platform_String.h"
+#include "Civ6/Src/GameCore/Shared/Lua_ScopedInstanceHelpers.h"
+#include "CivTech/SDKSources/HavokScript/source/lua.h"
 #include "Civ6/Src/GameCore/Shared/Lua_ScopedInstance.h"
 
 namespace GameCore::Lua {
@@ -127,7 +129,7 @@ namespace GameCore::Lua {
 
 // Linux XP2 RVA 0x2d48270
 void PushScopedInstanceTypeName(lua_State* L, int index) {
-    if (lua_type(L, index) == detail::table)
+    if (lua_type(L, index) == LUA_TTABLE)
         lua_getfield(L, index, "TypeName");
     else
         lua_pushnil(L);

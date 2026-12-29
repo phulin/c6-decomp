@@ -130,7 +130,7 @@ enum class CloudNotificationVariantKeys : uint { MatchID = static_cast<uint>(-12
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Player_Reflection.h"
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.h"
-#include "Reconstruction/src/GameCore/Lua/API.hpp"
+#include "CivTech/SDKSources/HavokScript/source/lua.h"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Mod_Manager.h"
 
 #include <EASTL/string.h>

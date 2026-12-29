@@ -15,7 +15,7 @@ Serialization::OStream& operator<<(Serialization::OStream&, const VariantMap&);
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Player.h"
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.h"
 #include "Civ6/Src/GameCore/Shared/GameCore_InternalTypes.h"
-#include "Reconstruction/src/GameCore/Lua/API.hpp"
+#include "CivTech/SDKSources/HavokScript/source/lua.h"
 // Bodies of the save, load, compare and text functions that a class with FAutoVariable members emits.
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"

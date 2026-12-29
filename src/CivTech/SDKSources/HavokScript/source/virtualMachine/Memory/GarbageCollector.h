@@ -45,7 +45,7 @@ struct lua_State;
 
 #include "CivTech/SDKSources/HavokScript/source/Platform/hksTypes.h"
 
-#include "Reconstruction/inc/jmp_buf.hpp"
+#include <setjmp.h>
 
 namespace hks {
 

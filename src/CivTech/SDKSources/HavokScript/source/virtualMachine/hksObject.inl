@@ -3,7 +3,6 @@
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/vm-types.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/hksExtendedApi.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/UserData.h"
-#include "CivTech/SDKSources/HavokScript/source/lua.h"
 
 namespace {
 constexpr hksUint32 TYPE_MASK = 15;

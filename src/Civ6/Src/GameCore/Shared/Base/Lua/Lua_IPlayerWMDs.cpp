@@ -4,7 +4,7 @@
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_IPlayerWMDs.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_WMDs.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
-#include "Reconstruction/src/GameCore/Lua/API.hpp"
+#include "CivTech/SDKSources/HavokScript/source/lua.h"
 #include "Civ6/Src/GameCore/Shared/Lua_ScopedInstance.h"
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"

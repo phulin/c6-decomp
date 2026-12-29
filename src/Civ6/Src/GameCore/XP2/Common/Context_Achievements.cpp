@@ -1,3 +1,4 @@
+#include "CivTech/Libs/Platform/Common/Platform_String.h"
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
 #include "Civ6/Src/GameCore/XP2/Common/Context_Achievements.h"
 #include "CivTech/Libs/Types/Types_Vector.h"
@@ -307,7 +308,7 @@ IStream& operator>>(IStream& loadFrom, GameCore::Context::Achievements& writeTo)
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Placement.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.h"
-#include "Reconstruction/src/GameCore/Lua/API.hpp"
+#include "CivTech/SDKSources/HavokScript/source/lua.h"
 #include "CivTech/Libs/Platform/Common/Platform_JobManager.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
 

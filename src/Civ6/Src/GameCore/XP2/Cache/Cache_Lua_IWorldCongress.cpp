@@ -15,7 +15,7 @@
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Lua_IWorldCongress.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_World_Congress.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
-#include "Reconstruction/src/GameCore/Lua/API.hpp"
+#include "CivTech/SDKSources/HavokScript/source/lua.h"
 #include "Civ6/Src/GameCore/Shared/Lua_ScopedInstance.h"
 #include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
 #include "CivTech/Libs/String/Common/String_Buffer.h"

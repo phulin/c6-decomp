@@ -1,3 +1,4 @@
+#include "Civ6/Src/GameCore/Shared/Lua_ScopedInstanceHelpers.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_ICity.h"
 #include "Civ6/Src/GameCore/Shared/Lua_ScopedInstance.h"
