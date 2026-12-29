@@ -139,6 +139,17 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AiScoutUse.h"
 #include "au/GameCore/AI/Diplomatic.cpp.h"
 
+#ifdef _MSC_VER
+// XP2's EASTL swap fallback copies elements for unequal allocators.
+// The default allocators are interchangeable and deal items are move-only.
+namespace eastl {
+template <>
+inline void vector<GameCore::Diplomacy::Deal::ItemArray::value_type, allocator>::swap(this_type& other) {
+    DoSwap(other);
+}
+}
+#endif
+
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x205d390
