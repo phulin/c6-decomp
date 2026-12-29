@@ -35,7 +35,7 @@ public:
     BaseHandler(uint);
     // XP2 declaration 0x2d7d1c0
     // XP2 declaration 0x2d7e940
-    virtual ~BaseHandler() = default;
+    virtual ~BaseHandler() {}
     // XP2 declaration 0x2d7d1f0
     virtual uint GetHash() const;
     virtual bool CanStart(const GameCore::Unit::Instance *, const GameCore::Unit::Commands::Command &, bool, GameCore::Unit::Commands::ResultsType *) = 0;

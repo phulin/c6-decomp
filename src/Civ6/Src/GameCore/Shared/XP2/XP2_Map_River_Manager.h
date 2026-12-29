@@ -216,7 +216,7 @@ class IRiverDataModel {
 public:
     // XP2 declaration 0x28156e0
     // XP2 declaration 0x2815760
-    virtual ~IRiverDataModel() = default;
+    virtual ~IRiverDataModel() {}
     virtual uint GetNumRivers() const = 0;
     virtual GameCore::NamedRiverTypes GetRiverTypeAtIndex(uint) const = 0;
     virtual GameCore::Map::River::RiverID GetRiverIDAtIndex(uint) const = 0;

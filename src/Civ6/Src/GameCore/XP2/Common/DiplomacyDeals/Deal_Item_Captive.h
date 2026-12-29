@@ -24,7 +24,7 @@ public:
     Captive();
     // XP2 declaration 0x2c6dc50
     // XP2 declaration 0x2c6dc60
-    virtual ~Captive() = default;
+    virtual ~Captive() {}
     // XP2 declaration 0x2c6e4c0
     virtual uint GetType() const;
     // XP2 declaration 0x2c6dc80

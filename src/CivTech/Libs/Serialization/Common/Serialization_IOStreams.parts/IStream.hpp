@@ -21,7 +21,7 @@ class IStream {
     void ReadObject(uint64& value);
 public:
     struct ReadRequest;
-    virtual ~IStream() = default;
+    virtual ~IStream() {}
     virtual bool IsOpen() const = 0;
     virtual size_t GetSize() const = 0;
     virtual size_t GetOffset() const = 0;
@@ -36,7 +36,9 @@ public:
     // Civ6 0x396a6f0. XP2 does not call it.
     void Skip(size_t);
     struct ReadRequest {
-        enum  { START_AT_CURRENT_OFFSET = -1, };
+        // Clang 6 widens this as unsigned. VS2015 uses a signed enum
+        // and extends the sentinel to all 64 bits.
+        enum { START_AT_CURRENT_OFFSET = 0xffffffff };
         using Callback = fastdelegate::FastDelegate1<::Platform::MemoryBuffer &, void>;
         size_t m_uiStart;
         size_t m_uiSize;

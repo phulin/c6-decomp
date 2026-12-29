@@ -35,7 +35,7 @@ template<class T> using C6WriteKind = std::integral_constant<int, std::is_enum<T
 class OStream {
 public:
     // XP2 declaration 0x2a46d30
-    virtual ~OStream() = default;
+    virtual ~OStream() {}
     virtual bool IsOpen() const = 0;
     virtual std::size_t GetOffset() const = 0;
     virtual void SetOffset(std::size_t) = 0;

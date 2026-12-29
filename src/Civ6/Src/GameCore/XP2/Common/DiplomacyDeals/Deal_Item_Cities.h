@@ -26,7 +26,7 @@ public:
     Cities();
     // XP2 declaration 0x2c6e5c0
     // XP2 declaration 0x2c6e5d0
-    virtual ~Cities() = default;
+    virtual ~Cities() {}
     // XP2 declaration 0x2c6fe70
     virtual uint GetType() const;
     // XP2 declaration 0x2c6e5f0

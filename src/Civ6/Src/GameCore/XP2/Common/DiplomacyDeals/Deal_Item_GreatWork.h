@@ -26,7 +26,7 @@ public:
     GreatWork();
     // XP2 declaration 0x2c71110
     // XP2 declaration 0x2c71120
-    virtual ~GreatWork() = default;
+    virtual ~GreatWork() {}
     // XP2 declaration 0x2c71cd0
     virtual uint GetType() const;
     // XP2 declaration 0x2c71140
