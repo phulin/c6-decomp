@@ -8,8 +8,7 @@ import winreviewed
 
 
 def check():
-    paths = [Path('obj6') / (name + '.cpp.obj') for name in
-             ('Export_Context','Host_Windows_Exports_Context')]
+    paths = [Path('obj6/Export_Context.cpp.obj')]
     funcs, literals = winevidence.definitions(paths)
     image = winevidence.reg.pd.load(cmp.DLL['new'])[0]
     methods, _ = winreviewed.context_methods(image,funcs,literals)

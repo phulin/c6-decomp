@@ -15,11 +15,11 @@ def check():
     seen.update(conversions)
     assert (len(seen),sum(x for x,y in seen.values()),sum(y for x,y in seen.values()))==(27,2951,67)
     methods={}
-    for cls,kind,items in [
-        ('AdjustUnitNoBarbXPLimit','Effects',[(0x8f3a40,'Initialize'),(0x8f4100,'Apply'),(0x8f49f0,'Remove'),(0x7f6420,'GetTypeName')]),
-        ('PlayerHasGreatPersonClass','Requirements',[(0x7efbe0,'OnInitialize'),(0x7f01b0,'Test'),(0x96d4f0,'OnUnitChanged'),(0x931c80,'~PlayerHasGreatPersonClass'),(0x7fde90,'GetTypeName')])]:
+    for cls,kind,source,items in [
+        ('AdjustUnitNoBarbXPLimit','Effects','XP2/Common/GameEffects/GameEffects_Effects_AdjustUnitIgnoreRangedVsDistrictPenalty.cpp',[(0x8f3a40,'Initialize'),(0x8f4100,'Apply'),(0x8f49f0,'Remove'),(0x7f6420,'GetTypeName')]),
+        ('PlayerHasGreatPersonClass','Requirements','Shared/XP1/GameEffects/GameEffects_Requirements_PlayerHasGreatPerson.cpp',[(0x7efbe0,'OnInitialize'),(0x7f01b0,'Test'),(0x96d4f0,'OnUnitChanged'),(0x931c80,'~PlayerHasGreatPersonClass'),(0x7fde90,'GetTypeName')])]:
         for a,member in items:
-            methods[a]=(f'GameEffects::{kind}::{cls}::{member}',f'src/Reconstruction/src/GameEffects/{kind}/{cls}.inl')
+            methods[a]=(f'GameEffects::{kind}::{cls}::{member}',f'src/Civ6/Src/GameCore/{source}')
     for key,a in json.METHODS.items():
         member={'SignedWriter':'WriteInt64 closure','AddChunk':'Pool::AddChunk','Allocate':'Pool::Allocate'}.get(key,key)
         methods[a]=('Data::VariantJSON::'+member,'src/Host/Windows/Data/VariantJSON.cpp')

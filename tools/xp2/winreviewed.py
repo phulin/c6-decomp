@@ -4,12 +4,13 @@ import struct
 import cmp
 import cmp2
 import winregistrations
+import winunits
 from winreplay import bind
 
-SUMMARY = 'GameCore/GameSummary/GeneralPlayerDataProvider'
-JSON = 'Host/Windows/Data/VariantContainers'
-LUA = 'Host/Windows/Lua/TypedVariants'
-CONTEXT = 'Host/Windows/Exports/Context'
+SUMMARY = 'GameSummary_BaseSharedDataProviders'
+JSON = 'Host_Windows_Data_VariantContainers'
+LUA = 'Host_Windows_Lua_TypedVariants'
+CONTEXT = 'Export_Context'
 METHODS = {
     0x58fc60: (CONTEXT, '?Create@Context@Exports@'),
     0x626a90: (SUMMARY, '?ProvideData@GeneralPlayerDataProvider@'),
@@ -74,9 +75,8 @@ TARGETS = {
 
 
 def source_path(obj):
-    if obj == SUMMARY:
-        return 'src/Civ6/Src/GameCore/Shared/Base/GameSummary_BaseSharedDataProviders.cpp'
-    return 'src/' + obj + '.cpp'
+    source, = winunits.regular_units()[obj]
+    return 'src/' + source
 
 
 def resolve(name):
@@ -93,7 +93,7 @@ def resolve(name):
 
 def check(symbols=None):
     image, _, _ = winregistrations.pd.load(cmp.DLL['new'])
-    paths = {src: Path('obj6') / (src.replace('/', '_') + '.cpp.obj') for src, _ in METHODS.values()}
+    paths = {src: Path('obj6') / (src + '.cpp.obj') for src, _ in METHODS.values()}
     objects = {src: {n: (code, rs) for n, code, rs, _ in cmp.objfuncs(path)[1]} for src, path in paths.items()}
     tables = cmp2.vtabs(paths[SUMMARY])
     literals = cmp2.lits(paths[SUMMARY])
@@ -160,8 +160,8 @@ def check_helpers():
     image, _, _ = winregistrations.pd.load(cmp.DLL['new'])
     manager = 'Host_Windows_Data_TypedVariantManager'
     extra = {
-        0x5e5190: ('GameCore_GameSummary_TurnDataProvider', '?Track@TurnDataProvider@'),
-        0x627e30: (SUMMARY.replace('/', '_'), '?OnCombatOccurred@GeneralPlayerDataProvider@'),
+        0x5e5190: ('GameSummary_DataProviders', '?Track@TurnDataProvider@'),
+        0x627e30: (SUMMARY, '?OnCombatOccurred@GeneralPlayerDataProvider@'),
         0x99da30: (manager, 'PEBII@Z'),
         0x99dad0: (manager, 'PEBMI@Z'),
         0x99db70: (manager, 'PEB_NI@Z'),
@@ -176,7 +176,7 @@ def check_helpers():
         '?GetOrCreateDataPoint@Repository@': 0x5e9670,
         '?AdjustValue@DataPoint@': 0x5e8b40,
     }
-    pool = cmp2.lits('obj6/' + SUMMARY.replace('/', '_') + '.cpp.obj')
+    pool = cmp2.lits('obj6/' + SUMMARY + '.cpp.obj')
     strings = {0xa20fd0: 'Combats', 0xa20fd8: 'UnitsLostByType', 0x9d6148: 'UnitsLost',
                0xa20fe8: 'UnitsKilled', 0xa20ff8: 'UnitsKilledByType'}
     fixed = {}
