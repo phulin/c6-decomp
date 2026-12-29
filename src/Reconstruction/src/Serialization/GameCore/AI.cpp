@@ -1,3 +1,10 @@
+#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableAccess.inl"
+#ifdef C6_LINUX
+// XP2 calls the shared assignment operator from the FixedPoint copy constructor.
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+extern template FixedPointT<8>& FixedPointT<8>::operator=(const FixedPointT<8>&);
+#endif
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTree.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Blackboard.h"

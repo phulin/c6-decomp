@@ -1,3 +1,4 @@
+#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableAccess.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Game_NationalParks.h"
 #include "Civ6/Src/GameCore/Shared/Serialization_Helpers.parts/FieldStreams.inl"
 #include "au/Serialization/GameCore/Game/ParkData.cpp.h"
@@ -82,7 +83,6 @@ AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Gam
 }
 
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.inl"
-#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableAccess.inl"
 #include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableConstructor.inl"
 #include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableDestructor.inl"
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"

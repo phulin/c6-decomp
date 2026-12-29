@@ -1,3 +1,10 @@
+#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableAccess.inl"
+#ifdef C6_LINUX
+// XP2 keeps the exception cleanup when constructing a tracked PlotCoord.
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+extern template GameCore::TPlotCoord2<int>::TPlotCoord2(int, int);
+#endif
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/CityBuild.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollectionWithTypeIndex.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature.h"

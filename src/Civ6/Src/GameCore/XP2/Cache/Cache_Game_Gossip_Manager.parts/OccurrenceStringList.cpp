@@ -1,3 +1,4 @@
+#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableAccess.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Reconstruction/inc/GameCore/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Gossip_Manager.h"
