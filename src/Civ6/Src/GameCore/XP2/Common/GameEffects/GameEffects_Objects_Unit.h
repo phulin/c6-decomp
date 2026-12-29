@@ -27,7 +27,7 @@ namespace GameEffects { class IModifierObjectInterface; }
 
 namespace GameEffects::Objects {
 
-class Unit : public GameEffects::Objects::ModifierObject, public GameEffects::IUnitInterface, public GameEffects::IPlayerInterface, public GameEffects::IPlotInterface, public GameEffects::ITeamInterface, public GameEffects::IGameInterface {
+class Unit final : public GameEffects::Objects::ModifierObject, public GameEffects::IUnitInterface, public GameEffects::IPlayerInterface, public GameEffects::IPlotInterface, public GameEffects::ITeamInterface, public GameEffects::IGameInterface {
     GameCore::Player::ComponentID m_Unit;
     GameEffects::UnitSubType m_SubType;
     int32_t m_SubValue;

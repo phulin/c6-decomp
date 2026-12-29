@@ -23,7 +23,7 @@ Serialization::OStream & operator<<(Serialization::OStream &, const std::shared_
 
 namespace GameEffects::Objects {
 
-class ArtifactExtraction : public GameEffects::Objects::ModifierObject, public GameEffects::IGameInterface, public GameEffects::IPlotInterface, public GameEffects::IRandomInterface {
+class ArtifactExtraction final : public GameEffects::Objects::ModifierObject, public GameEffects::IGameInterface, public GameEffects::IPlotInterface, public GameEffects::IRandomInterface {
     friend ::Serialization::OStream & ::Serialization::operator<<(::Serialization::OStream &, const std::shared_ptr<GameEffects::Objects::ArtifactExtraction> &);
     enum RandNumber { size = 1, };
     GameCore::PlotCoord m_PlotID;

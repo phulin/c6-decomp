@@ -12,7 +12,7 @@ namespace GameEffects { class IModifierObjectInterface; }
 
 namespace GameEffects::Objects {
 
-class Congress : public GameEffects::Objects::ModifierObject, public GameEffects::IGameInterface {
+class Congress final : public GameEffects::Objects::ModifierObject, public GameEffects::IGameInterface {
 public:
     // XP2 declaration 0x23e99c0
     Congress() = default;

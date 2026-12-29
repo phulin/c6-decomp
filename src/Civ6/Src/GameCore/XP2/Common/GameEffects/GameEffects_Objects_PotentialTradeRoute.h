@@ -18,7 +18,7 @@ namespace GameEffects { class IModifierObjectInterface; }
 
 namespace GameEffects::Objects {
 
-class PotentialTradeRoute : public GameEffects::Objects::ModifierObject, public GameEffects::ITradeRouteInterface, public GameEffects::IGameInterface, public GameEffects::IPlayerInterface {
+class PotentialTradeRoute final : public GameEffects::Objects::ModifierObject, public GameEffects::ITradeRouteInterface, public GameEffects::IGameInterface, public GameEffects::IPlayerInterface {
     GameCore::Player::CityID m_OriginCity;
     GameCore::Player::CityID m_DestinationCity;
 public:

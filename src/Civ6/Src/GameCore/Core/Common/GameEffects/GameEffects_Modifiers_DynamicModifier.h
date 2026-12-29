@@ -78,7 +78,7 @@ namespace GameEffects::Modifiers { class TrackedSubject; }
 
 namespace GameEffects::Modifiers {
 
-class DynamicModifier : public GameEffects::IModifier {
+class DynamicModifier final : public GameEffects::IModifier {
     using TrackedSubjectMap = std::map<std::shared_ptr<GameEffects::IModifierObject>, GameEffects::Modifiers::TrackedSubject, GameEffects::Modifiers::DynamicModifierComparator, GameEffects::Memory::Allocator<std::pair<const std::shared_ptr<GameEffects::IModifierObject>, GameEffects::Modifiers::TrackedSubject> > >;
     GameCore::Message::Handle m_OnCollectionChangedEventHandle;
     GameCore::Message::Handle m_OnCollectionItemsAddedOrRemovedHandle;

@@ -16,7 +16,7 @@ namespace GameEffects { class IModifierObjectInterface; }
 
 namespace GameEffects::Objects {
 
-class Belief : public GameEffects::Objects::ModifierObject, public GameEffects::IBeliefInterface, public GameEffects::IReligionInterface, public GameEffects::IGameInterface {
+class Belief final : public GameEffects::Objects::ModifierObject, public GameEffects::IBeliefInterface, public GameEffects::IReligionInterface, public GameEffects::IGameInterface {
     GameEffects::BeliefReference m_Belief;
 public:
     // XP2 declaration 0x23e8620

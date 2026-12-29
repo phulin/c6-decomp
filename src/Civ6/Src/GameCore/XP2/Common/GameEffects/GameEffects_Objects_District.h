@@ -29,7 +29,7 @@ namespace GameEffects { class IModifierObjectInterface; }
 
 namespace GameEffects::Objects {
 
-class District : public GameEffects::Objects::ModifierObject, public GameEffects::IDistrictInterface, public GameEffects::ICityInterface, public GameEffects::IPlayerInterface, public GameEffects::IPlotInterface, public GameEffects::ITeamInterface, public GameEffects::IGameInterface {
+class District final : public GameEffects::Objects::ModifierObject, public GameEffects::IDistrictInterface, public GameEffects::ICityInterface, public GameEffects::IPlayerInterface, public GameEffects::IPlotInterface, public GameEffects::ITeamInterface, public GameEffects::IGameInterface {
     GameCore::Player::ComponentID m_District;
     GameEffects::DistrictSubType m_SubType;
     int32_t m_SubValue;

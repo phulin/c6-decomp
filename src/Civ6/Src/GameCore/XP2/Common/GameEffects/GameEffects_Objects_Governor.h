@@ -22,7 +22,7 @@ namespace GameEffects { class IModifierObjectInterface; }
 
 namespace GameEffects::Objects {
 
-class Governor : public GameEffects::Objects::ModifierObject, public GameEffects::IGovernorInterface, public GameEffects::ICityInterface, public GameEffects::IGameInterface, public GameEffects::IPlayerInterface, public GameEffects::IPlotInterface, public GameEffects::ITeamInterface {
+class Governor final : public GameEffects::Objects::ModifierObject, public GameEffects::IGovernorInterface, public GameEffects::ICityInterface, public GameEffects::IGameInterface, public GameEffects::IPlayerInterface, public GameEffects::IPlotInterface, public GameEffects::ITeamInterface {
     GameCore::Player::ComponentID m_Governor;
     GameEffects::GovernorSubType m_SubType;
     int32_t m_SubValue;

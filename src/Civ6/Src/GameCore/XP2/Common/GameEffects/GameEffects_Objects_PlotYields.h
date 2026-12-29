@@ -29,7 +29,7 @@ namespace GameEffects { class IModifierObjectInterface; }
 
 namespace GameEffects::Objects {
 
-class PlotYields : public GameEffects::Objects::ModifierObject, public GameEffects::ICityInterface, public GameEffects::IGameInterface, public GameEffects::IPlayerInterface, public GameEffects::IPlotInterface, public GameEffects::IPlotYieldsInterface, public GameEffects::ITeamInterface {
+class PlotYields final : public GameEffects::Objects::ModifierObject, public GameEffects::ICityInterface, public GameEffects::IGameInterface, public GameEffects::IPlayerInterface, public GameEffects::IPlotInterface, public GameEffects::IPlotYieldsInterface, public GameEffects::ITeamInterface {
     GameEffects::PlotYieldData m_PlotYields;
 public:
     // XP2 declaration 0x23edd30

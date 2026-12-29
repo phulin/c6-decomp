@@ -21,7 +21,7 @@ struct ModifierFlags {
 
 namespace GameEffects {
 
-class SimpleModifierDefinition : public GameEffects::IModifierDefinition {
+class SimpleModifierDefinition final : public GameEffects::IModifierDefinition {
     GameEffects::ModifierId m_Id;
     GameEffects::ModifierTypeId m_TypeId;
     GameEffects::ModifierFlags m_Flags;

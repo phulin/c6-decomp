@@ -14,7 +14,7 @@ namespace GameEffects { class IModifierObjectInterface; }
 
 namespace GameEffects::Objects {
 
-class Game : public GameEffects::Objects::ModifierObject, public GameEffects::IGameInterface {
+class Game final : public GameEffects::Objects::ModifierObject, public GameEffects::IGameInterface {
     GameEffects::GameSubType m_SubType;
     int32_t m_SubValue;
 public:

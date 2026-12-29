@@ -20,7 +20,7 @@ namespace GameEffects { class IModifierObjectInterface; }
 
 namespace GameEffects::Objects {
 
-class Emergency : public GameEffects::Objects::ModifierObject, public GameEffects::IEmergencyInterface, public GameEffects::IGameInterface, public GameEffects::IPlayerInterface, public GameEffects::ICityInterface {
+class Emergency final : public GameEffects::Objects::ModifierObject, public GameEffects::IEmergencyInterface, public GameEffects::IGameInterface, public GameEffects::IPlayerInterface, public GameEffects::ICityInterface {
     GameEffects::EmergencyReference m_Emergency;
 public:
     // XP2 declaration 0x23eaba0

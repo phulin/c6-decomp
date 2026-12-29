@@ -22,7 +22,7 @@ namespace GameEffects { class IModifierObjectInterface; }
 
 namespace GameEffects::Objects {
 
-class City : public GameEffects::Objects::ModifierObject, public GameEffects::ICityInterface, public GameEffects::IPlayerInterface, public GameEffects::IPlotInterface, public GameEffects::ITeamInterface, public GameEffects::IGameInterface {
+class City final : public GameEffects::Objects::ModifierObject, public GameEffects::ICityInterface, public GameEffects::IPlayerInterface, public GameEffects::IPlotInterface, public GameEffects::ITeamInterface, public GameEffects::IGameInterface {
     GameCore::Player::ComponentID m_City;
     GameEffects::CitySubType m_SubType;
     int32_t m_SubValue;

@@ -11,7 +11,7 @@
 
 namespace GameEffects {
 
-class SimpleRequirementDefinition : public GameEffects::IRequirementDefinition {
+class SimpleRequirementDefinition final : public GameEffects::IRequirementDefinition {
     GameEffects::RequirementId m_Id;
     GameEffects::RequirementTypeId m_TypeId;
     GameEffects::ArgumentList m_Arguments;

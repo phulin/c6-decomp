@@ -14,7 +14,7 @@ namespace GameEffects { class IModifierObjectInterface; }
 
 namespace GameEffects::Objects {
 
-class Alliance : public GameEffects::Objects::ModifierObject, public GameEffects::IAllianceInterface, public GameEffects::IGameInterface {
+class Alliance final : public GameEffects::Objects::ModifierObject, public GameEffects::IAllianceInterface, public GameEffects::IGameInterface {
     GameEffects::AllianceReference m_Alliance;
 public:
     // XP2 declaration 0x23e7e50

@@ -18,7 +18,7 @@ namespace GameEffects { class IModifierObjectInterface; }
 
 namespace GameEffects::Objects {
 
-class ProposedCombat : public GameEffects::Objects::ModifierObject, public GameEffects::IGameInterface, public GameEffects::IProposedCombatInterface, public GameEffects::IPlotInterface {
+class ProposedCombat final : public GameEffects::Objects::ModifierObject, public GameEffects::IGameInterface, public GameEffects::IProposedCombatInterface, public GameEffects::IPlotInterface {
     GameEffects::ProposedCombat m_ProposedCombat;
 public:
     // XP2 declaration 0x23ef160

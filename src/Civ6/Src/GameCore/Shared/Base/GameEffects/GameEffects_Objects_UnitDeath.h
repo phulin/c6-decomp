@@ -30,7 +30,7 @@ Serialization::IStream & operator>>(Serialization::IStream &, std::shared_ptr<Ga
 
 namespace GameEffects::Objects {
 
-class UnitDeath : public GameEffects::Objects::ModifierObject, public GameEffects::IGameInterface, public GameEffects::IPlotInterface, public GameEffects::IUnitDeathInterface, public GameEffects::IRandomInterface {
+class UnitDeath final : public GameEffects::Objects::ModifierObject, public GameEffects::IGameInterface, public GameEffects::IPlotInterface, public GameEffects::IUnitDeathInterface, public GameEffects::IRandomInterface {
     friend ::Serialization::OStream & ::Serialization::operator<<(::Serialization::OStream &, const std::shared_ptr<GameEffects::Objects::UnitDeath> &);
     friend ::Serialization::IStream & ::Serialization::operator>>(::Serialization::IStream &, std::shared_ptr<GameEffects::Objects::UnitDeath> &);
     enum RandNumber { size = 3, };

@@ -11,7 +11,7 @@
 
 namespace GameEffects {
 
-class SimpleRequirementSetDefinition : public GameEffects::IRequirementSetDefinition {
+class SimpleRequirementSetDefinition final : public GameEffects::IRequirementSetDefinition {
     GameEffects::RequirementSetId m_Id;
     GameEffects::RequirementSetTypeId m_TypeId;
     std::vector<std::basic_string<char>, GameEffects::Memory::Allocator<std::basic_string<char> > > m_Requirements;

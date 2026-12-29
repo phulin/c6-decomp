@@ -16,7 +16,7 @@ namespace GameEffects { class Instance; }
 
 namespace GameEffects::Factories {
 
-class DynamicModifierFactory : public GameEffects::IModifierFactory {
+class DynamicModifierFactory final : public GameEffects::IModifierFactory {
     GameEffects::Instance & m_GameEffects;
     GameEffects::IModifierCollectionFactory * m_CollectionFactory;
     GameEffects::IModifierEffectFactory * m_EffectFactory;

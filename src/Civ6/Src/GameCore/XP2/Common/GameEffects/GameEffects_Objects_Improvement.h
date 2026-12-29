@@ -28,7 +28,7 @@ namespace GameEffects { class IModifierObjectInterface; }
 
 namespace GameEffects::Objects {
 
-class Improvement : public GameEffects::Objects::ModifierObject, public GameEffects::ICityInterface, public GameEffects::IImprovementInterface, public GameEffects::IPlotInterface, public GameEffects::IPlayerInterface, public GameEffects::ITeamInterface, public GameEffects::IGameInterface {
+class Improvement final : public GameEffects::Objects::ModifierObject, public GameEffects::ICityInterface, public GameEffects::IImprovementInterface, public GameEffects::IPlotInterface, public GameEffects::IPlayerInterface, public GameEffects::ITeamInterface, public GameEffects::IGameInterface {
     GameEffects::ImprovementReference m_Improvement;
 public:
     // XP2 declaration 0x23ec890
