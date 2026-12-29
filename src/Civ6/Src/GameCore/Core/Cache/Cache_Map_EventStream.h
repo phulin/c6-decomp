@@ -73,9 +73,9 @@ public:
 struct PlotAppealEntryValue {
     int m_iAppeal;
     // XP2 declaration 0x27be1d0
-    PlotAppealEntryValue();
+    PlotAppealEntryValue() : m_iAppeal(0) {}
     // XP2 declaration 0x27bde70
-    void Set(int iAppeal);
+    void Set(int iAppeal) { m_iAppeal = iAppeal; }
 };
 
 class PlotAppealEntry {
@@ -190,13 +190,3 @@ protected:
 };
 
 }
-
-#ifdef _MSC_VER
-namespace GameCore::Cache::Map::EventStream {
-
-inline PlotAppealEntryValue::PlotAppealEntryValue() : m_iAppeal(0) {}
-
-inline void PlotAppealEntryValue::Set(int appeal) { m_iAppeal = appeal; }
-
-} // namespace GameCore::Cache::Map::EventStream
-#endif

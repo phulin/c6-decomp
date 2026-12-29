@@ -86,7 +86,6 @@ using PlotEntryNode = GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameC
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Visibility_Instance.h"
 #include "Reconstruction/inc/GameCore/Map/Functions.hpp"
 #include "Reconstruction/inc/GameCore/Events/Functions.hpp"
-#include "Reconstruction/inc/GameCore/Cache/Map/EventStream/Functions.hpp"
 #include "Reconstruction/inc/GameCore/Cache/Context/Functions.hpp"
 #include "Reconstruction/inc/GameCore/Functions.hpp"
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
@@ -94,6 +93,12 @@ using PlotEntryNode = GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameC
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
 
 namespace GameCore::Cache::Map::EventStream {
+
+// Linux XP2 RVA 0x27bbd10
+PlayerTypes GetPlayerOrLocalObserver(const ::Data::TypedVariantMap* values) {
+    const auto* player = values ? values->FindVariant(0xf06a2af2) : nullptr;
+    return player ? static_cast<PlayerTypes>(static_cast<int>(*player)) : Context::GetLocalObserver();
+}
 
 // Linux XP2 RVA 0x27bbdd0
 void Manager::Initialize() {
@@ -220,19 +225,14 @@ void Manager::OnResourceRemovedFromMap(uint hEvent, const GameCore::Events::Even
 
 // Linux XP2 RVA 0x27bc750
 uint Manager::Add(GameCore::Cache::Map::EventStream::Type eType, GameCore::Cache::Map::EventStream::Command eCommand, uint uiPlotIndex, uint hKey, ::Data::VariantContainer * pkProperties) {
-    if (eType == static_cast<GameCore::Cache::Map::EventStream::Type>(-320260489)) {
+    if (eType == Type::PLOT_PROPERTIES) {
         GameCore::Cache::Map::EventStream::PlotPropertiesEntry plotPropertiesEntry;
         plotPropertiesEntry.m_eCommand = eCommand;
         plotPropertiesEntry.m_hKey = hKey;
         plotPropertiesEntry.m_uiPlotIndex = uiPlotIndex;
         plotPropertiesEntry.m_pkProperties = pkProperties;
-#ifdef _MSC_VER
-        // The copy constructor only copies the key. Move the owned payload into the stream.
         return ms_aPlotPropertiesEventInstances.Alloc(BlockAllocatorEventStreamNodePolicy<PlotPropertiesEntry>(
             std::move(plotPropertiesEntry)));
-#else
-        return static_cast<uint>(ms_aPlotPropertiesEventInstances.Alloc(GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::Map::EventStream::PlotPropertiesEntry>(plotPropertiesEntry)));
-#endif
     }
     return 0xffffffff;
 }
@@ -256,7 +256,7 @@ void Manager::Destroy(GameCore::Cache::Map::EventStream::Type eType, uint uiID) 
         GameCore::Cache::EventStreamPolicy::FreeNode<GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::Map::EventStream::VisibilityEntry>, 640> >(ms_aVisibilityEventInstances, uiID);
         return;
     }
-    if (eType != static_cast<GameCore::Cache::Map::EventStream::Type>(-320260489)) {
+    if (eType != Type::PLOT_PROPERTIES) {
         if (eType == static_cast<GameCore::Cache::Map::EventStream::Type>(2010226114)) {
             GameCore::Cache::EventStreamPolicy::FreeNode<GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::Map::EventStream::PlotEntry>, 1408> >(ms_aPlotEventInstances, uiID);
             return;
@@ -408,7 +408,7 @@ void Manager::Process(GameCore::Cache::Map::EventStream::Type eType, uint uiID) 
         }
         return;
     }
-    if (eType != static_cast<GameCore::Cache::Map::EventStream::Type>(-320260489)) {
+    if (eType != Type::PLOT_PROPERTIES) {
         if (eType == static_cast<GameCore::Cache::Map::EventStream::Type>(2010226114) && ms_aPlotEventInstances.is_element_valid(uiID)) {
             auto& value3 = ms_aPlotEventInstances[uiID];
             auto& map2 = GameCore::Cache::Context::EditMap();
@@ -469,11 +469,6 @@ void Manager::OnPlotAppealChanged(uint hEvent, const GameCore::Events::EventData
     }
 }
 
-} // namespace GameCore::Cache::Map::EventStream
-
-#ifdef _MSC_VER
-
-namespace GameCore::Cache::Map::EventStream {
 
 uint Manager::Add(Type type, Command command, const GameCore::Map::Plot::Instance* plot, bool) {
     if (type != Type::PLOT) return 0xffffffffu;
@@ -501,9 +496,7 @@ uint Manager::Add(Type type, Command command, PlayerTypes player,
 }
 
 } // namespace GameCore::Cache::Map::EventStream
-#endif
 
-#ifdef _MSC_VER
 #include "Civ6/Src/GameCore/XP2/Common/Exports/Export_YieldManager.h"
 namespace GameCore::Cache::Map::EventStream {
 
@@ -516,7 +509,7 @@ void Manager::PublishMapPlotCacheDynamicPropertyUpdate(uint event, const PlotCoo
     auto* payload = static_cast<::Data::TypedVariantSingle*>(
         manager->CreateVariantContainer(::Data::VariantContainerTypes::TYPED_VARIANT_SINGLE));
     payload->SetVariant(*value);
-    const auto id = Add(static_cast<Type>(0xece93677u), static_cast<Command>(12), plot->GetIndex(), key, payload);
+    const auto id = Add(Type::PLOT_PROPERTIES, Command::UPDATE_PLOT_CACHE_PROPERTIES, plot->GetIndex(), key, payload);
     if (id != 0xffffffff)
         GameCore::Context::Globals::GetEngineUtility()->SendCacheUpdate(event, Events::CacheEventStreamID(0xece93677u, id));
 }
@@ -528,7 +521,7 @@ void Manager::PublishMapPlotImprovementYieldCacheUpdate(uint event, const PlotCo
     const auto improvement = plot->GetImprovementType();
     const auto owner = plot->GetImprovementOwner();
     auto send = [&](::Data::VariantContainer* payload) {
-        const auto id = Add(static_cast<Type>(0xece93677u), static_cast<Command>(12),
+        const auto id = Add(Type::PLOT_PROPERTIES, Command::UPDATE_PLOT_CACHE_PROPERTIES,
                             plot->GetIndex(), 0x544591fc, payload);
         if (id != 0xffffffff)
             GameCore::Context::Globals::GetEngineUtility()->SendCacheUpdate(event, Events::CacheEventStreamID(0xece93677u, id));
@@ -551,7 +544,6 @@ void Manager::PublishMapPlotImprovementYieldCacheUpdate(uint event, const PlotCo
 }
 
 } // namespace GameCore::Cache::Map::EventStream
-#endif
 
 namespace GameCore::Cache::Map::EventStream {
 
@@ -582,14 +574,3 @@ PlotPropertiesEntry::PlotPropertiesEntry(PlotPropertiesEntry&& rhs)
 }
 
 } // namespace GameCore::Cache::Map::EventStream
-
-#ifdef _MSC_VER
-namespace GameCore::Cache::Map::EventStream {
-
-PlayerTypes GetPlayerOrLocalObserver(const ::Data::TypedVariantMap* values) {
-    const auto* player = values ? values->FindVariant(0xf06a2af2) : nullptr;
-    return player ? static_cast<PlayerTypes>(static_cast<int>(*player)) : Context::GetLocalObserver();
-}
-
-} // namespace GameCore::Cache::Map::EventStream
-#endif
