@@ -80,12 +80,12 @@ namespace GameCore::WorldBuilder::Terrain {
 // The feature covers this plot and its eastern neighbour.
 // Linux XP2 RVA 0x2d73a20
 static PlacementResult GetCustomPlacementPlots_Horizontal2(
-        const Map::Instance* pkMap, const Map::Plot::Instance* pkPlot, FeatureTypes eFeatureType,
+        const GameCore::Map::Instance* pkMap, const GameCore::Map::Plot::Instance* pkPlot, FeatureTypes eFeatureType,
         PlotIndexArray* pOutputPlotList, ResultsType*) {
-    using Builder = Map::Terrain::Builder;
+    using Builder = GameCore::Map::Terrain::Builder;
     using CheckMultiTiled = Builder::FeatureCheckOptions::CheckMultiTiled;
     const Builder& kBuilder = pkMap->GetTerrainBuilder();
-    const Map::Plot::Instance* pkEast = pkMap->GetAdjacentPlot(pkPlot->GetX(), pkPlot->GetY(), static_cast<DirectionTypes>(1));
+    const GameCore::Map::Plot::Instance* pkEast = pkMap->GetAdjacentPlot(pkPlot->GetX(), pkPlot->GetY(), static_cast<DirectionTypes>(1));
     if (pkEast && kBuilder.CanHaveFeature(pkEast, Builder::FeatureParam(eFeatureType, static_cast<DirectionTypes>(-1)),
                                           CheckMultiTiled(decltype(CheckMultiTiled::bValue)::False))) {
         if (pOutputPlotList) {
@@ -99,7 +99,7 @@ static PlacementResult GetCustomPlacementPlots_Horizontal2(
 
 // Linux XP2 RVA 0x2d73930
 PlacementResult GetCustomPlacementPlots(
-        const Map::Instance* pkMap, const Map::Plot::Instance* pkPlot, FeatureTypes eFeatureType,
+        const GameCore::Map::Instance* pkMap, const GameCore::Map::Plot::Instance* pkPlot, FeatureTypes eFeatureType,
         const char* szCustomPlacementType, PlotIndexArray* pOutputPlotList, ResultsType* pResults) {
     if (szCustomPlacementType) {
         if (String::Equals(szCustomPlacementType, "PLACEMENT_TORRES_DEL_PAINE") ||

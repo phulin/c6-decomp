@@ -53,3 +53,13 @@ bool Convert(float from, std::string & to) {
 }
 
 } // namespace GameEffects::LexicalConversion
+
+namespace GameEffects {
+
+// Linux XP2 RVA 0x233d560
+std::string StringOrEmpty(const char * value) {
+    if (!value) return {};
+    return std::string(value);
+}
+
+} // namespace GameEffects

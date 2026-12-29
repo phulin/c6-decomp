@@ -1018,56 +1018,6 @@ MapAnalysis::~MapAnalysis() = default;
 
 namespace GameCore::Map {
 
-// Linux XP2 RVA 0x2a474d0
-const GameCore::Map::Instance & GetInstance() {
-    return *Context::Globals::GetMap();
-}
-
-// Linux XP2 RVA 0x2a474e0
-const GameCore::Map::Instance & Get() {
-    return *Context::Globals::GetMap();
-}
-
-// Linux XP2 RVA 0x2a47570
-GameCore::Map::Instance & EditInstance() {
-    return *Context::Globals::EditMap();
-}
-
-// Linux XP2 RVA 0x2a47580
-GameCore::Map::Instance & Edit() {
-    return *Context::Globals::EditMap();
-}
-
-// XP2's terrain class lookup table is process-global and initialized with the
-// terrain definitions before map plots ask for their class.
-static eastl::vector<GameCore::TerrainClassTypes, eastl::allocator> ms_aTerrainTypeToTerrainClassType;
-
-// Linux XP2 RVA 0x2a4f620
-GameCore::TerrainClassTypes GetTerrainClassType(GameCore::TerrainTypes eType) {
-    const uint uiIndex = static_cast<uint>(eType);
-    if (uiIndex < ms_aTerrainTypeToTerrainClassType.size())
-        return ms_aTerrainTypeToTerrainClassType[uiIndex];
-    return static_cast<GameCore::TerrainClassTypes>(-1);
-}
-
-// Linux XP2 RVA 0x2a4f650
-void InitializeUtilities() {
-    const GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Terrain>& kTerrainTypesDef =
-        GameCore::Definitions::GetTerrainDefinitions();
-    ms_aTerrainTypeToTerrainClassType.resize(kTerrainTypesDef.size());
-    for (uint uiIndex = 0; uiIndex < ms_aTerrainTypeToTerrainClassType.size(); ++uiIndex) {
-        const GameCore::Definition::Terrain* pTerrainDef = kTerrainTypesDef.At(uiIndex);
-        const GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::TerrainClass>& kClassDefs =
-            pTerrainDef->GetTerrainClasses();
-        const uint uiClassDefCount = kClassDefs.GetCount();
-        if (uiClassDefCount == true) {
-            const GameCore::Definition::TerrainClass* const pClassDef = kClassDefs.At(0);
-            ms_aTerrainTypeToTerrainClassType[uiIndex] = GameCore::Types::GetIndex(
-                static_cast<GameCore::TerrainClassTypes>(pClassDef->GetTypeHash()));
-        }
-    }
-}
-
 // Linux XP2 RVA 0x2cf0bc0
 bool VertOrderLeft(const GameCore::PlotCoord& a, const GameCore::PlotCoord& b) {
     if (b.x == a.x) {
@@ -1154,29 +1104,7 @@ GameCore::FixedPoint DistToLineSq(const GameCore::PlotCoord& endA,
 
 } // namespace GameCore::Map
 
-namespace GameCore::Configuration::Player {
-extern ::Data::VariantKey Key_StartingPosition;
-}
-
 namespace GameCore::Map {
-
-// Linux XP2 RVA 0x2d0f1d0
-void SetPlayerStartPositionConfig(GameCore::PlayerTypes ePlayer, int iPlot) {
-    GameCore::Player::Manager& kManager = GameCore::Player::Manager::GetInstance();
-    if (!kManager.IsValidRange(ePlayer)) return;
-    const GameCore::PlotCoord kLocation = GetInstance().IsPlot(iPlot) ? GetInstance().GetPlotXY(iPlot) : GameCore::PlotCoord();
-    auto& kConfig = GameCore::Context::Globals::EditContext()->EditConfiguration()
-        .EditPlayerConfiguration(static_cast<uint>(ePlayer));
-    kConfig.SetStartingPosition(kLocation);
-    if (kManager.IsValid(ePlayer)) {
-        kManager.GetPlayer(ePlayer).EditStartingValues().SetLocation(
-            kManager.GetPlayer(ePlayer), kLocation);
-    }
-    GameCore::Reporting::ConfigurationEvent::Type kType(
-        0x6d134254u, GameCore::Configuration::Player::Key_StartingPosition);
-    auto& kRootValues = GameCore::Context::Globals::EditContext()->EditConfiguration().EditRootValues();
-    GameCore::Reporting::ConfigurationEvent::Send(kType, ePlayer, kRootValues);
-}
 
 extern CircumCircleFuncPtr CircumCircleFunc;
 }

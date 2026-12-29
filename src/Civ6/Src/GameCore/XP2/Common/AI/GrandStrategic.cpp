@@ -2224,3 +2224,40 @@ void GrandStrategic::InitArchive() {
 }
 
 } // namespace GameCore::AI
+
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.inl"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/OStream.inl"
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x211e160
+OStream& operator<<(OStream& stream, const GameCore::AI::GrandStrategic& value) {
+    value.Write(stream);
+    return stream;
+}
+
+// Linux XP2 RVA 0x211e290
+IStream& operator>>(IStream& stream, GameCore::AI::GrandStrategic& value) {
+    value.Read(stream);
+    return stream;
+}
+
+// Linux XP2 RVA 0x211e900
+OStream& operator<<(OStream& stream, const GameCore::AI::CitySettleSiteEvaluation& value) {
+    const unsigned int version = 1;
+    stream << version;
+    stream << value.Location;
+    stream << value.Score;
+    return stream;
+}
+
+// Linux XP2 RVA 0x211e950
+IStream& operator>>(IStream& stream, GameCore::AI::CitySettleSiteEvaluation& value) {
+    unsigned int version;
+    stream >> version;
+    stream >> value.Location;
+    stream >> value.Score;
+    return stream;
+}
+
+} // namespace Serialization

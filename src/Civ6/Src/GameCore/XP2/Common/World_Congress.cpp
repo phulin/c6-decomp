@@ -2171,3 +2171,10 @@ bool Policy::SetPlayerVotes(PlayerTypes voter, int votes) {
 }
 
 } // namespace GameCore::Congress
+
+// Linux XP2 RVA 0x2c49c60
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Congress::Resolution & readFrom) {
+    saveTo.reserve(saveTo.size() + 32);
+    saveTo.append_sprintf("Congress Resolution");
+    return saveTo;
+}

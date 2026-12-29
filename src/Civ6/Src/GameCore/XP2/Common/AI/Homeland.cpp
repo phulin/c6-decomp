@@ -2483,3 +2483,22 @@ void Homeland::PlotSupportFormationMoves() {
 namespace GameCore::AI {
 Homeland::~Homeland() {}
 }
+
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.inl"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/OStream.inl"
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x2134860
+OStream& operator<<(OStream& stream, const GameCore::AI::Homeland& value) {
+    value.Write(stream);
+    return stream;
+}
+
+// Linux XP2 RVA 0x21348f0
+IStream& operator>>(IStream& stream, GameCore::AI::Homeland& value) {
+    value.Read(stream);
+    return stream;
+}
+
+} // namespace Serialization

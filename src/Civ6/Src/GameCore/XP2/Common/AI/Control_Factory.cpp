@@ -231,3 +231,27 @@ AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::AI:
     saveTo += readFrom.toString();
     return saveTo;
 }
+
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/Enum.inl"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/OStream.inl"
+#include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x201c890
+OStream& operator<<(OStream& stream, const GameCore::AI::Control::Factory& value) {
+    const int version = 1;
+    stream << version;
+    stream << value.m_currentContractId;
+    return stream;
+}
+
+// Linux XP2 RVA 0x201c8d0
+IStream& operator>>(IStream& stream, GameCore::AI::Control::Factory& value) {
+    int version;
+    stream >> version;
+    stream >> value.m_currentContractId;
+    return stream;
+}
+
+} // namespace Serialization

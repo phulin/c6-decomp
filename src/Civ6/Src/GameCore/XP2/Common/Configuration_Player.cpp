@@ -553,12 +553,6 @@
 // Linux XP2 RVA 0x28ead60
 bool IsNullOrEmpty(const char * text) { return !text || !*text; }
 
-// Linux XP2 RVA 0x29b2cd0
-AutoVariableString & operator<<(AutoVariableString & out, const GameCore::Game::Gossip::Occurrence & event) {
-    out += event.toString();
-    return out;
-}
-
 namespace Platform { int _stricmp(const char*, const char*); }
 
 namespace GameCore::Configuration::Player {

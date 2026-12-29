@@ -2329,13 +2329,6 @@ bool ResearchAgreementEvaluator::IsReady(
 
 } // namespace GameCore::AI
 
-// Linux XP2 RVA 0x20947d0
-AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::AI::DiplomaticActions & readFrom) {
-    saveTo.reserve(saveTo.size() + 32);
-    saveTo.append_sprintf("%i", readFrom);
-    return saveTo;
-}
-
 namespace GameCore::AI {
 
 extern DiplomaticActions INDEX_DIPLOACTION_RESIDENT_EMBASSY;
@@ -3747,6 +3740,172 @@ GameCore::FixedPoint ThirdPartyWarEvaluator::EvaluateDeal(
     }
     if (direction == GameCore::AI::DealDirection::FROM_B_TO_A) return GameCore::AI::ValueManager::INVALID_PV;
     return GameCore::AI::ValueManager::INVALID_PV * GameCore::FixedPoint(-1);
+}
+
+} // namespace GameCore::AI
+
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.inl"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/OStream.inl"
+#include "Reconstruction/inc/Serialization/Functions.hpp"
+#include "Reconstruction/inc/GameEffects/Serialization/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Emergency_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Emergency_Manager.parts/InstanceData.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Emergency_Manager.parts/Instance.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Emergency_Manager.parts/InstanceState.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Emergency_Manager.parts/Instance.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Emergency_Manager.parts/Manager.auto.inl"
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x2083d80
+::Serialization::OStream & operator<<(::Serialization::OStream & out, const GameCore::AI::DiplomaticPreference & preference) {
+    const int value = static_cast<int>(preference);
+    out << value;
+    return out;
+}
+
+// Linux XP2 RVA 0x2083db0
+IStream& operator>>(IStream& stream, GameCore::AI::DiplomaticPreference& value) {
+    int raw;
+    stream >> raw;
+    value = static_cast<GameCore::AI::DiplomaticPreference>(raw);
+    return stream;
+}
+
+} // namespace Serialization
+
+namespace GameCore::AI {
+
+extern AiTargetType TARGET_ENEMY_COMBAT_DISTRICT;
+
+// Linux XP2 RVA 0x2086db0
+GameCore::FixedPoint PeaceDealValue(const GameCore::Player::Instance & owner,
+                                    const GameCore::Player::Instance & other,
+                                    const GameCore::AI::Diplomatic * diplo) {
+    GameCore::FixedPoint peaceValue(0);
+    const GameCore::Emergency::Instance *const currentEmergency =
+        GameCore::Emergency::Manager::Get().GetEmergency(
+            other.GetID(), static_cast<GameCore::EmergencyTypes>(-1));
+
+    if (currentEmergency != nullptr && !currentEmergency->IsComplete()) {
+        const GameCore::FixedPoint discount = owner.GetGrandStrategicAI().GetPlayerDiscount();
+        bool ignoreFavoredEmergency = false;
+        peaceValue -= GameCore::AI::ValueManager::Value(
+            currentEmergency->GetType(), discount, 0,
+            currentEmergency->GetTurnsRemaining(), owner, other.GetID(), ignoreFavoredEmergency);
+    } else if (owner.GetMilitaryAI().HasActiveOperationAgainst(
+                   other.GetID(), true, GameCore::PlotCoord(), 5)) {
+        for (const auto & operation : owner.GetMilitaryAI().GetAllOperations()) {
+            if (operation.GetEnemyPlayer() != other.GetID()) continue;
+            if (operation.GetTargetType() != TARGET_ENEMY_COMBAT_DISTRICT) continue;
+
+            const GameCore::Map::Plot::Instance *targetPoint =
+                GameCore::Context::Globals::GetMap()->GetPlot(operation.GetTargetPoint());
+            const GameCore::Player::CityID enemyCityId =
+                targetPoint->GetCityAttributes().GetOwningCity();
+            if (!enemyCityId.IsValid()) continue;
+
+            const GameCore::AI::CityKnowledge *const cityKnowledge =
+                owner.GetTargets().GetKnowledgeBase().GetKnownCity(enemyCityId);
+            if (!cityKnowledge) continue;
+
+            peaceValue -=
+                GameCore::AI::ValueManager::CityValue(*cityKnowledge, &owner);
+        }
+    }
+
+    const int MAJOR_WAR_BIAS = 10;
+    const int MINOR_WAR_BIAS = 5;
+    for (const auto & player : GameCore::Player::Manager::GetInstance().GetAliveMajorIDs()) {
+        if (player != owner.GetID() && player != other.GetID() && owner.IsAtWarWith(player)) {
+            peaceValue += GameCore::FixedPoint(MAJOR_WAR_BIAS);
+        }
+    }
+    for (const auto & player : GameCore::Player::Manager::GetInstance().GetAliveMinorIDs()) {
+        if (player != owner.GetID() && player != other.GetID() && owner.IsAtWarWith(player)) {
+            peaceValue += GameCore::FixedPoint(MINOR_WAR_BIAS);
+        }
+    }
+
+    const int MINIMUM_SCORE = 50;
+    GameCore::FixedPoint warTrack = owner.GetTargets().GetKnowledgeBase()
+        .GetWarKnowledge(other.GetID()).CurrentWarScore();
+    if (currentEmergency != nullptr && !currentEmergency->IsComplete()) {
+        warTrack = std::max(warTrack, GameCore::FixedPoint(0));
+    }
+    if (warTrack.Abs() > GameCore::FixedPoint(MINIMUM_SCORE)) {
+        peaceValue -= warTrack;
+    }
+
+    const int currentWeariness = owner.GetDiplomacy().GetWarWearinessFrom(other.GetID());
+    if (GameCore::Context::Globals::GetParameters()->WAR_WEARINESS_POINTS_FOR_AMENITY_LOSS() > 0) {
+        const int currentLostAmenities = currentWeariness /
+            GameCore::Context::Globals::GetParameters()->WAR_WEARINESS_POINTS_FOR_AMENITY_LOSS();
+        if (currentLostAmenities > 0) {
+            const int postPeaceWeariness =
+                std::max(0, currentWeariness -
+                    GameCore::Context::Globals::GetParameters()->WAR_WEARINESS_DECAY_PEACE_DECLARED()) /
+                GameCore::Context::Globals::GetParameters()->WAR_WEARINESS_POINTS_FOR_AMENITY_LOSS();
+            if (postPeaceWeariness > 0) {
+                GameCore::FixedPoint amenityValue(0);
+                for (const auto & city : owner.GetCities()) {
+                    amenityValue = std::max(amenityValue,
+                        GameCore::AI::ValueManager::AmenityValue(
+                            owner, city, postPeaceWeariness,
+                            owner.GetGrandStrategicAI().GetPlayerDiscount(), 0, 75));
+                }
+                peaceValue += amenityValue;
+            }
+            const int instantGainAmenities = currentLostAmenities - postPeaceWeariness;
+            if (instantGainAmenities > 0) {
+                GameCore::FixedPoint amenityValue(0);
+                for (const auto & city : owner.GetCities()) {
+                    amenityValue = std::max(amenityValue,
+                        GameCore::AI::ValueManager::AmenityValue(
+                            owner, city, instantGainAmenities,
+                            owner.GetGrandStrategicAI().GetPlayerDiscount(), 37, 75));
+                }
+                peaceValue += amenityValue;
+            }
+        }
+    }
+
+    for (const auto & city : owner.GetCities()) {
+        if (city.GetOriginalOwner() == other.GetID() && city.IsOccupied(true)) {
+            const GameCore::AI::CityKnowledge *const cityKnowledge =
+                owner.GetTargets().GetKnowledgeBase().GetKnownCity(city.GetComponentID());
+            if (cityKnowledge) {
+                peaceValue += GameCore::AI::ValueManager::CityValue(*cityKnowledge, &owner);
+            }
+        }
+    }
+
+    bool occupiesMyCity = false;
+    for (const auto & city : other.GetCities()) {
+        if (city.GetOriginalOwner() == owner.GetID() && city.IsOccupied(true)) {
+            occupiesMyCity = true;
+            break;
+        }
+    }
+    if (!occupiesMyCity) {
+        if (warTrack < GameCore::FixedPoint(0))
+            peaceValue = std::min(peaceValue, warTrack.Abs());
+        else
+            peaceValue = std::min(peaceValue, GameCore::FixedPoint(0));
+    }
+
+    const int NO_NUKE_PENALTY = 1000;
+    if (owner.GetStats().GetOtherPlayerKnownWMDCount(other.GetID()) > 0 ||
+        owner.GetDiplomacy().NukesUsedAgainstMe(other.GetID()) > 0) {
+        if (owner.GetWMDs().GetAllWMDCounts() == 0) {
+            peaceValue += GameCore::FixedPoint(NO_NUKE_PENALTY);
+        }
+        peaceValue = std::max(GameCore::FixedPoint(0), peaceValue);
+    } else if (owner.GetWMDs().GetAllWMDCounts() > 0 &&
+               owner.GetStats().GetOtherPlayerKnownWMDCount(other.GetID()) == 0) {
+        peaceValue = std::min(GameCore::FixedPoint(0), peaceValue);
+    }
+    return peaceValue;
 }
 
 } // namespace GameCore::AI

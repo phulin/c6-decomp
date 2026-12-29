@@ -371,3 +371,69 @@ ACTION_STATE LockUnitsNode::Update(NodeData& data, ACTION_STATE, bool,
 }
 
 } // namespace GameCore::AI::BehaviorTree
+
+#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_NodeDefinition.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitAiInfo.h"
+#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollection.inl"
+
+namespace GameCore::AI::BehaviorTree {
+
+// Linux XP2 RVA 0x26dd0b0
+const char* BuildFromCityNode::Log(const NodeData& data, ACTION_STATE result, const BehaviorTree& currentTree, ::String::Basic& output) {
+    const auto& myData = data.BuildFromCity;
+    if (result == ACTION_STATE::BT_ERROR || result == ACTION_STATE::BT_DEFERRED) return "";
+    const Control::UnitRequestContract* contract =
+        currentTree.GetContract(myData.UnitContract).As<Control::UnitRequestContract>();
+    if (!contract) return "Not Building";
+    Context::Globals::GetPlayer(myData.ContractOwner);
+    if (contract->GetUnit() != UnitTypes::NO_UNIT)
+        output = Definitions::GetUnitDefinitions().At(uint(contract->GetUnit()))->GetUnitType();
+    else if (contract->GetBuilding() != BuildingTypes::NO_BUILDING)
+        output = Definitions::GetBuildingDefinitions().At(uint(contract->GetBuilding()))->GetBuildingType();
+    else if (contract->GetDistrict() != DistrictTypes::NO_DISTRICT)
+        output = Definitions::GetDistrictDefinitions().At(uint(contract->GetDistrict()))->GetDistrictType();
+    else
+        output = "ERROR IN CONTRACT";
+    output += ": ";
+    switch (contract->GetProgress()) {
+        case Control::Contract::ContractProgress::CP_SUBMITTED: output += "Submitted"; break;
+        case Control::Contract::ContractProgress::CP_ACCEPTED: output += "Accepted"; break;
+        case Control::Contract::ContractProgress::CP_IN_PROGRESS: output += "Building"; break;
+        case Control::Contract::ContractProgress::CP_COMPLETED: output += "Done"; break;
+        default: output += "Unknown Status"; break;
+    }
+    ::String::Basic text;
+    text.Format(" at %3.1f", contract->GetPresentValue().AsFloat());
+    output += text;
+    return output.c_str();
+}
+
+// Linux XP2 RVA 0x26dd7d0
+const char* CancelContractNode::Log(const NodeData& data, ACTION_STATE result, const BehaviorTree& currentTree, ::String::Basic& output) {
+    const auto& myData = data.CancelContract;
+    if (result == ACTION_STATE::BT_ERROR || result == ACTION_STATE::BT_DEFERRED || !myData.ContractId.Get()) return "";
+    const int id = *myData.ContractId.Get();
+    const Control::Handle contract = currentTree.GetContract(id);
+    if (contract != nullptr)
+        output.Format("Canceling contract %d", id);
+    else
+        output = "No contract";
+    return output.c_str();
+}
+
+// Linux XP2 RVA 0x26dd9c0
+const char* LockUnitsNode::Log(const NodeData& data, ACTION_STATE result, const BehaviorTree&, ::String::Basic& output) {
+    const auto& myData = data.LockUnits;
+    if (result == ACTION_STATE::BT_ERROR || result == ACTION_STATE::BT_DEFERRED) return "";
+    if (!myData.Lock.Get() || *myData.Lock.Get())
+        output.Format("Units Locked");
+    else
+        output = "Units Unlocked";
+    return output.c_str();
+}
+
+} // namespace GameCore::AI::BehaviorTree

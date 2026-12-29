@@ -1315,3 +1315,40 @@ ACTION_STATE CanAlphaStrikeCityNode::Update(NodeData &, ACTION_STATE, bool,
 }
 
 } // namespace GameCore::AI::BehaviorTree
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/NodeDataStructs.h"
+
+namespace GameCore::AI::BehaviorTree {
+
+// Linux XP2 RVA 0x26f4ba0
+const char* IsCityThreatenedNode::Log(const NodeData&, ACTION_STATE result, const BehaviorTree&, ::String::Basic&) {
+    return result == ACTION_STATE::BT_SUCCESS ? "City under threat" : "City safe";
+}
+
+// Linux XP2 RVA 0x26f4ea0
+const char* CanAlphaStrikeCityNode::Log(const NodeData&, ACTION_STATE result, const BehaviorTree&, ::String::Basic&) {
+    return result == ACTION_STATE::BT_SUCCESS ? "Can Alpha Strike" : "No Alpha";
+}
+
+// Linux XP2 RVA 0x26f5590
+const char* OperationAirstrikeCityNode::Log(const NodeData& data, ACTION_STATE, const BehaviorTree&, ::String::Basic& output) {
+    if (data.OperationAirAssault.ContractId) output.Format("Contract %d", data.OperationAirAssault.ContractId);
+    return output.c_str();
+}
+
+// Linux XP2 RVA 0x26f6350
+const char* OperationGarrisonCityNode::Log(const NodeData&, ACTION_STATE, const BehaviorTree&, ::String::Basic& output) {
+    return output.c_str();
+}
+
+// Linux XP2 RVA 0x26f6a80
+const char* OperationPillageCityNode::Log(const NodeData&, ACTION_STATE, const BehaviorTree&, ::String::Basic& output) {
+    return output.c_str();
+}
+
+// Linux XP2 RVA 0x26f7680
+const char* OperationSiegeCityNode::Log(const NodeData&, ACTION_STATE, const BehaviorTree&, ::String::Basic& output) {
+    return output.c_str();
+}
+
+} // namespace GameCore::AI::BehaviorTree

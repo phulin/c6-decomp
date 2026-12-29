@@ -60,7 +60,7 @@ bool Manager::ReadFromSerializationDatabase(IDatabasePtr pkDatabase) {
 }
 
 // Linux XP2 RVA 0x2d6ecc0
-bool Manager::ResolveRemapping(const Configuration::Game::Instance& kConfig) {
+bool Manager::ResolveRemapping(const GameCore::Configuration::Game::Instance& kConfig) {
     for (const auto& player : kConfig.GetPlayers()) {
         if (!player.IsParticipant()) continue;
         const char* civilization = player.GetCivilizationTypeName(false);

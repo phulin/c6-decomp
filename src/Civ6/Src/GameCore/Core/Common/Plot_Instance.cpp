@@ -1244,3 +1244,21 @@ const Instance::PropertyMap& Instance::GetDynamicProperties(GameCore::Map::Prope
 }
 
 } // namespace GameCore::Map::Plot
+
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/Enum.inl"
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x2bc84b0
+OStream& operator<<(OStream& stream, const GameCore::Map::Plot::Instance& value) {
+    value.Write(stream);
+    return stream;
+}
+
+// Linux XP2 RVA 0x2bc8800
+IStream& operator>>(IStream& stream, GameCore::Map::Plot::Instance& value) {
+    value.Read(stream, 6);
+    return stream;
+}
+
+} // namespace Serialization

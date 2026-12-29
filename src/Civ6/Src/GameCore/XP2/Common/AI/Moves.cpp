@@ -182,3 +182,54 @@ AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::AI:
 namespace GameCore::AI {
 MoveList::MoveList() = default;
 }
+
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/Enum.inl"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.inl"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/OStream.inl"
+#include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x215a380
+OStream& operator<<(OStream& stream, const GameCore::AI::Move& value) {
+    uint version = 2;
+    stream << version;
+    if (version == 1)
+        EnumToStream(stream, value.m_move);
+    else
+        WriteIndexToHash(stream, static_cast<uint>(value.m_move), GameCore::Definitions::GetAllowedMoveDefinitions());
+    stream << value.m_priority;
+    return stream;
+}
+
+// Linux XP2 RVA 0x215a3f0
+IStream& operator>>(IStream& stream, GameCore::AI::Move& value) {
+    uint version;
+    stream >> version;
+    if (version == 1)
+        EnumFromStream(stream, value.m_move);
+    else
+        value.m_move = static_cast<GameCore::AI::MoveType>(
+            ReadHashToIndex(stream, GameCore::Definitions::GetAllowedMoveDefinitions()));
+    stream >> value.m_priority;
+    return stream;
+}
+
+// Linux XP2 RVA 0x215a450
+OStream& operator<<(OStream& stream, const GameCore::AI::MoveList& value) {
+    stream << 1u;
+    stream << value.m_baseMoves;
+    stream << value.m_moves;
+    return stream;
+}
+
+// Linux XP2 RVA 0x215a4a0
+IStream& operator>>(IStream& stream, GameCore::AI::MoveList& value) {
+    uint version;
+    stream >> version;
+    stream >> value.m_baseMoves;
+    stream >> value.m_moves;
+    return stream;
+}
+
+} // namespace Serialization

@@ -1788,3 +1788,24 @@ void Manager::SendNotification(GameCore::NamedRiverTypes eRiver,
 uint Manager::ms_uiComponentIndex = ~0u;
 
 } // namespace GameCore::Map::River
+
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.inl"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/OStream.inl"
+#include "Reconstruction/inc/Serialization/Functions.hpp"
+#include "Reconstruction/inc/GameEffects/Serialization/Functions.hpp"
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x2de3ec0
+::Serialization::OStream & operator<<(::Serialization::OStream & out, const GameCore::Map::River::Instance & row) {
+    row.Write(out);
+    return out;
+}
+
+// Linux XP2 RVA 0x2de3f80
+::Serialization::IStream & operator>>(::Serialization::IStream & in, GameCore::Map::River::Instance & row) {
+    row.Read(in);
+    return in;
+}
+
+} // namespace Serialization

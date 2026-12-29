@@ -3470,6 +3470,21 @@
 ],
 "Platform_4DLLs:Platform_MemoryBuffer.obj": [
 "CivTech/Libs/Platform/Common/Platform_MemoryBuffer.cpp"
+],
+"GameCore_InternalTypes.obj": [
+"Civ6/Src/GameCore/Shared/GameCore_InternalTypes.cpp"
+],
+"Lua_DynamicPropertiesHelpers.obj": [
+"Civ6/Src/GameCore/Core/Lua/Lua_DynamicPropertiesHelpers.cpp"
+],
+"Lua_Utility_ScriptRegistration.obj": [
+"Civ6/Src/GameCore/XP2/Common/Lua/Lua_Utility_ScriptRegistration.cpp"
+],
+"GameCore_FixedPoint.obj": [
+"Civ6/Src/GameCore/Interfaces/GameCore_FixedPoint.cpp"
+],
+"GatherBuildings.obj": [
+"Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/GatherBuildings.cpp"
 ]
 },
 "definitions": [

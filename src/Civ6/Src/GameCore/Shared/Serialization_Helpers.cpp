@@ -1374,3 +1374,24 @@ IStream& operator>>(IStream& stream, GameCore::YieldTypes& value) {
 }
 
 } // namespace Serialization
+
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/Enum.inl"
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x2d4fb10
+OStream& operator<<(OStream& stream, const GameCore::AI::Control::ControlPriority& value) {
+    const int raw = static_cast<int>(value);
+    stream << raw;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2d4fb40
+IStream& operator>>(IStream& stream, GameCore::AI::Control::ControlPriority& value) {
+    int raw;
+    stream >> raw;
+    value = static_cast<GameCore::AI::Control::ControlPriority>(raw);
+    return stream;
+}
+
+} // namespace Serialization

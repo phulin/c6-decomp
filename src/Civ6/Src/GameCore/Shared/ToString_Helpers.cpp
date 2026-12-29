@@ -59,20 +59,6 @@
 #include "Civ6/Src/GameCore/Shared/GameAttribute.parts/TrackedValue.auto.inl"
 #include <utility>
 
-// Linux XP2 RVA 0x2ab1280
-AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::PromiseTypes & readFrom) {
-    saveTo.reserve(saveTo.size() + 32);
-    saveTo.append_sprintf("%i", readFrom);
-    return saveTo;
-}
-
-// Linux XP2 RVA 0x2ab12c0
-AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::GossipTypes & readFrom) {
-    saveTo.reserve(saveTo.size() + 32);
-    saveTo.append_sprintf("%i", readFrom);
-    return saveTo;
-}
-
 // Linux XP2 RVA 0x2d556e0
 AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::UnitTypes & readFrom) {
     saveTo.reserve(saveTo.size() + 32);
@@ -388,23 +374,10 @@ AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Uni
     return saveTo;
 }
 
-// Linux XP2 RVA 0x2c9b120
-AutoVariableString & operator<<(AutoVariableString & saveTo, const FixedPointT<8> & readFrom) {
-    saveTo.reserve(saveTo.size() + 32);
-    saveTo.append_sprintf("%i", readFrom.AsInt());
-    return saveTo;
-}
-
 // Linux XP2 RVA 0x2d55560
 AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::PlotCoord & readFrom) {
     saveTo.reserve(saveTo.size() + 64);
     saveTo.append_sprintf("x: %i, y: %i", readFrom.x, readFrom.y);
-    return saveTo;
-}
-
-// Linux XP2 RVA 0x2d342c0
-AutoVariableString & operator<<(AutoVariableString & saveTo, const String::Basic & readFrom) {
-    saveTo.append(readFrom.c_str());
     return saveTo;
 }
 
@@ -442,5 +415,12 @@ const uint TrackedValue::TrackedValueSerializationVersion;
 // Linux XP2 RVA 0x2d55690
 AutoVariableString & operator<<(AutoVariableString & saveTo, const TrackedValue & readFrom) {
     saveTo += readFrom.toString();
+    return saveTo;
+}
+
+// Linux XP2 RVA 0x2d55ee0
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::AI::Control::ControlPriority & readFrom) {
+    saveTo.reserve(saveTo.size() + 32);
+    saveTo.append_sprintf("%i", readFrom);
     return saveTo;
 }

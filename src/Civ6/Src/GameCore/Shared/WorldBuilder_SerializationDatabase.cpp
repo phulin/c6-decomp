@@ -133,7 +133,7 @@ bool SerializationDatabase::Initialize() {
 }
 
 // Linux XP2 RVA 0x2d73320
-IDatabasePtr SerializationDatabase::Open(const Types::IOPath* pszPath, ErrorCode* pkErrorCode) {
+IDatabasePtr SerializationDatabase::Open(const ::Types::IOPath* pszPath, ErrorCode* pkErrorCode) {
     ErrorCode result = ErrorCode::FailedToOpen;
     if (pszPath) {
         Uninitialize();

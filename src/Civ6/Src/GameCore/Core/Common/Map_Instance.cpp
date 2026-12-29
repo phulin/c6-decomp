@@ -294,27 +294,6 @@ IStream& operator>>(IStream& stream, GameCore::Map::Instance& value) {
     return stream;
 }
 
-// Linux XP2 RVA 0x2bc84b0
-OStream& operator<<(OStream& stream, const GameCore::Map::Plot::Instance& value) {
-    value.Write(stream);
-    return stream;
-}
-
-// Linux XP2 RVA 0x2dd1b00
-IStream& operator>>(IStream& stream, GameCore::Map::Feature::ExtraYield& value) {
-    int version;
-    stream >> version;
-    stream >> value.m_eYield;
-    stream >> value.m_iAmount;
-    return stream;
-}
-
-// Linux XP2 RVA 0x2bc8800
-IStream& operator>>(IStream& stream, GameCore::Map::Plot::Instance& value) {
-    value.Read(stream, 6);
-    return stream;
-}
-
 // Linux XP2 RVA 0x2a47240
 OStream& operator<<(OStream& stream, const GameCore::Map::PlotVector& plots) {
     stream << GameCore::Map::Plot::Instance::GetSerializationVersion();
@@ -942,3 +921,67 @@ bool Instance::RestoreVisualState() {
 } // namespace GameCore::Map
 
 #include "Reconstruction/inc/AutoVariableBodies.hpp"
+
+namespace GameCore::Map {
+
+// Linux XP2 RVA 0x2a474d0
+const GameCore::Map::Instance & GetInstance() {
+    return *Context::Globals::GetMap();
+}
+
+// Linux XP2 RVA 0x2a474e0
+const GameCore::Map::Instance & Get() {
+    return *Context::Globals::GetMap();
+}
+
+// Linux XP2 RVA 0x2a47570
+GameCore::Map::Instance & EditInstance() {
+    return *Context::Globals::EditMap();
+}
+
+// Linux XP2 RVA 0x2a47580
+GameCore::Map::Instance & Edit() {
+    return *Context::Globals::EditMap();
+}
+
+} // namespace GameCore::Map
+
+namespace GameCore::Map {
+
+// Linux XP2 RVA 0x2a47510
+const GameCore::Map::IInstance& Get(const GameCore::Interfaces::ICore* pkParent) {
+    if (pkParent->IsFinalKindOf(0)) return Get();
+    return Cache::Map::GetInstance();
+}
+
+} // namespace GameCore::Map
+
+namespace GameCore::Map {
+
+// Linux XP2 RVA 0x2a47550
+const GameCore::Map::IInstance& Get(const GameCore::Interfaces::ICore& kParent) {
+    if (kParent.IsFinalKindOf(0)) return Get();
+    return Cache::Map::GetInstance();
+}
+
+} // namespace GameCore::Map
+
+namespace GameCore::Map {
+
+// Linux XP2 RVA 0x2a474f0
+const GameCore::Map::IInstance& GetInstance(const GameCore::Interfaces::ICore* pkParent) {
+    if (pkParent->IsFinalKindOf(0)) return GetInstance();
+    return Cache::Map::GetInstance();
+}
+
+} // namespace GameCore::Map
+
+namespace GameCore::Map {
+
+// Linux XP2 RVA 0x2a47530
+const GameCore::Map::IInstance& GetInstance(const GameCore::Interfaces::ICore& kParent) {
+    if (kParent.IsFinalKindOf(0)) return GetInstance();
+    return Cache::Map::GetInstance();
+}
+
+} // namespace GameCore::Map

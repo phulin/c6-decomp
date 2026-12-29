@@ -1533,3 +1533,103 @@ void UseScriptedCommand::Execute(NodeData &, BehaviorTree & currentTree, Manager
 }
 
 } // namespace GameCore::AI::BehaviorTree
+
+#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_NodeDefinition.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitAiInfo.h"
+
+namespace GameCore::AI::BehaviorTree {
+
+// Linux XP2 RVA 0x26f9b10
+const char* RecruitUnitsNode::Log(const NodeData& data, ACTION_STATE result, const BehaviorTree&, ::String::Basic& output) {
+    const auto& myData = data.RecruitUnits;
+    output.Format("Recruited: %d; Recruiting: %s Total: %d. Ready: %s", myData.CurNumUnits - myData.LastNumUnits,
+                  myData.UnitToMake != UnitTypes::NO_UNIT
+                      ? Definitions::GetUnitAiInfoDefinitions().At(uint(myData.UnitToMake))->GetUnitType()
+                      : "NONE",
+                  myData.CurNumUnits, result == ACTION_STATE::BT_SUCCESS ? "YES" : "NO");
+    return output.c_str();
+}
+
+// Linux XP2 RVA 0x26fb920
+const char* OperationMoveNode::Log(const NodeData& data, ACTION_STATE result, const BehaviorTree& currentTree, ::String::Basic& output) {
+    const auto& myData = data.OperationMove;
+    const auto position = static_cast<Operation::OPERATION_POINTS>(myData.MovePosition.Get() ? *myData.MovePosition.Get() : 0);
+    const auto* operation = currentTree.GetOperation();
+    if (!operation) return "No operation";
+    if (result == ACTION_STATE::BT_READY || result == ACTION_STATE::BT_DEFERRED) return "Inactive";
+    if (myData.GoodPosition)
+        output = "Finished moving to ";
+    else
+        output = "Moving to ";
+    ::String::Basic text;
+    for (const auto& team : *operation) {
+        const auto& location = team.GetOpPosition(position);
+        switch (position) {
+            case Operation::OP_RALLY_POSITION: text.Format("rally position %d: %d", location.x, location.y); break;
+            case Operation::OP_TARGET_POSITION: text.Format("target position %d: %d", location.x, location.y); break;
+            case Operation::OP_RETREAT_POSITION: text.Format("retreat position %d: %d", location.x, location.y); break;
+            case Operation::OP_NONWAR_TARGET_POSITION:
+                text.Format("no-war target position %d: %d", location.x, location.y);
+                break;
+        }
+        output += text;
+    }
+    return output.c_str();
+}
+
+// Linux XP2 RVA 0x26fc9c0
+const char* OperationMakeFormation::Log(const NodeData&, ACTION_STATE, const BehaviorTree&, ::String::Basic& output) {
+    return output.c_str();
+}
+
+// Linux XP2 RVA 0x26fd340
+const char* OperationNavalEscort::Log(const NodeData& data, ACTION_STATE, const BehaviorTree&, ::String::Basic& output) {
+    output.Format("%d unescorted formations, %d escorts recruited", data.OperationNavalEscort.EscortsNeeded,
+                  data.OperationNavalEscort.EscortsRecruited);
+    return output.c_str();
+}
+
+// Linux XP2 RVA 0x26fe1a0
+const char* OperationChangeTarget::Log(const NodeData& data, ACTION_STATE result, const BehaviorTree&, ::String::Basic& output) {
+    if (data.OperationChangeTarget.Fighting)
+        output = "Fighting - swap ignored";
+    else if (data.OperationChangeTarget.SwapTarget)
+        output = "Swapping Target";
+    else if (result == ACTION_STATE::BT_FAILURE)
+        output = "Too weak or invalid target";
+    else
+        output = "OK";
+    return output.c_str();
+}
+
+// Linux XP2 RVA 0x26fe210
+const char* UseScriptedCommand::Log(const NodeData&, ACTION_STATE, const BehaviorTree&, ::String::Basic& output) {
+    return output.c_str();
+}
+
+// Linux XP2 RVA 0x26fe470
+const char* OperationIsReadyNode::Log(const NodeData&, ACTION_STATE result, const BehaviorTree&, ::String::Basic& output) {
+    output.Format("Ready: %s", result == ACTION_STATE::BT_SUCCESS ? "YES" : "NO");
+    return output.c_str();
+}
+
+// Linux XP2 RVA 0x26fe650
+const char* OperationDiplomacy::Log(const NodeData&, ACTION_STATE result, const BehaviorTree& currentTree, ::String::Basic& output) {
+    const auto* operation = currentTree.GetOperation();
+    if (result == ACTION_STATE::BT_ERROR || !operation) return "";
+    const PlayerTypes enemy = operation->GetEnemyPlayer();
+    const auto* owner = operation->GetOwner();
+    if (enemy == PlayerTypes::NO_PLAYER) {
+        output = "No enemy player noted";
+    } else {
+        output.Format("Enemy %d: %s denounced %s at war", enemy,
+                      owner->GetDiplomacy().HasDenounced(enemy) || owner->GetDiplomacy().HasBeenDenouncedBy(enemy) ? "Has" : "Not",
+                      owner->GetDiplomacy().IsAtWarWith(enemy) ? "Is" : "Not");
+    }
+    return output.c_str();
+}
+
+} // namespace GameCore::AI::BehaviorTree

@@ -339,3 +339,24 @@ void ArchaeologistDonateNode::Execute(NodeData & data, BehaviorTree &, Manager &
 }
 
 } // namespace GameCore::AI::BehaviorTree
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/NodeDataStructs.h"
+
+namespace GameCore::AI::BehaviorTree {
+
+// Linux XP2 RVA 0x26b1c60
+const char* ArcheologistDigNode::Log(const NodeData& data, ACTION_STATE result, const BehaviorTree&, ::String::Basic& output) {
+    if (result == ACTION_STATE::BT_SUCCESS || result == ACTION_STATE::BT_RUNNING) {
+        const PlotCoord goal = *data.ArchaeologistDig.GoalPlot.Get();
+        output.Format("Sending %d to %d %d", data.ArchaeologistDig.ChosenUnit, goal.x, goal.y);
+    }
+    return output.c_str();
+}
+
+// Linux XP2 RVA 0x26b1f00
+const char* ArchaeologistDonateNode::Log(const NodeData& data, ACTION_STATE, const BehaviorTree&, ::String::Basic& output) {
+    if (data.ArchaeologistDonate.ChosenUnit != IDType(-1)) output = "Moving Unit Home";
+    return output.c_str();
+}
+
+} // namespace GameCore::AI::BehaviorTree

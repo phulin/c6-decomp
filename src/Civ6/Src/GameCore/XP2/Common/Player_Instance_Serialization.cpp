@@ -556,3 +556,37 @@ IStream& operator>>(IStream& stream, GameCore::Player::Instance& value) {
 }
 
 } // namespace Serialization
+
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.inl"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/OStream.inl"
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x2b4ed10
+IStream& operator>>(IStream& stream, GameCore::Player::ChopFeatureBehavior& value) {
+    stream >> value.m_eFeatureType;
+    stream >> value.m_bBan;
+    stream >> value.m_eYield;
+    stream >> value.m_iAmount;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2b4ed60
+OStream& operator<<(OStream& stream, const GameCore::Player::AdditionalPillaging& value) {
+    stream << value.m_ePlunderType;
+    stream << value.m_eImprovementType;
+    stream << value.m_eDistrictType;
+    stream << value.m_iAmount;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2b4edb0
+IStream& operator>>(IStream& stream, GameCore::Player::AdditionalPillaging& value) {
+    stream >> value.m_ePlunderType;
+    stream >> value.m_eImprovementType;
+    stream >> value.m_eDistrictType;
+    stream >> value.m_iAmount;
+    return stream;
+}
+
+} // namespace Serialization

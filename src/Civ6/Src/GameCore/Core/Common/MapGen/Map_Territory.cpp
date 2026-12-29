@@ -306,3 +306,25 @@ Instance::Instance() = default;
 namespace GameCore::Map::Territory {
 Instance::~Instance() = default;
 }
+
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/Enum.inl"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.inl"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/OStream.inl"
+#include "Reconstruction/inc/Serialization/Functions.hpp"
+#include "Reconstruction/inc/GameEffects/Serialization/Functions.hpp"
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x2d03e70
+::Serialization::OStream & operator<<(::Serialization::OStream & out, const GameCore::Map::Territory::Instance & row) {
+    row.Write(out);
+    return out;
+}
+
+// Linux XP2 RVA 0x2d03fa0
+::Serialization::IStream & operator>>(::Serialization::IStream & in, GameCore::Map::Territory::Instance & row) {
+    row.Read(in);
+    return in;
+}
+
+} // namespace Serialization

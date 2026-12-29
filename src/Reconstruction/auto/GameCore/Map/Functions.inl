@@ -147,30 +147,6 @@ inline bool IsAdjacentPlotCoord(const GameCore::PlotCoord& kCoordFrom, const Gam
 }
 }
 namespace GameCore::Map {
-inline const GameCore::Map::IInstance& Get(const GameCore::Interfaces::ICore* pkParent) {
-    if (pkParent->IsFinalKindOf(0)) return Get();
-    return Cache::Map::GetInstance();
-}
-}
-namespace GameCore::Map {
-inline const GameCore::Map::IInstance& Get(const GameCore::Interfaces::ICore& kParent) {
-    if (kParent.IsFinalKindOf(0)) return Get();
-    return Cache::Map::GetInstance();
-}
-}
-namespace GameCore::Map {
-inline const GameCore::Map::IInstance& GetInstance(const GameCore::Interfaces::ICore* pkParent) {
-    if (pkParent->IsFinalKindOf(0)) return GetInstance();
-    return Cache::Map::GetInstance();
-}
-}
-namespace GameCore::Map {
-inline const GameCore::Map::IInstance& GetInstance(const GameCore::Interfaces::ICore& kParent) {
-    if (kParent.IsFinalKindOf(0)) return GetInstance();
-    return Cache::Map::GetInstance();
-}
-}
-namespace GameCore::Map {
 inline GameCore::PlotCoord GetAdjacentPlotCoord(int iX, int iY, GameCore::DirectionTypes eDirection,
                                          int iMapWidth, int iMapHeight, bool bWrapX, bool bWrapY) {
     if (eDirection == static_cast<GameCore::DirectionTypes>(-1)) {

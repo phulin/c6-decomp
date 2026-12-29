@@ -1089,3 +1089,22 @@ void TechAnalyzer::Execute(const uint32) {
 }
 
 } // namespace GameCore::AI
+
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.inl"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/OStream.inl"
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x2183d00
+OStream& operator<<(OStream& stream, const GameCore::AI::Research& value) {
+    value.Write(stream);
+    return stream;
+}
+
+// Linux XP2 RVA 0x2183e20
+IStream& operator>>(IStream& stream, GameCore::AI::Research& value) {
+    value.Read(stream);
+    return stream;
+}
+
+} // namespace Serialization

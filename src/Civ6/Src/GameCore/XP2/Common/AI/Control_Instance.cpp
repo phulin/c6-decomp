@@ -282,3 +282,23 @@ namespace GameCore::AI::Control {
 const ::String::Basic Callbacks::s_DefaultName("Unknown");
 
 } // namespace GameCore::AI::Control
+
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/Enum.inl"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.inl"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/OStream.inl"
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x201cde0
+OStream& operator<<(OStream& stream, const GameCore::AI::Control::Instance& value) {
+    value.Write(stream);
+    return stream;
+}
+
+// Linux XP2 RVA 0x201ce50
+IStream& operator>>(IStream& stream, GameCore::AI::Control::Instance& value) {
+    value.Read(stream);
+    return stream;
+}
+
+} // namespace Serialization

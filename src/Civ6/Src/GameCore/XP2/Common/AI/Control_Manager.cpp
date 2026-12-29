@@ -1316,3 +1316,28 @@ template GameCore::Message::CollectorOr<bool>::CollectorOr();
 bool GameCore::AI::Control::UnitEvaluator::IsDoneRecruiting() const {
     return false;
 }
+
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.inl"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/OStream.inl"
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x201cf60
+OStream& operator<<(OStream& stream, const GameCore::AI::Control::Manager& value) {
+    value.Write(stream);
+    return stream;
+}
+
+// Linux XP2 RVA 0x201d0a0
+IStream& operator>>(IStream& stream, GameCore::AI::Control::Manager& value) {
+    value.Read(stream);
+    return stream;
+}
+
+} // namespace Serialization
+
+// Linux XP2 RVA 0x201d260
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::AI::Control::Handle & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}

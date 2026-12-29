@@ -1789,3 +1789,26 @@ AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Pla
     saveTo += readFrom.toString();
     return saveTo;
 }
+
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/Enum.inl"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.inl"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/OStream.inl"
+#include "Reconstruction/inc/Serialization/Functions.hpp"
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x2b6bca0
+OStream& operator<<(OStream& stream, const GameCore::Player::CityResource& value) {
+    stream << value.m_cityID;
+    stream << value.m_eResource;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2b6bcd0
+IStream& operator>>(IStream& stream, GameCore::Player::CityResource& value) {
+    stream >> value.m_cityID;
+    stream >> value.m_eResource;
+    return stream;
+}
+
+} // namespace Serialization

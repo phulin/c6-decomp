@@ -1414,3 +1414,46 @@ void BehaviorTree::SyncDefsToBlackboard() {
 } // namespace GameCore::AI::BehaviorTree
 
 #include "Reconstruction/inc/AutoVariableBodies.hpp"
+
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.inl"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/OStream.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/NodeDataStructs.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitAiInfo.h"
+#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollection.inl"
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x26b38b0
+OStream& operator<<(OStream& stream, const GameCore::AI::BehaviorTree::BehaviorTree& value) {
+    value.Write(stream);
+    return stream;
+}
+
+// Linux XP2 RVA 0x26b3a40
+IStream& operator>>(IStream& stream, GameCore::AI::BehaviorTree::BehaviorTree& value) {
+    value.Read(stream);
+    return stream;
+}
+
+} // namespace Serialization
+
+namespace GameCore::AI::BehaviorTree {
+
+// Linux XP2 RVA 0x26b74f0
+void BehaviorTree::LogNode(Interfaces::ILogFile1* log, const NodeDefinition& def, const NodeData& data,
+                           ACTION_STATE result) {
+    if (!log) return;
+    ::String::Basic text;
+    if (Definitions::GetNodeDefinitionDefinitions().At(static_cast<uint>(def.NodeType))->GetNodeType()) {
+        log->Message("%d, %d, %s, %s, %s, %s, %s", Context::Globals::GetGame()->GetCurrentGameTurn(),
+                     m_treeManager->GetOwner()->GetID(), m_ownerName.get().c_str(), m_name.get().c_str(),
+                     ACTION_STATE_NAMES[static_cast<int>(result)],
+                     Definitions::GetNodeDefinitionDefinitions().At(static_cast<uint>(def.NodeType))->GetNodeType(),
+                     s_LogFunctions[def.NodeType](data, result, *this, text));
+    }
+}
+
+} // namespace GameCore::AI::BehaviorTree

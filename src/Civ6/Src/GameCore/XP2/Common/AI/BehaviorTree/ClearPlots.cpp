@@ -730,3 +730,72 @@ ACTION_STATE ReservePlotNode::Update(NodeData& data, ACTION_STATE, bool,
 }
 
 } // namespace GameCore::AI::BehaviorTree
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_NodeDefinition.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitAiInfo.h"
+
+namespace GameCore::AI::BehaviorTree {
+
+// Linux XP2 RVA 0x26df4b0
+const char* CheckPlotNode::Log(const NodeData& data, ACTION_STATE, const BehaviorTree&, ::String::Basic& output) {
+    const auto& myData = data.CheckPlot;
+    output = "";
+    if (myData.PlotToCheck.Get()) {
+        output.Format("Plot %d %d: %s", myData.PlotToCheck.Get()->x, myData.PlotToCheck.Get()->y,
+                      myData.BlockingFeature != FeatureTypes::NO_FEATURE
+                          ? Definitions::GetFeatureDefinitions().At(uint(myData.BlockingFeature))->GetFeatureType()
+                          : "Clear");
+    } else {
+        output = "Error: No plot to check";
+    }
+    return output.c_str();
+}
+
+// Linux XP2 RVA 0x26df790
+const char* ClearPlotNode::Log(const NodeData& data, ACTION_STATE, const BehaviorTree&, ::String::Basic& output) {
+    output = "";
+    output.Format("Clearing with %d", data.ClearPlot.ChosenBuilder);
+    return output.c_str();
+}
+
+// Linux XP2 RVA 0x26dfa20
+const char* PurchasePlotNode::Log(const NodeData& data, ACTION_STATE result, const BehaviorTree& currentTree, ::String::Basic& output) {
+    const auto& myData = data.PurchasePlot;
+    if (result == ACTION_STATE::BT_ERROR || result == ACTION_STATE::BT_DEFERRED) return "";
+    const Control::PurchasePlotContract* contract =
+        currentTree.GetContract(myData.PlotContract).As<Control::PurchasePlotContract>();
+    if (!contract) return "Not Buying anything";
+    Context::Globals::GetPlayer(myData.ContractOwner);
+    const auto* position = myData.Position.Get();
+    output.Format("Purchase %d %d: ", position->x, position->y);
+    switch (contract->GetProgress()) {
+        case Control::Contract::ContractProgress::CP_SUBMITTED: output += "Submitted"; break;
+        case Control::Contract::ContractProgress::CP_ACCEPTED: output += "Accepted"; break;
+        case Control::Contract::ContractProgress::CP_IN_PROGRESS: output += "Building"; break;
+        case Control::Contract::ContractProgress::CP_COMPLETED: output += "Done"; break;
+        default: output += "Unknown Status"; break;
+    }
+    ::String::Basic text;
+    text.Format(" on #%d", contract->GetId());
+    output += text;
+    return output.c_str();
+}
+
+// Linux XP2 RVA 0x26e0020
+const char* ReservePlotNode::Log(const NodeData& data, ACTION_STATE result, const BehaviorTree&, ::String::Basic& output) {
+    const auto& myData = data.ReservePlot;
+    output = "";
+    if (myData.PlotToCheck.Get()) {
+        const int x = myData.PlotToCheck.Get()->x;
+        const int y = myData.PlotToCheck.Get()->y;
+        if (result == ACTION_STATE::BT_FAILURE)
+            output.Format("Failed to reserve %d %d", x, y);
+        else
+            output.Format("Reserving plot %d %d", x, y);
+    } else {
+        output = "Error: No plot to reserve";
+    }
+    return output.c_str();
+}
+
+} // namespace GameCore::AI::BehaviorTree

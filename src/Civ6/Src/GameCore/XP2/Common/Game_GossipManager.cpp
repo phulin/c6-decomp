@@ -1209,3 +1209,9 @@ AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Gam
     saveTo += readFrom.toString();
     return saveTo;
 }
+
+// Linux XP2 RVA 0x29b2cd0
+AutoVariableString & operator<<(AutoVariableString & out, const GameCore::Game::Gossip::Occurrence & event) {
+    out += event.toString();
+    return out;
+}

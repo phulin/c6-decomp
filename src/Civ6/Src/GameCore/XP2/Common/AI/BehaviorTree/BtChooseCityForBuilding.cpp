@@ -342,3 +342,43 @@ ACTION_STATE ChooseRailroadTarget::Update(NodeData & data, ACTION_STATE, bool, c
 }
 
 } // namespace GameCore::AI::BehaviorTree
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/NodeDataStructs.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_NodeDefinition.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitAiInfo.h"
+
+namespace GameCore::AI::BehaviorTree {
+
+// Linux XP2 RVA 0x26d4b10
+const char* ChooseCityForBuildingNode::Log(const NodeData& data, ACTION_STATE result, const BehaviorTree&, ::String::Basic& output) {
+    const auto& myData = data.ChooseCity;
+    output = "";
+    if (myData.BuildingList.Get() && myData.BuildingList.Get()->size()) {
+        if (result == ACTION_STATE::BT_FAILURE) {
+            if (myData.NoTech)
+                output = "No tech for: ";
+            else
+                output = "No city for: ";
+            output += Definitions::GetBuildingDefinitions().At(uint(myData.BuildingList.Get()->at(0).Item))->GetBuildingType();
+        } else {
+            output = "Building: ";
+            output += Definitions::GetBuildingDefinitions().At(uint(myData.BuildingList.Get()->at(0).Item))->GetBuildingType();
+            if (myData.NeededDistrict.Get() && myData.NeededDistrict.Get()->size()) {
+                output += " District: ";
+                output += Definitions::GetDistrictDefinitions().At(uint(myData.NeededDistrict.Get()->at(0).Item))->GetDistrictType();
+            }
+        }
+    }
+    return output.c_str();
+}
+
+// Linux XP2 RVA 0x26d4e50
+const char* ChooseRailroadTarget::Log(const NodeData& data, ACTION_STATE, const BehaviorTree&, ::String::Basic& output) {
+    if (const auto* goal = data.CityBuildRailroad.NextPlot.Get())
+        output.Format("Goal %d %d", goal->x, goal->y);
+    else
+        output = "NO LOCATION";
+    return output.c_str();
+}
+
+} // namespace GameCore::AI::BehaviorTree

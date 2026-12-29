@@ -1100,34 +1100,6 @@ IStream& operator>>(IStream& stream, GameCore::Player::Diplomacy& value) {
     return stream;
 }
 
-// Linux XP2 RVA 0x2a6dd30
-OStream& operator<<(OStream& stream, const GameCore::Player::GovernmentSlot& value) {
-    stream << value.m_ePolicyType;
-    stream << value.m_eSlotType;
-    return stream;
-}
-
-// Linux XP2 RVA 0x2a6dd60
-IStream& operator>>(IStream& stream, GameCore::Player::GovernmentSlot& value) {
-    stream >> value.m_ePolicyType;
-    stream >> value.m_eSlotType;
-    return stream;
-}
-
-// Linux XP2 RVA 0x2a6def0
-OStream& operator<<(OStream& stream, const GameCore::Player::TouristCount& value) {
-    stream << value.m_ePlayerTouristsFrom;
-    stream << value.m_iTouristCount;
-    return stream;
-}
-
-// Linux XP2 RVA 0x2a6df20
-IStream& operator>>(IStream& stream, GameCore::Player::TouristCount& value) {
-    stream >> value.m_ePlayerTouristsFrom;
-    stream >> value.m_iTouristCount;
-    return stream;
-}
-
 // Linux XP2 RVA 0x2a9bd40
 OStream& operator<<(OStream& stream, const GameCore::Player::CityWarWeariness& value) {
     stream << value.m_cityID;
@@ -1281,55 +1253,6 @@ IStream& operator>>(IStream& stream, GameCore::Player::BannedDiploActionsSpecifi
     stream >> version;
     stream >> value.m_eDiploAction;
     stream >> value.m_eCivilization;
-    return stream;
-}
-
-// Linux XP2 RVA 0x2b4ed10
-IStream& operator>>(IStream& stream, GameCore::Player::ChopFeatureBehavior& value) {
-    stream >> value.m_eFeatureType;
-    stream >> value.m_bBan;
-    stream >> value.m_eYield;
-    stream >> value.m_iAmount;
-    return stream;
-}
-
-// Linux XP2 RVA 0x2b4ed60
-OStream& operator<<(OStream& stream, const GameCore::Player::AdditionalPillaging& value) {
-    stream << value.m_ePlunderType;
-    stream << value.m_eImprovementType;
-    stream << value.m_eDistrictType;
-    stream << value.m_iAmount;
-    return stream;
-}
-
-// Linux XP2 RVA 0x2b4edb0
-IStream& operator>>(IStream& stream, GameCore::Player::AdditionalPillaging& value) {
-    stream >> value.m_ePlunderType;
-    stream >> value.m_eImprovementType;
-    stream >> value.m_eDistrictType;
-    stream >> value.m_iAmount;
-    return stream;
-}
-
-// Linux XP2 RVA 0x2b6bca0
-OStream& operator<<(OStream& stream, const GameCore::Player::CityResource& value) {
-    stream << value.m_cityID;
-    stream << value.m_eResource;
-    return stream;
-}
-
-// Linux XP2 RVA 0x2b6bcd0
-IStream& operator>>(IStream& stream, GameCore::Player::CityResource& value) {
-    stream >> value.m_cityID;
-    stream >> value.m_eResource;
-    return stream;
-}
-
-// Linux XP2 RVA 0x2ba09c0
-IStream& operator>>(IStream& stream, GameCore::Player::TreeManagement& value) {
-    int version;
-    stream >> version;
-    stream >> value.m_currentDepth;
     return stream;
 }
 
@@ -6347,3 +6270,17 @@ IStream& operator>>(IStream& stream, GameCore::Player::PromiseData& value) {
 }
 
 } // namespace Serialization
+
+// Linux XP2 RVA 0x2ab1280
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::PromiseTypes & readFrom) {
+    saveTo.reserve(saveTo.size() + 32);
+    saveTo.append_sprintf("%i", readFrom);
+    return saveTo;
+}
+
+// Linux XP2 RVA 0x2ab12c0
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::GossipTypes & readFrom) {
+    saveTo.reserve(saveTo.size() + 32);
+    saveTo.append_sprintf("%i", readFrom);
+    return saveTo;
+}

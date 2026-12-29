@@ -24,8 +24,6 @@ public:
     bool operator()(int id, const IndexedObject& entry) const { return id < std::get<0>(entry); }
 };
 
-static GameEffects::ObjectPool s_ObjectPool;
-
 namespace GameEffects {
 
 // Linux XP2 RVA 0x2335030
@@ -44,9 +42,6 @@ void ObjectPool::ClearObjects() {
     m_TemporaryReferencesById.clear();
     m_TemporaryReferencesByType.clear();
 }
-
-// Linux XP2 RVA 0x23289e0
-ObjectPool * GetObjectPool() { return &s_ObjectPool; }
 
 // Linux XP2 RVA 0x23353a0
 ModifierObjectReference ObjectPool::Share(ModifierObjectReference obj) {

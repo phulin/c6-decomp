@@ -189,3 +189,18 @@ namespace GameEffects::Objects {
 // Keep their definitions together so Clang can emit the same aliases.
 
 } // namespace GameEffects::Objects
+
+namespace GameEffects {
+
+// Linux XP2 RVA 0x23292e0
+const char * SubRequirementStateIcon(GameEffects::SubRequirementState curState) noexcept {
+    switch (static_cast<unsigned>(curState)) {
+        case 0: return "[ICON_Bolt]";
+        case 1: return "[ICON_Checkmark]";
+        case 2: return "[ICON_CheckSuccess]";
+        case 3: return "[ICON_CheckFail]";
+        default: return nullptr;
+    }
+}
+
+} // namespace GameEffects

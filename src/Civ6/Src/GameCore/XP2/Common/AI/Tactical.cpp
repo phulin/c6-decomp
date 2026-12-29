@@ -3488,3 +3488,23 @@ bool TacticalAiRecruiter::ChooseUnitsFrom(
 }
 
 } // namespace GameCore::AI
+
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/Enum.inl"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.inl"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/OStream.inl"
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x2195460
+OStream& operator<<(OStream& stream, const GameCore::AI::Tactical& value) {
+    value.Write(stream);
+    return stream;
+}
+
+// Linux XP2 RVA 0x21954f0
+IStream& operator>>(IStream& stream, GameCore::AI::Tactical& value) {
+    value.Read(stream);
+    return stream;
+}
+
+} // namespace Serialization

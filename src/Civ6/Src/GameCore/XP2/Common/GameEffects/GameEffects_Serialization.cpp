@@ -853,3 +853,52 @@ IStream& operator>>(IStream& loadFrom, GameEffects::RequirementSystem& requireme
 }
 
 } // namespace Serialization
+
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/Enum.inl"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.inl"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/OStream.inl"
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x23f8480
+::Serialization::IStream & operator>>(::Serialization::IStream & in, GameEffects::ModifierObjectReferenceList & objects) {
+    unsigned count = 0;
+    in >> count;
+    objects.resize(count);
+    for (unsigned i = 0; i < count; ++i) in >> objects[i];
+    return in;
+}
+
+// Linux XP2 RVA 0x23f85e0
+::Serialization::OStream & operator<<(::Serialization::OStream & out, const ::Types::GUID & guid) {
+    out << guid.data1;
+    out << guid.data2;
+    out << guid.data3;
+    out << guid.data4[0];
+    out << guid.data4[1];
+    out << guid.data4[2];
+    out << guid.data4[3];
+    out << guid.data4[4];
+    out << guid.data4[5];
+    out << guid.data4[6];
+    out << guid.data4[7];
+    return out;
+}
+
+// Linux XP2 RVA 0x23f8680
+::Serialization::IStream & operator>>(::Serialization::IStream & in, ::Types::GUID & guid) {
+    in >> guid.data1;
+    in >> guid.data2;
+    in >> guid.data3;
+    in >> guid.data4[0];
+    in >> guid.data4[1];
+    in >> guid.data4[2];
+    in >> guid.data4[3];
+    in >> guid.data4[4];
+    in >> guid.data4[5];
+    in >> guid.data4[6];
+    in >> guid.data4[7];
+    return in;
+}
+
+} // namespace Serialization

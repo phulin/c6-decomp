@@ -50,7 +50,7 @@ void GreatPeople::Fill(const GameCore::Game::GreatPeople* pkGame, Values& kValue
     for (const auto& kSource : pkGame->m_vPresentTimeline.get()) {
         const auto* pkClass = Definitions::GetGreatPersonClassDefinitions().Find(static_cast<uint>(kSource.m_eClass));
         if (!pkClass || !pkClass->IsAvailableInTimeline()) continue;
-        GameGreatPeople::Reflection::TimelineEntry1 kEntry;
+        GameCore::GameGreatPeople::Reflection::TimelineEntry1 kEntry;
         kEntry.m_eIndividual = kSource.m_eIndividual;
         kEntry.m_eClass = kSource.m_eClass;
         kEntry.m_eEra = kSource.m_eEra;

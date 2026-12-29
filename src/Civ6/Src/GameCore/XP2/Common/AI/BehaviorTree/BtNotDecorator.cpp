@@ -553,3 +553,53 @@ const char* ContractManagerDecorator::Log(const NodeData& data, ACTION_STATE, co
 }
 
 } // namespace GameCore::AI::BehaviorTree
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_NodeDefinition.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitAiInfo.h"
+
+namespace GameCore::AI::BehaviorTree {
+
+// Linux XP2 RVA 0x26da4d0
+const char* DifficultyDecorator::Log(const NodeData& data, ACTION_STATE, const BehaviorTree&, ::String::Basic& output) {
+    const auto& myData = data.InDifficulty;
+    const char* low = "Unbound";
+    const char* high = "Unbound";
+    if (myData.LowDifficulty != HandicapTypes::NO_HANDICAP)
+        low = Definitions::GetDifficultyDefinitions().At(uint(myData.LowDifficulty))->GetDifficultyType();
+    if (myData.HighDifficulty != HandicapTypes::NO_HANDICAP)
+        high = Definitions::GetDifficultyDefinitions().At(uint(myData.HighDifficulty))->GetDifficultyType();
+    output.Format("Difficulty %s to %s", low, high);
+    return output.c_str();
+}
+
+// Linux XP2 RVA 0x26da640
+const char* HasPlayerAbilityDecorator::Log(const NodeData& data, ACTION_STATE, const BehaviorTree&, ::String::Basic& output) {
+    const auto& myData = data.HasPlayerAbility;
+    const char* wonders = "--";
+    if (myData.BuildersMakeWonders.Get()) wonders = *myData.BuildersMakeWonders.Get() ? "Wonders" : "--";
+    const char* districts = "--";
+    if (myData.BuildersMakeDistricts.Get()) districts = *myData.BuildersMakeDistricts.Get() ? "Wonders" : "--";
+    output.Format("%s, %s, %s", wonders, districts, myData.HasPassed ? "Passed" : "Failed");
+    return output.c_str();
+}
+
+// Linux XP2 RVA 0x26da7c0
+const char* IntervalDecorator::Log(const NodeData& data, ACTION_STATE, const BehaviorTree&, ::String::Basic&) {
+    const auto& myData = data.Interval;
+    if (myData.LastGoodUpdate > 0 &&
+        myData.LastGoodUpdate + *myData.IntervalDuration.Get() > Context::Globals::GetGame()->GetCurrentGameTurn())
+        return "BLOCKED";
+    return "";
+}
+
+// Linux XP2 RVA 0x26da920
+const char* TurnLimitDecorator::Log(const NodeData& data, ACTION_STATE, const BehaviorTree&, ::String::Basic& output) {
+    const auto& myData = data.TurnLimit;
+    output.Format("Child running %d of %d turns", Context::Globals::GetGame()->GetCurrentGameTurn() - myData.NumTurns,
+                  myData.TurnLimit.Get() ? *myData.TurnLimit.Get() : -1);
+    return output.c_str();
+}
+
+} // namespace GameCore::AI::BehaviorTree

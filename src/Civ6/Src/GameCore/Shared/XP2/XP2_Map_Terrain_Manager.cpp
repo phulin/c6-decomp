@@ -1706,3 +1706,29 @@ void CoastalLowlandDataHandler::FloodCoast(GameCore::CoastalLowlandTypes eLowlan
 }
 
 } // namespace GameCore::Map::Terrain
+
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
+// Linux XP2 RVA 0x2df1490
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Map::Terrain::CoastalLowland & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}
+
+// Linux XP2 RVA 0x2df14e0
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Map::Terrain::Desert & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}
+
+// Linux XP2 RVA 0x2df1530
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Map::Terrain::MountainRange & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}
+
+// Linux XP2 RVA 0x2df1580
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Map::Terrain::NamedTerritory & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}

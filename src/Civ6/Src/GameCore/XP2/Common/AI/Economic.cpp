@@ -1546,3 +1546,23 @@ void Economic::DestroyUnitsForMaintenance(GameCore::FixedPoint maintenanceNeeded
 namespace GameCore::AI {
 Economic::~Economic() = default;
 }
+
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/Enum.inl"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.inl"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/OStream.inl"
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x20a30f0
+OStream& operator<<(OStream& stream, const GameCore::AI::Economic& value) {
+    value.Write(stream);
+    return stream;
+}
+
+// Linux XP2 RVA 0x20a3240
+IStream& operator>>(IStream& stream, GameCore::AI::Economic& value) {
+    value.Read(stream);
+    return stream;
+}
+
+} // namespace Serialization

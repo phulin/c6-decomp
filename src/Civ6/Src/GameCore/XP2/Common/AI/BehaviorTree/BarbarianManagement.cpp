@@ -537,3 +537,41 @@ void NotifyOwnerNode::Execute(NodeData & data, BehaviorTree & currentTree, Manag
 }
 
 } // namespace GameCore::AI::BehaviorTree
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/NodeDataStructs.h"
+
+namespace GameCore::AI::BehaviorTree {
+
+// Linux XP2 RVA 0x26b23c0
+const char* NotifyOwnerNode::Log(const NodeData&, ACTION_STATE, const BehaviorTree&, ::String::Basic&) {
+    return "";
+}
+
+// Linux XP2 RVA 0x26b2dc0
+const char* BarbarianRecruitNode::Log(const NodeData& data, ACTION_STATE result, const BehaviorTree&, ::String::Basic& output) {
+    const auto& myData = data.BarbarianRecruit;
+    output.Format("Tribe %d: %s", myData.TribeNumber.Get() ? *myData.TribeNumber.Get() : -1,
+                  result == ACTION_STATE::BT_SUCCESS ? "Complete" : "Ongoing");
+    return output.c_str();
+}
+
+// Linux XP2 RVA 0x26b2f70
+const char* BarbarianRaidingScoreNode::Log(const NodeData& data, ACTION_STATE, const BehaviorTree&, ::String::Basic& output) {
+    const auto& myData = data.BarbarianRaiding;
+    const auto& barbarians = Barbarian::Manager::Get();
+    const int score = myData.TribeNumber.Get() ? barbarians.GetRaidScoreForTribe(*myData.TribeNumber.Get()) : -1;
+    output.Format("Tribe %d Score: %d of %d", myData.TribeNumber.Get() ? *myData.TribeNumber.Get() : -1, score,
+                  myData.NeededScore.Get() ? *myData.NeededScore.Get() : -1);
+    return output.c_str();
+}
+
+// Linux XP2 RVA 0x26b3040
+const char* BarbarianSpawnRateNode::Log(const NodeData& data, ACTION_STATE, const BehaviorTree&, ::String::Basic& output) {
+    const auto& myData = data.BarbarianSpawn;
+    const int rate = myData.NewRate.Get() ? *myData.NewRate.Get() : -1;
+    const int tribe = myData.TribeNumber.Get() ? *myData.TribeNumber.Get() : -1;
+    output.Format("Tribe %d spawn rate %d", tribe, rate);
+    return output.c_str();
+}
+
+} // namespace GameCore::AI::BehaviorTree

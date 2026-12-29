@@ -215,8 +215,8 @@ private:
     void LogNode(GameCore::Interfaces::ILogFile1 * log, const GameCore::AI::BehaviorTree::NodeDefinition & def, const GameCore::AI::BehaviorTree::NodeData & data, GameCore::AI::BehaviorTree::ACTION_STATE result);
     // XP2 declaration 0x26b8ba0
     static unsigned int DefaultNextIndexFunction(unsigned int index, const GameCore::AI::BehaviorTree::DecisionState & decision);
-    // XP2 declaration 0x26b8bb0
-    static const char * DefaultLogFunction(const GameCore::AI::BehaviorTree::NodeData & data, GameCore::AI::BehaviorTree::ACTION_STATE state, const GameCore::AI::BehaviorTree::BehaviorTree & currentTree, ::String::Basic & output);
+    // Linux XP2 RVA 0x26b8bb0
+    static const char * DefaultLogFunction(const GameCore::AI::BehaviorTree::NodeData & data, GameCore::AI::BehaviorTree::ACTION_STATE state, const GameCore::AI::BehaviorTree::BehaviorTree & currentTree, ::String::Basic & output) { return ""; }
     // XP2 declaration 0x26b3a60
     void Read(::Serialization::IStream & stream);
     // XP2 declaration 0x26b38d0

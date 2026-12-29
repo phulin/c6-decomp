@@ -274,3 +274,36 @@ ACTION_STATE ChooseImprovementNode::Update(NodeData & data, ACTION_STATE current
 }
 
 } // namespace GameCore::AI::BehaviorTree
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTree.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/NodeDataStructs.h"
+#include "Reconstruction/src/GameCore/Definition/DefinitionCollectionWithTypeIndexIterators.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_NodeDefinition.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitAiInfo.h"
+
+namespace GameCore::AI::BehaviorTree {
+
+// Linux XP2 RVA 0x26de9a0
+const char* ChooseImprovementNode::Log(const NodeData& data, ACTION_STATE result, const BehaviorTree&, ::String::Basic& output) {
+    const auto& myData = data.ChooseImprovement;
+    output = "";
+    if (result == ACTION_STATE::BT_FAILURE) {
+        if (myData.ImprovementList.Get() && myData.ImprovementList.Get()->size() == 0) {
+            output = "No improvements to make";
+        } else if (myData.ImprovementList.Get()) {
+            output = "No place to make: ";
+            output += Definitions::GetImprovementDefinitions().At(uint(myData.ImprovementList.Get()->at(0).Item))->GetImprovementType();
+            ::String::Basic text;
+            text.Format(". Checked %d improvements.", myData.ImprovementList.Get()->size());
+            output += text;
+        }
+    } else if (myData.Improvement.Get() && myData.Improvement.Get()->size()) {
+        output = "Making Improvement: ";
+        output += Definitions::GetImprovementDefinitions().At(uint(myData.Improvement.Get()->at(0).Item))->GetImprovementType();
+    }
+    return output.c_str();
+}
+
+} // namespace GameCore::AI::BehaviorTree

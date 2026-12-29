@@ -2559,3 +2559,19 @@ IStream& operator>>(IStream& stream, GameCore::Map::Feature::NaturalWonderVolcan
 }
 
 } // namespace Serialization
+
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.inl"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/OStream.inl"
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x2dd1b00
+IStream& operator>>(IStream& stream, GameCore::Map::Feature::ExtraYield& value) {
+    int version;
+    stream >> version;
+    stream >> value.m_eYield;
+    stream >> value.m_iAmount;
+    return stream;
+}
+
+} // namespace Serialization

@@ -355,3 +355,48 @@ void DataEntry::Read(::Serialization::IStream& stream) {
 }
 
 } // namespace GameCore::AI::BehaviorTree
+
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/Enum.inl"
+#include "Reconstruction/inc/Serialization/Functions.hpp"
+#include "Reconstruction/inc/GameEffects/Serialization/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x26c36e0
+::Serialization::OStream & operator<<(::Serialization::OStream & stream, const GameCore::AI::BehaviorTree::DataEntry & value) {
+    value.Write(stream);
+    return stream;
+}
+
+// Linux XP2 RVA 0x26c3770
+::Serialization::IStream & operator>>(::Serialization::IStream & stream, GameCore::AI::BehaviorTree::DataEntry & value) {
+    value.Read(stream);
+    return stream;
+}
+
+// Linux XP2 RVA 0x26c3820
+OStream& operator<<(OStream& stream, const GameCore::AI::BehaviorTree::StringTable& value) {
+    value.Write(stream);
+    return stream;
+}
+
+// Linux XP2 RVA 0x26c3880
+IStream& operator>>(IStream& stream, GameCore::AI::BehaviorTree::StringTable& value) {
+    value.Read(stream);
+    return stream;
+}
+
+// Linux XP2 RVA 0x26c38d0
+OStream& operator<<(OStream& stream, const GameCore::AI::BehaviorTree::Blackboard& value) {
+    value.Write(stream);
+    return stream;
+}
+
+// Linux XP2 RVA 0x26c39e0
+IStream& operator>>(IStream& stream, GameCore::AI::BehaviorTree::Blackboard& value) {
+    value.Read(stream);
+    return stream;
+}
+
+} // namespace Serialization

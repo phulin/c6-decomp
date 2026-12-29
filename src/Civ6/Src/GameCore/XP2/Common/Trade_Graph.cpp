@@ -1661,3 +1661,25 @@ template struct Types::HashTable_Base<unsigned char>;
 
 // Script names are looked up in this table.
 template class Types::ConstHashTableForwardIterator<unsigned char>;
+
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/Enum.inl"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.inl"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/OStream.inl"
+#include "Reconstruction/inc/Serialization/Functions.hpp"
+#include "Reconstruction/inc/GameEffects/Serialization/Functions.hpp"
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x2bf7ef0
+::Serialization::OStream & operator<<(::Serialization::OStream & out, const GameCore::Trade::Vertex & vertex) {
+    vertex.Write(out);
+    return out;
+}
+
+// Linux XP2 RVA 0x2bf7f70
+::Serialization::IStream & operator>>(::Serialization::IStream & in, GameCore::Trade::Vertex & vertex) {
+    vertex.Read(in);
+    return in;
+}
+
+} // namespace Serialization

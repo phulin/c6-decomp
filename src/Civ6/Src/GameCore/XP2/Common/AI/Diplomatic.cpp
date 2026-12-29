@@ -3724,3 +3724,35 @@ DiplomaticTrust Diplomatic::GetOpponentTrustRatingOfMe(PlayerTypes eOpponent) co
 }
 
 } // namespace GameCore::AI
+
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/Enum.inl"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.inl"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/OStream.inl"
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x205b750
+OStream& operator<<(OStream& stream, const GameCore::AI::TradeItem& value) {
+    const unsigned int version = 1;
+    stream << version;
+    stream << value.GameTurn;
+    stream << value.OtherPlayer;
+    stream << value.ItemType;
+    stream << value.ItemSubType;
+    stream << value.ItemValue;
+    return stream;
+}
+
+// Linux XP2 RVA 0x205b7c0
+IStream& operator>>(IStream& stream, GameCore::AI::TradeItem& value) {
+    unsigned int version;
+    stream >> version;
+    stream >> value.GameTurn;
+    stream >> value.OtherPlayer;
+    stream >> value.ItemType;
+    stream >> value.ItemSubType;
+    stream >> value.ItemValue;
+    return stream;
+}
+
+} // namespace Serialization

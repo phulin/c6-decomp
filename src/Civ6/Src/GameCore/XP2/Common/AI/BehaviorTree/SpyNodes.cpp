@@ -593,3 +593,44 @@ ACTION_STATE SpyChooseMissionNode::Update(NodeData & data, ACTION_STATE, bool, c
 }
 
 } // namespace GameCore::AI::BehaviorTree
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/NodeDataStructs.h"
+
+namespace GameCore::AI::BehaviorTree {
+
+// Linux XP2 RVA 0x2703860
+const char* SpyMoveToCityNode::Log(const NodeData& data, ACTION_STATE result, const BehaviorTree&, ::String::Basic& output) {
+    const auto& myData = data.SpyMoveToCity;
+    if (result != ACTION_STATE::BT_ERROR) {
+        if (myData.CityLocation.Get()) {
+            const PlotCoord location = *myData.CityLocation.Get();
+            output.Format("Moving to %d %d", location.x, location.y);
+        } else {
+            output = "Moving to capital";
+        }
+    }
+    return output.c_str();
+}
+
+// Linux XP2 RVA 0x2704240
+const char* SpyDoOperationNode::Log(const NodeData& data, ACTION_STATE result, const BehaviorTree&, ::String::Basic& output) {
+    const auto& myData = data.SpyDoOperation;
+    if (result != ACTION_STATE::BT_ERROR) {
+        const int* operation = myData.SpyOperation.Get();
+        if (myData.HasStartedOp)
+            output.Format("Running operation %d", *operation);
+        else if (myData.GainingSources)
+            output = "Gaining sources";
+    }
+    return output.c_str();
+}
+
+// Linux XP2 RVA 0x2704880
+const char* SpyChooseMissionNode::Log(const NodeData& data, ACTION_STATE result, const BehaviorTree&, ::String::Basic& output) {
+    const auto& myData = data.SpyChooseMission;
+    if (result != ACTION_STATE::BT_ERROR)
+        output.Format("Choose operation %d", myData.SpyOperation.Get() ? *myData.SpyOperation.Get() : -1);
+    return output.c_str();
+}
+
+} // namespace GameCore::AI::BehaviorTree

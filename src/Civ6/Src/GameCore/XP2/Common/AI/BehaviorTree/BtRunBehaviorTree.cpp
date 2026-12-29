@@ -649,3 +649,20 @@ const char* DecodeTriggerNode::Log(const NodeData& data, ACTION_STATE, const Beh
 }
 
 } // namespace GameCore::AI::BehaviorTree
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/NodeDataStructs.h"
+
+namespace GameCore::AI::BehaviorTree {
+
+// Linux XP2 RVA 0x26db400
+const char* RunBehaviorTreeNode::Log(const NodeData& data, ACTION_STATE result, const BehaviorTree&, ::String::Basic& output) {
+    const auto& myData = data.RunBehaviorTree;
+    output.Format("%s:%s ", myData.BehaviorTreeName.Get()->c_str(), myData.BehaviorTreeDataTag.Get()->c_str());
+    if (!myData.Initialized)
+        output += "not instantiated";
+    else if (result == ACTION_STATE::BT_DEFERRED || result == ACTION_STATE::BT_READY)
+        output += "inactive";
+    return output.c_str();
+}
+
+} // namespace GameCore::AI::BehaviorTree

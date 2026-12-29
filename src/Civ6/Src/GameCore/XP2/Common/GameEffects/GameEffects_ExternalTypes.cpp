@@ -191,23 +191,6 @@ GameEffects::ModifierObjectReference DefaultMakeObject(
 
 namespace GameEffects {
 
-// Linux XP2 RVA 0x23292e0
-const char * SubRequirementStateIcon(GameEffects::SubRequirementState curState) noexcept {
-    switch (static_cast<unsigned>(curState)) {
-        case 0: return "[ICON_Bolt]";
-        case 1: return "[ICON_Checkmark]";
-        case 2: return "[ICON_CheckSuccess]";
-        case 3: return "[ICON_CheckFail]";
-        default: return nullptr;
-    }
-}
-
-// Linux XP2 RVA 0x233d560
-std::string StringOrEmpty(const char * value) {
-    if (!value) return {};
-    return std::string(value);
-}
-
 // Linux XP2 RVA 0x242e7d0
 GameEffects::BeliefReference MakeBeliefReference(GameCore::PlayerTypes p, GameCore::ReligionTypes r, GameCore::BeliefTypes b) {
     return {b, {p, r}};
@@ -588,5 +571,14 @@ bool ComponentID_LessThan(const GameCore::Unit::Instance* a, const GameCore::Uni
 bool UnitGoodyHutReference::operator<(const GameEffects::UnitGoodyHutReference & other) const {
     return ComponentID_LessThan(Unit, other.Unit) && eGoodyHut < other.eGoodyHut;
 }
+
+} // namespace GameEffects
+
+static GameEffects::ObjectPool s_ObjectPool;
+
+namespace GameEffects {
+
+// Linux XP2 RVA 0x23289e0
+ObjectPool * GetObjectPool() { return &s_ObjectPool; }
 
 } // namespace GameEffects

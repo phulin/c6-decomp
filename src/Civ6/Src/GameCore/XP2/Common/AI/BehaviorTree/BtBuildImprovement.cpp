@@ -524,3 +524,52 @@ ACTION_STATE BuildProductionNode::Update(
 }
 
 } // namespace GameCore::AI::BehaviorTree
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_NodeDefinition.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitAiInfo.h"
+
+namespace GameCore::AI::BehaviorTree {
+
+// Linux XP2 RVA 0x26d3750
+const char* BuildImprovementNode::Log(const NodeData& data, ACTION_STATE result, const BehaviorTree&, ::String::Basic& output) {
+    const auto& myData = data.BuildImprovement;
+    output = "";
+    if (result != ACTION_STATE::BT_FAILURE) {
+        if (myData.ChosenImprovement != ImprovementTypes::NO_IMPROVEMENT) {
+            if (myData.Repairing)
+                output = "Repairing Improvement: ";
+            else
+                output = "Building Improvement: ";
+            output += Definitions::GetImprovementDefinitions().At(uint(myData.ChosenImprovement))->GetImprovementType();
+        } else {
+            output = "Not building improvements, might be railroad";
+        }
+    }
+    return output.c_str();
+}
+
+// Linux XP2 RVA 0x26d3ea0
+const char* BuildMilitaryImprovementNode::Log(const NodeData& data, ACTION_STATE result, const BehaviorTree&, ::String::Basic& output) {
+    const auto& myData = data.BuildMilitaryImprovement;
+    output = "";
+    if (result == ACTION_STATE::BT_SUCCESS && myData.SpecificImprovement != ImprovementTypes::NO_IMPROVEMENT) {
+        output = "Building Military Improvement: ";
+        output += Definitions::GetImprovementDefinitions().At(uint(myData.SpecificImprovement))->GetImprovementType();
+    } else {
+        output = "Not building military improvements";
+    }
+    return output.c_str();
+}
+
+// Linux XP2 RVA 0x26d4230
+const char* BuildProductionNode::Log(const NodeData& data, ACTION_STATE result, const BehaviorTree&, ::String::Basic& output) {
+    const auto& myData = data.BuildProduction;
+    output = "";
+    if (result != ACTION_STATE::BT_FAILURE && result != ACTION_STATE::BT_ERROR && myData.Location.Get())
+        output.Format("Using builder charge at %d %d", myData.Location.Get()->x, myData.Location.Get()->y);
+    return output.c_str();
+}
+
+} // namespace GameCore::AI::BehaviorTree

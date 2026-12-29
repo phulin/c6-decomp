@@ -10,7 +10,6 @@
 #include "CivTech/Libs/Types/Types_Vector.parts/VectorCapacity.inl"
 #include "Civ6/Src/GameCore/Core/Common/Pathfinder_Node.parts/ResultNode.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Unit_Manager.parts/MovementNode.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/Unit_Manager.parts/MovementNodeArray.auto.inl"
 #include "Reconstruction/src/GameCore/Map/PlotIndex.inl"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Governors.parts/Governors.auto.inl"

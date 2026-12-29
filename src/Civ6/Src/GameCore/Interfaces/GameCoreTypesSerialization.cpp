@@ -870,90 +870,6 @@
 
 namespace Serialization {
 
-// Linux XP2 RVA 0x1fcf510
-::Serialization::OStream & operator<<(::Serialization::OStream & stream, const GameCore::AI::CityManager & manager) {
-    manager.Write(stream);
-    return stream;
-}
-
-// Linux XP2 RVA 0x1fcf580
-::Serialization::IStream & operator>>(::Serialization::IStream & stream, GameCore::AI::CityManager & manager) {
-    manager.Read(stream);
-    return stream;
-}
-
-// Linux XP2 RVA 0x2083d80
-::Serialization::OStream & operator<<(::Serialization::OStream & out, const GameCore::AI::DiplomaticPreference & preference) {
-    const int value = static_cast<int>(preference);
-    out << value;
-    return out;
-}
-
-// Linux XP2 RVA 0x23f8480
-::Serialization::IStream & operator>>(::Serialization::IStream & in, GameEffects::ModifierObjectReferenceList & objects) {
-    unsigned count = 0;
-    in >> count;
-    objects.resize(count);
-    for (unsigned i = 0; i < count; ++i) in >> objects[i];
-    return in;
-}
-
-// Linux XP2 RVA 0x23f85e0
-::Serialization::OStream & operator<<(::Serialization::OStream & out, const ::Types::GUID & guid) {
-    out << guid.data1;
-    out << guid.data2;
-    out << guid.data3;
-    out << guid.data4[0];
-    out << guid.data4[1];
-    out << guid.data4[2];
-    out << guid.data4[3];
-    out << guid.data4[4];
-    out << guid.data4[5];
-    out << guid.data4[6];
-    out << guid.data4[7];
-    return out;
-}
-
-// Linux XP2 RVA 0x23f8680
-::Serialization::IStream & operator>>(::Serialization::IStream & in, ::Types::GUID & guid) {
-    in >> guid.data1;
-    in >> guid.data2;
-    in >> guid.data3;
-    in >> guid.data4[0];
-    in >> guid.data4[1];
-    in >> guid.data4[2];
-    in >> guid.data4[3];
-    in >> guid.data4[4];
-    in >> guid.data4[5];
-    in >> guid.data4[6];
-    in >> guid.data4[7];
-    return in;
-}
-
-// Linux XP2 RVA 0x26c36e0
-::Serialization::OStream & operator<<(::Serialization::OStream & stream, const GameCore::AI::BehaviorTree::DataEntry & value) {
-    value.Write(stream);
-    return stream;
-}
-
-// Linux XP2 RVA 0x26c3770
-::Serialization::IStream & operator>>(::Serialization::IStream & stream, GameCore::AI::BehaviorTree::DataEntry & value) {
-    value.Read(stream);
-    return stream;
-}
-
-// Linux XP2 RVA 0x2bf7ef0
-::Serialization::OStream & operator<<(::Serialization::OStream & out, const GameCore::Trade::Vertex & vertex) {
-    vertex.Write(out);
-    return out;
-}
-
-// Linux XP2 RVA 0x2bf7f70
-::Serialization::IStream & operator>>(::Serialization::IStream & in, GameCore::Trade::Vertex & vertex) {
-    vertex.Read(in);
-    return in;
-}
-
 // Linux XP2 RVA 0x2c9aba0
 ::Serialization::OStream & operator<<(::Serialization::OStream & out, const GameCore::PlayerTypes & player) {
     const int value = static_cast<int>(player);
@@ -966,46 +882,6 @@ namespace Serialization {
     int word;
     in >> word;
     player = static_cast<GameCore::PlayerTypes>(word);
-    return in;
-}
-
-// Linux XP2 RVA 0x2d03e70
-::Serialization::OStream & operator<<(::Serialization::OStream & out, const GameCore::Map::Territory::Instance & row) {
-    row.Write(out);
-    return out;
-}
-
-// Linux XP2 RVA 0x2d03fa0
-::Serialization::IStream & operator>>(::Serialization::IStream & in, GameCore::Map::Territory::Instance & row) {
-    row.Read(in);
-    return in;
-}
-
-// Linux XP2 RVA 0x2d51b90
-::Serialization::OStream & operator<<(::Serialization::OStream & out, const std::string & text) {
-    out << static_cast<unsigned int>(text.size());
-    for (unsigned int i = 0; i < text.size(); ++i) out << text.at(i);
-    return out;
-}
-
-// Linux XP2 RVA 0x2d51c40
-::Serialization::IStream & operator>>(::Serialization::IStream & in, std::string & text) {
-    unsigned int size = 0;
-    in >> size;
-    text.resize(size, 'z');
-    for (unsigned int i = 0; i < size; ++i) in >> text.at(i);
-    return in;
-}
-
-// Linux XP2 RVA 0x2de3ec0
-::Serialization::OStream & operator<<(::Serialization::OStream & out, const GameCore::Map::River::Instance & row) {
-    row.Write(out);
-    return out;
-}
-
-// Linux XP2 RVA 0x2de3f80
-::Serialization::IStream & operator>>(::Serialization::IStream & in, GameCore::Map::River::Instance & row) {
-    row.Read(in);
     return in;
 }
 

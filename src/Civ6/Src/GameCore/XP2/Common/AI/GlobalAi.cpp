@@ -2191,3 +2191,39 @@ template void Handler<int>::Initialize(const char*, const char*, const int&&,
     const Definition::StrategyCollection&, LISTFUNC&&);
 
 } // namespace GameCore::AI::Lists
+
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/Enum.inl"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.inl"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/OStream.inl"
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x20f4140
+OStream& operator<<(OStream& stream, const GameCore::AI::MayhemTracker& value) {
+    const int version = 1;
+    stream << version;
+    stream << value.m_currentMayhem;
+    return stream;
+}
+
+// Linux XP2 RVA 0x20f4180
+IStream& operator>>(IStream& stream, GameCore::AI::MayhemTracker& value) {
+    int version;
+    stream >> version;
+    stream >> value.m_currentMayhem;
+    return stream;
+}
+
+// Linux XP2 RVA 0x20f41b0
+OStream& operator<<(OStream& stream, const GameCore::AI::GlobalAi& value) {
+    value.Write(stream);
+    return stream;
+}
+
+// Linux XP2 RVA 0x20f42b0
+IStream& operator>>(IStream& stream, GameCore::AI::GlobalAi& value) {
+    value.Read(stream);
+    return stream;
+}
+
+} // namespace Serialization

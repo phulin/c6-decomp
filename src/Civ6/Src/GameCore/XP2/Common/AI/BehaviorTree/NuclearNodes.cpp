@@ -326,3 +326,20 @@ void LaunchNukesNode::Execute(NodeData & data, BehaviorTree & currentTree, Manag
 }
 
 } // namespace GameCore::AI::BehaviorTree
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/NodeDataStructs.h"
+
+namespace GameCore::AI::BehaviorTree {
+
+// Linux XP2 RVA 0x26f0b10
+const char* WillUseNukesNode::Log(const NodeData&, ACTION_STATE result, const BehaviorTree&, ::String::Basic& output) {
+    output = result == ACTION_STATE::BT_SUCCESS ? "Will use nukes" : "Will not use nukes";
+    return output.c_str();
+}
+
+// Linux XP2 RVA 0x26f0c20
+const char* LaunchNukesNode::Log(const NodeData&, ACTION_STATE, const BehaviorTree&, ::String::Basic& output) {
+    return output.c_str();
+}
+
+} // namespace GameCore::AI::BehaviorTree

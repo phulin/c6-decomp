@@ -702,22 +702,35 @@ AutoVariableString Handle::toString() const {
 
 } // namespace GameCore::AI::Control
 
-// Linux XP2 RVA 0x201d260
-AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::AI::Control::Handle & readFrom) {
-    saveTo += readFrom.toString();
-    return saveTo;
-}
-
-// Linux XP2 RVA 0x2d55ee0
-AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::AI::Control::ControlPriority & readFrom) {
-    saveTo.reserve(saveTo.size() + 32);
-    saveTo.append_sprintf("%i", readFrom);
-    return saveTo;
-}
-
 // Linux XP2 RVA 0x2018dc0
 AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::AI::Control::Contract::ContractProgress & readFrom) {
     saveTo.reserve(saveTo.size() + 32);
     saveTo.append_sprintf("%i", readFrom);
     return saveTo;
 }
+
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/Enum.inl"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.inl"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/OStream.inl"
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x2018250
+OStream& operator<<(OStream& stream, const GameCore::AI::Control::Handle& value) {
+    const int version = 1;
+    stream << version;
+    stream << value.m_player;
+    stream << value.m_id;
+    return stream;
+}
+
+// Linux XP2 RVA 0x20182a0
+IStream& operator>>(IStream& stream, GameCore::AI::Control::Handle& value) {
+    int version;
+    stream >> version;
+    stream >> value.m_player;
+    stream >> value.m_id;
+    return stream;
+}
+
+} // namespace Serialization

@@ -722,3 +722,46 @@ void MakeFormationNode::Execute(NodeData & data, BehaviorTree & currentTree, Man
 }
 
 } // namespace GameCore::AI::BehaviorTree
+
+namespace GameCore::AI::BehaviorTree {
+
+// Linux XP2 RVA 0x26d8810
+const char* MoveUnitNode::Log(const NodeData& data, ACTION_STATE result, const BehaviorTree&, ::String::Basic& output) {
+    const auto& myData = data.MoveUnit;
+    output = "";
+    if (result != ACTION_STATE::BT_READY && result != ACTION_STATE::BT_FAILURE &&
+        myData.ChosenUnit != IDType(-1) && myData.Location.Get()) {
+        const auto* location = myData.Location.Get();
+        output.Format("Moving unit to %d %d", location->x, location->y);
+    }
+    return output.c_str();
+}
+
+// Linux XP2 RVA 0x26d8ee0
+const char* ProtectUnitNode::Log(const NodeData& data, ACTION_STATE result, const BehaviorTree&, ::String::Basic& output) {
+    output = "";
+    if (result != ACTION_STATE::BT_FAILURE && result != ACTION_STATE::BT_READY)
+        output.Format("Protecting %d units", data.ProtectUnit.NumUnitsToProtect);
+    return output.c_str();
+}
+
+// Linux XP2 RVA 0x26d95d0
+const char* SettleActionNode::Log(const NodeData& data, ACTION_STATE result, const BehaviorTree&, ::String::Basic& output) {
+    output = "";
+    if (result != ACTION_STATE::BT_FAILURE && data.SettleAction.ChosenSettler != IDType(-1))
+        output = "Settling unit to make new city";
+    return output.c_str();
+}
+
+// Linux XP2 RVA 0x26d9920
+const char* UpgradeUnitsNode::Log(const NodeData&, ACTION_STATE, const BehaviorTree&, ::String::Basic& output) {
+    return output.c_str();
+}
+
+// Linux XP2 RVA 0x26d9e00
+const char* MakeFormationNode::Log(const NodeData&, ACTION_STATE, const BehaviorTree&, ::String::Basic& output) {
+    output = "";
+    return output.c_str();
+}
+
+} // namespace GameCore::AI::BehaviorTree

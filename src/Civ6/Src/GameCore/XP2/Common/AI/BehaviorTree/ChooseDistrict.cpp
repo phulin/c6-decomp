@@ -386,3 +386,25 @@ void CityAttackUnitsNode::Execute(NodeData& data, BehaviorTree& currentTree, Man
 }
 
 } // namespace GameCore::AI::BehaviorTree
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/NodeDataStructs.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_NodeDefinition.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitAiInfo.h"
+
+namespace GameCore::AI::BehaviorTree {
+
+// Linux XP2 RVA 0x26ddee0
+const char* CityAttackUnitsNode::Log(const NodeData& data, ACTION_STATE result, const BehaviorTree&, ::String::Basic& output) {
+    const auto& myData = data.CityAttackUnits;
+    if (result == ACTION_STATE::BT_FAILURE)
+        output = "Cannot attack";
+    else if (myData.AttackedUnit != UnitTypes::NO_UNIT)
+        output.Format("Attacked: %s", Definitions::GetUnitDefinitions().At(uint(myData.AttackedUnit))->GetUnitType());
+    else
+        output = "No enemy units in range";
+    return output.c_str();
+}
+
+} // namespace GameCore::AI::BehaviorTree

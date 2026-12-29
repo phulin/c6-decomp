@@ -1,3 +1,5 @@
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_NodeDefinition.h"
+#include "Reconstruction/src/AutoVariable/ToString.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeData.h"
 #include "Reconstruction/src/GameCore/AI/BehaviorTree/NodeTypes.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeUtility.parts/SharedData.inl"
@@ -1704,3 +1706,95 @@ void NodeData::UninitializeData(NODE_TYPE node) {
 }
 
 } // namespace GameCore::AI::BehaviorTree
+
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.inl"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/OStream.inl"
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x26e9e90
+OStream& operator<<(OStream& stream, const GameCore::AI::BehaviorTree::ACTION_STATE& state) {
+    EnumToStream(stream, state);
+    return stream;
+}
+
+// Linux XP2 RVA 0x26e9ea0
+IStream& operator>>(IStream& stream, GameCore::AI::BehaviorTree::ACTION_STATE& state) {
+    EnumFromStream(stream, state);
+    return stream;
+}
+
+// Linux XP2 RVA 0x26e9eb0
+OStream& operator<<(OStream& stream, const GameCore::AI::BehaviorTree::DecisionState& value) {
+    const int version = 1;
+    stream << version;
+    stream << value.FirstChild;
+    stream << value.Jump;
+    stream << value.LastChild;
+    stream << value.Parent;
+    stream << value.StartAt;
+    return stream;
+}
+
+// Linux XP2 RVA 0x26e9f20
+IStream& operator>>(IStream& stream, GameCore::AI::BehaviorTree::DecisionState& value) {
+    int version;
+    stream >> version;
+    stream >> value.FirstChild;
+    stream >> value.Jump;
+    stream >> value.LastChild;
+    stream >> value.Parent;
+    stream >> value.StartAt;
+    return stream;
+}
+
+// Linux XP2 RVA 0x26e9f80
+OStream& operator<<(OStream& stream, const GameCore::AI::BehaviorTree::NodeDefinition& value) {
+    const int version = 3;
+    stream << version;
+    EnumToStream(stream, value.NodeShape);
+    WriteIndexToHash(stream, static_cast<uint>(value.NodeType), GameCore::Definitions::GetNodeDefinitionDefinitions());
+    value.Data.WriteNodeData(stream, value.NodeType);
+    stream << value.NumSharedData;
+    return stream;
+}
+
+// Linux XP2 RVA 0x26eaf70
+IStream& operator>>(IStream& stream, GameCore::AI::BehaviorTree::NodeDefinition& value) {
+    int version;
+    stream >> version;
+    std::memset(&value.Data, 0, sizeof(value.Data));
+    EnumFromStream(stream, value.NodeShape);
+    if (version < 2) EnumFromStream(stream, value.NodeType);
+    value.NodeType = static_cast<GameCore::AI::BehaviorTree::NODE_TYPE>(
+        ReadHashToIndexVersioned(stream, GameCore::Definitions::GetNodeDefinitionDefinitions(),
+                                 version, 2, static_cast<int>(value.NodeType)));
+    value.Data.ReadNodeData(stream, value.NodeType);
+    ReadVersioned(stream, value.NumSharedData, version, 3, 0);
+    return stream;
+}
+
+} // namespace Serialization
+
+// Linux XP2 RVA 0x26ec640
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::AI::BehaviorTree::ACTION_STATE & readFrom) {
+    saveTo.reserve(saveTo.size() + 32);
+    saveTo.append_sprintf("%s", GameCore::AI::BehaviorTree::ACTION_STATE_NAMES[static_cast<int>(readFrom)]);
+    return saveTo;
+}
+
+// Linux XP2 RVA 0x26ec690
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::AI::BehaviorTree::DecisionState & readFrom) {
+    saveTo.reserve(saveTo.size() + 32);
+    saveTo.append_sprintf("State %d:%d:%d:%d:%d", readFrom.FirstChild, readFrom.LastChild, readFrom.Jump, readFrom.Parent, readFrom.StartAt);
+    return saveTo;
+}
+
+// Linux XP2 RVA 0x26ec6e0
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::AI::BehaviorTree::NodeDefinition & readFrom) {
+    saveTo.reserve(saveTo.size() + 64);
+    saveTo.append_sprintf("Def %d:%s %d shared, NodeData=", readFrom.NodeShape,
+        GameCore::Definitions::GetNodeDefinitionDefinitions().At(static_cast<uint>(readFrom.NodeType))->GetNodeType(), readFrom.NumSharedData);
+    saveTo << readFrom.Data.ToStringNodeData(readFrom.NodeType);
+    return saveTo;
+}

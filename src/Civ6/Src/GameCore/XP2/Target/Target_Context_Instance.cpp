@@ -81,7 +81,7 @@
 namespace GameCore::XP2::Context {
 
 // Linux XP2 RVA 0x3c00658
-Types::GUID CIV6_DLL_GUID = {0x347ab2c4, 0x678f, 0x4ae1, {0xbc, 0xc5, 0x21, 0x1f, 0xb7, 0xa5, 0x3a, 0xb2}};
+::Types::GUID CIV6_DLL_GUID = {0x347ab2c4, 0x678f, 0x4ae1, {0xbc, 0xc5, 0x21, 0x1f, 0xb7, 0xa5, 0x3a, 0xb2}};
 // Linux XP2 RVA 0x3c00668
 const char* CIV6_DLL_VERSION = "1.0.0";
 // Linux XP2 RVA 0x3c00670
@@ -101,7 +101,7 @@ GameCore::Game::Instance* Instance::CreateGame() {
 }
 
 // Linux XP2 RVA 0x2d76ad0
-Types::GUID Instance::GetDLLGUID() const { return CIV6_DLL_GUID; }
+::Types::GUID Instance::GetDLLGUID() const { return CIV6_DLL_GUID; }
 
 // Linux XP2 RVA 0x2d76ae0
 const char* Instance::GetDLLVersion() const { return CIV6_DLL_VERSION; }

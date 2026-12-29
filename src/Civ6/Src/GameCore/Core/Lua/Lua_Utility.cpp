@@ -415,49 +415,6 @@ namespace Platform { int _stricmp(const char*, const char*); }
 
 namespace GameCore::Lua::Utility {
 
-// Linux XP2 RVA 0x2c9b170
-int GetProperty(lua_State* L, int index, const PropertyMap& properties) {
-    unsigned int key = 0;
-    if (lua_isnumber(L, index)) {
-        key = static_cast<unsigned int>(lua_tointeger(L, index));
-    } else if (lua_isstring(L, index)) {
-        const char* name = lua_tostring(L, index);
-        if (!*name) return 0;
-        key = properties.GetManager()->CreateKey(name);
-    }
-
-    const Data::TypedVariant* value = properties.FindVariant(key);
-    if (value) {
-        Context::Globals::GetScriptSystem()->PushDataVariantValue(L, *value);
-        return 1;
-    }
-    return 0;
-}
-
-// Linux XP2 RVA 0x2c9b200
-PropertyResult SetProperty(lua_State* L, int index, PropertyMap& properties, unsigned int* outKey) {
-    unsigned int key;
-    if (lua_isnumber(L, index)) {
-        key = static_cast<unsigned int>(lua_tointeger(L, index));
-    } else if (lua_isstring(L, index)) {
-        if (!*lua_tostring(L, index)) return PropertyResult::MissingKey;
-        key = properties.EditManager()->RegisterKey(lua_tostring(L, index));
-    } else {
-        return PropertyResult::InvalidKey;
-    }
-
-    if (key + 1 <= 1) return PropertyResult::InvalidKey;
-    if (outKey) *outKey = key;
-    if (lua_type(L, index + 1) <= 0)
-        return properties.RemoveVariant(key) ? PropertyResult::Removed : PropertyResult::Success;
-
-    Data::TypedVariant* value = properties.CreateVariant(
-        key, Data::VariantValueType::dvt_None, Data::VariantModifierType::dvt_NoModifiers);
-    auto* scriptSystem = Context::Globals::GetScriptSystem();
-    scriptSystem->ToVariantValue(L, value, properties.EditManager(), index + 1);
-    return PropertyResult::Updated;
-}
-
 // Linux XP2 RVA 0x2ce78b0
 bool CallHook(GameCore::Interfaces::IScriptSystem1* pkScriptSystem,
               const char* szName,
@@ -555,59 +512,6 @@ GameCore::PlayerTypes GetPlayerID(lua_State * L, int iParamIndex) {
     if (CheckScopedInstanceType(L, iParamIndex, IPlayer::GetTypeName()))
         return IPlayer::GetInstance(L, iParamIndex, true)->m_id;
     return static_cast<PlayerTypes>(lua_isnumber(L, iParamIndex) ? lua_tointeger(L, iParamIndex) : -1);
-}
-
-// Linux XP2 RVA 0x2ce8ad0
-void RegisterScriptData(lua_State * L) {
-    IMap::Register(L);
-    IMapAreas::Register(L);
-    IMapImprovementBuilder::Register(L);
-    IMapResourceBuilder::Register(L);
-    IMapRouteBuilder::Register(L);
-    IMapTerrainBuilder::Register(L);
-    IMapAreaBuilder::Register(L);
-    IMapStartPositioner::Register(L);
-    IUnits::Register(L);
-    ICities::Register(L);
-    IFractal::Register(L);
-    XP1::IPlayer::Register(L);
-    XP1::IGame::Register(L);
-    IGameEffects::Register(L);
-    IGameSummary::Register(L);
-    IHallofFame::Register(L);
-    IEnums::Register(L);
-    IPlayerVisibility::Register(L);
-    IPlayerVisibilityManager::Register(L);
-    IGameConfiguration::Register(L);
-    IMapConfiguration::Register(L);
-    IPlayerConfiguration::Register(L);
-    IUnitManager::Register(L);
-    XP1::ICityManager::Register(L);
-    XP1::IPlayerManager::Register(L);
-    ICombatManager::Register(L);
-    INotificationManager::Register(L);
-    IDealManager::Register(L);
-    IAutoplayManager::Register(L);
-    IWorldBuilderManager::Register(L);
-    IReportingEvents::Register(L);
-    IGameCapabilities::Register(L);
-    IGameRandomEvents::Register(L);
-    IMapTerrainManager::Register(L);
-    IMapRiverManager::Register(L);
-    IMapFeatureManager::Register(L);
-    ITunerManager::Register(L);
-    IGameClimate::Register(L);
-    IMapTerritories::Register(L);
-    IMapRoutes::Register(L);
-    IGameEras::Register(L);
-    XP1::ICity::Register(L);
-    XP1::IPlayerCulture::Register(L);
-    XP2::IGameDiplomacy::Register(L);
-    XP2::IGameFalloutManager::Register(L);
-    XP2::IPlayerDiplomacy::Register(L);
-    XP2::IPlayerResources::Register(L);
-    XP2::IPlayerStats::Register(L);
-    XP2::IPlayerTrade::Register(L);
 }
 
 // Linux XP2 RVA 0x2ce7ef0

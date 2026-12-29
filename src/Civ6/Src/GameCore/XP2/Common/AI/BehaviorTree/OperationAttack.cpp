@@ -1048,3 +1048,17 @@ void OperationProtectUnits::Execute(NodeData & data, BehaviorTree & currentTree,
 }
 
 } // namespace GameCore::AI::BehaviorTree
+
+namespace GameCore::AI::BehaviorTree {
+
+// Linux XP2 RVA 0x26f12f0
+const char* OperationAttackUnits::Log(const NodeData&, ACTION_STATE, const BehaviorTree&, ::String::Basic& output) {
+    return output.c_str();
+}
+
+// Linux XP2 RVA 0x26f3130
+const char* OperationProtectUnits::Log(const NodeData&, ACTION_STATE, const BehaviorTree&, ::String::Basic& output) {
+    return output.c_str();
+}
+
+} // namespace GameCore::AI::BehaviorTree

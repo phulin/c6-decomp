@@ -200,27 +200,6 @@ OStream& operator<<(OStream&, const GameCore::CityOperationTypes&);
 IStream& operator>>(IStream&, GameCore::CityOperationTypes&);
 }
 
-// Linux XP2 RVA 0x2d20f80
-Serialization::OStream& operator<<(
-    Serialization::OStream& saveTo,
-    const GameCore::City::Commands::Request& readFrom) {
-    Serialization::EnumToStream(saveTo, readFrom.eCommand);
-    saveTo << readFrom.iFlags;
-    if (readFrom.pkParameters) readFrom.pkParameters->Write(saveTo);
-    return saveTo;
-}
-
-// Linux XP2 RVA 0x2d20fc0
-Serialization::IStream& operator>>(
-    Serialization::IStream& loadFrom,
-    GameCore::City::Commands::Request& writeTo) {
-    Serialization::EnumFromStream(loadFrom, writeTo.eCommand);
-    loadFrom >> writeTo.iFlags;
-    GameCore::City::Commands::Manager::Get().MakeParameters(writeTo.eCommand, &writeTo);
-    if (writeTo.pkParameters) writeTo.pkParameters->Read(loadFrom);
-    return loadFrom;
-}
-
 // Linux XP2 RVA 0x2d214d0
 Serialization::OStream& operator<<(
     Serialization::OStream& saveTo,
@@ -245,72 +224,6 @@ Serialization::IStream& operator>>(
     Serialization::EnumFromStream(loadFrom, writeTo.eInsertMode);
     loadFrom >> writeTo.iQueueDestinationLocation;
     loadFrom >> writeTo.iQueueSourceLocation;
-    return loadFrom;
-}
-
-// Linux XP2 RVA 0x2d26c10
-Serialization::OStream& operator<<(
-    Serialization::OStream& saveTo,
-    const GameCore::Player::Operations::Request& readFrom) {
-    Serialization::EnumToStream(saveTo, readFrom.m_eType);
-    Serialization::EnumToStream(saveTo, readFrom.m_eInsertMode);
-    readFrom.m_kParameters.Serialize(
-        saveTo, Data::VariantSerializationOptions::SaveKeyNamesIndividually);
-    return saveTo;
-}
-
-// Linux XP2 RVA 0x2d26c50
-Serialization::IStream& operator>>(
-    Serialization::IStream& loadFrom,
-    GameCore::Player::Operations::Request& writeTo) {
-    Serialization::EnumFromStream(loadFrom, writeTo.m_eType);
-    Serialization::EnumFromStream(loadFrom, writeTo.m_eInsertMode);
-    writeTo.m_kParameters.Unserialize(loadFrom, nullptr);
-    return loadFrom;
-}
-
-// Linux XP2 RVA 0x2d28530
-Serialization::OStream& operator<<(
-    Serialization::OStream& saveTo,
-    const GameCore::Unit::Commands::Request& readFrom) {
-    Serialization::EnumToStream(saveTo, readFrom.eCommand);
-    saveTo << readFrom.iFlags;
-    if (readFrom.pkParameters) readFrom.pkParameters->Write(saveTo);
-    return saveTo;
-}
-
-// Linux XP2 RVA 0x2d28570
-Serialization::IStream& operator>>(
-    Serialization::IStream& loadFrom,
-    GameCore::Unit::Commands::Request& writeTo) {
-    Serialization::EnumFromStream(loadFrom, writeTo.eCommand);
-    loadFrom >> writeTo.iFlags;
-    GameCore::Unit::Commands::Manager::Get().MakeParameters(&writeTo);
-    if (writeTo.pkParameters) writeTo.pkParameters->Read(loadFrom);
-    return loadFrom;
-}
-
-// Linux XP2 RVA 0x2d28880
-Serialization::OStream& operator<<(
-    Serialization::OStream& saveTo,
-    const GameCore::Unit::Operations::Request& readFrom) {
-    Serialization::EnumToStream(saveTo, readFrom.eOperation);
-    Serialization::EnumToStream(saveTo, readFrom.eDirective);
-    saveTo << readFrom.iFlags;
-    if (readFrom.pkParameters) readFrom.pkParameters->Write(saveTo);
-    return saveTo;
-}
-
-// Linux XP2 RVA 0x2d288d0
-Serialization::IStream& operator>>(
-    Serialization::IStream& loadFrom,
-    GameCore::Unit::Operations::Request& writeTo) {
-    Serialization::EnumFromStream(loadFrom, writeTo.eOperation);
-    Serialization::EnumFromStream(loadFrom, writeTo.eDirective);
-    loadFrom >> writeTo.iFlags;
-    writeTo.pkParameters = GameCore::Unit::Operations::Manager::Get().MakeParameters(
-        writeTo.eOperation);
-    if (writeTo.pkParameters) writeTo.pkParameters->Read(loadFrom);
     return loadFrom;
 }
 

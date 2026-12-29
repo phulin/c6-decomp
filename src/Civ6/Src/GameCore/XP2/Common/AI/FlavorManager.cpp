@@ -146,3 +146,23 @@ FlavorManager::FlavorManager()
 namespace GameCore::AI {
 FlavorManager::~FlavorManager() = default;
 }
+
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/Enum.inl"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.inl"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/OStream.inl"
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x20ba5e0
+OStream& operator<<(OStream& stream, const GameCore::AI::FlavorManager& value) {
+    value.Write(stream);
+    return stream;
+}
+
+// Linux XP2 RVA 0x20ba660
+IStream& operator>>(IStream& stream, GameCore::AI::FlavorManager& value) {
+    value.Read(stream);
+    return stream;
+}
+
+} // namespace Serialization

@@ -548,3 +548,54 @@ void AddGoalTechNode::Execute(NodeData& data, BehaviorTree& tree, Manager&, Play
 }
 
 } // namespace GameCore::AI::BehaviorTree
+
+#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_NodeDefinition.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitAiInfo.h"
+
+namespace GameCore::AI::BehaviorTree {
+
+// Linux XP2 RVA 0x26d0cb0
+const char* AddGoalTechNode::Log(const NodeData& data, ACTION_STATE, const BehaviorTree& currentTree, ::String::Basic& output) {
+    const auto& myData = data.AddGoalTech;
+    const Control::TechResearchContract* tech =
+        currentTree.GetContract(myData.TechContract).As<Control::TechResearchContract>();
+    output = "";
+    if (tech) {
+        if (tech->GetTech() != static_cast<TechTypes>(-1) && Definitions::GetTechnologyDefinitions().At(uint(tech->GetTech())))
+            output = Definitions::GetTechnologyDefinitions().At(uint(tech->GetTech()))->GetTechnologyType();
+        else
+            output = "ERROR IN CONTRACT";
+        switch (tech->GetProgress()) {
+            case Control::Contract::ContractProgress::CP_SUBMITTED: output += ": Submitted"; break;
+            case Control::Contract::ContractProgress::CP_ACCEPTED: output += ": Accepted"; break;
+            case Control::Contract::ContractProgress::CP_IN_PROGRESS: output += ": Building"; break;
+            case Control::Contract::ContractProgress::CP_COMPLETED: output += ": Done"; break;
+            default: output += ": Unknown Status"; break;
+        }
+    } else {
+        output = "No tech submitted";
+    }
+    const Control::CivicResearchContract* civic =
+        currentTree.GetContract(myData.CivicContract).As<Control::CivicResearchContract>();
+    output += "/";
+    if (civic) {
+        if (civic->GetCivic() != static_cast<CivicTypes>(-1))
+            output = Definitions::GetCivicDefinitions().At(uint(civic->GetCivic()))->GetCivicType();
+        else
+            output = "ERROR IN CONTRACT";
+        switch (civic->GetProgress()) {
+            case Control::Contract::ContractProgress::CP_SUBMITTED: output += ": Submitted"; break;
+            case Control::Contract::ContractProgress::CP_ACCEPTED: output += ": Accepted"; break;
+            case Control::Contract::ContractProgress::CP_IN_PROGRESS: output += ": Building"; break;
+            case Control::Contract::ContractProgress::CP_COMPLETED: output += ": Done"; break;
+            default: output += ": Unknown Status"; break;
+        }
+    } else {
+        output += "No civic submitted";
+    }
+    return output.c_str();
+}
+
+} // namespace GameCore::AI::BehaviorTree

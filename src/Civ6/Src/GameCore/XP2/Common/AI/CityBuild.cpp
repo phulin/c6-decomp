@@ -3754,3 +3754,42 @@ AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::AI:
     saveTo.append_sprintf("Control %d Value %3.1f, Tag %d", readFrom.Controller, readFrom.Value.AsFloat(), readFrom.Tag);
     return saveTo;
 }
+
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.inl"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/OStream.inl"
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x1fd2c80
+OStream& operator<<(OStream& stream, const GameCore::AI::CityPlotReservationInfo& value) {
+    const int version = 1;
+    stream << version;
+    stream << value.Controller;
+    stream << value.Value;
+    stream << value.Tag;
+    return stream;
+}
+
+// Linux XP2 RVA 0x1fd2cd0
+IStream& operator>>(IStream& stream, GameCore::AI::CityPlotReservationInfo& value) {
+    int version;
+    stream >> version;
+    stream >> value.Controller;
+    stream >> value.Value;
+    stream >> value.Tag;
+    return stream;
+}
+
+// Linux XP2 RVA 0x1fd2f90
+OStream& operator<<(OStream& stream, const GameCore::AI::CityBuild& value) {
+    value.Write(stream);
+    return stream;
+}
+
+// Linux XP2 RVA 0x1fd3340
+IStream& operator>>(IStream& stream, GameCore::AI::CityBuild& value) {
+    value.Read(stream);
+    return stream;
+}
+
+} // namespace Serialization

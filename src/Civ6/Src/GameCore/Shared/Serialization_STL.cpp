@@ -53,3 +53,30 @@ template Serialization::IStream& Serialization::operator>><GameEffects::Argument
 template Serialization::IStream& Serialization::operator>><GameCore::Player::ComponentID, unsigned int>(Serialization::IStream&, std::map<GameCore::Player::ComponentID, unsigned int, std::less<GameCore::Player::ComponentID>, std::allocator<std::pair<GameCore::Player::ComponentID const, unsigned int> > >&);
 // Linux XP2 RVA 0x24307a0
 template Serialization::IStream& Serialization::operator>><int, std::allocator<int> >(Serialization::IStream&, std::vector<int, std::allocator<int> >&);
+
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/Enum.inl"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.inl"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/OStream.inl"
+#include "Reconstruction/inc/Serialization/Functions.hpp"
+#include "Reconstruction/inc/GameEffects/Serialization/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x2d51b90
+::Serialization::OStream & operator<<(::Serialization::OStream & out, const std::string & text) {
+    out << static_cast<unsigned int>(text.size());
+    for (unsigned int i = 0; i < text.size(); ++i) out << text.at(i);
+    return out;
+}
+
+// Linux XP2 RVA 0x2d51c40
+::Serialization::IStream & operator>>(::Serialization::IStream & in, std::string & text) {
+    unsigned int size = 0;
+    in >> size;
+    text.resize(size, 'z');
+    for (unsigned int i = 0; i < size; ++i) in >> text.at(i);
+    return in;
+}
+
+} // namespace Serialization

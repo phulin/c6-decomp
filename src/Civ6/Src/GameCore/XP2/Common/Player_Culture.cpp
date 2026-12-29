@@ -4439,3 +4439,40 @@ AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Pla
     saveTo += readFrom.toString();
     return saveTo;
 }
+
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/Enum.inl"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.inl"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/OStream.inl"
+#include "Reconstruction/inc/Serialization/Functions.hpp"
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x2a6dd30
+OStream& operator<<(OStream& stream, const GameCore::Player::GovernmentSlot& value) {
+    stream << value.m_ePolicyType;
+    stream << value.m_eSlotType;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2a6dd60
+IStream& operator>>(IStream& stream, GameCore::Player::GovernmentSlot& value) {
+    stream >> value.m_ePolicyType;
+    stream >> value.m_eSlotType;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2a6def0
+OStream& operator<<(OStream& stream, const GameCore::Player::TouristCount& value) {
+    stream << value.m_ePlayerTouristsFrom;
+    stream << value.m_iTouristCount;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2a6df20
+IStream& operator>>(IStream& stream, GameCore::Player::TouristCount& value) {
+    stream >> value.m_ePlayerTouristsFrom;
+    stream >> value.m_iTouristCount;
+    return stream;
+}
+
+} // namespace Serialization

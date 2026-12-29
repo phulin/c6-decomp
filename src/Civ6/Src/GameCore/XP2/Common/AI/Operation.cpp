@@ -2561,3 +2561,24 @@ AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::AI:
     saveTo += readFrom.toString();
     return saveTo;
 }
+
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.inl"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/OStream.inl"
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x215bc20
+OStream& operator<<(OStream& stream, const GameCore::AI::Operation::TeamRequirement& value) {
+    const unsigned int version = 2;
+    stream << version;
+    stream << value.UnitTagHash;
+    stream << value.UnitRequirementHash;
+    stream << value.MinUnits;
+    stream << value.MaxUnits;
+    stream << value.MinPercentage;
+    stream << value.MaxPercentage;
+    stream << value.ReconsiderUntilReady;
+    return stream;
+}
+
+} // namespace Serialization

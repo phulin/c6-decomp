@@ -525,3 +525,25 @@ GameCore::AI::OffTurnProcessingStatus CityManager::DoOffTurn(
 
 CityManager::~CityManager() = default;
 }
+
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/Enum.inl"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.inl"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/OStream.inl"
+#include "Reconstruction/inc/Serialization/Functions.hpp"
+#include "Reconstruction/inc/GameEffects/Serialization/Functions.hpp"
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x1fcf510
+::Serialization::OStream & operator<<(::Serialization::OStream & stream, const GameCore::AI::CityManager & manager) {
+    manager.Write(stream);
+    return stream;
+}
+
+// Linux XP2 RVA 0x1fcf580
+::Serialization::IStream & operator>>(::Serialization::IStream & stream, GameCore::AI::CityManager & manager) {
+    manager.Read(stream);
+    return stream;
+}
+
+} // namespace Serialization

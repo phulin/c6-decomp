@@ -423,3 +423,19 @@ void NavalPillageNode::Execute(NodeData &, BehaviorTree & currentTree, Manager &
 }
 
 } // namespace GameCore::AI::BehaviorTree
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/NodeDataStructs.h"
+
+namespace GameCore::AI::BehaviorTree {
+
+// Linux XP2 RVA 0x26e9570
+const char* NavalChooseTargetDecorator::Log(const NodeData&, ACTION_STATE, const BehaviorTree&, ::String::Basic& output) {
+    return output.c_str();
+}
+
+// Linux XP2 RVA 0x26e9890
+const char* NavalPillageNode::Log(const NodeData&, ACTION_STATE, const BehaviorTree&, ::String::Basic& output) {
+    return output.c_str();
+}
+
+} // namespace GameCore::AI::BehaviorTree

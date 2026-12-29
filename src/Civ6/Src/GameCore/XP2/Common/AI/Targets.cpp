@@ -1727,3 +1727,30 @@ AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::AI:
     saveTo.append_sprintf("Type %i at %i, %i", readFrom.TargetType, readFrom.Location.x, readFrom.Location.y);
     return saveTo;
 }
+
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.inl"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/OStream.inl"
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x21a78b0
+OStream& operator<<(OStream& stream, const GameCore::AI::ExplorationInfo& value) {
+    const int version = 1;
+    stream << version;
+    stream << value.NumCells;
+    stream << value.CellsVisible;
+    stream << value.CellsRevealed;
+    return stream;
+}
+
+// Linux XP2 RVA 0x21a7900
+IStream& operator>>(IStream& stream, GameCore::AI::ExplorationInfo& value) {
+    int version = 1;
+    stream >> version;
+    stream >> value.NumCells;
+    stream >> value.CellsVisible;
+    stream >> value.CellsRevealed;
+    return stream;
+}
+
+} // namespace Serialization

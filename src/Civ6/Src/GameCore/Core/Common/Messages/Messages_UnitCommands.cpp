@@ -214,3 +214,29 @@ void UnitCommand::DebugPrintBody(char* buffer, size_t size) const {
 }
 
 } // namespace GameCore::Messages
+
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/Enum.inl"
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+#include "Civ6/Src/GameCore/Core/Common/CityCommands/City_Commands_Manager.h"
+#include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Manager.h"
+
+// Linux XP2 RVA 0x2d28530
+Serialization::OStream& operator<<(
+    Serialization::OStream& saveTo,
+    const GameCore::Unit::Commands::Request& readFrom) {
+    Serialization::EnumToStream(saveTo, readFrom.eCommand);
+    saveTo << readFrom.iFlags;
+    if (readFrom.pkParameters) readFrom.pkParameters->Write(saveTo);
+    return saveTo;
+}
+
+// Linux XP2 RVA 0x2d28570
+Serialization::IStream& operator>>(
+    Serialization::IStream& loadFrom,
+    GameCore::Unit::Commands::Request& writeTo) {
+    Serialization::EnumFromStream(loadFrom, writeTo.eCommand);
+    loadFrom >> writeTo.iFlags;
+    GameCore::Unit::Commands::Manager::Get().MakeParameters(&writeTo);
+    if (writeTo.pkParameters) writeTo.pkParameters->Read(loadFrom);
+    return loadFrom;
+}

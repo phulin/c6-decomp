@@ -981,3 +981,63 @@ StartPosInfo::StartPosInfo(GameCore::LeaderTypes eLeader) : m_eType(StartPosType
 StartPosInfo::StartPosInfo(GameCore::CivilizationTypes eCiv) : m_eType(StartPosType::CIV), m_eCiv(GameCore::Types::GetIndex(eCiv)) {}
 
 } // namespace GameCore::Map
+
+namespace GameCore::Configuration::Player {
+extern ::Data::VariantKey Key_StartingPosition;
+}
+
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/TPlotCoord2.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.parts/Manager.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Configuration_Player.h"
+#include "Reconstruction/inc/GameCore/Reporting/ConfigurationEvent/Functions.hpp"
+#include "Reconstruction/inc/GameCore/Cache/Map/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/TreasuryAccess.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/InstanceID.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/InstanceEditDiplomacy.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/CultureAccess.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/Instance.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/InstanceEditReligion.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/InstanceEditTreasury.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/InstanceEditEspionage.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/Alive.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/FormationsAccess.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/BoostSupportAccess.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/ErasAccess.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/EspionageAccess.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/ReligionAccess.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/InstanceResources.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/ScoringAccess.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/InstanceCultureAI.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/InstanceScratch.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/HeroesAccess.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.parts/AliveIDs.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.parts/ManagerTeams.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.parts/ManagerLocalPlayer.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.parts/ManagerMinorIDs.inl"
+#include "Reconstruction/auto/GameCore/Cache/Map/Functions.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/Instance.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.parts/Manager.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/StartingValues.auto.inl"
+
+namespace GameCore::Map {
+
+// Linux XP2 RVA 0x2d0f1d0
+void SetPlayerStartPositionConfig(GameCore::PlayerTypes ePlayer, int iPlot) {
+    GameCore::Player::Manager& kManager = GameCore::Player::Manager::GetInstance();
+    if (!kManager.IsValidRange(ePlayer)) return;
+    const GameCore::PlotCoord kLocation = GetInstance().IsPlot(iPlot) ? GetInstance().GetPlotXY(iPlot) : GameCore::PlotCoord();
+    auto& kConfig = GameCore::Context::Globals::EditContext()->EditConfiguration()
+        .EditPlayerConfiguration(static_cast<uint>(ePlayer));
+    kConfig.SetStartingPosition(kLocation);
+    if (kManager.IsValid(ePlayer)) {
+        kManager.GetPlayer(ePlayer).EditStartingValues().SetLocation(
+            kManager.GetPlayer(ePlayer), kLocation);
+    }
+    GameCore::Reporting::ConfigurationEvent::Type kType(
+        0x6d134254u, GameCore::Configuration::Player::Key_StartingPosition);
+    auto& kRootValues = GameCore::Context::Globals::EditContext()->EditConfiguration().EditRootValues();
+    GameCore::Reporting::ConfigurationEvent::Send(kType, ePlayer, kRootValues);
+}
+
+} // namespace GameCore::Map

@@ -1139,3 +1139,23 @@ void Manager::InitializeLists() {
 namespace GameCore::AI::BehaviorTree {
 Manager::~Manager() = default;
 }
+
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/Enum.inl"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.inl"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/OStream.inl"
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x26e4040
+OStream& operator<<(OStream& stream, const GameCore::AI::BehaviorTree::Manager& value) {
+    value.Write(stream);
+    return stream;
+}
+
+// Linux XP2 RVA 0x26e40c0
+IStream& operator>>(IStream& stream, GameCore::AI::BehaviorTree::Manager& value) {
+    value.Read(stream);
+    return stream;
+}
+
+} // namespace Serialization

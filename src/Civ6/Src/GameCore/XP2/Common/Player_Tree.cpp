@@ -18,3 +18,21 @@ TreeManagement::TreeManagement()
 namespace GameCore::Player {
 TreeManagement::~TreeManagement() = default;
 }
+
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/Enum.inl"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.inl"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/OStream.inl"
+#include "Reconstruction/inc/Serialization/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x2ba09c0
+IStream& operator>>(IStream& stream, GameCore::Player::TreeManagement& value) {
+    int version;
+    stream >> version;
+    stream >> value.m_currentDepth;
+    return stream;
+}
+
+} // namespace Serialization

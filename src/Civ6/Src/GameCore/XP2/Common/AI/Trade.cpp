@@ -767,3 +767,30 @@ AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::AI:
 namespace GameCore::AI::Trade {
 City::~City() = default;
 }
+
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.inl"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/OStream.inl"
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x21b4580
+OStream& operator<<(OStream& stream, const GameCore::AI::Trade::CityTradeConnection& value) {
+    const int version = 1;
+    stream << version;
+    stream << value.TradeCity;
+    stream << value.RailConnection;
+    stream << value.RailValue;
+    return stream;
+}
+
+// Linux XP2 RVA 0x21b45d0
+IStream& operator>>(IStream& stream, GameCore::AI::Trade::CityTradeConnection& value) {
+    int version;
+    stream >> version;
+    stream >> value.TradeCity;
+    stream >> value.RailConnection;
+    stream >> value.RailValue;
+    return stream;
+}
+
+} // namespace Serialization
