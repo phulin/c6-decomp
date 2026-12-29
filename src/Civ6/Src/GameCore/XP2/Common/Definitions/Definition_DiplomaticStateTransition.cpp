@@ -1,9 +1,78 @@
+#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
 #include "Civ6/Src/GameCore/Shared/Optional.parts/Optional.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticStateTransition.parts/DiplomaticStateTransition.inl"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticState.h"
+#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
+#include "au/GameCore/Definition/DiplomaticStateTransition.cpp.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticStateTransition.h"
+#include "au/GameCore/Definition/DiplomaticStateTransitionBaseStateReferencePropertyBuilder.cpp.h"
 #include "au/GameCore/Definition/DiplomaticStateTransitionCollectionBuilder.cpp.h"
+#include "au/GameCore/Definition/DiplomaticStateTransitionTransitionStateReferencePropertyBuilder.cpp.h"
+#include "Reconstruction/inc/Libraries.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+#include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
+#include "Reconstruction/src/Database/IDatabaseConnection1.hpp"
 
 namespace GameCore::Definition {
+
+class DiplomaticStateTransitionBaseStateReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<GameCore::Definition::DiplomaticStateTransitionBaseStateReferencePropertyBuilder> {
+public:
+    // XP2 declaration 0x228c9c0
+    static const char * GetPropertySql();
+    // XP2 declaration 0x228c9f0
+    static void AssignProperty(GameCore::Definition::DiplomaticStateTransition * diplomaticStateTransition, const GameCore::Definition::DiplomaticState * baseStateReference);
+};
+
+inline const char * DiplomaticStateTransitionBaseStateReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from DiplomaticStates as T1 "
+           "inner join DiplomaticStateTransitions as T2 on T2.BaseState = T1.StateType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
+}
+
+inline void DiplomaticStateTransitionBaseStateReferencePropertyBuilder::AssignProperty(GameCore::Definition::DiplomaticStateTransition * row, const GameCore::Definition::DiplomaticState * value) {
+    row->SetBaseStateReference(value);
+}
+
+class DiplomaticStateTransitionTransitionStateReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<GameCore::Definition::DiplomaticStateTransitionTransitionStateReferencePropertyBuilder> {
+public:
+    // XP2 declaration 0x228ca10
+    static const char * GetPropertySql();
+    // XP2 declaration 0x228ca20
+    static void AssignProperty(GameCore::Definition::DiplomaticStateTransition * diplomaticStateTransition, const GameCore::Definition::DiplomaticState * transitionStateReference);
+};
+
+inline const char * DiplomaticStateTransitionTransitionStateReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from DiplomaticStates as T1 "
+           "inner join DiplomaticStateTransitions as T2 on T2.TransitionState = T1.StateType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
+}
+
+inline void DiplomaticStateTransitionTransitionStateReferencePropertyBuilder::AssignProperty(GameCore::Definition::DiplomaticStateTransition * row, const GameCore::Definition::DiplomaticState * value) {
+    row->SetTransitionStateReference(value);
+}
+
+// Linux XP2 RVA 0x21f37b0
+void DiplomaticStateTransition::SetAllowTransitionCheck(const char * allowTransitionCheck) {
+    if (allowTransitionCheck) {
+        m_AllowTransitionCheck = allowTransitionCheck;
+        m_AllowTransitionCheckHash = GameCore::Utilities::MakeHash(allowTransitionCheck);
+    } else {
+        m_AllowTransitionCheck.Clear();
+        m_AllowTransitionCheckHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x21f3850
+void DiplomaticStateTransition::SetOnTransitionAction(const char * onTransitionAction) {
+    if (onTransitionAction) {
+        m_OnTransitionAction = onTransitionAction;
+        m_OnTransitionActionHash = GameCore::Utilities::MakeHash(onTransitionAction);
+    } else {
+        m_OnTransitionAction.Clear();
+        m_OnTransitionActionHash = 0;
+    }
+}
 
 // Linux XP2 RVA 0x21f38f0
 DiplomaticStateTransition * DiplomaticStateTransitionCollectionBuilder::BuildDefinition(Database::IDatabaseQuery1 * query) {
@@ -44,6 +113,16 @@ DiplomaticStateTransition * DiplomaticStateTransitionCollectionBuilder::BuildDef
     row->SetThrottleTurns(query->GetInt(8));
     row->SetTransitionState(query->GetText(9));
     return row;
+}
+
+// Linux XP2 RVA 0x21f3be0
+void ResolveReferences_DiplomaticStateTransitionBaseStateReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::DiplomaticStateTransitionCollection & rows, const GameCore::Definition::DiplomaticStateCollection & targets) {
+    DiplomaticStateTransitionBaseStateReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x21f3bf0
+void ResolveReferences_DiplomaticStateTransitionTransitionStateReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::DiplomaticStateTransitionCollection & rows, const GameCore::Definition::DiplomaticStateCollection & targets) {
+    DiplomaticStateTransitionTransitionStateReferencePropertyBuilder::ResolveReferences(db, rows, targets);
 }
 
 } // namespace GameCore::Definition

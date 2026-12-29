@@ -1,8 +1,51 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TechnologyPrereq.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "au/GameCore/Definition/TechnologyPrereqCollectionBuilder.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.h"
+#include "au/GameCore/Definition/TechnologyPrereqPrereqTechReferencePropertyBuilder.cpp.h"
+#include "au/GameCore/Definition/TechnologyPrereqTechnologyReferencePropertyBuilder.cpp.h"
+#include "Reconstruction/inc/Libraries.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+#include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
+#include "Reconstruction/src/Database/IDatabaseConnection1.hpp"
 
 namespace GameCore::Definition {
+
+class TechnologyPrereqPrereqTechReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<GameCore::Definition::TechnologyPrereqPrereqTechReferencePropertyBuilder> {
+public:
+    // XP2 declaration 0x2322780
+    static const char * GetPropertySql();
+    // XP2 declaration 0x2322790
+    static void AssignProperty(GameCore::Definition::TechnologyPrereq * technologyPrereq, const GameCore::Definition::Technology * prereqTechReference);
+};
+
+inline const char * TechnologyPrereqPrereqTechReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Technologies as T1 "
+           "inner join TechnologyPrereqs as T2 on T2.PrereqTech = T1.TechnologyType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
+}
+
+inline void TechnologyPrereqPrereqTechReferencePropertyBuilder::AssignProperty(GameCore::Definition::TechnologyPrereq * row, const GameCore::Definition::Technology * value) {
+    row->SetPrereqTechReference(value);
+}
+
+class TechnologyPrereqTechnologyReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<GameCore::Definition::TechnologyPrereqTechnologyReferencePropertyBuilder> {
+public:
+    // XP2 declaration 0x23227b0
+    static const char * GetPropertySql();
+    // XP2 declaration 0x23227c0
+    static void AssignProperty(GameCore::Definition::TechnologyPrereq * technologyPrereq, const GameCore::Definition::Technology * technologyReference);
+};
+
+inline const char * TechnologyPrereqTechnologyReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Technologies as T1 "
+           "inner join TechnologyPrereqs as T2 on T2.Technology = T1.TechnologyType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
+}
+
+inline void TechnologyPrereqTechnologyReferencePropertyBuilder::AssignProperty(GameCore::Definition::TechnologyPrereq * row, const GameCore::Definition::Technology * value) {
+    row->SetTechnologyReference(value);
+}
 
 // Linux XP2 RVA 0x2219920
 GameCore::Definition::TechnologyPrereq * TechnologyPrereqCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
@@ -12,6 +55,16 @@ GameCore::Definition::TechnologyPrereq * TechnologyPrereqCollectionBuilder::Buil
     row->SetPrereqTech(query->GetText(1));
     row->SetTechnology(query->GetText(2));
     return row;
+}
+
+// Linux XP2 RVA 0x2211d40
+void ResolveReferences_TechnologyPrereqPrereqTechReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::TechnologyPrereqCollection & rows, const GameCore::Definition::TechnologyCollection & targets) {
+    TechnologyPrereqPrereqTechReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x2211d50
+void ResolveReferences_TechnologyPrereqTechnologyReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::TechnologyPrereqCollection & rows, const GameCore::Definition::TechnologyCollection & targets) {
+    TechnologyPrereqTechnologyReferencePropertyBuilder::ResolveReferences(db, rows, targets);
 }
 
 } // namespace GameCore::Definition

@@ -9,8 +9,136 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature.h"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "au/GameCore/Definition/RandomEvent.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomEvent.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomEvent_Damage.h"
+#include "au/GameCore/Definition/RandomEventDamageCollectionPropertyBuilder.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomEvent_Frequency.h"
+#include "au/GameCore/Definition/RandomEventFrequencyCollectionPropertyBuilder.cpp.h"
+#include "au/GameCore/Definition/RandomEventNaturalWonderReferencePropertyBuilder.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomEvent_PillagedImprovement.h"
+#include "au/GameCore/Definition/RandomEventPillagedImprovementCollectionPropertyBuilder.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomEvent_Terrain.h"
+#include "au/GameCore/Definition/RandomEventTerrainCollectionPropertyBuilder.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomEvent_Yield.h"
+#include "au/GameCore/Definition/RandomEventYieldCollectionPropertyBuilder.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomEvent_Damage.parts/RandomEvent_Damage.inl"
+#include "au/GameCore/Definition/RandomEvent_Damage.cpp.h"
+#include "au/GameCore/Definition/RandomEventCollectionBuilder.cpp.h"
+#include "Reconstruction/inc/Libraries.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+#include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
+#include "Reconstruction/src/Database/IDatabaseConnection1.hpp"
 
 namespace GameCore::Definition {
+
+class RandomEventDamageCollectionPropertyBuilder : public GameCore::Definition::CollectionPropertyBuilder<GameCore::Definition::RandomEventDamageCollectionPropertyBuilder, GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::RandomEvent_Damage> > {
+public:
+    // XP2 declaration 0x229c7c0
+    static const char * GetPropertySql();
+    // XP2 declaration 0x229c880
+    static void AssignProperty(GameCore::Definition::RandomEvent * randomEvent, GameCore::Definition::RandomEvent_DamageReferenceCollection && damageCollection);
+};
+
+inline const char * RandomEventDamageCollectionPropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from RandomEvent_Damages as T1 "
+           "inner join RandomEvents as T2 on T2.RandomEventType = T1.RandomEventType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC";
+}
+
+inline void RandomEventDamageCollectionPropertyBuilder::AssignProperty(RandomEvent * randomEvent, RandomEvent_DamageReferenceCollection && damageCollection) {
+    randomEvent->SetDamageCollection(std::move(damageCollection));
+}
+
+class RandomEventFrequencyCollectionPropertyBuilder : public GameCore::Definition::CollectionPropertyBuilder<GameCore::Definition::RandomEventFrequencyCollectionPropertyBuilder, GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::RandomEvent_Frequency> > {
+public:
+    // XP2 declaration 0x229cb70
+    static const char * GetPropertySql();
+    // XP2 declaration 0x229cc00
+    static void AssignProperty(GameCore::Definition::RandomEvent * randomEvent, GameCore::Definition::RandomEvent_FrequencyReferenceCollection && frequencyCollection);
+};
+
+inline const char * RandomEventFrequencyCollectionPropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from RandomEvent_Frequencies as T1 "
+           "inner join RandomEvents as T2 on T2.RandomEventType = T1.RandomEventType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC";
+}
+
+inline void RandomEventFrequencyCollectionPropertyBuilder::AssignProperty(RandomEvent * randomEvent, RandomEvent_FrequencyReferenceCollection && frequencyCollection) {
+    randomEvent->SetFrequencyCollection(std::move(frequencyCollection));
+}
+
+class RandomEventNaturalWonderReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<GameCore::Definition::RandomEventNaturalWonderReferencePropertyBuilder> {
+public:
+    // XP2 declaration 0x229cef0
+    static const char * GetPropertySql();
+    // XP2 declaration 0x229cf00
+    static void AssignProperty(GameCore::Definition::RandomEvent * randomEvent, const GameCore::Definition::Feature * naturalWonderReference);
+};
+
+inline const char * RandomEventNaturalWonderReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Features as T1 "
+           "inner join RandomEvents as T2 on T2.NaturalWonder = T1.FeatureType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
+}
+
+inline void RandomEventNaturalWonderReferencePropertyBuilder::AssignProperty(GameCore::Definition::RandomEvent * row, const GameCore::Definition::Feature * value) {
+    row->SetNaturalWonderReference(value);
+}
+
+class RandomEventPillagedImprovementCollectionPropertyBuilder : public GameCore::Definition::CollectionPropertyBuilder<GameCore::Definition::RandomEventPillagedImprovementCollectionPropertyBuilder, GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::RandomEvent_PillagedImprovement> > {
+public:
+    // XP2 declaration 0x229cf20
+    static const char * GetPropertySql();
+    // XP2 declaration 0x229cfb0
+    static void AssignProperty(GameCore::Definition::RandomEvent * randomEvent, GameCore::Definition::RandomEvent_PillagedImprovementReferenceCollection && pillagedImprovementCollection);
+};
+
+inline const char * RandomEventPillagedImprovementCollectionPropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from RandomEvent_PillagedImprovements as T1 "
+           "inner join RandomEvents as T2 on T2.RandomEventType = T1.RandomEventType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC";
+}
+
+inline void RandomEventPillagedImprovementCollectionPropertyBuilder::AssignProperty(RandomEvent * randomEvent, RandomEvent_PillagedImprovementReferenceCollection && pillagedImprovementCollection) {
+    randomEvent->SetPillagedImprovementCollection(std::move(pillagedImprovementCollection));
+}
+
+class RandomEventTerrainCollectionPropertyBuilder : public GameCore::Definition::CollectionPropertyBuilder<GameCore::Definition::RandomEventTerrainCollectionPropertyBuilder, GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::RandomEvent_Terrain> > {
+public:
+    // XP2 declaration 0x229d2a0
+    static const char * GetPropertySql();
+    // XP2 declaration 0x229d330
+    static void AssignProperty(GameCore::Definition::RandomEvent * randomEvent, GameCore::Definition::RandomEvent_TerrainReferenceCollection && terrainCollection);
+};
+
+inline const char * RandomEventTerrainCollectionPropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from RandomEvent_Terrains as T1 "
+           "inner join RandomEvents as T2 on T2.RandomEventType = T1.RandomEventType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC";
+}
+
+inline void RandomEventTerrainCollectionPropertyBuilder::AssignProperty(RandomEvent * randomEvent, RandomEvent_TerrainReferenceCollection && terrainCollection) {
+    randomEvent->SetTerrainCollection(std::move(terrainCollection));
+}
+
+class RandomEventYieldCollectionPropertyBuilder : public GameCore::Definition::CollectionPropertyBuilder<GameCore::Definition::RandomEventYieldCollectionPropertyBuilder, GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::RandomEvent_Yield> > {
+public:
+    // XP2 declaration 0x229d620
+    static const char * GetPropertySql();
+    // XP2 declaration 0x229d6b0
+    static void AssignProperty(GameCore::Definition::RandomEvent * randomEvent, GameCore::Definition::RandomEvent_YieldReferenceCollection && yieldCollection);
+};
+
+inline const char * RandomEventYieldCollectionPropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from RandomEvent_Yields as T1 "
+           "inner join RandomEvents as T2 on T2.RandomEventType = T1.RandomEventType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC";
+}
+
+inline void RandomEventYieldCollectionPropertyBuilder::AssignProperty(RandomEvent * randomEvent, RandomEvent_YieldReferenceCollection && yieldCollection) {
+    randomEvent->SetYieldCollection(std::move(yieldCollection));
+}
 
 // Linux XP2 RVA 0x2208540
 void RandomEvent::SetEffectOperatorType(const char * effectOperatorType) {
@@ -55,17 +183,6 @@ void RandomEvent::SetNaturalWonder(const char * naturalWonder) {
 
 // Linux XP2 RVA 0x227f3c0
 // Linux XP2 RVA 0x227f480
-
-} // namespace GameCore::Definition
-
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionReferenceCollection.inl"
-#include "Civ6/Src/GameCore/Shared/Optional.parts/Optional.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomEvent.h"
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
-#include "au/GameCore/Definition/RandomEventCollectionBuilder.cpp.h"
-
-namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2208840
 GameCore::Definition::RandomEvent * RandomEventCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
@@ -123,6 +240,36 @@ GameCore::Definition::RandomEvent * RandomEventCollectionBuilder::BuildDefinitio
     row->SetIsTargetCities(query->GetBool(25));
     row->SetIsUnitTriggered(query->GetBool(26));
     return row;
+}
+
+// Linux XP2 RVA 0x2208c40
+void ResolveReferences_RandomEventDamageCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::RandomEventCollection & rows, const GameCore::Definition::RandomEvent_DamageCollection & targets) {
+    RandomEventDamageCollectionPropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x2208c50
+void ResolveReferences_RandomEventFrequencyCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::RandomEventCollection & rows, const GameCore::Definition::RandomEvent_FrequencyCollection & targets) {
+    RandomEventFrequencyCollectionPropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x2208c60
+void ResolveReferences_RandomEventNaturalWonderReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::RandomEventCollection & rows, const GameCore::Definition::FeatureCollection & targets) {
+    RandomEventNaturalWonderReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x2208c70
+void ResolveReferences_RandomEventPillagedImprovementCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::RandomEventCollection & rows, const GameCore::Definition::RandomEvent_PillagedImprovementCollection & targets) {
+    RandomEventPillagedImprovementCollectionPropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x2208c80
+void ResolveReferences_RandomEventTerrainCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::RandomEventCollection & rows, const GameCore::Definition::RandomEvent_TerrainCollection & targets) {
+    RandomEventTerrainCollectionPropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x2208c90
+void ResolveReferences_RandomEventYieldCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::RandomEventCollection & rows, const GameCore::Definition::RandomEvent_YieldCollection & targets) {
+    RandomEventYieldCollectionPropertyBuilder::ResolveReferences(db, rows, targets);
 }
 
 } // namespace GameCore::Definition

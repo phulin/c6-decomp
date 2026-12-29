@@ -6,24 +6,40 @@
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "au/GameCore/Definition/Map.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Map_GreatPersonClass.h"
+#include "au/GameCore/Definition/MapGreatPersonClassesReferencePropertyBuilder.cpp.h"
+#include "au/GameCore/Definition/MapCollectionBuilder.cpp.h"
+#include "Reconstruction/inc/Libraries.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+#include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
+#include "Reconstruction/src/Database/IDatabaseConnection1.hpp"
 
 namespace GameCore::Definition {
+
+class MapGreatPersonClassesReferencePropertyBuilder : public GameCore::Definition::CollectionPropertyBuilder<GameCore::Definition::MapGreatPersonClassesReferencePropertyBuilder, GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Map_GreatPersonClass> > {
+public:
+    // XP2 declaration 0x2299880
+    static const char * GetPropertySql();
+    // XP2 declaration 0x2299940
+    static void AssignProperty(GameCore::Definition::Map * map, GameCore::Definition::Map_GreatPersonClassReferenceCollection && greatPersonClassesReference);
+};
+
+inline const char * MapGreatPersonClassesReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Map_GreatPersonClasses as T1 "
+           "inner join Maps as T2 on T2.MapSizeType = T1.MapSizeType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC";
+}
+
+inline void MapGreatPersonClassesReferencePropertyBuilder::AssignProperty(Map * map, Map_GreatPersonClassReferenceCollection && greatPersonClassesReference) {
+    map->SetGreatPersonClassesReference(std::move(greatPersonClassesReference));
+}
 
 // Linux XP2 RVA 0x2201e50
 void Map::SetDescription(const char * description) {
     if (description) m_Description = description;
     else m_Description.Clear();
 }
-
-} // namespace GameCore::Definition
-
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionReferenceCollection.inl"
-#include "Civ6/Src/GameCore/Shared/Optional.parts/Optional.inl"
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
-#include "au/GameCore/Definition/MapCollectionBuilder.cpp.h"
-
-namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2201f10
 GameCore::Definition::Map * MapCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
@@ -54,6 +70,11 @@ GameCore::Definition::Map * MapCollectionBuilder::BuildDefinition(::Database::ID
     row->SetTerrainGrainChange(query->GetInt(18));
     row->SetUnitNameModifier(query->GetInt(19));
     return row;
+}
+
+// Linux XP2 RVA 0x22021e0
+void ResolveReferences_MapGreatPersonClassesReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::MapCollection & rows, const GameCore::Definition::Map_GreatPersonClassCollection & targets) {
+    MapGreatPersonClassesReferencePropertyBuilder::ResolveReferences(db, rows, targets);
 }
 
 } // namespace GameCore::Definition

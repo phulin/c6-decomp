@@ -56,7 +56,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.parts/Building.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/IProperties.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.parts/Technology.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.parts/TechnologyBuildingCollectionReferencePropertyBuilder.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Techs.parts/Techs.auto.inl"
 #include "CivTech/Libs/Types/Types_FastDelegate.parts/DelegateMemento.auto.inl"
 #endif

@@ -7,8 +7,71 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Trait.h"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "au/GameCore/Definition/DiplomaticVisibilitySource.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticVisibilitySource.h"
+#include "au/GameCore/Definition/DiplomaticVisibilitySourceGreatPersonIndividualReferencePropertyBuilder.cpp.h"
+#include "au/GameCore/Definition/DiplomaticVisibilitySourcePrereqTechReferencePropertyBuilder.cpp.h"
+#include "au/GameCore/Definition/DiplomaticVisibilitySourceTraitReferencePropertyBuilder.cpp.h"
+#include "au/GameCore/Definition/DiplomaticVisibilitySourceCollectionBuilder.cpp.h"
+#include "Reconstruction/inc/Libraries.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+#include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
+#include "Reconstruction/src/Database/IDatabaseConnection1.hpp"
 
 namespace GameCore::Definition {
+
+class DiplomaticVisibilitySourceGreatPersonIndividualReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<GameCore::Definition::DiplomaticVisibilitySourceGreatPersonIndividualReferencePropertyBuilder> {
+public:
+    // XP2 declaration 0x228cc40
+    static const char * GetPropertySql();
+    // XP2 declaration 0x228ccd0
+    static void AssignProperty(GameCore::Definition::DiplomaticVisibilitySource * diplomaticVisibilitySource, const GameCore::Definition::GreatPersonIndividual * greatPersonIndividualReference);
+};
+
+inline const char * DiplomaticVisibilitySourceGreatPersonIndividualReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from GreatPersonIndividuals as T1 "
+           "inner join DiplomaticVisibilitySources as T2 on T2.GreatPersonIndividualType = T1.GreatPersonIndividualType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
+}
+
+inline void DiplomaticVisibilitySourceGreatPersonIndividualReferencePropertyBuilder::AssignProperty(GameCore::Definition::DiplomaticVisibilitySource * row, const GameCore::Definition::GreatPersonIndividual * value) {
+    row->SetGreatPersonIndividualReference(value);
+}
+
+class DiplomaticVisibilitySourcePrereqTechReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<GameCore::Definition::DiplomaticVisibilitySourcePrereqTechReferencePropertyBuilder> {
+public:
+    // XP2 declaration 0x228cd00
+    static const char * GetPropertySql();
+    // XP2 declaration 0x228cd10
+    static void AssignProperty(GameCore::Definition::DiplomaticVisibilitySource * diplomaticVisibilitySource, const GameCore::Definition::Technology * prereqTechReference);
+};
+
+inline const char * DiplomaticVisibilitySourcePrereqTechReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Technologies as T1 "
+           "inner join DiplomaticVisibilitySources as T2 on T2.PrereqTech = T1.TechnologyType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
+}
+
+inline void DiplomaticVisibilitySourcePrereqTechReferencePropertyBuilder::AssignProperty(GameCore::Definition::DiplomaticVisibilitySource * row, const GameCore::Definition::Technology * value) {
+    row->SetPrereqTechReference(value);
+}
+
+class DiplomaticVisibilitySourceTraitReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<GameCore::Definition::DiplomaticVisibilitySourceTraitReferencePropertyBuilder> {
+public:
+    // XP2 declaration 0x228cd30
+    static const char * GetPropertySql();
+    // XP2 declaration 0x228cd40
+    static void AssignProperty(GameCore::Definition::DiplomaticVisibilitySource * diplomaticVisibilitySource, const GameCore::Definition::Trait * traitReference);
+};
+
+inline const char * DiplomaticVisibilitySourceTraitReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Traits as T1 "
+           "inner join DiplomaticVisibilitySources as T2 on T2.TraitType = T1.TraitType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
+}
+
+inline void DiplomaticVisibilitySourceTraitReferencePropertyBuilder::AssignProperty(GameCore::Definition::DiplomaticVisibilitySource * row, const GameCore::Definition::Trait * value) {
+    row->SetTraitReference(value);
+}
 
 // Linux XP2 RVA 0x21f4020
 void DiplomaticVisibilitySource::SetGreatPersonIndividualType(const char * greatPersonIndividualType) {
@@ -30,16 +93,6 @@ void DiplomaticVisibilitySource::SetTraitType(const char * traitType) {
 
 // Linux XP2 RVA 0x231b9a0
 const char * DiplomaticVisibilitySource::GetTypeName() const { return m_VisibilitySourceType.c_str(); }
-
-} // namespace GameCore::Definition
-
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
-#include "Civ6/Src/GameCore/Shared/Optional.parts/Optional.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticVisibilitySource.h"
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
-#include "au/GameCore/Definition/DiplomaticVisibilitySourceCollectionBuilder.cpp.h"
-
-namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21f4180
 GameCore::Definition::DiplomaticVisibilitySource * DiplomaticVisibilitySourceCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
@@ -72,6 +125,21 @@ GameCore::Definition::DiplomaticVisibilitySource * DiplomaticVisibilitySourceCol
     }
     row->SetVisibilitySourceType(query->GetText(13));
     return row;
+}
+
+// Linux XP2 RVA 0x21f43f0
+void ResolveReferences_DiplomaticVisibilitySourceGreatPersonIndividualReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::DiplomaticVisibilitySourceCollection & rows, const GameCore::Definition::GreatPersonIndividualCollection & targets) {
+    DiplomaticVisibilitySourceGreatPersonIndividualReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x21f4400
+void ResolveReferences_DiplomaticVisibilitySourcePrereqTechReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::DiplomaticVisibilitySourceCollection & rows, const GameCore::Definition::TechnologyCollection & targets) {
+    DiplomaticVisibilitySourcePrereqTechReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x21f4410
+void ResolveReferences_DiplomaticVisibilitySourceTraitReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::DiplomaticVisibilitySourceCollection & rows, const GameCore::Definition::TraitCollection & targets) {
+    DiplomaticVisibilitySourceTraitReferencePropertyBuilder::ResolveReferences(db, rows, targets);
 }
 
 } // namespace GameCore::Definition

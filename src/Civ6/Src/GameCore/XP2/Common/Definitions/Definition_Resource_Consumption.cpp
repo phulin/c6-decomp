@@ -17,8 +17,51 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_Techs.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.h"
 #include "au/GameCore/Definition/Resource_Consumption.cpp.h"
+#include "au/GameCore/Definition/Resource_ConsumptionResourceReferencePropertyBuilder.cpp.h"
+#include "au/GameCore/Definition/Resource_ConsumptionTechnologyReferencePropertyBuilder.cpp.h"
+#include "au/GameCore/Definition/Resource_ConsumptionCollectionBuilder.cpp.h"
+#include "Reconstruction/inc/Libraries.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+#include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
+#include "Reconstruction/src/Database/IDatabaseConnection1.hpp"
 
 namespace GameCore::Definition {
+
+class Resource_ConsumptionResourceReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<GameCore::Definition::Resource_ConsumptionResourceReferencePropertyBuilder> {
+public:
+    // XP2 declaration 0x23204b0
+    static const char * GetPropertySql();
+    // XP2 declaration 0x23204d0
+    static void AssignProperty(GameCore::Definition::Resource_Consumption * resource_Consumption, const GameCore::Definition::Resource * resourceReference);
+};
+
+inline const char * Resource_ConsumptionResourceReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Resources as T1 "
+           "inner join Resource_Consumption as T2 on T2.ResourceType = T1.ResourceType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
+}
+
+inline void Resource_ConsumptionResourceReferencePropertyBuilder::AssignProperty(GameCore::Definition::Resource_Consumption * resource_Consumption, const GameCore::Definition::Resource * resourceReference) {
+    resource_Consumption->SetResourceReference(resourceReference);
+}
+
+class Resource_ConsumptionTechnologyReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<GameCore::Definition::Resource_ConsumptionTechnologyReferencePropertyBuilder> {
+public:
+    // XP2 declaration 0x23204f0
+    static const char * GetPropertySql();
+    // XP2 declaration 0x2320500
+    static void AssignProperty(GameCore::Definition::Resource_Consumption * resource_Consumption, const GameCore::Definition::Technology * technologyReference);
+};
+
+inline const char * Resource_ConsumptionTechnologyReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Technologies as T1 "
+           "inner join Resource_Consumption as T2 on T2.ObsoleteTech = T1.TechnologyType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
+}
+
+inline void Resource_ConsumptionTechnologyReferencePropertyBuilder::AssignProperty(GameCore::Definition::Resource_Consumption * row, const GameCore::Definition::Technology * value) {
+    row->SetTechnologyReference(value);
+}
 
 // Linux XP2 RVA 0x231de60
 const char * Resource_Consumption::GetTypeName() const {
@@ -30,15 +73,6 @@ void Resource_Consumption::SetObsoleteTech(const char * obsoleteTech) {
     if (obsoleteTech) m_ObsoleteTech = ::String::Basic(obsoleteTech);
     else m_ObsoleteTech.Clear();
 }
-
-} // namespace GameCore::Definition
-
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
-#include "Civ6/Src/GameCore/Shared/Optional.parts/Optional.inl"
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
-#include "au/GameCore/Definition/Resource_ConsumptionCollectionBuilder.cpp.h"
-
-namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2215b20
 GameCore::Definition::Resource_Consumption * Resource_ConsumptionCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
@@ -58,6 +92,16 @@ GameCore::Definition::Resource_Consumption * Resource_ConsumptionCollectionBuild
     row->SetResourceType(query->GetText(7));
     row->SetStockpileCap(query->GetInt(8));
     return row;
+}
+
+// Linux XP2 RVA 0x22119b0
+void ResolveReferences_Resource_ConsumptionResourceReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Resource_ConsumptionCollection & rows, const GameCore::Definition::ResourceCollection & targets) {
+    Resource_ConsumptionResourceReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x22119c0
+void ResolveReferences_Resource_ConsumptionTechnologyReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Resource_ConsumptionCollection & rows, const GameCore::Definition::TechnologyCollection & targets) {
+    Resource_ConsumptionTechnologyReferencePropertyBuilder::ResolveReferences(db, rows, targets);
 }
 
 } // namespace GameCore::Definition

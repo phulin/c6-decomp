@@ -15,5 +15,4 @@
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/IProperties.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Terrain_YieldChange.parts/Terrain_YieldChange.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.parts/Yield.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.parts/YieldTerrainChange_RefsPropertyBuilder.auto.inl"
 #endif

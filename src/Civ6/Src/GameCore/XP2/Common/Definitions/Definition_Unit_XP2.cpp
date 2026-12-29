@@ -5,8 +5,32 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.h"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "au/GameCore/Definition/Unit_XP2.cpp.h"
+#include "au/GameCore/Definition/Unit_XP2ResourceReferencePropertyBuilder.cpp.h"
+#include "au/GameCore/Definition/Unit_XP2CollectionBuilder.cpp.h"
+#include "Reconstruction/inc/Libraries.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+#include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
+#include "Reconstruction/src/Database/IDatabaseConnection1.hpp"
 
 namespace GameCore::Definition {
+
+class Unit_XP2ResourceReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<GameCore::Definition::Unit_XP2ResourceReferencePropertyBuilder> {
+public:
+    // XP2 declaration 0x23257d0
+    static const char * GetPropertySql();
+    // XP2 declaration 0x23257f0
+    static void AssignProperty(GameCore::Definition::Unit_XP2 * unit_XP2, const GameCore::Definition::Resource * resourceReference);
+};
+
+inline const char * Unit_XP2ResourceReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Resources as T1 "
+           "inner join Units_XP2 as T2 on T2.ResourceMaintenanceType = T1.ResourceType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
+}
+
+inline void Unit_XP2ResourceReferencePropertyBuilder::AssignProperty(GameCore::Definition::Unit_XP2 * row, const GameCore::Definition::Resource * value) {
+    row->SetResourceReference(value);
+}
 
 // Linux XP2 RVA 0x221e960
 void Unit_XP2::SetResourceMaintenanceType(const char * resourceMaintenanceType) {
@@ -23,15 +47,6 @@ void Unit_XP2::SetResourceMaintenanceType(const char * resourceMaintenanceType) 
 const char * Unit_XP2::GetTypeName() const {
     return m_UnitType.c_str();
 }
-
-} // namespace GameCore::Definition
-
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
-#include "Civ6/Src/GameCore/Shared/Optional.parts/Optional.inl"
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
-#include "au/GameCore/Definition/Unit_XP2CollectionBuilder.cpp.h"
-
-namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x221ea20
 GameCore::Definition::Unit_XP2 * Unit_XP2CollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
@@ -54,6 +69,11 @@ GameCore::Definition::Unit_XP2 * Unit_XP2CollectionBuilder::BuildDefinition(::Da
     row->SetIsTourismBombPossible(query->GetBool(10));
     row->SetUnitType(query->GetText(11));
     return row;
+}
+
+// Linux XP2 RVA 0x2211fa0
+void ResolveReferences_Unit_XP2ResourceReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Unit_XP2Collection & rows, const GameCore::Definition::ResourceCollection & targets) {
+    Unit_XP2ResourceReferencePropertyBuilder::ResolveReferences(db, rows, targets);
 }
 
 } // namespace GameCore::Definition

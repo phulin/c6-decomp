@@ -15,5 +15,4 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Government.parts/Government.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/IProperties.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_StartingGovernment.parts/StartingGovernment.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_StartingGovernment.parts/StartingGovernmentGovernmentReferencePropertyBuilder.auto.inl"
 #endif

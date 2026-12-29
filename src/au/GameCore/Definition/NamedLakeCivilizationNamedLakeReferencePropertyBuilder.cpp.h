@@ -16,5 +16,4 @@
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/IProperties.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_NamedLake.parts/NamedLake.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_NamedLakeCivilization.parts/NamedLakeCivilization.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_NamedLakeCivilization.parts/NamedLakeCivilizationNamedLakeReferencePropertyBuilder.auto.inl"
 #endif

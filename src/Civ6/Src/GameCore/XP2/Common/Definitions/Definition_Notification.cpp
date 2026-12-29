@@ -4,6 +4,7 @@
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "au/GameCore/Definition/Notification.cpp.h"
+#include "au/GameCore/Definition/NotificationCollectionBuilder.cpp.h"
 
 // Linux XP2 RVA 0x2d2e8c0
 bool GameCore::Definition::Notification::IsVisibleInUI() const {
@@ -67,15 +68,6 @@ void Notification::SetSummary(const char * summary) {
 const char * Notification::GetIcon() const {
     return m_Icon.IsValid() ? m_Icon.Get().c_str() : nullptr;
 }
-
-} // namespace GameCore::Definition
-
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
-#include "Civ6/Src/GameCore/Shared/Optional.parts/Optional.inl"
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
-#include "au/GameCore/Definition/NotificationCollectionBuilder.cpp.h"
-
-namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2204bb0
 GameCore::Definition::Notification * NotificationCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {

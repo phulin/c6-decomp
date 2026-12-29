@@ -4,6 +4,7 @@
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "au/GameCore/Definition/Leader_XP2.cpp.h"
+#include "au/GameCore/Definition/Leader_XP2CollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -17,15 +18,6 @@ void Leader_XP2::SetMinorCivBonusType(const char * minorCivBonusType) {
 const char * Leader_XP2::GetTypeName() const {
     return m_LeaderType.c_str();
 }
-
-} // namespace GameCore::Definition
-
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
-#include "Civ6/Src/GameCore/Shared/Optional.parts/Optional.inl"
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
-#include "au/GameCore/Definition/Leader_XP2CollectionBuilder.cpp.h"
-
-namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2201850
 GameCore::Definition::Leader_XP2 * Leader_XP2CollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {

@@ -28,8 +28,241 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_Techs.h"
 #include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
 #include "au/GameCore/Definition/Boost.cpp.h"
+#include "au/GameCore/Definition/BoostBoostReferencePropertyBuilder.cpp.h"
+#include "au/GameCore/Definition/BoostBoostingCivicReferencePropertyBuilder.cpp.h"
+#include "au/GameCore/Definition/BoostBoostingTechReferencePropertyBuilder.cpp.h"
+#include "au/GameCore/Definition/BoostBuildingReferencePropertyBuilder.cpp.h"
+#include "au/GameCore/Definition/BoostCivicReferencePropertyBuilder.cpp.h"
+#include "au/GameCore/Definition/BoostCollectionBuilder.cpp.h"
+#include "au/GameCore/Definition/BoostDistrictReferencePropertyBuilder.cpp.h"
+#include "au/GameCore/Definition/BoostGovernmentTierReferencePropertyBuilder.cpp.h"
+#include "au/GameCore/Definition/BoostImprovementReferencePropertyBuilder.cpp.h"
+#include "au/GameCore/Definition/BoostResourceReferencePropertyBuilder.cpp.h"
+#include "au/GameCore/Definition/BoostTechnologyReferencePropertyBuilder.cpp.h"
+#include "au/GameCore/Definition/BoostUnit1ReferencePropertyBuilder.cpp.h"
+#include "au/GameCore/Definition/BoostUnit2ReferencePropertyBuilder.cpp.h"
+#include "Reconstruction/inc/Libraries.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+#include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
+#include "Reconstruction/src/Database/IDatabaseConnection1.hpp"
 
 namespace GameCore::Definition {
+
+class BoostBoostingCivicReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<GameCore::Definition::BoostBoostingCivicReferencePropertyBuilder> {
+public:
+    // XP2 declaration 0x2284230
+    static const char * GetPropertySql();
+    // XP2 declaration 0x2284270
+    static void AssignProperty(GameCore::Definition::Boost * boost, const GameCore::Definition::Civic * boostingCivicReference);
+};
+
+inline const char * BoostBoostingCivicReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Civics as T1 "
+           "inner join Boosts as T2 on T2.BoostingCivicType = T1.CivicType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
+}
+
+inline void BoostBoostingCivicReferencePropertyBuilder::AssignProperty(GameCore::Definition::Boost * row, const GameCore::Definition::Civic * value) {
+    row->SetBoostingCivicReference(value);
+}
+
+class BoostBoostingTechReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<GameCore::Definition::BoostBoostingTechReferencePropertyBuilder> {
+public:
+    // XP2 declaration 0x2284290
+    static const char * GetPropertySql();
+    // XP2 declaration 0x22842a0
+    static void AssignProperty(GameCore::Definition::Boost * boost, const GameCore::Definition::Technology * boostingTechReference);
+};
+
+inline const char * BoostBoostingTechReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Technologies as T1 "
+           "inner join Boosts as T2 on T2.BoostingTechType = T1.TechnologyType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
+}
+
+inline void BoostBoostingTechReferencePropertyBuilder::AssignProperty(GameCore::Definition::Boost * row, const GameCore::Definition::Technology * value) {
+    row->SetBoostingTechReference(value);
+}
+
+class BoostBoostReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<GameCore::Definition::BoostBoostReferencePropertyBuilder> {
+public:
+    // XP2 declaration 0x22842c0
+    static const char * GetPropertySql();
+    // XP2 declaration 0x2284320
+    static void AssignProperty(GameCore::Definition::Boost * boost, const GameCore::Definition::BoostName * boostReference);
+};
+
+inline const char * BoostBoostReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from BoostNames as T1 "
+           "inner join Boosts as T2 on T2.BoostClass = T1.BoostType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
+}
+
+inline void BoostBoostReferencePropertyBuilder::AssignProperty(GameCore::Definition::Boost * row, const GameCore::Definition::BoostName * value) {
+    row->SetBoostReference(value);
+}
+
+class BoostBuildingReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<GameCore::Definition::BoostBuildingReferencePropertyBuilder> {
+public:
+    // XP2 declaration 0x2284350
+    static const char * GetPropertySql();
+    // XP2 declaration 0x2284360
+    static void AssignProperty(GameCore::Definition::Boost * boost, const GameCore::Definition::Building * buildingReference);
+};
+
+inline const char * BoostBuildingReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Buildings as T1 "
+           "inner join Boosts as T2 on T2.BuildingType = T1.BuildingType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
+}
+
+inline void BoostBuildingReferencePropertyBuilder::AssignProperty(GameCore::Definition::Boost * row, const GameCore::Definition::Building * value) {
+    row->SetBuildingReference(value);
+}
+
+class BoostCivicReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<GameCore::Definition::BoostCivicReferencePropertyBuilder> {
+public:
+    // XP2 declaration 0x2284380
+    static const char * GetPropertySql();
+    // XP2 declaration 0x2284390
+    static void AssignProperty(GameCore::Definition::Boost * boost, const GameCore::Definition::Civic * civicReference);
+};
+
+inline const char * BoostCivicReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Civics as T1 "
+           "inner join Boosts as T2 on T2.CivicType = T1.CivicType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
+}
+
+inline void BoostCivicReferencePropertyBuilder::AssignProperty(GameCore::Definition::Boost * row, const GameCore::Definition::Civic * value) {
+    row->SetCivicReference(value);
+}
+
+class BoostDistrictReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<GameCore::Definition::BoostDistrictReferencePropertyBuilder> {
+public:
+    // XP2 declaration 0x22843b0
+    static const char * GetPropertySql();
+    // XP2 declaration 0x22843c0
+    static void AssignProperty(GameCore::Definition::Boost * boost, const GameCore::Definition::District * districtReference);
+};
+
+inline const char * BoostDistrictReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Districts as T1 "
+           "inner join Boosts as T2 on T2.DistrictType = T1.DistrictType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
+}
+
+inline void BoostDistrictReferencePropertyBuilder::AssignProperty(GameCore::Definition::Boost * row, const GameCore::Definition::District * value) {
+    row->SetDistrictReference(value);
+}
+
+class BoostGovernmentTierReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<GameCore::Definition::BoostGovernmentTierReferencePropertyBuilder> {
+public:
+    // XP2 declaration 0x22843e0
+    static const char * GetPropertySql();
+    // XP2 declaration 0x2284440
+    static void AssignProperty(GameCore::Definition::Boost * boost, const GameCore::Definition::GovernmentTier * governmentTierReference);
+};
+
+inline const char * BoostGovernmentTierReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from GovernmentTiers as T1 "
+           "inner join Boosts as T2 on T2.GovernmentTierType = T1.TierType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
+}
+
+inline void BoostGovernmentTierReferencePropertyBuilder::AssignProperty(GameCore::Definition::Boost * row, const GameCore::Definition::GovernmentTier * value) {
+    row->SetGovernmentTierReference(value);
+}
+
+class BoostImprovementReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<GameCore::Definition::BoostImprovementReferencePropertyBuilder> {
+public:
+    // XP2 declaration 0x2284470
+    static const char * GetPropertySql();
+    // XP2 declaration 0x2284480
+    static void AssignProperty(GameCore::Definition::Boost * boost, const GameCore::Definition::Improvement * improvementReference);
+};
+
+inline const char * BoostImprovementReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Improvements as T1 "
+           "inner join Boosts as T2 on T2.ImprovementType = T1.ImprovementType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
+}
+
+inline void BoostImprovementReferencePropertyBuilder::AssignProperty(GameCore::Definition::Boost * row, const GameCore::Definition::Improvement * value) {
+    row->SetImprovementReference(value);
+}
+
+class BoostResourceReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<GameCore::Definition::BoostResourceReferencePropertyBuilder> {
+public:
+    // XP2 declaration 0x22844a0
+    static const char * GetPropertySql();
+    // XP2 declaration 0x22844b0
+    static void AssignProperty(GameCore::Definition::Boost * boost, const GameCore::Definition::Resource * resourceReference);
+};
+
+inline const char * BoostResourceReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Resources as T1 "
+           "inner join Boosts as T2 on T2.ResourceType = T1.ResourceType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
+}
+
+inline void BoostResourceReferencePropertyBuilder::AssignProperty(GameCore::Definition::Boost * row, const GameCore::Definition::Resource * value) {
+    row->SetResourceReference(value);
+}
+
+class BoostTechnologyReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<GameCore::Definition::BoostTechnologyReferencePropertyBuilder> {
+public:
+    // XP2 declaration 0x22844d0
+    static const char * GetPropertySql();
+    // XP2 declaration 0x22844e0
+    static void AssignProperty(GameCore::Definition::Boost * boost, const GameCore::Definition::Technology * technologyReference);
+};
+
+inline const char * BoostTechnologyReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Technologies as T1 "
+           "inner join Boosts as T2 on T2.TechnologyType = T1.TechnologyType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
+}
+
+inline void BoostTechnologyReferencePropertyBuilder::AssignProperty(GameCore::Definition::Boost * row, const GameCore::Definition::Technology * value) {
+    row->SetTechnologyReference(value);
+}
+
+class BoostUnit1ReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<GameCore::Definition::BoostUnit1ReferencePropertyBuilder> {
+public:
+    // XP2 declaration 0x2284500
+    static const char * GetPropertySql();
+    // XP2 declaration 0x2284510
+    static void AssignProperty(GameCore::Definition::Boost * boost, const GameCore::Definition::Unit * unit1Reference);
+};
+
+inline const char * BoostUnit1ReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Units as T1 "
+           "inner join Boosts as T2 on T2.Unit1Type = T1.UnitType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
+}
+
+inline void BoostUnit1ReferencePropertyBuilder::AssignProperty(GameCore::Definition::Boost * row, const GameCore::Definition::Unit * value) {
+    row->SetUnit1Reference(value);
+}
+
+class BoostUnit2ReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<GameCore::Definition::BoostUnit2ReferencePropertyBuilder> {
+public:
+    // XP2 declaration 0x2284530
+    static const char * GetPropertySql();
+    // XP2 declaration 0x2284540
+    static void AssignProperty(GameCore::Definition::Boost * boost, const GameCore::Definition::Unit * unit2Reference);
+};
+
+inline const char * BoostUnit2ReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Units as T1 "
+           "inner join Boosts as T2 on T2.Unit2Type = T1.UnitType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
+}
+
+inline void BoostUnit2ReferencePropertyBuilder::AssignProperty(GameCore::Definition::Boost * row, const GameCore::Definition::Unit * value) {
+    row->SetUnit2Reference(value);
+}
 
 // Linux XP2 RVA 0x21eb5c0
 void Boost::SetBoostingCivicType(const char * boostingCivicType) {
@@ -107,6 +340,147 @@ void Boost::SetUnit1Type(const char * unit1Type) {
 void Boost::SetUnit2Type(const char * unit2Type) {
     if (unit2Type) m_Unit2Type = ::String::Basic(unit2Type);
     else m_Unit2Type.Clear();
+}
+
+// Linux XP2 RVA 0x21ebb60
+Boost * BoostCollectionBuilder::BuildDefinition(Database::IDatabaseQuery1 * query) {
+    // Linux XP2 RVA 0x2223520
+    auto* row = new Boost();
+    row->SetDatabaseRowId(query->GetInt(0));
+    row->SetBoost(query->GetInt(1));
+    row->SetBoostClass(query->GetText(2));
+    row->SetBoostID(query->GetInt(3));
+    if (query->ColumnType(4) == Database::ColumnTypes::COLTYPE_NULL) {
+        row->SetBoostingCivicType(nullptr);
+    } else {
+        row->SetBoostingCivicType(query->GetText(4));
+    }
+    if (query->ColumnType(5) == Database::ColumnTypes::COLTYPE_NULL) {
+        row->SetBoostingTechType(nullptr);
+    } else {
+        row->SetBoostingTechType(query->GetText(5));
+    }
+    if (query->ColumnType(6) == Database::ColumnTypes::COLTYPE_NULL) {
+        row->SetBuildingType(nullptr);
+    } else {
+        row->SetBuildingType(query->GetText(6));
+    }
+    if (query->ColumnType(7) == Database::ColumnTypes::COLTYPE_NULL) {
+        row->SetCivicType(nullptr);
+    } else {
+        row->SetCivicType(query->GetText(7));
+    }
+    if (query->ColumnType(8) == Database::ColumnTypes::COLTYPE_NULL) {
+        row->SetDistrictType(nullptr);
+    } else {
+        row->SetDistrictType(query->GetText(8));
+    }
+    if (query->ColumnType(9) == Database::ColumnTypes::COLTYPE_NULL) {
+        row->SetGovernmentSlotType(nullptr);
+    } else {
+        row->SetGovernmentSlotType(query->GetText(9));
+    }
+    if (query->ColumnType(10) == Database::ColumnTypes::COLTYPE_NULL) {
+        row->SetGovernmentTierType(nullptr);
+    } else {
+        row->SetGovernmentTierType(query->GetText(10));
+    }
+    if (query->ColumnType(11) == Database::ColumnTypes::COLTYPE_NULL) {
+        row->SetImprovementType(nullptr);
+    } else {
+        row->SetImprovementType(query->GetText(11));
+    }
+    row->SetNumItems(query->GetInt(12));
+    if (query->ColumnType(13) == Database::ColumnTypes::COLTYPE_NULL) {
+        row->SetRequirementSetId(nullptr);
+    } else {
+        row->SetRequirementSetId(query->GetText(13));
+    }
+    row->SetIsRequiresResource(query->GetBool(14));
+    if (query->ColumnType(15) == Database::ColumnTypes::COLTYPE_NULL) {
+        row->SetResourceType(nullptr);
+    } else {
+        row->SetResourceType(query->GetText(15));
+    }
+    if (query->ColumnType(16) == Database::ColumnTypes::COLTYPE_NULL) {
+        row->SetTechnologyType(nullptr);
+    } else {
+        row->SetTechnologyType(query->GetText(16));
+    }
+    row->SetTriggerDescription(query->GetText(17));
+    row->SetTriggerId(query->GetInt(18));
+    row->SetTriggerLongDescription(query->GetText(19));
+    if (query->ColumnType(20) == Database::ColumnTypes::COLTYPE_NULL) {
+        row->SetUnit1Type(nullptr);
+    } else {
+        row->SetUnit1Type(query->GetText(20));
+    }
+    if (query->ColumnType(21) == Database::ColumnTypes::COLTYPE_NULL) {
+        row->SetUnit2Type(nullptr);
+    } else {
+        row->SetUnit2Type(query->GetText(21));
+    }
+    return row;
+}
+
+// Linux XP2 RVA 0x21ebfb0
+void ResolveReferences_BoostBoostingCivicReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::BoostCollection & rows, const GameCore::Definition::CivicCollection & targets) {
+    BoostBoostingCivicReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x21ebfc0
+void ResolveReferences_BoostBoostingTechReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::BoostCollection & rows, const GameCore::Definition::TechnologyCollection & targets) {
+    BoostBoostingTechReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x21ebfd0
+void ResolveReferences_BoostBoostReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::BoostCollection & rows, const GameCore::Definition::BoostNameCollection & targets) {
+    BoostBoostReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x21ebfe0
+void ResolveReferences_BoostBuildingReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::BoostCollection & rows, const GameCore::Definition::BuildingCollection & targets) {
+    BoostBuildingReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x21ebff0
+void ResolveReferences_BoostCivicReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::BoostCollection & rows, const GameCore::Definition::CivicCollection & targets) {
+    BoostCivicReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x21ec000
+void ResolveReferences_BoostDistrictReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::BoostCollection & rows, const GameCore::Definition::DistrictCollection & targets) {
+    BoostDistrictReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x21ec010
+void ResolveReferences_BoostGovernmentTierReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::BoostCollection & rows, const GameCore::Definition::GovernmentTierCollection & targets) {
+    BoostGovernmentTierReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x21ec020
+void ResolveReferences_BoostImprovementReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::BoostCollection & rows, const GameCore::Definition::ImprovementCollection & targets) {
+    BoostImprovementReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x21ec030
+void ResolveReferences_BoostResourceReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::BoostCollection & rows, const GameCore::Definition::ResourceCollection & targets) {
+    BoostResourceReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x21ec040
+void ResolveReferences_BoostTechnologyReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::BoostCollection & rows, const GameCore::Definition::TechnologyCollection & targets) {
+    BoostTechnologyReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x21ec050
+void ResolveReferences_BoostUnit1Reference(::Database::IDatabaseConnection1 * db, GameCore::Definition::BoostCollection & rows, const GameCore::Definition::UnitCollection & targets) {
+    BoostUnit1ReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x21ec060
+void ResolveReferences_BoostUnit2Reference(::Database::IDatabaseConnection1 * db, GameCore::Definition::BoostCollection & rows, const GameCore::Definition::UnitCollection & targets) {
+    BoostUnit2ReferencePropertyBuilder::ResolveReferences(db, rows, targets);
 }
 
 } // namespace GameCore::Definition

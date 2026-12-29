@@ -1,10 +1,39 @@
 #include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionReferenceCollection.inl"
+#include <utility>
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TerrainClass.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
+#include "au/GameCore/Definition/TerrainClass.cpp.h"
 #include "au/GameCore/Definition/TerrainClassCollectionBuilder.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Terrain.h"
+#include "au/GameCore/Definition/TerrainClassTerrainsPropertyBuilder.cpp.h"
+#include "Reconstruction/inc/Libraries.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+#include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
+#include "Reconstruction/src/Database/IDatabaseConnection1.hpp"
 
 namespace GameCore::Definition {
+
+class TerrainClassTerrainsPropertyBuilder : public GameCore::Definition::CollectionPropertyBuilder<GameCore::Definition::TerrainClassTerrainsPropertyBuilder, GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Terrain> > {
+public:
+    // XP2 declaration 0x2323290
+    static const char * GetPropertySql();
+    // XP2 declaration 0x23232a0
+    static void AssignProperty(GameCore::Definition::TerrainClass * terrainClass, GameCore::Definition::TerrainReferenceCollection && terrains);
+};
+
+inline const char * TerrainClassTerrainsPropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Terrains as T1 "
+           "inner join TerrainClass_Terrains as T2 on T2.TerrainType = T1.TerrainType "
+           "inner join TerrainClasses as T3 on T3.TerrainClassType = T2.TerrainClassType "
+           "where T3.rowid = ? ORDER BY T1.rowid ASC";
+}
+
+inline void TerrainClassTerrainsPropertyBuilder::AssignProperty(TerrainClass * terrainClass, TerrainReferenceCollection && terrains) {
+    terrainClass->SetTerrains(std::move(terrains));
+}
 
 // Linux XP2 RVA 0x2219f10
 GameCore::Definition::TerrainClass * TerrainClassCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
@@ -14,6 +43,11 @@ GameCore::Definition::TerrainClass * TerrainClassCollectionBuilder::BuildDefinit
     row->SetName(query->GetText(1));
     row->SetTerrainClassType(query->GetText(2));
     return row;
+}
+
+// Linux XP2 RVA 0x2211dd0
+void ResolveReferences_TerrainClassTerrains(::Database::IDatabaseConnection1 * db, GameCore::Definition::TerrainClassCollection & rows, const GameCore::Definition::TerrainCollection & targets) {
+    TerrainClassTerrainsPropertyBuilder::ResolveReferences(db, rows, targets);
 }
 
 } // namespace GameCore::Definition

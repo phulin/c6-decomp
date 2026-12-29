@@ -529,7 +529,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature_YieldChange.parts/Feature_YieldChangeCollectionBuilder.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Flavor.parts/Flavor.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Flavor.parts/FlavorCollectionBuilder.auto.inl"
-#include "Reconstruction/auto/GameCore/Definition/Functions.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GameSpeed.parts/GameSpeed.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GameSpeed.parts/GameSpeedCollectionBuilder.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GameSpeed_Duration.parts/GameSpeed_Duration.auto.inl"

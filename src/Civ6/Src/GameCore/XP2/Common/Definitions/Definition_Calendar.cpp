@@ -4,6 +4,7 @@
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "au/GameCore/Definition/Calendar.cpp.h"
+#include "au/GameCore/Definition/CalendarCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -17,15 +18,6 @@ void Calendar::SetDescription(const char * description) {
 const char * Calendar::GetTypeName() const {
     return m_CalendarType.c_str();
 }
-
-} // namespace GameCore::Definition
-
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
-#include "Civ6/Src/GameCore/Shared/Optional.parts/Optional.inl"
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
-#include "au/GameCore/Definition/CalendarCollectionBuilder.cpp.h"
-
-namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21eec60
 GameCore::Definition::Calendar * CalendarCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {

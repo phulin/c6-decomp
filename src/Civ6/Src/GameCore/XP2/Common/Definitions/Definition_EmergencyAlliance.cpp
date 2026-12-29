@@ -8,8 +8,93 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_EmergencyText.h"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "au/GameCore/Definition/EmergencyAlliance.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_EmergencyAlliance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_EmergencyBuff.h"
+#include "au/GameCore/Definition/EmergencyAllianceEffectsPropertyBuilder.cpp.h"
+#include "au/GameCore/Definition/EmergencyAllianceEmergencyTextBlockPropertyBuilder.cpp.h"
+#include "au/GameCore/Definition/EmergencyAllianceGoalTextBlockPropertyBuilder.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_EmergencyReward.h"
+#include "au/GameCore/Definition/EmergencyAllianceRewardsPropertyBuilder.cpp.h"
+#include "au/GameCore/Definition/EmergencyAllianceCollectionBuilder.cpp.h"
+#include "Reconstruction/inc/Libraries.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+#include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
+#include "Reconstruction/src/Database/IDatabaseConnection1.hpp"
 
 namespace GameCore::Definition {
+
+class EmergencyAllianceEffectsPropertyBuilder : public GameCore::Definition::CollectionPropertyBuilder<GameCore::Definition::EmergencyAllianceEffectsPropertyBuilder, GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::EmergencyBuff> > {
+public:
+    // XP2 declaration 0x228fcb0
+    static const char * GetPropertySql();
+    // XP2 declaration 0x228fd60
+    static void AssignProperty(GameCore::Definition::EmergencyAlliance * emergencyAlliance, GameCore::Definition::EmergencyBuffReferenceCollection && effects);
+};
+
+inline const char * EmergencyAllianceEffectsPropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from EmergencyBuffs as T1 "
+           "inner join EmergencyAlliances as T2 on T2.EmergencyType = T1.EmergencyType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC";
+}
+
+inline void EmergencyAllianceEffectsPropertyBuilder::AssignProperty(EmergencyAlliance * emergencyAlliance, EmergencyBuffReferenceCollection && effects) {
+    emergencyAlliance->SetEffects(std::move(effects));
+}
+
+class EmergencyAllianceEmergencyTextBlockPropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<GameCore::Definition::EmergencyAllianceEmergencyTextBlockPropertyBuilder> {
+public:
+    // XP2 declaration 0x2290050
+    static const char * GetPropertySql();
+    // XP2 declaration 0x22900b0
+    static void AssignProperty(GameCore::Definition::EmergencyAlliance * emergencyAlliance, const GameCore::Definition::EmergencyText * emergencyTextBlock);
+};
+
+inline const char * EmergencyAllianceEmergencyTextBlockPropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from EmergencyTexts as T1 "
+           "inner join EmergencyAlliances as T2 on T2.EmergencyText = T1.Type "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
+}
+
+inline void EmergencyAllianceEmergencyTextBlockPropertyBuilder::AssignProperty(GameCore::Definition::EmergencyAlliance * row, const GameCore::Definition::EmergencyText * value) {
+    row->SetEmergencyTextBlock(value);
+}
+
+class EmergencyAllianceGoalTextBlockPropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<GameCore::Definition::EmergencyAllianceGoalTextBlockPropertyBuilder> {
+public:
+    // XP2 declaration 0x22900e0
+    static const char * GetPropertySql();
+    // XP2 declaration 0x2290140
+    static void AssignProperty(GameCore::Definition::EmergencyAlliance * emergencyAlliance, const GameCore::Definition::EmergencyGoalText * goalTextBlock);
+};
+
+inline const char * EmergencyAllianceGoalTextBlockPropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from EmergencyGoalTexts as T1 "
+           "inner join EmergencyAlliances as T2 on T2.GoalText = T1.GoalType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
+}
+
+inline void EmergencyAllianceGoalTextBlockPropertyBuilder::AssignProperty(GameCore::Definition::EmergencyAlliance * row, const GameCore::Definition::EmergencyGoalText * value) {
+    row->SetGoalTextBlock(value);
+}
+
+class EmergencyAllianceRewardsPropertyBuilder : public GameCore::Definition::CollectionPropertyBuilder<GameCore::Definition::EmergencyAllianceRewardsPropertyBuilder, GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::EmergencyReward> > {
+public:
+    // XP2 declaration 0x2290170
+    static const char * GetPropertySql();
+    // XP2 declaration 0x2290200
+    static void AssignProperty(GameCore::Definition::EmergencyAlliance * emergencyAlliance, GameCore::Definition::EmergencyRewardReferenceCollection && rewards);
+};
+
+inline const char * EmergencyAllianceRewardsPropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from EmergencyRewards as T1 "
+           "inner join EmergencyAlliances as T2 on T2.EmergencyType = T1.EmergencyType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC";
+}
+
+inline void EmergencyAllianceRewardsPropertyBuilder::AssignProperty(EmergencyAlliance * emergencyAlliance, EmergencyRewardReferenceCollection && rewards) {
+    emergencyAlliance->SetRewards(std::move(rewards));
+}
 
 // Linux XP2 RVA 0x21f5e50
 void EmergencyAlliance::SetMemberRequirementSet(const char * memberRequirementSet) {
@@ -22,17 +107,6 @@ void EmergencyAlliance::SetTargetRequirementSet(const char * targetRequirementSe
     if (targetRequirementSet) m_TargetRequirementSet = targetRequirementSet;
     else m_TargetRequirementSet.Clear();
 }
-
-} // namespace GameCore::Definition
-
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionReferenceCollection.inl"
-#include "Civ6/Src/GameCore/Shared/Optional.parts/Optional.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_EmergencyAlliance.h"
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
-#include "au/GameCore/Definition/EmergencyAllianceCollectionBuilder.cpp.h"
-
-namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21f5f70
 GameCore::Definition::EmergencyAlliance * EmergencyAllianceCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
@@ -64,6 +138,26 @@ GameCore::Definition::EmergencyAlliance * EmergencyAllianceCollectionBuilder::Bu
     row->SetTrigger(query->GetText(15));
     row->SetIsWarOnTarget(query->GetBool(16));
     return row;
+}
+
+// Linux XP2 RVA 0x21f6230
+void ResolveReferences_EmergencyAllianceEffects(::Database::IDatabaseConnection1 * db, GameCore::Definition::EmergencyAllianceCollection & rows, const GameCore::Definition::EmergencyBuffCollection & targets) {
+    EmergencyAllianceEffectsPropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x21f6240
+void ResolveReferences_EmergencyAllianceEmergencyTextBlock(::Database::IDatabaseConnection1 * db, GameCore::Definition::EmergencyAllianceCollection & rows, const GameCore::Definition::EmergencyTextCollection & targets) {
+    EmergencyAllianceEmergencyTextBlockPropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x21f6250
+void ResolveReferences_EmergencyAllianceGoalTextBlock(::Database::IDatabaseConnection1 * db, GameCore::Definition::EmergencyAllianceCollection & rows, const GameCore::Definition::EmergencyGoalTextCollection & targets) {
+    EmergencyAllianceGoalTextBlockPropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x21f6260
+void ResolveReferences_EmergencyAllianceRewards(::Database::IDatabaseConnection1 * db, GameCore::Definition::EmergencyAllianceCollection & rows, const GameCore::Definition::EmergencyRewardCollection & targets) {
+    EmergencyAllianceRewardsPropertyBuilder::ResolveReferences(db, rows, targets);
 }
 
 } // namespace GameCore::Definition

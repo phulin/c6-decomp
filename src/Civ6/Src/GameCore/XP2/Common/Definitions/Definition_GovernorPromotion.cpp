@@ -1,10 +1,62 @@
 #include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionReferenceCollection.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernorPromotion.h"
+#include <utility>
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernorPromotion.parts/GovernorPromotion.inl"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
+#include "au/GameCore/Definition/GovernorPromotion.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernorPromotion.h"
 #include "au/GameCore/Definition/GovernorPromotionCollectionBuilder.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Governor.h"
+#include "au/GameCore/Definition/GovernorPromotionGovernorCollectionPropertyBuilder.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernorPromotionModifier.parts/GovernorPromotionModifier.inl"
+#include "au/GameCore/Definition/GovernorPromotionModifier.cpp.h"
+#include "au/GameCore/Definition/GovernorPromotionPrereqGovernorPromotionsPropertyBuilder.cpp.h"
+#include "Reconstruction/inc/Libraries.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+#include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
+#include "Reconstruction/src/Database/IDatabaseConnection1.hpp"
 
 namespace GameCore::Definition {
+
+class GovernorPromotionGovernorCollectionPropertyBuilder : public GameCore::Definition::CollectionPropertyBuilder<GameCore::Definition::GovernorPromotionGovernorCollectionPropertyBuilder, GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Governor> > {
+public:
+    // XP2 declaration 0x2295630
+    static const char * GetPropertySql();
+    // XP2 declaration 0x22956e0
+    static void AssignProperty(GameCore::Definition::GovernorPromotion * governorPromotion, GameCore::Definition::GovernorReferenceCollection && governorCollection);
+};
+
+inline const char * GovernorPromotionGovernorCollectionPropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Governors as T1 "
+           "inner join GovernorPromotionSets as T2 on T2.GovernorType = T1.GovernorType "
+           "inner join GovernorPromotions as T3 on T3.GovernorPromotionType = T2.GovernorPromotion "
+           "where T3.rowid = ? ORDER BY T1.rowid ASC";
+}
+
+inline void GovernorPromotionGovernorCollectionPropertyBuilder::AssignProperty(GovernorPromotion * governorPromotion, GovernorReferenceCollection && governorCollection) {
+    governorPromotion->SetGovernorCollection(std::move(governorCollection));
+}
+
+class GovernorPromotionPrereqGovernorPromotionsPropertyBuilder : public GameCore::Definition::CollectionPropertyBuilder<GameCore::Definition::GovernorPromotionPrereqGovernorPromotionsPropertyBuilder, GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::GovernorPromotion> > {
+public:
+    // XP2 declaration 0x22959c0
+    static const char * GetPropertySql();
+    // XP2 declaration 0x22959d0
+    static void AssignProperty(GameCore::Definition::GovernorPromotion * governorPromotion, GameCore::Definition::GovernorPromotionReferenceCollection && prereqGovernorPromotions);
+};
+
+inline const char * GovernorPromotionPrereqGovernorPromotionsPropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from GovernorPromotions as T1 "
+           "inner join GovernorPromotionPrereqs as T2 on T2.PrereqGovernorPromotion = T1.GovernorPromotionType "
+           "inner join GovernorPromotions as T3 on T3.GovernorPromotionType = T2.GovernorPromotionType "
+           "where T3.rowid = ? ORDER BY T1.rowid ASC";
+}
+
+inline void GovernorPromotionPrereqGovernorPromotionsPropertyBuilder::AssignProperty(GovernorPromotion * governorPromotion, GovernorPromotionReferenceCollection && prereqGovernorPromotions) {
+    governorPromotion->SetPrereqGovernorPromotions(std::move(prereqGovernorPromotions));
+}
 
 // Linux XP2 RVA 0x21fb9c0
 GameCore::Definition::GovernorPromotion * GovernorPromotionCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
@@ -18,6 +70,16 @@ GameCore::Definition::GovernorPromotion * GovernorPromotionCollectionBuilder::Bu
     row->SetLevel(query->GetInt(5));
     row->SetName(query->GetText(6));
     return row;
+}
+
+// Linux XP2 RVA 0x21fbb00
+void ResolveReferences_GovernorPromotionGovernorCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::GovernorPromotionCollection & rows, const GameCore::Definition::GovernorCollection & targets) {
+    GovernorPromotionGovernorCollectionPropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x21fbb10
+void ResolveReferences_GovernorPromotionPrereqGovernorPromotions(::Database::IDatabaseConnection1 * db, GameCore::Definition::GovernorPromotionCollection & rows, const GameCore::Definition::GovernorPromotionCollection & targets) {
+    GovernorPromotionPrereqGovernorPromotionsPropertyBuilder::ResolveReferences(db, rows, targets);
 }
 
 } // namespace GameCore::Definition

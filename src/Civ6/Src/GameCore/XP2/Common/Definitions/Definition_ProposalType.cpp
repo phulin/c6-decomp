@@ -4,6 +4,7 @@
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "au/GameCore/Definition/ProposalType.cpp.h"
+#include "au/GameCore/Definition/ProposalTypeCollectionBuilder.cpp.h"
 
 // Linux XP2 RVA 0x27ba8a0
 uint32 GameCore::Definition::ProposalType::GetProposalTypeHash() const {
@@ -27,14 +28,6 @@ void ProposalType::SetProposalType(const char * proposalType) {
 const char * ProposalType::GetTypeName() const {
     return m_ProposalType ? m_ProposalType.Get().c_str() : nullptr;
 }
-
-} // namespace GameCore::Definition
-
-#include "Civ6/Src/GameCore/Shared/Optional.parts/Optional.inl"
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
-#include "au/GameCore/Definition/ProposalTypeCollectionBuilder.cpp.h"
-
-namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2207720
 ProposalType * ProposalTypeCollectionBuilder::BuildDefinition(Database::IDatabaseQuery1 * query) {

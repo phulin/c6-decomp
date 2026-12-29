@@ -7,8 +7,93 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era.h"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "au/GameCore/Definition/CommemorationType.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_CommemorationModifiers.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_CommemorationType.h"
+#include "au/GameCore/Definition/CommemorationTypeCommemorationCollectionPropertyBuilder.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_ComplimentModifiers.h"
+#include "au/GameCore/Definition/CommemorationTypeComplimentCollectionPropertyBuilder.cpp.h"
+#include "au/GameCore/Definition/CommemorationTypeMaximumGameEraReferencePropertyBuilder.cpp.h"
+#include "au/GameCore/Definition/CommemorationTypeMinimumGameEraReferencePropertyBuilder.cpp.h"
+#include "au/GameCore/Definition/CommemorationTypeCollectionBuilder.cpp.h"
+#include "Reconstruction/inc/Libraries.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+#include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
+#include "Reconstruction/src/Database/IDatabaseConnection1.hpp"
 
 namespace GameCore::Definition {
+
+class CommemorationTypeCommemorationCollectionPropertyBuilder : public GameCore::Definition::CollectionPropertyBuilder<GameCore::Definition::CommemorationTypeCommemorationCollectionPropertyBuilder, GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::CommemorationModifiers> > {
+public:
+    // XP2 declaration 0x228b360
+    static const char * GetPropertySql();
+    // XP2 declaration 0x228b410
+    static void AssignProperty(GameCore::Definition::CommemorationType * commemorationType, GameCore::Definition::CommemorationModifiersReferenceCollection && commemorationCollection);
+};
+
+inline const char * CommemorationTypeCommemorationCollectionPropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from CommemorationModifiers as T1 "
+           "inner join CommemorationTypes as T2 on T2.CommemorationType = T1.CommemorationType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC";
+}
+
+inline void CommemorationTypeCommemorationCollectionPropertyBuilder::AssignProperty(CommemorationType * commemorationType, CommemorationModifiersReferenceCollection && commemorationCollection) {
+    commemorationType->SetCommemorationCollection(std::move(commemorationCollection));
+}
+
+class CommemorationTypeComplimentCollectionPropertyBuilder : public GameCore::Definition::CollectionPropertyBuilder<GameCore::Definition::CommemorationTypeComplimentCollectionPropertyBuilder, GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::ComplimentModifiers> > {
+public:
+    // XP2 declaration 0x228b700
+    static const char * GetPropertySql();
+    // XP2 declaration 0x228b790
+    static void AssignProperty(GameCore::Definition::CommemorationType * commemorationType, GameCore::Definition::ComplimentModifiersReferenceCollection && complimentCollection);
+};
+
+inline const char * CommemorationTypeComplimentCollectionPropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from ComplimentModifiers as T1 "
+           "inner join CommemorationTypes as T2 on T2.CommemorationType = T1.CommemorationType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC";
+}
+
+inline void CommemorationTypeComplimentCollectionPropertyBuilder::AssignProperty(CommemorationType * commemorationType, ComplimentModifiersReferenceCollection && complimentCollection) {
+    commemorationType->SetComplimentCollection(std::move(complimentCollection));
+}
+
+class CommemorationTypeMaximumGameEraReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<GameCore::Definition::CommemorationTypeMaximumGameEraReferencePropertyBuilder> {
+public:
+    // XP2 declaration 0x228ba80
+    static const char * GetPropertySql();
+    // XP2 declaration 0x228ba90
+    static void AssignProperty(GameCore::Definition::CommemorationType * commemorationType, const GameCore::Definition::Era * maximumGameEraReference);
+};
+
+inline const char * CommemorationTypeMaximumGameEraReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Eras as T1 "
+           "inner join CommemorationTypes as T2 on T2.MaximumGameEra = T1.EraType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
+}
+
+inline void CommemorationTypeMaximumGameEraReferencePropertyBuilder::AssignProperty(GameCore::Definition::CommemorationType * row, const GameCore::Definition::Era * value) {
+    row->SetMaximumGameEraReference(value);
+}
+
+class CommemorationTypeMinimumGameEraReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<GameCore::Definition::CommemorationTypeMinimumGameEraReferencePropertyBuilder> {
+public:
+    // XP2 declaration 0x228bab0
+    static const char * GetPropertySql();
+    // XP2 declaration 0x228bac0
+    static void AssignProperty(GameCore::Definition::CommemorationType * commemorationType, const GameCore::Definition::Era * minimumGameEraReference);
+};
+
+inline const char * CommemorationTypeMinimumGameEraReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Eras as T1 "
+           "inner join CommemorationTypes as T2 on T2.MinimumGameEra = T1.EraType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
+}
+
+inline void CommemorationTypeMinimumGameEraReferencePropertyBuilder::AssignProperty(GameCore::Definition::CommemorationType * row, const GameCore::Definition::Era * value) {
+    row->SetMinimumGameEraReference(value);
+}
 
 // Linux XP2 RVA 0x21f0590
 void CommemorationType::SetCategoryDescription(const char * categoryDescription) {
@@ -45,17 +130,6 @@ void CommemorationType::SetNormalAgeBonusDescription(const char * normalAgeBonus
     if (normalAgeBonusDescription) m_NormalAgeBonusDescription = normalAgeBonusDescription;
     else m_NormalAgeBonusDescription.Clear();
 }
-
-} // namespace GameCore::Definition
-
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionReferenceCollection.inl"
-#include "Civ6/Src/GameCore/Shared/Optional.parts/Optional.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_CommemorationType.h"
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
-#include "au/GameCore/Definition/CommemorationTypeCollectionBuilder.cpp.h"
-
-namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21f0810
 GameCore::Definition::CommemorationType * CommemorationTypeCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
@@ -94,6 +168,26 @@ GameCore::Definition::CommemorationType * CommemorationTypeCollectionBuilder::Bu
         row->SetNormalAgeBonusDescription(query->GetText(7));
     }
     return row;
+}
+
+// Linux XP2 RVA 0x21f0a50
+void ResolveReferences_CommemorationTypeCommemorationCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::CommemorationTypeCollection & rows, const GameCore::Definition::CommemorationModifiersCollection & targets) {
+    CommemorationTypeCommemorationCollectionPropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x21f0a60
+void ResolveReferences_CommemorationTypeComplimentCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::CommemorationTypeCollection & rows, const GameCore::Definition::ComplimentModifiersCollection & targets) {
+    CommemorationTypeComplimentCollectionPropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x21f0a70
+void ResolveReferences_CommemorationTypeMaximumGameEraReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::CommemorationTypeCollection & rows, const GameCore::Definition::EraCollection & targets) {
+    CommemorationTypeMaximumGameEraReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x21f0a80
+void ResolveReferences_CommemorationTypeMinimumGameEraReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::CommemorationTypeCollection & rows, const GameCore::Definition::EraCollection & targets) {
+    CommemorationTypeMinimumGameEraReferencePropertyBuilder::ResolveReferences(db, rows, targets);
 }
 
 } // namespace GameCore::Definition

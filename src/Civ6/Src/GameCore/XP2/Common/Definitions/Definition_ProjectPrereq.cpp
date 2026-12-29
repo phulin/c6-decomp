@@ -1,8 +1,53 @@
+#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_ProjectPrereq.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project.h"
+#include "au/GameCore/Definition/ProjectPrereq.cpp.h"
 #include "au/GameCore/Definition/ProjectPrereqCollectionBuilder.cpp.h"
+#include "au/GameCore/Definition/ProjectPrereqPrereqProjectReferencePropertyBuilder.cpp.h"
+#include "au/GameCore/Definition/ProjectPrereqProjectReferencePropertyBuilder.cpp.h"
+#include "Reconstruction/inc/Libraries.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+#include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
+#include "Reconstruction/src/Database/IDatabaseConnection1.hpp"
 
 namespace GameCore::Definition {
+
+class ProjectPrereqPrereqProjectReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<GameCore::Definition::ProjectPrereqPrereqProjectReferencePropertyBuilder> {
+public:
+    // XP2 declaration 0x229b7d0
+    static const char * GetPropertySql();
+    // XP2 declaration 0x229b800
+    static void AssignProperty(GameCore::Definition::ProjectPrereq * projectPrereq, const GameCore::Definition::Project * prereqProjectReference);
+};
+
+inline const char * ProjectPrereqPrereqProjectReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Projects as T1 "
+           "inner join ProjectPrereqs as T2 on T2.PrereqProjectType = T1.ProjectType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
+}
+
+inline void ProjectPrereqPrereqProjectReferencePropertyBuilder::AssignProperty(GameCore::Definition::ProjectPrereq * row, const GameCore::Definition::Project * value) {
+    row->SetPrereqProjectReference(value);
+}
+
+class ProjectPrereqProjectReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<GameCore::Definition::ProjectPrereqProjectReferencePropertyBuilder> {
+public:
+    // XP2 declaration 0x229b820
+    static const char * GetPropertySql();
+    // XP2 declaration 0x229b830
+    static void AssignProperty(GameCore::Definition::ProjectPrereq * projectPrereq, const GameCore::Definition::Project * projectReference);
+};
+
+inline const char * ProjectPrereqProjectReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Projects as T1 "
+           "inner join ProjectPrereqs as T2 on T2.ProjectType = T1.ProjectType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
+}
+
+inline void ProjectPrereqProjectReferencePropertyBuilder::AssignProperty(GameCore::Definition::ProjectPrereq * row, const GameCore::Definition::Project * value) {
+    row->SetProjectReference(value);
+}
 
 // Linux XP2 RVA 0x2206740
 GameCore::Definition::ProjectPrereq * ProjectPrereqCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
@@ -13,6 +58,16 @@ GameCore::Definition::ProjectPrereq * ProjectPrereqCollectionBuilder::BuildDefin
     row->SetPrereqProjectType(query->GetText(2));
     row->SetProjectType(query->GetText(3));
     return row;
+}
+
+// Linux XP2 RVA 0x2206820
+void ResolveReferences_ProjectPrereqPrereqProjectReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::ProjectPrereqCollection & rows, const GameCore::Definition::ProjectCollection & targets) {
+    ProjectPrereqPrereqProjectReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x2206830
+void ResolveReferences_ProjectPrereqProjectReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::ProjectPrereqCollection & rows, const GameCore::Definition::ProjectCollection & targets) {
+    ProjectPrereqProjectReferencePropertyBuilder::ResolveReferences(db, rows, targets);
 }
 
 } // namespace GameCore::Definition

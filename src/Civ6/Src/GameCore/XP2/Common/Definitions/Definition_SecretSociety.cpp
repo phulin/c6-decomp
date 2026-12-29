@@ -2,9 +2,50 @@
 #include "Civ6/Src/GameCore/Shared/Optional.parts/Optional.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_SecretSociety.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Governor.h"
+#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
+#include "au/GameCore/Definition/SecretSociety.cpp.h"
 #include "au/GameCore/Definition/SecretSocietyCollectionBuilder.cpp.h"
+#include "au/GameCore/Definition/SecretSocietyGovernorReferencePropertyBuilder.cpp.h"
+#include "Reconstruction/inc/Libraries.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+#include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
+#include "Reconstruction/src/Database/IDatabaseConnection1.hpp"
 
 namespace GameCore::Definition {
+
+class SecretSocietyGovernorReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<GameCore::Definition::SecretSocietyGovernorReferencePropertyBuilder> {
+public:
+    // XP2 declaration 0x2320f40
+    static const char * GetPropertySql();
+    // XP2 declaration 0x2320f50
+    static void AssignProperty(GameCore::Definition::SecretSociety * secretSociety, const GameCore::Definition::Governor * governorReference);
+};
+
+inline const char * SecretSocietyGovernorReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Governors as T1 "
+           "inner join SecretSocieties as T2 on T2.GovernorType = T1.GovernorType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
+}
+
+inline void SecretSocietyGovernorReferencePropertyBuilder::AssignProperty(GameCore::Definition::SecretSociety * row, const GameCore::Definition::Governor * value) {
+    row->SetGovernorReference(value);
+}
+
+void SecretSociety::SetGovernorType(const char * governorType) {
+    if (governorType) m_GovernorType = governorType;
+    else m_GovernorType.Clear();
+}
+
+void SecretSociety::SetSecretSocietyType(const char * secretSocietyType) {
+    if (secretSocietyType) {
+        m_SecretSocietyType = secretSocietyType;
+        m_SecretSocietyTypeHash = GameCore::Utilities::MakeHash(secretSocietyType);
+    } else {
+        m_SecretSocietyType.Empty();
+        m_SecretSocietyTypeHash = 0;
+    }
+}
 
 // Linux XP2 RVA 0x22178b0
 GameCore::Definition::SecretSociety * SecretSocietyCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
@@ -28,6 +69,11 @@ GameCore::Definition::SecretSociety * SecretSocietyCollectionBuilder::BuildDefin
     row->SetSecretSocietyType(query->GetText(11));
     row->SetSmallIcon(query->GetText(12));
     return row;
+}
+
+// Linux XP2 RVA 0x2211ab0
+void ResolveReferences_SecretSocietyGovernorReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::SecretSocietyCollection & rows, const GameCore::Definition::GovernorCollection & targets) {
+    SecretSocietyGovernorReferencePropertyBuilder::ResolveReferences(db, rows, targets);
 }
 
 } // namespace GameCore::Definition

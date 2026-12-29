@@ -18,6 +18,5 @@
 #if AU < 3
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_CityName.parts/CityName.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civilization.parts/Civilization.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civilization.parts/CivilizationCityNameCollectionPropertyBuilder.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/IProperties.auto.inl"
 #endif

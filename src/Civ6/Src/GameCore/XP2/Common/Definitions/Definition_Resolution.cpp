@@ -5,8 +5,57 @@
 #include <utility>
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resolution.parts/Resolution.inl"
 #include "au/GameCore/Definition/Resolution.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/World_Congress.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_CongressAiChange.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resolution.h"
+#include "au/GameCore/Definition/ResolutionAiChangeCollectionReferencePropertyBuilder.cpp.h"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "au/GameCore/Definition/ResolutionCollectionBuilder.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_ResolutionEffect.h"
+#include "au/GameCore/Definition/ResolutionEffectsPropertyBuilder.cpp.h"
+#include "Reconstruction/inc/Libraries.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+#include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
+#include "Reconstruction/src/Database/IDatabaseConnection1.hpp"
 
 namespace GameCore::Definition {
+
+class ResolutionAiChangeCollectionReferencePropertyBuilder : public GameCore::Definition::CollectionPropertyBuilder<GameCore::Definition::ResolutionAiChangeCollectionReferencePropertyBuilder, GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::CongressAiChange> > {
+public:
+    // XP2 declaration 0x231f4c0
+    static const char * GetPropertySql();
+    // XP2 declaration 0x231f4d0
+    static void AssignProperty(GameCore::Definition::Resolution * resolution, GameCore::Definition::CongressAiChangeReferenceCollection && aiChangeCollectionReference);
+};
+
+inline const char * ResolutionAiChangeCollectionReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from CongressAiChanges as T1 "
+           "inner join Resolutions as T2 on T2.ResolutionType = T1.ResolutionType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC";
+}
+
+inline void ResolutionAiChangeCollectionReferencePropertyBuilder::AssignProperty(Resolution * resolution, CongressAiChangeReferenceCollection && aiChangeCollectionReference) {
+    resolution->SetAiChangeCollectionReference(std::move(aiChangeCollectionReference));
+}
+
+class ResolutionEffectsPropertyBuilder : public GameCore::Definition::CollectionPropertyBuilder<GameCore::Definition::ResolutionEffectsPropertyBuilder, GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::ResolutionEffect> > {
+public:
+    // XP2 declaration 0x231f4f0
+    static const char * GetPropertySql();
+    // XP2 declaration 0x231f580
+    static void AssignProperty(GameCore::Definition::Resolution * resolution, GameCore::Definition::ResolutionEffectReferenceCollection && effects);
+};
+
+inline const char * ResolutionEffectsPropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from ResolutionEffects as T1 "
+           "inner join Resolutions as T2 on T2.ResolutionType = T1.ResolutionType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC";
+}
+
+inline void ResolutionEffectsPropertyBuilder::AssignProperty(Resolution * resolution, ResolutionEffectReferenceCollection && effects) {
+    resolution->SetEffects(std::move(effects));
+}
 
 // Linux XP2 RVA 0x2214980
 void Resolution::SetAILuaTargetChooser(const char * aILuaTargetChooser) {
@@ -73,6 +122,63 @@ void Resolution::SetLatestEra(const char * latestEra) {
 void Resolution::SetValidationLua(const char * validationLua) {
     if (validationLua) m_ValidationLua = ::String::Basic(validationLua);
     else m_ValidationLua.Clear();
+}
+
+// Linux XP2 RVA 0x2214d40
+GameCore::Definition::Resolution * ResolutionCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
+    // Linux XP2 RVA 0x226b060
+    auto* row = new Resolution();
+    row->SetDatabaseRowId(query->GetInt(0));
+    if (query->ColumnType(1) == Database::ColumnTypes::COLTYPE_NULL) {
+        row->SetAILuaTargetChooser(nullptr);
+    } else {
+        row->SetAILuaTargetChooser(query->GetText(1));
+    }
+    if (query->ColumnType(2) == Database::ColumnTypes::COLTYPE_NULL) {
+        row->SetAITargetChooser(nullptr);
+    } else {
+        row->SetAITargetChooser(query->GetText(2));
+    }
+    if (query->ColumnType(3) == Database::ColumnTypes::COLTYPE_NULL) {
+        row->SetEarliestEra(nullptr);
+    } else {
+        row->SetEarliestEra(query->GetText(3));
+    }
+    if (query->ColumnType(4) == Database::ColumnTypes::COLTYPE_NULL) {
+        row->SetEffect1Description(nullptr);
+    } else {
+        row->SetEffect1Description(query->GetText(4));
+    }
+    if (query->ColumnType(5) == Database::ColumnTypes::COLTYPE_NULL) {
+        row->SetEffect2Description(nullptr);
+    } else {
+        row->SetEffect2Description(query->GetText(5));
+    }
+    row->SetIsInjectionOnly(query->GetBool(6));
+    if (query->ColumnType(7) == Database::ColumnTypes::COLTYPE_NULL) {
+        row->SetLatestEra(nullptr);
+    } else {
+        row->SetLatestEra(query->GetText(7));
+    }
+    row->SetName(query->GetText(8));
+    row->SetResolutionType(query->GetText(9));
+    row->SetTargetKind(query->GetText(10));
+    if (query->ColumnType(11) == Database::ColumnTypes::COLTYPE_NULL) {
+        row->SetValidationLua(nullptr);
+    } else {
+        row->SetValidationLua(query->GetText(11));
+    }
+    return row;
+}
+
+// Linux XP2 RVA 0x22118d0
+void ResolveReferences_ResolutionAiChangeCollectionReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::ResolutionCollection & rows, const GameCore::Definition::CongressAiChangeCollection & targets) {
+    ResolutionAiChangeCollectionReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x22118e0
+void ResolveReferences_ResolutionEffects(::Database::IDatabaseConnection1 * db, GameCore::Definition::ResolutionCollection & rows, const GameCore::Definition::ResolutionEffectCollection & targets) {
+    ResolutionEffectsPropertyBuilder::ResolveReferences(db, rows, targets);
 }
 
 } // namespace GameCore::Definition

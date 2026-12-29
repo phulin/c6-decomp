@@ -1,10 +1,39 @@
 #include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionReferenceCollection.inl"
+#include <utility>
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_NamedDesert.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
+#include "au/GameCore/Definition/NamedDesert.cpp.h"
 #include "au/GameCore/Definition/NamedDesertCollectionBuilder.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civilization.h"
+#include "au/GameCore/Definition/NamedDesertDesertCivilizationsPropertyBuilder.cpp.h"
+#include "Reconstruction/inc/Libraries.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+#include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
+#include "Reconstruction/src/Database/IDatabaseConnection1.hpp"
 
 namespace GameCore::Definition {
+
+class NamedDesertDesertCivilizationsPropertyBuilder : public GameCore::Definition::CollectionPropertyBuilder<GameCore::Definition::NamedDesertDesertCivilizationsPropertyBuilder, GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Civilization> > {
+public:
+    // XP2 declaration 0x2299ef0
+    static const char * GetPropertySql();
+    // XP2 declaration 0x2299f30
+    static void AssignProperty(GameCore::Definition::NamedDesert * namedDesert, GameCore::Definition::CivilizationReferenceCollection && desertCivilizations);
+};
+
+inline const char * NamedDesertDesertCivilizationsPropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Civilizations as T1 "
+           "inner join NamedDesertCivilizations as T2 on T2.CivilizationType = T1.CivilizationType "
+           "inner join NamedDeserts as T3 on T3.NamedDesertType = T2.NamedDesertType "
+           "where T3.rowid = ? ORDER BY T1.rowid ASC";
+}
+
+inline void NamedDesertDesertCivilizationsPropertyBuilder::AssignProperty(NamedDesert * namedDesert, CivilizationReferenceCollection && desertCivilizations) {
+    namedDesert->SetDesertCivilizations(std::move(desertCivilizations));
+}
 
 // Linux XP2 RVA 0x22037a0
 GameCore::Definition::NamedDesert * NamedDesertCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
@@ -14,6 +43,11 @@ GameCore::Definition::NamedDesert * NamedDesertCollectionBuilder::BuildDefinitio
     row->SetName(query->GetText(1));
     row->SetNamedDesertType(query->GetText(2));
     return row;
+}
+
+// Linux XP2 RVA 0x2203870
+void ResolveReferences_NamedDesertDesertCivilizations(::Database::IDatabaseConnection1 * db, GameCore::Definition::NamedDesertCollection & rows, const GameCore::Definition::CivilizationCollection & targets) {
+    NamedDesertDesertCivilizationsPropertyBuilder::ResolveReferences(db, rows, targets);
 }
 
 } // namespace GameCore::Definition

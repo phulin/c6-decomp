@@ -1,8 +1,40 @@
+#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building_TourismBomb_XP2.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
+#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
+#include "au/GameCore/Definition/Building_TourismBomb_XP2.cpp.h"
+#include "au/GameCore/Definition/Building_TourismBomb_XP2BuildingReferencePropertyBuilder.cpp.h"
 #include "au/GameCore/Definition/Building_TourismBomb_XP2CollectionBuilder.cpp.h"
+#include "Reconstruction/inc/Libraries.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+#include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
+#include "Reconstruction/src/Database/IDatabaseConnection1.hpp"
 
 namespace GameCore::Definition {
+
+class Building_TourismBomb_XP2BuildingReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<GameCore::Definition::Building_TourismBomb_XP2BuildingReferencePropertyBuilder> {
+public:
+    // XP2 declaration 0x2287ae0
+    static const char * GetPropertySql();
+    // XP2 declaration 0x2287b20
+    static void AssignProperty(GameCore::Definition::Building_TourismBomb_XP2 * building_TourismBomb_XP2, const GameCore::Definition::Building * buildingReference);
+};
+
+inline const char * Building_TourismBomb_XP2BuildingReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Buildings as T1 "
+           "inner join Building_TourismBombs_XP2 as T2 on T2.BuildingType = T1.BuildingType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
+}
+
+inline void Building_TourismBomb_XP2BuildingReferencePropertyBuilder::AssignProperty(GameCore::Definition::Building_TourismBomb_XP2 * row, const GameCore::Definition::Building * value) {
+    row->SetBuildingReference(value);
+}
+
+// Linux XP2 RVA 0x231b070
+const char * Building_TourismBomb_XP2::GetTypeName() const {
+    return m_BuildingType.c_str();
+}
 
 // Linux XP2 RVA 0x21ee2a0
 GameCore::Definition::Building_TourismBomb_XP2 * Building_TourismBomb_XP2CollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
@@ -12,6 +44,11 @@ GameCore::Definition::Building_TourismBomb_XP2 * Building_TourismBomb_XP2Collect
     row->SetBuildingType(query->GetText(1));
     row->SetTourismBombValue(query->GetInt(2));
     return row;
+}
+
+// Linux XP2 RVA 0x21ee360
+void ResolveReferences_Building_TourismBomb_XP2BuildingReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Building_TourismBomb_XP2Collection & rows, const GameCore::Definition::BuildingCollection & targets) {
+    Building_TourismBomb_XP2BuildingReferencePropertyBuilder::ResolveReferences(db, rows, targets);
 }
 
 } // namespace GameCore::Definition

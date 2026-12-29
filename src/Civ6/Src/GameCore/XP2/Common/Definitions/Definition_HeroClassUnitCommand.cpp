@@ -1,9 +1,56 @@
+#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
 #include "Civ6/Src/GameCore/Shared/Optional.parts/Optional.inl"
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_HeroClassUnitCommand.h"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_HeroClass.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitCommand.h"
+#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
+#include "au/GameCore/Definition/HeroClassUnitCommand.cpp.h"
 #include "au/GameCore/Definition/HeroClassUnitCommandCollectionBuilder.cpp.h"
+#include "au/GameCore/Definition/HeroClassUnitCommandHeroClassReferencePropertyBuilder.cpp.h"
+#include "au/GameCore/Definition/HeroClassUnitCommandUnitCommandReferencePropertyBuilder.cpp.h"
+#include "Reconstruction/inc/Libraries.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+#include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
+#include "Reconstruction/src/Database/IDatabaseConnection1.hpp"
 
 namespace GameCore::Definition {
+
+class HeroClassUnitCommandHeroClassReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<GameCore::Definition::HeroClassUnitCommandHeroClassReferencePropertyBuilder> {
+public:
+    // XP2 declaration 0x2296b80
+    static const char * GetPropertySql();
+    // XP2 declaration 0x2296bc0
+    static void AssignProperty(GameCore::Definition::HeroClassUnitCommand * heroClassUnitCommand, const GameCore::Definition::HeroClass * heroClassReference);
+};
+
+inline const char * HeroClassUnitCommandHeroClassReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from HeroClasses as T1 "
+           "inner join HeroClassUnitCommands as T2 on T2.HeroClassType = T1.HeroClassType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
+}
+
+inline void HeroClassUnitCommandHeroClassReferencePropertyBuilder::AssignProperty(GameCore::Definition::HeroClassUnitCommand * row, const GameCore::Definition::HeroClass * value) {
+    row->SetHeroClassReference(value);
+}
+
+class HeroClassUnitCommandUnitCommandReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<GameCore::Definition::HeroClassUnitCommandUnitCommandReferencePropertyBuilder> {
+public:
+    // XP2 declaration 0x2296be0
+    static const char * GetPropertySql();
+    // XP2 declaration 0x2296c40
+    static void AssignProperty(GameCore::Definition::HeroClassUnitCommand * heroClassUnitCommand, const GameCore::Definition::UnitCommand * unitCommandReference);
+};
+
+inline const char * HeroClassUnitCommandUnitCommandReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from UnitCommands as T1 "
+           "inner join HeroClassUnitCommands as T2 on T2.UnitCommandType = T1.CommandType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
+}
+
+inline void HeroClassUnitCommandUnitCommandReferencePropertyBuilder::AssignProperty(GameCore::Definition::HeroClassUnitCommand * row, const GameCore::Definition::UnitCommand * value) {
+    row->SetUnitCommandReference(value);
+}
 
 // Linux XP2 RVA 0x21fef10
 HeroClassUnitCommand * HeroClassUnitCommandCollectionBuilder::BuildDefinition(Database::IDatabaseQuery1 * query) {
@@ -18,6 +65,16 @@ HeroClassUnitCommand * HeroClassUnitCommandCollectionBuilder::BuildDefinition(Da
     }
     row->SetUnitCommandType(query->GetText(3));
     return row;
+}
+
+// Linux XP2 RVA 0x21ff040
+void ResolveReferences_HeroClassUnitCommandHeroClassReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::HeroClassUnitCommandCollection & rows, const GameCore::Definition::HeroClassCollection & targets) {
+    HeroClassUnitCommandHeroClassReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x21ff050
+void ResolveReferences_HeroClassUnitCommandUnitCommandReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::HeroClassUnitCommandCollection & rows, const GameCore::Definition::UnitCommandCollection & targets) {
+    HeroClassUnitCommandUnitCommandReferencePropertyBuilder::ResolveReferences(db, rows, targets);
 }
 
 } // namespace GameCore::Definition

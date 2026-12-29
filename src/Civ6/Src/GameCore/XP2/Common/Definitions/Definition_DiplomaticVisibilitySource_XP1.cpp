@@ -5,8 +5,32 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Trait.h"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "au/GameCore/Definition/DiplomaticVisibilitySource_XP1.cpp.h"
+#include "au/GameCore/Definition/DiplomaticVisibilitySource_XP1TradePostTraitReferencePropertyBuilder.cpp.h"
+#include "au/GameCore/Definition/DiplomaticVisibilitySource_XP1CollectionBuilder.cpp.h"
+#include "Reconstruction/inc/Libraries.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+#include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
+#include "Reconstruction/src/Database/IDatabaseConnection1.hpp"
 
 namespace GameCore::Definition {
+
+class DiplomaticVisibilitySource_XP1TradePostTraitReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<GameCore::Definition::DiplomaticVisibilitySource_XP1TradePostTraitReferencePropertyBuilder> {
+public:
+    // XP2 declaration 0x228cd60
+    static const char * GetPropertySql();
+    // XP2 declaration 0x228cda0
+    static void AssignProperty(GameCore::Definition::DiplomaticVisibilitySource_XP1 * diplomaticVisibilitySource_XP1, const GameCore::Definition::Trait * tradePostTraitReference);
+};
+
+inline const char * DiplomaticVisibilitySource_XP1TradePostTraitReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Traits as T1 "
+           "inner join DiplomaticVisibilitySources_XP1 as T2 on T2.TradePostTrait = T1.TraitType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
+}
+
+inline void DiplomaticVisibilitySource_XP1TradePostTraitReferencePropertyBuilder::AssignProperty(GameCore::Definition::DiplomaticVisibilitySource_XP1 * row, const GameCore::Definition::Trait * value) {
+    row->SetTradePostTraitReference(value);
+}
 
 // Linux XP2 RVA 0x21f4420
 void DiplomaticVisibilitySource_XP1::SetTradePostTrait(const char * tradePostTrait) {
@@ -18,15 +42,6 @@ void DiplomaticVisibilitySource_XP1::SetTradePostTrait(const char * tradePostTra
 const char * DiplomaticVisibilitySource_XP1::GetTypeName() const {
     return m_VisibilitySourceType.c_str();
 }
-
-} // namespace GameCore::Definition
-
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
-#include "Civ6/Src/GameCore/Shared/Optional.parts/Optional.inl"
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
-#include "au/GameCore/Definition/DiplomaticVisibilitySource_XP1CollectionBuilder.cpp.h"
-
-namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21f44c0
 GameCore::Definition::DiplomaticVisibilitySource_XP1 * DiplomaticVisibilitySource_XP1CollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
@@ -40,6 +55,11 @@ GameCore::Definition::DiplomaticVisibilitySource_XP1 * DiplomaticVisibilitySourc
     }
     row->SetVisibilitySourceType(query->GetText(2));
     return row;
+}
+
+// Linux XP2 RVA 0x21f45a0
+void ResolveReferences_DiplomaticVisibilitySource_XP1TradePostTraitReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::DiplomaticVisibilitySource_XP1Collection & rows, const GameCore::Definition::TraitCollection & targets) {
+    DiplomaticVisibilitySource_XP1TradePostTraitReferencePropertyBuilder::ResolveReferences(db, rows, targets);
 }
 
 } // namespace GameCore::Definition

@@ -6,8 +6,51 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.h"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "au/GameCore/Definition/UnitCommand.cpp.h"
+#include "au/GameCore/Definition/UnitCommandPrereqCivicReferencePropertyBuilder.cpp.h"
+#include "au/GameCore/Definition/UnitCommandPrereqTechReferencePropertyBuilder.cpp.h"
+#include "au/GameCore/Definition/UnitCommandCollectionBuilder.cpp.h"
+#include "Reconstruction/inc/Libraries.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+#include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
+#include "Reconstruction/src/Database/IDatabaseConnection1.hpp"
 
 namespace GameCore::Definition {
+
+class UnitCommandPrereqCivicReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<GameCore::Definition::UnitCommandPrereqCivicReferencePropertyBuilder> {
+public:
+    // XP2 declaration 0x2324de0
+    static const char * GetPropertySql();
+    // XP2 declaration 0x2324df0
+    static void AssignProperty(GameCore::Definition::UnitCommand * unitCommand, const GameCore::Definition::Civic * prereqCivicReference);
+};
+
+inline const char * UnitCommandPrereqCivicReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Civics as T1 "
+           "inner join UnitCommands as T2 on T2.PrereqCivic = T1.CivicType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
+}
+
+inline void UnitCommandPrereqCivicReferencePropertyBuilder::AssignProperty(GameCore::Definition::UnitCommand * row, const GameCore::Definition::Civic * value) {
+    row->SetPrereqCivicReference(value);
+}
+
+class UnitCommandPrereqTechReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<GameCore::Definition::UnitCommandPrereqTechReferencePropertyBuilder> {
+public:
+    // XP2 declaration 0x2324e10
+    static const char * GetPropertySql();
+    // XP2 declaration 0x2324e20
+    static void AssignProperty(GameCore::Definition::UnitCommand * unitCommand, const GameCore::Definition::Technology * prereqTechReference);
+};
+
+inline const char * UnitCommandPrereqTechReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Technologies as T1 "
+           "inner join UnitCommands as T2 on T2.PrereqTech = T1.TechnologyType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
+}
+
+inline void UnitCommandPrereqTechReferencePropertyBuilder::AssignProperty(GameCore::Definition::UnitCommand * row, const GameCore::Definition::Technology * value) {
+    row->SetPrereqTechReference(value);
+}
 
 // Linux XP2 RVA 0x221c8f0
 void UnitCommand::SetCategoryInUI(const char * categoryInUI) {
@@ -56,15 +99,6 @@ void UnitCommand::SetSound(const char * sound) {
     if (sound) m_Sound = sound;
     else m_Sound.Clear();
 }
-
-} // namespace GameCore::Definition
-
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
-#include "Civ6/Src/GameCore/Shared/Optional.parts/Optional.inl"
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
-#include "au/GameCore/Definition/UnitCommandCollectionBuilder.cpp.h"
-
-namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x221cca0
 GameCore::Definition::UnitCommand * UnitCommandCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
@@ -118,6 +152,16 @@ GameCore::Definition::UnitCommand * UnitCommandCollectionBuilder::BuildDefinitio
     }
     row->SetIsVisibleInUI(query->GetBool(14));
     return row;
+}
+
+// Linux XP2 RVA 0x2211fe0
+void ResolveReferences_UnitCommandPrereqCivicReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::UnitCommandCollection & rows, const GameCore::Definition::CivicCollection & targets) {
+    UnitCommandPrereqCivicReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x2211ff0
+void ResolveReferences_UnitCommandPrereqTechReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::UnitCommandCollection & rows, const GameCore::Definition::TechnologyCollection & targets) {
+    UnitCommandPrereqTechReferencePropertyBuilder::ResolveReferences(db, rows, targets);
 }
 
 } // namespace GameCore::Definition

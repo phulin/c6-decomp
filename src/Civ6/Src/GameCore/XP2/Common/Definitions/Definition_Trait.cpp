@@ -6,8 +6,34 @@
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "au/GameCore/Definition/Trait.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TraitModifier.h"
+#include "au/GameCore/Definition/TraitModifierCollectionPropertyBuilder.cpp.h"
+#include "au/GameCore/Definition/TraitCollectionBuilder.cpp.h"
+#include "Reconstruction/inc/Libraries.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+#include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
+#include "Reconstruction/src/Database/IDatabaseConnection1.hpp"
 
 namespace GameCore::Definition {
+
+class TraitModifierCollectionPropertyBuilder : public GameCore::Definition::CollectionPropertyBuilder<GameCore::Definition::TraitModifierCollectionPropertyBuilder, GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::TraitModifier> > {
+public:
+    // XP2 declaration 0x2323300
+    static const char * GetPropertySql();
+    // XP2 declaration 0x2323390
+    static void AssignProperty(GameCore::Definition::Trait * trait, GameCore::Definition::TraitModifierReferenceCollection && modifierCollection);
+};
+
+inline const char * TraitModifierCollectionPropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from TraitModifiers as T1 "
+           "inner join Traits as T2 on T2.TraitType = T1.TraitType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC";
+}
+
+inline void TraitModifierCollectionPropertyBuilder::AssignProperty(Trait * trait, TraitModifierReferenceCollection && modifierCollection) {
+    trait->SetModifierCollection(std::move(modifierCollection));
+}
 
 // Linux XP2 RVA 0x221a140
 void Trait::SetDescription(const char * description) {
@@ -31,16 +57,6 @@ const TraitModifierReferenceCollection & Trait::GetModifierCollection() const {
     return m_ModifierCollection;
 }
 
-} // namespace GameCore::Definition
-
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionReferenceCollection.inl"
-#include "Civ6/Src/GameCore/Shared/Optional.parts/Optional.inl"
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
-#include "au/GameCore/Definition/TraitCollectionBuilder.cpp.h"
-
-namespace GameCore::Definition {
-
 // Linux XP2 RVA 0x221a240
 GameCore::Definition::Trait * TraitCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
     // Linux XP2 RVA 0x2272960
@@ -59,6 +75,11 @@ GameCore::Definition::Trait * TraitCollectionBuilder::BuildDefinition(::Database
     }
     row->SetTraitType(query->GetText(4));
     return row;
+}
+
+// Linux XP2 RVA 0x2211de0
+void ResolveReferences_TraitModifierCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::TraitCollection & rows, const GameCore::Definition::TraitModifierCollection & targets) {
+    TraitModifierCollectionPropertyBuilder::ResolveReferences(db, rows, targets);
 }
 
 } // namespace GameCore::Definition

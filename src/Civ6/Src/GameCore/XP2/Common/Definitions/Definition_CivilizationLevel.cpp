@@ -1,10 +1,38 @@
 #include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionReferenceCollection.inl"
+#include <utility>
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_CivilizationLevel.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
+#include "au/GameCore/Definition/CivilizationLevel.cpp.h"
 #include "au/GameCore/Definition/CivilizationLevelCollectionBuilder.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticStartState.h"
+#include "au/GameCore/Definition/CivilizationLevelDiplomaticStartCollectionPropertyBuilder.cpp.h"
+#include "Reconstruction/inc/Libraries.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+#include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
+#include "Reconstruction/src/Database/IDatabaseConnection1.hpp"
 
 namespace GameCore::Definition {
+
+class CivilizationLevelDiplomaticStartCollectionPropertyBuilder : public GameCore::Definition::CollectionPropertyBuilder<GameCore::Definition::CivilizationLevelDiplomaticStartCollectionPropertyBuilder, GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::DiplomaticStartState> > {
+public:
+    // XP2 declaration 0x228afb0
+    static const char * GetPropertySql();
+    // XP2 declaration 0x228b070
+    static void AssignProperty(GameCore::Definition::CivilizationLevel * civilizationLevel, GameCore::Definition::DiplomaticStartStateReferenceCollection && diplomaticStartCollection);
+};
+
+inline const char * CivilizationLevelDiplomaticStartCollectionPropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from DiplomaticStartStates as T1 "
+           "inner join CivilizationLevels as T2 on T2.CivilizationLevelType = T1.PlayerCivLevel "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC";
+}
+
+inline void CivilizationLevelDiplomaticStartCollectionPropertyBuilder::AssignProperty(CivilizationLevel * civilizationLevel, DiplomaticStartStateReferenceCollection && diplomaticStartCollection) {
+    civilizationLevel->SetDiplomaticStartCollection(std::move(diplomaticStartCollection));
+}
 
 // Linux XP2 RVA 0x21eff50
 GameCore::Definition::CivilizationLevel * CivilizationLevelCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
@@ -23,6 +51,11 @@ GameCore::Definition::CivilizationLevel * CivilizationLevelCollectionBuilder::Bu
     row->SetIsIgnoresUnitStrategicResourceRequirements(query->GetBool(10));
     row->SetStartingTilesForCity(query->GetInt(11));
     return row;
+}
+
+// Linux XP2 RVA 0x21f0120
+void ResolveReferences_CivilizationLevelDiplomaticStartCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::CivilizationLevelCollection & rows, const GameCore::Definition::DiplomaticStartStateCollection & targets) {
+    CivilizationLevelDiplomaticStartCollectionPropertyBuilder::ResolveReferences(db, rows, targets);
 }
 
 } // namespace GameCore::Definition

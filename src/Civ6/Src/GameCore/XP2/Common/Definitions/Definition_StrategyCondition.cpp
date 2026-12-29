@@ -5,8 +5,32 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Strategy.h"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "au/GameCore/Definition/StrategyCondition.cpp.h"
+#include "au/GameCore/Definition/StrategyConditionStrategyReferencePropertyBuilder.cpp.h"
+#include "au/GameCore/Definition/StrategyConditionCollectionBuilder.cpp.h"
+#include "Reconstruction/inc/Libraries.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+#include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
+#include "Reconstruction/src/Database/IDatabaseConnection1.hpp"
 
 namespace GameCore::Definition {
+
+class StrategyConditionStrategyReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<GameCore::Definition::StrategyConditionStrategyReferencePropertyBuilder> {
+public:
+    // XP2 declaration 0x2321e40
+    static const char * GetPropertySql();
+    // XP2 declaration 0x2321e50
+    static void AssignProperty(GameCore::Definition::StrategyCondition * strategyCondition, const GameCore::Definition::Strategy * strategyReference);
+};
+
+inline const char * StrategyConditionStrategyReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Strategies as T1 "
+           "inner join StrategyConditions as T2 on T2.StrategyType = T1.StrategyType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
+}
+
+inline void StrategyConditionStrategyReferencePropertyBuilder::AssignProperty(GameCore::Definition::StrategyCondition * row, const GameCore::Definition::Strategy * value) {
+    row->SetStrategyReference(value);
+}
 
 // Linux XP2 RVA 0x2218d70
 void StrategyCondition::SetConditionFunction(const char * conditionFunction) {
@@ -30,15 +54,6 @@ void StrategyCondition::SetStringValue(const char * stringValue) {
     if (stringValue) m_StringValue = stringValue;
     else m_StringValue.Clear();
 }
-
-} // namespace GameCore::Definition
-
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
-#include "Civ6/Src/GameCore/Shared/Optional.parts/Optional.inl"
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
-#include "au/GameCore/Definition/StrategyConditionCollectionBuilder.cpp.h"
-
-namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2218eb0
 GameCore::Definition::StrategyCondition * StrategyConditionCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
@@ -65,6 +80,11 @@ GameCore::Definition::StrategyCondition * StrategyConditionCollectionBuilder::Bu
     }
     row->SetThresholdValue(query->GetInt(7));
     return row;
+}
+
+// Linux XP2 RVA 0x2211c60
+void ResolveReferences_StrategyConditionStrategyReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::StrategyConditionCollection & rows, const GameCore::Definition::StrategyCollection & targets) {
+    StrategyConditionStrategyReferencePropertyBuilder::ResolveReferences(db, rows, targets);
 }
 
 } // namespace GameCore::Definition

@@ -6,23 +6,57 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.h"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "au/GameCore/Definition/Resource_Harvest.cpp.h"
+#include "au/GameCore/Definition/Resource_HarvestPrereqTechReferencePropertyBuilder.cpp.h"
+#include "au/GameCore/Definition/Resource_HarvestYieldReferencePropertyBuilder.cpp.h"
+#include "au/GameCore/Definition/Resource_HarvestCollectionBuilder.cpp.h"
+#include "Reconstruction/inc/Libraries.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+#include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
+#include "Reconstruction/src/Database/IDatabaseConnection1.hpp"
 
 namespace GameCore::Definition {
+
+class Resource_HarvestPrereqTechReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<GameCore::Definition::Resource_HarvestPrereqTechReferencePropertyBuilder> {
+public:
+    // XP2 declaration 0x2320520
+    static const char * GetPropertySql();
+    // XP2 declaration 0x2320530
+    static void AssignProperty(GameCore::Definition::Resource_Harvest * resource_Harvest, const GameCore::Definition::Technology * prereqTechReference);
+};
+
+inline const char * Resource_HarvestPrereqTechReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Technologies as T1 "
+           "inner join Resource_Harvests as T2 on T2.PrereqTech = T1.TechnologyType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
+}
+
+inline void Resource_HarvestPrereqTechReferencePropertyBuilder::AssignProperty(GameCore::Definition::Resource_Harvest * row, const GameCore::Definition::Technology * value) {
+    row->SetPrereqTechReference(value);
+}
+
+class Resource_HarvestYieldReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<GameCore::Definition::Resource_HarvestYieldReferencePropertyBuilder> {
+public:
+    // XP2 declaration 0x2320550
+    static const char * GetPropertySql();
+    // XP2 declaration 0x2320560
+    static void AssignProperty(GameCore::Definition::Resource_Harvest * resource_Harvest, const GameCore::Definition::Yield * yieldReference);
+};
+
+inline const char * Resource_HarvestYieldReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Yields as T1 "
+           "inner join Resource_Harvests as T2 on T2.YieldType = T1.YieldType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
+}
+
+inline void Resource_HarvestYieldReferencePropertyBuilder::AssignProperty(GameCore::Definition::Resource_Harvest * row, const GameCore::Definition::Yield * value) {
+    row->SetYieldReference(value);
+}
 
 // Linux XP2 RVA 0x2215dc0
 void Resource_Harvest::SetPrereqTech(const char * prereqTech) {
     if (prereqTech) m_PrereqTech = prereqTech;
     else m_PrereqTech.Clear();
 }
-
-} // namespace GameCore::Definition
-
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
-#include "Civ6/Src/GameCore/Shared/Optional.parts/Optional.inl"
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
-#include "au/GameCore/Definition/Resource_HarvestCollectionBuilder.cpp.h"
-
-namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2215e80
 GameCore::Definition::Resource_Harvest * Resource_HarvestCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
@@ -38,6 +72,16 @@ GameCore::Definition::Resource_Harvest * Resource_HarvestCollectionBuilder::Buil
     row->SetResourceType(query->GetText(3));
     row->SetYieldType(query->GetText(4));
     return row;
+}
+
+// Linux XP2 RVA 0x22119d0
+void ResolveReferences_Resource_HarvestPrereqTechReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Resource_HarvestCollection & rows, const GameCore::Definition::TechnologyCollection & targets) {
+    Resource_HarvestPrereqTechReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x22119e0
+void ResolveReferences_Resource_HarvestYieldReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Resource_HarvestCollection & rows, const GameCore::Definition::YieldCollection & targets) {
+    Resource_HarvestYieldReferencePropertyBuilder::ResolveReferences(db, rows, targets);
 }
 
 } // namespace GameCore::Definition

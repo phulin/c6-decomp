@@ -1,8 +1,43 @@
+#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
+#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_ScoringLineItem.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_ScoringCategory.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
+#include "au/GameCore/Definition/ScoringLineItem.cpp.h"
+#include "au/GameCore/Definition/ScoringLineItemCategoryReferencePropertyBuilder.cpp.h"
 #include "au/GameCore/Definition/ScoringLineItemCollectionBuilder.cpp.h"
+#include "Reconstruction/inc/Libraries.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+#include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
+#include "Reconstruction/src/Database/IDatabaseConnection1.hpp"
 
 namespace GameCore::Definition {
+
+class ScoringLineItemCategoryReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<GameCore::Definition::ScoringLineItemCategoryReferencePropertyBuilder> {
+public:
+    // XP2 declaration 0x2320ec0
+    static const char * GetPropertySql();
+    // XP2 declaration 0x2320f20
+    static void AssignProperty(GameCore::Definition::ScoringLineItem * scoringLineItem, const GameCore::Definition::ScoringCategory * categoryReference);
+};
+
+inline const char * ScoringLineItemCategoryReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from ScoringCategories as T1 "
+           "inner join ScoringLineItems as T2 on T2.Category = T1.CategoryType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
+}
+
+inline void ScoringLineItemCategoryReferencePropertyBuilder::AssignProperty(GameCore::Definition::ScoringLineItem * row, const GameCore::Definition::ScoringCategory * value) {
+    row->SetCategoryReference(value);
+}
+
+// Linux XP2 RVA 0x231e2e0
+const char * ScoringLineItem::GetTypeName() const {
+    return m_LineItemType.c_str();
+}
 
 // Linux XP2 RVA 0x2217320
 GameCore::Definition::ScoringLineItem * ScoringLineItemCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
@@ -33,6 +68,11 @@ GameCore::Definition::ScoringLineItem * ScoringLineItemCollectionBuilder::BuildD
     row->SetIsTrade(query->GetBool(22));
     row->SetIsWonders(query->GetBool(23));
     return row;
+}
+
+// Linux XP2 RVA 0x2211aa0
+void ResolveReferences_ScoringLineItemCategoryReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::ScoringLineItemCollection & rows, const GameCore::Definition::ScoringCategoryCollection & targets) {
+    ScoringLineItemCategoryReferencePropertyBuilder::ResolveReferences(db, rows, targets);
 }
 
 } // namespace GameCore::Definition

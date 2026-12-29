@@ -1,8 +1,80 @@
+#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
+#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_StartEra.parts/StartEra.inl"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/CityBuild.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/CultureAi.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Diplomatic.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Governors.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/GrandStrategic.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Homeland.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/InfluenceMap.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Military.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/UnitPlanning_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Religious.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Research.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Tactical.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Targets.h"
+#include "Civ6/Src/GameCore/XP2/Common/Analysis/Analysis_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Manager.h"
+#include "Civ6/Src/GameCore/Core/Common/CityCommands/City_Commands_Manager.h"
+#include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Manager.h"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era.h"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Repository.h"
+#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.h"
+#include "Civ6/Src/GameCore/Core/Common/Game_Capabilities.h"
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_VictoryManager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Summary.h"
+#include "Civ6/Src/GameCore/XP2/Common/Lua/Lua_GameSignals.h"
+#include "Civ6/Src/GameCore/XP2/Common/MapGen/Map_Generator.h"
+#include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+#include "Civ6/Src/GameCore/Core/Common/Messages/Messages_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
+#include "Civ6/Src/GameCore/Core/Common/Player_Processor.h"
+#include "Civ6/Src/GameCore/Core/Common/Rules_Manager.h"
+#include "Civ6/Src/GameCore/Shared/Scripting_Manager.h"
+#include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Upgrade_Manager.h"
+#include "Civ6/Src/GameCore/Shared/WorldBuilder_Player_Serializer.h"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+#include "au/GameCore/Definition/StartEra.cpp.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_StartEra.h"
 #include "au/GameCore/Definition/StartEraCollectionBuilder.cpp.h"
+#include "au/GameCore/Definition/StartEraEraReferencePropertyBuilder.cpp.h"
+#include "Reconstruction/inc/Libraries.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+#include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
+#include "Reconstruction/src/Database/IDatabaseConnection1.hpp"
 
 namespace GameCore::Definition {
+
+class StartEraEraReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<GameCore::Definition::StartEraEraReferencePropertyBuilder> {
+public:
+    // XP2 declaration 0x23210c0
+    static const char * GetPropertySql();
+    // XP2 declaration 0x23210d0
+    static void AssignProperty(GameCore::Definition::StartEra * startEra, const GameCore::Definition::Era * eraReference);
+};
+
+inline const char * StartEraEraReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Eras as T1 "
+           "inner join StartEras as T2 on T2.EraType = T1.EraType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
+}
+
+inline void StartEraEraReferencePropertyBuilder::AssignProperty(GameCore::Definition::StartEra * row, const GameCore::Definition::Era * value) {
+    row->SetEraReference(value);
+}
+
+// Linux XP2 RVA 0x231e570
+const char * StartEra::GetTypeName() const {
+    return m_EraType.c_str();
+}
 
 // Linux XP2 RVA 0x2218100
 StartEra * StartEraCollectionBuilder::BuildDefinition(Database::IDatabaseQuery1 * query) {
@@ -31,6 +103,11 @@ StartEra * StartEraCollectionBuilder::BuildDefinition(Database::IDatabaseQuery1 
     row->SetTiles(query->GetInt(20));
     row->SetYear(query->GetInt(21));
     return row;
+}
+
+// Linux XP2 RVA 0x2211b30
+void ResolveReferences_StartEraEraReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::StartEraCollection & rows, const GameCore::Definition::EraCollection & targets) {
+    StartEraEraReferencePropertyBuilder::ResolveReferences(db, rows, targets);
 }
 
 } // namespace GameCore::Definition

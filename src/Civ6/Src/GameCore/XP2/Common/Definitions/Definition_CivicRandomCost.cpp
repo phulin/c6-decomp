@@ -1,8 +1,32 @@
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_CivicRandomCost.h"
+#include "au/GameCore/Definition/CivicRandomCostCivicReferencePropertyBuilder.cpp.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "au/GameCore/Definition/CivicRandomCostCollectionBuilder.cpp.h"
+#include "Reconstruction/inc/Libraries.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+#include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
+#include "Reconstruction/src/Database/IDatabaseConnection1.hpp"
 
 namespace GameCore::Definition {
+
+class CivicRandomCostCivicReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<GameCore::Definition::CivicRandomCostCivicReferencePropertyBuilder> {
+public:
+    // XP2 declaration 0x2289670
+    static const char * GetPropertySql();
+    // XP2 declaration 0x22896b0
+    static void AssignProperty(GameCore::Definition::CivicRandomCost * civicRandomCost, const GameCore::Definition::Civic * civicReference);
+};
+
+inline const char * CivicRandomCostCivicReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Civics as T1 "
+           "inner join CivicRandomCosts as T2 on T2.CivicType = T1.CivicType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
+}
+
+inline void CivicRandomCostCivicReferencePropertyBuilder::AssignProperty(GameCore::Definition::CivicRandomCost * row, const GameCore::Definition::Civic * value) {
+    row->SetCivicReference(value);
+}
 
 // Linux XP2 RVA 0x21ef740
 GameCore::Definition::CivicRandomCost * CivicRandomCostCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
@@ -12,6 +36,11 @@ GameCore::Definition::CivicRandomCost * CivicRandomCostCollectionBuilder::BuildD
     row->SetCivicType(query->GetText(1));
     row->SetCost(query->GetInt(2));
     return row;
+}
+
+// Linux XP2 RVA 0x21ef800
+void ResolveReferences_CivicRandomCostCivicReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::CivicRandomCostCollection & rows, const GameCore::Definition::CivicCollection & targets) {
+    CivicRandomCostCivicReferencePropertyBuilder::ResolveReferences(db, rows, targets);
 }
 
 } // namespace GameCore::Definition

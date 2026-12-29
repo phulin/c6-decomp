@@ -1,10 +1,43 @@
 #include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionReferenceCollection.inl"
+#include <utility>
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_ScoringCategory.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
+#include "au/GameCore/Definition/ScoringCategory.cpp.h"
 #include "au/GameCore/Definition/ScoringCategoryCollectionBuilder.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_ScoringLineItem.h"
+#include "au/GameCore/Definition/ScoringCategoryScoringLineItemCollectionPropertyBuilder.cpp.h"
+#include "Reconstruction/inc/Libraries.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+#include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
+#include "Reconstruction/src/Database/IDatabaseConnection1.hpp"
 
 namespace GameCore::Definition {
+
+class ScoringCategoryScoringLineItemCollectionPropertyBuilder : public GameCore::Definition::CollectionPropertyBuilder<GameCore::Definition::ScoringCategoryScoringLineItemCollectionPropertyBuilder, GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::ScoringLineItem> > {
+public:
+    // XP2 declaration 0x2320b30
+    static const char * GetPropertySql();
+    // XP2 declaration 0x2320bd0
+    static void AssignProperty(GameCore::Definition::ScoringCategory * scoringCategory, GameCore::Definition::ScoringLineItemReferenceCollection && scoringLineItemCollection);
+};
+
+inline const char * ScoringCategoryScoringLineItemCollectionPropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from ScoringLineItems as T1 "
+           "inner join ScoringCategories as T2 on T2.CategoryType = T1.Category "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC";
+}
+
+inline void ScoringCategoryScoringLineItemCollectionPropertyBuilder::AssignProperty(ScoringCategory * scoringCategory, ScoringLineItemReferenceCollection && scoringLineItemCollection) {
+    scoringCategory->SetScoringLineItemCollection(std::move(scoringLineItemCollection));
+}
+
+// Linux XP2 RVA 0x231e280
+const char * ScoringCategory::GetTypeName() const {
+    return m_CategoryType.c_str();
+}
 
 // Linux XP2 RVA 0x22171c0
 GameCore::Definition::ScoringCategory * ScoringCategoryCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
@@ -15,6 +48,11 @@ GameCore::Definition::ScoringCategory * ScoringCategoryCollectionBuilder::BuildD
     row->SetMultiplier(query->GetFloat(2));
     row->SetName(query->GetText(3));
     return row;
+}
+
+// Linux XP2 RVA 0x2211a90
+void ResolveReferences_ScoringCategoryScoringLineItemCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::ScoringCategoryCollection & rows, const GameCore::Definition::ScoringLineItemCollection & targets) {
+    ScoringCategoryScoringLineItemCollectionPropertyBuilder::ResolveReferences(db, rows, targets);
 }
 
 } // namespace GameCore::Definition

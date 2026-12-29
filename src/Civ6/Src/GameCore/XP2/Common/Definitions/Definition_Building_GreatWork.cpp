@@ -6,25 +6,43 @@
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "au/GameCore/Definition/Building_GreatWork.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building_GreatWork.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWorkObjectType.h"
+#include "au/GameCore/Definition/Building_GreatWorkValidObjectTypesPropertyBuilder.cpp.h"
+#include "au/GameCore/Definition/Building_GreatWorkCollectionBuilder.cpp.h"
+#include "Reconstruction/inc/Libraries.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+#include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
+#include "Reconstruction/src/Database/IDatabaseConnection1.hpp"
 
 namespace GameCore::Definition {
+
+class Building_GreatWorkValidObjectTypesPropertyBuilder : public GameCore::Definition::CollectionPropertyBuilder<GameCore::Definition::Building_GreatWorkValidObjectTypesPropertyBuilder, GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::GreatWorkObjectType> > {
+public:
+    // XP2 declaration 0x22876b0
+    static const char * GetPropertySql();
+    // XP2 declaration 0x2287760
+    static void AssignProperty(GameCore::Definition::Building_GreatWork * building_GreatWork, GameCore::Definition::GreatWorkObjectTypeReferenceCollection && validObjectTypes);
+};
+
+inline const char * Building_GreatWorkValidObjectTypesPropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from GreatWorkObjectTypes as T1 "
+           "inner join GreatWork_ValidSubTypes as T2 on T2.GreatWorkObjectType = T1.GreatWorkObjectType "
+           "inner join GreatWorkSlotTypes as T3 on T3.GreatWorkSlotType = T2.GreatWorkSlotType "
+           "inner join Building_GreatWorks as T4 on T4.GreatWorkSlotType = T3.GreatWorkSlotType "
+           "where T4.rowid = ? ORDER BY T1.rowid ASC";
+}
+
+inline void Building_GreatWorkValidObjectTypesPropertyBuilder::AssignProperty(Building_GreatWork * building_GreatWork, GreatWorkObjectTypeReferenceCollection && validObjectTypes) {
+    building_GreatWork->SetValidObjectTypes(std::move(validObjectTypes));
+}
 
 // Linux XP2 RVA 0x21ede90
 void Building_GreatWork::SetThemingBonusDescription(const char * themingBonusDescription) {
     if (themingBonusDescription) m_ThemingBonusDescription = themingBonusDescription;
     else m_ThemingBonusDescription.Clear();
 }
-
-} // namespace GameCore::Definition
-
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionReferenceCollection.inl"
-#include "Civ6/Src/GameCore/Shared/Optional.parts/Optional.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building_GreatWork.h"
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
-#include "au/GameCore/Definition/Building_GreatWorkCollectionBuilder.cpp.h"
-
-namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21edef0
 GameCore::Definition::Building_GreatWork * Building_GreatWorkCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
@@ -48,6 +66,11 @@ GameCore::Definition::Building_GreatWork * Building_GreatWorkCollectionBuilder::
     row->SetIsThemingUniquePerson(query->GetBool(11));
     row->SetThemingYieldMultiplier(query->GetInt(12));
     return row;
+}
+
+// Linux XP2 RVA 0x21ee0f0
+void ResolveReferences_Building_GreatWorkValidObjectTypes(::Database::IDatabaseConnection1 * db, GameCore::Definition::Building_GreatWorkCollection & rows, const GameCore::Definition::GreatWorkObjectTypeCollection & targets) {
+    Building_GreatWorkValidObjectTypesPropertyBuilder::ResolveReferences(db, rows, targets);
 }
 
 } // namespace GameCore::Definition

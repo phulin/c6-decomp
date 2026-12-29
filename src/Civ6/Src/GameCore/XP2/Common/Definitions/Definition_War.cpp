@@ -4,6 +4,8 @@
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "au/GameCore/Definition/War.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_War.h"
+#include "au/GameCore/Definition/WarCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -18,16 +20,6 @@ void War::SetName(const char * name) {
     if (name) m_Name = name;
     else m_Name.Clear();
 }
-
-} // namespace GameCore::Definition
-
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
-#include "Civ6/Src/GameCore/Shared/Optional.parts/Optional.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_War.h"
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
-#include "au/GameCore/Definition/WarCollectionBuilder.cpp.h"
-
-namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x221f6b0
 GameCore::Definition::War * WarCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {

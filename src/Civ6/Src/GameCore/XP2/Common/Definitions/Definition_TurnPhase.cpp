@@ -43,8 +43,51 @@
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_Fortify.h"
 #include "Civ6/Src/GameCore/Shared/Utilities_WeightedVector.h"
 #include "au/GameCore/Definition/TurnPhase.cpp.h"
+#include "au/GameCore/Definition/TurnPhaseActiveSegmentPropertyBuilder.cpp.h"
+#include "au/GameCore/Definition/TurnPhaseCollectionBuilder.cpp.h"
+#include "au/GameCore/Definition/TurnPhaseInactiveSegmentPropertyBuilder.cpp.h"
+#include "Reconstruction/inc/Libraries.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+#include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
+#include "Reconstruction/src/Database/IDatabaseConnection1.hpp"
 
 namespace GameCore::Definition {
+
+class TurnPhaseActiveSegmentPropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<GameCore::Definition::TurnPhaseActiveSegmentPropertyBuilder> {
+public:
+    // XP2 declaration 0x2323790
+    static const char * GetPropertySql();
+    // XP2 declaration 0x2323800
+    static void AssignProperty(GameCore::Definition::TurnPhase * turnPhase, const GameCore::Definition::TurnSegment * activeSegment);
+};
+
+inline const char * TurnPhaseActiveSegmentPropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from TurnSegments as T1 "
+           "inner join TurnPhases as T2 on T2.ActiveSegmentType = T1.TurnSegmentType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
+}
+
+inline void TurnPhaseActiveSegmentPropertyBuilder::AssignProperty(GameCore::Definition::TurnPhase * row, const GameCore::Definition::TurnSegment * value) {
+    row->SetActiveSegment(value);
+}
+
+class TurnPhaseInactiveSegmentPropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<GameCore::Definition::TurnPhaseInactiveSegmentPropertyBuilder> {
+public:
+    // XP2 declaration 0x2323830
+    static const char * GetPropertySql();
+    // XP2 declaration 0x2323840
+    static void AssignProperty(GameCore::Definition::TurnPhase * turnPhase, const GameCore::Definition::TurnSegment * inactiveSegment);
+};
+
+inline const char * TurnPhaseInactiveSegmentPropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from TurnSegments as T1 "
+           "inner join TurnPhases as T2 on T2.InactiveSegmentType = T1.TurnSegmentType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
+}
+
+inline void TurnPhaseInactiveSegmentPropertyBuilder::AssignProperty(GameCore::Definition::TurnPhase * row, const GameCore::Definition::TurnSegment * value) {
+    row->SetInactiveSegment(value);
+}
 
 // Linux XP2 RVA 0x221a720
 void TurnPhase::SetInactiveSegmentType(const char * inactiveSegmentType) {
@@ -55,6 +98,38 @@ void TurnPhase::SetInactiveSegmentType(const char * inactiveSegmentType) {
         m_InactiveSegmentType.Clear();
         m_InactiveSegmentTypeHash = 0;
     }
+}
+
+// Linux XP2 RVA 0x221a820
+TurnPhase * TurnPhaseCollectionBuilder::BuildDefinition(Database::IDatabaseQuery1 * query) {
+    // Linux XP2 RVA 0x2272e60
+    auto* row = new TurnPhase();
+    row->SetDatabaseRowId(query->GetInt(0));
+    row->SetActiveSegmentType(query->GetText(1));
+    if (query->ColumnType(2) == Database::ColumnTypes::COLTYPE_NULL) {
+        row->SetID(Optional<int>(nullptr));
+    } else {
+        row->SetID(Optional<int>(query->GetInt(2)));
+    }
+    if (query->ColumnType(3) == Database::ColumnTypes::COLTYPE_NULL) {
+        row->SetInactiveSegmentType(nullptr);
+    } else {
+        row->SetInactiveSegmentType(query->GetText(3));
+    }
+    row->SetPhaseOrder(query->GetInt(4));
+    row->SetTurnMode(query->GetText(5));
+    row->SetTurnPhaseType(query->GetText(6));
+    return row;
+}
+
+// Linux XP2 RVA 0x2211e10
+void ResolveReferences_TurnPhaseActiveSegment(::Database::IDatabaseConnection1 * db, GameCore::Definition::TurnPhaseCollection & rows, const GameCore::Definition::TurnSegmentCollection & targets) {
+    TurnPhaseActiveSegmentPropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x2211e20
+void ResolveReferences_TurnPhaseInactiveSegment(::Database::IDatabaseConnection1 * db, GameCore::Definition::TurnPhaseCollection & rows, const GameCore::Definition::TurnSegmentCollection & targets) {
+    TurnPhaseInactiveSegmentPropertyBuilder::ResolveReferences(db, rows, targets);
 }
 
 } // namespace GameCore::Definition

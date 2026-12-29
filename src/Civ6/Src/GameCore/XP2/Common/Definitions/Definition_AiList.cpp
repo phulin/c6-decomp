@@ -4,8 +4,51 @@
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Difficulty.h"
 #include "au/GameCore/Definition/AiList.cpp.h"
+#include "au/GameCore/Definition/AiListMaxDifficultyReferencePropertyBuilder.cpp.h"
+#include "au/GameCore/Definition/AiListMinDifficultyReferencePropertyBuilder.cpp.h"
+#include "au/GameCore/Definition/AiListCollectionBuilder.cpp.h"
+#include "Reconstruction/inc/Libraries.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+#include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
+#include "Reconstruction/src/Database/IDatabaseConnection1.hpp"
 
 namespace GameCore::Definition {
+
+class AiListMaxDifficultyReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<GameCore::Definition::AiListMaxDifficultyReferencePropertyBuilder> {
+public:
+    // XP2 declaration 0x2282eb0
+    static const char * GetPropertySql();
+    // XP2 declaration 0x2282f40
+    static void AssignProperty(GameCore::Definition::AiList * aiList, const GameCore::Definition::Difficulty * maxDifficultyReference);
+};
+
+inline const char * AiListMaxDifficultyReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Difficulties as T1 "
+           "inner join AiLists as T2 on T2.MaxDifficulty = T1.DifficultyType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
+}
+
+inline void AiListMaxDifficultyReferencePropertyBuilder::AssignProperty(GameCore::Definition::AiList * row, const GameCore::Definition::Difficulty * value) {
+    row->SetMaxDifficultyReference(value);
+}
+
+class AiListMinDifficultyReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<GameCore::Definition::AiListMinDifficultyReferencePropertyBuilder> {
+public:
+    // XP2 declaration 0x2282f70
+    static const char * GetPropertySql();
+    // XP2 declaration 0x2282f80
+    static void AssignProperty(GameCore::Definition::AiList * aiList, const GameCore::Definition::Difficulty * minDifficultyReference);
+};
+
+inline const char * AiListMinDifficultyReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Difficulties as T1 "
+           "inner join AiLists as T2 on T2.MinDifficulty = T1.DifficultyType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
+}
+
+inline void AiListMinDifficultyReferencePropertyBuilder::AssignProperty(GameCore::Definition::AiList * row, const GameCore::Definition::Difficulty * value) {
+    row->SetMinDifficultyReference(value);
+}
 
 // Linux XP2 RVA 0x21e8850
 void AiList::SetAgendaType(const char * agendaType) {
@@ -30,15 +73,6 @@ void AiList::SetMinDifficulty(const char * minDifficulty) {
     if (minDifficulty) m_MinDifficulty = minDifficulty;
     else m_MinDifficulty.Clear();
 }
-
-} // namespace GameCore::Definition
-
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
-#include "Civ6/Src/GameCore/Shared/Optional.parts/Optional.inl"
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
-#include "au/GameCore/Definition/AiListCollectionBuilder.cpp.h"
-
-namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21e8a10
 GameCore::Definition::AiList * AiListCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
@@ -68,6 +102,16 @@ GameCore::Definition::AiList * AiListCollectionBuilder::BuildDefinition(::Databa
     }
     row->SetSystem(query->GetText(6));
     return row;
+}
+
+// Linux XP2 RVA 0x21e8bd0
+void ResolveReferences_AiListMaxDifficultyReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::AiListCollection & rows, const GameCore::Definition::DifficultyCollection & targets) {
+    AiListMaxDifficultyReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x21e8be0
+void ResolveReferences_AiListMinDifficultyReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::AiListCollection & rows, const GameCore::Definition::DifficultyCollection & targets) {
+    AiListMinDifficultyReferencePropertyBuilder::ResolveReferences(db, rows, targets);
 }
 
 } // namespace GameCore::Definition

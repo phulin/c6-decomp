@@ -1,8 +1,34 @@
+#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource_YieldChange.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.h"
+#include "au/GameCore/Definition/Resource_YieldChange.cpp.h"
 #include "au/GameCore/Definition/Resource_YieldChangeCollectionBuilder.cpp.h"
+#include "au/GameCore/Definition/Resource_YieldChangeYieldReferencePropertyBuilder.cpp.h"
+#include "Reconstruction/inc/Libraries.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+#include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
+#include "Reconstruction/src/Database/IDatabaseConnection1.hpp"
 
 namespace GameCore::Definition {
+
+class Resource_YieldChangeYieldReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<GameCore::Definition::Resource_YieldChangeYieldReferencePropertyBuilder> {
+public:
+    // XP2 declaration 0x23205b0
+    static const char * GetPropertySql();
+    // XP2 declaration 0x23205c0
+    static void AssignProperty(GameCore::Definition::Resource_YieldChange * resource_YieldChange, const GameCore::Definition::Yield * yieldReference);
+};
+
+inline const char * Resource_YieldChangeYieldReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Yields as T1 "
+           "inner join Resource_YieldChanges as T2 on T2.YieldType = T1.YieldType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
+}
+
+inline void Resource_YieldChangeYieldReferencePropertyBuilder::AssignProperty(GameCore::Definition::Resource_YieldChange * row, const GameCore::Definition::Yield * value) {
+    row->SetYieldReference(value);
+}
 
 // Linux XP2 RVA 0x2216760
 GameCore::Definition::Resource_YieldChange * Resource_YieldChangeCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
@@ -13,6 +39,11 @@ GameCore::Definition::Resource_YieldChange * Resource_YieldChangeCollectionBuild
     row->SetYieldChange(query->GetInt(2));
     row->SetYieldType(query->GetText(3));
     return row;
+}
+
+// Linux XP2 RVA 0x2211a00
+void ResolveReferences_Resource_YieldChangeYieldReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Resource_YieldChangeCollection & rows, const GameCore::Definition::YieldCollection & targets) {
+    Resource_YieldChangeYieldReferencePropertyBuilder::ResolveReferences(db, rows, targets);
 }
 
 } // namespace GameCore::Definition

@@ -1,8 +1,16 @@
+#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Visibility_XP2.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
+#include "au/GameCore/Definition/Visibility_XP2.cpp.h"
 #include "au/GameCore/Definition/Visibility_XP2CollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x231f350
+const char * Visibility_XP2::GetTypeName() const {
+    return m_VisibilityType.c_str();
+}
 
 // Linux XP2 RVA 0x221f130
 GameCore::Definition::Visibility_XP2 * Visibility_XP2CollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {

@@ -3,6 +3,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_CityName.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "au/GameCore/Definition/CityName.cpp.h"
+#include "au/GameCore/Definition/CityNameCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -23,14 +24,6 @@ void CityName::SetLeaderType(const char * leaderType) {
     if (leaderType) m_LeaderType = leaderType;
     else m_LeaderType.Clear();
 }
-
-} // namespace GameCore::Definition
-
-#include "Civ6/Src/GameCore/Shared/Optional.parts/Optional.inl"
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
-#include "au/GameCore/Definition/CityNameCollectionBuilder.cpp.h"
-
-namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21eef60
 CityName * CityNameCollectionBuilder::BuildDefinition(Database::IDatabaseQuery1 * query) {

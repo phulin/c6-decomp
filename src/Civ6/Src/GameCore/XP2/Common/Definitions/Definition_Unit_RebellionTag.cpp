@@ -3,6 +3,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit_RebellionTag.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "au/GameCore/Definition/Unit_RebellionTag.cpp.h"
+#include "au/GameCore/Definition/Unit_RebellionTagCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -11,15 +12,6 @@ void Unit_RebellionTag::SetForbiddenTag(const char * forbiddenTag) {
     if (forbiddenTag) m_ForbiddenTag = forbiddenTag;
     else m_ForbiddenTag.Clear();
 }
-
-} // namespace GameCore::Definition
-
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
-#include "Civ6/Src/GameCore/Shared/Optional.parts/Optional.inl"
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
-#include "au/GameCore/Definition/Unit_RebellionTagCollectionBuilder.cpp.h"
-
-namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x221e610
 GameCore::Definition::Unit_RebellionTag * Unit_RebellionTagCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {

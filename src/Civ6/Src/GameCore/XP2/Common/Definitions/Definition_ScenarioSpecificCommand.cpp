@@ -4,6 +4,7 @@
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "au/GameCore/Definition/ScenarioSpecificCommand.cpp.h"
+#include "au/GameCore/Definition/ScenarioSpecificCommandCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -17,15 +18,6 @@ void ScenarioSpecificCommand::SetTargetHeuristic(const char * targetHeuristic) {
         m_TargetHeuristicHash = 0;
     }
 }
-
-} // namespace GameCore::Definition
-
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
-#include "Civ6/Src/GameCore/Shared/Optional.parts/Optional.inl"
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
-#include "au/GameCore/Definition/ScenarioSpecificCommandCollectionBuilder.cpp.h"
-
-namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2217060
 GameCore::Definition::ScenarioSpecificCommand * ScenarioSpecificCommandCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {

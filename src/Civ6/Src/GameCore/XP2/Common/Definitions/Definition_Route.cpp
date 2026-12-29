@@ -17,25 +17,60 @@
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_Fortify.h"
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_Pillage.h"
 #include "au/GameCore/Definition/Route.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Route.h"
+#include "au/GameCore/Definition/RoutePrereqEraReferencePropertyBuilder.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Route_ValidBuildUnit.h"
+#include "au/GameCore/Definition/RouteValidBuildUnitsPropertyBuilder.cpp.h"
+#include "au/GameCore/Definition/RouteCollectionBuilder.cpp.h"
+#include "Reconstruction/inc/Libraries.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+#include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
+#include "Reconstruction/src/Database/IDatabaseConnection1.hpp"
 
 namespace GameCore::Definition {
+
+class RoutePrereqEraReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<GameCore::Definition::RoutePrereqEraReferencePropertyBuilder> {
+public:
+    // XP2 declaration 0x23205e0
+    static const char * GetPropertySql();
+    // XP2 declaration 0x2320600
+    static void AssignProperty(GameCore::Definition::Route * route, const GameCore::Definition::Era * prereqEraReference);
+};
+
+inline const char * RoutePrereqEraReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Eras as T1 "
+           "inner join Routes as T2 on T2.PrereqEra = T1.EraType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
+}
+
+inline void RoutePrereqEraReferencePropertyBuilder::AssignProperty(GameCore::Definition::Route * row, const GameCore::Definition::Era * value) {
+    row->SetPrereqEraReference(value);
+}
+
+class RouteValidBuildUnitsPropertyBuilder : public GameCore::Definition::CollectionPropertyBuilder<GameCore::Definition::RouteValidBuildUnitsPropertyBuilder, GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Route_ValidBuildUnit> > {
+public:
+    // XP2 declaration 0x2320620
+    static const char * GetPropertySql();
+    // XP2 declaration 0x23206b0
+    static void AssignProperty(GameCore::Definition::Route * route, GameCore::Definition::Route_ValidBuildUnitReferenceCollection && validBuildUnits);
+};
+
+inline const char * RouteValidBuildUnitsPropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Route_ValidBuildUnits as T1 "
+           "inner join Routes as T2 on T2.RouteType = T1.RouteType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC";
+}
+
+inline void RouteValidBuildUnitsPropertyBuilder::AssignProperty(Route * route, Route_ValidBuildUnitReferenceCollection && validBuildUnits) {
+    route->SetValidBuildUnits(std::move(validBuildUnits));
+}
 
 // Linux XP2 RVA 0x2216880
 void Route::SetPrereqEra(const char * prereqEra) {
     if (prereqEra) m_PrereqEra = ::String::Basic(prereqEra);
     else m_PrereqEra.Clear();
 }
-
-} // namespace GameCore::Definition
-
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionReferenceCollection.inl"
-#include "Civ6/Src/GameCore/Shared/Optional.parts/Optional.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Route.h"
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
-#include "au/GameCore/Definition/RouteCollectionBuilder.cpp.h"
-
-namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2216920
 GameCore::Definition::Route * RouteCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
@@ -56,6 +91,16 @@ GameCore::Definition::Route * RouteCollectionBuilder::BuildDefinition(::Database
     row->SetRouteType(query->GetText(8));
     row->SetIsSupportsBridges(query->GetBool(9));
     return row;
+}
+
+// Linux XP2 RVA 0x2211a10
+void ResolveReferences_RoutePrereqEraReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::RouteCollection & rows, const GameCore::Definition::EraCollection & targets) {
+    RoutePrereqEraReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x2211a20
+void ResolveReferences_RouteValidBuildUnits(::Database::IDatabaseConnection1 * db, GameCore::Definition::RouteCollection & rows, const GameCore::Definition::Route_ValidBuildUnitCollection & targets) {
+    RouteValidBuildUnitsPropertyBuilder::ResolveReferences(db, rows, targets);
 }
 
 } // namespace GameCore::Definition

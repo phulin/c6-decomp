@@ -41,6 +41,8 @@
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_Fortify.h"
 #include "Civ6/Src/GameCore/Shared/Utilities_WeightedVector.h"
 #include "au/GameCore/Definition/TurnSegment.cpp.h"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "au/GameCore/Definition/TurnSegmentCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -55,15 +57,6 @@ void TurnSegment::SetSound(const char * sound) {
     if (sound) m_Sound = ::String::Basic(sound);
     else m_Sound.Clear();
 }
-
-} // namespace GameCore::Definition
-
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
-#include "Civ6/Src/GameCore/Shared/Optional.parts/Optional.inl"
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
-#include "au/GameCore/Definition/TurnSegmentCollectionBuilder.cpp.h"
-
-namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x221aad0
 GameCore::Definition::TurnSegment * TurnSegmentCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {

@@ -4,6 +4,7 @@
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "au/GameCore/Definition/EmergencyScoreSource.cpp.h"
+#include "au/GameCore/Definition/EmergencyScoreSourceCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -72,15 +73,6 @@ void EmergencyScoreSource::SetScoreSourceType(const char * scoreSourceType) {
 const char * EmergencyScoreSource::GetTypeName() const {
     return m_ScoreSourceType ? m_ScoreSourceType.Get().c_str() : nullptr;
 }
-
-} // namespace GameCore::Definition
-
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
-#include "Civ6/Src/GameCore/Shared/Optional.parts/Optional.inl"
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
-#include "au/GameCore/Definition/EmergencyScoreSourceCollectionBuilder.cpp.h"
-
-namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21f71c0
 GameCore::Definition::EmergencyScoreSource * EmergencyScoreSourceCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {

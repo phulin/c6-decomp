@@ -1,8 +1,55 @@
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District_GreatPersonPoint.parts/District_GreatPersonPointValue.inl"
+#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District_GreatPersonPoint.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatPersonClass.h"
+#include "au/GameCore/Definition/District_GreatPersonPoint.cpp.h"
 #include "au/GameCore/Definition/District_GreatPersonPointCollectionBuilder.cpp.h"
+#include "au/GameCore/Definition/District_GreatPersonPointDistrictReferencePropertyBuilder.cpp.h"
+#include "au/GameCore/Definition/District_GreatPersonPointGreatPersonClassReferencePropertyBuilder.cpp.h"
+#include "Reconstruction/inc/Libraries.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+#include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
+#include "Reconstruction/src/Database/IDatabaseConnection1.hpp"
 
 namespace GameCore::Definition {
+
+class District_GreatPersonPointDistrictReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<GameCore::Definition::District_GreatPersonPointDistrictReferencePropertyBuilder> {
+public:
+    // XP2 declaration 0x228fbb0
+    static const char * GetPropertySql();
+    // XP2 declaration 0x228fbe0
+    static void AssignProperty(GameCore::Definition::District_GreatPersonPoint * district_GreatPersonPoint, const GameCore::Definition::District * districtReference);
+};
+
+inline const char * District_GreatPersonPointDistrictReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Districts as T1 "
+           "inner join District_GreatPersonPoints as T2 on T2.DistrictType = T1.DistrictType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
+}
+
+inline void District_GreatPersonPointDistrictReferencePropertyBuilder::AssignProperty(GameCore::Definition::District_GreatPersonPoint * row, const GameCore::Definition::District * value) {
+    row->SetDistrictReference(value);
+}
+
+class District_GreatPersonPointGreatPersonClassReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<GameCore::Definition::District_GreatPersonPointGreatPersonClassReferencePropertyBuilder> {
+public:
+    // XP2 declaration 0x228fc00
+    static const char * GetPropertySql();
+    // XP2 declaration 0x228fc10
+    static void AssignProperty(GameCore::Definition::District_GreatPersonPoint * district_GreatPersonPoint, const GameCore::Definition::GreatPersonClass * greatPersonClassReference);
+};
+
+inline const char * District_GreatPersonPointGreatPersonClassReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from GreatPersonClasses as T1 "
+           "inner join District_GreatPersonPoints as T2 on T2.GreatPersonClassType = T1.GreatPersonClassType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
+}
+
+inline void District_GreatPersonPointGreatPersonClassReferencePropertyBuilder::AssignProperty(GameCore::Definition::District_GreatPersonPoint * row, const GameCore::Definition::GreatPersonClass * value) {
+    row->SetGreatPersonClassReference(value);
+}
 
 // Linux XP2 RVA 0x21f5970
 GameCore::Definition::District_GreatPersonPoint * District_GreatPersonPointCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
@@ -13,6 +60,16 @@ GameCore::Definition::District_GreatPersonPoint * District_GreatPersonPointColle
     row->SetGreatPersonClassType(query->GetText(2));
     row->SetPointsPerTurn(query->GetInt(3));
     return row;
+}
+
+// Linux XP2 RVA 0x21f5a50
+void ResolveReferences_District_GreatPersonPointDistrictReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::District_GreatPersonPointCollection & rows, const GameCore::Definition::DistrictCollection & targets) {
+    District_GreatPersonPointDistrictReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x21f5a60
+void ResolveReferences_District_GreatPersonPointGreatPersonClassReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::District_GreatPersonPointCollection & rows, const GameCore::Definition::GreatPersonClassCollection & targets) {
+    District_GreatPersonPointGreatPersonClassReferencePropertyBuilder::ResolveReferences(db, rows, targets);
 }
 
 } // namespace GameCore::Definition

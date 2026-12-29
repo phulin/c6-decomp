@@ -1,11 +1,78 @@
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_BarbarianTribeName.parts/BarbarianTribeName.inl"
 #include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionReferenceCollection.inl"
 #include "Civ6/Src/GameCore/Shared/Optional.parts/Optional.inl"
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include <utility>
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_BarbarianTribeName.h"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_BarbarianTribe.h"
+#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
+#include "au/GameCore/Definition/BarbarianTribeName.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_BarbarianAttackForce.h"
+#include "au/GameCore/Definition/BarbarianTribeNameAttackCollectionPropertyBuilder.cpp.h"
 #include "au/GameCore/Definition/BarbarianTribeNameCollectionBuilder.cpp.h"
+#include "au/GameCore/Definition/BarbarianTribeNameTribeTypeReferencePropertyBuilder.cpp.h"
+#include "Reconstruction/inc/Libraries.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+#include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
+#include "Reconstruction/src/Database/IDatabaseConnection1.hpp"
 
 namespace GameCore::Definition {
+
+class BarbarianTribeNameAttackCollectionPropertyBuilder : public GameCore::Definition::CollectionPropertyBuilder<GameCore::Definition::BarbarianTribeNameAttackCollectionPropertyBuilder, GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::BarbarianAttackForce> > {
+public:
+    // XP2 declaration 0x2283b20
+    static const char * GetPropertySql();
+    // XP2 declaration 0x2283b50
+    static void AssignProperty(GameCore::Definition::BarbarianTribeName * barbarianTribeName, GameCore::Definition::BarbarianAttackForceReferenceCollection && attackCollection);
+};
+
+inline const char * BarbarianTribeNameAttackCollectionPropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from BarbarianAttackForces as T1 "
+           "inner join BarbarianTribeForces as T2 on T2.AttackForceType = T1.AttackForceType "
+           "inner join BarbarianTribeNames as T3 on T3.TribeNameType = T2.SpecificTribeType "
+           "where T3.rowid = ? ORDER BY T1.rowid ASC";
+}
+
+inline void BarbarianTribeNameAttackCollectionPropertyBuilder::AssignProperty(BarbarianTribeName * barbarianTribeName, BarbarianAttackForceReferenceCollection && attackCollection) {
+    barbarianTribeName->SetAttackCollection(std::move(attackCollection));
+}
+
+class BarbarianTribeNameTribeTypeReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<GameCore::Definition::BarbarianTribeNameTribeTypeReferencePropertyBuilder> {
+public:
+    // XP2 declaration 0x2283b70
+    static const char * GetPropertySql();
+    // XP2 declaration 0x2283bd0
+    static void AssignProperty(GameCore::Definition::BarbarianTribeName * barbarianTribeName, const GameCore::Definition::BarbarianTribe * tribeTypeReference);
+};
+
+inline const char * BarbarianTribeNameTribeTypeReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from BarbarianTribes as T1 "
+           "inner join BarbarianTribeNames as T2 on T2.TribeType = T1.TribeType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
+}
+
+inline void BarbarianTribeNameTribeTypeReferencePropertyBuilder::AssignProperty(GameCore::Definition::BarbarianTribeName * row, const GameCore::Definition::BarbarianTribe * value) {
+    row->SetTribeTypeReference(value);
+}
+
+// Linux XP2 RVA 0x21ea170
+void BarbarianTribeName::SetRaidingBehaviorTree(const char * raidingBehaviorTree) {
+    if (raidingBehaviorTree) m_RaidingBehaviorTree = raidingBehaviorTree;
+    else m_RaidingBehaviorTree.Clear();
+}
+
+// Linux XP2 RVA 0x21ea1d0
+void BarbarianTribeName::SetScoutingBehaviorTree(const char * scoutingBehaviorTree) {
+    if (scoutingBehaviorTree) m_ScoutingBehaviorTree = scoutingBehaviorTree;
+    else m_ScoutingBehaviorTree.Clear();
+}
+
+// Linux XP2 RVA 0x231ae50
+const char * BarbarianTribeName::GetTypeName() const {
+    return m_TribeNameType.c_str();
+}
 
 // Linux XP2 RVA 0x21ea2b0
 BarbarianTribeName * BarbarianTribeNameCollectionBuilder::BuildDefinition(Database::IDatabaseQuery1 * query) {
@@ -51,6 +118,16 @@ BarbarianTribeName * BarbarianTribeNameCollectionBuilder::BuildDefinition(Databa
         row->SetTurnsToWarriorSpawn(Optional<int>(query->GetInt(10)));
     }
     return row;
+}
+
+// Linux XP2 RVA 0x21ea610
+void ResolveReferences_BarbarianTribeNameAttackCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::BarbarianTribeNameCollection & rows, const GameCore::Definition::BarbarianAttackForceCollection & targets) {
+    BarbarianTribeNameAttackCollectionPropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x21ea620
+void ResolveReferences_BarbarianTribeNameTribeTypeReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::BarbarianTribeNameCollection & rows, const GameCore::Definition::BarbarianTribeCollection & targets) {
+    BarbarianTribeNameTribeTypeReferencePropertyBuilder::ResolveReferences(db, rows, targets);
 }
 
 } // namespace GameCore::Definition

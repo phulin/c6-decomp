@@ -33,8 +33,71 @@
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Upgrade_Manager.h"
 #include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
 #include "au/GameCore/Definition/UnitOperation.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitOperation.h"
+#include "au/GameCore/Definition/UnitOperationPrereqCivicReferencePropertyBuilder.cpp.h"
+#include "au/GameCore/Definition/UnitOperationPrereqTechReferencePropertyBuilder.cpp.h"
+#include "au/GameCore/Definition/UnitOperationTargetDistrictReferencePropertyBuilder.cpp.h"
+#include "au/GameCore/Definition/UnitOperationCollectionBuilder.cpp.h"
+#include "Reconstruction/inc/Libraries.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+#include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
+#include "Reconstruction/src/Database/IDatabaseConnection1.hpp"
 
 namespace GameCore::Definition {
+
+class UnitOperationPrereqCivicReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<GameCore::Definition::UnitOperationPrereqCivicReferencePropertyBuilder> {
+public:
+    // XP2 declaration 0x2324e40
+    static const char * GetPropertySql();
+    // XP2 declaration 0x2324e60
+    static void AssignProperty(GameCore::Definition::UnitOperation * unitOperation, const GameCore::Definition::Civic * prereqCivicReference);
+};
+
+inline const char * UnitOperationPrereqCivicReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Civics as T1 "
+           "inner join UnitOperations as T2 on T2.PrereqCivic = T1.CivicType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
+}
+
+inline void UnitOperationPrereqCivicReferencePropertyBuilder::AssignProperty(GameCore::Definition::UnitOperation * row, const GameCore::Definition::Civic * value) {
+    row->SetPrereqCivicReference(value);
+}
+
+class UnitOperationPrereqTechReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<GameCore::Definition::UnitOperationPrereqTechReferencePropertyBuilder> {
+public:
+    // XP2 declaration 0x2324e80
+    static const char * GetPropertySql();
+    // XP2 declaration 0x2324e90
+    static void AssignProperty(GameCore::Definition::UnitOperation * unitOperation, const GameCore::Definition::Technology * prereqTechReference);
+};
+
+inline const char * UnitOperationPrereqTechReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Technologies as T1 "
+           "inner join UnitOperations as T2 on T2.PrereqTech = T1.TechnologyType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
+}
+
+inline void UnitOperationPrereqTechReferencePropertyBuilder::AssignProperty(GameCore::Definition::UnitOperation * row, const GameCore::Definition::Technology * value) {
+    row->SetPrereqTechReference(value);
+}
+
+class UnitOperationTargetDistrictReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<GameCore::Definition::UnitOperationTargetDistrictReferencePropertyBuilder> {
+public:
+    // XP2 declaration 0x2324eb0
+    static const char * GetPropertySql();
+    // XP2 declaration 0x2324ec0
+    static void AssignProperty(GameCore::Definition::UnitOperation * unitOperation, const GameCore::Definition::District * targetDistrictReference);
+};
+
+inline const char * UnitOperationTargetDistrictReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Districts as T1 "
+           "inner join UnitOperations as T2 on T2.TargetDistrict = T1.DistrictType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
+}
+
+inline void UnitOperationTargetDistrictReferencePropertyBuilder::AssignProperty(GameCore::Definition::UnitOperation * row, const GameCore::Definition::District * value) {
+    row->SetTargetDistrictReference(value);
+}
 
 // No XP2 copy: DWARF declares this getter but the library never emits it.
 // The C++ World Congress script reads it in place of GameInfo.UnitOperations.
@@ -95,16 +158,6 @@ void UnitOperation::SetTargetDistrict(const char * targetDistrict) {
     if (targetDistrict) m_TargetDistrict = ::String::Basic(targetDistrict);
     else m_TargetDistrict.Clear();
 }
-
-} // namespace GameCore::Definition
-
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
-#include "Civ6/Src/GameCore/Shared/Optional.parts/Optional.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitOperation.h"
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
-#include "au/GameCore/Definition/UnitOperationCollectionBuilder.cpp.h"
-
-namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x221d410
 GameCore::Definition::UnitOperation * UnitOperationCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
@@ -168,6 +221,21 @@ GameCore::Definition::UnitOperation * UnitOperationCollectionBuilder::BuildDefin
     row->SetTurns(query->GetInt(19));
     row->SetIsVisibleInUI(query->GetBool(20));
     return row;
+}
+
+// Linux XP2 RVA 0x2212000
+void ResolveReferences_UnitOperationPrereqCivicReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::UnitOperationCollection & rows, const GameCore::Definition::CivicCollection & targets) {
+    UnitOperationPrereqCivicReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x2212010
+void ResolveReferences_UnitOperationPrereqTechReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::UnitOperationCollection & rows, const GameCore::Definition::TechnologyCollection & targets) {
+    UnitOperationPrereqTechReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x2212020
+void ResolveReferences_UnitOperationTargetDistrictReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::UnitOperationCollection & rows, const GameCore::Definition::DistrictCollection & targets) {
+    UnitOperationTargetDistrictReferencePropertyBuilder::ResolveReferences(db, rows, targets);
 }
 
 } // namespace GameCore::Definition

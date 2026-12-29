@@ -11,8 +11,54 @@
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
 #include "au/GameCore/Definition/GameSpeed.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GameSpeed_Scaling.h"
+#include "au/GameCore/Definition/GameSpeedGameSpeedScalingCollectionPropertyBuilder.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GameSpeed_Turn.h"
+#include "au/GameCore/Definition/GameSpeedGameSpeedTurnCollectionPropertyBuilder.cpp.h"
+#include "au/GameCore/Definition/GameSpeedCollectionBuilder.cpp.h"
+#include "Reconstruction/inc/Libraries.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+#include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
+#include "Reconstruction/src/Database/IDatabaseConnection1.hpp"
 
 namespace GameCore::Definition {
+
+class GameSpeedGameSpeedScalingCollectionPropertyBuilder : public GameCore::Definition::CollectionPropertyBuilder<GameCore::Definition::GameSpeedGameSpeedScalingCollectionPropertyBuilder, GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::GameSpeed_Scaling> > {
+public:
+    // XP2 declaration 0x2293a50
+    static const char * GetPropertySql();
+    // XP2 declaration 0x2293b10
+    static void AssignProperty(GameCore::Definition::GameSpeed * gameSpeed, GameCore::Definition::GameSpeed_ScalingReferenceCollection && gameSpeedScalingCollection);
+};
+
+inline const char * GameSpeedGameSpeedScalingCollectionPropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from GameSpeed_Scalings as T1 "
+           "inner join GameSpeeds as T2 on T2.GameSpeedType = T1.GameSpeedType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC";
+}
+
+inline void GameSpeedGameSpeedScalingCollectionPropertyBuilder::AssignProperty(GameSpeed * gameSpeed, GameSpeed_ScalingReferenceCollection && gameSpeedScalingCollection) {
+    gameSpeed->SetGameSpeedScalingCollection(std::move(gameSpeedScalingCollection));
+}
+
+class GameSpeedGameSpeedTurnCollectionPropertyBuilder : public GameCore::Definition::CollectionPropertyBuilder<GameCore::Definition::GameSpeedGameSpeedTurnCollectionPropertyBuilder, GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::GameSpeed_Turn> > {
+public:
+    // XP2 declaration 0x2293e00
+    static const char * GetPropertySql();
+    // XP2 declaration 0x2293e90
+    static void AssignProperty(GameCore::Definition::GameSpeed * gameSpeed, GameCore::Definition::GameSpeed_TurnReferenceCollection && gameSpeedTurnCollection);
+};
+
+inline const char * GameSpeedGameSpeedTurnCollectionPropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from GameSpeed_Turns as T1 "
+           "inner join GameSpeeds as T2 on T2.GameSpeedType = T1.GameSpeedType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC";
+}
+
+inline void GameSpeedGameSpeedTurnCollectionPropertyBuilder::AssignProperty(GameSpeed * gameSpeed, GameSpeed_TurnReferenceCollection && gameSpeedTurnCollection) {
+    gameSpeed->SetGameSpeedTurnCollection(std::move(gameSpeedTurnCollection));
+}
 
 // Linux XP2 RVA 0x21f9a50
 void GameSpeed::SetDescription(const char * description) {
@@ -25,16 +71,6 @@ void GameSpeed::SetName(const char * name) {
     if (name) m_Name = ::String::Basic(name);
     else m_Name.Clear();
 }
-
-} // namespace GameCore::Definition
-
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionReferenceCollection.inl"
-#include "Civ6/Src/GameCore/Shared/Optional.parts/Optional.inl"
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
-#include "au/GameCore/Definition/GameSpeedCollectionBuilder.cpp.h"
-
-namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21f9b50
 GameSpeed * GameSpeedCollectionBuilder::BuildDefinition(Database::IDatabaseQuery1 * query) {
@@ -57,6 +93,16 @@ GameSpeed * GameSpeedCollectionBuilder::BuildDefinition(Database::IDatabaseQuery
         row->SetName(query->GetText(7));
     }
     return row;
+}
+
+// Linux XP2 RVA 0x21f9d00
+void ResolveReferences_GameSpeedGameSpeedScalingCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::GameSpeedCollection & rows, const GameCore::Definition::GameSpeed_ScalingCollection & targets) {
+    GameSpeedGameSpeedScalingCollectionPropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x21f9d10
+void ResolveReferences_GameSpeedGameSpeedTurnCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::GameSpeedCollection & rows, const GameCore::Definition::GameSpeed_TurnCollection & targets) {
+    GameSpeedGameSpeedTurnCollectionPropertyBuilder::ResolveReferences(db, rows, targets);
 }
 
 } // namespace GameCore::Definition

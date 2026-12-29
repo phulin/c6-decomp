@@ -6,8 +6,89 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era.h"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "au/GameCore/Definition/Moment.cpp.h"
+#include "au/GameCore/Definition/MomentCommemorationReferencePropertyBuilder.cpp.h"
+#include "au/GameCore/Definition/MomentMaximumGameEraReferencePropertyBuilder.cpp.h"
+#include "au/GameCore/Definition/MomentMinimumGameEraReferencePropertyBuilder.cpp.h"
+#include "au/GameCore/Definition/MomentObsoleteEraReferencePropertyBuilder.cpp.h"
+#include "au/GameCore/Definition/MomentCollectionBuilder.cpp.h"
+#include "Reconstruction/inc/Libraries.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+#include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
+#include "Reconstruction/src/Database/IDatabaseConnection1.hpp"
 
 namespace GameCore::Definition {
+
+class MomentCommemorationReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<GameCore::Definition::MomentCommemorationReferencePropertyBuilder> {
+public:
+    // XP2 declaration 0x2299d00
+    static const char * GetPropertySql();
+    // XP2 declaration 0x2299d40
+    static void AssignProperty(GameCore::Definition::Moment * moment, const GameCore::Definition::CommemorationType * commemorationReference);
+};
+
+inline const char * MomentCommemorationReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from CommemorationTypes as T1 "
+           "inner join Moments as T2 on T2.CommemorationType = T1.CommemorationType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
+}
+
+inline void MomentCommemorationReferencePropertyBuilder::AssignProperty(GameCore::Definition::Moment * row, const GameCore::Definition::CommemorationType * value) {
+    row->SetCommemorationReference(value);
+}
+
+class MomentMaximumGameEraReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<GameCore::Definition::MomentMaximumGameEraReferencePropertyBuilder> {
+public:
+    // XP2 declaration 0x2299d60
+    static const char * GetPropertySql();
+    // XP2 declaration 0x2299d70
+    static void AssignProperty(GameCore::Definition::Moment * moment, const GameCore::Definition::Era * maximumGameEraReference);
+};
+
+inline const char * MomentMaximumGameEraReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Eras as T1 "
+           "inner join Moments as T2 on T2.MaximumGameEra = T1.EraType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
+}
+
+inline void MomentMaximumGameEraReferencePropertyBuilder::AssignProperty(GameCore::Definition::Moment * row, const GameCore::Definition::Era * value) {
+    row->SetMaximumGameEraReference(value);
+}
+
+class MomentMinimumGameEraReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<GameCore::Definition::MomentMinimumGameEraReferencePropertyBuilder> {
+public:
+    // XP2 declaration 0x2299d90
+    static const char * GetPropertySql();
+    // XP2 declaration 0x2299da0
+    static void AssignProperty(GameCore::Definition::Moment * moment, const GameCore::Definition::Era * minimumGameEraReference);
+};
+
+inline const char * MomentMinimumGameEraReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Eras as T1 "
+           "inner join Moments as T2 on T2.MinimumGameEra = T1.EraType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
+}
+
+inline void MomentMinimumGameEraReferencePropertyBuilder::AssignProperty(GameCore::Definition::Moment * row, const GameCore::Definition::Era * value) {
+    row->SetMinimumGameEraReference(value);
+}
+
+class MomentObsoleteEraReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<GameCore::Definition::MomentObsoleteEraReferencePropertyBuilder> {
+public:
+    // XP2 declaration 0x2299dc0
+    static const char * GetPropertySql();
+    // XP2 declaration 0x2299dd0
+    static void AssignProperty(GameCore::Definition::Moment * moment, const GameCore::Definition::Era * obsoleteEraReference);
+};
+
+inline const char * MomentObsoleteEraReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Eras as T1 "
+           "inner join Moments as T2 on T2.ObsoleteEra = T1.EraType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
+}
+
+inline void MomentObsoleteEraReferencePropertyBuilder::AssignProperty(GameCore::Definition::Moment * row, const GameCore::Definition::Era * value) {
+    row->SetObsoleteEraReference(value);
+}
 
 // Linux XP2 RVA 0x2202860
 void Moment::SetBackgroundTexture(const char * backgroundTexture) {
@@ -61,14 +142,6 @@ void Moment::SetObsoleteEra(const char * obsoleteEra) {
 const char * Moment::GetMomentType() const {
     return m_MomentType.c_str();
 }
-
-} // namespace GameCore::Definition
-
-#include "Civ6/Src/GameCore/Shared/Optional.parts/Optional.inl"
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
-#include "au/GameCore/Definition/MomentCollectionBuilder.cpp.h"
-
-namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2202c10
 Moment * MomentCollectionBuilder::BuildDefinition(Database::IDatabaseQuery1 * query) {
@@ -130,6 +203,26 @@ Moment * MomentCollectionBuilder::BuildDefinition(Database::IDatabaseQuery1 * qu
         row->SetRepeatTurnCooldown(Optional<int>(query->GetInt(14)));
     }
     return row;
+}
+
+// Linux XP2 RVA 0x2202ff0
+void ResolveReferences_MomentCommemorationReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::MomentCollection & rows, const GameCore::Definition::CommemorationTypeCollection & targets) {
+    MomentCommemorationReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x2203000
+void ResolveReferences_MomentMaximumGameEraReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::MomentCollection & rows, const GameCore::Definition::EraCollection & targets) {
+    MomentMaximumGameEraReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x2203010
+void ResolveReferences_MomentMinimumGameEraReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::MomentCollection & rows, const GameCore::Definition::EraCollection & targets) {
+    MomentMinimumGameEraReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x2203020
+void ResolveReferences_MomentObsoleteEraReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::MomentCollection & rows, const GameCore::Definition::EraCollection & targets) {
+    MomentObsoleteEraReferencePropertyBuilder::ResolveReferences(db, rows, targets);
 }
 
 } // namespace GameCore::Definition

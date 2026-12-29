@@ -1,8 +1,40 @@
+#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_BarbarianTribe_MapConditionSet.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_BarbarianTribe.h"
+#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
+#include "au/GameCore/Definition/BarbarianTribe_MapConditionSet.cpp.h"
 #include "au/GameCore/Definition/BarbarianTribe_MapConditionSetCollectionBuilder.cpp.h"
+#include "au/GameCore/Definition/BarbarianTribe_MapConditionSetTribeTypeReferencePropertyBuilder.cpp.h"
+#include "Reconstruction/inc/Libraries.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+#include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
+#include "Reconstruction/src/Database/IDatabaseConnection1.hpp"
 
 namespace GameCore::Definition {
+
+class BarbarianTribe_MapConditionSetTribeTypeReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<GameCore::Definition::BarbarianTribe_MapConditionSetTribeTypeReferencePropertyBuilder> {
+public:
+    // XP2 declaration 0x2283cb0
+    static const char * GetPropertySql();
+    // XP2 declaration 0x2283ce0
+    static void AssignProperty(GameCore::Definition::BarbarianTribe_MapConditionSet * barbarianTribe_MapConditionSet, const GameCore::Definition::BarbarianTribe * tribeTypeReference);
+};
+
+inline const char * BarbarianTribe_MapConditionSetTribeTypeReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from BarbarianTribes as T1 "
+           "inner join BarbarianTribe_MapConditionSets as T2 on T2.TribeType = T1.TribeType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
+}
+
+inline void BarbarianTribe_MapConditionSetTribeTypeReferencePropertyBuilder::AssignProperty(GameCore::Definition::BarbarianTribe_MapConditionSet * row, const GameCore::Definition::BarbarianTribe * value) {
+    row->SetTribeTypeReference(value);
+}
+
+// Linux XP2 RVA 0x231adb0
+const char * BarbarianTribe_MapConditionSet::GetTypeName() const {
+    return m_MapConditionSetType.c_str();
+}
 
 // Linux XP2 RVA 0x21eabc0
 GameCore::Definition::BarbarianTribe_MapConditionSet * BarbarianTribe_MapConditionSetCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
@@ -14,6 +46,11 @@ GameCore::Definition::BarbarianTribe_MapConditionSet * BarbarianTribe_MapConditi
     row->SetTest(query->GetText(3));
     row->SetTribeType(query->GetText(4));
     return row;
+}
+
+// Linux XP2 RVA 0x21eacc0
+void ResolveReferences_BarbarianTribe_MapConditionSetTribeTypeReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::BarbarianTribe_MapConditionSetCollection & rows, const GameCore::Definition::BarbarianTribeCollection & targets) {
+    BarbarianTribe_MapConditionSetTribeTypeReferencePropertyBuilder::ResolveReferences(db, rows, targets);
 }
 
 } // namespace GameCore::Definition

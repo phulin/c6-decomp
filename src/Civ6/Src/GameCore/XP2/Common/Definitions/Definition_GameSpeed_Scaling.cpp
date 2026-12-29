@@ -1,10 +1,43 @@
 #include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionReferenceCollection.inl"
+#include <utility>
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GameSpeed_Scaling.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
+#include "au/GameCore/Definition/GameSpeed_Scaling.cpp.h"
 #include "au/GameCore/Definition/GameSpeed_ScalingCollectionBuilder.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GameSpeed_Duration.h"
+#include "au/GameCore/Definition/GameSpeed_ScalingGameSpeedDurationCollectionPropertyBuilder.cpp.h"
+#include "Reconstruction/inc/Libraries.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+#include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
+#include "Reconstruction/src/Database/IDatabaseConnection1.hpp"
 
 namespace GameCore::Definition {
+
+class GameSpeed_ScalingGameSpeedDurationCollectionPropertyBuilder : public GameCore::Definition::CollectionPropertyBuilder<GameCore::Definition::GameSpeed_ScalingGameSpeedDurationCollectionPropertyBuilder, GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::GameSpeed_Duration> > {
+public:
+    // XP2 declaration 0x2294180
+    static const char * GetPropertySql();
+    // XP2 declaration 0x2294230
+    static void AssignProperty(GameCore::Definition::GameSpeed_Scaling * gameSpeed_Scaling, GameCore::Definition::GameSpeed_DurationReferenceCollection && gameSpeedDurationCollection);
+};
+
+inline const char * GameSpeed_ScalingGameSpeedDurationCollectionPropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from GameSpeed_Durations as T1 "
+           "inner join GameSpeed_Scalings as T2 on T2.GameSpeedScalingType = T1.GameSpeedScalingType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC";
+}
+
+inline void GameSpeed_ScalingGameSpeedDurationCollectionPropertyBuilder::AssignProperty(GameSpeed_Scaling * gameSpeed_Scaling, GameSpeed_DurationReferenceCollection && gameSpeedDurationCollection) {
+    gameSpeed_Scaling->SetGameSpeedDurationCollection(std::move(gameSpeedDurationCollection));
+}
+
+// Linux XP2 RVA 0x231c180
+const char * GameSpeed_Scaling::GetTypeName() const {
+    return m_GameSpeedScalingType.c_str();
+}
 
 // Linux XP2 RVA 0x21f9ec0
 GameCore::Definition::GameSpeed_Scaling * GameSpeed_ScalingCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
@@ -16,6 +49,11 @@ GameCore::Definition::GameSpeed_Scaling * GameSpeed_ScalingCollectionBuilder::Bu
     row->SetGameSpeedType(query->GetText(3));
     row->SetScalingType(query->GetText(4));
     return row;
+}
+
+// Linux XP2 RVA 0x21f9fc0
+void ResolveReferences_GameSpeed_ScalingGameSpeedDurationCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::GameSpeed_ScalingCollection & rows, const GameCore::Definition::GameSpeed_DurationCollection & targets) {
+    GameSpeed_ScalingGameSpeedDurationCollectionPropertyBuilder::ResolveReferences(db, rows, targets);
 }
 
 } // namespace GameCore::Definition

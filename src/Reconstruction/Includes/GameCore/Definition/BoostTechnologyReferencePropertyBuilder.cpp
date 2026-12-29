@@ -1,9 +1,0 @@
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Boost.parts/BoostTechnologyReferencePropertyBuilder.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Boost.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Techs.h"
-#include "au/GameCore/Definition/BoostTechnologyReferencePropertyBuilder.cpp.h"
-
-namespace GameCore::Definition {
-
-} // namespace GameCore::Definition

@@ -4,23 +4,57 @@
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.h"
 #include "au/GameCore/Definition/AiBuildSpecialization.cpp.h"
+#include "au/GameCore/Definition/AiBuildSpecializationPriorityReferencePropertyBuilder.cpp.h"
+#include "au/GameCore/Definition/AiBuildSpecializationYieldReferencePropertyBuilder.cpp.h"
+#include "au/GameCore/Definition/AiBuildSpecializationCollectionBuilder.cpp.h"
+#include "Reconstruction/inc/Libraries.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+#include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
+#include "Reconstruction/src/Database/IDatabaseConnection1.hpp"
 
 namespace GameCore::Definition {
+
+class AiBuildSpecializationPriorityReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<GameCore::Definition::AiBuildSpecializationPriorityReferencePropertyBuilder> {
+public:
+    // XP2 declaration 0x2282e30
+    static const char * GetPropertySql();
+    // XP2 declaration 0x2282e60
+    static void AssignProperty(GameCore::Definition::AiBuildSpecialization * aiBuildSpecialization, const GameCore::Definition::Yield * priorityReference);
+};
+
+inline const char * AiBuildSpecializationPriorityReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Yields as T1 "
+           "inner join AiBuildSpecializations as T2 on T2.PrioritizationYield = T1.YieldType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
+}
+
+inline void AiBuildSpecializationPriorityReferencePropertyBuilder::AssignProperty(GameCore::Definition::AiBuildSpecialization * row, const GameCore::Definition::Yield * value) {
+    row->SetPriorityReference(value);
+}
+
+class AiBuildSpecializationYieldReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<GameCore::Definition::AiBuildSpecializationYieldReferencePropertyBuilder> {
+public:
+    // XP2 declaration 0x2282e80
+    static const char * GetPropertySql();
+    // XP2 declaration 0x2282e90
+    static void AssignProperty(GameCore::Definition::AiBuildSpecialization * aiBuildSpecialization, const GameCore::Definition::Yield * yieldReference);
+};
+
+inline const char * AiBuildSpecializationYieldReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Yields as T1 "
+           "inner join AiBuildSpecializations as T2 on T2.BuildingYield = T1.YieldType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
+}
+
+inline void AiBuildSpecializationYieldReferencePropertyBuilder::AssignProperty(GameCore::Definition::AiBuildSpecialization * row, const GameCore::Definition::Yield * value) {
+    row->SetYieldReference(value);
+}
 
 // Linux XP2 RVA 0x21e8510
 void AiBuildSpecialization::SetBuildingYield(const char * buildingYield) {
     if (buildingYield) m_BuildingYield = buildingYield;
     else m_BuildingYield.Clear();
 }
-
-} // namespace GameCore::Definition
-
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
-#include "Civ6/Src/GameCore/Shared/Optional.parts/Optional.inl"
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
-#include "au/GameCore/Definition/AiBuildSpecializationCollectionBuilder.cpp.h"
-
-namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21e85b0
 GameCore::Definition::AiBuildSpecialization * AiBuildSpecializationCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
@@ -40,6 +74,16 @@ GameCore::Definition::AiBuildSpecialization * AiBuildSpecializationCollectionBui
     row->SetPriorityOffset(query->GetInt(7));
     row->SetSpecializationType(query->GetText(8));
     return row;
+}
+
+// Linux XP2 RVA 0x21e8750
+void ResolveReferences_AiBuildSpecializationPriorityReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::AiBuildSpecializationCollection & rows, const GameCore::Definition::YieldCollection & targets) {
+    AiBuildSpecializationPriorityReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x21e8760
+void ResolveReferences_AiBuildSpecializationYieldReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::AiBuildSpecializationCollection & rows, const GameCore::Definition::YieldCollection & targets) {
+    AiBuildSpecializationYieldReferencePropertyBuilder::ResolveReferences(db, rows, targets);
 }
 
 } // namespace GameCore::Definition

@@ -7,23 +7,76 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "au/GameCore/Definition/BonusMinorStartingUnit.cpp.h"
+#include "au/GameCore/Definition/BonusMinorStartingUnitDifficultyReferencePropertyBuilder.cpp.h"
+#include "au/GameCore/Definition/BonusMinorStartingUnitEraReferencePropertyBuilder.cpp.h"
+#include "au/GameCore/Definition/BonusMinorStartingUnitUnitReferencePropertyBuilder.cpp.h"
+#include "au/GameCore/Definition/BonusMinorStartingUnitCollectionBuilder.cpp.h"
+#include "Reconstruction/inc/Libraries.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+#include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
+#include "Reconstruction/src/Database/IDatabaseConnection1.hpp"
 
 namespace GameCore::Definition {
+
+class BonusMinorStartingUnitDifficultyReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<GameCore::Definition::BonusMinorStartingUnitDifficultyReferencePropertyBuilder> {
+public:
+    // XP2 declaration 0x2284110
+    static const char * GetPropertySql();
+    // XP2 declaration 0x2284150
+    static void AssignProperty(GameCore::Definition::BonusMinorStartingUnit * bonusMinorStartingUnit, const GameCore::Definition::Difficulty * difficultyReference);
+};
+
+inline const char * BonusMinorStartingUnitDifficultyReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Difficulties as T1 "
+           "inner join BonusMinorStartingUnits as T2 on T2.MinDifficulty = T1.DifficultyType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
+}
+
+inline void BonusMinorStartingUnitDifficultyReferencePropertyBuilder::AssignProperty(GameCore::Definition::BonusMinorStartingUnit * row, const GameCore::Definition::Difficulty * value) {
+    row->SetDifficultyReference(value);
+}
+
+class BonusMinorStartingUnitEraReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<GameCore::Definition::BonusMinorStartingUnitEraReferencePropertyBuilder> {
+public:
+    // XP2 declaration 0x2284170
+    static const char * GetPropertySql();
+    // XP2 declaration 0x22841d0
+    static void AssignProperty(GameCore::Definition::BonusMinorStartingUnit * bonusMinorStartingUnit, const GameCore::Definition::Era * eraReference);
+};
+
+inline const char * BonusMinorStartingUnitEraReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Eras as T1 "
+           "inner join BonusMinorStartingUnits as T2 on T2.Era = T1.EraType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
+}
+
+inline void BonusMinorStartingUnitEraReferencePropertyBuilder::AssignProperty(GameCore::Definition::BonusMinorStartingUnit * row, const GameCore::Definition::Era * value) {
+    row->SetEraReference(value);
+}
+
+class BonusMinorStartingUnitUnitReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<GameCore::Definition::BonusMinorStartingUnitUnitReferencePropertyBuilder> {
+public:
+    // XP2 declaration 0x2284200
+    static const char * GetPropertySql();
+    // XP2 declaration 0x2284210
+    static void AssignProperty(GameCore::Definition::BonusMinorStartingUnit * bonusMinorStartingUnit, const GameCore::Definition::Unit * unitReference);
+};
+
+inline const char * BonusMinorStartingUnitUnitReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Units as T1 "
+           "inner join BonusMinorStartingUnits as T2 on T2.Unit = T1.UnitType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
+}
+
+inline void BonusMinorStartingUnitUnitReferencePropertyBuilder::AssignProperty(GameCore::Definition::BonusMinorStartingUnit * row, const GameCore::Definition::Unit * value) {
+    row->SetUnitReference(value);
+}
 
 // Linux XP2 RVA 0x21eb370
 void BonusMinorStartingUnit::SetMinDifficulty(const char * minDifficulty) {
     if (minDifficulty) m_MinDifficulty = minDifficulty;
     else m_MinDifficulty.Clear();
 }
-
-} // namespace GameCore::Definition
-
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
-#include "Civ6/Src/GameCore/Shared/Optional.parts/Optional.inl"
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
-#include "au/GameCore/Definition/BonusMinorStartingUnitCollectionBuilder.cpp.h"
-
-namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21eb3f0
 GameCore::Definition::BonusMinorStartingUnit * BonusMinorStartingUnitCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
@@ -42,6 +95,21 @@ GameCore::Definition::BonusMinorStartingUnit * BonusMinorStartingUnitCollectionB
     row->SetQuantity(query->GetInt(6));
     row->SetUnit(query->GetText(7));
     return row;
+}
+
+// Linux XP2 RVA 0x21eb570
+void ResolveReferences_BonusMinorStartingUnitDifficultyReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::BonusMinorStartingUnitCollection & rows, const GameCore::Definition::DifficultyCollection & targets) {
+    BonusMinorStartingUnitDifficultyReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x21eb580
+void ResolveReferences_BonusMinorStartingUnitEraReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::BonusMinorStartingUnitCollection & rows, const GameCore::Definition::EraCollection & targets) {
+    BonusMinorStartingUnitEraReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x21eb590
+void ResolveReferences_BonusMinorStartingUnitUnitReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::BonusMinorStartingUnitCollection & rows, const GameCore::Definition::UnitCollection & targets) {
+    BonusMinorStartingUnitUnitReferencePropertyBuilder::ResolveReferences(db, rows, targets);
 }
 
 } // namespace GameCore::Definition

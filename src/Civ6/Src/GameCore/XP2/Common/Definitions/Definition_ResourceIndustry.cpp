@@ -2,9 +2,16 @@
 #include "Civ6/Src/GameCore/Shared/Optional.parts/Optional.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_ResourceIndustry.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
+#include "au/GameCore/Definition/ResourceIndustry.cpp.h"
 #include "au/GameCore/Definition/ResourceIndustryCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x231e070
+const char * ResourceIndustry::GetTypeName() const {
+    return m_ResourceType.c_str();
+}
 
 // Linux XP2 RVA 0x2215860
 GameCore::Definition::ResourceIndustry * ResourceIndustryCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {

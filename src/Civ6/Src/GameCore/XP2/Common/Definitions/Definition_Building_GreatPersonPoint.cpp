@@ -1,8 +1,54 @@
+#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building_GreatPersonPoint.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatPersonClass.h"
+#include "au/GameCore/Definition/Building_GreatPersonPoint.cpp.h"
+#include "au/GameCore/Definition/Building_GreatPersonPointBuildingReferencePropertyBuilder.cpp.h"
 #include "au/GameCore/Definition/Building_GreatPersonPointCollectionBuilder.cpp.h"
+#include "au/GameCore/Definition/Building_GreatPersonPointGreatPersonClassReferencePropertyBuilder.cpp.h"
+#include "Reconstruction/inc/Libraries.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+#include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
+#include "Reconstruction/src/Database/IDatabaseConnection1.hpp"
 
 namespace GameCore::Definition {
+
+class Building_GreatPersonPointBuildingReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<GameCore::Definition::Building_GreatPersonPointBuildingReferencePropertyBuilder> {
+public:
+    // XP2 declaration 0x22875d0
+    static const char * GetPropertySql();
+    // XP2 declaration 0x2287600
+    static void AssignProperty(GameCore::Definition::Building_GreatPersonPoint * building_GreatPersonPoint, const GameCore::Definition::Building * buildingReference);
+};
+
+inline const char * Building_GreatPersonPointBuildingReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Buildings as T1 "
+           "inner join Building_GreatPersonPoints as T2 on T2.BuildingType = T1.BuildingType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
+}
+
+inline void Building_GreatPersonPointBuildingReferencePropertyBuilder::AssignProperty(GameCore::Definition::Building_GreatPersonPoint * row, const GameCore::Definition::Building * value) {
+    row->SetBuildingReference(value);
+}
+
+class Building_GreatPersonPointGreatPersonClassReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<GameCore::Definition::Building_GreatPersonPointGreatPersonClassReferencePropertyBuilder> {
+public:
+    // XP2 declaration 0x2287620
+    static const char * GetPropertySql();
+    // XP2 declaration 0x2287680
+    static void AssignProperty(GameCore::Definition::Building_GreatPersonPoint * building_GreatPersonPoint, const GameCore::Definition::GreatPersonClass * greatPersonClassReference);
+};
+
+inline const char * Building_GreatPersonPointGreatPersonClassReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from GreatPersonClasses as T1 "
+           "inner join Building_GreatPersonPoints as T2 on T2.GreatPersonClassType = T1.GreatPersonClassType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
+}
+
+inline void Building_GreatPersonPointGreatPersonClassReferencePropertyBuilder::AssignProperty(GameCore::Definition::Building_GreatPersonPoint * row, const GameCore::Definition::GreatPersonClass * value) {
+    row->SetGreatPersonClassReference(value);
+}
 
 // Linux XP2 RVA 0x21edd30
 GameCore::Definition::Building_GreatPersonPoint * Building_GreatPersonPointCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
@@ -13,6 +59,16 @@ GameCore::Definition::Building_GreatPersonPoint * Building_GreatPersonPointColle
     row->SetGreatPersonClassType(query->GetText(2));
     row->SetPointsPerTurn(query->GetInt(3));
     return row;
+}
+
+// Linux XP2 RVA 0x21ede10
+void ResolveReferences_Building_GreatPersonPointBuildingReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Building_GreatPersonPointCollection & rows, const GameCore::Definition::BuildingCollection & targets) {
+    Building_GreatPersonPointBuildingReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x21ede20
+void ResolveReferences_Building_GreatPersonPointGreatPersonClassReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Building_GreatPersonPointCollection & rows, const GameCore::Definition::GreatPersonClassCollection & targets) {
+    Building_GreatPersonPointGreatPersonClassReferencePropertyBuilder::ResolveReferences(db, rows, targets);
 }
 
 } // namespace GameCore::Definition

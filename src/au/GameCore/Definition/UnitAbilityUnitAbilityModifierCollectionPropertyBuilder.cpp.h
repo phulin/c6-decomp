@@ -17,5 +17,4 @@
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/IProperties.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitAbility.parts/UnitAbility.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitAbilityModifier.parts/UnitAbilityModifier.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitAbility.parts/UnitAbilityUnitAbilityModifierCollectionPropertyBuilder.auto.inl"
 #endif

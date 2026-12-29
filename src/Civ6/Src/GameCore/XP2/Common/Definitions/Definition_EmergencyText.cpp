@@ -4,6 +4,7 @@
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "au/GameCore/Definition/EmergencyText.cpp.h"
+#include "au/GameCore/Definition/EmergencyTextCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -47,15 +48,6 @@ void EmergencyText::SetFlavor(const char * flavor) {
 const char * EmergencyText::GetTypeName() const {
     return m_Type.c_str();
 }
-
-} // namespace GameCore::Definition
-
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
-#include "Civ6/Src/GameCore/Shared/Optional.parts/Optional.inl"
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
-#include "au/GameCore/Definition/EmergencyTextCollectionBuilder.cpp.h"
-
-namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21f77f0
 GameCore::Definition::EmergencyText * EmergencyTextCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {

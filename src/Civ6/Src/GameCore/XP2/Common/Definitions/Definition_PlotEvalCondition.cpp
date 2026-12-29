@@ -4,6 +4,7 @@
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "au/GameCore/Definition/PlotEvalCondition.cpp.h"
+#include "au/GameCore/Definition/PlotEvalConditionCollectionBuilder.cpp.h"
 
 // Linux XP2 RVA 0x2113010
 int32 GameCore::Definition::PlotEvalCondition::GetDatabaseRowId() const noexcept {
@@ -23,15 +24,6 @@ void PlotEvalCondition::SetPoorTooltipString(const char * poorTooltipString) {
     if (poorTooltipString) m_PoorTooltipString = poorTooltipString;
     else m_PoorTooltipString.Clear();
 }
-
-} // namespace GameCore::Definition
-
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
-#include "Civ6/Src/GameCore/Shared/Optional.parts/Optional.inl"
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
-#include "au/GameCore/Definition/PlotEvalConditionCollectionBuilder.cpp.h"
-
-namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x22051b0
 GameCore::Definition::PlotEvalCondition * PlotEvalConditionCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {

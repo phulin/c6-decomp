@@ -8,8 +8,131 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.h"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "au/GameCore/Definition/DiplomaticAction.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticAction.h"
+#include "au/GameCore/Definition/DiplomaticActionInitiatorObsoleteCivicReferencePropertyBuilder.cpp.h"
+#include "au/GameCore/Definition/DiplomaticActionInitiatorPrereqCivicReferencePropertyBuilder.cpp.h"
+#include "au/GameCore/Definition/DiplomaticActionInitiatorPrereqTechReferencePropertyBuilder.cpp.h"
+#include "au/GameCore/Definition/DiplomaticActionTargetPrereqCivicReferencePropertyBuilder.cpp.h"
+#include "au/GameCore/Definition/DiplomaticActionTargetPrereqTechReferencePropertyBuilder.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticState.h"
+#include "au/GameCore/Definition/DiplomaticActionValidStatesPropertyBuilder.cpp.h"
+#include "au/GameCore/Definition/DiplomaticActionCollectionBuilder.cpp.h"
+#include "Reconstruction/inc/Libraries.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+#include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
+#include "Reconstruction/src/Database/IDatabaseConnection1.hpp"
 
 namespace GameCore::Definition {
+
+class DiplomaticActionInitiatorObsoleteCivicReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<GameCore::Definition::DiplomaticActionInitiatorObsoleteCivicReferencePropertyBuilder> {
+public:
+    // XP2 declaration 0x228bbd0
+    static const char * GetPropertySql();
+    // XP2 declaration 0x228bc00
+    static void AssignProperty(GameCore::Definition::DiplomaticAction * diplomaticAction, const GameCore::Definition::Civic * initiatorObsoleteCivicReference);
+};
+
+inline const char * DiplomaticActionInitiatorObsoleteCivicReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Civics as T1 "
+           "inner join DiplomaticActions as T2 on T2.InitiatorObsoleteCivic = T1.CivicType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
+}
+
+inline void DiplomaticActionInitiatorObsoleteCivicReferencePropertyBuilder::AssignProperty(GameCore::Definition::DiplomaticAction * row, const GameCore::Definition::Civic * value) {
+    row->SetInitiatorObsoleteCivicReference(value);
+}
+
+class DiplomaticActionInitiatorPrereqCivicReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<GameCore::Definition::DiplomaticActionInitiatorPrereqCivicReferencePropertyBuilder> {
+public:
+    // XP2 declaration 0x228bc20
+    static const char * GetPropertySql();
+    // XP2 declaration 0x228bc30
+    static void AssignProperty(GameCore::Definition::DiplomaticAction * diplomaticAction, const GameCore::Definition::Civic * initiatorPrereqCivicReference);
+};
+
+inline const char * DiplomaticActionInitiatorPrereqCivicReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Civics as T1 "
+           "inner join DiplomaticActions as T2 on T2.InitiatorPrereqCivic = T1.CivicType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
+}
+
+inline void DiplomaticActionInitiatorPrereqCivicReferencePropertyBuilder::AssignProperty(GameCore::Definition::DiplomaticAction * row, const GameCore::Definition::Civic * value) {
+    row->SetInitiatorPrereqCivicReference(value);
+}
+
+class DiplomaticActionInitiatorPrereqTechReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<GameCore::Definition::DiplomaticActionInitiatorPrereqTechReferencePropertyBuilder> {
+public:
+    // XP2 declaration 0x228bc50
+    static const char * GetPropertySql();
+    // XP2 declaration 0x228bc60
+    static void AssignProperty(GameCore::Definition::DiplomaticAction * diplomaticAction, const GameCore::Definition::Technology * initiatorPrereqTechReference);
+};
+
+inline const char * DiplomaticActionInitiatorPrereqTechReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Technologies as T1 "
+           "inner join DiplomaticActions as T2 on T2.InitiatorPrereqTech = T1.TechnologyType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
+}
+
+inline void DiplomaticActionInitiatorPrereqTechReferencePropertyBuilder::AssignProperty(GameCore::Definition::DiplomaticAction * row, const GameCore::Definition::Technology * value) {
+    row->SetInitiatorPrereqTechReference(value);
+}
+
+class DiplomaticActionTargetPrereqCivicReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<GameCore::Definition::DiplomaticActionTargetPrereqCivicReferencePropertyBuilder> {
+public:
+    // XP2 declaration 0x228bc80
+    static const char * GetPropertySql();
+    // XP2 declaration 0x228bc90
+    static void AssignProperty(GameCore::Definition::DiplomaticAction * diplomaticAction, const GameCore::Definition::Civic * targetPrereqCivicReference);
+};
+
+inline const char * DiplomaticActionTargetPrereqCivicReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Civics as T1 "
+           "inner join DiplomaticActions as T2 on T2.TargetPrereqCivic = T1.CivicType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
+}
+
+inline void DiplomaticActionTargetPrereqCivicReferencePropertyBuilder::AssignProperty(GameCore::Definition::DiplomaticAction * row, const GameCore::Definition::Civic * value) {
+    row->SetTargetPrereqCivicReference(value);
+}
+
+class DiplomaticActionTargetPrereqTechReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<GameCore::Definition::DiplomaticActionTargetPrereqTechReferencePropertyBuilder> {
+public:
+    // XP2 declaration 0x228bcb0
+    static const char * GetPropertySql();
+    // XP2 declaration 0x228bcc0
+    static void AssignProperty(GameCore::Definition::DiplomaticAction * diplomaticAction, const GameCore::Definition::Technology * targetPrereqTechReference);
+};
+
+inline const char * DiplomaticActionTargetPrereqTechReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Technologies as T1 "
+           "inner join DiplomaticActions as T2 on T2.TargetPrereqTech = T1.TechnologyType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
+}
+
+inline void DiplomaticActionTargetPrereqTechReferencePropertyBuilder::AssignProperty(GameCore::Definition::DiplomaticAction * row, const GameCore::Definition::Technology * value) {
+    row->SetTargetPrereqTechReference(value);
+}
+
+class DiplomaticActionValidStatesPropertyBuilder : public GameCore::Definition::CollectionPropertyBuilder<GameCore::Definition::DiplomaticActionValidStatesPropertyBuilder, GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::DiplomaticState> > {
+public:
+    // XP2 declaration 0x228bce0
+    static const char * GetPropertySql();
+    // XP2 declaration 0x228bd70
+    static void AssignProperty(GameCore::Definition::DiplomaticAction * diplomaticAction, GameCore::Definition::DiplomaticStateReferenceCollection && validStates);
+};
+
+inline const char * DiplomaticActionValidStatesPropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from DiplomaticStates as T1 "
+           "inner join DiplomaticStateActions as T2 on T2.StateType = T1.StateType "
+           "inner join DiplomaticActions as T3 on T3.DiplomaticActionType = T2.DiplomaticActionType "
+           "where T3.rowid = ? ORDER BY T1.rowid ASC";
+}
+
+inline void DiplomaticActionValidStatesPropertyBuilder::AssignProperty(DiplomaticAction * diplomaticAction, DiplomaticStateReferenceCollection && validStates) {
+    diplomaticAction->SetValidStates(std::move(validStates));
+}
 
 // Linux XP2 RVA 0x21f23a0
 void DiplomaticAction::SetCivilopediaKey(const char * civilopediaKey) {
@@ -64,17 +187,6 @@ void DiplomaticAction::SetUIGroup(const char * uIGroup) {
     if (uIGroup) m_UIGroup = uIGroup;
     else m_UIGroup.Clear();
 }
-
-} // namespace GameCore::Definition
-
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionReferenceCollection.inl"
-#include "Civ6/Src/GameCore/Shared/Optional.parts/Optional.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticAction.h"
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
-#include "au/GameCore/Definition/DiplomaticActionCollectionBuilder.cpp.h"
-
-namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21f2780
 GameCore::Definition::DiplomaticAction * DiplomaticActionCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
@@ -153,6 +265,36 @@ GameCore::Definition::DiplomaticAction * DiplomaticActionCollectionBuilder::Buil
     }
     row->SetWarmongerPercent(query->GetInt(35));
     return row;
+}
+
+// Linux XP2 RVA 0x21f2ce0
+void ResolveReferences_DiplomaticActionInitiatorObsoleteCivicReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::DiplomaticActionCollection & rows, const GameCore::Definition::CivicCollection & targets) {
+    DiplomaticActionInitiatorObsoleteCivicReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x21f2cf0
+void ResolveReferences_DiplomaticActionInitiatorPrereqCivicReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::DiplomaticActionCollection & rows, const GameCore::Definition::CivicCollection & targets) {
+    DiplomaticActionInitiatorPrereqCivicReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x21f2d00
+void ResolveReferences_DiplomaticActionInitiatorPrereqTechReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::DiplomaticActionCollection & rows, const GameCore::Definition::TechnologyCollection & targets) {
+    DiplomaticActionInitiatorPrereqTechReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x21f2d10
+void ResolveReferences_DiplomaticActionTargetPrereqCivicReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::DiplomaticActionCollection & rows, const GameCore::Definition::CivicCollection & targets) {
+    DiplomaticActionTargetPrereqCivicReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x21f2d20
+void ResolveReferences_DiplomaticActionTargetPrereqTechReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::DiplomaticActionCollection & rows, const GameCore::Definition::TechnologyCollection & targets) {
+    DiplomaticActionTargetPrereqTechReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x21f2d30
+void ResolveReferences_DiplomaticActionValidStates(::Database::IDatabaseConnection1 * db, GameCore::Definition::DiplomaticActionCollection & rows, const GameCore::Definition::DiplomaticStateCollection & targets) {
+    DiplomaticActionValidStatesPropertyBuilder::ResolveReferences(db, rows, targets);
 }
 
 } // namespace GameCore::Definition

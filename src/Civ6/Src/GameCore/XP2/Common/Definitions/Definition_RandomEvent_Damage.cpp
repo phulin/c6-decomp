@@ -2,8 +2,32 @@
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomEvent_Damage.h"
 #include "au/GameCore/Definition/RandomEvent_DamageCollectionBuilder.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomEvent.h"
+#include "au/GameCore/Definition/RandomEvent_DamageRandomEventReferencePropertyBuilder.cpp.h"
+#include "Reconstruction/inc/Libraries.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+#include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
+#include "Reconstruction/src/Database/IDatabaseConnection1.hpp"
 
 namespace GameCore::Definition {
+
+class RandomEvent_DamageRandomEventReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<GameCore::Definition::RandomEvent_DamageRandomEventReferencePropertyBuilder> {
+public:
+    // XP2 declaration 0x229d9a0
+    static const char * GetPropertySql();
+    // XP2 declaration 0x229da20
+    static void AssignProperty(GameCore::Definition::RandomEvent_Damage * randomEvent_Damage, const GameCore::Definition::RandomEvent * randomEventReference);
+};
+
+inline const char * RandomEvent_DamageRandomEventReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from RandomEvents as T1 "
+           "inner join RandomEvent_Damages as T2 on T2.RandomEventType = T1.RandomEventType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
+}
+
+inline void RandomEvent_DamageRandomEventReferencePropertyBuilder::AssignProperty(GameCore::Definition::RandomEvent_Damage * row, const GameCore::Definition::RandomEvent * value) {
+    row->SetRandomEventReference(value);
+}
 
 // Linux XP2 RVA 0x2208d20
 RandomEvent_Damage * RandomEvent_DamageCollectionBuilder::BuildDefinition(Database::IDatabaseQuery1 * query) {
@@ -33,6 +57,11 @@ RandomEvent_Damage * RandomEvent_DamageCollectionBuilder::BuildDefinition(Databa
     row->SetPercentage(query->GetInt(9));
     row->SetRandomEventType(query->GetText(10));
     return row;
+}
+
+// Linux XP2 RVA 0x2208fa0
+void ResolveReferences_RandomEvent_DamageRandomEventReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::RandomEvent_DamageCollection & rows, const GameCore::Definition::RandomEventCollection & targets) {
+    RandomEvent_DamageRandomEventReferencePropertyBuilder::ResolveReferences(db, rows, targets);
 }
 
 } // namespace GameCore::Definition

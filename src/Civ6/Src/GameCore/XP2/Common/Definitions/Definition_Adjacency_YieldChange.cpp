@@ -10,8 +10,193 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Terrain.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.h"
 #include "au/GameCore/Definition/Adjacency_YieldChange.cpp.h"
+#include "au/GameCore/Definition/Adjacency_YieldChangeDistrictReferencePropertyBuilder.cpp.h"
+#include "au/GameCore/Definition/Adjacency_YieldChangeFeatureReferencePropertyBuilder.cpp.h"
+#include "au/GameCore/Definition/Adjacency_YieldChangeImprovementReferencePropertyBuilder.cpp.h"
+#include "au/GameCore/Definition/Adjacency_YieldChangeObsoleteCivicReferencePropertyBuilder.cpp.h"
+#include "au/GameCore/Definition/Adjacency_YieldChangeObsoleteTechReferencePropertyBuilder.cpp.h"
+#include "au/GameCore/Definition/Adjacency_YieldChangePrereqCivicReferencePropertyBuilder.cpp.h"
+#include "au/GameCore/Definition/Adjacency_YieldChangePrereqTechReferencePropertyBuilder.cpp.h"
+#include "au/GameCore/Definition/Adjacency_YieldChangeTerrainReferencePropertyBuilder.cpp.h"
+#include "au/GameCore/Definition/Adjacency_YieldChangeYieldTypeReferencePropertyBuilder.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+#include "au/GameCore/Definition/DefinitionCollectionBuilder.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District_Adjacency.parts/District_Adjacency.inl"
+#include "au/GameCore/Definition/District_Adjacency.cpp.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_Adjacency.parts/Improvement_Adjacency.inl"
+#include "au/GameCore/Definition/Improvement_Adjacency.cpp.h"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.parts/PropertyManagerAccessor.hpp"
+#include "Reconstruction/inc/Data/TypedVariantManager.hpp"
+#include "Reconstruction/src/Platform/Memory.hpp"
+#include "au/GameCore/Definition/PropertyManagerAccessor.cpp.h"
+#include "au/GameCore/Definition/Adjacency_YieldChangeCollectionBuilder.cpp.h"
+#include "Reconstruction/inc/Libraries.hpp"
+#include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
+#include "Reconstruction/src/Database/IDatabaseConnection1.hpp"
 
 namespace GameCore::Definition {
+
+class Adjacency_YieldChangeDistrictReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<GameCore::Definition::Adjacency_YieldChangeDistrictReferencePropertyBuilder> {
+public:
+    // XP2 declaration 0x2281f10
+    static const char * GetPropertySql();
+    // XP2 declaration 0x2281f50
+    static void AssignProperty(GameCore::Definition::Adjacency_YieldChange * adjacency_YieldChange, const GameCore::Definition::District * districtReference);
+};
+
+inline const char * Adjacency_YieldChangeDistrictReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Districts as T1 "
+           "inner join Adjacency_YieldChanges as T2 on T2.AdjacentDistrict = T1.DistrictType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
+}
+
+inline void Adjacency_YieldChangeDistrictReferencePropertyBuilder::AssignProperty(GameCore::Definition::Adjacency_YieldChange * adjacency_YieldChange, const GameCore::Definition::District * districtReference) {
+    adjacency_YieldChange->SetDistrictReference(districtReference);
+}
+
+class Adjacency_YieldChangeFeatureReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<GameCore::Definition::Adjacency_YieldChangeFeatureReferencePropertyBuilder> {
+public:
+    // XP2 declaration 0x2281f70
+    static const char * GetPropertySql();
+    // XP2 declaration 0x2281fd0
+    static void AssignProperty(GameCore::Definition::Adjacency_YieldChange * adjacency_YieldChange, const GameCore::Definition::Feature * featureReference);
+};
+
+inline const char * Adjacency_YieldChangeFeatureReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Features as T1 "
+           "inner join Adjacency_YieldChanges as T2 on T2.AdjacentFeature = T1.FeatureType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
+}
+
+inline void Adjacency_YieldChangeFeatureReferencePropertyBuilder::AssignProperty(GameCore::Definition::Adjacency_YieldChange * row, const GameCore::Definition::Feature * value) {
+    row->SetFeatureReference(value);
+}
+
+class Adjacency_YieldChangeImprovementReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<GameCore::Definition::Adjacency_YieldChangeImprovementReferencePropertyBuilder> {
+public:
+    // XP2 declaration 0x2282000
+    static const char * GetPropertySql();
+    // XP2 declaration 0x2282060
+    static void AssignProperty(GameCore::Definition::Adjacency_YieldChange * adjacency_YieldChange, const GameCore::Definition::Improvement * improvementReference);
+};
+
+inline const char * Adjacency_YieldChangeImprovementReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Improvements as T1 "
+           "inner join Adjacency_YieldChanges as T2 on T2.AdjacentImprovement = T1.ImprovementType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
+}
+
+inline void Adjacency_YieldChangeImprovementReferencePropertyBuilder::AssignProperty(GameCore::Definition::Adjacency_YieldChange * row, const GameCore::Definition::Improvement * value) {
+    row->SetImprovementReference(value);
+}
+
+class Adjacency_YieldChangeObsoleteCivicReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<GameCore::Definition::Adjacency_YieldChangeObsoleteCivicReferencePropertyBuilder> {
+public:
+    // XP2 declaration 0x2282090
+    static const char * GetPropertySql();
+    // XP2 declaration 0x22820a0
+    static void AssignProperty(GameCore::Definition::Adjacency_YieldChange * adjacency_YieldChange, const GameCore::Definition::Civic * obsoleteCivicReference);
+};
+
+inline const char * Adjacency_YieldChangeObsoleteCivicReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Civics as T1 "
+           "inner join Adjacency_YieldChanges as T2 on T2.ObsoleteCivic = T1.CivicType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
+}
+
+inline void Adjacency_YieldChangeObsoleteCivicReferencePropertyBuilder::AssignProperty(GameCore::Definition::Adjacency_YieldChange * row, const GameCore::Definition::Civic * value) {
+    row->SetObsoleteCivicReference(value);
+}
+
+class Adjacency_YieldChangeObsoleteTechReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<GameCore::Definition::Adjacency_YieldChangeObsoleteTechReferencePropertyBuilder> {
+public:
+    // XP2 declaration 0x22820c0
+    static const char * GetPropertySql();
+    // XP2 declaration 0x22820d0
+    static void AssignProperty(GameCore::Definition::Adjacency_YieldChange * adjacency_YieldChange, const GameCore::Definition::Technology * obsoleteTechReference);
+};
+
+inline const char * Adjacency_YieldChangeObsoleteTechReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Technologies as T1 "
+           "inner join Adjacency_YieldChanges as T2 on T2.ObsoleteTech = T1.TechnologyType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
+}
+
+inline void Adjacency_YieldChangeObsoleteTechReferencePropertyBuilder::AssignProperty(GameCore::Definition::Adjacency_YieldChange * row, const GameCore::Definition::Technology * value) {
+    row->SetObsoleteTechReference(value);
+}
+
+class Adjacency_YieldChangePrereqCivicReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<GameCore::Definition::Adjacency_YieldChangePrereqCivicReferencePropertyBuilder> {
+public:
+    // XP2 declaration 0x22820f0
+    static const char * GetPropertySql();
+    // XP2 declaration 0x2282100
+    static void AssignProperty(GameCore::Definition::Adjacency_YieldChange * adjacency_YieldChange, const GameCore::Definition::Civic * prereqCivicReference);
+};
+
+inline const char * Adjacency_YieldChangePrereqCivicReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Civics as T1 "
+           "inner join Adjacency_YieldChanges as T2 on T2.PrereqCivic = T1.CivicType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
+}
+
+inline void Adjacency_YieldChangePrereqCivicReferencePropertyBuilder::AssignProperty(GameCore::Definition::Adjacency_YieldChange * row, const GameCore::Definition::Civic * value) {
+    row->SetPrereqCivicReference(value);
+}
+
+class Adjacency_YieldChangePrereqTechReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<GameCore::Definition::Adjacency_YieldChangePrereqTechReferencePropertyBuilder> {
+public:
+    // XP2 declaration 0x2282120
+    static const char * GetPropertySql();
+    // XP2 declaration 0x2282130
+    static void AssignProperty(GameCore::Definition::Adjacency_YieldChange * adjacency_YieldChange, const GameCore::Definition::Technology * prereqTechReference);
+};
+
+inline const char * Adjacency_YieldChangePrereqTechReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Technologies as T1 "
+           "inner join Adjacency_YieldChanges as T2 on T2.PrereqTech = T1.TechnologyType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
+}
+
+inline void Adjacency_YieldChangePrereqTechReferencePropertyBuilder::AssignProperty(GameCore::Definition::Adjacency_YieldChange * row, const GameCore::Definition::Technology * value) {
+    row->SetPrereqTechReference(value);
+}
+
+class Adjacency_YieldChangeTerrainReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<GameCore::Definition::Adjacency_YieldChangeTerrainReferencePropertyBuilder> {
+public:
+    // XP2 declaration 0x2282150
+    static const char * GetPropertySql();
+    // XP2 declaration 0x22821b0
+    static void AssignProperty(GameCore::Definition::Adjacency_YieldChange * adjacency_YieldChange, const GameCore::Definition::Terrain * terrainReference);
+};
+
+inline const char * Adjacency_YieldChangeTerrainReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Terrains as T1 "
+           "inner join Adjacency_YieldChanges as T2 on T2.AdjacentTerrain = T1.TerrainType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
+}
+
+inline void Adjacency_YieldChangeTerrainReferencePropertyBuilder::AssignProperty(GameCore::Definition::Adjacency_YieldChange * row, const GameCore::Definition::Terrain * value) {
+    row->SetTerrainReference(value);
+}
+
+class Adjacency_YieldChangeYieldTypeReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<GameCore::Definition::Adjacency_YieldChangeYieldTypeReferencePropertyBuilder> {
+public:
+    // XP2 declaration 0x22821e0
+    static const char * GetPropertySql();
+    // XP2 declaration 0x22821f0
+    static void AssignProperty(GameCore::Definition::Adjacency_YieldChange * adjacency_YieldChange, const GameCore::Definition::Yield * yieldTypeReference);
+};
+
+inline const char * Adjacency_YieldChangeYieldTypeReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Yields as T1 "
+           "inner join Adjacency_YieldChanges as T2 on T2.YieldType = T1.YieldType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
+}
+
+inline void Adjacency_YieldChangeYieldTypeReferencePropertyBuilder::AssignProperty(GameCore::Definition::Adjacency_YieldChange * row, const GameCore::Definition::Yield * value) {
+    row->SetYieldTypeReference(value);
+}
 
 // Linux XP2 RVA 0x21e7550
 void Adjacency_YieldChange::SetAdjacentDistrict(const char * adjacentDistrict) {
@@ -65,15 +250,6 @@ void Adjacency_YieldChange::SetPrereqTech(const char * prereqTech) {
 const char * Adjacency_YieldChange::GetDescription() const {
     return m_Description.c_str();
 }
-
-} // namespace GameCore::Definition
-
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
-#include "Civ6/Src/GameCore/Shared/Optional.parts/Optional.inl"
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
-#include "au/GameCore/Definition/Adjacency_YieldChangeCollectionBuilder.cpp.h"
-
-namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21e7900
 GameCore::Definition::Adjacency_YieldChange * Adjacency_YieldChangeCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
@@ -134,6 +310,51 @@ GameCore::Definition::Adjacency_YieldChange * Adjacency_YieldChangeCollectionBui
     row->SetYieldChange(query->GetInt(20));
     row->SetYieldType(query->GetText(21));
     return row;
+}
+
+// Linux XP2 RVA 0x21e7cc0
+void ResolveReferences_Adjacency_YieldChangeDistrictReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Adjacency_YieldChangeCollection & rows, const GameCore::Definition::DistrictCollection & targets) {
+    Adjacency_YieldChangeDistrictReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x21e7cd0
+void ResolveReferences_Adjacency_YieldChangeFeatureReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Adjacency_YieldChangeCollection & rows, const GameCore::Definition::FeatureCollection & targets) {
+    Adjacency_YieldChangeFeatureReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x21e7ce0
+void ResolveReferences_Adjacency_YieldChangeImprovementReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Adjacency_YieldChangeCollection & rows, const GameCore::Definition::ImprovementCollection & targets) {
+    Adjacency_YieldChangeImprovementReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x21e7cf0
+void ResolveReferences_Adjacency_YieldChangeObsoleteCivicReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Adjacency_YieldChangeCollection & rows, const GameCore::Definition::CivicCollection & targets) {
+    Adjacency_YieldChangeObsoleteCivicReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x21e7d00
+void ResolveReferences_Adjacency_YieldChangeObsoleteTechReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Adjacency_YieldChangeCollection & rows, const GameCore::Definition::TechnologyCollection & targets) {
+    Adjacency_YieldChangeObsoleteTechReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x21e7d10
+void ResolveReferences_Adjacency_YieldChangePrereqCivicReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Adjacency_YieldChangeCollection & rows, const GameCore::Definition::CivicCollection & targets) {
+    Adjacency_YieldChangePrereqCivicReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x21e7d20
+void ResolveReferences_Adjacency_YieldChangePrereqTechReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Adjacency_YieldChangeCollection & rows, const GameCore::Definition::TechnologyCollection & targets) {
+    Adjacency_YieldChangePrereqTechReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x21e7d30
+void ResolveReferences_Adjacency_YieldChangeTerrainReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Adjacency_YieldChangeCollection & rows, const GameCore::Definition::TerrainCollection & targets) {
+    Adjacency_YieldChangeTerrainReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x21e7d40
+void ResolveReferences_Adjacency_YieldChangeYieldTypeReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Adjacency_YieldChangeCollection & rows, const GameCore::Definition::YieldCollection & targets) {
+    Adjacency_YieldChangeYieldTypeReferencePropertyBuilder::ResolveReferences(db, rows, targets);
 }
 
 } // namespace GameCore::Definition

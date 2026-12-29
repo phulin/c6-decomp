@@ -5,8 +5,70 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatPersonClass.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Policy.h"
 #include "au/GameCore/Definition/ObsoletePolicy.cpp.h"
+#include "au/GameCore/Definition/ObsoletePolicyObsoletePolicyReferencePropertyBuilder.cpp.h"
+#include "au/GameCore/Definition/ObsoletePolicyPolicyReferencePropertyBuilder.cpp.h"
+#include "au/GameCore/Definition/ObsoletePolicyRequiresAvailableGreatPersonClassReferencePropertyBuilder.cpp.h"
+#include "au/GameCore/Definition/ObsoletePolicyCollectionBuilder.cpp.h"
+#include "Reconstruction/inc/Libraries.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+#include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
+#include "Reconstruction/src/Database/IDatabaseConnection1.hpp"
 
 namespace GameCore::Definition {
+
+class ObsoletePolicyObsoletePolicyReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<GameCore::Definition::ObsoletePolicyObsoletePolicyReferencePropertyBuilder> {
+public:
+    // XP2 declaration 0x229a660
+    static const char * GetPropertySql();
+    // XP2 declaration 0x229a6a0
+    static void AssignProperty(GameCore::Definition::ObsoletePolicy * obsoletePolicy, const GameCore::Definition::Policy * obsoletePolicyReference);
+};
+
+inline const char * ObsoletePolicyObsoletePolicyReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Policies as T1 "
+           "inner join ObsoletePolicies as T2 on T2.ObsoletePolicy = T1.PolicyType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
+}
+
+inline void ObsoletePolicyObsoletePolicyReferencePropertyBuilder::AssignProperty(GameCore::Definition::ObsoletePolicy * row, const GameCore::Definition::Policy * value) {
+    row->SetObsoletePolicyReference(value);
+}
+
+class ObsoletePolicyPolicyReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<GameCore::Definition::ObsoletePolicyPolicyReferencePropertyBuilder> {
+public:
+    // XP2 declaration 0x229a6c0
+    static const char * GetPropertySql();
+    // XP2 declaration 0x229a6d0
+    static void AssignProperty(GameCore::Definition::ObsoletePolicy * obsoletePolicy, const GameCore::Definition::Policy * policyReference);
+};
+
+inline const char * ObsoletePolicyPolicyReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Policies as T1 "
+           "inner join ObsoletePolicies as T2 on T2.PolicyType = T1.PolicyType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
+}
+
+inline void ObsoletePolicyPolicyReferencePropertyBuilder::AssignProperty(GameCore::Definition::ObsoletePolicy * row, const GameCore::Definition::Policy * value) {
+    row->SetPolicyReference(value);
+}
+
+class ObsoletePolicyRequiresAvailableGreatPersonClassReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<GameCore::Definition::ObsoletePolicyRequiresAvailableGreatPersonClassReferencePropertyBuilder> {
+public:
+    // XP2 declaration 0x229a6f0
+    static const char * GetPropertySql();
+    // XP2 declaration 0x229a700
+    static void AssignProperty(GameCore::Definition::ObsoletePolicy * obsoletePolicy, const GameCore::Definition::GreatPersonClass * requiresAvailableGreatPersonClassReference);
+};
+
+inline const char * ObsoletePolicyRequiresAvailableGreatPersonClassReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from GreatPersonClasses as T1 "
+           "inner join ObsoletePolicies as T2 on T2.RequiresAvailableGreatPersonClass = T1.GreatPersonClassType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
+}
+
+inline void ObsoletePolicyRequiresAvailableGreatPersonClassReferencePropertyBuilder::AssignProperty(GameCore::Definition::ObsoletePolicy * row, const GameCore::Definition::GreatPersonClass * value) {
+    row->SetRequiresAvailableGreatPersonClassReference(value);
+}
 
 // Linux XP2 RVA 0x2204e80
 void ObsoletePolicy::SetObsoletePolicy(const char * obsoletePolicy) {
@@ -19,15 +81,6 @@ void ObsoletePolicy::SetRequiresAvailableGreatPersonClass(const char * requiresA
     if (requiresAvailableGreatPersonClass) m_RequiresAvailableGreatPersonClass = requiresAvailableGreatPersonClass;
     else m_RequiresAvailableGreatPersonClass.Clear();
 }
-
-} // namespace GameCore::Definition
-
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
-#include "Civ6/Src/GameCore/Shared/Optional.parts/Optional.inl"
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
-#include "au/GameCore/Definition/ObsoletePolicyCollectionBuilder.cpp.h"
-
-namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2204f60
 GameCore::Definition::ObsoletePolicy * ObsoletePolicyCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
@@ -46,6 +99,21 @@ GameCore::Definition::ObsoletePolicy * ObsoletePolicyCollectionBuilder::BuildDef
         row->SetRequiresAvailableGreatPersonClass(query->GetText(3));
     }
     return row;
+}
+
+// Linux XP2 RVA 0x2205080
+void ResolveReferences_ObsoletePolicyObsoletePolicyReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::ObsoletePolicyCollection & rows, const GameCore::Definition::PolicyCollection & targets) {
+    ObsoletePolicyObsoletePolicyReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x2205090
+void ResolveReferences_ObsoletePolicyPolicyReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::ObsoletePolicyCollection & rows, const GameCore::Definition::PolicyCollection & targets) {
+    ObsoletePolicyPolicyReferencePropertyBuilder::ResolveReferences(db, rows, targets);
+}
+
+// Linux XP2 RVA 0x22050a0
+void ResolveReferences_ObsoletePolicyRequiresAvailableGreatPersonClassReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::ObsoletePolicyCollection & rows, const GameCore::Definition::GreatPersonClassCollection & targets) {
+    ObsoletePolicyRequiresAvailableGreatPersonClassReferencePropertyBuilder::ResolveReferences(db, rows, targets);
 }
 
 } // namespace GameCore::Definition

@@ -1,8 +1,34 @@
+#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_NamedMountainCivilization.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_NamedMountain.h"
+#include "au/GameCore/Definition/NamedMountainCivilization.cpp.h"
 #include "au/GameCore/Definition/NamedMountainCivilizationCollectionBuilder.cpp.h"
+#include "au/GameCore/Definition/NamedMountainCivilizationNamedMountainReferencePropertyBuilder.cpp.h"
+#include "Reconstruction/inc/Libraries.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+#include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
+#include "Reconstruction/src/Database/IDatabaseConnection1.hpp"
 
 namespace GameCore::Definition {
+
+class NamedMountainCivilizationNamedMountainReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<GameCore::Definition::NamedMountainCivilizationNamedMountainReferencePropertyBuilder> {
+public:
+    // XP2 declaration 0x229a170
+    static const char * GetPropertySql();
+    // XP2 declaration 0x229a200
+    static void AssignProperty(GameCore::Definition::NamedMountainCivilization * namedMountainCivilization, const GameCore::Definition::NamedMountain * namedMountainReference);
+};
+
+inline const char * NamedMountainCivilizationNamedMountainReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from NamedMountains as T1 "
+           "inner join NamedMountainCivilizations as T2 on T2.NamedMountainType = T1.NamedMountainType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
+}
+
+inline void NamedMountainCivilizationNamedMountainReferencePropertyBuilder::AssignProperty(GameCore::Definition::NamedMountainCivilization * row, const GameCore::Definition::NamedMountain * value) {
+    row->SetNamedMountainReference(value);
+}
 
 // Linux XP2 RVA 0x2203d60
 GameCore::Definition::NamedMountainCivilization * NamedMountainCivilizationCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
@@ -12,6 +38,11 @@ GameCore::Definition::NamedMountainCivilization * NamedMountainCivilizationColle
     row->SetCivilizationType(query->GetText(1));
     row->SetNamedMountainType(query->GetText(2));
     return row;
+}
+
+// Linux XP2 RVA 0x2203e20
+void ResolveReferences_NamedMountainCivilizationNamedMountainReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::NamedMountainCivilizationCollection & rows, const GameCore::Definition::NamedMountainCollection & targets) {
+    NamedMountainCivilizationNamedMountainReferencePropertyBuilder::ResolveReferences(db, rows, targets);
 }
 
 } // namespace GameCore::Definition
