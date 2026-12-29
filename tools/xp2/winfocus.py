@@ -188,6 +188,19 @@ def main():
     _, _, _, rows, names, known, layout, local = data
     renamed_candidates(args.objects, names, known, layout, local)
     funcs,pools = we.definitions(args.objects)
+    # A source change can split an old shared destructor. Recheck the four
+    # control-block slots using only this build's definitions and tables.
+    if any(n.startswith('?_Destroy@?$_Ref_count_obj_alloc@') for n in funcs):
+        import winnames
+        image, tls, mapping = data[:3]
+        dll = Path(cmp.DLL['new'])
+        sections = we.reg.pd.load(dll)[2]
+        base = winsymbols.pe_symbols(dll, image)[1]
+        rdata = next((a, a+size) for name, a, size, *_ in sections if name == b'.rdata')
+        tables = winnames.load_tables(args.objects)
+        aliases = wb.fallbacks(args.objects, funcs)
+        known.update(wb.control_blocks(image, base, tls, rdata, mapping, funcs, tables,
+                                       aliases, known, names, layout))
     verified_objects = defaultdict(set)
     hits = check(*data,funcs,pools,verified_objects)
     gains = [(hex(a),*hits[a]) for a in sorted(hits) if rows[a][1]!='match']

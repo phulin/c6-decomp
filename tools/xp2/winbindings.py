@@ -406,7 +406,8 @@ def shared_references(image, tls, mapping, funcs, literals, names, known):
                 known[target] = b
 
 
-def control_blocks(image, base, tls, rdata, mapping, funcs, tables, aliases, known):
+def control_blocks(image, base, tls, rdata, mapping, funcs, tables, aliases, known,
+                   names=None, layout=None):
     """Find complete shared_ptr control tables independently of the factory.
 
     Slot three is the inherited _Get_deleter. Only accept a unique table
@@ -433,6 +434,7 @@ def control_blocks(image, base, tls, rdata, mapping, funcs, tables, aliases, kno
             indexed[i][t].add(p)
     cache = {}
     found = {}
+    methods = defaultdict(set)
     for table,rows in tables.items():
         if not table.startswith('??_7?$_Ref_count_obj_alloc@') or len(rows)!=4:
             continue
@@ -461,8 +463,32 @@ def control_blocks(image, base, tls, rdata, mapping, funcs, tables, aliases, kno
         else:
             if len(remaining)==1:
                 p, = remaining
-                if known.get(table,p)==p:
-                    found[table] = p
+                # Older compilations may have shared a single virtual
+                # destructor. Replace a stale binding only if the DLL also
+                # identifies this exact type at the newly verified slot.
+                destroy = rows[0][1]
+                addr = pointers[p][0]
+                label = mapping[addr][0]
+                path = table.split('@@', 1)[0].split('@')[1:]
+                path[0] = path[0][1:]  # VClass or UStruct
+                qualified = '::'.join(reversed(path))
+                identified = (names is not None and destroy.startswith('?_Destroy@')
+                              and (label in (f'std::_Ref_count_obj_alloc<{path[0]}>::_Destroy',
+                                             f'std::_Ref_count_obj_alloc<{qualified}>::_Destroy')
+                                   or (f'_Ref_count_obj_alloc<class {qualified},' in label
+                                       and '::_Destroy(' in label)))
+                if known.get(table,p) != p and not identified:
+                    continue
+                found[table] = p
+                if names is not None and (identified or known.get(destroy,addr) == addr):
+                    methods[destroy].add(addr)
+    # Resolve after the scan so an inferred slot cannot establish the
+    # reference used in its own proof.
+    for destroy, addr in unique(methods).items():
+        names.setdefault(addr, set()).add(destroy)
+        known[destroy] = addr
+        if layout is not None:
+            layout.discard(destroy)
     return found
 
 
@@ -581,12 +607,16 @@ def callback_owners(image, tls, mapping, funcs, names, known, literals=None):
     return {t:p for t,p in unique(refs).items() if len(owners[p])==1}
 
 
-def call_sequences(fields, mapping, funcs, known, layout):
+def call_sequences(fields, mapping, funcs, known, layout, *, allow_unknown=False):
     """Predict callees from their own outgoing calls, ignoring inbound edges.
 
     Compare every external direct call and tail jump in order. Require a
     unique sequence both in the DLL and in the objects. These predictions
     need separate name or callback evidence before use as addresses.
+
+    In the later pass, retain the position and repetition pattern of calls
+    without names. They never count toward the three independent destinations
+    and never establish a binding for the unknown functions themselves.
     """
     from bisect import bisect_right
 
@@ -598,9 +628,18 @@ def call_sequences(fields, mapping, funcs, known, layout):
         a = starts[bisect_right(starts,site)-1]
         if site < a + mapping[a][-1] and target != a and target in mapping:
             sites[a].append((op,target))
+    fixed = {v for n, v in known.items() if n not in layout and v in mapping}
+
+    def pattern(calls):
+        if not allow_unknown:
+            return tuple(calls)
+        unknown = {}
+        return tuple((op, v if v in fixed else unknown.setdefault(v, -1-len(unknown)))
+                     for op, v in calls)
+
     by_calls = defaultdict(set)
     for a,calls in sites.items():
-        by_calls[tuple(calls)].add(a)
+        by_calls[pattern(calls)].add(a)
     places = unique(by_calls)
     possible = defaultdict(set)
     for n,bodies in funcs.items():
@@ -614,13 +653,19 @@ def call_sequences(fields, mapping, funcs, known, layout):
             if (kind!=4 or not off or code[off-1] not in (0xe8,0xe9)
                     or t==n or same):
                 continue
-            if code[off:off+4]!=bytes(4) or t in layout or known.get(t) not in mapping:
+            if code[off:off+4] != bytes(4):
                 break
-            calls.append(('call' if code[off-1]==0xe8 else 'jmp',known[t]))
+            if t in layout or known.get(t) not in mapping:
+                if not allow_unknown:
+                    break
+                dest = t
+            else:
+                dest = known[t]
+            calls.append(('call' if code[off-1]==0xe8 else 'jmp', dest))
         else:
-            if len({a for _,a in calls})<3:
+            if len({v for _, v in calls if v in fixed}) < 3:
                 continue
-            a = places.get(tuple(calls))
+            a = places.get(pattern(calls))
             if a is not None:
                 possible[a].add(n)
     result = {}

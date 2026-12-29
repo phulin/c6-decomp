@@ -242,7 +242,21 @@ def measure(focus=None):
     # were indistinguishable before the table pass.
     winbindings.shared_references(image, tls, mapping, funcs, literals, names, known)
     winbindings.body_addresses(image, tls, mapping, funcs, literals, names, known, layout)
-    known.update(winbindings.control_blocks(image, base, tls, rdata, mapping, funcs, tables, aliases, known))
+    known.update(winbindings.control_blocks(image, base, tls, rdata, mapping, funcs, tables,
+                                            aliases, known, names, layout))
+    # An otherwise different callee can still have a unique outgoing call
+    # sequence. Require separate name evidence before checking its callers.
+    added = 0
+    while True:
+        sequences = winbindings.call_sequences(fields, mapping, funcs, known, layout, allow_unknown=True)
+        named = {n: a for n, a in sequences.items() if n not in known and n in names.get(a, ())}
+        if not named:
+            break
+        added += len(named)
+        known.update(named)
+    print('Additional named callees confirmed by ordered calls', added)
+    winbindings.shared_references(image, tls, mapping, funcs, literals, names, known)
+    winbindings.body_addresses(image, tls, mapping, funcs, literals, names, known, layout)
     initializers = winbindings.scoped_initializers(image, tls, mapping, funcs, literals, names, known)
     cleanups = winbindings.cleanup_registrations(image,tls,mapping,funcs,literals,names,known,check_body)
     print('Additional verified cleanup registrations',len(cleanups.keys()-initializers.keys()))

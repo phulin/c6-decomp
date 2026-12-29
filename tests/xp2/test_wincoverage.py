@@ -221,6 +221,38 @@ class CoverageTests(unittest.TestCase):
         image[192:224] = image[128:160]
         self.assertEqual(find(),{})
 
+    def test_control_slot_can_split_from_a_previously_folded_destructor(self):
+        image = bytearray(256)
+        base = 0x180000000
+        getter = '?_Get_deleter@_Ref_count_base@std@@UEBAPEAXAEBVtype_info@@@Z'
+        table = '??_7?$_Ref_count_obj_alloc@VExample@Objects@GameEffects@@'
+        destroy = '?_Destroy@?$_Ref_count_obj_alloc@VExample@Objects@GameEffects@@'
+        methods = [destroy, 'delete', 'scalar', getter]
+        tables = {table: [(8*i, n) for i, n in enumerate(methods)]}
+        funcs, mapping, names = {}, {}, {}
+        for i, n in enumerate(methods):
+            c = bytes([0xb0, i, 0xc3])
+            image[16*i:16*i+3] = c
+            funcs[n] = {(c, ()): 'x'}
+            mapping[16*i] = ('', '', '', 3)
+            struct.pack_into('<Q', image, 128+i*8, base+16*i)
+        known = {getter: 48, table: 192, destroy: 80}
+        layout = {destroy}
+        def find():
+            return wb.control_blocks(image, base, None, (128, 256), mapping, funcs, tables,
+                                     {}, known, names, layout)
+        self.assertFalse(find())
+        mapping[0] = ('std::_Ref_count_obj_alloc<GameEffects::Objects::Example>::_Destroy', '', '', 3)
+        image[17] ^= 1
+        self.assertFalse(find())
+        self.assertEqual(known[destroy], 80)
+        self.assertFalse(names)
+        image[17] ^= 1
+        self.assertEqual(find(), {table: 128})
+        self.assertEqual(known[destroy], 0)
+        self.assertEqual(names[0], {destroy})
+        self.assertNotIn(destroy, layout)
+
     def test_pure_virtual_table_requires_deleting_method_and_all_slots(self):
         image = bytearray(512)
         base = 0x180000000
@@ -573,6 +605,30 @@ class CoverageTests(unittest.TestCase):
         fields[0] = (1,5,'jmp',32)
         self.assertEqual(find(),{'owner':16})
         del known['c']
+        self.assertFalse(find())
+
+    def test_unknown_calls_keep_order_and_identity_without_proving_themselves(self):
+        code = b'\xe8\0\0\0\0' * 5
+        rs = tuple((5*i+1, 4, n, 0, False) for i, n in enumerate('axbcx'))
+        funcs = {'owner': {(code, rs): 'obj'}}
+        mapping = {a: ('', '', '', 25) for a in range(0, 224, 32)}
+        known = dict(a=32, b=64, c=96)
+        fields = {5*i: (5*i+1, 5*i+5, 'call', addr)
+                  for i, addr in enumerate([32, 128, 64, 96, 128])}
+        def find():
+            return wb.call_sequences(fields, mapping, funcs, known, set(), allow_unknown=True)
+        self.assertEqual(find(), {'owner': 0})
+        self.assertNotIn('x', known)
+        fields[20] = (21, 25, 'call', 160)
+        self.assertFalse(find())
+        fields[20] = (21, 25, 'call', 128)
+        fields[5], fields[10] = fields[10], fields[5]
+        self.assertFalse(find())
+        fields[5], fields[10] = fields[10], fields[5]
+        funcs['another'] = funcs['owner']
+        self.assertFalse(find())
+        del funcs['another']
+        del known['b']
         self.assertFalse(find())
 
     def test_callback_jump_requires_unambiguous_independent_destination(self):
