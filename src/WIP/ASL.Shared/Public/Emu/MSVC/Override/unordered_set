@@ -5,6 +5,15 @@
 #ifndef C6_STD_HASH
 namespace std::MSVC2012 {
 
+namespace Detail {
+
+// Linux XP2 RVA 0x251fe60
+template<class Key, class Compare, class Alloc, bool Multi>
+_Uset_traits<Key, Compare, Alloc, Multi>::_Uset_traits(const Compare& compare)
+    : Compare(compare) {}
+
+} // namespace Detail
+
 // Linux XP2 RVA 0x2425860
 template<class Key, class H, class Eq, class Alloc>
 unordered_set<Key, H, Eq, Alloc>::unordered_set()

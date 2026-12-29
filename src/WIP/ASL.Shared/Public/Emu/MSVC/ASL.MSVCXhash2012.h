@@ -83,17 +83,6 @@ bool _Uhash_compare<Key, H, Eq>::operator()(const Key& lhs, const Key& rhs) cons
     return !Eq{}(lhs, rhs);
 }
 
-// Linux XP2 RVA 0x2449a70
-// Linux XP2 RVA 0x2449d30
-template<class Key, class Mapped, class Compare, class Alloc, bool Multi>
-_Umap_traits<Key, Mapped, Compare, Alloc, Multi>::_Umap_traits(const Compare& compare)
-    : Compare(compare) {}
-
-// Linux XP2 RVA 0x251fe60
-template<class Key, class Compare, class Alloc, bool Multi>
-_Uset_traits<Key, Compare, Alloc, Multi>::_Uset_traits(const Compare& compare)
-    : Compare(compare) {}
-
 // Linux XP2 RVA 0x251fde0
 template<class Traits>
 _Hash<Traits>::_Hash(const typename Traits::key_compare& compare,

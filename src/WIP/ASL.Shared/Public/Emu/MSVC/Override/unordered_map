@@ -5,6 +5,16 @@
 #ifndef C6_STD_HASH
 namespace std::MSVC2012 {
 
+namespace Detail {
+
+// Linux XP2 RVA 0x2449a70
+// Linux XP2 RVA 0x2449d30
+template<class Key, class Mapped, class Compare, class Alloc, bool Multi>
+_Umap_traits<Key, Mapped, Compare, Alloc, Multi>::_Umap_traits(const Compare& compare)
+    : Compare(compare) {}
+
+} // namespace Detail
+
 // Linux XP2 RVA 0x241cd80
 // Linux XP2 RVA 0x241cdb0
 template<class Key, class Mapped, class H, class Eq, class Alloc>
