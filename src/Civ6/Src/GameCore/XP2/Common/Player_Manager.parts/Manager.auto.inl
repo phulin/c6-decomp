@@ -58,9 +58,9 @@ inline GameCore::PlayerTypes Manager::GetLocalObserver() const {
 }
 inline const GameCore::Player::IDList & GameCore::Player::Manager::GetWasEverAliveIDs() const { return m_aWasEverAlivePlayerIDs; }
 inline const GameCore::Player::IDList & GameCore::Player::Manager::GetWasEverAliveMajorIDs() const { return m_aWasEverAliveMajorCivIDs; }
-inline const GameCore::Player::List & GameCore::Player::Manager::GetWasEverAliveMinors() const { return m_aWasEverAliveMinorCivs; }
-inline const GameCore::Player::List & GameCore::Player::Manager::GetAliveFreeCities() const { return m_aAliveFreeCityCivs; }
-inline const GameCore::Player::List & GameCore::Player::Manager::GetAliveBarbarians() const { return m_aAliveBarbarianCivs; }
+inline const GameCore::Player::List & GameCore::Player::Manager::GetWasEverAliveMinors() const { return m_aWasEverAliveMinorCivs.players; }
+inline const GameCore::Player::List & GameCore::Player::Manager::GetAliveFreeCities() const { return m_aAliveFreeCityCivs.players; }
+inline const GameCore::Player::List & GameCore::Player::Manager::GetAliveBarbarians() const { return m_aAliveBarbarianCivs.players; }
 namespace GameCore::Player {
 inline Instance* Manager::GetScratchPlayer(bool bInitialize) {
     Instance* player = m_aIDToPlayer[static_cast<int>(PlayerTypes::SCRATCH_PLAYER)];
@@ -111,7 +111,7 @@ inline bool Manager::IsFreeCities(PlayerTypes ePlayer) const {
 }
 namespace GameCore::Player {
 inline int Manager::GetAliveMajorsCount() const {
-    return static_cast<int>(m_aAliveMajorCivs.size());
+    return static_cast<int>(m_aAliveMajorCivs.players.size());
 }
 }
 namespace GameCore::Player {
@@ -121,22 +121,22 @@ inline int Manager::GetWasEverAliveCount() const {
 }
 namespace GameCore::Player {
 inline int Manager::GetAliveMinorsCount() const {
-    return static_cast<int>(m_aAliveMinorCivs.size());
+    return static_cast<int>(m_aAliveMinorCivs.players.size());
 }
 }
 namespace GameCore::Player {
 inline int Manager::GetWasEverAliveMajorsCount() const {
-    return static_cast<int>(m_aWasEverAliveMajorCivs.size());
+    return static_cast<int>(m_aWasEverAliveMajorCivs.players.size());
 }
 }
 namespace GameCore::Player {
 inline int Manager::GetWasEverAliveMinorsCount() const {
-    return static_cast<int>(m_aWasEverAliveMinorCivs.size());
+    return static_cast<int>(m_aWasEverAliveMinorCivs.players.size());
 }
 }
 namespace GameCore::Player {
 inline int Manager::GetAliveBarbariansCount() const {
-    return static_cast<int>(m_aAliveBarbarianCivs.size());
+    return static_cast<int>(m_aAliveBarbarianCivs.players.size());
 }
 }
 namespace GameCore::Player {
