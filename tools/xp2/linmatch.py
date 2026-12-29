@@ -13,6 +13,7 @@ import subprocess
 import sys
 
 import lin
+import xp2scope
 
 ROOT = Path(lin.D)
 BUILD = Path(lin.R) / 'lin' / 'match'
@@ -60,6 +61,8 @@ def check_object(image, aliases, source, weak, diff, totals):
             print('-', status, name)
         else:
             target, = targets
+            if target.value in xp2scope.LINUX:
+                continue
             result = compare(image, target, obj, s, aliases)
             status = result.status if target.info == s.info else 'binding'
             print(hex(target.value), status, name)

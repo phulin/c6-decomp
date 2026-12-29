@@ -15,6 +15,7 @@ import link_xp2
 import match_linux
 import match_windows
 import registered
+import xp2scope
 
 REPORTS = Path('matches')
 WINDOWS_TARGET = 'new'
@@ -49,8 +50,8 @@ def read(path):
 
 def inputs():
     """Detect edits while the two toolchains are running."""
-    sources = [Path(f) for f in ('../../data/ports.tsv', 'linux-units.json', 'units.json', 'windows-effects.txt',
-                                  'shim.h', 'linshim.h', 'lin.py', 'run.py')]
+    sources = [Path(f) for f in ('../../data/ports.tsv', 'havokscript.tsv', 'linux-units.json', 'units.json',
+                                  'windows-effects.txt', 'shim.h', 'linshim.h', 'lin.py', 'run.py')]
     for folder in ('src', 'stl', 'eastl', 'eabase'):
         sources.extend(p for p in Path(folder).rglob('*') if p.is_file()
                        and not (p.parent == Path('src') and p.name.startswith('_')))
@@ -63,8 +64,8 @@ def run_target(platform, jobs):
         units = build_linux.build(jobs)
         paths = [build_linux.BUILD / (key + '.o') for key in units]
         refs = [match_linux.IMAGE, match_linux.IMAGE.parent / 'Civ6']
-        tools = ['match_linux.py', 'extended_elf.py', 'linmatch.py', 'registered.py', 'build_linux.py',
-                 'linux-units.json', '../../data/ports.tsv', match_linux.tools / 'reconstruction/match.py',
+        tools = ['match_linux.py', 'xp2scope.py', 'havokscript.tsv', 'extended_elf.py', 'linmatch.py',
+                 'registered.py', 'build_linux.py', 'linux-units.json', '../../data/ports.tsv', match_linux.tools / 'reconstruction/match.py',
                  match_linux.tools / 'reconstruction/match_elf.py']
         products = ['XP2.a', 'libGameCore_XP2.so', 'extra-imports.txt']
     else:
@@ -136,7 +137,8 @@ def windows_link_scope(missing, manifest=Path('windows-exclusions.tsv')):
     for diagnostic in missing:
         _, sep, name = diagnostic.rpartition(' (')
         symbol = name[:-1] if sep and name.endswith(')') else diagnostic
-        counts[excluded.get(symbol, 'in scope')] += 1
+        area = 'HavokScript' if symbol in xp2scope.WINDOWS_SYMBOLS else 'in scope'
+        counts[excluded.get(symbol, area)] += 1
     return counts
 
 

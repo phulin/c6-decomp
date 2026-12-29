@@ -9,6 +9,7 @@ import subprocess
 import tempfile
 
 from build_linux import BUILD
+import xp2scope
 from linmatch import (Image, Object, compare, linked_aliases, host_symbols, IMAGE,
                       MODULE, EXECUTABLE_SHA256, tools)
 
@@ -86,7 +87,7 @@ def aggregate(functions, candidates):
         copies = candidates.get(name)
         status, owner = select(copies) if copies else ('missing', '')
         for target in symbols:
-            if target.info not in KINDS:
+            if target.info not in KINDS or target.value in xp2scope.LINUX:
                 continue
             addr = f'{target.value:08x}'
             if addr not in result or RANK.index(status) > RANK.index(result[addr][0]):

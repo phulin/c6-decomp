@@ -7,6 +7,7 @@ from pathlib import Path
 import cmp
 import track
 import ports
+import xp2scope
 import winbindings as wb
 import wincoverage as wc
 import wincross
@@ -28,11 +29,16 @@ def load():
     tls = winsymbols.pe_symbols(dll,image)[2]
     names = defaultdict(set, {int(a,16):set(v) for a,v in state['names'].items()})
     local = {(int(a,16),n):v for a,n,v in state['local']}
-    rows = {int(r[0],16):r for r in wc.read(wc.REPORT,'coverage.csv')}
+    mapping = wc.inventory()
+    rows = {int(r[0],16):r for r in wc.read(wc.REPORT,'coverage.csv') if not mapping[int(r[0],16)][2]}
     for a,r in rows.items():
+        # A cached match for a folded SDK alias cannot prove the game method.
+        if r[6] in xp2scope.WINDOWS_SYMBOLS:
+            r[1] = 'no compiled candidate'
+            r[5:] = ['', '', '0', '0', '']
         if r[6]:
             names[a].add(r[6])
-    return image,tls,wc.inventory(),rows,names,state['known'],set(state['layout']),local
+    return image,tls,mapping,rows,names,state['known'],set(state['layout']),local
 
 
 def lambda_ids(before, after):
@@ -142,7 +148,7 @@ def check(image, tls, mapping, rows, names, known, layout, local, funcs, pools,
     def matches():
         for a,r in rows.items():
             for n in sorted(names.get(a,())):
-                if known.get(n,a)!=a:
+                if n in xp2scope.WINDOWS_SYMBOLS or known.get(n,a)!=a:
                     continue
                 targets = ChainMap(known,local.get((a,n),{}))
                 for (code,rs),obj in funcs.get(n,{}).items():

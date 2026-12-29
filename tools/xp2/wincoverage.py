@@ -9,6 +9,7 @@ import sys
 import cmp
 import track
 import ports
+import xp2scope
 import winbindings
 import winevidence
 import winimports
@@ -23,6 +24,7 @@ REPORT = Path('matches/current-report')
 # Additional exclusions in mixed objects. Keep shared helpers like operator new
 # when an excluded caller happens to reference the same implementation.
 EXCLUDED = {
+    'HavokScript': xp2scope.WINDOWS,
     'UI': {0x1c5a0, 0x7b030, 0xa1000, 0xa3170, 0xa9680, 0xaaf40, 0xad610,
            0xcaf90, 0x6d6460, 0x5ab9c0, 0x70d3c0, 0x3ce400},
     'AI': {
@@ -283,7 +285,7 @@ def measure(focus=None):
         best = (len(ranks)-1, '', '', '', 0, 0)
         for n in sorted(names[a]):
             n = aliases.get(n, n)
-            if known.get(n,a) != a:
+            if n in xp2scope.WINDOWS_SYMBOLS or known.get(n,a) != a:
                 continue
             targets = known
             if (a,n) in local_tables:

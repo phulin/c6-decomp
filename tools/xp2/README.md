@@ -81,7 +81,15 @@ The full report writes these name pairs to `closure-types.csv`. With
 
 ## Function tables
 
-[Windows](../../data/xp2/windows-ports.tsv) covers all 37,945 in-scope
+[HavokScript](../../data/xp2/havokscript.tsv) is outside the decompilation
+scope. The SDK still supplies code required by the game. The tables omit
+86 Linux and 167 Windows addresses, including Windows jumps to imported
+SDK calls. Nine Windows addresses also implement game methods. Those
+remain in the Windows table under their game symbols. A function that
+takes a Lua state, such as `GameCore::luaL_optbool`, stays in scope when
+it belongs to the game. Compare snapshots taken with the same scope.
+
+[Windows](../../data/xp2/windows-ports.tsv) covers all 37,778 in-scope
 entries of the 2024 DLL. Look up a function by its address in the DLL
 (`rva`). This remains unique even when several generated functions share
 a compiler symbol. Every entry has a display name and `name_evidence`.
@@ -109,7 +117,7 @@ The Windows match count uses the entire table. Comparisons with older
 snapshots also track the original source subset. Naming a function or
 estimating its source does not count it as a match.
 
-[Linux](../../data/ports.tsv) keeps the original 42,127 address and symbol pairs. When several
+[Linux](../../data/ports.tsv) tracks 42,041 of the original 42,127 address and symbol pairs. When several
 files compile together, the source identifies their shared object. For an
 inline definition, prefer its existing object if it still emits the symbol.
 Otherwise use the strong definition or the first weak copy in link order.
