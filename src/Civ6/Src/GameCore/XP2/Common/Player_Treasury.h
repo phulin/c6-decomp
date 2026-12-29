@@ -182,12 +182,6 @@ inline void Treasury::ChangeGoldRateChange(GameCore::FixedPoint xDelta) {
 }
 }
 namespace GameCore::Player {
-#ifdef _MSC_VER
-__declspec(noinline)
-#endif
-
-}
-namespace GameCore::Player {
 inline GameCore::FixedPoint Treasury::GetLastIncomeExcludingTrade() const {
     return m_xCachedNetIncomeExcludingTrade.get();
 }

@@ -373,18 +373,6 @@ inline AutoVariableString PlayerIndustry::toString() const {
 #include "Reconstruction/src/Localization/Functions.hpp"
 #include "Reconstruction/inc/Localization/String.hpp"
 #include "Reconstruction/src/Platform/Memory.hpp"
-namespace GameCore::Game::Economic {
-#ifdef _MSC_VER
-__declspec(noinline)
-#endif
-
-}
-namespace GameCore::Game::Economic {
-#ifdef _MSC_VER
-__declspec(noinline)
-#endif
-
-}
 
 namespace GameCore::Game::Economic {
 inline int Manager::GetNumResourceType(GameCore::ResourceTypes resource) const {

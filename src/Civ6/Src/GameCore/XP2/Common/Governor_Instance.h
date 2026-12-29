@@ -362,18 +362,6 @@ inline void Instance::ClearAssignedCityID() {
 }
 }
 namespace GameCore::Governor {
-#ifdef _MSC_VER
-__declspec(noinline)
-#endif
-
-}
-namespace GameCore::Governor {
-#ifdef _MSC_VER
-__declspec(noinline)
-#endif
-
-}
-namespace GameCore::Governor {
 inline const int Instance::GetIdentityPerTitle() const {
     return m_iIdentityPerTitle;
 }

@@ -312,12 +312,6 @@ inline GreatWork::GreatWork(GameCore::GreatWorkTypes eType,
 #include "Civ6/Src/GameCore/Shared/Utilities_WeightedVector.h"
 
 namespace GameCore::Game {
-#ifdef _MSC_VER
-__declspec(noinline)
-#endif
-
-}
-namespace GameCore::Game {
 inline eastl::vector<CivicTypes, eastl::allocator>::const_iterator Culture::begin() const {
     return m_vActiveCivics.get().begin();
 }

@@ -206,12 +206,6 @@ inline TechNode::TechNode() : m_eType(TechTypes::NO_TECH), m_bActive(true), m_xC
 #include "Civ6/Src/GameCore/Shared/Utilities_WeightedVector.h"
 
 namespace GameCore::Game {
-#ifdef _MSC_VER
-__declspec(noinline)
-#endif
-
-}
-namespace GameCore::Game {
 inline TechList::const_iterator Techs::begin() const {
     return m_vActiveTechs.get().begin();
 }

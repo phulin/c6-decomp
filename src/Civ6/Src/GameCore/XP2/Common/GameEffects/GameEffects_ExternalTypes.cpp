@@ -19,6 +19,7 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Route.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Utilities.h"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_GameEventHandler.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
@@ -341,9 +342,6 @@ ModifierObjectReference MakeCongressObject() {
     return DefaultMakeObject<Objects::Congress>();
 }
 
-template<class T>
-bool ComponentID_LessThan(const T* a, const T* b);
-
 // Linux XP2 RVA 0x23de240
 GreatPersonIndividualReference::GreatPersonIndividualReference()
     : Unit(nullptr), eGreatPersonIndividual(GameCore::GreatPersonIndividualTypes::NO_GREAT_PERSON_INDIVIDUAL) {}
@@ -436,12 +434,6 @@ bool UnitGoodyHutReference::operator==(const UnitGoodyHutReference& other) const
     return other.Unit == Unit && other.eGoodyHut == eGoodyHut;
 }
 
-template<class T>
-bool ComponentID_LessThan(const T* a, const T* b);
-
-template<>
-bool ComponentID_LessThan(const GameCore::Unit::Instance* a, const GameCore::Unit::Instance* b);
-
 // Linux XP2 RVA 0x23de1a0
 bool UnitGoodyHutReference::operator<(const GameEffects::UnitGoodyHutReference & other) const {
     return ComponentID_LessThan(Unit, other.Unit) && eGoodyHut < other.eGoodyHut;
@@ -457,8 +449,6 @@ namespace GameEffects {
 ObjectPool * GetObjectPool() { return &s_ObjectPool; }
 
 } // namespace GameEffects
-
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Utilities.h"
 
 namespace GameEffects {
 

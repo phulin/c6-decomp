@@ -32,8 +32,8 @@ inline void MakeHash(uint64_t &) {}
 namespace GameEffects {
 
 // Linux XP2 RVA 0x242e6e0
-template<>
-bool ComponentID_LessThan(const GameCore::Unit::Instance* a, const GameCore::Unit::Instance* b) {
+template<class T>
+bool ComponentID_LessThan(const T* a, const T* b) {
     if (!a || !b) return !a && b;
     const auto first = a->GetComponentID();
     return first < b->GetComponentID();

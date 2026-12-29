@@ -63,12 +63,6 @@ protected:
 namespace GameCore::Cache::Lua {
 inline const char * IBarbarians::GetTypeName() { return "CacheBarbarians"; }
 }
-namespace GameCore::Cache::Lua {
-#ifdef _MSC_VER
-__declspec(noinline)
-#endif
-
-}
 
 namespace GameCore::Cache::Lua {
 

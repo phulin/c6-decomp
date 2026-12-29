@@ -216,12 +216,6 @@ inline void Gold::ChangeGoldFromCitizens(int iDelta) {
 }
 
 namespace GameCore::City {
-#ifdef _MSC_VER
-__declspec(noinline)
-#endif
-
-}
-namespace GameCore::City {
 inline const GameCore::City::Instance & Gold::GetCity() const {
     return *m_pCity;
 }

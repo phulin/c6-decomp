@@ -302,12 +302,6 @@ inline const GameCore::City::FreePowerSourceList & Power::GetFreePowerSources() 
     return m_vFreePowerSources;
 }
 }
-namespace GameCore::City {
-#ifdef _MSC_VER
-__declspec(noinline)
-#endif
-
-}
 
 namespace GameCore::City {
 inline GameCore::FixedPoint Power::GetTemporaryPower() const {

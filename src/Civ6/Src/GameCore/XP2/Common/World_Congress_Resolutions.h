@@ -1419,25 +1419,18 @@ inline const char* Resolution::GetResolutionTypeString() const {
 }
 }
 namespace GameCore::Congress {
-inline String::Basic Resolution::GetTargetTypeString() const {
-    return m_target ? m_target->GetTargetTypeString() : String::Basic();
-}
-}
-
-#ifdef _MSC_VER
-namespace GameCore::Congress {
-
 // Linux XP2 RVA 0x2c4f950
 inline String::Basic Resolution::GetTargetTypeString() const {
     return m_target ? m_target->GetTargetTypeString() : String::Basic();
 }
 
+#ifdef _MSC_VER
 inline String::Basic Resolution::GetTargetStringForUI() const {
     return m_target ? m_target->GetTargetStringForUI() : String::Basic();
 }
 
-} // namespace GameCore::Congress
 #endif
+} // namespace GameCore::Congress
 
 namespace GameCore::Congress {
 

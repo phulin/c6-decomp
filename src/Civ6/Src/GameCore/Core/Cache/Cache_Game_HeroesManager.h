@@ -74,13 +74,6 @@ public:
 #include "Civ6/Src/GameCore/Shared/Base/Game_HeroesManager.h"
 
 namespace GameCore::Cache::Game {
-#ifdef _MSC_VER
-__declspec(noinline)
-#endif
-
-}
-
-namespace GameCore::Cache::Game {
 
 // Linux XP2 RVA 0x275b060
 inline HeroesManager::PlayerHeroesCacheData::PlayerHeroesCacheData() : eOriginBuildingType(static_cast<BuildingTypes>(-1)) {}

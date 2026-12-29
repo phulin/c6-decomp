@@ -2174,7 +2174,8 @@ void Handler(const Unit::Instance* unit, const City::Instance*) {
     if (!Context::Globals::GetPlayer(unit->GetOwner()).IsMajor()) return;
     const uint type = Utilities::MakeHash("GOSSIP_TRAIN_UNIT");
     const auto* definition = Definitions::GetGossipDefinitions().Find(type);
-    if (static_cast<int>(Rules::Era::Get().GetEraOfPrereqs(unit->GetType())) <= static_cast<int>(Context::Globals::GetPlayer(unit->GetOwner()).GetEra()) - definition->GetErasUntilObsolete()) return;
+    const int limit = definition->GetErasUntilObsolete();
+    if (static_cast<int>(Rules::Era::Get().GetEraOfPrereqs(unit->GetType())) <= static_cast<int>(Context::Globals::GetPlayer(unit->GetOwner()).GetEra()) - limit) return;
     // Only the world's first unit of its kind is news.
     if (Stats::Get().GetNumUnitsConstructed(unit->GetType()) != 1) return;
     auto* gossip = Item::Create(unit->GetOwner());
@@ -2558,7 +2559,8 @@ void Handler(const District::Instance* district, bool originalConstruction) {
     if (districts.At(static_cast<uint>(district->GetType()))->IsCityCenter()) return;
     const uint type = Utilities::MakeHash("GOSSIP_CONSTRUCT_DISTRICT");
     const auto* definition = Definitions::GetGossipDefinitions().Find(type);
-    if (static_cast<int>(Rules::Era::Get().GetEraOfPrereqs(district->GetType())) <= static_cast<int>(Context::Globals::GetPlayer(district->GetCity()->GetOwner()).GetEra()) - definition->GetErasUntilObsolete()) return;
+    const int limit = definition->GetErasUntilObsolete();
+    if (static_cast<int>(Rules::Era::Get().GetEraOfPrereqs(district->GetType())) <= static_cast<int>(Context::Globals::GetPlayer(district->GetCity()->GetOwner()).GetEra()) - limit) return;
     auto* gossip = Item::Create(district->GetCity()->GetOwner());
     gossip->data.cityID = district->GetCityID();
     gossip->data.eDistrict = district->GetType();

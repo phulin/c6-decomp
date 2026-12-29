@@ -37,3 +37,14 @@ struct FileData {
 
 inline FileData::FileData() : m_FileHandle(FILE_HANDLE(-1)), m_Flags(0), m_ShareMode(1), m_uiPos(0), m_uiSize(0) {}
 }
+
+#include "CivTech/Libs/Types/Types_IOPath.h"
+
+namespace Platform {
+
+class MemoryBuffer;
+IO_RESULT OpenFile(const ::Types::IOPath*, FileData&);
+IO_RESULT ReadFileAt(FileData&, std::size_t, std::size_t, MemoryBuffer&);
+IO_RESULT CloseFile(FileData&);
+
+} // namespace Platform

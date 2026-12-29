@@ -6,7 +6,8 @@ namespace Platform { class Allocator; }
 
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
 #include "CivTech/Libs/Platform/Common/Platform_MemoryBuffer.h"
-#include "CivTech/Libs/Types/Types_IOPath.h"
+#include "CivTech/Libs/Platform/Common/Platform_IO.h"
+#include <cstring>
 
 namespace GameCore {
 
@@ -50,8 +51,8 @@ namespace GameCore {
 inline bool UTF8TextReader::Open(const ::Types::IOPath* szFilename) {
     Close();
     Platform::FileData file;
-    file.m_Flags |= 1;
-    if (Platform::OpenFile(szFilename, file) != Platform::IO_RESULT(0)) return false;
+    file.m_Flags |= Platform::IO_FLAG_READ;
+    if (Platform::OpenFile(szFilename, file) != Platform::IO_OK) return false;
     if (file.m_uiSize > 0) {
         m_kMemoryBuffer.SetOffset(0);
         m_kMemoryBuffer.GrowToFit(file.m_uiSize + 1);

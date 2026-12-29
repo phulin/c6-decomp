@@ -431,37 +431,7 @@ inline int Trade::GetAnyoneTradeToFavor() const {
     return m_iAnyoneTradeToFavor.get();
 }
 }
-namespace GameCore::Player {
-#ifdef _MSC_VER
-__declspec(noinline)
-#endif
 
-}
-namespace GameCore::Player {
-#ifdef _MSC_VER
-__declspec(noinline)
-#endif
-
-}
-namespace GameCore::Player {
-#ifdef _MSC_VER
-__declspec(noinline)
-#endif
-
-}
-
-namespace GameCore::Player {
-#ifdef _MSC_VER
-__declspec(noinline)
-#endif
-
-}
-namespace GameCore::Player {
-#ifdef _MSC_VER
-__declspec(noinline)
-#endif
-
-}
 namespace GameCore::Player {
 inline int Trade::GetTradeRouteCapacityIncreaseOnMeeting() const {
     return m_iTradeRouteCapacityIncreaseOnMeeting.get();

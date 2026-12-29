@@ -59,13 +59,6 @@ namespace GameCore::Cache::Lua {
 inline const char * IGameEconomicManager::GetTypeName() { return "CacheGameEconomicManager"; }
 }
 
-namespace GameCore::Cache::Lua {
-#ifdef _MSC_VER
-__declspec(noinline)
-#endif
-
-}
-
 #ifdef _MSC_VER
 namespace GameCore::Cache::Lua {
 

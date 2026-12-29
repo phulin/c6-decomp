@@ -330,12 +330,6 @@ inline HeroesManager::HeroTrackingData::~HeroTrackingData() {}
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Hero.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Placement.h"
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_Fortify.h"
-namespace GameCore::Game {
-#ifdef _MSC_VER
-__declspec(noinline)
-#endif
-
-}
 
 namespace GameCore::Game {
 #ifdef _MSC_VER
@@ -359,13 +353,6 @@ inline HeroClassTypes HeroesManager::GetUnitHeroClassType(const UnitTypes eUnitT
     }
     return HeroClassTypes(-1);
 }
-}
-
-namespace GameCore::Game {
-#ifdef _MSC_VER
-__declspec(noinline)
-#endif
-
 }
 
 namespace GameCore::Game {

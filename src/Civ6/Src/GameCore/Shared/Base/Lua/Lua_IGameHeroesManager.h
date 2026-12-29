@@ -40,9 +40,3 @@ protected:
 namespace GameCore::Lua {
 inline const char * IGameHeroesManager::GetTypeName() { return "GameHeroesManager"; }
 }
-namespace GameCore::Lua {
-#ifdef _MSC_VER
-__declspec(noinline)
-#endif
-
-}

@@ -1,5 +1,7 @@
 #pragma once
 
+#include "CivTech/Libs/String/Common/String_Buffer.h"
+
 #include "Reconstruction/inc/Libraries.hpp"
 
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.hpp"

@@ -46,14 +46,6 @@ bool DatabaseLoader::LoadDatabaseXML(const ::Types::IOPath* path) {
 
 } // namespace GameCore::Serializer
 
-namespace Platform {
-
-IO_RESULT OpenFile(const ::Types::IOPath*, FileData&);
-IO_RESULT ReadFileAt(FileData&, std::size_t, std::size_t, MemoryBuffer&);
-IO_RESULT CloseFile(FileData&);
-
-} // namespace Platform
-
 namespace GameCore::Serializer {
 
 // Linux XP2 RVA 0x2d325a0
