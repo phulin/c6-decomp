@@ -348,3 +348,8 @@ inline void Era::SetTechCollectionReference(TechnologyReferenceCollection && tec
     m_TechCollectionReference = std::move(techCollectionReference);
 }
 }
+
+// Linux XP2 RVA 0x24226e0
+inline uint32 GameCore::Definition::Era::GetEraTypeHash() const {
+    return m_EraTypeHash;
+}

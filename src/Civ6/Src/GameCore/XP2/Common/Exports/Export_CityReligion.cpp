@@ -13,7 +13,6 @@
 #include "CivTech/Libs/Types/Types_Vector.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICityReligion.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
-#include "Reconstruction/auto/Types/Functions.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Religion.h"
 
 namespace GameCore::Exports {

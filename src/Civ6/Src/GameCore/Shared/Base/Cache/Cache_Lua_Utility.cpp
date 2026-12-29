@@ -37,8 +37,6 @@
 #include "CivTech/Libs/Types/Types_Vector.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
-#include "Reconstruction/auto/GameCore/Utilities/Functions.inl"
 
 namespace GameCore::Cache::Lua::Utility {
 

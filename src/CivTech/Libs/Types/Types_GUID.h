@@ -23,10 +23,6 @@ namespace Types {
 
 using GUID = ::Types::guid_t;
 
-} // namespace Types
-
-namespace Types {
-
 // XP2 declaration 0x290d800
 bool operator!=(::Types::GUID firstGUID, ::Types::GUID secondGUID);
 // XP2 declaration 0x24249f0
@@ -35,3 +31,19 @@ bool operator<(::Types::GUID firstGUID, ::Types::GUID secondGUID);
 bool operator==(::Types::GUID firstGUID, ::Types::GUID secondGUID);
 
 } // namespace Types
+
+namespace Types {
+inline bool operator==(GUID firstGUID, GUID secondGUID) {
+    return std::memcmp(&firstGUID, &secondGUID, sizeof(GUID)) == 0;
+}
+}
+namespace Types {
+inline bool operator!=(GUID firstGUID, GUID secondGUID) {
+    return std::memcmp(&firstGUID, &secondGUID, sizeof(GUID)) != 0;
+}
+}
+namespace Types {
+inline bool operator<(GUID firstGUID, GUID secondGUID) {
+    return std::memcmp(&firstGUID, &secondGUID, sizeof(GUID)) == -1;
+}
+}

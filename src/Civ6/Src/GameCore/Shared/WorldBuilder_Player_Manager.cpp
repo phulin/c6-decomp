@@ -28,11 +28,11 @@
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
 #include "CivTech/Libs/Types/Types_BaseMath.h"
 #include "CivTech/Libs/String/Common/String_Basic.h"
-#include "Reconstruction/inc/GameCore/Types/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Eras.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Treasury.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Religion.h"
-#include "Reconstruction/auto/GameCore/Map/Functions.inl"
+#include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
 

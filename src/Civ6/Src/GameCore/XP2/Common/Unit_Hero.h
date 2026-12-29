@@ -71,3 +71,10 @@ inline const Instance* Hero::GetUnit() const {
     return m_pUnit.get();
 }
 }
+
+namespace GameCore::Unit {
+
+// Linux XP2 RVA 0x265afc0
+inline HeroClassTypes Hero::GetClass() const { return m_eClass; }
+
+} // namespace GameCore::Unit

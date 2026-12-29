@@ -144,7 +144,14 @@ inline BoostSupport::BoostSupport()
 
 } // namespace GameCore::AI
 
-#include "Reconstruction/src/AutoVariable/ToString.inl"
+#include "CivTech/Libs/AutoVariable/ToString_CommonTypes.h"
+#include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
+#include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+#include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
+#include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Sparse_Plot_Vector.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/SiteEvaluator.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTree.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/GrandStrategic.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Military.h"

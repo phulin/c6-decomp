@@ -1,17 +1,12 @@
 #include "Reconstruction/inc/GameCore/IndexSerializer/Functions.hpp"
-#include "Reconstruction/inc/GameCore/Types/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
 #include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
-#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.inl"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
 #include "Civ6/Src/GameCore/Shared/GameCore_IndexTypes_Serializer.h"
-#include "Reconstruction/src/GameCore/Types/Functions.inl"
-#include "Reconstruction/auto/GameCore/Definitions/Functions.inl"
-#include "Reconstruction/auto/Serialization/IStream.inl"
-#include "Reconstruction/auto/Serialization/OStream.inl"
 
 namespace GameCore {
 extern YieldTypes YIELD_FAITH;

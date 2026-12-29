@@ -16,9 +16,7 @@
 #include "CivTech/Libs/Types/Types_Vector.h"
 #include "CivTech/Libs/Types/Types_Pair.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
-#include "Reconstruction/auto/Serialization/Functions.inl"
-#include "Reconstruction/auto/Serialization/IStream.inl"
-#include "Reconstruction/auto/Serialization/OStream.inl"
+#include "Reconstruction/inc/Serialization/Functions.hpp"
 #include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building_XP2.h"
@@ -62,12 +60,9 @@
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
-#include "Reconstruction/auto/GameCore/Definitions/Functions.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
-#include "Reconstruction/auto/GameCore/Map/Functions.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Plot_Reflection.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_CoastalLowland.h"
@@ -281,11 +276,10 @@ IStream& operator>>(IStream& stream, GameCore::Map::Terrain::NamedTerritory& val
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Territory.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
-#include "Reconstruction/inc/GameCore/Types/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
 #include "Reconstruction/inc/AutoVariable/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Target/Target_Map_Instance.h"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
-#include "Reconstruction/src/GameCore/Types/Functions.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AiScoutUse.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_PseudoYield.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitOperation.h"
@@ -303,34 +297,28 @@ IStream& operator>>(IStream& stream, GameCore::Map::Terrain::NamedTerritory& val
 #include "Civ6/Src/GameCore/XP2/Common/City_Culture.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
 #include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
-#include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.inl"
+#include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Power.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_GameComponentID.h"
 #include "Civ6/Src/GameCore/Shared/SharedParameters.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.parts/BuildQueue.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/City_CInstance.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Citizens.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Citizens.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Combat.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.parts/CulturalIdentity.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/City_Culture.parts/Culture.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Gold.h"
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_BaseHandler.h"
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
-#include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_River_Manager.parts/Manager.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Types.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_NamedRiver.h"
 #include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
 #include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Sparse_Plot_Vector.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
 #include "Reconstruction/inc/Localization/String.hpp"
-#include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Terrain_Manager.parts/Manager.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomAgendaForCivic.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Visibility.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Initializer.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
-#include "Reconstruction/src/GameCore/Message/Functions.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Districts.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Governors.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_GreatPeoplePoints.h"
@@ -339,7 +327,7 @@ IStream& operator>>(IStream& stream, GameCore::Map::Terrain::NamedTerritory& val
 #include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Techs.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Trade.h"
-#include "Reconstruction/auto/GameCore/Utilities/Functions.inl"
+#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 
 namespace GameCore::Map::Terrain {
 
@@ -1036,18 +1024,18 @@ void CoastalLowlandDataModel::EnumerateCityCoastalLowlands(
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Placement.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.h"
-#include "Reconstruction/src/GameCore/Definition/TechGoalPrerequisites.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_ValidResource.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_SparseAttributeTable.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Archaeology.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Experience.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_GreatPerson.h"
-#include "Reconstruction/src/GameCore/Unit/HeroAccess.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Hero.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.h"
 #include "CivTech/Libs/Platform/MultiPlatform/Platform_TBBJobManager.h"
 #include "CivTech/Libs/Types/Types_HashTable.h"
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Graph.h"
 #include "Civ6/Src/GameCore/Core/Common/Unit_CInstance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Hero.h"
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.h"
 
@@ -1521,3 +1509,23 @@ bool Manager::IsMountainInGame(NamedMountainTypes eMountain) const {
 }
 
 } // namespace GameCore::Map::Terrain
+
+namespace GameCore::Map {
+
+const GameCore::Map::Terrain::Manager & Terrain::Manager::Get(const GameCore::Map::IInstance * pkParent) {
+    return *static_cast<const Terrain::Manager*>(pkParent->GetComponentByIndex(ms_uiComponentIndex));
+}
+
+const GameCore::Map::Terrain::Manager & Terrain::Manager::Get(const GameCore::Map::IInstance & kParent) {
+    return *static_cast<const Terrain::Manager*>(kParent.GetComponentByIndex(ms_uiComponentIndex));
+}
+
+GameCore::Map::Terrain::Manager & Terrain::Manager::Edit(GameCore::Map::IInstance * pkParent) {
+    return *static_cast<Terrain::Manager*>(pkParent->EditComponentByIndex(ms_uiComponentIndex));
+}
+
+GameCore::Map::Terrain::Manager & Terrain::Manager::Edit(GameCore::Map::IInstance & kParent) {
+    return *static_cast<Terrain::Manager*>(kParent.EditComponentByIndex(ms_uiComponentIndex));
+}
+
+} // namespace GameCore::Map

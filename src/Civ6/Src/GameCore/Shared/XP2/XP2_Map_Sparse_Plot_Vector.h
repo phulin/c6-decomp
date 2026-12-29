@@ -154,3 +154,33 @@ void SparsePlotData<T>::Deserialize(Serialization::IStream& in, SparsePlotData& 
 }
 
 } // namespace GameCore::Map
+
+#include "CivTech/Libs/AutoVariable/ToString_CommonTypes.h"
+
+// Linux XP2 RVA 0x2ddbc50
+template<class T>
+AutoVariableString& operator<<(AutoVariableString& saveTo, const GameCore::Map::SparsePlotData<T>& readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}
+
+#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.h"
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x2ddf8f0
+template<class T>
+IStream& operator>>(IStream& stream, GameCore::Map::SparsePlotData<T>& data) {
+    GameCore::Map::SparsePlotData<T>::Deserialize(stream, data);
+    return stream;
+}
+
+// Linux XP2 RVA 0x2ddfbf0
+// Linux XP2 RVA 0x2ddbab0
+template<class T>
+OStream& operator<<(OStream& stream, const GameCore::Map::SparsePlotData<T>& data) {
+    GameCore::Map::SparsePlotData<T>::Serialize(stream, data);
+    return stream;
+}
+
+} // namespace Serialization

@@ -36,7 +36,11 @@
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
-#include "Reconstruction/src/GameCore/Definition/AgendaAccess.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AgendaPreferredLeader.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AgendaTag.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Leader.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomAgenda.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomAgenda_XP2.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
@@ -58,9 +62,7 @@
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
 #include "Reconstruction/src/Platform/Memory.hpp"
-#include "Reconstruction/auto/GameCore/Definitions/Functions.inl"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
-#include "Reconstruction/auto/GameCore/Utilities/Functions.inl"
 
 namespace GameCore::Rules::Players::Shared {
 

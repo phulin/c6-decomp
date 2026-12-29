@@ -35,7 +35,6 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Area.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 
 // Linux XP2 RVA 0x2d03e40
 unsigned int GameCore::Map::StartRegion::Instance::GetFertility() const {

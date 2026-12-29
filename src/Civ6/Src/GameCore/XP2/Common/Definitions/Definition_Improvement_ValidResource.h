@@ -110,4 +110,14 @@ namespace GameCore::Definition {
 // Linux XP2 RVA 0x21d5f50
 inline const Resource * Improvement_ValidResource::GetResourceReference() const { return m_ResourceReference; }
 
+// Linux XP2 RVA 0x2194ca0
+inline const Improvement * Improvement_ValidResource::GetImprovementReference() const {
+    return m_ImprovementReference;
+}
+
+// Linux XP2 RVA 0x21d5f60
+inline bool Improvement_ValidResource::IsMustRemoveFeature() const {
+    return m_MustRemoveFeature;
+}
+
 } // namespace GameCore::Definition

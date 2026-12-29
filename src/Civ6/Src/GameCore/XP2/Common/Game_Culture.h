@@ -267,7 +267,7 @@ inline GreatWork::GreatWork(GameCore::GreatWorkTypes eType,
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWork_ValidSubType.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Governor.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Converter.h"
-#include "Reconstruction/inc/GameCore/Types/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
 #include "Reconstruction/inc/GameCore/Game/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Eras.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.h"

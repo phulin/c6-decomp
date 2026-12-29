@@ -19,7 +19,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
 #include "CivTech/Libs/Localization/include/Localization.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 
 namespace GameCore::Lua {
 

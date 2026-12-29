@@ -1,7 +1,8 @@
 #include "Civ6/Src/GameCore/Core/Common/StaticRegistry.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
-#include "Reconstruction/src/ExecuteGameCore.inl"
-#include "Reconstruction/src/GameCore/Exports/Functions.inl"
+// These private templates are instantiated here with test types.
+#include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_IGameEffects.cpp"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_Definitions.cpp"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
 #include "Civ6/Src/GameCore/Shared/Signals.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Signals.h"
@@ -10,7 +11,9 @@
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_FactoryRepository.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
 #include "CivTech/Libs/Types/Types_GUID.h"
-#include "Reconstruction/src/MSVC2012.inl"
+#include "WIP/ASL.Shared/Public/Emu/MSVC/ASL.MSVCXhash2012.h"
+#include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_map"
+#include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_set"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 
 #include <cassert>

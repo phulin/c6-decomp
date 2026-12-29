@@ -1,9 +1,8 @@
-#include "Reconstruction/src/GameCore/Types/Functions.inl"
+#include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.h"
 #include "Reconstruction/inc/GameCore/Functions.hpp"
-#include "Reconstruction/inc/GameCore/Types/Functions.hpp"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/Shared/Optional.h"
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
@@ -67,7 +66,6 @@
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_TeleportTo.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Player_Reflection.h"
 
 namespace GameCore::Cache::Player {

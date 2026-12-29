@@ -54,7 +54,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Game_FalloutManager.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_GameEras_Reflection.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
-#include "Reconstruction/auto/GameCore/Utilities/Functions.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/AiTypes.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Ai_GrandStrategic_EventStream.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Ai_GrandStrategic_EventStream.parts/EventEntryVector.hpp"

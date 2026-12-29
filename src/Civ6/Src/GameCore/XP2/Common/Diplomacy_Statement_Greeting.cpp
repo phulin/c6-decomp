@@ -10,7 +10,6 @@
 #include "Civ6/Src/GameCore/Shared/Reflection_BaseInstance.h"
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Diplomacy_Types.h"
-#include "Reconstruction/auto/GameCore/Utilities/Functions.inl"
 
 namespace GameCore::Diplomacy::Statement {
 

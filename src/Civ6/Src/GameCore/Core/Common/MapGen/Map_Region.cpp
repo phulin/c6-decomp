@@ -1,8 +1,8 @@
 #include "CivTech/Libs/Math/Common/Math_Hex.h"
 #include "Reconstruction/inc/Math/Functions.hpp"
 #include "CivTech/Libs/Math/Common/Math_HexGrid.h"
-#include "Reconstruction/auto/Hex/Functions.inl"
-#include "Reconstruction/auto/Math/Functions.inl"
+#include "CivTech/Libs/Math/SSE/Math_Scalar_SSE.h"
+#include "CivTech/Libs/Math/Common/Math_Scalar.h"
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
 #include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
 #include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.h"
@@ -20,9 +20,8 @@
 #include "CivTech/Libs/Types/Types_Vector.h"
 #include "CivTech/Libs/Types/Types_Pair.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
-#include "Reconstruction/auto/Serialization/Functions.inl"
-#include "Reconstruction/auto/Serialization/IStream.inl"
-#include "Reconstruction/auto/Serialization/OStream.inl"
+#include "Reconstruction/inc/Serialization/Functions.hpp"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include <algorithm>
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
@@ -52,7 +51,6 @@
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 
 // Imported from the host at XP2 PLT 0x1e4ef90.
 namespace Math { float round(float); }

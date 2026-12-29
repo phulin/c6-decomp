@@ -46,10 +46,9 @@
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
-#include "Reconstruction/auto/GameCore/Definitions/Functions.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Placement.h"
-#include "Reconstruction/auto/GameCore/Utilities/Functions.inl"
+#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 
 namespace GameCore::Lua {
 

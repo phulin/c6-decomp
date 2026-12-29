@@ -1,5 +1,5 @@
 #include "CivTech/Libs/Lua/Lua_Types.h"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Map_Instance.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Reconstruction/inc/GameCore/Cache/Context/Functions.hpp"

@@ -14,20 +14,15 @@
 #include "CivTech/Libs/Types/Types_Vector.h"
 #include "CivTech/Libs/Types/Types_Pair.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
-#include "Reconstruction/auto/Serialization/Functions.inl"
-#include "Reconstruction/auto/Serialization/IStream.inl"
-#include "Reconstruction/auto/Serialization/OStream.inl"
-#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
-#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.inl"
-#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 #include "Reconstruction/inc/Serialization/Functions.hpp"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
 #include "Reconstruction/inc/Localization/String.hpp"
 #include <cstdlib>
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.parts/Array.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/MapChanges.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/GameEffects.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
@@ -41,13 +36,12 @@
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
-#include "Reconstruction/auto/GameCore/Definitions/Functions.inl"
-#include "Reconstruction/auto/GameCore/Utilities/Functions.inl"
+#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitPromotion.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era.h"
-#include "Reconstruction/src/GameCore/Definition/GrievanceEra.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era_XP2.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Religious.h"
@@ -65,7 +59,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Terrain_Builder.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Resources.h"
 #include "Civ6/Src/GameCore/Core/Common/Player_Operations_Types.h"
-#include "Reconstruction/src/GameCore/Definition/TechGoalPrerequisites.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_ValidResource.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Map.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Continent.h"
@@ -294,7 +288,11 @@ IStream& operator>>(IStream& loadFrom, Localization::String& writeTo) {
 } // namespace Serialization
 
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Agenda.h"
-#include "Reconstruction/src/GameCore/Definition/AgendaAccess.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AgendaPreferredLeader.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AgendaTag.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Leader.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomAgenda.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomAgenda_XP2.h"
 
 namespace Serialization {
 
@@ -1210,6 +1208,44 @@ IStream& operator>>(IStream& stream, GameCore::AI::Control::ControlPriority& val
     int raw;
     stream >> raw;
     value = static_cast<GameCore::AI::Control::ControlPriority>(raw);
+    return stream;
+}
+
+} // namespace Serialization
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.h"
+#include "Civ6/Src/GameCore/Shared/Base/BarbarianClans_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/World_Congress_Resolutions.h"
+#include "Civ6/Src/GameCore/Shared/XP1/Game_SecretSocietyManager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_HeroClass.h"
+#include "Civ6/Src/GameCore/Core/Common/Map_FeaturePlots.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Notifications.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_SecretSociety.h"
+
+namespace Serialization {
+
+OStream& operator<<(OStream& stream, const GameCore::HeroClassTypes& value) {
+    WriteIndexToHash(stream, static_cast<unsigned int>(value), GameCore::Definitions::GetHeroClassDefinitions());
+    return stream;
+}
+
+IStream& operator>>(IStream& stream, GameCore::HeroClassTypes& value) {
+    unsigned int hash;
+    stream >> hash;
+    value = static_cast<GameCore::HeroClassTypes>(HashToIndex(hash, GameCore::Definitions::GetHeroClassDefinitions()));
+    return stream;
+}
+
+OStream& operator<<(OStream& stream, const GameCore::RelicSource& value) {
+    const int raw = static_cast<int>(value);
+    stream << raw;
+    return stream;
+}
+
+IStream& operator>>(IStream& stream, GameCore::RelicSource& value) {
+    int raw;
+    stream >> raw;
+    value = static_cast<GameCore::RelicSource>(raw);
     return stream;
 }
 

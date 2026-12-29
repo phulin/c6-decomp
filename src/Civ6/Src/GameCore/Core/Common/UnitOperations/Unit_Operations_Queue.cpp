@@ -5,10 +5,7 @@
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 #include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
 #include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
-#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.inl"
 #include "CivTech/Libs/Types/Types_Vector.h"
-#include "Reconstruction/auto/Serialization/IStream.inl"
-#include "Reconstruction/auto/Serialization/OStream.inl"
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
 
 namespace Serialization {
@@ -82,8 +79,7 @@ IStream& operator>>(IStream& loadFrom, GameCore::Unit::Operations::OperationQueu
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
-#include "Reconstruction/auto/GameCore/Definitions/Functions.inl"
-#include "Reconstruction/auto/GameCore/Utilities/Functions.inl"
+#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 
 namespace GameCore::Unit::Operations {
 

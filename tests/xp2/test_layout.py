@@ -16,6 +16,15 @@ class SourceLayoutTests(unittest.TestCase):
         missing = [name for name in paths if not (ROOT / name).is_file()]
         self.assertFalse(missing, missing[:5])
 
+    def test_inline_files_match_linux_line_tables(self):
+        source = ROOT / 'src'
+        self.assertEqual({path.relative_to(source).as_posix() for path in source.rglob('*.inl')}, {
+            'Civ6/Src/GameCore/Core/Common/Map_IInstance.inl',
+            'Civ6/Src/GameCore/Core/Common/Map_Instance.inl',
+            'CivTech/SDKSources/HavokScript/source/virtualMachine/hksObject.inl',
+            'CivTech/SDKSources/HavokScript/source/virtualMachine/lua_impl.inl',
+        })
+
     def test_original_combined_sources(self):
         linux = build_linux.groups()
         windows = winunits.large_units()

@@ -56,8 +56,6 @@
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
-#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.inl"
-#include "Reconstruction/src/Serialization/MemoryOStream.inl"
 #include "CivTech/Libs/String/Common/String_Basic.h"
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
 #include "CivTech/Libs/Types/Types_Array.h"
@@ -65,7 +63,6 @@
 #include "CivTech/Libs/Types/Types_Pair.h"
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Diplomacy_Types.h"
-#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Instance.parts/Instance.auto.inl"
 #include "Reconstruction/inc/Data/TypedVariantManager.hpp"
 #include "Reconstruction/inc/GameCore/Interfaces/ILogFile1.hpp"
 #include "Reconstruction/inc/GameCore/Interfaces/ILoggingManager1.hpp"
@@ -106,7 +103,7 @@
 #include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Initializer.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
-#include "Reconstruction/src/GameCore/Message/Functions.inl"
+#include "Civ6/Src/GameCore/Shared/Signals.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Districts.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Governors.h"
@@ -118,9 +115,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_Trade.h"
 #include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
-#include "Reconstruction/auto/Serialization/Functions.inl"
-#include "Reconstruction/auto/Serialization/IStream.inl"
-#include "Reconstruction/auto/Serialization/OStream.inl"
 
 // Linux XP2 RVA 0x2d22840
 bool GameCore::Messages::DiplomacyDeal::GetUnreadiesTurn() const {

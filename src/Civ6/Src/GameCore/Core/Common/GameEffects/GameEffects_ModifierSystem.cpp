@@ -1,5 +1,7 @@
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ModifierSystem.h"
-#include "Reconstruction/src/MSVC2012.inl"
+#include "WIP/ASL.Shared/Public/Emu/MSVC/ASL.MSVCXhash2012.h"
+#include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_map"
+#include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_set"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
 #include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint.hpp"
 #include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
@@ -34,14 +36,12 @@
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_ExternalTypes.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_FactoryRepository.h"
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
-#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.inl"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_DatabaseUtility.h"
-#include "Reconstruction/auto/GameEffects/Functions.inl"
-#include "Reconstruction/auto/GameEffects/Logging/Functions.inl"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Utilities.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_MetaDataProvider.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ModifierLibrary.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TextProvider.h"
-#include "Reconstruction/auto/Serialization/IStream.inl"
 
 namespace GameEffects {
 

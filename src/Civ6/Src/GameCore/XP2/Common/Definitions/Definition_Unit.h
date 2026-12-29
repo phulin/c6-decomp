@@ -1058,4 +1058,9 @@ inline const UnitAiInfoReferenceCollection & Unit::GetAiInfoCollection() const {
     return m_AiInfoCollection;
 }
 
+// Linux XP2 RVA 0x1fe2690
+inline const Civic * Unit::GetPrereqCivicReference() const {
+    return m_PrereqCivicReference;
+}
+
 } // namespace GameCore::Definition

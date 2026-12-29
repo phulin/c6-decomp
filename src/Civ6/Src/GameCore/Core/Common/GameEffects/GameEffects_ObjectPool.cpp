@@ -6,7 +6,6 @@ namespace GameEffects { class IModifierObject; }
 #include "Reconstruction/inc/GameEffects/Functions.hpp"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
 #include "CivTech/Libs/Types/Types_GUID.h"
-#include "Reconstruction/auto/Types/Functions.inl"
 #include <algorithm>
 #include <cstdlib>
 #include <tuple>

@@ -28,7 +28,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Experience.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_GreatPerson.h"
-#include "Reconstruction/src/GameCore/Unit/HeroAccess.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Hero.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.h"
 #include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
 #include "CivTech/Libs/Types/Types_BaseMath.h"
@@ -45,7 +45,6 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
 #include "Civ6/Src/GameCore/Core/Common/Unit_CInstance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Hero.h"
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.h"
@@ -150,19 +149,21 @@
 #include "Civ6/Src/GameCore/XP2/Common/City_Culture.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
 #include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
-#include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.inl"
+#include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Placement.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Power.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.h"
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Player.h"
-#include "Reconstruction/src/GameCore/Definition/GrievanceEra.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era_XP2.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.inl"
 #include "Civ6/Src/GameCore/Shared/SharedParameters.h"
 #include "Civ6/Src/GameCore/Shared/Utilities_WeightedVector.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
-#include "Reconstruction/src/MSVC2012.inl"
+#include "WIP/ASL.Shared/Public/Emu/MSVC/ASL.MSVCXhash2012.h"
+#include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_map"
+#include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_set"
 #include "CivTech/Libs/Platform/MultiPlatform/Platform_TBBJobManager.h"
 #include "CivTech/Libs/Types/Types_BlockAllocator.h"
 #include "CivTech/Libs/Types/Types_BitField.h"
@@ -171,18 +172,13 @@
 #include "Civ6/Src/GameCore/XP2/Common/AI/EspionageManager.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/ReligiousManager.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/UnitProduction.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.parts/BuildQueue.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/City_CInstance.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Citizens.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Combat.h"
 #include "Civ6/Src/GameCore/Core/Common/CityCommands/City_Commands_BaseHandler.h"
 #include "Civ6/Src/GameCore/Core/Common/CityCommands/City_Commands_Request.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.parts/CulturalIdentity.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/City_Culture.parts/Culture.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Gold.h"
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_BaseHandler.h"
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
-#include "Civ6/Src/GameCore/XP2/Common/Combat_Manager.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Map.h"
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
@@ -191,13 +187,9 @@
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.h"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
-#include "Reconstruction/auto/GameCore/Definitions/Functions.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
-#include "Reconstruction/auto/GameCore/Map/Functions.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Plot_Reflection.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_DiplomacyBlackboard.h"
-#include "Civ6/Src/GameCore/XP2/Common/Rules_Combat.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Player.h"
 #include "Civ6/Src/GameCore/Shared/Base/Rules_Units_Shared.h"
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.hpp"
@@ -206,7 +198,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitReplace.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_DatabaseUtility.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_MetaDataProvider.h"
-#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_CombatProposals.parts/ProposedCombat.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TextProvider.h"
 #include "CivTech/Libs/Platform/Common/Platform_JobManager.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Repository.h"
@@ -5537,6 +5528,128 @@ void Manager::ResolveReligiousCombat(const Results& kResults, uint uiParentEvent
         return;
     default: return;
     }
+}
+
+bool Manager::AttackInto(Unit::Instance* pkAttacker, const PlotCoord& kLocation,
+        bool* bAttackerTeleported) {
+    bool bResult = false;
+    bool bDoCombat = false;
+    Results kCombatResults;
+    CombatTypes eCombatType = CombatTypes::COMBAT_MELEE;
+    Unit::Instance* pkDefender = nullptr;
+
+    if (pkAttacker->GetReligion().GetReligiousStrength() > 0) {
+        pkDefender = GetBestReligiousDefender(kLocation, PlayerTypes::NO_PLAYER,
+            pkAttacker->GetOwner(), pkAttacker, CAN_BE_NON_COMBAT);
+        eCombatType = CombatTypes::COMBAT_RELIGIOUS;
+    } else {
+        auto* pkDistrict = GetEnemyDefensibleDistrict(kLocation, pkAttacker->GetOwner());
+        if (pkDistrict) {
+            bDoCombat = GenerateCombatResults(eCombatType, pkAttacker, pkDistrict, &kCombatResults, 0);
+        } else {
+            uint uiOptions = MUST_BE_AT_WAR | CAN_BE_NON_COMBAT;
+            if (!Rules::Combat::Get().CanAttackDomain(pkAttacker, DomainTypes::DOMAIN_AIR, 0))
+                uiOptions |= MUST_NOT_BE_AIR_UNIT;
+            pkDefender = GetBestDefender(kLocation, PlayerTypes::NO_PLAYER, pkAttacker->GetOwner(),
+                pkAttacker, uiOptions);
+        }
+    }
+
+    if (pkDefender) {
+        Unit::Operations::Manager::Edit().SetAutomateType(pkDefender, UnitAutomateTypes::NO_AUTOMATE);
+        if (GenerateCombatResults(eCombatType, pkAttacker, pkDefender, &kCombatResults, 0)) {
+            if (!pkDefender->IsCombat() && eCombatType != CombatTypes::COMBAT_RELIGIOUS) {
+                pkAttacker->SetFortifyTurns(0);
+                Unit::Operations::Manager::Edit().SetAutomateType(pkAttacker, UnitAutomateTypes::NO_AUTOMATE);
+                if (TryCaptureUnit(pkDefender, pkAttacker, kLocation, UnitTypes::NO_UNIT,
+                        false, Player::CityID()) == CaptureResultTypes::CAPTURE_RESULT_FAILED) {
+                    const RelicSource eRelicSource = pkDefender->GetReligion().IsRelicUponDeath();
+                    if (eRelicSource == RelicSource::RELIC_SOURCE_GOVERNOR)
+                        Context::Globals::EditPlayer(pkDefender->GetOwner()).EditReligion().CreateRelic(
+                            pkDefender->GetLocation(), eRelicSource);
+                    Unit::Manager::Edit().ChangeDamage(pkDefender,
+                        Context::Globals::GetParameters()->COMBAT_MAX_HIT_POINTS(), pkAttacker->GetOwner());
+                    const uint uiEventID = Reporting::Event::Send(0x754cbd1bu,
+                        pkDefender->GetComponentID(), pkAttacker->GetComponentID());
+                    Localization::String szMessage;
+                    szMessage = Localization::Lookup("LOC_COMBAT_YOUR_UNIT_DESTROYED_ENEMY");
+                    szMessage << Unit::CManager::GetTypeName(pkAttacker) << 0 << Unit::CManager::GetTypeName(pkDefender);
+                    Reporting::Status::Send(uiEventID, pkAttacker->GetOwner(), szMessage);
+                    szMessage = Localization::Lookup("LOC_COMBAT_YOUR_UNIT_DIED_DEFENDING");
+                    szMessage << Unit::CManager::GetOwnerCivilizationAdjective(pkDefender)
+                              << Unit::CManager::GetTypeName(pkDefender);
+                    szMessage << Unit::CManager::GetOwnerCivilizationAdjective(pkAttacker)
+                              << Unit::CManager::GetTypeName(pkAttacker);
+                    szMessage << 0;
+                    Reporting::Status::Send(uiEventID, pkDefender->GetOwner(), szMessage);
+                    SendUnitDeathNotification(pkDefender, pkAttacker, kCombatResults.GetLocation(), szMessage);
+                    AwardPostCombatEffects(kCombatResults);
+                }
+                const bool bAdvance = Unit::Placement::IsValidLocation(pkAttacker->GetFormation(), kLocation,
+                    1, nullptr, INT_MAX, {}) == 1;
+                (void)bAdvance;
+                if (!Unit::Placement::HasVisibleEnemyUnit(pkAttacker->GetFormation(),
+                        Context::Globals::GetMap()->GetUnits().GetUnits(kLocation, pkAttacker->GetLocationLayer())))
+                    Formation::Movement::MoveTo(pkAttacker->EditFormation(), kLocation, 0);
+                bResult = true;
+            } else {
+                bDoCombat = true;
+            }
+        }
+    }
+
+    if (bDoCombat) {
+        pkAttacker->SetFortifyTurns(0);
+        Unit::Operations::Manager::Edit().SetAutomateType(pkAttacker, UnitAutomateTypes::NO_AUTOMATE);
+        Unit::Placement::CompleteMovement(pkAttacker);
+        ResolveCombat(kCombatResults);
+        const auto* attackerMember = kCombatResults.GetCombatMember(MEMBER_ATTACKER);
+        if (bAttackerTeleported && attackerMember &&
+            attackerMember->GetFlag(Member::FLAG_WOULD_HAVE_DIED))
+            *bAttackerTeleported = true;
+        bResult = true;
+    }
+    return bResult;
+}
+
+bool Manager::TestAttackInto(const Unit::Instance* pkUnit, int iX, int iY) {
+    return TestAttackInto(pkUnit, PlotCoord(iX, iY));
+}
+
+bool Manager::GenerateCombatResults(CombatTypes eType, Unit::Instance* pkAttacker, Unit::Instance* pkDefender,
+        Results* pkCombatResults, uint uiOptions) {
+    if (!pkAttacker || !pkDefender) return false;
+    pkCombatResults->SetUnit(MEMBER_ATTACKER, pkAttacker);
+    pkCombatResults->SetUnit(MEMBER_DEFENDER, pkDefender);
+    if (!pkCombatResults->GetLocation().IsValid())
+        pkCombatResults->SetLocation(pkDefender->GetLocation());
+    pkCombatResults->SetType(eType);
+    if (!(uiOptions & NO_SUPPORT_UNITS)) AddSupportMembers(pkCombatResults, uiOptions);
+    return GenerateCombatResults(pkCombatResults, false, true);
+}
+
+bool Manager::GenerateCombatResults(CombatTypes eType, Unit::Instance* pkAttacker,
+        District::Instance* pkDefender, Results* pkCombatResults, uint uiOptions) {
+    if (!pkAttacker || !pkDefender) return false;
+    pkCombatResults->SetUnit(MEMBER_ATTACKER, pkAttacker);
+    pkCombatResults->SetDistrict(MEMBER_DEFENDER, pkDefender);
+    pkCombatResults->SetLocation(pkDefender->GetLocation());
+    pkCombatResults->SetType(eType);
+    if (!(uiOptions & NO_SUPPORT_UNITS)) AddSupportMembers(pkCombatResults, uiOptions);
+    return GenerateCombatResults(pkCombatResults, false, true);
+}
+
+bool Manager::IsEnemyAt(const Unit::Instance* pkUnit, int iX, int iY) { return IsEnemyAt(pkUnit, PlotCoord(iX, iY)); }
+
+bool Manager::GenerateCombatResults(CombatTypes eType, District::Instance* pkAttacker,
+        Unit::Instance* pkDefender, Results* pkCombatResults, uint uiOptions) {
+    if (!pkAttacker || !pkDefender) return false;
+    pkCombatResults->SetDistrict(MEMBER_ATTACKER, pkAttacker);
+    pkCombatResults->SetUnit(MEMBER_DEFENDER, pkDefender);
+    pkCombatResults->SetLocation(pkDefender->GetLocation());
+    pkCombatResults->SetType(eType);
+    if (!(uiOptions & NO_SUPPORT_UNITS)) AddSupportMembers(pkCombatResults, uiOptions);
+    return GenerateCombatResults(pkCombatResults, false, true);
 }
 
 } // namespace GameCore::Combat

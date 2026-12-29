@@ -36,7 +36,6 @@
 #include "CivTech/Libs/Types/Types_HashTable.h"
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Graph.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Placement.h"
-#include "Reconstruction/auto/Serialization/Functions.inl"
 
 #include <cstdint>
 #include <memory>

@@ -136,3 +136,11 @@ inline GameEffects::CombatProposals::CombatProposedEvent & GameEffects::CombatPr
 inline bool GameEffects::ProposedCombat::CanCaptureCombatUnits() const {
     return bCanCaptureCombatUnits;
 }
+
+inline void GameEffects::ProposedCombat::SetCaptureCombatUnits(bool CanCapture) {
+    this->bCanCaptureCombatUnits = CanCapture;
+}
+
+inline GameCore::UnitTypes GameEffects::ProposedCombat::GetCaptureUnitType() const { return eCaptureUnitType; }
+
+inline void GameEffects::ProposedCombat::SetCaptureUnitType(GameCore::UnitTypes value) { this->eCaptureUnitType = value; }

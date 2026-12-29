@@ -36,7 +36,7 @@ using PlotEntryNode = GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameC
 
 #include "Reconstruction/inc/Data/VariantContainer.hpp"
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Map_EventStream.h"
-#include "Civ6/Src/GameCore/Core/Common/Map_Instance.parts/Instance.auto.inl"
+#include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Map_Instance.h"
 #include "Reconstruction/src/GameCore/Interfaces/IEngineUtility1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
@@ -53,7 +53,6 @@ using PlotEntryNode = GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameC
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Visibility_Instance.h"
 #include "Reconstruction/inc/GameCore/Map/Functions.hpp"
-#include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
 #include "Reconstruction/inc/GameCore/Events/Functions.hpp"
 #include "Reconstruction/inc/GameCore/Cache/Map/EventStream/Functions.hpp"
 #include "Reconstruction/inc/GameCore/Cache/Context/Functions.hpp"
@@ -474,7 +473,6 @@ uint Manager::Add(Type type, Command command, PlayerTypes player,
 #endif
 
 #ifdef _MSC_VER
-#include "Host/Windows/PlotProperties.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Exports/Export_YieldManager.h"
 namespace GameCore::Cache::Map::EventStream {
 

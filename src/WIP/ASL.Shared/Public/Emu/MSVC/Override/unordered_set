@@ -1,0 +1,20 @@
+#pragma once
+
+#include "WIP/ASL.Shared/Public/Emu/MSVC/ASL.MSVCXhash2012.h"
+
+#ifndef C6_STD_HASH
+namespace std::MSVC2012 {
+
+// Linux XP2 RVA 0x2425860
+template<class Key, class H, class Eq, class Alloc>
+unordered_set<Key, H, Eq, Alloc>::unordered_set()
+    : _Mybase(Detail::_Uhash_compare<Key, H, Eq>(H(), Eq()), Alloc()) {}
+
+// Linux XP2 RVA 0x25200c0
+template<class Key, class H, class Eq, class Alloc>
+auto unordered_set<Key, H, Eq, Alloc>::insert(const Key& key) -> std::pair<iterator, bool> {
+    return _Mybase::insert(key);
+}
+
+} // namespace std::MSVC2012
+#endif

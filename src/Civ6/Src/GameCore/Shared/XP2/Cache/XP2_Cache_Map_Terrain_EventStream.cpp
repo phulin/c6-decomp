@@ -13,7 +13,7 @@ using CoastalLowLandEntryNode = GameCore::Cache::BlockAllocatorEventStreamNodePo
 #include "Reconstruction/src/GameCore/Interfaces/IEngineUtility1.hpp"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Dispatcher.h"
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
-#include "Civ6/Src/GameCore/Core/Common/Map_Instance.parts/Instance.auto.inl"
+#include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
 #include "Civ6/Src/GameCore/Shared/XP2/Cache/XP2_Cache_Map_Terrain_Manager.h"
 #include "Civ6/Src/GameCore/Shared/XP2/Cache/XP2_Cache_Map_Terrain_EventStream.h"
 #include "Reconstruction/inc/GameCore/Cache/Map/Functions.hpp"
@@ -24,7 +24,7 @@ using CoastalLowLandEntryNode = GameCore::Cache::BlockAllocatorEventStreamNodePo
 #include "Reconstruction/inc/GameCore/Events/Functions.hpp"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Events.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
-#include "Reconstruction/auto/GameCore/Map/Functions.inl"
+#include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
@@ -38,7 +38,6 @@ using CoastalLowLandEntryNode = GameCore::Cache::BlockAllocatorEventStreamNodePo
 #include "CivTech/Libs/Types/Types_BaseMath.h"
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
 #include "CivTech/Libs/Types/Types_Array.h"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 
 namespace GameCore::Cache::Map::Terrain::EventStream {
 

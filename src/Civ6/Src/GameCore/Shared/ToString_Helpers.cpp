@@ -14,7 +14,7 @@
 #include "Reconstruction/src/Localization/Functions.hpp"
 #include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
 #include "CivTech/Libs/Platform/Windows/Platform_Math.h"
-#include "Reconstruction/src/ASL/StdLib/Lower_bound.inl"
+#include "WIP/ASL.Shared/Public/Emu/MSVC/Override/algorithm"
 #include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.h"
 #include "CivTech/Libs/Localization/include/Localization.h"
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
@@ -26,9 +26,8 @@
 #include "CivTech/Libs/Types/Types_Vector.h"
 #include "CivTech/Libs/Types/Types_Pair.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
-#include "Reconstruction/auto/Serialization/Functions.inl"
-#include "Reconstruction/auto/Serialization/IStream.inl"
-#include "Reconstruction/auto/Serialization/OStream.inl"
+#include "Reconstruction/inc/Serialization/Functions.hpp"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 #include <utility>
 
 // Linux XP2 RVA 0x2d556e0

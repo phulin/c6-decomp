@@ -27,7 +27,7 @@ public:
 };
 
 #include "CivTech/Libs/String/Common/String_Buffer.h"
-#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.inl"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 
 // Linux XP2 RVA 0x2a45d20
 template<class Container, unsigned Version, unsigned MaxNameSize>
@@ -70,8 +70,7 @@ bool CoreComponentContainerReader<Container, Version, MaxNameSize>::ReadComponen
 
 #include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
-#include "Reconstruction/src/Serialization/MemoryOStream.inl"
-#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
+#include "CivTech/Libs/Serialization/Common/Serialization_MemoryStreams.h"
 #include <cstring>
 
 // Linux XP2 RVA 0x2a45ee0

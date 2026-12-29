@@ -31,7 +31,6 @@
 #include "Reconstruction/src/Serialization/ContainerStreams.hpp"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
-#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.inl"
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Instance.h"
 #include "CivTech/Libs/Localization/include/Localization.h"
@@ -50,7 +49,9 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Civ6/Src/GameCore/Shared/Random.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
-#include "Reconstruction/src/MSVC2012.inl"
+#include "WIP/ASL.Shared/Public/Emu/MSVC/ASL.MSVCXhash2012.h"
+#include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_map"
+#include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_set"
 #include "CivTech/Libs/Platform/MultiPlatform/Platform_TBBJobManager.h"
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
 #include "CivTech/Libs/Types/Types_BaseMath.h"
@@ -72,9 +73,6 @@
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_DiplomacyBlackboard.h"
 #include "CivTech/Libs/Platform/Common/Platform_JobManager.h"
-#include "Reconstruction/auto/Serialization/Functions.inl"
-#include "Reconstruction/auto/Serialization/IStream.inl"
-#include "Reconstruction/auto/Serialization/OStream.inl"
 
 template<class T, size_t N, bool Overflow, class Allocator>
 AutoVariableString& operator<<(AutoVariableString&, const eastl::fixed_vector<T, N, Overflow, Allocator>&);

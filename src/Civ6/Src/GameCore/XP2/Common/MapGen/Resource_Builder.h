@@ -48,7 +48,7 @@ public:
 #include "Reconstruction/inc/GameCore/Reporting/Event/Functions.hpp"
 #include "Civ6/Src/GameCore/Shared/Reporting_Event.h"
 #include "Civ6/Src/GameCore/Shared/Reporting_Value.h"
-#include "Reconstruction/inc/GameCore/Types/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
 namespace GameCore::Map::Resource {
 inline bool Builder::RestoreVisualState(const GameCore::Map::Plot::Instance * pkPlot) {
     auto & kVisManager = Context::Globals::EditPlayerVisibility();

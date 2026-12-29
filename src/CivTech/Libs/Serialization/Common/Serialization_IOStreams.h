@@ -165,3 +165,152 @@ void EnumFromStream(IStream& in, Enum& value) {
 }
 
 } // namespace Serialization
+
+namespace Serialization {
+template<class T> void C6ReadOther(IStream&, T&);
+
+// Linux XP2 RVA 0x1fcc1a0
+// Linux XP2 RVA 0x1fcc1c0
+// Linux XP2 RVA 0x1fe2000
+// Linux XP2 RVA 0x20093f0
+// Linux XP2 RVA 0x2144990
+// Linux XP2 RVA 0x24304e0
+// Linux XP2 RVA 0x2430920
+// Linux XP2 RVA 0x2addf90
+// Linux XP2 RVA 0x2bc83e0
+// Linux XP2 RVA 0x2d51040
+template<class T>
+IStream& IStream::operator>>(T& data) {
+#ifdef C6_LENIENT
+    C6If(C6Bool<std::is_arithmetic<T>::value>(), [&](auto id) { this->ReadObject(id(data)); }, [&](auto id) { C6ReadOther(*this, id(data)); });
+#else
+    ReadObject(data);
+#endif
+    return *this;
+}
+
+} // namespace Serialization
+
+namespace Serialization {
+inline void IStream::ReadObject(bool& value) {
+    ReadRequest request(sizeof(value), 16);
+    Read(request, &value, sizeof(value));
+    Block();
+}
+}
+namespace Serialization {
+inline void IStream::ReadObject(uint& value) {
+    ReadRequest request(sizeof(value), 16);
+    Read(request, &value, sizeof(value));
+    Block();
+}
+}
+namespace Serialization {
+inline void IStream::ReadObject(char& value) {
+    ReadRequest request(sizeof(value), 16);
+    Read(request, &value, sizeof(value));
+    Block();
+}
+}
+namespace Serialization {
+inline void IStream::ReadObject(uchar& value) {
+    ReadRequest request(sizeof(value), 16);
+    Read(request, &value, sizeof(value));
+    Block();
+}
+}
+namespace Serialization {
+inline void IStream::ReadObject(word& value) {
+    ReadRequest request(sizeof(value), 16);
+    Read(request, &value, sizeof(value));
+    Block();
+}
+}
+namespace Serialization {
+inline void IStream::ReadObject(int16& value) {
+    ReadRequest request(sizeof(value), 16);
+    Read(request, &value, sizeof(value));
+    Block();
+}
+}
+namespace Serialization {
+inline void IStream::ReadObject(int32& value) {
+    ReadRequest request(sizeof(value), 16);
+    Read(request, &value, sizeof(value));
+    Block();
+}
+}
+namespace Serialization {
+inline void IStream::ReadObject(int64& value) {
+    ReadRequest request(sizeof(value), 16);
+    Read(request, &value, sizeof(value));
+    Block();
+}
+}
+namespace Serialization {
+inline void IStream::ReadObject(float& value) {
+    ReadRequest request(sizeof(value), 16);
+    Read(request, &value, sizeof(value));
+    Block();
+}
+}
+namespace Serialization {
+inline void IStream::ReadObject(double& value) {
+    ReadRequest request(sizeof(value), 16);
+    Read(request, &value, sizeof(value));
+    Block();
+}
+}
+
+namespace Serialization {
+}
+namespace Serialization {
+inline void OStream::WriteObject(const bool& value) {
+    Write(&value, sizeof(value));
+}
+}
+namespace Serialization {
+inline void OStream::WriteObject(const uint& value) {
+    Write(&value, sizeof(value));
+}
+}
+namespace Serialization {
+inline void OStream::WriteObject(const char& value) {
+    Write(&value, sizeof(value));
+}
+}
+namespace Serialization {
+inline void OStream::WriteObject(const uchar& value) {
+    Write(&value, sizeof(value));
+}
+}
+namespace Serialization {
+inline void OStream::WriteObject(const word& value) {
+    Write(&value, sizeof(value));
+}
+}
+namespace Serialization {
+inline void OStream::WriteObject(const int16& value) {
+    Write(&value, sizeof(value));
+}
+}
+namespace Serialization {
+inline void OStream::WriteObject(const int32& value) {
+    Write(&value, sizeof(value));
+}
+}
+namespace Serialization {
+inline void OStream::WriteObject(const int64& value) {
+    Write(&value, sizeof(value));
+}
+}
+namespace Serialization {
+inline void OStream::WriteObject(const float& value) {
+    Write(&value, sizeof(value));
+}
+}
+namespace Serialization {
+inline void OStream::WriteObject(const double& value) {
+    Write(&value, sizeof(value));
+}
+}

@@ -19,7 +19,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/GameQuests/Quests_QuestData.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Quest.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
-#include "Reconstruction/src/GameCore/Message/Functions.inl"
+#include "Civ6/Src/GameCore/Shared/Signals.h"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "Reconstruction/src/Localization/Functions.hpp"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
@@ -34,7 +34,6 @@
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
-#include "Civ6/Src/GameCore/Shared/Signals.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Civ6/Src/GameCore/Shared/Random.h"
@@ -52,12 +51,8 @@
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
-#include "Reconstruction/auto/GameCore/Definitions/Functions.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
-#include "Reconstruction/auto/GameCore/Utilities/Functions.inl"
-#include "Reconstruction/auto/Serialization/IStream.inl"
-#include "Reconstruction/auto/Serialization/OStream.inl"
 
 namespace GameCore::Quests::Logic {
 

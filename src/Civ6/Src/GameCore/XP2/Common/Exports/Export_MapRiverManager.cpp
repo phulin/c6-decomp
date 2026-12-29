@@ -30,7 +30,6 @@
 #include "CivTech/Libs/Types/Types_Pair.h"
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
-#include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_River_Manager.parts/Manager.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Types.h"
 #include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
@@ -51,7 +50,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
 #include "Reconstruction/src/Localization/Functions.hpp"
-#include "Reconstruction/auto/Types/Functions.inl"
 
 namespace GameCore::Exports {
 

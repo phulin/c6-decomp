@@ -7,11 +7,10 @@
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
 #include "CivTech/Libs/Types/Types_BaseMath.h"
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
-#include "Reconstruction/auto/Data/TypedVariantMap.inl"
 
 #ifdef _MSC_VER
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantValueType.hpp"
-#include "Reconstruction/src/Platform/StringLength.inl"
+#include "Reconstruction/src/Platform/String.hpp"
 #endif
 
 namespace Data {

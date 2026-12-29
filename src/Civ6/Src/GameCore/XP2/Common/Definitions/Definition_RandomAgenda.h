@@ -113,3 +113,27 @@ inline void RandomAgenda::SetLeaderCollection(LeaderReferenceCollection && leade
     m_LeaderCollection = std::move(leaderCollection);
 }
 }
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x29fbb60
+inline int32 RandomAgenda::GetGameLimit() const {
+    return m_GameLimit;
+}
+
+// Linux XP2 RVA 0x29fbbe0
+inline uint32 RandomAgenda::GetAgendaTypeHash() const {
+    return m_AgendaTypeHash;
+}
+
+// Linux XP2 RVA 0x29fbc80
+inline const Agenda* RandomAgenda::GetAgendaReference() const {
+    return m_AgendaReference;
+}
+
+// Linux XP2 RVA 0x29fbce0
+inline uint32 RandomAgenda::GetCollectionIndex() const {
+    return m_CollectionIndex;
+}
+
+} // namespace GameCore::Definition

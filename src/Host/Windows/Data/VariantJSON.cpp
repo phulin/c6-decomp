@@ -1,4 +1,4 @@
-#include "Variant.inl"
+#include "CivTech/Libs/DataVariant/Data_Variant.h"
 #include <cstring>
 #include <cstdlib>
 #include "Reconstruction/inc/Data/VariantJSON.hpp"

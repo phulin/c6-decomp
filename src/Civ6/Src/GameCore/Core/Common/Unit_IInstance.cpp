@@ -71,8 +71,6 @@
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
-#include "Reconstruction/auto/GameCore/Map/Functions.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantMap.hpp"
 
@@ -159,3 +157,5 @@ bool IInstance::IsAI() const {
 }
 
 } // namespace GameCore::Unit
+
+template const GameCore::PlayerTypes& FAutoVariable<GameCore::PlayerTypes, GameCore::Unit::IInstance>::get() const;

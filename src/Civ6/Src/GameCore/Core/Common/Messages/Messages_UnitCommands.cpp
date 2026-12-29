@@ -56,7 +56,6 @@
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
 #include "CivTech/Libs/Types/Types_BaseMath.h"
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
-#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.inl"
 #include "Reconstruction/inc/String/Base.hpp"
 #include "CivTech/Libs/String/Common/String_Basic.h"
 #include "CivTech/Libs/String/Common/String_Buffer.h"
@@ -64,9 +63,6 @@
 #include "CivTech/Libs/Types/Types_Vector.h"
 #include "CivTech/Libs/Types/Types_Pair.h"
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
-#include "Civ6/Src/GameCore/Shared/Base/BarbarianClans_Manager.parts/ClansManager.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomAgendaForCivic.h"
@@ -75,7 +71,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/Game_Initializer.h"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
-#include "Reconstruction/src/GameCore/Message/Functions.inl"
+#include "Civ6/Src/GameCore/Shared/Signals.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Districts.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Governors.h"
@@ -106,7 +102,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
 #include "Reconstruction/src/Localization/Functions.hpp"
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
-#include "Reconstruction/auto/Serialization/Functions.inl"
 
 // Linux XP2 RVA 0x2d28870
 bool GameCore::Messages::UnitCommand::GetUnreadiesTurn() const {

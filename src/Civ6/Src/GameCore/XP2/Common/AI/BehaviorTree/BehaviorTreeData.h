@@ -152,8 +152,6 @@ struct NodeDefinition {
 
 } // namespace GameCore::AI::BehaviorTree
 
-#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeUtility.parts/SharedData.inl"
-
 namespace GameCore::AI::BehaviorTree {
 
 // Linux XP2 template NodeDefinition.Get

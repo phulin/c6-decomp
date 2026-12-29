@@ -51,7 +51,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Experience.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_GreatPerson.h"
-#include "Reconstruction/src/GameCore/Unit/HeroAccess.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Hero.h"
 #include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.h"
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_BaseHandler.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.h"
@@ -71,10 +71,8 @@
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
-#include "Reconstruction/auto/GameCore/Definitions/Functions.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.hpp"
 #include "Reconstruction/inc/GameCore/Rules/Economic/Functions.hpp"
@@ -85,11 +83,9 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitReplace.h"
 #include "Civ6/Src/GameCore/Core/Common/Unit_CInstance.h"
 #include "Civ6/Src/GameCore/Core/Common/UnitCommands/Unit_Commands_BaseHandler.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Hero.h"
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.h"
-#include "Reconstruction/auto/GameCore/Utilities/Functions.inl"
 
 namespace GameCore::Unit::Commands {
 

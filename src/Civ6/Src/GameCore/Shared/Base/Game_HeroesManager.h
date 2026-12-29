@@ -309,7 +309,6 @@ inline HeroesManager::HeroTrackingData::~HeroTrackingData() {}
 #include "Reconstruction/inc/GameCore/Map/Functions.hpp"
 #include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
-#include "Reconstruction/src/GameCore/Message/Functions.inl"
 #include "Civ6/Src/GameCore/Shared/Signals.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"

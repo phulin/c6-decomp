@@ -49,7 +49,6 @@
 #include "CivTech/Libs/Types/Types_Array.h"
 #include "CivTech/Libs/Types/Types_List.h"
 #include "CivTech/Libs/Types/Types_Vector.h"
-#include "Reconstruction/auto/GameCore/Utilities/Functions.inl"
 
 namespace GameCore::Lua {
 

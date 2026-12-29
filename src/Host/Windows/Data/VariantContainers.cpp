@@ -1,8 +1,7 @@
-#include "Variant.inl"
+#include "CivTech/Libs/DataVariant/Data_Variant.h"
 #include <cstring>
 #include <new>
 #include "Reconstruction/inc/Data/VariantJSON.hpp"
-#include "CivTech/Libs/DataVariant/Data_Variant.h"
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantVector.hpp"
 #include "Reconstruction/src/Platform/Memory.hpp"
 

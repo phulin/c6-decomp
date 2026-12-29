@@ -15,7 +15,6 @@
 #include "Civ6/Src/GameCore/Shared/GameSummary_NewRepository.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IGameSummary.h"
-#include "Reconstruction/auto/Types/Functions.inl"
 
 namespace GameCore::Exports {
 

@@ -27,7 +27,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Sight.h"
 #include "CivTech/Libs/Localization/include/Localization.h"
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
-#include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.inl"
+#include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.h"
 #include "Civ6/Src/GameCore/Shared/SharedParameters.h"
 #include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
@@ -36,12 +36,10 @@
 #include "CivTech/Libs/String/Common/String_Basic.h"
 #include "CivTech/Libs/String/Common/String_Buffer.h"
 #include "CivTech/Libs/Types/Types_Vector.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.parts/BuildQueue.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_BaseHandler.h"
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICityBuildQueue.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
-#include "Reconstruction/auto/Types/Functions.inl"
 
 namespace GameCore::Exports {
 

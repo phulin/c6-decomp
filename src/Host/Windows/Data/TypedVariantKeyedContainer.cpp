@@ -1,9 +1,9 @@
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
 
-#include "KeyedContainers.inl"
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.hpp"
 #include "Reconstruction/inc/Data/TypedVariantManager.hpp"
-#include "Variant.inl"
+#include "CivTech/Libs/DataVariant/Data_Variant.h"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 

@@ -67,11 +67,9 @@
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
-#include "Reconstruction/auto/GameCore/Definitions/Functions.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
-#include "Reconstruction/auto/GameCore/Utilities/Functions.inl"
+#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 
 #include "Reconstruction/inc/Libraries.hpp"
 
@@ -537,7 +535,6 @@ namespace GameCore::Game::History {
 inline ReligionFoundedMomentDispatcher::~ReligionFoundedMomentDispatcher() = default;
 }
 
-#include "Reconstruction/src/GameCore/Message/Functions.inl"
 #include "Civ6/Src/GameCore/Core/Common/StaticRegistry.h"
 namespace GameCore::Game::History {
 inline ResourceMonopolyGained::~ResourceMonopolyGained() = default;
@@ -616,17 +613,16 @@ inline WorldCongressResolutionVoteSuccessful::~WorldCongressResolutionVoteSucces
 #include "Civ6/Src/GameCore/XP2/Common/Unit_GreatPerson.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Governor_Instance.h"
-#include "Reconstruction/src/GameCore/Definition/GrievanceEra.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era_XP2.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Archaeology.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.h"
-#include "Reconstruction/src/GameCore/Unit/HeroAccess.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Hero.h"
 #include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.h"
 #include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
 #include "CivTech/Libs/Types/Types_HashTable.h"
 #include "CivTech/Libs/Types/Types_Array.h"
 #include "Civ6/Src/GameCore/Core/Common/Unit_CInstance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Hero.h"
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.h"
@@ -646,7 +642,7 @@ inline WorldCongressResolutionVoteSuccessful::~WorldCongressResolutionVoteSucces
 #include "Civ6/Src/GameCore/XP2/Common/City_Culture.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
 #include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
-#include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.inl"
+#include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Placement.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Power.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.h"
@@ -654,12 +650,9 @@ inline WorldCongressResolutionVoteSuccessful::~WorldCongressResolutionVoteSucces
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.inl"
 #include "Civ6/Src/GameCore/Shared/SharedParameters.h"
 #include "CivTech/Libs/Types/Types_BlockAllocator.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.parts/BuildQueue.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/City_CInstance.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Citizens.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Citizens.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Combat.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.parts/CulturalIdentity.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/City_Culture.parts/Culture.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Gold.h"
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_BaseHandler.h"
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
@@ -667,7 +660,9 @@ inline WorldCongressResolutionVoteSuccessful::~WorldCongressResolutionVoteSucces
 #include "Reconstruction/inc/GameCore/Game/History/OnPlayersMet/Functions.hpp"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Manager.h"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Command_Manager.h"
-#include "Reconstruction/src/MSVC2012.inl"
+#include "WIP/ASL.Shared/Public/Emu/MSVC/ASL.MSVCXhash2012.h"
+#include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_map"
+#include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_set"
 #include "Civ6/Src/GameCore/XP2/Common/Player_DiplomacyBlackboard.h"
 #include "Reconstruction/inc/Data/TypedVariantManager.hpp"
 #include "Reconstruction/src/GameCore/Lua/API.hpp"
@@ -687,9 +682,7 @@ inline WorldCongressResolutionVoteSuccessful::~WorldCongressResolutionVoteSucces
 #include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
 #include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_River_Manager.h"
-#include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Feature_Manager.parts/Manager.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Plot_Reflection.h"
-#include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_River_Manager.parts/Manager.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_NamedRiver.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomEvent.h"
 #include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
@@ -711,12 +704,10 @@ inline WorldCongressResolutionVoteSuccessful::~WorldCongressResolutionVoteSucces
 #include "Civ6/Src/GameCore/XP2/Common/Emergency_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_ExternalTypes.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Government.h"
-#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Governor.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernorCannotAssign.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernorPromotion.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Governors.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Governors.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
@@ -726,7 +717,7 @@ inline WorldCongressResolutionVoteSuccessful::~WorldCongressResolutionVoteSucces
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Map.h"
 #include "Reconstruction/inc/GameCore/Definitions/GetUnitDefinitions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.h"
-#include "Reconstruction/src/GameCore/Definition/TechGoalPrerequisites.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_ValidResource.h"
 #include "Civ6/Src/GameCore/XP2/Common/World_Congress_Resolutions.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_HeroClass.h"
 
@@ -2305,8 +2296,7 @@ namespace {
 GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameCore::Game::History::EmergencyEndedMomentDispatcher> autoregEmergencyEndedMomentDispatcher;
 }
 
-#include "Reconstruction/inc/GameCore/Types/Functions.hpp"
-#include "Reconstruction/src/GameCore/Types/Functions.inl"
+#include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
 
 namespace GameCore::Game::History {
 

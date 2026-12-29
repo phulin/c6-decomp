@@ -1,5 +1,9 @@
 #pragma once
 
+#include "Reconstruction/inc/Localization/String.hpp"
+
+#include "Civ6/Src/GameCore/XP2/Target/Target_Map_Instance.h"
+
 #include "Reconstruction/inc/Libraries.hpp"
 
 namespace GameCore::Map::Reflection { struct RiverFlood1; }
@@ -659,3 +663,114 @@ inline bool River::Manager::HasWonderOnFloodplain(
 }
 
 } // namespace GameCore::Map
+
+namespace GameCore::Map::River {
+
+inline uint Manager::GetNumRivers() const { return GetRiverModel().GameCore::Map::River::RiverDataModel::GetNumRivers(); }
+
+} // namespace GameCore::Map::River
+
+namespace GameCore::Map {
+
+inline int River::Manager::GetNumFloodableRivers() const {
+    return GetRiverModel().GameCore::Map::River::RiverDataModel::GetNumFloodableRivers();
+}
+
+inline int River::Manager::GetNumFloods() const {
+    return GetRiverModel().GameCore::Map::River::RiverDataModel::GetNumFloods();
+}
+
+inline const GameCore::Map::River::Instance * River::Manager::GetRiver(GameCore::NamedRiverTypes eRiver) const {
+    return GetRiverModel().GetRiver(eRiver);
+}
+
+inline GameCore::Map::River::NamedRiverTypesVector River::Manager::GetRiverTypes(int iPlotIndex) const {
+    return GetRiverModel().GameCore::Map::River::RiverDataModel::GetRiverTypes(iPlotIndex);
+}
+
+inline GameCore::Map::River::RiverID River::Manager::GetRiverIDAtEdge(int iPlotIndex, GameCore::DirectionTypes eEdgeDirection) const {
+    return GetRiverModel().GameCore::Map::River::RiverDataModel::GetRiverIDAtEdge(iPlotIndex, eEdgeDirection);
+}
+
+inline GameCore::NamedRiverTypes River::Manager::GetRiverForFloodplain(int iPlotIndex) const {
+    return GetRiverModel().GameCore::Map::River::RiverDataModel::GetRiverForFloodplain(iPlotIndex);
+}
+
+inline const GameCore::Map::River::Instance * River::Manager::GetRiverInstanceForFloodplain(int iPlotIndex) const {
+    return GetRiverModel().GetRiverInstanceForFloodplain(iPlotIndex);
+}
+
+inline int River::Manager::GetRiverEdgesAtPlot(int iPlotIndex) const {
+    return GetRiverModel().GameCore::Map::River::RiverDataModel::GetRiverEdgesAtPlot(iPlotIndex);
+}
+
+inline bool River::Manager::CanBeFlooded(int iPlotIndex) const {
+    return GetRiverModel().GameCore::Map::River::RiverDataModel::CanBeFlooded(iPlotIndex);
+}
+
+inline bool River::Manager::IsPlotFloodable(int plotIndex) const {
+    return GetRiverModel().GameCore::Map::River::RiverDataModel::IsPlotFloodable(plotIndex);
+}
+
+inline GameCore::FixedPoint River::Manager::GetFloodPeriod(int plotIndex, int minSeverity) const {
+    return GetRiverModel().GameCore::Map::River::RiverDataModel::GetFloodPeriod(plotIndex, minSeverity);
+}
+
+} // namespace GameCore::Map
+
+namespace GameCore::Map::River {
+
+inline bool Manager::HasDistrictOnFloodplain(GameCore::DistrictTypes eDistrict,
+                                      GameCore::NamedRiverTypes eRiver,
+                                      bool bMustBeCompleted,
+                                      GameCore::PlayerTypes eFilterByPlayer,
+                                      GameCore::PlayerTypes & eOwningPlayer) const {
+    return GetRiverModel().GameCore::Map::River::RiverDataModel::HasDistrictOnFloodplain(
+        eDistrict, eRiver, bMustBeCompleted, eFilterByPlayer, eOwningPlayer);
+}
+
+inline bool Manager::AvoidsRandomEvent(int iPlotIndex, GameCore::RandomEventTypes eEvent) const {
+    return GetRiverModel().RiverDataModel::AvoidsRandomEvent(iPlotIndex, eEvent);
+}
+
+inline const GameCore::Map::River::Instance * Manager::GetRiverByIndex(uint i) const {
+    return GetRiverModel().GetRiverByIndex(i);
+}
+
+} // namespace GameCore::Map::River
+
+namespace GameCore::Map {
+
+inline GameCore::Map::River::Instance * River::Manager::EditRiverByID(GameCore::Map::River::RiverID riverID) {
+    return EditRiverModel().EditRiverByID(riverID);
+}
+
+inline const GameCore::Map::River::Instance * River::Manager::GetRiverAtEdge(int iPlotIndex, GameCore::DirectionTypes eEdgeDirection) const {
+    return GetRiverModel().GetRiverAtEdge(iPlotIndex, eEdgeDirection);
+}
+
+inline GameCore::Map::River::Instance * River::Manager::EditRiverAtEdge(int iPlotIndex, GameCore::DirectionTypes eEdgeDirection) {
+    return EditRiverModel().EditRiverAtEdge(iPlotIndex, eEdgeDirection);
+}
+
+inline Localization::String River::Manager::GetRiverName(GameCore::NamedRiverTypes eRiver) const {
+    return GetRiverModel().GameCore::Map::River::RiverDataModel::GetRiverName(eRiver);
+}
+
+inline GameCore::PlotCoord River::Manager::GetFloodplainLocation(GameCore::NamedRiverTypes eRiver) const {
+    return GetRiverModel().GameCore::Map::River::RiverDataModel::GetFloodplainLocation(eRiver);
+}
+
+inline bool River::Manager::IsRiverInGame(GameCore::NamedRiverTypes eRiver) const {
+    return GetRiverModel().GameCore::Map::River::RiverDataModel::IsRiverInGame(eRiver);
+}
+
+} // namespace GameCore::Map
+
+namespace GameCore::Map::River {
+
+inline const XP2::Map::Instance & Manager::GetParent() const {
+    return *static_cast<const XP2::Map::Instance*>(m_pkParent);
+}
+
+} // namespace GameCore::Map::River

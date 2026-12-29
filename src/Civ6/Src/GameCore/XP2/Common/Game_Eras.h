@@ -418,8 +418,19 @@ inline int Eras::GetCurrentEraStartTurn() const {
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
-#include "Reconstruction/src/GameCore/Message/Functions.inl"
+#include "Civ6/Src/GameCore/Shared/Signals.h"
 #include "CivTech/Libs/Types/Types_Vector.h"
 namespace GameCore::Game {
 inline int Eras::GetThresholdShiftFromGovernment(GameCore::GovernmentTypes) { return 0; }
 }
+
+namespace GameCore::Game {
+
+inline int ShiftAgeThreshold(int base, const eastl::vector<int>& shifts) {
+    unsigned total = base;
+    for (int shift : shifts) total += shift;
+    const int result = static_cast<int>(total);
+    return result < 0 ? 0 : result;
+}
+
+} // namespace GameCore::Game

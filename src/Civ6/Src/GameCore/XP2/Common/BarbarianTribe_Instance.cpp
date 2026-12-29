@@ -59,18 +59,15 @@
 #include "CivTech/Libs/Types/Types_Vector.h"
 #include "CivTech/Libs/Types/Types_Pair.h"
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
-#include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
-#include "Reconstruction/auto/GameCore/Definitions/Functions.inl"
+#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
-#include "Reconstruction/auto/GameCore/Utilities/Functions.inl"
-#include "Reconstruction/auto/Serialization/Functions.inl"
-#include "Reconstruction/auto/Serialization/IStream.inl"
-#include "Reconstruction/auto/Serialization/OStream.inl"
+#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
+#include "Reconstruction/inc/Serialization/Functions.hpp"
 
 namespace Data {
 Serialization::IStream& operator>>(Serialization::IStream&, TypedVariantMap&);
@@ -83,7 +80,6 @@ IStream& operator>>(IStream&, GameCore::Utilities::WeightedVector<T, N>&);
 template<class T, int N>
 OStream& operator<<(OStream&, const GameCore::Utilities::WeightedVector<T, N>&);
 }
-#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
 #include "Reconstruction/src/GameCore/InvalidID.hpp"
 #include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
 
@@ -219,7 +215,11 @@ IStream& operator>>(IStream& stream, GameCore::Barbarian::Instance& value) {
 
 } // namespace Serialization
 
-#include "Reconstruction/src/AutoVariable/ToString.inl"
+#include "CivTech/Libs/AutoVariable/ToString_CommonTypes.h"
+#include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
+#include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
+#include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Sparse_Plot_Vector.h"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
@@ -271,8 +271,7 @@ IStream& operator>>(IStream& stream, GameCore::Barbarian::Instance& value) {
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Converter.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
 #include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
-#include "Reconstruction/src/GameCore/Message/Functions.inl"
-#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/Signals.h"
 #include "Reconstruction/src/Localization/Functions.hpp"
 #include "CivTech/Libs/String/Common/String_Base.h"
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
@@ -286,37 +285,29 @@ IStream& operator>>(IStream& stream, GameCore::Barbarian::Instance& value) {
 #include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Culture.h"
 #include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
-#include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.inl"
+#include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Power.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.h"
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Player.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Eras.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.inl"
-#include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Sparse_Plot_Vector.h"
-#include "Civ6/Src/GameCore/Shared/Signals.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.h"
 #include "Civ6/Src/GameCore/Shared/SharedParameters.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Archaeology.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Experience.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_GreatPerson.h"
-#include "Reconstruction/src/GameCore/Unit/HeroAccess.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Hero.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.h"
-#include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
 #include "CivTech/Libs/Types/Types_BlockAllocator.h"
 #include "CivTech/Libs/Types/Types_HashTable.h"
 #include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.h"
-#include "Civ6/Src/GameCore/Shared/Base/BarbarianClans_Manager.parts/ClansManager.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Base/BarbarianClans_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.parts/BuildQueue.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/City_CInstance.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Citizens.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Citizens.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Combat.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.parts/CulturalIdentity.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/City_Culture.parts/Culture.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Gold.h"
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_BaseHandler.h"
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
@@ -325,8 +316,6 @@ IStream& operator>>(IStream& stream, GameCore::Barbarian::Instance& value) {
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
-#include "Reconstruction/auto/GameCore/Map/Functions.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Plot_Reflection.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_DiplomacyBlackboard.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomAgendaForCivic.h"
@@ -351,13 +340,13 @@ IStream& operator>>(IStream& stream, GameCore::Barbarian::Instance& value) {
 #include "Civ6/Src/GameCore/Core/Common/Rules_Manager.h"
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_TeleportTo.h"
 #include "Civ6/Src/GameCore/Core/Common/Unit_CInstance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Hero.h"
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.h"
 #include "CivTech/Libs/Platform/MultiPlatform/Platform_TBBJobManager.h"
 #include "CivTech/Libs/Platform/Common/Platform_JobManager.h"
-#include "Reconstruction/src/GameCore/Definition/TechGoalPrerequisites.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_ValidResource.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
 #include <climits>
 #include <cmath>
 
@@ -1264,6 +1253,29 @@ const Utilities::WeightedVector<PlayerTypes, 1> Instance::GetAvailableInciteTarg
         aResults.push_back(target.m_Element, target.m_iWeight);
     }
     return aResults;
+}
+
+BarbarianTribeTypes Instance::GetTribeType() const {
+    const auto* name = Definitions::GetBarbarianTribeNameDefinitions().At(uint(m_tribeName));
+    if (!name) return BarbarianTribeTypes(-1);
+    const auto* type = name->GetTribeTypeReference();
+    return type ? BarbarianTribeTypes(type->GetCollectionIndex()) : BarbarianTribeTypes(-1);
+}
+
+int Instance::GetConversionPercent() const {
+    const auto& manager = Manager::Get();
+    if (manager.GetClansManager().IsActive()) {
+        const int threshold = manager.GetClansManager().GetConversionPointThreshold();
+        if (threshold > 0) return int(unsigned(m_iConversionPoints) * 100u) / threshold;
+    }
+    return 0;
+}
+
+int Instance::GetPlayerBribeTurnsRemaining(PlayerTypes ePlayer) const {
+    if (ePlayer == PlayerTypes::NO_PLAYER) return 0;
+    const int index = int(ePlayer);
+    if (index < 0 || index >= int(m_aPlayerBribeTurnsRemaining.size())) return 0;
+    return m_aPlayerBribeTurnsRemaining[index];
 }
 
 } // namespace GameCore::Barbarian

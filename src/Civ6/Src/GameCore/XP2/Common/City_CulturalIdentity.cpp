@@ -1,12 +1,11 @@
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
 #include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
-#include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.parts/Array.inl"
+#include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
 #include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Sight.h"
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeUtility.h"
-#include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
@@ -19,9 +18,8 @@
 #include "CivTech/Libs/Types/Types_Vector.h"
 #include "CivTech/Libs/Types/Types_Pair.h"
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.parts/CulturalIdentity.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
-#include "Reconstruction/auto/Serialization/Functions.inl"
+#include "Reconstruction/inc/Serialization/Functions.hpp"
 #include <climits>
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
 #include "Reconstruction/inc/c6elems.hpp"
@@ -76,7 +74,7 @@
 #include "Reconstruction/inc/GameCore/Rules/Players/Functions.hpp"
 #include "Reconstruction/inc/GameCore/Rules/Placement/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Placement.h"
-#include "Reconstruction/inc/GameCore/Types/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
 #include "Civ6/Src/GameCore/Shared/Base/Unit_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Placement.h"
@@ -119,7 +117,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Culture.h"
 #include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
-#include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.inl"
+#include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Placement.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Power.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
@@ -132,8 +130,9 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticAction.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GoodyHut.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_HeroClass.h"
-#include "Reconstruction/src/GameCore/Definition/TechGoalPrerequisites.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_ValidResource.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.h"
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Action.h"
@@ -177,12 +176,11 @@
 #include "Civ6/Src/GameCore/Core/Common/Notifications/Notification_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Notifications/Notification_Player.h"
 #include "Civ6/Src/GameCore/Shared/SharedParameters.h"
-#include "Reconstruction/src/GameCore/Types/Functions.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Archaeology.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Experience.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_GreatPerson.h"
-#include "Reconstruction/src/GameCore/Unit/HeroAccess.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Hero.h"
 #include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.h"
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_BaseHandler.h"
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
@@ -190,7 +188,9 @@
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Modifiers_DynamicModifier.h"
 #include "CivTech/Libs/Math/Common/Math_Hex.h"
-#include "Reconstruction/src/MSVC2012.inl"
+#include "WIP/ASL.Shared/Public/Emu/MSVC/ASL.MSVCXhash2012.h"
+#include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_map"
+#include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_set"
 #include "CivTech/Libs/Platform/MultiPlatform/Platform_TBBJobManager.h"
 #include "CivTech/Libs/Types/Types_BaseMath.h"
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
@@ -209,8 +209,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/AI/OperationEvaluator.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/ReligiousManager.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/VictoryStrategy.h"
-#include "Civ6/Src/GameCore/Shared/Base/BarbarianClans_Manager.parts/ClansManager.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Base/BarbarianClans_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Visibility_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.h"
@@ -218,12 +216,10 @@
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Archaeology.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Experience.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.parts/BuildQueue.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/City_CInstance.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Citizens.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Citizens.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Combat.h"
 #include "Civ6/Src/GameCore/Core/Common/CityCommands/City_Commands_BaseHandler.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Culture.parts/Culture.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Gold.h"
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_BaseHandler.h"
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
@@ -236,15 +232,13 @@
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_ScoringLineItem.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TurnPhase.h"
-#include "Reconstruction/auto/GameCore/Definitions/Functions.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Diplomacy_Types.h"
-#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.parts/ItemCreator.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.parts/PendingDeal.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.parts/PlayerDeals.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.parts/PlayerWorkingDeals.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.parts/WorkingDeal.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.parts/PendingAction.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.parts/ItemCreator.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.parts/PendingDeal.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.parts/PlayerDeals.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.parts/PlayerWorkingDeals.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.parts/WorkingDeal.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.parts/PendingAction.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Session.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Archaeology.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Culture.h"
@@ -266,7 +260,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernorPromotionCondition.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_SecretSociety.h"
-#include "Reconstruction/src/GameCore/Message/Functions.inl"
 #include "Civ6/Src/GameCore/Shared/Reporting_Value.h"
 #include "Reconstruction/inc/Localization/String.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Stats.h"
@@ -276,12 +269,10 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Continent.h"
-#include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Feature_Manager.parts/Manager.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.h"
 #include "Reconstruction/inc/GameCore/Map/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.parts/CircumCircleFuncPtr.hpp"
 #include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Plot_Reflection.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Types.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_NamedRiver.h"
@@ -293,12 +284,10 @@
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Terrain_Builder.h"
 #include "Civ6/Src/GameCore/Shared/Utilities_WeightedVector.h"
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.h"
-#include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Terrain_Manager.parts/Manager.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
 #include "Civ6/Src/GameCore/Core/Common/Pathfinder_Node.h"
 #include "Civ6/Src/GameCore/Core/Common/Pathfinder_TwoLayer.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_DiplomacyBlackboard.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Governors.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_GreatPeoplePoints.h"
 #include "Civ6/Src/GameCore/Shared/Base/Player_Heroes.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Improvements.h"
@@ -314,10 +303,8 @@
 #include "Civ6/Src/GameCore/Core/Common/Unit_CInstance.h"
 #include "Civ6/Src/GameCore/Core/Common/UnitCommands/Unit_Commands_BaseHandler.h"
 #include "Civ6/Src/GameCore/Core/Common/UnitCommands/Unit_Commands_Request.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Hero.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.h"
-#include "Reconstruction/auto/GameCore/Utilities/Functions.inl"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Modifier.h"
@@ -1634,6 +1621,156 @@ bool CulturalIdentity::HasBeenRejectedByPlayer(GameCore::PlayerTypes ePlayer) co
         return identity.ePlayer == ePlayer;
     });
     return it && it != m_aIdentitiesPresent.get().end() && it->bRejectedCity;
+}
+
+} // namespace GameCore::City
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Discussion.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_PseudoYield.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resolution.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitOperation.h"
+
+namespace GameCore::City {
+
+GameCore::FixedPoint CulturalIdentity::GetLoyaltyPerTurnFromIdentityPressureRatio(
+    GameCore::PlayerTypes eCityPlayer, GameCore::PlotCoord kCityLocation,
+    GameCore::PlayerTypes eCityLiberator, GameCore::City::CityIdentityPressureList* pkSourcesList,
+    bool assumeCityConquered, bool absoluteAmount) {
+    if (eCityPlayer == PlayerTypes::NO_PLAYER) return FixedPoint(0);
+    FixedPoint xMyPressure(0);
+    FixedPoint xForeignPressure(0);
+    const GameCore::Map::Instance* pkMap = Context::Globals::GetMap();
+    if (pkMap && kCityLocation.IsValid()) {
+        pkMap->IterateNeighbors(kCityLocation,
+            Context::Globals::GetParameters()->CITIZEN_IDENTITY_PRESSURE_RADIUS_CUTOFF(),
+            // Linux XP2 RVA 0x2878190
+            [eCityPlayer, kCityLocation, eCityLiberator,
+             &xMyPressure, &xForeignPressure, pkSourcesList, assumeCityConquered](
+                const GameCore::Map::Plot::Instance* pkPlot) {
+                if (!pkPlot) return;
+                const GameCore::City::Instance* pkSourceCity =
+                    GameCore::City::CManager::GetCityAt(pkPlot->GetLocation());
+                if (pkSourceCity) {
+                    GameCore::PlayerTypes ePlotCityOwner = pkSourceCity->GetOwner();
+                    if (assumeCityConquered && pkPlot->GetLocation() == kCityLocation)
+                        ePlotCityOwner = eCityPlayer;
+                    const GameCore::Player::Instance& kAffectedPlayer =
+                        Context::Globals::GetPlayer(ePlotCityOwner);
+                    bool bCityRejectedByPlotCityOwner = false;
+                    if (const GameCore::City::Instance* pkCity =
+                            GameCore::City::CManager::GetCityAt(kCityLocation)) {
+                        bCityRejectedByPlotCityOwner =
+                            pkCity->GetCulturalIdentity().HasBeenRejectedByPlayer(ePlotCityOwner);
+                    }
+                    if (CanIgnoreIdentityPressureFromPlayer(eCityPlayer, ePlotCityOwner) ||
+                        ePlotCityOwner == eCityLiberator || bCityRejectedByPlotCityOwner) return;
+                    const bool bPlotCityIsSamePlayer = ePlotCityOwner == eCityPlayer;
+                    const bool bPlotCityIsTeammate = !bPlotCityIsSamePlayer &&
+                        GameCore::Rules::Players::Get().AreOnSameTeam(ePlotCityOwner, eCityPlayer);
+                    const bool bPlotCityIsMetOtherMajorPlayer = ePlotCityOwner != eCityPlayer &&
+                        kAffectedPlayer.GetDiplomacy().HasMet(eCityPlayer) && kAffectedPlayer.IsMajor();
+                    if (bPlotCityIsTeammate ||
+                        (!bPlotCityIsSamePlayer && !bPlotCityIsMetOtherMajorPlayer &&
+                         !kAffectedPlayer.IsFreeCities())) return;
+                    GameCore::City::CityIdentityPressure kPlotCityIdentityPressure;
+                    kPlotCityIdentityPressure.kCityID = pkSourceCity->GetComponentID();
+                    kPlotCityIdentityPressure.xIdentityPressureFromOwnership =
+                        pkSourceCity->GetCulturalIdentity().GetIdentityPressureFromOwnership(eCityPlayer);
+                    if (!bPlotCityIsSamePlayer && kAffectedPlayer.IsFreeCities()) {
+                        const GameCore::Player::Instance& kCityPlayer =
+                            Context::Globals::GetPlayer(eCityPlayer);
+                        if (kCityPlayer.IsMajor()) {
+                            const GameCore::Definition::Difficulty* pDifficultyDef =
+                                GameCore::Definitions::GetDifficultyDefinitions().At(
+                                    static_cast<unsigned int>(kCityPlayer.GetHandicap()));
+                            if (pDifficultyDef) {
+                                kPlotCityIdentityPressure.xIdentityPressureFromPopulation =
+                                    pkSourceCity->GetCulturalIdentity()
+                                        .GetIdentityPressureFromPopulation(eCityPlayer, kCityLocation) *
+                                    FixedPoint(static_cast<float>(
+                                        pDifficultyDef->GetProperty(0xdaee0b65u)));
+                            }
+                        }
+                    } else {
+                        kPlotCityIdentityPressure.xIdentityPressureFromPopulation =
+                            pkSourceCity->GetCulturalIdentity()
+                                .GetIdentityPressureFromPopulation(eCityPlayer, kCityLocation);
+                    }
+                    kPlotCityIdentityPressure.xIdentityPressureFromAges =
+                        pkSourceCity->GetCulturalIdentity().GetIdentityPressureFromAges(eCityPlayer);
+                    kPlotCityIdentityPressure.xIdentityPressureFromModifiers =
+                        pkSourceCity->GetCulturalIdentity().GetIdentityPressureFromModifiers(eCityPlayer);
+                    if (bPlotCityIsSamePlayer)
+                        xMyPressure += kPlotCityIdentityPressure.GetIdentityPressureTotal();
+                    else
+                        xForeignPressure += kPlotCityIdentityPressure.GetIdentityPressureTotal();
+                    if (pkSourcesList) pkSourcesList->push_back(kPlotCityIdentityPressure);
+                } else {
+                    if (pkPlot->GetLocation() == kCityLocation) {
+                        const GameCore::Player::Instance& kCityPlayer =
+                            Context::Globals::GetPlayer(eCityPlayer);
+                        GameCore::City::Instance*const pkCityPlayerCapital =
+                            kCityPlayer.GetCities().GetCapitalCity();
+                        const GameCore::Configuration::Game::Instance*const pkConfig =
+                            Context::Globals::GetConfiguration();
+                        int iAssumedStartingCitizens = 0;
+                        if (pkConfig) {
+                            iAssumedStartingCitizens = pkCityPlayerCapital
+                                ? GameCore::Player::Initializer::GetStartingOtherPopulation(*pkConfig)
+                                : GameCore::Player::Initializer::GetStartingCapitalPopulation(*pkConfig);
+                        }
+                        const GameCore::ContinentTypes eCityContinent = pkPlot->GetContinentType();
+                        const GameCore::ContinentTypes eHomeContinent = kCityPlayer.GetCities().GetHomeContinent();
+                        if (eHomeContinent != GameCore::ContinentTypes(-1) &&
+                            eCityContinent != GameCore::ContinentTypes(-1) && eCityContinent != eHomeContinent) {
+                            iAssumedStartingCitizens +=
+                                kCityPlayer.GetCities().GetExtraStartingPopulationOffHomeContinent();
+                        }
+                        FixedPoint xIdentityPerCitizen(
+                            Context::Globals::GetParameters()->CITIZEN_IDENTITY_PRESSURE_BASE());
+                        if (pkCityPlayerCapital) {
+                            xIdentityPerCitizen += pkCityPlayerCapital->GetCulturalIdentity()
+                                .GetIdentityPressureFromModifiers(eCityPlayer);
+                        } else {
+                            xIdentityPerCitizen =
+                                Context::Globals::GetParameters()->CITIZEN_IDENTITY_PRESSURE_CAPITAL();
+                        }
+                        xMyPressure += xIdentityPerCitizen * FixedPoint(iAssumedStartingCitizens);
+                    }
+                }
+            });
+    }
+    if (absoluteAmount) return xMyPressure - xForeignPressure;
+    FixedPoint xLoyaltyPerTurn(0);
+    if (xMyPressure != FixedPoint(0) || xForeignPressure != FixedPoint(0)) {
+        const FixedPoint xLoyaltyMax(
+            Context::Globals::GetParameters()->LOYALTY_PER_TURN_FROM_NEARBY_CITIZEN_PRESSURE_MAX_LOYALTY());
+        const FixedPoint xLoyaltyNeutral(
+            Context::Globals::GetParameters()->LOYALTY_PER_TURN_FROM_NEARBY_CITIZEN_PRESSURE_NEUTRAL_LOYALTY());
+        const FixedPoint xRatioMax(static_cast<float>(
+            Context::Globals::GetParameters()->LOYALTY_PER_TURN_FROM_NEARBY_CITIZEN_PRESSURE_MAX_RATIO()));
+        const FixedPoint xRatioNeutral(static_cast<float>(
+            Context::Globals::GetParameters()->LOYALTY_PER_TURN_FROM_NEARBY_CITIZEN_PRESSURE_NEUTRAL_RATIO()));
+        if (xMyPressure == FixedPoint(0)) {
+            xLoyaltyPerTurn = -xLoyaltyMax;
+        } else if (xForeignPressure == FixedPoint(0)) {
+            xLoyaltyPerTurn = xLoyaltyMax;
+        } else if (xRatioMax != xRatioNeutral) {
+            const FixedPoint xDominant = xMyPressure > xForeignPressure ? xMyPressure : xForeignPressure;
+            const FixedPoint xSubordinate = xMyPressure < xForeignPressure ? xMyPressure : xForeignPressure;
+            FixedPoint xRatio = xDominant / xSubordinate;
+            xRatio = (xRatio > xRatioNeutral ? xRatio : xRatioNeutral) < xRatioMax
+                ? (xRatio > xRatioNeutral ? xRatio : xRatioNeutral) : xRatioMax;
+            const FixedPoint xLinearInterpolateFactor =
+                (xRatio - xRatioNeutral) / (xRatioMax - xRatioNeutral);
+            xLoyaltyPerTurn = xLoyaltyNeutral + xLinearInterpolateFactor * (xLoyaltyMax - xLoyaltyNeutral);
+            xLoyaltyPerTurn = (xLoyaltyPerTurn > xLoyaltyNeutral ? xLoyaltyPerTurn : xLoyaltyNeutral) < xLoyaltyMax
+                ? (xLoyaltyPerTurn > xLoyaltyNeutral ? xLoyaltyPerTurn : xLoyaltyNeutral) : xLoyaltyMax;
+            if (xForeignPressure > xMyPressure) xLoyaltyPerTurn *= FixedPoint(-1);
+        }
+    }
+    return xLoyaltyPerTurn;
 }
 
 } // namespace GameCore::City

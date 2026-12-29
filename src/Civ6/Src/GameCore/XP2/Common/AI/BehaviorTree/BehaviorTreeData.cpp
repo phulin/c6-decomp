@@ -1,10 +1,8 @@
 #include "Reconstruction/inc/GameCore/AI/BehaviorTree/Functions.hpp"
 #include "Reconstruction/src/GameCore/AI/BehaviorTree/NodeTypes.hpp"
-#include "Reconstruction/inc/GameCore/Types/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
-#include "Reconstruction/src/GameCore/Types/Functions.inl"
-#include "Reconstruction/auto/GameCore/Utilities/Functions.inl"
 
 namespace GameCore::AI::BehaviorTree {
 

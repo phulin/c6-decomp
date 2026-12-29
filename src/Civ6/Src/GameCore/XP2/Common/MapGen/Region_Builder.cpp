@@ -272,7 +272,6 @@ inline uint RegionSplitter::CountMark(const MarkGrid &kGrid, uint mMark) {
 #include "Reconstruction/inc/GameCore/Interfaces/ILogFile1.hpp"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Reconstruction/inc/GameCore/Interfaces/ILoggingManager1.hpp"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 
 namespace GameCore::Map {
 inline Region::ContinentMarking::ContinentMarking() : NumPlots(0) {}
@@ -807,7 +806,8 @@ int Builder::BuildContinents(int nDesiredContinents, int nMinContinentSize,
 Builder::~Builder() = default;
 }
 
-#include "Reconstruction/auto/Math/Functions.inl"
+#include "CivTech/Libs/Math/SSE/Math_Scalar_SSE.h"
+#include "CivTech/Libs/Math/Common/Math_Scalar.h"
 
 namespace Platform {
 void *memcpy(void *pDestination, const void *pSource, size_t nSize);

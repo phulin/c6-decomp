@@ -2,7 +2,7 @@
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Instance.h"
 #include <algorithm>
-#include "Reconstruction/src/ASL/StdLib/Sort.inl"
+#include "WIP/ASL.Shared/Public/Emu/MSVC/Override/algorithm"
 #include "Reconstruction/src/Database/IDatabaseConnection1.hpp"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/inc/GameCore/Configuration/Game/Functions.hpp"
@@ -54,7 +54,6 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Events.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
-#include "Reconstruction/auto/GameCore/Utilities/Functions.inl"
 #include "Reconstruction/inc/GameCore/Game/Capabilities/Functions.hpp"
 
 namespace GameCore::Game::Capabilities {

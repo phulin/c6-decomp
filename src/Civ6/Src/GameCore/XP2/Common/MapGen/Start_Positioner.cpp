@@ -26,7 +26,7 @@
 #include "Civ6/Src/GameCore/Shared/Reporting_Event.h"
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.h"
-#include "Reconstruction/inc/GameCore/Types/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Map_Generator.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
@@ -72,15 +72,15 @@
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Player.h"
-#include "Reconstruction/src/GameCore/Definition/GrievanceEra.inl"
-#include "Reconstruction/src/GameCore/Definition/TechGoalPrerequisites.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era_XP2.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_ValidResource.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.inl"
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
 #include "Civ6/Src/GameCore/Shared/Optional.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
-#include "Reconstruction/src/GameCore/Types/Functions.inl"
 #include "CivTech/Libs/FileSystem/Common/Path_Buffer.h"
 #include "CivTech/Libs/Platform/Common/Platform_Atomics.h"
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
@@ -103,12 +103,9 @@
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
-#include "Reconstruction/auto/GameCore/Definitions/Functions.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Area.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
-#include "Reconstruction/auto/GameCore/Map/Functions.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include <cstring>
 
 namespace GameCore { extern YieldTypes YIELD_GOLD; }
@@ -987,6 +984,21 @@ int StartPositioner::GetTooCloseFertilityPenalty(const GameCore::Map::Plot::Inst
 GameCore::Map::StartPosType StartPositioner::GetStartPosType(int iPlot) const {
     const auto found = m_StartPositions.find(iPlot);
     return found != m_StartPositions.end() ? found->second.m_eType : StartPosType::NONE;
+}
+
+} // namespace GameCore::Map
+
+#include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Terrain.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TerrainClass.h"
+#include "Civ6/Src/GameCore/Shared/Reporting_ConfigurationEvent.h"
+#include "CivTech/Libs/Math/Common/Math_Hex.h"
+#include "Civ6/Src/GameCore/Core/Cache/Cache_Map_Instance.h"
+
+namespace GameCore::Map {
+
+void ClearPlayerStartPositionConfig(GameCore::PlayerTypes ePlayer) {
+    SetPlayerStartPositionConfig(ePlayer, -1);
 }
 
 } // namespace GameCore::Map

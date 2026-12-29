@@ -1,5 +1,5 @@
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
-#include "Reconstruction/src/ASL/StdLib/Lower_bound.inl"
+#include "WIP/ASL.Shared/Public/Emu/MSVC/Override/algorithm"
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Dispatcher.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
@@ -52,8 +52,6 @@
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
-#include "Reconstruction/auto/GameCore/Map/Functions.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Graph.h"
 

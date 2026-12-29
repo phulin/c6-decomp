@@ -19,7 +19,7 @@
 #include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
-#include "Reconstruction/src/GameCore/Definition/GrievanceEra.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era_XP2.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
 #include "Civ6/Src/GameCore/Shared/Optional.h"
 #include "Civ6/Src/GameCore/Shared/Random.h"
@@ -37,7 +37,6 @@
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
-#include "Reconstruction/auto/GameCore/Definitions/Functions.inl"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
 
 namespace GameCore::Lua {

@@ -445,3 +445,17 @@ inline void Resource::SetYieldChangeCollection(Resource_YieldChangeReferenceColl
     m_YieldChangeCollection = std::move(yieldChangeCollection);
 }
 }
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x2194c70
+inline const Improvement_ValidResourceReferenceCollection & Resource::GetImprovementCollection() const {
+    return m_ImprovementCollection;
+}
+
+// Linux XP2 RVA 0x21d5560
+inline const Resource_HarvestReferenceCollection & Resource::GetHarvests() const {
+    return m_Harvests;
+}
+
+} // namespace GameCore::Definition

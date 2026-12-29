@@ -22,7 +22,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Emergency.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
 #include "CivTech/Libs/Types/Types_Vector.h"
-#include "Reconstruction/src/GameCore/Unit/ArchivedOwner.inl"
 
 // Linux XP2 RVA 0x23aec70
 bool GameEffects::Effects::KillEmergencyTargetSpyInCity::SupportsRemove() const {

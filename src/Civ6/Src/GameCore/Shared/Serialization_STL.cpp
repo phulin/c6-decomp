@@ -16,9 +16,8 @@
 #include "CivTech/Libs/Types/Types_Vector.h"
 #include "CivTech/Libs/Types/Types_Pair.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
-#include "Reconstruction/auto/Serialization/Functions.inl"
-#include "Reconstruction/auto/Serialization/IStream.inl"
-#include "Reconstruction/auto/Serialization/OStream.inl"
+#include "Reconstruction/inc/Serialization/Functions.hpp"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 
 namespace Serialization {
 OStream& operator<<(OStream&, const GameEffects::ArgumentDefinition&);
@@ -40,9 +39,6 @@ template Serialization::IStream& Serialization::operator>><GameCore::Player::Com
 // Linux XP2 RVA 0x24307a0
 template Serialization::IStream& Serialization::operator>><int, std::allocator<int> >(Serialization::IStream&, std::vector<int, std::allocator<int> >&);
 
-#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
-#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.inl"
-#include "Reconstruction/inc/Serialization/Functions.hpp"
 #include "Reconstruction/inc/GameEffects/Serialization/Functions.hpp"
 #include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
 

@@ -1078,4 +1078,8 @@ namespace Serialization { Serialization::OStream& operator<<(Serialization::OStr
 namespace Serialization { Serialization::OStream& operator<<(Serialization::OStream&, const GameEffects::RequirementSystem&); }
 namespace Serialization { Serialization::OStream& operator<<(Serialization::OStream&, const Localization::String&); }
 namespace Data { Serialization::IStream& operator>>(Serialization::IStream&, TypedVariantMap&); Serialization::OStream& operator<<(Serialization::OStream&, const TypedVariantMap&); }
-#include "Reconstruction/src/Serialization/GameContainers.inl"
+#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.h"
+#include "Civ6/Src/GameCore/Shared/Utilities_WeightedVector.h"
+#include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
+#include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
+#include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Sparse_Plot_Vector.h"

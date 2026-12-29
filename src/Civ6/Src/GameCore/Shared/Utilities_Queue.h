@@ -373,3 +373,40 @@ AutoVariableString Queue<T, N>::toString() const {
 }
 
 } // namespace GameCore::Utilities
+
+#include "CivTech/Libs/AutoVariable/ToString_CommonTypes.h"
+
+// Linux XP2 RVA 0x2a8a8b0
+template<class T>
+AutoVariableString& operator<<(AutoVariableString& saveTo, const GameCore::Utilities::Queue<T, 4>& readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}
+
+#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.h"
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x2a8a770
+template<class T>
+IStream& operator>>(IStream& stream, GameCore::Utilities::Queue<T, 4>& queue) {
+    queue.Clear();
+    unsigned count = 0;
+    stream >> count;
+    for (unsigned i = 0; i < count; ++i) {
+        T value;
+        stream >> value;
+        queue.PushBack(value);
+    }
+    return stream;
+}
+
+// Linux XP2 RVA 0x2a8a7e0
+template<class T>
+OStream& operator<<(OStream& stream, const GameCore::Utilities::Queue<T, 4>& queue) {
+    stream << queue.GetSize();
+    for (auto item = queue.Begin(); item != queue.End(); ++item) stream << *item;
+    return stream;
+}
+
+} // namespace Serialization

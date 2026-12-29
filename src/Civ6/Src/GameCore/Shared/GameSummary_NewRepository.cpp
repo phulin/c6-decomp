@@ -17,12 +17,11 @@
 #include "CivTech/Libs/Types/Types_Vector.h"
 #include "CivTech/Libs/Types/Types_Pair.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
-#include "Reconstruction/auto/Serialization/Functions.inl"
-#include "Reconstruction/auto/Serialization/IStream.inl"
-#include "Reconstruction/auto/Serialization/OStream.inl"
+#include "Reconstruction/inc/Serialization/Functions.hpp"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 #include <string>
 #include <utility>
-#include "Reconstruction/src/ASL/StdLib/Lower_bound.inl"
+#include "WIP/ASL.Shared/Public/Emu/MSVC/Override/algorithm"
 
 static const uint32_t GameSummaryNewRepository_CurrentVersion = 0;
 

@@ -244,3 +244,15 @@ inline AutoVariableString ResultNode::toString() const {
     return text;
 }
 }
+
+#include "CivTech/Libs/AutoVariable/ToString_CommonTypes.h"
+
+namespace GameCore::Pathfinder {
+
+inline AutoVariableString ResultNodeArray::toString() const {
+    AutoVariableString text;
+    AutoVariable::toStringVec(text, *this);
+    return text;
+}
+
+} // namespace GameCore::Pathfinder

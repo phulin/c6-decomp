@@ -236,8 +236,14 @@ void TrackedValue::PushArguments(Localization::String& text, T first, Args&&... 
 
 #include "CivTech/Libs/String/Common/String_Basic.h"
 #include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
+namespace Serialization {
+OStream& operator<<(OStream&, const GameCore::FixedPoint&);
+IStream& operator>>(IStream&, GameCore::FixedPoint&);
+OStream& operator<<(OStream&, const Localization::String&);
+IStream& operator>>(IStream&, Localization::String&);
+}
 #include "CivTech/Libs/Platform/Windows/Platform_Math.h"
-#include "Reconstruction/src/ASL/StdLib/Lower_bound.inl"
+#include "WIP/ASL.Shared/Public/Emu/MSVC/Override/algorithm"
 inline FixedPointT<8> TrackedValue::Value() const {
     auto result = m_Value;
     if (m_MaximumValue.IsValid()) result = Platform::Min(result, m_MaximumValue.Get());

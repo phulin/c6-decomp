@@ -58,7 +58,6 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCore_GameEras_Reflection.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_GameComponentID.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Player_Reflection.h"
 

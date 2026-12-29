@@ -1129,7 +1129,7 @@ public:
 
 } // namespace GameCore::Congress
 
-#include "Reconstruction/inc/GameCore/Types/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
 namespace GameCore::Congress {
 inline void ResolutionTarget::SubmitTarget(PlayerTypes player, const PlayerTypes& target) {
     SubmitTarget<PlayerTypes>(player, target);

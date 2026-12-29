@@ -11,7 +11,7 @@
 #include "Reconstruction/inc/GameCore/Cache/Lua/Utility/Functions.hpp"
 #include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_ICity.h"
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
-#include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.inl"
+#include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.h"
 #include "CivTech/Libs/Lua/Lua_Types.h"
 #include "Civ6/Src/GameCore/Shared/Lua_ScopedVirtualInstance.h"
 #include "Civ6/Src/GameCore/Shared/Reflection_BaseInstance.h"

@@ -101,9 +101,6 @@ protected:
     static int32 lGetRequirementSetInnerRequirements(lua_State * L);
 };
 
-} // namespace GameCore::Lua
-
-namespace GameCore::Lua {
 inline const char * IGameEffects::GetInstanceName() { return "GameEffects"; }
 }
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"

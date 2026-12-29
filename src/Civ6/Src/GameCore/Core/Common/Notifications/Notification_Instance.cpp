@@ -68,7 +68,6 @@
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
-#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.inl"
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
 #include "CivTech/Libs/String/Common/String_Basic.h"
 #include "CivTech/Libs/Types/Types_BlockAllocator.h"
@@ -79,21 +78,19 @@
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
-#include "Reconstruction/auto/GameCore/Definitions/Functions.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
-#include "Reconstruction/auto/GameCore/Map/Functions.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
-#include "Reconstruction/auto/GameCore/Utilities/Functions.inl"
-#include "Reconstruction/auto/Serialization/IStream.inl"
-#include "Reconstruction/auto/Serialization/OStream.inl"
 #include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.h"
-#include "Reconstruction/src/Serialization/GameContainers.inl"
+#include "Civ6/Src/GameCore/Shared/Utilities_WeightedVector.h"
+#include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
+#include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
+#include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Sparse_Plot_Vector.h"
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
 #include "Civ6/Src/GameCore/Shared/Serialization_STL.h"
 #include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesArray.h"
-#include "Reconstruction/auto/Serialization/Functions.inl"
+#include "Reconstruction/inc/Serialization/Functions.hpp"
 
 namespace Serialization {
 IStream& operator>>(IStream&, GameCore::Player::NotificationID&);
@@ -541,3 +538,42 @@ void GameCore::Reporting::Notification::Instance::ExpireIfSupersededBy(const Gam
 // Linux XP2 RVA 0x2d2e650
 void GameCore::Reporting::Notification::Instance::RegisterDefault() {
 }
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.h"
+#include "Civ6/Src/GameCore/Shared/Base/BarbarianClans_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/World_Congress_Resolutions.h"
+#include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.h"
+#include "Civ6/Src/GameCore/Shared/XP1/Game_SecretSocietyManager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_HeroClass.h"
+#include "Civ6/Src/GameCore/Core/Common/Map_FeaturePlots.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_SecretSociety.h"
+
+namespace Serialization {
+
+OStream& operator<<(OStream& stream, const GameCore::Notifications::Types& value) {
+    const int raw = static_cast<int>(value);
+    stream << raw;
+    return stream;
+}
+
+IStream& operator>>(IStream& stream, GameCore::Notifications::Types& value) {
+    int raw;
+    stream >> raw;
+    value = static_cast<GameCore::Notifications::Types>(raw);
+    return stream;
+}
+
+OStream& operator<<(OStream& stream, const GameCore::Notifications::Severity::Types& value) {
+    const int raw = static_cast<int>(value);
+    stream << raw;
+    return stream;
+}
+
+IStream& operator>>(IStream& stream, GameCore::Notifications::Severity::Types& value) {
+    int raw;
+    stream >> raw;
+    value = static_cast<GameCore::Notifications::Severity::Types>(raw);
+    return stream;
+}
+
+} // namespace Serialization

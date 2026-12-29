@@ -32,7 +32,6 @@
 #include "CivTech/Libs/Types/Types_Vector.h"
 #include "CivTech/Libs/Types/Types_Pair.h"
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
-#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Reconstruction/inc/GameCore/Interfaces/ILogFile1.hpp"
 #include "Reconstruction/inc/GameCore/Interfaces/ILoggingManager1.hpp"
@@ -197,7 +196,7 @@ Instance& Instance::operator=(const Instance& rhs) {
 } // namespace GameCore::Diplomacy::Deal::Item
 
 #include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
-#include "Reconstruction/src/GameCore/Congress/TargetStreams.inl"
+#include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
 #include "Reconstruction/src/GameCore/Lua/API.hpp"
 #include "Reconstruction/inc/GameCore/Reporting/Functions.hpp"
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_MakeTradeRoute.h"
@@ -220,9 +219,6 @@ Instance& Instance::operator=(const Instance& rhs) {
 #include "CivTech/Libs/Types/Types_BaseMath.h"
 #include "CivTech/Libs/Platform/MultiPlatform/Platform_TBBJobManager.h"
 #include "CivTech/Libs/Platform/Common/Platform_JobManager.h"
-#include "Reconstruction/auto/Serialization/Functions.inl"
-#include "Reconstruction/auto/Serialization/IStream.inl"
-#include "Reconstruction/auto/Serialization/OStream.inl"
 
 namespace Data {
 Serialization::IStream & operator>>(Serialization::IStream &, TypedVariantMap &);

@@ -38,7 +38,6 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ITradeManager.h"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Graph.h"
-#include "Reconstruction/auto/Types/Functions.inl"
 
 namespace GameCore::Exports {
 

@@ -9,8 +9,7 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
 #include "Reconstruction/inc/Localization/String.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Shared/Base/BarbarianClans_Manager.parts/ClansManager.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Instance.h"
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
 
 namespace GameCore::Cache::Barbarian {

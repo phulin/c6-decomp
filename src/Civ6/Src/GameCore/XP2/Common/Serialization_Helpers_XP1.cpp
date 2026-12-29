@@ -2,12 +2,11 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Alliance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.parts/Array.inl"
+#include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
 #include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.h"
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeUtility.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
-#include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
 #include "Civ6/Src/GameCore/Shared/Optional.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
@@ -21,12 +20,10 @@
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
-#include "Reconstruction/auto/GameCore/Definitions/Functions.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
-#include "Reconstruction/auto/GameCore/Utilities/Functions.inl"
-#include "Reconstruction/auto/Serialization/Functions.inl"
-#include "Reconstruction/auto/Serialization/IStream.inl"
-#include "Reconstruction/auto/Serialization/OStream.inl"
+#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
+#include "Reconstruction/inc/Serialization/Functions.hpp"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_EmergencyAlliance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_CommemorationType.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_LoyaltyLevel.h"
@@ -161,6 +158,33 @@ IStream& operator>>(IStream& stream, GameCore::MomentDataTypes& value) {
     unsigned int raw;
     stream >> raw;
     value = static_cast<GameCore::MomentDataTypes>(raw);
+    return stream;
+}
+
+} // namespace Serialization
+
+#include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.h"
+#include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
+#include "Civ6/Src/GameCore/Shared/Base/BarbarianClans_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/World_Congress_Resolutions.h"
+#include "Civ6/Src/GameCore/Shared/XP1/Game_SecretSocietyManager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_HeroClass.h"
+#include "Civ6/Src/GameCore/Core/Common/Map_FeaturePlots.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Notifications.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_SecretSociety.h"
+
+namespace Serialization {
+
+OStream& operator<<(OStream& stream, const GameCore::SecretSocietyTypes& value) {
+    WriteIndexToHash(stream, static_cast<unsigned int>(value), GameCore::Definitions::GetSecretSocietyDefinitions());
+    return stream;
+}
+
+IStream& operator>>(IStream& stream, GameCore::SecretSocietyTypes& value) {
+    unsigned int hash;
+    stream >> hash;
+    value = static_cast<GameCore::SecretSocietyTypes>(HashToIndex(hash, GameCore::Definitions::GetSecretSocietyDefinitions()));
     return stream;
 }
 

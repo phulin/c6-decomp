@@ -7,8 +7,8 @@
 #include "Civ6/Src/GameCore/XP2/Common/Game_Climate.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Types.h"
-#include "Reconstruction/src/GameCore/Types/Functions.inl"
-#include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.parts/Array.inl"
+// These private templates are instantiated here with test types.
+#include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.cpp"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 
 #include "WordInput.hpp"

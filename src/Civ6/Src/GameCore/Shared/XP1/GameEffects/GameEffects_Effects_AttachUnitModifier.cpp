@@ -2,7 +2,6 @@
 #include "Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Effects_AttachUnitModifier.h"
 #include "Civ6/Src/GameCore/XP2/Common/Combat_Results.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Experience.h"
-#include "Reconstruction/src/GameCore/Unit/ArchivedOwner.inl"
 #include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"

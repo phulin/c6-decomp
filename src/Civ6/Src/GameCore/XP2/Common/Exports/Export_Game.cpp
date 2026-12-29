@@ -1,7 +1,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/Exports/Export_Game.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Game_Reflection.h"
 #include "Reconstruction/inc/GameCore/Game/Functions.hpp"
-#include "Reconstruction/auto/Types/Functions.inl"
+#include "CivTech/Libs/Types/Types_GUID.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Instance.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
 #include "Reconstruction/inc/GameCore/Functions.hpp"
@@ -344,7 +344,6 @@ void Game::UpdateCache(bool bUpdateChildObjects, bool bSyncCheck) {
 
 #ifdef _MSC_VER
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
-#include "CivTech/Libs/Types/Types_GUID.h"
 namespace GameCore::Exports {
 
 // Windows XP2 0x59eda0 exposes no editable component through this interface.

@@ -2,8 +2,7 @@
 
 #include <algorithm>
 
-#include "Reconstruction/src/ASL/StdLib/Lower_bound.inl"
-#include "Reconstruction/src/ASL/StdLib/Sort.inl"
+#include "WIP/ASL.Shared/Public/Emu/MSVC/Override/algorithm"
 #include "Reconstruction/src/Database/IDatabaseConnection1.hpp"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 

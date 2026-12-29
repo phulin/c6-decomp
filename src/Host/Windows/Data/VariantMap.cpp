@@ -1,6 +1,6 @@
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantMap.hpp"
 
-#include "Variant.inl"
+#include "CivTech/Libs/DataVariant/Data_Variant.h"
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantContainerTypes.hpp"
 #include "Reconstruction/inc/Data/VariantManager.hpp"
 #include "Reconstruction/inc/Data/VariantVector.hpp"

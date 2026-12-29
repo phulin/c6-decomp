@@ -17,7 +17,7 @@
 #include "Civ6/Src/GameCore/Shared/Signals.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
-#include "Reconstruction/src/ASL/StdLib/Sort.inl"
+#include "WIP/ASL.Shared/Public/Emu/MSVC/Override/algorithm"
 #include <algorithm>
 #include <iterator>
 #include <map>

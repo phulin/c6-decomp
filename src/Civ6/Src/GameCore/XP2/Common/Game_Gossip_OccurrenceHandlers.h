@@ -15,19 +15,11 @@ struct AgendaData {
     uint uiModifierHash;
 };
 
-} // namespace GameCore::Game::Gossip
-
-namespace GameCore::Game::Gossip {
-
 struct AnarchyData {
     GameCore::GovernmentTypes eNewGov;
     GameCore::GovernmentTypes eOldGov;
     int iTurns;
 };
-
-} // namespace GameCore::Game::Gossip
-
-namespace GameCore::Game::Gossip {
 
 struct ArtifactData {
     GameCore::GreatWorkTypes eGreatWork;
@@ -43,53 +35,29 @@ struct CityData {
     GameCore::IDType cityID;
 };
 
-} // namespace GameCore::Game::Gossip
-
-namespace GameCore::Game::Gossip {
-
 struct CityBuildingData {
     GameCore::IDType cityID;
     GameCore::BuildingTypes eBuilding;
 };
-
-} // namespace GameCore::Game::Gossip
-
-namespace GameCore::Game::Gossip {
 
 struct CityDistrictData {
     GameCore::IDType cityID;
     GameCore::DistrictTypes eDistrict;
 };
 
-} // namespace GameCore::Game::Gossip
-
-namespace GameCore::Game::Gossip {
-
 struct CityStateData {
     GameCore::PlayerTypes eCityState;
     int iInfluenceAdded;
 };
-
-} // namespace GameCore::Game::Gossip
-
-namespace GameCore::Game::Gossip {
 
 struct ConquerCityData {
     GameCore::PlayerTypes eOldOwner;
     GameCore::IDType newCityID;
 };
 
-} // namespace GameCore::Game::Gossip
-
-namespace GameCore::Game::Gossip {
-
 struct GovernmentData {
     GameCore::GovernmentTypes eGovernment;
 };
-
-} // namespace GameCore::Game::Gossip
-
-namespace GameCore::Game::Gossip {
 
 struct GreatPersonData {
     GameCore::UnitTypes eUnitType;
@@ -97,90 +65,46 @@ struct GreatPersonData {
     GameCore::GreatPersonIndividualTypes eGreatPersonIndividualType;
 };
 
-} // namespace GameCore::Game::Gossip
-
-namespace GameCore::Game::Gossip {
-
 struct OtherPlayerData {
     GameCore::PlayerTypes eOtherPlayer;
 };
-
-} // namespace GameCore::Game::Gossip
-
-namespace GameCore::Game::Gossip {
 
 struct PlayerBeliefData {
     GameCore::BeliefTypes eBelief;
 };
 
-} // namespace GameCore::Game::Gossip
-
-namespace GameCore::Game::Gossip {
-
 struct PlayerCivicData {
     GameCore::CivicTypes eCivic;
 };
-
-} // namespace GameCore::Game::Gossip
-
-namespace GameCore::Game::Gossip {
 
 struct PlayerEraData {
     GameCore::EraTypes eOldEra;
     GameCore::EraTypes eNewEra;
 };
 
-} // namespace GameCore::Game::Gossip
-
-namespace GameCore::Game::Gossip {
-
 struct PlayerFeatureData {
     GameCore::FeatureTypes eFeature;
 };
-
-} // namespace GameCore::Game::Gossip
-
-namespace GameCore::Game::Gossip {
 
 struct PlayerReligionData {
     GameCore::ReligionTypes eReligion;
 };
 
-} // namespace GameCore::Game::Gossip
-
-namespace GameCore::Game::Gossip {
-
 struct PlayerTechData {
     GameCore::TechTypes eTech;
 };
-
-} // namespace GameCore::Game::Gossip
-
-namespace GameCore::Game::Gossip {
 
 struct PlotData {
     GameCore::PlotCoord kCoord;
 };
 
-} // namespace GameCore::Game::Gossip
-
-namespace GameCore::Game::Gossip {
-
 struct PolicyData {
     GameCore::PolicyTypes ePolicy;
 };
 
-} // namespace GameCore::Game::Gossip
-
-namespace GameCore::Game::Gossip {
-
 struct ProjectData {
     GameCore::ProjectTypes eProject;
 };
-
-} // namespace GameCore::Game::Gossip
-
-namespace GameCore::Game::Gossip {
 
 struct RandomEventData {
     GameCore::RandomEventTypes eEvent;
@@ -199,61 +123,33 @@ struct RockConcertData {
     GameCore::RockBandResultTypes eResult;
 };
 
-} // namespace GameCore::Game::Gossip
-
-namespace GameCore::Game::Gossip {
-
 struct SpyData {
     GameCore::PlayerTypes eSpyPlayer;
     GameCore::IDType cityID;
     bool bDetected;
 };
 
-} // namespace GameCore::Game::Gossip
-
-namespace GameCore::Game::Gossip {
-
 struct StrategyData {
     int iStrategy;
     bool bStarted;
 };
 
-} // namespace GameCore::Game::Gossip
-
-namespace GameCore::Game::Gossip {
-
 struct WMDData {
     int count;
 };
-
-} // namespace GameCore::Game::Gossip
-
-namespace GameCore::Game::Gossip {
 
 struct WMDStrikeData {
     int eWMD;
 };
 
-} // namespace GameCore::Game::Gossip
-
-namespace GameCore::Game::Gossip {
-
 struct UnitData {
     GameCore::UnitTypes eUnit;
 };
-
-} // namespace GameCore::Game::Gossip
-
-namespace GameCore::Game::Gossip {
 
 struct UnitImprovementData {
     GameCore::UnitTypes eUnit;
     GameCore::ImprovementTypes eImprovement;
 };
-
-} // namespace GameCore::Game::Gossip
-
-namespace GameCore::Game::Gossip {
 
 struct UnitImprovementBuildingData {
     GameCore::UnitTypes eUnit;
@@ -261,10 +157,6 @@ struct UnitImprovementBuildingData {
     GameCore::BuildingTypes eBuilding;
     GameCore::DistrictTypes eDistrict;
 };
-
-} // namespace GameCore::Game::Gossip
-
-namespace GameCore::Game::Gossip {
 
 struct UnitPromotionData {
     GameCore::UnitTypes eUnit;
@@ -959,5 +851,524 @@ struct OccurrenceInstance : public GameCore::Game::Gossip::Occurrence {
     // XP2 declaration 0x29c3960
     virtual void Write(::Serialization::OStream & kSaveTo) const;
 };
+
+} // namespace GameCore::Game::Gossip
+
+#include <type_traits>
+
+// Free functions are absent from the generated class declarations.
+// The XP2 Read and Write tail calls select these nonmember overloads.
+namespace Serialization {
+IStream& operator>>(IStream&, GameCore::Game::Gossip::AgendaData&);
+OStream& operator<<(OStream&, const GameCore::Game::Gossip::AgendaData&);
+IStream& operator>>(IStream&, GameCore::Game::Gossip::AnarchyData&);
+OStream& operator<<(OStream&, const GameCore::Game::Gossip::AnarchyData&);
+IStream& operator>>(IStream&, GameCore::Game::Gossip::ArtifactData&);
+OStream& operator<<(OStream&, const GameCore::Game::Gossip::ArtifactData&);
+IStream& operator>>(IStream&, GameCore::Game::Gossip::CityBuildingData&);
+OStream& operator<<(OStream&, const GameCore::Game::Gossip::CityBuildingData&);
+IStream& operator>>(IStream&, GameCore::Game::Gossip::CityData&);
+OStream& operator<<(OStream&, const GameCore::Game::Gossip::CityData&);
+IStream& operator>>(IStream&, GameCore::Game::Gossip::CityDistrictData&);
+OStream& operator<<(OStream&, const GameCore::Game::Gossip::CityDistrictData&);
+IStream& operator>>(IStream&, GameCore::Game::Gossip::CityStateData&);
+OStream& operator<<(OStream&, const GameCore::Game::Gossip::CityStateData&);
+IStream& operator>>(IStream&, GameCore::Game::Gossip::ConquerCityData&);
+OStream& operator<<(OStream&, const GameCore::Game::Gossip::ConquerCityData&);
+IStream& operator>>(IStream&, GameCore::Game::Gossip::GovernmentData&);
+OStream& operator<<(OStream&, const GameCore::Game::Gossip::GovernmentData&);
+IStream& operator>>(IStream&, GameCore::Game::Gossip::GreatPersonData&);
+OStream& operator<<(OStream&, const GameCore::Game::Gossip::GreatPersonData&);
+IStream& operator>>(IStream&, GameCore::Game::Gossip::OtherPlayerData&);
+OStream& operator<<(OStream&, const GameCore::Game::Gossip::OtherPlayerData&);
+IStream& operator>>(IStream&, GameCore::Game::Gossip::PlayerBeliefData&);
+OStream& operator<<(OStream&, const GameCore::Game::Gossip::PlayerBeliefData&);
+IStream& operator>>(IStream&, GameCore::Game::Gossip::PlayerCivicData&);
+OStream& operator<<(OStream&, const GameCore::Game::Gossip::PlayerCivicData&);
+IStream& operator>>(IStream&, GameCore::Game::Gossip::PlayerEraData&);
+OStream& operator<<(OStream&, const GameCore::Game::Gossip::PlayerEraData&);
+IStream& operator>>(IStream&, GameCore::Game::Gossip::PlayerFeatureData&);
+OStream& operator<<(OStream&, const GameCore::Game::Gossip::PlayerFeatureData&);
+IStream& operator>>(IStream&, GameCore::Game::Gossip::PlayerReligionData&);
+OStream& operator<<(OStream&, const GameCore::Game::Gossip::PlayerReligionData&);
+IStream& operator>>(IStream&, GameCore::Game::Gossip::PlayerTechData&);
+OStream& operator<<(OStream&, const GameCore::Game::Gossip::PlayerTechData&);
+IStream& operator>>(IStream&, GameCore::Game::Gossip::PlotData&);
+OStream& operator<<(OStream&, const GameCore::Game::Gossip::PlotData&);
+IStream& operator>>(IStream&, GameCore::Game::Gossip::PolicyData&);
+OStream& operator<<(OStream&, const GameCore::Game::Gossip::PolicyData&);
+IStream& operator>>(IStream&, GameCore::Game::Gossip::ProjectData&);
+OStream& operator<<(OStream&, const GameCore::Game::Gossip::ProjectData&);
+IStream& operator>>(IStream&, GameCore::Game::Gossip::RandomEventData&);
+OStream& operator<<(OStream&, const GameCore::Game::Gossip::RandomEventData&);
+IStream& operator>>(IStream&, GameCore::Game::Gossip::RockConcertData&);
+OStream& operator<<(OStream&, const GameCore::Game::Gossip::RockConcertData&);
+IStream& operator>>(IStream&, GameCore::Game::Gossip::SpyData&);
+OStream& operator<<(OStream&, const GameCore::Game::Gossip::SpyData&);
+IStream& operator>>(IStream&, GameCore::Game::Gossip::StrategyData&);
+OStream& operator<<(OStream&, const GameCore::Game::Gossip::StrategyData&);
+IStream& operator>>(IStream&, GameCore::Game::Gossip::UnitData&);
+OStream& operator<<(OStream&, const GameCore::Game::Gossip::UnitData&);
+IStream& operator>>(IStream&, GameCore::Game::Gossip::UnitImprovementBuildingData&);
+OStream& operator<<(OStream&, const GameCore::Game::Gossip::UnitImprovementBuildingData&);
+IStream& operator>>(IStream&, GameCore::Game::Gossip::UnitImprovementData&);
+OStream& operator<<(OStream&, const GameCore::Game::Gossip::UnitImprovementData&);
+IStream& operator>>(IStream&, GameCore::Game::Gossip::UnitPromotionData&);
+OStream& operator<<(OStream&, const GameCore::Game::Gossip::UnitPromotionData&);
+IStream& operator>>(IStream&, GameCore::Game::Gossip::WMDData&);
+OStream& operator<<(OStream&, const GameCore::Game::Gossip::WMDData&);
+IStream& operator>>(IStream&, GameCore::Game::Gossip::WMDStrikeData&);
+OStream& operator<<(OStream&, const GameCore::Game::Gossip::WMDStrikeData&);
+
+} // namespace Serialization
+
+namespace GameCore::Game::Gossip {
+
+// Linux XP2 template Gossip.Default
+// Linux XP2 RVA 0x29c8010
+// Linux XP2 RVA 0x29c80e0
+// Linux XP2 RVA 0x29c84a0
+// Linux XP2 RVA 0x29c8630
+// Linux XP2 RVA 0x29cbb00
+// Linux XP2 RVA 0x29c8c70
+// Linux XP2 RVA 0x29cdd30
+// Linux XP2 RVA 0x29c8870
+// Linux XP2 RVA 0x29c8930
+// Linux XP2 RVA 0x29c8f90
+// Linux XP2 RVA 0x29c9120
+// Linux XP2 RVA 0x29cb680
+// Linux XP2 RVA 0x29c9d60
+// Linux XP2 RVA 0x29c95d0
+// Linux XP2 RVA 0x29c92b0
+// Linux XP2 RVA 0x29c9690
+// Linux XP2 RVA 0x29ca500
+// Linux XP2 RVA 0x29ca370
+// Linux XP2 RVA 0x29c8260
+// Linux XP2 RVA 0x29ca8d0
+// Linux XP2 RVA 0x29c9430
+// Linux XP2 RVA 0x29c99a0
+// Linux XP2 RVA 0x29c9b20
+// Linux XP2 RVA 0x29c9bd0
+// Linux XP2 RVA 0x29ca050
+// Linux XP2 RVA 0x29c9ef0
+// Linux XP2 RVA 0x29c9fa0
+// Linux XP2 RVA 0x29cbc70
+// Linux XP2 RVA 0x29ccd30
+// Linux XP2 RVA 0x29ccec0
+// Linux XP2 RVA 0x29cdba0
+// Linux XP2 RVA 0x29cb1c0
+// Linux XP2 RVA 0x29c9820
+// Linux XP2 RVA 0x29ca1e0
+// Linux XP2 RVA 0x29cade0
+// Linux XP2 RVA 0x29cbbc0
+// Linux XP2 RVA 0x29caa60
+// Linux XP2 RVA 0x29cb030
+// Linux XP2 RVA 0x29cbe00
+// Linux XP2 RVA 0x29cb4f0
+// Linux XP2 RVA 0x29cb8c0
+// Linux XP2 RVA 0x29cc360
+// Linux XP2 RVA 0x29cbfa0
+// Linux XP2 RVA 0x29cc4f0
+// Linux XP2 RVA 0x29cc5b0
+// Linux XP2 RVA 0x29cc670
+// Linux XP2 RVA 0x29cc730
+// Linux XP2 RVA 0x29cc7f0
+// Linux XP2 RVA 0x29cc8b0
+// Linux XP2 RVA 0x29cc970
+// Linux XP2 RVA 0x29cca30
+// Linux XP2 RVA 0x29ccaf0
+// Linux XP2 RVA 0x29ccbb0
+// Linux XP2 RVA 0x29cd350
+// Linux XP2 RVA 0x29cd050
+// Linux XP2 RVA 0x29cd110
+// Linux XP2 RVA 0x29cd960
+// Linux XP2 RVA 0x29cb360
+// Linux XP2 RVA 0x29c8e00
+// Linux XP2 RVA 0x29ca690
+// Linux XP2 RVA 0x29caea0
+// Linux XP2 RVA 0x29cd590
+// Linux XP2 RVA 0x29cd7d0
+// Linux XP2 RVA 0x29c8ad0
+// Linux XP2 RVA 0x29cac10
+// Linux XP2 RVA 0x29cc1c0
+template<class T, GossipTypes idTypeT>
+OccurrenceInstance<T, idTypeT>::OccurrenceInstance() : Occurrence(idTypeT) {}
+
+// Linux XP2 template Gossip.Player
+// Linux XP2 RVA 0x29c7df0
+// Linux XP2 RVA 0x29c8050
+// Linux XP2 RVA 0x29c8280
+// Linux XP2 RVA 0x29c84c0
+// Linux XP2 RVA 0x29cb8e0
+// Linux XP2 RVA 0x29c8b00
+// Linux XP2 RVA 0x29cdbc0
+// Linux XP2 RVA 0x29c8650
+// Linux XP2 RVA 0x29c8890
+// Linux XP2 RVA 0x29c8e20
+// Linux XP2 RVA 0x29c8fb0
+// Linux XP2 RVA 0x29cb510
+// Linux XP2 RVA 0x29c9bf0
+// Linux XP2 RVA 0x29c9450
+// Linux XP2 RVA 0x29c9140
+// Linux XP2 RVA 0x29c95f0
+// Linux XP2 RVA 0x29ca390
+// Linux XP2 RVA 0x29ca200
+// Linux XP2 RVA 0x29c8100
+// Linux XP2 RVA 0x29ca6b0
+// Linux XP2 RVA 0x29c92d0
+// Linux XP2 RVA 0x29c9840
+// Linux XP2 RVA 0x29c99c0
+// Linux XP2 RVA 0x29c9b40
+// Linux XP2 RVA 0x29c9fc0
+// Linux XP2 RVA 0x29c9d80
+// Linux XP2 RVA 0x29c9f10
+// Linux XP2 RVA 0x29cbbe0
+// Linux XP2 RVA 0x29ccbd0
+// Linux XP2 RVA 0x29ccd50
+// Linux XP2 RVA 0x29cd980
+// Linux XP2 RVA 0x29cb050
+// Linux XP2 RVA 0x29c96b0
+// Linux XP2 RVA 0x29ca070
+// Linux XP2 RVA 0x29cac40
+// Linux XP2 RVA 0x29cbb20
+// Linux XP2 RVA 0x29ca8f0
+// Linux XP2 RVA 0x29caec0
+// Linux XP2 RVA 0x29cbc90
+// Linux XP2 RVA 0x29cb380
+// Linux XP2 RVA 0x29cb6a0
+// Linux XP2 RVA 0x29cc1f0
+// Linux XP2 RVA 0x29cbe20
+// Linux XP2 RVA 0x29cc380
+// Linux XP2 RVA 0x29cc510
+// Linux XP2 RVA 0x29cc5d0
+// Linux XP2 RVA 0x29cc690
+// Linux XP2 RVA 0x29cc750
+// Linux XP2 RVA 0x29cc810
+// Linux XP2 RVA 0x29cc8d0
+// Linux XP2 RVA 0x29cc990
+// Linux XP2 RVA 0x29cca50
+// Linux XP2 RVA 0x29ccb10
+// Linux XP2 RVA 0x29cd130
+// Linux XP2 RVA 0x29ccee0
+// Linux XP2 RVA 0x29cd070
+// Linux XP2 RVA 0x29cd7f0
+// Linux XP2 RVA 0x29cb1e0
+// Linux XP2 RVA 0x29c8c90
+// Linux XP2 RVA 0x29ca520
+// Linux XP2 RVA 0x29cae00
+// Linux XP2 RVA 0x29cd370
+// Linux XP2 RVA 0x29cd5b0
+// Linux XP2 RVA 0x29c8950
+// Linux XP2 RVA 0x29caa80
+// Linux XP2 RVA 0x29cbfc0
+template<class T, GossipTypes idTypeT>
+OccurrenceInstance<T, idTypeT>::OccurrenceInstance(PlayerTypes player)
+    : Occurrence(idTypeT, player) {}
+
+// Linux XP2 template Gossip.~OccurrenceInstance
+// Linux XP2 RVA 0x29cc080
+// RockConcert::Handler gives the concrete instance to shared_ptr<Occurrence>.
+// Its deleter emits the implicit destructor and releases the payload string.
+
+// Linux XP2 template Gossip.GetInstanceType
+// Linux XP2 RVA 0x29c3c20
+// Linux XP2 RVA 0x29c3d10
+// Linux XP2 RVA 0x29c3f50
+// Linux XP2 RVA 0x29c4050
+// Linux XP2 RVA 0x29c63c0
+// Linux XP2 RVA 0x29c44a0
+// Linux XP2 RVA 0x29c7d00
+// Linux XP2 RVA 0x29c4190
+// Linux XP2 RVA 0x29c4260
+// Linux XP2 RVA 0x29c46a0
+// Linux XP2 RVA 0x29c47a0
+// Linux XP2 RVA 0x29c6140
+// Linux XP2 RVA 0x29c5040
+// Linux XP2 RVA 0x29c4aa0
+// Linux XP2 RVA 0x29c48a0
+// Linux XP2 RVA 0x29c4b70
+// Linux XP2 RVA 0x29c55e0
+// Linux XP2 RVA 0x29c54e0
+// Linux XP2 RVA 0x29c3e10
+// Linux XP2 RVA 0x29c5830
+// Linux XP2 RVA 0x29c49a0
+// Linux XP2 RVA 0x29c4d70
+// Linux XP2 RVA 0x29c4e70
+// Linux XP2 RVA 0x29c4f40
+// Linux XP2 RVA 0x29c52e0
+// Linux XP2 RVA 0x29c5140
+// Linux XP2 RVA 0x29c5210
+// Linux XP2 RVA 0x29c6560
+// Linux XP2 RVA 0x29c72e0
+// Linux XP2 RVA 0x29c73e0
+// Linux XP2 RVA 0x29c7c00
+// Linux XP2 RVA 0x29c5e30
+// Linux XP2 RVA 0x29c4c70
+// Linux XP2 RVA 0x29c53e0
+// Linux XP2 RVA 0x29c5b60
+// Linux XP2 RVA 0x29c6490
+// Linux XP2 RVA 0x29c5930
+// Linux XP2 RVA 0x29c5d30
+// Linux XP2 RVA 0x29c6660
+// Linux XP2 RVA 0x29c4370
+// Linux XP2 RVA 0x29c5a40
+// Linux XP2 RVA 0x29c6040
+// Linux XP2 RVA 0x29c6280
+// Linux XP2 RVA 0x29c6990
+// Linux XP2 RVA 0x29c6760
+// Linux XP2 RVA 0x29c6870
+// Linux XP2 RVA 0x29c6a90
+// Linux XP2 RVA 0x29c6b60
+// Linux XP2 RVA 0x29c6c30
+// Linux XP2 RVA 0x29c6d00
+// Linux XP2 RVA 0x29c6dd0
+// Linux XP2 RVA 0x29c6ea0
+// Linux XP2 RVA 0x29c6f70
+// Linux XP2 RVA 0x29c7040
+// Linux XP2 RVA 0x29c7110
+// Linux XP2 RVA 0x29c71e0
+// Linux XP2 RVA 0x29c7740
+// Linux XP2 RVA 0x29c74e0
+// Linux XP2 RVA 0x29c7600
+// Linux XP2 RVA 0x29c7ac0
+// Linux XP2 RVA 0x29c5f30
+// Linux XP2 RVA 0x29c45a0
+// Linux XP2 RVA 0x29c56f0
+// Linux XP2 RVA 0x29c5c30
+// Linux XP2 RVA 0x29c7880
+// Linux XP2 RVA 0x29c79c0
+template<class T, GossipTypes idTypeT>
+GossipTypes OccurrenceInstance<T, idTypeT>::GetInstanceType() {
+    return idTypeT;
+}
+
+// Linux XP2 template Gossip.CreateBase
+// Linux XP2 RVA 0x29c4060
+// Linux XP2 RVA 0x29c63d0
+// Linux XP2 RVA 0x29c44b0
+// Linux XP2 RVA 0x29c7d10
+// Linux XP2 RVA 0x29c41a0
+// Linux XP2 RVA 0x29c4270
+// Linux XP2 RVA 0x29c46b0
+// Linux XP2 RVA 0x29c47b0
+// Linux XP2 RVA 0x29c6150
+// Linux XP2 RVA 0x29c5050
+// Linux XP2 RVA 0x29c4ab0
+// Linux XP2 RVA 0x29c48b0
+// Linux XP2 RVA 0x29c4b80
+// Linux XP2 RVA 0x29c55f0
+// Linux XP2 RVA 0x29c3e20
+// Linux XP2 RVA 0x29c5840
+// Linux XP2 RVA 0x29c49b0
+// Linux XP2 RVA 0x29c4d80
+// Linux XP2 RVA 0x29c4e80
+// Linux XP2 RVA 0x29c4f50
+// Linux XP2 RVA 0x29c52f0
+// Linux XP2 RVA 0x29c5150
+// Linux XP2 RVA 0x29c5220
+// Linux XP2 RVA 0x29c6570
+// Linux XP2 RVA 0x29c72f0
+// Linux XP2 RVA 0x29c73f0
+// Linux XP2 RVA 0x29c7c10
+// Linux XP2 RVA 0x29c5e40
+// Linux XP2 RVA 0x29c4c80
+// Linux XP2 RVA 0x29c53f0
+// Linux XP2 RVA 0x29c5b70
+// Linux XP2 RVA 0x29c64a0
+// Linux XP2 RVA 0x29c5940
+// Linux XP2 RVA 0x29c5d40
+// Linux XP2 RVA 0x29c6670
+// Linux XP2 RVA 0x29c6050
+// Linux XP2 RVA 0x29c6290
+// Linux XP2 RVA 0x29c69a0
+// Linux XP2 RVA 0x29c6770
+// Linux XP2 RVA 0x29c7750
+// Linux XP2 RVA 0x29c74f0
+// Linux XP2 RVA 0x29c7610
+// Linux XP2 RVA 0x29c7ad0
+// Linux XP2 RVA 0x29c45b0
+// Linux XP2 RVA 0x29c5700
+// Linux XP2 RVA 0x29c5c40
+// Linux XP2 RVA 0x29c7890
+// Linux XP2 RVA 0x29c79d0
+// Linux XP2 RVA 0x29c4380
+// Linux XP2 RVA 0x29c5a50
+// Linux XP2 RVA 0x29c3d20
+// Linux XP2 RVA 0x29c3f60
+// Linux XP2 RVA 0x29c54f0
+// Linux XP2 RVA 0x29c6aa0
+// Linux XP2 RVA 0x29c6b70
+// Linux XP2 RVA 0x29c6c40
+// Linux XP2 RVA 0x29c6d10
+// Linux XP2 RVA 0x29c6de0
+// Linux XP2 RVA 0x29c6eb0
+// Linux XP2 RVA 0x29c6f80
+// Linux XP2 RVA 0x29c7050
+// Linux XP2 RVA 0x29c7120
+// Linux XP2 RVA 0x29c71f0
+// Linux XP2 RVA 0x29c5f40
+// Linux XP2 RVA 0x29c3c30
+// Linux XP2 RVA 0x29c6880
+template<class T, GossipTypes idTypeT>
+Occurrence* OccurrenceInstance<T, idTypeT>::CreateBase() {
+    return new OccurrenceInstance();
+}
+
+// Linux XP2 template Gossip.Create
+// Linux XP2 RVA 0x29c3f80
+// Linux XP2 RVA 0x29c62b0
+// Linux XP2 RVA 0x29c43d0
+// Linux XP2 RVA 0x29c7c30
+// Linux XP2 RVA 0x29c4080
+// Linux XP2 RVA 0x29c41c0
+// Linux XP2 RVA 0x29c45d0
+// Linux XP2 RVA 0x29c46d0
+// Linux XP2 RVA 0x29c6070
+// Linux XP2 RVA 0x29c4f70
+// Linux XP2 RVA 0x29c49d0
+// Linux XP2 RVA 0x29c47d0
+// Linux XP2 RVA 0x29c4ad0
+// Linux XP2 RVA 0x29c5510
+// Linux XP2 RVA 0x29c3d40
+// Linux XP2 RVA 0x29c5720
+// Linux XP2 RVA 0x29c48d0
+// Linux XP2 RVA 0x29c4ca0
+// Linux XP2 RVA 0x29c4da0
+// Linux XP2 RVA 0x29c4ea0
+// Linux XP2 RVA 0x29c5240
+// Linux XP2 RVA 0x29c5070
+// Linux XP2 RVA 0x29c5170
+// Linux XP2 RVA 0x29c64c0
+// Linux XP2 RVA 0x29c7210
+// Linux XP2 RVA 0x29c7310
+// Linux XP2 RVA 0x29c7af0
+// Linux XP2 RVA 0x29c5d60
+// Linux XP2 RVA 0x29c4ba0
+// Linux XP2 RVA 0x29c5310
+// Linux XP2 RVA 0x29c5a90
+// Linux XP2 RVA 0x29c63f0
+// Linux XP2 RVA 0x29c5860
+// Linux XP2 RVA 0x29c5c60
+// Linux XP2 RVA 0x29c6590
+// Linux XP2 RVA 0x29c5f60
+// Linux XP2 RVA 0x29c6170
+// Linux XP2 RVA 0x29c68c0
+// Linux XP2 RVA 0x29c6690
+// Linux XP2 RVA 0x29c7630
+// Linux XP2 RVA 0x29c7410
+// Linux XP2 RVA 0x29c7530
+// Linux XP2 RVA 0x29c79f0
+// Linux XP2 RVA 0x29c44d0
+// Linux XP2 RVA 0x29c5620
+// Linux XP2 RVA 0x29c5b90
+// Linux XP2 RVA 0x29c7770
+// Linux XP2 RVA 0x29c78b0
+// Linux XP2 RVA 0x29c4290
+// Linux XP2 RVA 0x29c5960
+// Linux XP2 RVA 0x29c3c70
+// Linux XP2 RVA 0x29c3e40
+// Linux XP2 RVA 0x29c5410
+// Linux XP2 RVA 0x29c69c0
+// Linux XP2 RVA 0x29c6ac0
+// Linux XP2 RVA 0x29c6b90
+// Linux XP2 RVA 0x29c6c60
+// Linux XP2 RVA 0x29c6d30
+// Linux XP2 RVA 0x29c6e00
+// Linux XP2 RVA 0x29c6ed0
+// Linux XP2 RVA 0x29c6fa0
+// Linux XP2 RVA 0x29c7070
+// Linux XP2 RVA 0x29c7140
+// Linux XP2 RVA 0x29c5e60
+// Linux XP2 RVA 0x29c3b00
+// Linux XP2 RVA 0x29c6790
+template<class T, GossipTypes idTypeT>
+OccurrenceInstance<T, idTypeT>* OccurrenceInstance<T, idTypeT>::Create(PlayerTypes player) {
+    return new OccurrenceInstance(player);
+}
+
+// Linux XP2 template Gossip.GetOtherPlayer
+// Linux XP2 RVA 0x29c82b0
+// Linux XP2 RVA 0x29c84f0
+// Linux XP2 RVA 0x29cb910
+// Linux XP2 RVA 0x29c8b30
+// Linux XP2 RVA 0x29cdbf0
+// Linux XP2 RVA 0x29c8680
+// Linux XP2 RVA 0x29c88c0
+// Linux XP2 RVA 0x29c8e50
+// Linux XP2 RVA 0x29c8fe0
+// Linux XP2 RVA 0x29cb540
+// Linux XP2 RVA 0x29c9c20
+// Linux XP2 RVA 0x29c9480
+// Linux XP2 RVA 0x29c9170
+// Linux XP2 RVA 0x29c9620
+// Linux XP2 RVA 0x29ca3c0
+// Linux XP2 RVA 0x29ca230
+// Linux XP2 RVA 0x29ca6e0
+// Linux XP2 RVA 0x29ccd80
+// Linux XP2 RVA 0x29cd9b0
+// Linux XP2 RVA 0x29cb080
+// Linux XP2 RVA 0x29c96e0
+// Linux XP2 RVA 0x29ca0a0
+// Linux XP2 RVA 0x29cac70
+// Linux XP2 RVA 0x29cbb50
+// Linux XP2 RVA 0x29ca920
+// Linux XP2 RVA 0x29caef0
+// Linux XP2 RVA 0x29cbcc0
+// Linux XP2 RVA 0x29c8990
+// Linux XP2 RVA 0x29caab0
+// Linux XP2 RVA 0x29cb3b0
+// Linux XP2 RVA 0x29cb6d0
+// Linux XP2 RVA 0x29cc220
+// Linux XP2 RVA 0x29cbe50
+// Linux XP2 RVA 0x29cc000
+// Linux XP2 RVA 0x29cc3b0
+// Linux XP2 RVA 0x29cc540
+// Linux XP2 RVA 0x29cc600
+// Linux XP2 RVA 0x29cc6c0
+// Linux XP2 RVA 0x29cc780
+// Linux XP2 RVA 0x29cc840
+// Linux XP2 RVA 0x29cc900
+// Linux XP2 RVA 0x29cc9c0
+// Linux XP2 RVA 0x29cca80
+// Linux XP2 RVA 0x29ccb40
+// Linux XP2 RVA 0x29cd160
+// Linux XP2 RVA 0x29ccf10
+// Linux XP2 RVA 0x29cd0a0
+// Linux XP2 RVA 0x29cd820
+// Linux XP2 RVA 0x29cb210
+// Linux XP2 RVA 0x29c8cc0
+// Linux XP2 RVA 0x29ca550
+// Linux XP2 RVA 0x29cae30
+// Linux XP2 RVA 0x29cd3a0
+// Linux XP2 RVA 0x29cd5e0
+template<class T, GossipTypes idTypeT>
+PlayerTypes OccurrenceInstance<T, idTypeT>::GetOtherPlayer() const {
+    return PlayerTypes::NO_PLAYER;
+}
+
+template<>
+PlayerTypes OccurrenceInstance<AgendaData, GossipTypes::GOSSIP_AGENDA_KUDOS>::GetOtherPlayer() const;
+template<>
+PlayerTypes OccurrenceInstance<AgendaData, GossipTypes::GOSSIP_AGENDA_WARNING>::GetOtherPlayer() const;
+template<>
+PlayerTypes OccurrenceInstance<OtherPlayerData, GossipTypes::GOSSIP_ALLIED>::GetOtherPlayer() const;
+template<>
+PlayerTypes OccurrenceInstance<OtherPlayerData, GossipTypes::GOSSIP_CITY_RAZED>::GetOtherPlayer() const;
+template<>
+PlayerTypes OccurrenceInstance<OtherPlayerData, GossipTypes::GOSSIP_DECLARED_FRIENDSHIP>::GetOtherPlayer() const;
+template<>
+PlayerTypes OccurrenceInstance<OtherPlayerData, GossipTypes::GOSSIP_DELEGATION>::GetOtherPlayer() const;
+template<>
+PlayerTypes OccurrenceInstance<OtherPlayerData, GossipTypes::GOSSIP_DENOUNCED>::GetOtherPlayer() const;
+template<>
+PlayerTypes OccurrenceInstance<OtherPlayerData, GossipTypes::GOSSIP_MAKE_DOW>::GetOtherPlayer() const;
+template<>
+PlayerTypes OccurrenceInstance<OtherPlayerData, GossipTypes::GOSSIP_RECEIVE_DOW>::GetOtherPlayer() const;
+template<>
+PlayerTypes OccurrenceInstance<OtherPlayerData, GossipTypes::GOSSIP_EMBASSY>::GetOtherPlayer() const;
+template<>
+PlayerTypes OccurrenceInstance<OtherPlayerData, GossipTypes::GOSSIP_RESEARCH_AGREEMENT>::GetOtherPlayer() const;
+template<>
+PlayerTypes OccurrenceInstance<OtherPlayerData, GossipTypes::GOSSIP_TRADE_DEAL>::GetOtherPlayer() const;
 
 } // namespace GameCore::Game::Gossip

@@ -16,7 +16,6 @@
 #include "CivTech/Libs/Types/Types_Pair.h"
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
-#include "Reconstruction/auto/Types/Functions.inl"
 
 namespace GameCore::Exports {
 

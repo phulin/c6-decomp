@@ -1,6 +1,5 @@
 #pragma once
 
-#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.inl"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 
 namespace Serialization {
@@ -55,7 +54,7 @@ template<class Collection>
 
 } // namespace Serialization
 
-#include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.parts/Array.inl"
+#include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
 
 namespace Serialization {
 
@@ -131,5 +130,37 @@ IStream& ReadVersioned(IStream& stream, T& field, int version, int&& required, D
     else stream >> field;
     return stream;
 }
+
+} // namespace Serialization
+
+#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.h"
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x2b9fe60
+template<class First, class Second>
+IStream& operator>>(IStream& stream, std::pair<First, Second>& value) {
+    stream >> value.first;
+    stream >> value.second;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2b9ffd0
+template<class First, class Second>
+OStream& operator<<(OStream& stream, const std::pair<First, Second>& value) {
+    stream << value.first;
+    stream << value.second;
+    return stream;
+}
+
+} // namespace Serialization
+
+#include "Reconstruction/src/Serialization/ContainerStreams.hpp"
+
+namespace Serialization {
+
+// Free templates called by the XP2 target streams.
+template<class T, class Default>
+IStream& ReadVersioned(IStream&, T&, int, int&&, Default&&);
 
 } // namespace Serialization

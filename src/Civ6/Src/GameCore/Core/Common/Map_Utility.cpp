@@ -17,9 +17,7 @@ DirectionTypes Direction::ms_eTurnLeftDirection[6] = {
 #include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Terrain.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TerrainClass.h"
-#include "Reconstruction/inc/GameCore/Types/Functions.hpp"
-#include "Reconstruction/src/GameCore/Types/Functions.inl"
-#include "Reconstruction/auto/GameCore/Definitions/Functions.inl"
+#include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
 
 namespace GameCore::Map {
 
@@ -55,7 +53,7 @@ void InitializeUtilities() {
 
 } // namespace GameCore::Map
 
-#include "Reconstruction/auto/GameCore/Map/Functions.inl"
+#include "Reconstruction/inc/GameCore/Map/Functions.hpp"
 
 namespace GameCore::Map {
 

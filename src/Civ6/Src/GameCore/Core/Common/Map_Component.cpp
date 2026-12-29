@@ -18,11 +18,8 @@
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.inl"
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
 #include "CivTech/Libs/Types/Types_BaseMath.h"
-#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.inl"
 #include "CivTech/Libs/String/Common/String_Basic.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
-#include "Reconstruction/auto/Serialization/IStream.inl"
-#include "Reconstruction/auto/Serialization/OStream.inl"
 
 namespace GameCore::Map::Component {
 

@@ -14,7 +14,6 @@
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
 #include "CivTech/Libs/Types/Types_Vector.h"
-#include "Reconstruction/auto/Types/Functions.inl"
 
 namespace GameCore::Exports {
 

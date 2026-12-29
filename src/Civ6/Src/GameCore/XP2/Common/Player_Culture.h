@@ -890,7 +890,7 @@ inline int Culture::GetAllGreatWorksTourismReplacement() const { return m_iAllGr
 } // namespace GameCore::Player
 
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
-#include "Reconstruction/src/ASL/StdLib/Sort.inl"
+#include "WIP/ASL.Shared/Public/Emu/MSVC/Override/algorithm"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
 #include "CivTech/Libs/DataVariant/Data_Variant.h"

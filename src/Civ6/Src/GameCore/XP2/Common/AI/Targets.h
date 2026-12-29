@@ -305,7 +305,12 @@ inline void TargetList::push_back(GameCore::AI::AiTarget & target) {
     m_targets.push_back(target);
 }
 }
-#include "Reconstruction/src/AutoVariable/ToString.inl"
+#include "CivTech/Libs/AutoVariable/ToString_CommonTypes.h"
+#include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
+#include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
+#include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Sparse_Plot_Vector.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/SiteEvaluator.h"
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
 namespace GameCore::AI {
 inline TargetList::TargetList(GameCore::AI::TargetList && rhs) {

@@ -98,4 +98,12 @@ private:
     void SendPlotIndexWorkerChange(int iCityPlotIndex, int iPrevWorkers) const;
 };
 
+inline int Citizens::GetNumUnassignedCitizens() const {
+    return m_iNumUnassignedCitizens;
+}
+
+inline const GameCore::City::Instance & Citizens::GetCity() const {
+    return *m_pCity;
+}
+
 } // namespace GameCore::City

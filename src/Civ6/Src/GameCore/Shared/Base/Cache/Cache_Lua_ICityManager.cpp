@@ -68,7 +68,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.h"
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Player.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GameSpeed.h"
-#include "Reconstruction/inc/GameCore/Types/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
 #include "CivTech/Libs/Telemetry/src/Telemetry.h"
 #include "Civ6/Src/GameCore/Shared/ScopedRandom.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
@@ -196,7 +196,7 @@ int32 ICityManager::lGetCity(lua_State * L) {
 } // namespace GameCore::Cache::Lua
 
 #ifdef _MSC_VER
-#include "Host/Windows/Actions.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IUnitManager.h"
 
 namespace GameCore::Cache::Lua {
 

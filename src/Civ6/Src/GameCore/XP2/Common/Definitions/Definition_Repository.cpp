@@ -339,7 +339,6 @@
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Manager.h"
 #include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
-#include "Reconstruction/auto/GameCore/Definitions/Functions.inl"
 
 namespace GameCore::Definition {
 
@@ -4776,6 +4775,10 @@ const GameCore::Definition::Unit_MODECollection & GetUnit_MODEDefinitions() {
 // Linux XP2 RVA 0x22148f0
 const GameCore::Definition::UnitRetreat_XP1Collection & GetUnitRetreat_XP1Definitions() {
     return Context::Globals::GetDefinitions()->GetUnitRetreat_XP1Definitions();
+}
+
+const GameCore::Definition::HeroClassCollection & GetHeroClassDefinitions() {
+    return Context::Globals::GetDefinitions()->GetHeroClassDefinitions();
 }
 
 } // namespace GameCore::Definitions

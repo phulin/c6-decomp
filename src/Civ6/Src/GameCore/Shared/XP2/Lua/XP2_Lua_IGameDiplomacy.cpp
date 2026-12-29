@@ -43,7 +43,6 @@ int32 IGameDiplomacy::lGetGrievanceChangePerTurn(lua_State * L) {
 } // namespace GameCore::Lua::XP2
 
 #ifdef _MSC_VER
-#include "Host/Windows/Grievances.inl"
 namespace GameCore::Lua::XP2 {
 
 int32 IGameDiplomacy::lGetGrievanceLogEntries(lua_State* L) {

@@ -35,7 +35,7 @@
 #ifdef _MSC_VER
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Civ6/Src/GameCore/Shared/Signals.h"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
 
 namespace GameCore::GameSummary {
 

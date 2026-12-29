@@ -178,4 +178,8 @@ inline void Instance::SetIsGift(bool gift) { m_bIsGift = gift; }
 // Linux XP2 RVA 0x206f820
 inline bool Instance::IsGift() const { return m_bIsGift; }
 
+inline ItemArray& Instance::EditItems() { return m_Items; }
+
+inline uint Instance::GetItemCount() const { return m_Items.size(); }
+
 } // namespace GameCore::Diplomacy::Deal

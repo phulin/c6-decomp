@@ -15,10 +15,8 @@
 #include "CivTech/Libs/Types/Types_Vector.h"
 #include "CivTech/Libs/Types/Types_Pair.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
-#include "Reconstruction/auto/Serialization/Functions.inl"
-#include "Reconstruction/auto/Serialization/IStream.inl"
-#include "Reconstruction/auto/Serialization/OStream.inl"
-#include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.parts/Array.inl"
+#include "Reconstruction/inc/Serialization/Functions.hpp"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "CivTech/Libs/Types/Types_BaseMath.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
@@ -40,8 +38,7 @@
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
-#include "Reconstruction/auto/GameCore/Definitions/Functions.inl"
-#include "Reconstruction/auto/GameCore/Utilities/Functions.inl"
+#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.h"
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Player.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
@@ -62,7 +59,310 @@
 #include "Reconstruction/inc/GameCore/Game/Gossip/Embassy/Functions.hpp"
 #include "Reconstruction/inc/GameCore/Game/Gossip/GovernmentChanged/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Game_GossipManager.h"
-#include "Reconstruction/src/GameCore/Game/Gossip/OccurrenceInstance.inl"
+namespace GameCore::Game::Gossip {
+
+// Linux XP2 RVA 0x29b7030
+template<>
+PlayerTypes OccurrenceInstance<AgendaData, GossipTypes::GOSSIP_AGENDA_KUDOS>::GetOtherPlayer() const {
+    return data.eOtherPlayer;
+}
+
+// Linux XP2 RVA 0x29b7370
+template<>
+PlayerTypes OccurrenceInstance<AgendaData, GossipTypes::GOSSIP_AGENDA_WARNING>::GetOtherPlayer() const {
+    return data.eOtherPlayer;
+}
+
+// Linux XP2 RVA 0x29b7630
+template<>
+PlayerTypes OccurrenceInstance<OtherPlayerData, GossipTypes::GOSSIP_ALLIED>::GetOtherPlayer() const {
+    return data.eOtherPlayer;
+}
+
+// Linux XP2 RVA 0x29b9620
+template<>
+PlayerTypes OccurrenceInstance<OtherPlayerData, GossipTypes::GOSSIP_CITY_RAZED>::GetOtherPlayer() const {
+    return data.eOtherPlayer;
+}
+
+// Linux XP2 RVA 0x29ba2b0
+template<>
+PlayerTypes OccurrenceInstance<OtherPlayerData, GossipTypes::GOSSIP_DECLARED_FRIENDSHIP>::GetOtherPlayer() const {
+    return data.eOtherPlayer;
+}
+
+// Linux XP2 RVA 0x29ba580
+template<>
+PlayerTypes OccurrenceInstance<OtherPlayerData, GossipTypes::GOSSIP_DELEGATION>::GetOtherPlayer() const {
+    return data.eOtherPlayer;
+}
+
+// Linux XP2 RVA 0x29ba840
+template<>
+PlayerTypes OccurrenceInstance<OtherPlayerData, GossipTypes::GOSSIP_DENOUNCED>::GetOtherPlayer() const {
+    return data.eOtherPlayer;
+}
+
+// Linux XP2 RVA 0x29baed0
+template<>
+PlayerTypes OccurrenceInstance<OtherPlayerData, GossipTypes::GOSSIP_MAKE_DOW>::GetOtherPlayer() const {
+    return data.eOtherPlayer;
+}
+
+// Linux XP2 RVA 0x29bb1a0
+template<>
+PlayerTypes OccurrenceInstance<OtherPlayerData, GossipTypes::GOSSIP_RECEIVE_DOW>::GetOtherPlayer() const {
+    return data.eOtherPlayer;
+}
+
+// Linux XP2 RVA 0x29bb470
+template<>
+PlayerTypes OccurrenceInstance<OtherPlayerData, GossipTypes::GOSSIP_EMBASSY>::GetOtherPlayer() const {
+    return data.eOtherPlayer;
+}
+
+// Linux XP2 RVA 0x29be900
+template<>
+PlayerTypes OccurrenceInstance<OtherPlayerData, GossipTypes::GOSSIP_RESEARCH_AGREEMENT>::GetOtherPlayer() const {
+    return data.eOtherPlayer;
+}
+
+// Linux XP2 RVA 0x29c1cb0
+template<>
+PlayerTypes OccurrenceInstance<OtherPlayerData, GossipTypes::GOSSIP_TRADE_DEAL>::GetOtherPlayer() const {
+    return data.eOtherPlayer;
+}
+
+// These five handlers have distinct bodies, still pending. Exclude them
+// from the empty primary implementation.
+template<>
+void OccurrenceInstance<ConquerCityData, GossipTypes::GOSSIP_CONQUER_CITY>::SendGossipToAi(
+    Player::Instance&) const;
+template<>
+void OccurrenceInstance<OtherPlayerData, GossipTypes::GOSSIP_TRADE_DEAL>::SendGossipToAi(
+    Player::Instance&) const;
+template<>
+void OccurrenceInstance<OtherPlayerData, GossipTypes::GOSSIP_TRADE_RENEGE>::SendGossipToAi(
+    Player::Instance&) const;
+template<>
+void OccurrenceInstance<SpyData, GossipTypes::GOSSIP_SPY_CAPTURED>::SendGossipToAi(
+    Player::Instance&) const;
+template<>
+void OccurrenceInstance<WMDData, GossipTypes::GOSSIP_WMD_BUILT>::SendGossipToAi(
+    Player::Instance&) const;
+
+// Linux XP2 template Gossip.SendGossipToAi
+// Linux XP2 RVA 0x29b7040
+// Linux XP2 RVA 0x29b7380
+// Linux XP2 RVA 0x29b78e0
+// Linux XP2 RVA 0x29b7ba0
+// Linux XP2 RVA 0x29be370
+// Linux XP2 RVA 0x29b8830
+// Linux XP2 RVA 0x29c3850
+// Linux XP2 RVA 0x29b7e80
+// Linux XP2 RVA 0x29b8160
+// Linux XP2 RVA 0x29b8db0
+// Linux XP2 RVA 0x29b9080
+// Linux XP2 RVA 0x29bddd0
+// Linux XP2 RVA 0x29bac20
+// Linux XP2 RVA 0x29b9920
+// Linux XP2 RVA 0x29b9370
+// Linux XP2 RVA 0x29bbc90
+// Linux XP2 RVA 0x29bb9f0
+// Linux XP2 RVA 0x29b7640
+// Linux XP2 RVA 0x29bc290
+// Linux XP2 RVA 0x29b9630
+// Linux XP2 RVA 0x29ba2c0
+// Linux XP2 RVA 0x29ba590
+// Linux XP2 RVA 0x29ba850
+// Linux XP2 RVA 0x29bb480
+// Linux XP2 RVA 0x29baee0
+// Linux XP2 RVA 0x29bb1b0
+// Linux XP2 RVA 0x29be910
+// Linux XP2 RVA 0x29c3560
+// Linux XP2 RVA 0x29bd400
+// Linux XP2 RVA 0x29ba000
+// Linux XP2 RVA 0x29bb730
+// Linux XP2 RVA 0x29bcaf0
+// Linux XP2 RVA 0x29be650
+// Linux XP2 RVA 0x29bc520
+// Linux XP2 RVA 0x29bd170
+// Linux XP2 RVA 0x29bec50
+// Linux XP2 RVA 0x29b84a0
+// Linux XP2 RVA 0x29bc840
+// Linux XP2 RVA 0x29bdb00
+// Linux XP2 RVA 0x29be0c0
+// Linux XP2 RVA 0x29bf580
+// Linux XP2 RVA 0x29bef50
+// Linux XP2 RVA 0x29bf2a0
+// Linux XP2 RVA 0x29bf920
+// Linux XP2 RVA 0x29bfff0
+// Linux XP2 RVA 0x29c0390
+// Linux XP2 RVA 0x29c0730
+// Linux XP2 RVA 0x29c0ad0
+// Linux XP2 RVA 0x29c0e70
+// Linux XP2 RVA 0x29c1210
+// Linux XP2 RVA 0x29c15b0
+// Linux XP2 RVA 0x29c1950
+// Linux XP2 RVA 0x29c2a00
+// Linux XP2 RVA 0x29c22b0
+// Linux XP2 RVA 0x29c2670
+// Linux XP2 RVA 0x29c3270
+// Linux XP2 RVA 0x29bd7b0
+// Linux XP2 RVA 0x29b8b30
+// Linux XP2 RVA 0x29bbfa0
+// Linux XP2 RVA 0x29bce00
+// Linux XP2 RVA 0x29c2fa0
+template<class T, GossipTypes idTypeT>
+void OccurrenceInstance<T, idTypeT>::SendGossipToAi(Player::Instance&) const {}
+
+// Linux XP2 template Gossip.Read
+// Linux XP2 RVA 0x29b7120
+// Linux XP2 RVA 0x29b7460
+// Linux XP2 RVA 0x29b79c0
+// Linux XP2 RVA 0x29b7c80
+// Linux XP2 RVA 0x29be450
+// Linux XP2 RVA 0x29b8910
+// Linux XP2 RVA 0x29c3930
+// Linux XP2 RVA 0x29b7f60
+// Linux XP2 RVA 0x29b8240
+// Linux XP2 RVA 0x29b8e90
+// Linux XP2 RVA 0x29b9160
+// Linux XP2 RVA 0x29bdeb0
+// Linux XP2 RVA 0x29bad00
+// Linux XP2 RVA 0x29b9a00
+// Linux XP2 RVA 0x29b9450
+// Linux XP2 RVA 0x29b9da0
+// Linux XP2 RVA 0x29bbd70
+// Linux XP2 RVA 0x29bbad0
+// Linux XP2 RVA 0x29b7720
+// Linux XP2 RVA 0x29bc370
+// Linux XP2 RVA 0x29b9710
+// Linux XP2 RVA 0x29ba3a0
+// Linux XP2 RVA 0x29ba670
+// Linux XP2 RVA 0x29ba930
+// Linux XP2 RVA 0x29bb560
+// Linux XP2 RVA 0x29bafc0
+// Linux XP2 RVA 0x29bb290
+// Linux XP2 RVA 0x29be9f0
+// Linux XP2 RVA 0x29c1d90
+// Linux XP2 RVA 0x29c20b0
+// Linux XP2 RVA 0x29c3640
+// Linux XP2 RVA 0x29bd4e0
+// Linux XP2 RVA 0x29ba0e0
+// Linux XP2 RVA 0x29bb810
+// Linux XP2 RVA 0x29bcbd0
+// Linux XP2 RVA 0x29be730
+// Linux XP2 RVA 0x29bc600
+// Linux XP2 RVA 0x29bd250
+// Linux XP2 RVA 0x29bed30
+// Linux XP2 RVA 0x29b8580
+// Linux XP2 RVA 0x29bc920
+// Linux XP2 RVA 0x29bdbe0
+// Linux XP2 RVA 0x29be1a0
+// Linux XP2 RVA 0x29bf660
+// Linux XP2 RVA 0x29bf030
+// Linux XP2 RVA 0x29bfa00
+// Linux XP2 RVA 0x29bfd30
+// Linux XP2 RVA 0x29c00d0
+// Linux XP2 RVA 0x29c0470
+// Linux XP2 RVA 0x29c0810
+// Linux XP2 RVA 0x29c0bb0
+// Linux XP2 RVA 0x29c0f50
+// Linux XP2 RVA 0x29c12f0
+// Linux XP2 RVA 0x29c1690
+// Linux XP2 RVA 0x29c1a30
+// Linux XP2 RVA 0x29c2ae0
+// Linux XP2 RVA 0x29c2390
+// Linux XP2 RVA 0x29c2750
+// Linux XP2 RVA 0x29c3350
+// Linux XP2 RVA 0x29bd890
+// Linux XP2 RVA 0x29b8c10
+// Linux XP2 RVA 0x29bc080
+// Linux XP2 RVA 0x29bcee0
+// Linux XP2 RVA 0x29c2db0
+// Linux XP2 RVA 0x29c3080
+// Linux XP2 RVA 0x29bf380
+template<class T, GossipTypes idTypeT>
+void OccurrenceInstance<T, idTypeT>::Read(::Serialization::IStream& input) {
+    Occurrence::Read(input);
+    ::Serialization::operator>>(input, data);
+}
+
+// Linux XP2 template Gossip.Write
+// Linux XP2 RVA 0x29b7150
+// Linux XP2 RVA 0x29b7490
+// Linux XP2 RVA 0x29b79f0
+// Linux XP2 RVA 0x29b7cb0
+// Linux XP2 RVA 0x29be480
+// Linux XP2 RVA 0x29b8940
+// Linux XP2 RVA 0x29c3960
+// Linux XP2 RVA 0x29b7f90
+// Linux XP2 RVA 0x29b8270
+// Linux XP2 RVA 0x29b8ec0
+// Linux XP2 RVA 0x29b9190
+// Linux XP2 RVA 0x29bdee0
+// Linux XP2 RVA 0x29bad30
+// Linux XP2 RVA 0x29b9a30
+// Linux XP2 RVA 0x29b9480
+// Linux XP2 RVA 0x29b9dd0
+// Linux XP2 RVA 0x29bbda0
+// Linux XP2 RVA 0x29bbb00
+// Linux XP2 RVA 0x29b7750
+// Linux XP2 RVA 0x29bc3a0
+// Linux XP2 RVA 0x29b9740
+// Linux XP2 RVA 0x29ba3d0
+// Linux XP2 RVA 0x29ba6a0
+// Linux XP2 RVA 0x29ba960
+// Linux XP2 RVA 0x29bb590
+// Linux XP2 RVA 0x29baff0
+// Linux XP2 RVA 0x29bb2c0
+// Linux XP2 RVA 0x29bea20
+// Linux XP2 RVA 0x29c1dc0
+// Linux XP2 RVA 0x29c20e0
+// Linux XP2 RVA 0x29c3670
+// Linux XP2 RVA 0x29bd510
+// Linux XP2 RVA 0x29ba110
+// Linux XP2 RVA 0x29bb840
+// Linux XP2 RVA 0x29bcc00
+// Linux XP2 RVA 0x29be760
+// Linux XP2 RVA 0x29bc630
+// Linux XP2 RVA 0x29bd280
+// Linux XP2 RVA 0x29bed60
+// Linux XP2 RVA 0x29b85b0
+// Linux XP2 RVA 0x29bc950
+// Linux XP2 RVA 0x29bdc10
+// Linux XP2 RVA 0x29be1d0
+// Linux XP2 RVA 0x29bf690
+// Linux XP2 RVA 0x29bf060
+// Linux XP2 RVA 0x29bfa30
+// Linux XP2 RVA 0x29bfd60
+// Linux XP2 RVA 0x29c0100
+// Linux XP2 RVA 0x29c04a0
+// Linux XP2 RVA 0x29c0840
+// Linux XP2 RVA 0x29c0be0
+// Linux XP2 RVA 0x29c0f80
+// Linux XP2 RVA 0x29c1320
+// Linux XP2 RVA 0x29c16c0
+// Linux XP2 RVA 0x29c1a60
+// Linux XP2 RVA 0x29c2b10
+// Linux XP2 RVA 0x29c23c0
+// Linux XP2 RVA 0x29c2780
+// Linux XP2 RVA 0x29c3380
+// Linux XP2 RVA 0x29bd8c0
+// Linux XP2 RVA 0x29b8c40
+// Linux XP2 RVA 0x29bc0b0
+// Linux XP2 RVA 0x29bcf10
+// Linux XP2 RVA 0x29c2de0
+// Linux XP2 RVA 0x29c30b0
+// Linux XP2 RVA 0x29bf3b0
+template<class T, GossipTypes idTypeT>
+void OccurrenceInstance<T, idTypeT>::Write(::Serialization::OStream& output) const {
+    Occurrence::Write(output);
+    ::Serialization::operator<<(output, data);
+}
+
+} // namespace GameCore::Game::Gossip
 #include "Reconstruction/inc/GameCore/Game/Gossip/PolicyEnacted/Functions.hpp"
 #include "Reconstruction/inc/GameCore/Game/Gossip/ResearchAgreement/Functions.hpp"
 #include "Reconstruction/inc/GameCore/Game/Gossip/TradeDeal/Functions.hpp"
@@ -75,7 +375,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
 #include "Reconstruction/inc/GameCore/Rules/Era/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Era.h"
-#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTree.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Blackboard.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/CityBuild.h"
@@ -137,7 +436,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/City_Culture.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
 #include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
-#include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.inl"
+#include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Power.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
@@ -145,22 +444,18 @@
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Archaeology.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_GreatPerson.h"
-#include "Reconstruction/src/GameCore/Unit/HeroAccess.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Hero.h"
 #include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.h"
 #include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
 #include "CivTech/Libs/Types/Types_HashTable.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.parts/BuildQueue.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/City_CInstance.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Citizens.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Citizens.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Combat.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.parts/CulturalIdentity.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/City_Culture.parts/Culture.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Gold.h"
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_BaseHandler.h"
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
 #include "Civ6/Src/GameCore/Core/Common/Unit_CInstance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Hero.h"
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.h"
@@ -177,8 +472,7 @@
 #include "Reconstruction/inc/GameCore/Game/Gossip/RelicReceived/Functions.hpp"
 #include "Reconstruction/inc/GameCore/Game/Gossip/ResearchedTech/Functions.hpp"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
-#include "Reconstruction/src/GameCore/Definition/GrievanceEra.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era_XP2.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Strategy.h"
 #include "Reconstruction/inc/GameCore/Game/Gossip/LaunchingAttack/Functions.hpp"
@@ -758,12 +1052,11 @@ IStream& operator>>(IStream& stream, GameCore::Game::Gossip::OccurrenceList& ite
 
 #include "Reconstruction/inc/Localization/String.hpp"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
-#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 #include "CivTech/Libs/Types/Types_ptr64.h"
 #ifdef _MSC_VER
 
 #include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
-#include "Reconstruction/inc/GameCore/Types/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
 #include "Reconstruction/src/Localization/Functions.hpp"
 
 namespace GameCore::Game::Gossip {

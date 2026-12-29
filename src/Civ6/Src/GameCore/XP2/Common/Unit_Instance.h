@@ -1818,4 +1818,14 @@ inline bool Instance::CanSeeThroughTerrain() const {
     return m_bCanSeeThroughTerrain.get();
 }
 
+// Linux XP2 RVA 0x265ae30
+inline const Hero& Instance::GetHero() const {
+    return m_kHero.get();
+}
+
+// Linux XP2 RVA 0x265af30
+inline bool Instance::IsHero() const {
+    return m_kHero.get().IsHero();
+}
+
 } // namespace GameCore::Unit

@@ -1,7 +1,7 @@
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
 #include "Civ6/Src/GameCore/Core/Exports/Export_MapImprovement.h"
-#include "Reconstruction/auto/Types/Functions.inl"
+#include "CivTech/Libs/Types/Types_GUID.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IMapImprovement.h"
 #include "Civ6/Src/GameCore/Core/Common/Improvement_Instance.h"

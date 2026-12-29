@@ -1,5 +1,4 @@
-#include "Reconstruction/inc/GameCore/Types/Functions.hpp"
-#include "Reconstruction/src/GameCore/Types/Functions.inl"
+#include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
 #include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Agenda.h"
@@ -115,9 +114,12 @@
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_RequirementSet.h"
 #include "CivTech/Libs/Localization/include/Localization.h"
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
-#include "Reconstruction/src/GameCore/Definition/AgendaAccess.inl"
-#include "Reconstruction/src/GameCore/Definition/GrievanceEra.inl"
-#include "Reconstruction/src/GameCore/Definition/TechGoalPrerequisites.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AgendaPreferredLeader.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AgendaTag.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomAgenda.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomAgenda_XP2.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era_XP2.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_ValidResource.h"
 #include "CivTech/Libs/String/Common/String_Buffer.h"
 #include "CivTech/Libs/String/Common/String_Basic.h"
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
@@ -125,12 +127,91 @@
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
-#include "Reconstruction/auto/GameCore/Definitions/Functions.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include "Reconstruction/auto/GameCore/Utilities/Functions.inl"
-#include "Reconstruction/auto/GameCore/Types/Functions.inl"
+#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 
 namespace GameCore::Types {
+
+// Linux XP2 template Types.GetTypeHashT
+template<class Collection, class T>
+[[nodiscard]] uint GetTypeHashT(const Collection& definitions, T type) {
+    const auto key = static_cast<uint>(type);
+    if (key < definitions.GetCount()) {
+        const auto* row = definitions.At(key);
+        if (row) return row->GetTypeHash();
+    } else {
+        HashID id(key);
+        if (id.IsHash()) return id.ID;
+    }
+    return UINT32_MAX;
+}
+
+// Linux XP2 template Types.GetTypeIndexT
+template<class Collection, class T>
+[[nodiscard]] T GetTypeIndexT(const Collection& definitions, T type) {
+    const auto key = static_cast<uint>(type);
+    if (key < definitions.GetCount()) {
+        return type;
+    } else {
+        HashID id(key);
+        if (id.IsHash()) {
+            if (const auto* row = definitions.Find(id.ID))
+                return static_cast<T>(row->GetCollectionIndex());
+        }
+    }
+    return static_cast<T>(-1);
+}
+
+// Linux XP2 template Types.GetTypeNameT
+template<class Collection, class T>
+[[nodiscard]] const char* GetTypeNameT(const Collection& definitions, T type) {
+    const auto key = static_cast<uint>(type);
+    if (key < definitions.GetCount()) {
+        const auto* row = definitions.At(key);
+        if (row) return row->GetTypeName();
+    } else {
+        const HashID id(key);
+        if (id.IsHash()) {
+            const auto* row = definitions.Find(id.ID);
+            if (row) return row->GetTypeName();
+        }
+    }
+    return "";
+}
+
+// Linux XP2 template Types.GetTypeDisplayNameT
+template<class Collection, class T>
+[[nodiscard]] const char* GetTypeDisplayNameT(const Collection& definitions, T type) {
+    const auto key = static_cast<uint>(type);
+    if (key < definitions.GetCount()) {
+        const auto* row = definitions.At(key);
+        if (row) return row->GetName();
+    } else {
+        const HashID id(key);
+        if (id.IsHash()) {
+            const auto* row = definitions.Find(id.ID);
+            if (row) return row->GetName();
+        }
+    }
+    return "";
+}
+
+// Linux XP2 template Types.GetTypeDisplayDescriptionT
+template<class Collection, class T>
+[[nodiscard]] const char* GetTypeDisplayDescriptionT(const Collection& definitions, T type) {
+    const auto key = static_cast<uint>(type);
+    if (key < definitions.GetCount()) {
+        const auto* row = definitions.At(key);
+        if (row) return row->GetDescription();
+    } else {
+        const HashID id(key);
+        if (id.IsHash()) {
+            const auto* row = definitions.Find(id.ID);
+            if (row) return row->GetDescription();
+        }
+    }
+    return "";
+}
 
 // Linux XP2 RVA 0x2951490
 uint GetHash(GameCore::UnitTypes type) {
@@ -1695,6 +1776,10 @@ const char * GetName(GameCore::CoastalLowlandTypes type) {
 // Linux XP2 RVA 0x2953af0
 const char * GetDisplayName(GameCore::CoastalLowlandTypes type) {
     return GetTypeDisplayNameT(Definitions::GetCoastalLowlandDefinitions(), type);
+}
+
+GameCore::HeroClassTypes GetIndex(GameCore::HeroClassTypes type) {
+    return GetTypeIndexT(Definitions::GetHeroClassDefinitions(), type);
 }
 
 } // namespace GameCore::Types

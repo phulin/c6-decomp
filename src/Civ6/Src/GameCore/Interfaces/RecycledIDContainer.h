@@ -1,5 +1,7 @@
 #pragma once
 
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
+
 #include "Reconstruction/inc/Libraries.hpp"
 
 namespace Serialization { class IStream; }

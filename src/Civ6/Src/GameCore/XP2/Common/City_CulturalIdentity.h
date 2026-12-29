@@ -323,3 +323,47 @@ inline GameCore::FixedPoint CityIdentityPressure::GetIdentityPressureTotal() con
            xIdentityPressureFromAges + xIdentityPressureFromModifiers;
 }
 }
+
+namespace GameCore::City {
+
+inline const GameCore::City::Instance & CulturalIdentity::GetCity() const {
+    return *m_pCity;
+}
+
+inline GameCore::FixedPoint CulturalIdentity::GetLoyalty() const {
+    return m_xLoyalty.get();
+}
+
+inline GameCore::FixedPoint CulturalIdentity::GetLastLoyaltyChnage() const {
+    return m_xLastLoyaltyChange.get();
+}
+
+inline GameCore::FixedPoint CulturalIdentity::GetExtraIdentityPerTurnPerCitizen() const {
+    return m_xExtraIdentityPerTurnPerCitizen.get();
+}
+
+inline GameCore::FixedPoint CulturalIdentity::GetIdentityPerTurnFromModifiers() const {
+    return m_xIdentityPerTurnFromModifiers.get();
+}
+
+inline GameCore::PlayerTypes CulturalIdentity::GetMartialLawTarget() const {
+    return m_eMartialLawTarget.get();
+}
+
+inline GameCore::PlayerTypes CulturalIdentity::GetTransferPlayer() const {
+    return m_eTransferTo.get();
+}
+
+inline const GameCore::IdentityConversionOutcome CulturalIdentity::GetConversionOutcome() const {
+    return m_eConversionOutcome;
+}
+
+inline const int CulturalIdentity::GetTurnsToConversion() const {
+    return m_iTurnsToConversion;
+}
+
+inline bool CulturalIdentity::IsMartialLaw() const {
+    return GetMartialLawTarget() != PlayerTypes::NO_PLAYER;
+}
+
+} // namespace GameCore::City

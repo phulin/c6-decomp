@@ -268,3 +268,27 @@ inline int Instance::GetLocalFoodYield() const { return m_iLocalFoodYield; }
 inline const ::Data::TypedVariantMap & Instance::GetDynamicProperties() const { return m_kProperties; }
 
 } // namespace GameCore::Barbarian
+
+inline ::Data::TypedVariantMap & GameCore::Barbarian::Instance::EditDynamicProperties() { return m_kProperties; }
+
+inline void GameCore::Barbarian::Instance::SetAlive(bool value) { this->m_living = value; }
+
+namespace GameCore::Barbarian {
+
+inline PlotCoord Instance::GetCampLocation() const {
+    return m_campLocation;
+}
+
+inline const eastl::vector<TechTypes, eastl::allocator> Instance::GetStolenTechs() const {
+    return m_clanTechs;
+}
+
+inline const Utilities::WeightedVector<PlayerTypes, 1> Instance::GetInciteTargets() const {
+    return m_aInciteTargets;
+}
+
+inline void Instance::ResetRaidScore() {
+    m_raidingScore = 0;
+}
+
+} // namespace GameCore::Barbarian

@@ -286,7 +286,13 @@ inline AutoVariableString ResourceMonopolySummary::toString() const {
 }
 }
 
-#include "Reconstruction/src/AutoVariable/ToString.inl"
+#include "CivTech/Libs/AutoVariable/ToString_CommonTypes.h"
+#include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
+#include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
+#include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Sparse_Plot_Vector.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/SiteEvaluator.h"
 namespace GameCore::Game::Economic {
 inline PlayerIndustry::PlayerIndustry()
     : m_ePlayer(PlayerTypes::NO_PLAYER), m_eResource(ResourceTypes::NO_RESOURCE), m_bDisabled(false) {}
@@ -305,7 +311,6 @@ inline AutoVariableString PlayerIndustry::toString() const {
 }
 
 #include "Reconstruction/inc/String/Base.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Resources.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Sight.h"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
@@ -341,8 +346,7 @@ inline AutoVariableString PlayerIndustry::toString() const {
 #include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
-#include "Reconstruction/inc/GameCore/Types/Functions.hpp"
-#include "Reconstruction/src/GameCore/Types/Functions.inl"
+#include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
 #include "Reconstruction/inc/GameCore/Interfaces/ILoggingManager1.hpp"
 #include "Reconstruction/inc/GameCore/Interfaces/ILogFile1.hpp"
 #include "Reconstruction/inc/GameCore/Reporting/Notification/Functions.hpp"
@@ -353,7 +357,7 @@ inline AutoVariableString PlayerIndustry::toString() const {
 #include "Civ6/Src/GameCore/Core/Common/Improvement_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
-#include "Reconstruction/src/GameCore/Message/Functions.inl"
+#include "Civ6/Src/GameCore/Shared/Signals.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Influence.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"

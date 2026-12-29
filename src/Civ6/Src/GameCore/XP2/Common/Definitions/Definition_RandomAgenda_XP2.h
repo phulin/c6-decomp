@@ -114,3 +114,12 @@ inline void RandomAgenda_XP2::SetRandomAgendaCollection(RandomAgendaReferenceCol
     m_RandomAgendaCollection = std::move(randomAgendaCollection);
 }
 }
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x29fbbf0
+inline bool RandomAgenda_XP2::IsRequiresReligion() const {
+    return m_RequiresReligion;
+}
+
+} // namespace GameCore::Definition

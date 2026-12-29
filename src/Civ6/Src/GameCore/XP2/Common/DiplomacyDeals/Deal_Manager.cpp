@@ -64,7 +64,6 @@
 #include "CivTech/Libs/Types/Types_BaseMath.h"
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
-#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.inl"
 #include "CivTech/Libs/String/Common/String_Buffer.h"
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
 #include "CivTech/Libs/String/Common/String_Basic.h"
@@ -73,19 +72,51 @@
 #include "CivTech/Libs/Types/Types_Pair.h"
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Diplomacy_Types.h"
-#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.parts/ItemCreator.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.parts/PendingDeal.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.parts/PlayerDeals.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.parts/PlayerWorkingDeals.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.parts/WorkingDeal.auto.inl"
+namespace GameCore::Diplomacy::Deal {
+ItemCreator::ItemCreator(Item::CreateFunc* pCreate, Item::CreatePossibleFunc* pCreatePossible, Item::TranslateValueTypeFunc* pGetValueType)
+    : m_pCreate(pCreate), m_pCreatePossible(pCreatePossible), m_pGetValueType(pGetValueType) {}
+}
+namespace GameCore::Diplomacy::Deal {
+PlayerTypes PendingDeal::GetFromPlayer() const { return m_eFromPlayer; }
+}
+namespace GameCore::Diplomacy::Deal {
+PlayerTypes PendingDeal::GetToPlayer() const { return m_eToPlayer; }
+}
+namespace GameCore::Diplomacy::Deal {
+PendingDeal::PendingDeal(PlayerTypes eFromPlayer, PlayerTypes eToPlayer)
+    : m_eFromPlayer(eFromPlayer), m_eToPlayer(eToPlayer) {}
+}
+namespace GameCore::Diplomacy::Deal {
+PlayerDeals::PlayerDeals()
+    : m_ePlayer(PlayerTypes::NO_PLAYER) {}
+}
+namespace GameCore::Diplomacy::Deal {
+PlayerWorkingDeals::PlayerWorkingDeals()
+    : m_ePlayer(PlayerTypes::NO_PLAYER) {}
+}
+namespace GameCore::Diplomacy::Deal {
+WorkingDeal::WorkingDeal()
+    : m_eOtherPlayer(PlayerTypes::NO_PLAYER) {}
+}
+namespace GameCore::Diplomacy::Deal {
+WorkingDeal::WorkingDeal(WorkingDeal && rhs)
+    : m_eOtherPlayer(rhs.m_eOtherPlayer) {
+    m_pDeal[0] = std::move(rhs.m_pDeal[0]);
+    m_pDeal[1] = std::move(rhs.m_pDeal[1]);
+}
+}
+namespace GameCore::Diplomacy::Deal {
+WorkingDeal& WorkingDeal::operator=(WorkingDeal && rhs) {
+    m_eOtherPlayer = rhs.m_eOtherPlayer;
+    m_pDeal[0] = std::move(rhs.m_pDeal[0]);
+    m_pDeal[1] = std::move(rhs.m_pDeal[1]);
+    return *this;
+}
+}
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
 #include "CivTech/Libs/Platform/MultiPlatform/Platform_TBBJobManager.h"
 #include "CivTech/Libs/Platform/Common/Platform_JobManager.h"
-#include "Reconstruction/auto/Serialization/Functions.inl"
-#include "Reconstruction/auto/Serialization/IStream.inl"
-#include "Reconstruction/auto/Serialization/OStream.inl"
 #include <algorithm>
 #include <utility>
 #include "Reconstruction/inc/GameCore/Diplomacy/Deal/Functions.hpp"

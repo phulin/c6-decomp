@@ -1,7 +1,7 @@
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
 #include "Civ6/Src/GameCore/XP2/Common/Exports/Export_MapFeature.h"
 #include "Civ6/Src/GameCore/Core/Common/Feature_Instance.h"
-#include "Reconstruction/auto/Types/Functions.inl"
+#include "CivTech/Libs/Types/Types_GUID.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IMapFeature.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"

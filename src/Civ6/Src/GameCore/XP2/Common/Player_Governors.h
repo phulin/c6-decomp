@@ -200,4 +200,48 @@ public:
     AutoVariableString toString() const;
 };
 
+inline GameCore::Player::Governors::const_iterator Governors::begin() const {
+    return m_aPlayerGovernors.begin();
+}
+
+inline GameCore::Player::Governors::const_iterator Governors::end() const {
+    return m_aPlayerGovernors.end();
+}
+
+inline const GameCore::Player::GovernorList & Governors::GetGovernors() const {
+    return m_aPlayerGovernors;
+}
+
+inline void Governors::SetTargetGovernor(GameCore::GovernorTypes eGovernor) {
+    m_eFavoredGovernor = eGovernor;
+}
+
+inline void Governors::ChangeDiplomaticFavor(int iDelta) {
+    m_iDiplomaticFavor += iDelta;
+}
+
+inline const int Governors::GetGovernorPoints() const {
+    return m_iGovernorPoints.get();
+}
+
+inline bool Governors::HasTitleBeenConsidered() const {
+    return m_bTitleConsidered.get();
+}
+
+inline const int Governors::GetNumGovernors() const {
+    return m_aPlayerGovernors.Size();
+}
+
+inline bool Governors::GetNeutralizedIndefinitely() const {
+    return m_iNeutralizedIndefinitely.get() > 0;
+}
+
+inline GameCore::GovernorTypes Governors::GetTargetGovernor() {
+    return m_eFavoredGovernor.get();
+}
+
+inline int Governors::GetDiplomaticFavor() {
+    return m_iDiplomaticFavor.get();
+}
+
 } // namespace GameCore::Player

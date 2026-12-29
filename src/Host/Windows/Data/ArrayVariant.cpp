@@ -1,14 +1,12 @@
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/ArrayVariant.hpp"
 
-#include "Variant.inl"
-#include "Reconstruction/inc/Data/TypedVariantManager.hpp"
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+#include "Reconstruction/inc/Data/TypedVariantManager.hpp"
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantVector.hpp"
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantMap.hpp"
 #include "Reconstruction/inc/Data/VariantVector.hpp"
 #include "Reconstruction/src/Platform/Memory.hpp"
-#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.inl"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 
 // Allocation records name the original source file.

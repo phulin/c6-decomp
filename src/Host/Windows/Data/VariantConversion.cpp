@@ -1,5 +1,5 @@
-#include "Variant.inl"
-#include "KeyedContainers.inl"
+#include "CivTech/Libs/DataVariant/Data_Variant.h"
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
 #include "Reconstruction/inc/Data/VariantJSON.hpp"
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantVector.hpp"
 

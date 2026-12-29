@@ -251,4 +251,9 @@ inline const TraitReferenceCollection & Civilization::GetTraitCollection() const
     return m_TraitCollection;
 }
 
+// Linux XP2 RVA 0x29b3640
+inline const CivilizationCitizenNameReferenceCollection & Civilization::GetCitizenNameCollection() const {
+    return m_CitizenNameCollection;
+}
+
 } // namespace GameCore::Definition

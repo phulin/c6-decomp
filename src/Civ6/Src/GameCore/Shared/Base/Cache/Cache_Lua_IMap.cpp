@@ -3,7 +3,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/City_Placement.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Visibility_Instance.h"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Plot_Instance.h"
 #include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
 #include "Reconstruction/inc/GameCore/City/Functions.hpp"
@@ -568,7 +567,7 @@ int32 IMap::lGetPlotXY(lua_State* L) {
 #endif
 
 #ifdef _MSC_VER
-#include "Host/Windows/PushNeighborPlot.inl"
+#include "Civ6/Src/GameCore/Core/Lua/Lua_IMap.h"
 
 namespace GameCore::Cache::Lua {
 

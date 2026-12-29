@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
+
 #include "Reconstruction/inc/Libraries.hpp"
 
 #include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint.hpp"
@@ -503,6 +505,143 @@ namespace GameCore::Map {
 // Linux XP2 RVA 0x28bdf40
 inline const GameCore::Map::Landmass::Instance * Plot::Instance::GetLandmass() const {
     return m_pkLandmass;
+}
+
+} // namespace GameCore::Map
+
+namespace GameCore::Map::Plot {
+
+inline GameCore::Player::ComponentID Instance::GetImprovementID() const {
+    return GameCore::Player::ComponentID(GetImprovementOwner(), GetIndex(),
+        static_cast<GameCore::Player::ComponentID::Type>(0x46));
+}
+
+} // namespace GameCore::Map::Plot
+
+namespace GameCore::Map {
+
+inline bool Plot::Instance::IsAt(int x, int y) const {
+    return m_kConstants.m_iX == x && m_kConstants.m_iY == y;
+}
+
+inline bool Plot::Instance::IsStartingPlot() const {
+    return m_kVariants.m_bStartingPlot;
+}
+
+inline GameCore::DistrictTypes Plot::Instance::GetDistrictType() const {
+    return GetCityAttributes().GetDistrictType();
+}
+
+inline bool Plot::Instance::IsUnit() const {
+    return m_kVariants.m_cUnitCount > 0;
+}
+
+inline bool Plot::Instance::IsNEOfRiver() const {
+    return m_kConstants.m_bNEOfRiver;
+}
+
+inline bool Plot::Instance::IsWOfRiver() const {
+    return m_kConstants.m_bWOfRiver;
+}
+
+inline bool Plot::Instance::IsNWOfRiver() const {
+    return m_kConstants.m_bNWOfRiver;
+}
+
+inline bool Plot::Instance::IsNEOfCliff() const {
+    return m_kConstants.m_bNEOfCliff;
+}
+
+inline bool Plot::Instance::IsWOfCliff() const {
+    return m_kConstants.m_bWOfCliff;
+}
+
+inline bool Plot::Instance::IsNWOfCliff() const {
+    return m_kConstants.m_bNWOfCliff;
+}
+
+inline int Plot::Instance::GetRiverCrossingCount() const {
+    return m_kConstants.m_iRiverCrossingCount;
+}
+
+inline GameCore::Map::Region::Instance * Plot::Instance::GetRegion() {
+    return m_pkRegion;
+}
+
+inline GameCore::Map::Plot::PlotID Plot::Instance::GetComponentID() const {
+    return PlotID(static_cast<PlayerTypes>(-1), GetIndex(), GameCore::Player::ComponentID::MAP_PLOT);
+}
+
+inline bool Plot::Instance::IsDistrict() const {
+    return GetCityAttributes().GetDistrictType() != static_cast<DistrictTypes>(-1);
+}
+
+inline GameCore::PlayerTypes Plot::Instance::GetOwner() const {
+    return GetCityAttributes().GetOwningCity().GetOwner();
+}
+
+inline bool Plot::Instance::IsOwned() const {
+    return GetCityAttributes().GetOwningCity().GetOwner() != static_cast<PlayerTypes>(-1);
+}
+
+inline void Plot::Instance::SetFeatureHasBeenAdded(bool bNewValue) {
+    m_kVariants.m_bFeatureAdded = bNewValue;
+}
+
+inline void Plot::Instance::SetFeatureAsVolatile(bool bNewValue) {
+    m_kVariants.m_bIsFeatureVolatile = bNewValue;
+}
+
+inline void Plot::Instance::SetStartingPlot(bool bNewValue) {
+    m_kVariants.m_bStartingPlot = bNewValue;
+}
+
+inline bool Plot::Instance::IsBeingWorked() const {
+    return GetWorkerCount() > 0;
+}
+
+inline bool Plot::Instance::IsCity() const {
+    return GetCityAttributes().IsCity();
+}
+
+inline bool Plot::Instance::IsRoute() const {
+    return m_kVariants.m_eRouteType != -1;
+}
+
+inline bool Plot::Instance::IsRoutePillaged() const {
+    return m_kVariants.m_bRoutePillaged;
+}
+
+inline bool Plot::Instance::IsRouteBridged() const {
+    return m_kVariants.m_bRouteIsBridgey;
+}
+
+inline bool Plot::Instance::IsCliffCrossing(GameCore::DirectionTypes eIndex) const {
+    return eIndex != DirectionTypes::NO_DIRECTION && (m_kConstants.m_cCliffCrossing & (1u << static_cast<uint>(eIndex)));
+}
+
+inline uint16 Plot::Instance::GetFeatureLayoutIndex() const {
+    return m_kVariants.m_uiFeatureLayoutIndex;
+}
+
+inline void Plot::Instance::SetFeatureLayoutIndex(int iIndex) {
+    m_kVariants.m_uiFeatureLayoutIndex = iIndex;
+}
+
+} // namespace GameCore::Map
+
+namespace GameCore::Map::Plot {
+
+inline bool Instance::IsFlatlands() const {
+    return !IsWater() && !IsHills() && !IsMountain();
+}
+
+} // namespace GameCore::Map::Plot
+
+namespace GameCore::Map {
+
+inline GameCore::EraTypes Plot::Instance::GetRouteEra() const {
+    return static_cast<GameCore::EraTypes>(m_kVariants.m_eRouteEra);
 }
 
 } // namespace GameCore::Map

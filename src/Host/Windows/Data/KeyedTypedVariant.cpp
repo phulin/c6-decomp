@@ -1,6 +1,6 @@
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
 
-#include "Variant.inl"
+#include "CivTech/Libs/DataVariant/Data_Variant.h"
 #include <utility>
 
 namespace Data {

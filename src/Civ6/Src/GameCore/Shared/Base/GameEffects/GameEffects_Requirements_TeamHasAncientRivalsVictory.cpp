@@ -23,7 +23,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_ScoringLineItem.h"
 #include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
-#include "Reconstruction/src/ASL/StdLib/Sort.inl"
+#include "WIP/ASL.Shared/Public/Emu/MSVC/Override/algorithm"
 namespace GameEffects::Requirements::Victory {
 inline int GetScoreForTeam(TeamScoreVec& scores, GameCore::TeamTypes team) {
     int result = -1;

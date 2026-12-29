@@ -126,3 +126,8 @@ inline void Era_XP2::SetTradeRouteMinimumEndTurnChange(const GameCore::Optional<
     m_TradeRouteMinimumEndTurnChange = tradeRouteMinimumEndTurnChange;
 }
 }
+
+// Linux XP2 RVA 0x29889e0
+inline int32 GameCore::Definition::Era_XP2::GetGrievanceDecayRate() const {
+    return m_GrievanceDecayRate;
+}

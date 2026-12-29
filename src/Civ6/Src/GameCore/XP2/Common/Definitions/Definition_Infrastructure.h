@@ -5794,7 +5794,7 @@ void CollectionPropertyBuilder<Derived, CollectionType>::ResolveReferences(
 } // namespace GameCore::Definition
 
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
-#include "Reconstruction/src/ASL/StdLib/Lower_bound.inl"
+#include "WIP/ASL.Shared/Public/Emu/MSVC/Override/algorithm"
 
 #include <algorithm>
 #include <utility>

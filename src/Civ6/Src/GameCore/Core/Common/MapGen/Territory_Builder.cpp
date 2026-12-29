@@ -275,9 +275,8 @@ inline bool GameCore::Map::Territory::OceanSplitter::SubdivideLandmassIntoTerrit
     return true;
 }
 
-#include "Reconstruction/inc/GameCore/Types/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
 #include "Civ6/Src/GameCore/Shared/Signals.h"
-#include "Reconstruction/src/GameCore/Message/Functions.inl"
 #include "Civ6/Src/GameCore/Core/Common/Pathfinder_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Pathfinder_Node.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
@@ -305,7 +304,6 @@ inline bool GameCore::Map::Territory::OceanSplitter::SubdivideLandmassIntoTerrit
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
 #include "Civ6/Src/GameCore/Shared/Random.h"
 #include "Civ6/Src/GameCore/Shared/SharedParameters.h"
-#include "Reconstruction/src/GameCore/Types/Functions.inl"
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_BaseHandler.h"
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
@@ -317,8 +315,6 @@ inline bool GameCore::Map::Territory::OceanSplitter::SubdivideLandmassIntoTerrit
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
-#include "Reconstruction/auto/GameCore/Map/Functions.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 
 #include "CivTech/Libs/Types/Types_BaseMath.h"
 inline void GameCore::Map::Territory::OceanSplitter::SetFloodfillSeedLocation(
@@ -538,7 +534,6 @@ inline OceanSplitter::~OceanSplitter() {}
 #include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
-#include "Civ6/Src/GameCore/Core/Common/Map_Instance.parts/Instance.auto.inl"
 
 // Use the existing instantiation in Platform/StaticHeapAllocator.cpp for the water region vector.
 

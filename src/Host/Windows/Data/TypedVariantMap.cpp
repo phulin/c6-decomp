@@ -3,11 +3,9 @@
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
 
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.hpp"
-#include "KeyedContainers.inl"
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
 #include "Reconstruction/inc/Data/TypedVariantManager.hpp"
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantVector.hpp"
-#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
-#include "Variant.inl"
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantContainerTypes.hpp"
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantModifierType.hpp"
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantValueType.hpp"

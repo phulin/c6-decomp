@@ -1,5 +1,5 @@
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Collections_MajorTeams.h"
-#include "Reconstruction/src/ASL/StdLib/Sort.inl"
+#include "WIP/ASL.Shared/Public/Emu/MSVC/Override/algorithm"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
 #include "Civ6/Src/GameCore/Shared/Signals.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"

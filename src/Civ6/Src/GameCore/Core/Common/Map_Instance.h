@@ -266,4 +266,30 @@ inline InitializationParameters::InitializationParameters(int iGridWidth, int iG
     : m_iGridWidth(iGridWidth), m_iGridHeight(iGridHeight), m_iTopLatitude(iTopLatitude), m_iBottomLatitude(iBottomLatitude),
       m_bWrapX(bWrapX), m_bWrapY(bWrapY), m_eMapSize(eMapSize) {}
 
+inline const GameCore::Map::Plot::Instance * Instance::GetPlotUnchecked(int iIndex) const {
+    return &m_aPlots.get()[iIndex];
+}
+
+inline int Instance::GetLandPlotCount() const {
+    return m_iLandPlots.get();
+}
+
+inline int Instance::GetOwnedPlotCount() const {
+    return m_iOwnedPlots.get();
+}
+
+inline GameCore::Map::Plot::Instance * Instance::EditPlot(int iIndex) {
+    if (static_cast<uint>(iIndex) >= m_aPlots.get().size()) return nullptr;
+    return &m_aPlots.edit()[iIndex];
+}
+
+inline const GameCore::Map::Plot::Instance * Instance::GetPlot(int iIndex) const {
+    if (static_cast<uint>(iIndex) >= m_aPlots.get().size()) return nullptr;
+    return &m_aPlots.get()[iIndex];
+}
+
+inline GameCore::Map::Plot::Instance * Instance::EditPlotUnchecked(int iIndex) {
+    return &m_aPlots.edit()[iIndex];
+}
+
 } // namespace GameCore::Map

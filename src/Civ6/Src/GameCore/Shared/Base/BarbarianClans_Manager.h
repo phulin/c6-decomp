@@ -216,3 +216,7 @@ private:
 inline UniqueUnitClaimData::UniqueUnitClaimData()
     : m_eUnitType(static_cast<UnitTypes>(-1)), m_iTribeIndex(-1), m_iTurnClaimed(-1) {}
 }
+
+inline int GameCore::Barbarian::ClansManager::GetConversionPointThreshold() const {
+    return m_iConversionPointThreshold;
+}

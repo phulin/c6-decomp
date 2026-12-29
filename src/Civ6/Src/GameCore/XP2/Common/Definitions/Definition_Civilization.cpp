@@ -6,7 +6,6 @@
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_CivilizationCitizenName.h"
-#include "Reconstruction/src/GameCore/Definition/CivilizationCitizenNames.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_CityName.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Religion.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_StartBiasFeature.h"

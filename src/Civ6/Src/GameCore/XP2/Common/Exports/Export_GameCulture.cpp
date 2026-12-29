@@ -1,6 +1,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Exports/Export_GameCulture.h"
 #include "Reconstruction/inc/GameCore/Cache/Game/Functions.hpp"
-#include "Reconstruction/auto/Types/Functions.inl"
+#include "CivTech/Libs/Types/Types_GUID.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IGameCulture.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"

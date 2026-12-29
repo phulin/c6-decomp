@@ -70,7 +70,6 @@ using NotificationCreatorMap = eastl::hash_map<unsigned int, GameCore::Reporting
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
-#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.inl"
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
 #include "CivTech/Libs/String/Common/String_Basic.h"
 #include "CivTech/Libs/Types/Types_Vector.h"
@@ -81,12 +80,8 @@ using NotificationCreatorMap = eastl::hash_map<unsigned int, GameCore::Reporting
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
-#include "Reconstruction/auto/GameCore/Definitions/Functions.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
-#include "Reconstruction/auto/GameCore/Utilities/Functions.inl"
-#include "Reconstruction/auto/Serialization/IStream.inl"
-#include "Reconstruction/auto/Serialization/OStream.inl"
 
 namespace Serialization {
 OStream& operator<<(OStream&, const GameCore::Reporting::Notification::PlayerNotifications&);

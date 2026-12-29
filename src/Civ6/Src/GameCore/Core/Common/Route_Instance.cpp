@@ -39,19 +39,14 @@
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
-#include "Reconstruction/auto/GameCore/Map/Functions.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Reconstruction/inc/Data/TypedVariantManager.hpp"
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Area.h"
 #include "Reconstruction/src/Platform/Memory.hpp"
-#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.inl"
-#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
-#include "Reconstruction/auto/Serialization/IStream.inl"
-#include "Reconstruction/auto/Serialization/OStream.inl"
 #include <utility>
 
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Map_Route.h"
@@ -101,8 +96,7 @@ bool Route::Portal::Instance::RemoveSourceAt(int iSourcePlot) {
 
 } // namespace GameCore::Map
 
-#include "Reconstruction/inc/GameCore/Types/Functions.hpp"
-#include "Reconstruction/src/GameCore/Types/Functions.inl"
+#include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
 
 namespace GameCore::Map::Route::Portal {
 

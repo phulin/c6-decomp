@@ -839,3 +839,12 @@ inline bool Improvement::IsCanBuildOutsideTerritory() const {
 inline uint32 GameCore::Definition::Improvement::GetImprovementTypeHash() const {
     return m_ImprovementTypeHash;
 }
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x21d5fa0
+inline const FeatureReferenceCollection & Improvement::GetValidFeatures() const {
+    return m_ValidFeatures;
+}
+
+} // namespace GameCore::Definition

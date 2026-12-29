@@ -59,11 +59,9 @@ using MessageQueue = eastl::list<GameCore::Messages::MessageEntry, eastl::alloca
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "Reconstruction/src/Platform/String.hpp"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
-#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.inl"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 #include "Reconstruction/inc/Serialization/MemoryIStream.hpp"
 #include "CivTech/Libs/Serialization/Common/Serialization_MemoryStreams.h"
-#include "Reconstruction/src/Serialization/MemoryOStream.inl"
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/MapChanges.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Targets.h"
@@ -109,14 +107,11 @@ using MessageQueue = eastl::list<GameCore::Messages::MessageEntry, eastl::alloca
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
 #include "Civ6/Src/GameCore/Core/Common/CityCommands/City_Commands_Request.h"
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
-#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
 #include "Civ6/Src/GameCore/Core/Common/Player_Operations_Types.h"
 #include "Civ6/Src/GameCore/Core/Common/UnitCommands/Unit_Commands_Request.h"
-#include "Reconstruction/auto/Serialization/IStream.inl"
-#include "Reconstruction/auto/Serialization/OStream.inl"
 
 namespace Platform { void* memcpy(void*, const void*, size_t); }
 

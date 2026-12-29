@@ -300,9 +300,6 @@ namespace GameCore::Game {
 template<class T>
 DiplomaticRelationship<T>::DiplomaticRelationship() : GameTurn(-1) {}
 
-} // namespace GameCore::Game
-
-namespace GameCore::Game {
 inline void DiplomaticRelations::SetAlliesShareVisFlag(bool flag) {
     m_alliesShareVis = flag;
 }
@@ -392,3 +389,37 @@ DiplomaticRelationship<T> & DiplomaticRelations::GetSymmetricDeal(
 }
 
 } // namespace GameCore::Game
+
+#include "CivTech/Libs/AutoVariable/ToString_CommonTypes.h"
+
+// Linux XP2 RVA 0x298bff0
+// Linux XP2 RVA 0x298d070
+template<class T>
+AutoVariableString& operator<<(AutoVariableString& saveTo, const GameCore::Game::DiplomaticRelationship<T>& readFrom) {
+    String::Basic text;
+    text.Format("%d:%d", readFrom.Value, readFrom.GameTurn);
+    saveTo.append(text.c_str());
+    return saveTo;
+}
+
+#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.h"
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x2988c70
+template<class T>
+IStream& operator>>(IStream& stream, GameCore::Game::DiplomaticRelationship<T>& value) {
+    stream >> value.Value;
+    stream >> value.GameTurn;
+    return stream;
+}
+
+// Linux XP2 RVA 0x298beb0
+template<class T>
+OStream& operator<<(OStream& stream, const GameCore::Game::DiplomaticRelationship<T>& value) {
+    stream << value.Value;
+    stream << value.GameTurn;
+    return stream;
+}
+
+} // namespace Serialization

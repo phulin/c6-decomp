@@ -3,7 +3,6 @@
 #include "Reconstruction/src/Platform/Logging.hpp"
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "Reconstruction/src/Platform/String.hpp"
-#include "Reconstruction/src/Platform/StringLength.inl"
 #include "Reconstruction/src/Platform/Time.hpp"
 #include <cassert>
 #include <cerrno>

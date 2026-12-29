@@ -44,9 +44,6 @@
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
-#include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Feature_Manager.parts/Manager.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/Shared/XP2/Cache/XP2_Cache_Map_Feature_Manager.inl"
 
 namespace GameCore::Cache::Map::Feature {
 
@@ -190,5 +187,25 @@ void Manager::Reset() {}
 
 // Linux XP2 RVA 0x2814bc0
 void Manager::UpdateCache(bool, bool) {}
+
+const Manager& Manager::Get() {
+    return *static_cast<const Manager*>(Map::GetInstance().GetComponentByIndex(ms_uiComponentIndex));
+}
+
+const Manager& Manager::Get(const GameCore::Map::IInstance* pkParent) {
+    return *static_cast<const Manager*>(pkParent->GetComponentByIndex(ms_uiComponentIndex));
+}
+
+const Manager& Manager::Get(const GameCore::Map::IInstance& kParent) {
+    return *static_cast<const Manager*>(kParent.GetComponentByIndex(ms_uiComponentIndex));
+}
+
+Manager& Manager::Edit(GameCore::Map::IInstance* pkParent) {
+    return *static_cast<Manager*>(pkParent->EditComponentByIndex(ms_uiComponentIndex));
+}
+
+Manager& Manager::Edit(GameCore::Map::IInstance& kParent) {
+    return *static_cast<Manager*>(kParent.EditComponentByIndex(ms_uiComponentIndex));
+}
 
 } // namespace GameCore::Cache::Map::Feature

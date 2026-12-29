@@ -3,7 +3,6 @@
 // Value_Manager.cpp emits the copy constructor for Linux XP2.
 template FixedPointT<8>& FixedPointT<8>::operator=(const FixedPointT<8>&);
 #else
-#include "Reconstruction/src/FixedPointTCopy.inl"
 #endif
 
 // Emit the complete-object and base-object constructors for callers
@@ -11,3 +10,5 @@ template FixedPointT<8>& FixedPointT<8>::operator=(const FixedPointT<8>&);
 template FixedPointT<8>::FixedPointT();
 template FixedPointT<8>::FixedPointT(int);
 template bool FixedPointT<8>::operator==(const FixedPointT&) const;
+
+template FixedPointT<8>::FixedPointT(const FixedPointT&);

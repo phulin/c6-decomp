@@ -1,5 +1,4 @@
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_IGameEffects.h"
-#include "Reconstruction/src/ExecuteGameCore.inl"
 #include <algorithm>
 #include <iterator>
 #include <vector>
@@ -10,6 +9,14 @@
 
 #include "Reconstruction/src/GameCore/Lua/API.hpp"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
+
+// Linux XP2 template GameCore.ExecuteGameCore
+template<class T>
+void ExecuteGameCore(T func) {
+    GameCore::Context::Globals::GetEngineUtility()->GetGameCoreLock();
+    func();
+    GameCore::Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
+}
 
 namespace GameCore::Lua {
 
@@ -82,7 +89,7 @@ inline __attribute__((always_inline)) void PushLiteralKey(
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_DatabaseUtility.h"
-#include "Reconstruction/auto/GameEffects/Functions.inl"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Utilities.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_MetaDataProvider.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ModifierLibrary.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TextProvider.h"

@@ -48,13 +48,10 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
-#include "Reconstruction/auto/GameCore/Map/Functions.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
-#include "Reconstruction/auto/Hex/Functions.inl"
 #include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Terrain.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TerrainClass.h"
-#include "Reconstruction/inc/GameCore/Types/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Instance.h"
@@ -98,7 +95,6 @@
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Visibility_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
-#include "Reconstruction/src/GameCore/Types/Functions.inl"
 #include "CivTech/Libs/FileSystem/Common/Path_Buffer.h"
 #include "CivTech/Libs/Platform/Common/Platform_Atomics.h"
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
@@ -110,9 +106,8 @@
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
-#include "Reconstruction/auto/GameCore/Definitions/Functions.inl"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
-#include "Reconstruction/auto/GameCore/Utilities/Functions.inl"
+#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include <cstdlib>
 #include <EASTL/fixed_string.h>
 
@@ -1739,6 +1734,41 @@ GameCore::FixedPoint GetHexDistToCellSq(const GameCore::PlotCoord& curCell,
             (deltaX + deltaY / GameCore::FixedPoint(2)) +
         deltaY * deltaY * GameCore::FixedPoint(0.75f);
     return magSq;
+}
+
+int orientation(const FloatCoord& a, const FloatCoord& b, const GameCore::PlotCoord& c) {
+    const GameCore::FixedPoint orient =
+        (b.x * 2 + b.y - a.x * 2 - a.y) * (GameCore::FixedPoint(c.y) - b.y) -
+        (GameCore::FixedPoint(2 * c.x + c.y) - b.x * 2 - b.y) * (b.y - a.y);
+    if (orient == GameCore::FixedPoint(0)) return 0;
+    return orient < GameCore::FixedPoint(0) ? 1 : 2;
+}
+
+int orientation(const GameCore::PlotCoord& a, const GameCore::PlotCoord& b, const FloatCoord& c) {
+    const GameCore::FixedPoint orient =
+        GameCore::FixedPoint(2 * b.x + b.y - 2 * a.x - a.y) *
+            (c.y - GameCore::FixedPoint(b.y)) -
+        (c.x * 2 + c.y - GameCore::FixedPoint(2 * b.x) - GameCore::FixedPoint(b.y)) *
+            GameCore::FixedPoint(b.y - a.y);
+    if (orient == GameCore::FixedPoint(0.0f)) return 0;
+    return orient < GameCore::FixedPoint(0) ? 1 : 2;
+}
+
+GameCore::FixedPoint Cross(const FloatCoord& a, const GameCore::PlotCoord& b) {
+    const GameCore::FixedPoint two(2);
+    return (a.x * two + a.y) * GameCore::FixedPoint(b.y) -
+           a.y * GameCore::FixedPoint(static_cast<float>(b.x) * 2.0f + static_cast<float>(b.y));
+}
+
+GameCore::FixedPoint Cross(const GameCore::PlotCoord& a, const GameCore::PlotCoord& b) {
+    const float projectedA = static_cast<float>(a.x) * 2.0f + static_cast<float>(a.y);
+    const float bY = static_cast<float>(b.y);
+    return GameCore::FixedPoint(projectedA * static_cast<float>(b.y) -
+                                static_cast<float>(a.y) * (static_cast<float>(b.x) * 2.0f + bY));
+}
+
+GameCore::PlotCoord operator-(const GameCore::PlotCoord& a, const GameCore::PlotCoord& b) {
+    return {a.x - b.x, a.y - b.y};
 }
 
 } // namespace GameCore::Map

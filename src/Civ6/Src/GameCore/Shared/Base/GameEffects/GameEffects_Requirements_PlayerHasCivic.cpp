@@ -1,6 +1,16 @@
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_PlayerHasCivic.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
-#include "Reconstruction/src/GameEffects/Requirements/ResearchHashes.inl"
+#include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_PlayerHasCivic.parts/CivicTypesHash.hpp"
+#include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_set"
+
+// Linux XP2 RVA 0x2520560
+template<class T>
+typename std::underlying_type<T>::type CivicTypesHash::operator()(T value) const {
+    return static_cast<typename std::underlying_type<T>::type>(value);
+}
+
+template int CivicTypesHash::operator()(GameCore::CivicTypes) const;
+
 #include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"

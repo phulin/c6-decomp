@@ -15,23 +15,21 @@
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Experience.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_GreatPerson.h"
-#include "Reconstruction/src/GameCore/Unit/HeroAccess.inl"
+#include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Hero.h"
 #include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.h"
 #include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
 #include "CivTech/Libs/Types/Types_HashTable.h"
 #include "CivTech/Libs/Types/Types_Array.h"
 #include "Civ6/Src/GameCore/Core/Common/Unit_CInstance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Hero.h"
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.h"
-#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_CombatProposals.parts/ProposedCombat.auto.inl"
 #include <algorithm>
 #include <utility>
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 
 // Linux XP2 RVA 0x2328730
 void GameEffects::CombatProposals::ForgetAllCombat() {
@@ -343,4 +341,31 @@ void GameEffects::ProposedCombat::AddPostCombatYield(
             eYield, iPercentDefeatedStrength, bOnlyWhenDefeatedEarlierEraUnit,
             bReligiousCombat));
     }
+}
+
+bool GameEffects::ProposedCombat::HasUnit(GameCore::Player::UnitID unitId) const {
+    if (AttackingUnit != nullptr && AttackingUnit->GetComponentID() == unitId) {
+        return true;
+    }
+    return DefendingUnit != nullptr && DefendingUnit->GetComponentID() == unitId;
+}
+
+GameCore::CombatVersusTypes GameEffects::ProposedCombat::GetVersusType() const {
+    if (AttackingUnit != nullptr) {
+        if (DefendingDistrict != nullptr) {
+            return GameCore::CombatVersusTypes::COMBAT_UNIT_VS_DISTRICT;
+        }
+        return DefendingUnit != nullptr
+                   ? GameCore::CombatVersusTypes::COMBAT_UNIT_VS_UNIT
+                   : GameCore::CombatVersusTypes::COMBAT_UNIT_VS_LOCATION;
+    }
+    if (AttackingDistrict == nullptr) {
+        return GameCore::CombatVersusTypes::COMBAT_VS_UNKNOWN;
+    }
+    if (DefendingDistrict != nullptr) {
+        return GameCore::CombatVersusTypes::COMBAT_DISTRICT_VS_DISTRICT;
+    }
+    return DefendingUnit != nullptr
+               ? GameCore::CombatVersusTypes::COMBAT_DISTRICT_VS_UNIT
+               : GameCore::CombatVersusTypes::COMBAT_DISTRICT_VS_LOCATION;
 }

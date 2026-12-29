@@ -1,7 +1,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/Analysis/Analysis_Civic.h"
 
 #include "Civ6/Src/GameCore/XP2/Common/Game_Culture.h"
-#include "Reconstruction/inc/GameCore/Types/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
 #include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
 #include "Civ6/Src/GameCore/XP2/Common/Governor_Instance.h"
@@ -9,7 +9,6 @@
 #include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
-#include "Reconstruction/src/GameCore/Types/Functions.inl"
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"

@@ -10,7 +10,7 @@
 #include "CivTech/Libs/String/Common/String_Encoding.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_ExternalTypes.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
-#include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.inl"
+#include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Lua_IWorldCongress.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_World_Congress.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"

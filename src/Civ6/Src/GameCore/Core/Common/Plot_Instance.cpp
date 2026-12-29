@@ -51,12 +51,62 @@
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Yield.h"
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_TeleportTo.h"
 #include "Reconstruction/src/Platform/Memory.hpp"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Bitfield.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Bitfield.hpp"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x2bcab00
+template<unsigned BITS>
+Bitfield<BITS>::Bitfield() : m_uiCount(0) {
+    Clear();
+}
+
+// Linux XP2 RVA 0x2bcae90
+template<unsigned BITS>
+void Bitfield<BITS>::Clear() {
+    for (auto& byte : m_kBits) byte = 0;
+}
+
+// Linux XP2 RVA 0x2bcab10
+template<unsigned BITS>
+void Bitfield<BITS>::Add(bool bit) {
+    auto& byte = m_kBits[m_uiCount / BITS_PER_BYTE];
+    const unsigned mask = 1u << (m_uiCount % BITS_PER_BYTE);
+    byte = static_cast<uchar>((byte & ~mask) | (bit ? mask : 0u));
+    ++m_uiCount;
+}
+
+// Linux XP2 RVA 0x2bcac20
+template<unsigned BITS>
+bool Bitfield<BITS>::GetNext() {
+    const unsigned index = m_uiCount++;
+    return (m_kBits[index / BITS_PER_BYTE] & (1u << (index % BITS_PER_BYTE))) != 0;
+}
+
+// Linux XP2 RVA 0x2bcabb0
+template<unsigned BITS>
+void Bitfield<BITS>::Read(IStream& stream, uint bitsToRead) {
+    Clear();
+    const unsigned bytes = (bitsToRead + BITS_PER_BYTE - 1) / BITS_PER_BYTE;
+    for (unsigned i = 0; i < bytes; ++i) {
+        uchar byte;
+        stream.operator>>(byte);
+        if (i < BYTE_COUNT) m_kBits[i] = byte;
+    }
+    m_uiCount = 0;
+}
+
+// Linux XP2 RVA 0x2bcab50
+template<unsigned BITS>
+void Bitfield<BITS>::Write(OStream& stream) {
+    for (unsigned i = 0; i < BYTE_COUNT; ++i) stream.operator<<(m_kBits[i]);
+}
+
+} // namespace Serialization
 #include "Reconstruction/inc/Serialization/Functions.hpp"
 #include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
-#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
-#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.inl"
-#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 #include "Civ6/Src/GameCore/Shared/Signals.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Instance.h"
 #include "CivTech/Libs/Localization/include/Localization.h"
@@ -72,7 +122,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
 #include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
-#include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.inl"
+#include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Placement.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Power.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
@@ -100,27 +150,21 @@
 #include "CivTech/Libs/Types/Types_BlockAllocator.h"
 #include "CivTech/Libs/Types/Types_Vector.h"
 #include "CivTech/Libs/Types/Types_Pair.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.parts/BuildQueue.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/City_CInstance.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Citizens.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Combat.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.parts/CulturalIdentity.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/City_Culture.parts/Culture.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Gold.h"
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_BaseHandler.h"
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
-#include "Reconstruction/auto/GameCore/Definitions/Functions.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
-#include "Reconstruction/auto/GameCore/Map/Functions.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
+#include "Reconstruction/inc/GameCore/Map/Functions.hpp"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
-#include "Reconstruction/auto/GameCore/Utilities/Functions.inl"
-#include "Reconstruction/auto/Serialization/Functions.inl"
+#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 
 namespace Data {
 ::Serialization::OStream& operator<<(::Serialization::OStream&, const TypedVariantMap&);
@@ -406,8 +450,6 @@ bool Instance::Read(::Serialization::IStream& loadFrom, int iVersion) {
 }
 
 } // namespace GameCore::Map::Plot
-
-#include "Reconstruction/inc/GameCore/Map/Functions.hpp"
 
 namespace GameCore::Map {
 
@@ -1156,4 +1198,64 @@ GameCore::Map::Route::Instance Instance::EditRoute() {
     return Route::Instance(this);
 }
 
+void Instance::UpdateRiverCrossing(GameCore::DirectionTypes eIndex) {
+    const auto* pPlot = Context::Globals::GetMap()->GetAdjacentPlot(
+        m_kConstants.m_iX, m_kConstants.m_iY, eIndex);
+    bool bValid = false;
+    if (!pPlot || (!pPlot->IsWater() && !IsWater())) {
+        switch (eIndex) {
+        case static_cast<DirectionTypes>(0):
+            if (pPlot) bValid = pPlot->IsNEOfRiver();
+            break;
+        case static_cast<DirectionTypes>(1): bValid = IsWOfRiver(); break;
+        case static_cast<DirectionTypes>(2): bValid = IsNWOfRiver(); break;
+        case static_cast<DirectionTypes>(3): bValid = IsNEOfRiver(); break;
+        case static_cast<DirectionTypes>(4):
+            if (pPlot) bValid = pPlot->IsWOfRiver();
+            break;
+        case static_cast<DirectionTypes>(5):
+            if (pPlot) bValid = pPlot->IsNWOfRiver();
+            break;
+        default: break;
+        }
+    }
+    if (bValid != IsRiverCrossing(eIndex)) {
+        const char iFlowMask = static_cast<char>(1u << static_cast<uint>(eIndex));
+        if (bValid) {
+            m_kConstants.m_cRiverCrossing |= iFlowMask;
+            ChangeRiverCrossingCount(1);
+        } else {
+            m_kConstants.m_cRiverCrossing &= ~iFlowMask;
+            ChangeRiverCrossingCount(-1);
+        }
+    }
+}
+
+void Instance::UpdateCliffCrossing(GameCore::DirectionTypes eIndex) {
+    bool bValid = false;
+    const auto* pPlot = Context::Globals::GetMap()->GetAdjacentPlot(
+        m_kConstants.m_iX, m_kConstants.m_iY, eIndex);
+    if (pPlot) {
+        if (pPlot->IsWater() != IsWater()) {
+            switch (eIndex) {
+            case static_cast<DirectionTypes>(0): bValid = pPlot->IsNEOfCliff(); break;
+            case static_cast<DirectionTypes>(1): bValid = IsWOfCliff(); break;
+            case static_cast<DirectionTypes>(2): bValid = IsNWOfCliff(); break;
+            case static_cast<DirectionTypes>(3): bValid = IsNEOfCliff(); break;
+            case static_cast<DirectionTypes>(4): bValid = pPlot->IsWOfCliff(); break;
+            case static_cast<DirectionTypes>(5): bValid = pPlot->IsNWOfCliff(); break;
+            default: break;
+            }
+        }
+        if (IsCliffCrossing(eIndex) != bValid) {
+            const char iCliffMask = static_cast<char>(1u << static_cast<uint>(eIndex));
+            if (bValid) m_kConstants.m_cCliffCrossing |= iCliffMask;
+            else m_kConstants.m_cCliffCrossing &= static_cast<char>(~iCliffMask);
+        }
+    }
+}
+
 } // namespace GameCore::Map::Plot
+
+template class Serialization::Bitfield<24>;
+template class Serialization::Bitfield<9>;

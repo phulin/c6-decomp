@@ -110,18 +110,30 @@
 #include "Reconstruction/inc/Serialization/Functions.hpp"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
-#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.parts/PendingAction.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.parts/PendingAction.hpp"
+namespace GameCore::Diplomacy {
+PlayerTypes PendingAction::GetFromPlayer() const { return m_eFromPlayer; }
+}
+namespace GameCore::Diplomacy {
+PlayerTypes PendingAction::GetToPlayer() const { return m_eToPlayer; }
+}
+namespace GameCore::Diplomacy {
+uint PendingAction::GetType() const { return m_uiType; }
+}
+namespace GameCore::Diplomacy {
+PendingAction::PendingAction(uint uiType, PlayerTypes eFromPlayer, PlayerTypes eToPlayer)
+    : m_uiType(uiType), m_eFromPlayer(eFromPlayer), m_eToPlayer(eToPlayer) {}
+}
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_FirstMeeting.h"
 #include "Civ6/Src/GameCore/Core/Common/Game_Capabilities.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
-#include "Reconstruction/auto/GameCore/Utilities/Functions.inl"
+#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "Reconstruction/inc/Platform/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.parts/HashToStringMap.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.parts/SessionPtr.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.parts/SessionIDList.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.parts/PendingAction.hpp"
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.parts/SessionList.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.parts/PendingActionList.hpp"
@@ -131,7 +143,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
 #include "Reconstruction/src/Database/IDatabaseConnection1.hpp"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
-#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "CivTech/Libs/String/Common/String_Base.h"
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_DiplomacyAction.h"
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_Greeting.h"

@@ -3,7 +3,7 @@
 
 #ifdef _MSC_VER
 #include "Reconstruction/src/Platform/GUID.hpp"
-#include "Reconstruction/src/Platform/StringLength.inl"
+#include "Reconstruction/src/Platform/String.hpp"
 #include "Reconstruction/src/Platform/String.hpp"
 #include <cstring>
 

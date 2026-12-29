@@ -120,4 +120,6 @@ public:
     int GetPlayerFavorForTargetSucceedEmergency(GameCore::PlayerTypes ePlayer);
 };
 
+inline uint Instance::GetID() const { return 0xe2d56ff4; }
+
 } // namespace GameCore::Rules::Economic

@@ -1,7 +1,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Moment.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_ExternalTypes.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
-#include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.inl"
+#include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.h"
 #include "CivTech/Libs/Lua/Lua_Types.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_GameHistoryManager_Reflection.h"
 #include "Reconstruction/inc/GameCore/Functions.hpp"

@@ -228,4 +228,9 @@ inline const TraitReferenceCollection & Leader::GetTraitCollection() const {
     return m_TraitCollection;
 }
 
+// Linux XP2 RVA 0x29fbc40
+inline const AgendaPreferredLeaderReferenceCollection& Leader::GetPreferredAgendaCollection() const {
+    return m_PreferredAgendaCollection;
+}
+
 } // namespace GameCore::Definition

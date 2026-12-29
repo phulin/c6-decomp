@@ -336,7 +336,6 @@ public:
 #include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
 #include "Reconstruction/src/Localization/Functions.hpp"
-#include "Reconstruction/src/FAutoVariableArithmetic.inl"
 namespace GameCore::Player {
 inline const GameCore::Player::Instance & Trade::GetPlayer() const {
     return *m_pPlayer;

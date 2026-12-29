@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Civ6/Src/GameCore/XP2/Target/Target_Map_Instance.h"
+
 #include "Reconstruction/inc/Libraries.hpp"
 
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
@@ -470,3 +472,23 @@ inline AutoVariableString NaturalWonderVolcano::toString() const {
     return text;
 }
 }
+
+namespace GameCore::Map {
+
+inline uint Feature::Manager::GetNumVolcanoes() const {
+    return m_aVolcanoes.get().size();
+}
+
+inline uint Feature::Manager::GetNumNaturalWonderVolcanoes() const {
+    return m_aNaturalWonderVolcanoes.get().size();
+}
+
+} // namespace GameCore::Map
+
+namespace GameCore::Map::Feature {
+
+inline const XP2::Map::Instance & Manager::GetParent() const {
+    return *static_cast<const XP2::Map::Instance*>(m_pkParent);
+}
+
+} // namespace GameCore::Map::Feature

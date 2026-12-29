@@ -48,7 +48,6 @@
 #include "CivTech/Libs/Types/Types_List.h"
 #include "CivTech/Libs/Types/Types_Vector.h"
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Map.h"
-#include "Reconstruction/auto/GameCore/Utilities/Functions.inl"
 
 namespace GameCore::Lua {
 

@@ -1,5 +1,6 @@
-#include "Reconstruction/src/GameCore/Types/Functions.inl"
-#include "Reconstruction/src/GameCore/Exports/Functions.inl"
+// These private templates are instantiated here with test types.
+#include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.cpp"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_Definitions.cpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
 #include <cassert>

@@ -23,7 +23,6 @@
 #include "CivTech/Libs/Types/Types_Array.h"
 #include "CivTech/Libs/Types/Types_Vector.h"
 #include "CivTech/Libs/Types/Types_Pair.h"
-#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Instance.parts/Instance.auto.inl"
 #include "Reconstruction/inc/Data/TypedVariantManager.hpp"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Reconstruction/inc/GameCore/Interfaces/ILogFile1.hpp"
@@ -65,9 +64,6 @@
 #include "Reconstruction/inc/Serialization/Functions.hpp"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
-#include "Reconstruction/auto/Serialization/Functions.inl"
-#include "Reconstruction/auto/Serialization/IStream.inl"
-#include "Reconstruction/auto/Serialization/OStream.inl"
 
 namespace Serialization {
 
@@ -151,7 +147,7 @@ IStream& operator>>(IStream& stream, GameCore::Diplomacy::Deal::Instance& value)
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
-#include "Reconstruction/src/Serialization/MemoryOStream.inl"
+#include "CivTech/Libs/Serialization/Common/Serialization_MemoryStreams.h"
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
@@ -723,5 +719,14 @@ void Instance::SetUnacceptableItemByID(uint uiID) {
 
 // Linux XP2 RVA 0x2c69e80
 void Instance::SetID(uint uiID) { m_id = uiID; }
+
+Instance::Instance(const Instance& rhs) { *this = rhs; }
+
+Item::Instance* Instance::AddItem(Item::Types type) {
+    ItemRef item = Manager::CreateDealItem(type);
+    Item::Instance* result = item.get();
+    AddItem(item);
+    return result;
+}
 
 } // namespace GameCore::Diplomacy::Deal

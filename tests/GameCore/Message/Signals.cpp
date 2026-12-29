@@ -1,6 +1,5 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Civ6/Src/GameCore/Shared/Signals.h"
-#include "Reconstruction/src/GameCore/Message/Functions.inl"
 
 #include <stdexcept>
 #include <vector>

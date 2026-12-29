@@ -96,3 +96,12 @@ inline void AgendaTag::SetRandomAgendaCollection(AgendaReferenceCollection && ra
     m_RandomAgendaCollection = std::move(randomAgendaCollection);
 }
 }
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x29fbb00
+inline const AgendaReferenceCollection& AgendaTag::GetRandomAgendaCollection() const {
+    return m_RandomAgendaCollection;
+}
+
+} // namespace GameCore::Definition

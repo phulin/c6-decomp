@@ -179,8 +179,6 @@ inline Entry::Entry(Dispatcher::SendEventHandler kSendHandler, Dispatcher::Cache
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_GameComponentID.h"
-#include "Reconstruction/auto/GameCore/Utilities/Functions.inl"
-#include "Reconstruction/auto/Data/TypedVariantMap.inl"
 
 namespace Platform {
 char * strcpy(char * destination, const char * source);

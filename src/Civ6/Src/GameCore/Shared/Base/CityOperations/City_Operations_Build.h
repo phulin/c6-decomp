@@ -110,10 +110,6 @@ public:
     static const GameCore::City::Operations::Build::ClassParameters * GetParameters(const GameCore::City::Operations::Operation & kOperation);
 };
 
-} // namespace GameCore::City::Operations
-
-namespace GameCore::City::Operations {
-
 // Linux XP2 RVA 0x28229b0
 inline Build::ClassParameters::ClassParameters()
     : eUnitType(static_cast<GameCore::UnitTypes>(-1)),
@@ -144,5 +140,50 @@ inline void Build::ClassParameters::SetProjectType(GameCore::ProjectTypes value)
 
 // Linux XP2 RVA 0x2822970
 inline void Build::ClassParameters::SetUnitType(GameCore::UnitTypes value) { eUnitType = value; }
+
+} // namespace GameCore::City::Operations
+
+#include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
+
+namespace GameCore::City::Operations {
+
+// Linux XP2 RVA 0x1fe4b40
+inline const GameCore::City::Operations::Build::ClassParameters * Build::GetParameters(
+    const GameCore::City::Operations::Operation & kOperation) {
+    return static_cast<const ClassParameters *>(kOperation.pkParameters.get());
+}
+
+inline GameCore::City::Operations::Build::ClassParameters * Build::EditParameters(
+    GameCore::City::Operations::Operation & kOperation) {
+    return static_cast<ClassParameters *>(kOperation.pkParameters.get());
+}
+
+// Linux XP2 RVA 0x1fe4b50
+inline GameCore::UnitTypes Build::ClassParameters::GetUnitType() const { return eUnitType; }
+
+// Linux XP2 RVA 0x270bb70
+inline GameCore::BuildingTypes Build::ClassParameters::GetBuildingType() const { return eBuildingType; }
+
+// Linux XP2 RVA 0x270bb80
+inline GameCore::DistrictTypes Build::ClassParameters::GetDistrictType() const { return eDistrictType; }
+
+// Linux XP2 RVA 0x2424f00
+inline GameCore::ProjectTypes Build::ClassParameters::GetProjectType() const { return eProjectType; }
+
+// Linux XP2 RVA 0x2775520
+inline const GameCore::PlotCoord & Build::ClassParameters::GetLocation() const { return kLocation; }
+
+// Linux XP2 RVA 0x2775510
+inline GameCore::MilitaryFormationTypes Build::ClassParameters::GetMilitaryFormationType() const {
+    return eMilitaryFormationType;
+}
+
+inline Build::ClassParameters * Build::EditParameters(GameCore::SharedParameters::Instance * pkParameters) const {
+    return static_cast<ClassParameters *>(pkParameters);
+}
+
+inline const Build::ClassParameters * Build::GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const {
+    return static_cast<const ClassParameters *>(pkParameters);
+}
 
 } // namespace GameCore::City::Operations

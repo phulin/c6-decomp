@@ -11,7 +11,6 @@
 #include "Civ6/Src/GameCore/Core/Common/Improvement_Instance.h"
 #include "Civ6/Src/GameCore/Core/Exports/Export_MapImprovement.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
 #include "Reconstruction/inc/GameCore/Definitions/GetImprovementDefinitions.hpp"
 #include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
@@ -32,7 +31,6 @@
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
 #include "CivTech/Libs/Types/Types_BaseMath.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
-#include "Reconstruction/auto/Types/Functions.inl"
 #include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
 
 namespace GameCore::Exports {

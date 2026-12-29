@@ -264,7 +264,9 @@ inline bool ValueChangeHandler::Validate(const GameCore::Player::ComponentID&, u
 } // namespace GameCore::WorldBuilder
 
 #include "Reconstruction/src/GameCore/Lua/API.hpp"
-#include "Reconstruction/src/MSVC2012.inl"
+#include "WIP/ASL.Shared/Public/Emu/MSVC/ASL.MSVCXhash2012.h"
+#include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_map"
+#include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_set"
 namespace GameCore::WorldBuilder {
 inline ChangedObjectEntry& ChangedObjectEntry::operator=(ChangedObjectEntry&& rhs) {
     m_kID = rhs.m_kID;

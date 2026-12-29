@@ -103,3 +103,17 @@ inline void AgendaPreferredLeader::SetRandomAgendaReference(const GameCore::Defi
 namespace GameCore::Definition {
 inline void AgendaPreferredLeader::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x29fbc70
+inline const RandomAgenda* AgendaPreferredLeader::GetRandomAgendaReference() const {
+    return m_RandomAgendaReference;
+}
+
+// Linux XP2 RVA 0x29fbcb0
+inline int32 AgendaPreferredLeader::GetPercentageChance() const {
+    return m_PercentageChance;
+}
+
+} // namespace GameCore::Definition

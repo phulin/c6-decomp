@@ -1,4 +1,4 @@
-#include "Reconstruction/src/GameCore/Governor/GrievanceScores.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Governor_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Techs.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
 

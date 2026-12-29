@@ -35,13 +35,10 @@
 #include "CivTech/Libs/Types/Types_Array.h"
 #include "CivTech/Libs/Types/Types_Vector.h"
 #include "CivTech/Libs/Types/Types_Pair.h"
-#include "Civ6/Src/GameCore/Shared/Base/BarbarianClans_Manager.parts/ClansManager.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
-#include "Reconstruction/auto/Serialization/Functions.inl"
-#include "Reconstruction/auto/Serialization/IStream.inl"
-#include "Reconstruction/auto/Serialization/OStream.inl"
-#include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.parts/Array.inl"
+#include "Reconstruction/inc/Serialization/Functions.hpp"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Manager.h"
@@ -79,7 +76,6 @@
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
-#include "Reconstruction/src/GameCore/Message/Functions.inl"
 #include "Civ6/Src/GameCore/Shared/Signals.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
 #include "Civ6/Src/GameCore/Core/Common/Player_Processor.h"
@@ -121,7 +117,7 @@
 #include "Civ6/Src/GameCore/Shared/Reporting_Event.h"
 #include "Reconstruction/inc/GameCore/Reporting/Notification/Functions.hpp"
 #include "Civ6/Src/GameCore/Shared/Reporting_Notification.h"
-#include "Reconstruction/inc/GameCore/Types/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
 #include "Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_DisperseClan.h"
 #include "Civ6/Src/GameCore/Core/Common/UnitCommands/Unit_Commands_Manager.h"
 #include "Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_RaidClan.h"
@@ -153,20 +149,19 @@
 #include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Culture.h"
 #include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
-#include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.inl"
+#include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Power.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.h"
-#include "Reconstruction/src/GameCore/Definition/GrievanceEra.inl"
-#include "Reconstruction/src/GameCore/Definition/TechGoalPrerequisites.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era_XP2.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_ValidResource.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.inl"
 #include "Civ6/Src/GameCore/Shared/SharedParameters.h"
-#include "Reconstruction/src/GameCore/Types/Functions.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Archaeology.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_GreatPerson.h"
-#include "Reconstruction/src/GameCore/Unit/HeroAccess.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Hero.h"
 #include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.h"
 #include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
@@ -180,13 +175,9 @@
 #include "CivTech/Libs/Types/Types_HashTable.h"
 #include "CivTech/Libs/Types/Types_List.h"
 #include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.h"
-#include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Instance.parts/Instance.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.parts/BuildQueue.auto.inl"
 #include "Civ6/Src/GameCore/Core/Common/City_CInstance.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Citizens.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Citizens.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Combat.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.parts/CulturalIdentity.auto.inl"
-#include "Civ6/Src/GameCore/XP2/Common/City_Culture.parts/Culture.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Gold.h"
 #include "Civ6/Src/GameCore/Core/Common/City_IInitializationParameters.h"
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_BaseHandler.h"
@@ -197,12 +188,9 @@
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
-#include "Reconstruction/auto/GameCore/Definitions/Functions.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
-#include "Reconstruction/auto/GameCore/Map/Functions.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_DiplomacyBlackboard.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomAgendaForCivic.h"
@@ -235,12 +223,10 @@
 #include "Reconstruction/inc/GameCore/Reporting/Functions.hpp"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_UnitCommands.h"
 #include "Reconstruction/inc/Localization/String.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Hero.h"
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Placement.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.h"
-#include "Reconstruction/auto/GameCore/Utilities/Functions.inl"
 #include "CivTech/Libs/Platform/MultiPlatform/Platform_TBBJobManager.h"
 #include "CivTech/Libs/Platform/Common/Platform_JobManager.h"
 
@@ -1646,3 +1632,70 @@ void GameCore::Barbarian::ClansManager::OnCityBuilt(GameCore::City::Instance * p
             kTribe.ExpelTribeUnitsFromPlayerTerritory(pkCity->GetOwner());
     }
 }
+
+namespace GameCore::Barbarian {
+
+bool ClansManager::IsActive() {
+    const auto& capabilities = Game::Capabilities::Manager::Get();
+    return capabilities.HasCapability(0x6e293fccu) != false;
+}
+
+int GameCore::Barbarian::ClansManager::GetBribeClanGoldCost(
+    int iTribeIndex, GameCore::PlayerTypes ePlayer) const {
+#ifdef _MSC_VER
+    const auto* pkTribe = GameCore::Barbarian::Manager::Get().GetTribe(iTribeIndex);
+#else
+    auto* pkTribe = GameCore::Barbarian::Manager::Edit().GetTribe(iTribeIndex);
+#endif
+    if (!pkTribe) return 0;
+    const auto* pkTribeInfo = GameCore::Definitions::GetBarbarianTribeDefinitions().At(
+        static_cast<uint>(pkTribe->GetTribeType()));
+    if (!pkTribeInfo) return 0;
+    GameCore::FixedPoint xCost(int(pkTribeInfo->GetProperty(0x683b9cc9u)));
+    const int iCostPerCity = GameCore::Context::Globals::GetParameters()
+        ->BARBARIAN_CLANS_BRIBE_COST_PER_CITY();
+    if (iCostPerCity > 0) {
+        const int iCityCost = iCostPerCity * int(GameCore::Context::Globals::GetPlayer(ePlayer)
+            .GetCities().GetCount());
+        xCost += GameCore::FixedPoint(iCityCost);
+    }
+    return GameCore::Rules::Economic::Get().AdjustForGameSpeed(xCost).AsInt();
+}
+
+int GameCore::Barbarian::ClansManager::GetInciteClanGoldCost(
+    int iTribeIndex, GameCore::PlayerTypes eByPlayer, GameCore::PlayerTypes eAgainstPlayer) const {
+#ifdef _MSC_VER
+    const auto* pkTribe = GameCore::Barbarian::Manager::Get().GetTribe(iTribeIndex);
+#else
+    auto* pkTribe = GameCore::Barbarian::Manager::Edit().GetTribe(iTribeIndex);
+#endif
+    if (!pkTribe) return 0;
+    const auto* pkTribeInfo = GameCore::Definitions::GetBarbarianTribeDefinitions().At(
+        static_cast<uint>(pkTribe->GetTribeType()));
+    if (!pkTribeInfo) return 0;
+    int iCost = int(pkTribeInfo->GetProperty(0xfd3b10bdu));
+    iCost += GetBribeClanGoldCost(iTribeIndex, eAgainstPlayer);
+    return GameCore::Rules::Economic::Get().AdjustForGameSpeed(iCost);
+}
+
+} // namespace GameCore::Barbarian
+
+#include "Civ6/Src/GameCore/XP2/Common/World_Congress_Resolutions.h"
+#include "Civ6/Src/GameCore/Shared/XP1/Game_SecretSocietyManager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_HeroClass.h"
+#include "Civ6/Src/GameCore/Core/Common/Map_FeaturePlots.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Notifications.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_SecretSociety.h"
+
+namespace Serialization {
+
+IStream& operator>>(IStream& stream, GameCore::Barbarian::UniqueUnitClaimData& value) {
+    int version;
+    stream >> version;
+    stream >> value.m_eUnitType;
+    stream >> value.m_iTribeIndex;
+    stream >> value.m_iTurnClaimed;
+    return stream;
+}
+
+} // namespace Serialization

@@ -1,5 +1,5 @@
 #include "Civ6/Src/GameCore/XP2/Common/Exports/Export_CityOperations.h"
-#include "Reconstruction/auto/Types/Functions.inl"
+#include "CivTech/Libs/Types/Types_GUID.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
 #include "Reconstruction/inc/GameCore/Functions.hpp"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICityOperations.h"

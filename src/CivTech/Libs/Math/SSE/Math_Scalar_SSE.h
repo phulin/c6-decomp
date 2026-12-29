@@ -1,0 +1,10 @@
+#pragma once
+
+namespace Math {
+
+inline int float_to_int(float value) {
+    // XP2 Math_Scalar_SSE.h uses the masked invalid-conversion result for NaN and overflow.
+    return _mm_cvttss_si32(_mm_set_ss(value));
+}
+
+} // namespace Math

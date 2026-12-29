@@ -2,7 +2,6 @@
 #include "Reconstruction/src/Database/IDatabaseFunctionContext1.hpp"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
-#include "Reconstruction/auto/GameCore/Utilities/Functions.inl"
 
 namespace Database {
 

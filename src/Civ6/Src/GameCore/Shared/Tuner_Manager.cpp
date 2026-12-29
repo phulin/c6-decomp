@@ -51,7 +51,6 @@ Manager::StateEntry::StateEntry() {
 } // namespace GameCore::Tuner
 
 #ifdef _MSC_VER
-#include "Host/Windows/ListConst.inl"
 namespace Path { void GetFileTitle(const wchar_t*, wchar_t*, std::size_t); }
 namespace Platform { int _wcsicmp(const wchar_t*, const wchar_t*); }
 

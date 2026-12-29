@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Civ6/Src/GameCore/XP2/Target/Target_Map_Instance.h"
+
 #include "Reconstruction/inc/Libraries.hpp"
 
 class AutoVariableString;
@@ -363,6 +365,46 @@ namespace GameCore::Map::Terrain {
 // Linux XP2 RVA 0x2df2660
 inline GameCore::Map::Terrain::CoastalLowlandList & CoastalLowlandDataHandler::EditList() {
     return m_aCoastalLowlands.edit();
+}
+
+inline const GameCore::Map::Terrain::CoastalLowlandDataModel & Manager::GetCoastalLowlands() const {
+    return m_kCoastalLowlandData;
+}
+
+inline bool Manager::IsFlooded(int plot) const {
+    return GetCoastalLowlands().IsFlooded(plot);
+}
+
+inline GameCore::Map::Terrain::CoastalLowlandDataHandler & Manager::EditCoastalLowlands() {
+    return m_kCoastalLowlandData;
+}
+
+inline GameCore::CoastalLowlandTypes Manager::GetCoastalLowlandType(int plot) const {
+    return GetCoastalLowlands().GetCoastalLowlandType(plot);
+}
+
+inline bool Manager::IsSubmerged(int plot) const {
+    return GetCoastalLowlands().IsSubmerged(plot);
+}
+
+inline void Manager::FloodCoast(CoastalLowlandTypes eLowlandType, RandomEventTypes eEvent) {
+    EditCoastalLowlands().FloodCoast(eLowlandType, eEvent);
+}
+
+inline void Manager::SubmergeCoast(CoastalLowlandTypes eLowlandType, RandomEventTypes eEvent) {
+    EditCoastalLowlands().SubmergeCoast(eLowlandType, eEvent);
+}
+
+inline void Manager::ClearCoastalFlooding(const City::Instance * pkCity) {
+    EditCoastalLowlands().ClearCoastalFlooding(pkCity);
+}
+
+inline void Manager::ClearCoastalFlooding(const GameCore::Player::CityID kCityID) {
+    EditCoastalLowlands().ClearCoastalFlooding(kCityID);
+}
+
+inline const XP2::Map::Instance & Manager::GetParent() const {
+    return *static_cast<const XP2::Map::Instance*>(m_pkParent);
 }
 
 } // namespace GameCore::Map::Terrain

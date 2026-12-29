@@ -500,10 +500,6 @@ T WeightedVector<T, N>::ChooseByWeight(Random::RandomNumberDelegate* roll, const
     return selected.m_Element;
 }
 
-} // namespace GameCore::Utilities
-
-namespace GameCore::Utilities {
-
 // Linux XP2 template WeightedVector.WeightedVector
 template<class T, int N>
 WeightedVector<T, N>::WeightedVector() = default;
@@ -513,3 +509,23 @@ template<class T, int N>
 WeightedVector<T, N>::~WeightedVector() = default;
 
 } // namespace GameCore::Utilities
+
+#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.h"
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x282b5d0
+template<class T, int N>
+IStream& operator>>(IStream& stream, GameCore::Utilities::WeightedVector<T, N>& values) {
+    values.Read(stream);
+    return stream;
+}
+
+// Linux XP2 RVA 0x28290b0
+template<class T, int N>
+OStream& operator<<(OStream& stream, const GameCore::Utilities::WeightedVector<T, N>& values) {
+    values.Write(stream);
+    return stream;
+}
+
+} // namespace Serialization

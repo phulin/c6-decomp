@@ -6,7 +6,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
 #include "Reconstruction/inc/GameCore/IndexSerializer/Functions.hpp"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.parts/Array.inl"
 
 namespace GameCore {
 extern YieldTypes YIELD_FOOD;

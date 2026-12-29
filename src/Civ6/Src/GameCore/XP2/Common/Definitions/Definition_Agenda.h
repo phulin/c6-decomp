@@ -172,3 +172,17 @@ inline void Agenda::SetTraitCollection(TraitReferenceCollection && traitCollecti
     m_TraitCollection = std::move(traitCollection);
 }
 }
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x29fbb30
+inline const RandomAgendaReferenceCollection& Agenda::GetRandomAgendaCollection() const {
+    return m_RandomAgendaCollection;
+}
+
+// Linux XP2 RVA 0x21040b0
+inline uint32 Agenda::GetCollectionIndex() const {
+    return m_CollectionIndex;
+}
+
+} // namespace GameCore::Definition

@@ -1,5 +1,7 @@
 #pragma once
 
+#include "CivTech/Libs/AutoVariable/ToString_CommonTypes.h"
+
 #include "Reconstruction/inc/Libraries.hpp"
 
 class AutoVariableString;
@@ -434,7 +436,6 @@ AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Ope
 // XP2 declaration 0x2a4ffe0
 AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Operations::Operation & readFrom);
 // XP2 declaration 0x2a53910
-AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Pathfinder::ResultNode & readFrom);
 // XP2 declaration 0x2a53960
 AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Pathfinder::ResultNodeArray & readFrom);
 // XP2 declaration 0x2d56160
@@ -472,7 +473,6 @@ AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Obj
 // XP2 declaration 0x2d55be0
 AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::ReligionTypes & readFrom);
 // XP2 declaration 0x2d55e60
-AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::ResourceTypes & readFrom);
 // XP2 declaration 0x2d55ca0
 AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::ContinentTypes & readFrom);
 // XP2 declaration 0x2d557e0
@@ -500,7 +500,6 @@ AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Uni
 // XP2 declaration 0x2d55f60
 AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::CommemorationTypes & readFrom);
 // XP2 declaration 0x2d560e0
-AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::DeforestationTypes & readFrom);
 // XP2 declaration 0x2d55da0
 AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::GreatWorkListIndex & readFrom);
 // XP2 declaration 0x2d55fe0
@@ -748,15 +747,10 @@ AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Gam
 // XP2 declaration 0x29b2d20
 AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Game::Gossip::TurnVisibility & readFrom);
 // XP2 declaration 0x29729a0
-AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Game::Climate::ResourceConsumed & readFrom);
 // XP2 declaration 0x29729f0
-AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Game::Climate::CarbonSequestered & readFrom);
 // XP2 declaration 0x2972a40
-AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Game::Climate::Storm & readFrom);
 // XP2 declaration 0x2972ae0
-AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Game::Climate::OneOff & readFrom);
 // XP2 declaration 0x2972a90
-AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Game::Climate::Drought & readFrom);
 // XP2 declaration 0x29aa520
 AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Game::Fallout::Manager & readFrom);
 // XP2 declaration 0x29aa570

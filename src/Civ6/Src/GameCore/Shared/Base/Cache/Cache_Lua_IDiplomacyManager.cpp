@@ -1,4 +1,3 @@
-#include "Reconstruction/auto/GameCore/Utilities/Functions.inl"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Diplomacy_Types.h"
 #include "Reconstruction/inc/GameCore/Functions.hpp"
@@ -153,7 +152,7 @@ int32 IDiplomacyManager::lIsSessionIDOpen(lua_State * L) {
 
 #ifdef _MSC_VER
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Session.h"
-#include "Host/Windows/Actions.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IUnitManager.h"
 namespace GameCore::Cache::Lua {
 
 int32 IDiplomacyManager::lFindTextKey(lua_State* L) {

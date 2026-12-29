@@ -38,7 +38,6 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IPlayerDiplomacy.h"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_DiplomacyBlackboard.h"
-#include "Reconstruction/auto/Types/Functions.inl"
 
 namespace GameCore::Exports {
 

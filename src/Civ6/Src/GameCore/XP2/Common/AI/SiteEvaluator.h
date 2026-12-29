@@ -410,3 +410,32 @@ AutoVariableString RegionEvaluator<T, U>::toString() const {
 }
 
 } // namespace GameCore::AI
+
+#include "CivTech/Libs/AutoVariable/ToString_CommonTypes.h"
+
+// Linux XP2 RVA 0x212c4a0
+template<class T, class U>
+AutoVariableString& operator<<(AutoVariableString& saveTo, const GameCore::AI::RegionEvaluator<T, U>& readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}
+
+#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.h"
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x212bc70
+template<class Site, class Plot>
+IStream& operator>>(IStream& stream, GameCore::AI::RegionEvaluator<Site, Plot>& evaluator) {
+    evaluator.Read(stream);
+    return stream;
+}
+
+// Linux XP2 RVA 0x212c1d0
+template<class Site, class Plot>
+OStream& operator<<(OStream& stream, const GameCore::AI::RegionEvaluator<Site, Plot>& evaluator) {
+    evaluator.Write(stream);
+    return stream;
+}
+
+} // namespace Serialization

@@ -1,7 +1,7 @@
 #include "Reconstruction/inc/Data/VariantManager.hpp"
 #include "Reconstruction/inc/Data/TypedVariantManager.hpp"
 
-#include "Variant.inl"
+#include "CivTech/Libs/DataVariant/Data_Variant.h"
 #include "CivTech/Libs/Crypto/Common/Crypto_Crc32.h"
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/ArrayVariant.hpp"
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantModifierType.hpp"

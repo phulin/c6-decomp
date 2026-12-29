@@ -1,4 +1,4 @@
-#include "Reconstruction/src/GameCore/Game/Gossip/OccurrenceInstance.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Gossip_OccurrenceHandlers.h"
 #include "../../../Serialization/WordInput.hpp"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 

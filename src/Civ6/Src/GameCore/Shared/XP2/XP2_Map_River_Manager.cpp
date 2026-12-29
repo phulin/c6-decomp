@@ -16,9 +16,7 @@
 #include "CivTech/Libs/Types/Types_Vector.h"
 #include "CivTech/Libs/Types/Types_Pair.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
-#include "Reconstruction/auto/Serialization/Functions.inl"
-#include "Reconstruction/auto/Serialization/IStream.inl"
-#include "Reconstruction/auto/Serialization/OStream.inl"
+#include "Reconstruction/inc/Serialization/Functions.hpp"
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
 #include "Reconstruction/inc/GameCore/Map/Functions.hpp"
 #include "Reconstruction/inc/GameCore/Game/Functions.hpp"
@@ -75,14 +73,10 @@
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
-#include "Reconstruction/auto/GameCore/Definitions/Functions.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
-#include "Reconstruction/auto/GameCore/Map/Functions.inl"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Climate.h"
-#include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_River_Manager.parts/Manager.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Types.h"
 #include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_NamedRiver.h"
@@ -104,7 +98,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitOperation.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Instance.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Plot_Reflection.h"
-#include "Reconstruction/auto/GameCore/Utilities/Functions.inl"
+#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "Civ6/Src/GameCore/Core/Common/Context_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
@@ -122,21 +116,18 @@
 #include "Reconstruction/inc/GameCore/Reporting/Notification/Functions.hpp"
 #include "Civ6/Src/GameCore/Shared/Reporting_Notification.h"
 #include "Civ6/Src/GameCore/Shared/Signals.h"
-#include "Reconstruction/inc/GameCore/Types/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
 #include "Reconstruction/inc/AutoVariable/Functions.hpp"
 #include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Feature_Manager.h"
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
 #include "Civ6/Src/GameCore/XP2/Target/Target_Map_Instance.h"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_GameComponentID.h"
-#include "Reconstruction/src/GameCore/Types/Functions.inl"
 #include "CivTech/Libs/FileSystem/Common/Path_Buffer.h"
 #include "CivTech/Libs/Platform/Common/Platform_Atomics.h"
 #include "CivTech/Libs/String/Common/String_Palette.h"
 #include "CivTech/Libs/Types/Types_List.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
-#include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Feature_Manager.parts/Manager.auto.inl"
-#include "Civ6/Src/GameCore/Core/Common/Map_Instance.parts/Instance.auto.inl"
 #include <algorithm>
 
 namespace Serialization {
@@ -1572,8 +1563,6 @@ uint Manager::ms_uiComponentIndex = ~0u;
 
 } // namespace GameCore::Map::River
 
-#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.inl"
-#include "Reconstruction/inc/Serialization/Functions.hpp"
 #include "Reconstruction/inc/GameEffects/Serialization/Functions.hpp"
 
 namespace Serialization {
@@ -1737,4 +1726,44 @@ int River::Manager::GetDefaultFloodDuration(GameCore::RandomEventSeverityTypes e
     return 1;
 }
 
+const GameCore::Map::River::Manager & River::Manager::Get(const GameCore::Map::IInstance * pkParent) {
+    return *static_cast<const River::Manager*>(pkParent->GetComponentByIndex(ms_uiComponentIndex));
+}
+
+const GameCore::Map::River::Manager & River::Manager::Get(const GameCore::Map::IInstance & kParent) {
+    return *static_cast<const River::Manager*>(kParent.GetComponentByIndex(ms_uiComponentIndex));
+}
+
+GameCore::Map::River::Manager & River::Manager::Edit(GameCore::Map::IInstance * pkParent) {
+    return *static_cast<River::Manager*>(pkParent->EditComponentByIndex(ms_uiComponentIndex));
+}
+
+GameCore::Map::River::Manager & River::Manager::Edit(GameCore::Map::IInstance & kParent) {
+    return *static_cast<River::Manager*>(kParent.EditComponentByIndex(ms_uiComponentIndex));
+}
+
+void River::Manager::InsertRiverEdge(int iPlotIndex, GameCore::DirectionTypes eDirection, int iRiverID, int iIndex) {
+    InsertRiverEdge(iPlotIndex, Map::Get().GetAdjacentPlotIndex(iPlotIndex, eDirection), iRiverID, iIndex);
+}
+
 } // namespace GameCore::Map
+
+namespace GameCore::Map::River {
+
+void Manager::InsertRiverEdge(PlotCoord kCoordA, PlotCoord kCoordB, int iRiverID, int iIndex) {
+    const int a = GetParent().GetPlotIndex(kCoordA);
+    const int b = GetParent().GetPlotIndex(kCoordB);
+    InsertRiverEdge(a, b, iRiverID, iIndex);
+}
+
+void Manager::RemoveRiverEdge(PlotCoord kCoordA, PlotCoord kCoordB, int iRiverID) {
+    const int a = GetParent().GetPlotIndex(kCoordA);
+    const int b = GetParent().GetPlotIndex(kCoordB);
+    RemoveRiverEdge(a, b, iRiverID);
+}
+
+void Manager::AddRiverEdge(PlotCoord kCoord, DirectionTypes eDirection, int iRiverID) {
+    AddRiverEdge(kCoord, GetParent().GetAdjacentPlotLocation(kCoord, eDirection), iRiverID);
+}
+
+} // namespace GameCore::Map::River

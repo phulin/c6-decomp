@@ -5,7 +5,6 @@
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantVector.hpp"
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
-#include "Variant.inl"
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantMap.hpp"
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantType.hpp"
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantValueType.hpp"

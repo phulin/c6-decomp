@@ -244,3 +244,76 @@ inline int Culture::GetTourismFromGreenEnergyModifier() const {
 inline int Culture::GetTourismPerFeature() const { return m_iTourismPerFeature; }
 
 } // namespace GameCore::City
+
+inline void GameCore::City::Culture::SetNoCultureBorderExpansion(bool bValue) {
+    this->m_bNoCultureBorderExpansion = bValue;
+}
+
+inline int GameCore::City::Culture::GetNextPlot() const {
+    return m_iNextBuyablePlot;
+}
+
+namespace GameCore::City {
+
+inline int Culture::GetEnhancedTourismModifier() const {
+    return m_iEnhancedTourismModifier;
+}
+
+inline void Culture::SetMinEraEnhancedTourismModifier(GameCore::EraTypes eMinEra, int iModifier) {
+    m_eMinEraEnhancedTourism = eMinEra;
+    m_iEnhancedTourismModifier = iModifier;
+}
+
+inline void Culture::ChangeImprovementTourismModifier(int iDelta) {
+    m_iImprovementTourismModifier += iDelta;
+}
+
+inline void Culture::ChangeNationalParkTourismModifier(int iDelta) {
+    m_iNationalParkTourismModifier += iDelta;
+}
+
+inline void Culture::ChangeTourismPerFeature(int iDelta) {
+    m_iTourismPerFeature += iDelta;
+}
+
+inline GameCore::FixedPoint Culture::GetCurrentCityCulture() const {
+    return m_xCulture;
+}
+
+inline void Culture::ChangeBorderExpansionModifier(int iDelta) {
+    m_iBorderExpansionModifier += iDelta;
+}
+
+inline int Culture::GetLoyaltyFromGreatWorksCitizen() const {
+    return m_iLoyaltyFromGreatWorksCitizenModifier;
+}
+
+inline void Culture::ChangeLoyaltyFromGreatWorksCitizen(int iValue) {
+    m_iLoyaltyFromGreatWorksCitizenModifier += iValue;
+}
+
+inline void Culture::ChangeTourismFromGreenEnergyModifier(int iValue) {
+    m_iTourismFromGreenEnergyModifier += iValue;
+}
+
+inline void GameCore::City::Culture::ChangeExpendedGreatPersonTiles(int value) { this->m_iExpendedGreatPersonTiles += value; }
+
+inline GameCore::City::Instance & Culture::EditCity() {
+    return *m_pCity;
+}
+
+inline const GameCore::City::Instance & Culture::GetCity() const {
+    return *m_pCity;
+}
+
+inline bool GameCore::City::Culture::GetNoCultureBorderExpansion() const {
+    return m_bNoCultureBorderExpansion;
+}
+
+inline int Culture::GetBorderExpansionModifier() {
+    return m_iBorderExpansionModifier;
+}
+
+inline int GameCore::City::Culture::GetImprovementTourismModifier() const { return m_iImprovementTourismModifier; }
+
+} // namespace GameCore::City

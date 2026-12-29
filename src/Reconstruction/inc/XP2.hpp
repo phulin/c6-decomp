@@ -1787,7 +1787,7 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCore_TradeManager_Reflection.h"
 #include "Civ6/Src/GameCore/Shared/Tuner_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/Tutorial_Instance.h"
-#include "Reconstruction/inc/GameCore/Types/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
 #include "Civ6/Src/GameCore/Shared/TempReaders.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Archaeology.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"

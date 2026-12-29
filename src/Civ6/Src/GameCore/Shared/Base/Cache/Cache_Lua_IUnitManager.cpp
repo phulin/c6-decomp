@@ -326,7 +326,6 @@ int32 IUnitManager::lGetUnitTypeBaseLifespan(lua_State* L) {
 #endif
 
 #ifdef _MSC_VER
-#include "Host/Windows/Actions.inl"
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Map_Instance.h"
 #include "Civ6/Src/GameCore/Core/Lua/Lua_IMapPlot.h"
 
@@ -483,7 +482,7 @@ int32 IUnitManager::lGetResultProbability(lua_State* L) {
 
 #ifdef _MSC_VER
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Map_Instance.h"
-#include "Host/Windows/MovementPath.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_IUnitManager.h"
 namespace GameCore::Cache::Lua {
 
 int32 IUnitManager::lGetMoveToPath(lua_State* L) {

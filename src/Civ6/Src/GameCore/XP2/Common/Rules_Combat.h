@@ -242,4 +242,6 @@ protected:
     bool CanWMDStrikePlayer(GameCore::PlayerTypes eAttackingPlayer, GameCore::PlayerTypes eDefendingPlayer);
 };
 
+inline uint Instance::GetID() const { return 0x8256dbe1; }
+
 } // namespace GameCore::Rules::Combat

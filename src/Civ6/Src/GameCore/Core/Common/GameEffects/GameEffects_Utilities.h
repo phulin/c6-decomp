@@ -9,7 +9,7 @@ enum class LexicalType : int { Null = 0, Integer = 1, Real = 2, Text = 3, };
 } // namespace GameEffects::LexicalConversion
 
 #include "Reconstruction/inc/GameEffects/Functions.hpp"
-#include "Reconstruction/src/Types/BitwiseHash.inl"
+#include "WIP/ASL.Shared/Public/Emu/MSVC/ASL.MSVCXhash2012.h"
 
 namespace GameEffects {
 
@@ -20,5 +20,11 @@ void MakeHash(std::uint64_t& seed, const T& value, Args... args) {
             (seed << 6) + (seed >> 2);
     MakeHash(seed, args...);
 }
+
+} // namespace GameEffects
+
+namespace GameEffects {
+
+inline void MakeHash(uint64_t &) {}
 
 } // namespace GameEffects

@@ -96,3 +96,17 @@ inline void CivilizationCitizenName::ResolveProperties(::Database::IDatabaseQuer
 namespace GameCore::Definition {
 inline const char * CivilizationCitizenName::GetCitizenName() const { return m_CitizenName.c_str(); }
 }
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x2b557c0
+inline bool CivilizationCitizenName::IsFemale() const {
+    return m_Female;
+}
+
+// Linux XP2 RVA 0x2b557d0
+inline bool CivilizationCitizenName::IsModern() const {
+    return m_Modern;
+}
+
+} // namespace GameCore::Definition

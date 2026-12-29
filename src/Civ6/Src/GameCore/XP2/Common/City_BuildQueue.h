@@ -705,4 +705,145 @@ inline const GameCore::City::BuildQueueType & BuildQueue::GetQueue() const {
     return *this;
 }
 
+inline const bool BuildQueue::IsEmpty() const {
+    return GetQueue().IsEmpty();
+}
+
+inline const GameCore::City::BuildQueueNode * BuildQueue::Front() const {
+    return GetQueue().Front();
+}
+
+inline const GameCore::City::BuildQueueNode * BuildQueue::Front() {
+    return GetQueue().Front();
+}
+
+inline const GameCore::City::BuildQueueNode * BuildQueue::GetAt(uint uiIndex) const {
+    return uiIndex < GetSize() ? GetQueue().GetAt(uiIndex) : nullptr;
+}
+
+inline uint BuildQueue::GetSize() const {
+    return GetQueue().GetSize();
+}
+
+inline GameCore::FixedPoint BuildQueue::GetBuildingProductionModifier() const {
+    return m_xBuildingProductionModifier;
+}
+
+inline GameCore::FixedPoint BuildQueue::GetDistrictProductionModifier() const {
+    return m_xDistrictProductionModifier;
+}
+
+inline GameCore::FixedPoint BuildQueue::GetCityUnitProductionModifier() const {
+    return m_xCityUnitProductionModifier;
+}
+
+inline void BuildQueue::ChangeWonderProductionModifier(int iDelta) {
+    m_xWonderProductionMultiplier += FixedPoint(iDelta * 0.01f);
+}
+
+inline void BuildQueue::ChangeRiverWonderProductionModifier(int iDelta) {
+    m_xRiverWonderProductionMultiplier += FixedPoint(iDelta * 0.01f);
+}
+
+inline void BuildQueue::ChangeRiverDistrictProductionModifier(int iDelta) {
+    m_xRiverDistrictProductionMultiplier += FixedPoint(iDelta * 0.01f);
+}
+
+inline void BuildQueue::ChangeBuildingProductionModifier(int iDelta) {
+    m_xBuildingProductionModifier += FixedPoint(iDelta * 0.01f);
+}
+
+inline void BuildQueue::ChangeBuildingNonWonderProductionModifier(int iDelta) {
+    m_xBuildingNonWonderProductionModifier += FixedPoint(iDelta * 0.01f);
+}
+
+inline void BuildQueue::ChangeCityUnitProductionModifier(int iDelta) {
+    m_xCityUnitProductionModifier += FixedPoint(iDelta * 0.01f);
+}
+
+inline void BuildQueue::ChangeDistrictProductionModifier(int iDelta) {
+    m_xDistrictProductionModifier += FixedPoint(iDelta * 0.01f);
+}
+
+inline void BuildQueue::ChangeAdjacentCityRiverBuildingProductionModifier(int iDelta) {
+    m_xAdjacentCityRiverBuildingProductionMultiplier += FixedPoint(iDelta * 0.01f);
+}
+
+inline void BuildQueue::ChangeAdjacentCityRiverDistrictProductionModifier(int iDelta) {
+    m_xAdjacentCityRiverDistrictProductionMultiplier += FixedPoint(iDelta * 0.01f);
+}
+
+inline void BuildQueue::SetIgnoreStrategicResourceRequirements(bool bIgnore) {
+    m_bIgnoreStrategicResourceRequirements = bIgnore;
+}
+
+inline const bool BuildQueue::CanIgnoreStrategicResourceRequirements() const {
+    return m_bIgnoreStrategicResourceRequirements;
+}
+
+inline void BuildQueue::ChangeStrategicResourceRequirementModifier(int iDelta) {
+    m_xStrategicResourceRequirementModifier += FixedPoint(iDelta * 0.01f);
+}
+
+inline void BuildQueue::ChangeWonderAdjacentNaturalWonderProductionModifier(int iDelta, GameCore::FeatureTypes eFeature) {
+    m_axWonderAdjacentNaturalWonderProductionModifier[int(eFeature)] += FixedPoint(iDelta * 0.01f);
+}
+
+inline void BuildQueue::ChangeDistrictAdjacentNaturalWonderProductionModifier(int iDelta, GameCore::FeatureTypes eFeature) {
+    m_axDistrictAdjacentNaturalWonderProductionModifier[int(eFeature)] += FixedPoint(iDelta * 0.01f);
+}
+
+inline void BuildQueue::ChangeCorpsArmiesProductionDiscount(GameCore::UnitTypes eUnit, int iDelta) {
+    m_axCorpsArmyDiscount[int(eUnit)] += FixedPoint(iDelta * 0.01f);
+}
+
+inline void BuildQueue::SetModifierValidFeatureWonders(GameCore::FeatureTypes eFeature, bool valid) {
+    m_abFeaturesValidWonders[int(eFeature)] = valid;
+}
+
+inline bool BuildQueue::IsEmpty() {
+    return GetQueue().IsEmpty();
+}
+
+inline GameCore::FixedPoint BuildQueue::GetBuildingNonWonderProductionModifier() const {
+    return m_xBuildingNonWonderProductionModifier;
+}
+
+inline GameCore::FixedPoint BuildQueue::GetAdjacentCityRiverBuildingProductionMultiplier() const {
+    return m_xAdjacentCityRiverBuildingProductionMultiplier;
+}
+
+inline GameCore::FixedPoint BuildQueue::GetAdjacentCityRiverDistrictProductionMultiplier() const {
+    return m_xAdjacentCityRiverDistrictProductionMultiplier;
+}
+
+inline void BuildQueue::ChangeProductionModifier(GameCore::BuildingTypes eBuilding, int iDelta) {
+    m_axBuildingProductionMultiplier[int(eBuilding)] += FixedPoint(iDelta * 0.01f);
+}
+
+inline void BuildQueue::ChangeProductionModifier(GameCore::UnitTypes eUnit, int iDelta) {
+    m_axUnitProductionMultiplier[int(eUnit)] += FixedPoint(iDelta * 0.01f);
+}
+
+inline void BuildQueue::ChangeProductionModifier(GameCore::DistrictTypes eDistrict, int iDelta) {
+    m_axDistrictProductionMultiplier[int(eDistrict)] += FixedPoint(iDelta * 0.01f);
+}
+
+inline void BuildQueue::ChangeProductionModifier(GameCore::ProjectTypes eProject, int iDelta) {
+    if (eProject == ProjectTypes::NO_PROJECT) return;
+    m_axProjectProductionMultiplier[int(eProject)] += FixedPoint(iDelta * 0.01f);
+}
+
+inline GameCore::FixedPoint BuildQueue::GetBuildingProductionMultiplier(GameCore::BuildingTypes eBuilding) const {
+    return m_axBuildingProductionMultiplier[int(eBuilding)];
+}
+
+inline GameCore::FixedPoint BuildQueue::GetDistrictProductionMultiplier(GameCore::DistrictTypes eDistrict) const {
+    return m_axDistrictProductionMultiplier[int(eDistrict)];
+}
+
+inline GameCore::FixedPoint BuildQueue::GetCorpsArmiesProductionDiscount(GameCore::UnitTypes eUnit) const {
+    return m_axCorpsArmyDiscount[int(eUnit)];
+}
+
 } // namespace GameCore::City
