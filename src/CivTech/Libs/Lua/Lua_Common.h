@@ -248,17 +248,9 @@ inline double Details::FromLuaAnalog<double>::Convert(lua_Number value) { return
 
 #include "CivTech/Libs/Lua/Lua_Types.h"
 
-int luaL_ref(lua_State* L, int table);
-void luaL_unref(lua_State* L, int table, int reference);
-void lua_pushvalue(lua_State* L, int index);
-int lua_equal(lua_State* L, int left, int right);
-int lua_next(lua_State* L, int index);
-int lua_pcall(lua_State* L, int arguments, int results, int handler);
 namespace Lua::Details {
 bool CCallWithErrorHandling(lua_State*, lua_CFunction, void*);
 }
-
-int lua_cpcall(lua_State* L, lua_CFunction function, void* data);
 
 namespace Lua {
 

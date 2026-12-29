@@ -1,20 +1,34 @@
 #include "CivTech/Libs/Lua/Lua_Types.h"
 #include <cassert>
+#include <cstdlib>
 
-// Supply the host calls used by the registry wrappers. The test uses the
-// constructor argument as the reference so each lookup can be checked.
+// The host registry consumes the copy pushed by Lua::Value and returns a reference.
 namespace {
-int locks, reads, growth;
+int locks, reads, growth, references;
 HksObjectType type;
 }
 
+int luaL_ref(lua_State* state, int table) {
+    assert(locks && table == LUA_REGISTRYINDEX);
+    assert(state->m_apistack.top == state->m_apistack.base + 2);
+    --state->m_apistack.top;
+    return 42 + references++;
+}
+
+void luaL_unref(lua_State*, int table, int ref) {
+    assert(locks && table == LUA_REGISTRYINDEX && ref >= 42 && ref < 45);
+    --references;
+}
+
 namespace Lua {
-Value::Value(lua_State* state, int ref) : m_pkLuaState(state), m_iRef(ref) {}
-Value::~Value() = default;
-String::String(lua_State* state, int ref) : m_kLuaVal(state, ref) {}
-String::~String() = default;
+// Other Lua_Types.cpp entry points need these symbols at link time.
+// Registry access should never copy a string or iterator, or call a script.
+String::String(const String&) { std::abort(); }
+Table::iterator::iterator(const iterator&) { std::abort(); }
 
 namespace Details {
+void Error(const char*, ...) { std::abort(); }
+bool CallWithErrorHandling(lua_State*, unsigned, unsigned) { std::abort(); }
 void LockAccess() { ++locks; }
 void UnlockAccess() { assert(locks > 0); --locks; }
 }
@@ -30,32 +44,38 @@ void hks::CallStack::growApiStack(lua_State* state, int extra) {
 }
 
 void hks_obj_rawgeti(lua_State* state, const HksObject* table, int ref, HksObject* dest) {
-    assert(locks && table == &state->m_global->m_registry && ref == 42);
+    static constexpr int expected[] = {42, 44, 43, 43, 44};
+    assert(locks && table == &state->m_global->m_registry);
+    assert(reads < 5 && ref == expected[reads]);
     assert(dest == state->m_apistack.top && dest < state->m_apistack.alloc_top);
     ++reads;
     dest->t = type;
 }
 
-int main() {
+void checkRegistry() {
     hks::HksGlobal global{};
     HksObject stack[2]{};
     lua_State state{};
     state.m_global = &global;
     state.m_apistack = {stack, stack, stack, stack};
 
-    Lua::Value missing(&state, -2);
+    Lua::Value missing;
     assert(!missing.Push() && missing.GetType() == Lua::TYPE_NONE);
-    assert(!Lua::Table(nullptr, 42).Push());
-    assert(!Lua::String(&state, -2).Push());
+    assert(!Lua::Table().Push());
+    assert(!Lua::String().Push());
     assert(!reads && !growth && !locks && state.m_apistack.top == stack);
 
-    Lua::Value value(&state, 42);
+    state.m_apistack = {stack + 1, stack, stack + 2, stack};
+    Lua::Value value(&state, 1);
+    Lua::Table table(&state, 1);
+    Lua::String string;
+    string.Set(&state, 1);
+    assert(references == 3 && !locks && state.m_apistack.top == stack + 1);
+    state.m_apistack = {stack, stack, stack, stack};
     type = TCFUNCTION;
     assert(value.GetType() == Lua::TYPE_FUNCTION);
     assert(reads == 1 && growth == 1 && !locks && state.m_apistack.top == stack);
 
-    Lua::Table table(&state, 42);
-    Lua::String string(&state, 42);
     type = TTABLE;
     assert(!string.Push() && !locks && state.m_apistack.top == stack);
     assert(table.Push() && !locks && state.m_apistack.top == stack + 1);
@@ -65,4 +85,9 @@ int main() {
     assert(!table.Push() && !locks && state.m_apistack.top == stack + 1);
     assert(string.Push() && !locks && state.m_apistack.top == stack + 2);
     assert(stack[0].t == TTABLE && stack[1].t == TNUMBER && reads == 5 && growth == 2);
+}
+
+int main() {
+    checkRegistry();
+    assert(!references && !locks);
 }

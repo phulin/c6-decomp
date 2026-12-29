@@ -52,5 +52,12 @@ inline void lua_rawgeti(lua_State*, int, int);
 inline int lua_istable(lua_State*, int);
 inline int lua_setmetatable(lua_State*, int);
 int luaL_error(lua_State*, const char*, ...);
+inline std::size_t lua_objlen(lua_State* L, int index);
+inline void lua_pushlstring(lua_State* L, const char* text, std::size_t length);
+int luaL_ref(lua_State* L, int table);
+void luaL_unref(lua_State* L, int table, int reference);
+int lua_equal(lua_State* L, int left, int right);
+int lua_pcall(lua_State* L, int arguments, int results, int handler);
+int lua_cpcall(lua_State* L, lua_CFunction function, void* data);
 
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/lua_impl.inl"

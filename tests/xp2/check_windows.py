@@ -67,6 +67,13 @@ def check_library(build):
                   libs=[run.w(str(summary)), *libs])
 
 
+def check_registry(build):
+    dll = next(d for d in link_xp2.DEPENDENCIES if d.name == 'HavokScript_FinalRelease.dll')
+    shutil.copyfile(dll, build / dll.name)
+    build_and_run(build, [ROOT / 'tests/Lua/Registry.cpp', ROOT / 'src/CivTech/Libs/Lua/Lua_Types.cpp'],
+                  libs=[link_xp2.imports(dll, build)])
+
+
 def check_database(build, compile_object):
     names = ['CivTech/Libs/Database/src/DatabaseUtility_QueryCache.cpp',
              'CivTech/Libs/Database/src/Windows/DatabaseUtility_XmlSerializer.cpp',
@@ -104,11 +111,12 @@ if __name__ == '__main__':
          'src/CivTech/Libs/Serialization/Common/Serialization_MemoryStreams.cpp', 'src/CivTech/Libs/Serialization/Common/Serialization_IOStreams.cpp'],
         ['tests/Platform/Eastl.cpp', 'src/CivTech/SDKSources/EASTL/source/allocator.cpp', 'src/CivTech/Libs/Platform/Common/Platform_String.cpp',
          *build_windows.eastl_objects()],
-        ['tests/Lua/Registry.cpp', 'src/CivTech/Libs/Lua/Lua_Types.cpp'],
     ]
     for case in cases:
         with TemporaryDirectory(dir=ROOT / 'un') as temp:
             build_and_run(Path(temp), [ROOT / path for path in case])
+    with TemporaryDirectory(dir=ROOT / 'un') as temp:
+        check_registry(Path(temp))
     with TemporaryDirectory(dir=ROOT / 'un') as temp:
         check_dll(Path(temp))
     with TemporaryDirectory(dir=ROOT / 'un') as temp:
