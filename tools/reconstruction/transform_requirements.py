@@ -66,7 +66,7 @@ def transform(row, body, code):
         ])
     elif width == "wide":
         lines.extend([
-            "    const auto delta = static_cast<long long>(a) - static_cast<long long>(b);",
+            "    const auto delta = static_cast<std::int64_t>(a) - static_cast<std::int64_t>(b);",
             "    if ((delta < 0 ? -delta : delta) < m_MinimumDelta) return RequirementState::NotMet;",
         ])
     lines.extend([

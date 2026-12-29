@@ -314,7 +314,7 @@ void Influence::Uninitialize() {
     m_aiTokensReceivedModifier.edit().clear();
     m_aiMaxTokensReceived.edit().clear();
     m_disallowTokensFrom.edit().clear();
-    m_syncArchive.SetID(static_cast<unsigned long long>(0xffffffffu));
+    m_syncArchive.SetID(static_cast<std::uint64_t>(0xffffffffu));
     m_isInitialized = false;
 }
 
