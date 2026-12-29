@@ -34,7 +34,7 @@ public:
     // XP2 declaration 0x23ec890
     Improvement(const GameEffects::ImprovementReference & Improvement);
     // XP2 declaration 0x23ec980
-    virtual ~Improvement() = default;
+    virtual ~Improvement() {}
     // XP2 declaration 0x23ec9a0
     virtual GameEffects::ModifierObjectTypeId GetTypeId() const;
     // XP2 declaration 0x23eca80

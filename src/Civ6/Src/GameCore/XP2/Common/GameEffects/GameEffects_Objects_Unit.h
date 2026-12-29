@@ -35,7 +35,7 @@ public:
     // XP2 declaration 0x23f0b90
     Unit(const GameCore::Unit::Instance * unit, GameEffects::UnitSubType subType, int32_t subValue);
     // XP2 declaration 0x23f0cc0
-    virtual ~Unit() = default;
+    virtual ~Unit() {}
     // XP2 declaration 0x23f0ce0
     virtual GameEffects::ModifierObjectTypeId GetTypeId() const;
     // XP2 declaration 0x23f0d00

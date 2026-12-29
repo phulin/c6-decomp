@@ -25,7 +25,7 @@ public:
     // XP2 declaration 0x23ee650
     PotentialTradeRoute(const GameCore::Player::CityID & start, const GameCore::Player::CityID & end);
     // XP2 declaration 0x23ee720
-    virtual ~PotentialTradeRoute() = default;
+    virtual ~PotentialTradeRoute() {}
     // XP2 declaration 0x23ee740
     virtual GameEffects::ModifierObjectTypeId GetTypeId() const;
     // XP2 declaration 0x23ee940

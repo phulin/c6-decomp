@@ -23,7 +23,7 @@ public:
     GameEffects::ModifierLibrary & operator=(GameEffects::ModifierLibrary &&);
     // XP2 declaration 0x232ec60
     // XP2 declaration 0x232ec80
-    virtual ~ModifierLibrary() = default;
+    virtual ~ModifierLibrary() {}
     // XP2 declaration 0x232eca0
     void Initialize();
     // XP2 declaration 0x241ba10

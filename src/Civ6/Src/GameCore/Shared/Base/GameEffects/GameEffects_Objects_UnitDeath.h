@@ -47,7 +47,7 @@ public:
     // XP2 declaration 0x2373150
     UnitDeath(const GameCore::Combat::Results * combatResults, int UniqueID);
     // XP2 declaration 0x2373470
-    virtual ~UnitDeath() = default;
+    virtual ~UnitDeath() {}
     // XP2 declaration 0x2373490
     virtual GameEffects::ModifierObjectTypeId GetTypeId() const;
     // XP2 declaration 0x2373530

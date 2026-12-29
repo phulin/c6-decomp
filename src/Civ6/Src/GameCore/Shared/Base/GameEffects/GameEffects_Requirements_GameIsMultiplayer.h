@@ -13,7 +13,7 @@ namespace GameEffects::Requirements {
 class GameIsMultiplayer final : public GameEffects::Requirements::SimpleRequirement {
 public:
     // XP2 declaration 0x237a350
-    virtual ~GameIsMultiplayer() = default;
+    virtual ~GameIsMultiplayer() {}
     // XP2 declaration 0x237a320
     static const char * GetTypeName();
     // XP2 declaration 0x237a330
