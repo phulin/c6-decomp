@@ -16,6 +16,7 @@ import winreplay
 import winreviewed
 import winruntime
 import winsymbols
+import wintypes
 from winreview import load_objects, read, save
 
 REPORT = Path('matches/current-report')
@@ -260,6 +261,11 @@ def measure(focus=None):
     print('Additional named callees confirmed by ordered calls', added)
     winbindings.shared_references(image, tls, mapping, funcs, literals, names, known)
     winbindings.body_addresses(image, tls, mapping, funcs, literals, names, known, layout)
+    predicted = wintypes.predict(image, sections, base, mapping, fields)
+    typed = wintypes.resolve(image, tls, mapping, funcs, literals, tables, known, layout,
+                             local_tables, predicted, check_body)
+    print('Closure type references resolved', len(typed))
+    save(REPORT, 'closure-types.csv', wintypes.HEADER, list(wintypes.records(typed)))
     initializers = winbindings.scoped_initializers(image, tls, mapping, funcs, literals, names, known)
     cleanups = winbindings.cleanup_registrations(image,tls,mapping,funcs,literals,names,known,check_body)
     print('Additional verified cleanup registrations',len(cleanups.keys()-initializers.keys()))
@@ -284,6 +290,9 @@ def measure(focus=None):
                 status, reason = check_body(image, a, size, end, n, code, rs, literals[obj], targets, tls)
                 best = min(best, (ranks.index(status), reason, obj, n, len(code), len(rs)))
         rank, issue, obj, n, length, fields = best
+        if rank and a in typed:
+            obj, n, length, fields = typed[a][:4]
+            rank, issue, source = 0, '', 'original closure symbol'
         if rank and a in runtime:
             obj, n, length, fields = runtime[a]
             rank, issue, source = 0, '', 'VS2015 runtime'

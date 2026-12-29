@@ -10,6 +10,7 @@ import ports
 import winbindings as wb
 import wincoverage as wc
 import wincross
+import wintypes
 import winevidence as we
 import winsymbols
 from winnames import LAMBDA
@@ -47,8 +48,12 @@ def lambda_ids(before, after):
             symbols = [n, *(r[2] for r in refs)]
             if not any('<lambda_' in s for s in symbols):
                 continue
+            # A COFF symbol's offset in a different section can change
+            # when other globals move. The linker uses the symbol and the
+            # addend in code. Only local offsets belong to this function.
             signature = (section, code, tuple(LAMBDA.sub('<lambda>', s) for s in symbols),
-                         tuple((off, kind, value, local) for off, kind, _, value, local in refs))
+                         tuple((off, kind, value if local else None, local)
+                               for off, kind, _, value, local in refs))
             for i, symbol in enumerate(symbols):
                 for j, key in enumerate(LAMBDA.findall(symbol)):
                     uses[key][signature, i, j] += 1
@@ -208,7 +213,8 @@ def main():
     funcs,pools = we.definitions(args.objects, copies)
     # A source change can split an old shared destructor. Use the new
     # tables for both ordinary classes and shared_ptr control blocks.
-    if any(n.startswith(('??_G', '?_Destroy@?$_Ref_count_obj_alloc@')) for n in funcs):
+    callbacks = any(n.startswith('?_Target_type@?$_Func_impl@V<lambda_') for n in funcs)
+    if callbacks or any(n.startswith(('??_G', '?_Destroy@?$_Ref_count_obj_alloc@')) for n in funcs):
         import winnames
         sections = we.reg.pd.load(dll)[2]
         base = winsymbols.pe_symbols(dll, image)[1]
@@ -226,6 +232,17 @@ def main():
     layout.difference_update(located)
     verified_objects = defaultdict(set)
     hits = check(*data,funcs,pools,verified_objects,copies)
+    if callbacks:
+        predicted = wintypes.predict(image, sections, base, mapping, fields)
+        typed = wintypes.resolve(image, tls, mapping, funcs, pools, tables, known, layout,
+                                 local, predicted, wc.check_body)
+        for a, hit in typed.items():
+            hits.setdefault(a, hit[:4])
+            verified_objects[a, hit[1]].add(hit[0])
+        print(f'{len(typed)} closure type references resolved')
+        if args.save:
+            wc.save(args.save.parent, args.save.stem + '-types.csv', wintypes.HEADER,
+                    list(wintypes.records(typed)))
     gains = [(hex(a),*hits[a]) for a in sorted(hits) if rows[a][1]!='match']
     missing = [a for a,r in rows.items() if r[1]=='match' and r[5] in pools and r[6] and a not in hits]
     print(f'{len(hits)} matches in selected objects, {len(gains)} new addresses, '

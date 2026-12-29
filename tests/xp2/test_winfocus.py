@@ -28,6 +28,16 @@ class FocusTests(unittest.TestCase):
         self.assertFalse(winfocus.lambda_ids(before, [use(b), use(b)]))
         self.assertFalse(winfocus.lambda_ids(before, [use(b), use(c)]))
 
+    def test_lambda_renaming_tracks_external_globals_by_name(self):
+        a, b = ('<lambda_' + x*32 + '>' for x in 'ab')
+
+        def use(key, offset, name='global', local=False):
+            return [('??R'+key, b'code', [(0, 5, name, offset, local)], '.text')]
+
+        self.assertEqual(winfocus.lambda_ids(use(a, 0), use(b, 8)), {a:b})
+        self.assertFalse(winfocus.lambda_ids(use(a, 0), use(b, 8, 'other')))
+        self.assertFalse(winfocus.lambda_ids(use(a, 0, local=True), use(b, 8, local=True)))
+
     def check(self, target, duplicate=False):
         def call(address):
             return b'\x48\x83\xec\x28\xe8'+struct.pack('<i',address-9)+b'\x48\x83\xc4\x28\xc3'

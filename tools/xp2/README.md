@@ -63,6 +63,18 @@ python3 -B tools/xp2/xp2.py winnames --build
 python3 -B tools/xp2/xp2.py wincoverage --prepare-focus
 ~~~
 
+For a lambda stored in `std::function`, the type getter can match even when
+MSVC assigns the rebuilt lambda a different name. To recover the original
+symbol, the comparison pairs 2020 and 2024 callback tables using the copy,
+move and call methods. It looks up the 2020 type name in the 2024 DLL before
+reading the getter. The lookup must be unique and the five other methods
+must match, including their references. The comparison then applies the
+compiled relocation and checks every byte of the getter. This counts the
+function only. The rebuilt type name in the data section can still differ.
+
+The full report writes these name pairs to `closure-types.csv`. With
+`winfocus --save result.csv`, they are in `result-types.csv`.
+
 ## Function tables
 
 [Windows](../../data/xp2/windows-ports.tsv) covers all 37,945 in-scope

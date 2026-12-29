@@ -70,24 +70,19 @@ def relative(image, off):
     return off+4+I32.unpack_from(image,off)[0]
 
 
-def lambda_tables(image, sections, base, fixups):
-    text, size = sections[b'.text']
+def lambda_descriptors(image, sections, fixups):
     lo, length = sections[b'.data']
+    return {m.start()-16:m[1].decode() for m in TYPE.finditer(image,lo,lo+length)
+            if m.start()-16 in fixups and image[m.start()-8:m.start()] == bytes(8)}
+
+
+def callback_slots(image, sections, base, fixups):
+    """Find callback tables without inspecting the type getter or its operand."""
+    text, size = sections[b'.text']
     rd, rsize = sections[b'.rdata']
-    descriptors = {m.start()-16:m[1].decode() for m in TYPE.finditer(image,lo,lo+length)
-                   if m.start()-16 in fixups and image[m.start()-8:m.start()] == bytes(8)}
-    getters = {}
-    for m in re.finditer(rb'\x48\x8d\x05....\xc3',image[text:text+size],re.S):
-        a = text+m.start()
-        target = relative(image,a+3)
-        if target in descriptors:
-            getters[a] = target
     for site in sorted(fixups):
         p = site-24
-        if not rd <= p <= rd+rsize-48:
-            continue
-        getter = U64.unpack_from(image,site)[0]-base
-        if getter not in getters or not all(p+i in fixups for i in range(0,48,8)):
+        if not rd <= p <= rd+rsize-48 or not all(p+i in fixups for i in range(0,48,8)):
             continue
         slots = tuple(x-base for x in struct.unpack_from('<6Q',image,p))
         if not all(text <= a < text+size for a in slots):
@@ -101,8 +96,22 @@ def lambda_tables(image, sections, base, fixups):
                 if image[a-3:a-1] in (b'\x48\x8d',b'\x4c\x8d')
                 and image[a-1]&0xc7 == 5 and relative(image,a) == p]
         if len(refs) == 1:
-            d = getters[getter]
-            yield p,descriptors[d],d,refs[0],slots
+            yield p, refs[0], slots
+
+
+def lambda_tables(image, sections, base, fixups):
+    text, size = sections[b'.text']
+    descriptors = lambda_descriptors(image, sections, fixups)
+    getters = {}
+    for m in re.finditer(rb'\x48\x8d\x05....\xc3',image[text:text+size],re.S):
+        a = text+m.start()
+        target = relative(image,a+3)
+        if target in descriptors:
+            getters[a] = target
+    for p, ref, slots in callback_slots(image, sections, base, fixups):
+        if slots[3] in getters:
+            d = getters[slots[3]]
+            yield p, descriptors[d], d, ref, slots
 
 
 def check_code(inp, name, a):
