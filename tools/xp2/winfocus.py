@@ -1,6 +1,6 @@
 """Check selected VS2015 objects against XP2 without rebuilding the project."""
 import argparse
-from collections import ChainMap, defaultdict
+from collections import ChainMap, Counter, defaultdict
 from pathlib import Path
 
 import cmp
@@ -9,6 +9,7 @@ import winbindings as wb
 import wincoverage as wc
 import winevidence as we
 import winsymbols
+from winnames import LAMBDA
 
 
 def load():
@@ -26,6 +27,70 @@ def load():
         if r[6]:
             names[a].add(r[6])
     return image,tls,wc.inventory(),rows,names,state['known'],set(state['layout']),local
+
+
+def lambda_ids(before, after):
+    """Pair compiler-generated IDs by their complete use in two builds of one object.
+
+    Include the owner, instructions, section, all relocation records, and the
+    ordinal of each ID within the symbol. Reject ambiguous or changed uses.
+    The ID is only a key for finding candidates, never a substitute for RTTI.
+    """
+    def index(bodies):
+        uses = defaultdict(Counter)
+        for n, code, refs, section in bodies:
+            symbols = [n, *(r[2] for r in refs)]
+            if not any('<lambda_' in s for s in symbols):
+                continue
+            signature = (section, code, tuple(LAMBDA.sub('<lambda>', s) for s in symbols),
+                         tuple((off, kind, value, local) for off, kind, _, value, local in refs))
+            for i, symbol in enumerate(symbols):
+                for j, key in enumerate(LAMBDA.findall(symbol)):
+                    uses[key][signature, i, j] += 1
+        by_use = defaultdict(set)
+        for key, counts in uses.items():
+            by_use[frozenset(counts.items())].add(key)
+        return wb.unique(by_use)
+
+    old, new = index(before), index(after)
+    return {old[sig]: new[sig] for sig in old.keys() & new.keys() if old[sig] != new[sig]}
+
+
+def renamed_candidates(objects, names, known, layout, local):
+    """Preserve independently known positions when MSVC changes a closure ID."""
+    possible = defaultdict(set)
+    for path in objects:
+        original = Path('obj6') / path.name
+        if original.is_file() and not path.samefile(original):
+            for old, new in lambda_ids(cmp.objfuncs(original)[1], cmp.objfuncs(path)[1]).items():
+                possible[old].add(new)
+    ids = wb.unique(possible)
+    counts = Counter(ids.values())
+    if not ids:
+        return
+
+    def translate(symbol):
+        def sub(match):
+            new = ids.get(match[0])
+            return new if new and counts[new] == 1 else match[0]
+        return LAMBDA.sub(sub, symbol)
+
+    for n, a in list(known.items()):
+        if '<lambda_' in n and not n.startswith('??_R0'):
+            new = translate(n)
+            if new != n and new not in known:
+                known[new] = a
+                if n in layout:
+                    layout.add(new)
+    for a, candidates in names.items():
+        for n in list(candidates):
+            if '<lambda_' not in n:
+                continue
+            new = translate(n)
+            if new != n:
+                candidates.add(new)
+                if (a, n) in local:
+                    local.setdefault((a, new), {translate(t): p for t, p in local[a, n].items()})
 
 
 def check(image, tls, mapping, rows, names, known, layout, local, funcs, pools):
@@ -71,15 +136,27 @@ def check(image, tls, mapping, rows, names, known, layout, local, funcs, pools):
     return hits
 
 
+def snapshot(digest, rows, hits):
+    """Keep the last full result for untouched objects and add verified gains."""
+    previous = {a for a, row in rows.items() if row[1] == 'match'}
+    matches = previous.union(hits)
+    if not matches.issubset(rows):
+        raise ValueError('address outside the Windows inventory')
+    return dict(dll=digest, scope=[hex(a) for a in rows], matches=sorted(map(hex, matches)))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('objects',type=Path,nargs='+')
     parser.add_argument('--save', type=Path, help='write newly matched addresses to a separate CSV')
+    parser.add_argument('--snapshot', type=Path,
+                        help='save the full count including these objects if no matches were lost')
     args = parser.parse_args()
     if len(set(p.name for p in args.objects)) != len(args.objects):
         parser.error('provide only one version of each object')
     data = load()
-    rows = data[3]
+    _, _, _, rows, names, known, layout, local = data
+    renamed_candidates(args.objects, names, known, layout, local)
     funcs,pools = we.definitions(args.objects)
     hits = check(*data,funcs,pools)
     gains = [(hex(a),*hits[a]) for a in sorted(hits) if rows[a][1]!='match']
@@ -93,6 +170,10 @@ def main():
                 ['2024 RVA','Object','MSVC symbol','Object bytes','Address fields'],gains)
     if missing:
         raise SystemExit('Previously matched in these objects: '+' '.join(hex(a) for a in missing))
+    if args.snapshot:
+        result = snapshot(track.match_linux.sha(Path(cmp.DLL['new'])), rows, hits)
+        track.save(args.snapshot, result)
+        print(f"{len(result['matches']):,} of {len(rows):,} including the selected objects")
 
 
 if __name__=='__main__':

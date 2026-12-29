@@ -2,7 +2,7 @@
 from pathlib import Path
 import struct
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 import winbindings as wb
 import wincoverage as wc
@@ -13,8 +13,54 @@ def call(target, start):
 
 
 class CoverageTests(unittest.TestCase):
+    def test_competing_lambda_tables(self):
+        first = wb.winnames.FUNC + 'a'*32 + '>'
+        other = wb.winnames.FUNC + 'b'*32 + '>'
+        tables = {n:[(0, 'invoke')] for n in (first, other, 'ordinary')}
+        rows = [(128, n, 0, 'invoke', 32) for n in tables]
+        self.assertEqual(list(wb.unambiguous_tables(rows, tables)), rows[2:])
+        del tables[other]
+        self.assertEqual(list(wb.unambiguous_tables(rows[:1], tables)), rows[:1])
+
+    def test_compiled_slots_require_relocated_table_and_independent_address(self):
+        image = bytes(128) + struct.pack('<QQ', 32, 48)
+        mapping = {32:('', '', '', 8), 48:('', '', '', 8)}
+        tables = {'table':[(0, 'f'), (8, 'g')]}
+        known = {'table':128}
+
+        def find(layout):
+            names = {32:set(), 48:set()}
+            with patch.object(wb, 'relocated_pointers', return_value={32:{128}}):
+                wb.compiled_slots(image, 0, [], mapping, tables, names, known, layout)
+            return names
+        self.assertEqual(find(set()), {32:{'f'}, 48:set()})
+        self.assertEqual(known, {'table':128})
+        self.assertEqual(find({'table'})[32], set())
+        known['f'] = 48
+        self.assertEqual(find(set())[32], set())
+
+    def test_folded_destructor_checks_every_destination_and_excluded_duplicate(self):
+        n = '??_G?$FAutoVariable@H'
+        prefix = bytes([0x90])*12
+        code = prefix + call(5, 0)
+        refs = ((13, 4, 'callee', 0, False),)
+        funcs = {n:{(code, refs):'obj'}}
+        mapping = {0:('FAutoVariable<int>::deleting destructor', '', '', len(code)),
+                   32:('', '', 'UI', len(code))}
+
+        def find(target=96, other=80, layout=()):
+            image = (prefix + call(96, 12)).ljust(32, bytes([0xcc])) + prefix + call(other, 44)
+            names = {0:set()}
+            wb.folded_destructors(image, None, mapping, funcs, {'obj':{}}, names,
+                                  {'callee':target}, set(layout), wc.check_body)
+            return names[0]
+
+        self.assertEqual(find(), {n})
+        self.assertFalse(find(target=97))
+        self.assertFalse(find(other=96))
+        self.assertFalse(find(layout=['callee']))
+
     def test_complete_table_needs_unique_relocated_slots(self):
-        from unittest.mock import patch
         image = bytearray(256)
         table = '??_7Instance@Cache@@6B@'
         code = bytes.fromhex('48 8d 05 00 00 00 00 c3')
@@ -198,7 +244,6 @@ class CoverageTests(unittest.TestCase):
         self.assertFalse(find())
 
     def test_definition_table_needs_unique_pointer_and_linked_destructor(self):
-        from unittest.mock import patch
         image = bytearray(256)
         base = 0x180000000
         table = '??_7Item@Definition@GameCore@@6B@'
@@ -291,7 +336,6 @@ class CoverageTests(unittest.TestCase):
         self.assertFalse(find())
 
     def test_archive_requires_both_slots_and_the_same_storage(self):
-        from unittest.mock import patch
         import winreplay
         owner = '?$FAutoArchiveClassContainerBase@VItems@GameCore@@@@'
         get = '?getVariableName@'+owner+'signature'
@@ -439,7 +483,6 @@ class CoverageTests(unittest.TestCase):
         self.assertFalse(find(table,{'owner':0}))
 
     def test_lua_table_requires_a_unique_method_pointer(self):
-        from unittest.mock import patch
         image = bytearray(384)
         base = 0x180000000
         table = '??_7IFoo@Lua@GameCore@@6B@'

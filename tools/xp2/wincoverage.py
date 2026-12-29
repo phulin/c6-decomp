@@ -231,6 +231,8 @@ def measure(focus=None):
                                                tables, aliases, names, known, layout, check_body)
     print('Additional complete virtual tables',len(interfaces))
     known.update(interfaces)
+    winbindings.compiled_slots(image, base, sections, mapping, tables, names, known, layout)
+    winbindings.folded_destructors(image, tls, mapping, funcs, literals, names, known, layout, check_body)
     initializers = winbindings.scoped_initializers(image, tls, mapping, funcs, literals, names, known)
     cleanups = winbindings.cleanup_registrations(image,tls,mapping,funcs,literals,names,known,check_body)
     print('Additional verified cleanup registrations',len(cleanups.keys()-initializers.keys()))

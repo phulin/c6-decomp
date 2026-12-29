@@ -44,6 +44,25 @@ uses the last full Windows coverage report and checks the selected objects.
 Run the full commands once to initialize that report. The `pch` command
 reuses the precompiled header until its inputs change.
 
+To save a comparison between full builds, pass every object changed since
+the last full report to `winfocus` together with `--snapshot matches/progress.gz`.
+It keeps the full report for other objects and refuses to save if a previously
+matched address is missing from the selected objects. Use the resulting file
+with `compare --windows`. Each snapshot starts from the last full report.
+
+MSVC can change lambda names when the source path changes. For a single
+recompiled file, `winfocus` pairs generated names only when the original and
+new object use them identically and uniquely. The DLL data and instruction
+checks still apply. After moving the checkout or reorganizing sources, refresh
+the callback information from the new full build before comparing files.
+
+~~~sh
+python3 -B tools/xp2/xp2.py winevidence --build
+python3 -B tools/xp2/xp2.py wininterpolate --build
+python3 -B tools/xp2/xp2.py winnames --build
+python3 -B tools/xp2/xp2.py wincoverage --prepare-focus
+~~~
+
 ## Full comparisons
 
 On a fresh checkout, build the address correspondence, compile both

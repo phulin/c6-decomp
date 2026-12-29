@@ -7,6 +7,27 @@ import winfocus
 
 
 class FocusTests(unittest.TestCase):
+    def test_snapshot_counts_each_address_once_and_keeps_scope_order(self):
+        rows = {8:['0x8', 'match'], 16:['0x10', 'different code'], 24:['0x18', 'match']}
+        result = winfocus.snapshot('dll', rows, {16, 24})
+        self.assertEqual(result['scope'], ['0x8', '0x10', '0x18'])
+        self.assertEqual(result['matches'], ['0x10', '0x18', '0x8'])
+        with self.assertRaises(ValueError):
+            winfocus.snapshot('dll', rows, {32})
+
+    def test_lambda_renaming_requires_unique_unchanged_uses(self):
+        a, b, c = ('<lambda_' + x*32 + '>' for x in 'abc')
+
+        def use(key, code=b'code', kind=4):
+            return ('?call@'+key, code, [(0, kind, '?invoke@'+key, 0, False)], '.text')
+
+        before = [use(a)]
+        self.assertEqual(winfocus.lambda_ids(before, [use(b)]), {a:b})
+        self.assertFalse(winfocus.lambda_ids(before, [use(b, b'changed')]))
+        self.assertFalse(winfocus.lambda_ids(before, [use(b, kind=5)]))
+        self.assertFalse(winfocus.lambda_ids(before, [use(b), use(b)]))
+        self.assertFalse(winfocus.lambda_ids(before, [use(b), use(c)]))
+
     def check(self, target, duplicate=False):
         def call(address):
             return b'\x48\x83\xec\x28\xe8'+struct.pack('<i',address-9)+b'\x48\x83\xc4\x28\xc3'

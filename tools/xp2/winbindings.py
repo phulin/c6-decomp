@@ -1,4 +1,5 @@
 """Resolve additional Windows addresses from the compiled objects and DLL tables."""
+from bisect import bisect_left, bisect_right
 from collections import defaultdict
 from pathlib import Path
 import sqlite3
@@ -69,6 +70,24 @@ def reviewed_targets(folder, funcs):
     return unique(values)
 
 
+def unambiguous_tables(methods, tables):
+    """One DLL lambda descriptor cannot represent two distinct closure types.
+
+    Several identical constructor bodies can suggest the same table. Leave
+    those candidates to the installer and callback checks. Ordinary virtual
+    tables can still fold to a shared address.
+    """
+    records = list(methods)
+    owners = defaultdict(set)
+    for p, table, slot, name, _ in records:
+        if table.startswith(winnames.FUNC) and (slot*8, name) in tables.get(table, ()):
+            owners[p].add(table)
+    for row in records:
+        p, table = row[:2]
+        if not table.startswith(winnames.FUNC) or len(owners[p]) == 1:
+            yield row
+
+
 def additional(folder, digest, funcs, tables):
     """Use literal and table evidence before considering linker order."""
     values = defaultdict(set)
@@ -77,7 +96,8 @@ def additional(folder, digest, funcs, tables):
             raise ValueError('different DLL in Windows names database')
         for n, a in db.execute("SELECT name,rva FROM labels WHERE method='strings'"):
             values[n].add(a)
-        for p, t, i, n, a in db.execute('SELECT vtable,table_name,slot,symbol,rva FROM methods'):
+        methods = db.execute('SELECT vtable,table_name,slot,symbol,rva FROM methods')
+        for p, t, i, n, a in unambiguous_tables(methods, tables):
             if (8*i,n) in tables.get(t, ()):
                 values[n].add(a)
                 values[t].add(p)
@@ -1054,6 +1074,74 @@ def relocated_pointers(image, base, sections):
         if lo <= p <= lo+size-8 and p%8==0:
             sites[struct.unpack_from('<Q',image,p)[0]-base].add(p)
     return sites
+
+
+def compiled_slots(image, base, sections, mapping, tables, names, known, layout):
+    """Offer the compiled method at each relocated slot of a known vtable.
+
+    An identified table can cover methods missing from the historical map.
+    These are candidates only. Never infer call destinations from the slot.
+    """
+    pointers = relocated_pointers(image, base, sections)
+    for table, slots in tables.items():
+        if table not in known or table in layout:
+            continue
+        p = known[table]
+        for i, (off, method) in enumerate(slots):
+            if off != 8*i or not 0 <= p+off <= len(image)-8:
+                break
+            a = struct.unpack_from('<Q', image, p+off)[0] - base
+            if a not in mapping or p+off not in pointers.get(a, ()):
+                break
+            if not mapping[a][2] and known.get(method, a) == a:
+                names[a].add(method)
+
+
+def folded_destructors(image, tls, mapping, funcs, literals, names, known, layout, check_body):
+    """Find shared FAutoVariable destructors by their complete linked code.
+
+    The old map can name one specialization at a folded address while the
+    new DLL uses another. Search every start, including excluded areas.
+    Offer only a unique address in the same family, with all references
+    already known independently of layout. Do not assign a type to the RVA.
+    """
+    bounds = dict(zip(mapping, list(mapping)[1:] + [len(image)]))
+    candidates = defaultdict(list)
+    for n, bodies in funcs.items():
+        if not n.startswith('??_G?$FAutoVariable@') or n in known or len(bodies) != 1:
+            continue
+        (code, refs), obj = next(iter(bodies.items()))
+        if not refs or len(code) - 4*len(refs) < 12 or any(
+                off < 3 or target in layout for off, _, target, _, _ in refs):
+            continue
+        candidates[code[:3], len(code)].append((n, code, refs, obj))
+
+    lengths = defaultdict(list)
+    for prefix, length in sorted(candidates):
+        lengths[prefix].append(length)
+    places = defaultdict(list)
+    for a, (_, _, _, size) in mapping.items():
+        prefix = image[a:a+3]
+        sizes = lengths.get(prefix, ())
+        for length in sizes[bisect_left(sizes, size):bisect_right(sizes, bounds[a]-a)]:
+            places[prefix, length].append(a)
+
+    for key, bodies in candidates.items():
+        if not places[key]:
+            continue
+        for n, code, refs, obj in bodies:
+            fits = []
+            for a in places[key]:
+                if check_body(image, a, mapping[a][-1], bounds[a], n, code, refs,
+                              literals[obj], known, tls)[0] == 'match':
+                    fits.append(a)
+                    if len(fits) > 1:
+                        break
+            if len(fits) == 1:
+                a, = fits
+                label, _, area, _ = mapping[a]
+                if not area and 'FAutoVariable<' in label and 'deleting d' in label:
+                    names[a].add(n)
 
 
 def archive_methods(image, tls, mapping, funcs, names, known, layout, tables, base, sections):
