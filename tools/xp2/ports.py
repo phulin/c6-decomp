@@ -262,8 +262,10 @@ def windows_rows(rows, names, known, definitions, units, sources):
         if len(selected) != 1:
             continue
         obj, symbol, source, evidence = selected[0]
-        # A second, conflicting name in the current DLL report needs review.
-        if (row[5], row[6]) != (obj, symbol):
+        # A focused build can move an inline definition back to its source
+        # file. Follow the single strong definition of the same symbol.
+        # Weak copies must still come from the object in the DLL report.
+        if row[6] != symbol or (row[5] != obj and evidence != 'native'):
             continue
         yield dict(rva=row[0], output=source, evidence=evidence, linkage=symbol)
 

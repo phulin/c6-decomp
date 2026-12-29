@@ -58,6 +58,18 @@ class RegistrationTests(unittest.TestCase):
         self.assertFalse(candidates({}, {'A::f(float)': ['a.cpp']}))
         self.assertEqual(candidates({}, {'A::f(int)': ['a.cpp']})[0]['evidence'], 'inline')
 
+    @patch('winsymbols.demangle', return_value={'f': 'void __cdecl A::f(int)'})
+    def test_windows_follows_a_restored_definition_of_the_same_symbol(self, _):
+        rows = [['0x10', 'different code', '', '', '', 'b', 'f']]
+        def candidates(copies):
+            return list(ports.windows_rows(rows, {16: {'f'}}, {}, {'f': copies},
+                                           self.units, {'A::f(int)': ['a.cpp']}))
+        self.assertEqual(candidates({'a': False}), [self.row])
+        self.assertEqual(candidates({'a': False, 'b': True}), [self.row])
+        self.assertFalse(candidates({'a': True}))
+        rows[0][6] = 'other'
+        self.assertFalse(candidates({'a': False}))
+
     def test_windows_uses_registered_symbol_and_object(self):
         rows = [['0x10', 'match', '', '', '', 'a', 'f']]
         def matched(hits, selected):

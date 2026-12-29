@@ -10781,7 +10781,7 @@ rva	output	evidence	linkage
 0x62cdf0	src/Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.cpp	native	?Edit@Manager@Economic@Game@GameCore@@SAAEAV1234@XZ
 0x62ce50	src/Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.cpp	native	?EstablishIndustry@Manager@Economic@Game@GameCore@@QEAAXW4PlayerTypes@4@UPlotCoord@4@@Z
 0x62cf40	src/Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.cpp	native	?FoundCorporation@Manager@Economic@Game@GameCore@@QEAAXW4PlayerTypes@4@UPlotCoord@4@@Z
-0x62d3f0	src/Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IGame.cpp	included	?GetCorporationName@Manager@Economic@Game@GameCore@@QEBA?BV?$BasicT@V?$StaticHeapAllocator@$04$0A@@Platform@@$00@String@@W4PlayerTypes@4@W4ResourceTypes@4@@Z
+0x62d3f0	src/Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.cpp	native	?GetCorporationName@Manager@Economic@Game@GameCore@@QEBA?BV?$BasicT@V?$StaticHeapAllocator@$04$0A@@Platform@@$00@String@@W4PlayerTypes@4@W4ResourceTypes@4@@Z
 0x62d510	src/Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.cpp	native	?GetCorporationPlayer@Manager@Economic@Game@GameCore@@QEAA?AW4PlayerTypes@4@W4ResourceTypes@4@@Z
 0x62d5c0	src/Civ6/Src/GameCore/XP2/Common/Player_Treasury.cpp	inline	?GetGoldFromMonopolies@Manager@Economic@Game@GameCore@@QEBAHW4PlayerTypes@4@@Z
 0x62d730	src/Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.cpp	native	?GetMapResources@Manager@Economic@Game@GameCore@@QEBAXAEAV?$vector@HVallocator@eastl@@@eastl@@@Z
