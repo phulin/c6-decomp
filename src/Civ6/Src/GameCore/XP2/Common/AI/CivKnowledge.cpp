@@ -167,7 +167,6 @@ extern template FixedPointT<8>& FixedPointT<8>::operator=(const FixedPointT<8>&)
 #include "CivTech/Libs/Types/Types_BitField.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/EspionageManager.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitPromotion.h"
-#include "Reconstruction/inc/c6elems.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Religious.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Types.h"
 #include "Civ6/Src/GameCore/Core/Common/Pathfinder_Node.h"

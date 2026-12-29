@@ -704,7 +704,6 @@ void CityEvaluationJob::Execute(const uint32 threadId) {
 
 } // namespace GameCore::AI
 
-#include "Reconstruction/inc/c6elems.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_PseudoYield.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
 #include "Civ6/Src/GameCore/Shared/Utilities_WeightedVector.h"
@@ -3211,7 +3210,10 @@ void CityBuild::LogAnalyzedPlots() {
 
 } // namespace GameCore::AI
 
-#include "Reconstruction/inc/AutoVariableBodies.hpp"
+#include "Civ6/Src/GameCore/Shared/Serialization_STL.h"
+#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesArray.h"
+#include "CivTech/Libs/AutoVariable/ToString_CommonTypes.h"
+#include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
 
 // Linux XP2 RVA 0x1fd3b60
 AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::AI::CityPlotReservationInfo & readFrom) {

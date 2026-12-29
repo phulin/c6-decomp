@@ -1130,7 +1130,6 @@ inline void ThirdPartyWarEvaluator::TakeAction(
 #include "Civ6/Src/GameCore/Shared/Reporting_Event.h"
 #include "Civ6/Src/GameCore/Shared/Base/Notifications/Notification_DiplomacySession.h"
 #include "Civ6/Src/GameCore/Shared/XP1/Game_SecretSocietyManager.h"
-#include "Reconstruction/inc/c6elems.hpp"
 #include "Civ6/Src/GameCore/Core/Common/Game_Capabilities.h"
 #include "Civ6/Src/GameCore/Core/Common/Game_IInstance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"

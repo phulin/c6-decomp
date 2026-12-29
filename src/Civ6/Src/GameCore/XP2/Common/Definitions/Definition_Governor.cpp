@@ -23,7 +23,6 @@
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
-#include "Reconstruction/inc/c6elems.hpp"
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"

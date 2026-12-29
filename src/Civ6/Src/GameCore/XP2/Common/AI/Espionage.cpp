@@ -53,7 +53,6 @@
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
 #include "CivTech/Libs/Platform/MultiPlatform/Platform_TBBJobManager.h"
 #include "CivTech/Libs/Platform/Common/Platform_JobManager.h"
-#include "Reconstruction/inc/c6elems.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/AI/CultureAi.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Contract.h"
 #include "Civ6/Src/GameCore/Core/Common/Player_Operations_Types.h"
@@ -797,7 +796,9 @@ GameCore::AI::EspionageAct Espionage::GetBestOpFor(
 
 } // namespace GameCore::AI
 
-#include "Reconstruction/inc/AutoVariableBodies.hpp"
+#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.h"
+#include "Civ6/Src/GameCore/Shared/Serialization_STL.h"
+#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesArray.h"
 
 namespace GameCore::AI {
 Espionage::~Espionage() = default;

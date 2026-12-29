@@ -52,7 +52,6 @@ using DealItemList = ::Types::Vector<GameCore::AI::DealItemEval, ::Types::Linear
 #include "CivTech/Libs/Platform/MultiPlatform/Platform_TBBJobManager.h"
 #include "CivTech/Libs/Platform/Common/Platform_JobManager.h"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
-#include "Reconstruction/inc/c6elems.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Player_DiplomacyBlackboard.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeData.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/CityBuild.h"
@@ -3181,7 +3180,10 @@ AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::AI:
     return saveTo;
 }
 
-#include "Reconstruction/inc/AutoVariableBodies.hpp"
+#include "Civ6/Src/GameCore/Shared/Serialization_STL.h"
+#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesArray.h"
+#include "CivTech/Libs/AutoVariable/ToString_CommonTypes.h"
+#include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
 
 namespace GameCore::AI {
 Diplomatic::~Diplomatic() = default;

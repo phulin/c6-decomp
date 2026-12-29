@@ -103,7 +103,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/AI/GameEffects.h"
 #include "Civ6/Src/GameCore/Core/Common/Player_Operations_Types.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_PseudoYield.h"
-#include "Reconstruction/inc/c6elems.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Types.h"
 #include "Civ6/Src/GameCore/XP2/Common/World_Congress.h"
@@ -2108,7 +2107,11 @@ void CultureAi::DoTurnActivate(GameCore::AI::Control::ControlPriority priority,
 
 } // namespace GameCore::AI
 
-#include "Reconstruction/inc/AutoVariableBodies.hpp"
+#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.h"
+#include "Civ6/Src/GameCore/Shared/Serialization_STL.h"
+#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesArray.h"
+#include "CivTech/Libs/AutoVariable/ToString_CommonTypes.h"
+#include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
 
 namespace GameCore::AI {
 

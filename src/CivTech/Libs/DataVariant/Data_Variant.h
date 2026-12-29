@@ -64,6 +64,11 @@ namespace Serialization { class OStream; }
 
 namespace Data {
 
+Serialization::IStream& operator>>(Serialization::IStream&, TypedVariantMap&);
+Serialization::OStream& operator<<(Serialization::OStream&, const TypedVariantMap&);
+Serialization::IStream& operator>>(Serialization::IStream&, VariantMap&);
+Serialization::OStream& operator<<(Serialization::OStream&, const VariantMap&);
+
 struct ArrayVariant {
     enum class ElementFlags : uint { NumFlagBits = 8, FlagBitsShift = 24, ElementMask = 16777215, FlagsMask = static_cast<uint>(-16777216), OwnsMemory = 16777216, IsChildVariantMap = 33554432, IsChildTypedVariantMap = 67108864, IsChildVariantVector = 134217728, IsChildTypedVariantVector = 268435456, ValueIsArray = 536870912, IsChildTypedVariantVectorMap = 1073741824, ValueIsLong = static_cast<uint>(-2147483648), };
     union {

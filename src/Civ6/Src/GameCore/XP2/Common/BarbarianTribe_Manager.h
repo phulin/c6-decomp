@@ -399,7 +399,12 @@ inline const GameCore::Barbarian::ClansManager & GameCore::Barbarian::Manager::G
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
 #include "CivTech/Libs/String/Common/String_Base.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AiScoutUse.h"
-#include "Reconstruction/inc/AutoVariableBodies.hpp"
+#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.h"
+#include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
+#include "Civ6/Src/GameCore/Shared/Serialization_STL.h"
+#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesArray.h"
+#include "CivTech/Libs/AutoVariable/ToString_CommonTypes.h"
+#include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
 namespace GameCore::Barbarian {
 #ifdef _MSC_VER
 __declspec(noinline)

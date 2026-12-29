@@ -202,7 +202,6 @@
 #include "CivTech/Libs/String/Common/String_Buffer.h"
 #include "CivTech/Libs/String/Common/String_Base.h"
 #include "CivTech/Libs/Telemetry/src/Telemetry.h"
-#include "Reconstruction/inc/c6elems.hpp"
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
 #include "Civ6/Src/GameCore/Core/Common/Game_Capabilities.h"
 #include "Civ6/Src/GameCore/Core/Common/Game_IInstance.h"

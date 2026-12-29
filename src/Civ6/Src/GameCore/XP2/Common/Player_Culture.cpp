@@ -44,7 +44,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/AI/SiteEvaluator.h"
 #include "Civ6/Src/GameCore/Shared/Serialization_STL.h"
 #include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesArray.h"
-#include "Reconstruction/inc/c6elems.hpp"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/algorithm"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AiScoutUse.h"
@@ -3742,7 +3741,8 @@ void Culture::Reset() {
 
 } // namespace GameCore::Player
 
-#include "Reconstruction/inc/AutoVariableBodies.hpp"
+#include "CivTech/Libs/AutoVariable/ToString_CommonTypes.h"
+#include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
 
 namespace GameCore::Player {
 Culture::~Culture() = default;

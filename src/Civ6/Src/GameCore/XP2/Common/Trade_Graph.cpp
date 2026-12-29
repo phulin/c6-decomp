@@ -1,5 +1,4 @@
 #include "CivTech/Libs/Serialization/Common/Serialization_HeapStreams.h"
-#include "Reconstruction/inc/c6elems.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/World_Congress.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
 #include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
@@ -449,7 +448,11 @@ Edge& Edge::Assign(const Edge& rhs) {
 
 } // namespace GameCore::Trade
 
-#include "Reconstruction/inc/AutoVariableBodies.hpp"
+#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.h"
+#include "Civ6/Src/GameCore/Shared/Serialization_STL.h"
+#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesArray.h"
+#include "CivTech/Libs/AutoVariable/ToString_CommonTypes.h"
+#include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
 
 namespace GameCore::Trade {
 Edge::~Edge() = default;

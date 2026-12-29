@@ -75,7 +75,6 @@
 #include "CivTech/Libs/String/Common/String_Encoding.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IDType.h"
 #include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
-#include "Reconstruction/inc/c6elems.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeData.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/CultureAi.h"
 #include "Civ6/Src/GameCore/Core/Common/Player_Operations_Types.h"
@@ -1724,7 +1723,10 @@ void Military::AnalyzeForces() {
 
 } // namespace GameCore::AI
 
-#include "Reconstruction/inc/AutoVariableBodies.hpp"
+#include "Civ6/Src/GameCore/Shared/Serialization_STL.h"
+#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesArray.h"
+#include "CivTech/Libs/AutoVariable/ToString_CommonTypes.h"
+#include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
 
 namespace GameCore::AI {
 Military::~Military() = default;

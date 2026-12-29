@@ -150,7 +150,6 @@ GameCore::AI::BehaviorTree::ACTION_STATE NavalChooseTargetDecorator::Update(
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_BaseHandler.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitPromotion.h"
-#include "Reconstruction/inc/c6elems.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Religious.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/CultureAi.h"
 #include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Instance.h"

@@ -91,7 +91,6 @@ IStream& operator>>(IStream& stream, GameCore::Game::Fallout::Manager& value) {
 
 #include "Reconstruction/src/Platform/SourcePaths.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
-#include "Reconstruction/inc/c6elems.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Types.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
 #include <algorithm>
@@ -888,7 +887,11 @@ bool GameCore::Game::Fallout::Manager::RestoreVisualState(Component::VisualState
     return true;
 }
 
-#include "Reconstruction/inc/AutoVariableBodies.hpp"
+#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.h"
+#include "Civ6/Src/GameCore/Shared/Serialization_STL.h"
+#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesArray.h"
+#include "CivTech/Libs/AutoVariable/ToString_CommonTypes.h"
+#include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
 
 namespace GameCore::Game::Fallout {
 Manager::~Manager() = default;

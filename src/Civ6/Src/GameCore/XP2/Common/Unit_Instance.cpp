@@ -60,7 +60,6 @@
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.h"
-#include "Reconstruction/inc/c6elems.hpp"
 #include "Civ6/Src/GameCore/Shared/Reporting_Value.h"
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
 #include "Civ6/Src/GameCore/Shared/Reporting_Event.h"
@@ -1604,7 +1603,10 @@ bool GameCore::Unit::Instance::RestoreVisualState() {
     return true;
 }
 
-#include "Reconstruction/inc/AutoVariableBodies.hpp"
+#include "Civ6/Src/GameCore/Shared/Serialization_STL.h"
+#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesArray.h"
+#include "CivTech/Libs/AutoVariable/ToString_CommonTypes.h"
+#include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
 
 namespace GameCore::Unit {
 

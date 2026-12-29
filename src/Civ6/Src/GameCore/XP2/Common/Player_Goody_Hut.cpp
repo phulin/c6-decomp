@@ -52,7 +52,6 @@ IStream& operator>>(IStream& stream, GameCore::Player::Goody_Hut& value) {
 } // namespace Serialization
 
 #include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.h"
-#include "Reconstruction/inc/c6elems.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Resources.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Sight.h"
@@ -703,7 +702,11 @@ void Goody_Hut::ApplyGoodyHut(GameCore::Unit::Instance * pkUnit,
 
 } // namespace GameCore::Player
 
-#include "Reconstruction/inc/AutoVariableBodies.hpp"
+#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.h"
+#include "Civ6/Src/GameCore/Shared/Serialization_STL.h"
+#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesArray.h"
+#include "CivTech/Libs/AutoVariable/ToString_CommonTypes.h"
+#include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
 
 namespace GameCore::Player {
 Goody_Hut::~Goody_Hut() = default;

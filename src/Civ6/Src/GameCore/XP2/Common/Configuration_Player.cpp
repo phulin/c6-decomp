@@ -198,7 +198,6 @@
 #include "CivTech/Libs/String/Common/String_Palette.h"
 #include "CivTech/Libs/Types/Types_List.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitPromotion.h"
-#include "Reconstruction/inc/c6elems.hpp"
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Area.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"

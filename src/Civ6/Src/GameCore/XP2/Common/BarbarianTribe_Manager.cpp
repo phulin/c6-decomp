@@ -16,7 +16,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.h"
-#include "Reconstruction/inc/c6elems.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeData.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Contract.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Operation.h"
@@ -1143,7 +1142,10 @@ void Manager::CreateCamps() {
 
 } // namespace GameCore::Barbarian
 
-#include "Reconstruction/inc/AutoVariableBodies.hpp"
+#include "Civ6/Src/GameCore/Shared/Serialization_STL.h"
+#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesArray.h"
+#include "CivTech/Libs/AutoVariable/ToString_CommonTypes.h"
+#include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
 
 namespace GameCore::Barbarian {
 

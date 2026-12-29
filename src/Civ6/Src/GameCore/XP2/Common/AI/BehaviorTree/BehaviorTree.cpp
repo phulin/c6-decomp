@@ -27,7 +27,6 @@ const ::String::Basic & BehaviorTreeControlCallbacks::GetName() const {
 
 } // namespace GameCore::AI::BehaviorTree
 
-#include "Reconstruction/inc/c6elems.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/AI/CityBuild.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Operation.h"
 #include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Instance.h"
@@ -1024,7 +1023,10 @@ void BehaviorTree::SyncDefsToBlackboard() {
 
 } // namespace GameCore::AI::BehaviorTree
 
-#include "Reconstruction/inc/AutoVariableBodies.hpp"
+#include "Civ6/Src/GameCore/Shared/Serialization_STL.h"
+#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesArray.h"
+#include "CivTech/Libs/AutoVariable/ToString_CommonTypes.h"
+#include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
 
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/NodeDataStructs.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitAiInfo.h"

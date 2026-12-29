@@ -38,7 +38,6 @@
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
-#include "Reconstruction/inc/c6elems.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
 #include <cstring>
@@ -1148,7 +1147,11 @@ bool GameCore::District::Instance::RestoreVisibility() {
     return true;
 }
 
-#include "Reconstruction/inc/AutoVariableBodies.hpp"
+#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.h"
+#include "Civ6/Src/GameCore/Shared/Serialization_STL.h"
+#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesArray.h"
+#include "CivTech/Libs/AutoVariable/ToString_CommonTypes.h"
+#include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
 
 // Linux XP2 RVA 0x2920b50
 AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::District::AppealYieldChange & readFrom) {

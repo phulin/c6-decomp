@@ -98,7 +98,6 @@ IStream& operator>>(IStream& stream, GameCore::FreeCities::Instance& value) {
 } // namespace Serialization
 
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
-#include "Reconstruction/inc/c6elems.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"

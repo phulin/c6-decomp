@@ -56,7 +56,6 @@
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
 #include "CivTech/Libs/Database/include/Database_Interfaces.h"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
-#include "Reconstruction/inc/c6elems.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/AI/UnitPlanning_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Types.h"
 #include "Civ6/Src/GameCore/Shared/Signals.h"
@@ -1226,7 +1225,9 @@ void Targets::RevealedPlot(const GameCore::Unit::Instance * unit,
 
 } // namespace GameCore::AI
 
-#include "Reconstruction/inc/AutoVariableBodies.hpp"
+#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.h"
+#include "Civ6/Src/GameCore/Shared/Serialization_STL.h"
+#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesArray.h"
 
 namespace GameCore::AI {
 Targets::~Targets() = default;

@@ -1,5 +1,4 @@
 #include "Civ6/Src/GameCore/Shared/Base/Player_Operations_RansomClan.h"
-#include "Reconstruction/inc/c6elems.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/GameEffects.h"

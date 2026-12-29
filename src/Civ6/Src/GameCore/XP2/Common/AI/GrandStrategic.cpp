@@ -543,8 +543,6 @@ AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::AI:
 
 // file-local operators declared elsewhere: leave them as external calls
 #define C6_LENIENT
-#include "Reconstruction/inc/c6ops.hpp"
-#include "Reconstruction/inc/c6prog.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Trade.h"
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/algorithm"
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
@@ -671,7 +669,6 @@ AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::AI:
 #include "Civ6/Src/GameCore/XP2/Common/AI/Culture_GreatWorks.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Governors.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitPromotion.h"
-#include "Reconstruction/inc/c6elems.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Types.h"
 #include "Civ6/Src/GameCore/Core/Common/Pathfinder_Node.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Moves.h"
@@ -1468,7 +1465,8 @@ void CityPlanner::InitializeCityPriorities(
 
 } // namespace GameCore::AI
 
-#include "Reconstruction/inc/AutoVariableBodies.hpp"
+#include "Civ6/Src/GameCore/Shared/Serialization_STL.h"
+#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesArray.h"
 
 namespace GameCore::AI {
 GrandStrategic::~GrandStrategic() = default;

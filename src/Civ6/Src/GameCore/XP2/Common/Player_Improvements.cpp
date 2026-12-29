@@ -45,7 +45,6 @@ IStream& operator>>(IStream& stream, GameCore::Player::Improvements& value) {
 
 } // namespace Serialization
 
-#include "Reconstruction/inc/c6elems.hpp"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
@@ -407,7 +406,11 @@ GameCore::PlayerTypes Improvements::GetOccupyingPlayer(int iPlotID) const {
 
 } // namespace GameCore::Player
 
-#include "Reconstruction/inc/AutoVariableBodies.hpp"
+#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.h"
+#include "Civ6/Src/GameCore/Shared/Serialization_STL.h"
+#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesArray.h"
+#include "CivTech/Libs/AutoVariable/ToString_CommonTypes.h"
+#include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
 
 namespace GameCore::Player {
 Improvements::~Improvements() = default;

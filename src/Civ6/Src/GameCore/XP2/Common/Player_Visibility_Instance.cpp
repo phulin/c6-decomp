@@ -630,7 +630,9 @@ Instance::Layer::EntryType Instance::ChangeGroupVisibilityCount(VisibilityGroup 
 
 } // namespace GameCore::Map::Player::Visibility
 
-#include "Reconstruction/inc/AutoVariableBodies.hpp"
+#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.h"
+#include "Civ6/Src/GameCore/Shared/Serialization_STL.h"
+#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesArray.h"
 
 namespace Serialization {
 

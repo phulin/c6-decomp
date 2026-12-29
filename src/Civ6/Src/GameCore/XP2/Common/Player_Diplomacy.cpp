@@ -1,5 +1,4 @@
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
-#include "Reconstruction/inc/c6elems.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticAction.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Discussion.h"
@@ -5415,7 +5414,10 @@ AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Pla
     return saveTo;
 }
 
-#include "Reconstruction/inc/AutoVariableBodies.hpp"
+#include "Civ6/Src/GameCore/Shared/Serialization_STL.h"
+#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesArray.h"
+#include "CivTech/Libs/AutoVariable/ToString_CommonTypes.h"
+#include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
 
 namespace GameCore::Player {
 Diplomacy::~Diplomacy() = default;

@@ -276,7 +276,6 @@
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Player_Serializer.h"
 #include "CivTech/Libs/String/Common/String_Base.h"
 #include "CivTech/Libs/Telemetry/src/Telemetry.h"
-#include "Reconstruction/inc/c6elems.hpp"
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
 #include "Civ6/Src/GameCore/Core/Common/Game_IInstance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Improvement_Builder.h"

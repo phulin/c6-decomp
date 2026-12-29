@@ -46,7 +46,6 @@ IStream& operator>>(IStream& stream, GameCore::Game::NameManager& value) {
 
 #include "Reconstruction/src/Platform/SourcePaths.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civilization.h"
-#include "Reconstruction/inc/c6elems.hpp"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
@@ -797,7 +796,11 @@ bool NameManager::GenerateUnitName(const GameCore::Unit::Instance & unit,
 
 } // namespace GameCore::Game
 
-#include "Reconstruction/inc/AutoVariableBodies.hpp"
+#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.h"
+#include "Civ6/Src/GameCore/Shared/Serialization_STL.h"
+#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesArray.h"
+#include "CivTech/Libs/AutoVariable/ToString_CommonTypes.h"
+#include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
 
 namespace GameCore::Game {
 

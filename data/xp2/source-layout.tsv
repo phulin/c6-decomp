@@ -2761,7 +2761,6 @@ auto/TrackedValue.inl	src/Civ6/Src/GameCore/Shared/GameAttribute.h	Civ6/Src/Game
 auto/Types/Functions.inl	src/CivTech/Libs/Types/Types_GUID.h	CivTech/Libs/Types/Types_GUID.h	0	owner
 auto/fastdelegate/DelegateMemento.inl	src/CivTech/Libs/Types/Types_FastDelegate.h	CivTech/Libs/Types/Types_FastDelegate.h	563	owner
 inc/AutoVariable/Functions.hpp	src/CivTech/Libs/AutoVariable/FAutoArchive.h		0	inferred
-inc/AutoVariableBodies.hpp	src/Reconstruction/inc/AutoVariableBodies.hpp		0	unknown
 inc/AutoVariableCallStack.hpp	src/CivTech/Libs/AutoVariable/FAutoVariableTypes.h	CivTech/Libs/AutoVariable/FAutoVariableTypes.h	52	type
 inc/AutoVariableNameMap.hpp	src/CivTech/Libs/AutoVariable/FAutoVariableTypes.h	CivTech/Libs/AutoVariable/FAutoVariableTypes.h	59	type
 inc/AutoVariableString.hpp	src/CivTech/Libs/AutoVariable/FAutoVariableString.h	CivTech/Libs/AutoVariable/FAutoVariableString.h	24	type
@@ -9677,10 +9676,6 @@ inc/aaDestructorFunc.hpp	src/CivTech/Libs/AutoVariable/FAutoArchiveFactoryInterf
 inc/base_node_type.hpp	src/CivTech/SDKSources/EASTL/EASTL/list.h	CivTech/SDKSources/EASTL/EASTL/list.h	238	type
 inc/bucket_index_t.hpp	src/CivTech/SDKSources/EASTL/EASTL/internal/hashtable.h	CivTech/SDKSources/EASTL/EASTL/internal/hashtable.h	600	type
 inc/byte.hpp	src/CivTech/Libs/Platform/Windows/Platform_BaseTypes.h	CivTech/Libs/Platform/Windows/Platform_BaseTypes.h	17	type
-inc/c6defs.hpp	src/Reconstruction/inc/c6defs.hpp		0	unknown
-inc/c6elems.hpp	src/Reconstruction/inc/c6elems.hpp		0	unknown
-inc/c6ops.hpp	src/Reconstruction/inc/c6ops.hpp		0	unknown
-inc/c6prog.hpp	src/Reconstruction/inc/c6prog.hpp		0	unknown
 inc/capacity_type.hpp	src/Civ6/Src/GameCore/Core/Common/Pathfinder_NodeVector.h	Civ6/Src/GameCore/Core/Common/Pathfinder_NodeVector.h	34	type
 inc/char16.hpp	src/CivTech/Libs/Platform/Windows/Platform_BaseTypes.h	CivTech/Libs/Platform/Windows/Platform_BaseTypes.h	33	type
 inc/char8_t.hpp	src/CivTech/SDKSources/EASTL/EABase/eabase.h	CivTech/SDKSources/EASTL/EABase/eabase.h	763	type

@@ -154,7 +154,6 @@ inline void OperationsListReader::Apply(Database::IDatabaseQuery1 * query, Opera
 
 #include "Civ6/Src/GameCore/Shared/Utilities_InheritedList.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.h"
-#include "Reconstruction/inc/c6elems.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeData.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Contract.h"
 #include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Instance.h"
@@ -1370,7 +1369,8 @@ Operation::Operation()
 
 } // namespace GameCore::AI::Operation
 
-#include "Reconstruction/inc/AutoVariableBodies.hpp"
+#include "Civ6/Src/GameCore/Shared/Serialization_STL.h"
+#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesArray.h"
 
 // Operation.cpp:913,926 and the recruiting calls use the out-of-line copy.
 

@@ -51,7 +51,6 @@
 #include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.h"
 #include "CivTech/Libs/Types/Types_Vector.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitPromotion.h"
-#include "Reconstruction/inc/c6elems.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/AI/SiteEvaluator.h"
 #include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Types.h"

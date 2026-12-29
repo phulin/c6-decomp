@@ -190,7 +190,6 @@ IStream& operator>>(IStream& stream, GameCore::Game::Techs& value) {
 } // namespace Serialization
 
 #include <EASTL/algorithm.h>
-#include "Reconstruction/inc/c6elems.hpp"
 #include <EASTL/sort.h>
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology_XP2.h"
@@ -663,7 +662,9 @@ void Techs::ValidateTechs() {
 
 } // namespace GameCore::Game
 
-#include "Reconstruction/inc/AutoVariableBodies.hpp"
+#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.h"
+#include "Civ6/Src/GameCore/Shared/Serialization_STL.h"
+#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesArray.h"
 
 namespace GameCore::Game {
 Techs::~Techs() = default;

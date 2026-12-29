@@ -339,7 +339,6 @@ AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Map
 
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Types.h"
-#include "Reconstruction/inc/c6elems.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature_XP2.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RealismSetting.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomEvent_Damage.h"
@@ -2018,7 +2017,11 @@ uint Manager::ms_uiComponentIndex = ~0u;
 
 } // namespace GameCore::Map::Feature
 
-#include "Reconstruction/inc/AutoVariableBodies.hpp"
+#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.h"
+#include "Civ6/Src/GameCore/Shared/Serialization_STL.h"
+#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesArray.h"
+#include "CivTech/Libs/AutoVariable/ToString_CommonTypes.h"
+#include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
 
 // Linux XP2 RVA 0x2dd84e0
 AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Map::Feature::Ice & readFrom) {

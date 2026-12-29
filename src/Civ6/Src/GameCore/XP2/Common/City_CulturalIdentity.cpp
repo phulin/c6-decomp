@@ -21,7 +21,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
 #include <climits>
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
-#include "Reconstruction/inc/c6elems.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/AI/SiteEvaluator.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
@@ -1453,7 +1452,11 @@ GameCore::FixedPoint CulturalIdentity::CalculateIdentityPerTurnAtLocation(
 
 } // namespace GameCore::City
 
-#include "Reconstruction/inc/AutoVariableBodies.hpp"
+#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.h"
+#include "Civ6/Src/GameCore/Shared/Serialization_STL.h"
+#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesArray.h"
+#include "CivTech/Libs/AutoVariable/ToString_CommonTypes.h"
+#include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
 
 namespace GameCore::City {
 CulturalIdentity::~CulturalIdentity() = default;

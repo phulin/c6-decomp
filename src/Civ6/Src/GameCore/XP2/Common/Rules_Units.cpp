@@ -217,7 +217,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Gossip.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_NameManager.h"
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
-#include "Reconstruction/inc/c6elems.hpp"
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
 #include "Civ6/Src/GameCore/Core/Common/Game_IInstance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Improvement_Yields.h"

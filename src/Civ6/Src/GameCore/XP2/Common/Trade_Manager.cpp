@@ -56,7 +56,6 @@ IStream& operator>>(IStream& stream, GameCore::Trade::Manager& value) {
 } // namespace Serialization
 
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
-#include "Reconstruction/inc/c6elems.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Types.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Sight.h"
@@ -1856,7 +1855,11 @@ uint Manager::ms_uiComponentID;
 
 } // namespace GameCore::Trade
 
-#include "Reconstruction/inc/AutoVariableBodies.hpp"
+#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.h"
+#include "Civ6/Src/GameCore/Shared/Serialization_STL.h"
+#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesArray.h"
+#include "CivTech/Libs/AutoVariable/ToString_CommonTypes.h"
+#include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
 
 namespace GameCore::Trade {
 Manager::~Manager() = default;

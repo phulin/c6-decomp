@@ -1,11 +1,8 @@
 // file-local operators declared elsewhere: leave them as external calls
 #define C6_LENIENT
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
-#include "Reconstruction/inc/c6ops.hpp"
-#include "Reconstruction/inc/c6prog.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Trade.h"
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
-#include "Reconstruction/inc/c6elems.hpp"
 #include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.h"
 #include "Civ6/Src/GameCore/Shared/Utilities_WeightedVector.h"
 #include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
@@ -714,7 +711,10 @@ void Manager::InitializeLists() {
 
 } // namespace GameCore::AI::BehaviorTree
 
-#include "Reconstruction/inc/AutoVariableBodies.hpp"
+#include "Civ6/Src/GameCore/Shared/Serialization_STL.h"
+#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesArray.h"
+#include "CivTech/Libs/AutoVariable/ToString_CommonTypes.h"
+#include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
 
 namespace GameCore::AI::BehaviorTree {
 Manager::~Manager() = default;

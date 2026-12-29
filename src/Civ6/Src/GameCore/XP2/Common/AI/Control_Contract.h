@@ -529,3 +529,8 @@ namespace GameCore::AI::Control {
 ::Serialization::IStream & operator>>(::Serialization::IStream & loadFrom, GameCore::AI::Control::Contract::ContractProgress & writeTo);
 
 } // namespace GameCore::AI::Control
+
+namespace GameCore::AI::Control {
+Serialization::OStream& operator<<(Serialization::OStream&, const Contract::ContractProgress&);
+Serialization::IStream& operator>>(Serialization::IStream&, Contract::ContractProgress&);
+} // namespace GameCore::AI::Control

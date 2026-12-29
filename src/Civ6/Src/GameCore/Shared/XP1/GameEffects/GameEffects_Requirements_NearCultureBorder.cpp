@@ -1,5 +1,4 @@
 #include "CivTech/Libs/Math/Common/Math_Hex.h"
-#include "Reconstruction/inc/c6elems.hpp"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
 #include "Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Requirements_NearCultureBorder.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.h"
