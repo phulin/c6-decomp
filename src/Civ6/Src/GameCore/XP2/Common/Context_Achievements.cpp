@@ -1,3 +1,4 @@
+#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableAccess.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Context_Achievements.h"
 #include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.inl"

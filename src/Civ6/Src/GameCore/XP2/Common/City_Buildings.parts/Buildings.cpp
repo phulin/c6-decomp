@@ -1,3 +1,4 @@
+#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableAccess.inl"
 #include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"

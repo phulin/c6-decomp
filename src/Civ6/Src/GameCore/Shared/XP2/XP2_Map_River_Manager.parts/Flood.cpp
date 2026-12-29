@@ -1,3 +1,4 @@
+#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableAccess.inl"
 #include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_River_Manager.h"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/Enum.inl"
 #include "Civ6/Src/GameCore/Shared/Serialization_Helpers.parts/FieldStreams.inl"

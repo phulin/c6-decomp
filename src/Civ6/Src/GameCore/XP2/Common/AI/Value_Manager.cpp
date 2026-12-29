@@ -1,5 +1,11 @@
+#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableAccess.inl"
 #include "Reconstruction/src/ASL/StdLib/Sort.inl"
+#ifdef C6_LINUX
+// Instantiate the copy here so XP2's callers retain their exception cleanups.
+#include "Reconstruction/src/FixedPointTCopy.inl"
+#else
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
+#endif
 #include "Civ6/Src/GameCore/XP2/Common/AI/MapChanges.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Targets.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/CityBuild.h"
