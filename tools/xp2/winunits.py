@@ -14,7 +14,7 @@ def info(p):
         t=open(p,'rb').read();TX[p]=(hashlib.md5(t).digest(),[x for x in (find(p,h.decode('latin1')) for h in INC.findall(t)) if x])
     return TX[p]
 def dh(ps):
-    seen=set();st=[*ps,'shim.h','run.py',str(run.CL)]
+    seen=set();st=[*ps,'compiler.h','run.py',str(run.CL)]
     while st:
         x=st.pop()
         if x not in seen:seen.add(x);st+=info(x)[1]

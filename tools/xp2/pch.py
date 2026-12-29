@@ -1,4 +1,4 @@
-"""Build the VS2015 precompiled header from its explicit include list."""
+"""Build the VS2015 precompiled header from common engine headers."""
 from pathlib import Path
 import os
 
@@ -10,7 +10,10 @@ def main():
     run.LIM = 1500
     stamp = Path('_pch0.hash')
     header = Path('_pch0.hpp')
-    header.write_text('#include "Reconstruction/WindowsPCH.h"\n')
+    header.write_text(
+        '#include "CivTech/SDKSources/HavokScript/source/lua.h"\n'
+        '#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"\n'
+    )
     digest = winunits.dh([str(header)])
     if (stamp.is_file() and stamp.read_text() == digest
             and Path('_pch0.pch').is_file() and Path('_pch0.obj').is_file()):

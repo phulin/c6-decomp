@@ -77,15 +77,19 @@ def check(tree, build, ports=None, jobs=3, tests=(), headers_only=False, all_tes
     runtime = Path(os.environ.get("C6_CLANG6_ROOT", ROOT / "target/clang6/root")).resolve()
     libs = [runtime / "usr/lib/x86_64-linux-gnu" / name for name in ("libc++.a", "libc++abi.a")]
     flags += ["-I" + str(source_dir), "-DC6_LINUX", "-include",
-              str(source_dir / "Reconstruction/linshim.h")]
+              str(ROOT / "tools/xp2/compiler.h")]
     options = shlex.join([str(wrapper), *flags, "-I" + str(tree / "include"),
                           "-ferror-limit=0", "-fno-color-diagnostics", "-x", "c++"])
     # Extra flags for a separate build, such as "-O2" to measure speed.
     object_flags = os.environ.get("C6_OBJECT_FLAGS", "").replace("$", "$$")
     manifest = build / "reconstruction.ninja"
-    src = source_dir / "Reconstruction/inc/XP2.hpp"
     work = build / "reconstruction"
     work.mkdir(exist_ok=True)
+    # This test translation unit never participates in a game build.
+    src = work / "declarations.cpp"
+    headers = sorted(path.relative_to(source_dir) for folder in ("Civ6", "CivTech", "WIP")
+                     for path in (source_dir / folder).rglob("*.h"))
+    update(src, "".join(f'#include "{name}"\n' for name in headers))
     # Keep the Clang 6 Ninja log separate from the top-level build.
     ninja = f"""builddir = reconstruction
 compiler = {options.replace('$', '$$')}

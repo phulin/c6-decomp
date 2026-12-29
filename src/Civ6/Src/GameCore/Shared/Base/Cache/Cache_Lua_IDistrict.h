@@ -5,6 +5,7 @@
 namespace GameCore::Cache::District { class Instance; }
 struct lua_State;
 
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_District_Instance.h"
 #include "Civ6/Src/GameCore/Shared/Lua_ScopedVirtualInstance.h"
 #include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 

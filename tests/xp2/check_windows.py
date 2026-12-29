@@ -14,9 +14,9 @@ import run
 
 
 def compile_test(build, sources, output, flags=(), libs=()):
-    base = [f for f in run.FL if f not in ('/c', '/O2', '/Ob2', '/FIshim.h')]
+    base = [f for f in run.FL if f not in ('/c', '/O2', '/Ob2', '/FIcompiler.h')]
     subprocess.run([run.CL, *base, *flags, '/Od', '/EHsc',
-                    '/FI' + run.w(str(ROOT / 'shim.h')),
+                    '/FI' + run.w(str(ROOT / 'compiler.h')),
                     *(run.w(str(source)) for source in sources), '/Fe' + output, '/link',
                     '/OPT:REF', 'kernel32.lib', 'ole32.lib', *libs],
                    cwd=build, check=True)

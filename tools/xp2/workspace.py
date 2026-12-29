@@ -35,8 +35,7 @@ def prepare():
     flags = eastl_flags()
     links = {
         'src': ROOT / 'src', 'tests': ROOT / 'tests/xp2',
-        'shim.h': ROOT / 'src/Reconstruction/shim.h',
-        'linshim.h': ROOT / 'src/Reconstruction/linshim.h',
+        'compiler.h': TOOLS / 'compiler.h',
         'eastl': ROOT / 'third_party/eastl',
         'eabase': Path(flags[flags.index('-isystem') + 1]),
     }
