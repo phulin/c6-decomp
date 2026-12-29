@@ -131,6 +131,17 @@ build reconstruction/XP2.stamp: declarations {quote(src)} | {quote(wrapper)}
                         "Configuration_Map.cpp", "Configuration_Player.cpp",
                         "OperationEvaluator.cpp", "WorldBuilder_Value_Manager.cpp"}:
                 startup.add(obj)
+        # The harness links the C++ translations of the gameplay scripts from
+        # the native archive. They have no entries in either game binary.
+        scripts = source_dir / "Host/Scripting"
+        script_objects = []
+        for path in sorted(scripts.rglob("*.cpp")):
+            obj = "reconstruction/scripts/" + str(path.relative_to(scripts).with_suffix(".o"))
+            script_objects.append(quote(obj))
+            ninja += f"build {quote(obj)}: object {quote(path)} | {quote(wrapper)}\n"
+        objects.extend(script_objects)
+        script_archive = "reconstruction/scripts.a"
+        ninja += f"build {script_archive}: test_archive {' '.join(script_objects)}\n"
         with (ROOT / "data/ports.tsv").open() as stream:
             for row in csv.DictReader(stream, delimiter="\t"):
                 if row["output"] not in source_paths:
@@ -191,9 +202,14 @@ build reconstruction/XP2.stamp: declarations {quote(src)} | {quote(wrapper)}
         ninja += f"build {obj}: object {quote(file)} | {quote(wrapper)}\n"
         ninja += f"build {quote(binary)}: link {' '.join(inputs)}\n"
         if not ports:
-            # A header-only test can run without compiling the game archive.
+            # The translation tests supply their own game state. Linking the
+            # scripts alone avoids pulling the whole game into these tests.
             fast = stem + ".standalone"
-            ninja += f"build {quote(fast)}: link {obj} {' '.join(map(quote, libs))}\n"
+            inputs = [obj]
+            if file.is_relative_to(TESTS / "Host/Scripting"):
+                inputs.append(script_archive)
+            inputs.extend(map(quote, libs))
+            ninja += f"build {quote(fast)}: link {' '.join(inputs)}\n"
             standalone.append(build / fast)
         targets.append(binary)
         binaries.append(build / binary)

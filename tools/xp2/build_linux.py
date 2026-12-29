@@ -14,9 +14,14 @@ FLAGS = [*lin.B, '-O1', '-fno-strict-aliasing', '-g']
 
 
 def sources(*, windows=False):
-    return {str(p.relative_to(ROOT / 'src')) for p in (ROOT / 'src').rglob('*.cpp')
-            if not any(s.startswith('_') for s in p.relative_to(ROOT / 'src').parts)
-            and (windows or 'Windows' not in p.relative_to(ROOT / 'src').parts)}
+    root = ROOT / 'src'
+    # Host scripts run in the separate scripting tools. Windows host services
+    # in Host/Windows are linked into the DLL and stay in its source set.
+    paths = (p.relative_to(root) for p in root.rglob('*.cpp'))
+    return {path.as_posix() for path in paths
+            if not path.is_relative_to('Host/Scripting')
+            and not any(part.startswith('_') for part in path.parts)
+            and (windows or 'Windows' not in path.parts)}
 
 
 def groups():

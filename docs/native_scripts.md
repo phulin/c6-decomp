@@ -7,6 +7,18 @@ it: `CanUseResolutions` and the 19 `WC_Validate*` handlers.
 provides the game state through the same GameCore calls as the bound Lua
 methods. This is host code and has no XP2 address.
 
+The native archive includes the C++ translations and their game adapters.
+The Linux and Windows binary comparisons cover the game code that calls
+Lua. The translations have no corresponding functions in those binaries.
+
+Run the translation tests together without building the whole game.
+
+~~~sh
+python3 -B tools/reconstruction/check.py \
+  --test tests/Host/Scripting/WorldCongress.cpp \
+  --test tests/Host/Scripting/Maps/Pangaea.cpp
+~~~
+
 ## The C6_NATIVE_SCRIPTS switch
 
 By default the native sources keep the XP2 bodies, which reach the script

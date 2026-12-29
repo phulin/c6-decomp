@@ -50,6 +50,13 @@ class SourceLayoutTests(unittest.TestCase):
         for units in (build_linux.groups(), winunits.regular_units()):
             self.assertEqual(units['WorldBuilder_RiverUtilities'], [river])
 
+    def test_translated_scripts_stay_in_the_native_build(self):
+        scripts = ROOT / 'src/Host/Scripting'
+        translated = {p.relative_to(ROOT / 'src').as_posix() for p in scripts.rglob('*.cpp')}
+        self.assertIn('Host/Scripting/WorldCongress.cpp', translated)
+        self.assertIn('Host/Scripting/Maps/Pangaea.cpp', translated)
+        self.assertFalse(translated & build_linux.sources(windows=True))
+
     def test_no_reconstructed_source_fragments(self):
         for path in build_linux.sources():
             self.assertNotIn('.parts/', path)
