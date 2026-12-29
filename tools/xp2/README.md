@@ -1,0 +1,98 @@
+# XP2 builds and comparisons
+
+Run the commands below from the checkout root. The driver uses
+`target/xp2` for generated sources, objects, links, comparisons and local
+snapshots. Paths passed to the tools are relative to that directory.
+The native Debug tests keep their own build in `target/cpp`.
+
+## Setup
+
+Use the CMake, Clang 6 and EASTL setup from the
+[build guide](../reconstruction/README.md). The shared declarations live
+under `src`. Regenerating the old namespace-based tree is unnecessary.
+Use Python 3.12, Ninja, GNU binutils and LLVM 18. For Windows install Wine
+and keep the VS2015 x64 compiler and SDKs under `../vs2015-toolchain`.
+The [compiler launcher](cl) uses `vc`, `kits/8.1`, `kits/10` and the
+local `wine` prefix there. The driver creates the two XP2-specific
+`basic_ios` declarations from the installed VS2015 header.
+
+Linux reads `../c6-assets-linux/libGameCore_XP2.so` and its `Civ6` host.
+Windows targets `../c6-assets/DLC/Expansion2/Binaries/Win64/GameCore_XP2_FinalRelease.dll`
+and uses the game libraries in `../c6-assets/Base/Binaries/Win64Steam`.
+The 2020 DLL and map in `../c6-assets-linux/DLC/expansion2/binaries/win64`
+provide evidence for names in the 2024 DLL. Keep game files and generated
+reports outside Git.
+
+## Working on one file
+
+Look up the source path in [the Linux units](../../data/xp2/linux-units.json)
+and [the Windows units](../../data/xp2/units.json). The keys identify the
+object that includes the file. The following example compiles one unit on
+each platform. Use `focus` as a separate Windows output directory so the
+last full comparison stays intact.
+
+~~~sh
+python3 -B tools/xp2/xp2.py build_linux --unit Player_Influence
+python3 -B tools/xp2/xp2.py linmatch Civ6/Src/GameCore/XP2/Common/Player_Influence.cpp
+python3 -B tools/xp2/xp2.py pch
+python3 -B tools/xp2/xp2.py ub focus '^Player_Influence$'
+python3 -B tools/xp2/xp2.py winfocus focus/Player_Influence.cpp.obj
+~~~
+
+`linmatch` reports definitions emitted by the selected source. `winfocus`
+uses the last full Windows coverage report and checks the selected objects.
+Run the full commands once to initialize that report. The `pch` command
+reuses the precompiled header until its inputs change.
+
+## Full comparisons
+
+On a fresh checkout, build the address correspondence, compile both
+platforms, derive Windows names and record the baseline.
+
+~~~sh
+python3 -B tools/xp2/xp2.py align
+python3 -B tools/xp2/xp2.py track --save baseline -j 8
+python3 -B tools/xp2/xp2.py names
+python3 -B tools/xp2/xp2.py wincoverage --prepare-focus --save matches/windows-baseline.gz
+~~~
+
+`track` builds the archives, checks the links and measures Linux matches.
+For Windows it also writes diagnostic counts based on the old map.
+Use **wincoverage** for the in-scope Windows match count. It checks the
+compiled instructions and the addresses referenced by those instructions.
+The [exclusion list](../../data/xp2/windows-exclusions.tsv) identifies
+unresolved symbols from World Builder, major civilization AI and omitted UI.
+An archive with those unresolved symbols cannot link as a standalone DLL.
+
+For a later checkpoint, choose unused snapshot names. The commands below
+compare both platforms with the first run. The final command reads snapshots
+without compiling. It fails on any lost address or new Linux link issue,
+even if the total improved. Use `track --platform linux` or
+`track --platform windows` to update one platform at a time.
+
+~~~sh
+python3 -B tools/xp2/xp2.py track --save after --baseline baseline -j 8
+python3 -B tools/xp2/xp2.py wincoverage --prepare-focus --save matches/windows-after.gz
+python3 -B tools/xp2/xp2.py compare --fail-on-regression \
+  --linux matches/baseline.json.gz matches/after.json.gz \
+  --windows matches/windows-baseline.gz matches/windows-after.gz
+~~~
+
+Read `matches/linux.diff`, `matches/windows-addresses.csv` and
+`matches/current-report/coverage.csv` for individual changes. Pass
+`--focused matches/before-layout-focused.csv` to `compare` only when
+including that earlier set of extra verified addresses. Rerun `names`
+when updating the naming evidence. The report records each name's origin.
+
+## Checks
+
+~~~sh
+python3 -B tools/xp2/xp2.py test
+python3 -B tools/xp2/xp2.py check_aligned
+python3 -B tools/reconstruction/check.py --test tests/GameCore/Player/PlayerGrants.cpp
+~~~
+
+The Python tests check the source lists, address index and comparison tools.
+The allocation test compiles the integer type checks on Linux and Windows
+and runs both executables. The native test command tries standalone linkage
+for focused tests and falls back to the Debug archive for game dependencies.

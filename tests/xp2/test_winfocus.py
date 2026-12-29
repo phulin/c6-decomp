@@ -1,0 +1,62 @@
+"""Checks for partial Windows object comparisons."""
+from collections import defaultdict
+import struct
+import unittest
+
+import winfocus
+
+
+class FocusTests(unittest.TestCase):
+    def check(self, target, duplicate=False):
+        def call(address):
+            return b'\x48\x83\xec\x28\xe8'+struct.pack('<i',address-9)+b'\x48\x83\xc4\x28\xc3'
+        body = bytes.fromhex('48 8b 41 10 48 03 41 18 48 83 c0 01 c3')
+        image = call(target).ljust(16,b'\xcc')+body.ljust(16,b'\xcc')
+        image += body if duplicate else b'\xc3'
+        mapping = {0:('','','',13),16:('','','',13),32:('','','',len(image)-32)}
+        names = defaultdict(set,{0:{'f'},16:{'g'}})
+        rows = {a:['','','','',m[-1]] for a,m in mapping.items()}
+        funcs = {'f':{(call(9),((5,4,'g',0,False),)):'new'},
+                 'g':{(body,()):'new',(b'\x90'*12+b'\xc3',()):'old'}}
+        return winfocus.check(image,None,mapping,rows,names,{},set(),{},funcs,{'new':{},'old':{}})
+
+    def test_recompiled_inline_body_resolves_its_caller(self):
+        self.assertEqual(set(self.check(16)),{0,16})
+
+    def test_global_cleanup_requires_independent_storage_addresses(self):
+        init = '??__Eevents@Cache@@YAXXZ'
+        destroy = '??__Fevents@Cache@@YAXXZ'
+        mapping = {0:('initialize Cache::events','startup cleanup','',6),
+                   8:('destroy Cache::events','manual review','',20),
+                   32:('','','',20)}
+        rows = {a:['','','','',m[-1]] for a,m in mapping.items()}
+
+        def access(a,where,opcode):
+            return opcode+struct.pack('<i',where-a-7)+b'\x90'*12+b'\xc3'
+
+        def startup(target):
+            return b'\xe8'+struct.pack('<i',target-5)+b'\xc3'
+
+        read = bytes.fromhex('48 8b 05')
+        write = bytes.fromhex('48 89 05')
+        data = ((3,4,'events',0,False),)
+        funcs = {init:{(startup(5),((1,4,destroy,0,False),)):'x'},
+                 destroy:{(access(0,7,write),data):'x'},
+                 'get':{(access(0,7,read),data):'x'}}
+
+        def run(target,table):
+            image = startup(target).ljust(8,b'\xcc')+access(8,64,write)
+            image = image.ljust(32,b'\xcc')+access(32,table,read)+bytes(32)
+            names = defaultdict(set,{32:{'get'}})
+            return set(winfocus.check(image,None,mapping,rows,names,{'get':32},set(),{},
+                                      funcs,{'x':{}}))
+
+        self.assertEqual(run(8,64),{0,8,32})
+        self.assertNotIn(0,run(16,64))
+        # The startup call still reaches the correct destructor. Neither
+        # body using the disputed storage address should pass.
+        self.assertEqual(run(8,72),{0})
+
+    def test_wrong_call_and_ambiguous_callee(self):
+        self.assertEqual(set(self.check(32)),{16})
+        self.assertEqual(set(self.check(16,True)),{16})

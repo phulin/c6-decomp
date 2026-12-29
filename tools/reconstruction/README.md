@@ -1,7 +1,7 @@
 # Reconstructing the XP2 library
 
 The library uses Clang 6, libc++ 6 and C++17. Builds and tests use `-O0 -g0`.
-Machine-code comparisons have a [separate configuration](matching.md).
+For optimized builds and comparisons on either platform, see the [XP2 guide](../xp2/README.md).
 
 ## First build
 
@@ -16,16 +16,14 @@ cmake -S . -B target/cpp -G Ninja -DCMAKE_BUILD_TYPE=Debug -DC6_CHECKS=ON \
   -DCMAKE_CXX_FLAGS_DEBUG="-O0 -g0" -DCMAKE_INTERPROCEDURAL_OPTIMIZATION=OFF
 tools/reconstruction/clang6.sh --setup
 python3 -B tools/reconstruction/eastl_flags.py
-python3 -B tools/classes.py --reconstruction
-python3 -B tools/reconstruction/generate.py
 cmake --build target/cpp
 ~~~
 
 CMake fetches EABase. For offline builds, set `FETCHCONTENT_SOURCE_DIR_EABASE`
 to the unpacked source directory. The EASTL installer uses its own pinned
 archive and applies the XP2 layout adjustments under `target/reconstruction`.
-Generated headers go in `target/reconstruction/generated/include`. Edit the
-generator or its inputs when a declaration needs correction.
+The XP2 build uses the recovered headers checked in under [src](../../src).
+The original generators remain available for DWARF research.
 
 ## Incremental builds and tests
 
@@ -41,18 +39,16 @@ python3 -B tools/reconstruction/check.py --test tests/GameCore/Player/PlayerGran
 python3 -B tools/rebuild_cost.py --native
 ~~~
 
-`check_xp2` links and runs all tests. Use `--test` for an individual test.
+`check_xp2` links and runs the native tests. The [XP2 driver](../xp2/README.md) runs the platform-specific checks. Use `--test` for an individual test.
 Files in `tests/support/` supply host functions to the test executables only.
 For the Python tool tests, run
 `python3 -B -m unittest discover -s tools/reconstruction`. Some tests need the
 local indexes and an explicit `C6_CLANG6_ROOT`.
 
-Include the corresponding `.inl` definitions in each translation unit that
-instantiates templates. `instantiate.py` generates explicit instantiations
-from DWARF under `target/cpp/reconstruction`, including factory registrations,
-signals, cache nodes, gossip and definition collections. Check for missing
-includes hidden by source batches with
-`python3 -B tools/reconstruction/standalone.py --sources -j 6`.
+Native and optimized Linux builds share the source groups in
+[data/xp2/linux-units.json](../../data/xp2/linux-units.json). A source
+file may depend on earlier includes in its group. Update the Linux and
+Windows manifests together when adding or splitting a source file.
 
 ## Declaration and symbol audits
 
@@ -71,7 +67,7 @@ Omit `--reuse-dwarf` to refresh the expanded DWARF extraction. Use
 every generated header separately and `--strict-layout` to fail on measured
 layout differences.
 
-Run `python3 -B tools/reconstruction/ast_index.py --file src/GameCore/City/Growth.cpp
+Run `python3 -B tools/reconstruction/ast_index.py --file src/Civ6/Src/GameCore/XP2/Common/City_Growth.cpp
 --out target/reconstruction/growth-ast` to inspect one file. Without `--file`
 or `--umbrella`, the indexer reads the source batches and individual files
 from the configured XP2 build.

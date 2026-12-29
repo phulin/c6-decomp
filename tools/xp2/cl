@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Run VS2015's x64 compiler and linker against the XP2 Windows SDKs.
+set -eu
+root=$(cd "$(dirname "$(realpath "$0")")/../../.." && pwd)/vs2015-toolchain
+export WINEPREFIX="$root/wine" WINEDEBUG=-all WINEARCH=win64
+windows_path() { printf 'Z:%s' "${1//\//\\}"; }
+vc=$(windows_path "$root/vc")
+kits=$(windows_path "$root/kits")
+export INCLUDE="$vc\include;$kits\10\Include\10.0.10240.0\ucrt;$kits\8.1\Include\um;$kits\8.1\Include\shared"
+export LIB="$vc\lib\amd64;$kits\10\Lib\10.0.10240.0\ucrt\x64;$kits\8.1\Lib\winv6.3\um\x64"
+exec /usr/lib/wine/wine64 "$root/vc/bin/amd64/cl.exe" /nologo "$@"

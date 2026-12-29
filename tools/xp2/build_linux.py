@@ -1,0 +1,75 @@
+"""Build all non-host XP2 sources with Clang 6. Use a fixed compilation unit manifest."""
+import argparse
+import json
+from pathlib import Path
+import shlex
+import subprocess
+
+import lin
+
+ROOT = Path(lin.R)
+BUILD = ROOT / 'lin' / 'xp2'
+FLAGS = [*lin.B, '-O1', '-fno-strict-aliasing', '-g']
+
+
+def sources():
+    return {str(p.relative_to(ROOT / 'src')) for p in (ROOT / 'src').rglob('*.cpp')
+            if not any(s.startswith('_') for s in p.relative_to(ROOT / 'src').parts)
+            and p.relative_to(ROOT / 'src').parts[0] != 'Host'}
+
+
+def groups():
+    files = sources()
+    units = {}
+    manifest = json.loads((ROOT / 'linux-units.json').read_text())
+    for filename, members in manifest.items():
+        name = filename.removesuffix('.cpp').replace('/', '_')
+        if not members or name in units or not name.replace('_', '').isalnum():
+            raise ValueError(f'invalid unit: {filename}')
+        for source in members:
+            if source not in files:
+                raise ValueError(f'missing or duplicate source in linux-units.json: {source}')
+            files.remove(source)
+        units[name] = members
+    if files:
+        raise ValueError(f'add new sources to linux-units.json: {sorted(files)}')
+    return units
+
+
+def update(path, contents):
+    if not path.exists() or path.read_text() != contents:
+        path.write_text(contents)
+
+
+def build(jobs, selected=()):
+    units = groups()
+    if selected:
+        missing = set(selected) - units.keys()
+        if missing:
+            raise ValueError(f'unknown Linux units: {sorted(missing)}')
+    BUILD.mkdir(parents=True, exist_ok=True)
+    command = shlex.join(FLAGS).replace('$', '$$')
+    lines = [
+        'rule clang6',
+        f'  command = {command} -MD -MF $out.d -c $in -o $out',
+        '  depfile = $out.d',
+        '  deps = gcc',
+        '  description = Clang 6 $in',
+    ]
+    for name, members in sorted(units.items(), key=lambda item: -len(item[1])):
+        # Top-level sources may share the wrapper's basename. Skip the
+        # wrapper directory when looking these up.
+        includes = [f'#include "{p}"\n' if '/' in p else f'#include <{p}>\n' for p in members]
+        update(BUILD / (name + '.cpp'), ''.join(includes))
+        lines.append(f'build {name}.o: clang6 {name}.cpp | {lin.B[0]}')
+    update(BUILD / 'build.ninja', '\n'.join(lines) + '\n')
+    subprocess.run(['ninja', '-k', '0', '-j', str(jobs), *(n + '.o' for n in selected)], cwd=BUILD, check=True)
+    return units
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('-j', type=int, default=8)
+    parser.add_argument('--unit', action='append', default=[], help='compile just this object stem')
+    args = parser.parse_args()
+    build(args.j, args.unit)
