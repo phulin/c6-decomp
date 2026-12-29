@@ -1,12 +1,12 @@
-#include "Serialization/Bitfield.inl"
-#include "RecycledIDContainer.inl"
-#include "Serialization/RecycledIDStreams.inl"
-#include "Serialization/Sequence.inl"
-#include "Serialization/StringStreams.inl"
-#include "String/BasicT.inl"
-#include "Types/VectorSize.inl"
-#include "Serialization/IStream.inl"
-#include "Serialization/OStream.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Bitfield.inl"
+#include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.parts/RecycledIDContainer.inl"
+#include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.parts/RecycledIDStreams.inl"
+#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.parts/Sequence.inl"
+#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.parts/StringStreams.inl"
+#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
+#include "CivTech/Libs/Types/Types_Vector.parts/VectorSize.inl"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.inl"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/OStream.inl"
 
 #include <cassert>
 #include <cstdlib>

@@ -1,0 +1,106 @@
+#include "Civ6/Src/GameCore/Core/Cache/Cache_Game_HeroesManager_EventStream.h"
+#include "Civ6/Src/GameCore/Core/Common/Cache_EventStreamNodePolicy.parts/BlockAllocatorEventStreamNodePolicy.inl"
+#include "Civ6/Src/GameCore/Core/Common/Cache_EventStreamNodePolicy.parts/KeyedBlockContainer.inl"
+#include "Reconstruction/src/Platform/Memory.hpp"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Dispatcher.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Events.h"
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+#include "au/GameCore/Cache/GameHeroesManager/EventStream/Manager.cpp.h"
+
+namespace GameCore::Cache::GameHeroesManager::EventStream {
+
+static KeyedBlockContainer<BlockAllocatorEventStreamNodePolicy<Entry>, 1280> ms_aEventInstances;
+
+// Linux XP2 RVA 0x275c3b0
+void Manager::Uninitialize() {
+    ms_aEventInstances.destroy();
+}
+
+} // namespace GameCore::Cache::GameHeroesManager::EventStream
+
+#ifdef _MSC_VER
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Dispatcher.parts/EventStreamPolicy.inl"
+#include "Civ6/Src/GameCore/Core/Cache/Cache_System_EventStream_IComponentManager.parts/EntryStatus.auto.inl"
+#include "Civ6/Src/GameCore/Core/Cache/Cache_System_EventStream_IComponentManager.h"
+#include "CivTech/Libs/Types/Types_FastDelegate.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Events.parts/CacheEventStreamID.auto.inl"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/EngineUtilityAccess.inl"
+#include "Reconstruction/src/GameCore/Interfaces/IEngineUtility1.hpp"
+#include "Reconstruction/inc/GameCore/Cache/Context/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Instance.parts/Instance.auto.inl"
+#include "Civ6/Src/GameCore/Core/Cache/Cache_Game_HeroesManager_EventStream.parts/Manager.auto.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Game_HeroesManager.h"
+#include "Civ6/Src/GameCore/Core/Cache/Cache_Game_HeroesManager.parts/HeroesManager.auto.inl"
+namespace GameCore::Cache::GameHeroesManager::EventStream {
+
+void Manager::Initialize() {
+    Dispatcher::Register(new (Platform::GetMemBlockType(),
+        C6_SRC_CORE_CACHE("Cache_Game_HeroesManager_EventStream.cpp"),
+        29, 51, 0) Manager);
+    Dispatcher::RegisterEntryType("GAME_HEROESMANAGER");
+    RegisterEvents();
+}
+
+void Manager::RegisterEvents() {
+    Dispatcher::Register(0xf133f3c8, Dispatcher::SendEventHandler(OnHeroDiscovered),
+                         Dispatcher::CacheEventHandler(OnGameHeroesManagerCacheUpdate));
+    Dispatcher::Register(0x9b294d70, Dispatcher::SendEventHandler(OnHeroUnitCreated),
+                         Dispatcher::CacheEventHandler(OnGameHeroesManagerCacheUpdate));
+    Dispatcher::Register(0xa8dbf775, Dispatcher::SendEventHandler(OnPlayerCanConstructChanged),
+                         Dispatcher::CacheEventHandler(OnGameHeroesManagerCacheUpdate));
+}
+
+void Manager::GetStatus(System::EventStream::EntryStatusList& list) const {
+    list.push_back(System::EventStream::EntryStatus());
+    list.back().m_hType = 0xa1fce661;
+    list.back().m_uiAllocated = ms_aEventInstances.size();
+    list.back().m_uiReserved = ms_aEventInstances.capacity();
+    list.back().m_uiNodeSize = ms_aEventInstances.entry_size();
+    list.back().m_uiMaxAllocated = ms_aEventInstances.max_allocated();
+}
+
+void Manager::OnGameHeroesManagerCacheUpdate(const Events::CacheEventData& event) {
+    if (event.kStreamID.hType == 0xa1fce661) Process(event.kStreamID.uiID);
+}
+
+void Manager::Process(uint id) {
+    if (ms_aEventInstances.is_element_valid(id)) {
+        const auto& entry = ms_aEventInstances[id].data;
+        Context::EditGame().EditHeroesManager().Update(entry.m_kValues);
+        Destroy(id);
+    }
+}
+
+void Manager::Destroy(uint id) {
+    EventStreamPolicy::FreeNode<decltype(ms_aEventInstances)>(ms_aEventInstances, id);
+}
+
+uint Manager::Add(const GameCore::Game::Instance*, bool) {
+    const uint id = ms_aEventInstances.Alloc();
+    auto& entry = ms_aEventInstances[id].data;
+    Game::HeroesManager::Fill(&GameCore::Game::HeroesManager::Get(), entry.m_kValues);
+    return id;
+}
+
+static void PublishHeroes(uint event) {
+    uint id = Manager::Add(GameCore::Context::Globals::GetGame(), true);
+    if (id != ~0u)
+        GameCore::Context::Globals::GetEngineUtility()->SendCacheUpdate(event, Events::CacheEventStreamID(0xa1fce661, id));
+}
+
+void Manager::OnHeroDiscovered(uint event, const Events::EventData1* data, const ::Data::TypedVariantMap*) {
+    PublishHeroes(event);
+}
+
+void Manager::OnHeroUnitCreated(uint event, const Events::EventData1* data, const ::Data::TypedVariantMap*) {
+    PublishHeroes(event);
+}
+
+void Manager::OnPlayerCanConstructChanged(uint event, const Events::EventData1* data, const ::Data::TypedVariantMap*) {
+    PublishHeroes(event);
+}
+
+} // namespace GameCore::Cache::GameHeroesManager::EventStream
+#endif

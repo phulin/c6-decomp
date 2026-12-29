@@ -1,5 +1,5 @@
-#include "GameCore/Map/River/Instance.inl"
-#include "String/BasicT.inl"
+#include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_River_Manager.parts/Instance.inl"
+#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
 #include <cassert>
 #include <set>
 

@@ -1,7 +1,7 @@
-#include "GameCore/Cache/Dispatcher.hpp"
-#include "GameCore/Cache/System/EventStream/EntryStatus.hpp"
-#include "GameCore/Cache/System/EventStream/IComponentManager.hpp"
-#include "GameCore/Interfaces/ILogFile1.hpp"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Dispatcher.h"
+#include "Civ6/Src/GameCore/Core/Cache/Cache_System_EventStream_IComponentManager.h"
+#include "Civ6/Src/GameCore/Core/Cache/Cache_System_EventStream_IComponentManager.h"
+#include "Reconstruction/inc/GameCore/Interfaces/ILogFile1.hpp"
 
 namespace GameCore::Cache::System::EventStream {
 

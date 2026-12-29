@@ -1,0 +1,290 @@
+#include "Reconstruction/inc/Localization/String.hpp"
+#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_SpySiphonFunds.h"
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
+#include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_Gold.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+#include "Reconstruction/inc/GameCore/Rules/Espionage/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Rules_Espionage.h"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.h"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/Instance.inl"
+#include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Manager.h"
+#include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_BaseHandler.h"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitOperation.parts/UnitOperation.inl"
+#include "Reconstruction/inc/GameCore/Definitions/GetUnitDefinitions.hpp"
+#include "Reconstruction/inc/GameCore/Definitions/GetUnitOperationDefinitions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+#include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Espionage.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_NameManager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Treasury.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+#include "Reconstruction/inc/GameCore/Reporting/Notification/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/Reporting_Notification.parts/Type.inl"
+#include "Reconstruction/inc/GameCore/Reporting/Event/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/Reporting_Event.parts/Type.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Experience.h"
+#include "Civ6/Src/GameCore/Shared/Signals.parts/Signal.inl"
+#include "Reconstruction/src/Localization/Functions.hpp"
+#include "Reconstruction/src/Platform/Memory.hpp"
+#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
+#include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
+#include "au/GameCore/Unit/Operations/SpySiphonFunds.cpp.h"
+
+namespace GameCore { extern YieldTypes YIELD_GOLD; }
+
+namespace GameCore::Unit::Operations {
+
+// Linux XP2 RVA 0x2db3660
+UnitOperationTypes SpySiphonFunds::GetOperationType() {
+    return Manager::Get().GetHandlerIDFromHash(GetOperationHash());
+}
+
+// Linux XP2 RVA 0x2db3690
+SpySiphonFunds::SpySiphonFunds() {
+    m_uiOperationTypeHash = GetOperationHash();
+}
+
+// Linux XP2 RVA 0x2db36c0
+bool SpySiphonFunds::CanStart(const Unit::Instance * pkUnit, const Operation &,
+        const Map::Plot::Instance * pkPlot, bool, ResultsType * pkResults) const {
+    if (pkUnit) {
+        const auto * pkUnitDefinition = Definitions::GetUnitDefinitions().At(
+            static_cast<uint>(pkUnit->GetType()));
+        if (pkUnitDefinition && !pkUnitDefinition->IsSpy()) return false;
+        if (!pkUnit->GetLocation().IsValid()) return false;
+        if (!pkPlot->GetLocation().IsValid()) return false;
+        if (pkPlot->GetOwner() == pkUnit->GetOwner()) return false;
+        if (!pkPlot->IsCity()) return false;
+        if (Context::Globals::GetPlayer(pkPlot->GetOwner()).GetDiplomacy().HasAllied(
+                pkUnit->GetOwner())) return false;
+
+        auto * pkCity = City::CManager::GetCity(pkPlot->GetCityAttributes().GetOwningCity());
+        const auto * pkOperationDefinition = Definitions::GetUnitOperationDefinitions().Find(GetHash());
+        const auto * pkTargetDistrict = pkOperationDefinition->GetTargetDistrictReference();
+        if (!pkTargetDistrict) return false;
+        const auto districtType = static_cast<DistrictTypes>(pkTargetDistrict->GetCollectionIndex());
+        if (!pkCity->GetDistricts().HasDistrict(districtType, true, true)) return false;
+        if (Rules::Espionage::Get().IsRequiredDistrictContaminated(pkCity, districtType)) return false;
+
+        if (pkResults) {
+            using DestinationFixedArray = ::Types::Vector<unsigned int,
+                ::Types::LinearAlloc::DefaultInline<unsigned int, 128, 51, 0>>;
+            DestinationFixedArray plotIndices;
+            const auto * pkDistrict = pkCity->GetDistricts().GetDistrict(districtType, true);
+            plotIndices.push_back(static_cast<unsigned int>(pkDistrict->GetPlot()->GetIndex()));
+            pkResults->SetVariant(0x7341ab55u, plotIndices.begin(), plotIndices.size());
+        }
+        return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2db3900
+void SpySiphonFunds::Start(Unit::Instance *pkUnit, const Node &kNode, StartData &kCallerData) {
+    const auto &definitions = Definitions::GetUnitOperationDefinitions();
+    const auto operation = static_cast<UnitOperationTypes>(GetHash());
+    const auto *definition = definitions.Find(GetHash());
+    if (!definition) {
+        kCallerData.bDelete = true;
+        return;
+    }
+    const auto *district = definition->GetTargetDistrictReference();
+    const int turns = Rules::Espionage::Get().GetTimeToComplete(operation, pkUnit);
+    pkUnit->EditEspionage().SetOperation(operation);
+    pkUnit->EditEspionage().SetOperationEndTurn(Context::Globals::GetGame()->GetCurrentGameTurn() + turns);
+    Rules::Espionage::Get().JumpToDistrict(pkUnit, static_cast<DistrictTypes>(district->GetCollectionIndex()));
+    pkUnit->FinishMoves();
+    Context::Globals::EditPlayer(pkUnit->GetOwner()).EditDiplomacy().RecheckVisibilityOn(pkUnit->GetPlot()->GetOwner());
+    kCallerData.bAction = true;
+    Reporting::Event::Send(Reporting::Event::Type(0x3d4006f2u, GetHash()), pkUnit->GetComponentID(), 0);
+}
+
+// Linux XP2 RVA 0x2db3a60
+bool SpySiphonFunds::Update(Unit::Instance * pkUnit, const Node & kNode, ProcessingData & kCallerData) {
+    pkUnit->FinishMoves();
+    kCallerData.bDone = false;
+    return false;
+}
+
+// Linux XP2 RVA 0x2db3a80
+bool SpySiphonFunds::CheckComplete(Unit::Instance * pkUnit, const Node & kNode, ProcessingData & kCallerData) {
+    kCallerData.bDone = false;
+    return true;
+}
+
+// Linux XP2 RVA 0x2db3a90
+bool SpySiphonFunds::TurnStartCheck(Unit::Instance * pkUnit) {
+    const auto operation = static_cast<UnitOperationTypes>(GetHash());
+    if (!pkUnit) return false;
+
+    const auto * pkCity = City::CManager::GetCity(
+        pkUnit->GetPlot()->GetCityAttributes().GetOwningCity());
+    if (!pkCity) return false;
+
+    if (Context::Globals::GetPlayer(pkUnit->GetOwner()).GetDiplomacy().HasAllied(
+            pkCity->GetOwner())) {
+        Rules::Espionage::Get().AbortMission(operation, pkUnit);
+        return true;
+    }
+
+    if (pkUnit->GetEspionage().GetOperationEndTurn() > 0) {
+        if (pkUnit->GetEspionage().GetOperationEndTurn() <=
+                Context::Globals::GetGame()->GetCurrentGameTurn()) {
+            ResolveOperation(pkUnit);
+            return true;
+        }
+    }
+
+    const auto * currentCity = City::CManager::GetCity(
+        pkUnit->GetPlot()->GetCityAttributes().GetOwningCity());
+    if (!currentCity) return false;
+
+    const int amount = (currentCity->GetYield(YIELD_GOLD).AsInt() + 1) * Rules::Espionage::Get().GetTimeToComplete(operation, pkUnit) +
+        pkUnit->GetEspionage().GetSiphonedGold();
+    if (amount > 1) pkUnit->EditEspionage().ChangeSiphonedGold(-amount);
+    return false;
+}
+
+// Linux XP2 RVA 0x2db3c30
+int SpySiphonFunds::GetTimeToComplete(Unit::Instance * pkUnit) const {
+    const auto type = static_cast<UnitOperationTypes>(GetHash());
+    return Rules::Espionage::Get().GetTimeToComplete(type, pkUnit);
+}
+
+// Linux XP2 RVA 0x2db3e20
+void SpySiphonFunds::ResolveOperation(Unit::Instance * pkUnit) {
+    const UnitOperationTypes eOperation = static_cast<UnitOperationTypes>(GetHash());
+    auto * pkCounterSpy = Rules::Espionage::Get().GetCounterSpy(pkUnit->GetLocation());
+    auto * pkCity = City::CManager::EditCity(
+        pkUnit->GetPlot()->GetCityAttributes().GetOwningCity());
+    int iAmountSiphoned = 0;
+    const int iPlotIndex = pkUnit->GetPlot()->GetIndex();
+    if (!pkCity) {
+        Manager::Edit().SetActivityType(pkUnit, UnitActivityTypes::ACTIVITY_AWAKE);
+        pkUnit->EditEspionage().SetOperation(UnitOperationTypes::NO_OPERATION);
+        pkUnit->EditEspionage().SetOperationEndTurn(0);
+        return;
+    }
+
+    const auto eResult = Rules::Espionage::Get().GetEspionageResult(
+        eOperation, pkUnit, pkCounterSpy);
+    switch (eResult) {
+    case Rules::EspionageResultTypes::ESPIONAGE_SUCCESS_UNDETECTED: {
+        iAmountSiphoned = -pkUnit->GetEspionage().GetSiphonedGold();
+        const auto owner = pkUnit->GetOwner();
+        Context::Globals::EditPlayer(owner).EditTreasury().ChangeGoldBalance(FixedPoint(iAmountSiphoned));
+        pkCity->EditGold().ChangeSiphonedGold(iAmountSiphoned);
+        Context::Globals::GetGame()->GetSignals().OnSpySiphonFunds.Dispatch(
+            pkUnit->GetOwner(), pkCity, false);
+        Rules::Espionage::Get().JumpToCityCenter(pkUnit, UnitOperationTypes::NO_OPERATION);
+        Rules::Espionage::Get().LevelUpSpy(pkUnit);
+        Manager::Edit().SetActivityType(pkUnit, UnitActivityTypes::ACTIVITY_AWAKE);
+        Rules::Espionage::Get().ResetSpyData(pkUnit);
+
+        Localization::String summary;
+        summary = static_cast<const Localization::String &>(
+            Localization::Lookup("LOC_NOTIFICATION_SPY_SIPHONED_FUNDS_SUMMARY"));
+        summary << pkUnit->GetName();
+        summary << iAmountSiphoned;
+        summary << pkCity->GetName();
+        Localization::String message;
+        message = static_cast<const Localization::String &>(
+            Localization::Lookup("LOC_NOTIFICATION_SPY_SIPHONED_FUNDS_MESSAGE"));
+        Reporting::Notification::Send(pkUnit->GetOwner(),
+            0x9bb6e2cdu, pkUnit->GetComponentID(), message, summary);
+
+        summary = static_cast<const Localization::String &>(
+            Localization::Lookup("LOC_NOTIFICATION_SPY_ENEMY_SIPHONED_FUNDS_SUMMARY"));
+        summary << iAmountSiphoned;
+        summary << pkCity->GetName();
+        message = static_cast<const Localization::String &>(
+            Localization::Lookup("LOC_NOTIFICATION_SPY_ENEMY_SIPHONED_FUNDS_MESSAGE"));
+        Reporting::Notification::Send(pkCity->GetOwner(),
+            0x03147265u, pkUnit->GetLocation(), message, summary);
+        break;
+    }
+    case Rules::EspionageResultTypes::ESPIONAGE_SUCCESS_MUST_ESCAPE:
+        iAmountSiphoned = -pkUnit->GetEspionage().GetSiphonedGold();
+        pkUnit->EditEspionage().ChangeSiphonedGold(iAmountSiphoned * 2);
+        pkUnit->EditEspionage().SetIsEscaping(true);
+        Manager::Edit().SetActivityType(pkUnit, UnitActivityTypes::ACTIVITY_SLEEP);
+        Context::Globals::EditPlayer(pkUnit->GetOwner()).EditEspionage().CheckNotifications();
+        break;
+    case Rules::EspionageResultTypes::ESPIONAGE_FAIL_UNDETECTED:
+        Rules::Espionage::Get().ResetFailedSpy(eOperation, pkUnit);
+        break;
+    case Rules::EspionageResultTypes::ESPIONAGE_FAIL_MUST_ESCAPE:
+        pkUnit->EditEspionage().SetIsEscaping(true);
+        Manager::Edit().SetActivityType(pkUnit, UnitActivityTypes::ACTIVITY_SLEEP);
+        Context::Globals::EditPlayer(pkUnit->GetOwner()).EditEspionage().CheckNotifications();
+        break;
+    case Rules::EspionageResultTypes::ESPIONAGE_CAPTURED:
+        Rules::Espionage::Get().AwardCounterYield(pkUnit, pkCity->GetOwner());
+        Rules::Espionage::Get().CaptureSpy(eOperation, pkUnit, pkCounterSpy);
+        if (pkCounterSpy)
+            Rules::Espionage::Get().RewardCounterSpy(eOperation, eResult, pkCounterSpy);
+        break;
+    case Rules::EspionageResultTypes::ESPIONAGE_KILLED:
+        Rules::Espionage::Get().AwardCounterYield(pkUnit, pkCity->GetOwner());
+        Rules::Espionage::Get().KillSpy(eOperation, pkUnit, pkCounterSpy);
+        if (pkCounterSpy)
+            Rules::Espionage::Get().RewardCounterSpy(eOperation, eResult, pkCounterSpy);
+        break;
+    default:
+        break;
+    }
+
+    if (!pkUnit->GetEspionage().IsEscapingSpy())
+        pkUnit->EditEspionage().SetOperation(UnitOperationTypes::NO_OPERATION);
+    pkUnit->EditEspionage().SetOperationEndTurn(0);
+    const int nameIndex = Context::Globals::GetPlayer(pkUnit->GetOwner()).GetNameManager().
+        GetIndexFromCitizenName(pkUnit->GetName());
+    const int level = pkUnit->GetExperience().GetLevel() + pkUnit->GetExperience().CanPromote();
+    Context::Globals::EditPlayer(pkUnit->GetOwner()).EditEspionage().AddSpyMission(
+        nameIndex, eOperation, pkCity->GetOwner(), iPlotIndex, pkCity->GetID(), eResult, level, iAmountSiphoned);
+}
+
+// Linux XP2 RVA 0x2db4510
+bool SpySiphonFunds::Deactivate(Unit::Instance * pkUnit, const Node & kNode) {
+    if (!pkUnit->GetEspionage().IsEscapingSpy()) {
+        Rules::Espionage::Get().JumpToCityCenter(pkUnit, UnitOperationTypes::NO_OPERATION);
+        Manager::Edit().SetActivityType(pkUnit, UnitActivityTypes::ACTIVITY_AWAKE);
+        Rules::Espionage::Get().ResetSpyData(pkUnit);
+    }
+    return BaseHandler::Deactivate(pkUnit, kNode);
+}
+
+// Linux XP2 RVA 0x2db3c60
+Localization::String SpySiphonFunds::GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const {
+    Localization::String text = Localization::Lookup("LOC_ESPIONAGE_SIPHON_REWARD");
+    text << Rules::Espionage::Get().GetTimeToComplete(static_cast<GameCore::UnitOperationTypes>(GetHash()), pkUnit);
+    return Rules::Espionage::Get().BuildOperationConfirmationText(static_cast<GameCore::UnitOperationTypes>(GetHash()), pkUnit, text);
+}
+
+// Linux XP2 RVA 0x2db3d40
+Localization::String SpySiphonFunds::GetOperationDetailText(
+    GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const {
+    if (pkPlot) {
+        const GameCore::UnitOperationTypes eOperation = static_cast<GameCore::UnitOperationTypes>(GetHash());
+        const City::Instance * pkCity = City::CManager::GetCity(pkPlot->GetCityAttributes().GetOwningCity());
+        if (pkCity) {
+            const int iGold = (pkCity->GetYield(YIELD_GOLD).AsInt() + 1) * Rules::Espionage::Get().GetTimeToComplete(eOperation, pkUnit);
+            Localization::String text = Localization::Lookup("LOC_ESPIONAGE_SIPHON_ESTIMATE");
+            text << iGold;
+            return text;
+        }
+    }
+    return Localization::String("");
+}
+
+} // namespace GameCore::Unit::Operations

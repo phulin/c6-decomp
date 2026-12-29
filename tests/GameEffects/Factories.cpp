@@ -1,12 +1,12 @@
-#include "GameEffects/Factories/CollectionFactory.inl"
-#include "GameEffects/Factories/EffectFactory.inl"
-#include "GameEffects/Factories/RequirementFactory.inl"
-#include "GameEffects/Factories/RequirementSetFactory.inl"
-#include "GameEffects/Memory/Allocator.inl"
-#include "GameEffects/IModifierDefinition.hpp"
-#include "GameEffects/IModifierEffect.hpp"
-#include "GameEffects/IRequirement.hpp"
-#include "GameEffects/IRequirementSet.hpp"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_CollectionFactory.parts/CollectionFactory.inl"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_EffectFactory.parts/EffectFactory.inl"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.parts/RequirementFactory.inl"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementSetFactory.parts/RequirementSetFactory.inl"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.parts/Allocator.inl"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierDefinition.h"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Requirement.h"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_RequirementSet.h"
 
 #include <stdexcept>
 #include <string_view>

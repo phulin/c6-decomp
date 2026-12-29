@@ -1,0 +1,79 @@
+#pragma once
+
+#include "Reconstruction/inc/Libraries.hpp"
+
+namespace Database { class IDatabaseQuery1; }
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+#include "CivTech/Libs/String/Common/String_Basic.h"
+
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/int32.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint32.hpp"
+
+namespace GameCore::Definition {
+
+class GovernmentTier final : public GameCore::Definition::IProperties {
+    int32 m_DatabaseRowId;
+    uint32 m_CollectionIndex;
+    uint32 m_TierTypeHash;
+    int32 m_Sorting;
+    ::String::Basic m_TierType;
+    GameCore::Definition::GovernmentReferenceCollection m_GovernmentsOfTier;
+public:
+    // XP2 declaration 0x22363d0
+    GovernmentTier() = default;
+    // XP2 declaration 0x227c650
+    // XP2 declaration 0x227c680
+    GovernmentTier(const GameCore::Definition::GovernmentTier &);
+    GovernmentTier(GameCore::Definition::GovernmentTier &&);
+    GameCore::Definition::GovernmentTier & operator=(const GameCore::Definition::GovernmentTier &);
+    GameCore::Definition::GovernmentTier & operator=(GameCore::Definition::GovernmentTier &&);
+    // XP2 declaration 0x2284450
+    int32 GetDatabaseRowId() const noexcept;
+    // XP2 declaration 0x2236420
+    void SetDatabaseRowId(int32 rowId);
+    // XP2 declaration 0x2a80930
+    uint32 GetCollectionIndex() const;
+    // XP2 declaration 0x22d3840
+    void SetCollectionIndex(uint32 index);
+    // XP2 declaration 0x22d3d70
+    uint32 GetTypeHash() const;
+    // XP2 declaration 0x231c490
+    const char * GetTypeName() const;
+    // XP2 declaration 0x285fc50
+    int32 GetSorting() const;
+    // XP2 declaration 0x2236430
+    void SetSorting(int32 sorting);
+    const char * GetTierType() const;
+    // XP2 declaration 0x2849d00
+    uint32 GetTierTypeHash() const;
+    // XP2 declaration 0x21fb070
+    void SetTierType(const char * tierType);
+    // XP2 declaration 0x2a81540
+    const GameCore::Definition::GovernmentReferenceCollection & GetGovernmentsOfTier() const;
+    // XP2 declaration 0x2294e10
+    void SetGovernmentsOfTier(GameCore::Definition::GovernmentReferenceCollection && governmentsOfTier);
+    // XP2 declaration 0x231c460
+    void ResolveProperties(::Database::IDatabaseQuery1 * pQuery);
+};
+
+} // namespace GameCore::Definition
+
+namespace Database { class IDatabaseQuery1; }
+namespace GameCore::Definition { class GovernmentTier; }
+
+namespace GameCore::Definition {
+
+class GovernmentTierCollectionBuilder {
+public:
+    // XP2 declaration 0x21fb0b0
+    static GameCore::Definition::GovernmentTier * BuildDefinition(::Database::IDatabaseQuery1 * pQuery);
+    // XP2 declaration 0x21fb150
+    static const char * GetBuilderCountSql();
+    // XP2 declaration 0x21fb160
+    static const char * GetBuilderSql();
+};
+
+} // namespace GameCore::Definition

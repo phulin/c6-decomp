@@ -1,0 +1,123 @@
+#include "Reconstruction/src/GameCore/Interfaces/IEngineUtility1.hpp"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Dispatcher.h"
+#include "Civ6/Src/GameCore/Core/Common/Cache_EventStreamNodePolicy.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Events.parts/CacheEventStreamID.auto.inl"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/EngineUtilityAccess.inl"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Events.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/InstanceID.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/Instance.inl"
+#include "Reconstruction/inc/GameCore/Player/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Trade.h"
+#include "Reconstruction/inc/GameCore/Cache/Player/Functions.hpp"
+#include "Civ6/Src/GameCore/Core/Cache/Cache_System_EventStream_IComponentManager.parts/EntryStatus.auto.inl"
+#include "Civ6/Src/GameCore/Core/Cache/Cache_System_EventStream_IComponentManager.h"
+#include "Reconstruction/inc/GameCore/Cache/Context/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.h"
+#include "Reconstruction/inc/GameCore/Events/Functions.hpp"
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+#include "Reconstruction/inc/GameCore/Functions.hpp"
+#include "CivTech/Libs/Types/Types_FastDelegate.h"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Trade_EventStream.h"
+#include "Civ6/Src/GameCore/Core/Common/Cache_EventStreamNodePolicy.parts/BlockAllocatorEventStreamNodePolicy.inl"
+#include "Civ6/Src/GameCore/Core/Common/Cache_EventStreamNodePolicy.parts/KeyedBlockContainer.inl"
+#include "Reconstruction/src/Platform/Memory.hpp"
+#include "CivTech/Libs/DataVariant/Data_Variant.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+#include "au/GameCore/Cache/PlayerTrade/EventStream/Manager.cpp.h"
+
+namespace GameCore::Cache::PlayerTrade::EventStream {
+
+// Linux XP2 RVA 0x27ef020
+void Manager::Initialize() {
+    Dispatcher::Register(new (Platform::GetMemBlockType(),
+        C6_SRC_XP2_CACHE("Cache_Player_Trade_EventStream.cpp"),
+        30, 51, 0) Manager);
+    Dispatcher::RegisterEntryType("PLAYER_TRADE");
+    RegisterEvents();
+}
+
+// Linux XP2 RVA 0x27ef1f0
+const char * Manager::GetName() const {
+    return "PlayerTrade";
+}
+
+static KeyedBlockContainer<BlockAllocatorEventStreamNodePolicy<Entry>, 1280> ms_aEventInstances;
+
+// Linux XP2 RVA 0x27ef130
+void Manager::Uninitialize() {
+    ms_aEventInstances.destroy();
+}
+
+} // namespace GameCore::Cache::PlayerTrade::EventStream
+
+namespace GameCore::Cache::PlayerTrade::EventStream {
+
+// Linux XP2 RVA 0x27ef330
+void Manager::OnPlayerTradeCacheUpdate(const GameCore::Events::CacheEventData & kEvent) {
+    if (kEvent.kStreamID.hType == 0xac098bf9) {
+        Process(kEvent.kStreamID.uiID);
+        return;
+    }
+}
+
+} // namespace GameCore::Cache::PlayerTrade::EventStream
+
+namespace GameCore::Cache::PlayerTrade::EventStream {
+
+// Linux XP2 RVA 0x27ef150
+uint Manager::Add(const GameCore::Player::Instance * pkPlayer, bool bChildObjects) {
+    GameCore::Cache::PlayerTrade::EventStream::Entry entry;
+    entry.m_ePlayer = pkPlayer->GetID();
+    GameCore::Cache::Player::Trade::Fill(&pkPlayer->GetTrade(), &entry.m_kVariants);
+    return static_cast<uint>(ms_aEventInstances.Alloc(GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::PlayerTrade::EventStream::Entry>(entry)));
+}
+
+// Linux XP2 RVA 0x27ef200
+void Manager::GetStatus(GameCore::Cache::System::EventStream::EntryStatusList & kList) const {
+    kList.push_back(GameCore::Cache::System::EventStream::EntryStatus());
+    kList.back().m_hType = 0xac098bf9;
+    kList.back().m_uiAllocated = ms_aEventInstances.size();
+    kList.back().m_uiReserved = ms_aEventInstances.capacity();
+    kList.back().m_uiNodeSize = ms_aEventInstances.entry_size();
+    kList.back().m_uiMaxAllocated = ms_aEventInstances.max_allocated();
+}
+
+// Linux XP2 RVA 0x27ef320
+void Manager::OnTradeChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    PublishTradeCacheUpdate(hEvent, static_cast<GameCore::PlayerTypes>(pkEventData->iData1));
+}
+
+// Linux XP2 RVA 0x27ef2a0
+void Manager::Process(uint uiID) {
+    if (ms_aEventInstances.is_element_valid(uiID)) {
+        auto& value = ms_aEventInstances[uiID];
+        GameCore::Cache::Context::EditPlayer(value.data.m_ePlayer).EditTrade().Update(value.data, true);
+        Destroy(uiID);
+    }
+}
+
+// Linux XP2 RVA 0x27ef070
+void Manager::RegisterEvents() {
+    GameCore::Cache::Dispatcher::Register(0x5d706996, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::PlayerTrade::EventStream::Manager::OnTradeChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::PlayerTrade::EventStream::Manager::OnPlayerTradeCacheUpdate));
+    GameCore::Cache::Dispatcher::Register(0xa5423bfe, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::PlayerTrade::EventStream::Manager::OnTradeChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::PlayerTrade::EventStream::Manager::OnPlayerTradeCacheUpdate));
+    GameCore::Cache::Dispatcher::Register(0x39a17bf7, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::PlayerTrade::EventStream::Manager::OnTradeChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::PlayerTrade::EventStream::Manager::OnPlayerTradeCacheUpdate));
+}
+
+} // namespace GameCore::Cache::PlayerTrade::EventStream
+
+namespace GameCore::Cache::PlayerTrade::EventStream {
+
+// Linux XP2 RVA 0x27ef300
+void Manager::Destroy(uint uiID) {
+    GameCore::Cache::EventStreamPolicy::FreeNode<GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::PlayerTrade::EventStream::Entry>, 1280> >(ms_aEventInstances, uiID);
+}
+
+// Linux XP2 RVA 0x27ef350
+void Manager::PublishTradeCacheUpdate(uint hEvent, GameCore::PlayerTypes ePlayer) {
+    const auto add = Add(&GameCore::Context::Globals::GetPlayer(ePlayer), C6_CACHE_FULL);
+    auto* engineUtility = GameCore::Context::Globals::GetEngineUtility();
+    engineUtility->SendCacheUpdate(hEvent, GameCore::Events::CacheEventStreamID(0xac098bf9, add));
+}
+
+} // namespace GameCore::Cache::PlayerTrade::EventStream

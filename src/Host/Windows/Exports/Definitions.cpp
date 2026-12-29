@@ -1,11 +1,11 @@
-#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.hpp"
-#include "GameCore/Definition/CivilizationTrait.hpp"
-#include "GameCore/Definition/HeroClassUnitCommand.hpp"
-#include "GameCore/Definition/UnitAbility.hpp"
-#include "GameCore/Cache/System/EventStream/IComponentManager.hpp"
-#include "GameCore/Map/Hexspace/Functions.hpp"
-#include "GameCore/PlotCoord.hpp"
-#include "GameCore/Rules/IInstance.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_CivilizationTrait.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_HeroClassUnitCommand.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitAbility.h"
+#include "Civ6/Src/GameCore/Core/Cache/Cache_System_EventStream_IComponentManager.h"
+#include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+#include "Civ6/Src/GameCore/Core/Common/Rules_IInstance.h"
 
 namespace GameCore::Definition {
 

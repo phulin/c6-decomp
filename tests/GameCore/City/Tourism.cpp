@@ -1,4 +1,4 @@
-#include "GameCore/City/Culture.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/City_Culture.h"
 
 #include <cassert>
 

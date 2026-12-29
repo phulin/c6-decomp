@@ -1,5 +1,5 @@
-#include "GameCore/Exports/Context.hpp"
-#include "GameCore/Exports/ScriptSystemUtility.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_Context.h"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_ScriptSystemUtility.h"
 
 namespace GameCore::XP2::Context {
 extern ::Types::GUID CIV6_DLL_GUID;
@@ -29,7 +29,7 @@ Interfaces::IScriptSystemUtility1* Context::GetScriptSystemUtility() {
 } // namespace GameCore::Exports
 
 #include <EASTL/vector.h>
-#include "GameCore/Context/Instance.hpp"
+#include "Civ6/Src/GameCore/Core/Common/Context_Instance.h"
 
 extern "C" {
 __declspec(dllimport) int __stdcall HeapDestroy(void*);

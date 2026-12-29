@@ -1,15 +1,15 @@
-#include "Data/ArrayVariant.hpp"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/ArrayVariant.hpp"
 
 #include "Variant.inl"
-#include "Data/TypedVariantManager.hpp"
-#include "Data/TypedVariantMap.hpp"
-#include "Data/TypedVariantVector.hpp"
-#include "Data/TypedVariantVectorMap.hpp"
-#include "Data/VariantMap.hpp"
-#include "Data/VariantVector.hpp"
-#include "Platform/Memory.hpp"
-#include "Serialization/IStream.inl"
-#include "Serialization/OStream.hpp"
+#include "Reconstruction/inc/Data/TypedVariantManager.hpp"
+#include "CivTech/Libs/DataVariant/Data_Variant.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantVector.hpp"
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantMap.hpp"
+#include "Reconstruction/inc/Data/VariantVector.hpp"
+#include "Reconstruction/src/Platform/Memory.hpp"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.inl"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 
 // Allocation records name the original source file.
 #define DATA_VARIANT_CPP \

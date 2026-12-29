@@ -1,11 +1,11 @@
-#include "GameCore/Exports/Plot.hpp"
-#include "GameCore/Cache/Map/Plot/Instance.hpp"
-#include "GameCore/Map/Plot/Instance.hpp"
-#include "Data/TypedVariantVectorMap.hpp"
-#include "auto/GameCore/Map/Plot/CityAttributes.inl"
-#include "auto/GameCore/Player/ComponentID.inl"
-#include "auto/GameCore/Player/CityID.inl"
-#include "auto/GameCore/Player/DistrictID.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_Plot.h"
+#include "Civ6/Src/GameCore/Core/Cache/Cache_Plot_Instance.h"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+#include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.parts/CityAttributes.auto.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.auto.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/CityID.auto.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/DistrictID.auto.inl"
 
 namespace GameCore::Exports {
 

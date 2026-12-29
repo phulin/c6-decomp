@@ -1,0 +1,271 @@
+#include "Civ6/Src/GameCore/Shared/XP1/UnitOperations/XP1_Unit_Operations_SpyRecruitPartisans.h"
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+#include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitOperation.parts/UnitOperation.inl"
+#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.h"
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+#include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Espionage.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_NameManager.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+#include "Reconstruction/inc/GameCore/Reporting/Notification/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/Reporting_Notification.parts/Type.inl"
+#include "Reconstruction/inc/GameCore/Rules/Espionage/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Rules_Espionage.h"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.h"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Experience.h"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/Instance.inl"
+#include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Manager.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_UnitOperations.h"
+#include "Reconstruction/src/Localization/Functions.hpp"
+#include "Reconstruction/inc/Localization/String.hpp"
+#include "Civ6/Src/GameCore/Shared/Signals.parts/Signal.inl"
+#include "Reconstruction/src/Platform/Memory.hpp"
+#include "CivTech/Libs/Types/Types_Vector.h"
+#include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
+#include "au/GameCore/Unit/Operations/XP1/SpyRecruitPartisans.cpp.h"
+
+namespace GameCore::Unit::Operations::XP1 {
+
+// Linux XP2 RVA 0x2dbf9e0
+void SpyRecruitPartisans::Register() {
+    Manager::Edit().Register(Create());
+}
+
+// Linux XP2 RVA 0x2dbfae0
+bool SpyRecruitPartisans::CanStart(const Unit::Instance *pkUnit, const Operation &,
+        const Map::Plot::Instance *pkPlot, bool, ResultsType *pkResults) const {
+    if (!pkUnit) return false;
+    const Definition::UnitReference pkUnitInfo = Definitions::GetUnitDefinitions().At(
+        static_cast<uint>(pkUnit->GetType()));
+    if (pkUnitInfo && !pkUnitInfo->IsSpy()) return false;
+    if (!pkUnit->GetLocation().IsValid()) return false;
+    if (pkPlot->GetOwner() == pkUnit->GetOwner()) return false;
+    if (!pkPlot->IsCity()) return false;
+    if (Context::Globals::GetPlayer(pkPlot->GetOwner()).GetDiplomacy().HasAllied(
+            pkUnit->GetOwner())) return false;
+    if (pkUnit->GetEspionage().GetOperation() != UnitOperationTypes::NO_OPERATION) return false;
+    if (Context::Globals::GetPlayer(pkPlot->GetOwner()).GetLevel() ==
+            CivilizationLevelTypes::CIVILIZATION_LEVEL_CITY_STATE) return false;
+
+    if (!pkPlot->GetLocation().IsValid()) return false;
+    const auto *pkCity = City::CManager::GetCity(
+        pkPlot->GetCityAttributes().GetOwningCity());
+    const Definition::UnitOperationCollection &kOperations =
+        Definitions::GetUnitOperationDefinitions();
+    const Definition::UnitOperation *rOperationDef = kOperations.Find(GetHash());
+    if (rOperationDef) {
+        const Definition::DistrictReference pDistrict =
+            rOperationDef->GetTargetDistrictReference();
+        if (pDistrict) {
+            const DistrictTypes eDistrict =
+                static_cast<DistrictTypes>(pDistrict->GetCollectionIndex());
+            if (HasDistrictsToRecruit(pkCity)) {
+                if (pkResults) {
+                    using DestinationFixedArray = ::Types::Vector<unsigned int,
+                        ::Types::LinearAlloc::DefaultInline<unsigned int, 128, 51, 0>>;
+                    DestinationFixedArray kDestinations;
+                    const District::Instance *pkDistrict =
+                        pkCity->GetDistricts().GetDistrict(eDistrict, true);
+                    if (Rules::Espionage::Get().DoesPlayerHaveMissionUnderwayAt(
+                            pkUnit->GetOwner(), GetOperationType(), pkDistrict->GetLocation()))
+                        return false;
+                    kDestinations.push_back(pkDistrict->GetPlot()->GetIndex());
+                    pkResults->SetVariant(0x7341ab55u, kDestinations.begin(),
+                        kDestinations.size());
+                }
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2dbfda0
+void SpyRecruitPartisans::ResolveOperation(Unit::Instance *pkUnit) {
+    UnitOperationTypes eOperation = static_cast<UnitOperationTypes>(GetHash());
+    Unit::Instance *pkCounterSpy = Rules::Espionage::Get().GetCounterSpy(pkUnit->GetLocation());
+    City::Instance *pkCity = City::CManager::EditCity(
+        pkUnit->GetPlot()->GetCityAttributes().GetOwningCity());
+    int iPlotIndex = pkUnit->GetPlot()->GetIndex();
+    if (!pkCity) {
+        Manager::Edit().SetActivityType(pkUnit, UnitActivityTypes::ACTIVITY_AWAKE);
+        pkUnit->EditEspionage().SetOperation(UnitOperationTypes::NO_OPERATION);
+        pkUnit->EditEspionage().SetOperationEndTurn(0);
+        return;
+    }
+
+    const bool originalOwner = pkCity->GetOwner() == pkCity->GetOriginalOwner();
+    const int iMaxLoyalty = Context::Globals::GetParameters()->LOYALTY_MAXIMUM();
+    int iRebellionLevel = 2 - originalOwner +
+        (pkCity->GetCulturalIdentity().GetLoyalty() < FixedPointT<8u>(iMaxLoyalty / 2));
+    Rules::EspionageResultTypes eResult = Rules::Espionage::Get().GetEspionageResult(
+        eOperation, pkUnit, pkCounterSpy);
+
+    switch (eResult) {
+    case Rules::EspionageResultTypes::ESPIONAGE_KILLED:
+        Rules::Espionage::Get().AwardCounterYield(pkUnit, pkCity->GetOwner());
+        Rules::Espionage::Get().KillSpy(eOperation, pkUnit, pkCounterSpy);
+        if (pkCounterSpy)
+            Rules::Espionage::Get().RewardCounterSpy(eOperation, eResult, pkCounterSpy);
+        break;
+    case Rules::EspionageResultTypes::ESPIONAGE_CAPTURED:
+        Rules::Espionage::Get().AwardCounterYield(pkUnit, pkCity->GetOwner());
+        Rules::Espionage::Get().CaptureSpy(eOperation, pkUnit, pkCounterSpy);
+        if (pkCounterSpy)
+            Rules::Espionage::Get().RewardCounterSpy(eOperation, eResult, pkCounterSpy);
+        break;
+    case Rules::EspionageResultTypes::ESPIONAGE_FAIL_MUST_ESCAPE:
+        pkUnit->EditEspionage().SetIsEscaping(true);
+        Manager::Edit().SetActivityType(pkUnit, UnitActivityTypes::ACTIVITY_SLEEP);
+        Context::Globals::EditPlayer(pkUnit->GetOwner()).EditEspionage().CheckNotifications();
+        break;
+    case Rules::EspionageResultTypes::ESPIONAGE_FAIL_UNDETECTED:
+        Rules::Espionage::Get().ResetFailedSpy(eOperation, pkUnit);
+        break;
+    case Rules::EspionageResultTypes::ESPIONAGE_SUCCESS_UNDETECTED: {
+        pkCity->EditCulturalIdentity().SpawnRebelPartisans(iRebellionLevel, pkUnit->GetPlot());
+        const Definition::UnitOperationCollection &kOperations =
+            Definitions::GetUnitOperationDefinitions();
+        const Definition::UnitOperation *rOperationDef = kOperations.Find(
+            static_cast<uint>(eOperation));
+        const Definition::DistrictReference pDistrict =
+            rOperationDef->GetTargetDistrictReference();
+        PillageAllBuildingsInTile(pkUnit);
+        District::Instance *pkDistrict = City::CManager::EditDistrictAt(pkUnit->GetLocation());
+        if (pkDistrict) {
+            pkCity->EditDistricts().SetPillaged(
+                static_cast<DistrictTypes>(pDistrict->GetCollectionIndex()),
+                pkDistrict->GetLocation(), true, PlayerTypes::NO_PLAYER,
+                CityTransferTypes::NO_TRANSFER_TYPE);
+        }
+        Context::Globals::GetGame()->GetSignals().OnSpyRecruitPartisans.Dispatch(
+            pkUnit->GetOwner(), pkCity, false);
+        Rules::Espionage::Get().JumpToCityCenter(pkUnit, UnitOperationTypes::NO_OPERATION);
+        Rules::Espionage::Get().LevelUpSpy(pkUnit);
+        Manager::Edit().SetActivityType(pkUnit, UnitActivityTypes::ACTIVITY_AWAKE);
+        Rules::Espionage::Get().ResetSpyData(pkUnit);
+
+        Localization::String summary;
+        {
+            const Localization::String text = Localization::Lookup(
+                "LOC_NOTIFICATION_SPY_RECRUITED_PARTISANS_SUMMARY");
+            summary = text;
+        }
+        summary << pkUnit->GetName();
+        summary << pkCity->GetName();
+        Localization::String message;
+        {
+            const Localization::String text = Localization::Lookup(
+                "LOC_NOTIFICATION_SPY_RECRUITED_PARTISANS_MESSAGE");
+            message = text;
+        }
+        Reporting::Notification::Send(pkUnit->GetOwner(),
+            0xfb13594au, pkUnit->GetComponentID(),
+            message, summary);
+
+        {
+            const Localization::String text = Localization::Lookup(
+                "LOC_NOTIFICATION_SPY_ENEMY_RECRUITED_PARTISANS_SUMMARY");
+            summary = text;
+        }
+        summary << pkCity->GetName();
+        {
+            const Localization::String text = Localization::Lookup(
+                "LOC_NOTIFICATION_SPY_ENEMY_RECRUITED_PARTISANS_MESSAGE");
+            message = text;
+        }
+        Reporting::Notification::Send(pkCity->GetOwner(),
+            0x65e11dd4u, pkUnit->GetLocation(),
+            message, summary);
+        break;
+    }
+    case Rules::EspionageResultTypes::ESPIONAGE_SUCCESS_MUST_ESCAPE: {
+        pkCity->EditCulturalIdentity().SpawnRebelPartisans(iRebellionLevel, pkUnit->GetPlot());
+        const Definition::UnitOperationCollection &kOperations =
+            Definitions::GetUnitOperationDefinitions();
+        const Definition::UnitOperation *rOperationDef = kOperations.Find(
+            static_cast<uint>(eOperation));
+        const Definition::DistrictReference pDistrict =
+            rOperationDef->GetTargetDistrictReference();
+        PillageAllBuildingsInTile(pkUnit);
+        District::Instance *pkDistrict = City::CManager::EditDistrictAt(pkUnit->GetLocation());
+        if (pkDistrict) {
+            pkCity->EditDistricts().SetPillaged(
+                static_cast<DistrictTypes>(pDistrict->GetCollectionIndex()),
+                pkDistrict->GetLocation(), true, PlayerTypes::NO_PLAYER,
+                CityTransferTypes::NO_TRANSFER_TYPE);
+        }
+        Context::Globals::GetGame()->GetSignals().OnSpyRecruitPartisans.Dispatch(
+            pkUnit->GetOwner(), pkCity, true);
+        Rules::Espionage::Get().LevelUpSpy(pkUnit);
+
+        Localization::String summary;
+        {
+            const Localization::String text = Localization::Lookup(
+                "LOC_NOTIFICATION_SPY_RECRUITED_PARTISANS_SUMMARY");
+            summary = text;
+        }
+        summary << pkUnit->GetName();
+        summary << pkCity->GetName();
+        Localization::String message;
+        {
+            const Localization::String text = Localization::Lookup(
+                "LOC_NOTIFICATION_SPY_RECRUITED_PARTISANS_MESSAGE");
+            message = text;
+        }
+        Reporting::Notification::Send(pkUnit->GetOwner(),
+            0xfb13594au, pkUnit->GetComponentID(),
+            message, summary);
+
+        {
+            const Localization::String text = Localization::Lookup(
+                "LOC_NOTIFICATION_SPY_ENEMY_RECRUITED_PARTISANS_SUMMARY");
+            summary = text;
+        }
+        summary << pkCity->GetName();
+        {
+            const Localization::String text = Localization::Lookup(
+                "LOC_NOTIFICATION_SPY_ENEMY_RECRUITED_PARTISANS_MESSAGE");
+            message = text;
+        }
+        Reporting::Notification::Send(pkCity->GetOwner(),
+            0x65e11dd4u, pkUnit->GetLocation(),
+            message, summary);
+
+        pkUnit->EditEspionage().SetIsEscaping(true);
+        Manager::Edit().SetActivityType(pkUnit, UnitActivityTypes::ACTIVITY_SLEEP);
+        Context::Globals::EditPlayer(pkUnit->GetOwner()).EditEspionage().CheckNotifications();
+        break;
+    }
+    default:
+        break;
+    }
+
+    if (!pkUnit->GetEspionage().IsEscapingSpy())
+        pkUnit->EditEspionage().SetOperation(UnitOperationTypes::NO_OPERATION);
+    pkUnit->EditEspionage().SetOperationEndTurn(0);
+
+    auto &nameManager = Context::Globals::GetPlayer(pkUnit->GetOwner()).GetNameManager();
+    const auto nameIndex = nameManager.GetIndexFromCitizenName(pkUnit->GetName());
+    const auto level = pkUnit->GetExperience().GetLevel() + pkUnit->GetExperience().CanPromote();
+    auto &playerEspionage = Context::Globals::EditPlayer(pkUnit->GetOwner()).EditEspionage();
+    playerEspionage.AddSpyMission(nameIndex, eOperation, pkCity->GetOwner(), iPlotIndex,
+        pkCity->GetID(), eResult, level, -1);
+}
+
+} // namespace GameCore::Unit::Operations::XP1

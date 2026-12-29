@@ -1,19 +1,19 @@
-#include "FAutoArchive.hpp"
-#include "auto/AutoVariableString.inl"
-#include "FAutoVariableBase.hpp"
-#include "FGameSyncInterface.hpp"
-#include "Platform/Logging.hpp"
-#include "Platform/Memory.hpp"
-#include "Platform/String.hpp"
-#include "AutoVariableNameMap.hpp"
+#include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.parts/AutoVariableString.auto.inl"
+#include "Reconstruction/inc/FAutoVariableBase.hpp"
+#include "Reconstruction/inc/FGameSyncInterface.hpp"
+#include "Reconstruction/src/Platform/Logging.hpp"
+#include "Reconstruction/src/Platform/Memory.hpp"
+#include "Reconstruction/src/Platform/String.hpp"
+#include "CivTech/Libs/AutoVariable/FAutoVariableTypes.h"
 #include <algorithm>
-#include "Serialization/IStream.hpp"
-#include "Serialization/OStream.hpp"
-#include "fastdelegate/FastDelegate1.inl"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
+#include "CivTech/Libs/Types/Types_FastDelegate.parts/FastDelegate1.inl"
 #include <sstream>
 
-#include "auto/fastdelegate/DelegateMemento.inl"
-#include "auto/FAutoArchiveHeader.inl"
+#include "CivTech/Libs/Types/Types_FastDelegate.parts/DelegateMemento.auto.inl"
+#include "CivTech/Libs/AutoVariable/FAutoArchive.parts/FAutoArchiveHeader.auto.inl"
 
 constexpr uint64 INVALID_ARCHIVE_ID = 0xffffffff;
 

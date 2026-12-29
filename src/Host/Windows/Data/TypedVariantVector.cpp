@@ -1,13 +1,13 @@
-#include "Data/TypedVariantVector.hpp"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantVector.hpp"
 
 #include "Variant.inl"
-#include "AutoVariableString.hpp"
-#include "Data/TypedVariant.hpp"
-#include "Data/TypedVariantManager.hpp"
-#include "Data/VariantContainerTypes.hpp"
-#include "Data/VariantValueType.hpp"
-#include "Serialization/IStream.hpp"
-#include "Serialization/OStream.hpp"
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.hpp"
+#include "Reconstruction/inc/Data/TypedVariantManager.hpp"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantContainerTypes.hpp"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantValueType.hpp"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 
 #include <cstring>
 

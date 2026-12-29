@@ -1,12 +1,12 @@
 #pragma once
-#include "GameCore/Cache/City/CulturalIdentity.hpp"
-#include "GameCore/Cache/City/Instance.hpp"
-#include "GameCore/Cache/Context/Functions.hpp"
-#include "GameCore/Cache/Player/Instance.hpp"
-#include "auto/GameCore/Cache/City/CulturalIdentity.inl"
-#include "auto/GameCore/Cache/City/Instance.inl"
-#include "auto/GameCore/Cache/Player/Instance.inl"
-#include "Localization/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_City_CulturalIdentity.h"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Instance.h"
+#include "Reconstruction/inc/GameCore/Cache/Context/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_City_CulturalIdentity.parts/CulturalIdentity.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Instance.parts/Instance.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.parts/Instance.auto.inl"
+#include "Reconstruction/src/Localization/Functions.hpp"
 
 namespace GameCore::Cache::Lua {
 

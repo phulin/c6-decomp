@@ -1,7 +1,7 @@
-#include "GameCore/Cache/City/Buildings.hpp"
-#include "GameCore/City/Buildings.hpp"
-#include "GameCore/Utilities/WeightedVector.inl"
-#include "GameCore/TechTypes.hpp"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Buildings.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+#include "Civ6/Src/GameCore/Shared/Utilities_WeightedVector.parts/WeightedVector.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 
 #include <cassert>
 #include <cstring>

@@ -1,13 +1,13 @@
-#include "GameCore/Cache/Lua/IGameTechs.hpp"
-#include "GameCore/Cache/Lua/IGameCulture.hpp"
-#include "GameCore/Cache/Lua/IGame.hpp"
-#include "GameCore/Cache/Game/Instance.hpp"
-#include "GameCore/GameTechs/Reflection/TechNode1.hpp"
-#include "GameCore/GameCulture/Reflection/CivicNode1.hpp"
-#include "GameCore/Player/ComponentID.inl"
-#include "FixedPointT.inl"
-#include "Lua/Table.inl"
-#include "Lua/Details/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Lua_IGameTechs.h"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Lua_IGameCulture.h"
+#include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IGame.h"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Instance.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_GameTechs_Reflection.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_GameCulture_Reflection.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.inl"
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
+#include "CivTech/Libs/Lua/Lua_Types.parts/Table.inl"
+#include "Reconstruction/inc/Lua/Details/Functions.hpp"
 
 namespace GameCore::Cache::Game {
 

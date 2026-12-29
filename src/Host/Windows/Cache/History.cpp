@@ -1,10 +1,10 @@
-#include "GameCore/Cache/Game/History/Manager.hpp"
-#include "GameCore/Cache/Game/NationalParks.hpp"
-#include "GameCore/GameGreatPeople/Reflection/TimelineEntry1.hpp"
-#include "GameCore/GameHistoryManager/Reflection/Moment1.hpp"
-#include "GameCore/PlotCoordOperations.inl"
-#include "String/BasicT.inl"
-#include "Localization/String.hpp"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_History_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_NationalParks.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_GameGreatPeople_Reflection.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_GameHistoryManager_Reflection.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/PlotCoordOperations.inl"
+#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
+#include "Reconstruction/inc/Localization/String.hpp"
 
 namespace GameCore::Cache::Game {
 

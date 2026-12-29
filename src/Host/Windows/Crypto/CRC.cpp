@@ -1,4 +1,4 @@
-#include "Crypto/CRC.hpp"
+#include "CivTech/Libs/Crypto/Common/Crypto_Crc32.h"
 
 #include <cstdint>
 

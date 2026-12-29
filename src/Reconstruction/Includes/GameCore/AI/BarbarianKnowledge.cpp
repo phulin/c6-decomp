@@ -1,0 +1,7 @@
+#include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.parts/BarbarianKnowledge.inl"
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Combat_Manager.h"
+#include "Reconstruction/inc/GameCore/Interfaces/ILogFile1.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+#include "au/GameCore/AI/BarbarianKnowledge.cpp.h"

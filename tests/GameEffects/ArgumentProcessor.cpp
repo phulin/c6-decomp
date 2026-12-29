@@ -1,9 +1,9 @@
-#include "FixedPointT.inl"
-#include "GameEffects/ArgumentDefinition.hpp"
-#include "GameEffects/ArgumentFunction.hpp"
-#include "GameEffects/ArgumentProcessor.hpp"
-#include "GameEffects/LexicalConversion/Functions.hpp"
-#include "GameEffects/Memory/Allocator.inl"
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+#include "Reconstruction/inc/GameEffects/LexicalConversion/Functions.hpp"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.parts/Allocator.inl"
 
 #include <cassert>
 #include <stdexcept>

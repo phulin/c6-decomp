@@ -1,7 +1,7 @@
-#include "FixedPointT.inl"
-#include "GameCore/Player/DiplomaticModifierTracker.hpp"
-#include "GameEffects/ImprovementReference.hpp"
-#include "String/BasicT.inl"
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_DiplomacyBlackboard.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_ExternalTypes.h"
+#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
 #include <cassert>
 #include <cstring>
 

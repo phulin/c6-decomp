@@ -1,6 +1,6 @@
-#include "GameCore/District/Combat.hpp"
-#include "GameCore/District/Instance.hpp"
-#include "GameCore/ParentPtr.inl"
+#include "Civ6/Src/GameCore/XP2/Common/District_Combat.h"
+#include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.parts/ParentPtr.inl"
 
 #include <cassert>
 #include <memory>

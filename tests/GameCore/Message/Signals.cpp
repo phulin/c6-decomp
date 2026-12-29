@@ -1,8 +1,8 @@
-#include "GameCore/AI/Control/ControlPriority.hpp"
-#include "GameCore/Message/CollectorOr.inl"
-#include "GameCore/Message/Functions.inl"
-#include "GameCore/Message/Signal.inl"
-#include "GameCore/Message/SignalBase/CollectorDefault.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+#include "Civ6/Src/GameCore/Shared/Signals.parts/CollectorOr.inl"
+#include "Reconstruction/src/GameCore/Message/Functions.inl"
+#include "Civ6/Src/GameCore/Shared/Signals.parts/Signal.inl"
+#include "Civ6/Src/GameCore/Shared/Signals.parts/CollectorDefault.inl"
 
 #include <stdexcept>
 #include <vector>

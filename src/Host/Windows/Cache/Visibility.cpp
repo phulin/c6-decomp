@@ -1,18 +1,18 @@
-#include "GameCore/Cache/Map/Player/Visibility/Manager.hpp"
-#include "GameCore/Cache/Map/Player/Visibility/Instance.hpp"
-#include "GameCore/Cache/Map/EventStream/PlotAppealEntryValue.hpp"
-#include "GameCore/Cache/Map/EventStream/Functions.hpp"
-#include "GameCore/Cache/Context/Functions.hpp"
-#include "GameCore/HiddenVisibilityTypes.hpp"
-#include "GameCore/RevealedState.hpp"
-#include "GameCore/PlotCoordOperations.inl"
-#include "GameCore/Definition/Unit.hpp"
-#include "Data/VariantValue.inl"
-#include "Data/TypedVariantMap.hpp"
-#include "Types/Vector.inl"
-#include "auto/GameCore/Cache/Map/Player/Visibility/Instance.inl"
-#include "auto/GameCore/Cache/Unit/Instance.inl"
-#include "auto/GameCore/Definition/Unit.inl"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Visibility_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Visibility_Instance.h"
+#include "Civ6/Src/GameCore/Core/Cache/Cache_Map_EventStream.h"
+#include "Reconstruction/inc/GameCore/Cache/Map/EventStream/Functions.hpp"
+#include "Reconstruction/inc/GameCore/Cache/Context/Functions.hpp"
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/PlotCoordOperations.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantValue.inl"
+#include "CivTech/Libs/DataVariant/Data_Variant.h"
+#include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Visibility_Instance.parts/Instance.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Instance.parts/Instance.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/Unit.auto.inl"
 
 namespace GameCore::Cache::Map::EventStream {
 
@@ -58,8 +58,8 @@ bool Instance::IsVisible(const GameCore::Cache::Unit::Instance* unit) const {
 
 } // namespace GameCore::Cache::Map::Player::Visibility
 
-#include "GameCore/Definitions/GetUnitDefinitions.hpp"
-#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "Reconstruction/inc/GameCore/Definitions/GetUnitDefinitions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollectionWithTypeIndex.inl"
 
 namespace GameCore::Cache {
 

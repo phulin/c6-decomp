@@ -1,0 +1,114 @@
+#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_Upgrade.h"
+#include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Manager.h"
+#include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Signals.inl"
+#include "Civ6/Src/GameCore/Shared/Signals.parts/Signal.inl"
+#include "Civ6/Src/GameCore/Shared/Base/ObjectPairingManager.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDAccess.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Treasury.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+#include "Reconstruction/inc/GameCore/Reporting/Event/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/Reporting_Event.parts/Type.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Experience.h"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+#include "Civ6/Src/GameCore/Shared/Base/Unit_Manager.h"
+#include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_BaseHandler.h"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Upgrade_Manager.h"
+#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
+#include "Reconstruction/src/Platform/Memory.hpp"
+#include "au/GameCore/Unit/Operations/Upgrade.cpp.h"
+
+namespace GameCore::Unit::Operations {
+
+// Linux XP2 RVA 0x2db8db0
+void Upgrade::Register() {
+    Manager::Edit().Register(Create());
+}
+
+// Linux XP2 RVA 0x2db8e80
+bool Upgrade::CanStart(const Unit::Instance * pkUnit, const Operation & kRequest, const Map::Plot::Instance * pkPlot, bool bIsExclusionTest, ResultsType * pkResults) const {
+    return false;
+}
+
+// Linux XP2 RVA 0x2db8e90
+void Upgrade::Start(Unit::Instance * pkUnit, const Node &, StartData & kCallerData) {
+    Player::Instance * player = &Context::Globals::GetPlayer(pkUnit->GetOwner());
+    const UnitTypes upgradeType = Unit::Upgrade::Manager::Get().GetUpgradeUnitType(pkUnit);
+
+    Reporting::Event::Send(Reporting::Event::Type(0x3d4006f2u, GetHash()),
+                           pkUnit->GetComponentID(), 0);
+
+    const char * veteranName = pkUnit->GetExperience().GetVeteranName().c_str();
+    const int damage = pkUnit->GetDamage();
+    const MilitaryFormationTypes formation = pkUnit->GetMilitaryFormation();
+    const int experience = pkUnit->GetExperience().GetExperiencePoints();
+    const int level = pkUnit->GetExperience().GetLevel();
+    const bool canPromote = pkUnit->GetExperience().CanPromote();
+    const int buildCharges = pkUnit->GetBuildCharges();
+    const PlotCoord location = pkUnit->GetLocation();
+    const bool levied = pkUnit->IsLevied();
+    const UnitActivityTypes activity = pkUnit->GetActivityType();
+    const PlayerTypes originalOwner = pkUnit->GetOriginalOwner();
+    ObjectPairing::Manager & objectPairing = ObjectPairing::Manager::GetInstance();
+    const Player::ComponentID parent = objectPairing.GetParent(pkUnit->GetComponentID());
+
+    Unit::Manager::Edit().Kill(pkUnit, true, PlayerTypes(-1));
+    Unit::Instance * upgraded = Unit::Manager::Edit().InitUnit(player, upgradeType, location);
+    if (upgraded) {
+        player->EditTreasury().ChangeGoldBalance(
+            FixedPoint(-Unit::Upgrade::Manager::Get().GetUpgradeCost(pkUnit)));
+        upgraded->SetEmbarked(pkUnit->IsEmbarked());
+
+        if (*veteranName)
+            upgraded->EditExperience().SetVeteranName(Unit::Experience::NameString(veteranName));
+        if (damage > 0)
+            upgraded->SetDamage(damage);
+        if (formation != MilitaryFormationTypes(-1))
+            upgraded->SetMilitaryFormation(formation);
+        if (level > 0)
+            upgraded->EditExperience().SetLevel(level);
+        if (experience > 0)
+            upgraded->EditExperience().ChangeExperience(experience);
+        if (buildCharges > 0)
+            upgraded->ChangeBuildCharges(buildCharges);
+
+        upgraded->SetLevied(levied);
+        upgraded->SetOriginalOwner(originalOwner);
+        upgraded->EditExperience().ResetCanPromote(canPromote);
+
+        const int promotionCount = static_cast<int>(Definitions::GetUnitPromotionDefinitions().GetCount());
+        std::vector<UnitPromotionTypes> promotions;
+        for (int i = 0; i < promotionCount; ++i) {
+            if (pkUnit->GetExperience().HasPromotion(static_cast<UnitPromotionTypes>(i)))
+                promotions.push_back(static_cast<UnitPromotionTypes>(i));
+        }
+        for (UnitPromotionTypes promotion : promotions)
+            upgraded->EditExperience().SetPromotion(promotion);
+
+        if (parent.IsValid())
+            objectPairing.AddChild(parent, upgraded->GetComponentID());
+
+        Operations::Manager::Edit().SetActivityType(upgraded, activity);
+        upgraded->FinishMoves();
+        upgraded->SetProcessedTurn(true);
+        Context::Globals::GetGame()->GetSignals().OnUnitInitialized.Dispatch(upgraded, nullptr);
+        player->EditStats().UnitUpgraded(upgraded);
+        Reporting::Event::Send(0x4b7440e9u,
+                               upgraded->GetComponentID(), static_cast<int>(upgraded->GetType()));
+    }
+
+    kCallerData.bDelete = true;
+    kCallerData.bAction = true;
+}
+
+} // namespace GameCore::Unit::Operations

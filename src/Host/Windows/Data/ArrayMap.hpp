@@ -1,8 +1,8 @@
 #pragma once
 
-#include "Types/LinearAlloc/DefaultInlineStatic.hpp"
-#include "Types/Vector.hpp"
-#include "Types/pair.hpp"
+#include "CivTech/Libs/Types/Types_Vector.h"
+#include "CivTech/Libs/Types/Types_Vector.h"
+#include "CivTech/Libs/Types/Types_Pair.h"
 
 namespace Types {
 

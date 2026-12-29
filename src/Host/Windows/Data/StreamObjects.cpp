@@ -1,5 +1,5 @@
-#include "Serialization/IStream.hpp"
-#include "Serialization/OStream.inl"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/OStream.inl"
 
 namespace Serialization {
 

@@ -1,8 +1,8 @@
-#include "GameCore/Emergency/Instance.hpp"
-#include "GameCore/Emergency/EmergencySignal.hpp"
-#include "GameCore/Emergency/Reflection/Status1.hpp"
-#include "Types/Vector.inl"
-#include "String/BasicT.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Emergency_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Emergency_Manager.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_EmergencyManager_Reflection.h"
+#include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
+#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
 #include <cassert>
 
 int main() {

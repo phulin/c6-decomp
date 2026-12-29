@@ -1,0 +1,45 @@
+#include "Civ6/Src/GameCore/Shared/XP2/UnitOperations/XP2_Unit_Operations_RemoveImprovement.h"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
+#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Game_FalloutManager.h"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+#include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Terrain_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Influence.h"
+#include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+#include "Reconstruction/src/Platform/Memory.hpp"
+#include "au/GameCore/Unit/Operations/XP2/RemoveImprovement.cpp.h"
+
+namespace GameCore::Unit::Operations::XP2 {
+
+// Linux XP2 RVA 0x2dc78e0
+void RemoveImprovement::Register() {
+    Manager::Edit().Register(Create());
+}
+
+// Linux XP2 RVA 0x2dc79e0
+bool RemoveImprovement::CanStart(const GameCore::Unit::Instance * pkUnit,
+    const GameCore::Unit::Operations::Operation &, const GameCore::Map::Plot::Instance * pkPlot,
+    bool, GameCore::Unit::Operations::ResultsType *) const {
+    bool canStart = false;
+    if (pkUnit && pkPlot && pkUnit->GetBuildCharges() > 0 && !pkUnit->IsGreatPerson() &&
+        pkUnit->CanMove() && !pkUnit->IsGreatPerson() &&
+        pkPlot->GetImprovementType() != static_cast<GameCore::ImprovementTypes>(-1) &&
+        GameCore::Definitions::GetImprovementDefinitions().Find(
+            static_cast<unsigned>(pkPlot->GetImprovementType()))->IsRemovable() &&
+        !GameCore::Game::Fallout::Manager::GetInstance().HasFallout(pkPlot->GetIndex()) &&
+        !GameCore::Map::Terrain::Manager::Get().IsFlooded(pkPlot->GetIndex())) {
+        canStart = true;
+        if (pkPlot->GetOwner() != pkUnit->GetOwner()) {
+            if (pkPlot->GetImprovementOwner() != pkUnit->GetOwner()) {
+                if (pkPlot->GetOwner() == static_cast<GameCore::PlayerTypes>(-1)) canStart = false;
+                else canStart = GameCore::Context::Globals::GetPlayer(pkPlot->GetOwner()).GetInfluence().GetSuzerain() == pkUnit->GetOwner();
+            }
+        }
+    }
+    return canStart;
+}
+
+} // namespace GameCore::Unit::Operations::XP2

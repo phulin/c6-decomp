@@ -1,9 +1,9 @@
-#include "FixedPointT.inl"
-#include "GameCore/Game/CivicNode.hpp"
-#include "GameCore/Game/TechNode.hpp"
-#include "GameCore/Player/ComponentID.hpp"
-#include "GameCore/GreatWorkObjectTypes.hpp"
-#include "GameCore/GreatWorkSlotTypes.hpp"
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Culture.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Techs.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 
 #include <cassert>
 

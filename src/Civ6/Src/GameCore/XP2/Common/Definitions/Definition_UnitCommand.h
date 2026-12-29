@@ -1,0 +1,136 @@
+#pragma once
+
+#include "Reconstruction/inc/Libraries.hpp"
+
+namespace Database { class IDatabaseQuery1; }
+namespace GameCore::Definition { class Civic; }
+namespace GameCore::Definition { class Technology; }
+
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+#include "Civ6/Src/GameCore/Shared/Optional.h"
+#include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+#include "CivTech/Libs/String/Common/String_Basic.h"
+
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/int32.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint32.hpp"
+
+namespace GameCore::Definition {
+
+class UnitCommand final : public GameCore::Definition::IProperties {
+    int32 m_DatabaseRowId;
+    uint32 m_CollectionIndex;
+    uint32 m_CommandTypeHash;
+    int32 m_MaxEra;
+    ::String::Basic m_CommandType;
+    ::String::Basic m_Description;
+    ::String::Basic m_Icon;
+    GameCore::Optional<::String::BasicT<::Platform::StaticHeapAllocator<5, 0>, ::String::ASCII> > m_CategoryInUI;
+    GameCore::Optional<::String::BasicT<::Platform::StaticHeapAllocator<5, 0>, ::String::ASCII> > m_DisabledHelp;
+    GameCore::Optional<::String::BasicT<::Platform::StaticHeapAllocator<5, 0>, ::String::ASCII> > m_Help;
+    GameCore::Optional<::String::BasicT<::Platform::StaticHeapAllocator<5, 0>, ::String::ASCII> > m_HotkeyId;
+    GameCore::Optional<::String::BasicT<::Platform::StaticHeapAllocator<5, 0>, ::String::ASCII> > m_InterfaceMode;
+    GameCore::Optional<::String::BasicT<::Platform::StaticHeapAllocator<5, 0>, ::String::ASCII> > m_PrereqCivic;
+    GameCore::Optional<::String::BasicT<::Platform::StaticHeapAllocator<5, 0>, ::String::ASCII> > m_PrereqTech;
+    GameCore::Optional<::String::BasicT<::Platform::StaticHeapAllocator<5, 0>, ::String::ASCII> > m_Sound;
+    bool m_HoldCycling : 1;
+    bool m_VisibleInUI : 1;
+    const GameCore::Definition::Civic * m_PrereqCivicReference;
+    const GameCore::Definition::Technology * m_PrereqTechReference;
+public:
+    // XP2 declaration 0x22757f0
+    UnitCommand() = default;
+    // XP2 declaration 0x2281620
+    // XP2 declaration 0x22816b0
+    UnitCommand(const GameCore::Definition::UnitCommand &);
+    UnitCommand(GameCore::Definition::UnitCommand &&);
+    GameCore::Definition::UnitCommand & operator=(const GameCore::Definition::UnitCommand &);
+    GameCore::Definition::UnitCommand & operator=(GameCore::Definition::UnitCommand &&);
+    // XP2 declaration 0x2296c50
+    int32 GetDatabaseRowId() const noexcept;
+    // XP2 declaration 0x2275980
+    void SetDatabaseRowId(int32 rowId);
+    // XP2 declaration 0x295cb60
+    uint32 GetCollectionIndex() const;
+    // XP2 declaration 0x23136a0
+    void SetCollectionIndex(uint32 index);
+    // XP2 declaration 0x2313bd0
+    uint32 GetTypeHash() const;
+    // XP2 declaration 0x231efe0
+    const char * GetTypeName() const;
+    const char * GetCategoryInUI() const;
+    // XP2 declaration 0x221c8f0
+    void SetCategoryInUI(const char * categoryInUI);
+    const char * GetCommandType() const;
+    uint32 GetCommandTypeHash() const;
+    // XP2 declaration 0x221c950
+    void SetCommandType(const char * commandType);
+    // XP2 declaration 0x295cb70
+    const char * GetDescription() const;
+    // XP2 declaration 0x221c990
+    void SetDescription(const char * description);
+    const char * GetDisabledHelp() const;
+    // XP2 declaration 0x221c9b0
+    void SetDisabledHelp(const char * disabledHelp);
+    // XP2 declaration 0x2d7e910
+    const char * GetHelp() const;
+    // XP2 declaration 0x221ca10
+    void SetHelp(const char * help);
+    // XP2 declaration 0x2d8bed0
+    bool IsHoldCycling() const;
+    // XP2 declaration 0x2275990
+    void SetIsHoldCycling(bool holdCycling);
+    const char * GetHotkeyId() const;
+    // XP2 declaration 0x221ca70
+    void SetHotkeyId(const char * hotkeyId);
+    const char * GetIcon() const;
+    // XP2 declaration 0x221cad0
+    void SetIcon(const char * icon);
+    const char * GetInterfaceMode() const;
+    // XP2 declaration 0x221caf0
+    void SetInterfaceMode(const char * interfaceMode);
+    // XP2 declaration 0x2d92740
+    int32 GetMaxEra() const;
+    // XP2 declaration 0x22759b0
+    void SetMaxEra(int32 maxEra);
+    const char * GetPrereqCivic() const;
+    // XP2 declaration 0x221cb50
+    void SetPrereqCivic(const char * prereqCivic);
+    const char * GetPrereqTech() const;
+    // XP2 declaration 0x221cbc0
+    void SetPrereqTech(const char * prereqTech);
+    const char * GetSound() const;
+    // XP2 declaration 0x221cc30
+    void SetSound(const char * sound);
+    bool IsVisibleInUI() const;
+    // XP2 declaration 0x22759c0
+    void SetIsVisibleInUI(bool visibleInUI);
+    // XP2 declaration 0x2baa450
+    const GameCore::Definition::Civic * GetPrereqCivicReference() const;
+    // XP2 declaration 0x2324e00
+    void SetPrereqCivicReference(const GameCore::Definition::Civic * prereqCivicReference);
+    // XP2 declaration 0x2baa460
+    const GameCore::Definition::Technology * GetPrereqTechReference() const;
+    // XP2 declaration 0x2324e30
+    void SetPrereqTechReference(const GameCore::Definition::Technology * prereqTechReference);
+    // XP2 declaration 0x231efb0
+    void ResolveProperties(::Database::IDatabaseQuery1 * pQuery);
+};
+
+} // namespace GameCore::Definition
+
+namespace Database { class IDatabaseQuery1; }
+namespace GameCore::Definition { class UnitCommand; }
+
+namespace GameCore::Definition {
+
+class UnitCommandCollectionBuilder {
+public:
+    // XP2 declaration 0x221cca0
+    static GameCore::Definition::UnitCommand * BuildDefinition(::Database::IDatabaseQuery1 * pQuery);
+    // XP2 declaration 0x221cfc0
+    static const char * GetBuilderCountSql();
+    // XP2 declaration 0x221cfd0
+    static const char * GetBuilderSql();
+};
+
+} // namespace GameCore::Definition

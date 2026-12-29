@@ -1,0 +1,173 @@
+#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
+#include "Civ6/Src/GameCore/Shared/Optional.parts/Optional.inl"
+#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitOperation.parts/UnitOperation.inl"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Archaeology.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+#include "Civ6/Src/GameCore/XP2/Common/Improvement_Builder.h"
+#include "Civ6/Src/GameCore/XP2/Common/Route_Builder.h"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.h"
+#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_CoastalRaid.h"
+#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_Deploy.h"
+#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_FoundCity.h"
+#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_FoundReligion.h"
+#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_HarvestResource.h"
+#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_MakeTradeRoute.h"
+#include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Manager.h"
+#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_Pillage.h"
+#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_RestRepair.h"
+#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_SpyZombify.h"
+#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_TeleportTo.h"
+#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_WMDStrike.h"
+#include "Civ6/Src/GameCore/Shared/XP2/UnitOperations/XP2_Unit_Operations_Pillage.h"
+#include "Civ6/Src/GameCore/Shared/XP2/UnitOperations/XP2_Unit_Operations_Repair.h"
+#include "Civ6/Src/GameCore/Shared/XP2/UnitOperations/Unit_Operations_CauseDisaster.h"
+#include "Civ6/Src/GameCore/Shared/XP2/UnitOperations/Unit_Operations_SacrificeUnit.h"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.h"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Upgrade_Manager.h"
+#include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
+#include "au/GameCore/Definition/UnitOperation.cpp.h"
+
+namespace GameCore::Definition {
+
+// No XP2 copy: DWARF declares this getter but the library never emits it.
+// The C++ World Congress script reads it in place of GameInfo.UnitOperations.
+const char * UnitOperation::GetCategoryInUI() const {
+    return m_CategoryInUI.IsValid() ? m_CategoryInUI.Get().c_str() : nullptr;
+}
+
+// Linux XP2 RVA 0x221cfe0
+void UnitOperation::SetCategoryInUI(const char * categoryInUI) {
+    if (categoryInUI) m_CategoryInUI = ::String::Basic(categoryInUI);
+    else m_CategoryInUI.Clear();
+}
+
+// Linux XP2 RVA 0x221d060
+void UnitOperation::SetDisabledHelp(const char * disabledHelp) {
+    if (disabledHelp) m_DisabledHelp = ::String::Basic(disabledHelp);
+    else m_DisabledHelp.Clear();
+}
+
+// Linux XP2 RVA 0x221d0c0
+void UnitOperation::SetHelp(const char * help) {
+    if (help) m_Help = ::String::Basic(help);
+    else m_Help.Clear();
+}
+
+// Linux XP2 RVA 0x221d120
+void UnitOperation::SetHotkeyId(const char * hotkeyId) {
+    if (hotkeyId) m_HotkeyId = ::String::Basic(hotkeyId);
+    else m_HotkeyId.Clear();
+}
+
+// Linux XP2 RVA 0x221d1a0
+void UnitOperation::SetInterfaceMode(const char * interfaceMode) {
+    if (interfaceMode) m_InterfaceMode = ::String::Basic(interfaceMode);
+    else m_InterfaceMode.Clear();
+}
+
+// Linux XP2 RVA 0x221d250
+void UnitOperation::SetPrereqCivic(const char * prereqCivic) {
+    if (prereqCivic) m_PrereqCivic = ::String::Basic(prereqCivic);
+    else m_PrereqCivic.Clear();
+}
+
+// Linux XP2 RVA 0x221d2c0
+void UnitOperation::SetPrereqTech(const char * prereqTech) {
+    if (prereqTech) m_PrereqTech = ::String::Basic(prereqTech);
+    else m_PrereqTech.Clear();
+}
+
+// Linux XP2 RVA 0x221d330
+void UnitOperation::SetSound(const char * sound) {
+    if (sound) m_Sound = ::String::Basic(sound);
+    else m_Sound.Clear();
+}
+
+// Linux XP2 RVA 0x221d3a0
+void UnitOperation::SetTargetDistrict(const char * targetDistrict) {
+    if (targetDistrict) m_TargetDistrict = ::String::Basic(targetDistrict);
+    else m_TargetDistrict.Clear();
+}
+
+} // namespace GameCore::Definition
+
+#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
+#include "Civ6/Src/GameCore/Shared/Optional.parts/Optional.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitOperation.h"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "au/GameCore/Definition/UnitOperationCollectionBuilder.cpp.h"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x221d410
+GameCore::Definition::UnitOperation * UnitOperationCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
+    // Linux XP2 RVA 0x2275be0
+    auto* row = new UnitOperation();
+    row->SetDatabaseRowId(query->GetInt(0));
+    row->SetBaseProbability(query->GetInt(1));
+    if (query->ColumnType(2) == Database::ColumnTypes::COLTYPE_NULL) {
+        row->SetCategoryInUI(nullptr);
+    } else {
+        row->SetCategoryInUI(query->GetText(2));
+    }
+    row->SetDescription(query->GetText(3));
+    if (query->ColumnType(4) == Database::ColumnTypes::COLTYPE_NULL) {
+        row->SetDisabledHelp(nullptr);
+    } else {
+        row->SetDisabledHelp(query->GetText(4));
+    }
+    row->SetEnemyLevelProbChange(query->GetInt(5));
+    row->SetEnemyProbChange(query->GetInt(6));
+    if (query->ColumnType(7) == Database::ColumnTypes::COLTYPE_NULL) {
+        row->SetHelp(nullptr);
+    } else {
+        row->SetHelp(query->GetText(7));
+    }
+    row->SetIsHoldCycling(query->GetBool(8));
+    if (query->ColumnType(9) == Database::ColumnTypes::COLTYPE_NULL) {
+        row->SetHotkeyId(nullptr);
+    } else {
+        row->SetHotkeyId(query->GetText(9));
+    }
+    row->SetIcon(query->GetText(10));
+    if (query->ColumnType(11) == Database::ColumnTypes::COLTYPE_NULL) {
+        row->SetInterfaceMode(nullptr);
+    } else {
+        row->SetInterfaceMode(query->GetText(11));
+    }
+    row->SetLevelProbChange(query->GetInt(12));
+    row->SetIsOffensive(query->GetBool(13));
+    row->SetOperationType(query->GetText(14));
+    if (query->ColumnType(15) == Database::ColumnTypes::COLTYPE_NULL) {
+        row->SetPrereqCivic(nullptr);
+    } else {
+        row->SetPrereqCivic(query->GetText(15));
+    }
+    if (query->ColumnType(16) == Database::ColumnTypes::COLTYPE_NULL) {
+        row->SetPrereqTech(nullptr);
+    } else {
+        row->SetPrereqTech(query->GetText(16));
+    }
+    if (query->ColumnType(17) == Database::ColumnTypes::COLTYPE_NULL) {
+        row->SetSound(nullptr);
+    } else {
+        row->SetSound(query->GetText(17));
+    }
+    if (query->ColumnType(18) == Database::ColumnTypes::COLTYPE_NULL) {
+        row->SetTargetDistrict(nullptr);
+    } else {
+        row->SetTargetDistrict(query->GetText(18));
+    }
+    row->SetTurns(query->GetInt(19));
+    row->SetIsVisibleInUI(query->GetBool(20));
+    return row;
+}
+
+} // namespace GameCore::Definition

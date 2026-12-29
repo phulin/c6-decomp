@@ -1,12 +1,12 @@
-#include "GameEffects/Collections/Owner.hpp"
-#include "GameEffects/Collections/OwnerUnit.hpp"
-#include "GameEffects/Collections/AllPlotYields.hpp"
-#include "GameEffects/Collections/MajorOpposingPlayers.hpp"
-#include "GameEffects/Collections/MajorOpposingTeams.hpp"
-#include "GameEffects/Memory/Allocator.inl"
-#include "GameEffects/TypeInfo.hpp"
-#include "GameEffects/TypeInfoArgument.hpp"
-#include "GameCore/Message/Signal.inl"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Collections_Owner.h"
+#include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Collections_OwnerUnit.h"
+#include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Collections_AllPlotYields.h"
+#include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Collections_MajorOpposingPlayers.h"
+#include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Collections_MajorOpposingTeams.h"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.parts/Allocator.inl"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+#include "Civ6/Src/GameCore/Shared/Signals.parts/Signal.inl"
 #include <cassert>
 #include <string_view>
 

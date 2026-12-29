@@ -1,6 +1,6 @@
-#include "GameCore/Trade/Vertex.hpp"
-#include "GameCore/Trade/Movement.hpp"
-#include "GameCore/Trade/MovementPathFinder.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Trade_Graph.h"
+#include "Civ6/Src/GameCore/XP2/Common/Trade_Movement.h"
+#include "Civ6/Src/GameCore/Shared/Base/Trade_MovementPathfinder.h"
 #include <cassert>
 
 int main() {

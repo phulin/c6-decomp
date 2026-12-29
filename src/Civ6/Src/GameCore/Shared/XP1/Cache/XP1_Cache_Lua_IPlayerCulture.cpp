@@ -1,0 +1,17 @@
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Culture.h"
+#include "Civ6/Src/GameCore/Shared/XP1/Cache/XP1_Cache_Lua_IPlayerCulture.h"
+#include "Reconstruction/src/Platform/Memory.hpp"
+#include "Reconstruction/src/GameCore/Lua/API.hpp"
+#include "Civ6/Src/GameCore/Shared/Lua_ScopedVirtualInstance.parts/ScopedVirtualInstance.inl"
+#include "au/GameCore/Cache/Lua/XP1/IPlayerCulture.cpp.h"
+
+namespace GameCore::Cache::Lua::XP1 {
+
+// Linux XP2 RVA 0x280f1e0
+void IPlayerCulture::PushMethods(lua_State* L, int t) {
+    GameCore::Cache::Lua::IPlayerCulture::PushMethods(L, t);
+    hks_pushnamedcclosure(L, lGetPolicyToUnlock, 0, "lGetPolicyToUnlock", 0);
+    lua_setfield(L, t, "GetPolicyToUnlock");
+}
+
+} // namespace GameCore::Cache::Lua::XP1

@@ -1,4 +1,4 @@
-#include "Platform/Counter.hpp"
+#include "Reconstruction/inc/Platform/Counter.hpp"
 
 // A deterministic host clock for native tests, in ticks of 1/1024 second.
 namespace Platform {

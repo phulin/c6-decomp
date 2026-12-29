@@ -1,4 +1,4 @@
-#include "Math/RandomPCG32.hpp"
+#include "CivTech/Libs/Math/Common/Math_Random.h"
 
 namespace Math {
 

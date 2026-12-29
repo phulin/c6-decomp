@@ -1,7 +1,7 @@
-#include "GameCore/Types/Functions.inl"
-#include "GameCore/Exports/Functions.inl"
-#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
-#include "GameCore/Definition/Unit.hpp"
+#include "Reconstruction/src/GameCore/Types/Functions.inl"
+#include "Reconstruction/src/GameCore/Exports/Functions.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollectionWithTypeIndex.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
 #include <cassert>
 
 namespace {

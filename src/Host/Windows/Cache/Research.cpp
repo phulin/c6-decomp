@@ -1,12 +1,12 @@
-#include "GameCore/Cache/Game/Culture.hpp"
-#include "GameCore/Cache/Game/Techs.hpp"
-#include "GameCore/Exports/GameCulture.hpp"
-#include "GameCore/Exports/GameTechs.hpp"
-#include "GameCore/GameCulture/Reflection/CivicNode1.hpp"
-#include "GameCore/GameTechs/Reflection/TechNode1.hpp"
-#include "auto/GameCore/Game/Culture.inl"
-#include "auto/GameCore/Game/Techs.inl"
-#include "FixedPointT.inl"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Culture.h"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Techs.h"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_GameCulture.h"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_GameTechs.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_GameCulture_Reflection.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_GameTechs_Reflection.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Culture.parts/Culture.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Techs.parts/Techs.auto.inl"
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
 
 namespace GameCore::Exports {
 

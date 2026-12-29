@@ -1,20 +1,20 @@
-#include "GameCore/AI/RegionEvaluator.inl"
-#include "GameCore/Map/SparsePlotData.inl"
-#include "GameCore/TPlotCoord2.inl"
-#include "HEXVec.inl"
-#include "HEXVecConstructors.inl"
-#include "Hex/DynamicHexGrid.inl"
-#include "Hex/SquareGridPolicyX_OptionalWrapX.hpp"
-#include "Platform/HeapAllocator.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/SiteEvaluator.parts/RegionEvaluator.inl"
+#include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Sparse_Plot_Vector.parts/SparsePlotData.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/TPlotCoord2.inl"
+#include "CivTech/Libs/Math/Common/Math_Hex.parts/HEXVec.inl"
+#include "CivTech/Libs/Math/Common/Math_Hex.parts/HEXVecConstructors.inl"
+#include "CivTech/Libs/Math/Common/Math_HexGrid.parts/DynamicHexGrid.inl"
+#include "CivTech/Libs/Math/Common/Math_HexGrid.h"
+#include "CivTech/Libs/Platform/Common/Platform_Allocators.parts/HeapAllocator.inl"
 
 #include <cassert>
 #include <climits>
 #include <limits>
 #include <utility>
 
-#include "GameCore/AI/CitySettleSiteEvaluation.hpp"
-#include "GameCore/AI/PlotEvaluation.hpp"
-#include "GameCore/PlotCoordXY.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/GrandStrategic.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/SiteEvaluator.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/PlotCoordXY.inl"
 
 // Compile all methods on observed types, including calls whose stream and
 // map dependencies are still pending. Runtime checks below use small rows.

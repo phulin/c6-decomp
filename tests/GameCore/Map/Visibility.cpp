@@ -1,4 +1,4 @@
-#include "GameCore/Map/Player/Visibility/Instance.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
 
 #include <cassert>
 #include <type_traits>

@@ -1,12 +1,12 @@
-#include "GameCore/Cache/Player/Instance.hpp"
-#include "Platform/Memory.hpp"
-#include "GameCore/Cache/Player/Manager.inl"
-#include "GameCore/Cache/Player/Resources.hpp"
-#include "GameCore/Types/Functions.hpp"
-#include "Types/Vector.inl"
-#include "GameCore/Cache/Governor/Instance.hpp"
-#include "auto/GameCore/Player/GovernorID.inl"
-#include "auto/GameCore/Player/ComponentID.inl"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.h"
+#include "Reconstruction/src/Platform/Memory.hpp"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Manager.parts/Manager.inl"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Resources.h"
+#include "Reconstruction/inc/GameCore/Types/Functions.hpp"
+#include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Governor_Instance.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/GovernorID.auto.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.auto.inl"
 
 namespace GameCore::Cache::Player {
 

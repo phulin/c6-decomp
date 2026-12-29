@@ -1,6 +1,6 @@
-#include "GameCore/AI/Control/Functions.hpp"
-#include "Platform/Counter.hpp"
-#include "Platform/SimpleTimer.hpp"
+#include "Reconstruction/inc/GameCore/AI/Control/Functions.hpp"
+#include "Reconstruction/inc/Platform/Counter.hpp"
+#include "CivTech/Libs/Platform/Common/Platform_Time.h"
 #include <cassert>
 
 namespace Platform { extern timestamp_t counter; }

@@ -1,10 +1,10 @@
-#include "Data/VariantMap.hpp"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantMap.hpp"
 
 #include "Variant.inl"
-#include "Data/VariantContainerTypes.hpp"
-#include "Data/VariantManager.hpp"
-#include "Data/VariantVector.hpp"
-#include "Platform/Memory.hpp"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantContainerTypes.hpp"
+#include "Reconstruction/inc/Data/VariantManager.hpp"
+#include "Reconstruction/inc/Data/VariantVector.hpp"
+#include "Reconstruction/src/Platform/Memory.hpp"
 #include "ArrayMap.hpp"
 
 #include <cstring>

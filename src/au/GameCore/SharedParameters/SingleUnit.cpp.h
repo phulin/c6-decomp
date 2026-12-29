@@ -1,0 +1,56 @@
+#if AU < 3
+#include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.h"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+#endif
+#if AU < 2
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantValue.inl"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.inl"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.inl"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantMap.inl"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantType.inl"
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeUtility.parts/BehaviorTreePriority.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDAssignment.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDEquality.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDInvalid.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDFromPointer.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDNotEqual.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.inl"
+#include "Civ6/Src/GameCore/Shared/SharedParameters.parts/Instance.inl"
+#include "Civ6/Src/GameCore/Shared/SharedParameters.parts/Modifiers.inl"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.parts/Allocator.inl"
+#include "CivTech/Libs/Platform/Common/Platform_Allocators.parts/StaticHeapAllocator.inl"
+#include "CivTech/Libs/Types/Types_FastDelegate.parts/FastDelegate1.inl"
+#include "CivTech/Libs/Types/Types_FastDelegate.parts/ClosurePtr.inl"
+#endif
+#if AU < 1
+#include "CivTech/Libs/String/Common/String_PaletteAllocator.parts/PaletteAllocator.inl"
+#include "CivTech/Libs/Types/Types_Array.parts/ArrayWrapper.inl"
+#include "CivTech/Libs/Types/Types_Vector.parts/Default.inl"
+#include "CivTech/Libs/Types/Types_Vector.parts/DefaultStatic.inl"
+#include "CivTech/Libs/Types/Types_Vector.parts/LinearBlock.inl"
+#include "CivTech/Libs/Types/Types_ptr64.parts/Storage.inl"
+#include "CivTech/Libs/Types/Types_Vector.parts/VectorLifetime.inl"
+#include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
+#include "CivTech/Libs/Types/Types_Vector.parts/VectorAt.inl"
+#include "CivTech/Libs/Types/Types_Vector.parts/VectorCapacity.inl"
+#include "CivTech/Libs/Types/Types_ptr64.parts/ptr64.inl"
+#endif
+#if AU < 3
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.parts/AutoVariableString.auto.inl"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/ArrayVariant.auto.inl"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.auto.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.parts/OldPromiseData_Do_Not_Use.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.parts/PromiseData.auto.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/UnitID.auto.inl"
+#include "Civ6/Src/GameCore/Shared/SharedParameters.parts/Unit0.auto.inl"
+#include "Reconstruction/auto/Serialization/Functions.inl"
+#include "Reconstruction/auto/Serialization/IStream.inl"
+#include "Reconstruction/auto/Serialization/OStream.inl"
+#include "CivTech/Libs/Types/Types_FastDelegate.parts/DelegateMemento.auto.inl"
+#endif
+#if AU < 3
+#include "Civ6/Src/GameCore/Shared/SharedParameters.parts/SingleUnit.auto.inl"
+#endif

@@ -1,13 +1,13 @@
-#include "GameCore/Map/Continent/Instance.hpp"
-#include "GameCore/Map/Terrain/Builder.hpp"
-#include "GameCore/Map/WrapCoordDifference.inl"
-#include "GameCore/Map/Hexspace/Direction.hpp"
-#include "GameCore/Map/Hexspace/Functions.hpp"
-#include "GameCore/Map/Route/Portal/Instance.hpp"
-#include "GameCore/Map/Route/Connections.hpp"
-#include "GameCore/Map/StartPosInfo.hpp"
-#include "GameCore/Map/Territory/Boundaries.hpp"
-#include "GameCore/Map/Plot/Reflection/CityAttributes1.hpp"
+#include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Continent.h"
+#include "Civ6/Src/GameCore/XP2/Common/MapGen/Terrain_Builder.h"
+#include "Civ6/Src/GameCore/Core/Common/Map_Utility.parts/WrapCoordDifference.inl"
+#include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
+#include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
+#include "Civ6/Src/GameCore/Core/Common/Route_Instance.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Map_Route.h"
+#include "Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.h"
+#include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Territory.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Plot_Reflection.h"
 
 #include <cassert>
 

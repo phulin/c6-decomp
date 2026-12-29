@@ -1,0 +1,51 @@
+#include "Civ6/Src/GameCore/Shared/Reporting_Value.parts/Value.inl"
+#include "Reconstruction/inc/Data/TypedVariantManager.hpp"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+#include "au/GameCore/Reporting/Value.cpp.h"
+
+namespace GameCore::Reporting {
+
+// Linux XP2 RVA 0x2d4c920
+Value::~Value() {
+    ::Data::TypedVariantManager::GetDefault().DestroyVariant(m_kVariant);
+}
+
+// Linux XP2 RVA 0x2d4c970
+Value::Value(uint key, bool bValue) : m_uiKey(key) {
+    m_kVariant.Set(bValue);
+}
+
+// Linux XP2 RVA 0x2d4c9b0
+Value::Value(uint key, int32 iValue) : m_uiKey(key) {
+    m_kVariant.Set(iValue);
+}
+
+// Linux XP2 RVA 0x2d4c9f0
+Value::Value(uint key, uint32 uiValue) : m_uiKey(key) {
+    m_kVariant.Set(uiValue);
+}
+
+// Linux XP2 RVA 0x2d4ca30
+Value::Value(uint key, float fValue) : m_uiKey(key) {
+    m_kVariant.Set(fValue);
+}
+
+// Linux XP2 RVA 0x2d4cb00
+Value::Value(uint key, const char* pszString) : m_uiKey(key) {
+    m_kVariant.Set(pszString);
+}
+
+// Linux XP2 RVA 0x2d4cd70
+Value::Value(uint key, const Player::ComponentID& kValue) : m_uiKey(key) {
+    ::Data::TypedVariantManager::GetDefault().CreateVariant(
+        m_kVariant, ::Data::VariantValueType(0x400), &kValue, sizeof(kValue), 1, 0x1000000);
+}
+
+// Linux XP2 RVA 0x2d4cdd0
+Value::Value(uint key, const PlotCoord& kValue) : m_uiKey(key) {
+    ::Data::TypedVariantManager::GetDefault().CreateVariant(
+        m_kVariant, ::Data::VariantValueType(0xd), &kValue, sizeof(kValue), 1, 0x1000000);
+}
+
+} // namespace GameCore::Reporting

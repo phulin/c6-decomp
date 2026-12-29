@@ -1,0 +1,574 @@
+#include "Civ6/Src/GameCore/Shared/Random.parts/RandomAccess.inl"
+#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableAccess.inl"
+#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableConstructor.inl"
+#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableDestructor.inl"
+#include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.parts/FAutoArchiveClassContainer.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.inl"
+#include "Civ6/Src/GameCore/Shared/Signals.parts/Signal.inl"
+#include "Civ6/Src/GameCore/Shared/Signals.h"
+#include "Reconstruction/src/GameCore/Message/Functions.inl"
+#include "Reconstruction/inc/AutoVariable/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Lua/Lua_GameSignals.h"
+#include "Reconstruction/src/GameCore/Interfaces/IEngineUtility1.hpp"
+#include "Civ6/Src/GameCore/Core/Common/Game_Processor.h"
+#include "Civ6/Src/GameCore/Core/Common/Phase_Processor.h"
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Instance.inl"
+#include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.h"
+#include "Civ6/Src/GameCore/XP2/Common/Analysis/Analysis_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Combat_Manager.h"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+#include "Civ6/Src/GameCore/Core/Common/Context_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_VictoryManager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Summary.h"
+#include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+#include "Civ6/Src/GameCore/Core/Common/Player_Processor.h"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Dispatcher.h"
+#include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollectionWithTypeIndex.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionReferenceCollection.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GameSpeed.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GameSpeed_Turn.h"
+#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Formation_Movement.h"
+#include "Civ6/Src/GameCore/Core/Common/Game_Capabilities.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Initializer.h"
+#include "Civ6/Src/GameCore/Core/Common/Messages/Messages_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Operations_Manager.h"
+#include "Reconstruction/inc/GameCore/Reporting/Event/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/Reporting_Event.parts/Type.inl"
+#include "Civ6/Src/GameCore/Core/Common/Rules_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Trade_Movement.h"
+#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/WorldBuilder_Manager.h"
+#include "Reconstruction/inc/GameCore/AI/Functions.hpp"
+#include "Reconstruction/src/Platform/Memory.hpp"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+#include "Civ6/Src/GameCore/Core/Common/Game_Component.h"
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/InstancePlayers.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/GrandStrategic.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AiScoutUse.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitOperation.h"
+#include "au/GameCore/Game/Instance.cpp.h"
+
+// The shared GameEffects unit instantiates this signal destructor (0x241b350).
+namespace GameCore::Message::SignalBase {
+// Unit movement is also owned by GameEffects (0x243d170).
+} // namespace GameCore::Message::SignalBase
+
+namespace GameCore::Game {
+
+// Linux XP2 RVA 0x2660bf0
+// Linux XP2 RVA 0x2660a70
+Instance::~Instance() {
+    delete m_pkAnalysisManager;
+    delete m_pkPlayers;
+    delete m_pkMap;
+    delete m_pkGlobalAi;
+    delete m_pkVictoryManager;
+    delete m_pkFixedParameters;
+    delete m_pkGameSummary;
+}
+
+// Linux XP2 RVA 0x26614e0
+void Instance::InitializeComponents() {
+    for (unsigned int i = 0; i < GetComponentCount(); ++i)
+        EditComponentByIndex(i)->Initialize(this);
+}
+
+// Linux XP2 RVA 0x2661540
+void Instance::UninitializeComponents() {
+    for (auto count = GetComponentCount(); count > 0; --count)
+        EditComponentByIndex(count - 1)->Uninitialize();
+}
+
+// Linux XP2 RVA 0x2667a40
+bool Instance::IsKindOf(uint uiType) const { return uiType == 0; }
+
+// Linux XP2 RVA 0x2667a50
+bool Instance::IsFinalKindOf(uint uiType) const { return uiType == 0; }
+
+// Linux XP2 RVA 0x2661cb0
+bool Instance::IsTurnProcessing() const {
+    return Game::Processor::IsTurnProcessing();
+}
+
+// Linux XP2 RVA 0x2661cc0
+bool Instance::IsHumanFirstActivated() const {
+    return Player::Processor::IsHumanFirstActivated();
+}
+
+// Linux XP2 RVA 0x2661cd0
+int Instance::GetCurrentTurnPhase() const {
+    return Phase::Processor::GetCurrentPhase();
+}
+
+// Linux XP2 RVA 0x2661d00
+const char * Instance::GetCurrentTurnPhaseName() const {
+    return Phase::Processor::GetPhaseName();
+}
+
+// Linux XP2 RVA 0x2661d20
+const char * Instance::GetCurrentTurnSegmentName() const {
+    return Phase::Processor::GetCurrentTurnSegmentName();
+}
+
+// Linux XP2 RVA 0x2661d10
+GameCore::TurnSegmentTypes Instance::GetCurrentTurnSegment() const {
+    return Phase::Processor::GetCurrentTurnSegment();
+}
+
+// Linux XP2 RVA 0x2661ce0
+bool Instance::IsAllowStrategicCommands(GameCore::PlayerTypes ePlayer) {
+    return Phase::Processor::IsAllowStrategicCommands(ePlayer);
+}
+
+// Linux XP2 RVA 0x2661cf0
+bool Instance::IsAllowTacticalCommands(GameCore::PlayerTypes ePlayer) {
+    return Phase::Processor::IsAllowTacticalCommands(ePlayer);
+}
+
+// Linux XP2 RVA 0x2661dc0
+uint32 Instance::GetPhaseTimeLimitForPlayer(GameCore::PlayerTypes playerID, bool scaleOffTurn) {
+    return Player::Processor::GetPhaseTimeLimitForPlayer(playerID, scaleOffTurn);
+}
+
+// Linux XP2 RVA 0x2661dd0
+uint32 Instance::CountSeqHumanTurnsUntilPlayerTurn(GameCore::PlayerTypes playerID, bool onlyCountFinishedPlayers) {
+    return Player::Processor::CountSeqHumanTurnsUntilPlayerTurn(playerID, onlyCountFinishedPlayers);
+}
+
+// Linux XP2 RVA 0x2661de0
+uint32 Instance::GetBasePhaseTimeLimit() {
+    return Phase::Processor::GetPhaseTimeLimit();
+}
+
+// Linux XP2 RVA 0x2661af0
+GameCore::PlayerTypes Instance::GetLocalPlayer() const {
+    return m_pkPlayers->GetLocalPlayer();
+}
+
+// Linux XP2 RVA 0x2661b00
+GameCore::PlayerTypes Instance::GetLocalObserver() const {
+    return m_pkPlayers->GetLocalObserver();
+}
+
+// Linux XP2 RVA 0x2661b10
+bool Instance::ObserverCanSeePlayer(GameCore::PlayerTypes ePlayer) const {
+    return m_pkPlayers->ObserverCanSeePlayer(ePlayer);
+}
+
+// Linux XP2 RVA 0x2661ae0
+GameCore::Player::Instance & Instance::GetPlayer(GameCore::PlayerTypes ePlayer) {
+    return m_pkPlayers->GetPlayer(ePlayer);
+}
+
+// Linux XP2 RVA 0x2661b20
+GameCore::Player::Instance & Instance::EditPlayer(GameCore::PlayerTypes ePlayer) {
+    return m_pkPlayers->GetPlayer(ePlayer);
+}
+
+// Linux XP2 RVA 0x2661b30
+const GameCore::Player::Instance & Instance::GetPlayer(GameCore::PlayerTypes ePlayer) const {
+    return m_pkPlayers->GetPlayer(ePlayer);
+}
+
+// Linux XP2 RVA 0x2661d30
+GameEffects::Instance * Instance::GetGameEffects() {
+    return m_GameEffects.get();
+}
+
+// Linux XP2 RVA 0x2660e70
+GameCore::Context::Instance & Instance::EditParent() {
+    return *m_pkParent;
+}
+
+// Linux XP2 RVA 0x2660620
+const GameCore::Game::Instance & Instance::Get() {
+    return *Context::Globals::GetGame();
+}
+
+// Linux XP2 RVA 0x2660630
+GameCore::Game::Instance & Instance::Edit() {
+    return *Context::Globals::GetGame();
+}
+
+// Linux XP2 RVA 0x2660640
+bool Instance::IsInstanced() {
+    return Context::Globals::GetGame() != nullptr;
+}
+
+} // namespace GameCore::Game
+
+// Linux XP2 RVA 0x2661530
+bool GameCore::Game::Instance::IsInitialized() const { return m_Initialized; }
+
+namespace GameCore::Game {
+
+// Linux XP2 RVA 0x2660670
+Instance::Instance(GameCore::Context::Instance * pkParent)
+    : m_syncArchive(*this, AutoVariableString("Game::Instance"), AutoVariable::GetSyncManager()),
+      m_iCurrentTurn(AutoVariableString("m_iCurrentTurn"), m_syncArchive, 1, false),
+      m_iMaxTurns(AutoVariableString("m_iMaxTurns"), m_syncArchive, 0, false),
+      m_kSyncRandom(AutoVariableString("m_kSyncRandom"), m_syncArchive),
+      m_kKeyedParameters(AutoVariableString("m_kKeyedParameters"), m_syncArchive),
+      m_kProperties(AutoVariableString("m_kProperties"), m_syncArchive),
+      m_gamePaused(AutoVariableString("m_gamePaused"), m_syncArchive, false, false),
+      m_pkPlayers(nullptr), m_pkMap(nullptr), m_pkGlobalAi(nullptr), m_pkVictoryManager(nullptr),
+      m_pkGameSummary(nullptr), m_pkParent(pkParent), m_pkFixedParameters(nullptr),
+      m_pkAnalysisManager(nullptr), m_uiGameStateLock(0), m_Initialized(false),
+      m_Initializing(false), m_Uninitializing(false), m_autoPlayerGame(true) {
+    m_kSyncRandom.edit().SetSynchronous(true);
+    m_syncArchive.SetID(GameCore::Game::GameID(
+        GameCore::PlayerTypes(-1), 0, GameCore::Player::ComponentID::GAME).GetBits());
+}
+
+// Linux XP2 RVA 0x2660c10
+void Instance::CreateComponents() {
+    m_pkFixedParameters = new (Platform::GetMemBlockType(),
+        C6_SRC_SHARED_BASE("Game_Instance.cpp"), 167, 51, 0)
+        GameCore::Game::GlobalParameters(nullptr);
+    for (const auto& entry : m_kComponentRegistry) {
+        AddComponent(entry.m_kCreator(), entry.m_szID.c_str());
+    }
+    m_pkPlayers = CreatePlayerManager();
+    m_pkMap = CreateMap();
+    m_pkMap->RegisterComponents();
+    m_pkMap->CreateComponents();
+    m_pkGlobalAi = new (Platform::GetMemBlockType(),
+        C6_SRC_SHARED_BASE("Game_Instance.cpp"), 179, 51, 0)
+        GameCore::AI::GlobalAi();
+    m_pkVictoryManager = new (Platform::GetMemBlockType(),
+        C6_SRC_SHARED_BASE("Game_Instance.cpp"), 180, 51, 0)
+        GameCore::Game::VictoryManager();
+    m_pkAnalysisManager = new (Platform::GetMemBlockType(),
+        C6_SRC_SHARED_BASE("Game_Instance.cpp"), 181, 51, 0)
+        GameCore::Analysis::Manager();
+    m_pkGameSummary = new (Platform::GetMemBlockType(),
+        C6_SRC_SHARED_BASE("Game_Instance.cpp"), 182, 51, 0)
+        GameCore::GameSummary::Instance(this);
+    m_pkPlayers->CreateComponents();
+}
+
+// Linux XP2 RVA 0x2660e50
+void Instance::RegisterComponents() {
+    EditParent().RegisterComponents(0xbd0269ddu);
+}
+
+// Linux XP2 RVA 0x2660e80
+uint Instance::RegisterComponent(const char * pszComponentName, GameCore::Game::CreateComponentFunc kFunc) {
+    if (pszComponentName) {
+        const uint uiComponentID = GameCore::Utilities::MakeHash(pszComponentName);
+        auto itr = m_kComponentRegistry.begin();
+        uint uiIndex = 0;
+        for (; itr != m_kComponentRegistry.end(); ++itr, ++uiIndex) {
+            if (itr->m_uiID == uiComponentID) break;
+        }
+        if (itr != m_kComponentRegistry.end()) {
+            itr->m_uiID = uiComponentID;
+            itr->m_szID = pszComponentName;
+            itr->m_kCreator = kFunc;
+        } else {
+            ComponentEntry kEntry;
+            kEntry.m_uiID = uiComponentID;
+            kEntry.m_szID = pszComponentName;
+            kEntry.m_kCreator = kFunc;
+            uiIndex = m_kComponentRegistry.size();
+            m_kComponentRegistry.push_back(std::move(kEntry));
+        }
+        return uiIndex;
+    }
+    return UINT32_MAX;
+}
+
+// Linux XP2 RVA 0x2660fb0
+void Instance::Reset() {
+    if (m_Initialized) Uninitialize();
+    Initialize();
+}
+
+// Linux XP2 RVA 0x2660fd0
+void Instance::Uninitialize() {
+    if (!m_Initialized) return;
+    m_Uninitializing = true;
+    m_Initialized = false;
+    m_iCurrentTurn = 1;
+    m_autoPlayerGame = true;
+    UninitializeComponents();
+    GameCore::Lua::GameSignals::Unsubscribe();
+    m_kMapInitializedSignal.Unsubscribe();
+    EditGlobalAi().Uninitialize();
+    EditVictoryManager().Uninitialize();
+    EditAnalysisManager().Uninitialize();
+    m_GameEffects.reset();
+    EditGameSummary().Uninitialize();
+    GameCore::Diplomacy::Deal::Manager::Uninitialize();
+    GameCore::Diplomacy::Manager::Uninitialize();
+    GameCore::Game::Processor::Uninitialize();
+    GameCore::Messages::Manager::Uninitialize();
+    GameCore::Player::Operations::Manager::Uninitialize();
+    GameCore::Combat::Manager::Uninitialize();
+    GameCore::Trade::Movement::GetInstance().Uninitialize();
+    GameCore::Formation::Movement::GetInstance().Uninitialize();
+    EditPlayerManager().Uninitialize();
+    EditMap().Uninitialize();
+    GameCore::Rules::Manager::Get().Uninitialize();
+    m_pkGameSignals.reset();
+    m_kKeyedParameters.edit().Clear(nullptr);
+    m_Uninitializing = false;
+    m_uiGameStateLock = 0;
+}
+
+// Linux XP2 RVA 0x2661150
+bool Instance::Initialize() {
+    if (m_Initialized) return true;
+    m_Initializing = true;
+    m_uiGameStateLock = 0;
+    EditSyncRandom().Lock();
+    m_pkGameSignals.reset(new (Platform::GetMemBlockType(),
+        C6_SRC_SHARED_BASE("Game_Instance.cpp"), 261, 51, 0)
+        GameCore::Game::Signals);
+    m_GameEffects.reset(new GameEffects::Instance());
+    m_pkFixedParameters->Initialize(m_pkParent->GetGameplayDatabase());
+    GameCore::Game::Capabilities::Manager::Edit().Initialize(this);
+    GameCore::Rules::Manager::Get().Initialize();
+    m_iCurrentTurn = 1;
+    m_iMaxTurns = CalculateMaxTurn();
+    EditPlayerManager().Initialize();
+    m_kMapInitializedSignal = GetSignals().OnMapInitialized.Subscribe(
+        GameCore::Message::Slot<Instance, void, GameCore::Map::Instance*>(this, &Instance::OnMapInitialized));
+    GameCore::Formation::Movement::GetInstance().Initialize();
+    GameCore::Trade::Movement::GetInstance().Initialize();
+    EditGlobalAi().Uninitialize();
+    if (GameCore::AI::IsActive()) EditGlobalAi().Initialize();
+    EditMap().Initialize();
+    GameCore::Game::Processor::Initialize(this);
+    GameCore::Messages::Manager::Initialize(this);
+    GameCore::Diplomacy::Manager::Initialize(this);
+    GameCore::Diplomacy::Deal::Manager::Initialize(this);
+    GameCore::Player::Operations::Manager::Initialize();
+    GameCore::Combat::Manager::Initialize(this);
+    EditVictoryManager().Initialize();
+    EditGameSummary().Initialize();
+    GameCore::Lua::GameSignals::Subscribe();
+    InitializeComponents();
+    EditSyncRandom().Unlock();
+    m_Initialized = true;
+    m_Initializing = false;
+    return true;
+}
+
+// Linux XP2 RVA 0x2661420
+int Instance::CalculateMaxTurn() {
+    const auto * pConfig = GameCore::Context::Globals::GetConfiguration();
+    const auto turnLimit = pConfig->GetTurnLimitType();
+    int maxTurns = 0;
+    if (turnLimit == static_cast<GameCore::TurnLimitTypes>(-1) ||
+        turnLimit == static_cast<GameCore::TurnLimitTypes>(0x809925deu)) return 0;
+    if (turnLimit == static_cast<GameCore::TurnLimitTypes>(0x026a0850u)) {
+        const int maxTurns = pConfig->GetMaxTurns();
+        if (maxTurns > 0) return maxTurns;
+    } else {
+        const auto gameSpeed = pConfig->GetGameSpeedType();
+        const auto& definitions = GameCore::Definitions::GetGameSpeedDefinitions();
+        const auto * definition = definitions.Find(static_cast<unsigned int>(gameSpeed));
+        if (definition) {
+            const auto& turns = definition->GetGameSpeedTurnCollection();
+            for (const auto * turn : turns) {
+                if (turn) maxTurns += turn->GetTurnsPerIncrement();
+            }
+        }
+    }
+    if (maxTurns <= 0) maxTurns = 500;
+    return maxTurns;
+}
+
+// Linux XP2 RVA 0x26615a0
+GameCore::Player::Manager * Instance::CreatePlayerManager() {
+    return new (Platform::GetMemBlockType(),
+        C6_SRC_SHARED_BASE("Game_Instance.cpp"), 413, 51, 0)
+        GameCore::Player::Manager();
+}
+
+// Linux XP2 RVA 0x2661610
+GameCore::Map::Instance * Instance::CreateMap() {
+    return new (Platform::GetMemBlockType(),
+        C6_SRC_SHARED_BASE("Game_Instance.cpp"), 419, 51, 0)
+        GameCore::Map::Instance(this);
+}
+
+// Linux XP2 RVA 0x26618f0
+bool Instance::RestoreVisibility() {
+    return EditMap().RestoreVisibility(static_cast<GameCore::Map::Player::Visibility::VisibilityMask>(0xff));
+}
+
+// Linux XP2 RVA 0x2661910
+bool Instance::SwapVisibility(GameCore::PlayerTypes ePrevPlayer) {
+    if (ePrevPlayer != static_cast<GameCore::PlayerTypes>(-1)) return EditMap().SwapVisibility(ePrevPlayer);
+    return RestoreVisibility();
+}
+
+// Linux XP2 RVA 0x2661930
+void Instance::InitializeLocalPlayer() {
+    if (GameCore::WorldBuilder::Manager::GetInstance().IsActive()) {
+        EditPlayerManager().InitializeLocalPlayer(static_cast<GameCore::PlayerTypes>(-1));
+        EditPlayerManager().InitializeLocalObserver(static_cast<GameCore::PlayerTypes>(1000));
+        return;
+    }
+    if (GameCore::Context::Globals::GetConfiguration()->IsHotseat()) {
+        auto localPlayer = static_cast<GameCore::PlayerTypes>(1000);
+        for (auto * player : GameCore::Player::Manager::GetInstance().GetAlive()) {
+            if (player->IsHuman() && player->IsTurnActive()) {
+                localPlayer = player->GetID();
+                break;
+            }
+        }
+        if (localPlayer == static_cast<GameCore::PlayerTypes>(1000)) {
+            for (auto * player : GameCore::Player::Manager::GetInstance().GetAlive()) {
+                if (player->IsHuman()) {
+                    localPlayer = player->GetID();
+                    break;
+                }
+            }
+        }
+        EditPlayerManager().InitializeLocalPlayer(localPlayer);
+        return;
+    }
+    const auto localPlayer = GameCore::Context::Globals::GetEngineUtility()->GetNetworkLocalPlayerID();
+    if (!GetPlayerManager().IsValid(localPlayer)) {
+        EditPlayerManager().InitializeLocalPlayer(static_cast<GameCore::PlayerTypes>(-1));
+        return;
+    }
+    GameCore::Player::Instance & kPlayer = GetPlayer(localPlayer);
+    EditPlayerManager().InitializeLocalPlayer(kPlayer.GetID());
+}
+
+// Linux XP2 RVA 0x2661ba0
+void Instance::Update() {
+    GameCore::Game::Processor::Update();
+    GameCore::Diplomacy::Manager::ProcessPending();
+    GameCore::Cache::Dispatcher::DoProfile();
+}
+
+// Linux XP2 RVA 0x2661bc0
+bool Instance::IsAiProcessing() const {
+    if (GetGlobalAi().IsProcessingAi()) {
+        const auto& players = GameCore::Context::Globals::GetPlayerManager().GetWasEverAlive();
+        for (auto * player : players) {
+            if (player->IsHuman() || !player->IsTurnActive()) continue;
+            const auto playerID = player->GetID();
+            if (GameCore::Context::Globals::GetConfiguration()->IsAnyMultiplayer()) continue;
+            const auto active = static_cast<GameCore::PlayerControlTypes>(1);
+            const auto direction = static_cast<GameCore::Diplomacy::DiplomacyDirection>(2);
+            if (GameCore::Diplomacy::Manager::HasPendingSessionStatements(active, direction) ||
+                GameCore::Diplomacy::Manager::HasOpenSession(active) ||
+                GameCore::Diplomacy::Manager::HasPendingAction(playerID, direction) ||
+                GameCore::Diplomacy::Manager::HasPendingDeal(playerID, direction)) return false;
+        }
+        return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2661d50
+int Instance::GetGameStartTurn() const {
+    return GameCore::Game::Initializer::GetStartTurn(*GameCore::Context::Globals::GetConfiguration());
+}
+
+// Linux XP2 RVA 0x2661d60
+int Instance::GetGameEndTurn() const {
+    int iGameEndTurn = GetGameStartTurn() + GetMaxGameTurns();
+    const GameCore::Configuration::Game::Instance * kConfig = GameCore::Context::Globals::GetConfiguration();
+    if (kConfig) {
+        const GameCore::TurnLimitTypes turnlimit = kConfig->GetTurnLimitType();
+        switch (turnlimit) {
+        case GameCore::TurnLimitTypes::NO_TURNLIMIT:
+        case GameCore::TurnLimitTypes::TURNLIMIT_NONE:
+            iGameEndTurn = 0;
+            break;
+        case GameCore::TurnLimitTypes::TURNLIMIT_GAMESPEED:
+            iGameEndTurn = GetMaxGameTurns() + 1;
+            break;
+        default:
+            break;
+        }
+    }
+    return iGameEndTurn;
+}
+
+// Linux XP2 RVA 0x2661df0
+void Instance::SetPaused(bool gamePaused) {
+    CopyAssignment(m_gamePaused, gamePaused);
+    GameCore::Reporting::Event::Send(0x562fd140u, int(gamePaused));
+}
+
+// Linux XP2 RVA 0x2661e30
+void Instance::PostInitialize(bool bWasLoad) {
+    GameCore::Game::Processor::PostInitialize(bWasLoad);
+}
+
+// Linux XP2 RVA 0x2661690
+bool Instance::RestoreVisualState() {
+    bool bResult = EditMap().RestoreVisualState();
+    for (uint i = 0; i < GetComponentCount(); ++i)
+        EditComponentByIndex(i)->RestoreVisualState(Component::VisualStateSequence::PrePlayer);
+    GetSignals().OnRestoreVisualState.Dispatch(Component::VisualStateSequence::PrePlayer, bResult);
+    for (GameCore::Player::Instance * pkPlayer : GameCore::Player::Manager::GetInstance().EditAlive())
+        bResult &= pkPlayer->RestoreVisualState();
+    for (uint i = 0; i < GetComponentCount(); ++i)
+        EditComponentByIndex(i)->RestoreVisualState(Component::VisualStateSequence::PostPlayer);
+    GetSignals().OnRestoreVisualState.Dispatch(Component::VisualStateSequence::PostPlayer, bResult);
+    return bResult;
+}
+
+// Linux XP2 RVA 0x26617c0
+bool Instance::InitializeVisualState() {
+    bool bResult = EditMap().RestoreVisualState();
+    for (uint i = 0; i < GetComponentCount(); ++i)
+        EditComponentByIndex(i)->InitializeVisualState(Component::VisualStateSequence::PrePlayer);
+    GetSignals().OnInitializeVisualState.Dispatch(Component::VisualStateSequence::PrePlayer, bResult);
+    for (GameCore::Player::Instance * pkPlayer : GameCore::Player::Manager::GetInstance().EditAlive())
+        bResult &= pkPlayer->RestoreVisibility();
+    for (uint i = 0; i < GetComponentCount(); ++i)
+        EditComponentByIndex(i)->InitializeVisualState(Component::VisualStateSequence::PostPlayer);
+    GetSignals().OnInitializeVisualState.Dispatch(Component::VisualStateSequence::PostPlayer, bResult);
+    return bResult;
+}
+
+} // namespace GameCore::Game
+
+#include "Reconstruction/inc/AutoVariableBodies.hpp"
+
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Signals.inl"
+#include "au/GameCore/Game/Signals.cpp.h"
+
+namespace GameCore::Game {
+
+// Linux XP2 RVA 0x2661e50
+uint Instance::IncrementGameStateLock() {
+    if (m_uiGameStateLock++ == 0)
+        GetSignals().OnGameStateLocked.Dispatch(true);
+    return m_uiGameStateLock;
+}
+
+// Linux XP2 RVA 0x2661e90
+uint Instance::DecrementGameStateLock() {
+    if (m_uiGameStateLock == 1) {
+        m_uiGameStateLock = 0;
+        GetSignals().OnGameStateLocked.Dispatch(false);
+    } else if (m_uiGameStateLock != 0) {
+        --m_uiGameStateLock;
+    }
+    return m_uiGameStateLock;
+}
+
+} // namespace GameCore::Game

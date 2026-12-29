@@ -1,14 +1,14 @@
-#include "Data/VariantManager.hpp"
-#include "Data/TypedVariantManager.hpp"
+#include "Reconstruction/inc/Data/VariantManager.hpp"
+#include "Reconstruction/inc/Data/TypedVariantManager.hpp"
 
 #include "Variant.inl"
-#include "Crypto/CRC.hpp"
-#include "Data/ArrayVariant.hpp"
-#include "Data/VariantModifierType.hpp"
-#include "Data/VariantValueType.hpp"
-#include "Platform/Memory.hpp"
-#include "Platform/StaticHeapAllocator.inl"
-#include "String/PaletteAllocator.inl"
+#include "CivTech/Libs/Crypto/Common/Crypto_Crc32.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/ArrayVariant.hpp"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantModifierType.hpp"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantValueType.hpp"
+#include "Reconstruction/src/Platform/Memory.hpp"
+#include "CivTech/Libs/Platform/Common/Platform_Allocators.parts/StaticHeapAllocator.inl"
+#include "CivTech/Libs/String/Common/String_PaletteAllocator.parts/PaletteAllocator.inl"
 
 #include <cstring>
 

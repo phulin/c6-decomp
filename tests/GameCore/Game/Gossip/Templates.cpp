@@ -1,6 +1,6 @@
-#include "GameCore/Game/Gossip/OccurrenceInstance.inl"
+#include "Reconstruction/src/GameCore/Game/Gossip/OccurrenceInstance.inl"
 #include "../../../Serialization/WordInput.hpp"
-#include "Serialization/OStream.hpp"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 
 #include <cassert>
 #include <cstdlib>

@@ -1,7 +1,7 @@
-#include "GameCore/City/Commands/Request.hpp"
-#include "GameCore/Unit/Commands/Request.hpp"
-#include "GameCore/Unit/Commands/EnterFormation.hpp"
-#include "GameCore/SharedParameters/SingleUnit.hpp"
+#include "Civ6/Src/GameCore/Core/Common/CityCommands/City_Commands_Request.h"
+#include "Civ6/Src/GameCore/Core/Common/UnitCommands/Unit_Commands_Request.h"
+#include "Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_Formation.h"
+#include "Civ6/Src/GameCore/Shared/SharedParameters.h"
 #include <cassert>
 
 int main() {

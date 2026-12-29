@@ -1,0 +1,818 @@
+#include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.parts/RecycledIDContainer.inl"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Logging.inl"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.parts/Parameters.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollectionWithTypeIndex.inl"
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
+#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableAccess.inl"
+#include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Manager.parts/Manager.inl"
+
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.parts/Unit.inl"
+#include "Civ6/Src/GameCore/Core/Common/Game_Capabilities.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/CityBuild.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Control_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Governors.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Military.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/SiteEvaluator.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Targets.h"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_InitializationParameters.h"
+#include "Reconstruction/inc/GameCore/Interfaces/ILoggingManager1.hpp"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_BarbarianAttackForce.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_BarbarianTribe.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_BarbarianTribeName.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_BarbarianTribe_MapCondition.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_BarbarianTribe_UnitCondition.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Terrain.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civilization.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_CivilizationTrait.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Difficulty.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Trait.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.parts/Technology.inl"
+#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Formation_Instance.h"
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.parts/Signals.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Techs.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+#include "Civ6/Src/GameCore/XP2/Common/Improvement_Builder.h"
+#include "Civ6/Src/GameCore/XP2/Common/Improvement_Yields.h"
+#include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+#include "Reconstruction/inc/GameCore/Map/Functions.hpp"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
+#include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+#include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
+#include "Reconstruction/src/GameCore/Message/Functions.inl"
+#include "Civ6/Src/GameCore/Shared/Signals.parts/Signal.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
+#include "Civ6/Src/GameCore/Core/Common/Player_Processor.h"
+#include "Civ6/Src/GameCore/XP2/Common/Rules_Cities.h"
+#include "Civ6/Src/GameCore/Shared/Base/Unit_Manager.h"
+#include "Civ6/Src/GameCore/Shared/Utilities_WeightedVector.h"
+#include "Civ6/Src/GameCore/Shared/Utilities_WeightedVector.parts/WeightedVector.inl"
+#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
+#include "Reconstruction/src/Localization/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/Base/BarbarianClans_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_Placement.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_Placement.parts/Placement.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.h"
+#include "Civ6/Src/GameCore/XP2/Common/Configuration_Player.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Eras.h"
+#include "Reconstruction/inc/GameCore/Game/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.parts/GlobalParameters.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Treasury.h"
+#include "Reconstruction/inc/GameCore/Rules/Economic/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Rules_Economic.h"
+#include "Reconstruction/inc/GameCore/Rules/Era/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Rules_Era.h"
+#include "Civ6/Src/GameCore/Shared/Base/Rules_Era_Shared.h"
+#include "Reconstruction/inc/GameCore/Rules/Units/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Rules_Units.h"
+#include "Civ6/Src/GameCore/Shared/Tag_Repository.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_FixedPoint.h"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+#include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Instance.parts/Instance.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_BarbarianTribe_MapConditionSet.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/Instance.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.parts/Manager.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.inl"
+#include "Reconstruction/inc/GameCore/Reporting/Event/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/Reporting_Event.parts/Type.inl"
+#include "Reconstruction/inc/GameCore/Reporting/Notification/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/Reporting_Notification.parts/Type.inl"
+#include "Reconstruction/inc/GameCore/Types/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_DisperseClan.h"
+#include "Civ6/Src/GameCore/Core/Common/UnitCommands/Unit_Commands_Manager.h"
+#include "Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_RaidClan.h"
+#include "Civ6/Src/GameCore/Core/Common/UnitCommands/Unit_Commands_Request.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Techs.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Religion.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Goody_Hut.h"
+#include "Reconstruction/inc/GameCore/Reporting/ConfigurationEvent/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/Reporting_ConfigurationEvent.h"
+#include "Reconstruction/inc/GameCore/Rules/Players/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Rules_Player.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Eras.h"
+#include "Civ6/Src/GameCore/Core/Common/Context_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Experience.h"
+#include "Civ6/Src/GameCore/Shared/Random.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.parts/ParentPtr.inl"
+#include "CivTech/Libs/Types/Types_FastDelegate.parts/MakeDelegate.inl"
+
+#include <algorithm>
+#include "Reconstruction/inc/GameCore/Interfaces/ILogFile1.hpp"
+#include "au/GameCore/Barbarian/ClansManager.cpp.h"
+
+namespace GameCore { extern YieldTypes YIELD_GOLD; extern YieldTypes YIELD_FAITH; }
+namespace GameCore::Configuration::Player { extern Data::VariantKey Key_SlotStatus; }
+
+namespace GameCore::Barbarian {
+
+// Linux XP2 RVA 0x2637070
+void ClansManager::SubscribeToSignals() {
+    if (!IsActive()) return;
+    auto& kSignals = Context::Globals::GetGame()->GetSignals();
+    m_kOnTribeCreated = kSignals.OnBarbarianTribeCreated.Subscribe(
+        Message::Slot(this, &ClansManager::OnTribeCreated));
+    m_kOnTribeDestroyed = kSignals.OnBarbarianTribeDestroyed.Subscribe(
+        Message::Slot(this, &ClansManager::OnTribeDestroyed));
+    m_kOnTribeStoleTech = kSignals.OnBarbarianTribeStoleTech.Subscribe(
+        Message::Slot(this, &ClansManager::OnTribeStoleTech));
+    m_kOnTribeClaimedUniqueUnit = kSignals.OnBarbarianTribeClaimedUniqueUnit.Subscribe(
+        Message::Slot(this, &ClansManager::OnTribeClaimedUniqueUnit));
+    m_kOnTribeConvertedToCiv = kSignals.OnBarbarianTribeConvertedToCiv.Subscribe(
+        Message::Slot(this, &ClansManager::OnTribeConvertedToCiv));
+    m_kOnTribeRaided = kSignals.OnBarbarianTribeRaided.Subscribe(
+        Message::Slot(this, &ClansManager::OnTribeRaided));
+    m_kOnTribeHired = kSignals.OnBarbarianTribeHired.Subscribe(
+        Message::Slot(this, &ClansManager::OnTribeHired));
+    m_kOnTribeBribed = kSignals.OnBarbarianTribeBribed.Subscribe(
+        Message::Slot(this, &ClansManager::OnTribeBribed));
+    m_kOnTribeBribeExpired = kSignals.OnBarbarianTribeBribeExpired.Subscribe(
+        Message::Slot(this, &ClansManager::OnTribeBribeExpired));
+    m_kOnTribeRansomed = kSignals.OnBarbarianTribeUnitRansomed.Subscribe(
+        Message::Slot(this, &ClansManager::OnTribeRansomed));
+    m_kOnTribeIncited = kSignals.OnBarbarianTribeIncited.Subscribe(
+        Message::Slot(this, &ClansManager::OnTribeIncited));
+    m_kOnGameTurnEnded = kSignals.OnGameTurnEnded.Subscribe(
+        Message::Slot(this, &ClansManager::OnGameTurnEnded));
+    m_kOnCityBuilt = kSignals.OnCityBuilt.Subscribe(
+        [this](GameCore::City::Instance* pkCity, bool) { OnCityBuilt(pkCity); });
+}
+
+// Linux XP2 RVA 0x2638c40
+GameCore::BarbarianTribeTypes GameCore::Barbarian::ClansManager::SelectTribeTypeForPlot(
+    GameCore::Map::Plot::Instance * pkPlot) const {
+    if (!pkPlot) return static_cast<GameCore::BarbarianTribeTypes>(-1);
+    GameCore::Utilities::WeightedVector<int, 1> aWeightedValidTribes;
+    for (const auto* pkTribeInfo : GameCore::Definitions::GetBarbarianTribeDefinitions()) {
+        const auto eTribeType = static_cast<GameCore::BarbarianTribeTypes>(pkTribeInfo->GetCollectionIndex());
+        if (int(m_pBarbarianManager->FindTribeOfType(eTribeType, false)) == -1) continue;
+        const int iTribeWeight = GetTribePriorityForPlot(eTribeType, pkPlot);
+        if (iTribeWeight <= 0) continue;
+        const int iWeightedTribe = int(eTribeType);
+        aWeightedValidTribes.push_back(iWeightedTribe, iTribeWeight);
+    }
+    GameCore::Random::RandomNumberDelegate fcn = fastdelegate::MakeDelegate(
+        static_cast<GameCore::Game::Instance *>(GameCore::Context::Globals::GetGame()),
+        &GameCore::Game::Instance::GetRandNum);
+    const int iSelectedTribe = aWeightedValidTribes.ChooseByWeight(
+        &fcn, "[ClansManager::SelectTribeTypeForPlot] Choosing Weighted Tribe");
+    return static_cast<GameCore::BarbarianTribeTypes>(iSelectedTribe);
+}
+
+} // namespace GameCore::Barbarian
+
+// Linux XP2 RVA 0x2638250
+bool GameCore::Barbarian::ClansManager::AttemptTribeClaimUniqueUnit(
+    GameCore::Barbarian::Instance * pkTribe) {
+    const auto& kUnitInfos = GameCore::Definitions::GetUnitDefinitions();
+    int iBestMeleeStrength = 0;
+    int iBestRangedStrength = 0;
+    for (const auto* pkUnitInfo : kUnitInfos) {
+        if (!pkUnitInfo) continue;
+        if (!m_pBarbarianManager->CanTribeTrainUnitNow(
+                pkTribe->GetTribeIndex(),
+                static_cast<GameCore::UnitTypes>(pkUnitInfo->GetCollectionIndex())))
+            continue;
+        if (iBestMeleeStrength <= pkUnitInfo->GetCombat())
+            iBestMeleeStrength = pkUnitInfo->GetCombat();
+        if (iBestRangedStrength <= pkUnitInfo->GetRangedCombat())
+            iBestRangedStrength = pkUnitInfo->GetRangedCombat();
+    }
+    if (iBestMeleeStrength <= 0) return false;
+    if (iBestRangedStrength <= 0) return false;
+
+    const int iStrengthPctVariance = 100 + GameCore::Context::Globals::GetParameters()
+        ->BARBARIAN_CLANS_UNIQUE_UNIT_STRENGTH_RANGE();
+    const int iMaxCombatStrength = iBestMeleeStrength * iStrengthPctVariance / 100;
+    const int iMaxRangedStrength = iBestRangedStrength * iStrengthPctVariance / 100;
+    GameCore::Utilities::WeightedVector<int, 1> aWeightedClaimIndices;
+    for (int i = 0; i < int(m_aUniqueUnitClaims.size()); ++i) {
+        auto& kClaimData = m_aUniqueUnitClaims[static_cast<uint>(i)];
+        if (int(kClaimData.m_eUnitType) == -1 || kClaimData.m_iTribeIndex >= 0) continue;
+        if (!CanTribeClaimUniqueUnit(pkTribe, kClaimData.m_eUnitType)) continue;
+        const auto* pkUniqueUnitInfo = kUnitInfos.At(static_cast<uint>(kClaimData.m_eUnitType));
+        if (!pkUniqueUnitInfo) continue;
+        if (pkUniqueUnitInfo->GetCombat() > iMaxCombatStrength) continue;
+        if (pkUniqueUnitInfo->GetRangedCombat() > iMaxRangedStrength) continue;
+        const int iMeleeWeight = iMaxCombatStrength >= pkUniqueUnitInfo->GetCombat()
+            ? iMaxCombatStrength - pkUniqueUnitInfo->GetCombat() : 0;
+        const int iRangedWeight = pkUniqueUnitInfo->GetRangedCombat() > 0 &&
+            iMaxRangedStrength >= pkUniqueUnitInfo->GetRangedCombat()
+            ? iMaxRangedStrength - pkUniqueUnitInfo->GetRangedCombat() : 0;
+        const int iBestWeight = iMeleeWeight > iRangedWeight ? iMeleeWeight : iRangedWeight;
+        aWeightedClaimIndices.push_back(i, iBestWeight);
+    }
+    if (aWeightedClaimIndices.size() == 0) return false;
+    GameCore::Random::RandomNumberDelegate fcn = fastdelegate::MakeDelegate(
+        static_cast<GameCore::Game::Instance *>(GameCore::Context::Globals::GetGame()),
+        &GameCore::Game::Instance::GetRandNum);
+    const int iSelectedClaimIdx = aWeightedClaimIndices.ChooseByWeight(
+        &fcn, "[ClansManager::TribeAttemptClaimUniqueUnit] Choosing Claim");
+    TribeClaimUniqueUnit(pkTribe->GetTribeIndex(), iSelectedClaimIdx);
+    return true;
+}
+
+// Linux XP2 RVA 0x263a190
+GameCore::EraTypes GameCore::Barbarian::ClansManager::GetCurrentEra() const {
+    GameCore::EraTypes eCurrentEra = GameCore::Game::Eras::Get().GetCurrentEra();
+    if (eCurrentEra == GameCore::EraTypes::NO_ERA || eCurrentEra == GameCore::EraTypes::ERA_UNDEFINED)
+        eCurrentEra = GameCore::Rules::Era::Get().GetFirstEra();
+    return eCurrentEra;
+}
+
+// Linux XP2 RVA 0x2637ad0
+void GameCore::Barbarian::ClansManager::ConvertTribeToMinorCiv(
+    GameCore::Barbarian::Instance * pkTribe) {
+    if (!pkTribe) return;
+    const auto* pkTribeNameInfo = pkTribe->GetTribeNameReference();
+    if (!pkTribeNameInfo) return;
+    auto* pkGameConfig = GameCore::Context::Globals::EditConfiguration();
+    GameCore::Configuration::Player::Instance* pkNextPlayerConfig = nullptr;
+    for (auto itr = pkGameConfig->EditPlayers().begin(); itr != pkGameConfig->EditPlayers().end(); ++itr) {
+        auto& kPlayerConfig = *itr;
+        if (int(kPlayerConfig.GetSlotStatus()) == 5) {
+            pkNextPlayerConfig = &kPlayerConfig;
+            break;
+        }
+    }
+    if (!pkNextPlayerConfig) return;
+    const GameCore::PlayerTypes eNewPlayer = pkNextPlayerConfig->GetID();
+    const GameCore::PlotCoord kTribeLocation = pkTribe->GetCampLocation();
+    if (!IsTribeValidCityLocation(pkTribe)) return;
+    const auto* pkCampPlot = GameCore::Context::Globals::GetMap()->GetPlot(kTribeLocation);
+    pkNextPlayerConfig->SetSlotStatus(static_cast<GameCore::SlotStatus>(1));
+    GameCore::Reporting::ConfigurationEvent::Send(
+        GameCore::Reporting::ConfigurationEvent::Type(0x6d134254u, GameCore::Configuration::Player::Key_SlotStatus),
+        eNewPlayer, GameCore::Context::Globals::EditContext()->EditConfiguration().EditRootValues());
+
+    GameCore::Player::InitializationParameters kParams;
+    kParams.m_ePlayer = eNewPlayer;
+    kParams.m_eHandicap = pkNextPlayerConfig->GetHandicapTypeID();
+    GameCore::Player::Manager::Edit().InitializePlayer(kParams);
+    auto& kPlayer = GameCore::Player::Manager::GetInstance().GetPlayer(eNewPlayer);
+    if (!kPlayer.IsInitialized()) return;
+    kPlayer.SetAlive(true);
+    kPlayer.EditStartingValues().SetLocation(kPlayer, kTribeLocation);
+    kPlayer.InitializeListeners();
+    const GameCore::EraTypes eCurrentEra = GetCurrentEra();
+    kPlayer.EditEras().SetStartingEra(eCurrentEra);
+    kPlayer.InitializeAiSystems();
+    kPlayer.InitializeCivilization();
+    PopulatePlayerStatsFromTribe(kPlayer, pkTribe);
+    GameCore::Context::Globals::GetGame()->GetSignals().OnPlayerInitialized.Dispatch(&kPlayer);
+    GameCore::Rules::Players::Get().PlayerIntroduced(
+        eNewPlayer, static_cast<GameCore::PlayerIntroductionTypes>(0xc6b5c993u));
+
+    pkTribe->ExpelForeignUnitsFromCamp();
+    const int iTribeIndex = pkTribe->GetTribeIndex();
+    m_pBarbarianManager->RemoveTribe(iTribeIndex);
+    GameCore::City::InitializationParameters kCityParams;
+    kCityParams.m_bCapital = true;
+    kCityParams.m_bOriginalCapital = true;
+    GameCore::City::Placement::Parameters kPlacement;
+    kPlacement.m_kWhere = kTribeLocation;
+    GameCore::City::Instance* pkNewCapitalCity =
+        kPlayer.EditCities().Create(kCityParams, kPlacement, false);
+
+    auto& kBarbarianPlayer = GameCore::Context::Globals::EditPlayer(
+        m_pBarbarianManager->GetPlayer()->GetID());
+    for (auto& kUnit : kBarbarianPlayer.EditUnits()) {
+        if (kUnit.IsDead() || kUnit.IsDelayedDeath()) continue;
+        if (kUnit.GetBarbarianTribeIndex() == iTribeIndex) {
+            if (!IsClanExcludeUnitType(kUnit.GetType())) {
+                GameCore::Unit::Instance* pUnit = nullptr;
+                GameCore::Unit::Manager::Edit().ChangeOwner(
+                    &kUnit, eNewPlayer, false, true, &pUnit);
+                pUnit->SetOriginalOwner(eNewPlayer);
+            }
+        }
+    }
+    kPlayer.GetAiControlManager().InitializePostLoad();
+    GameCore::Context::Globals::GetGame()->GetSignals().OnBarbarianTribeConvertedToCiv.Dispatch(
+        pkTribe, eNewPlayer);
+    Localization::String szMessage;
+    szMessage = Localization::Lookup("LOC_NOTIFICATION_CLAN_CONVERTED_TO_CITY_STATE_MESSAGE");
+    Localization::String szSummary;
+    szSummary = Localization::Lookup("LOC_NOTIFICATION_CLAN_CONVERTED_TO_CITY_STATE_SUMMARY");
+    szSummary << pkTribeNameInfo->GetTribeDisplayName();
+    szSummary << pkNextPlayerConfig->GetCivilizationShortDescription();
+    for (auto* pkOtherPlayer : GameCore::Player::Manager::GetInstance().GetAlive()) {
+        if (pkOtherPlayer->GetVisibility().IsRevealed(kTribeLocation)) {
+            GameCore::Player::Manager::GetInstance().Meet(
+                pkOtherPlayer->GetID(), eNewPlayer, pkCampPlot, GameCore::Player::ComponentID());
+            if (pkOtherPlayer->IsHuman()) {
+                GameCore::Reporting::Notification::Send(
+                    pkOtherPlayer->GetID(), 0xada8bc3fu,
+                    kTribeLocation, szMessage, szSummary);
+            }
+        }
+    }
+}
+
+// Linux XP2 RVA 0x263abe0
+int GameCore::Barbarian::ClansManager::GetHireClanGoldCost(
+    int, GameCore::PlayerTypes ePlayer, GameCore::UnitTypes eUnitType) const {
+    if (int(ePlayer) == -1 || int(eUnitType) == -1) return -1;
+    const int iProductionCost = GameCore::Context::Globals::GetPlayer(ePlayer).GetUnits().GetCost(eUnitType);
+    GameCore::FixedPoint xCost(GameCore::Rules::Economic::Get().CalculatePurchaseCostFromProductionCost(
+        iProductionCost, GameCore::YIELD_GOLD));
+    const GameCore::FixedPoint xScalar(GameCore::Context::Globals::GetParameters()
+        ->BARBARIAN_CLANS_HIRE_COST_SCALAR());
+    xCost *= xScalar;
+    return xCost.AsInt();
+}
+
+// Linux XP2 RVA 0x263ad80
+int GameCore::Barbarian::ClansManager::GetRansomClanGoldCost(
+    int, GameCore::PlayerTypes ePlayer, GameCore::Unit::Instance * pkTargetUnit) const {
+    const int iProductionCost = GameCore::Context::Globals::GetPlayer(ePlayer).GetUnits()
+        .GetCost(pkTargetUnit->GetType());
+    GameCore::FixedPoint xCost(GameCore::Rules::Economic::Get().CalculatePurchaseCostFromProductionCost(
+        iProductionCost, GameCore::YIELD_GOLD));
+    const GameCore::FixedPoint xScalar(GameCore::Context::Globals::GetParameters()
+        ->BARBARIAN_CLANS_RANSOM_COST_SCALAR());
+    xCost *= xScalar;
+    return xCost.AsInt();
+}
+
+// Linux XP2 RVA 0x263b580
+void GameCore::Barbarian::ClansManager::OnTribeHired(
+    GameCore::Barbarian::Instance * pkTribe, GameCore::PlayerTypes eByPlayer,
+    GameCore::UnitTypes) {
+    if (!pkTribe) return;
+    const auto* pkPlayer = GameCore::Player::Manager::GetInstance().GetValidPlayer(eByPlayer);
+    if (!pkPlayer) return;
+    const auto& kPlayerConfig = pkPlayer->GetConfiguration();
+    const char* strPlayer = kPlayerConfig.GetCivilizationShortDescription();
+    const auto kLocation = pkTribe->GetCampLocation();
+    Localization::String szMessage;
+    {
+        const auto& szMessageLookup = Localization::Lookup("LOC_NOTIFICATION_CLAN_HIRED_MESSAGE");
+        szMessage = szMessageLookup;
+    }
+    Localization::String szSummary;
+    {
+        const auto& szSummaryLookup = Localization::Lookup("LOC_NOTIFICATION_CLAN_HIRED_SUMMARY");
+        szSummary = szSummaryLookup;
+    }
+    szSummary << strPlayer;
+    szSummary << pkTribe->GetTribeNameReference()->GetTribeDisplayName();
+    for (auto* pkOtherPlayer : GameCore::Player::Manager::GetInstance().GetAlive()) {
+        if (!pkOtherPlayer->IsHuman()) continue;
+        if (pkOtherPlayer->GetID() == eByPlayer) continue;
+        if (!pkOtherPlayer->GetDiplomacy().HasMet(eByPlayer)) continue;
+        if (!pkOtherPlayer->GetVisibility().IsVisible(kLocation)) continue;
+        GameCore::Reporting::Notification::Send(
+            pkOtherPlayer->GetID(), 0x10117226u,
+            kLocation, szMessage, szSummary);
+    }
+    ::String::Basic sLogString("");
+    {
+        auto szPlayerName = Localization::Lookup(strPlayer);
+        sLogString.Format("Hired by %s", szPlayerName.toUTF8());
+    }
+    LogEvent(pkTribe->GetTribeIndex(), sLogString.c_str());
+}
+
+// Linux XP2 RVA 0x263bca0
+void GameCore::Barbarian::ClansManager::OnTribeRansomed(
+    GameCore::Barbarian::Instance * pkTribe, GameCore::Unit::Instance * pkUnit,
+    GameCore::PlayerTypes eByPlayer) {
+    if (!pkTribe || !pkUnit) return;
+    const char* strUnit = pkUnit->GetName();
+    const auto* pkPlayer = GameCore::Player::Manager::GetInstance().GetValidPlayer(eByPlayer);
+    if (!pkPlayer) return;
+    const auto& kPlayerConfig = pkPlayer->GetConfiguration();
+    const char* strPlayer = kPlayerConfig.GetCivilizationShortDescription();
+    const GameCore::PlotCoord kLocation = pkUnit->GetLocation();
+    Localization::String szMessage;
+    {
+        const auto& szMessageLookup = Localization::Lookup("LOC_NOTIFICATION_CLAN_UNIT_RANSOMED_MESSAGE");
+        szMessage = szMessageLookup;
+    }
+    Localization::String szSummary;
+    {
+        const auto& szSummaryLookup = Localization::Lookup("LOC_NOTIFICATION_CLAN_UNIT_RANSOMED_SUMMARY");
+        szSummary = szSummaryLookup;
+    }
+    szSummary << strPlayer;
+    szSummary << pkTribe->GetTribeNameReference()->GetTribeDisplayName();
+    szSummary << strUnit;
+    for (auto* pkOtherPlayer : GameCore::Player::Manager::GetInstance().GetAlive()) {
+        if (!pkOtherPlayer->IsHuman()) continue;
+        if (pkOtherPlayer->GetID() == eByPlayer) continue;
+        if (!pkOtherPlayer->GetDiplomacy().HasMet(eByPlayer)) continue;
+        if (!pkOtherPlayer->GetVisibility().IsVisible(kLocation)) continue;
+        GameCore::Reporting::Notification::Send(
+            pkOtherPlayer->GetID(), 0xe8171fbeu,
+            kLocation, szMessage, szSummary);
+    }
+    ::String::Basic sLogString("");
+    {
+        auto szPlayerName = Localization::Lookup(strPlayer);
+        const char* strPlayerName = szPlayerName.toUTF8();
+        auto szUnitName = Localization::Lookup(strUnit);
+        sLogString.Format("Ransom Paid by %s for unit %s", strPlayerName, szUnitName.toUTF8());
+    }
+    LogEvent(pkTribe->GetTribeIndex(), sLogString.c_str());
+}
+
+// Linux XP2 RVA 0x263c040
+void GameCore::Barbarian::ClansManager::OnTribeIncited(
+    GameCore::Barbarian::Instance * pkTribe, GameCore::PlayerTypes eByPlayer,
+    GameCore::PlayerTypes eAgainstPlayer) {
+    if (!pkTribe) return;
+    const GameCore::PlotCoord kLocation = pkTribe->GetCampLocation();
+    const char* strTribeName = pkTribe->GetTribeNameReference()->GetTribeDisplayName();
+    const auto* pkByPlayer = GameCore::Player::Manager::GetInstance().GetValidPlayer(eByPlayer);
+    if (!pkByPlayer) return;
+    const char* strByPlayer = pkByPlayer->GetConfiguration().GetCivilizationShortDescription();
+    const auto* pkAgainstPlayer = GameCore::Player::Manager::GetInstance().GetValidPlayer(eAgainstPlayer);
+    if (!pkAgainstPlayer) return;
+    const char* strAgainstPlayer =
+        pkAgainstPlayer->GetConfiguration().GetCivilizationShortDescription();
+    Localization::String szMessage;
+    Localization::String szSummary;
+    {
+        const auto& szMessageLookup = Localization::Lookup("LOC_NOTIFICATION_CLAN_INCITED_MESSAGE");
+        szMessage = szMessageLookup;
+    }
+    {
+        const auto& szSummaryLookup =
+            Localization::Lookup("LOC_NOTIFICATION_CLAN_INCITED_AGAINST_CIV_SUMMARY");
+        szSummary = szSummaryLookup;
+    }
+    szSummary << strTribeName;
+    szSummary << strAgainstPlayer;
+    GameCore::Reporting::Notification::Send(
+        eByPlayer, 0x3168241au,
+        kLocation, szMessage, szSummary);
+    if (pkAgainstPlayer->IsHuman()) {
+        if (pkAgainstPlayer->GetVisibility().IsVisible(kLocation)) {
+            {
+                const auto& szSummaryLookup =
+                    Localization::Lookup("LOC_NOTIFICATION_CLAN_INCITED_BY_CIV_SUMMARY");
+                szSummary = szSummaryLookup;
+            }
+            szSummary << strByPlayer;
+            szSummary << strTribeName;
+        } else {
+            {
+                const auto& szSummaryLookup =
+                    Localization::Lookup("LOC_NOTIFICATION_CLAN_INCITED_BY_UNKNOWN_SUMMARY");
+                szSummary = szSummaryLookup;
+            }
+            szSummary << strTribeName;
+        }
+        GameCore::Reporting::Notification::Send(
+            eAgainstPlayer, 0x3168241au,
+            kLocation, szMessage, szSummary);
+    }
+    ::String::Basic sLogString("");
+    {
+        auto szTribeName = Localization::Lookup(strTribeName);
+        const char* strTribeNameUTF8 = szTribeName.toUTF8();
+        auto szByPlayerName = Localization::Lookup(strByPlayer);
+        const char* strByPlayerNameUTF8 = szByPlayerName.toUTF8();
+        auto szAgainstPlayerName = Localization::Lookup(strAgainstPlayer);
+        const char* strAgainstPlayerNameUTF8 = szAgainstPlayerName.toUTF8();
+        sLogString.Format("%s Incited by %s against %s", strTribeNameUTF8,
+            strByPlayerNameUTF8, strAgainstPlayerNameUTF8);
+    }
+    LogEvent(pkTribe->GetTribeIndex(), sLogString.c_str());
+}
+
+// Linux XP2 RVA 0x2639430
+void GameCore::Barbarian::ClansManager::ClearCamp(
+    GameCore::PlotCoord kCampLocation, GameCore::PlayerTypes ePlayer,
+    GameCore::Unit::Instance * pkUnit) {
+    if (!kCampLocation.IsValid()) return;
+    const auto* pkMap = GameCore::Context::Globals::GetMap();
+    if (!pkMap) return;
+    const auto* pkCampPlot = pkMap->GetPlot(kCampLocation);
+    if (!pkCampPlot) return;
+    const auto ePlotImprovement = pkCampPlot->GetImprovementType();
+    const auto eCampImprovement = GameCore::Context::Globals::GetMap()
+        ->GetImprovementBuilder().GetBarbarianCampImprovement();
+    if (ePlotImprovement != eCampImprovement) return;
+    const auto* pkImprovementInfo = GameCore::Definitions::GetImprovementDefinitions().At(
+        static_cast<uint>(ePlotImprovement));
+    GameCore::Reporting::Event::Send(
+        0xf391d7b3u, kCampLocation, 0);
+    if (pkUnit)
+        GameCore::Reporting::Event::Send(
+            GameCore::Reporting::Event::Type(0xd857b21bu, 0), pkUnit->GetComponentID(),
+            pkUnit->GetLocation(), int(ePlotImprovement), int(pkCampPlot->GetImprovementOwner()));
+    auto* pkEditCampPlot = const_cast<GameCore::Map::Plot::Instance*>(pkCampPlot);
+    GameCore::Map::EditInstance().GetImprovementBuilder().SetImprovementType(
+        pkEditCampPlot, static_cast<GameCore::ImprovementTypes>(-1),
+        static_cast<GameCore::PlayerTypes>(-1), static_cast<GameCore::DirectionTypes>(-1), false);
+    const auto uiReplaceImprovementHash = pkImprovementInfo->GetImprovementOnRemoveHash();
+    if (uiReplaceImprovementHash) {
+        const auto eReplaceImprovement = GameCore::Types::GetIndex(
+            static_cast<GameCore::ImprovementTypes>(uiReplaceImprovementHash));
+        if (int(eReplaceImprovement) != -1)
+            GameCore::Map::EditInstance().GetImprovementBuilder().SetImprovementType(
+                pkEditCampPlot, eReplaceImprovement, static_cast<GameCore::PlayerTypes>(-1),
+                static_cast<GameCore::DirectionTypes>(-1), false);
+    }
+    GameCore::Game::GetInstance().GetSignals().OnImprovementDestroyedByUnit.Dispatch(
+        ePlotImprovement, pkUnit);
+    auto& kPlayer = GameCore::Context::Globals::EditPlayer(ePlayer);
+    kPlayer.EditStats().ChangeBarbarianCampsCleared(1);
+    if (auto* pkTribe = GameCore::Barbarian::Manager::Edit().GetTribeByCampLocation(kCampLocation)) {
+        const int iTribeIndex = pkTribe->GetTribeIndex();
+        GameCore::Barbarian::Manager::Edit().EditClansManager().GrantBoostsFromStolenTechs(
+            pkTribe, kPlayer.GetID());
+        GameCore::Reporting::Event::Send(
+            0xe30b97a5u, kCampLocation, iTribeIndex,
+            int(kPlayer.GetID()));
+    }
+    const int iFaith = kPlayer.GetReligion().GetFaithFromDispersal();
+    if (iFaith != 0) {
+        const int iAdjustedFaith = GameCore::Rules::Economic::Get().AdjustForGameSpeed(iFaith);
+        kPlayer.EditReligion().ChangeFaithBalance(GameCore::FixedPoint(iAdjustedFaith));
+        auto szString = Localization::Lookup("LOC_BARB_CAMP_DISPERSAL_DESCRIPTION_FAITH");
+        szString << iAdjustedFaith;
+        GameCore::Reporting::Event::Send(
+            GameCore::Reporting::Event::Type(0x45b517d6u, static_cast<uint>(GameCore::YIELD_FAITH)),
+            pkUnit->GetComponentID(), pkUnit->GetLocation(), szString);
+    }
+    if (!pkUnit) return;
+    const int iXP = GameCore::Unit::Commands::DisperseClan::GetDispersalXPReward();
+    if (iXP > 0 && pkUnit->GetExperience().CanEarnExperience(nullptr))
+        pkUnit->EditExperience().ChangeExperience(iXP);
+    const auto eModifiedGoody = kPlayer.GetModifiedGoody(ePlotImprovement);
+    if (int(eModifiedGoody) != -1) {
+        const auto* pkGoodyInfo = GameCore::Definitions::GetImprovementDefinitions().At(
+            static_cast<uint>(eModifiedGoody));
+        if (pkGoodyInfo->IsGoody())
+            kPlayer.EditGoodyHut().ApplyGoodyHut(pkUnit, pkCampPlot, eModifiedGoody);
+    }
+    const int iHealing = kPlayer.GetHealingFromDispersal();
+    if (iHealing > 0) {
+        pkUnit->ChangeDamage(-iHealing);
+        auto szString = Localization::Lookup("LOC_BARB_CAMP_DISPERSAL_DESCRIPTION_HEALING");
+        szString << iHealing;
+        GameCore::Reporting::Event::Send(
+            GameCore::Reporting::Event::Type(0x45b517d6u, static_cast<uint>(GameCore::YIELD_FAITH)),
+            pkUnit->GetComponentID(), pkUnit->GetLocation(), szString);
+    }
+}
+
+namespace GameCore::Barbarian {
+
+// Linux XP2 RVA 0x2638560
+void ClansManager::LogStats() {
+    Interfaces::ILogFile1* log = Context::Globals::GetLogging()->GetLogFile(0xbd83c46cu);
+    if (!log) return;
+    const int gameTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
+    const uint tribeCount = m_pBarbarianManager->GetTribes().size();
+    if (tribeCount == 0) {
+        ::String::Basic text("");
+        text.Format("%i, 0, NO ACTIVE TRIBES", gameTurn);
+        log->MessageV(text.c_str());
+        return;
+    }
+    eastl::vector<int> unitCounts;
+    unitCounts.resize(tribeCount);
+    for (const auto& unit : m_pBarbarianManager->GetPlayer()->GetUnits()) {
+        const int tribeIndex = unit.GetBarbarianTribeIndex();
+        if (tribeIndex >= 0 && tribeIndex < static_cast<int>(unitCounts.size())) ++unitCounts[tribeIndex];
+    }
+    for (const auto& tribe : m_pBarbarianManager->GetTribes()) {
+        if (!tribe.IsAlive()) continue;
+        const auto* tribeName = tribe.GetTribeNameReference();
+        const char* name = tribeName ? tribeName->GetTribeDisplayName() : "Unnamed Tribe";
+        const int tribeIndex = tribe.GetTribeIndex();
+        const int conversionPoints = tribe.GetConversionPoints();
+        const int food = tribe.GetLocalFoodYield();
+        const int units = unitCounts[tribeIndex];
+        const int claims = CountTribeUniqueUnitClaims(tribeIndex);
+        const int value1 = tribe.GetDynamicProperties().GetVariant(0xf52acf1u);
+        const int value2 = tribe.GetDynamicProperties().GetVariant(0x4bdc643au);
+        const int value3 = tribe.GetDynamicProperties().GetVariant(0x6d0cafau);
+        const int value4 = tribe.GetDynamicProperties().GetVariant(0x5766bce2u);
+        const int value5 = tribe.GetDynamicProperties().GetVariant(0xbe04240du);
+        ::String::Basic text("");
+        text.Format("%i, %i, %s, %i, %i, %i, %i, %i, %i, %i, %i, %i", gameTurn, tribeIndex,
+                    Localization::Lookup(name).toUTF8(), food, conversionPoints, units, claims, value1, value2,
+                    value3, value4, value5);
+        log->MessageV(text.c_str());
+    }
+}
+
+} // namespace GameCore::Barbarian
+
+// Linux XP2 RVA 0x263a560
+void GameCore::Barbarian::ClansManager::PopulatePlayerStatsFromTribe(
+    GameCore::Player::Instance& kPlayer, GameCore::Barbarian::Instance * pkTribe) const {
+    int iBestMeleeStrength = 0;
+    int iBestRangedStrength = 0;
+    int iBestBombardStrength = 0;
+    if (pkTribe) {
+        const auto* pkTribeInfo = GameCore::Definitions::GetBarbarianTribeDefinitions().At(
+            static_cast<uint>(pkTribe->GetTribeType()));
+        if (pkTribeInfo) {
+            eastl::vector<GameCore::UnitTypes> aBestUnitTypes;
+            aBestUnitTypes.push_back(
+                GameCore::UnitTypes(pkTribe->FindBestAvailableUnit(pkTribeInfo->GetMeleeTag())));
+            aBestUnitTypes.push_back(
+                GameCore::UnitTypes(pkTribe->FindBestAvailableUnit(pkTribeInfo->GetRangedTag())));
+            aBestUnitTypes.push_back(
+                GameCore::UnitTypes(pkTribe->FindBestAvailableUnit(pkTribeInfo->GetDefenderTag())));
+            aBestUnitTypes.push_back(
+                GameCore::UnitTypes(pkTribe->FindBestAvailableUnit(pkTribeInfo->GetSupportTag())));
+            aBestUnitTypes.push_back(
+                GameCore::UnitTypes(pkTribe->FindBestAvailableUnit(pkTribeInfo->GetSiegeTag())));
+            aBestUnitTypes.push_back(
+                GameCore::UnitTypes(pkTribe->FindBestAvailableUnit(pkTribeInfo->GetScoutTag())));
+            for (const auto eUnit : aBestUnitTypes) {
+                if (int(eUnit) == -1) continue;
+                const auto* pkUnitInfo = GameCore::Definitions::GetUnitDefinitions().At(
+                    static_cast<uint>(eUnit));
+                if (!pkUnitInfo) continue;
+                if (iBestMeleeStrength <= pkUnitInfo->GetCombat())
+                    iBestMeleeStrength = pkUnitInfo->GetCombat();
+                if (iBestRangedStrength <= pkUnitInfo->GetRangedCombat())
+                    iBestRangedStrength = pkUnitInfo->GetRangedCombat();
+                if (iBestBombardStrength <= pkUnitInfo->GetBombard())
+                    iBestBombardStrength = pkUnitInfo->GetBombard();
+            }
+        }
+    }
+    kPlayer.EditStats().UpdateMaxMeleeStrengthTrained(iBestMeleeStrength);
+    kPlayer.EditStats().UpdateMaxRangedStrengthTrained(iBestRangedStrength);
+    kPlayer.EditStats().UpdateMaxBombardStrengthTrained(iBestBombardStrength);
+}
+
+// Linux XP2 RVA 0x263c860
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Barbarian::ClansManager & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}
+
+namespace GameCore::Barbarian {
+
+void ClansManager::InitializeLogging() {
+    ::String::Basic clanStatsHeader(
+        "Turn, TribeIndex, TribeName, LocalFood, ConversionProgress, NumUnits, NumUniqueUnitClaims, "
+        "RaidCount, HireCount, BribeCount, InciteCount, RansomCount");
+    Context::Globals::GetLogging()->SetLogFileName(
+        0xbd83c46cu, L"Barbarian_ClansMode_ClanStats.csv", 0, clanStatsHeader.c_str());
+    Context::Globals::GetLogging()->SetTypeEnabled(0xbd83c46cu, true);
+
+    ::String::Basic eventsHeader("Turn, TribeIndex, Event");
+    Context::Globals::GetLogging()->SetLogFileName(
+        0xcd7a5a71u, L"Barbarian_ClansMode_Events.csv", 0, eventsHeader.c_str());
+    Context::Globals::GetLogging()->SetTypeEnabled(0xcd7a5a71u, true);
+}
+
+} // namespace GameCore::Barbarian
+
+namespace GameCore::Barbarian {
+
+void ClansManager::UnsubscribeFromSignals() {
+    m_kOnTribeCreated.Unsubscribe();
+    m_kOnTribeDestroyed.Unsubscribe();
+    m_kOnTribeStoleTech.Unsubscribe();
+    m_kOnTribeClaimedUniqueUnit.Unsubscribe();
+    m_kOnTribeConvertedToCiv.Unsubscribe();
+    m_kOnTribeRaided.Unsubscribe();
+    m_kOnTribeHired.Unsubscribe();
+    m_kOnTribeBribed.Unsubscribe();
+    m_kOnTribeBribeExpired.Unsubscribe();
+    m_kOnTribeRansomed.Unsubscribe();
+    m_kOnTribeIncited.Unsubscribe();
+    m_kOnGameTurnEnded.Unsubscribe();
+    m_kOnCityBuilt.Unsubscribe();
+}
+
+} // namespace GameCore::Barbarian
+
+namespace GameCore::Barbarian {
+
+int ClansManager::GetUniqueUnitClaimTribe(UnitTypes eUnitType) const {
+    if (int(eUnitType) != -1)
+        for (const auto& claim : m_aUniqueUnitClaims)
+            if (claim.m_eUnitType == eUnitType) return claim.m_iTribeIndex;
+    return -1;
+}
+
+} // namespace GameCore::Barbarian
+
+namespace GameCore::Barbarian {
+
+bool ClansManager::IsClanExcludeUnitType(UnitTypes eUnitType) const {
+    if (int(eUnitType) == -1) return true;
+    const auto* unit = Definitions::GetUnitDefinitions().At(uint(eUnitType));
+    const auto* property = unit->FindProperty(0x850b3362u);
+    return property && bool(*property);
+}
+
+} // namespace GameCore::Barbarian
+
+namespace GameCore::Barbarian {
+
+void ClansManager::Initialize(Manager * pkParent) {
+    m_pBarbarianManager = ParentPtr<Manager>(pkParent);
+    Reset();
+    SubscribeToSignals();
+    InitializeLogging();
+}
+
+} // namespace GameCore::Barbarian
+
+namespace GameCore::Barbarian {
+
+int ClansManager::GetTribePriorityForPlot(BarbarianTribeTypes eTribeType, Map::Plot::Instance * pkPlot) const {
+    if (int(eTribeType) == -1 || !pkPlot) return 0;
+    const auto* tribe = Definitions::GetBarbarianTribeDefinitions().At(uint(eTribeType));
+    if (!tribe) return 0;
+    Context::Globals::GetMap();
+    const bool coastal = pkPlot->IsCoastalLand(-1);
+    if (tribe->IsIsCoastal() && !coastal) return 0;
+    int priority = 0;
+    bool noConditions = true;
+    for (auto* set : Definitions::GetBarbarianTribe_MapConditionSetDefinitions()) {
+        if (set->GetTribeTypeHash() != tribe->GetTypeHash()) continue;
+        noConditions = false;
+        if (TestBarbarianTribeMapCondition(set, pkPlot) && set->GetPriority() > priority)
+            priority = set->GetPriority();
+    }
+    if (noConditions) priority = 1;
+    return coastal && tribe->IsIsCoastal() ? int(unsigned(priority) * 3u) : priority;
+}
+
+} // namespace GameCore::Barbarian
+
+namespace GameCore::Barbarian {
+
+void ClansManager::DoTurnActivate(bool bFirstActivation) {
+    if (!IsActive() || !bFirstActivation) return;
+    GameCore::Utilities::WeightedVector<int, 1> aWeightedConversionCandidates;
+    for (auto& kTribe : m_pBarbarianManager->EditTribes()) {
+        if (CanTribeConvertToMinorCivNow(&kTribe) && kTribe.GetConversionPercent() >= 100) {
+            aWeightedConversionCandidates.push_back(kTribe.GetTribeIndex(), kTribe.GetConversionPoints());
+        }
+    }
+    if (aWeightedConversionCandidates.size() > 0) {
+        GameCore::Random::RandomNumberDelegate fcn = fastdelegate::MakeDelegate(
+            static_cast<GameCore::Game::Instance *>(GameCore::Context::Globals::GetGame()),
+            &GameCore::Game::Instance::GetRandNum);
+        const int iSelectedTribeIndex = aWeightedConversionCandidates.ChooseByWeight(
+            &fcn, "[ClansManager::DoTurnActivate] Choosing Tribe to Convert");
+        if (iSelectedTribeIndex >= 0) {
+            auto* pkTribe = m_pBarbarianManager->GetTribe(iSelectedTribeIndex);
+            if (pkTribe) ConvertTribeToMinorCiv(pkTribe);
+        }
+    }
+    int iTurnInterval = GameCore::Context::Globals::GetParameters()
+        ->BARBARIAN_CLANS_UNIQUE_UNIT_CLAIM_INTERVAL_STANDARD();
+    iTurnInterval = GameCore::Rules::Economic::Get().AdjustForGameSpeed(iTurnInterval);
+    ++m_iUniqueUnitClaimCounter;
+    if (m_iUniqueUnitClaimCounter >= iTurnInterval) {
+        const int iTribeIndex = SelectNextTribeToClaimUniqueUnit();
+        if (iTribeIndex >= 0) {
+            auto* pkTribe = m_pBarbarianManager->GetTribe(iTribeIndex);
+            if (AttemptTribeClaimUniqueUnit(pkTribe)) {
+                m_iUniqueUnitClaimCounter = 0;
+            }
+        }
+    }
+    LogStats();
+}
+
+} // namespace GameCore::Barbarian
+
+namespace GameCore::Barbarian {
+
+AutoVariableString ClansManager::toString() const {
+    AutoVariableString text;
+    text.reserve(0x200);
+    text.sprintf("m_iUniqueUnitClaimCounter = %i", m_iUniqueUnitClaimCounter);
+    return text;
+}
+
+} // namespace GameCore::Barbarian

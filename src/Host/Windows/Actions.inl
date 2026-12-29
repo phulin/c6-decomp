@@ -1,9 +1,9 @@
 #pragma once
-#include "GameCore/Lua/API.hpp"
-#include "GameCore/Context/Globals.hpp"
-#include "GameCore/Interfaces/IScriptSystem1.hpp"
-#include "GameCore/Utilities/Functions.hpp"
-#include "Data/TypedVariantMap.hpp"
+#include "Reconstruction/src/GameCore/Lua/API.hpp"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+#include "Reconstruction/src/GameCore/Interfaces/IScriptSystem1.hpp"
+#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
+#include "CivTech/Libs/DataVariant/Data_Variant.h"
 
 namespace Lua::Details {
 void TableToTypedVariantMap(lua_State*, int, ::Data::TypedVariantMap*);

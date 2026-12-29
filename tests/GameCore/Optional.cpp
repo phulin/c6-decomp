@@ -1,8 +1,8 @@
-#include "GameCore/Optional.inl"
-#include "String/Basic.hpp"
-#include "String/BasicU8.hpp"
-#include "String/BasicT.inl"
-#include "String/Buffer.inl"
+#include "Civ6/Src/GameCore/Shared/Optional.parts/Optional.inl"
+#include "CivTech/Libs/String/Common/String_Basic.h"
+#include "CivTech/Libs/String/Common/String_Basic.h"
+#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
+#include "Reconstruction/src/String/Buffer.inl"
 
 #include <cassert>
 #include <cstring>

@@ -1,6 +1,6 @@
-#include "GameCore/HashID.hpp"
-#include "GameCore/Map/SparseComponentIDGridEntry.hpp"
-#include "GameEffects/Effects/ActivateVolcanoes.hpp"
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+#include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Effects_ActivateVolcanoes.h"
 
 #include <cassert>
 #include <cstring>

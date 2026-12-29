@@ -1,20 +1,20 @@
 // XP2 compares float values without a separate unordered branch.
 #pragma float_control(precise, off, push)
-#include "Data/TypedVariantVectorMap.hpp"
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
 
-#include "Data/TypedVariant.hpp"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.hpp"
 #include "KeyedContainers.inl"
-#include "Data/TypedVariantManager.hpp"
-#include "Data/TypedVariantMap.hpp"
-#include "Data/TypedVariantVector.hpp"
+#include "Reconstruction/inc/Data/TypedVariantManager.hpp"
+#include "CivTech/Libs/DataVariant/Data_Variant.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantVector.hpp"
 #include "VariantScalars.inl"
 #include "KeyedVariantMoves.inl"
-#include "Data/VariantContainerTypes.hpp"
-#include "Data/VariantModifierType.hpp"
-#include "Data/VariantValueType.hpp"
-#include "Platform/Memory.hpp"
-#include "Serialization/IStream.hpp"
-#include "Serialization/OStream.hpp"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantContainerTypes.hpp"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantModifierType.hpp"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantValueType.hpp"
+#include "Reconstruction/src/Platform/Memory.hpp"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 #include "ArrayMap.hpp"
 
 #include <cstring>

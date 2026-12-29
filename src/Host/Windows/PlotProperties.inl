@@ -1,13 +1,13 @@
 #pragma once
 
-#include "Data/TypedVariant.hpp"
-#include "Data/TypedVariantMap.hpp"
-#include "Data/TypedVariantVector.hpp"
-#include "Data/TypedVariantVectorMap.hpp"
-#include "Data/VariantContainerTypes.hpp"
-#include "Data/TypedVariantManager.hpp"
-#include "Data/TypedVariantVectorAccess.inl"
-#include "auto/Data/TypedVariant.inl"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.hpp"
+#include "CivTech/Libs/DataVariant/Data_Variant.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantVector.hpp"
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantContainerTypes.hpp"
+#include "Reconstruction/inc/Data/TypedVariantManager.hpp"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantVectorAccess.inl"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.auto.inl"
 
 namespace Data {
 

@@ -1,0 +1,50 @@
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+#include "Reconstruction/inc/GameCore/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IPlayerWMDs.h"
+#include "Reconstruction/src/Platform/Memory.hpp"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_WMDs.h"
+#include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
+#include "Reconstruction/src/GameCore/Lua/API.hpp"
+#include "Civ6/Src/GameCore/Shared/Lua_ScopedVirtualInstance.parts/ScopedVirtualInstance.inl"
+#include "au/GameCore/Cache/Lua/IPlayerWMDs.cpp.h"
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x27aab80
+void IPlayerWMDs::Register(lua_State* L) {
+    if (!ms_pkInitializer) {
+        ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
+            C6_SRC_SHARED_BASE_CACHE("Cache_Lua_IPlayerWMDs.cpp"),
+            27, 51, 0) IPlayerWMDs());
+    }
+}
+
+// Linux XP2 RVA 0x27aac00
+void IPlayerWMDs::PushMethods(lua_State* L, int t) {
+    hks_pushnamedcclosure(L, lGetWeaponCount, 0, "lGetWeaponCount", 0);
+    lua_setfield(L, t, "GetWeaponCount");
+    hks_pushnamedcclosure(L, lCanDeployWMD, 0, "lCanDeployWMD", 0);
+    lua_setfield(L, t, "CanDeployWMD");
+}
+
+} // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x27aacc0
+int32 IPlayerWMDs::lCanDeployWMD(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    const auto value = lua_tointeger(L, 2);
+    lua_pushinteger(L, instance->GetWeaponCount(static_cast<GameCore::WMDTypes>(value)));
+    lua_pushboolean(L, instance->CanDeployWMD(static_cast<GameCore::WMDTypes>(value)));
+    return 1;
+}
+
+// Linux XP2 RVA 0x27aac70
+int32 IPlayerWMDs::lGetWeaponCount(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    lua_pushinteger(L, instance->GetWeaponCount(static_cast<GameCore::WMDTypes>(lua_tointeger(L, 2))));
+    return 1;
+}
+
+} // namespace GameCore::Cache::Lua

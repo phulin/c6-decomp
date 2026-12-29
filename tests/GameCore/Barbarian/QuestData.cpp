@@ -1,6 +1,6 @@
-#include "GameCore/Barbarian/CampLocation.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Manager.h"
 #include <utility>
-#include "GameCore/Quests/QuestData.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/GameQuests/Quests_QuestData.h"
 
 int main() {
     using namespace GameCore;

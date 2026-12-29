@@ -1,9 +1,9 @@
-#include "GameEffects/RequirementSets/TestAll.hpp"
-#include "GameEffects/RequirementSets/TestAny.hpp"
-#include "GameEffects/Memory/Allocator.inl"
-#include "GameEffects/TypeInfo.hpp"
-#include "GameEffects/TypeInfoArgument.hpp"
-#include "GameCore/Message/Signal.inl"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_RequirementSets_TestAll.h"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_RequirementSets_TestAny.h"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.parts/Allocator.inl"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+#include "Civ6/Src/GameCore/Shared/Signals.parts/Signal.inl"
 
 #include <cassert>
 #include <string_view>

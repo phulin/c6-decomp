@@ -1,9 +1,0 @@
-#pragma once
-
-#include "Libraries.hpp"
-
-namespace GameCore::WorldBuilder::Rivers {
-
-using RiverManagerIDs = eastl::vector<int, eastl::allocator>;
-
-} // namespace GameCore::WorldBuilder::Rivers

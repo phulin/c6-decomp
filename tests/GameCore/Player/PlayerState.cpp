@@ -1,5 +1,5 @@
-#include "GameCore/Player/Processor.hpp"
-#include "GameCore/Player/Manager.hpp"
+#include "Civ6/Src/GameCore/Core/Common/Player_Processor.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
 
 #include <cassert>
 

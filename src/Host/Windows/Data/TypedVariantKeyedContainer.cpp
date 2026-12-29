@@ -1,11 +1,11 @@
-#include "Data/TypedVariantKeyedContainer.hpp"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
 
 #include "KeyedContainers.inl"
-#include "Data/TypedVariant.hpp"
-#include "Data/TypedVariantManager.hpp"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.hpp"
+#include "Reconstruction/inc/Data/TypedVariantManager.hpp"
 #include "Variant.inl"
-#include "Serialization/IStream.hpp"
-#include "Serialization/OStream.hpp"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 
 #include <EASTL/fixed_vector.h>
 #include <cstring>

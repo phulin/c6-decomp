@@ -1,4 +1,4 @@
-#include "HksCompilerSettings.hpp"
+#include "CivTech/SDKSources/HavokScript/source/virtualMachine/hksExtendedApi.h"
 #include <cstdint>
 
 hksBool HksCompilerSettings::isEmitStruct() const { return m_emitStructCode; }

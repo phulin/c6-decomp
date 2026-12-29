@@ -1,0 +1,20 @@
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project_GreatPersonPoint.h"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "au/GameCore/Definition/Project_GreatPersonPointCollectionBuilder.cpp.h"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x2206a20
+GameCore::Definition::Project_GreatPersonPoint * Project_GreatPersonPointCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
+    // Linux XP2 RVA 0x2243250
+    auto* row = new Project_GreatPersonPoint();
+    row->SetDatabaseRowId(query->GetInt(0));
+    row->SetGreatPersonClassType(query->GetText(1));
+    row->SetPointProgressionModel(query->GetText(2));
+    row->SetPointProgressionParam1(query->GetInt(3));
+    row->SetPoints(query->GetInt(4));
+    row->SetProjectType(query->GetText(5));
+    return row;
+}
+
+} // namespace GameCore::Definition

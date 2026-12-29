@@ -1,7 +1,7 @@
 #pragma once
-#include "GameCore/Game/GrievanceLogItem.hpp"
-#include "Lua/Table.inl"
-#include "Localization/String.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
+#include "CivTech/Libs/Lua/Lua_Types.parts/Table.inl"
+#include "Reconstruction/inc/Localization/String.hpp"
 
 namespace GameCore::Lua {
 

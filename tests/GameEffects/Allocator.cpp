@@ -1,7 +1,7 @@
-#include "GameEffects/Memory/Allocator.inl"
-#include "Platform/HeapAllocator.inl"
-#include "Platform/StaticHeapAllocator.inl"
-#include "String/PaletteAllocator.inl"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.parts/Allocator.inl"
+#include "CivTech/Libs/Platform/Common/Platform_Allocators.parts/HeapAllocator.inl"
+#include "CivTech/Libs/Platform/Common/Platform_Allocators.parts/StaticHeapAllocator.inl"
+#include "CivTech/Libs/String/Common/String_PaletteAllocator.parts/PaletteAllocator.inl"
 
 #include <cassert>
 #include <cstdint>

@@ -1,6 +1,6 @@
 #pragma once
-#include "GameCore/Lua/IMapPlot.hpp"
-#include "GameCore/Lua/API.hpp"
+#include "Civ6/Src/GameCore/Core/Lua/Lua_IMapPlot.h"
+#include "Reconstruction/src/GameCore/Lua/API.hpp"
 
 namespace GameCore::Lua {
 

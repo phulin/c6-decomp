@@ -1,0 +1,85 @@
+#pragma once
+
+#include "Reconstruction/inc/Libraries.hpp"
+
+namespace Database { class IDatabaseQuery1; }
+namespace GameCore::Definition { class PseudoYield; }
+namespace GameCore::Definition { class Yield; }
+
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+#include "Civ6/Src/GameCore/Shared/Optional.h"
+#include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+#include "CivTech/Libs/String/Common/String_Basic.h"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/int32.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint32.hpp"
+
+namespace GameCore::Definition {
+
+class Strategy_YieldPriority final : public GameCore::Definition::IProperties {
+    int32 m_DatabaseRowId;
+    uint32 m_CollectionIndex;
+    int32 m_PercentageDelta;
+    GameCore::Optional<::String::BasicT<::Platform::StaticHeapAllocator<5, 0>, ::String::ASCII> > m_PseudoYieldType;
+    GameCore::Optional<::String::BasicT<::Platform::StaticHeapAllocator<5, 0>, ::String::ASCII> > m_StrategyType;
+    GameCore::Optional<::String::BasicT<::Platform::StaticHeapAllocator<5, 0>, ::String::ASCII> > m_YieldType;
+    const GameCore::Definition::PseudoYield * m_PseudoYieldReference;
+    const GameCore::Definition::Yield * m_YieldReference;
+public:
+    // XP2 declaration 0x22706d0
+    Strategy_YieldPriority() = default;
+    // XP2 declaration 0x22809b0
+    // XP2 declaration 0x22809f0
+    Strategy_YieldPriority(const GameCore::Definition::Strategy_YieldPriority &);
+    Strategy_YieldPriority(GameCore::Definition::Strategy_YieldPriority &&);
+    GameCore::Definition::Strategy_YieldPriority & operator=(const GameCore::Definition::Strategy_YieldPriority &);
+    GameCore::Definition::Strategy_YieldPriority & operator=(GameCore::Definition::Strategy_YieldPriority &&);
+    // XP2 declaration 0x2321b60
+    int32 GetDatabaseRowId() const noexcept;
+    // XP2 declaration 0x2270750
+    void SetDatabaseRowId(int32 rowId);
+    uint32 GetCollectionIndex() const;
+    // XP2 declaration 0x2309040
+    void SetCollectionIndex(uint32 index);
+    // XP2 declaration 0x21dd580
+    int32 GetPercentageDelta() const;
+    // XP2 declaration 0x2270760
+    void SetPercentageDelta(int32 percentageDelta);
+    const char * GetPseudoYieldType() const;
+    // XP2 declaration 0x2219160
+    void SetPseudoYieldType(const char * pseudoYieldType);
+    const char * GetStrategyType() const;
+    // XP2 declaration 0x22191c0
+    void SetStrategyType(const char * strategyType);
+    const char * GetYieldType() const;
+    // XP2 declaration 0x2219220
+    void SetYieldType(const char * yieldType);
+    // XP2 declaration 0x21dd590
+    const GameCore::Definition::PseudoYield * GetPseudoYieldReference() const;
+    // XP2 declaration 0x2321e90
+    void SetPseudoYieldReference(const GameCore::Definition::PseudoYield * pseudoYieldReference);
+    // XP2 declaration 0x21dd570
+    const GameCore::Definition::Yield * GetYieldReference() const;
+    // XP2 declaration 0x2321ec0
+    void SetYieldReference(const GameCore::Definition::Yield * yieldReference);
+    // XP2 declaration 0x231e7a0
+    void ResolveProperties(::Database::IDatabaseQuery1 * db) noexcept;
+};
+
+} // namespace GameCore::Definition
+
+namespace Database { class IDatabaseQuery1; }
+namespace GameCore::Definition { class Strategy_YieldPriority; }
+
+namespace GameCore::Definition {
+
+class Strategy_YieldPriorityCollectionBuilder {
+public:
+    // XP2 declaration 0x2219280
+    static GameCore::Definition::Strategy_YieldPriority * BuildDefinition(::Database::IDatabaseQuery1 * pQuery);
+    // XP2 declaration 0x22193c0
+    static const char * GetBuilderCountSql();
+    // XP2 declaration 0x22193d0
+    static const char * GetBuilderSql();
+};
+
+} // namespace GameCore::Definition

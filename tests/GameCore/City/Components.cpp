@@ -1,12 +1,12 @@
-#include "FixedPointT.inl"
-#include "GameCore/City/CityIdentityPressure.hpp"
-#include "GameCore/City/CityReligiousPressure.hpp"
-#include "GameCore/City/FreePowerSource.hpp"
-#include "GameCore/City/RequiredPowerSource.hpp"
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_Power.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_Power.h"
 
-#include "GameCore/City/Combat.hpp"
-#include "GameCore/ParentPtr.inl"
-#include "GameCore/PlotCoordXY.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Combat.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.parts/ParentPtr.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/PlotCoordXY.inl"
 
 #include <cassert>
 

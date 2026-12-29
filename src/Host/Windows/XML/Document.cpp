@@ -1,6 +1,6 @@
-#include "Platform/HeapAllocator.inl"
-#include "String/BasicT.inl"
-#include "XML/Document.hpp"
+#include "CivTech/Libs/Platform/Common/Platform_Allocators.parts/HeapAllocator.inl"
+#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
+#include "Reconstruction/inc/XML/Document.hpp"
 #include "Host/Windows/XML/Element.hpp"
 #include "Host/Windows/XML/Tree.hpp"
 #include <cstdlib>

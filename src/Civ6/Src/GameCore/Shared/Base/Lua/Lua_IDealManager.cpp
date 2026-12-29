@@ -1,0 +1,195 @@
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/InstanceID.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_IPlayer.h"
+#include "Reconstruction/inc/GameCore/Lua/Functions.hpp"
+#include "Reconstruction/inc/GameCore/Diplomacy/Deal/Functions.hpp"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_DealTypes.h"
+#include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_IDeal.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+#include "Reconstruction/inc/GameCore/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_IDealManager.h"
+#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.h"
+#include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
+#include "au/GameCore/Lua/IDealManager.cpp.h"
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2cab020
+void IDealManager::RegisterMembers(lua_State * L) {
+    RegisterMethod(L, lGetWorkingDeal, "GetWorkingDeal");
+    RegisterMethod(L, lSendWorkingDeal, "SendWorkingDeal");
+    RegisterMethod(L, lClearWorkingDeal, "ClearWorkingDeal");
+    RegisterMethod(L, lEnactWorkingDeal, "EnactWorkingDeal");
+    RegisterMethod(L, lAreWorkingDealsEqual, "AreWorkingDealsEqual");
+    RegisterMethod(L, lCopyIncomingToOutgoingWorkingDeal, "CopyIncomingToOutgoingWorkingDeal");
+    RegisterMethod(L, lHasPendingDeal, "HasPendingDeal");
+    RegisterMethod(L, lGetPossibleDealItems, "GetPossibleDealItems");
+    RegisterMethod(L, lGetPlayerDeals, "GetPlayerDeals");
+}
+
+} // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2cab2f0
+int32 IDealManager::lAreWorkingDealsEqual(lua_State * L) {
+    int result;
+    auto* playerInstance = GameCore::Lua::IPlayer::GetPlayerInstance(L, 1);
+    auto* playerInstance2 = GameCore::Lua::IPlayer::GetPlayerInstance(L, 2);
+    if (playerInstance) {
+        result = playerInstance2 && GameCore::Diplomacy::Deal::Manager::AreWorkingDealsEqual(playerInstance->GetID(), playerInstance2->GetID());
+    } else {
+        result = 0;
+    }
+    lua_pushboolean(L, result);
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cab210
+int32 IDealManager::lClearWorkingDeal(lua_State * L) {
+    const auto value = lua_tointeger(L, 1);
+    auto* playerInstance = GameCore::Lua::IPlayer::GetPlayerInstance(L, 2);
+    auto* playerInstance2 = GameCore::Lua::IPlayer::GetPlayerInstance(L, 3);
+    if (playerInstance) {
+        if (playerInstance2) {
+            auto* workingDeal = GameCore::Diplomacy::Deal::Manager::GetWorkingDeal(static_cast<GameCore::Diplomacy::Deal::Direction>(value), playerInstance->GetID(), playerInstance2->GetID());
+            if (workingDeal) {
+                workingDeal->ClearItems();
+                return 0;
+            }
+            return 0;
+        }
+        return 0;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x2cab360
+int32 IDealManager::lCopyIncomingToOutgoingWorkingDeal(lua_State * L) {
+    auto* playerInstance = GameCore::Lua::IPlayer::GetPlayerInstance(L, 1);
+    auto* playerInstance2 = GameCore::Lua::IPlayer::GetPlayerInstance(L, 2);
+    if (playerInstance) {
+        if (playerInstance2) {
+            GameCore::Diplomacy::Deal::Manager::CopyIncomingToOutgoingWorkingDeal(playerInstance->GetID(), playerInstance2->GetID());
+            return 0;
+        }
+        return 0;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x2cab0f0
+int32 IDealManager::lGetWorkingDeal(lua_State * L) {
+    const auto value = lua_tointeger(L, 1);
+    auto* playerInstance = GameCore::Lua::IPlayer::GetPlayerInstance(L, 2);
+    auto* playerInstance2 = GameCore::Lua::IPlayer::GetPlayerInstance(L, 3);
+    if (playerInstance) {
+        if (playerInstance2) {
+            auto* workingDeal = GameCore::Diplomacy::Deal::Manager::GetWorkingDeal(static_cast<GameCore::Diplomacy::Deal::Direction>(value), playerInstance->GetID(), playerInstance2->GetID());
+            if (workingDeal) {
+                GameCore::Lua::IDeal::Push(L, workingDeal);
+                return 1;
+            }
+            return 0;
+        }
+        return 0;
+    }
+    return 0;
+}
+
+} // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2cab280
+int32 IDealManager::lEnactWorkingDeal(lua_State * L) {
+    int result;
+    auto* playerInstance = GameCore::Lua::IPlayer::GetPlayerInstance(L, 1);
+    auto* playerInstance2 = GameCore::Lua::IPlayer::GetPlayerInstance(L, 2);
+    if (playerInstance) {
+        result = static_cast<int>((playerInstance2 ? GameCore::Diplomacy::Deal::Manager::EnactWorkingDeal(playerInstance->GetID(), playerInstance2->GetID(), nullptr) : static_cast<GameCore::Diplomacy::Deal::ValidationResult>(0)));
+    } else {
+        result = 0;
+    }
+    lua_pushinteger(L, result);
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cab3c0
+int32 IDealManager::lHasPendingDeal(lua_State * L) {
+    lua_pushboolean(L, GameCore::Diplomacy::Deal::Manager::HasPendingDeal(static_cast<GameCore::PlayerTypes>(lua_tointeger(L, 1)), static_cast<GameCore::PlayerTypes>((lua_gettop(L) >= 2 ? lua_tointeger(L, 2) : -1))));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cab180
+int32 IDealManager::lSendWorkingDeal(lua_State * L) {
+    int result;
+    const auto value = lua_tointeger(L, 1);
+    auto* playerInstance = GameCore::Lua::IPlayer::GetPlayerInstance(L, 2);
+    auto* playerInstance2 = GameCore::Lua::IPlayer::GetPlayerInstance(L, 3);
+    if (playerInstance) {
+        result = static_cast<int>((playerInstance2 ? GameCore::Diplomacy::Deal::Manager::SendWorkingDeal(static_cast<GameCore::Diplomacy::Deal::ProposalAction>(value), playerInstance->GetID(), playerInstance2->GetID(), static_cast<GameCore::Diplomacy::Deal::ProposalAction>(0), nullptr) : static_cast<GameCore::Diplomacy::Deal::ValidationResult>(0)));
+    } else {
+        result = 0;
+    }
+    lua_pushinteger(L, result);
+    return 1;
+}
+
+} // namespace GameCore::Lua
+
+#ifdef _MSC_VER
+#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Instance.h"
+namespace GameCore::Lua {
+
+int32 IDealManager::lGetPlayerDeals(lua_State* L) {
+    auto* player = IPlayer::GetPlayerInstance(L, 1);
+    auto* other = IPlayer::GetPlayerInstance(L, 2);
+    if (!player || !other) return 0;
+    const auto& deals = Diplomacy::Deal::Manager::GetPlayerDeals(player->GetID());
+    if (deals.empty()) return 0;
+    lua_createtable(L, deals.size(), 0);
+    int index = 1;
+    for (auto* deal : deals) {
+        if (other->GetID() == deal->GetOtherPlayer(player->GetID())) {
+            IDeal::Push(L, deal);
+            lua_rawseti(L, -2, index++);
+        }
+    }
+    return 1;
+}
+
+} // namespace GameCore::Lua
+#endif
+
+#ifdef _MSC_VER
+#include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_IDealItem.h"
+#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Instance.h"
+namespace GameCore::Lua {
+
+int32 IDealManager::lGetPossibleDealItems(lua_State* L) {
+    auto* player = IPlayer::GetPlayerInstance(L, 1);
+    auto* other = IPlayer::GetPlayerInstance(L, 2);
+    auto type = IDealItem::GetItemType(L, 3);
+    uint subType = 0;
+    const Diplomacy::Deal::Instance* deal = nullptr;
+    for (int i = 4; i <= 5 && i <= lua_gettop(L); ++i) {
+        if (lua_istable(L, i)) deal = IDeal::GetInstance(L, i, false);
+        else if (!lua_isnil(L, i)) subType = lua_tointeger(L, i);
+    }
+    if (!player || !other) return 0;
+    auto ai = PlayerTypes::NO_PLAYER;
+    if (player->IsAI() != other->IsAI()) ai = player->IsAI() ? player->GetID() : other->GetID();
+    Diplomacy::Deal::ItemArray items;
+    Diplomacy::Deal::Manager::GetPossibleDealItems(deal, player->GetID(), other->GetID(), type, subType, items);
+    lua_createtable(L, items.size(), 0);
+    int index = 1;
+    for (auto& item : items) {
+        lua_createtable(L, 0, 4);
+        item->SetPossibleTableItems(L, ai);
+        lua_rawseti(L, -2, index++);
+    }
+    return 1;
+}
+
+} // namespace GameCore::Lua
+#endif

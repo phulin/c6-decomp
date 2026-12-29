@@ -1,7 +1,7 @@
-#include "FixedPointT.inl"
-#include "GameCore/Cache/City/CulturalIdentity.hpp"
-#include "GameCore/Cache/City/Culture.hpp"
-#include "GameCore/Cache/City/Growth.hpp"
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_City_CulturalIdentity.h"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Culture.h"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Growth.h"
 
 #include <cassert>
 

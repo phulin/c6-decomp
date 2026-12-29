@@ -1,0 +1,113 @@
+RVA	Name	Evidence
+0x9970	MSVC register facet list cleanup	Registers 0x9b65fc with atexit from the CRT initialization list.
+0x9b65fc	MSVC destroy registered locale facets	Walks 0xb90dc0 and invokes the deleting destructor of std::_Fac_node.
+0xb460	fastdelegate static function invoker	Several cache RegisterEvents functions pass it as the same adapter. Moves the real argument to rcx and tail calls the stored function.
+0xb810	eastl::vector<HeroCacheData> range copy	Called by the HeroCacheData vector assignment. Walks the source and destination records directly.
+0xb860	eastl::vector<PlayerHeroesCacheData> range copy	Used by PlayerHeroesCacheData vector assignment. Copies the nested bool vector.
+0xf0f0	Cache::EventStreamPolicy::FreeNode (map stream)	Map event destruction finds and removes the node, checks the idle reserve and clears the pool.
+0x36640	Serialization::OStream deleting destructor	HeapMemoryOStream uses the abstract output stream table at 0x9be540. Slot zero restores that table before optional deletion.
+0x369e0	eastl::rbtree::DoInsertValue (message ID to string)	RegisterMessage inserts a string by unsigned ID. Tree operations use the corresponding typed insertion helper.
+0x36be0	eastl::vector<unsigned char> growth and fill	The record queue reader and byte vector resize use allocation, memset and deallocation.
+0x59b80	Formatted string helper for path and turn logs	GeneratePath and player processing use the same Vsnprintf8 and EA::StdC::Vsnprintf calls.
+0x62cc0	eastl::vector<int>::operator= (shared)	Portal area move and assignment call it. Reallocates through DoReallocCopy<int*> and frees prior storage.
+0x78370	eastl::vector::DoInsertValue (city cache records)	Cached power and religion Fill methods share this insertion and growth loop.
+0x78c90	eastl::move_backward for CityIdentityPressure	The CityIdentityPressure insertion routine shifts a range with the same loop as the compiled move_backward_chooser.
+0x8deb0	eastl::vector<TechNode1>::DoInsertValues	Used by the reflected TechNode1 vector resize. Moves existing nodes and initializes the new nested integer vectors.
+0x91970	Cache::Game::EventStream node release	The game stream Process path frees a node in the pool at 0xb8b820 and updates the list at 0xb8b7d0.
+0xc0000	std::vector<unique_ptr<Cache::Player::Instance>>::_Reserve	Player cache allocation uses the corresponding typed _Reallocate and size check.
+0xc9a20	std::vector<unique_ptr<Cache::Map::Player::Visibility::Instance>>::resize	Visibility initialization uses this function with typed _Pop_back_n and _Reallocate branches.
+0xd7a00	eastl::do_move for ClanPlayerStats	The vector assignment loop assigns the nested int vectors. The caller is the ClanPlayerStats vector assignment.
+0xd7ce0	ClanPlayerStats uninitialized range relocation	Both insertion paths for the clan stats vector share this relocation loop.
+0xda8b0	eastl::vector<ClanPlayerStats>::DoInsertValue	Used in push_back. Calls the typed move and destruction routines for clan player stats.
+0xe0c20	Types::Vector<RegionEvaluator<CampLocationEvaluation, int>> destructor	Barbarian manager destruction releases the dynamically allocated job array.
+0xe11e0	ClanPlayerStats vector assignment helper	The barbarian constructor uses this helper with DoDestroyValues<ClanPlayerStats> and allocator deallocation.
+0xe5f50	Types::Vector growth for weighted camp selection	CreateCamps calls this block allocation routine. Uses MallocAligned and frees the previous block.
+0xe6050	Types::Vector growth for camp evaluator jobs	Used by InitializeCampEvaluators and the append at 0xe8b50. Allocates and moves via 0xdfd80.
+0xf2850	Serialization::ReadIndexHashArray (unit definitions)	Matches the compiled index hash array loop. Resolves entries through DefinitionCollectionWithTypeIndex<Unit>::Find.
+0x11d840	Serialization::ReadIndexHashArray (shared bool array)	Called by archive readers including HeroesManager. Same code shape as ReadIndexHashArray<bool> and includes definition lookup.
+0x1269e0	FreePowerSource vector copy loop	Called by eastl::vector<FreePowerSource>::operator=.
+0x126a30	GeneratedPowerSource vector copy loop	Called by eastl::vector<GeneratedPowerSource>::operator=.
+0x126aa0	TemporaryPowerSource vector copy loop	Called by eastl::vector<TemporaryPowerSource>::operator=.
+0x153890	eastl::vector<KeyedTypedVariant>::DoInsertValue (shared)	Combat preview and hero command code share the variant record insertion with reallocation.
+0x1693f0	std::vector::erase for city state selection	Exact erase loop from the compiled C++ and reached from Resolver::GetPossibleCityStates.
+0x184a90	eastl::hashtable::DoRehash for notification factories	Registration and typed factory insertion trigger allocation and bucket clearing.
+0x1c4740	eastl::vector record relocation for fixed point pairs (shared)	The insertions at 0x250e00 and 0x721e00 both use the same relocation of records containing vectors.
+0x1c4800	eastl::vector record relocation for tech and civic nodes	The two insertions and the reserve operation at 0x252970 share this range move.
+0x1c4d80	eastl::quick_sort for tech and civic tree entries	BuildCivics and BuildTechs share the sort and its two insertion sort fallbacks on fixed point pairs.
+0x1c4e50	eastl::quick_sort_impl for tech and civic tree entries	Recursive sort called by 0x1c4d80, with the matching partial_sort fallback.
+0x1c7df0	eastl::vector::DoInsertValue for tech and civic nodes	Both tree builders use this routine with TechNode move and destruction calls and 0x1c4800.
+0x1ca7e0	eastl::vector::erase for tech and civic nodes	Both validators reach this erase loop with TechNode movement and nested deallocation.
+0x1d91b0	Game::Eras::PlayerThresholds range copy	Copies the thresholds and nested integer arrays in vector<PlayerThresholds>::operator=.
+0x1da7c0	eastl heap helper for city loyalty ordering	Called by make_heap and adjust_heap for CityID. Resolves cities and compares loyalty from identity pressure.
+0x1dc930	Game::Eras::PlayerScores::operator=	The PlayerScores vector insertion uses the compiled assignment pattern including an integer vector.
+0x1dfc30	City loyalty comparison for sorting CityID	Partitioning and heap adjustment both call the comparison using GetCity and GetLoyaltyPerTurnFromIdentityPressureRatio.
+0x206880	std::_Ref_count::_Destroy for gossip records of size 48	Control block table 0x9def30 in the agenda handlers. Deletes the managed pointer at offset 16 with size 0x30.
+0x206890	std::_Ref_count::_Destroy for gossip records of size 32	Control block table 0x9def70 in the unit and alliance handlers. Deletes the pointer at offset 16 with size 0x20.
+0x2068a0	std::_Ref_count::_Destroy for gossip records of size 40	Control block table 0x9def50 in the spy and anarchy handlers. Deletes the pointer at offset 16 with size 0x28.
+0x2340b0	City distance heap construction helper	The distance sort fallback at 0x2344d0 uses this city lookup and plot distance comparison loop.
+0x2344d0	eastl::partial_sort for cities by plot distance	The quick sort fallback uses heap construction and typed heap adjustment for city component IDs.
+0x234690	City distance heap adjustment helper	The ComponentID heap routine calls it to resolve cities and compare plot distances.
+0x2347b0	eastl::quick_sort_impl for WaterRegion (shared)	Called by 0x642c50. Uses the WaterRegion partial_sort fallback.
+0x247a50	std::_Hash::_Insert for integral keys	Matches the insertion loop. Calls the size check at 0x24cc90 and is also called during rehashing.
+0x24cc90	std::_Hash::_Check_size for integral keys	The typed _Insert and 0x247a50 share this size check. Rebuilds the hash via _Init and insertion.
+0x250e00	eastl::vector::DoInsertValue for fixed point pairs	Both tree builders insert records containing fixed point values and integer vectors with the corresponding move routine.
+0x250fd0	eastl::vector<TechNode>::DoInsertValue	push_back for TechNode calls this allocation, move and destruction path.
+0x252970	eastl::vector::reserve for tech and civic nodes	Both tree deserializers use this reserve operation with 0x1c4800 and the typed destruction routine.
+0x27de30	Utilities::Queue front pointer for techs and civics	Both progress setters call it. Returns the pointer at offset 0x20 if the queue count is nonzero.
+0x282bd0	Utilities::Queue::PopFront for techs and civics	Both progress setters use this queue removal. The closest compiled body is PopFront<TechTypes>.
+0x3355b0	Utilities::Queue::PushFront for techs and civics	The two selection routines use this prepending operation with block allocation for technology entries.
+0x346c10	eastl::quick_sort<RandomPromotionSelection>	GenerateRandomPromotions uses the compiled sort pattern with the two typed insertion sort routines.
+0x346cd0	eastl::quick_sort_impl<RandomPromotionSelection>	The sort at 0x346c10 calls this recursive method with the typed partial_sort fallback.
+0x34d490	RecycledIDContainer::Destroy for city and unit instances	The two deserializers use this exact pattern for clearing and releasing the recycled ID storage.
+0x34e810	eastl::hashtable::DoRehash for integral entries	The insertion routine calls it to allocate and clear the new bucket array before releasing the old one.
+0x35af20	Message::ProtoSignal::Dispatch for ViewPlotContents (unit)	The visibility update uses the compiled unit signal loop, with unlink and deferred deletion.
+0x35b1c0	Message::ProtoSignal::Dispatch for ViewPlotContents (player)	Same visibility update, with the player argument form of the dispatch loop.
+0x377310	std::_Func_class::_Reset_impl for IsInEnemyZOC	The enemy zone check sets up its callback table at 0x9f3188 with the compiled allocation and reset pattern.
+0x586c00	Formatted string helper for deal log descriptions	MakeLoggingDescription calls both formatting backends through this routine.
+0x5c7d80	Formatted string helper for map region logs	RegionCell::Log and MarkMapCells share this Vsnprintf8 and EA::StdC formatting path.
+0x5cce40	eastl::basic_string::append for fixed buffer strings	Region logs and XML output share this grow, copy and append path.
+0x5d66e0	eastl::rbtree::DoInsertValue for int keys and StartPosInfo	The indexed map access and archaeology site generation call this helper which uses the StartPosInfo tree insertion routine.
+0x616a90	__local_stdio_scanf_options	Returns the storage at 0xb8fb88 used by sscanf and CRT default I/O initialization.
+0x626420	std::_Find_if_unchecked for ArgumentFunction pointers	ExtendArguments compares function names via 0x953d00 and memcmp.
+0x626710	std::exception deleting destructor	The first entry of 0xa20c50 restores the exception table containing what() before optional deletion.
+0x626a70	std::exception::what	Slot one at 0xa20c50 returns the message pointer or the literal unknown exception.
+0x6295c0	eastl range move for nested integer vectors	Both forms of insertion for the nested vector call this relocation and release path.
+0x629890	AutoVariable::toStringVec for PlayerCorporation	The corporate archive comparison and string methods use this record list formatter.
+0x629e30	eastl::uninitialized_fill_n_impl for nested integer vectors	Multiple insertion of integer vectors uses the repeated allocation and copy loop.
+0x633300	std::function copy for hero and society signals	Both SubscribeToSignals implementations construct a function using table 0xa22510.
+0x642c50	eastl::quick_sort for WaterRegion (shared)	BuildBodiesOfWater passes WaterRegion records and both sort fallbacks are typed for them. Also used by national parks.
+0x703430	std::function copy for secret society signals	SubscribeToSignals constructs the wrapper using table 0xa3cba0.
+0x703610	Serialization::SerializeToSequenceContainer for SecretSociety integer entries	The society reader reserves an unsigned vector, reads each entry and inserts it.
+0x703860	eastl range move for SecretSociety	The two insertions 0x704dd0 and 0x704f90 use the same move loop for society records.
+0x704dd0	eastl::vector<SecretSociety>::DoInsertValue from push_back	Called by push_back with the typed move routine and the society constructor.
+0x704f90	eastl::vector<SecretSociety>::DoInsertValue from CreateSociety	CreateSociety uses the other compiled insertion path with the same move loop at 0x703860.
+0x71dc20	eastl::do_move for NaturalWonderVolcano	NaturalWonderVolcano insertion transfers each nested eruption vector and releases old storage.
+0x721e00	eastl::vector<FeatureYields>::DoInsertValue (shared)	FeatureYields push_back reaches the matching typed move and shared insertion loop.
+0x7aabf0	Database query release wrapper	Definition repository initialization calls it to release a non-null database interface through its second slot.
+0x7e2500	DefinitionCollectionWithTypeIndex<BuildingCondition>::clear (shared)	The BuildingCondition collection destructor calls the clear loop which destroys strings and IProperties before freeing each record.
+0x8f72c0	std::function constructor for PlayerDistrictThreshold listener	OnInitialize constructs a listener with table 0xabba18 and the compiled function wrapper pattern.
+0x953d00	MSVC std::string data accessor in argument lookup	Returns the inline buffer at 0x10 or the allocated buffer according to the 16-byte capacity threshold.
+0x97e860	std::_Ref_count<SimpleModifierDefinition>::_Destroy	The ownership table at 0xabd338 uses the SimpleModifierDefinition destructor and sized delete.
+0x993fd0	String::Replace buffer replacement helper	String::Replace calls it. Finds the old text with strstr and shifts and copies the replacements.
+0x995c50	eastl::hashtable::DoRehash for nested integer maps	Insertion and nested map deserialization use this bucket allocation, clearing and deallocation routine.
+0x997cc0	Database::QueryCache string key insertion	QueryCache::Prepare calls it. Looks up the string key, inserts a list element and checks the list size.
+0x9a3bf0	eastl::rbtree::DoInsertValue for city command and operation IDs	Both registration functions insert by unsigned key using the same tree increment and insertion code.
+0x9a9fb0	Serialization::IStream deleting destructor	MemoryIStream destruction uses this abstract stream table at 0xabfe60. Slot zero restores the table before deletion.
+0x9ac070	rapidxml attribute value decoding (first quote mode)	Called by the attribute parser. Decodes character references with insert_coded_character.
+0x9ac2b0	rapidxml attribute value decoding (second quote mode)	The other branch of the attribute parser uses this companion character decoder.
+0x5ba80	Game, Map and Player component base deleting destructor	The constructors select the component tables and their slot zero shares the same compiled deleting destructor.
+0xd6160	FAutoVariable::CopyAssignmentDo for barbarian target data	The shared archive update pattern inserts the dirty variable then calls the record assignment at 0xd8660.
+0xd8170	Barbarian behavior record copy with unsigned vector	OnBehaviorTreeNotice copies scalar fields and constructs the embedded unsigned vector.
+0xd8660	Barbarian target record assignment with integer vector	Called by 0xd6160. Assigns the scalars then the nested integer vector at 0x263240.
+0xddbd0	eastl::vector<int>::resize with zero initialization	Checks the count in four-byte units. Inserts zeroes when growing and adjusts the end when shrinking.
+0x1ac270	Types::Vector block growth for the free city target filter (shared)	The filter at 0x1aad20 uses the same MallocAligned, copy and old block release loop as other target list users.
+0x1b6190	Formatted string helper for Game::Calendar::MakeYearStr	Called only by the calendar year formatter and passes arguments to Vsnprintf8 and EA::StdC::Vsnprintf.
+0x1cb270	FAutoVariable::CopyAssignmentDo for Vector<pair<unsigned, unsigned>> (shared)	The diplomatic and treasury readers insert the dirty variable and assign via 0x1cdbb0.
+0x26fea0	FAutoVariable::CopyAssignmentDo for vector<GreatWorkYieldModifier> (shared)	The city and culture readers insert the dirty variable and call the vector assignment at 0x303520.
+0x303330	FAutoVariable::CopyAssignmentDo for Vector<unsigned int> (shared)	Congress, cities and other archive readers share this routine which assigns the vector through 0x263240.
+0x5a2330	GameCore::Interfaces::IUnit1 deleting destructor	Slot two at 0xa127f0. Its abstract table is installed during destruction of Exports::Unit and is longer than the second interface.
+0x5a2370	GameCore::Interfaces::IUnit2 deleting destructor	Slot two at 0xa128c0. The short table has the two additional pure virtual ability and promotion methods.
+0x993700	String::BasicT::Assign(const char*)	Measures the input, allocates when capacity is insufficient, copies through the terminator and stores the length. Null or empty input clears the string.
+0x9943d0	String::Tokenizer::iterator::operator++	Advances the two iterator pointers over separators and terminates the token. Checks the verbose flag at offset 24.
+0x1c48d0	eastl partition helper for tech and civic tree entries	The sort at 0x1c4e50 passes the pivot and range. Copies the nested vector in the fixed point pair and partitions the entries.
+0x620ab0	GameCore::Barbarian::ClansManager::GetCurrentEra	CanTribeClaimUniqueUnit and the hero code share this lookup. It reads the current era at offset 0xb8 after 0x1e5460 and returns the first era via 0x371780 and 0x64e6c0 for -1 or 0.

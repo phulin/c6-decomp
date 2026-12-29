@@ -1,6 +1,6 @@
-#include "GameCore/Lua/API.hpp"
-#include "hks/InternString.hpp"
-#include "hks/StructInst.hpp"
+#include "Reconstruction/src/GameCore/Lua/API.hpp"
+#include "CivTech/SDKSources/HavokScript/source/virtualMachine/String/InternString.h"
+#include "CivTech/SDKSources/HavokScript/source/virtualMachine/hksStruct.h"
 
 void hks_obj_rawsetslot_assignment(lua_State*, hks::StructInst*, const HksObject*,
                                    unsigned, const char*, unsigned);

@@ -1,12 +1,12 @@
-#include "GameEffects/Requirements/CityHasDistrict.hpp"
-#include "GameEffects/Requirements/CityTransferTypeMatches.hpp"
-#include "GameCore/CityTransferTypes.hpp"
-#include "GameCore/Utilities/Functions.hpp"
-#include "GameEffects/ArgumentDefinition.hpp"
-#include "GameEffects/ArgumentProcessor.hpp"
-#include "GameEffects/Memory/Allocator.inl"
-#include "GameEffects/TypeInfo.hpp"
-#include "GameEffects/TypeInfoArgument.hpp"
+#include "Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Requirements_CityHasDistrict.h"
+#include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_CityTransferTypeMatches.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.parts/Allocator.inl"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
 
 #include <cassert>
 #include <string_view>

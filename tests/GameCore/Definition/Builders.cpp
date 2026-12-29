@@ -1,13 +1,13 @@
 #include "../../Database/Connection.hpp"
-#include "GameCore/Definition/BarbarianTribeName.hpp"
-#include "GameCore/Definition/BarbarianTribeNameCollectionBuilder.hpp"
-#include "GameCore/Optional.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_BarbarianTribeName.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_BarbarianTribeName.h"
+#include "Civ6/Src/GameCore/Shared/Optional.parts/Optional.inl"
 
-#include "GameCore/Definition/CollectionPropertyBuilder.inl"
-#include "GameCore/Definition/DefinitionCollection.inl"
-#include "GameCore/Definition/DefinitionCollectionBuilder.inl"
-#include "GameCore/Definition/DefinitionReferenceCollection.inl"
-#include "GameCore/Definition/ScalerPropertyBuilder.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/CollectionPropertyBuilder.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollection.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollectionBuilder.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionReferenceCollection.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/ScalerPropertyBuilder.inl"
 
 #include <cassert>
 #include <cstdlib>

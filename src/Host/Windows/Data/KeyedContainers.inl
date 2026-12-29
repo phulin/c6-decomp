@@ -2,10 +2,10 @@
 
 // The functions that Civ6's keyed container headers define inline.
 
-#include "Data/TypedVariantKeyedContainer.hpp"
-#include "Data/TypedVariantMap.hpp"
-#include "Data/TypedVariantVectorMap.hpp"
-#include "Data/VariantContainerTypes.hpp"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
+#include "CivTech/Libs/DataVariant/Data_Variant.h"
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantContainerTypes.hpp"
 
 
 namespace Data {

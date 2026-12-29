@@ -1,0 +1,73 @@
+#pragma once
+
+#include "Reconstruction/inc/Libraries.hpp"
+
+namespace Database { class IDatabaseQuery1; }
+namespace GameCore::Definition { class Building; }
+
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+#include "CivTech/Libs/String/Common/String_Basic.h"
+
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/int32.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint32.hpp"
+
+namespace GameCore::Definition {
+
+class MutuallyExclusiveBuilding final : public GameCore::Definition::IProperties {
+    int32 m_DatabaseRowId;
+    uint32 m_CollectionIndex;
+    ::String::Basic m_Building;
+    ::String::Basic m_MutuallyExclusiveBuilding;
+    const GameCore::Definition::Building * m_BuildingReference;
+    const GameCore::Definition::Building * m_MutuallyExclusiveBuildingReference;
+public:
+    // XP2 declaration 0x223f4f0
+    MutuallyExclusiveBuilding() = default;
+    // XP2 declaration 0x227e180
+    // XP2 declaration 0x227e1b0
+    MutuallyExclusiveBuilding(const GameCore::Definition::MutuallyExclusiveBuilding &);
+    MutuallyExclusiveBuilding(GameCore::Definition::MutuallyExclusiveBuilding &&);
+    GameCore::Definition::MutuallyExclusiveBuilding & operator=(const GameCore::Definition::MutuallyExclusiveBuilding &);
+    GameCore::Definition::MutuallyExclusiveBuilding & operator=(GameCore::Definition::MutuallyExclusiveBuilding &&);
+    // XP2 declaration 0x22854d0
+    int32 GetDatabaseRowId() const noexcept;
+    // XP2 declaration 0x223f550
+    void SetDatabaseRowId(int32 rowId);
+    uint32 GetCollectionIndex() const;
+    // XP2 declaration 0x22e8830
+    void SetCollectionIndex(uint32 index);
+    const char * GetBuilding() const;
+    // XP2 declaration 0x2203500
+    void SetBuilding(const char * building);
+    const char * GetMutuallyExclusiveBuilding() const;
+    // XP2 declaration 0x2203520
+    void SetMutuallyExclusiveBuilding(const char * mutuallyExclusiveBuilding);
+    const GameCore::Definition::Building * GetBuildingReference() const;
+    // XP2 declaration 0x2299e30
+    void SetBuildingReference(const GameCore::Definition::Building * buildingReference);
+    // XP2 declaration 0x1fe5320
+    const GameCore::Definition::Building * GetMutuallyExclusiveBuildingReference() const;
+    // XP2 declaration 0x2299e60
+    void SetMutuallyExclusiveBuildingReference(const GameCore::Definition::Building * mutuallyExclusiveBuildingReference);
+    // XP2 declaration 0x231d0d0
+    void ResolveProperties(::Database::IDatabaseQuery1 * db) noexcept;
+};
+
+} // namespace GameCore::Definition
+
+namespace Database { class IDatabaseQuery1; }
+namespace GameCore::Definition { class MutuallyExclusiveBuilding; }
+
+namespace GameCore::Definition {
+
+class MutuallyExclusiveBuildingCollectionBuilder {
+public:
+    // XP2 declaration 0x2203540
+    static GameCore::Definition::MutuallyExclusiveBuilding * BuildDefinition(::Database::IDatabaseQuery1 * pQuery);
+    // XP2 declaration 0x22035e0
+    static const char * GetBuilderCountSql();
+    // XP2 declaration 0x22035f0
+    static const char * GetBuilderSql();
+};
+
+} // namespace GameCore::Definition

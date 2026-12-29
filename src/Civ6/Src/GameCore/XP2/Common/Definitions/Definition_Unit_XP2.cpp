@@ -1,0 +1,59 @@
+#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
+#include "Civ6/Src/GameCore/Shared/Optional.parts/Optional.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit_XP2.h"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.h"
+#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
+#include "au/GameCore/Definition/Unit_XP2.cpp.h"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x221e960
+void Unit_XP2::SetResourceMaintenanceType(const char * resourceMaintenanceType) {
+    if (resourceMaintenanceType) {
+        m_ResourceMaintenanceType = resourceMaintenanceType;
+        m_ResourceMaintenanceTypeHash = GameCore::Utilities::MakeHash(resourceMaintenanceType);
+    } else {
+        m_ResourceMaintenanceType.Clear();
+        m_ResourceMaintenanceTypeHash = 0;
+    }
+}
+
+// Linux XP2 RVA 0x231ee40
+const char * Unit_XP2::GetTypeName() const {
+    return m_UnitType.c_str();
+}
+
+} // namespace GameCore::Definition
+
+#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
+#include "Civ6/Src/GameCore/Shared/Optional.parts/Optional.inl"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "au/GameCore/Definition/Unit_XP2CollectionBuilder.cpp.h"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x221ea20
+GameCore::Definition::Unit_XP2 * Unit_XP2CollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
+    // Linux XP2 RVA 0x2277420
+    auto* row = new Unit_XP2();
+    row->SetDatabaseRowId(query->GetInt(0));
+    row->SetIsCanCauseDisasters(query->GetBool(1));
+    row->SetIsCanEarnExperience(query->GetBool(2));
+    row->SetIsCanFormMilitaryFormation(query->GetBool(3));
+    row->SetIsCanSacrificeUnits(query->GetBool(4));
+    row->SetIsMajorCivOnly(query->GetBool(5));
+    row->SetResourceCost(query->GetInt(6));
+    row->SetResourceMaintenanceAmount(query->GetInt(7));
+    if (query->ColumnType(8) == Database::ColumnTypes::COLTYPE_NULL) {
+        row->SetResourceMaintenanceType(nullptr);
+    } else {
+        row->SetResourceMaintenanceType(query->GetText(8));
+    }
+    row->SetTourismBomb(query->GetInt(9));
+    row->SetIsTourismBombPossible(query->GetBool(10));
+    row->SetUnitType(query->GetText(11));
+    return row;
+}
+
+} // namespace GameCore::Definition

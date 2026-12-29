@@ -1,0 +1,19 @@
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building_ResourceCost.h"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "au/GameCore/Definition/Building_ResourceCostCollectionBuilder.cpp.h"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x21ee140
+GameCore::Definition::Building_ResourceCost * Building_ResourceCostCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
+    // Linux XP2 RVA 0x2227590
+    auto* row = new Building_ResourceCost();
+    row->SetDatabaseRowId(query->GetInt(0));
+    row->SetBuildingType(query->GetText(1));
+    row->SetPerTurnMaintenanceCost(query->GetInt(2));
+    row->SetResourceType(query->GetText(3));
+    row->SetStartProductionCost(query->GetInt(4));
+    return row;
+}
+
+} // namespace GameCore::Definition

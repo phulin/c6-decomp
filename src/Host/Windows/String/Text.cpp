@@ -1,5 +1,5 @@
-#include "String/BasicT.inl"
-#include "String/Buffer.inl"
+#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
+#include "Reconstruction/src/String/Buffer.inl"
 #include <cstdarg>
 #include <cstdio>
 #include <cwchar>

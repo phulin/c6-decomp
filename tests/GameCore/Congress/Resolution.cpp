@@ -1,6 +1,6 @@
-#include "GameCore/Congress/Resolution.hpp"
-#include "GameCore/BuildingTypes.hpp"
-#include "GameCore/UnitPromotionClassTypes.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/World_Congress_Resolutions.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include <cassert>
 #include <climits>
 

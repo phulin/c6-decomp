@@ -1,0 +1,134 @@
+#include "Reconstruction/inc/GameEffects/Logging/Functions.hpp"
+#include "Reconstruction/inc/GameEffects/Functions.hpp"
+#include "CivTech/Libs/Types/Types_GUID.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Player.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Belief.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
+#include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+#include "Civ6/Src/GameCore/XP2/Common/Improvement_Builder.h"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/MapGen/Terrain_Builder.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+#include "Civ6/Src/GameCore/Shared/Base/Unit_Manager.h"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_RequirementSystem.h"
+#include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_PlayerHasImprovement.h"
+#include "au/GameEffects/Objects/Player.cpp.h"
+#include <sstream>
+
+namespace GameEffects::Objects {
+
+// Linux XP2 RVA 0x23ed4c0
+Player::Player(const GameCore::Player::Instance * player, GameEffects::PlayerSubType subType, int32_t subValue)
+    : m_Player(player ? player->GetID() : GameCore::PlayerTypes(-1)),
+      m_SubType(player ? subType : GameEffects::PlayerSubType(0)),
+      m_SubValue(player ? subValue : 0) {}
+
+// Linux XP2 RVA 0x23ed5d0
+GameEffects::ModifierObjectReference Player::GetPrimaryObject() {
+    return GameEffects::MakeObject(GetPlayer());
+}
+
+// Linux XP2 RVA 0x23ed5f0
+std::string Player::GetTypeName() const {
+    return "LOC_MODIFIER_OBJECT_PLAYER";
+}
+
+// Linux XP2 RVA 0x23ed630
+std::string Player::GetName() const {
+    const auto * player = GetPlayer();
+    return player ? player->GetName() : "Unknown Player";
+}
+
+// Linux XP2 RVA 0x23edb30
+GameCore::Game::Instance * Player::EditGame() { return GameCore::Context::Globals::EditGame(); }
+
+// Linux XP2 RVA 0x23edb50
+const GameCore::Game::Instance * Player::GetGame() const { return GameCore::Context::Globals::GetGame(); }
+
+} // namespace GameEffects::Objects
+
+// Linux XP2 RVA 0x23eda10
+bool GameEffects::Objects::Player::IsTemporary() const { return false; }
+
+namespace GameEffects::Objects {
+
+// Linux XP2 RVA 0x23edaa0
+const GameCore::PlayerTypes Player::GetPlayerId() const {
+    return m_Player;
+}
+
+// Linux XP2 RVA 0x23edac0
+const GameCore::TeamTypes Player::GetTeam() const {
+    const auto * player = GetPlayer();
+    return player ? player->GetTeam() : GameCore::TeamTypes(-1);
+}
+
+// Linux XP2 RVA 0x23eda40
+GameCore::Player::Instance * Player::EditPlayer() {
+    return GameCore::Context::Globals::GetPlayerManager().EditValidPlayer(m_Player);
+}
+
+// Linux XP2 RVA 0x23eda70
+const GameCore::Player::Instance * Player::GetPlayer() const {
+    return GameCore::Context::Globals::GetPlayerManager().GetValidPlayer(m_Player);
+}
+
+// Linux XP2 RVA 0x23edaf0
+const GameCore::Player::List * Player::GetTeamPlayers() const {
+    const auto id = GetTeam();
+    return id == GameCore::TeamTypes(-1) ? nullptr : GameCore::Context::Globals::GetPlayerManager().GetTeamPlayers(id);
+}
+
+// Linux XP2 RVA 0x23ed5b0
+static const GameEffects::ModifierObjectTypeId Player_TypeId = {0x6b60bc36, 0x26ae, 0x423a, {0xbc, 0x40, 0x22, 0x8a, 0x8c, 0x7b, 0x0d, 0x4d}};
+GameEffects::ModifierObjectTypeId Player::GetTypeId() const {
+    return Player_TypeId;
+}
+
+// Linux XP2 RVA 0x23ed690
+IModifierObjectInterface* Player::QueryInterface(const ModifierObjectTypeId& type, bool report) {
+    if (type == IPlayerInterface::GetInterfaceTypeId())
+        return static_cast<IPlayerInterface*>(this);
+    if (type == ITeamInterface::GetInterfaceTypeId())
+        return static_cast<ITeamInterface*>(this);
+    if (type == IGameInterface::GetInterfaceTypeId())
+        return static_cast<IGameInterface*>(this);
+    if (report) Logging::ObjectDoesNotSupportInterface(ToString(), type);
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x23ed780
+bool Player::operator<(const IModifierObject& rhs) const {
+    if (!(rhs.GetTypeId() == GetTypeId()))
+        return rhs.GetTypeId() < GetTypeId();
+    const auto& other = static_cast<const Player&>(rhs);
+    return std::tie(m_Player, m_SubType, m_SubValue) < std::tie(other.m_Player, other.m_SubType, other.m_SubValue);
+}
+
+// Linux XP2 RVA 0x23ed840
+bool Player::operator==(const IModifierObject& rhs) const {
+    if (!(rhs.GetTypeId() == GetTypeId()))
+        return false;
+    const auto& other = static_cast<const Player&>(rhs);
+    return m_Player == other.m_Player &&
+           m_SubType == other.m_SubType &&
+           m_SubValue == other.m_SubValue;
+}
+
+// Linux XP2 RVA 0x23ed8c0
+std::string Player::ToString() const {
+    std::stringstream text;
+    text << "Player: " << static_cast<int>(m_Player);
+    return text.str();
+}
+
+} // namespace GameEffects::Objects

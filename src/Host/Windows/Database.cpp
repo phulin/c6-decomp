@@ -1,8 +1,8 @@
-#include "Database/IDatabaseConnection1.hpp"
-#include "Database/IDatabaseQuery1.hpp"
-#include "Database/QueryCache.hpp"
-#include "Database/XMLSerializer.hpp"
-#include "String/BasicT.inl"
+#include "Reconstruction/src/Database/IDatabaseConnection1.hpp"
+#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/DatabaseUtility_QueryCache.h"
+#include "CivTech/Libs/Database/include/DatabaseUtility_XmlSerializer.h"
+#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
 #include <algorithm>
 #include <cstring>
 #include <limits>

@@ -1,6 +1,6 @@
-#include "GameCore/Game/Climate/Footprint.inl"
-#include "GameCore/Game/EraThreshold.inl"
-#include "GameCore/Game/Eras.hpp"
+#include "Reconstruction/src/GameCore/Game/Climate/Footprint.inl"
+#include "Reconstruction/src/GameCore/Game/EraThreshold.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Eras.h"
 
 #include <cassert>
 #include <limits>

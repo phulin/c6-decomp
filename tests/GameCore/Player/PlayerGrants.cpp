@@ -1,4 +1,4 @@
-#include "GameCore/Player/GrantRemoval.inl"
+#include "Reconstruction/src/GameCore/Player/GrantRemoval.inl"
 
 #include <cassert>
 #include <vector>

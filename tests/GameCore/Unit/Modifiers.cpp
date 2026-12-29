@@ -1,12 +1,12 @@
-#include "GameCore/Unit/AttackRangeModifiers.hpp"
-#include "GameCore/Unit/CombatModifiers.hpp"
-#include "GameCore/Unit/HealthModifiers.hpp"
-#include "GameCore/Unit/HealthReligionModifiers.hpp"
-#include "GameCore/Unit/MovementModifiers.hpp"
-#include "GameCore/Unit/Movement/PlotEntry.inl"
-#include "GameCore/Unit/Sight/Manager.hpp"
-#include "GameCore/Unit/Sight/PlotEntry.hpp"
-#include "GameCore/Unit/SightModifiers.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/AttackRangeModifiers.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/CombatModifiers.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/HealthModifiers.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/HealthReligionModifiers.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/MovementModifiers.hpp"
+#include "Civ6/Src/GameCore/Core/Common/Unit_Movement_PlotList.parts/PlotEntry.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Sight.h"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Sight.h"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/SightModifiers.hpp"
 
 #include <cassert>
 

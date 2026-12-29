@@ -1,0 +1,240 @@
+#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
+#include "Civ6/Src/GameCore/Shared/GameAttribute.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Treasury.h"
+#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Gold.h"
+#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollectionWithTypeIndex.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DealItem.h"
+#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
+#include "Reconstruction/inc/GameCore/Reporting/Functions.hpp"
+#include "Reconstruction/src/Localization/Functions.hpp"
+#include "Reconstruction/src/Platform/Memory.hpp"
+#include "Reconstruction/src/Platform/String.hpp"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
+#include "au/GameCore/Diplomacy/Deal/Item/Gold.cpp.h"
+
+namespace GameCore::Diplomacy::Deal::Item {
+const int CurrentVersion_GameCore_Diplomacy_Deal_Item_Gold = 1;
+}
+
+// Linux XP2 RVA 0x2c70c50
+bool GameCore::Diplomacy::Deal::Item::Gold::HasPossibleDurations() const {
+    return true;
+}
+
+// Linux XP2 RVA 0x2c70c60
+bool GameCore::Diplomacy::Deal::Item::Gold::HasPossibleAmounts() const {
+    return true;
+}
+
+// Linux XP2 RVA 0x2c70ef0
+bool GameCore::Diplomacy::Deal::Item::Gold::HasPossibleValues() const {
+    return false;
+}
+
+namespace GameCore::Diplomacy::Deal::Item {
+
+// Linux XP2 RVA 0x2c704d0
+void Gold::DoTurn(uint dealId) {
+    if (!IsExpired() || m_iDuration <= 0) return;
+    auto& from = Player::Manager::GetInstance().GetPlayer(m_eFromPlayer);
+    auto& to = Player::Manager::GetInstance().GetPlayer(m_eToPlayer);
+    const auto balance = from.GetTreasury().GetGoldBalance();
+    const int payment = balance.AsInt() < m_iAmount
+                            ? from.GetTreasury().GetGoldBalance().AsInt()
+                            : m_iAmount;
+    (void)payment;
+    from.EditTreasury().ChangeGoldDiplomaticDeal(dealId, GetID(), false);
+    to.EditTreasury().ChangeGoldDiplomaticDeal(dealId, GetID(), false);
+}
+
+// Linux XP2 RVA 0x2c705c0
+void Gold::Enact(uint dealId) {
+    Instance::Enact(dealId);
+    if (m_iDuration == 0) {
+        DoTransfer();
+        return;
+    }
+    auto& from = Player::Manager::GetInstance().GetPlayer(m_eFromPlayer);
+    auto& to = Player::Manager::GetInstance().GetPlayer(m_eToPlayer);
+    const auto balance = from.GetTreasury().GetGoldBalance();
+    const int payment = balance.AsInt() < m_iAmount
+                            ? from.GetTreasury().GetGoldBalance().AsInt()
+                            : m_iAmount;
+    (void)payment;
+    from.EditTreasury().ChangeGoldDiplomaticDeal(dealId, GetID(), true);
+    to.EditTreasury().ChangeGoldDiplomaticDeal(dealId, GetID(), true);
+}
+
+// Linux XP2 RVA 0x2c707d0
+GameCore::Diplomacy::Deal::ValidationResult Gold::IsValid(
+    const GameCore::Diplomacy::Deal::Instance* deal,
+    GameCore::Diplomacy::Deal::ResultsType* results) const {
+    GameCore::Diplomacy::Deal::ValidationResult result =
+        GameCore::Diplomacy::Deal::ValidationResult::VALID;
+    if (Instance::IsValid(deal, results) ==
+        GameCore::Diplomacy::Deal::ValidationResult::VALID) {
+        const int maxAmount = GetMaxAmount();
+        const int duration = GetDuration();
+        if (duration) {
+            if (maxAmount < m_iAmount) {
+                result = GameCore::Diplomacy::Deal::ValidationResult::INVALID;
+                if (results) {
+                    GameCore::Reporting::AddString(
+                        *results, 0x87150719,
+                        Localization::Lookup("LOC_DEAL_GOLD_NOT_ENOUGH_YIELD"));
+                }
+            }
+        } else if (maxAmount < m_iAmount) {
+            result = GameCore::Diplomacy::Deal::ValidationResult::INVALID;
+            if (results) {
+                GameCore::Reporting::AddString(
+                    *results, 0x87150719,
+                    Localization::Lookup(
+                        "LOC_DEAL_GOLD_NOT_ENOUGH_IN_TREASURY"));
+            }
+        }
+    }
+    return result;
+}
+
+// Linux XP2 RVA 0x2c70900
+void Gold::Read(Serialization::IStream& stream) {
+    Instance::Read(stream);
+    int version;
+    stream >> version;
+    stream >> m_iAmount;
+}
+
+// Linux XP2 RVA 0x2c70940
+void Gold::Write(Serialization::OStream& stream) {
+    Instance::Write(stream);
+    stream << CurrentVersion_GameCore_Diplomacy_Deal_Item_Gold;
+    stream << m_iAmount;
+}
+
+// Linux XP2 RVA 0x2c70980
+Gold* Gold::Create() {
+    return new (Platform::GetMemBlockType(),
+                C6_SRC_XP2_COMMON_DIPLOMACY_DEALS("Deal_Item_Gold.cpp"),
+                144, 51, 0)
+        Gold();
+}
+
+// Linux XP2 RVA 0x2c709f0
+void Gold::CreatePossible(
+    const GameCore::Diplomacy::Deal::Instance*, GameCore::PlayerTypes fromPlayer,
+    GameCore::PlayerTypes toPlayer, uint,
+    GameCore::Diplomacy::Deal::ItemArray& items) {
+    if (!Player::Manager::GetInstance().IsAlive(fromPlayer) ||
+        !Player::Manager::GetInstance().IsAlive(toPlayer)) return;
+
+    auto& player = Player::Manager::GetInstance().GetPlayer(fromPlayer);
+    Gold* item = Create();
+    item->SetPlayers(fromPlayer, toPlayer);
+    item->m_iAmount = player.GetTreasury().GetGoldBalance().AsInt();
+    items.push_back(std::unique_ptr<Instance>(item));
+
+    const auto* definition =
+        Definitions::GetDealItemDefinitions().Find(0x05eb0df7);
+    if (!definition || !definition->IsAllowDurationTrade()) return;
+
+    const int amount =
+        (player.GetTreasury().GetGoldYield() -
+         player.GetTreasury().CalculateTotalMaintenance(false).Value())
+            .AsInt();
+    if (amount < 1) return;
+
+    item = Create();
+    item->SetPlayers(fromPlayer, toPlayer);
+    item->m_iDuration = 30;
+    item->m_iAmount = amount;
+    items.push_back(std::unique_ptr<Instance>(item));
+}
+
+// Linux XP2 RVA 0x2c70d50
+int Gold::GetMaxAmount() const {
+    if (!Player::Manager::GetInstance().IsValid(m_eFromPlayer)) return 0;
+    if (!GetDuration()) return Player::Manager::GetInstance().GetPlayer(m_eFromPlayer).GetTreasury().GetGoldBalance().AsInt();
+    return (Player::Manager::GetInstance().GetPlayer(m_eFromPlayer).GetTreasury().GetGoldYield() -
+            Player::Manager::GetInstance().GetPlayer(m_eFromPlayer).GetTreasury().GetTotalMaintenance()).AsInt();
+}
+
+// Linux XP2 RVA 0x2c706c0
+void Gold::DoTransfer() {
+    if (!Player::Manager::GetInstance().IsAlive(m_eFromPlayer) ||
+        !Player::Manager::GetInstance().IsAlive(m_eToPlayer)) return;
+    auto& from = Player::Manager::GetInstance().GetPlayer(m_eFromPlayer);
+    auto& to = Player::Manager::GetInstance().GetPlayer(m_eToPlayer);
+    const auto balance = from.GetTreasury().GetGoldBalance();
+    const int payment = balance.AsInt() < m_iAmount ? from.GetTreasury().GetGoldBalance().AsInt() : m_iAmount;
+    from.EditTreasury().ChangeGoldBalance(FixedPointT<8>(static_cast<int>(0u - payment)));
+    to.EditTreasury().ChangeGoldBalance(FixedPointT<8>(payment));
+}
+
+// Linux XP2 RVA 0x2c70ca0
+bool Gold::IsMutuallyExclusiveWith(const Instance& other) const {
+    if (GetType() != other.GetType()) return false;
+    if (m_uiSubType != other.GetSubType()) return false;
+    if (m_eFromPlayer != other.GetFromPlayer()) return false;
+    if (m_eToPlayer != other.GetToPlayer()) return false;
+    if (m_iDuration != 0 && other.GetDuration() != 0 || m_iDuration == 0 && other.GetDuration() == 0) return true;
+    return false;
+}
+
+// Linux XP2 RVA 0x2c70bf0
+const char* Gold::GetValueTypeID(char* pszBuffer, size_t uiBufferSize) {
+    if (pszBuffer) Platform::strcpy_s(pszBuffer, uiBufferSize, "YIELD_GOLD");
+    return pszBuffer;
+}
+
+// Linux XP2 RVA 0x2c70c20
+const char* Gold::GetValueTypeNameID(char* pszBuffer, size_t uiBufferSize) {
+    if (pszBuffer) Platform::strcpy_s(pszBuffer, uiBufferSize, "LOC_YIELD_GOLD_NAME");
+    return pszBuffer;
+}
+
+// Linux XP2 RVA 0x2c70e10
+const char* Gold::ItemDescription(char* pszBuffer, size_t uiBufferSize) const {
+    if (reinterpret_cast<std::uintptr_t>(pszBuffer) > 0) {
+        *pszBuffer = '\0';
+        Platform::strcpy_s(pszBuffer, uiBufferSize, "Gold");
+        return pszBuffer;
+    }
+    return pszBuffer;
+}
+
+} // namespace GameCore::Diplomacy::Deal::Item
+
+#include "au/GameCore/Diplomacy/Deal/Item/GoldMethods.cpp.h"
+
+namespace GameCore::Diplomacy::Deal::Item {
+
+// Linux XP2 RVA 0x3c0052c
+uint Gold::ms_uiTypeHash = 0x05eb0df7;
+
+// Linux XP2 RVA 0x2c70d30
+int Gold::GetAmount() const { return m_iAmount; }
+
+// Linux XP2 RVA 0x2c70d40
+void Gold::SetAmount(int iAmount) { m_iAmount = iAmount; }
+
+// Linux XP2 RVA 0x2c70be0
+Types Gold::GetValueCategory() const { return Types::GOLD; }
+
+// Linux XP2 RVA 0x2c708b0
+Instance& Gold::operator=(const Instance& rhs) {
+    if (this != &rhs && GetType() == rhs.GetType()) {
+        Instance::operator=(rhs);
+        m_iAmount = static_cast<const Gold&>(rhs).m_iAmount;
+    }
+    return *this;
+}
+
+// Linux XP2 RVA 0x2c70c70
+bool Gold::IsEquivalent(const Instance& kItem) const { { if (Instance::IsEquivalent(kItem)) return m_iAmount == static_cast<const Gold&>(kItem).m_iAmount; return false; } }
+
+} // namespace GameCore::Diplomacy::Deal::Item

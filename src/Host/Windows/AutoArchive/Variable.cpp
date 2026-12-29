@@ -1,6 +1,6 @@
-#include "FAutoVariableBase.hpp"
-#include "auto/AutoVariableString.inl"
-#include "FAutoArchive.hpp"
+#include "Reconstruction/inc/FAutoVariableBase.hpp"
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.parts/AutoVariableString.auto.inl"
+#include "CivTech/Libs/AutoVariable/FAutoArchive.h"
 
 inline AutoVariableString::AutoVariableString(const eastl::string& s) : eastl::string(s) {}
 

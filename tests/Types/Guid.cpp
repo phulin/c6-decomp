@@ -1,8 +1,8 @@
-#include "Types/Functions.hpp"
-#include "Types/guid_t.hpp"
-#include "GameCore/Interfaces/ICalendar1.hpp"
-#include "GameCore/Interfaces/ICvUnknown.hpp"
-#include "GameCore/Exports/Calendar.hpp"
+#include "CivTech/Libs/Types/Types_GUID.h"
+#include "CivTech/Libs/Types/Types_GUID.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICalendar.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_Calendar.h"
 
 #include <cassert>
 

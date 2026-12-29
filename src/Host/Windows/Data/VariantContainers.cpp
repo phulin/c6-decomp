@@ -1,10 +1,10 @@
 #include "Variant.inl"
 #include <cstring>
 #include <new>
-#include "Data/VariantJSON.hpp"
-#include "Data/TypedVariantMap.hpp"
-#include "auto/Data/TypedVariantVector.inl"
-#include "Platform/Memory.hpp"
+#include "Reconstruction/inc/Data/VariantJSON.hpp"
+#include "CivTech/Libs/DataVariant/Data_Variant.h"
+#include "Reconstruction/auto/Data/TypedVariantVector.inl"
+#include "Reconstruction/src/Platform/Memory.hpp"
 
 namespace Data::VariantJSON {
 namespace {

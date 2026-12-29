@@ -1,0 +1,135 @@
+#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_ConvertBarbarians.h"
+#include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Manager.h"
+#include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
+#include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_BaseHandler.h"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+#include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+#include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDAccess.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/Instance.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
+#include "Reconstruction/inc/GameCore/Reporting/Event/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/Reporting_Event.parts/Type.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+#include "Civ6/Src/GameCore/Shared/Base/Unit_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.h"
+#include "Reconstruction/src/Platform/Memory.hpp"
+#include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
+#include "au/GameCore/Unit/Operations/ConvertBarbarians.cpp.h"
+
+namespace GameCore::Unit::Operations {
+
+// Linux XP2 RVA 0x2d9b280
+void ConvertBarbarians::Register() {
+    Manager::Edit().Register(Create());
+}
+
+// Linux XP2 RVA 0x2d9b350
+bool ConvertBarbarians::CanStart(const Unit::Instance * pkUnit, const Operation &,
+                                 const Map::Plot::Instance *, bool bIsExclusionTest,
+                                 ResultsType *) const {
+    const auto * map = Context::Globals::GetMap();
+    if (pkUnit->GetReligion().GetSpreadCharges() <= 0) return false;
+    if (!pkUnit->GetReligion().IsConvertsBarbarians()) return false;
+    const bool canMove = pkUnit->CanMove();
+    if (!canMove || bIsExclusionTest) return canMove;
+
+    for (int direction = 0; direction < 6; ++direction) {
+        const auto * plot = map->GetAdjacentPlot(pkUnit->GetLocation(),
+            static_cast<DirectionTypes>(direction));
+        if (!plot) continue;
+
+        const auto & units = Context::Globals::GetMap()->GetUnits().GetUnits(
+            plot->GetLocation(), 0u);
+        auto unit = units.begin();
+        if (unit != units.end()) {
+            do {
+                if (Context::Globals::GetPlayer(unit->GetOwner()).IsBarbarian()) return true;
+                ++unit;
+            } while (unit != units.end());
+        }
+    }
+
+    auto unit = Context::Globals::GetMap()->GetUnits().GetUnits(
+        pkUnit->GetLocation(), 0u).begin();
+    if (unit != Context::Globals::GetMap()->GetUnits().GetUnits(
+        pkUnit->GetLocation(), 0u).end()) {
+        do {
+            if (Context::Globals::GetPlayer(unit->GetOwner()).IsBarbarian()) return true;
+            ++unit;
+        } while (unit != Context::Globals::GetMap()->GetUnits().GetUnits(
+        pkUnit->GetLocation(), 0u).end());
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2d9b500
+void ConvertBarbarians::Start(Unit::Instance * pkUnit, const Node &,
+                              StartData & kCallerData) {
+    const auto * map = Context::Globals::GetMap();
+    if (Context::Globals::ObserverCanSeePlayer(pkUnit->GetOwner())) {
+        Reporting::Event::Send(0xb6b48d9cu,
+            pkUnit->GetX(), pkUnit->GetY());
+    }
+
+    auto & player = Context::Globals::GetPlayer(pkUnit->GetOwner());
+    Reporting::Event::Send(Reporting::Event::Type(0x3d4006f2u, GetHash()),
+        pkUnit->GetComponentID(), 0);
+    const bool bVisible = Context::Globals::GetLocalPlayerVisibility().IsVisible(pkUnit);
+    if (bVisible) {
+        Reporting::Event::Send(Reporting::Event::Type(0x981a9186u, 0x70d07fdeu),
+            pkUnit->GetComponentID());
+    }
+
+    eastl::vector<Player::ComponentID> converted;
+    const uint uiLayerID = 0u;
+    for (int direction = 0; direction < 6; ++direction) {
+        const auto * plot = map->GetAdjacentPlot(pkUnit->GetLocation(),
+            static_cast<DirectionTypes>(direction));
+        if (!plot) continue;
+
+        const auto & units = Context::Globals::GetMap()->GetUnits().GetUnits(
+            plot->GetLocation(), uiLayerID);
+        for (auto unit = units.begin(); unit != units.end(); ++unit) {
+            if (!Context::Globals::GetPlayer(unit->GetOwner()).IsBarbarian()) continue;
+            Player::ComponentID convertedUnit;
+            convertedUnit.SetID(unit->GetID());
+            convertedUnit.SetPlayer(unit->GetOwner());
+            converted.push_back(convertedUnit);
+        }
+    }
+
+    const auto & units = Context::Globals::GetMap()->GetUnits().GetUnits(
+        pkUnit->GetLocation(), uiLayerID);
+    for (auto unit = units.begin(); unit != units.end(); ++unit) {
+        if (Context::Globals::GetPlayer(unit->GetOwner()).IsBarbarian()) {
+            Player::ComponentID convertedUnit;
+            convertedUnit.SetID(unit->GetID());
+            convertedUnit.SetPlayer(unit->GetOwner());
+            converted.push_back(convertedUnit);
+        }
+    }
+
+    for (auto & unit : converted) {
+        auto & kConvertedPlayer = Context::Globals::GetPlayer(unit.GetPlayer());
+        auto * convertedUnit = kConvertedPlayer.GetUnits().Find(unit.GetID());
+        Unit::Manager::Edit().ChangeOwner(convertedUnit, pkUnit->GetOwner(), false, true, nullptr);
+    }
+
+    pkUnit->EditReligion().ChangeSpreadCharges(-1);
+    if (pkUnit->GetReligion().GetSpreadCharges() <= 0) {
+        Reporting::Event::Send(0xc1300ee7u,
+            pkUnit->GetComponentID(), 0);
+        player.EditUnits().DelayedDestroy(pkUnit);
+    } else {
+        pkUnit->FinishMoves();
+    }
+    kCallerData.bAction = true;
+}
+
+} // namespace GameCore::Unit::Operations

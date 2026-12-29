@@ -1,9 +1,9 @@
-#include "GameCore/Cache/BlockAllocatorEventStreamNodePolicy.inl"
-#include "GameCore/Cache/EventStreamPolicy.inl"
-#include "GameCore/Cache/Game/Fallout/EventStream/ReactorEntry.hpp"
-#include "GameCore/Cache/GameEras/EventStream/Entry.hpp"
-#include "GameCore/Cache/KeyedBlockContainer.inl"
-#include "GameCore/Cache/Map/EventStream/PlotEntry.hpp"
+#include "Civ6/Src/GameCore/Core/Common/Cache_EventStreamNodePolicy.parts/BlockAllocatorEventStreamNodePolicy.inl"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Dispatcher.parts/EventStreamPolicy.inl"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Fallout_Manager_EventStream.h"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Eras_EventStream.h"
+#include "Civ6/Src/GameCore/Core/Common/Cache_EventStreamNodePolicy.parts/KeyedBlockContainer.inl"
+#include "Civ6/Src/GameCore/Core/Cache/Cache_Map_EventStream.h"
 
 #include <stdexcept>
 #include <utility>

@@ -4,12 +4,12 @@
 // Callers need the bodies: Clang drops exception cleanup around calls that it
 // can see do not throw, which changes the code of the caller.
 
-#include "Data/ArrayVariant.hpp"
-#include "Data/TypedVariant.hpp"
-#include "Data/Variant.hpp"
-#include "Data/VariantModifierType.hpp"
-#include "Data/VariantType.hpp"
-#include "Data/VariantValueType.hpp"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/ArrayVariant.hpp"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.hpp"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/Variant.hpp"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantModifierType.hpp"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantType.hpp"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantValueType.hpp"
 
 
 namespace Data {

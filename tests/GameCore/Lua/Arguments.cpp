@@ -1,8 +1,8 @@
-#include "GameCore/Lua/TradeArguments.inl"
-#include "GameCore/Lua/IMapPlot.hpp"
-#include "GameCore/Lua/IPlayerTechs.hpp"
-#include "GameCore/Lua/IGameReligion.hpp"
-#include "GameCore/Player/CityID.hpp"
+#include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_ITradeManager.parts/TradeArguments.inl"
+#include "Civ6/Src/GameCore/Core/Lua/Lua_IMapPlot.h"
+#include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_IPlayerTechs.h"
+#include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_IGameReligion.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
 
 #include <cstring>
 #include <dlfcn.h>

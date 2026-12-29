@@ -1,12 +1,12 @@
-#include "GameCore/Rules/Buildings/Functions.hpp"
-#include "GameCore/Rules/Buildings/Instance.hpp"
-#include "GameCore/Rules/Civics/Functions.hpp"
-#include "GameCore/Rules/Civics/Instance.hpp"
-#include "GameCore/Rules/Manager.hpp"
-#include "GameCore/Player/ComponentID.inl"
-#include "GameCore/Rules/Placement/ExpelOptions.inl"
-#include "GameCore/Utilities/Functions.hpp"
-#include "GameCore/Rules/Espionage/Instance.hpp"
+#include "Reconstruction/inc/GameCore/Rules/Buildings/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Rules_Buildings.h"
+#include "Reconstruction/inc/GameCore/Rules/Civics/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Rules_Civics.h"
+#include "Civ6/Src/GameCore/Core/Common/Rules_Manager.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Rules_Placement.parts/ExpelOptions.inl"
+#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Rules_Espionage.h"
 #include <cassert>
 
 struct EspionageChecks : GameCore::Rules::Espionage::Instance {

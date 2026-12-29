@@ -1,0 +1,46 @@
+#pragma once
+
+#include "Reconstruction/inc/Libraries.hpp"
+
+namespace Platform {
+
+enum IO_RESULT { IO_OK = 0, IO_FAILED = 1, };
+
+} // namespace Platform
+
+namespace Platform {
+
+enum IO_FLAGS { IO_FLAG_UNINITIALIZED = 0, IO_FLAG_READ = 1, IO_FLAG_WRITE = 2, IO_READ_WRITE_MASK = 3, IO_FLAG_CREATE_ALWAYS = 4, IO_FLAG_RANDOM_ACCESS = 8, IO_FLAG_AUTOCLOSE_ASYNC_FILE = 16, IO_FLAG_CONNECTED_STORAGE = 32, IO_FLAG_UNBUFFERED = 64, };
+
+} // namespace Platform
+
+namespace Platform {
+
+enum IO_FILE_SHARE_MODE { IO_FLAG_SHARE_NONE = 0, IO_FLAG_SHARE_READ = 1, IO_FLAG_SHARE_WRITE = 2, IO_FLAG_SHARE_DELETE = 4, };
+
+} // namespace Platform
+
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
+
+namespace Platform {
+
+using FILE_HANDLE = uint64;
+
+} // namespace Platform
+
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint.hpp"
+
+namespace Platform {
+
+struct FileData {
+    ::Platform::FILE_HANDLE m_FileHandle;
+    uint m_Flags;
+    uint m_ShareMode;
+    size_t m_uiPos;
+    size_t m_uiSize;
+    uint64 m_UserData[2];
+    // XP2 declaration 0x2d328a0
+    FileData();
+};
+
+} // namespace Platform

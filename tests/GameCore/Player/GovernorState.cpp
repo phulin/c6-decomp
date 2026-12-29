@@ -1,6 +1,6 @@
-#include "GameCore/Governor/GrievanceScores.inl"
-#include "GameCore/Player/ResearchedTechs.inl"
-#include "GameCore/Player/TourismLocation.hpp"
+#include "Reconstruction/src/GameCore/Governor/GrievanceScores.inl"
+#include "Reconstruction/src/GameCore/Player/ResearchedTechs.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
 
 #include <cassert>
 #include <functional>

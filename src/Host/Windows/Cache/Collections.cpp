@@ -1,9 +1,9 @@
-#include "RecycledIDContainer.inl"
-#include "ReflectedIDContainer.inl"
-#include "GameCore/Cache/City/Instance.hpp"
-#include "GameCore/Cache/District/Instance.hpp"
-#include "GameCore/Cache/Unit/Instance.hpp"
-#include "GameCore/Map/Territory/Instance.hpp"
+#include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.parts/RecycledIDContainer.inl"
+#include "Civ6/Src/GameCore/XP2/Cache/ReflectedIDContainer.parts/ReflectedIDContainer.inl"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_District_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Instance.h"
+#include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Territory.h"
 
 template<class T, unsigned N, unsigned B>
 uint ReflectedIDContainer<T, N, B>::Size() const { return m_uiCount; }

@@ -1,0 +1,125 @@
+#pragma once
+
+#include "Reconstruction/inc/Libraries.hpp"
+
+namespace Database { class IDatabaseQuery1; }
+namespace GameCore::Definition { class Resource; }
+
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+#include "Civ6/Src/GameCore/Shared/Optional.h"
+#include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+#include "CivTech/Libs/String/Common/String_Basic.h"
+
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/int32.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint32.hpp"
+
+namespace GameCore::Definition {
+
+class Unit_XP2 final : public GameCore::Definition::IProperties {
+    int32 m_DatabaseRowId;
+    uint32 m_CollectionIndex;
+    uint32 m_UnitTypeHash;
+    uint32 m_ResourceMaintenanceTypeHash;
+    int32 m_ResourceCost;
+    int32 m_ResourceMaintenanceAmount;
+    int32 m_TourismBomb;
+    ::String::Basic m_UnitType;
+    GameCore::Optional<::String::BasicT<::Platform::StaticHeapAllocator<5, 0>, ::String::ASCII> > m_ResourceMaintenanceType;
+    bool m_CanCauseDisasters : 1;
+    bool m_CanEarnExperience : 1;
+    bool m_CanFormMilitaryFormation : 1;
+    bool m_CanSacrificeUnits : 1;
+    bool m_MajorCivOnly : 1;
+    bool m_TourismBombPossible : 1;
+    const GameCore::Definition::Resource * m_ResourceReference;
+public:
+    // XP2 declaration 0x2277420
+    Unit_XP2() = default;
+    // XP2 declaration 0x2281be0
+    // XP2 declaration 0x2281c10
+    Unit_XP2(const GameCore::Definition::Unit_XP2 &);
+    Unit_XP2(GameCore::Definition::Unit_XP2 &&);
+    GameCore::Definition::Unit_XP2 & operator=(const GameCore::Definition::Unit_XP2 &);
+    GameCore::Definition::Unit_XP2 & operator=(GameCore::Definition::Unit_XP2 &&);
+    // XP2 declaration 0x23257e0
+    int32 GetDatabaseRowId() const noexcept;
+    // XP2 declaration 0x2277480
+    void SetDatabaseRowId(int32 rowId);
+    uint32 GetCollectionIndex() const;
+    // XP2 declaration 0x2311540
+    void SetCollectionIndex(uint32 index);
+    // XP2 declaration 0x21c15e0
+    uint32 GetTypeHash() const;
+    // XP2 declaration 0x231ee40
+    const char * GetTypeName() const;
+    // XP2 declaration 0x26da270
+    bool IsCanCauseDisasters() const;
+    // XP2 declaration 0x2277490
+    void SetIsCanCauseDisasters(bool canCauseDisasters);
+    // XP2 declaration 0x2c19260
+    bool IsCanEarnExperience() const { return m_CanEarnExperience; }
+    // XP2 declaration 0x22774a0
+    void SetIsCanEarnExperience(bool canEarnExperience);
+    // XP2 declaration 0x285fab0
+    bool IsCanFormMilitaryFormation() const;
+    // XP2 declaration 0x22774b0
+    void SetIsCanFormMilitaryFormation(bool canFormMilitaryFormation);
+    bool IsCanSacrificeUnits() const;
+    // XP2 declaration 0x22774c0
+    void SetIsCanSacrificeUnits(bool canSacrificeUnits);
+    // XP2 declaration 0x2832740
+    bool IsMajorCivOnly() const;
+    // XP2 declaration 0x22774d0
+    void SetIsMajorCivOnly(bool majorCivOnly);
+    // XP2 declaration 0x21d6890
+    int32 GetResourceCost() const;
+    // XP2 declaration 0x22774e0
+    void SetResourceCost(int32 resourceCost);
+    // XP2 declaration 0x21c11c0
+    int32 GetResourceMaintenanceAmount() const;
+    // XP2 declaration 0x22774f0
+    void SetResourceMaintenanceAmount(int32 resourceMaintenanceAmount);
+    // XP2 declaration 0x2bab2a0
+    const char * GetResourceMaintenanceType() const;
+    // XP2 declaration 0x2bab2d0
+    uint32 GetResourceMaintenanceTypeHash() const;
+    // XP2 declaration 0x221e960
+    void SetResourceMaintenanceType(const char * resourceMaintenanceType);
+    // XP2 declaration 0x21d64b0
+    int32 GetTourismBomb() const;
+    // XP2 declaration 0x2277500
+    void SetTourismBomb(int32 tourismBomb);
+    // XP2 declaration 0x21d64c0
+    bool IsTourismBombPossible() const;
+    // XP2 declaration 0x2277510
+    void SetIsTourismBombPossible(bool tourismBombPossible);
+    const char * GetUnitType() const;
+    uint32 GetUnitTypeHash() const;
+    // XP2 declaration 0x221e9e0
+    void SetUnitType(const char * unitType);
+    // XP2 declaration 0x21c11b0
+    const GameCore::Definition::Resource * GetResourceReference() const;
+    // XP2 declaration 0x2325800
+    void SetResourceReference(const GameCore::Definition::Resource * resourceReference);
+    // XP2 declaration 0x231ee10
+    void ResolveProperties(::Database::IDatabaseQuery1 * pQuery);
+};
+
+} // namespace GameCore::Definition
+
+namespace Database { class IDatabaseQuery1; }
+namespace GameCore::Definition { class Unit_XP2; }
+
+namespace GameCore::Definition {
+
+class Unit_XP2CollectionBuilder {
+public:
+    // XP2 declaration 0x221ea20
+    static GameCore::Definition::Unit_XP2 * BuildDefinition(::Database::IDatabaseQuery1 * pQuery);
+    // XP2 declaration 0x221ebf0
+    static const char * GetBuilderCountSql();
+    // XP2 declaration 0x221ec00
+    static const char * GetBuilderSql();
+};
+
+} // namespace GameCore::Definition

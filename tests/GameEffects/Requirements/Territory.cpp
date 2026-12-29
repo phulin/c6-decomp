@@ -1,11 +1,11 @@
-#include "GameCore/Map/ComponentIDFixedVector.hpp"
-#include "GameCore/Player/ComponentID.inl"
-#include "GameCore/PlotCoordXY.inl"
-#include "GameEffects/PlotYieldData.hpp"
-#include "GameEffects/Requirements/PlayerSharesHomeContinent.hpp"
-#include "GameEffects/Requirements/PlayerOnNonHomeContinent.hpp"
-#include "Types/LinearAlloc/DefaultInline.inl"
-#include "Types/Vector.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/PlotCoordXY.inl"
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_PlotYields.h"
+#include "Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Requirements_PlayerSharesHomeContinent.h"
+#include "Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Requirements_PlayerOnNonHomeContinent.h"
+#include "CivTech/Libs/Types/Types_Vector.parts/DefaultInline.inl"
+#include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
 
 #include <cassert>
 

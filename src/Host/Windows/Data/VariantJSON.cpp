@@ -1,7 +1,7 @@
 #include "Variant.inl"
 #include <cstring>
 #include <cstdlib>
-#include "Data/VariantJSON.hpp"
+#include "Reconstruction/inc/Data/VariantJSON.hpp"
 
 namespace Data {
 inline void TypedVariant::Set(const char* value) {

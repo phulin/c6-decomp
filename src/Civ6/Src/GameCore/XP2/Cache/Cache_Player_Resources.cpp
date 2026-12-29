@@ -1,0 +1,173 @@
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+#include "Reconstruction/inc/GameCore/Functions.hpp"
+#include "Reconstruction/inc/GameCore/Types/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.parts/Instance.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.parts/InstanceResources.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Resources.h"
+#include "Reconstruction/inc/GameCore/Player/Functions.hpp"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.inl"
+#include "Reconstruction/inc/GameCore/Cache/Map/Functions.hpp"
+#include "CivTech/Libs/Types/Types_Vector.parts/VectorLifetime.inl"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Resources.h"
+#include "Civ6/Src/GameCore/Core/Cache/Cache_Plot_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Resources_EventStream.h"
+#include "au/GameCore/Cache/Player/Resources.cpp.h"
+
+namespace GameCore::Cache::Player {
+
+// Linux XP2 RVA 0x27e7be0
+Resources::Resources(GameCore::Cache::Player::Instance * pkPlayer)
+    : m_pkPlayer(pkPlayer) {}
+
+// Linux XP2 RVA 0x27e7c40
+void Resources::Uninitialize() {
+    m_kValues.m_aiResources.clear();
+    m_kValues.m_aiExportedResources.clear();
+    m_kValues.m_aCityResourceAllocation.clear();
+    m_kValues.m_aiReservedResources.clear();
+    m_kValues.m_aAccumulatedResourcePerTurn.clear();
+    m_kValues.m_aImportedResourcePerTurn.clear();
+    m_kValues.m_aBonusResourcePerTurn.clear();
+    m_kValues.m_aUnitResourceDemandPerTurn.clear();
+    m_kValues.m_aPowerResourceDemandPerTurn.clear();
+    m_kValues.m_aiResourceStockpileCap.clear();
+}
+
+// Linux XP2 RVA 0x27e7e00
+void Resources::Update(const GameCore::Cache::PlayerResources::EventStream::Entry & kEventData, bool) {
+    m_kValues.m_aiResources = kEventData.m_kValues.m_aiResources;
+    m_kValues.m_aiExportedResources = kEventData.m_kValues.m_aiExportedResources;
+    m_kValues.m_aCityResourceAllocation = kEventData.m_kValues.m_aCityResourceAllocation;
+    m_kValues.m_aiReservedResources = kEventData.m_kValues.m_aiReservedResources;
+    m_kValues.m_aAccumulatedResourcePerTurn = kEventData.m_kValues.m_aAccumulatedResourcePerTurn;
+    m_kValues.m_aImportedResourcePerTurn = kEventData.m_kValues.m_aImportedResourcePerTurn;
+    m_kValues.m_aBonusResourcePerTurn = kEventData.m_kValues.m_aBonusResourcePerTurn;
+    m_kValues.m_aUnitResourceDemandPerTurn = kEventData.m_kValues.m_aUnitResourceDemandPerTurn;
+    m_kValues.m_aPowerResourceDemandPerTurn = kEventData.m_kValues.m_aPowerResourceDemandPerTurn;
+    m_kValues.m_aiResourceStockpileCap = kEventData.m_kValues.m_aiResourceStockpileCap;
+}
+
+} // namespace GameCore::Cache::Player
+
+namespace GameCore::Cache::Player {
+
+// Linux XP2 RVA 0x27e8050
+void Resources::GetResourceAllocationCities(GameCore::ResourceTypes resource, ::Types::Vector<unsigned int, ::Types::LinearAlloc::Default<1, 0> > & cityIDs) const {
+    cityIDs.clear();
+    const auto& allocations = m_kValues.m_aCityResourceAllocation;
+    auto allocation = allocations.begin();
+    const auto end = allocations.end();
+    for (; allocation != end; ++allocation) {
+        if (allocation->m_eResource == resource) cityIDs.push_back(allocation->m_cityID);
+    }
+}
+
+// Linux XP2 RVA 0x27e80c0
+void Resources::GetCityResourceAllocations(uint cityID, ::Types::Vector<GameCore::ResourceTypes, ::Types::LinearAlloc::Default<1, 0> > & resources) const {
+    resources.clear();
+    const auto& allocations = m_kValues.m_aCityResourceAllocation;
+    auto allocation = allocations.begin();
+    const auto end = allocations.end();
+    for (; allocation != end; ++allocation) {
+        if (allocation->m_cityID == cityID) resources.push_back(allocation->m_eResource);
+    }
+}
+
+} // namespace GameCore::Cache::Player
+
+namespace GameCore::Cache::Player {
+Resources::~Resources() = default;
+}
+
+namespace GameCore::Cache::Player {
+
+// Linux XP2 RVA 0x27e8040
+bool Resources::HasExportedResource(GameCore::ResourceTypes resource) const {
+    return GetExportedResourceAmount(resource) > 0;
+}
+
+// Linux XP2 RVA 0x27e7ee0
+bool Resources::HasResource(GameCore::ResourceTypes resource) const {
+    return GetResourceAmount(resource) > 0;
+}
+
+} // namespace GameCore::Cache::Player
+
+namespace GameCore::Cache::Player {
+
+// Linux XP2 RVA 0x27e8200
+void Resources::GetResourcesExtractedByCity(uint cityID, GameCore::Player::ResourceSourceArray & kList) {
+    GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetResources().GetResourcesExtractedByCity(cityID, kList);
+}
+
+// Linux XP2 RVA 0x27e8240
+void Resources::GetResourcesExtractedByCity(uint cityID, GameCore::Player::ResourceSourceSummaryArray & kList) {
+    GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetResources().GetResourcesExtractedByCity(cityID, kList);
+}
+
+// Linux XP2 RVA 0x27e8160
+bool Resources::IsResourceBanned(GameCore::ResourceTypes resource) const {
+    return GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetResources().IsBannedResource(resource) != 0;
+}
+
+// Linux XP2 RVA 0x27e8190
+bool Resources::IsResourceExtractableAt(const GameCore::Cache::Map::Plot::Instance * plot) const {
+    auto* map = GameCore::Context::Globals::GetMap();
+    auto* plot2 = map->GetPlot(plot->GetX(), plot->GetY());
+    auto& resources = GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetResources();
+    return resources.IsResourceExtractableAt(plot2);
+}
+
+// Linux XP2 RVA 0x27e8130
+bool Resources::IsResourceVisible(GameCore::ResourceTypes resource) const {
+    return GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetResources().IsResourceVisible(resource);
+}
+
+} // namespace GameCore::Cache::Player
+
+namespace GameCore::Cache::Player {
+
+// Linux XP2 RVA 0x27e7f50
+int Resources::GetBonusResourcePerTurn(GameCore::ResourceTypes resource) const {
+    return m_kValues.m_aBonusResourcePerTurn[static_cast<size_t>(GameCore::Types::GetIndex(resource))];
+}
+
+// Linux XP2 RVA 0x27e8020
+int Resources::GetExportedResourceAmount(GameCore::ResourceTypes resource) const {
+    return m_kValues.m_aiExportedResources[static_cast<size_t>(GameCore::Types::GetIndex(resource))];
+}
+
+// Linux XP2 RVA 0x27e7fb0
+int Resources::GetPowerResourceDemandPerTurn(GameCore::ResourceTypes resource) const {
+    m_pkPlayer->GetID();
+    return m_kValues.m_aPowerResourceDemandPerTurn[static_cast<size_t>(GameCore::Types::GetIndex(resource))];
+}
+
+// Linux XP2 RVA 0x27e7ef0
+int Resources::GetReservedResourceAmount(GameCore::ResourceTypes resource) const {
+    return m_kValues.m_aiReservedResources[static_cast<size_t>(GameCore::Types::GetIndex(resource))];
+}
+
+// Linux XP2 RVA 0x27e7f10
+int Resources::GetResourceAccumulationPerTurn(GameCore::ResourceTypes resource) const {
+    return m_kValues.m_aAccumulatedResourcePerTurn[static_cast<size_t>(GameCore::Types::GetIndex(resource))];
+}
+
+// Linux XP2 RVA 0x27e7ec0
+int Resources::GetResourceAmount(GameCore::ResourceTypes resource) const {
+    return m_kValues.m_aiResources[static_cast<size_t>(GameCore::Types::GetIndex(resource))];
+}
+
+// Linux XP2 RVA 0x27e7ff0
+int Resources::GetResourceStockpileCap(GameCore::ResourceTypes eResource) const {
+    return m_kValues.m_aiResourceStockpileCap[static_cast<size_t>(GameCore::Types::GetIndex(eResource))];
+}
+
+// Linux XP2 RVA 0x27e7f80
+int Resources::GetUnitResourceDemandPerTurn(GameCore::ResourceTypes resource) const {
+    return m_kValues.m_aUnitResourceDemandPerTurn[static_cast<size_t>(GameCore::Types::GetIndex(resource))];
+}
+
+} // namespace GameCore::Cache::Player

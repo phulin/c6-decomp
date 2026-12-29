@@ -1,7 +1,7 @@
 struct lua_State;
 __declspec(dllexport) inline void hksi_lua_insert(lua_State*, int);
 
-#include "GameCore/Lua/API.hpp"
+#include "Reconstruction/src/GameCore/Lua/API.hpp"
 
 // XP2 supplies these stack operations. HavokScript handles the underlying objects.
 int hks_obj_equal(lua_State*, const HksObject*, const HksObject*);

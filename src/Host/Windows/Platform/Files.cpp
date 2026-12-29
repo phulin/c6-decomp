@@ -1,7 +1,7 @@
-#include "Platform/FileData.hpp"
-#include "Platform/IO_FLAGS.hpp"
-#include "Platform/IO_RESULT.hpp"
-#include "Platform/MemoryBuffer.hpp"
+#include "CivTech/Libs/Platform/Common/Platform_IO.h"
+#include "CivTech/Libs/Platform/Common/Platform_IO.h"
+#include "CivTech/Libs/Platform/Common/Platform_IO.h"
+#include "CivTech/Libs/Platform/Common/Platform_MemoryBuffer.h"
 #include <cstring>
 #define WIN32_LEAN_AND_MEAN
 #include <Windows.h>

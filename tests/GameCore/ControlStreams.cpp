@@ -1,5 +1,5 @@
-#include "GameCore/AI/Control/Instance.hpp"
-#include "Serialization/OStream.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/AI/Control_Instance.h"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 #include "../Serialization/WordInput.hpp"
 
 namespace {

@@ -1,7 +1,7 @@
-#include "Data/VariantVector.hpp"
+#include "Reconstruction/inc/Data/VariantVector.hpp"
 
 #include "Variant.inl"
-#include "Data/VariantContainerTypes.hpp"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantContainerTypes.hpp"
 
 namespace Data {
 

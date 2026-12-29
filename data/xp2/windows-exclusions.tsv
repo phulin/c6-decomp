@@ -1,0 +1,169 @@
+Area	Symbol
+Major civilization AI	??0CongressSupport@AI@GameCore@@QEAA@XZ
+Major civilization AI	?Analyze@AdjustCitySpyYieldEffect@AI@GameCore@@UEBA_NAEAUGameModifierAnalysis@23@PEBUAnalysisData@GameEffectAnalysis@23@AEAV?$Vector@UAiMapChange@AI@GameCore@@U?$Default@$00$0A@@LinearAlloc@Types@@@Types@@@Z
+Major civilization AI	?Analyze@AdjustGreatPersonPatronageEffect@AI@GameCore@@UEBA_NAEAUGameModifierAnalysis@23@PEBUAnalysisData@GameEffectAnalysis@23@AEAV?$Vector@UAiMapChange@AI@GameCore@@U?$Default@$00$0A@@LinearAlloc@Types@@@Types@@@Z
+Major civilization AI	?Analyze@AdjustPlayerValidBuildingEffect@AI@GameCore@@UEBA_NAEAUGameModifierAnalysis@23@PEBUAnalysisData@GameEffectAnalysis@23@AEAV?$Vector@UAiMapChange@AI@GameCore@@U?$Default@$00$0A@@LinearAlloc@Types@@@Types@@@Z
+Major civilization AI	?Analyze@AdjustPlayerYieldPerGreatPersonEffect@AI@GameCore@@UEBA_NAEAUGameModifierAnalysis@23@PEBUAnalysisData@GameEffectAnalysis@23@AEAV?$Vector@UAiMapChange@AI@GameCore@@U?$Default@$00$0A@@LinearAlloc@Types@@@Types@@@Z
+Major civilization AI	?Analyze@GrantFreeResourceVisibilityEffect@AI@GameCore@@UEBA_NAEAUGameModifierAnalysis@23@PEBUAnalysisData@GameEffectAnalysis@23@AEAV?$Vector@UAiMapChange@AI@GameCore@@U?$Default@$00$0A@@LinearAlloc@Types@@@Types@@@Z
+Major civilization AI	?Analyze@GrantHeroEffect@AI@GameCore@@UEBA_NAEAUGameModifierAnalysis@23@PEBUAnalysisData@GameEffectAnalysis@23@AEAV?$Vector@UAiMapChange@AI@GameCore@@U?$Default@$00$0A@@LinearAlloc@Types@@@Types@@@Z
+Major civilization AI	?AnalyzeDefault@AdjustDistrictGreatPersonEffect@AI@GameCore@@UEBA_NAEAUGameModifierAnalysis@23@PEBUAnalysisData@GameEffectAnalysis@23@@Z
+Major civilization AI	?AnalyzeDefault@GameEffectAnalysis@AI@GameCore@@UEBA_NAEAUGameModifierAnalysis@23@PEBUAnalysisData@123@@Z
+Major civilization AI	?ChooseUnitsFrom@HomelandAiRecruiter@AI@GameCore@@UEAA_NAEAV?$Vector@PEAVInstance@Unit@GameCore@@U?$Default@$00$0A@@LinearAlloc@Types@@@Types@@@Z
+Major civilization AI	?ChooseUnitsFrom@TradeAiRecruiter@Trade@AI@GameCore@@UEAA_NAEAV?$Vector@PEAVInstance@Unit@GameCore@@U?$Default@$00$0A@@LinearAlloc@Types@@@Types@@@Z
+Major civilization AI	?ClearCollection@AlliancePlayersAnalyzer@AI@GameCore@@UEBAXAEAUGameModifierAnalysis@23@@Z
+Major civilization AI	?ClearCollection@AllianceTradeRoutesAnalyzer@AI@GameCore@@UEBAXAEAUGameModifierAnalysis@23@@Z
+Major civilization AI	?ClearCollection@AllianceTrainedUnitsAnalyzer@AI@GameCore@@UEBAXAEAUGameModifierAnalysis@23@@Z
+Major civilization AI	?ClearCollection@CityTrainedUnitsAnalyzer@AI@GameCore@@UEBAXAEAUGameModifierAnalysis@23@@Z
+Major civilization AI	?ClearCollection@OwnerAnalyzer@AI@GameCore@@UEBAXAEAUGameModifierAnalysis@23@@Z
+Major civilization AI	?ClearCollection@PlayerPlotYieldsAnalyzer@AI@GameCore@@UEBAXAEAUGameModifierAnalysis@23@@Z
+Major civilization AI	?ClearCollection@SinglePlotYieldsAnalyzer@AI@GameCore@@UEBAXAEAUGameModifierAnalysis@23@@Z
+Major civilization AI	?GetName@Callbacks@Control@AI@GameCore@@UEBAAEBV?$BasicT@V?$StaticHeapAllocator@$04$0A@@Platform@@$0A@@String@@XZ
+Major civilization AI	?GetThreatString@Diplomatic@AI@Cache@GameCore@@QEBAPEBDW4PlayerTypes@4@@Z
+Major civilization AI	?GetTrustString@Diplomatic@AI@Cache@GameCore@@QEBAPEBDW4PlayerTypes@4@@Z
+Major civilization AI	?InitializeData@AdjustCitySpyYieldEffect@AI@GameCore@@UEBAPEAUAnalysisData@GameEffectAnalysis@23@AEBV?$vector@UArgumentDefinition@GameEffects@@U?$Allocator@UArgumentDefinition@GameEffects@@@Memory@2@@std@@@Z
+Major civilization AI	?InitializeData@AdjustGreatPersonPatronageEffect@AI@GameCore@@UEBAPEAUAnalysisData@GameEffectAnalysis@23@AEBV?$vector@UArgumentDefinition@GameEffects@@U?$Allocator@UArgumentDefinition@GameEffects@@@Memory@2@@std@@@Z
+Major civilization AI	?InitializeData@AdjustPlayerValidBuildingEffect@AI@GameCore@@UEBAPEAUAnalysisData@GameEffectAnalysis@23@AEBV?$vector@UArgumentDefinition@GameEffects@@U?$Allocator@UArgumentDefinition@GameEffects@@@Memory@2@@std@@@Z
+Major civilization AI	?InitializeData@AdjustPlayerYieldPerGreatPersonEffect@AI@GameCore@@UEBAPEAUAnalysisData@GameEffectAnalysis@23@AEBV?$vector@UArgumentDefinition@GameEffects@@U?$Allocator@UArgumentDefinition@GameEffects@@@Memory@2@@std@@@Z
+Major civilization AI	?InitializeData@AdjustUnitLoyaltyDamageEffect@AI@GameCore@@UEBAPEAUAnalysisData@GameEffectAnalysis@23@AEBV?$vector@UArgumentDefinition@GameEffects@@U?$Allocator@UArgumentDefinition@GameEffects@@@Memory@2@@std@@@Z
+Major civilization AI	?InitializeData@GrantFreeResourceVisibilityEffect@AI@GameCore@@UEBAPEAUAnalysisData@GameEffectAnalysis@23@AEBV?$vector@UArgumentDefinition@GameEffects@@U?$Allocator@UArgumentDefinition@GameEffects@@@Memory@2@@std@@@Z
+Major civilization AI	?InitializeData@GrantHeroEffect@AI@GameCore@@UEBAPEAUAnalysisData@GameEffectAnalysis@23@AEBV?$vector@UArgumentDefinition@GameEffects@@U?$Allocator@UArgumentDefinition@GameEffects@@@Memory@2@@std@@@Z
+Major civilization AI	?InitializeData@PlayerTokenForTradeRouteEffect@AI@GameCore@@UEBAPEAUAnalysisData@GameEffectAnalysis@23@AEBV?$vector@UArgumentDefinition@GameEffects@@U?$Allocator@UArgumentDefinition@GameEffects@@@Memory@2@@std@@@Z
+Major civilization AI	?SendGossipToAi@?$OccurrenceInstance@UConquerCityData@Gossip@Game@GameCore@@$0ODKJHKC@@Gossip@Game@GameCore@@UEBAXAEAVInstance@Player@4@@Z
+Major civilization AI	?SendGossipToAi@?$OccurrenceInstance@UOtherPlayerData@Gossip@Game@GameCore@@$0BPFPAHEC@@Gossip@Game@GameCore@@UEBAXAEAVInstance@Player@4@@Z
+Major civilization AI	?SendGossipToAi@?$OccurrenceInstance@UOtherPlayerData@Gossip@Game@GameCore@@$0GKCKOCDN@@Gossip@Game@GameCore@@UEBAXAEAVInstance@Player@4@@Z
+Major civilization AI	?SendGossipToAi@?$OccurrenceInstance@USpyData@Gossip@Game@GameCore@@$0BDMBIMOO@@Gossip@Game@GameCore@@UEBAXAEAVInstance@Player@4@@Z
+Major civilization AI	?lGetDiplomaticModifiers@IAiDiplomacy@Lua@Cache@GameCore@@KAHPEAUlua_State@@@Z
+Major civilization AI	?lGetDiplomaticModifiers@IAiDiplomacy@Lua@GameCore@@KAHPEAUlua_State@@@Z
+Major civilization AI	?lGetSettlementRecommendations@IAiGrandStrategic@Lua@Cache@GameCore@@KAHPEAUlua_State@@@Z
+UI	?GetTouristsFromTooltip@Culture@Player@GameCore@@QEBA?AVString@Localization@@W4PlayerTypes@3@@Z
+UI	?GetTradeRoutePath@Manager@Trade@Cache@GameCore@@QEAA_NW4PlayerTypes@4@H0HAEAV?$Vector@UMovementNode@Trade@Cache@GameCore@@U?$Default@$00$0A@@LinearAlloc@Types@@@Types@@@Z
+UI	?SimulateAttackInto_Internal@ICombatManager@Lua@GameCore@@CAHPEAUlua_State@@HHH_N@Z
+UI	?ViewPendingDeal@Manager@Deal@Diplomacy@Cache@GameCore@@SA_NW4PlayerTypes@5@0@Z
+UI	?lAddWorldViewText@IGame@Lua@GameCore@@KAHPEAUlua_State@@@Z
+UI	?lGetAdjacencyBonusTooltip@IMapPlot@Lua@GameCore@@KAHPEAUlua_State@@@Z
+UI	?lGetEmergencies@IWorldCongress@Lua@Cache@GameCore@@KAHPEAUlua_State@@@Z
+UI	?lGetEmergencyInfoTable@IEmergencyManager@Lua@Cache@GameCore@@KAHPEAUlua_State@@@Z
+UI	?lGetProposals@IWorldCongress@Lua@Cache@GameCore@@KAHPEAUlua_State@@@Z
+UI	?lGetReview@IWorldCongress@Lua@Cache@GameCore@@KAHPEAUlua_State@@@Z
+UI	?lGetSingleEmergency@IEmergencyManager@Lua@Cache@GameCore@@KAHPEAUlua_State@@@Z
+UI	?lIsAttackChangeWarState@ICombatManager@Lua@GameCore@@KAHPEAUlua_State@@@Z
+UI	?lWritePrideMomentInfo@IGameHistoryManager@Lua@Cache@GameCore@@KAHPEAUlua_State@@@Z
+World Builder	??$TranslateFrom@$03@?$BasicT@V?$StaticHeapAllocator@$04$0A@@Platform@@$00@String@@QEAA?AW4ConvertStringResult@Platform@@PEB_W@Z
+World Builder	??0BaseCommand@City@WorldBuilder@GameCore@@QEAA@PEAVInstance@13@@Z
+World Builder	??0BaseCommand@Map@WorldBuilder@GameCore@@QEAA@W4Type@0123@AEBUPlotCoord@3@@Z
+World Builder	??0BaseCommand@Map@WorldBuilder@GameCore@@QEAA@W4Type@0123@PEAVInstance@Plot@13@@Z
+World Builder	??0BaseCommand@Player@WorldBuilder@GameCore@@QEAA@W4PlayerTypes@3@@Z
+World Builder	??0BaseCommand@Unit@WorldBuilder@GameCore@@QEAA@PEAVInstance@13@@Z
+World Builder	??0CommandInitializeBase@Player@WorldBuilder@GameCore@@QEAA@W4PlayerTypes@3@@Z
+World Builder	??0CommandRemove@City@WorldBuilder@GameCore@@QEAA@PEAVInstance@13@@Z
+World Builder	??0CommandSetFeature@Map@WorldBuilder@GameCore@@QEAA@W4FeatureTypes@3@W4DirectionTypes@3@PEAVInstance@Plot@13@@Z
+World Builder	??0CommandSetPlotOwner@City@WorldBuilder@GameCore@@QEAA@VCityID@Player@3@0PEAVInstance@Plot@Map@3@@Z
+World Builder	??0CommandSetStartPos@Player@WorldBuilder@GameCore@@QEAA@AEBUPlotCoord@3@AEBUStartPosInfo@Map@3@@Z
+World Builder	??0FeatureParam@Builder@Terrain@Map@GameCore@@QEAA@XZ
+World Builder	??0Tokenizer@String@@QEAA@XZ
+World Builder	??1?$BasicT@V?$StaticTempAllocator@$04$0A@@Platform@@$0A@@String@@QEAA@XZ
+World Builder	??1Tokenizer@String@@QEAA@XZ
+World Builder	??2WorldBuilder@Exports@GameCore@@SAPEAX_K@Z
+World Builder	??Eiterator@Tokenizer@String@@QEAAAEBV012@XZ
+World Builder	?Add@BlockCommand@Command@WorldBuilder@GameCore@@QEAAXV?$shared_ptr@VInstance@Command@WorldBuilder@GameCore@@@std@@@Z
+World Builder	?Add@Manager@Command@WorldBuilder@GameCore@@QEAAXPEAVInstance@234@@Z
+World Builder	?AddPlayer@Manager@Player@WorldBuilder@GameCore@@QEAA?AW4PlayerTypes@4@_N@Z
+World Builder	?Allocate@?$TempHeapFallbackAllocator@$0DG@$0A@@Platform@@UEAAPEAX_K0@Z
+World Builder	?Apply@CommandSetPlotOwner@City@WorldBuilder@GameCore@@QEAA_NW4ApplyTypes@Command@34@@Z
+World Builder	?ApplyState@CommandInitializeBase@Player@WorldBuilder@GameCore@@IEAAXW4States@1234@@Z
+World Builder	?Begin@Tokenizer@String@@QEAA?AViterator@12@W4ITERATION_TYPE@12@@Z
+World Builder	?CopyState@CommandInitializeBase@Player@WorldBuilder@GameCore@@IEAAXW4States@1234@@Z
+World Builder	?CreateBuilding@Manager@City@WorldBuilder@GameCore@@QEAA_NAEBVCityID@Player@4@W4BuildingTypes@4@IAEBUPlotCoord@4@PEAUResults@Requirements@4@@Z
+World Builder	?CreateDistrict@Manager@City@WorldBuilder@GameCore@@QEAA_NAEBVCityID@Player@4@W4DistrictTypes@4@IAEBUPlotCoord@4@PEAUResults@Requirements@4@@Z
+World Builder	?CreateSerializationDatabase@Manager@WorldBuilder@GameCore@@QEAAPEAVIDatabaseConnection1@Database@@PEB_WPEAW4ErrorCode@SerializationDatabase@23@@Z
+World Builder	?EditCliff@Manager@Map@WorldBuilder@GameCore@@QEAA_N_NAEBUPlotCoord@4@W4DirectionTypes@4@0@Z
+World Builder	?EditRiver@Manager@Map@WorldBuilder@GameCore@@QEAA?AW4IResultCode@Command@34@_NAEBUPlotCoord@4@W4DirectionTypes@4@0@Z
+World Builder	?EndBlock@Manager@Command@WorldBuilder@GameCore@@QEAAXXZ
+World Builder	?FixupRiverFlow@Rivers@WorldBuilder@GameCore@@YAXAEAVInstance@Map@3@@Z
+World Builder	?FixupRiverPlotOrdering@Rivers@WorldBuilder@GameCore@@YAXAEAVInstance@Map@3@@Z
+World Builder	?Format@String@@YA?AV?$TempT@$0A@@1@PEBDZZ
+World Builder	?Free@?$TempHeapFallbackAllocator@$0DG@$0A@@Platform@@UEAAXPEAX@Z
+World Builder	?GUIDToString@Platform@@YAPEADPEADIAEBUguid_t@Types@@_N@Z
+World Builder	?GetCityValue@Manager@City@WorldBuilder@GameCore@@QEAAAEBVValueEntry@34@AEBVCityID@Player@4@I@Z
+World Builder	?GetCityValue@Manager@City@WorldBuilder@GameCore@@QEAAAEBVValueEntry@34@AEBVCityID@Player@4@IPEBD@Z
+World Builder	?GetConfigCivilizationLevelTypeName@Player@WorldBuilder@GameCore@@YAPEBDW4CivilizationLevelTypes@3@@Z
+World Builder	?GetConfigCivilizationTypeName@Player@WorldBuilder@GameCore@@YAPEBDW4CivilizationTypes@3@@Z
+World Builder	?GetConfigEraTypeName@Player@WorldBuilder@GameCore@@YAPEBDW4EraTypes@3@@Z
+World Builder	?GetConfigLeaderTypeName@Player@WorldBuilder@GameCore@@YAPEBDW4LeaderTypes@3@@Z
+World Builder	?GetCurrentLanguage@Localization@@YAPEBVLanguage@1@XZ
+World Builder	?GetDistrictValue@Manager@City@WorldBuilder@GameCore@@QEAAAEBVValueEntry@34@AEBVDistrictID@Player@4@I@Z
+World Builder	?GetDistrictValue@Manager@City@WorldBuilder@GameCore@@QEAAAEBVValueEntry@34@AEBVDistrictID@Player@4@IPEBD@Z
+World Builder	?GetMapValue@Manager@Configuration@WorldBuilder@GameCore@@QEAAAEBVValueEntry@34@I@Z
+World Builder	?GetMapValue@Manager@Configuration@WorldBuilder@GameCore@@QEAAAEBVValueEntry@34@IPEBD@Z
+World Builder	?GetPlayerCities@BaseCommand@City@WorldBuilder@GameCore@@QEAAPEAVCities@Player@4@XZ
+World Builder	?GetPlayerManager@Manager@WorldBuilder@GameCore@@QEAAAEAV1Player@23@XZ
+World Builder	?GetPlot@BaseCommand@Map@WorldBuilder@GameCore@@QEAAPEAVInstance@Plot@24@XZ
+World Builder	?GetPlotValue@Manager@Map@WorldBuilder@GameCore@@QEAAAEBVValueEntry@34@HW4Types@Properties@24@@Z
+World Builder	?GetPlotValue@Manager@Map@WorldBuilder@GameCore@@QEAAAEBVValueEntry@34@HW4Types@Properties@24@PEBD@Z
+World Builder	?GetType@CommandSetImprovement@Map@WorldBuilder@GameCore@@UEBAIXZ
+World Builder	?GetUnitManager@Manager@WorldBuilder@GameCore@@QEAAAEAV1Unit@23@XZ
+World Builder	?InitializePlayer@Manager@Player@WorldBuilder@GameCore@@QEAA_NW4PlayerTypes@4@@Z
+World Builder	?Push@?$ScopedInstance@VIWorldBuilderCityManager@Lua@GameCore@@VManager@City@WorldBuilder@3@@Lua@GameCore@@SAXPEAUlua_State@@PEAVManager@City@WorldBuilder@3@@Z
+World Builder	?Push@?$ScopedInstance@VIWorldBuilderConfigurationManager@Lua@GameCore@@VManager@Configuration@WorldBuilder@3@@Lua@GameCore@@SAXPEAUlua_State@@PEAVManager@Configuration@WorldBuilder@3@@Z
+World Builder	?Push@?$ScopedInstance@VIWorldBuilderMapManager@Lua@GameCore@@VManager@Map@WorldBuilder@3@@Lua@GameCore@@SAXPEAUlua_State@@PEAVManager@Map@WorldBuilder@3@@Z
+World Builder	?Push@?$ScopedInstance@VIWorldBuilderModManager@Lua@GameCore@@VManager@Mod@WorldBuilder@3@@Lua@GameCore@@SAXPEAUlua_State@@PEAVManager@Mod@WorldBuilder@3@@Z
+World Builder	?Push@?$ScopedInstance@VIWorldBuilderPlayerManager@Lua@GameCore@@VManager@Player@WorldBuilder@3@@Lua@GameCore@@SAXPEAUlua_State@@PEAVManager@Player@WorldBuilder@3@@Z
+World Builder	?Push@?$ScopedInstance@VIWorldBuilderUnitManager@Lua@GameCore@@VManager@Unit@WorldBuilder@3@@Lua@GameCore@@SAXPEAUlua_State@@PEAVManager@Unit@WorldBuilder@3@@Z
+World Builder	?ReadFromSerializationDatabase@Manager@WorldBuilder@GameCore@@QEAA_NXZ
+World Builder	?Redo@CommandCreate@City@WorldBuilder@GameCore@@UEAA_NXZ
+World Builder	?Redo@CommandCreate@Unit@WorldBuilder@GameCore@@UEAA_NXZ
+World Builder	?Redo@CommandEditRiver@Map@WorldBuilder@GameCore@@UEAA_NXZ
+World Builder	?Redo@CommandSetImprovement@Map@WorldBuilder@GameCore@@UEAA_NXZ
+World Builder	?Redo@CommandSetResource@Map@WorldBuilder@GameCore@@UEAA_NXZ
+World Builder	?Redo@CommandSetTerrain@Map@WorldBuilder@GameCore@@UEAA_NXZ
+World Builder	?Redo@Manager@Command@WorldBuilder@GameCore@@QEAA_NXZ
+World Builder	?Remove@Manager@Unit@WorldBuilder@GameCore@@QEAAXAEBVUnitID@Player@4@@Z
+World Builder	?RemoveAll@Manager@City@WorldBuilder@GameCore@@QEAAXW4PlayerTypes@4@@Z
+World Builder	?RemoveAll@Manager@Unit@WorldBuilder@GameCore@@QEAAXW4PlayerTypes@4@@Z
+World Builder	?RemoveBuilding@Manager@City@WorldBuilder@GameCore@@QEAA_NAEBVCityID@Player@4@W4BuildingTypes@4@@Z
+World Builder	?SetEra@Manager@Player@WorldBuilder@GameCore@@QEAA_NW4PlayerTypes@4@W4EraTypes@4@@Z
+World Builder	?SetFaith@Manager@Player@WorldBuilder@GameCore@@QEAA_NW4PlayerTypes@4@V?$FixedPointT@$07@@@Z
+World Builder	?SetGold@Manager@Player@WorldBuilder@GameCore@@QEAA_NW4PlayerTypes@4@V?$FixedPointT@$07@@@Z
+World Builder	?SetHasCivic@Manager@Player@WorldBuilder@GameCore@@QEAA_NW4PlayerTypes@4@W4CivicTypes@4@H@Z
+World Builder	?SetHasTech@Manager@Player@WorldBuilder@GameCore@@QEAA_NW4PlayerTypes@4@W4TechTypes@4@H@Z
+World Builder	?SetImprovement@Manager@Map@WorldBuilder@GameCore@@QEAA_NW4ImprovementTypes@4@W4PlayerTypes@4@AEBUPlotCoord@4@@Z
+World Builder	?SetMapValue@Manager@Configuration@WorldBuilder@GameCore@@QEAAXI$$QEAVValueEntry@34@@Z
+World Builder	?SetRoute@Manager@Map@WorldBuilder@GameCore@@QEAA_NW4RouteTypes@4@_NAEBUPlotCoord@4@@Z
+World Builder	?SetSeparatorCharacters@Tokenizer@String@@QEAAXPEBD@Z
+World Builder	?SetString@Tokenizer@String@@QEAAXPEBD@Z
+World Builder	?SetTerrain@Manager@Map@WorldBuilder@GameCore@@QEAA_NW4TerrainTypes@4@AEBUPlotCoord@4@@Z
+World Builder	?StartBlock@Manager@Command@WorldBuilder@GameCore@@QEAAXXZ
+World Builder	?Undo@CommandCreate@Unit@WorldBuilder@GameCore@@UEAA_NXZ
+World Builder	?Undo@CommandEditCliff@Map@WorldBuilder@GameCore@@UEAA_NXZ
+World Builder	?Undo@CommandEditRiver@Map@WorldBuilder@GameCore@@UEAA_NXZ
+World Builder	?Undo@CommandSetLeader@Player@WorldBuilder@GameCore@@UEAA_NXZ
+World Builder	?Undo@CommandSetRevealed@Map@WorldBuilder@GameCore@@UEAA_NXZ
+World Builder	?Undo@CommandSetRoute@Map@WorldBuilder@GameCore@@UEAA_NXZ
+World Builder	?Undo@Manager@Command@WorldBuilder@GameCore@@QEAA_NXZ
+World Builder	?Write@Serializer@City@WorldBuilder@GameCore@@SA_NPEAVIDatabaseConnection1@Database@@@Z
+World Builder	?Write@Serializer@Mod@WorldBuilder@GameCore@@SA_NPEAVIDatabaseConnection1@Database@@_N@Z
+World Builder	?Write@Serializer@Unit@WorldBuilder@GameCore@@SA_NPEAVIDatabaseConnection1@Database@@@Z
+World Builder	?WriteMetaData@Manager@WorldBuilder@GameCore@@AEAA_NPEAVIDatabaseConnection1@Database@@@Z
+World Builder	?WritePlayer@Player@WorldBuilder@GameCore@@YA_NPEAVIDatabaseConnection1@Database@@W4PlayerTypes@3@@Z
+World Builder	?WritePlots@Map@WorldBuilder@GameCore@@YA_NPEAVIDatabaseConnection1@Database@@PEBVInstance@13@@Z
+World Builder	?WriteStartPositions@Map@WorldBuilder@GameCore@@YA_NPEAVIDatabaseConnection1@Database@@PEBVInstance@13@@Z
+World Builder	?lCanPlaceFeature@IWorldBuilderMapManager@Lua@GameCore@@KAHPEAUlua_State@@@Z
+World Builder	?lGenerateID@IWorldBuilderManager@Lua@GameCore@@KAHPEAUlua_State@@@Z
+World Builder	?lGetDimensionsFromTiled@IWorldBuilderMapManager@Lua@GameCore@@KAHPEAUlua_State@@@Z
+World Builder	?lGetID@IWorldBuilderManager@Lua@GameCore@@KAHPEAUlua_State@@@Z
+World Builder	?lGetKeyStringPairByIndex@IWorldBuilderModManager@Lua@GameCore@@KAHPEAUlua_State@@@Z
+World Builder	?lGetLanguageByIndex@IWorldBuilderModManager@Lua@GameCore@@KAHPEAUlua_State@@@Z
+World Builder	?lGetMapValues@IWorldBuilderConfigurationManager@Lua@GameCore@@KAHPEAUlua_State@@@Z
+World Builder	?lGetPlayerConfig@IWorldBuilderPlayerManager@Lua@GameCore@@KAHPEAUlua_State@@@Z
+World Builder	?lGetString@IWorldBuilderModManager@Lua@GameCore@@KAHPEAUlua_State@@@Z
+World Builder	?lIsImprovementPlaceable@IWorldBuilderMapManager@Lua@GameCore@@KAHPEAUlua_State@@@Z
+World Builder	?lLoadPlotsFromTiled@IWorldBuilderMapManager@Lua@GameCore@@KAHPEAUlua_State@@@Z
+World Builder	?lRemoveAt@IWorldBuilderUnitManager@Lua@GameCore@@KAHPEAUlua_State@@@Z
+World Builder	?lRemoveDistrict@IWorldBuilderCityManager@Lua@GameCore@@KAHPEAUlua_State@@@Z
+World Builder	?lRemoveString@IWorldBuilderModManager@Lua@GameCore@@KAHPEAUlua_State@@@Z
+World Builder	?lSetFeatureType@IWorldBuilderMapManager@Lua@GameCore@@KAHPEAUlua_State@@@Z
+World Builder	?lSetID@IWorldBuilderManager@Lua@GameCore@@KAHPEAUlua_State@@@Z
+World Builder	?lSetKeyStringPairByIndex@IWorldBuilderModManager@Lua@GameCore@@KAHPEAUlua_State@@@Z
+World Builder	?lSetPlotOwner@IWorldBuilderCityManager@Lua@GameCore@@KAHPEAUlua_State@@@Z
+World Builder	?lSetPlotValue@IWorldBuilderMapManager@Lua@GameCore@@KAHPEAUlua_State@@@Z
+World Builder	?lSetString@IWorldBuilderModManager@Lua@GameCore@@KAHPEAUlua_State@@@Z

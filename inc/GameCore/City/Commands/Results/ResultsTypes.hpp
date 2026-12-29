@@ -1,9 +1,0 @@
-#pragma once
-
-#include "Libraries.hpp"
-
-namespace GameCore::City::Commands::Results {
-
-enum ResultsTypes { RESULT_PLOTS = 1933683541, RESULT_CITIES = 734809777, RESULT_UNITS = 354783260, RESULT_MODIFIERS = 628984671, RESULT_FAILURE_REASONS = -2028665063, RESULT_CITIZENS = -520936852, RESULT_MAX_CITIZENS = 562450335, RESULT_LOCKED_CITIZENS = 507961694, };
-
-} // namespace GameCore::City::Commands::Results

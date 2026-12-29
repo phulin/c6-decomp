@@ -1,10 +1,10 @@
-#include "GameCore/Diplomacy/AI/AiStateInformation.hpp"
-#include "GameCore/Diplomacy/Deal/Instance.hpp"
-#include "GameCore/Diplomacy/Deal/Item/Gold.hpp"
-#include "GameCore/Diplomacy/Deal/PendingDeal.hpp"
-#include "GameCore/Diplomacy/PendingAction.hpp"
-#include "GameCore/Diplomacy/Session/Functions.hpp"
-#include "GameCore/Diplomacy/Session/Instance.hpp"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Diplomacy_Types.h"
+#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Gold.h"
+#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.parts/PendingDeal.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.parts/PendingAction.hpp"
+#include "Reconstruction/inc/GameCore/Diplomacy/Session/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Session.h"
 #include <cassert>
 
 int main() {

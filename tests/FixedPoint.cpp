@@ -1,6 +1,6 @@
-#include "FixedPointT.inl"
-#include "GameCore/Optional.inl"
-#include "Platform/Math.inl"
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
+#include "Civ6/Src/GameCore/Shared/Optional.parts/Optional.inl"
+#include "CivTech/Libs/Platform/Windows/Platform_Math.parts/Math.inl"
 
 #include <cassert>
 #include <limits>

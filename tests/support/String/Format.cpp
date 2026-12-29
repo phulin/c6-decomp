@@ -1,5 +1,5 @@
-#include "String/TempT.inl"
-#include "String/BasicT.inl"
+#include "Reconstruction/src/String/TempT.inl"
+#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
 
 #include <cstdarg>
 #include <cstdio>

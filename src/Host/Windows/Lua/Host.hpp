@@ -3,11 +3,11 @@
 // Declarations shared by the host's half of the Lua wrapper library. XP2 has the
 // templates and small accessors in src/Lua and imports the rest from the host.
 
-#include "GameCore/Lua/API.hpp"
-#include "Lua/String.hpp"
-#include "Lua/Table.hpp"
-#include "Lua/Value.hpp"
-#include "lua_State.hpp"
+#include "Reconstruction/src/GameCore/Lua/API.hpp"
+#include "CivTech/Libs/Lua/Lua_Types.h"
+#include "CivTech/Libs/Lua/Lua_Types.h"
+#include "CivTech/Libs/Lua/Lua_Types.h"
+#include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
 
 int luaL_ref(lua_State* L, int table);
 void luaL_unref(lua_State* L, int table, int reference);

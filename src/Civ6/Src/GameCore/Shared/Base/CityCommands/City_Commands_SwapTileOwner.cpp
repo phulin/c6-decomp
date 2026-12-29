@@ -1,0 +1,147 @@
+#include "Civ6/Src/GameCore/Shared/Base/CityCommands/City_Commands_SwapTileOwner.h"
+#include "Civ6/Src/GameCore/Shared/SharedParameters.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.hpp"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_CityCommands.h"
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_Citizens.h"
+#include "Civ6/Src/GameCore/Core/Common/CityCommands/City_Commands_Request.h"
+#include "Civ6/Src/GameCore/Shared/Base/CityCommands/City_Commands_Destroy.h"
+#include "Civ6/Src/GameCore/Core/Common/CityCommands/City_Commands_Manager.h"
+#include "Civ6/Src/GameCore/Shared/Base/CityCommands/City_Commands_NameCity.h"
+#include "Civ6/Src/GameCore/Shared/Base/CityCommands/City_Commands_RangeAttack.h"
+#include "Civ6/Src/GameCore/Shared/Base/CityCommands/City_Commands_WMDStrike.h"
+#include "Civ6/Src/GameCore/Shared/XP2/CItyCommands/XP2_City_Commands_Purchase.h"
+#include "Civ6/Src/GameCore/Core/Common/City_Utility.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_Culture.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_Gold.h"
+#include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+#include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
+#include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Improvement_Builder.h"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+#include "Civ6/Src/GameCore/Core/Common/Messages/Messages_CityCommand.h"
+#include "Civ6/Src/GameCore/Core/Common/Player_Processor.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
+#include "CivTech/Libs/Types/Types_Vector.h"
+#include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
+#include "Reconstruction/src/Platform/Memory.hpp"
+#include "au/GameCore/City/Commands/SwapTileOwner.cpp.h"
+
+namespace Serialization {
+OStream& operator<<(OStream& saveTo, const GameCore::PlotCoord& readFrom);
+IStream& operator>>(IStream& loadFrom, GameCore::PlotCoord& writeTo);
+}
+
+namespace GameCore::City::Commands {
+
+static const int CurrentVersion_GameCore_City_Commands_SwapTileOwner = 1;
+
+// Linux XP2 RVA 0x281f010
+SwapTileOwner::ClassParameters::ClassParameters() : eDirective(0) {}
+
+// Linux XP2 RVA 0x281eaa0
+void SwapTileOwner::Register() {
+    Manager::Edit().Register(Create());
+}
+
+// Linux XP2 RVA 0x281eb30
+bool SwapTileOwner::ClassParameters::Write(Serialization::OStream& saveTo) const {
+    saveTo << CurrentVersion_GameCore_City_Commands_SwapTileOwner;
+    saveTo << uiModifiers;
+    saveTo << eDirective;
+    saveTo << kLocation0;
+    return true;
+}
+
+// Linux XP2 RVA 0x281eb80
+bool SwapTileOwner::ClassParameters::Read(Serialization::IStream& loadFrom) {
+    int version;
+    loadFrom >> version;
+    loadFrom >> uiModifiers;
+    loadFrom >> eDirective;
+    loadFrom >> kLocation0;
+    return true;
+}
+
+// Linux XP2 RVA 0x281ec80
+bool SwapTileOwner::CanStart(const GameCore::City::Instance* pkCity,
+                             const GameCore::District::Instance*,
+                             const Command& kRequest, bool bIsExclusionTest,
+                             ResultsType* pkResults) {
+    const auto* parameters = GetParameters(kRequest.pkParameters.get());
+    if (parameters) {
+        const auto* map = Context::Globals::GetMap();
+        if (map && pkCity && parameters->eDirective == 6) {
+            ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>> plotIndices;
+            const int plotCount = static_cast<int>(CityHexspace::GetNumPlots());
+            for (int i = 0; i < plotCount; ++i) {
+                const auto* plot = CityHexspace::GetPlotFromCityIndex(pkCity, i);
+                if (plot && pkCity->GetCulture().CanSwapPlotFromCity(plot->GetLocation())) {
+                    if (bIsExclusionTest) return true;
+                    plotIndices.push_back(plot->GetIndex());
+                }
+            }
+
+            if (!plotIndices.empty()) {
+                if (pkResults)
+                    pkResults->SetVariant(0x7341ab55u, &plotIndices.front(), plotIndices.size());
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x281edf0
+void SwapTileOwner::Start(GameCore::City::Instance* pkCity,
+                          GameCore::District::Instance* pkDistrict,
+                          const Command& kRequest) {
+    const auto* parameters = GetParameters(kRequest.pkParameters.get());
+    if (!pkCity || !parameters) return;
+
+    const auto location = parameters->AsLocation();
+    if (pkCity->GetCulture().CanSwapPlotFromCity(location)) {
+        pkCity->EditCulture().SwapPlotFromCity(location);
+        BaseHandler::Start(pkCity, pkDistrict, kRequest);
+    }
+}
+
+// Linux XP2 RVA 0x281eee0
+SharedParameters::InstanceRef SwapTileOwner::MakeParameters() const {
+    return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
+        C6_SRC_SHARED_BASE_CITY_COMMANDS("City_Commands_SwapTileOwner.cpp"),
+        146, 51, 0) ClassParameters());
+}
+
+// Linux XP2 RVA 0x281f0f0
+bool SwapTileOwner::UpdatesEndTurnBlockingState() const {
+    return false;
+}
+
+// Linux XP2 RVA 0x281eeb0
+void SwapTileOwner::SetParameters(const GameCore::PlotCoord& kLocation, SharedParameters::Instance* pkParameters) const {
+    auto* parameters = EditParameters(pkParameters);
+    parameters->SetAsLocation(kLocation);
+    parameters->eDirective = 6;
+}
+
+// Linux XP2 RVA 0x281ebd0
+bool SwapTileOwner::ClassParameters::Read(const ::Data::TypedVariantMap& parameters) {
+    if (parameters.FindVariant(0xe40e23e4u)) eDirective = 6;
+    return SharedParameters::SingleLocation::Read(parameters, 0x53777b05u, 0x4a6c4a44u, &kLocation0);
+}
+
+// Linux XP2 RVA 0x281ec20
+AutoVariableString SwapTileOwner::ClassParameters::toString() const {
+    AutoVariableString result;
+    result.reserve(128);
+    result.sprintf("uiModifiers: %u, eDirective: %u, x: %d, y: %d",
+        uiModifiers, eDirective, kLocation0.x, kLocation0.y);
+    return result;
+}
+
+} // namespace GameCore::City::Commands

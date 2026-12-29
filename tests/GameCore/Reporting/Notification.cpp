@@ -1,10 +1,10 @@
-#include "GameCore/Reporting/Notification/Functions.hpp"
-#include "GameCore/Reporting/Event/Functions.hpp"
-#include "GameCore/Reporting/ConfigurationEvent/Functions.hpp"
-#include "GameCore/Reporting/Status/Functions.hpp"
-#include "GameCore/Reporting/Notification/PoolType.hpp"
+#include "Reconstruction/inc/GameCore/Reporting/Notification/Functions.hpp"
+#include "Reconstruction/inc/GameCore/Reporting/Event/Functions.hpp"
+#include "Reconstruction/inc/GameCore/Reporting/ConfigurationEvent/Functions.hpp"
+#include "Reconstruction/inc/GameCore/Reporting/Status/Functions.hpp"
+#include "Civ6/Src/GameCore/Core/Common/Notifications/Notification_Instance.h"
 
-#include "GameCore/Reporting/Notification/PlayerNotifications.hpp"
+#include "Civ6/Src/GameCore/Core/Common/Notifications/Notification_Player.h"
 
 #include <cassert>
 

@@ -1,0 +1,51 @@
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/ArrayVariant.hpp"
+
+#include "Reconstruction/src/Platform/Memory.hpp"
+#include <cstring>
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+#include "au/Data/ArrayVariant.cpp.h"
+
+namespace Platform { void* memcpy(void*, const void*, std::size_t); }
+
+namespace String {
+
+// Linux XP2 RVA 0x2d4ced0
+static std::size_t SafeLength(const char* value) {
+    return value ? std::strlen(value) : 0;
+}
+
+} // namespace String
+
+namespace Data {
+
+// Linux XP2 RVA 0x2d4cf60
+void ArrayVariant::Set(const char* value, uint flags) {
+    if (HasFlag(ElementFlags::OwnsMemory) || !value || !*value) return;
+    const uint count = static_cast<uint>(String::SafeLength(value)) + 1;
+    void* buffer = Platform::Malloc(count, C6_SRC_DATA_VARIANT("Data_Variant.h"),
+                                    392, 1, 0);
+    if (!buffer) return;
+    Set(sizeof(char), count, buffer, flags | static_cast<uint>(ElementFlags::OwnsMemory));
+    Platform::memcpy(m_pBuffer, value, count);
+}
+
+} // namespace Data
+
+namespace Data {
+
+template<class T>
+T* ArrayVariant::GetAs() const { return static_cast<T*>(m_pBuffer); }
+
+// Linux XP2 RVA 0x2724970
+template GameCore::PlotCoord* ArrayVariant::GetAs() const;
+// Linux XP2 RVA 0x2724980
+template GameCore::Player::UnitID* ArrayVariant::GetAs() const;
+// Linux XP2 RVA 0x27249a0
+template GameCore::Player::CityID* ArrayVariant::GetAs() const;
+// Linux XP2 RVA 0x27249b0
+template GameCore::Player::DistrictID* ArrayVariant::GetAs() const;
+// Linux XP2 RVA 0x27249c0
+template GameCore::Player::ComponentID* ArrayVariant::GetAs() const;
+
+} // namespace Data

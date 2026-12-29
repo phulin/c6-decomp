@@ -1,9 +1,0 @@
-#pragma once
-
-#include "Libraries.hpp"
-
-namespace Platform {
-
-enum IO_FLAGS { IO_FLAG_UNINITIALIZED = 0, IO_FLAG_READ = 1, IO_FLAG_WRITE = 2, IO_READ_WRITE_MASK = 3, IO_FLAG_CREATE_ALWAYS = 4, IO_FLAG_RANDOM_ACCESS = 8, IO_FLAG_AUTOCLOSE_ASYNC_FILE = 16, IO_FLAG_CONNECTED_STORAGE = 32, IO_FLAG_UNBUFFERED = 64, };
-
-} // namespace Platform

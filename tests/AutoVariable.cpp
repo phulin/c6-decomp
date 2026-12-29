@@ -1,4 +1,4 @@
-#include "FAutoVariableAccess.inl"
+#include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableAccess.inl"
 #include <cassert>
 #include <memory>
 #include <type_traits>

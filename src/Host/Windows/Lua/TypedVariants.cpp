@@ -1,11 +1,11 @@
-#include "Data/TypedVariantManager.hpp"
-#include "Data/TypedVariantMap.hpp"
-#include "Data/TypedVariantVector.hpp"
+#include "Reconstruction/inc/Data/TypedVariantManager.hpp"
+#include "CivTech/Libs/DataVariant/Data_Variant.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantVector.hpp"
 #include "Host.hpp"
 #include "../Data/Variant.inl"
-#include "Lua/Details/Conversions.inl"
-#include "Lua/Table.inl"
-#include "Platform/Memory.hpp"
+#include "CivTech/Libs/Lua/Lua_Common.parts/Conversions.inl"
+#include "CivTech/Libs/Lua/Lua_Types.parts/Table.inl"
+#include "Reconstruction/src/Platform/Memory.hpp"
 
 namespace Lua {
 

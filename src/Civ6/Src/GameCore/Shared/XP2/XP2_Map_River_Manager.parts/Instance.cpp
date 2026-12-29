@@ -1,0 +1,156 @@
+#include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_River_Manager.parts/InstanceDistrictValue.inl"
+#include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_River_Manager.parts/Instance.inl"
+#include "Civ6/Src/GameCore/Shared/Serialization_Helpers.parts/FieldStreams.inl"
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
+#include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+#include "Reconstruction/inc/GameCore/Map/Functions.hpp"
+#include "Reconstruction/inc/GameCore/Game/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+#include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.h"
+#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomEvent.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_RandomEvents.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
+#include "Reconstruction/inc/GameCore/Reporting/Event/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/Reporting_Event.parts/Type.inl"
+#include "Civ6/Src/GameCore/Shared/Reporting_Value.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/PlotCoordXY.inl"
+#include "au/GameCore/Map/River/Instance.cpp.h"
+
+namespace GameCore::Map {
+
+} // namespace GameCore::Map
+
+namespace GameCore::Map::River {
+
+const int RiverInstance_CurrentVersion = 4;
+
+// Linux XP2 RVA 0x2de40d0
+void Instance::StoreRiverFloodingData() {
+    const auto& randomEvents = Game::RandomEvents::Get();
+    const FixedPointT<8> expectedTurns(randomEvents.GetExpectedGameTurns());
+    const auto realism = Context::Globals::GetConfiguration()->GetRealism();
+    const FixedPointT<8> zero(0);
+    const auto& definitions = Definitions::GetRandomEventDefinitions();
+    for (const auto& randomEvent : definitions) {
+        if (!randomEvent || randomEvent->GetEffectOperatorTypeHash() != 0x4916dab4u) continue;
+        const int severity = randomEvent->GetSeverity();
+        while (severity >= static_cast<int>(m_floodPeriodsBySeverity.size())) {
+            m_floodPeriodsBySeverity.push_back(FixedPointT<8>(-1));
+            m_floodChanceBySeverity.push_back(FixedPointT<8>(0));
+        }
+        const float frequency = randomEvents.GetFrequency(realism,
+            static_cast<RandomEventTypes>(randomEvent->GetCollectionIndex()));
+        if (!(frequency > 0.0f)) continue;
+        m_floodPeriodsBySeverity[severity] = expectedTurns / FixedPointT<8>(frequency);
+        m_floodChanceBySeverity[severity] = FixedPointT<8>(100) / m_floodPeriodsBySeverity[severity];
+    }
+}
+
+// Linux XP2 RVA 0x2de4080
+int Instance::GetFloods(RandomEventSeverityTypes eSeverity) const {
+    int count = 0;
+    for (const auto& event : m_aFloods)
+        if (static_cast<int>(eSeverity) < 0 || event.m_eSeverity == eSeverity) ++count;
+    return count;
+}
+
+// Linux XP2 RVA 0x2de4800
+int Instance::GetRiverEdgeIndex(int iPlotIndex, DirectionTypes eDirection) const {
+    return GetRiverEdgeIndex(iPlotIndex, Map::Get().GetAdjacentPlotIndex(iPlotIndex, eDirection));
+}
+
+// Linux XP2 RVA 0x2de4760
+bool Instance::IsEdgeInRiver(int iPlotIndex1, int iPlotIndex2) const {
+    if (!IsPlotInRiver(iPlotIndex1) || !IsPlotInRiver(iPlotIndex2)) return false;
+    for (auto edge : m_aRiverEdgeList) {
+        if ((edge.x == iPlotIndex1 && edge.y == iPlotIndex2) ||
+            (edge.x == iPlotIndex2 && edge.y == iPlotIndex1)) return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2de4830
+int Instance::GetRiverEdgeIndex(int iPlotIndex1, int iPlotIndex2) const {
+    if (!IsPlotInRiver(iPlotIndex1) || !IsPlotInRiver(iPlotIndex2)) return -1;
+    int index = 0;
+    for (auto edge : m_aRiverEdgeList) {
+        if ((edge.x == iPlotIndex1 && edge.y == iPlotIndex2) ||
+            (edge.x == iPlotIndex2 && edge.y == iPlotIndex1)) return index;
+        ++index;
+    }
+    return -1;
+}
+
+// Linux XP2 RVA 0x2de4960
+bool Instance::InsertEdge(int iPlotIndex1, int iPlotIndex2, int iIndex) {
+    if (!IsEdgeInRiver(iPlotIndex1, iPlotIndex2)) {
+        PlotCoord edge(iPlotIndex1, iPlotIndex2);
+        int index = m_aRiverEdgeList.size();
+        m_aRiverEdgeList.push_back(edge);
+        if (index > iIndex) {
+            for (; index > iIndex; --index) m_aRiverEdgeList[index] = m_aRiverEdgeList[index - 1];
+            m_aRiverEdgeList[iIndex] = edge;
+        }
+        RebuildPlotList();
+        return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2de4a90
+bool Instance::RemoveEdge(int iPlotIndex1, int iPlotIndex2) {
+    for (auto it = m_aRiverEdgeList.begin(); it != m_aRiverEdgeList.end(); ++it) {
+        if ((it->x == iPlotIndex1 && it->y == iPlotIndex2) ||
+            (it->x == iPlotIndex2 && it->y == iPlotIndex1)) {
+            m_aRiverEdgeList.erase(it);
+            RebuildPlotList();
+            return true;
+        }
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2de4a10
+void Instance::RebuildPlotList() {
+    m_aPlotIndices.clear();
+    for (auto edge : m_aRiverEdgeList) {
+        AddPlot(edge.x);
+        AddPlot(edge.y);
+    }
+}
+
+// Linux XP2 RVA 0x2de3ee0
+void Instance::Write(Serialization::OStream& out) const {
+    out << RiverInstance_CurrentVersion;
+    out << m_eRiver;
+    out << m_iRiverID;
+    out << m_aPlotIndices;
+    out << m_aFloodplainIndices;
+    out << m_uiDiscoveringCivHash;
+    out << m_szCustomName;
+    out << m_aFloods;
+    out << m_aRiverEdgeList;
+    out << m_floodPeriodsBySeverity;
+    out << m_floodChanceBySeverity;
+}
+
+// Linux XP2 RVA 0x2de3fa0
+void Instance::Read(Serialization::IStream& in) {
+    int version;
+    in >> version;
+    in >> m_eRiver;
+    in >> m_iRiverID;
+    in >> m_aPlotIndices;
+    in >> m_aFloodplainIndices;
+    in >> m_uiDiscoveringCivHash;
+    in >> m_szCustomName;
+    in >> m_aFloods;
+    if (version >= 4) in >> m_aRiverEdgeList;
+    Serialization::ReadVersioned(in, m_floodPeriodsBySeverity, version, 2, m_floodPeriodsBySeverity);
+    Serialization::ReadVersioned(in, m_floodChanceBySeverity, version, 2, m_floodChanceBySeverity);
+}
+
+} // namespace GameCore::Map::River

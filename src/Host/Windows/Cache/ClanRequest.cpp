@@ -1,7 +1,7 @@
-#include "GameCore/Unit/Commands/RaidClan.hpp"
-#include "GameCore/Unit/Commands/Manager.hpp"
-#include "GameCore/Unit/Commands/Types/TypeHash.hpp"
-#include "auto/GameCore/Unit/Commands/Request.inl"
+#include "Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_RaidClan.h"
+#include "Civ6/Src/GameCore/Core/Common/UnitCommands/Unit_Commands_Manager.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_UnitCommands.h"
+#include "Civ6/Src/GameCore/Core/Common/UnitCommands/Unit_Commands_Request.parts/Request.auto.inl"
 
 namespace GameCore::Unit::Commands {
 
