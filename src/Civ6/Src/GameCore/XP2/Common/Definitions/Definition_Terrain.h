@@ -10,8 +10,7 @@ namespace Database { class IDatabaseQuery1; }
 
 #include "CivTech/Libs/String/Common/String_Basic.h"
 
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/int32.hpp"
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint32.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 namespace GameCore::Definition {
 

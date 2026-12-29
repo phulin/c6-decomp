@@ -190,7 +190,7 @@ namespace Serialization { class OStream; }
 
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.h"
 
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 namespace GameCore::City { class Buildings; }
 namespace Serialization {

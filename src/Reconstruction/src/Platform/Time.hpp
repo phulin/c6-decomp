@@ -1,6 +1,6 @@
 #pragma once
 
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/int64.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 namespace Platform {
 

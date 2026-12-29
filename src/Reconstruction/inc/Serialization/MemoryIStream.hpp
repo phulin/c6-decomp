@@ -3,7 +3,7 @@
 #include "Reconstruction/inc/Libraries.hpp"
 
 #include "CivTech/Libs/Platform/Common/Platform_MemoryBuffer.h"
-#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 
 namespace Serialization {
 

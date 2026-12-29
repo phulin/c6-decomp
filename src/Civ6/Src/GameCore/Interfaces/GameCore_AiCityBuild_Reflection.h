@@ -3,7 +3,7 @@
 #include "Reconstruction/inc/Libraries.hpp"
 
 #include "CivTech/Libs/Types/Types_Vector.h"
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 namespace GameCore::AiCityBuild::Reflection {
 

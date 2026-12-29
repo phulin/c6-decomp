@@ -9,7 +9,7 @@ namespace Serialization { class OStream; }
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerCulture_Reflection.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "CivTech/Libs/Types/Types_Vector.h"
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/int32.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 namespace GameCore::Messages {
 
@@ -55,7 +55,6 @@ protected:
 
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "CivTech/Libs/Platform/Common/Platform_String.h"
-#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 namespace GameCore::Messages {
 inline const char * CivicsCommand::GetInstanceName() { return ms_szIntanceName; }

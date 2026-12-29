@@ -13,7 +13,7 @@ namespace GameCore { struct PlotCoord; }
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_BaseHandler.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICityBuildQueue.h"
 #include "CivTech/Libs/Types/Types_GUID.h"
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 namespace GameCore::Exports {
 

@@ -10,7 +10,7 @@ namespace GameCore::Interfaces { class ILogFile1; }
 
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
 
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 namespace GameCore::Cache {
 

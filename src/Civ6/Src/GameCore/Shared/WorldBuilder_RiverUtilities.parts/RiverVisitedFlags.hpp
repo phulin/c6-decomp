@@ -4,7 +4,7 @@
 
 namespace GameCore::WorldBuilder::Rivers { class RiverID; }
 
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 namespace GameCore::WorldBuilder::Rivers {
 

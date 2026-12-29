@@ -1,5 +1,4 @@
 #include "Reconstruction/inc/Serialization/Functions.hpp"
-#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 
 #include "Civ6/Src/GameCore/XP2/Common/Combat_Results.h"

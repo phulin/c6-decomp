@@ -7,7 +7,7 @@ namespace GameCore::Trade { class Movement; }
 
 #include "Civ6/Src/GameCore/Core/Common/Pathfinder_Instance.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 namespace GameCore::Trade {
 

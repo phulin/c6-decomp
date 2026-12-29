@@ -63,7 +63,6 @@
 #include "CivTech/Libs/Types/Types_Pair.h"
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
@@ -190,7 +189,21 @@ public:
 
 } // namespace GameCore::Game::History
 
-#include "Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.parts/CivicCompletedMomentDispatcher.hpp"
+namespace GameCore::Player { class Instance; }
+
+namespace GameCore::Game::History {
+
+class CivicCompletedMomentDispatcher : public GameCore::Game::History::IHistoricMomentDispatcher {
+public:
+    // XP2 declaration 0x29ed670
+    virtual ~CivicCompletedMomentDispatcher();
+    // XP2 declaration 0x29e51c0
+    virtual bool Initialize();
+    // XP2 declaration 0x29e5230
+    virtual void OnSignal(GameCore::Player::Instance * player, GameCore::CivicTypes eCivic);
+};
+
+} // namespace GameCore::Game::History
 
 namespace GameCore::Player { class CityID; }
 
@@ -214,9 +227,17 @@ public:
     virtual bool Initialize();
 };
 
-} // namespace GameCore::Game::History
+class DiplomaticVPChanged : public GameCore::Game::History::IHistoricMomentDispatcher {
+public:
+    // XP2 declaration 0x29ed6d0
+    virtual ~DiplomaticVPChanged();
+    // XP2 declaration 0x29e5740
+    virtual bool Initialize();
+    // XP2 declaration 0x29e57b0
+    virtual void OnSignal(GameCore::PlayerTypes ePlayer, int iChange, bool bVictoryResolution);
+};
 
-#include "Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.parts/DiplomaticVPChanged.hpp"
+} // namespace GameCore::Game::History
 
 namespace GameCore::City { class Instance; }
 
@@ -240,12 +261,25 @@ public:
     virtual bool Initialize();
 };
 
-} // namespace GameCore::Game::History
+class EmergencyEndedMomentDispatcher : public GameCore::Game::History::IHistoricMomentDispatcher {
+public:
+    // XP2 declaration 0x29ed730
+    virtual ~EmergencyEndedMomentDispatcher();
+    // XP2 declaration 0x29e5ba0
+    virtual bool Initialize();
+    // XP2 declaration 0x29e5c10
+    virtual void OnSignal(GameCore::PlayerTypes eTarget, GameCore::EmergencyTypes eEmergency, int iStartingTurn);
+};
 
-#include "Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.parts/EmergencyEndedMomentDispatcher.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.parts/GameEraChangedMomentDispatcher.hpp"
-
-namespace GameCore::Game::History {
+class GameEraChangedMomentDispatcher : public GameCore::Game::History::IHistoricMomentDispatcher {
+public:
+    // XP2 declaration 0x29ed750
+    virtual ~GameEraChangedMomentDispatcher();
+    // XP2 declaration 0x29e5dd0
+    virtual bool Initialize();
+    // XP2 declaration 0x29e5e40
+    virtual void OnSignal(GameCore::EraTypes eOldEra, GameCore::EraTypes eNewEra);
+};
 
 class GovernmentEnactedMomentDispatcher : public GameCore::Game::History::IHistoricMomentDispatcher {
 public:
@@ -411,7 +445,21 @@ public:
 
 } // namespace GameCore::Game::History
 
-#include "Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.parts/TechCompletedMomentDispatcher.hpp"
+namespace GameCore::Player { class Instance; }
+
+namespace GameCore::Game::History {
+
+class TechCompletedMomentDispatcher : public GameCore::Game::History::IHistoricMomentDispatcher {
+public:
+    // XP2 declaration 0x29ed8f0
+    virtual ~TechCompletedMomentDispatcher();
+    // XP2 declaration 0x29e6ff0
+    virtual bool Initialize();
+    // XP2 declaration 0x29e7060
+    virtual void OnSignal(GameCore::Player::Instance * player, GameCore::TechTypes eTech);
+};
+
+} // namespace GameCore::Game::History
 
 namespace GameCore::City { class Instance; }
 
@@ -503,7 +551,22 @@ public:
 
 } // namespace GameCore::Game::History
 
-#include "Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.parts/WorldCongressResolutionBidSuccessful.hpp"
+namespace GameCore::Congress { class Manager; }
+namespace GameCore::Congress { class Resolution; }
+
+namespace GameCore::Game::History {
+
+class WorldCongressResolutionBidSuccessful : public GameCore::Game::History::IHistoricMomentDispatcher {
+public:
+    // XP2 declaration 0x29ed9d0
+    virtual ~WorldCongressResolutionBidSuccessful();
+    // XP2 declaration 0x29e81a0
+    virtual bool Initialize();
+    // XP2 declaration 0x29e8210
+    virtual void OnSignal(GameCore::Congress::Manager & kCongress, const GameCore::Congress::Resolution & kResolution, GameCore::PlayerTypes eWinningPlayer);
+};
+
+} // namespace GameCore::Game::History
 
 namespace GameCore::Congress { class Manager; }
 namespace GameCore::Congress { class Resolution; }
@@ -664,7 +727,6 @@ inline WorldCongressResolutionVoteSuccessful::~WorldCongressResolutionVoteSucces
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_map"
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_set"
 #include "Civ6/Src/GameCore/XP2/Common/Player_DiplomacyBlackboard.h"
-#include "Reconstruction/inc/Data/TypedVariantManager.hpp"
 #include "Reconstruction/src/GameCore/Lua/API.hpp"
 #include "Reconstruction/inc/GameCore/Game/History/OnUnitTriggerGoodyHut/Functions.hpp"
 #include "Reconstruction/inc/GameCore/Game/History/OnWarDeclared/Functions.hpp"
@@ -2958,7 +3020,6 @@ GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameC
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Route.h"
 #endif
 #include "Civ6/Src/GameCore/XP2/Common/Route_Builder.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Route.h"
 
 namespace GameCore::Game::History {
 

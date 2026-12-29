@@ -8,7 +8,6 @@ using BlockTypes = eastl::vector<unsigned int, eastl::allocator>;
 
 #include "Reconstruction/inc/GameCore/Reporting/Event/Functions.hpp"
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.hpp"
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Dispatcher.h"
 #include "Reconstruction/src/GameCore/Interfaces/IEngineUtility1.hpp"

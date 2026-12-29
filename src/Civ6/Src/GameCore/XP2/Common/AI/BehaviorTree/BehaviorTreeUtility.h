@@ -2,7 +2,7 @@
 
 #include "Reconstruction/inc/Libraries.hpp"
 
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/int32.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 namespace GameCore::AI::BehaviorTree {
 
@@ -254,7 +254,6 @@ public:
 namespace Serialization { class IStream; }
 namespace Serialization { class OStream; }
 
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint.hpp"
 
 namespace GameCore::AI::BehaviorTree {
 

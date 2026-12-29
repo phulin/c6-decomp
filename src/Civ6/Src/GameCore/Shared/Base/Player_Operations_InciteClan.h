@@ -2,7 +2,7 @@
 
 #include "Reconstruction/inc/Libraries.hpp"
 
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 namespace GameCore::Player::Operations {
 
@@ -77,6 +77,5 @@ protected:
 #include "Civ6/Src/GameCore/Shared/Signals.h"
 #include "Reconstruction/src/Localization/Functions.hpp"
 #include "Reconstruction/inc/Localization/String.hpp"
-#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 #include "Reconstruction/src/Platform/Memory.hpp"

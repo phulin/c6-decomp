@@ -8,7 +8,7 @@ enum Encoding { ASCII = 0, UTF8 = 1, UTF16 = 2, UTF32 = 3, WIDE_CHAR = 4, };
 
 } // namespace String
 
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/char16.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 namespace String {
 

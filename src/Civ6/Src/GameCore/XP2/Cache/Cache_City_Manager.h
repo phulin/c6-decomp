@@ -12,7 +12,7 @@ namespace GameCore { struct PlotCoord; }
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Plot_Instance.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_CityCommands.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_CityOperations.h"
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 namespace GameCore::Cache::City {
 

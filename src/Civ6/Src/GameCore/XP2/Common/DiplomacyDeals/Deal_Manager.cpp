@@ -1,18 +1,113 @@
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.h"
-#include "Reconstruction/inc/Data/TypedVariantManager.hpp"
+#include "CivTech/Libs/DataVariant/Data_Variant.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Reconstruction/inc/GameCore/Interfaces/ILogFile1.hpp"
 #include "Reconstruction/inc/GameCore/Interfaces/ILoggingManager1.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.parts/ItemCreator.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.parts/ItemCreatorArray.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.parts/ItemCreatorMap.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.parts/PendingDeal.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.parts/PendingDealList.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.parts/PlayerDeals.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.parts/PlayerDealsArray.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.parts/PlayerWorkingDeals.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.parts/PlayerWorkingDealsArray.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.parts/WorkingDeal.hpp"
+
+#include "Reconstruction/inc/Libraries.hpp"
+
+#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Instance.h"
+
+namespace GameCore::Diplomacy::Deal {
+
+struct ItemCreator {
+    GameCore::Diplomacy::Deal::Item::CreateFunc * m_pCreate;
+    GameCore::Diplomacy::Deal::Item::CreatePossibleFunc * m_pCreatePossible;
+    GameCore::Diplomacy::Deal::Item::TranslateValueTypeFunc * m_pGetValueType;
+    ItemCreator();
+    // XP2 declaration 0x2c75f20
+    ItemCreator(GameCore::Diplomacy::Deal::Item::CreateFunc * pCreate, GameCore::Diplomacy::Deal::Item::CreatePossibleFunc * pCreatePossible, GameCore::Diplomacy::Deal::Item::TranslateValueTypeFunc * pGetValueType);
+};
+
+} // namespace GameCore::Diplomacy::Deal
+
+namespace GameCore::Diplomacy::Deal { struct ItemCreator; }
+
+namespace GameCore::Diplomacy::Deal {
+
+using ItemCreatorArray = eastl::vector<GameCore::Diplomacy::Deal::ItemCreator, eastl::allocator>;
+
+using ItemCreatorMap = eastl::hash_map<unsigned int, unsigned int, eastl::hash<unsigned int>, eastl::equal_to<unsigned int>, eastl::allocator, false>;
+
+} // namespace GameCore::Diplomacy::Deal
+
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
+namespace GameCore::Diplomacy::Deal {
+
+struct PendingDeal {
+    GameCore::PlayerTypes m_eFromPlayer;
+    GameCore::PlayerTypes m_eToPlayer;
+    PendingDeal();
+    // XP2 declaration 0x2c760d0
+    PendingDeal(GameCore::PlayerTypes eFromPlayer, GameCore::PlayerTypes eToPlayer);
+    // XP2 declaration 0x2c760b0
+    GameCore::PlayerTypes GetFromPlayer() const;
+    // XP2 declaration 0x2c760c0
+    GameCore::PlayerTypes GetToPlayer() const;
+};
+
+} // namespace GameCore::Diplomacy::Deal
+
+namespace GameCore::Diplomacy::Deal { struct PendingDeal; }
+
+namespace GameCore::Diplomacy::Deal {
+
+using PendingDealList = eastl::vector<GameCore::Diplomacy::Deal::PendingDeal, eastl::allocator>;
+
+struct PlayerDeals {
+    GameCore::PlayerTypes m_ePlayer;
+    GameCore::Diplomacy::Deal::DealArray m_aDeals;
+    // XP2 declaration 0x2c75cb0
+    PlayerDeals();
+};
+
+} // namespace GameCore::Diplomacy::Deal
+
+namespace GameCore::Diplomacy::Deal { struct PlayerDeals; }
+
+namespace GameCore::Diplomacy::Deal {
+
+using PlayerDealsArray = eastl::vector<GameCore::Diplomacy::Deal::PlayerDeals, eastl::allocator>;
+
+struct WorkingDeal {
+    GameCore::PlayerTypes m_eOtherPlayer;
+    GameCore::Diplomacy::Deal::DealRef m_pDeal[2];
+    // XP2 declaration 0x2c76320
+    WorkingDeal();
+    WorkingDeal(const GameCore::Diplomacy::Deal::WorkingDeal &);
+    // XP2 declaration 0x2c76ab0
+    WorkingDeal(GameCore::Diplomacy::Deal::WorkingDeal && rhs);
+    // XP2 declaration 0x2c76940
+    GameCore::Diplomacy::Deal::WorkingDeal & operator=(GameCore::Diplomacy::Deal::WorkingDeal && rhs);
+    GameCore::Diplomacy::Deal::WorkingDeal & operator=(const GameCore::Diplomacy::Deal::WorkingDeal &);
+};
+
+} // namespace GameCore::Diplomacy::Deal
+
+namespace GameCore::Diplomacy::Deal { struct WorkingDeal; }
+
+namespace GameCore::Diplomacy::Deal {
+
+using WorkingDealArray = eastl::vector<GameCore::Diplomacy::Deal::WorkingDeal, eastl::allocator>;
+
+struct PlayerWorkingDeals {
+    GameCore::PlayerTypes m_ePlayer;
+    GameCore::Diplomacy::Deal::WorkingDealArray m_aDeals;
+    // XP2 declaration 0x2c763d0
+    PlayerWorkingDeals();
+};
+
+} // namespace GameCore::Diplomacy::Deal
+
+namespace GameCore::Diplomacy::Deal { struct PlayerWorkingDeals; }
+
+namespace GameCore::Diplomacy::Deal {
+
+using PlayerWorkingDealsArray = eastl::vector<GameCore::Diplomacy::Deal::PlayerWorkingDeals, eastl::allocator>;
+
+} // namespace GameCore::Diplomacy::Deal
+
 #include "Reconstruction/inc/GameCore/Diplomacy/Deal/_INTERNAL/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Agreements.h"
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Captive.h"
@@ -23,7 +118,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Resources.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Diplomatic.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
@@ -42,13 +136,11 @@
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "Reconstruction/inc/Serialization/Functions.hpp"
-#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Instance.h"
 #include "CivTech/Libs/Localization/include/Localization.h"
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Graph.h"
-#include "CivTech/Libs/DataVariant/Data_Variant.h"
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/DiplomaticActions.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeUtility.h"
@@ -58,7 +150,6 @@
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_BaseMessage.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Civ6/Src/GameCore/Core/Common/Notifications/Notification_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
 #include "CivTech/Libs/Types/Types_BaseMath.h"

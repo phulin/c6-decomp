@@ -10,7 +10,7 @@ using MomentList = eastl::vector<GameCore::Game::History::Moment, eastl::allocat
 
 } // namespace GameCore::Game::History
 
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 namespace GameCore::Game::History {
 

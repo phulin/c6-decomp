@@ -6,7 +6,7 @@ namespace GameCore::AI { class PlayerComponent; }
 namespace GameCore::Player::Component { class IInstance; }
 namespace GameCore::Player { class Manager; }
 
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 namespace GameCore::Player {
 

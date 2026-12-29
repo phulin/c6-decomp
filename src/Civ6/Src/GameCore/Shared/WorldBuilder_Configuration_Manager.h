@@ -9,7 +9,7 @@ namespace GameCore::WorldBuilder { class ValueEntry; }
 
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.h"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Configuration_Values.h"
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 namespace GameCore::WorldBuilder::Configuration {
 

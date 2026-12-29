@@ -31,7 +31,7 @@ namespace Serialization { class OStream; }
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Plot_Reflection.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
 
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint32.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 namespace GameCore::Map::Plot {
 

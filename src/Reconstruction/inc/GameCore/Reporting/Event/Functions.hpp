@@ -11,7 +11,7 @@ namespace Localization { class String; }
 
 #include "Civ6/Src/GameCore/Interfaces/GameCore_FixedPoint.h"
 #include "Civ6/Src/GameCore/Shared/Reporting_Event.h"
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 namespace GameCore::Reporting::Event {
 

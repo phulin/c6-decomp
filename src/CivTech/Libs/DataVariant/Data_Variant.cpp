@@ -1,6 +1,5 @@
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantContainerTypes.hpp"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Events.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
@@ -8,7 +7,6 @@
 #include "CivTech/Libs/Types/Types_BaseMath.h"
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
 
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantValueType.hpp"
 #include "CivTech/Libs/Platform/Common/Platform_String.h"
 
 namespace Data {
@@ -33,7 +31,6 @@ template TypedVariant* TypedVariantMap::SetVariant(
 
 } // namespace Data
 
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/ArrayVariant.hpp"
 
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include <cstring>
@@ -82,11 +79,8 @@ template Entry* Storage::begin();
 template unsigned Storage::size() const;
 } // namespace Types
 
-#include "Reconstruction/inc/Data/VariantManager.hpp"
-#include "Reconstruction/inc/Data/TypedVariantManager.hpp"
 
 #include "CivTech/Libs/Crypto/Common/Crypto_Crc32.h"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantModifierType.hpp"
 
 namespace Platform {
 void* memcpy(void* destination, const void* source, std::size_t bytes);
@@ -228,7 +222,6 @@ void VariantManager::RegisterDefaultKeyCreator(VariantKey (*creator)(const char*
 
 } // namespace Data
 
-#include "Reconstruction/inc/Data/VariantContainer.hpp"
 
 namespace Data {
 
@@ -298,9 +291,6 @@ VariantManager* VariantContainer::EditManager() const { return manager; }
 
 } // namespace Data
 
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantVector.hpp"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantMap.hpp"
-#include "Reconstruction/inc/Data/VariantVector.hpp"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 
 namespace Data {

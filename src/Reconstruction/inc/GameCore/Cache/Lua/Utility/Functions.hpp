@@ -6,7 +6,7 @@ namespace GameCore::Cache::Map::Plot { class Instance; }
 namespace GameCore { struct PlotCoord; }
 struct lua_State;
 
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 namespace GameCore::Cache::Lua::Utility {
 

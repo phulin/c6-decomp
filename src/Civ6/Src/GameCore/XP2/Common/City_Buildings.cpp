@@ -8,7 +8,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
 #include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/SiteEvaluator.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
@@ -34,7 +34,7 @@
 #include "CivTech/Libs/Types/Types_Array.h"
 #include "CivTech/Libs/Types/Types_Pair.h"
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
+#include "CivTech/Libs/DataVariant/Data_Variant.h"
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
@@ -102,7 +102,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Graph.h"
 #include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
 #include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
-#include "CivTech/Libs/DataVariant/Data_Variant.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Contract.h"
 #include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Instance.h"
 #include "Civ6/Src/GameCore/Shared/Utilities.h"
@@ -152,7 +151,6 @@
 #include <EASTL/algorithm.h>
 #include <algorithm>
 #include <cstring>
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantValueType.hpp"
 
 #include "Reconstruction/inc/Libraries.hpp"
 

@@ -1,7 +1,15 @@
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_PlayerHasTechnology.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
-#include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_PlayerHasTechnology.parts/TechTypesHash.hpp"
+
+#include "Reconstruction/inc/Libraries.hpp"
+
+struct TechTypesHash {
+    // XP2 declaration 0x252b1b0
+    template<class MethodT0>
+    typename std::underlying_type<MethodT0>::type operator()(MethodT0 t) const;
+};
+
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_set"
 
 // Linux XP2 RVA 0x252b1b0
@@ -35,8 +43,15 @@ template int TechTypesHash::operator()(GameCore::TechTypes) const;
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Techs.h"
-#include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_PlayerHasTechnology.parts/TechTypesHash.hpp"
-#include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_PlayerHasTechnology.parts/TechTypesSet.hpp"
+
+#include "Reconstruction/inc/MSVC2012.hpp"
+
+struct TechTypesHash;
+
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
+using TechTypesSet = std::MSVC2012::unordered_set<GameCore::TechTypes, TechTypesHash, std::equal_to<GameCore::TechTypes>, std::allocator<GameCore::TechTypes> >;
+
 #include "Reconstruction/inc/GameEffects/Functions.hpp"
 #include "Reconstruction/inc/Localization/String.hpp"
 

@@ -4,7 +4,7 @@
 
 #include "Civ6/Src/GameCore/Core/Common/UnitCommands/Unit_Commands_Request.h"
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 namespace GameCore::AI {
 

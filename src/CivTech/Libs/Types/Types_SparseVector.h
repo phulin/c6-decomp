@@ -28,7 +28,7 @@ struct SparseVectorNodePolicy {
 } // namespace Types
 
 #include "CivTech/Libs/Types/Types_Vector.h"
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/byte.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 namespace Types {
 

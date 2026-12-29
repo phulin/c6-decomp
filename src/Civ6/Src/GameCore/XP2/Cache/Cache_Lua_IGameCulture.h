@@ -7,7 +7,7 @@ struct lua_State;
 
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Culture.h"
 #include "Civ6/Src/GameCore/Shared/Lua_ScopedInstance.h"
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/int32.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 namespace GameCore::Cache::Lua {
 

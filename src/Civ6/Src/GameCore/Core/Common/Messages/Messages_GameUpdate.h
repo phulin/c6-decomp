@@ -7,7 +7,7 @@ namespace Serialization { class OStream; }
 
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_BaseMessage.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 namespace GameCore::Messages {
 
@@ -51,7 +51,6 @@ protected:
 #include "Civ6/Src/GameCore/XP2/Common/Exports/Export_Definitions.h"
 #include "Civ6/Src/GameCore/XP2/Common/Exports/Export_DiplomacyManager.h"
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
-#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 
 namespace GameCore::Messages {

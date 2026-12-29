@@ -6,7 +6,7 @@ namespace GameCore::City { class Instance; }
 namespace GameCore::Map::Plot { class Instance; }
 namespace GameCore { struct PlotCoord; }
 
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 namespace GameCore::City {
 

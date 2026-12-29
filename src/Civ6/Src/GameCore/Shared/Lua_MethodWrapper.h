@@ -4,7 +4,7 @@
 
 struct lua_State;
 
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/int32.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 #include "Civ6/Src/GameCore/Shared/Lua_Args_Templates.h"
 

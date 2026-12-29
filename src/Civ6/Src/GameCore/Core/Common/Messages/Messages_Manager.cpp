@@ -18,7 +18,18 @@ using MessageQueue = eastl::list<GameCore::Messages::MessageEntry, eastl::alloca
 
 } // namespace GameCore::Messages
 
-#include "Civ6/Src/GameCore/Core/Common/Messages/Messages_Manager.parts/MessageEntry.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
+
+namespace GameCore::Messages {
+
+struct MessageEntry {
+    int m_iSender;
+    uint m_uiTimestamp;
+    eastl::vector<unsigned char, eastl::allocator> m_kData;
+};
+
+} // namespace GameCore::Messages
+
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_BaseMessage.h"
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_PlayerRetire.h"
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_PlayerTurnComplete.h"
@@ -58,7 +69,6 @@ using MessageQueue = eastl::list<GameCore::Messages::MessageEntry, eastl::alloca
 #include "Reconstruction/src/Platform/Logging.hpp"
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "CivTech/Libs/Platform/Common/Platform_String.h"
-#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 #include "Reconstruction/inc/Serialization/MemoryIStream.hpp"
 #include "CivTech/Libs/Serialization/Common/Serialization_MemoryStreams.h"

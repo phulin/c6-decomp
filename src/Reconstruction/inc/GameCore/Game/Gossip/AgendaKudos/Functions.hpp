@@ -5,7 +5,7 @@
 namespace GameCore::Game::Gossip { class Manager; }
 namespace GameCore::Player { class Instance; }
 
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 namespace GameCore::Game::Gossip::AgendaKudos {
 

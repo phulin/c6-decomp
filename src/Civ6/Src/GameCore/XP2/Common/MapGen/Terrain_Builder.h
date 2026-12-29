@@ -33,7 +33,7 @@ namespace GameCore::Unit { class Placement; }
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
 
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_BaseHandler.h"
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 namespace GameCore::Map::Terrain {
 

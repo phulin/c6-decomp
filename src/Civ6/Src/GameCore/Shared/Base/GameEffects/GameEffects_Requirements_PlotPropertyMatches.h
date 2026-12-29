@@ -6,11 +6,11 @@ namespace GameCore { struct PlotCoord; }
 namespace GameEffects { struct RequirementParameters; }
 namespace GameEffects { class TypeInfo; }
 
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantKey.hpp"
+#include "CivTech/Libs/DataVariant/Data_Variant.h"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Requirements_SimpleRequirement.h"
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 namespace GameEffects::Requirements {
 

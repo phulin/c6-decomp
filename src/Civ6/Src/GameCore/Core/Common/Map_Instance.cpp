@@ -38,27 +38,68 @@
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Landmass.h"
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
-#include "Civ6/Src/GameCore/Core/Common/Map_Instance.parts/InstanceValues.hpp"
-#include "Civ6/Src/GameCore/Shared/Reflection_BaseInstance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Sight.h"
+
+#include "Reconstruction/inc/Libraries.hpp"
+
+namespace GameCore::Map { class Instance; }
+
+#include "Civ6/Src/GameCore/XP2/Common/MapGen/Area_Builder.h"
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Area_Container.h"
+#include "Civ6/Src/GameCore/Core/Common/Map_CityContainer.h"
+#include "Civ6/Src/GameCore/Core/Common/Map_CityPlots.h"
+#include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Continent.h"
+#include "Civ6/Src/GameCore/Core/Common/Map_FeaturePlots.h"
+#include "Civ6/Src/GameCore/XP2/Common/Improvement_Builder.h"
+#include "Civ6/Src/GameCore/XP2/Common/Improvement_Yields.h"
+#include "Civ6/Src/GameCore/XP2/Common/MapGen/Landmass_Builder.h"
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Landmass_Container.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/MapGen/Region_Builder.h"
+#include "Civ6/Src/GameCore/Core/Common/MapGen/Region_Container.h"
+#include "Civ6/Src/GameCore/XP2/Common/MapGen/Resource_Builder.h"
+#include "Civ6/Src/GameCore/XP2/Common/Route_Builder.h"
+#include "Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.h"
+#include "Civ6/Src/GameCore/XP2/Common/MapGen/Terrain_Builder.h"
+
+namespace GameCore::Map {
+
+class InstanceValues {
+public:
+    GameCore::Map::Player::Visibility::Manager m_kPlayerVisibility;
+    GameCore::Map::Terrain::Builder m_kTerrainBuilder;
+    GameCore::Map::Improvement::Builder m_kImprovementBuilder;
+    GameCore::Map::Improvement::Yields m_kImprovementYields;
+    GameCore::Map::Resource::Builder m_kResourceBuilder;
+    GameCore::Map::Route::Builder m_kRouteBuilder;
+    GameCore::Map::Area::Container m_kAreas;
+    GameCore::Map::Area::Builder m_kAreaBuilder;
+    GameCore::Map::Landmass::Container m_kLandmasses;
+    GameCore::Map::Landmass::Builder m_kLandmassBuilder;
+    GameCore::Map::Region::Container m_kRegions;
+    GameCore::Map::Region::Builder m_kRegionBuilder;
+    GameCore::Map::StartPositioner m_kStartPositioner;
+    GameCore::Map::Continent::ContVector m_kContinents;
+    GameCore::Map::CityPlots m_kCityPlots;
+    GameCore::Map::FeaturePlots m_kFeaturePlots;
+    GameCore::Map::CityContainer m_kCities;
+    // XP2 declaration 0x2a47330
+    InstanceValues(GameCore::Map::Instance * pkParent);
+};
+
+} // namespace GameCore::Map
+
+#include "Civ6/Src/GameCore/Shared/Reflection_BaseInstance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Sight.h"
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_StartRegion.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Area.h"
-#include "Civ6/Src/GameCore/XP2/Common/MapGen/Area_Builder.h"
-#include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Continent.h"
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.h"
 #include "Reconstruction/inc/GameCore/Map/Functions.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.parts/CircumCircleFuncPtr.hpp"
 #include "Reconstruction/inc/GameCore/Interfaces/ILogFile1.hpp"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
 #include "Reconstruction/inc/GameCore/Interfaces/ILoggingManager1.hpp"
-#include "Civ6/Src/GameCore/Core/Common/MapGen/Region_Container.h"
-#include "Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.h"
-#include "Reconstruction/inc/Data/TypedVariantManager.hpp"
+#include "CivTech/Libs/DataVariant/Data_Variant.h"
 #include "Reconstruction/inc/AutoVariable/Functions.hpp"
 #include "Civ6/Src/GameCore/Core/Common/Context_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.h"
@@ -72,19 +113,9 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TerrainClass.h"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
-#include "Civ6/Src/GameCore/Core/Common/Map_CityContainer.h"
-#include "Civ6/Src/GameCore/Core/Common/Map_CityPlots.h"
 #include "Civ6/Src/GameCore/Core/Common/Feature_Instance.h"
-#include "Civ6/Src/GameCore/Core/Common/Map_FeaturePlots.h"
-#include "Civ6/Src/GameCore/XP2/Common/Improvement_Builder.h"
-#include "Civ6/Src/GameCore/XP2/Common/Improvement_Yields.h"
-#include "Civ6/Src/GameCore/XP2/Common/MapGen/Landmass_Builder.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/MapGen/Region_Builder.h"
-#include "Civ6/Src/GameCore/XP2/Common/MapGen/Resource_Builder.h"
 #include "Civ6/Src/GameCore/Core/Common/Route_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Route_Builder.h"
-#include "Civ6/Src/GameCore/XP2/Common/MapGen/Terrain_Builder.h"
 #include "Civ6/Src/GameCore/Shared/Signals.h"
 #include "Civ6/Src/GameCore/Core/Common/Pathfinder_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
@@ -95,14 +126,12 @@
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_PlotYields.h"
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
-#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AiScoutUse.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resolution.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitOperation.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Discussion.h"
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Graph.h"
 #include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
-#include "CivTech/Libs/DataVariant/Data_Variant.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Visibility_Manager.h"
 #include "Civ6/Src/GameCore/Shared/Utilities.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
@@ -139,7 +168,6 @@
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Map.h"
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"

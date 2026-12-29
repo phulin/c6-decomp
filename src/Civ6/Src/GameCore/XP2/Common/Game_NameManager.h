@@ -19,7 +19,7 @@ namespace Serialization { class OStream; }
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
 #include "CivTech/Libs/String/Common/String_Basic.h"
 #include "CivTech/Libs/Types/Types_Vector.h"
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 namespace GameCore::Game { class NameManager; }
 namespace Serialization {

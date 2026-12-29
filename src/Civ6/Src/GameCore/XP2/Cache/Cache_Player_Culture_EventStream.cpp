@@ -78,9 +78,12 @@ using EntryNode = GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore:
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
 #include "Reconstruction/inc/Localization/String.hpp"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Culture_EventStream.parts/EventEntryVector.hpp"
+
+namespace GameCore::Cache::PlayerCulture::EventStream { class Entry; }
 
 namespace GameCore::Cache::PlayerCulture::EventStream {
+
+using EventEntryVector = GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::PlayerCulture::EventStream::Entry>, 5888>;
 
 // Linux XP2 RVA 0x27cbd50
 void Manager::Initialize() {

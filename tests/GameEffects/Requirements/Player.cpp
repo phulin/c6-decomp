@@ -1,8 +1,4 @@
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
-#include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_PlayerHasCivic.parts/CivicTypesSet.hpp"
-#include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_PlayerHasTechnology.parts/TechTypesSet.hpp"
-#include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_PlayerHasCivic.parts/CivicTypesHash.hpp"
-#include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_PlayerHasTechnology.parts/TechTypesHash.hpp"
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_set"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civilization.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Leader.h"

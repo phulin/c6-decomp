@@ -4,10 +4,709 @@
 
 #include "Reconstruction/inc/Libraries.hpp"
 
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.hpp"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantSerializationOptions.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
+
+namespace Data {
+
+using VariantKey = uint;
+
+enum class VariantValueType : short { dvt_None = 0, dvt_Bool = 1, dvt_Int32 = 2, dvt_UInt32 = 3, dvt_Float = 4, dvt_char8 = 5, dvt_char16 = 6, dvt_GUID = 7, dvt_VariantMap = 8, dvt_VariantVector = 9, dvt_TypedVariantMap = 10, dvt_TypedVariantVector = 11, dvt_Coord2DInt16 = 12, dvt_Coord2DInt32 = 13, dvt_Coord2DFloat = 14, dvt_Coord3DInt16 = 15, dvt_Coord3DInt32 = 16, dvt_Coord3DFloat = 17, dvt_PairInt16 = 18, dvt_PairInt32 = 19, dvt_Int64 = 20, dvt_UInt64 = 21, dvt_TypedVariantVectorMap = 22, dvt_DDSImage = 23, dvt_ZLibDDSImage = 24, dvt_MaxBaseTypes = 25, dvt_UserType = 1024, };
+
+enum class VariantModifierType : short { dvt_NoModifiers = 0, dvt_Array = 1, };
+
+struct VariantType {
+    ::Data::VariantValueType m_type;
+    ::Data::VariantModifierType m_modifiers;
+    // XP2 declaration 0x206fd40
+    VariantType();
+    VariantType(::Data::VariantValueType, ::Data::VariantModifierType);
+    // XP2 declaration 0x206fd20
+    ::Data::VariantValueType GetType() const;
+    ::Data::VariantModifierType GetModifiers() const;
+    void Clear();
+};
+
+} // namespace Data
+
+
+namespace Data {
+
+struct Variant {
+    union {
+        bool m_bValue;
+        int32 m_iValue;
+        uint32 m_uiValue;
+        float m_fValue;
+    };
+    Variant(bool);
+    Variant(int32);
+    Variant(uint32);
+    Variant(float);
+    Variant();
+};
+
+enum class VariantContainerTypes : int { VARIANT_MAP = 0, VARIANT_VECTOR = 1, TYPED_VARIANT_MAP = 2, TYPED_VARIANT_VECTOR_MAP = 3, TYPED_VARIANT_VECTOR = 4, TYPED_VARIANT_SINGLE = 5, };
+
+enum class VariantSerializationOptions : uint { NoOptions = 0, SaveKeyNamesIndividually = 1, SaveKeyNamesDictionary = 2, SaveKeyNames = 1, };
+
+} // namespace Data
+
+class AutoVariableString;
+namespace Data { class TypedVariantMap; }
+namespace Data { class TypedVariantVector; }
+namespace Data { class TypedVariantVectorMap; }
+namespace Data { struct Variant; }
+namespace Data { class VariantContainer; }
+namespace Data { class VariantManager; }
+namespace Data { class VariantMap; }
+namespace Data { class VariantVector; }
+namespace Serialization { class IStream; }
+namespace Serialization { class OStream; }
+
+
+namespace Data {
+
+struct ArrayVariant {
+    enum class ElementFlags : uint { NumFlagBits = 8, FlagBitsShift = 24, ElementMask = 16777215, FlagsMask = static_cast<uint>(-16777216), OwnsMemory = 16777216, IsChildVariantMap = 33554432, IsChildTypedVariantMap = 67108864, IsChildVariantVector = 134217728, IsChildTypedVariantVector = 268435456, ValueIsArray = 536870912, IsChildTypedVariantVectorMap = 1073741824, ValueIsLong = static_cast<uint>(-2147483648), };
+    union {
+        bool m_bValue;
+        int32 m_iValue;
+        uint32 m_uiValue;
+        float m_fValue;
+        int64 m_ilValue;
+        uint64 m_uilValue;
+        void * m_pBuffer;
+        char * m_pchBuffer;
+        char16 * m_pch16Buffer;
+        ::Data::Variant * m_pkVariantBuffer;
+        ::Data::VariantMap * m_pkVariantMap;
+        ::Data::TypedVariantMap * m_pkTypedVariantMap;
+        ::Data::VariantVector * m_pkVariantVector;
+        ::Data::TypedVariantVector * m_pkTypedVariantVector;
+        ::Data::TypedVariantVectorMap * m_pkTypedVariantVectorMap;
+    };
+protected:
+    uint m_uiElementSize;
+    uint m_uiElementCount;
+public:
+    // XP2 declaration 0x206fd50
+    ArrayVariant();
+    ArrayVariant(uint, uint, void *, uint);
+    ArrayVariant(::Data::VariantMap *, uint);
+    ArrayVariant(::Data::VariantVector *, uint);
+    ArrayVariant(::Data::TypedVariantMap *, uint);
+    // XP2 declaration 0x2b59b70
+    uint GetElementSize() const;
+    // XP2 declaration 0x2702f20
+    uint GetElementCount() const;
+    // XP2 declaration 0x206fd30
+    bool HasFlag(::Data::ArrayVariant::ElementFlags eFlags) const;
+    // XP2 declaration 0x2d4d020
+    void SetFlags(::Data::ArrayVariant::ElementFlags eFlags);
+    void ClearFlags(::Data::ArrayVariant::ElementFlags);
+    // XP2 declaration 0x2d4d000
+    void Set(uint uiElementSize, uint uiElementCount, void * pSourceBuffer, uint uiFlags);
+    void Set(::Data::VariantMap *, uint);
+    void Set(::Data::VariantVector *, uint);
+    void Set(::Data::TypedVariantMap *, uint);
+    void Set(::Data::TypedVariantVector *, uint);
+    void Set(::Data::TypedVariantVectorMap *, uint);
+    // XP2 declaration 0x2d40380
+    void Set(bool bValue);
+    // XP2 declaration 0x206fd70
+    void Set(int iValue);
+    // XP2 declaration 0x28ec5b0
+    void Set(uint uiValue);
+    // XP2 declaration 0x2d4cf20
+    void Set(int64 iValue);
+    // XP2 declaration 0x2d4cf40
+    void Set(uint64 uiValue);
+    // XP2 declaration 0x28ec5c0
+    void Set(float fValue);
+    // XP2 declaration 0x2d4cf60
+    void Set(const char * szValue, uint uiFlags);
+    // XP2 declaration 0x29fc1b0
+    operator bool() const;
+    operator char() const;
+    // XP2 declaration 0x2724920
+    operator int() const;
+    // XP2 declaration 0x206f160
+    operator unsigned int() const;
+    operator int64() const;
+    operator uint64() const;
+    // XP2 declaration 0x2724960
+    operator float() const;
+    operator double() const;
+    // XP2 declaration 0x27249d0
+    operator const char *() const;
+    operator const char16 *() const;
+    operator const ::Data::VariantContainer *() const;
+    operator ::Data::VariantContainer *();
+    AutoVariableString DebugPrint(::Data::VariantValueType) const;
+    int DebugPrint(char *, size_t, const ::Data::VariantKey *, ::Data::VariantManager *) const;
+    // XP2 declaration 0x243c600
+    void Clear();
+    void Unserialize(::Serialization::IStream &, ::Data::VariantManager *);
+    void Serialize(::Serialization::OStream &, ::Data::VariantSerializationOptions) const;
+protected:
+    AutoVariableString DebugPrintElement(::Data::VariantValueType, void *) const;
+    AutoVariableString DebugPrintArray(::Data::VariantValueType) const;
+    int DebugPrintBoolArray(char *, size_t, const char *) const;
+    int DebugPrintInt32Array(char *, size_t, const char *) const;
+    int DebugPrintUInt32Array(char *, size_t, const char *) const;
+    int DebugPrintFloatArray(char *, size_t, const char *) const;
+    int DebugPrintChar8Array(char *, size_t, const char *) const;
+    int DebugPrintChar16Array(char *, size_t, const char *) const;
+    int DebugPrintGUIDArray(char *, size_t, const char *) const;
+public:
+    // XP2 declaration 0x2724970
+    // XP2 declaration 0x2724980
+    // XP2 declaration 0x27249a0
+    // XP2 declaration 0x27249b0
+    // XP2 declaration 0x27249c0
+    template<class MethodT0>
+    MethodT0 * GetAs() const;
+};
+
+} // namespace Data
+
+class AutoVariableString;
+namespace Data { class TypedVariantKeyedContainer; }
+namespace Data { class TypedVariantManager; }
+namespace Data { class TypedVariantMap; }
+namespace Data { class TypedVariantVector; }
+namespace Data { class TypedVariantVectorMap; }
+namespace Data { class VariantContainer; }
+namespace Data { class VariantManager; }
+namespace Data { class VariantMap; }
+namespace Data { class VariantVector; }
+namespace Serialization { class IStream; }
+namespace Serialization { class OStream; }
+
+namespace Data {
+
+class TypedVariant {
+    friend class TypedVariantManager;
+    friend class TypedVariantMap;
+    friend class TypedVariantVectorMap;
+    ::Data::VariantType m_type;
+    ::Data::ArrayVariant m_value;
+public:
+    // XP2 declaration 0x2429580
+    TypedVariant() = default;
+    ~TypedVariant();
+    // XP2 declaration 0x2d40340
+    TypedVariant(bool bValue);
+    // XP2 declaration 0x206f170
+    TypedVariant(int32 iValue);
+    // XP2 declaration 0x2c6dac0
+    TypedVariant(uint32 uiValue);
+    TypedVariant(int64);
+    TypedVariant(uint64);
+    TypedVariant(float);
+    TypedVariant(::Data::TypedVariantMap *, uint);
+    TypedVariant(::Data::VariantMap *, uint);
+    TypedVariant(::Data::TypedVariantVector *, uint);
+    TypedVariant(::Data::TypedVariantVectorMap *, uint);
+    TypedVariant(const ::Data::TypedVariant &);
+    TypedVariant(::Data::TypedVariant &&);
+    void SetType(::Data::VariantValueType);
+    // XP2 declaration 0x2724950
+    ::Data::VariantValueType GetType() const;
+    ::Data::VariantModifierType GetModifiers() const;
+    // XP2 declaration 0x206fd10
+    bool IsArray() const;
+    // XP2 declaration 0x2b59620
+    uint GetElementSize() const;
+    // XP2 declaration 0x2702d30
+    uint GetElementCount() const;
+    // XP2 declaration 0x206f150
+    const ::Data::ArrayVariant & GetValue() const;
+    // XP2 declaration 0x2d40370
+    void Set(bool bValue);
+    // XP2 declaration 0x206fd60
+    void Set(int iValue);
+    // XP2 declaration 0x28ec590
+    void Set(uint uiValue);
+    // XP2 declaration 0x2d4cee0
+    void Set(int64 iValue);
+    // XP2 declaration 0x2d4cef0
+    void Set(uint64 uiValue);
+    // XP2 declaration 0x28ec5a0
+    void Set(float fValue);
+    // XP2 declaration 0x2d4cf00
+    void Set(const char * szValue);
+    void Set(bool *, uint, uint);
+    void Set(int *, uint, uint);
+    void Set(uint *, uint, uint);
+    void Set(float *, uint, uint);
+    void Set(::Data::VariantValueType, uint, uint, void *, uint);
+    void Set(::Data::VariantMap *, uint);
+    void Set(::Data::VariantVector *, uint);
+    void Set(::Data::TypedVariantMap *, uint);
+    void Set(::Data::TypedVariantVectorMap *, uint);
+    void Set(::Data::TypedVariantVector *, uint);
+    // XP2 declaration 0x24295b0
+    void Clear();
+    AutoVariableString toString() const;
+    // XP2 declaration 0x263d350
+    operator bool() const;
+    operator char() const;
+    // XP2 declaration 0x206f0d0
+    operator int() const;
+    // XP2 declaration 0x206f270
+    operator unsigned int() const;
+    // XP2 declaration 0x2d67060
+    operator int64() const;
+    // XP2 declaration 0x2bd0c90
+    operator uint64() const;
+    // XP2 declaration 0x265b060
+    operator float() const;
+    operator double() const;
+    // XP2 declaration 0x26adbe0
+    operator const char *() const;
+    // XP2 declaration 0x28eab10
+    operator const char16 *() const;
+    operator const ::Data::TypedVariantKeyedContainer *() const;
+    operator ::Data::TypedVariantKeyedContainer *();
+    operator const ::Data::VariantContainer *() const;
+    operator ::Data::VariantContainer *();
+    // XP2 declaration 0x28e3e40
+    operator const ::Data::TypedVariantMap *() const;
+    // XP2 declaration 0x28e5d10
+    operator ::Data::TypedVariantMap *();
+    // XP2 declaration 0x2911060
+    operator const ::Data::TypedVariantVectorMap *() const;
+    // XP2 declaration 0x2911040
+    operator ::Data::TypedVariantVectorMap *();
+    operator const ::Data::VariantMap *() const;
+    operator ::Data::VariantMap *();
+    // XP2 declaration 0x28e5dd0
+    operator const ::Data::TypedVariantVector *() const;
+    // XP2 declaration 0x2c4f1c0
+    operator ::Data::TypedVariantVector *();
+    // XP2 declaration 0x2c729e0
+    template<class MethodT0>
+    operator MethodT0 *();
+    void SetReferencedString(const char *);
+    void SetReferencedString(const char16 *);
+    void DestroySelf(::Data::VariantManager *);
+    void Copy(const ::Data::TypedVariant &, ::Data::TypedVariantManager *);
+    void Unserialize(::Serialization::IStream &, ::Data::TypedVariantManager *);
+    void Serialize(::Serialization::OStream &, ::Data::VariantSerializationOptions) const;
+    ::Data::TypedVariant & operator=(::Data::TypedVariant &&);
+    ::Data::TypedVariant & operator=(const ::Data::TypedVariant &);
+    // XP2 declaration 0x2702d10
+    // XP2 declaration 0x27ffcf0
+    // XP2 declaration 0x281c730
+    // XP2 declaration 0x28e3d30
+    // XP2 declaration 0x28ec3c0
+    // XP2 declaration 0x2b59630
+    // XP2 declaration 0x2b59650
+    // XP2 declaration 0x2c6a540
+    template<class MethodT0>
+    const MethodT0 * GetAs() const;
+    // XP2 declaration 0x2c72af0
+    template<class MethodT0>
+    MethodT0 * GetAs();
+};
+
+} // namespace Data
+
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+#include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
+#include <EASTL/map.h>
+
+namespace Data {
+
+struct ArrayVariant;
+
+// Civ6 VA 0x395ec20 constructs the two EASTL maps and palette at
+// +0x08, +0x38 and +0x68. VA 0x396a0b0 destroys them in reverse.
+// Names and access are inferred. The virtual order follows 0x53b3d00.
+// The three buffer operations return success in AL at 0x396a3ae,
+// 0x396a479 and 0x396a4bf. Nonvirtual declarations are partial.
+class VariantManager {
+public:
+    VariantManager();
+    virtual ~VariantManager();
+    virtual VariantKey CreateKey(const char*) const;
+    virtual bool CreateArrayBuffer(unsigned int, unsigned int, ArrayVariant*);
+    virtual bool ResizeArrayBuffer(unsigned int, unsigned int, ArrayVariant*);
+    virtual bool FreeArrayBuffer(ArrayVariant*);
+
+    static VariantKey DefaultKeyCreator(const char*);
+    static void RegisterDefaultKeyCreator(VariantKey (*)(const char*));
+    VariantKey RegisterKey(const char*);
+    VariantKey RegisterKey(const char*, VariantValueType, VariantModifierType);
+    void RegisterKey(VariantKey, VariantValueType, VariantModifierType);
+    void RegisterKey(VariantKey, const char*, VariantValueType, VariantModifierType);
+    bool FindKey(VariantKey, const VariantType**, const char**) const;
+    void Clear();
+
+private:
+    eastl::map<unsigned int, VariantType> types;
+    eastl::map<unsigned int, char*> names;
+    String::PaletteAllocator<16384, Platform::StaticHeapAllocator<5, 0>> allocator;
+};
+
+C6_ASSERT(sizeof(VariantManager) == 0x80);
+
+class TypedVariant;
+class VariantContainer;
+enum class VariantContainerTypes : int;
+enum class VariantValueType : short;
+
+// Civ6 VA 0x395e230 constructs VariantManager and replaces its vptr.
+// Vtable 0x53b3618 inherits the buffer and key methods unchanged.
+// XP2 Configuration::Game::Instance stores the next field at 0x80.
+// Civ6 0x395ec10 returns the static manager address. XP2 0x2a459a0
+// takes its address, while 0x290e440 and 0x2c73ed0 return the reference.
+class TypedVariantManager : public VariantManager {
+public:
+    TypedVariantManager();
+    // XP2 0x28e4460 and 0x28e46d0 destroy only the base subobject.
+    ~TypedVariantManager() override = default;
+    static TypedVariantManager& GetDefault();
+    // Civ6 0x395ec00 forwards to TypedVariant::DestroySelf(this).
+    void DestroyVariant(TypedVariant&);
+
+    // Civ6 0x395e390 and 0x395ebd0 return the address of the destination.
+    // The scalar overloads forward that result. Reference spelling inferred.
+    TypedVariant& CreateVariant(TypedVariant&, const bool*, unsigned int);
+    TypedVariant& CreateVariant(TypedVariant&, const int*, unsigned int);
+    TypedVariant& CreateVariant(TypedVariant&, const unsigned int*, unsigned int);
+    TypedVariant& CreateVariant(TypedVariant&, const std::int64_t*, unsigned int);
+    TypedVariant& CreateVariant(TypedVariant&, const std::uint64_t*, unsigned int);
+    TypedVariant& CreateVariant(TypedVariant&, const float*, unsigned int);
+    TypedVariant& CreateVariant(TypedVariant&, VariantValueType, const void*, unsigned int, unsigned int, unsigned int);
+    TypedVariant& CreateVariant(TypedVariant&, const TypedVariant&);
+    TypedVariant& CreateVariant(TypedVariant&, const char*);
+    // Civ6 0x395e680. XP2 0x23ae35b uses the returned variant directly.
+    VariantContainer* CreateVariantContainer(VariantContainerTypes);
+    TypedVariant& CreateVariantMap(TypedVariant&);
+    // Civ6 0x395e720 and 0x395e7c0 likewise return the destination.
+    TypedVariant& CreateVariantVector(TypedVariant&);
+    TypedVariant& CreateVariantVectorMap(TypedVariant&);
+};
+
+C6_ASSERT(sizeof(TypedVariantManager) == 0x80);
+
+} // namespace Data
+
+#include <memory>
+
+namespace Types {
+template<class K, class V, unsigned N, unsigned Growth, unsigned Flags, template<int, int> class Allocator>
+class ArrayMap;
+}
+
+namespace Data {
+
+class VariantChangedSignal;
+class VariantManager;
+class TypedVariant;
+struct Variant;
+enum class VariantContainerTypes : int;
+
+// Civ6 vtable VA 0x53b3d40. Manager return types inferred.
+class VariantContainer {
+public:
+    VariantContainer();
+    virtual ~VariantContainer();
+    virtual VariantContainerTypes GetType() const = 0;
+    virtual void SetManager(VariantManager*) = 0;
+    virtual VariantManager* GetManager();
+    virtual const VariantManager* GetManager() const;
+    virtual VariantManager* EditManager() const;
+    virtual void SignalKeyValueChanged(unsigned int, const TypedVariant*);
+    virtual void SignalKeyValueChanged(unsigned int, const Variant*);
+    virtual void BeginChanges();
+    virtual void EndChanges();
+    virtual bool SetChangedSignalState(bool);
+    void SetChangedSignalHandler(std::shared_ptr<VariantChangedSignal>);
+
+protected:
+    // Civ6 VA 0x3968b60 substitutes the default manager for a null one.
+    // Derived constructors and SetManager overrides call it directly.
+    void SetManager_Base(VariantManager*);
+
+    // Civ6 VA 0x39686c0 clears these fields. SignalKeyValueChanged at
+    // 0x396a500 forwards to the parent via slot 7 if no signal exists.
+    // 0x39686e0 destroys the shared_ptr. TypedVariantVector::Clear at
+    // 0x3963e50 reads the manager directly. Field names and access are inferred.
+    VariantContainer* parent;
+    std::shared_ptr<VariantChangedSignal> changed;
+    // XP2 0x27bde40 reads the manager directly from the keyed container.
+    friend class TypedVariantKeyedContainer;
+    VariantManager* manager;
+};
+
+C6_ASSERT(sizeof(VariantContainer) == 0x28);
+
+} // namespace Data
+
+#include <EASTL/map.h>
+
+namespace Serialization { class OStream; }
+
+namespace Data {
+
+// Civ6 VA 0x3968610 calls the exact map constructors at 0x396a720
+// and 0x396a730. Member names and access are inferred.
+class VariantMap : public VariantContainer {
+public:
+    VariantMap();
+    VariantMap(VariantManager*);
+    ~VariantMap() override;
+    AutoVariableString toString() const;
+    void Clear(::Types::ArrayMap<unsigned, bool, 128, 1, 0, Platform::StaticHeapAllocator>* filter);
+    void Copy(const VariantMap& source,
+              ::Types::ArrayMap<unsigned, bool, 128, 1, 0, Platform::StaticHeapAllocator>* filter);
+    // XP2 declaration 0x26932d0
+    VariantMap& operator=(const VariantMap&);
+    VariantContainerTypes GetType() const override;
+    void SetManager(VariantManager*) override;
+    const Variant* FindVariant(unsigned int) const;
+    Variant* FindVariant(unsigned int);
+    const ArrayVariant* FindArrayVariant(unsigned int) const;
+    ArrayVariant* FindArrayVariant(unsigned int);
+    // Civ6 0x3968d20 and 0x3968d80 return a shared empty value for a missing key.
+    const Variant& GetVariant(unsigned int) const;
+    const ArrayVariant& GetArrayVariant(unsigned int) const;
+    // Civ6 0x3968de0 to 0x3969410 return the stored value.
+    Variant* SetVariant(unsigned int, bool);
+    Variant* SetVariant(unsigned int, int);
+    Variant* SetVariant(unsigned int, unsigned int);
+    Variant* SetVariant(unsigned int, float);
+    Variant* SetVariant(unsigned int, const Variant&);
+    ArrayVariant* SetVariant(unsigned int, const char*);
+    ArrayVariant* SetVariant(unsigned int, const char16_t*);
+    ArrayVariant* SetVariant(unsigned int, const void*, unsigned int, unsigned int);
+    ArrayVariant* SetVariant(unsigned int, const ArrayVariant&);
+    bool RemoveVariant(unsigned int);
+
+    // Civ6 0x3967ec0 iterates both maps.
+    friend ::Serialization::OStream& operator<<(::Serialization::OStream&, const VariantMap&);
+
+private:
+    eastl::map<unsigned int, Variant> scalars;       // 0x28
+    eastl::map<unsigned int, ArrayVariant> arrays;   // 0x58
+};
+
+C6_ASSERT(sizeof(VariantMap) == 0x88);
+
+inline VariantMap& VariantMap::operator=(const VariantMap& source) {
+    Copy(source, nullptr);
+    return *this;
+}
+}
+
+#include <EASTL/vector.h>
+
+namespace Data {
+
+// Civ6 VA 0x3969e30 constructs the container and the vector at +0x28.
+// Vtable 0x53b3c90. Member name and access are inferred.
+class VariantVector : public VariantContainer {
+public:
+    VariantVector();
+    ~VariantVector() override;
+    VariantContainerTypes GetType() const override;
+    void SetManager(VariantManager*) override;
+    Variant* AddVariant(bool);
+    Variant* AddVariant(int);
+    Variant* AddVariant(unsigned int);
+    Variant* AddVariant(float);
+    Variant* AddVariant(unsigned int, const Variant&);
+    Variant* GetVariant(unsigned int);
+    bool RemoveVariant(Variant*);
+    bool RemoveVariant(unsigned int);
+    void Clear();
+    void Copy(const VariantVector&);
+
+private:
+    eastl::vector<Variant> entries;
+};
+
+C6_ASSERT(sizeof(VariantVector) == 0x48);
+
+} // namespace Data
+
+namespace Serialization { class IStream; class OStream; }
+
+namespace Data {
+
+class TypedVariantMap;
+class TypedVariantVector;
+class TypedVariantVectorMap;
+class VariantMap;
+enum class VariantValueType : short;
+
+// Civ6 VA 0x3961fd0 constructs VariantContainer and installs a new
+// vptr. Both map constructors start their storage at 0x28.
+// Virtual order from 0x53b3ec0 and the concrete tables at 0x53b3680
+// and 0x53b39e0. Return types without XP2 DIEs are inferred.
+// KeyFilter names the exact template type in the host symbols.
+class TypedVariantKeyedContainer : public VariantContainer {
+public:
+    TypedVariantKeyedContainer();
+    ~TypedVariantKeyedContainer() override;
+    // XP2 declaration 0x27bde40
+    TypedVariantManager* GetManager() override;
+    const TypedVariantManager* GetManager() const override;
+    TypedVariantManager* EditManager() const override;
+    virtual const TypedVariant* FindVariant(unsigned int) const = 0;
+    virtual TypedVariant* FindVariant(unsigned int) = 0;
+    virtual const TypedVariant& GetVariant(unsigned int) const = 0;
+    virtual const TypedVariant* GetVariantAtIndex(unsigned int, unsigned int*) const = 0;
+    virtual TypedVariant* GetVariantAtIndex(unsigned int, unsigned int*) = 0;
+    virtual TypedVariant* SetVariant(unsigned int, bool) = 0;
+    virtual TypedVariant* SetVariant(unsigned int, int) = 0;
+    virtual TypedVariant* SetVariant(unsigned int, unsigned int) = 0;
+    virtual TypedVariant* SetVariant(unsigned int, float) = 0;
+    virtual TypedVariant* SetVariant(unsigned int, std::int64_t) = 0;
+    virtual TypedVariant* SetVariant(unsigned int, std::uint64_t) = 0;
+    virtual TypedVariant* SetVariant(unsigned int, char const*) = 0;
+    virtual TypedVariant* SetVariant(unsigned int, char16_t const*) = 0;
+    virtual TypedVariant* SetVariant(unsigned int, char16_t const*, unsigned int) = 0;
+    virtual TypedVariant* SetVariant(unsigned int, char const*, unsigned int) = 0;
+    virtual TypedVariant* SetVariant(unsigned int, unsigned char const*, unsigned int) = 0;
+    virtual TypedVariant* SetVariant(unsigned int, bool const*, unsigned int) = 0;
+    virtual TypedVariant* SetVariant(unsigned int, int const*, unsigned int) = 0;
+    virtual TypedVariant* SetVariant(unsigned int, unsigned int const*, unsigned int) = 0;
+    virtual TypedVariant* SetVariant(unsigned int, std::int64_t const*, unsigned int) = 0;
+    virtual TypedVariant* SetVariant(unsigned int, std::uint64_t const*, unsigned int) = 0;
+    virtual TypedVariant* SetVariant(unsigned int, float const*, unsigned int) = 0;
+    virtual TypedVariant* SetVariant(unsigned int, VariantValueType, void const*, unsigned int, unsigned int, unsigned int) = 0;
+    virtual TypedVariant* SetVariant(unsigned int, TypedVariantMap*) = 0;
+    virtual TypedVariant* SetVariant(unsigned int, TypedVariantVector*) = 0;
+    virtual TypedVariant* SetVariant(unsigned int, TypedVariantVectorMap*) = 0;
+    virtual TypedVariant* SetVariant(unsigned int, VariantMap*) = 0;
+    virtual TypedVariant* SetVariant(unsigned int, TypedVariant const&) = 0;
+    virtual TypedVariant* SetVariant(unsigned int, TypedVariant&&) = 0;
+    virtual bool RemoveVariant(unsigned int) = 0;
+    using KeyFilter = ::Types::ArrayMap<unsigned, bool, 128, 1, 0, Platform::StaticHeapAllocator>;
+    virtual TypedVariant* CreateVariant(unsigned int, VariantValueType, VariantModifierType) = 0;
+    virtual TypedVariant* CreateVariantType(unsigned int, VariantValueType) = 0;
+    virtual TypedVariant* CreateRegisteredVariant(unsigned int) = 0;
+    virtual void Clear(const KeyFilter*) = 0;
+    virtual void Copy(const TypedVariantVectorMap&, const KeyFilter*, bool) = 0;
+    virtual void Copy(const TypedVariantMap&, const KeyFilter*, bool) = 0;
+    virtual void Copy(const TypedVariantKeyedContainer&, const KeyFilter*, bool) = 0;
+    virtual TypedVariant* Copy(unsigned int, const TypedVariant*) = 0;
+    virtual void MoveFrom(TypedVariantVectorMap&, KeyFilter*, bool) = 0;
+    virtual void MoveFrom(TypedVariantMap&, KeyFilter*, bool) = 0;
+    virtual void MoveFrom(TypedVariantKeyedContainer&, KeyFilter*, bool) = 0;
+    virtual TypedVariant* MoveFrom(unsigned int, TypedVariant*) = 0;
+    virtual TypedVariantKeyedContainer& operator=(const TypedVariantMap&) = 0;
+    virtual TypedVariantKeyedContainer& operator=(TypedVariantMap&&) = 0;
+    virtual TypedVariantKeyedContainer& operator=(const TypedVariantVectorMap&) = 0;
+    virtual TypedVariantKeyedContainer& operator=(TypedVariantVectorMap&&) = 0;
+    virtual TypedVariantKeyedContainer& operator=(const TypedVariantKeyedContainer&) = 0;
+    virtual TypedVariantKeyedContainer& operator=(TypedVariantKeyedContainer&&) = 0;
+    virtual unsigned int GetSize() const = 0;
+    virtual bool Validate() const = 0;
+    // XP2 PLT 0x1f927b0. ExecuteScript reads with a null manager.
+    virtual void Unserialize(::Serialization::IStream&, TypedVariantManager*);
+    virtual void Serialize(::Serialization::OStream&, VariantSerializationOptions) const = 0;
+    virtual void SerializeHeader(::Serialization::OStream&, VariantSerializationOptions) const;
+    virtual void SerializeMember(::Serialization::OStream&, unsigned int, const TypedVariant&,
+                                 VariantSerializationOptions) const;
+};
+
+C6_ASSERT(sizeof(TypedVariantKeyedContainer) == 0x28);
+
+} // namespace Data
+
+#include <EASTL/vector.h>
+
+class AutoVariableString;
+namespace Serialization { class IStream; class OStream; }
+
+namespace Data {
+
+// Civ6 0x3963db0 checks the index against the vector at +0x28 and
+// returns a pointer to the entry, or null when the index is out of range.
+class TypedVariantVector : public VariantContainer {
+public:
+    // Civ6 0x39634c0 initializes the host container and vector.
+    TypedVariantVector();
+    TypedVariantVector(TypedVariantManager*);
+    ~TypedVariantVector() override;
+    VariantContainerTypes GetType() const override;
+    void SetManager(VariantManager*) override;
+    // Civ6 0x39643f0 and 0x3964400. Callers use the typed manager directly.
+    TypedVariantManager* GetManager() override;
+    const TypedVariantManager* GetManager() const override;
+    // XP2 declaration 0x28e5df0
+    unsigned int GetSize() const;
+    const TypedVariant* begin() const { return entries.begin(); }
+    const TypedVariant* end() const { return entries.end(); }
+    // Civ6 0x3963660 to 0x3963a90 append a variant and return the last entry.
+    TypedVariant* AddVariant(bool);
+    TypedVariant* AddVariant(int);
+    TypedVariant* AddVariant(unsigned int);
+    TypedVariant* AddVariant(float);
+    // Civ6 0x39637a0 forwards UTF-8 strings to the typed overload.
+    TypedVariant* AddVariant(const char*);
+    TypedVariant* AddVariant(const char16_t*);
+    TypedVariant* AddVariant(const bool*, unsigned int);
+    TypedVariant* AddVariant(const int*, unsigned int);
+    TypedVariant* AddVariant(const unsigned int*, unsigned int);
+    TypedVariant* AddVariant(const float*, unsigned int);
+    TypedVariant* AddVariant(const TypedVariant&);
+    TypedVariant* AddVariant(TypedVariant&&);
+    TypedVariant* AddVariant(VariantValueType, const void*, unsigned int, unsigned int);
+    TypedVariant* AddVariantType(VariantValueType);
+    TypedVariant* InsertVariant(unsigned int, const TypedVariant&);
+    TypedVariant* InsertVariantType(unsigned int, VariantValueType);
+    TypedVariant* GetVariant(unsigned int);
+    const TypedVariant* GetVariant(unsigned int) const;
+    bool RemoveVariant(TypedVariant*);
+    bool RemoveVariant(unsigned int);
+    void Clear();
+    void Copy(const TypedVariantVector&);
+    void MoveFrom(TypedVariantVector&, bool);
+    TypedVariantVector& operator=(const TypedVariantVector&);
+    AutoVariableString toString() const;
+    void Serialize(::Serialization::OStream&, VariantSerializationOptions) const;
+    void Unserialize(::Serialization::IStream&, TypedVariantManager*);
+
+private:
+    // Civ6 0x3963e50
+    void Clear(TypedVariant&);
+    eastl::vector<TypedVariant> entries;
+};
+
+inline unsigned int TypedVariantVector::GetSize() const {
+    return entries.size();
+}
+}
+
+namespace Data {
+
+template<unsigned int KeyNameSize>
+struct VariantKeyPair {
+    ::Data::VariantKey m_key;
+    char m_szKeyName[KeyNameSize];
+    // XP2 declaration 0x28ec3b0
+    ::Data::VariantKey GetKey() const;
+    const char * GetKeyName() const;
+};
+
+template<unsigned int ArraySize, unsigned int MaxNameSize>
+struct VariantKeyPairArray {
+    using KeyPair = ::Data::VariantKeyPair<ArraySize>;
+    KeyPair m_keys[ArraySize];
+    // XP2 declaration 0x28ec3e0
+    VariantKeyPairArray(uint uiCount, const char * pszBaseKey);
+    // XP2 declaration 0x28ec3a0
+    const KeyPair & operator[](uint uiIndex) const;
+};
+
+} // namespace Data
 
 #include <cstddef>
 #include <EASTL/map.h>
@@ -129,12 +828,6 @@ private:
 
 C6_ASSERT(sizeof(TypedVariantMap) == 0x58);
 
-} // namespace Data
-
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantType.hpp"
-
-namespace Data {
-
 // Linux XP2 RVA 0x206fd20
 inline VariantValueType VariantType::GetType() const { return m_type; }
 
@@ -142,7 +835,6 @@ inline VariantType::VariantType()
     : m_type(VariantValueType::dvt_None), m_modifiers(VariantModifierType::dvt_NoModifiers) {}
 }
 
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/ArrayVariant.hpp"
 namespace Data {
 inline ArrayVariant::ArrayVariant()
     : m_pBuffer(nullptr), m_uiElementSize(0), m_uiElementCount(0) {}
@@ -513,8 +1205,6 @@ TypedVariant* TypedVariantMap::SetVariant(unsigned key, const T* values, unsigne
 
 } // namespace Data
 
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantKeyPairArray.hpp"
-#include "Reconstruction/inc/Data/VariantManager.hpp"
 #include "CivTech/Libs/Platform/Common/Platform_String.h"
 
 namespace Data {
@@ -527,14 +1217,6 @@ VariantKeyPairArray<Size, MaxNameSize>::VariantKeyPairArray(uint count, const ch
         m_keys[index].m_key = VariantManager::DefaultKeyCreator(m_keys[index].m_szKeyName);
     }
 }
-
-} // namespace Data
-
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/Variant.hpp"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantModifierType.hpp"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantValueType.hpp"
-
-namespace Data {
 
 using Flags = ArrayVariant::ElementFlags;
 
@@ -660,7 +1342,6 @@ inline void* const* TypedVariant::GetAs<void*>() const {
 
 } // namespace Data
 
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantContainerTypes.hpp"
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
 
 namespace Data {
@@ -751,14 +1432,6 @@ inline ArrayVariant::ArrayVariant(VariantMap* map, uint flags) { Set(map, flags)
 
 // Linux Civ6 VA 0x396aec0
 inline ArrayVariant::ArrayVariant(VariantVector* vector, uint flags) { Set(vector, flags); }
-
-} // namespace Data
-
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.hpp"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantContainerTypes.hpp"
-#include "Reconstruction/inc/Data/VariantContainer.hpp"
-
-namespace Data {
 
 class TypedVariantSingle : public VariantContainer {
 public:

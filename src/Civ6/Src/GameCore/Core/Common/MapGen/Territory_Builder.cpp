@@ -22,8 +22,7 @@ namespace GameCore::Map::Territory { class Builder; }
 #include "CivTech/Libs/Math/Common/Math_HexGrid.h"
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
 #include "CivTech/Libs/Types/Types_Array.h"
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint.hpp"
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint8.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 namespace GameCore::Map::Territory {
 

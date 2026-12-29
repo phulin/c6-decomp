@@ -13,7 +13,7 @@ namespace Serialization { class OStream; }
 #include "CivTech/Libs/Platform/MultiPlatform/Platform_TBBJobManager.h"
 #include "CivTech/Libs/Types/Types_Vector.h"
 
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 namespace GameCore::AI { class MilitaryDefense; }
 namespace Serialization {

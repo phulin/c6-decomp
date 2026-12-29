@@ -28,7 +28,57 @@
 #include "Civ6/Src/GameCore/Shared/Base/Trade_MovementPathfinder.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
 #include "Civ6/Src/GameCore/Core/Common/Route_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Trade_Movement.parts/TradePathCacheData.hpp"
+
+#include "Reconstruction/inc/Libraries.hpp"
+
+namespace GameCore::Map::Player::Visibility { class Instance; }
+namespace GameCore::Pathfinder { class WorkingNode; }
+namespace GameCore::Player { class Instance; }
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_FixedPoint.h"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
+
+namespace GameCore::Trade {
+
+struct TradePathCacheData {
+    GameCore::PlayerTypes m_ePlayerID;
+    const GameCore::Player::Instance * m_pkPlayer;
+    uint m_uiModifiers;
+    const GameCore::Map::Player::Visibility::Instance * m_pkPlayerVisibility;
+    bool m_bIsHuman;
+    bool m_bWaterRouteAllowed;
+    bool m_bLandRouteAllowed;
+    bool m_bOwnerIsMajor;
+    int m_iBaseRange;
+    int m_iLandRangeRefuel;
+    int m_iWaterRangeRefuel;
+    int m_iDestinationDistrictRangeRefuel;
+    GameCore::RouteTypes m_eBestRoute;
+    GameCore::Pathfinder::WorkingNode * m_pkLastRangeSource;
+    GameCore::Pathfinder::WorkingNode * m_pkLastRangeDest;
+    GameCore::FixedPoint m_xLastMovementRange;
+    bool m_bLastMovementRefueled;
+    bool m_abIsAtWarWith[64];
+    // XP2 declaration 0x2c10d40
+    GameCore::PlayerTypes GetOwner() const;
+    const GameCore::Player::Instance & GetOwnerInstance() const;
+    // XP2 declaration 0x2c10d50
+    bool GetOwnerIsMajor() const;
+    GameCore::PlayerTypes GetPlayer() const;
+    const GameCore::Player::Instance & GetPlayerInstance() const;
+    bool IsHuman() const;
+    // XP2 declaration 0x2c10d60
+    bool IsWaterRouteAllowed() const;
+    // XP2 declaration 0x2c10da0
+    bool IsLandRouteAllowed() const;
+    // XP2 declaration 0x2c10d30
+    const GameCore::Map::Player::Visibility::Instance & GetPlayerVisibility() const;
+    // XP2 declaration 0x2c10d20
+    GameCore::RouteTypes GetBestRoute() const;
+};
+
+} // namespace GameCore::Trade
+
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "Civ6/Src/GameCore/Core/Common/Feature_Instance.h"
 #include "Reconstruction/inc/GameCore/Map/Functions.hpp"
@@ -44,14 +94,13 @@
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Placement.h"
 #include "Reconstruction/inc/Platform/Functions.hpp"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.hpp"
+#include "CivTech/Libs/DataVariant/Data_Variant.h"
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
 #include "CivTech/Libs/Localization/include/Localization.h"
 #include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
 #include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
-#include "CivTech/Libs/DataVariant/Data_Variant.h"
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
 #include "Civ6/Src/GameCore/Shared/Utilities.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
@@ -98,7 +147,6 @@
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_BaseHandler.h"
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
@@ -599,10 +647,6 @@ bool Movement::GeneratePath(MovementPathFinder * pkPathFinder, PlayerTypes ePlay
 int Movement::PathHeuristic(int iFromX, int iFromY, int iToX, int iToY, FixedPoint cost) {
     return 100 * m_pkParent->GetPlotDistance(iFromX, iFromY, iToX, iToY);
 }
-
-} // namespace GameCore::Trade
-
-namespace GameCore::Trade {
 
 Movement::Movement() : m_pkParent(nullptr), m_uiMaxPathFinders(1) {}
 

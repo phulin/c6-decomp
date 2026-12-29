@@ -83,7 +83,6 @@ IStream& operator>>(IStream& stream, GameCore::Player::Manager& value) {
 
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civilization.h"
 #include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.h"
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Player.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"

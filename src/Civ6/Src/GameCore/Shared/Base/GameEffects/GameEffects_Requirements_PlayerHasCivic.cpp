@@ -1,6 +1,14 @@
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_PlayerHasCivic.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
-#include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_PlayerHasCivic.parts/CivicTypesHash.hpp"
+
+#include "Reconstruction/inc/Libraries.hpp"
+
+struct CivicTypesHash {
+    // XP2 declaration 0x2520560
+    template<class MethodT0>
+    typename std::underlying_type<MethodT0>::type operator()(MethodT0 t) const;
+};
+
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_set"
 
 // Linux XP2 RVA 0x2520560
@@ -27,7 +35,15 @@ template int CivicTypesHash::operator()(GameCore::CivicTypes) const;
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
 #include "Civ6/Src/GameCore/Shared/Signals.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
-#include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_PlayerHasCivic.parts/CivicTypesSet.hpp"
+
+#include "Reconstruction/inc/MSVC2012.hpp"
+
+struct CivicTypesHash;
+
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
+using CivicTypesSet = std::MSVC2012::unordered_set<GameCore::CivicTypes, CivicTypesHash, std::equal_to<GameCore::CivicTypes>, std::allocator<GameCore::CivicTypes> >;
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"

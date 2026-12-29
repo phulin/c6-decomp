@@ -303,7 +303,7 @@ int32 IUnitManager::lGetUnit(lua_State * L) {
 
 #ifdef _MSC_VER
 #include "Civ6/Src/GameCore/Shared/Base/Rules_Units_Shared.h"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.hpp"
+#include "CivTech/Libs/DataVariant/Data_Variant.h"
 #include "Reconstruction/inc/GameCore/Rules/Economic/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Economic.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.h"

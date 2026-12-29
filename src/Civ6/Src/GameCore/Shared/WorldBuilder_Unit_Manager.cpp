@@ -9,7 +9,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
 #include "Reconstruction/inc/GameCore/WorldBuilder/Unit/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/InitializationParameters.hpp"
 #include "Reconstruction/inc/Platform/Functions.hpp"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Command_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"

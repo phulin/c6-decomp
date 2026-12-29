@@ -141,7 +141,6 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
-#include "Reconstruction/inc/Data/TypedVariantManager.hpp"
 #include "Reconstruction/src/GameCore/Lua/API.hpp"
 
 // Linux XP2 RVA 0x290b920

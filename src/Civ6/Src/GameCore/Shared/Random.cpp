@@ -33,7 +33,6 @@ IStream& operator>>(IStream& stream, GameCore::Random& value) {
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
 #include "Reconstruction/inc/GameCore/Interfaces/ILogFile1.hpp"
 #include "Reconstruction/inc/GameCore/Interfaces/ILoggingManager1.hpp"
-#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
 #include "Reconstruction/src/Serialization/ContainerStreams.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/AI/MapChanges.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/GameEffects.h"

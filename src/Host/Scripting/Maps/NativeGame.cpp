@@ -6,7 +6,6 @@
 #include "Host/Scripting/Maps/Pangaea.hpp"
 
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantVector.hpp"
 #include "Reconstruction/src/Database/IDatabaseConnection1.hpp"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.h"

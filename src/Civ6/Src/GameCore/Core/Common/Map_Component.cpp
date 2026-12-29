@@ -1,6 +1,5 @@
 #include "Civ6/Src/GameCore/Core/Common/Map_Component.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
-#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/MapChanges.h"

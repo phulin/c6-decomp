@@ -8,8 +8,7 @@
 #include "CivTech/Libs/String/Common/String_Encoding.h"
 
 #include "Reconstruction/inc/String/TempT.hpp"
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint.hpp"
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint32.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 namespace String {
 

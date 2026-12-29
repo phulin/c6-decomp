@@ -9,9 +9,7 @@ namespace GameCore { class Random; }
 
 #include "Civ6/Src/GameCore/Interfaces/GameCore_FixedPoint.h"
 #include "Civ6/Src/GameCore/Shared/Utilities.h"
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/char16.hpp"
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/int64.hpp"
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 namespace GameCore::Utilities {
 

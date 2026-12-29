@@ -407,10 +407,7 @@ namespace Serialization { class OStream; }
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
 #include "CivTech/Libs/Types/Types_GUID.h"
 #include "CivTech/Libs/Types/Types_Vector.h"
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/int16.hpp"
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/int32.hpp"
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint16.hpp"
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint32.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 #include "Reconstruction/inc/value_type.hpp"
 
 namespace Serialization {

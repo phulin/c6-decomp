@@ -20,8 +20,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Manager.h"
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Region_Container.h"
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.hpp"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Citizens.h"
@@ -51,8 +49,39 @@
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Yield.h"
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_TeleportTo.h"
 #include "Reconstruction/src/Platform/Memory.hpp"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Bitfield.hpp"
-#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
+
+#include "Reconstruction/inc/Libraries.hpp"
+
+namespace Serialization { class IStream; }
+namespace Serialization { class OStream; }
+
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
+
+namespace Serialization {
+
+template<unsigned int BITS>
+class Bitfield {
+    enum { BITS_PER_BYTE = 8, BYTE_COUNT = (BITS + BITS_PER_BYTE - 1) / BITS_PER_BYTE };
+    uchar m_kBits[BYTE_COUNT];
+    uint m_uiCount;
+public:
+    // XP2 declaration 0x2bcab00
+    Bitfield();
+    // XP2 declaration 0x2bcae90
+    void Clear();
+    // XP2 declaration 0x2bcab10
+    void Add(bool bBit);
+    bool GetAt(uint) const;
+    // XP2 declaration 0x2bcac20
+    bool GetNext();
+    // XP2 declaration 0x2bcabb0
+    void Read(::Serialization::IStream & loadFrom, uint uiBitsToRead);
+    // XP2 declaration 0x2bcab50
+    void Write(::Serialization::OStream & saveTo);
+};
+
+} // namespace Serialization
+
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 
 namespace Serialization {

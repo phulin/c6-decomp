@@ -6,7 +6,7 @@ namespace GameCore::Configuration::Game { class Instance; }
 struct lua_State;
 
 #include "Civ6/Src/GameCore/Shared/Lua_StaticInstance.h"
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/int32.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 namespace GameCore::Lua {
 
@@ -46,7 +46,6 @@ protected:
 } // namespace GameCore::Lua
 
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantKey.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"

@@ -29,7 +29,7 @@ namespace Serialization { class OStream; }
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Containers.h"
 
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_CombatProposals.h"
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 namespace GameCore::Rules::Combat {
 

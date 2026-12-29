@@ -17,7 +17,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Improvement_Builder.h"
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_CityCommand.h"
 #include "Civ6/Src/GameCore/Core/Common/Player_Processor.h"
-#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "CivTech/Libs/Localization/include/Localization.h"

@@ -18,7 +18,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_Religion.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Treasury.h"
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_FoundReligion.h"
-#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"

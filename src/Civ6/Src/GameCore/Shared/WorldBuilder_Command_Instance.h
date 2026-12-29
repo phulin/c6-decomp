@@ -14,7 +14,7 @@ enum IResultCode { SUCCESS = 0, UNKNOWN_FAILURE = -1684396684, INVALID_LOCATION 
 
 } // namespace GameCore::WorldBuilder::Command
 
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 namespace GameCore::WorldBuilder::Command {
 

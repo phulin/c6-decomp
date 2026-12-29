@@ -1,12 +1,11 @@
 #pragma once
 
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint32.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 #include "Reconstruction/inc/Libraries.hpp"
 
 namespace String { class Global; }
 
 #include "CivTech/Libs/String/Common/String_ForwardDeclarations.h"
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/dword.hpp"
 
 namespace String {
 

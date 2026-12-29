@@ -53,7 +53,6 @@ inline const char * SendTradeRoute::GetTypeName() const {
 
 #include "Civ6/Src/GameCore/XP2/Common/GameQuests/Quests_QuestData.h"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
-#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
 
 namespace GameCore::Quests::Logic {
 inline void SendTradeRoute::WriteParameterData(::Serialization::OStream &, const GameCore::Quests::QuestData &) {}

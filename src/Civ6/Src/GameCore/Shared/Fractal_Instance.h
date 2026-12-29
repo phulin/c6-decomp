@@ -10,7 +10,7 @@ enum FracVals { FRAC_WRAP_X = 1, FRAC_WRAP_Y = 2, FRAC_PERCENT = 4, FRAC_POLAR =
 
 namespace GameCore { class Random; }
 
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/byte.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 namespace GameCore::Fractal {
 

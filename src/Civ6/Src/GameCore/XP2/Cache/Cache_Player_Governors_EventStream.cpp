@@ -6,6 +6,14 @@ namespace GameCore::Cache::PlayerGovernors::EventStream { class Entry; }
 
 namespace GameCore::Cache::PlayerGovernors::EventStream {
 
+using EventEntryVector = GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::PlayerGovernors::EventStream::Entry>, 1152>;
+
+} // namespace GameCore::Cache::PlayerGovernors::EventStream
+
+namespace GameCore::Cache::PlayerGovernors::EventStream { class Entry; }
+
+namespace GameCore::Cache::PlayerGovernors::EventStream {
+
 using EntryNode = GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::PlayerGovernors::EventStream::Entry>;
 
 } // namespace GameCore::Cache::PlayerGovernors::EventStream

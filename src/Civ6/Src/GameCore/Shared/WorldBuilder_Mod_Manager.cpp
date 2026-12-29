@@ -15,7 +15,6 @@
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_set"
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
 #include "CivTech/Libs/String/Common/String_Basic.h"
-#include "Reconstruction/inc/Data/TypedVariantManager.hpp"
 #include "Reconstruction/src/GameCore/Lua/API.hpp"
 
 namespace Platform {

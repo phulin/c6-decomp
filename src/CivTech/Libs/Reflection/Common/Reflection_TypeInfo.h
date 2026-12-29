@@ -13,7 +13,7 @@ namespace Reflection { class Field; }
 namespace Reflection { class TypeID; }
 
 #include "CivTech/Libs/String/Common/String_Global.h"
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 namespace Reflection {
 

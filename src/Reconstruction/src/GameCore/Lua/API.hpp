@@ -1,8 +1,7 @@
 #pragma once
 
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/vm-types.h"
-#include "CivTech/SDKSources/HavokScript/source/virtualMachine/hksExtendedApi.parts/lua_Integer.hpp"
-#include "CivTech/SDKSources/HavokScript/source/virtualMachine/hksExtendedApi.parts/lua_Number.hpp"
+#include "CivTech/SDKSources/HavokScript/source/virtualMachine/hksExtendedApi.h"
 
 struct HksObject;
 

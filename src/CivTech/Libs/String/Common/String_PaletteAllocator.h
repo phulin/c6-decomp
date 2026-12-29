@@ -2,8 +2,6 @@
 
 #include "Reconstruction/inc/Libraries.hpp"
 
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/byte.hpp"
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint.hpp"
 #include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 namespace String {

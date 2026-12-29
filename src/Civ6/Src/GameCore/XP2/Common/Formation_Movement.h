@@ -72,7 +72,7 @@ namespace GameCore::Pathfinder { class ResultNodeArray; }
 namespace GameCore::Pathfinder { class WorkingNode; }
 namespace GameCore { struct PlotCoord; }
 
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 namespace GameCore::Formation {
 

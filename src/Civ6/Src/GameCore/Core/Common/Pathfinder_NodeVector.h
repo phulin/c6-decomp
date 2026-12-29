@@ -6,7 +6,7 @@ using capacity_type = unsigned short;
 
 #include "CivTech/Libs/Types/Types_Vector.h"
 #include "CivTech/Libs/Types/Types_ptr64.h"
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/byte.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 #include "CivTech/SDKSources/EASTL/EASTL/string.h"
 
@@ -51,7 +51,6 @@ public:
 
 #include "CivTech/Libs/Types/Types_Array.h"
 
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint.hpp"
 
 namespace GameCore::Pathfinder {
 

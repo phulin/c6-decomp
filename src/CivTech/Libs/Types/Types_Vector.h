@@ -856,7 +856,7 @@ struct Default : public ::Types::LinearAlloc::DefaultStatic<::Platform::StaticHe
 
 } // namespace Types::LinearAlloc
 
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/byte.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 namespace Types::LinearAlloc {
 
@@ -1285,7 +1285,6 @@ struct FixedBuffer : public ::Types::LinearAlloc::Fixed_BaseInternal<T > {
 
 #include "CivTech/Libs/Types/Types_Array.h"
 
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint.hpp"
 #include "Reconstruction/inc/value_type.hpp"
 
 namespace Types {

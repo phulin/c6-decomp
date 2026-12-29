@@ -21,8 +21,6 @@
 #include "Reconstruction/src/GameCore/Lua/Utility/Events.hpp"
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
-#include "Reconstruction/inc/Data/VariantManager.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Instance.h"
 #include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_ICity.h"

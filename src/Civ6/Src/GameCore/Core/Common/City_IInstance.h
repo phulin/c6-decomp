@@ -8,12 +8,11 @@ namespace GameCore::Map::Plot { class Instance; }
 namespace GameCore::Player { class CityID; }
 
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantMap.hpp"
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 namespace GameCore::City {
 

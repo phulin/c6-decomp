@@ -90,7 +90,7 @@ using ResourceConsumedUpdateData = GameCore::Game::Climate::ResourceConsumed;
 } // namespace GameCore::Cache::Game::Climate
 
 #include "Civ6/Src/GameCore/XP2/Common/Game_Climate.h"
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 namespace GameCore::Cache::Game::Climate {
 

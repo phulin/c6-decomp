@@ -6,6 +6,14 @@ namespace GameCore::Cache::PlayerWMDs::EventStream { class Entry; }
 
 namespace GameCore::Cache::PlayerWMDs::EventStream {
 
+using EventEntryVector = GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::PlayerWMDs::EventStream::Entry>, 768>;
+
+} // namespace GameCore::Cache::PlayerWMDs::EventStream
+
+namespace GameCore::Cache::PlayerWMDs::EventStream { class Entry; }
+
+namespace GameCore::Cache::PlayerWMDs::EventStream {
+
 using EntryNode = GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::PlayerWMDs::EventStream::Entry>;
 
 } // namespace GameCore::Cache::PlayerWMDs::EventStream

@@ -15,7 +15,7 @@ namespace GameCore { struct PlotCoord; }
 #include "Civ6/Src/GameCore/Core/Common/City_PInstance.h"
 #include "Civ6/Src/GameCore/Core/Common/City_IManager.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 namespace GameCore::City {
 

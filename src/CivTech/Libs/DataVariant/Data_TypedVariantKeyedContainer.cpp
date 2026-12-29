@@ -1,10 +1,6 @@
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
+#include "CivTech/Libs/DataVariant/Data_Variant.h"
 
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.hpp"
-#include "Reconstruction/inc/Data/TypedVariantManager.hpp"
-#include "CivTech/Libs/DataVariant/Data_Variant.h"
-#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 
 #include <EASTL/fixed_vector.h>

@@ -3,7 +3,7 @@
 #include "Reconstruction/inc/Libraries.hpp"
 
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IDType.h"
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 template<class T, unsigned int InstancesPerBlock, unsigned int IndexBitsTotal>
 class ReflectedIDContainer {

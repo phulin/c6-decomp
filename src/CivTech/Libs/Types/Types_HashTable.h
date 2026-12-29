@@ -2,7 +2,7 @@
 
 #include "Reconstruction/inc/Libraries.hpp"
 
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint32.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 namespace Types::HashTable_Internal {
 
@@ -17,7 +17,6 @@ uint32 ProbeLength(uint32 index, uint32 slot, uint32 nCapacity);
 
 } // namespace Types::HashTable_Internal
 
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint.hpp"
 
 namespace Types {
 
@@ -238,7 +237,6 @@ struct HashTable_Base {
 
 } // namespace Types
 
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 namespace Types::Indexing {
 

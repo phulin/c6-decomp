@@ -2,7 +2,7 @@
 
 #include "Reconstruction/inc/Libraries.hpp"
 
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 namespace GameCore::Lua {
 
@@ -14,7 +14,6 @@ namespace GameCore::Game { class Instance; }
 struct lua_State;
 
 #include "Civ6/Src/GameCore/Shared/Lua_StaticVirtualInstance.h"
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/int32.hpp"
 
 namespace GameCore::Lua {
 

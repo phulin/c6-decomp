@@ -5,7 +5,7 @@
 struct lua_State;
 
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_IGameDiplomacy.h"
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/int32.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 namespace GameCore::Lua::XP2 {
 

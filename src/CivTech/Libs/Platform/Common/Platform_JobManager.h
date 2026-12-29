@@ -8,7 +8,7 @@ using JobListHandle = uintptr_t;
 
 } // namespace Platform
 
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint32.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 namespace Platform {
 

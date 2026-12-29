@@ -1,8 +1,5 @@
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Action_SetWarState.h"
-#include "Reconstruction/inc/Data/TypedVariantManager.hpp"
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantModifierType.hpp"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantValueType.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Diplomatic.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_DealTypes.h"

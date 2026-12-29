@@ -14,7 +14,6 @@
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
 #include "Reconstruction/inc/GameCore/Player/Functions.hpp"
 #include "Reconstruction/inc/GameCore/Functions.hpp"
@@ -31,7 +30,6 @@
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_map"
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_set"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Manager.h"
-#include "Reconstruction/inc/Data/TypedVariantManager.hpp"
 
 namespace GameCore::Lua {
 

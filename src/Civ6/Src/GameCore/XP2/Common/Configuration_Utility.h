@@ -5,8 +5,8 @@
 namespace Data { class TypedVariant; }
 namespace Data { class TypedVariantMap; }
 
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantKey.hpp"
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint.hpp"
+#include "CivTech/Libs/DataVariant/Data_Variant.h"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 namespace GameCore::Configuration {
 

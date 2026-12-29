@@ -6,6 +6,14 @@ namespace GameCore::Cache::Map::Terrain::EventStream { class CoastalLowLandEntry
 
 namespace GameCore::Cache::Map::Terrain::EventStream {
 
+using EventCoastalLowLandEntryVector = GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::Map::Terrain::EventStream::CoastalLowLandEntry>, 896>;
+
+} // namespace GameCore::Cache::Map::Terrain::EventStream
+
+namespace GameCore::Cache::Map::Terrain::EventStream { class CoastalLowLandEntry; }
+
+namespace GameCore::Cache::Map::Terrain::EventStream {
+
 using CoastalLowLandEntryNode = GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::Map::Terrain::EventStream::CoastalLowLandEntry>;
 
 } // namespace GameCore::Cache::Map::Terrain::EventStream
@@ -130,7 +138,6 @@ void Manager::Destroy(GameCore::Cache::Map::Terrain::EventStream::Type eType, ui
 } // namespace GameCore::Cache::Map::Terrain::EventStream
 
 #ifdef _MSC_VER
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.hpp"
 
 namespace GameCore::Cache::Map::Terrain::EventStream {
 

@@ -37,7 +37,7 @@ namespace Platform { class Job; }
 namespace Platform { struct JobID; }
 namespace tbb::interface7 { class task_arena; }
 
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint32.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 namespace Platform {
 

@@ -1,6 +1,5 @@
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Utility.h"
 
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.hpp"
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"

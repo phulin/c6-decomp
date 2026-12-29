@@ -96,7 +96,7 @@ inline bool PlayerScores1::operator!=(const GameCore::GameEras::Reflection::Play
     return !(*this == rhs);
 }
 }
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 namespace GameCore::GameEras::Reflection {
 inline bool PlayerScores1::operator==(const GameCore::GameEras::Reflection::PlayerScores1 & rhs) const {
     if (vEraScores.size() != rhs.vEraScores.size()) return false;

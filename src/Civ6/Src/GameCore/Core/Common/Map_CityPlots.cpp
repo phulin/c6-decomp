@@ -2,7 +2,19 @@
 #include "Civ6/Src/GameCore/Core/Common/Map_CityPlots.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
-#include "Civ6/Src/GameCore/Core/Common/Map_CityPlots.parts/CityAttributeCache.hpp"
+
+#include "Reconstruction/inc/Libraries.hpp"
+
+namespace GameCore::Map::Plot { class CityAttributes; }
+
+#include "CivTech/Libs/Types/Types_Vector.h"
+
+namespace GameCore::Map {
+
+using CityAttributeCache = ::Types::SparseVector<::Types::SparseVectorNodePolicy<GameCore::Map::Plot::CityAttributes>, ::Types::LinearAlloc::Default<1, 0> >;
+
+} // namespace GameCore::Map
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
@@ -62,7 +74,6 @@
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
 #include "CivTech/Libs/String/Common/String_Basic.h"
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
-#include "CivTech/Libs/Types/Types_Vector.h"
 #include "CivTech/Libs/Types/Types_Pair.h"
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
@@ -349,10 +360,6 @@ bool CityPlots::RemovePlotYields(Plot::Instance* plot) {
     attributes.SetPlotYieldEffect(0);
     return true;
 }
-
-} // namespace GameCore::Map
-
-namespace GameCore::Map {
 
 void CityPlots::SetWorkingCity(PlotCoord location, const GameCore::Player::CityID& id) {
     if (auto* plot = m_pkParent->EditPlot(location.x, location.y))

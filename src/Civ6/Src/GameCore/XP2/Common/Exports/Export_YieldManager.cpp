@@ -69,10 +69,7 @@ int YieldManager::GetYieldFrom(GameCore::DistrictTypes eDistrict, GameCore::Yiel
 } // namespace GameCore::Exports
 
 #ifdef _MSC_VER
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantValueType.hpp"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.hpp"
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantVector.hpp"
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
 
 namespace GameCore::Exports {

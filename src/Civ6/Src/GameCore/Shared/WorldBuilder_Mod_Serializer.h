@@ -6,7 +6,7 @@ namespace Data { class TypedVariantMap; }
 namespace GameCore::Configuration::Game { class Instance; }
 
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_SerializationDatabase.h"
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 namespace GameCore::WorldBuilder::Mod {
 

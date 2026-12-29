@@ -84,7 +84,7 @@ namespace GameCore::AI { class TechTreeAnalysis; }
 
 #include "CivTech/Libs/Platform/MultiPlatform/Platform_TBBJobManager.h"
 
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint32.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 namespace GameCore::AI {
 
@@ -128,7 +128,6 @@ namespace Serialization { class OStream; }
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
 
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint.hpp"
 
 namespace GameCore::AI { class Research; }
 namespace Serialization {

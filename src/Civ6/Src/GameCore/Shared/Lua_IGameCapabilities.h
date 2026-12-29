@@ -6,7 +6,7 @@ namespace GameCore::Game::Capabilities { class Manager; }
 struct lua_State;
 
 #include "Civ6/Src/GameCore/Shared/Lua_StaticInstance.h"
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/int32.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 namespace GameCore::Lua {
 
@@ -25,7 +25,6 @@ protected:
 
 } // namespace GameCore::Lua
 
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint.hpp"
 #include "Reconstruction/src/GameCore/Lua/API.hpp"
 #include "Civ6/Src/GameCore/Core/Common/Game_Capabilities.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"

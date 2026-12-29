@@ -460,7 +460,7 @@ public:
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
 #include "CivTech/Libs/Types/Types_HashTable.h"
 #include "CivTech/Libs/Types/Types_Vector.h"
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 namespace GameCore::Unit { class Instance; }
 namespace Serialization {
@@ -1404,8 +1404,25 @@ inline AutoVariableString AttackRangeModifiers::toString() const {
 }
 }
 
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/InitializationParameters.hpp"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+#include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.h"
+
 namespace GameCore::Unit {
+
+struct InitializationParameters {
+    GameCore::Unit::TemplateType m_eTemplate;
+    uint m_eUnitTypeHash;
+    GameCore::IDType m_uiID;
+    uint m_uiFormationID;
+    GameCore::Player::CityID m_CityID;
+    bool m_bDoNotName;
+    bool m_StartsLevied;
+    // XP2 declaration 0x21c0fb0
+    InitializationParameters();
+};
+
+enum class DynamicParameters : uint { HEAL_ON_PILLAGE = 738346981, LEVY_TURN = static_cast<uint>(-1508168308), LEVY_DURATION = 584296042, };
+
 inline InitializationParameters::InitializationParameters() : m_eTemplate(NO_TEMPLATE), m_eUnitTypeHash(~0u), m_uiID(~0u), m_uiFormationID(~0u),
       m_bDoNotName(false), m_StartsLevied(false) {}
 }

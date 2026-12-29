@@ -90,7 +90,7 @@ namespace GameCore::Definition { class GovernorPromotion; }
 #include "Reconstruction/inc/GameCore/Definitions/GetGovernorPromotionDefinitions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
 #include "CivTech/Libs/Platform/MultiPlatform/Platform_TBBJobManager.h"
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint32.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 namespace GameCore::AI {
 
@@ -131,7 +131,6 @@ namespace Serialization { class OStream; }
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.h"
 #include "Civ6/Src/GameCore/Core/Common/AI_PlayerComponentAccessor.h"
 
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint.hpp"
 
 namespace GameCore::AI { class Governors; }
 namespace Serialization {

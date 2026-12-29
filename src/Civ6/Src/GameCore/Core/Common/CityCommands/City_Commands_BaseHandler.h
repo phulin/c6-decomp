@@ -13,7 +13,7 @@ namespace GameCore::SharedParameters { struct Instance; }
 #include "Civ6/Src/GameCore/Core/Common/CityCommands/City_Commands_Request.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Civ6/Src/GameCore/Shared/SharedParameters.h"
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 namespace GameCore::City::Commands {
 

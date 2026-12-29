@@ -16,7 +16,7 @@ namespace Serialization { class OStream; }
 #include "CivTech/Libs/Platform/MultiPlatform/Platform_TBBJobManager.h"
 #include "CivTech/Libs/Types/Types_Vector.h"
 
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint32.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 namespace GameCore::AI { class VictoryStrategy; }
 namespace Serialization {
@@ -86,7 +86,6 @@ private:
 namespace GameCore::Definition { class GreatPersonClass; }
 namespace GameCore::Player { class Instance; }
 
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint.hpp"
 
 namespace GameCore::AI {
 

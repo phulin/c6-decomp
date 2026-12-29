@@ -49,7 +49,13 @@
 #include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.h"
 
+#include "Reconstruction/inc/Libraries.hpp"
+
+namespace GameCore::Cache::UnitRockBand::EventStream { class Entry; }
+
 namespace GameCore::Cache::UnitRockBand::EventStream {
+
+using EventEntryVector = GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::UnitRockBand::EventStream::Entry>, 640>;
 
 // Linux XP2 RVA 0x28081c0
 void Manager::Initialize() {

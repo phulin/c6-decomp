@@ -4,7 +4,7 @@
 
 namespace Platform { class Allocator; }
 
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/byte.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 namespace Platform {
 

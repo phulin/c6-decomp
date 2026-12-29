@@ -4,7 +4,6 @@
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
 
 namespace GameCore::Lua::Utility {
 

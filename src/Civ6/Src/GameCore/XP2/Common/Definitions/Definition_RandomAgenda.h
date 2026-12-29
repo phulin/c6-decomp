@@ -10,8 +10,7 @@ namespace GameCore::Definition { class Agenda; }
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
 #include "CivTech/Libs/String/Common/String_Basic.h"
 
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/int32.hpp"
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint32.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 namespace GameCore::Definition {
 

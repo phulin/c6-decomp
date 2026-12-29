@@ -111,7 +111,7 @@ namespace Serialization { class OStream; }
 
 #include "CivTech/Libs/String/Common/String_Basic.h"
 
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 namespace GameCore::Map::Feature { class Volcano; }
 namespace Serialization {

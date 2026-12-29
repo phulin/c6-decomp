@@ -5,12 +5,7 @@
 namespace GameCore::Player { class ComponentID; }
 namespace GameCore { struct PlotCoord; }
 
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.hpp"
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/char16.hpp"
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/int32.hpp"
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/int64.hpp"
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint.hpp"
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint32.hpp"
+#include "CivTech/Libs/DataVariant/Data_Variant.h"
 #include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 namespace GameCore::Reporting {

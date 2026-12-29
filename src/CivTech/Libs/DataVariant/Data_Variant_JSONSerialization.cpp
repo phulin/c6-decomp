@@ -253,7 +253,6 @@ JSONResult WriteUTF8(const TypedVariant& value, Scalar* result, void* pool, JSON
 } // namespace Data::VariantJSON
 
 #include <new>
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantVector.hpp"
 #include "Reconstruction/src/Platform/Memory.hpp"
 
 namespace Data::VariantJSON {

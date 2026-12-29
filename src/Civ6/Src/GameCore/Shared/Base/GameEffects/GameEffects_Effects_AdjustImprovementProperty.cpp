@@ -1,6 +1,5 @@
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.hpp"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
+#include "CivTech/Libs/DataVariant/Data_Variant.h"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_AdjustImprovementProperty.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"

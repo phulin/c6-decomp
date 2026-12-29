@@ -2,7 +2,7 @@
 
 #include "Reconstruction/inc/Libraries.hpp"
 
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint16.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 using IndexType = uint16;
 
@@ -10,7 +10,6 @@ using IndexContainer = eastl::vector<unsigned short, eastl::allocator>;
 
 namespace GameCore { struct PlotCoord; }
 
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint.hpp"
 
 namespace GameCore::Map {
 

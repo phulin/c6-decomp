@@ -100,8 +100,6 @@ namespace hks { class DebugInstance; }
 namespace hks { struct HashTable; }
 struct lua_State;
 
-#include "CivTech/SDKSources/HavokScript/source/virtualMachine/hksExtendedApi.parts/HksBytecodeEndianness.hpp"
-#include "CivTech/SDKSources/HavokScript/source/virtualMachine/hksExtendedApi.parts/HksBytecodeSharingMode.hpp"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/hksExtendedApi.h"
 
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/Memory/MemoryChunk.h"
@@ -143,7 +141,6 @@ namespace hks { struct HksGlobal; }
 namespace hks { class InternString; }
 namespace hks { class UpValue; }
 
-#include "CivTech/SDKSources/HavokScript/source/virtualMachine/hksExtendedApi.parts/HksError.hpp"
 
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/Kernel/CallStack.h"
 

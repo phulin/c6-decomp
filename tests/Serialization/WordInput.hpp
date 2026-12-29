@@ -1,6 +1,6 @@
 #pragma once
 
-#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 #include <cassert>
 #include <cstdlib>
 #include <cstring>

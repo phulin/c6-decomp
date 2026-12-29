@@ -50,7 +50,6 @@
 #include "CivTech/Libs/Types/Types_Pair.h"
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
@@ -81,7 +80,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_Techs.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Formations.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Initializer.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/InitializationParameters.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Player_NameManager.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Signals.h"
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Combat.h"
@@ -118,7 +116,6 @@
 #include "Reconstruction/inc/GameCore/Reporting/Notification/Functions.hpp"
 #include "Civ6/Src/GameCore/Shared/Reporting_Notification.h"
 #include "Reconstruction/src/Localization/Functions.hpp"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.hpp"
 #include <EASTL/algorithm.h>
 #include <EASTL/sort.h>
 #include <algorithm>

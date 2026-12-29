@@ -145,7 +145,6 @@ CulturalIdentity::CulturalIdentity()
 } // namespace GameCore::Player
 
 #include "Civ6/Src/GameCore/Core/Common/Player_Processor.h"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.hpp"
 #include <cmath>
 
 namespace GameCore::Player {

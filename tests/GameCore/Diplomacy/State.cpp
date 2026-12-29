@@ -1,8 +1,6 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Diplomacy_Types.h"
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Gold.h"
-#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.parts/PendingDeal.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.parts/PendingAction.hpp"
 #include "Reconstruction/inc/GameCore/Diplomacy/Session/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Session.h"
 #include <cassert>

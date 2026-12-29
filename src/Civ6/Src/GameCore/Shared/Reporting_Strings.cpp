@@ -1,6 +1,5 @@
 #include "Reconstruction/inc/GameCore/Reporting/Functions.hpp"
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantVector.hpp"
 #include "Reconstruction/inc/Localization/String.hpp"
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "CivTech/Libs/Localization/include/Localization.h"

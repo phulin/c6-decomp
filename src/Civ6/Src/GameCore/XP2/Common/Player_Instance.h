@@ -104,7 +104,7 @@ using PropertyValue = ::Data::TypedVariant;
 
 } // namespace GameCore::Player
 
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantKey.hpp"
+#include "CivTech/Libs/DataVariant/Data_Variant.h"
 
 namespace GameCore::Player {
 
@@ -173,7 +173,6 @@ namespace GameCore::Unit { class Instance; }
 namespace Serialization { class IStream; }
 namespace Serialization { class OStream; }
 
-#include "CivTech/Libs/DataVariant/Data_Variant.h"
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
 

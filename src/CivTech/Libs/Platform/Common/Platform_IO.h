@@ -20,7 +20,6 @@ using FILE_HANDLE = uint64;
 
 } // namespace Platform
 
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint.hpp"
 
 namespace Platform {
 

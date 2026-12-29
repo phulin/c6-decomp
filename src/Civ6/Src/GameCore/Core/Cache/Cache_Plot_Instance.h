@@ -23,7 +23,7 @@ namespace GameCore::Map::Plot::Reflection { struct Variants1; }
 
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Plot_Reflection.h"
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 namespace GameCore::Cache::Map::Plot {
 
@@ -141,12 +141,8 @@ inline bool Instance::IsForcedWorkedState() const {
 }
 }
 
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.hpp"
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantVector.hpp"
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantContainerTypes.hpp"
-#include "Reconstruction/inc/Data/TypedVariantManager.hpp"
 
 
 namespace Data {

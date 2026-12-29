@@ -2,9 +2,8 @@
 
 #include "Reconstruction/inc/Libraries.hpp"
 
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.hpp"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantKey.hpp"
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint.hpp"
+#include "CivTech/Libs/DataVariant/Data_Variant.h"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 namespace Data {
 
@@ -22,7 +21,6 @@ struct KeyedTypedVariant {
 
 } // namespace Data
 
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
 
 #include <cstddef>
 
@@ -125,7 +123,6 @@ C6_ASSERT(sizeof(TypedVariantVectorMap) == 0x48);
 
 } // namespace Data
 
-#include "CivTech/Libs/DataVariant/Data_Variant.h"
 #include <utility>
 
 namespace Data {
@@ -150,7 +147,6 @@ inline KeyedTypedVariant& KeyedTypedVariant::operator=(KeyedTypedVariant&& sourc
 
 // The functions that Civ6's keyed container headers define inline.
 
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantContainerTypes.hpp"
 
 namespace Data {
 

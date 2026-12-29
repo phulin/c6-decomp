@@ -14,7 +14,7 @@ enum class JSONOptions : int { None = 0, WriteKeyNames = 1, };
 
 } // namespace Data
 
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.hpp"
+#include "CivTech/Libs/DataVariant/Data_Variant.h"
 
 namespace Data::VariantJSON {
 

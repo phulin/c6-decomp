@@ -35,7 +35,7 @@ using DynamicBonusList = eastl::vector<GameCore::Player::DiploVisibilityAddition
 
 class AutoVariableString;
 
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 namespace GameCore::Player {
 

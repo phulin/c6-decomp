@@ -23,7 +23,7 @@ namespace Serialization { class OStream; }
 #include "Civ6/Src/GameCore/Core/Common/Rules_IInstance.h"
 #include "Civ6/Src/GameCore/Shared/Base/Rules_Movement_Shared.h"
 
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 namespace GameCore::Rules::Movement {
 

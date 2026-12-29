@@ -6,6 +6,14 @@ namespace GameCore::Cache::GameEras::EventStream { struct Entry; }
 
 namespace GameCore::Cache::GameEras::EventStream {
 
+using EventEntryVector = GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::GameEras::EventStream::Entry>, 74336>;
+
+} // namespace GameCore::Cache::GameEras::EventStream
+
+namespace GameCore::Cache::GameEras::EventStream { struct Entry; }
+
+namespace GameCore::Cache::GameEras::EventStream {
+
 using EntryNode = GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::GameEras::EventStream::Entry>;
 
 } // namespace GameCore::Cache::GameEras::EventStream

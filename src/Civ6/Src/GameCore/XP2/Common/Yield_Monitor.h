@@ -12,7 +12,7 @@ namespace GameCore::Trade { class Route; }
 #include "Reconstruction/inc/GameCore/Definitions/GetYieldDefinitions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 namespace GameCore::YieldMonitor {
 

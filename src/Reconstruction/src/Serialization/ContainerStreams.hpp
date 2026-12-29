@@ -1,7 +1,6 @@
 #pragma once
 
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
-#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 #include "CivTech/Libs/Types/Types_Array.h"
 #include "CivTech/Libs/Types/Types_Vector.h"

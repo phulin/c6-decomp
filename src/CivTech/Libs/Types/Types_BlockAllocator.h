@@ -3,7 +3,7 @@
 #include "Reconstruction/inc/Libraries.hpp"
 
 #include "CivTech/Libs/Types/Types_Array.h"
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 #include "Reconstruction/inc/value_type.hpp"
 
 namespace Types {

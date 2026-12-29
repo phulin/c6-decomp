@@ -39,7 +39,7 @@ namespace Serialization { class OStream; }
 #include "Civ6/Src/GameCore/Core/Common/Game_Component.h"
 #include "Civ6/Src/GameCore/Core/Common/Game_ComponentAccessor.h"
 
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 namespace GameCore::ObjectPairing { class Manager; }
 namespace Serialization {

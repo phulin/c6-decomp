@@ -1,5 +1,4 @@
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantSerializationOptions.hpp"
 #include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_ExecuteScript.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"

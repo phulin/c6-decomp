@@ -91,9 +91,14 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Citizens_EventStream.parts/EventEntryVector.hpp"
+
+#include "Reconstruction/inc/Libraries.hpp"
+
+namespace GameCore::Cache::CityCitizens::EventStream { class Entry; }
 
 namespace GameCore::Cache::CityCitizens::EventStream {
+
+using EventEntryVector = GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::CityCitizens::EventStream::Entry>, 1920>;
 
 // Linux XP2 RVA 0x2710770
 void Manager::Initialize() {

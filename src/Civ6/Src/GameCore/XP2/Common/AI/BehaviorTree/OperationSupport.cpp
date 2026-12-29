@@ -111,7 +111,6 @@ inline bool OpRecruitEvaluator::ChooseUnitsFrom(
 #include "Civ6/Src/GameCore/XP2/Common/AI/EspionageManager.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/ReligiousManager.h"
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
@@ -145,7 +144,6 @@ inline bool OpRecruitEvaluator::ChooseUnitsFrom(
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Manager.h"
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_MoveTo.h"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.hpp"
 #include "CivTech/Libs/Math/Common/Math_Hex.h"
 #include <algorithm>
 #include <climits>
@@ -175,7 +173,7 @@ inline bool OpRecruitEvaluator::ChooseUnitsFrom(
 
 namespace GameCore::Unit { class Instance; }
 
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 namespace GameCore::AI::BehaviorTree {
 

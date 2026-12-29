@@ -1,5 +1,5 @@
 #include "Civ6/Src/GameCore/Shared/Lua_IGameCapabilities.h"
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 #include "Reconstruction/src/GameCore/Lua/API.hpp"
 #include "Civ6/Src/GameCore/Core/Common/Game_Capabilities.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"

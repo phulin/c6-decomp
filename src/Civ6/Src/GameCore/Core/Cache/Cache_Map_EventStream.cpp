@@ -1,8 +1,40 @@
 #include "Reconstruction/inc/Libraries.hpp"
 
-namespace GameCore::Cache::Map::EventStream { class PlotAppealEntry; }
+namespace GameCore::Cache::Map::EventStream { class PlotEntry; }
 
 #include "Civ6/Src/GameCore/Core/Common/Cache_EventStreamNodePolicy.h"
+
+namespace GameCore::Cache::Map::EventStream {
+
+using EventPlotEntryVector = GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::Map::EventStream::PlotEntry>, 1408>;
+
+} // namespace GameCore::Cache::Map::EventStream
+
+namespace GameCore::Cache::Map::EventStream { class VisibilityEntry; }
+
+namespace GameCore::Cache::Map::EventStream {
+
+using EventVisibilityEntryVector = GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::Map::EventStream::VisibilityEntry>, 640>;
+
+} // namespace GameCore::Cache::Map::EventStream
+
+namespace GameCore::Cache::Map::EventStream { class PlotPropertiesEntry; }
+
+namespace GameCore::Cache::Map::EventStream {
+
+using EventPlotPropertiesEntryVector = GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::Map::EventStream::PlotPropertiesEntry>, 768>;
+
+} // namespace GameCore::Cache::Map::EventStream
+
+namespace GameCore::Cache::Map::EventStream { class PlotAppealEntry; }
+
+namespace GameCore::Cache::Map::EventStream {
+
+using EventPlotAppealEntryVector = GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::Map::EventStream::PlotAppealEntry>, 512>;
+
+} // namespace GameCore::Cache::Map::EventStream
+
+namespace GameCore::Cache::Map::EventStream { class PlotAppealEntry; }
 
 namespace GameCore::Cache::Map::EventStream {
 
@@ -34,7 +66,7 @@ using PlotEntryNode = GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameC
 
 } // namespace GameCore::Cache::Map::EventStream
 
-#include "Reconstruction/inc/Data/VariantContainer.hpp"
+#include "CivTech/Libs/DataVariant/Data_Variant.h"
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Map_EventStream.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Map_Instance.h"
@@ -58,7 +90,6 @@ using PlotEntryNode = GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameC
 #include "Reconstruction/inc/GameCore/Cache/Context/Functions.hpp"
 #include "Reconstruction/inc/GameCore/Functions.hpp"
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
-#include "CivTech/Libs/DataVariant/Data_Variant.h"
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
 

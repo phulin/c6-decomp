@@ -33,7 +33,7 @@ public:
 namespace GameCore::Map::Plot { class Instance; }
 namespace GameCore { struct PlotCoord; }
 
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 namespace GameCore::Map::Route::Portal {
 
@@ -239,8 +239,7 @@ namespace GameCore::Map::Route {
 inline Instance::Instance(GameCore::Map::Plot::Instance * pkOwner)
     : m_pkOwner(pkOwner) {}
 }
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.hpp"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
+#include "CivTech/Libs/DataVariant/Data_Variant.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Map_Route.h"
 
 namespace GameCore::Map {

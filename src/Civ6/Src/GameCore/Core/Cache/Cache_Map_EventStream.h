@@ -8,7 +8,7 @@ enum class Command : int { UPDATE_PLOT_COMPLETE = 0, UPDATE_PLOT_RESOURCE = 1, U
 
 } // namespace GameCore::Cache::Map::EventStream
 
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 namespace GameCore::Cache::Map::EventStream {
 

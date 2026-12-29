@@ -50,7 +50,6 @@
 #include "CivTech/Libs/Types/Types_Pair.h"
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
@@ -83,7 +82,6 @@
 #include "Civ6/Src/GameCore/Shared/Tag_Repository.h"
 #include <algorithm>
 #include <utility>
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantMap.hpp"
 #include "Reconstruction/inc/AutoVariable/Functions.hpp"
 #include "Reconstruction/inc/FAutoVariableBase.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/AI/UnitPlanning_Manager.h"
@@ -119,7 +117,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Movement.h"
 #include "Civ6/Src/GameCore/Shared/Base/Rules_Units_Shared.h"
 #include "Civ6/Src/GameCore/Shared/Base/Rules_Player_Shared.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/InitializationParameters.hpp"
 #include "Civ6/Src/GameCore/Shared/Base/Unit_Manager.h"
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_Fortify.h"
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Manager.h"
@@ -268,12 +265,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_ScoringLineItem.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TurnPhase.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Diplomacy_Types.h"
-#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.parts/ItemCreator.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.parts/PendingDeal.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.parts/PlayerDeals.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.parts/PlayerWorkingDeals.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.parts/WorkingDeal.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.parts/PendingAction.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Session.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Archaeology.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Culture.h"
@@ -306,7 +297,6 @@
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Continent.h"
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.h"
 #include "Reconstruction/inc/GameCore/Map/Functions.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.parts/CircumCircleFuncPtr.hpp"
 #include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Plot_Reflection.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Types.h"
@@ -333,7 +323,6 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Player_Reflection.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_WMDs.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerCulture_Reflection.h"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.hpp"
 #include "Reconstruction/inc/GameCore/Rules/Economic/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Economic.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitReplace.h"
@@ -356,7 +345,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Repository.h"
 #include <climits>
 #include "Civ6/Src/GameCore/XP2/Common/City_Trade.h"
-#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
 #include <cstdint>
 
 namespace Serialization {

@@ -48,9 +48,8 @@ protected:
 
 #include "CivTech/Libs/Platform/Common/Platform_String.h"
 #include "Reconstruction/src/Platform/Memory.hpp"
-#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
-#include "CivTech/Libs/Serialization/Common/Serialization_MemoryStreams.h"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
+#include "CivTech/Libs/Serialization/Common/Serialization_MemoryStreams.h"
 namespace GameCore::Messages {
 inline const char * DiplomacyDeal::GetInstanceName() { return ms_szIntanceName; }
 }

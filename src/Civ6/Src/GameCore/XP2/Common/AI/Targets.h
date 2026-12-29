@@ -32,7 +32,7 @@ using AiTargetList = ::Types::Vector<GameCore::AI::AiTarget, ::Types::LinearAllo
 
 } // namespace GameCore::AI
 
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 namespace GameCore::AI {
 

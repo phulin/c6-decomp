@@ -47,7 +47,6 @@ protected:
 #include "Civ6/Src/GameCore/XP2/Common/Exports/Export_Definitions.h"
 #include "Civ6/Src/GameCore/XP2/Common/Exports/Export_DiplomacyManager.h"
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
-#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 namespace GameCore::Messages {
 inline const char * PlayerRetire::GetInstanceName() { return ms_szIntanceName; }

@@ -10,7 +10,6 @@ namespace Serialization { class OStream; }
 #include "CivTech/Libs/AutoVariable/FAutoVariableTypes.h"
 #include "Reconstruction/inc/FAutoVariableBase.hpp"
 #include "CivTech/Libs/AutoVariable/FAutoVariableBase.h"
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint32.hpp"
 #include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 template<class ObjectType, class ContainerType>

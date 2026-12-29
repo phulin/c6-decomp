@@ -11,8 +11,7 @@ using FeaturePlotArray = eastl::vector<unsigned short, eastl::allocator>;
 namespace Serialization { class IStream; }
 namespace Serialization { class OStream; }
 
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint.hpp"
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint16.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 namespace GameCore::Map { class FeatureLayout; }
 namespace Serialization {

@@ -35,7 +35,7 @@
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
+#include "CivTech/Libs/DataVariant/Data_Variant.h"
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
@@ -54,7 +54,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AiScoutUse.h"
 #include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
 #include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
-#include "CivTech/Libs/DataVariant/Data_Variant.h"
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/DiplomaticActions.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.h"
@@ -260,12 +259,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TurnPhase.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Converter.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Diplomacy_Types.h"
-#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.parts/ItemCreator.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.parts/PendingDeal.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.parts/PlayerDeals.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.parts/PlayerWorkingDeals.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.parts/WorkingDeal.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.parts/PendingAction.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Session.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Archaeology.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_FalloutManager.h"
@@ -299,7 +292,6 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Continent.h"
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.h"
-#include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.parts/CircumCircleFuncPtr.hpp"
 #include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Plot_Reflection.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Types.h"
@@ -346,7 +338,20 @@
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
 #include "CivTech/Libs/Platform/Common/Platform_JobManager.h"
 
-#include "Civ6/Src/GameCore/XP2/Common/Player_Culture.parts/PreviousGovernmentPolicySort.hpp"
+#include "Reconstruction/inc/Libraries.hpp"
+
+namespace GameCore::Player { class GovernmentSlot; }
+
+namespace GameCore::Player {
+
+class PreviousGovernmentPolicySort {
+public:
+    // XP2 declaration 0x2a9aed0
+    bool operator()(const GameCore::Player::GovernmentSlot & a, const GameCore::Player::GovernmentSlot & b);
+};
+
+} // namespace GameCore::Player
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
 namespace GameCore::Player {
 inline bool PreviousGovernmentPolicySort::operator()(const GovernmentSlot & a, const GovernmentSlot & b) {
@@ -876,7 +881,6 @@ Culture::Culture(GameCore::Player::Instance * pPlayer)
 } // namespace GameCore::Player
 
 #include "CivTech/Libs/Types/Types_ptr64.h"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Game_GreatPeople.h"
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Resource_Builder.h"
 #include "Civ6/Src/GameCore/Core/Common/Player_Processor.h"
@@ -4147,10 +4151,6 @@ void Culture::SetGreatWorkObjectTourismModifier(GreatWorkObjectTypes eGreatWorkO
         }
     }
 }
-
-} // namespace GameCore::Player
-
-namespace GameCore::Player {
 
 void Culture::RemoveCultureBombTrigger(BuildingTypes eBuilding, bool bCapturesOwnedTiles) {
     for (auto it = m_aCultureBombTriggers.edit().begin(); it != m_aCultureBombTriggers.edit().end(); ++it) {

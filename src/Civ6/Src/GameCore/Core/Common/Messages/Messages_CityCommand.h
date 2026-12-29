@@ -46,7 +46,6 @@ protected:
 #include "CivTech/Libs/Platform/Common/Platform_String.h"
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
-#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 namespace GameCore::Messages {
 inline const char * CityCommand::GetInstanceName() { return ms_szIntanceName; }

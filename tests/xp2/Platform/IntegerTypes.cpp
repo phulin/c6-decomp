@@ -1,5 +1,4 @@
 #include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/int64.hpp"
 #include "CivTech/SDKSources/HavokScript/source/Platform/hksTypes.h"
 
 #include <cstdint>

@@ -1,6 +1,5 @@
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_ProposeAction.h"
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement.h"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.hpp"
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Diplomatic.h"

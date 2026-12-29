@@ -4,8 +4,7 @@
 
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
 #include "CivTech/Libs/Types/Types_GUID.h"
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint.hpp"
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint16.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 namespace GameCore::Interfaces {
 

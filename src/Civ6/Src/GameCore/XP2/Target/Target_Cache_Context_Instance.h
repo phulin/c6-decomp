@@ -3,7 +3,7 @@
 #include "Reconstruction/inc/Libraries.hpp"
 
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Context_Instance.h"
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 namespace GameCore::XP2::Cache::Context {
 

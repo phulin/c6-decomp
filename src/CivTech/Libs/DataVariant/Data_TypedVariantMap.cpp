@@ -2,15 +2,8 @@
 #pragma float_control(precise, off, push)
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
 
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.hpp"
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
-#include "Reconstruction/inc/Data/TypedVariantManager.hpp"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantVector.hpp"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantContainerTypes.hpp"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantModifierType.hpp"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantValueType.hpp"
 #include "Reconstruction/src/Platform/Memory.hpp"
-#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 #include "CivTech/Libs/Types/Types_ArrayMap.h"
 

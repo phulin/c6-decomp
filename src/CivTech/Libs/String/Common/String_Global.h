@@ -7,7 +7,7 @@ namespace String { class GlobalID; }
 #include "Reconstruction/inc/String/Base.hpp"
 #include "CivTech/Libs/String/Common/String_ForwardDeclarations.h"
 #include "CivTech/Libs/String/Common/String_Base.h"
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 namespace String {
 

@@ -21,7 +21,7 @@ namespace Serialization { class OStream; }
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameQuests/Quests_QuestData.h"
 #include "CivTech/Libs/String/Common/String_Basic.h"
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 namespace GameCore::Quests { class Manager; }
 namespace Serialization {

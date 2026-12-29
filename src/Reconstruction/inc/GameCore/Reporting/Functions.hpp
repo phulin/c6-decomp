@@ -5,7 +5,7 @@
 namespace Data { class TypedVariantMap; }
 namespace Localization { class String; }
 
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantKey.hpp"
+#include "CivTech/Libs/DataVariant/Data_Variant.h"
 
 namespace GameCore::Reporting {
 

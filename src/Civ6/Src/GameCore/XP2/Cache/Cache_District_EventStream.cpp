@@ -6,6 +6,14 @@ namespace GameCore::Cache::District::EventStream { class Entry; }
 
 namespace GameCore::Cache::District::EventStream {
 
+using EventEntryVector = GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::District::EventStream::Entry>, 1664>;
+
+} // namespace GameCore::Cache::District::EventStream
+
+namespace GameCore::Cache::District::EventStream { class Entry; }
+
+namespace GameCore::Cache::District::EventStream {
+
 using EntryNode = GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::District::EventStream::Entry>;
 
 } // namespace GameCore::Cache::District::EventStream

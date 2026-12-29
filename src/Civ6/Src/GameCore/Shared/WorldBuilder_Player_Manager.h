@@ -59,7 +59,7 @@ protected:
 
 } // namespace GameCore::WorldBuilder::Player
 
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 namespace GameCore::WorldBuilder::Player {
 

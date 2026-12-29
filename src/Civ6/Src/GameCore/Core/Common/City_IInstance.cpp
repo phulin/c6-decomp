@@ -79,7 +79,6 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantMap.hpp"
 
 namespace GameCore::City {
 

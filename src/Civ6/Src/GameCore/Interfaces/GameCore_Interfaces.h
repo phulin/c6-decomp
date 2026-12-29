@@ -40,7 +40,7 @@ inline void ICvUnknown::operator delete(void * p) {
 
 } // namespace GameCore::Interfaces
 
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 namespace GameCore::Interfaces {
 

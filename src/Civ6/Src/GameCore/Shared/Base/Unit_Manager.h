@@ -66,7 +66,7 @@ namespace Serialization { class IStream; }
 
 #include "Civ6/Src/GameCore/Core/Common/Unit_CManager.h"
 
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 namespace GameCore::Unit {
 

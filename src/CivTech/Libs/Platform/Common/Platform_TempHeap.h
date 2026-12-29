@@ -1,12 +1,9 @@
 #pragma once
 
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint32.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 #include "Reconstruction/inc/Libraries.hpp"
 
 #include "CivTech/Libs/Platform/Common/Platform_Atomics.h"
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/byte.hpp"
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/dword.hpp"
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/int32.hpp"
 
 namespace Platform {
 

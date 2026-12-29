@@ -4,7 +4,17 @@
 #include "Reconstruction/inc/GameCore/Interfaces/ILogFile1.hpp"
 #include "Reconstruction/inc/GameCore/Interfaces/ILoggingManager1.hpp"
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Area.h"
-#include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.parts/CircumCircleFuncPtr.hpp"
+
+#include "Reconstruction/inc/Libraries.hpp"
+
+namespace GameCore { struct PlotCoord; }
+
+namespace GameCore::Map {
+
+using CircumCircleFuncPtr = std::function<bool (const GameCore::PlotCoord &, const GameCore::PlotCoord &, const GameCore::PlotCoord &, GameCore::TPlotCoord2<FixedPointT<8> > &, FixedPointT<8> &)>;
+
+} // namespace GameCore::Map
+
 #include "Reconstruction/inc/GameCore/Map/Functions.hpp"
 #include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
@@ -102,7 +112,6 @@
 #include "CivTech/Libs/Types/Types_List.h"
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Map.h"
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
@@ -1765,10 +1774,6 @@ GameCore::FixedPoint Cross(const GameCore::PlotCoord& a, const GameCore::PlotCoo
 GameCore::PlotCoord operator-(const GameCore::PlotCoord& a, const GameCore::PlotCoord& b) {
     return {a.x - b.x, a.y - b.y};
 }
-
-} // namespace GameCore::Map
-
-namespace GameCore::Map {
 
 RegionCell::~RegionCell() = default;
 

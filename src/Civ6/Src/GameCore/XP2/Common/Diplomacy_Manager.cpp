@@ -75,19 +75,8 @@
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Map.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Diplomacy_Types.h"
-#include "Reconstruction/inc/Data/TypedVariantManager.hpp"
 #include "Reconstruction/inc/GameCore/Interfaces/ILogFile1.hpp"
 #include "Reconstruction/inc/GameCore/Interfaces/ILoggingManager1.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.parts/ItemCreator.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.parts/ItemCreatorArray.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.parts/ItemCreatorMap.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.parts/PendingDeal.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.parts/PendingDealList.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.parts/PlayerDeals.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.parts/PlayerDealsArray.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.parts/PlayerWorkingDeals.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.parts/PlayerWorkingDealsArray.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.parts/WorkingDeal.hpp"
 #include "Reconstruction/inc/GameCore/Diplomacy/Deal/_INTERNAL/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Agreements.h"
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Captive.h"
@@ -108,10 +97,29 @@
 #include "Civ6/Src/GameCore/Shared/Base/Notifications/Notification_DiplomacySession.h"
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "Reconstruction/inc/Serialization/Functions.hpp"
-#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
-#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.parts/PendingAction.hpp"
+
+#include "Reconstruction/inc/Libraries.hpp"
+
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
+
 namespace GameCore::Diplomacy {
+
+struct PendingAction {
+    uint m_uiType;
+    GameCore::PlayerTypes m_eFromPlayer;
+    GameCore::PlayerTypes m_eToPlayer;
+    PendingAction();
+    // XP2 declaration 0x29151b0
+    PendingAction(uint uiType, GameCore::PlayerTypes eFromPlayer, GameCore::PlayerTypes eToPlayer);
+    // XP2 declaration 0x29151f0
+    GameCore::PlayerTypes GetFromPlayer() const;
+    // XP2 declaration 0x2915200
+    GameCore::PlayerTypes GetToPlayer() const;
+    // XP2 declaration 0x29151e0
+    uint GetType() const;
+};
+
 PlayerTypes PendingAction::GetFromPlayer() const { return m_eFromPlayer; }
 }
 namespace GameCore::Diplomacy {
@@ -131,14 +139,59 @@ PendingAction::PendingAction(uint uiType, PlayerTypes eFromPlayer, PlayerTypes e
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "Reconstruction/inc/Platform/Functions.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.parts/HashToStringMap.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.parts/SessionPtr.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.parts/SessionIDList.hpp"
+
+#include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+
+namespace GameCore::Diplomacy {
+
+using HashToStringMap = eastl::map<unsigned int, ::String::BasicT<::Platform::StaticHeapAllocator<5, 0>, ::String::ASCII>, eastl::less<unsigned int>, eastl::allocator>;
+
+} // namespace GameCore::Diplomacy
+
+namespace GameCore::Diplomacy::Session { class Instance; }
+
+namespace GameCore::Diplomacy {
+
+using SessionPtr = std::unique_ptr<GameCore::Diplomacy::Session::Instance, std::default_delete<GameCore::Diplomacy::Session::Instance> >;
+
+using SessionIDList = std::list<unsigned int, std::allocator<unsigned int> >;
+
+} // namespace GameCore::Diplomacy
+
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
-#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.parts/SessionList.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.parts/PendingActionList.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.parts/StatementCreatorMap.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.parts/ActionCreatorMap.hpp"
+
+namespace GameCore::Diplomacy::Session { class Instance; }
+
+namespace GameCore::Diplomacy {
+
+using SessionList = std::list<std::unique_ptr<GameCore::Diplomacy::Session::Instance, std::default_delete<GameCore::Diplomacy::Session::Instance> >, std::allocator<std::unique_ptr<GameCore::Diplomacy::Session::Instance, std::default_delete<GameCore::Diplomacy::Session::Instance> > > >;
+
+} // namespace GameCore::Diplomacy
+
+namespace GameCore::Diplomacy { struct PendingAction; }
+
+namespace GameCore::Diplomacy {
+
+using PendingActionList = eastl::vector<GameCore::Diplomacy::PendingAction, eastl::allocator>;
+
+} // namespace GameCore::Diplomacy
+
+namespace GameCore::Diplomacy::Statement { class Instance; }
+
+namespace GameCore::Diplomacy {
+
+using StatementCreatorMap = eastl::hash_map<unsigned int, GameCore::Diplomacy::Statement::Instance *(*)(GameCore::Diplomacy::Statement::Types::Type), eastl::hash<unsigned int>, eastl::equal_to<unsigned int>, eastl::allocator, false>;
+
+} // namespace GameCore::Diplomacy
+
+namespace GameCore::Diplomacy::Action { class Instance; }
+
+namespace GameCore::Diplomacy {
+
+using ActionCreatorMap = eastl::hash_map<unsigned int, GameCore::Diplomacy::Action::Instance *(*)(GameCore::Diplomacy::Action::Types::Type), eastl::hash<unsigned int>, eastl::equal_to<unsigned int>, eastl::allocator, false>;
+
+} // namespace GameCore::Diplomacy
+
 #include "Reconstruction/inc/GameCore/Game/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
 #include "Reconstruction/src/Database/IDatabaseConnection1.hpp"

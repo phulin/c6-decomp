@@ -1,8 +1,5 @@
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Action.h"
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
-#include "Reconstruction/inc/Data/TypedVariantManager.hpp"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantModifierType.hpp"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantValueType.hpp"
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Diplomacy_Types.h"

@@ -49,7 +49,7 @@ namespace GameCore::Map::Reflection { struct CoastalLowLandProtection1; }
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Map_Component.h"
 
 #include "Civ6/Src/GameCore/Core/Common/Map_ComponentAccessor.h"
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 namespace GameCore::Cache::Map::Terrain {
 

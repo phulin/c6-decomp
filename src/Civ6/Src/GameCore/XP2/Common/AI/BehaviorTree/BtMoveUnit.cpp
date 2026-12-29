@@ -314,7 +314,6 @@ void ProtectUnitNode::Execute(NodeData & data, BehaviorTree & currentTree, Manag
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
 #include "CivTech/Libs/Types/Types_BlockAllocator.h"
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"

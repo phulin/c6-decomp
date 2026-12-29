@@ -2,8 +2,6 @@
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Map_EventStream.h"
 #include "CivTech/Libs/Crypto/Common/Crypto_Crc32.h"
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantValueType.hpp"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantModifierType.hpp"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 #include "CivTech/Libs/Math/Common/Math_Hex.h"
 #include "CivTech/Libs/Math/Common/Math_Random.h"

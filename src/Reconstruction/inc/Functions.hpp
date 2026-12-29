@@ -220,7 +220,7 @@ namespace Serialization { class OStream; }
 class TrackedValue;
 struct lua_State;
 
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/BOOL.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 #include "Reconstruction/inc/DWORD.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeData.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/AiTypes.h"

@@ -28,7 +28,6 @@ namespace Serialization { class IStream; }
 namespace Serialization { class OStream; }
 
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantMap.hpp"
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
 #include "Civ6/Src/GameCore/Core/Common/Game_ComponentAccessor.h"
@@ -41,8 +40,7 @@ namespace Serialization { class OStream; }
 
 #include "CivTech/Libs/String/Common/String_Basic.h"
 
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint.hpp"
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint32.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 namespace GameCore::Game { class Instance; }
 namespace Serialization {

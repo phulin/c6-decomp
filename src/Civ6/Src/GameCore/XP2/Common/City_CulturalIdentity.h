@@ -120,7 +120,7 @@ namespace Serialization { class OStream; }
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
 
 #include "CivTech/Libs/String/Common/String_Basic.h"
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 namespace GameCore::City { class CulturalIdentity; }
 namespace Serialization {

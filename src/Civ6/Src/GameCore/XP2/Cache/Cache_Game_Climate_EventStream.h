@@ -8,7 +8,7 @@ enum class Command : int { UPDATE = 0, ADD = 1, REMOVE = 2, };
 
 } // namespace GameCore::Cache::Game::Climate::EventStream
 
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 namespace GameCore::Cache::Game::Climate::EventStream {
 

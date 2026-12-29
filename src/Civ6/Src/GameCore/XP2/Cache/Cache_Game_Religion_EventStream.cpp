@@ -6,6 +6,14 @@ namespace GameCore::Cache::GameReligion::EventStream { class Entry; }
 
 namespace GameCore::Cache::GameReligion::EventStream {
 
+using EventEntryVector = GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::GameReligion::EventStream::Entry>, 768>;
+
+} // namespace GameCore::Cache::GameReligion::EventStream
+
+namespace GameCore::Cache::GameReligion::EventStream { class Entry; }
+
+namespace GameCore::Cache::GameReligion::EventStream {
+
 using EntryNode = GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::GameReligion::EventStream::Entry>;
 
 } // namespace GameCore::Cache::GameReligion::EventStream

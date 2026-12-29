@@ -18,7 +18,7 @@ struct LuaAnalog {
 
 struct lua_State;
 
-#include "CivTech/SDKSources/HavokScript/source/virtualMachine/hksExtendedApi.parts/lua_Number.hpp"
+#include "CivTech/SDKSources/HavokScript/source/virtualMachine/hksExtendedApi.h"
 
 namespace Lua::Details {
 

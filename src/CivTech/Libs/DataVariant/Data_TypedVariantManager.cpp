@@ -1,13 +1,6 @@
-#include "Reconstruction/inc/Data/TypedVariantManager.hpp"
-
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantMap.hpp"
-#include "Reconstruction/inc/Data/VariantVector.hpp"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/ArrayVariant.hpp"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.hpp"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantVector.hpp"
+
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantValueType.hpp"
 #include "Reconstruction/src/Platform/Memory.hpp"
 
 #include <cstring>

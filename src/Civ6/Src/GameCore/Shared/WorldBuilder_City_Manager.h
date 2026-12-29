@@ -41,7 +41,7 @@ namespace GameCore::City { class Instance; }
 
 #include "CivTech/Libs/String/Common/String_Basic.h"
 
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 namespace GameCore::WorldBuilder::City {
 

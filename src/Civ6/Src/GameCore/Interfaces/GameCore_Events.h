@@ -93,7 +93,7 @@ enum class EventSubTypes : unsigned int { FRIENDSHIP = static_cast<unsigned int>
 
 } // namespace GameCore::Events::DiplomacyEvent
 
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 namespace GameCore::Events {
 

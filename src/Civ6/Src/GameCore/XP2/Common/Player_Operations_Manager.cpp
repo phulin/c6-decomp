@@ -5,13 +5,23 @@
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
 #include "Civ6/Src/GameCore/Shared/Base/Player_Operations_BribeClan.h"
 #include "Civ6/Src/GameCore/Core/Common/Player_Operations_ExecuteScript.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Operations_Manager.parts/HandlerEntry.hpp"
 
 #include "Reconstruction/inc/Libraries.hpp"
 
-namespace GameCore::Player::Operations { struct HandlerEntry; }
-
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerOperations.h"
+#include "CivTech/Libs/String/Common/String_Basic.h"
+
+namespace GameCore::Player::Operations {
+
+struct HandlerEntry {
+    GameCore::Player::Operations::Types::TypeHash m_uiID;
+    ::String::BasicA m_szID;
+    GameCore::Player::Operations::CreateHandlerFunc m_kCreator;
+};
+
+} // namespace GameCore::Player::Operations
+
+namespace GameCore::Player::Operations { struct HandlerEntry; }
 
 namespace GameCore::Player::Operations {
 
@@ -20,7 +30,6 @@ using HandlerRegistry = eastl::map<GameCore::Player::Operations::Types::TypeHash
 } // namespace GameCore::Player::Operations
 
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
-#include "CivTech/Libs/String/Common/String_Basic.h"
 
 namespace GameCore::Player::Operations {
 
@@ -34,7 +43,6 @@ using HashToStringMap = eastl::map<unsigned int, ::String::BasicT<::Platform::St
 #include "Civ6/Src/GameCore/Core/Common/Player_Operations_StartObserverMode.h"
 #include "Civ6/Src/GameCore/Core/Common/Player_Operations_BaseHandler.h"
 #include "Civ6/Src/GameCore/Core/Common/Player_Operations_Types.h"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.hpp"
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/XP2/Common/World_Congress.h"
@@ -121,7 +129,6 @@ using HashToStringMap = eastl::map<unsigned int, ::String::BasicT<::Platform::St
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_BaseHandler.h"
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"

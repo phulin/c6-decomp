@@ -36,7 +36,7 @@ namespace Serialization { class OStream; }
 
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Containers.h"
 
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 namespace GameCore::Formation { class Instance; }
 namespace Serialization {

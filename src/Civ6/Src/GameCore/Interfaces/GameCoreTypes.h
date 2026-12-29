@@ -2,7 +2,7 @@
 
 #include "Reconstruction/inc/Libraries.hpp"
 
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 namespace GameCore {
 
@@ -323,7 +323,6 @@ enum class DiplomaticYieldSources : int { NONE = 0, LIBERATION = 1, WAR_DECLARAT
 
 } // namespace GameCore
 
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/int32.hpp"
 
 namespace GameCore {
 
@@ -515,7 +514,6 @@ enum class Result : int { OK = 0, PENDING = 1, VERSION_MISMATCH = 2, FAILED_TO_O
 
 } // namespace GameCore::Serializer
 
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/byte.hpp"
 
 namespace GameCore {
 

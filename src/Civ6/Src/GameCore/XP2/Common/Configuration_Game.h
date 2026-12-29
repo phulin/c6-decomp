@@ -29,13 +29,11 @@ using PlayerIDList = eastl::fixed_vector<GameCore::PlayerTypes, 64, true, eastl:
 namespace Localization { class String; }
 namespace Serialization { class IStream; }
 
-#include "Reconstruction/inc/Data/TypedVariantManager.hpp"
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
 
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Map.h"
 
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint.hpp"
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint32.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 namespace GameCore::Configuration::Game {
 

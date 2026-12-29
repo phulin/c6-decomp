@@ -13,7 +13,7 @@
 #include "Reconstruction/inc/Libraries.hpp"
 
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IDType.h"
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 namespace GameCore::Map::Region {
 
@@ -59,7 +59,6 @@ using ContinentList = ::Types::Vector<GameCore::Map::Region::ContinentMarking, :
 #include "CivTech/Libs/Math/Common/Math_HexGrid.h"
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
 #include "CivTech/Libs/Types/Types_Array.h"
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint8.hpp"
 
 namespace GameCore::Map::Region {
 
@@ -268,7 +267,6 @@ inline uint RegionSplitter::CountMark(const MarkGrid &kGrid, uint mMark) {
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
 #include "Reconstruction/inc/GameCore/Map/Functions.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.parts/CircumCircleFuncPtr.hpp"
 #include "Reconstruction/inc/GameCore/Interfaces/ILogFile1.hpp"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Reconstruction/inc/GameCore/Interfaces/ILoggingManager1.hpp"

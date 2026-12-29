@@ -4,7 +4,6 @@
 #include "Reconstruction/inc/GameCore/Functions.hpp"
 #include "Reconstruction/inc/GameCore/Lua/Utility/Functions.hpp"
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.hpp"
 #include "Civ6/Src/GameCore/Shared/Lua_IWorldBuilderConfigurationManager.h"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Configuration_Manager.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
@@ -16,7 +15,6 @@
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_set"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Manager.h"
-#include "Reconstruction/inc/Data/TypedVariantManager.hpp"
 
 namespace GameCore::Lua {
 

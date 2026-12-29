@@ -30,8 +30,6 @@ template OStream& OStream::operator<<(const GameCore::City::Operations::Types::T
 
 } // namespace Serialization
 
-#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
-#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 
 namespace Serialization {
 

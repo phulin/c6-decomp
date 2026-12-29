@@ -6,6 +6,14 @@ namespace GameCore::Cache::PlayerInfluenceMap::EventStream { class Entry; }
 
 namespace GameCore::Cache::PlayerInfluenceMap::EventStream {
 
+using EventEntryVector = GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::PlayerInfluenceMap::EventStream::Entry>, 768>;
+
+} // namespace GameCore::Cache::PlayerInfluenceMap::EventStream
+
+namespace GameCore::Cache::PlayerInfluenceMap::EventStream { class Entry; }
+
+namespace GameCore::Cache::PlayerInfluenceMap::EventStream {
+
 using EntryNode = GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::PlayerInfluenceMap::EventStream::Entry>;
 
 } // namespace GameCore::Cache::PlayerInfluenceMap::EventStream

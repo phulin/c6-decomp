@@ -19,7 +19,21 @@
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "CivTech/Libs/Types/Types_Array.h"
 
+#include "Reconstruction/inc/Libraries.hpp"
+
+namespace GameCore::Cache::Game::Fallout::EventStream { struct FalloutEntry; }
+
 namespace GameCore::Cache::Game::Fallout::EventStream {
+
+using FalloutEventEntryVector = GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::Game::Fallout::EventStream::FalloutEntry>, 512>;
+
+} // namespace GameCore::Cache::Game::Fallout::EventStream
+
+namespace GameCore::Cache::Game::Fallout::EventStream { struct ReactorEntry; }
+
+namespace GameCore::Cache::Game::Fallout::EventStream {
+
+using ReactorEventEntryVector = GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::Game::Fallout::EventStream::ReactorEntry>, 384>;
 
 // Linux XP2 RVA 0x2752e20
 void Manager::Initialize() {

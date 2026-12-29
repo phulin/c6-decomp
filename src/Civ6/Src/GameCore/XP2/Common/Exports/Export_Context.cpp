@@ -8,7 +8,7 @@ using ContextArray = eastl::vector<GameCore::Exports::Context *, eastl::allocato
 
 } // namespace GameCore::Exports
 
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 namespace GameCore::Exports {
 
@@ -49,8 +49,6 @@ enum class CloudNotificationVariantKeys : uint { MatchID = static_cast<uint>(-12
 #include "Reconstruction/inc/GameCore/Events/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Initializer.h"
 #include "Civ6/Src/GameCore/XP2/Common/Exports/Export_Context.h"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.hpp"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp"
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.h"
@@ -112,7 +110,6 @@ enum class CloudNotificationVariantKeys : uint { MatchID = static_cast<uint>(-12
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "Reconstruction/src/Platform/SourcePaths.hpp"
-#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeData.h"
@@ -138,7 +135,6 @@ enum class CloudNotificationVariantKeys : uint { MatchID = static_cast<uint>(-12
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Player_Reflection.h"
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.h"
-#include "Reconstruction/inc/Data/TypedVariantManager.hpp"
 #include "Reconstruction/src/GameCore/Lua/API.hpp"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Mod_Manager.h"
 

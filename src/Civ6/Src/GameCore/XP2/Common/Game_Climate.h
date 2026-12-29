@@ -62,7 +62,7 @@ using PlotIndexVector = eastl::vector<int, eastl::allocator>;
 
 } // namespace GameCore::Game::Climate
 
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint32.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 namespace GameCore::Game::Climate {
 
@@ -226,7 +226,6 @@ namespace GameCore::Game::Climate { struct NotificationData; }
 
 #include "CivTech/Libs/Types/Types_Vector.h"
 
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint.hpp"
 
 namespace GameCore::Game::Climate {
 

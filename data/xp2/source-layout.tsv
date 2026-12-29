@@ -4,9 +4,9 @@ auto/Crypto/CRC.inl	src/CivTech/Libs/Crypto/Common/Crypto_Crc32.h	CivTech/Libs/C
 auto/Data/ArrayVariant.inl	src/CivTech/Libs/DataVariant/Data_Variant.h	CivTech/Libs/DataVariant/Data_Variant.h	234	owner
 auto/Data/TypedVariant.inl	src/CivTech/Libs/DataVariant/Data_Variant.h	CivTech/Libs/DataVariant/Data_Variant.h	454	owner
 auto/Data/TypedVariantMap.inl	src/CivTech/Libs/DataVariant/Data_Variant.h	CivTech/Libs/DataVariant/Data_Variant.h	0	owner
-auto/Data/TypedVariantVector.inl	src/CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantVector.hpp		0	unknown
+auto/Data/TypedVariantVector.inl	src/CivTech/Libs/DataVariant/Data_Variant.h		0	unknown
 auto/Data/TypedVariantVectorMap.inl	src/CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.cpp		0	unknown
-auto/Data/VariantMap.inl	src/CivTech/Libs/DataVariant/Data_Variant.parts/VariantMap.hpp		0	unknown
+auto/Data/VariantMap.inl	src/CivTech/Libs/DataVariant/Data_Variant.h		0	unknown
 auto/Data/VariantType.inl	src/CivTech/Libs/DataVariant/Data_Variant.h	CivTech/Libs/DataVariant/Data_Variant.h	97	owner
 auto/Database/IDatabaseLogger.inl	src/CivTech/Libs/Database/include/Database_Interfaces.h	CivTech/Libs/Database/include/Database_Interfaces.h	35	owner
 auto/FAutoArchive.inl	src/CivTech/Libs/AutoVariable/FAutoArchive.h		0	unknown
@@ -2762,9 +2762,9 @@ inc/AutoVariableBodies.hpp	src/Reconstruction/inc/AutoVariableBodies.hpp		0	unkn
 inc/AutoVariableCallStack.hpp	src/CivTech/Libs/AutoVariable/FAutoVariableTypes.h	CivTech/Libs/AutoVariable/FAutoVariableTypes.h	52	type
 inc/AutoVariableNameMap.hpp	src/CivTech/Libs/AutoVariable/FAutoVariableTypes.h	CivTech/Libs/AutoVariable/FAutoVariableTypes.h	59	type
 inc/AutoVariableString.hpp	src/CivTech/Libs/AutoVariable/FAutoVariableString.h	CivTech/Libs/AutoVariable/FAutoVariableString.h	24	type
-inc/BOOL.hpp	src/CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/BOOL.hpp	CivTech/Libs/Platform/Windows/Platform_BaseTypes.h	15	type
-inc/CivicTypesHash.hpp	src/Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_PlayerHasCivic.parts/CivicTypesHash.hpp	Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_PlayerHasCivic.cpp	30	type
-inc/CivicTypesSet.hpp	src/Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_PlayerHasCivic.parts/CivicTypesSet.hpp	Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_PlayerHasCivic.cpp	39	type
+inc/BOOL.hpp	src/CivTech/Libs/Platform/Windows/Platform_BaseTypes.h	CivTech/Libs/Platform/Windows/Platform_BaseTypes.h	15	type
+inc/CivicTypesHash.hpp	src/Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_PlayerHasCivic.cpp	Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_PlayerHasCivic.cpp	30	type
+inc/CivicTypesSet.hpp	src/Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_PlayerHasCivic.cpp	Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_PlayerHasCivic.cpp	39	type
 inc/CollectorResult.hpp	src/Civ6/Src/GameCore/Shared/Signals.h	Civ6/Src/GameCore/Shared/Signals.h	312	type
 inc/ContinentTypesArray.hpp	src/Civ6/Src/GameCore/XP2/Common/MapGen/Terrain_Builder.h	Civ6/Src/GameCore/XP2/Common/MapGen/Terrain_Builder.h	20	type
 inc/CoreComponent.hpp	src/Civ6/Src/GameCore/Core/Common/Core_Component.h	Civ6/Src/GameCore/Core/Common/Core_Component.h	4	type
@@ -2773,30 +2773,30 @@ inc/CoreComponentContainerReader.hpp	src/Civ6/Src/GameCore/Core/Common/Core_Comp
 inc/CoreComponentContainerWriter.hpp	src/Civ6/Src/GameCore/Core/Common/Core_Component_Container_Serializer.h	Civ6/Src/GameCore/Core/Common/Core_Component_Container_Serializer.h	63	type
 inc/Crypto/CRC.hpp	src/CivTech/Libs/Crypto/Common/Crypto_Crc32.h	CivTech/Libs/Crypto/Common/Crypto_Crc32.h	101	type
 inc/DWORD.hpp	src/Reconstruction/inc/DWORD.hpp		0	unknown
-inc/Data/ArrayVariant.hpp	src/CivTech/Libs/DataVariant/Data_Variant.parts/ArrayVariant.hpp	CivTech/Libs/DataVariant/Data_Variant.h	234	type
+inc/Data/ArrayVariant.hpp	src/CivTech/Libs/DataVariant/Data_Variant.h	CivTech/Libs/DataVariant/Data_Variant.h	234	type
 inc/Data/JSONOptions.hpp	src/CivTech/Libs/DataVariant/Data_Variant_JSONSerialization.h	CivTech/Libs/DataVariant/Data_Variant_JSONSerialization.h	22	type
 inc/Data/JSONResult.hpp	src/CivTech/Libs/DataVariant/Data_Variant_JSONSerialization.h	CivTech/Libs/DataVariant/Data_Variant_JSONSerialization.h	15	type
 inc/Data/KeyedTypedVariant.hpp	src/CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h	CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h	7	type
-inc/Data/TypedVariant.hpp	src/CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.hpp	CivTech/Libs/DataVariant/Data_Variant.h	454	type
-inc/Data/TypedVariantKeyedContainer.hpp	src/CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantKeyedContainer.hpp	CivTech/Libs/DataVariant/Data_Variant.h	1200	declaration
-inc/Data/TypedVariantManager.hpp	src/Reconstruction/inc/Data/TypedVariantManager.hpp		0	unknown
+inc/Data/TypedVariant.hpp	src/CivTech/Libs/DataVariant/Data_Variant.h	CivTech/Libs/DataVariant/Data_Variant.h	454	type
+inc/Data/TypedVariantKeyedContainer.hpp	src/CivTech/Libs/DataVariant/Data_Variant.h	CivTech/Libs/DataVariant/Data_Variant.h	1200	declaration
+inc/Data/TypedVariantManager.hpp	src/CivTech/Libs/DataVariant/Data_Variant.h		0	unknown
 inc/Data/TypedVariantMap.hpp	src/CivTech/Libs/DataVariant/Data_Variant.h	CivTech/Libs/DataVariant/Data_Variant.h	1239	declaration
-inc/Data/TypedVariantVector.hpp	src/CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantVector.hpp	CivTech/Libs/DataVariant/Data_Variant.h	1499	declaration
+inc/Data/TypedVariantVector.hpp	src/CivTech/Libs/DataVariant/Data_Variant.h	CivTech/Libs/DataVariant/Data_Variant.h	1499	declaration
 inc/Data/TypedVariantVectorMap.hpp	src/CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h	CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h	106	declaration
-inc/Data/Variant.hpp	src/CivTech/Libs/DataVariant/Data_Variant.parts/Variant.hpp	CivTech/Libs/DataVariant/Data_Variant.h	114	type
-inc/Data/VariantContainer.hpp	src/Reconstruction/inc/Data/VariantContainer.hpp		0	unknown
-inc/Data/VariantContainerTypes.hpp	src/CivTech/Libs/DataVariant/Data_Variant.parts/VariantContainerTypes.hpp	CivTech/Libs/DataVariant/Data_Variant.h	144	type
+inc/Data/Variant.hpp	src/CivTech/Libs/DataVariant/Data_Variant.h	CivTech/Libs/DataVariant/Data_Variant.h	114	type
+inc/Data/VariantContainer.hpp	src/CivTech/Libs/DataVariant/Data_Variant.h		0	unknown
+inc/Data/VariantContainerTypes.hpp	src/CivTech/Libs/DataVariant/Data_Variant.h	CivTech/Libs/DataVariant/Data_Variant.h	144	type
 inc/Data/VariantJSON.hpp	src/CivTech/Libs/DataVariant/Data_Variant_JSONSerialization.h		0	unknown
-inc/Data/VariantKey.hpp	src/CivTech/Libs/DataVariant/Data_Variant.parts/VariantKey.hpp	CivTech/Libs/DataVariant/Data_Variant.h	55	type
-inc/Data/VariantKeyPair.hpp	src/CivTech/Libs/DataVariant/Data_Variant.parts/VariantKeyPair.hpp	CivTech/Libs/DataVariant/Data_Variant.h	1612	type
-inc/Data/VariantKeyPairArray.hpp	src/CivTech/Libs/DataVariant/Data_Variant.parts/VariantKeyPairArray.hpp	CivTech/Libs/DataVariant/Data_Variant.h	1627	type
-inc/Data/VariantManager.hpp	src/Reconstruction/inc/Data/VariantManager.hpp		0	unknown
-inc/Data/VariantMap.hpp	src/CivTech/Libs/DataVariant/Data_Variant.parts/VariantMap.hpp	CivTech/Libs/DataVariant/Data_Variant.h	1049	declaration
-inc/Data/VariantModifierType.hpp	src/CivTech/Libs/DataVariant/Data_Variant.parts/VariantModifierType.hpp	CivTech/Libs/DataVariant/Data_Variant.h	91	type
-inc/Data/VariantSerializationOptions.hpp	src/CivTech/Libs/DataVariant/Data_Variant.parts/VariantSerializationOptions.hpp	CivTech/Libs/DataVariant/Data_Variant.h	170	type
-inc/Data/VariantType.hpp	src/CivTech/Libs/DataVariant/Data_Variant.parts/VariantType.hpp	CivTech/Libs/DataVariant/Data_Variant.h	97	type
-inc/Data/VariantValueType.hpp	src/CivTech/Libs/DataVariant/Data_Variant.parts/VariantValueType.hpp	CivTech/Libs/DataVariant/Data_Variant.h	57	type
-inc/Data/VariantVector.hpp	src/Reconstruction/inc/Data/VariantVector.hpp		0	unknown
+inc/Data/VariantKey.hpp	src/CivTech/Libs/DataVariant/Data_Variant.h	CivTech/Libs/DataVariant/Data_Variant.h	55	type
+inc/Data/VariantKeyPair.hpp	src/CivTech/Libs/DataVariant/Data_Variant.h	CivTech/Libs/DataVariant/Data_Variant.h	1612	type
+inc/Data/VariantKeyPairArray.hpp	src/CivTech/Libs/DataVariant/Data_Variant.h	CivTech/Libs/DataVariant/Data_Variant.h	1627	type
+inc/Data/VariantManager.hpp	src/CivTech/Libs/DataVariant/Data_Variant.h		0	unknown
+inc/Data/VariantMap.hpp	src/CivTech/Libs/DataVariant/Data_Variant.h	CivTech/Libs/DataVariant/Data_Variant.h	1049	declaration
+inc/Data/VariantModifierType.hpp	src/CivTech/Libs/DataVariant/Data_Variant.h	CivTech/Libs/DataVariant/Data_Variant.h	91	type
+inc/Data/VariantSerializationOptions.hpp	src/CivTech/Libs/DataVariant/Data_Variant.h	CivTech/Libs/DataVariant/Data_Variant.h	170	type
+inc/Data/VariantType.hpp	src/CivTech/Libs/DataVariant/Data_Variant.h	CivTech/Libs/DataVariant/Data_Variant.h	97	type
+inc/Data/VariantValueType.hpp	src/CivTech/Libs/DataVariant/Data_Variant.h	CivTech/Libs/DataVariant/Data_Variant.h	57	type
+inc/Data/VariantVector.hpp	src/CivTech/Libs/DataVariant/Data_Variant.h		0	unknown
 inc/Database/ColumnTypes.hpp	src/CivTech/Libs/Database/include/Database_Prototypes.h	CivTech/Libs/Database/include/Database_Prototypes.h	57	type
 inc/Database/IDatabaseLogger.hpp	src/CivTech/Libs/Database/include/Database_Interfaces.h	CivTech/Libs/Database/include/Database_Interfaces.h	35	type
 inc/Database/IDatabaseScalerFunction.hpp	src/CivTech/Libs/Database/include/Database_Interfaces.h	CivTech/Libs/Database/include/Database_Interfaces.h	43	type
@@ -3579,15 +3579,15 @@ inc/GameCore/Cache/City/Power.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_City_Pow
 inc/GameCore/Cache/City/Religion.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_City_Religion.h	Civ6/Src/GameCore/XP2/Cache/Cache_City_Religion.h	29	type
 inc/GameCore/Cache/City/Trade.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_City_Trade.h	Civ6/Src/GameCore/XP2/Cache/Cache_City_Trade.h	29	type
 inc/GameCore/Cache/CityBuildQueue/EventStream/Entry.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_City_BuildQueue_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_City_BuildQueue_EventStream.h	33	type
-inc/GameCore/Cache/CityBuildQueue/EventStream/EventEntryVector.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_City_BuildQueue_EventStream.parts/EventEntryVector.hpp	Civ6/Src/GameCore/XP2/Cache/Cache_City_BuildQueue_EventStream.cpp	23	type
+inc/GameCore/Cache/CityBuildQueue/EventStream/EventEntryVector.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_City_BuildQueue_EventStream.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_City_BuildQueue_EventStream.cpp	23	type
 inc/GameCore/Cache/CityBuildQueue/EventStream/Manager.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_City_BuildQueue_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_City_BuildQueue_EventStream.h	42	type
 inc/GameCore/Cache/CityBuildQueue/EventStream/Type.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_City_BuildQueue_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_City_BuildQueue_EventStream.h	27	type
 inc/GameCore/Cache/CityBuildings/EventStream/Entry.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_City_Buildings_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_City_Buildings_EventStream.h	35	type
-inc/GameCore/Cache/CityBuildings/EventStream/EventEntryVector.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_City_Buildings_EventStream.parts/EventEntryVector.hpp	Civ6/Src/GameCore/XP2/Cache/Cache_City_Buildings_EventStream.cpp	26	type
+inc/GameCore/Cache/CityBuildings/EventStream/EventEntryVector.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_City_Buildings_EventStream.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_City_Buildings_EventStream.cpp	26	type
 inc/GameCore/Cache/CityBuildings/EventStream/Manager.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_City_Buildings_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_City_Buildings_EventStream.h	44	type
 inc/GameCore/Cache/CityBuildings/EventStream/Type.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_City_Buildings_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_City_Buildings_EventStream.h	29	type
 inc/GameCore/Cache/CityCitizens/EventStream/Entry.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_City_Citizens_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_City_Citizens_EventStream.h	34	type
-inc/GameCore/Cache/CityCitizens/EventStream/EventEntryVector.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_City_Citizens_EventStream.parts/EventEntryVector.hpp	Civ6/Src/GameCore/XP2/Cache/Cache_City_Citizens_EventStream.cpp	23	type
+inc/GameCore/Cache/CityCitizens/EventStream/EventEntryVector.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_City_Citizens_EventStream.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_City_Citizens_EventStream.cpp	23	type
 inc/GameCore/Cache/CityCitizens/EventStream/Manager.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_City_Citizens_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_City_Citizens_EventStream.h	43	type
 inc/GameCore/Cache/CityCitizens/EventStream/Type.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_City_Citizens_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_City_Citizens_EventStream.h	28	type
 inc/GameCore/Cache/ComponentManagerList.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Dispatcher.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Dispatcher.cpp	90	type
@@ -3607,12 +3607,12 @@ inc/GameCore/Cache/Dispatcher.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Dispatch
 inc/GameCore/Cache/District/EventStream/Command.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_District_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_District_EventStream.h	28	type
 inc/GameCore/Cache/District/EventStream/Entry.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_District_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_District_EventStream.h	36	type
 inc/GameCore/Cache/District/EventStream/EntryNode.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_District_EventStream.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_District_EventStream.cpp	25	type
-inc/GameCore/Cache/District/EventStream/EventEntryVector.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_District_EventStream.parts/EventEntryVector.hpp	Civ6/Src/GameCore/XP2/Cache/Cache_District_EventStream.cpp	26	type
+inc/GameCore/Cache/District/EventStream/EventEntryVector.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_District_EventStream.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_District_EventStream.cpp	26	type
 inc/GameCore/Cache/District/EventStream/Manager.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_District_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_District_EventStream.h	44	type
 inc/GameCore/Cache/District/EventStream/Type.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_District_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_District_EventStream.h	22	type
 inc/GameCore/Cache/District/Instance.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_District_Instance.h	Civ6/Src/GameCore/XP2/Cache/Cache_District_Instance.h	28	type
-inc/GameCore/Cache/Emergency/EventStream/EventInstanceEntryVector.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Emergency_EventStream.parts/EventInstanceEntryVector.hpp	Civ6/Src/GameCore/XP2/Cache/Cache_Emergency_EventStream.cpp	24	type
-inc/GameCore/Cache/Emergency/EventStream/EventManagerEntryVector.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Emergency_EventStream.parts/EventManagerEntryVector.hpp	Civ6/Src/GameCore/XP2/Cache/Cache_Emergency_EventStream.cpp	29	type
+inc/GameCore/Cache/Emergency/EventStream/EventInstanceEntryVector.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Emergency_EventStream.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Emergency_EventStream.cpp	24	type
+inc/GameCore/Cache/Emergency/EventStream/EventManagerEntryVector.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Emergency_EventStream.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Emergency_EventStream.cpp	29	type
 inc/GameCore/Cache/Emergency/EventStream/InstanceEntry.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Emergency_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Emergency_EventStream.h	36	type
 inc/GameCore/Cache/Emergency/EventStream/InstanceEntryNode.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Emergency_EventStream.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Emergency_EventStream.cpp	23	type
 inc/GameCore/Cache/Emergency/EventStream/Manager.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Emergency_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Emergency_EventStream.h	48	type
@@ -3636,12 +3636,12 @@ inc/GameCore/Cache/Game/Climate/EventStream/CarbonSequesteredEntry.hpp	src/Civ6/
 inc/GameCore/Cache/Game/Climate/EventStream/ClimateEventEntry.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Game_Climate_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Game_Climate_EventStream.h	47	type
 inc/GameCore/Cache/Game/Climate/EventStream/Command.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Game_Climate_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Game_Climate_EventStream.h	30	type
 inc/GameCore/Cache/Game/Climate/EventStream/DroughtEntry.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Game_Climate_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Game_Climate_EventStream.h	68	type
-inc/GameCore/Cache/Game/Climate/EventStream/EventCarbonSequesteredEntryVector.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Game_Climate_EventStream.parts/EventCarbonSequesteredEntryVector.hpp	Civ6/Src/GameCore/XP2/Cache/Cache_Game_Climate_EventStream.cpp	38	type
-inc/GameCore/Cache/Game/Climate/EventStream/EventClimateEventVector.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Game_Climate_EventStream.parts/EventClimateEventVector.hpp	Civ6/Src/GameCore/XP2/Cache/Cache_Game_Climate_EventStream.cpp	22	type
-inc/GameCore/Cache/Game/Climate/EventStream/EventDroughtEntryVector.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Game_Climate_EventStream.parts/EventDroughtEntryVector.hpp	Civ6/Src/GameCore/XP2/Cache/Cache_Game_Climate_EventStream.cpp	34	type
-inc/GameCore/Cache/Game/Climate/EventStream/EventOneOffEntryVector.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Game_Climate_EventStream.parts/EventOneOffEntryVector.hpp	Civ6/Src/GameCore/XP2/Cache/Cache_Game_Climate_EventStream.cpp	42	type
-inc/GameCore/Cache/Game/Climate/EventStream/EventResourceConsumedEntryVector.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Game_Climate_EventStream.parts/EventResourceConsumedEntryVector.hpp	Civ6/Src/GameCore/XP2/Cache/Cache_Game_Climate_EventStream.cpp	26	type
-inc/GameCore/Cache/Game/Climate/EventStream/EventStormEntryVector.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Game_Climate_EventStream.parts/EventStormEntryVector.hpp	Civ6/Src/GameCore/XP2/Cache/Cache_Game_Climate_EventStream.cpp	30	type
+inc/GameCore/Cache/Game/Climate/EventStream/EventCarbonSequesteredEntryVector.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Game_Climate_EventStream.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Game_Climate_EventStream.cpp	38	type
+inc/GameCore/Cache/Game/Climate/EventStream/EventClimateEventVector.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Game_Climate_EventStream.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Game_Climate_EventStream.cpp	22	type
+inc/GameCore/Cache/Game/Climate/EventStream/EventDroughtEntryVector.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Game_Climate_EventStream.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Game_Climate_EventStream.cpp	34	type
+inc/GameCore/Cache/Game/Climate/EventStream/EventOneOffEntryVector.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Game_Climate_EventStream.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Game_Climate_EventStream.cpp	42	type
+inc/GameCore/Cache/Game/Climate/EventStream/EventResourceConsumedEntryVector.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Game_Climate_EventStream.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Game_Climate_EventStream.cpp	26	type
+inc/GameCore/Cache/Game/Climate/EventStream/EventStormEntryVector.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Game_Climate_EventStream.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Game_Climate_EventStream.cpp	30	type
 inc/GameCore/Cache/Game/Climate/EventStream/Manager.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Game_Climate_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Game_Climate_EventStream.h	89	type
 inc/GameCore/Cache/Game/Climate/EventStream/OneOffEntry.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Game_Climate_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Game_Climate_EventStream.h	82	type
 inc/GameCore/Cache/Game/Climate/EventStream/ResourceConsumedEntry.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Game_Climate_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Game_Climate_EventStream.h	54	type
@@ -3665,17 +3665,17 @@ inc/GameCore/Cache/Game/Economic/Manager.hpp	src/Civ6/Src/GameCore/Core/Cache/Ca
 inc/GameCore/Cache/Game/Eras.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Game_Eras.h	Civ6/Src/GameCore/XP2/Cache/Cache_Game_Eras.h	28	type
 inc/GameCore/Cache/Game/EventStream/GameEntry.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Game_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Game_EventStream.h	36	type
 inc/GameCore/Cache/Game/EventStream/GameEntryNode.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Game_EventStream.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Game_EventStream.cpp	21	type
-inc/GameCore/Cache/Game/EventStream/GameEventEntryVector.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Game_EventStream.parts/GameEventEntryVector.hpp	Civ6/Src/GameCore/XP2/Cache/Cache_Game_EventStream.cpp	22	type
+inc/GameCore/Cache/Game/EventStream/GameEventEntryVector.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Game_EventStream.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Game_EventStream.cpp	22	type
 inc/GameCore/Cache/Game/EventStream/GamePauseEntry.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Game_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Game_EventStream.h	44	type
 inc/GameCore/Cache/Game/EventStream/GamePauseEntryNode.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Game_EventStream.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Game_EventStream.cpp	26	type
-inc/GameCore/Cache/Game/EventStream/GamePauseEventEntryVector.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Game_EventStream.parts/GamePauseEventEntryVector.hpp	Civ6/Src/GameCore/XP2/Cache/Cache_Game_EventStream.cpp	27	type
+inc/GameCore/Cache/Game/EventStream/GamePauseEventEntryVector.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Game_EventStream.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Game_EventStream.cpp	27	type
 inc/GameCore/Cache/Game/EventStream/Manager.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Game_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Game_EventStream.h	50	type
 inc/GameCore/Cache/Game/EventStream/Type.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Game_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Game_EventStream.h	28	type
 inc/GameCore/Cache/Game/Fallout/EventStream/FalloutEntry.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Game_Fallout_Manager_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Game_Fallout_Manager_EventStream.h	32	type
-inc/GameCore/Cache/Game/Fallout/EventStream/FalloutEventEntryVector.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Game_Fallout_Manager_EventStream.parts/FalloutEventEntryVector.hpp	Civ6/Src/GameCore/XP2/Cache/Cache_Game_Fallout_Manager_EventStream.cpp	22	type
+inc/GameCore/Cache/Game/Fallout/EventStream/FalloutEventEntryVector.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Game_Fallout_Manager_EventStream.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Game_Fallout_Manager_EventStream.cpp	22	type
 inc/GameCore/Cache/Game/Fallout/EventStream/Manager.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Game_Fallout_Manager_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Game_Fallout_Manager_EventStream.h	45	type
 inc/GameCore/Cache/Game/Fallout/EventStream/ReactorEntry.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Game_Fallout_Manager_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Game_Fallout_Manager_EventStream.h	40	type
-inc/GameCore/Cache/Game/Fallout/EventStream/ReactorEventEntryVector.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Game_Fallout_Manager_EventStream.parts/ReactorEventEntryVector.hpp	Civ6/Src/GameCore/XP2/Cache/Cache_Game_Fallout_Manager_EventStream.cpp	27	type
+inc/GameCore/Cache/Game/Fallout/EventStream/ReactorEventEntryVector.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Game_Fallout_Manager_EventStream.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Game_Fallout_Manager_EventStream.cpp	27	type
 inc/GameCore/Cache/Game/Fallout/EventStream/Type.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Game_Fallout_Manager_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Game_Fallout_Manager_EventStream.h	25	type
 inc/GameCore/Cache/Game/Fallout/Manager.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Game_Fallout_Manager.h	Civ6/Src/GameCore/XP2/Cache/Cache_Game_Fallout_Manager.h	33	type
 inc/GameCore/Cache/Game/Fallout/NuclearReactors.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Game_Fallout_Manager.h	Civ6/Src/GameCore/XP2/Cache/Cache_Game_Fallout_Manager.h	30	type
@@ -3704,12 +3704,12 @@ inc/GameCore/Cache/Game/Techs.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Game_Tec
 inc/GameCore/Cache/Game/VictoryManager.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Game_VictoryManager.h	Civ6/Src/GameCore/XP2/Cache/Cache_Game_VictoryManager.h	26	type
 inc/GameCore/Cache/GameEras/EventStream/Entry.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Game_Eras_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Game_Eras_EventStream.h	33	type
 inc/GameCore/Cache/GameEras/EventStream/EntryNode.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Game_Eras_EventStream.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Game_Eras_EventStream.cpp	22	type
-inc/GameCore/Cache/GameEras/EventStream/EventEntryVector.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Game_Eras_EventStream.parts/EventEntryVector.hpp	Civ6/Src/GameCore/XP2/Cache/Cache_Game_Eras_EventStream.cpp	23	type
+inc/GameCore/Cache/GameEras/EventStream/EventEntryVector.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Game_Eras_EventStream.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Game_Eras_EventStream.cpp	23	type
 inc/GameCore/Cache/GameEras/EventStream/Manager.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Game_Eras_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Game_Eras_EventStream.h	39	type
 inc/GameCore/Cache/GameEras/EventStream/Type.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Game_Eras_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Game_Eras_EventStream.h	27	type
 inc/GameCore/Cache/GameGreatPeople/EventStream/Entry.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Game_GreatPeople_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Game_GreatPeople_EventStream.h	33	type
 inc/GameCore/Cache/GameGreatPeople/EventStream/EntryNode.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Game_GreatPeople_EventStream.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Game_GreatPeople_EventStream.cpp	22	type
-inc/GameCore/Cache/GameGreatPeople/EventStream/EventEntryVector.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Game_GreatPeople_EventStream.parts/EventEntryVector.hpp	Civ6/Src/GameCore/XP2/Cache/Cache_Game_GreatPeople_EventStream.cpp	23	type
+inc/GameCore/Cache/GameGreatPeople/EventStream/EventEntryVector.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Game_GreatPeople_EventStream.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Game_GreatPeople_EventStream.cpp	23	type
 inc/GameCore/Cache/GameGreatPeople/EventStream/Manager.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Game_GreatPeople_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Game_GreatPeople_EventStream.h	39	type
 inc/GameCore/Cache/GameGreatPeople/EventStream/Type.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Game_GreatPeople_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Game_GreatPeople_EventStream.h	27	type
 inc/GameCore/Cache/GameHeroesManager/EventStream/Entry.hpp	src/Civ6/Src/GameCore/Core/Cache/Cache_Game_HeroesManager_EventStream.h	Civ6/Src/GameCore/Core/Cache/Cache_Game_HeroesManager_EventStream.h	33	type
@@ -3720,24 +3720,24 @@ inc/GameCore/Cache/GameHeroesManager/EventStream/Type.hpp	src/Civ6/Src/GameCore/
 inc/GameCore/Cache/GameHistoryManager/EventStream/Manager.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Game_History_Manager_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Game_History_Manager_EventStream.h	47	type
 inc/GameCore/Cache/GameHistoryManager/EventStream/MomentEntry.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Game_History_Manager_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Game_History_Manager_EventStream.h	41	type
 inc/GameCore/Cache/GameHistoryManager/EventStream/MomentEntryNode.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Game_History_Manager_EventStream.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Game_History_Manager_EventStream.cpp	27	type
-inc/GameCore/Cache/GameHistoryManager/EventStream/MomentEventEntryVector.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Game_History_Manager_EventStream.parts/MomentEventEntryVector.hpp	Civ6/Src/GameCore/XP2/Cache/Cache_Game_History_Manager_EventStream.cpp	28	type
+inc/GameCore/Cache/GameHistoryManager/EventStream/MomentEventEntryVector.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Game_History_Manager_EventStream.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Game_History_Manager_EventStream.cpp	28	type
 inc/GameCore/Cache/GameHistoryManager/EventStream/RebuildEntry.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Game_History_Manager_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Game_History_Manager_EventStream.h	34	type
 inc/GameCore/Cache/GameHistoryManager/EventStream/RebuildEntryNode.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Game_History_Manager_EventStream.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Game_History_Manager_EventStream.cpp	22	type
-inc/GameCore/Cache/GameHistoryManager/EventStream/RebuildEventEntryVector.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Game_History_Manager_EventStream.parts/RebuildEventEntryVector.hpp	Civ6/Src/GameCore/XP2/Cache/Cache_Game_History_Manager_EventStream.cpp	23	type
+inc/GameCore/Cache/GameHistoryManager/EventStream/RebuildEventEntryVector.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Game_History_Manager_EventStream.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Game_History_Manager_EventStream.cpp	23	type
 inc/GameCore/Cache/GameHistoryManager/EventStream/Type.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Game_History_Manager_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Game_History_Manager_EventStream.h	27	type
 inc/GameCore/Cache/GameNationalParks/EventStream/Entry.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Game_NationalParks_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Game_NationalParks_EventStream.h	33	type
 inc/GameCore/Cache/GameNationalParks/EventStream/EntryNode.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Game_NationalParks_EventStream.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Game_NationalParks_EventStream.cpp	22	type
-inc/GameCore/Cache/GameNationalParks/EventStream/EventEntryVector.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Game_NationalParks_EventStream.parts/EventEntryVector.hpp	Civ6/Src/GameCore/XP2/Cache/Cache_Game_NationalParks_EventStream.cpp	23	type
+inc/GameCore/Cache/GameNationalParks/EventStream/EventEntryVector.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Game_NationalParks_EventStream.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Game_NationalParks_EventStream.cpp	23	type
 inc/GameCore/Cache/GameNationalParks/EventStream/Manager.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Game_NationalParks_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Game_NationalParks_EventStream.h	39	type
 inc/GameCore/Cache/GameNationalParks/EventStream/Type.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Game_NationalParks_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Game_NationalParks_EventStream.h	27	type
 inc/GameCore/Cache/GameReligion/EventStream/Entry.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Game_Religion_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Game_Religion_EventStream.h	33	type
 inc/GameCore/Cache/GameReligion/EventStream/EntryNode.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Game_Religion_EventStream.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Game_Religion_EventStream.cpp	22	type
-inc/GameCore/Cache/GameReligion/EventStream/EventEntryVector.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Game_Religion_EventStream.parts/EventEntryVector.hpp	Civ6/Src/GameCore/XP2/Cache/Cache_Game_Religion_EventStream.cpp	23	type
+inc/GameCore/Cache/GameReligion/EventStream/EventEntryVector.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Game_Religion_EventStream.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Game_Religion_EventStream.cpp	23	type
 inc/GameCore/Cache/GameReligion/EventStream/Manager.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Game_Religion_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Game_Religion_EventStream.h	39	type
 inc/GameCore/Cache/GameReligion/EventStream/Type.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Game_Religion_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Game_Religion_EventStream.h	27	type
 inc/GameCore/Cache/GameVictory/EventStream/Entry.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Game_VictoryManager_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Game_VictoryManager_EventStream.h	33	type
 inc/GameCore/Cache/GameVictory/EventStream/EntryNode.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Game_VictoryManager_EventStream.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Game_VictoryManager_EventStream.cpp	21	type
-inc/GameCore/Cache/GameVictory/EventStream/EventEntryVector.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Game_VictoryManager_EventStream.parts/EventEntryVector.hpp	Civ6/Src/GameCore/XP2/Cache/Cache_Game_VictoryManager_EventStream.cpp	22	type
+inc/GameCore/Cache/GameVictory/EventStream/EventEntryVector.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Game_VictoryManager_EventStream.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Game_VictoryManager_EventStream.cpp	22	type
 inc/GameCore/Cache/GameVictory/EventStream/Manager.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Game_VictoryManager_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Game_VictoryManager_EventStream.h	39	type
 inc/GameCore/Cache/GameVictory/EventStream/Type.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Game_VictoryManager_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Game_VictoryManager_EventStream.h	27	type
 inc/GameCore/Cache/Governor/Instance.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Governor_Instance.h	Civ6/Src/GameCore/XP2/Cache/Cache_Governor_Instance.h	38	type
@@ -3851,10 +3851,10 @@ inc/GameCore/Cache/Map/CityPlotArray.hpp	src/Civ6/Src/GameCore/Core/Cache/Cache_
 inc/GameCore/Cache/Map/CityPlots.hpp	src/Civ6/Src/GameCore/Core/Cache/Cache_Map_CityPlots.h	Civ6/Src/GameCore/Core/Cache/Cache_Map_CityPlots.h	32	type
 inc/GameCore/Cache/Map/Component/IInstance.hpp	src/Civ6/Src/GameCore/Core/Cache/Cache_Map_Component.h	Civ6/Src/GameCore/Core/Cache/Cache_Map_Component.h	19	type
 inc/GameCore/Cache/Map/EventStream/Command.hpp	src/Civ6/Src/GameCore/Core/Cache/Cache_Map_EventStream.h	Civ6/Src/GameCore/Core/Cache/Cache_Map_EventStream.h	25	type
-inc/GameCore/Cache/Map/EventStream/EventPlotAppealEntryVector.hpp	src/Civ6/Src/GameCore/Core/Cache/Cache_Map_EventStream.parts/EventPlotAppealEntryVector.hpp	Civ6/Src/GameCore/Core/Cache/Cache_Map_EventStream.cpp	40	type
-inc/GameCore/Cache/Map/EventStream/EventPlotEntryVector.hpp	src/Civ6/Src/GameCore/Core/Cache/Cache_Map_EventStream.parts/EventPlotEntryVector.hpp	Civ6/Src/GameCore/Core/Cache/Cache_Map_EventStream.cpp	28	type
-inc/GameCore/Cache/Map/EventStream/EventPlotPropertiesEntryVector.hpp	src/Civ6/Src/GameCore/Core/Cache/Cache_Map_EventStream.parts/EventPlotPropertiesEntryVector.hpp	Civ6/Src/GameCore/Core/Cache/Cache_Map_EventStream.cpp	36	type
-inc/GameCore/Cache/Map/EventStream/EventVisibilityEntryVector.hpp	src/Civ6/Src/GameCore/Core/Cache/Cache_Map_EventStream.parts/EventVisibilityEntryVector.hpp	Civ6/Src/GameCore/Core/Cache/Cache_Map_EventStream.cpp	32	type
+inc/GameCore/Cache/Map/EventStream/EventPlotAppealEntryVector.hpp	src/Civ6/Src/GameCore/Core/Cache/Cache_Map_EventStream.cpp	Civ6/Src/GameCore/Core/Cache/Cache_Map_EventStream.cpp	40	type
+inc/GameCore/Cache/Map/EventStream/EventPlotEntryVector.hpp	src/Civ6/Src/GameCore/Core/Cache/Cache_Map_EventStream.cpp	Civ6/Src/GameCore/Core/Cache/Cache_Map_EventStream.cpp	28	type
+inc/GameCore/Cache/Map/EventStream/EventPlotPropertiesEntryVector.hpp	src/Civ6/Src/GameCore/Core/Cache/Cache_Map_EventStream.cpp	Civ6/Src/GameCore/Core/Cache/Cache_Map_EventStream.cpp	36	type
+inc/GameCore/Cache/Map/EventStream/EventVisibilityEntryVector.hpp	src/Civ6/Src/GameCore/Core/Cache/Cache_Map_EventStream.cpp	Civ6/Src/GameCore/Core/Cache/Cache_Map_EventStream.cpp	32	type
 inc/GameCore/Cache/Map/EventStream/Functions.hpp	src/Reconstruction/inc/GameCore/Cache/Map/EventStream/Functions.hpp		0	declarations
 inc/GameCore/Cache/Map/EventStream/Manager.hpp	src/Civ6/Src/GameCore/Core/Cache/Cache_Map_EventStream.h	Civ6/Src/GameCore/Core/Cache/Cache_Map_EventStream.h	114	type
 inc/GameCore/Cache/Map/EventStream/PlotAppealEntry.hpp	src/Civ6/Src/GameCore/Core/Cache/Cache_Map_EventStream.h	Civ6/Src/GameCore/Core/Cache/Cache_Map_EventStream.h	105	type
@@ -3892,7 +3892,7 @@ inc/GameCore/Cache/Map/Terrain/CoastalLowlandDataModel.hpp	src/Civ6/Src/GameCore
 inc/GameCore/Cache/Map/Terrain/EventStream/CoastalLowLandEntry.hpp	src/Civ6/Src/GameCore/Shared/XP2/Cache/XP2_Cache_Map_Terrain_EventStream.h	Civ6/Src/GameCore/Shared/XP2/Cache/XP2_Cache_Map_Terrain_EventStream.h	39	type
 inc/GameCore/Cache/Map/Terrain/EventStream/CoastalLowLandEntryNode.hpp	src/Civ6/Src/GameCore/Shared/XP2/Cache/XP2_Cache_Map_Terrain_EventStream.cpp	Civ6/Src/GameCore/Shared/XP2/Cache/XP2_Cache_Map_Terrain_EventStream.cpp	22	type
 inc/GameCore/Cache/Map/Terrain/EventStream/Command.hpp	src/Civ6/Src/GameCore/Shared/XP2/Cache/XP2_Cache_Map_Terrain_EventStream.h	Civ6/Src/GameCore/Shared/XP2/Cache/XP2_Cache_Map_Terrain_EventStream.h	27	type
-inc/GameCore/Cache/Map/Terrain/EventStream/EventCoastalLowLandEntryVector.hpp	src/Civ6/Src/GameCore/Shared/XP2/Cache/XP2_Cache_Map_Terrain_EventStream.parts/EventCoastalLowLandEntryVector.hpp	Civ6/Src/GameCore/Shared/XP2/Cache/XP2_Cache_Map_Terrain_EventStream.cpp	23	type
+inc/GameCore/Cache/Map/Terrain/EventStream/EventCoastalLowLandEntryVector.hpp	src/Civ6/Src/GameCore/Shared/XP2/Cache/XP2_Cache_Map_Terrain_EventStream.cpp	Civ6/Src/GameCore/Shared/XP2/Cache/XP2_Cache_Map_Terrain_EventStream.cpp	23	type
 inc/GameCore/Cache/Map/Terrain/EventStream/Manager.hpp	src/Civ6/Src/GameCore/Shared/XP2/Cache/XP2_Cache_Map_Terrain_EventStream.h	Civ6/Src/GameCore/Shared/XP2/Cache/XP2_Cache_Map_Terrain_EventStream.h	46	type
 inc/GameCore/Cache/Map/Terrain/EventStream/Type.hpp	src/Civ6/Src/GameCore/Shared/XP2/Cache/XP2_Cache_Map_Terrain_EventStream.h	Civ6/Src/GameCore/Shared/XP2/Cache/XP2_Cache_Map_Terrain_EventStream.h	34	type
 inc/GameCore/Cache/Map/Terrain/Manager.hpp	src/Civ6/Src/GameCore/Shared/XP2/Cache/XP2_Cache_Map_Terrain_Manager.h	Civ6/Src/GameCore/Shared/XP2/Cache/XP2_Cache_Map_Terrain_Manager.h	46	type
@@ -3903,7 +3903,7 @@ inc/GameCore/Cache/NameMap.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Dispatcher.
 inc/GameCore/Cache/ObjectPairing/ChildVectorMap.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_ObjectPairingManager.h	Civ6/Src/GameCore/XP2/Cache/Cache_ObjectPairingManager.h	21	type
 inc/GameCore/Cache/ObjectPairing/EventStream/Entry.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_ObjectPairingManager_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_ObjectPairingManager_EventStream.h	31	type
 inc/GameCore/Cache/ObjectPairing/EventStream/EntryNode.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_ObjectPairingManager_EventStream.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_ObjectPairingManager_EventStream.cpp	20	type
-inc/GameCore/Cache/ObjectPairing/EventStream/EventEntryVector.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_ObjectPairingManager_EventStream.parts/EventEntryVector.hpp	Civ6/Src/GameCore/XP2/Cache/Cache_ObjectPairingManager_EventStream.cpp	21	type
+inc/GameCore/Cache/ObjectPairing/EventStream/EventEntryVector.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_ObjectPairingManager_EventStream.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_ObjectPairingManager_EventStream.cpp	21	type
 inc/GameCore/Cache/ObjectPairing/EventStream/Manager.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_ObjectPairingManager_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_ObjectPairingManager_EventStream.h	39	type
 inc/GameCore/Cache/ObjectPairing/EventStream/Type.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_ObjectPairingManager_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_ObjectPairingManager_EventStream.h	25	type
 inc/GameCore/Cache/ObjectPairing/IDArray.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_ObjectPairingManager.h	Civ6/Src/GameCore/XP2/Cache/Cache_ObjectPairingManager.h	20	type
@@ -3913,9 +3913,9 @@ inc/GameCore/Cache/Player/Cities.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Playe
 inc/GameCore/Cache/Player/Culture.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_Culture.h	Civ6/Src/GameCore/XP2/Cache/Cache_Player_Culture.h	33	type
 inc/GameCore/Cache/Player/Diplomacy.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_Diplomacy.h	Civ6/Src/GameCore/XP2/Cache/Cache_Player_Diplomacy.h	31	type
 inc/GameCore/Cache/Player/Districts.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_Districts.h	Civ6/Src/GameCore/XP2/Cache/Cache_Player_Districts.h	30	type
-inc/GameCore/Cache/Player/EventStream/EventPlayerEntryVector.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_EventStream.parts/EventPlayerEntryVector.hpp	Civ6/Src/GameCore/XP2/Cache/Cache_Player_EventStream.cpp	29	type
-inc/GameCore/Cache/Player/EventStream/EventPlayerInitializationEntryVector.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_EventStream.parts/EventPlayerInitializationEntryVector.hpp	Civ6/Src/GameCore/XP2/Cache/Cache_Player_EventStream.cpp	39	type
-inc/GameCore/Cache/Player/EventStream/EventPlayerManagerEntryVector.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_EventStream.parts/EventPlayerManagerEntryVector.hpp	Civ6/Src/GameCore/XP2/Cache/Cache_Player_EventStream.cpp	34	type
+inc/GameCore/Cache/Player/EventStream/EventPlayerEntryVector.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_EventStream.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Player_EventStream.cpp	29	type
+inc/GameCore/Cache/Player/EventStream/EventPlayerInitializationEntryVector.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_EventStream.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Player_EventStream.cpp	39	type
+inc/GameCore/Cache/Player/EventStream/EventPlayerManagerEntryVector.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_EventStream.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Player_EventStream.cpp	34	type
 inc/GameCore/Cache/Player/EventStream/Manager.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Player_EventStream.h	64	type
 inc/GameCore/Cache/Player/EventStream/PlayerEntry.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Player_EventStream.h	40	type
 inc/GameCore/Cache/Player/EventStream/PlayerEntryNode.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_EventStream.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Player_EventStream.cpp	28	type
@@ -3932,7 +3932,7 @@ inc/GameCore/Cache/Player/Improvements.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache
 inc/GameCore/Cache/Player/IndexList.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_Manager.h	Civ6/Src/GameCore/XP2/Cache/Cache_Player_Manager.h	32	type
 inc/GameCore/Cache/Player/Influence.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_Influence.h	Civ6/Src/GameCore/XP2/Cache/Cache_Player_Influence.h	26	type
 inc/GameCore/Cache/Player/Instance.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.h	Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.h	64	type
-inc/GameCore/Cache/Player/InstanceValues.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.parts/InstanceValues.hpp	Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.cpp	57	type
+inc/GameCore/Cache/Player/InstanceValues.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.cpp	57	type
 inc/GameCore/Cache/Player/List.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_Manager.h	Civ6/Src/GameCore/XP2/Cache/Cache_Player_Manager.h	34	type
 inc/GameCore/Cache/Player/Manager.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_Manager.h	Civ6/Src/GameCore/XP2/Cache/Cache_Player_Manager.h	42	type
 inc/GameCore/Cache/Player/PlayerID.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.h	Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.h	59	type
@@ -3951,62 +3951,62 @@ inc/GameCore/Cache/PlayerAi/EventStream/Manager.hpp	src/Civ6/Src/GameCore/XP2/Ca
 inc/GameCore/Cache/PlayerAi/EventStream/Type.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_Ai_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Player_Ai_EventStream.h	29	type
 inc/GameCore/Cache/PlayerCulture/EventStream/Entry.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_Culture_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Player_Culture_EventStream.h	35	type
 inc/GameCore/Cache/PlayerCulture/EventStream/EntryNode.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_Culture_EventStream.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Player_Culture_EventStream.cpp	24	type
-inc/GameCore/Cache/PlayerCulture/EventStream/EventEntryVector.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_Culture_EventStream.parts/EventEntryVector.hpp	Civ6/Src/GameCore/XP2/Cache/Cache_Player_Culture_EventStream.cpp	25	type
+inc/GameCore/Cache/PlayerCulture/EventStream/EventEntryVector.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_Culture_EventStream.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Player_Culture_EventStream.cpp	25	type
 inc/GameCore/Cache/PlayerCulture/EventStream/Manager.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_Culture_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Player_Culture_EventStream.h	43	type
 inc/GameCore/Cache/PlayerCulture/EventStream/Type.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_Culture_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Player_Culture_EventStream.h	29	type
 inc/GameCore/Cache/PlayerDiplomacy/EventStream/Entry.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_Diplomacy_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Player_Diplomacy_EventStream.h	35	type
 inc/GameCore/Cache/PlayerDiplomacy/EventStream/EntryNode.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_Diplomacy_EventStream.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Player_Diplomacy_EventStream.cpp	26	type
-inc/GameCore/Cache/PlayerDiplomacy/EventStream/EventEntryVector.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_Diplomacy_EventStream.parts/EventEntryVector.hpp	Civ6/Src/GameCore/XP2/Cache/Cache_Player_Diplomacy_EventStream.cpp	27	type
+inc/GameCore/Cache/PlayerDiplomacy/EventStream/EventEntryVector.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_Diplomacy_EventStream.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Player_Diplomacy_EventStream.cpp	27	type
 inc/GameCore/Cache/PlayerDiplomacy/EventStream/Manager.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_Diplomacy_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Player_Diplomacy_EventStream.h	43	type
 inc/GameCore/Cache/PlayerDiplomacy/EventStream/Type.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_Diplomacy_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Player_Diplomacy_EventStream.h	29	type
 inc/GameCore/Cache/PlayerGovernors/EventStream/Entry.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_Governors_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Player_Governors_EventStream.h	35	type
 inc/GameCore/Cache/PlayerGovernors/EventStream/EntryNode.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_Governors_EventStream.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Player_Governors_EventStream.cpp	23	type
-inc/GameCore/Cache/PlayerGovernors/EventStream/EventEntryVector.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_Governors_EventStream.parts/EventEntryVector.hpp	Civ6/Src/GameCore/XP2/Cache/Cache_Player_Governors_EventStream.cpp	24	type
+inc/GameCore/Cache/PlayerGovernors/EventStream/EventEntryVector.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_Governors_EventStream.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Player_Governors_EventStream.cpp	24	type
 inc/GameCore/Cache/PlayerGovernors/EventStream/Manager.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_Governors_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Player_Governors_EventStream.h	42	type
 inc/GameCore/Cache/PlayerGovernors/EventStream/Type.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_Governors_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Player_Governors_EventStream.h	29	type
 inc/GameCore/Cache/PlayerGreatPeoplePoints/EventStream/Entry.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_GreatPeoplePoints_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Player_GreatPeoplePoints_EventStream.h	33	type
 inc/GameCore/Cache/PlayerGreatPeoplePoints/EventStream/EntryNode.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_GreatPeoplePoints_EventStream.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Player_GreatPeoplePoints_EventStream.cpp	22	type
-inc/GameCore/Cache/PlayerGreatPeoplePoints/EventStream/EventEntryVector.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_GreatPeoplePoints_EventStream.parts/EventEntryVector.hpp	Civ6/Src/GameCore/XP2/Cache/Cache_Player_GreatPeoplePoints_EventStream.cpp	23	type
+inc/GameCore/Cache/PlayerGreatPeoplePoints/EventStream/EventEntryVector.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_GreatPeoplePoints_EventStream.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Player_GreatPeoplePoints_EventStream.cpp	23	type
 inc/GameCore/Cache/PlayerGreatPeoplePoints/EventStream/Manager.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_GreatPeoplePoints_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Player_GreatPeoplePoints_EventStream.h	40	type
 inc/GameCore/Cache/PlayerGreatPeoplePoints/EventStream/Type.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_GreatPeoplePoints_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Player_GreatPeoplePoints_EventStream.h	27	type
 inc/GameCore/Cache/PlayerImprovements/EventStream/Entry.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_Improvements_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Player_Improvements_EventStream.h	34	type
 inc/GameCore/Cache/PlayerImprovements/EventStream/EntryNode.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_Improvements_EventStream.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Player_Improvements_EventStream.cpp	22	type
-inc/GameCore/Cache/PlayerImprovements/EventStream/EventEntryVector.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_Improvements_EventStream.parts/EventEntryVector.hpp	Civ6/Src/GameCore/XP2/Cache/Cache_Player_Improvements_EventStream.cpp	23	type
+inc/GameCore/Cache/PlayerImprovements/EventStream/EventEntryVector.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_Improvements_EventStream.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Player_Improvements_EventStream.cpp	23	type
 inc/GameCore/Cache/PlayerImprovements/EventStream/Manager.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_Improvements_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Player_Improvements_EventStream.h	41	type
 inc/GameCore/Cache/PlayerImprovements/EventStream/Type.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_Improvements_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Player_Improvements_EventStream.h	28	type
 inc/GameCore/Cache/PlayerInfluence/EventStream/Entry.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_Influence_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Player_Influence_EventStream.h	33	type
 inc/GameCore/Cache/PlayerInfluence/EventStream/EntryNode.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_Influence_EventStream.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Player_Influence_EventStream.cpp	22	type
-inc/GameCore/Cache/PlayerInfluence/EventStream/EventEntryVector.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_Influence_EventStream.parts/EventEntryVector.hpp	Civ6/Src/GameCore/XP2/Cache/Cache_Player_Influence_EventStream.cpp	23	type
+inc/GameCore/Cache/PlayerInfluence/EventStream/EventEntryVector.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_Influence_EventStream.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Player_Influence_EventStream.cpp	23	type
 inc/GameCore/Cache/PlayerInfluence/EventStream/Manager.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_Influence_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Player_Influence_EventStream.h	40	type
 inc/GameCore/Cache/PlayerInfluence/EventStream/Type.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_Influence_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Player_Influence_EventStream.h	27	type
 inc/GameCore/Cache/PlayerInfluenceMap/EventStream/Entry.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_InfluenceMap_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Player_InfluenceMap_EventStream.h	34	type
 inc/GameCore/Cache/PlayerInfluenceMap/EventStream/EntryNode.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_InfluenceMap_EventStream.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Player_InfluenceMap_EventStream.cpp	22	type
-inc/GameCore/Cache/PlayerInfluenceMap/EventStream/EventEntryVector.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_InfluenceMap_EventStream.parts/EventEntryVector.hpp	Civ6/Src/GameCore/XP2/Cache/Cache_Player_InfluenceMap_EventStream.cpp	23	type
+inc/GameCore/Cache/PlayerInfluenceMap/EventStream/EventEntryVector.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_InfluenceMap_EventStream.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Player_InfluenceMap_EventStream.cpp	23	type
 inc/GameCore/Cache/PlayerInfluenceMap/EventStream/Manager.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_InfluenceMap_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Player_InfluenceMap_EventStream.h	41	type
 inc/GameCore/Cache/PlayerInfluenceMap/EventStream/Type.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_InfluenceMap_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Player_InfluenceMap_EventStream.h	28	type
 inc/GameCore/Cache/PlayerReligion/EventStream/Entry.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_Religion_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Player_Religion_EventStream.h	32	type
 inc/GameCore/Cache/PlayerReligion/EventStream/EntryNode.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_Religion_EventStream.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Player_Religion_EventStream.cpp	24	type
-inc/GameCore/Cache/PlayerReligion/EventStream/EventEntryVector.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_Religion_EventStream.parts/EventEntryVector.hpp	Civ6/Src/GameCore/XP2/Cache/Cache_Player_Religion_EventStream.cpp	25	type
+inc/GameCore/Cache/PlayerReligion/EventStream/EventEntryVector.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_Religion_EventStream.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Player_Religion_EventStream.cpp	25	type
 inc/GameCore/Cache/PlayerReligion/EventStream/Manager.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_Religion_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Player_Religion_EventStream.h	40	type
 inc/GameCore/Cache/PlayerReligion/EventStream/Type.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_Religion_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Player_Religion_EventStream.h	26	type
 inc/GameCore/Cache/PlayerResources/EventStream/Entry.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_Resources_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Player_Resources_EventStream.h	34	type
 inc/GameCore/Cache/PlayerResources/EventStream/EntryNode.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_Resources_EventStream.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Player_Resources_EventStream.cpp	23	type
-inc/GameCore/Cache/PlayerResources/EventStream/EventEntryVector.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_Resources_EventStream.parts/EventEntryVector.hpp	Civ6/Src/GameCore/XP2/Cache/Cache_Player_Resources_EventStream.cpp	24	type
+inc/GameCore/Cache/PlayerResources/EventStream/EventEntryVector.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_Resources_EventStream.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Player_Resources_EventStream.cpp	24	type
 inc/GameCore/Cache/PlayerResources/EventStream/Manager.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_Resources_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Player_Resources_EventStream.h	41	type
 inc/GameCore/Cache/PlayerResources/EventStream/Type.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_Resources_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Player_Resources_EventStream.h	28	type
 inc/GameCore/Cache/PlayerStats/EventStream/Entry.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_Stats_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Player_Stats_EventStream.h	33	type
 inc/GameCore/Cache/PlayerStats/EventStream/EntryNode.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_Stats_EventStream.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Player_Stats_EventStream.cpp	22	type
-inc/GameCore/Cache/PlayerStats/EventStream/EventEntryVector.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_Stats_EventStream.parts/EventEntryVector.hpp	Civ6/Src/GameCore/XP2/Cache/Cache_Player_Stats_EventStream.cpp	23	type
+inc/GameCore/Cache/PlayerStats/EventStream/EventEntryVector.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_Stats_EventStream.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Player_Stats_EventStream.cpp	23	type
 inc/GameCore/Cache/PlayerStats/EventStream/Manager.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_Stats_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Player_Stats_EventStream.h	40	type
 inc/GameCore/Cache/PlayerStats/EventStream/Type.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_Stats_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Player_Stats_EventStream.h	27	type
 inc/GameCore/Cache/PlayerTechs/EventStream/Entry.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_Techs_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Player_Techs_EventStream.h	34	type
 inc/GameCore/Cache/PlayerTechs/EventStream/EntryNode.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_Techs_EventStream.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Player_Techs_EventStream.cpp	23	type
-inc/GameCore/Cache/PlayerTechs/EventStream/EventEntryVector.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_Techs_EventStream.parts/EventEntryVector.hpp	Civ6/Src/GameCore/XP2/Cache/Cache_Player_Techs_EventStream.cpp	24	type
+inc/GameCore/Cache/PlayerTechs/EventStream/EventEntryVector.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_Techs_EventStream.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Player_Techs_EventStream.cpp	24	type
 inc/GameCore/Cache/PlayerTechs/EventStream/Manager.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_Techs_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Player_Techs_EventStream.h	42	type
 inc/GameCore/Cache/PlayerTechs/EventStream/Type.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_Techs_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Player_Techs_EventStream.h	28	type
 inc/GameCore/Cache/PlayerTrade/EventStream/Entry.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_Trade_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Player_Trade_EventStream.h	33	type
 inc/GameCore/Cache/PlayerTrade/EventStream/EntryNode.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_Trade_EventStream.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Player_Trade_EventStream.cpp	22	type
-inc/GameCore/Cache/PlayerTrade/EventStream/EventEntryVector.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_Trade_EventStream.parts/EventEntryVector.hpp	Civ6/Src/GameCore/XP2/Cache/Cache_Player_Trade_EventStream.cpp	23	type
+inc/GameCore/Cache/PlayerTrade/EventStream/EventEntryVector.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_Trade_EventStream.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Player_Trade_EventStream.cpp	23	type
 inc/GameCore/Cache/PlayerTrade/EventStream/Manager.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_Trade_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Player_Trade_EventStream.h	40	type
 inc/GameCore/Cache/PlayerTrade/EventStream/Type.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_Trade_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Player_Trade_EventStream.h	27	type
 inc/GameCore/Cache/PlayerTreasury/EventStream/Entry.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_Treasury_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Player_Treasury_EventStream.h	35	type
@@ -4016,7 +4016,7 @@ inc/GameCore/Cache/PlayerTreasury/EventStream/Manager.hpp	src/Civ6/Src/GameCore/
 inc/GameCore/Cache/PlayerTreasury/EventStream/Type.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_Treasury_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Player_Treasury_EventStream.h	29	type
 inc/GameCore/Cache/PlayerWMDs/EventStream/Entry.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_WMDs_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Player_WMDs_EventStream.h	34	type
 inc/GameCore/Cache/PlayerWMDs/EventStream/EntryNode.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_WMDs_EventStream.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Player_WMDs_EventStream.cpp	22	type
-inc/GameCore/Cache/PlayerWMDs/EventStream/EventEntryVector.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_WMDs_EventStream.parts/EventEntryVector.hpp	Civ6/Src/GameCore/XP2/Cache/Cache_Player_WMDs_EventStream.cpp	23	type
+inc/GameCore/Cache/PlayerWMDs/EventStream/EventEntryVector.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_WMDs_EventStream.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Player_WMDs_EventStream.cpp	23	type
 inc/GameCore/Cache/PlayerWMDs/EventStream/Manager.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_WMDs_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Player_WMDs_EventStream.h	41	type
 inc/GameCore/Cache/PlayerWMDs/EventStream/Type.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_WMDs_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Player_WMDs_EventStream.h	28	type
 inc/GameCore/Cache/Quests/Manager.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Quests_Manager.h	Civ6/Src/GameCore/XP2/Cache/Cache_Quests_Manager.h	26	type
@@ -4032,7 +4032,7 @@ inc/GameCore/Cache/Unit/CombatTypesArray.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cac
 inc/GameCore/Cache/Unit/EventStream/Command.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Unit_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Unit_EventStream.h	30	type
 inc/GameCore/Cache/Unit/EventStream/Entry.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Unit_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Unit_EventStream.h	43	type
 inc/GameCore/Cache/Unit/EventStream/EntryNode.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Unit_EventStream.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Unit_EventStream.cpp	32	type
-inc/GameCore/Cache/Unit/EventStream/EventEntryVector.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Unit_EventStream.parts/EventEntryVector.hpp	Civ6/Src/GameCore/XP2/Cache/Cache_Unit_EventStream.cpp	33	type
+inc/GameCore/Cache/Unit/EventStream/EventEntryVector.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Unit_EventStream.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Unit_EventStream.cpp	33	type
 inc/GameCore/Cache/Unit/EventStream/Manager.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Unit_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Unit_EventStream.h	53	type
 inc/GameCore/Cache/Unit/EventStream/Type.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Unit_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Unit_EventStream.h	37	type
 inc/GameCore/Cache/Unit/Experience.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Experience.h	Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Experience.h	30	type
@@ -4047,27 +4047,27 @@ inc/GameCore/Cache/Unit/PlotListWithTurns.hpp	src/Civ6/Src/GameCore/Core/Cache/C
 inc/GameCore/Cache/Unit/RockBand.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Unit_RockBand.h	Civ6/Src/GameCore/XP2/Cache/Cache_Unit_RockBand.h	32	type
 inc/GameCore/Cache/Unit/Trade.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Trade.h	Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Trade.h	30	type
 inc/GameCore/Cache/UnitAbility/EventStream/Entry.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Ability_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Ability_EventStream.h	34	type
-inc/GameCore/Cache/UnitAbility/EventStream/EventEntryVector.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Ability_EventStream.parts/EventEntryVector.hpp	Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Ability_EventStream.cpp	23	type
+inc/GameCore/Cache/UnitAbility/EventStream/EventEntryVector.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Ability_EventStream.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Ability_EventStream.cpp	23	type
 inc/GameCore/Cache/UnitAbility/EventStream/Manager.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Ability_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Ability_EventStream.h	43	type
 inc/GameCore/Cache/UnitAbility/EventStream/Type.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Ability_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Ability_EventStream.h	28	type
 inc/GameCore/Cache/UnitArchaeology/EventStream/Entry.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Archaeology_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Archaeology_EventStream.h	34	type
-inc/GameCore/Cache/UnitArchaeology/EventStream/EventEntryVector.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Archaeology_EventStream.parts/EventEntryVector.hpp	Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Archaeology_EventStream.cpp	23	type
+inc/GameCore/Cache/UnitArchaeology/EventStream/EventEntryVector.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Archaeology_EventStream.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Archaeology_EventStream.cpp	23	type
 inc/GameCore/Cache/UnitArchaeology/EventStream/Manager.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Archaeology_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Archaeology_EventStream.h	42	type
 inc/GameCore/Cache/UnitArchaeology/EventStream/Type.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Archaeology_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Archaeology_EventStream.h	28	type
 inc/GameCore/Cache/UnitExperience/EventStream/Entry.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Experience_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Experience_EventStream.h	34	type
-inc/GameCore/Cache/UnitExperience/EventStream/EventEntryVector.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Experience_EventStream.parts/EventEntryVector.hpp	Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Experience_EventStream.cpp	23	type
+inc/GameCore/Cache/UnitExperience/EventStream/EventEntryVector.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Experience_EventStream.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Experience_EventStream.cpp	23	type
 inc/GameCore/Cache/UnitExperience/EventStream/Manager.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Experience_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Experience_EventStream.h	43	type
 inc/GameCore/Cache/UnitExperience/EventStream/Type.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Experience_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Experience_EventStream.h	28	type
 inc/GameCore/Cache/UnitGreatPerson/EventStream/Entry.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Unit_GreatPerson_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Unit_GreatPerson_EventStream.h	34	type
-inc/GameCore/Cache/UnitGreatPerson/EventStream/EventEntryVector.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Unit_GreatPerson_EventStream.parts/EventEntryVector.hpp	Civ6/Src/GameCore/XP2/Cache/Cache_Unit_GreatPerson_EventStream.cpp	23	type
+inc/GameCore/Cache/UnitGreatPerson/EventStream/EventEntryVector.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Unit_GreatPerson_EventStream.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Unit_GreatPerson_EventStream.cpp	23	type
 inc/GameCore/Cache/UnitGreatPerson/EventStream/Manager.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Unit_GreatPerson_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Unit_GreatPerson_EventStream.h	42	type
 inc/GameCore/Cache/UnitGreatPerson/EventStream/Type.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Unit_GreatPerson_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Unit_GreatPerson_EventStream.h	28	type
 inc/GameCore/Cache/UnitRockBand/EventStream/Entry.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Unit_RockBand_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Unit_RockBand_EventStream.h	34	type
-inc/GameCore/Cache/UnitRockBand/EventStream/EventEntryVector.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Unit_RockBand_EventStream.parts/EventEntryVector.hpp	Civ6/Src/GameCore/XP2/Cache/Cache_Unit_RockBand_EventStream.cpp	23	type
+inc/GameCore/Cache/UnitRockBand/EventStream/EventEntryVector.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Unit_RockBand_EventStream.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Unit_RockBand_EventStream.cpp	23	type
 inc/GameCore/Cache/UnitRockBand/EventStream/Manager.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Unit_RockBand_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Unit_RockBand_EventStream.h	42	type
 inc/GameCore/Cache/UnitRockBand/EventStream/Type.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Unit_RockBand_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Unit_RockBand_EventStream.h	28	type
 inc/GameCore/Cache/UnitTrade/EventStream/Entry.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Trade_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Trade_EventStream.h	34	type
-inc/GameCore/Cache/UnitTrade/EventStream/EventEntryVector.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Trade_EventStream.parts/EventEntryVector.hpp	Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Trade_EventStream.cpp	23	type
+inc/GameCore/Cache/UnitTrade/EventStream/EventEntryVector.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Trade_EventStream.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Trade_EventStream.cpp	23	type
 inc/GameCore/Cache/UnitTrade/EventStream/Manager.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Trade_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Trade_EventStream.h	42	type
 inc/GameCore/Cache/UnitTrade/EventStream/Type.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Trade_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Trade_EventStream.h	28	type
 inc/GameCore/CachedValue.hpp	src/Civ6/Src/GameCore/Shared/Utilities.h	Civ6/Src/GameCore/Shared/Utilities.h	66	type
@@ -6059,7 +6059,7 @@ inc/GameCore/Diplomacy/Action/SetWarState.hpp	src/Civ6/Src/GameCore/XP2/Common/D
 inc/GameCore/Diplomacy/Action/StatementResult.hpp	src/Civ6/Src/GameCore/XP2/Common/Diplomacy_Action_StatementResult.h	Civ6/Src/GameCore/XP2/Common/Diplomacy_Action_StatementResult.h	22	type
 inc/GameCore/Diplomacy/Action/Types/Type.hpp	src/Civ6/Src/GameCore/Interfaces/GameCore_Diplomacy_Types.h	Civ6/Src/GameCore/Interfaces/GameCore_Diplomacy_Types.h	220	type
 inc/GameCore/Diplomacy/ActionCreatorFunc.hpp	src/Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.h	Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.h	30	type
-inc/GameCore/Diplomacy/ActionCreatorMap.hpp	src/Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.parts/ActionCreatorMap.hpp	Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.cpp	117	type
+inc/GameCore/Diplomacy/ActionCreatorMap.hpp	src/Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.cpp	Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.cpp	117	type
 inc/GameCore/Diplomacy/Deal/ConstItemPtrArray.hpp	src/Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Instance.h	Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Instance.h	36	type
 inc/GameCore/Diplomacy/Deal/DealArray.hpp	src/Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.h	Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.h	29	type
 inc/GameCore/Diplomacy/Deal/DealRef.hpp	src/Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.h	Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.h	31	type
@@ -6085,9 +6085,9 @@ inc/GameCore/Diplomacy/Deal/Item/SubTypes/Type.hpp	src/Civ6/Src/GameCore/Interfa
 inc/GameCore/Diplomacy/Deal/Item/TranslateValueTypeFunc.hpp	src/Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Instance.h	Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Instance.h	231	type
 inc/GameCore/Diplomacy/Deal/Item/Types.hpp	src/Civ6/Src/GameCore/Interfaces/GameCore_DealTypes.h	Civ6/Src/GameCore/Interfaces/GameCore_DealTypes.h	92	type
 inc/GameCore/Diplomacy/Deal/ItemArray.hpp	src/Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Instance.h	Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Instance.h	34	type
-inc/GameCore/Diplomacy/Deal/ItemCreator.hpp	src/Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.parts/ItemCreator.hpp	Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.cpp	101	type
-inc/GameCore/Diplomacy/Deal/ItemCreatorArray.hpp	src/Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.parts/ItemCreatorArray.hpp	Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.cpp	111	type
-inc/GameCore/Diplomacy/Deal/ItemCreatorMap.hpp	src/Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.parts/ItemCreatorMap.hpp	Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.cpp	113	type
+inc/GameCore/Diplomacy/Deal/ItemCreator.hpp	src/Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.cpp	Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.cpp	101	type
+inc/GameCore/Diplomacy/Deal/ItemCreatorArray.hpp	src/Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.cpp	Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.cpp	111	type
+inc/GameCore/Diplomacy/Deal/ItemCreatorMap.hpp	src/Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.cpp	Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.cpp	113	type
 inc/GameCore/Diplomacy/Deal/ItemIDArray.hpp	src/Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Instance.h	Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Instance.h	37	type
 inc/GameCore/Diplomacy/Deal/ItemPtrArray.hpp	src/Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Instance.h	Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Instance.h	35	type
 inc/GameCore/Diplomacy/Deal/ItemRef.hpp	src/Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Instance.h	Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Instance.h	33	type
@@ -6095,33 +6095,33 @@ inc/GameCore/Diplomacy/Deal/Manager.hpp	src/Civ6/Src/GameCore/XP2/Common/Diploma
 inc/GameCore/Diplomacy/Deal/MasterDealArray.hpp	src/Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.h	Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.h	32	type
 inc/GameCore/Diplomacy/Deal/ParameterMap.hpp	src/Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Instance.h	Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Instance.h	31	type
 inc/GameCore/Diplomacy/Deal/Parameters/ParameterTypes.hpp	src/Civ6/Src/GameCore/Interfaces/GameCore_DealTypes.h	Civ6/Src/GameCore/Interfaces/GameCore_DealTypes.h	60	type
-inc/GameCore/Diplomacy/Deal/PendingDeal.hpp	src/Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.parts/PendingDeal.hpp	Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.cpp	123	type
-inc/GameCore/Diplomacy/Deal/PendingDealList.hpp	src/Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.parts/PendingDealList.hpp	Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.cpp	136	type
-inc/GameCore/Diplomacy/Deal/PlayerDeals.hpp	src/Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.parts/PlayerDeals.hpp	Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.cpp	56	type
-inc/GameCore/Diplomacy/Deal/PlayerDealsArray.hpp	src/Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.parts/PlayerDealsArray.hpp	Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.cpp	64	type
-inc/GameCore/Diplomacy/Deal/PlayerWorkingDeals.hpp	src/Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.parts/PlayerWorkingDeals.hpp	Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.cpp	86	type
-inc/GameCore/Diplomacy/Deal/PlayerWorkingDealsArray.hpp	src/Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.parts/PlayerWorkingDealsArray.hpp	Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.cpp	94	type
+inc/GameCore/Diplomacy/Deal/PendingDeal.hpp	src/Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.cpp	Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.cpp	123	type
+inc/GameCore/Diplomacy/Deal/PendingDealList.hpp	src/Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.cpp	Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.cpp	136	type
+inc/GameCore/Diplomacy/Deal/PlayerDeals.hpp	src/Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.cpp	Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.cpp	56	type
+inc/GameCore/Diplomacy/Deal/PlayerDealsArray.hpp	src/Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.cpp	Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.cpp	64	type
+inc/GameCore/Diplomacy/Deal/PlayerWorkingDeals.hpp	src/Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.cpp	Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.cpp	86	type
+inc/GameCore/Diplomacy/Deal/PlayerWorkingDealsArray.hpp	src/Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.cpp	Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.cpp	94	type
 inc/GameCore/Diplomacy/Deal/ProposalAction.hpp	src/Civ6/Src/GameCore/Interfaces/GameCore_DealTypes.h	Civ6/Src/GameCore/Interfaces/GameCore_DealTypes.h	34	type
 inc/GameCore/Diplomacy/Deal/Results/ResultsTypes.hpp	src/Civ6/Src/GameCore/Interfaces/GameCore_DealTypes.h	Civ6/Src/GameCore/Interfaces/GameCore_DealTypes.h	76	type
 inc/GameCore/Diplomacy/Deal/ResultsType.hpp	src/Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Instance.h	Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Instance.h	28	type
 inc/GameCore/Diplomacy/Deal/ValidationResult.hpp	src/Civ6/Src/GameCore/Interfaces/GameCore_DealTypes.h	Civ6/Src/GameCore/Interfaces/GameCore_DealTypes.h	27	type
-inc/GameCore/Diplomacy/Deal/WorkingDeal.hpp	src/Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.parts/WorkingDeal.hpp	Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.cpp	72	type
-inc/GameCore/Diplomacy/Deal/WorkingDealArray.hpp	src/Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.parts/WorkingDealArray.hpp	Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.cpp	84	type
+inc/GameCore/Diplomacy/Deal/WorkingDeal.hpp	src/Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.cpp	Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.cpp	72	type
+inc/GameCore/Diplomacy/Deal/WorkingDealArray.hpp	src/Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.cpp	Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.cpp	84	type
 inc/GameCore/Diplomacy/Deal/_INTERNAL/Functions.hpp	src/Reconstruction/inc/GameCore/Diplomacy/Deal/_INTERNAL/Functions.hpp		0	declarations
 inc/GameCore/Diplomacy/DiplomacyDirection.hpp	src/Civ6/Src/GameCore/Interfaces/GameCore_Diplomacy_Types.h	Civ6/Src/GameCore/Interfaces/GameCore_Diplomacy_Types.h	17	type
-inc/GameCore/Diplomacy/HashToStringMap.hpp	src/Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.parts/HashToStringMap.hpp	Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.cpp	111	type
+inc/GameCore/Diplomacy/HashToStringMap.hpp	src/Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.cpp	Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.cpp	111	type
 inc/GameCore/Diplomacy/Manager.hpp	src/Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.h	Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.h	35	type
 inc/GameCore/Diplomacy/MoodTypes/Type.hpp	src/Civ6/Src/GameCore/Interfaces/GameCore_Diplomacy_Types.h	Civ6/Src/GameCore/Interfaces/GameCore_Diplomacy_Types.h	26	type
-inc/GameCore/Diplomacy/PendingAction.hpp	src/Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.parts/PendingAction.hpp	Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.cpp	130	type
-inc/GameCore/Diplomacy/PendingActionList.hpp	src/Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.parts/PendingActionList.hpp	Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.cpp	145	type
+inc/GameCore/Diplomacy/PendingAction.hpp	src/Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.cpp	Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.cpp	130	type
+inc/GameCore/Diplomacy/PendingActionList.hpp	src/Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.cpp	Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.cpp	145	type
 inc/GameCore/Diplomacy/Session/CommandTypes/Type.hpp	src/Civ6/Src/GameCore/Interfaces/GameCore_Diplomacy_Types.h	Civ6/Src/GameCore/Interfaces/GameCore_Diplomacy_Types.h	206	type
 inc/GameCore/Diplomacy/Session/Functions.hpp	src/Reconstruction/inc/GameCore/Diplomacy/Session/Functions.hpp		0	declarations
 inc/GameCore/Diplomacy/Session/Instance.hpp	src/Civ6/Src/GameCore/XP2/Common/Diplomacy_Session.h	Civ6/Src/GameCore/XP2/Common/Diplomacy_Session.h	27	type
 inc/GameCore/Diplomacy/Session/MemberTypes/Type.hpp	src/Civ6/Src/GameCore/Interfaces/GameCore_Diplomacy_Types.h	Civ6/Src/GameCore/Interfaces/GameCore_Diplomacy_Types.h	195	type
 inc/GameCore/Diplomacy/SessionID.hpp	src/Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement.h	Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement.h	24	type
-inc/GameCore/Diplomacy/SessionIDList.hpp	src/Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.parts/SessionIDList.hpp	Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.cpp	122	type
-inc/GameCore/Diplomacy/SessionList.hpp	src/Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.parts/SessionList.hpp	Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.cpp	121	type
-inc/GameCore/Diplomacy/SessionPtr.hpp	src/Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.parts/SessionPtr.hpp	Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.cpp	120	type
+inc/GameCore/Diplomacy/SessionIDList.hpp	src/Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.cpp	Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.cpp	122	type
+inc/GameCore/Diplomacy/SessionList.hpp	src/Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.cpp	Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.cpp	121	type
+inc/GameCore/Diplomacy/SessionPtr.hpp	src/Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.cpp	Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.cpp	120	type
 inc/GameCore/Diplomacy/Statement/DeclareFriend.hpp	src/Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_DeclareFriend.h	Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_DeclareFriend.h	22	type
 inc/GameCore/Diplomacy/Statement/DeclareWar.hpp	src/Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_DeclareWar.h	Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_DeclareWar.h	22	type
 inc/GameCore/Diplomacy/Statement/Defeat.hpp	src/Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_Defeat.h	Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_Defeat.h	22	type
@@ -6152,7 +6152,7 @@ inc/GameCore/Diplomacy/Statement/SubTypes/Type.hpp	src/Civ6/Src/GameCore/Interfa
 inc/GameCore/Diplomacy/Statement/Types/Type.hpp	src/Civ6/Src/GameCore/Interfaces/GameCore_Diplomacy_Types.h	Civ6/Src/GameCore/Interfaces/GameCore_Diplomacy_Types.h	84	type
 inc/GameCore/Diplomacy/Statement/Warning.hpp	src/Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_Warning.h	Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_Warning.h	22	type
 inc/GameCore/Diplomacy/StatementCreatorFunc.hpp	src/Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.h	Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.h	29	type
-inc/GameCore/Diplomacy/StatementCreatorMap.hpp	src/Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.parts/StatementCreatorMap.hpp	Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.cpp	114	type
+inc/GameCore/Diplomacy/StatementCreatorMap.hpp	src/Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.cpp	Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.cpp	114	type
 inc/GameCore/DiplomaticRelations/Reflection/Constants1.hpp	src/Civ6/Src/GameCore/Interfaces/GameCore_GameDiplomacy_Reflection.h	Civ6/Src/GameCore/Interfaces/GameCore_GameDiplomacy_Reflection.h	24	type
 inc/GameCore/DiplomaticRelations/Reflection/GameSpeed_Constants1.hpp	src/Civ6/Src/GameCore/Interfaces/GameCore_GameDiplomacy_Reflection.h	Civ6/Src/GameCore/Interfaces/GameCore_GameDiplomacy_Reflection.h	33	type
 inc/GameCore/DiplomaticSourceTypes.hpp	src/Civ6/Src/GameCore/Interfaces/GameCoreTypes.h	Civ6/Src/GameCore/Interfaces/GameCoreTypes.h	558	type
@@ -6290,7 +6290,7 @@ inc/GameCore/Formation/MovementCost/Values.hpp	src/Civ6/Src/GameCore/XP2/Common/
 inc/GameCore/Formation/MovementPathFinder.hpp	src/Civ6/Src/GameCore/Core/Common/Formation_MovementPathFinder.h	Civ6/Src/GameCore/Core/Common/Formation_MovementPathFinder.h	15	type
 inc/GameCore/Formation/PathNode.hpp	src/Civ6/Src/GameCore/XP2/Common/Formation_Movement.h	Civ6/Src/GameCore/XP2/Common/Formation_Movement.h	28	type
 inc/GameCore/Formation/UnitIDList.hpp	src/Civ6/Src/GameCore/XP2/Common/Formation_Instance.h	Civ6/Src/GameCore/XP2/Common/Formation_Instance.h	56	type
-inc/GameCore/Formation/UnitPathCacheData.hpp	src/Civ6/Src/GameCore/XP2/Common/Formation_Movement.parts/UnitPathCacheData.hpp	Civ6/Src/GameCore/XP2/Common/Formation_Movement.cpp	969	type
+inc/GameCore/Formation/UnitPathCacheData.hpp	src/Civ6/Src/GameCore/XP2/Common/Formation_Movement.cpp	Civ6/Src/GameCore/XP2/Common/Formation_Movement.cpp	969	type
 inc/GameCore/FormationClassTypes.hpp	src/Civ6/Src/GameCore/Interfaces/GameCoreTypes.h	Civ6/Src/GameCore/Interfaces/GameCoreTypes.h	658	type
 inc/GameCore/Fractal/FracVals.hpp	src/Civ6/Src/GameCore/Shared/Fractal_Instance.h	Civ6/Src/GameCore/Shared/Fractal_Instance.h	24	type
 inc/GameCore/Fractal/Functions.hpp	src/Reconstruction/inc/GameCore/Fractal/Functions.hpp		0	declarations
@@ -6491,14 +6491,14 @@ inc/GameCore/Game/History/CityChangesReligionMomentDispatcher.hpp	src/Civ6/Src/G
 inc/GameCore/Game/History/CityPopulationChangedMomentDispatcher.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.cpp	Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.cpp	1108	type
 inc/GameCore/Game/History/CityPowerGeneratedFromResource.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.cpp	Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.cpp	1184	type
 inc/GameCore/Game/History/CityTransferredMomentDispatcher.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.cpp	Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.cpp	1210	type
-inc/GameCore/Game/History/CivicCompletedMomentDispatcher.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.parts/CivicCompletedMomentDispatcher.hpp	Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.cpp	1245	type
+inc/GameCore/Game/History/CivicCompletedMomentDispatcher.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.cpp	Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.cpp	1245	type
 inc/GameCore/Game/History/CoastalFloodMitigated.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.cpp	Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.cpp	1314	type
 inc/GameCore/Game/History/CombatOccurredMomentDispatcher.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.cpp	Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.cpp	1329	type
-inc/GameCore/Game/History/DiplomaticVPChanged.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.parts/DiplomaticVPChanged.hpp	Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.cpp	1493	type
+inc/GameCore/Game/History/DiplomaticVPChanged.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.cpp	Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.cpp	1493	type
 inc/GameCore/Game/History/DisloyalCityKeptMomentDispatcher.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.cpp	Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.cpp	1505	type
 inc/GameCore/Game/History/DistrictConstructedMomentDispatcher.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.cpp	Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.cpp	1520	type
-inc/GameCore/Game/History/EmergencyEndedMomentDispatcher.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.parts/EmergencyEndedMomentDispatcher.hpp	Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.cpp	1635	type
-inc/GameCore/Game/History/GameEraChangedMomentDispatcher.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.parts/GameEraChangedMomentDispatcher.hpp	Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.cpp	1671	type
+inc/GameCore/Game/History/EmergencyEndedMomentDispatcher.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.cpp	Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.cpp	1635	type
+inc/GameCore/Game/History/GameEraChangedMomentDispatcher.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.cpp	Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.cpp	1671	type
 inc/GameCore/Game/History/GovernmentEnactedMomentDispatcher.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.cpp	Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.cpp	1701	type
 inc/GameCore/Game/History/GovernorAppointedMomentDispatcher.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.cpp	Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.cpp	1848	type
 inc/GameCore/Game/History/GovernorPromotedMomentDispatcher.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.cpp	Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.cpp	1802	type
@@ -6530,14 +6530,14 @@ inc/GameCore/Game/History/ReligionFoundedMomentDispatcher.hpp	src/Civ6/Src/GameC
 inc/GameCore/Game/History/ResourceMonopolyGained.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.cpp	Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.cpp	694	type
 inc/GameCore/Game/History/RiverFloodMitigated.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.cpp	Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.cpp	2282	type
 inc/GameCore/Game/History/RouteChangedDispatched.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.cpp	Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.cpp	2295	type
-inc/GameCore/Game/History/TechCompletedMomentDispatcher.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.parts/TechCompletedMomentDispatcher.hpp	Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.cpp	2347	type
+inc/GameCore/Game/History/TechCompletedMomentDispatcher.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.cpp	Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.cpp	2347	type
 inc/GameCore/Game/History/TradingPostChangedDispatcher.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.cpp	Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.cpp	2416	type
 inc/GameCore/Game/History/UnitArmyFormedMomentDispatcher.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.cpp	Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.cpp	2543	type
 inc/GameCore/Game/History/UnitCorpsFormedMomentDispatcher.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.cpp	Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.cpp	2580	type
 inc/GameCore/Game/History/UnitCreatedMomentDispatcher.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.cpp	Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.cpp	2617	type
 inc/GameCore/Game/History/UnitPromotedMomentDispatcher.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.cpp	Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.cpp	2492	type
 inc/GameCore/Game/History/UnitTourismBombMomentDispatcher.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.cpp	Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.cpp	2730	type
-inc/GameCore/Game/History/WorldCongressResolutionBidSuccessful.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.parts/WorldCongressResolutionBidSuccessful.hpp	Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.cpp	2770	type
+inc/GameCore/Game/History/WorldCongressResolutionBidSuccessful.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.cpp	Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.cpp	2770	type
 inc/GameCore/Game/History/WorldCongressResolutionVoteSuccessful.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.cpp	Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.cpp	2782	type
 inc/GameCore/Game/IInstance.hpp	src/Civ6/Src/GameCore/Core/Common/Game_IInstance.h	Civ6/Src/GameCore/Core/Common/Game_IInstance.h	23	type
 inc/GameCore/Game/InitialItemsOverrides.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Initializer.h	Civ6/Src/GameCore/XP2/Common/Game_Initializer.h	23	type
@@ -6871,8 +6871,8 @@ inc/GameCore/Map/Area/Boundaries.hpp	src/Civ6/Src/GameCore/Core/Common/MapGen/Ma
 inc/GameCore/Map/Area/Builder.hpp	src/Civ6/Src/GameCore/XP2/Common/MapGen/Area_Builder.h	Civ6/Src/GameCore/XP2/Common/MapGen/Area_Builder.h	31	type
 inc/GameCore/Map/Area/Container.hpp	src/Civ6/Src/GameCore/Core/Common/MapGen/Area_Container.h	Civ6/Src/GameCore/Core/Common/MapGen/Area_Container.h	36	type
 inc/GameCore/Map/Area/Instance.hpp	src/Civ6/Src/GameCore/Core/Common/MapGen/Map_Area.h	Civ6/Src/GameCore/Core/Common/MapGen/Map_Area.h	52	type
-inc/GameCore/Map/CircumCircleFuncPtr.hpp	src/Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.parts/CircumCircleFuncPtr.hpp	Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.cpp	948	type
-inc/GameCore/Map/CityAttributeCache.hpp	src/Civ6/Src/GameCore/Core/Common/Map_CityPlots.parts/CityAttributeCache.hpp	Civ6/Src/GameCore/Core/Common/Map_CityPlots.cpp	30	type
+inc/GameCore/Map/CircumCircleFuncPtr.hpp	src/Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.cpp	Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.cpp	948	type
+inc/GameCore/Map/CityAttributeCache.hpp	src/Civ6/Src/GameCore/Core/Common/Map_CityPlots.cpp	Civ6/Src/GameCore/Core/Common/Map_CityPlots.cpp	30	type
 inc/GameCore/Map/CityContainer.hpp	src/Civ6/Src/GameCore/Core/Common/Map_CityContainer.h	Civ6/Src/GameCore/Core/Common/Map_CityContainer.h	27	type
 inc/GameCore/Map/CityPlotArray.hpp	src/Civ6/Src/GameCore/Core/Common/Map_CityPlots.h	Civ6/Src/GameCore/Core/Common/Map_CityPlots.h	24	type
 inc/GameCore/Map/CityPlots.hpp	src/Civ6/Src/GameCore/Core/Common/Map_CityPlots.h	Civ6/Src/GameCore/Core/Common/Map_CityPlots.h	29	type
@@ -6921,7 +6921,7 @@ inc/GameCore/Map/Improvement/Properties/Types.hpp	src/Civ6/Src/GameCore/Interfac
 inc/GameCore/Map/Improvement/Yields.hpp	src/Civ6/Src/GameCore/XP2/Common/Improvement_Yields.h	Civ6/Src/GameCore/XP2/Common/Improvement_Yields.h	32	type
 inc/GameCore/Map/InitializationParameters.hpp	src/Civ6/Src/GameCore/Core/Common/Map_Instance.h	Civ6/Src/GameCore/Core/Common/Map_Instance.h	89	type
 inc/GameCore/Map/Instance.hpp	src/Civ6/Src/GameCore/Core/Common/Map_Instance.h	Civ6/Src/GameCore/Core/Common/Map_Instance.h	114	type
-inc/GameCore/Map/InstanceValues.hpp	src/Civ6/Src/GameCore/Core/Common/Map_Instance.parts/InstanceValues.hpp	Civ6/Src/GameCore/Core/Common/Map_Instance.cpp	96	type
+inc/GameCore/Map/InstanceValues.hpp	src/Civ6/Src/GameCore/Core/Common/Map_Instance.cpp	Civ6/Src/GameCore/Core/Common/Map_Instance.cpp	96	type
 inc/GameCore/Map/Landmass/Builder.hpp	src/Civ6/Src/GameCore/XP2/Common/MapGen/Landmass_Builder.h	Civ6/Src/GameCore/XP2/Common/MapGen/Landmass_Builder.h	29	type
 inc/GameCore/Map/Landmass/Container.hpp	src/Civ6/Src/GameCore/Core/Common/MapGen/Landmass_Container.h	Civ6/Src/GameCore/Core/Common/MapGen/Landmass_Container.h	34	type
 inc/GameCore/Map/Landmass/Instance.hpp	src/Civ6/Src/GameCore/Core/Common/MapGen/Map_Landmass.h	Civ6/Src/GameCore/Core/Common/MapGen/Map_Landmass.h	35	type
@@ -7065,7 +7065,7 @@ inc/GameCore/Messages/GameTurnComplete.hpp	src/Civ6/Src/GameCore/Core/Common/Mes
 inc/GameCore/Messages/GameUpdate.hpp	src/Civ6/Src/GameCore/Core/Common/Messages/Messages_GameUpdate.h	Civ6/Src/GameCore/Core/Common/Messages/Messages_GameUpdate.h	19	type
 inc/GameCore/Messages/GenericUnitMessage.hpp	src/Civ6/Src/GameCore/Core/Common/Messages/Messages_GenericUnit.h	Civ6/Src/GameCore/Core/Common/Messages/Messages_GenericUnit.h	20	type
 inc/GameCore/Messages/Manager.hpp	src/Civ6/Src/GameCore/Core/Common/Messages/Messages_Manager.h	Civ6/Src/GameCore/Core/Common/Messages/Messages_Manager.h	34	type
-inc/GameCore/Messages/MessageEntry.hpp	src/Civ6/Src/GameCore/Core/Common/Messages/Messages_Manager.parts/MessageEntry.hpp	Civ6/Src/GameCore/Core/Common/Messages/Messages_Manager.cpp	61	type
+inc/GameCore/Messages/MessageEntry.hpp	src/Civ6/Src/GameCore/Core/Common/Messages/Messages_Manager.cpp	Civ6/Src/GameCore/Core/Common/Messages/Messages_Manager.cpp	61	type
 inc/GameCore/Messages/MessageMap.hpp	src/Civ6/Src/GameCore/Core/Common/Messages/Messages_Manager.cpp	Civ6/Src/GameCore/Core/Common/Messages/Messages_Manager.cpp	56	type
 inc/GameCore/Messages/MessageQueue.hpp	src/Civ6/Src/GameCore/Core/Common/Messages/Messages_Manager.cpp	Civ6/Src/GameCore/Core/Common/Messages/Messages_Manager.cpp	68	type
 inc/GameCore/Messages/MessageTypes.hpp	src/Civ6/Src/GameCore/Interfaces/GameCore_Messages.h	Civ6/Src/GameCore/Interfaces/GameCore_Messages.h	23	type
@@ -7229,7 +7229,7 @@ inc/GameCore/Player/Operations/BaseHandler.hpp	src/Civ6/Src/GameCore/Core/Common
 inc/GameCore/Player/Operations/BribeClan.hpp	src/Civ6/Src/GameCore/Shared/Base/Player_Operations_BribeClan.h	Civ6/Src/GameCore/Shared/Base/Player_Operations_BribeClan.h	22	type
 inc/GameCore/Player/Operations/CreateHandlerFunc.hpp	src/Civ6/Src/GameCore/XP2/Common/Player_Operations_Manager.h	Civ6/Src/GameCore/XP2/Common/Player_Operations_Manager.h	25	type
 inc/GameCore/Player/Operations/ExecuteScript.hpp	src/Civ6/Src/GameCore/Core/Common/Player_Operations_ExecuteScript.h	Civ6/Src/GameCore/Core/Common/Player_Operations_ExecuteScript.h	22	type
-inc/GameCore/Player/Operations/HandlerEntry.hpp	src/Civ6/Src/GameCore/XP2/Common/Player_Operations_Manager.parts/HandlerEntry.hpp	Civ6/Src/GameCore/XP2/Common/Player_Operations_Manager.cpp	69	type
+inc/GameCore/Player/Operations/HandlerEntry.hpp	src/Civ6/Src/GameCore/XP2/Common/Player_Operations_Manager.cpp	Civ6/Src/GameCore/XP2/Common/Player_Operations_Manager.cpp	69	type
 inc/GameCore/Player/Operations/HandlerRegistry.hpp	src/Civ6/Src/GameCore/XP2/Common/Player_Operations_Manager.cpp	Civ6/Src/GameCore/XP2/Common/Player_Operations_Manager.cpp	76	type
 inc/GameCore/Player/Operations/HashToStringMap.hpp	src/Civ6/Src/GameCore/XP2/Common/Player_Operations_Manager.cpp	Civ6/Src/GameCore/XP2/Common/Player_Operations_Manager.cpp	66	type
 inc/GameCore/Player/Operations/HireClan.hpp	src/Civ6/Src/GameCore/Shared/Base/Player_Operations_HireClan.h	Civ6/Src/GameCore/Shared/Base/Player_Operations_HireClan.h	23	type
@@ -7249,7 +7249,7 @@ inc/GameCore/Player/Operations/Types/TypeHash.hpp	src/Civ6/Src/GameCore/Interfac
 inc/GameCore/Player/PlayerDiploInitParameters.hpp	src/Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h	Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h	291	type
 inc/GameCore/Player/PlayerID.hpp	src/Civ6/Src/GameCore/XP2/Common/Player_Instance.h	Civ6/Src/GameCore/XP2/Common/Player_Instance.h	175	type
 inc/GameCore/Player/PolicyFavor.hpp	src/Civ6/Src/GameCore/XP2/Common/Player_Culture.h	Civ6/Src/GameCore/XP2/Common/Player_Culture.h	233	type
-inc/GameCore/Player/PreviousGovernmentPolicySort.hpp	src/Civ6/Src/GameCore/XP2/Common/Player_Culture.parts/PreviousGovernmentPolicySort.hpp	Civ6/Src/GameCore/XP2/Common/Player_Culture.cpp	2426	type
+inc/GameCore/Player/PreviousGovernmentPolicySort.hpp	src/Civ6/Src/GameCore/XP2/Common/Player_Culture.cpp	Civ6/Src/GameCore/XP2/Common/Player_Culture.cpp	2426	type
 inc/GameCore/Player/Processor.hpp	src/Civ6/Src/GameCore/Core/Common/Player_Processor.h	Civ6/Src/GameCore/Core/Common/Player_Processor.h	34	type
 inc/GameCore/Player/PromiseData.hpp	src/Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h	Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h	129	type
 inc/GameCore/Player/PromiseTypeMadeList.hpp	src/Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h	Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h	147	type
@@ -7557,7 +7557,7 @@ inc/GameCore/Trade/PlotIndexArray.hpp	src/Civ6/Src/GameCore/XP2/Common/Trade_Rou
 inc/GameCore/Trade/PlotIndexFixedArray.hpp	src/Civ6/Src/GameCore/XP2/Common/Trade_Route.h	Civ6/Src/GameCore/XP2/Common/Trade_Route.h	39	type
 inc/GameCore/Trade/Route.hpp	src/Civ6/Src/GameCore/XP2/Common/Trade_Route.h	Civ6/Src/GameCore/XP2/Common/Trade_Route.h	46	type
 inc/GameCore/Trade/RouteEndedReason.hpp	src/Civ6/Src/GameCore/XP2/Common/Trade_Manager.h	Civ6/Src/GameCore/XP2/Common/Trade_Manager.h	46	type
-inc/GameCore/Trade/TradePathCacheData.hpp	src/Civ6/Src/GameCore/XP2/Common/Trade_Movement.parts/TradePathCacheData.hpp	Civ6/Src/GameCore/XP2/Common/Trade_Movement.cpp	265	type
+inc/GameCore/Trade/TradePathCacheData.hpp	src/Civ6/Src/GameCore/XP2/Common/Trade_Movement.cpp	Civ6/Src/GameCore/XP2/Common/Trade_Movement.cpp	265	type
 inc/GameCore/Trade/Vertex.hpp	src/Civ6/Src/GameCore/XP2/Common/Trade_Graph.h	Civ6/Src/GameCore/XP2/Common/Trade_Graph.h	43	type
 inc/GameCore/TradeManager/Reflection/Constants1.hpp	src/Civ6/Src/GameCore/Interfaces/GameCore_TradeManager_Reflection.h	Civ6/Src/GameCore/Interfaces/GameCore_TradeManager_Reflection.h	26	type
 inc/GameCore/TradeManager/Reflection/Variants1.hpp	src/Civ6/Src/GameCore/Interfaces/GameCore_TradeManager_Reflection.h	Civ6/Src/GameCore/Interfaces/GameCore_TradeManager_Reflection.h	32	type
@@ -7631,7 +7631,7 @@ inc/GameCore/Unit/Commands/XP2/NameUnit.hpp	src/Civ6/Src/GameCore/XP2/Common/Uni
 inc/GameCore/Unit/Commands/XP2/PlunderTradeRoute.hpp	src/Civ6/Src/GameCore/XP2/Common/UnitCommands/XP2_Unit_Commands_PlunderTradeRoute.h	Civ6/Src/GameCore/XP2/Common/UnitCommands/XP2_Unit_Commands_PlunderTradeRoute.h	29	type
 inc/GameCore/Unit/Commands/XP2/Upgrade.hpp	src/Civ6/Src/GameCore/Shared/XP2/UnitCommands/XP2_Unit_Commands_Upgrade.h	Civ6/Src/GameCore/Shared/XP2/UnitCommands/XP2_Unit_Commands_Upgrade.h	29	type
 inc/GameCore/Unit/ConstInstanceArray.hpp	src/Civ6/Src/GameCore/XP2/Common/Unit_Containers.h	Civ6/Src/GameCore/XP2/Common/Unit_Containers.h	27	type
-inc/GameCore/Unit/DynamicParameters.hpp	src/Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/DynamicParameters.hpp	Civ6/Src/GameCore/XP2/Common/Unit_Instance.h	505	type
+inc/GameCore/Unit/DynamicParameters.hpp	src/Civ6/Src/GameCore/XP2/Common/Unit_Instance.h	Civ6/Src/GameCore/XP2/Common/Unit_Instance.h	505	type
 inc/GameCore/Unit/Espionage.hpp	src/Civ6/Src/GameCore/XP2/Common/Unit_Espionage.h	Civ6/Src/GameCore/XP2/Common/Unit_Espionage.h	59	type
 inc/GameCore/Unit/EspionageBonus.hpp	src/Civ6/Src/GameCore/XP2/Common/Unit_Espionage.h	Civ6/Src/GameCore/XP2/Common/Unit_Espionage.h	30	type
 inc/GameCore/Unit/EspionageBonusList.hpp	src/Civ6/Src/GameCore/XP2/Common/Unit_Espionage.h	Civ6/Src/GameCore/XP2/Common/Unit_Espionage.h	43	type
@@ -7645,7 +7645,7 @@ inc/GameCore/Unit/HealthReligionModifiers.hpp	src/Civ6/Src/GameCore/XP2/Common/U
 inc/GameCore/Unit/Hero.hpp	src/Civ6/Src/GameCore/XP2/Common/Unit_Hero.h	Civ6/Src/GameCore/XP2/Common/Unit_Hero.h	30	type
 inc/GameCore/Unit/IInstance.hpp	src/Civ6/Src/GameCore/Core/Common/Unit_IInstance.h	Civ6/Src/GameCore/Core/Common/Unit_IInstance.h	56	type
 inc/GameCore/Unit/IManager.hpp	src/Civ6/Src/GameCore/Core/Common/Unit_IManager.h	Civ6/Src/GameCore/Core/Common/Unit_IManager.h	16	type
-inc/GameCore/Unit/InitializationParameters.hpp	src/Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/InitializationParameters.hpp	Civ6/Src/GameCore/XP2/Common/Unit_Instance.h	490	type
+inc/GameCore/Unit/InitializationParameters.hpp	src/Civ6/Src/GameCore/XP2/Common/Unit_Instance.h	Civ6/Src/GameCore/XP2/Common/Unit_Instance.h	490	type
 inc/GameCore/Unit/InitiationYieldPopulation.hpp	src/Civ6/Src/GameCore/XP2/Common/Unit_Religion.h	Civ6/Src/GameCore/XP2/Common/Unit_Religion.h	30	type
 inc/GameCore/Unit/InitiationYieldPopulationList.hpp	src/Civ6/Src/GameCore/XP2/Common/Unit_Religion.h	Civ6/Src/GameCore/XP2/Common/Unit_Religion.h	43	type
 inc/GameCore/Unit/Instance.hpp	src/Civ6/Src/GameCore/XP2/Common/Unit_Instance.h	Civ6/Src/GameCore/XP2/Common/Unit_Instance.h	515	type
@@ -9294,10 +9294,10 @@ inc/Hex/Functions.hpp	src/CivTech/Libs/Math/Common/Math_Hex.h	CivTech/Libs/Math/
 inc/Hex/GridPolicy_Base.hpp	src/CivTech/Libs/Math/Common/Math_HexGrid.h	CivTech/Libs/Math/Common/Math_HexGrid.h	155	type
 inc/Hex/HexGridData.hpp	src/CivTech/Libs/Math/Common/Math_HexGrid.h	CivTech/Libs/Math/Common/Math_HexGrid.h	39	type
 inc/Hex/SquareGridPolicyX_OptionalWrapX.hpp	src/CivTech/Libs/Math/Common/Math_HexGrid.h	CivTech/Libs/Math/Common/Math_HexGrid.h	472	type
-inc/HksBytecodeEndianness.hpp	src/CivTech/SDKSources/HavokScript/source/virtualMachine/hksExtendedApi.parts/HksBytecodeEndianness.hpp	CivTech/SDKSources/HavokScript/source/virtualMachine/hksExtendedApi.h	353	type
-inc/HksBytecodeSharingMode.hpp	src/CivTech/SDKSources/HavokScript/source/virtualMachine/hksExtendedApi.parts/HksBytecodeSharingMode.hpp	CivTech/SDKSources/HavokScript/source/virtualMachine/hksExtendedApi.h	328	type
+inc/HksBytecodeEndianness.hpp	src/CivTech/SDKSources/HavokScript/source/virtualMachine/hksExtendedApi.h	CivTech/SDKSources/HavokScript/source/virtualMachine/hksExtendedApi.h	353	type
+inc/HksBytecodeSharingMode.hpp	src/CivTech/SDKSources/HavokScript/source/virtualMachine/hksExtendedApi.h	CivTech/SDKSources/HavokScript/source/virtualMachine/hksExtendedApi.h	328	type
 inc/HksCompilerSettings.hpp	src/CivTech/SDKSources/HavokScript/source/virtualMachine/hksExtendedApi.h	CivTech/SDKSources/HavokScript/source/virtualMachine/hksExtendedApi.h	118	type
-inc/HksError.hpp	src/CivTech/SDKSources/HavokScript/source/virtualMachine/hksExtendedApi.parts/HksError.hpp	CivTech/SDKSources/HavokScript/source/virtualMachine/hksExtendedApi.h	73	type
+inc/HksError.hpp	src/CivTech/SDKSources/HavokScript/source/virtualMachine/hksExtendedApi.h	CivTech/SDKSources/HavokScript/source/virtualMachine/hksExtendedApi.h	73	type
 inc/HksInteger.hpp	src/CivTech/SDKSources/HavokScript/source/Platform/hksTypes.h	CivTech/SDKSources/HavokScript/source/Platform/hksTypes.h	19	type
 inc/HksLogFunc.hpp	src/CivTech/SDKSources/HavokScript/source/virtualMachine/vm-types.h	CivTech/SDKSources/HavokScript/source/virtualMachine/vm-types.h	49	type
 inc/HksNativeValueAsInt.hpp	src/CivTech/SDKSources/HavokScript/source/virtualMachine/vm-types.h	CivTech/SDKSources/HavokScript/source/virtualMachine/vm-types.h	175	type
@@ -9372,10 +9372,10 @@ inc/Reflection/Construct.hpp	src/CivTech/Libs/Reflection/Common/Reflection_TypeI
 inc/Reflection/Field.hpp	src/CivTech/Libs/Reflection/Common/Reflection_Field.h	CivTech/Libs/Reflection/Common/Reflection_Field.h	12	type
 inc/Reflection/TypeID.hpp	src/CivTech/Libs/Reflection/Common/Reflection_TypeID.h	CivTech/Libs/Reflection/Common/Reflection_TypeID.h	56	type
 inc/Reflection/TypeInfo.hpp	src/CivTech/Libs/Reflection/Common/Reflection_TypeInfo.h	CivTech/Libs/Reflection/Common/Reflection_TypeInfo.h	21	type
-inc/Serialization/Bitfield.hpp	src/Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Bitfield.hpp	Civ6/Src/GameCore/Core/Common/Plot_Instance.cpp	89	type
+inc/Serialization/Bitfield.hpp	src/Civ6/Src/GameCore/Core/Common/Plot_Instance.cpp	Civ6/Src/GameCore/Core/Common/Plot_Instance.cpp	89	type
 inc/Serialization/Functions.hpp	src/Reconstruction/inc/Serialization/Functions.hpp		0	multiple
 inc/Serialization/HeapMemoryOStream.hpp	src/CivTech/Libs/Serialization/Common/Serialization_HeapStreams.h	CivTech/Libs/Serialization/Common/Serialization_HeapStreams.h	24	type
-inc/Serialization/IStream.hpp	src/CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp	CivTech/Libs/Serialization/Common/Serialization_IOStreams.h	40	declaration
+inc/Serialization/IStream.hpp	src/CivTech/Libs/Serialization/Common/Serialization_IOStreams.h	CivTech/Libs/Serialization/Common/Serialization_IOStreams.h	40	declaration
 inc/Serialization/MemoryIStream.hpp	src/Reconstruction/inc/Serialization/MemoryIStream.hpp		0	unknown
 inc/Serialization/MemoryOStream.hpp	src/CivTech/Libs/Serialization/Common/Serialization_MemoryStreams.h	CivTech/Libs/Serialization/Common/Serialization_MemoryStreams.h	98	declaration
 inc/Serialization/OStream.hpp	src/CivTech/Libs/Serialization/Common/Serialization_IOStreams.h	CivTech/Libs/Serialization/Common/Serialization_IOStreams.h	142	declaration
@@ -9405,8 +9405,8 @@ inc/String/Tokenizer.hpp	src/CivTech/Libs/String/Common/String_Tokenizer.h	CivTe
 inc/String/Translator/Details/TranslatorHelper.hpp	src/CivTech/Libs/String/Common/String_PlatformFunctions.h	CivTech/Libs/String/Common/String_PlatformFunctions.h	1170	type
 inc/TFGXInt2.hpp	src/CivTech/Libs/Types/Types_BaseMath.h	CivTech/Libs/Types/Types_BaseMath.h	822	type
 inc/TFGXInt3.hpp	src/CivTech/Libs/Types/Types_BaseMath.h	CivTech/Libs/Types/Types_BaseMath.h	911	type
-inc/TechTypesHash.hpp	src/Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_PlayerHasTechnology.parts/TechTypesHash.hpp	Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_PlayerHasTechnology.cpp	29	type
-inc/TechTypesSet.hpp	src/Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_PlayerHasTechnology.parts/TechTypesSet.hpp	Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_PlayerHasTechnology.cpp	38	type
+inc/TechTypesHash.hpp	src/Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_PlayerHasTechnology.cpp	Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_PlayerHasTechnology.cpp	29	type
+inc/TechTypesSet.hpp	src/Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_PlayerHasTechnology.cpp	Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_PlayerHasTechnology.cpp	38	type
 inc/Telemetry/TagData.hpp	src/CivTech/Libs/Telemetry/src/Telemetry.h	CivTech/Libs/Telemetry/src/Telemetry.h	15	type
 inc/TrackedValue.hpp	src/Civ6/Src/GameCore/Shared/GameAttribute.h	Civ6/Src/GameCore/Shared/GameAttribute.h	74	type
 inc/Types/ArrayWrapper.hpp	src/CivTech/Libs/Types/Types_Array.h	CivTech/Libs/Types/Types_Array.h	26	type
@@ -9464,16 +9464,16 @@ inc/aaCreatorFunc.hpp	src/CivTech/Libs/AutoVariable/FAutoArchiveFactoryInterface
 inc/aaDestructorFunc.hpp	src/CivTech/Libs/AutoVariable/FAutoArchiveFactoryInterface.h	CivTech/Libs/AutoVariable/FAutoArchiveFactoryInterface.h	29	type
 inc/base_node_type.hpp	src/CivTech/SDKSources/EASTL/EASTL/list.h	CivTech/SDKSources/EASTL/EASTL/list.h	238	type
 inc/bucket_index_t.hpp	src/CivTech/SDKSources/EASTL/EASTL/internal/hashtable.h	CivTech/SDKSources/EASTL/EASTL/internal/hashtable.h	600	type
-inc/byte.hpp	src/CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/byte.hpp	CivTech/Libs/Platform/Windows/Platform_BaseTypes.h	17	type
+inc/byte.hpp	src/CivTech/Libs/Platform/Windows/Platform_BaseTypes.h	CivTech/Libs/Platform/Windows/Platform_BaseTypes.h	17	type
 inc/c6defs.hpp	src/Reconstruction/inc/c6defs.hpp		0	unknown
 inc/c6elems.hpp	src/Reconstruction/inc/c6elems.hpp		0	unknown
 inc/c6ops.hpp	src/Reconstruction/inc/c6ops.hpp		0	unknown
 inc/c6prog.hpp	src/Reconstruction/inc/c6prog.hpp		0	unknown
 inc/capacity_type.hpp	src/Civ6/Src/GameCore/Core/Common/Pathfinder_NodeVector.h	Civ6/Src/GameCore/Core/Common/Pathfinder_NodeVector.h	34	type
-inc/char16.hpp	src/CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/char16.hpp	CivTech/Libs/Platform/Windows/Platform_BaseTypes.h	33	type
+inc/char16.hpp	src/CivTech/Libs/Platform/Windows/Platform_BaseTypes.h	CivTech/Libs/Platform/Windows/Platform_BaseTypes.h	33	type
 inc/char8_t.hpp	src/CivTech/SDKSources/EASTL/EABase/eabase.h	CivTech/SDKSources/EASTL/EABase/eabase.h	763	type
 inc/desyncCallbackFunction.hpp	src/CivTech/Libs/AutoVariable/FAutoVariableBase.h	CivTech/Libs/AutoVariable/FAutoVariableBase.h	60	type
-inc/dword.hpp	src/CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/dword.hpp	CivTech/Libs/Platform/Windows/Platform_BaseTypes.h	19	type
+inc/dword.hpp	src/CivTech/Libs/Platform/Windows/Platform_BaseTypes.h	CivTech/Libs/Platform/Windows/Platform_BaseTypes.h	19	type
 inc/eastl_size_t.hpp	src/CivTech/SDKSources/EASTL/EASTL/internal/config.h	CivTech/SDKSources/EASTL/EASTL/internal/config.h	1081	type
 inc/fastdelegate/DelegateMemento.hpp	src/CivTech/Libs/Types/Types_FastDelegate.h	CivTech/Libs/Types/Types_FastDelegate.h	563	type
 inc/fastdelegate/FastDelegate1.hpp	src/CivTech/Libs/Types/Types_FastDelegate.h	CivTech/Libs/Types/Types_FastDelegate.h	945	type
@@ -9527,31 +9527,31 @@ inc/hksUint32.hpp	src/CivTech/SDKSources/HavokScript/source/Platform/hksTypes.h	
 inc/hksUint64.hpp	src/CivTech/SDKSources/HavokScript/source/Platform/hksTypes.h	CivTech/SDKSources/HavokScript/source/Platform/hksTypes.h	27	type
 inc/hksUshort16.hpp	src/CivTech/SDKSources/HavokScript/source/Platform/hksTypes.h	CivTech/SDKSources/HavokScript/source/Platform/hksTypes.h	24	type
 inc/hks_debug_map.hpp	src/CivTech/SDKSources/HavokScript/source/virtualMachine/hksExtendedApi.h	CivTech/SDKSources/HavokScript/source/virtualMachine/hksExtendedApi.h	112	type
-inc/int16.hpp	src/CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/int16.hpp	CivTech/Libs/Platform/Windows/Platform_BaseTypes.h	23	type
-inc/int32.hpp	src/CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/int32.hpp	CivTech/Libs/Platform/Windows/Platform_BaseTypes.h	24	type
-inc/int64.hpp	src/CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/int64.hpp	CivTech/Libs/Platform/Windows/Platform_BaseTypes.h	25	type
+inc/int16.hpp	src/CivTech/Libs/Platform/Windows/Platform_BaseTypes.h	CivTech/Libs/Platform/Windows/Platform_BaseTypes.h	23	type
+inc/int32.hpp	src/CivTech/Libs/Platform/Windows/Platform_BaseTypes.h	CivTech/Libs/Platform/Windows/Platform_BaseTypes.h	24	type
+inc/int64.hpp	src/CivTech/Libs/Platform/Windows/Platform_BaseTypes.h	CivTech/Libs/Platform/Windows/Platform_BaseTypes.h	25	type
 inc/jmp_buf.hpp	src/Reconstruction/inc/jmp_buf.hpp		0	unknown
 inc/ldiv_t.hpp	src/Reconstruction/inc/ldiv_t.hpp		0	unknown
 inc/lldiv_t.hpp	src/Reconstruction/inc/lldiv_t.hpp		0	unknown
 inc/lua_Alloc.hpp	src/CivTech/SDKSources/HavokScript/source/Platform/Memory/hks_dlmalloc_interface.h	CivTech/SDKSources/HavokScript/source/Platform/Memory/hks_dlmalloc_interface.h	14	type
 inc/lua_CFunction.hpp	src/CivTech/SDKSources/HavokScript/source/virtualMachine/vm-types.h	CivTech/SDKSources/HavokScript/source/virtualMachine/vm-types.h	97	type
 inc/lua_Hook.hpp	src/CivTech/SDKSources/HavokScript/source/virtualMachine/vm-types.h	CivTech/SDKSources/HavokScript/source/virtualMachine/vm-types.h	160	type
-inc/lua_Integer.hpp	src/CivTech/SDKSources/HavokScript/source/virtualMachine/hksExtendedApi.parts/lua_Integer.hpp	CivTech/SDKSources/HavokScript/source/virtualMachine/hksExtendedApi.h	62	type
-inc/lua_Number.hpp	src/CivTech/SDKSources/HavokScript/source/virtualMachine/hksExtendedApi.parts/lua_Number.hpp	CivTech/SDKSources/HavokScript/source/virtualMachine/hksExtendedApi.h	69	type
+inc/lua_Integer.hpp	src/CivTech/SDKSources/HavokScript/source/virtualMachine/hksExtendedApi.h	CivTech/SDKSources/HavokScript/source/virtualMachine/hksExtendedApi.h	62	type
+inc/lua_Number.hpp	src/CivTech/SDKSources/HavokScript/source/virtualMachine/hksExtendedApi.h	CivTech/SDKSources/HavokScript/source/virtualMachine/hksExtendedApi.h	69	type
 inc/lua_State.hpp	src/CivTech/SDKSources/HavokScript/source/virtualMachine/State.h	CivTech/SDKSources/HavokScript/source/virtualMachine/State.h	277	type
 inc/max_align_t.hpp	src/Reconstruction/inc/max_align_t.hpp		0	unknown
 inc/mbstate_t.hpp	src/Reconstruction/inc/mbstate_t.hpp		0	unknown
 inc/size_type.hpp	src/CivTech/SDKSources/EASTL/EASTL/string.h	CivTech/SDKSources/EASTL/EASTL/string.h	292	type
-inc/uchar.hpp	src/CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uchar.hpp	CivTech/Libs/Platform/Windows/Platform_BaseTypes.h	13	type
-inc/uint.hpp	src/CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint.hpp	CivTech/Libs/Platform/Windows/Platform_BaseTypes.h	12	type
-inc/uint16.hpp	src/CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint16.hpp	CivTech/Libs/Platform/Windows/Platform_BaseTypes.h	28	type
-inc/uint32.hpp	src/CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint32.hpp	CivTech/Libs/Platform/Windows/Platform_BaseTypes.h	29	type
+inc/uchar.hpp	src/CivTech/Libs/Platform/Windows/Platform_BaseTypes.h	CivTech/Libs/Platform/Windows/Platform_BaseTypes.h	13	type
+inc/uint.hpp	src/CivTech/Libs/Platform/Windows/Platform_BaseTypes.h	CivTech/Libs/Platform/Windows/Platform_BaseTypes.h	12	type
+inc/uint16.hpp	src/CivTech/Libs/Platform/Windows/Platform_BaseTypes.h	CivTech/Libs/Platform/Windows/Platform_BaseTypes.h	28	type
+inc/uint32.hpp	src/CivTech/Libs/Platform/Windows/Platform_BaseTypes.h	CivTech/Libs/Platform/Windows/Platform_BaseTypes.h	29	type
 inc/uint64.hpp	src/CivTech/Libs/Platform/Windows/Platform_BaseTypes.h	CivTech/Libs/Platform/Windows/Platform_BaseTypes.h	30	type
-inc/uint8.hpp	src/CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint8.hpp	CivTech/Libs/Platform/Windows/Platform_BaseTypes.h	27	type
+inc/uint8.hpp	src/CivTech/Libs/Platform/Windows/Platform_BaseTypes.h	CivTech/Libs/Platform/Windows/Platform_BaseTypes.h	27	type
 inc/value_type.hpp	src/Reconstruction/inc/value_type.hpp		0	unknown
-inc/wchar.hpp	src/CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/wchar.hpp	CivTech/Libs/Platform/Windows/Platform_BaseTypes.h	32	type
+inc/wchar.hpp	src/CivTech/Libs/Platform/Windows/Platform_BaseTypes.h	CivTech/Libs/Platform/Windows/Platform_BaseTypes.h	32	type
 inc/wctrans_t.hpp	src/Reconstruction/inc/wctrans_t.hpp		0	unknown
-inc/word.hpp	src/CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/word.hpp	CivTech/Libs/Platform/Windows/Platform_BaseTypes.h	18	type
+inc/word.hpp	src/CivTech/Libs/Platform/Windows/Platform_BaseTypes.h	CivTech/Libs/Platform/Windows/Platform_BaseTypes.h	18	type
 src/ASL/StdLib/Lower_bound.inl	src/WIP/ASL.Shared/Public/Emu/MSVC/Override/algorithm	WIP/ASL.Shared/Public/Emu/MSVC/Override/algorithm	0	owner
 src/ASL/StdLib/Sort.inl	src/WIP/ASL.Shared/Public/Emu/MSVC/Override/algorithm	WIP/ASL.Shared/Public/Emu/MSVC/Override/algorithm	0	owner
 src/AutoVariable/Functions.cpp	src/Civ6/Src/GameCore/Core/Common/AutoVariable_SyncManager.cpp	Civ6/Src/GameCore/Core/Common/AutoVariable_SyncManager.cpp	15	definition
@@ -9586,7 +9586,7 @@ src/Data/TypedVariantVectorAccess.inl	src/CivTech/Libs/DataVariant/Data_Variant.
 src/Data/TypedVariantVectorMap.cpp	src/CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.cpp	CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h	106	windows map
 src/Data/VariantKeyPairArray.cpp	src/Civ6/Src/GameCore/XP2/Common/Configuration_Player.cpp	CivTech/Libs/DataVariant/Data_Variant.h	1617	definition
 src/Data/VariantKeyPairArray.inl	src/CivTech/Libs/DataVariant/Data_Variant.h	CivTech/Libs/DataVariant/Data_Variant.h	1632	definition
-src/Data/VariantMap.cpp	src/CivTech/Libs/DataVariant/Data_Variant.parts/VariantMap.hpp		0	includes
+src/Data/VariantMap.cpp	src/CivTech/Libs/DataVariant/Data_Variant.h		0	includes
 src/Data/VariantType.cpp	src/CivTech/Libs/DataVariant/Data_Variant.h		0	includes
 src/Data/VariantType.inl	src/CivTech/Libs/DataVariant/Data_Variant.h	CivTech/Libs/DataVariant/Data_Variant.h	109	definition
 src/Data/VariantValue.inl	src/CivTech/Libs/DataVariant/Data_Variant.h	CivTech/Libs/DataVariant/Data_Variant.h	407	definition
@@ -12477,15 +12477,15 @@ src/GameCore/Diplomacy/Deal/Item/Instance.inl	src/Civ6/Src/GameCore/XP2/Common/D
 src/GameCore/Diplomacy/Deal/Item/InstanceMethods.cpp	src/Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Instance.cpp	Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Instance.cpp	22	mixed
 src/GameCore/Diplomacy/Deal/Item/Resources.cpp	src/Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Resources.cpp	Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Resources.cpp	54	mixed
 src/GameCore/Diplomacy/Deal/Item/ResourcesMethods.cpp	src/Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Resources.cpp	Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Resources.cpp	31	definition
-src/GameCore/Diplomacy/Deal/ItemCreator.cpp	src/Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.parts/ItemCreator.hpp		0	includes
+src/GameCore/Diplomacy/Deal/ItemCreator.cpp	src/Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.cpp		0	includes
 src/GameCore/Diplomacy/Deal/Manager.cpp	src/Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Instance.cpp	Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Instance.cpp	962	definition
 src/GameCore/Diplomacy/Deal/Manager.cpp	src/Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.cpp	Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.cpp	143	definition
-src/GameCore/Diplomacy/Deal/PendingDeal.cpp	src/Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.parts/PendingDeal.hpp		0	includes
-src/GameCore/Diplomacy/Deal/PlayerDeals.cpp	src/Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.parts/PlayerDeals.hpp		0	includes
+src/GameCore/Diplomacy/Deal/PendingDeal.cpp	src/Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.cpp		0	includes
+src/GameCore/Diplomacy/Deal/PlayerDeals.cpp	src/Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.cpp		0	includes
 src/GameCore/Diplomacy/Deal/PlayerWorkingDeals.cpp	src/Civ6/Src/GameCore/Core/Cache/Cache_Map_Instance.cpp		0	includes
 src/GameCore/Diplomacy/Deal/WorkingDeal.cpp	src/Civ6/Src/GameCore/Core/Cache/Cache_Map_Instance.cpp		0	includes
 src/GameCore/Diplomacy/Manager.cpp	src/Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.cpp	Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.cpp	151	definition
-src/GameCore/Diplomacy/PendingAction.cpp	src/Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.parts/PendingAction.hpp		0	includes
+src/GameCore/Diplomacy/PendingAction.cpp	src/Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.cpp		0	includes
 src/GameCore/Diplomacy/Session/Functions.cpp	src/Civ6/Src/GameCore/XP2/Common/Diplomacy_Session.cpp	Civ6/Src/GameCore/XP2/Common/Diplomacy_Session.cpp	386	definition
 src/GameCore/Diplomacy/Session/Instance.cpp	src/Civ6/Src/GameCore/XP2/Common/Diplomacy_Session.cpp	Civ6/Src/GameCore/XP2/Common/Diplomacy_Session.cpp	32	definition
 src/GameCore/Diplomacy/Statement/DeclareFriend.cpp	src/Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_DeclareFriend.cpp	Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_DeclareFriend.cpp	36	definition
@@ -13404,7 +13404,7 @@ src/GameCore/Player/Operations/StartObserverMode.cpp	src/Civ6/Src/GameCore/Core/
 src/GameCore/Player/Operations/StartObserverMode.inl	src/Civ6/Src/GameCore/Core/Common/Player_Operations_StartObserverMode.h	Civ6/Src/GameCore/Core/Common/Player_Operations_StartObserverMode.h	22	owner
 src/GameCore/Player/PlayerDiploInitParameters.cpp	src/Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h		0	includes
 src/GameCore/Player/PolicyFavor.cpp	src/Civ6/Src/GameCore/XP2/Common/Player_Culture.cpp	Civ6/Src/GameCore/XP2/Common/Player_Culture.cpp	5260	definition
-src/GameCore/Player/PreviousGovernmentPolicySort.cpp	src/Civ6/Src/GameCore/XP2/Common/Player_Culture.parts/PreviousGovernmentPolicySort.hpp		0	includes
+src/GameCore/Player/PreviousGovernmentPolicySort.cpp	src/Civ6/Src/GameCore/XP2/Common/Player_Culture.cpp		0	includes
 src/GameCore/Player/Processor.cpp	src/Civ6/Src/GameCore/Core/Common/Player_Processor.cpp	Civ6/Src/GameCore/Core/Common/Player_Processor.cpp	105	definition
 src/GameCore/Player/PromiseData.cpp	src/Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.cpp	Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.cpp	7171	definition
 src/GameCore/Player/ProposedPromotion.cpp	src/Civ6/Src/GameCore/XP2/Common/Player_Units.cpp	Civ6/Src/GameCore/XP2/Common/Player_Units.cpp	2279	definition
@@ -13637,7 +13637,7 @@ src/GameCore/Trade/MovementPathFinder.cpp	src/Civ6/Src/GameCore/Shared/Base/Trad
 src/GameCore/Trade/PathTransportationFeatures.cpp	src/Civ6/Src/GameCore/XP2/Common/Trade_Manager.h		0	includes
 src/GameCore/Trade/PathfinderCachingJob.cpp	src/Civ6/Src/GameCore/XP2/Common/Trade_Graph.cpp	Civ6/Src/GameCore/XP2/Common/Trade_Graph.cpp	462	definition
 src/GameCore/Trade/Route.cpp	src/Civ6/Src/GameCore/XP2/Common/Trade_Route.cpp	Civ6/Src/GameCore/XP2/Common/Trade_Route.cpp	71	definition
-src/GameCore/Trade/TradePathCacheData.cpp	src/Civ6/Src/GameCore/XP2/Common/Trade_Movement.parts/TradePathCacheData.hpp		0	includes
+src/GameCore/Trade/TradePathCacheData.cpp	src/Civ6/Src/GameCore/XP2/Common/Trade_Movement.cpp		0	includes
 src/GameCore/Trade/Vertex.cpp	src/Civ6/Src/GameCore/XP2/Common/Trade_Graph.cpp	Civ6/Src/GameCore/XP2/Common/Trade_Graph.cpp	124	definition
 src/GameCore/Tuner/Manager.cpp	src/Civ6/Src/GameCore/Shared/Tuner_Manager.cpp	Civ6/Src/GameCore/Shared/Tuner_Manager.cpp	16	mixed
 src/GameCore/Tutorial/Instance.cpp	src/Civ6/Src/GameCore/XP2/Common/Tutorial_Instance.cpp	Civ6/Src/GameCore/XP2/Common/Tutorial_Instance.cpp	36	definition
@@ -13747,7 +13747,7 @@ src/GameCore/Unit/IInstanceCoordinates.inl	src/Civ6/Src/GameCore/Core/Common/Uni
 src/GameCore/Unit/IInstanceID.inl	src/Civ6/Src/GameCore/Core/Common/Unit_IInstance.h	Civ6/Src/GameCore/Core/Common/Unit_IInstance.h	64	definition
 src/GameCore/Unit/IInstanceType.inl	src/Civ6/Src/GameCore/Core/Common/Unit_IInstance.h	Civ6/Src/GameCore/Core/Common/Unit_IInstance.h	70	definition
 src/GameCore/Unit/IgnoreRivers.inl	src/Civ6/Src/GameCore/XP2/Common/Unit_Instance.h	Civ6/Src/GameCore/XP2/Common/Unit_Instance.h	386	definition
-src/GameCore/Unit/InitializationParameters.cpp	src/Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/InitializationParameters.hpp		0	includes
+src/GameCore/Unit/InitializationParameters.cpp	src/Civ6/Src/GameCore/XP2/Common/Unit_Instance.h		0	includes
 src/GameCore/Unit/Instance.cpp	src/Civ6/Src/GameCore/XP2/Common/Unit_Instance.cpp	Civ6/Src/GameCore/XP2/Common/Unit_Instance.cpp	634	definition
 src/GameCore/Unit/Instance.inl	src/Civ6/Src/GameCore/XP2/Common/Unit_Instance.h	Civ6/Src/GameCore/XP2/Common/Unit_Instance.h	539	definition
 src/GameCore/Unit/Manager.cpp	src/Civ6/Src/GameCore/Shared/Base/Unit_Manager.cpp	Civ6/Src/GameCore/Shared/Base/Unit_Manager.cpp	89	definition

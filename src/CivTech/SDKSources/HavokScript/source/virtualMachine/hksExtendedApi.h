@@ -4,6 +4,18 @@
 
 #include "CivTech/SDKSources/HavokScript/source/Platform/hksTypes.h"
 
+using lua_Integer = HksInteger;
+
+#include "CivTech/SDKSources/HavokScript/source/virtualMachine/vm-types.h"
+
+using lua_Number = HksNumber;
+
+enum HksError { HKS_NO_ERROR = 0, LUA_ERRSYNTAX = -4, LUA_ERRFILE = -5, LUA_ERRRUN = -100, LUA_ERRMEM = -200, LUA_ERRERR = -300, HKS_THROWING_ERROR = -500, HKS_GC_YIELD = 1, };
+
+enum HksBytecodeSharingMode { HKS_BYTECODE_SHARING_OFF = 0, HKS_BYTECODE_SHARING_ON = 1, HKS_BYTECODE_SHARING_SECURE = 2, };
+
+enum HksBytecodeEndianness { HKS_BYTECODE_DEFAULT_ENDIAN = 0, HKS_BYTECODE_BIG_ENDIAN = 1, HKS_BYTECODE_LITTLE_ENDIAN = 2, };
+
 using hks_debug_map = int (*)(const char *, int);
 
 #ifdef _MSC_VER

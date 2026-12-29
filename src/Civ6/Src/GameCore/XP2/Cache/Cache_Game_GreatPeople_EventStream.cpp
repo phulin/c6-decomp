@@ -6,6 +6,14 @@ namespace GameCore::Cache::GameGreatPeople::EventStream { class Entry; }
 
 namespace GameCore::Cache::GameGreatPeople::EventStream {
 
+using EventEntryVector = GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::GameGreatPeople::EventStream::Entry>, 1280>;
+
+} // namespace GameCore::Cache::GameGreatPeople::EventStream
+
+namespace GameCore::Cache::GameGreatPeople::EventStream { class Entry; }
+
+namespace GameCore::Cache::GameGreatPeople::EventStream {
+
 using EntryNode = GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::GameGreatPeople::EventStream::Entry>;
 
 } // namespace GameCore::Cache::GameGreatPeople::EventStream

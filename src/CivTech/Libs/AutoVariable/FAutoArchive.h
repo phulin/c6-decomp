@@ -6,7 +6,6 @@ namespace Serialization { class IStream; }
 namespace Serialization { class OStream; }
 
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
-#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/byte.hpp"
 #include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 class FAutoArchiveHeader {
