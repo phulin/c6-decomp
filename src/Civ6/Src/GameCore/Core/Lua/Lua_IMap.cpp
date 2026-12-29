@@ -79,7 +79,8 @@ int32 IMap::lFindWater(lua_State* L) {
     auto* plot = IMapPlot::GetInstance(L, 1, true);
     const int range = luaL_checkinteger(L, 2);
     const bool fresh = lua_toboolean(L, 3);
-    lua_pushboolean(L, Context::Globals::GetMap()->FindWater(plot, range, fresh));
+    const bool result = Context::Globals::GetMap()->FindWater(plot, range, fresh);
+    lua_pushboolean(L, result);
     return 1;
 }
 
@@ -87,7 +88,8 @@ int32 IMap::lFindWater(lua_State* L) {
 int32 IMap::lFindSecondContinent(lua_State* L) {
     auto* plot = IMapPlot::GetInstance(L, 1, true);
     const int range = luaL_checkinteger(L, 2);
-    lua_pushboolean(L, Context::Globals::GetMap()->FindSecondContinent(plot, range));
+    const bool result = Context::Globals::GetMap()->FindSecondContinent(plot, range);
+    lua_pushboolean(L, result);
     return 1;
 }
 

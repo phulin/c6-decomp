@@ -69,7 +69,8 @@ int32 IGovernor::lGetAssignedCity(lua_State * L) {
 // Linux XP2 RVA 0x2797260
 int32 IGovernor::lHasPromotion(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
-    lua_pushboolean(L, instance->HasPromotion(GameCore::HashID(GameCore::Cache::Lua::Utility::GetTypeHash(L, 2))));
+    const bool result = instance->HasPromotion(GameCore::HashID(GameCore::Cache::Lua::Utility::GetTypeHash(L, 2)));
+    lua_pushboolean(L, result);
     return 1;
 }
 

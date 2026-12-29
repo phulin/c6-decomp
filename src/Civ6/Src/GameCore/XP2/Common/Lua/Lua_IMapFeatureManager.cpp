@@ -54,7 +54,11 @@ namespace GameCore::Lua {
 // Linux XP2 RVA 0x2cc6790
 int32 IMapFeatureManager::lCanSufferEruption(lua_State * L) {
     int intValue;
-    lua_pushboolean(L, GameCore::Lua::Utility::GetPlotIndex(L, &intValue, 1, 0, nullptr) && GetFeatureManager(L).CanSufferEruption(intValue));
+    bool result = false;
+    if (GameCore::Lua::Utility::GetPlotIndex(L, &intValue, 1, 0, nullptr)) {
+        result = GetFeatureManager(L).CanSufferEruption(intValue);
+    }
+    lua_pushboolean(L, result);
     return 1;
 }
 
@@ -143,7 +147,11 @@ int32 IMapFeatureManager::lGetVolcanoTypeAtIndex(lua_State * L) {
 // Linux XP2 RVA 0x2cc67f0
 int32 IMapFeatureManager::lIsActiveVolcano(lua_State * L) {
     int intValue;
-    lua_pushboolean(L, GameCore::Lua::Utility::GetPlotIndex(L, &intValue, 1, 0, nullptr) && GetFeatureManager(L).IsActive(intValue));
+    bool result = false;
+    if (GameCore::Lua::Utility::GetPlotIndex(L, &intValue, 1, 0, nullptr)) {
+        result = GetFeatureManager(L).IsActive(intValue);
+    }
+    lua_pushboolean(L, result);
     return 1;
 }
 
@@ -171,7 +179,11 @@ int32 IMapFeatureManager::lIsAffectedByEruption(lua_State * L) {
 // Linux XP2 RVA 0x2cc6170
 int32 IMapFeatureManager::lIsVolcano(lua_State * L) {
     int intValue;
-    lua_pushboolean(L, GameCore::Lua::Utility::GetPlotIndex(L, &intValue, 1, 0, nullptr) && GetFeatureManager(L).IsVolcano(intValue));
+    bool result = false;
+    if (GameCore::Lua::Utility::GetPlotIndex(L, &intValue, 1, 0, nullptr)) {
+        result = GetFeatureManager(L).IsVolcano(intValue);
+    }
+    lua_pushboolean(L, result);
     return 1;
 }
 

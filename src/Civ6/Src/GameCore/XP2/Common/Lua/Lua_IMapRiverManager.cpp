@@ -54,7 +54,11 @@ namespace GameCore::Lua {
 // Linux XP2 RVA 0x2ccb6e0
 int32 IMapRiverManager::lCanBeFlooded(lua_State * L) {
     int intValue;
-    lua_pushboolean(L, GameCore::Lua::Utility::GetPlotIndex(L, &intValue, 1, 0, nullptr) && GetRiverModel(L).CanBeFlooded(intValue));
+    bool result = false;
+    if (GameCore::Lua::Utility::GetPlotIndex(L, &intValue, 1, 0, nullptr)) {
+        result = GetRiverModel(L).CanBeFlooded(intValue);
+    }
+    lua_pushboolean(L, result);
     return 1;
 }
 

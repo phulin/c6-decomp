@@ -84,7 +84,8 @@ namespace GameCore::Cache::Lua {
 // Linux XP2 RVA 0x27a3e90
 int32 IPlayerGovernors::lHasGovernor(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
-    lua_pushboolean(L, instance->HasGovernor(GameCore::HashID(GameCore::Cache::Lua::Utility::GetTypeHash(L, 2))));
+    const bool result = instance->HasGovernor(GameCore::HashID(GameCore::Cache::Lua::Utility::GetTypeHash(L, 2)));
+    lua_pushboolean(L, result);
     return 1;
 }
 
@@ -181,21 +182,24 @@ namespace GameCore::Cache::Lua {
 // Linux XP2 RVA 0x27a3dd0
 int32 IPlayerGovernors::lCanAppointGovernor(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
-    lua_pushboolean(L, instance->CanAppointGovernor(GameCore::HashID(GameCore::Cache::Lua::Utility::GetTypeHash(L, 2))));
+    const bool result = instance->CanAppointGovernor(GameCore::HashID(GameCore::Cache::Lua::Utility::GetTypeHash(L, 2)));
+    lua_pushboolean(L, result);
     return 1;
 }
 
 // Linux XP2 RVA 0x27a3e30
 int32 IPlayerGovernors::lCanEverAppointGovernor(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
-    lua_pushboolean(L, instance->CanEverAppointGovernor(GameCore::HashID(GameCore::Cache::Lua::Utility::GetTypeHash(L, 2))));
+    const bool result = instance->CanEverAppointGovernor(GameCore::HashID(GameCore::Cache::Lua::Utility::GetTypeHash(L, 2)));
+    lua_pushboolean(L, result);
     return 1;
 }
 
 // Linux XP2 RVA 0x27a4300
 int32 IPlayerGovernors::lCanPromoteGovernor(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
-    lua_pushboolean(L, instance->CanPromoteGovernor(GameCore::HashID(GameCore::Cache::Lua::Utility::GetTypeHash(L, 2))));
+    const bool result = instance->CanPromoteGovernor(GameCore::HashID(GameCore::Cache::Lua::Utility::GetTypeHash(L, 2)));
+    lua_pushboolean(L, result);
     return 1;
 }
 

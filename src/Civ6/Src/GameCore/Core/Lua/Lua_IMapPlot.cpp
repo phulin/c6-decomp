@@ -272,7 +272,8 @@ int32 IMapPlot::lGetComponentID(lua_State* L) {
 int32 IMapPlot::lIsRiverCrossingFlowClockwise(lua_State* L) {
     auto* view = GetInstance(L, 1, true);
     const auto direction = DirectionTypes(lua_tointeger(L, 2));
-    lua_pushboolean(L, view->IsRiverCrossingFlowClockwise(direction));
+    const bool result = view->IsRiverCrossingFlowClockwise(direction);
+    lua_pushboolean(L, result);
     return 1;
 }
 
@@ -290,7 +291,8 @@ int32 IMapPlot::lGetFeature(lua_State* L) {
 int32 IMapPlot::lSharesAdjacentArea(lua_State* L) {
     auto* view = GetInstance(L, 1, true);
     const auto* other = GetInstance(L, 2, true);
-    lua_pushboolean(L, view->SharesAdjacentArea(other));
+    const bool result = view->SharesAdjacentArea(other);
+    lua_pushboolean(L, result);
     return 1;
 }
 
@@ -457,7 +459,8 @@ int32 IMapPlot::lGetNearestLandArea(lua_State* L) {
 int32 IMapPlot::lIsAdjacentToArea(lua_State* L) {
     auto* plot = GetInstance(L, 1, true);
     const auto* area = IMapArea::GetInstance(L, 2, true);
-    lua_pushboolean(L, plot->IsAdjacentToArea(area->GetID()));
+    const bool result = plot->IsAdjacentToArea(area->GetID());
+    lua_pushboolean(L, result);
     return 1;
 }
 

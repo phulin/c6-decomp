@@ -85,7 +85,8 @@ int32 ICityBuildings::lGetBuildingsAtLocation(lua_State* L) {
 // Linux XP2 RVA 0x2775f20
 int32 ICityBuildings::lIsPillaged(lua_State* L) {
     auto* buildings = GetInstance(L, 1, true);
-    lua_pushboolean(L, buildings->IsPillaged(static_cast<BuildingTypes>(lua_tointeger(L, 2))));
+    const bool result = buildings->IsPillaged(static_cast<BuildingTypes>(lua_tointeger(L, 2)));
+    lua_pushboolean(L, result);
     return 1;
 }
 

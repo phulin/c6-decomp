@@ -36,24 +36,33 @@ static const Map::Terrain::CoastalLowlandDataModel& GetSharedData(lua_State* L) 
 // Linux XP2 RVA 0x2cce7b0
 int32 IMapTerrainManager::lIsFlooded(lua_State* L) {
     int plot;
-    lua_pushboolean(L, Utility::GetPlotIndex(L, &plot, 1, 0, nullptr) &&
-                       GetSharedData(L).IsFlooded(plot));
+    bool result = false;
+    if (Utility::GetPlotIndex(L, &plot, 1, 0, nullptr)) {
+        result = GetSharedData(L).IsFlooded(plot);
+    }
+    lua_pushboolean(L, result);
     return 1;
 }
 
 // Linux XP2 RVA 0x2cce810
 int32 IMapTerrainManager::lIsSubmerged(lua_State* L) {
     int plot;
-    lua_pushboolean(L, Utility::GetPlotIndex(L, &plot, 1, 0, nullptr) &&
-                       GetSharedData(L).IsSubmerged(plot));
+    bool result = false;
+    if (Utility::GetPlotIndex(L, &plot, 1, 0, nullptr)) {
+        result = GetSharedData(L).IsSubmerged(plot);
+    }
+    lua_pushboolean(L, result);
     return 1;
 }
 
 // Linux XP2 RVA 0x2cce870
 int32 IMapTerrainManager::lIsProtected(lua_State* L) {
     int plot;
-    lua_pushboolean(L, Utility::GetPlotIndex(L, &plot, 1, 0, nullptr) &&
-                       GetSharedData(L).IsProtected(plot));
+    bool result = false;
+    if (Utility::GetPlotIndex(L, &plot, 1, 0, nullptr)) {
+        result = GetSharedData(L).IsProtected(plot);
+    }
+    lua_pushboolean(L, result);
     return 1;
 }
 

@@ -71,14 +71,16 @@ int32 IPlayerResources::lGetResourceAmount(lua_State * L) {
 // Linux XP2 RVA 0x27a7130
 int32 IPlayerResources::lHasExportedResource(lua_State * L) {
     const auto index = GameCore::Types::GetIndex(static_cast<GameCore::ResourceTypes>(GameCore::Cache::Lua::Utility::GetTypeHash(L, 2)));
-    lua_pushboolean(L, GetInstance(L, 1, true)->HasExportedResource(index));
+    const bool result = GetInstance(L, 1, true)->HasExportedResource(index);
+    lua_pushboolean(L, result);
     return 1;
 }
 
 // Linux XP2 RVA 0x27a7070
 int32 IPlayerResources::lHasResource(lua_State * L) {
     const auto index = GameCore::Types::GetIndex(static_cast<GameCore::ResourceTypes>(GameCore::Cache::Lua::Utility::GetTypeHash(L, 2)));
-    lua_pushboolean(L, GetInstance(L, 1, true)->HasResource(index));
+    const bool result = GetInstance(L, 1, true)->HasResource(index);
+    lua_pushboolean(L, result);
     return 1;
 }
 

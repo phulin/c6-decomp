@@ -98,7 +98,8 @@ int32 IPlayerResources::lGetUnitResourceDemandPerTurn(lua_State * L) {
 // Linux XP2 RVA 0x2813d20
 int32 IPlayerResources::lIsResourceBanned(lua_State * L) {
     const auto index = GameCore::Types::GetIndex(static_cast<GameCore::ResourceTypes>(GameCore::Cache::Lua::Utility::GetTypeHash(L, 2)));
-    lua_pushboolean(L, GetInstance(L, 1, true)->IsResourceBanned(index));
+    const bool result = GetInstance(L, 1, true)->IsResourceBanned(index);
+    lua_pushboolean(L, result);
     return 1;
 }
 
