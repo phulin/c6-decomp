@@ -481,10 +481,11 @@ namespace GameCore::Cache::Map::EventStream {
 void Manager::PublishMapPlotCacheDynamicPropertyUpdate(uint event, const PlotCoord& location, uint key) {
     const auto* plot = GameCore::Context::Globals::GetMap()->GetPlot(location);
     if (!plot) return;
-    const auto& properties = plot->GetDynamicProperties();
-    const auto* value = properties.FindVariant(key);
+    const auto* value = plot->GetDynamicProperties().FindVariant(key);
     if (!value) return;
-    auto* payload = new ::Data::TypedVariantSingle(properties.EditManager());
+    auto* manager = plot->GetDynamicProperties().EditManager();
+    auto* payload = static_cast<::Data::TypedVariantSingle*>(
+        manager->CreateVariantContainer(::Data::VariantContainerTypes::TYPED_VARIANT_SINGLE));
     payload->SetVariant(*value);
     const auto id = Add(static_cast<Type>(0xece93677u), static_cast<Command>(12), plot->GetIndex(), key, payload);
     if (id != 0xffffffff)

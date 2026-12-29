@@ -9,23 +9,9 @@
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantVectorAccess.inl"
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.auto.inl"
 
+#include "Data/TypedVariantSingle.hpp"
+
 namespace Data {
-
-// A plot property event owns one value until the UI applies the update.
-// XP2 0x27f8c80 reads that value immediately after the VariantContainer.
-class TypedVariantSingle final : public VariantContainer {
-public:
-    explicit TypedVariantSingle(TypedVariantManager* owner) { SetManager(owner); }
-    VariantContainerTypes GetType() const override { return VariantContainerTypes::TYPED_VARIANT_SINGLE; }
-    void SetManager(VariantManager* owner) override { SetManager_Base(owner); }
-    void SetVariant(const TypedVariant& source) {
-        static_cast<TypedVariantManager*>(manager)->CreateVariant(value, source);
-    }
-    const TypedVariant& GetVariant() const { return value; }
-
-private:
-    TypedVariant value;
-};
 
 inline void CopyPlotProperty(TypedVariantKeyedContainer& properties, unsigned int key, const VariantContainer& source) {
     properties.RemoveVariant(key);

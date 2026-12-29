@@ -4836,6 +4836,9 @@
 "Host_Windows_Data_ArrayVariant.obj": [
 "Host/Windows/Data/ArrayVariant.cpp"
 ],
+"Host_Windows_Data_TypedVariantSingle.obj": [
+"Host/Windows/Data/TypedVariantSingle.cpp"
+],
 "Host_Windows_Data_TypedVariant.obj": [
 "Host/Windows/Data/TypedVariant.cpp"
 ],

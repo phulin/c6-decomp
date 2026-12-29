@@ -1,5 +1,8 @@
 #include "Reconstruction/inc/Data/TypedVariantManager.hpp"
 
+#include "TypedVariantSingle.hpp"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantMap.hpp"
+#include "Reconstruction/inc/Data/VariantVector.hpp"
 #include "VariantClear.inl"
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/ArrayVariant.hpp"
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.hpp"
@@ -76,6 +79,44 @@ TypedVariant& TypedVariantManager::CreateVariantVectorMap(TypedVariant& variant)
     variant.Clear();
     variant.Set(map, static_cast<unsigned int>(Flags::OwnsMemory));
     return variant;
+}
+
+// Windows XP2 RVA 0x99dd60
+VariantContainer* TypedVariantManager::CreateVariantContainer(VariantContainerTypes type) {
+    switch (type) {
+    case VariantContainerTypes::VARIANT_MAP: {
+        VariantContainer* container = new (Platform::GetMemBlockType(), DATA_TYPED_VARIANT_MANAGER_CPP, 209, 3, 0) VariantMap;
+        container->SetManager(this);
+        return container;
+    }
+    case VariantContainerTypes::VARIANT_VECTOR: {
+        VariantContainer* container = new (Platform::GetMemBlockType(), DATA_TYPED_VARIANT_MANAGER_CPP, 217, 3, 0) VariantVector;
+        container->SetManager(this);
+        return container;
+    }
+    case VariantContainerTypes::TYPED_VARIANT_MAP: {
+        VariantContainer* container = new (Platform::GetMemBlockType(), DATA_TYPED_VARIANT_MANAGER_CPP, 224, 3, 0) TypedVariantMap;
+        container->SetManager(this);
+        return container;
+    }
+    case VariantContainerTypes::TYPED_VARIANT_VECTOR_MAP: {
+        VariantContainer* container = new (Platform::GetMemBlockType(), DATA_TYPED_VARIANT_MANAGER_CPP, 232, 3, 0) TypedVariantVectorMap;
+        container->SetManager(this);
+        return container;
+    }
+    case VariantContainerTypes::TYPED_VARIANT_VECTOR: {
+        VariantContainer* container = new (Platform::GetMemBlockType(), DATA_TYPED_VARIANT_MANAGER_CPP, 239, 3, 0) TypedVariantVector;
+        container->SetManager(this);
+        return container;
+    }
+    case VariantContainerTypes::TYPED_VARIANT_SINGLE: {
+        VariantContainer* container = new (Platform::GetMemBlockType(), DATA_TYPED_VARIANT_MANAGER_CPP, 247, 3, 0) TypedVariantSingle;
+        container->SetManager(this);
+        return container;
+    }
+    default:
+        return nullptr;
+    }
 }
 
 // Linux Civ6 VA 0x395ebd0
