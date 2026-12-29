@@ -57,9 +57,10 @@ class FocusTests(unittest.TestCase):
         rows = {0:['', '', '', '', len(image)]}
         copies = {('get', (image, ())):{'second'}}
         verified = defaultdict(set)
-        winfocus.check(image, None, mapping, rows, {0:{'get'}}, {}, set(), {},
-                       {'get':{(image, ()):'first'}}, {'first':{}, 'second':{}},
-                       verified, copies)
+        result = winfocus.check(image, None, mapping, rows, {0:{'get', 'alias'}}, {}, set(), {},
+                                {'get':{(image, ()):'first'}, 'alias':{(image, ()):'first'}},
+                                {'first':{}, 'second':{}}, verified, copies, {(0,'get'):'second'})
+        self.assertEqual(result[0], ('second', 'get', len(image), 0))
         self.assertEqual(verified[0, 'get'], {'first', 'second'})
 
     def test_recompiled_inline_body_resolves_its_caller(self):

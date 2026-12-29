@@ -261,6 +261,7 @@ def measure(focus=None):
     print('Additional named callees confirmed by ordered calls', added)
     winbindings.shared_references(image, tls, mapping, funcs, literals, names, known)
     winbindings.body_addresses(image, tls, mapping, funcs, literals, names, known, layout)
+    winbindings.other_references(image, fields, mapping, funcs, literals, names, known, layout, local_tables)
     predicted = wintypes.predict(image, sections, base, mapping, fields)
     typed = wintypes.resolve(image, tls, mapping, funcs, literals, tables, known, layout,
                              local_tables, predicted, check_body)

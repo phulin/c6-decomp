@@ -222,10 +222,13 @@ def body_addresses(image, tls, mapping, funcs, literals, names, known, layout):
         if len(loc)>256:
             reliable = [r for r in rs if r[2] in known and r[2] not in layout
                         and not r[4] and not winsymbols.literal(r[2], literals[obj])]
-            if not reliable:
+            if reliable:
+                r = reliable[0]
+                loc = [a for a in loc if winsymbols.decode(image,a,code,r,tls).address == known[r[2]]]
+            elif not any(not r[4] and winsymbols.literal(r[2], literals[obj]) for r in rs):
                 continue
-            r = reliable[0]
-            loc = [a for a in loc if winsymbols.decode(image,a,code,r,tls).address == known[r[2]]]
+            # A short getter can instead be unique by its complete string
+            # literal. Check all its candidates in the normal loop below.
         if not loc:
             continue
         pending[n] = code,rs,literals[obj],loc
@@ -607,14 +610,7 @@ def callback_owners(image, tls, mapping, funcs, names, known, literals=None):
     return {t:p for t,p in unique(refs).items() if len(owners[p])==1}
 
 
-def named_references(fields, mapping, funcs, names, known, layout):
-    """Identify a named callee by its own sequence of calls and data accesses.
-
-    A body can differ in the instructions between references. Only use it
-    to locate the callee, never as a match for the callee itself. Require
-    a unique sequence in the entire DLL and an independent name at that
-    address. Ignore caller displacements and layout predictions.
-    """
+def reference_sequences(fields, mapping):
     starts = list(mapping)
     references = defaultdict(list)
     for site, (_, _, op, target) in sorted(fields.items()):
@@ -623,6 +619,76 @@ def named_references(fields, mapping, funcs, names, known, layout):
         a = starts[bisect_right(starts, site) - 1]
         if site < a + mapping[a][-1] and not a <= target < a + mapping[a][-1]:
             references[a].append((op, target))
+    return references
+
+
+def other_references(image, fields, mapping, funcs, literals, names, known, layout, local):
+    """Use an identified caller to predict references in a different function.
+
+    The caller can have different code between calls. Require the full
+    sequence of calls, jumps and data accesses to agree, including at
+    least three independent addresses. Never use the caller's own vote
+    to check it, or feed these predictions back into address discovery.
+    """
+    import winsymbols
+
+    votes = defaultdict(lambda: defaultdict(set))
+    for a, sequence in reference_sequences(fields, mapping).items():
+        if len(sequence) < 4:
+            continue
+        for n in names.get(a, ()):
+            if known.get(n) != a or n in layout or len(funcs.get(n, ())) != 1:
+                continue
+            (code, refs), obj = next(iter(funcs[n].items()))
+            if len(refs) != len(sequence):
+                continue
+            fixed = set()
+            proposed = {}
+            for (off, kind, target, _, same), (op, dest) in zip(sorted(refs), sequence):
+                if same or not 4 <= kind <= 9 or not off:
+                    break
+                expected = {0xe8:'call', 0xe9:'jmp'}.get(code[off-1], 'rip') if kind == 4 else 'rip'
+                if expected != op:
+                    break
+                base = dest - struct.unpack_from('<i', code, off)[0]
+                data = winsymbols.literal(target, literals[obj])
+                if data is not None:
+                    if winsymbols.literal_status(image, base, target, data) != 'literal':
+                        break
+                elif target in known:
+                    if known[target] != base:
+                        break
+                    if target not in layout:
+                        fixed.add(base)
+                elif (target.startswith('$') or not 0 <= base < len(image)
+                      or proposed.setdefault(target, base) != base):
+                    break
+            else:
+                if len(fixed) >= 3:
+                    for target, base in proposed.items():
+                        votes[target][base].add(a)
+
+    unique_targets = {t:(b, sites) for t, choices in votes.items() if len(choices) == 1
+                      for b, sites in choices.items()}
+    for a, candidates in names.items():
+        for n in candidates:
+            for _, refs in funcs.get(n, ()):
+                for _, _, target, _, _ in refs:
+                    if target in unique_targets:
+                        base, sites = unique_targets[target]
+                        if len(sites) > 1 or a not in sites:
+                            local.setdefault((a, n), {}).setdefault(target, base)
+
+
+def named_references(fields, mapping, funcs, names, known, layout):
+    """Identify a named callee by its own sequence of calls and data accesses.
+
+    A body can differ in the instructions between references. Only use it
+    to locate the callee, never as a match for the callee itself. Require
+    a unique sequence in the entire DLL and an independent name at that
+    address. Ignore caller displacements and layout predictions.
+    """
+    references = reference_sequences(fields, mapping)
     locations = defaultdict(set)
     for a, refs in references.items():
         if len(refs) >= 3:

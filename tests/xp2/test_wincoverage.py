@@ -183,6 +183,27 @@ class CoverageTests(unittest.TestCase):
         wb.body_addresses(g+g,None,mapping,funcs,{'x':{}},names,known,set())
         self.assertNotIn('observer',known)
 
+    def test_getter_with_many_candidates_needs_a_unique_full_literal(self):
+        data = b'Ability modifiers\0'
+        end = 257 * 8
+        mapping = {a:('', '', '', 8) for a in range(0, end, 8)}
+        code = bytes.fromhex('48 8d 05 00 00 00 00 c3')
+        funcs = {'owner':{(call(5, 0), ((1, 4, 'getter', 0, False),)):'x'},
+                 'getter':{(code, ((3, 4, 'sql', 0, False),)):'x'}}
+
+        def find(sites):
+            image = b''.join(code[:3] + struct.pack('<i', end + (0 if a in sites else len(data))
+                              - a - 7) + code[-1:] for a in mapping)
+            image += data + data[:-1] + b'!\0'
+            names = {0:{'owner'}, 8:{'getter'}}
+            known = {}
+            wb.body_addresses(image, None, mapping, funcs, {'x':{'sql':data}}, names, known, set())
+            return known
+
+        self.assertEqual(find({8}), {'getter':8})
+        self.assertFalse(find({8, 16}))
+        self.assertFalse(find(set()))
+
     def test_follow_dependencies_of_an_unnamed_template(self):
         head = b'\x90'*12
         wrapper = head+call(5,0)
@@ -661,6 +682,35 @@ class CoverageTests(unittest.TestCase):
         self.assertFalse(find())
         known['data'] += 1
         fields.update({a+32:(x+32, y+32, op, t) for a,(x,y,op,t) in fields.items()})
+        self.assertFalse(find())
+
+    def test_only_another_caller_can_supply_a_reference(self):
+        code = b'\xe8\0\0\0\0' * 3 + bytes.fromhex('48 8d 05 10 00 00 00')
+        refs = tuple((1+5*i, 4, n, 0, False) for i, n in enumerate('abc'))
+        refs += ((18, 4, 'data', 0, False),)
+        mapping = {a:('', '', '', 22) for a in (0, 32, 64, 96, 128)}
+        names = {0:{'owner'}, 32:{'reader'}}
+        known = dict(owner=0, a=64, b=96, c=128)
+        funcs = {'owner':{(code, refs):'obj'}, 'reader':{(code, refs):'obj'}}
+        fields = {5*i:(5*i+1, 5*i+5, 'call', known[n]) for i, n in enumerate('abc')}
+        fields[15] = (18, 22, 'rip', 176)
+
+        def find(*layout):
+            local = {}
+            wb.other_references(bytes(256), fields, mapping, funcs, {'obj':{}}, names,
+                                known, set(layout), local)
+            return local
+
+        self.assertEqual(find(), {(32, 'reader'):{'data':160}})
+        self.assertFalse(find('b'))
+        self.assertFalse(find('owner'))
+        fields[5] = (6, 10, 'jmp', 96)
+        self.assertFalse(find())
+        fields[5] = (6, 10, 'call', 96)
+        fields.update({a+32:(x+32, y+32, op, t) for a,(x,y,op,t) in fields.items()})
+        known['reader'] = 32
+        self.assertEqual(find(), {(0, 'owner'):{'data':160}, (32, 'reader'):{'data':160}})
+        fields[47] = (50, 54, 'rip', 184)
         self.assertFalse(find())
 
     def test_unknown_calls_keep_order_and_identity_without_proving_themselves(self):

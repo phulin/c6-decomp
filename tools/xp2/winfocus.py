@@ -127,7 +127,8 @@ def renamed_candidates(objects, names, known, layout, local):
                     local.setdefault((a, new), {translate(t): p for t, p in local[a, n].items()})
 
 
-def check(image, tls, mapping, rows, names, known, layout, local, funcs, pools, verified_objects=None, copies=None):
+def check(image, tls, mapping, rows, names, known, layout, local, funcs, pools,
+          verified_objects=None, copies=None, preferred=None):
     ends = dict(zip(mapping,list(mapping)[1:]+[len(image)]))
 
     def matches():
@@ -165,7 +166,13 @@ def check(image, tls, mapping, rows, names, known, layout, local, funcs, pools, 
     cleanups = wb.scoped_initializers(image,tls,mapping,funcs,pools,names,known)
     cleanups.update(wb.cleanup_registrations(image,tls,mapping,funcs,pools,names,known,wc.check_body))
     hits = dict(cleanups)
+    retained = {}
     for a,n,code,rs,obj in matches():
+        # A new object may also emit an existing template or folded method.
+        # Keep the recorded owner only if that exact copy still links.
+        prior = (preferred or {}).get((a, n))
+        if prior == obj:
+            retained[a] = obj, n, len(code), len(rs)
         if verified_objects is not None:
             verified_objects[a, n].add(obj)
             # The evidence index keeps one object per distinct body. Inline
@@ -175,6 +182,8 @@ def check(image, tls, mapping, rows, names, known, layout, local, funcs, pools, 
                 if wc.check_body(image, a, int(rows[a][4]), ends[a], n, code, rs,
                                  pools[other], targets, tls)[0] == 'match':
                     verified_objects[a, n].add(other)
+                    if prior == other:
+                        retained[a] = other, n, len(code), len(rs)
         # Where the linker merged destructors, prefer the class identified
         # by the DLL map to the first alphabetically identical implementation.
         hit = obj, n, len(code), len(rs)
@@ -184,6 +193,7 @@ def check(image, tls, mapping, rows, names, known, layout, local, funcs, pools, 
             if ' ' + owner + '::' in label or label == owner + ' deleting destructor':
                 hits[a] = hit
         hits.setdefault(a, hit)
+    hits.update(retained)
     return hits
 
 
@@ -230,8 +240,10 @@ def main():
     located = wb.named_references(fields, mapping, funcs, names, known, layout)
     known.update(located)
     layout.difference_update(located)
+    wb.other_references(image, fields, mapping, funcs, pools, names, known, layout, local)
+    preferred = {(int(r['rva'], 16), r['linkage']):r['object'] for r in ports.read(ports.WINDOWS)}
     verified_objects = defaultdict(set)
-    hits = check(*data,funcs,pools,verified_objects,copies)
+    hits = check(*data,funcs,pools,verified_objects,copies,preferred)
     if callbacks:
         predicted = wintypes.predict(image, sections, base, mapping, fields)
         typed = wintypes.resolve(image, tls, mapping, funcs, pools, tables, known, layout,
