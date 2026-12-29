@@ -11768,7 +11768,7 @@ FAutoVariable<T, Owner>::FAutoVariable(
 
 #include "Reconstruction/inc/FGameSyncInterface.hpp"
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
-#include <Reconstruction/src/Platform/Memory.hpp>
+#include "CivTech/Libs/Platform/Common/Platform_Memory.h"
 #include "CivTech/Libs/Serialization/Common/Serialization_MemoryStreams.h"
 
 // Linux XP2 RVA 0x2b3f2e0
@@ -12011,7 +12011,7 @@ FAutoVariable<T, Owner>& FAutoVariable<T, Owner>::operator=(T&& rhs) {
 #include "CivTech/Libs/Platform/Common/Platform_Time.h"
 #include "CivTech/Libs/Platform/Common/Platform_Log.h"
 #include "CivTech/Libs/Platform/Common/Platform_String.h"
-#include <Reconstruction/src/Platform/Memory.hpp>
+#include "CivTech/Libs/Platform/Common/Platform_Memory.h"
 #include "Reconstruction/src/Platform/AllocationSites.hpp"
 
 namespace Platform { int memcmp(const void*, const void*, std::uint64_t); }
