@@ -1,5 +1,11 @@
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Instance.parts/Instance.inl"
+#include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Effects_AdjustReligionAmenitiesForMinimumFollowers.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+#include "au/GameEffects/Effects/CityModifiers.cpp.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
@@ -40,3 +46,21 @@ bool AdjustReligionAmenitiesForMinimumFollowers::Initialize(const GameEffects::E
 namespace {
 GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustReligionAmenitiesForMinimumFollowers>> autoregAdjustReligionAmenitiesForMinimumFollowers;
 }
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x23d65e0
+bool AdjustReligionAmenitiesForMinimumFollowers::Apply(GameEffects::CityReference object) {
+    object->EditGrowth().ChangeAmenitiesFromReligionAmenitiesFollowers(m_Amenities);
+    object->EditGrowth().ChangeAmenitiesFromReligionMinimumFollowers(m_Followers);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d6620
+bool AdjustReligionAmenitiesForMinimumFollowers::Remove(GameEffects::CityReference object) {
+    object->EditGrowth().ChangeAmenitiesFromReligionAmenitiesFollowers(-m_Amenities);
+    object->EditGrowth().ChangeAmenitiesFromReligionMinimumFollowers(-m_Followers);
+    return true;
+}
+
+} // namespace GameEffects::Effects

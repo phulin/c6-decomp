@@ -21,7 +21,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
 #include "Reconstruction/inc/Localization/String.hpp"
 #include "au/GameEffects/Requirements/TeamHasMostPromotionClass.cpp.h"
-
 #include <algorithm>
 
 namespace Platform {

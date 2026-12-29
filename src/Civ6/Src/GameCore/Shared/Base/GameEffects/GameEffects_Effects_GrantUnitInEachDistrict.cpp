@@ -51,10 +51,6 @@ void GrantUnitInEachDistrict::GetTypeInfo(GameEffects::TypeInfo & info) {
         .DefaultValue("False");
 }
 
-} // namespace GameEffects::Effects
-
-namespace GameEffects::Effects {
-
 // Linux XP2 RVA 0x236e060
 bool GrantUnitInEachDistrict::Initialize(const GameEffects::EffectParameters & parameters) {
     ArgumentProcessor args(parameters);

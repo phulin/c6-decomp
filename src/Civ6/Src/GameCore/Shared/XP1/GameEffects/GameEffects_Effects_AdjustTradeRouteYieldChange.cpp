@@ -1,6 +1,10 @@
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
-#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Game_RandomEvents.h"
+#include "Civ6/Src/GameCore/XP2/Common/Trade_Route.h"
 #include "Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Effects_AdjustTradeRouteYieldChange.h"
+#include "au/GameEffects/Effects/GameModifiers.cpp.h"
+
+#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
@@ -10,7 +14,6 @@
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Route_Builder.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Trade.h"
-#include "Civ6/Src/GameCore/XP2/Common/Trade_Route.h"
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_Pillage.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
@@ -58,3 +61,21 @@ bool AdjustTradeRouteYieldChange::Initialize(const GameEffects::EffectParameters
 namespace {
 GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustTradeRouteYieldChange>> autoregAdjustTradeRouteYieldChange;
 }
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x23a8ae0
+bool AdjustTradeRouteYieldChange::Apply(GameCore::Trade::Route & route) {
+    if (m_AffectOrigin) route.AdjustOriginYieldAmount(m_Yield, GameCore::FixedPoint(m_Amount));
+    if (m_AffectDestination) route.AdjustDestinationYieldAmount(m_Yield, GameCore::FixedPoint(m_Amount));
+    return true;
+}
+
+// Linux XP2 RVA 0x23a8b50
+bool AdjustTradeRouteYieldChange::Remove(GameCore::Trade::Route & route) {
+    if (m_AffectOrigin) route.AdjustOriginYieldAmount(m_Yield, GameCore::FixedPoint(-m_Amount));
+    if (m_AffectDestination) route.AdjustDestinationYieldAmount(m_Yield, GameCore::FixedPoint(-m_Amount));
+    return true;
+}
+
+} // namespace GameEffects::Effects

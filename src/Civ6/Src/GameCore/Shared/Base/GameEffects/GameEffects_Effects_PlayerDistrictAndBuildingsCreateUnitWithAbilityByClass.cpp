@@ -38,10 +38,6 @@ void PlayerDistrictAndBuildingsCreateUnitWithAbilityByClass::GetTypeInfo(GameEff
     info.Argument("UnitAbilityType");
 }
 
-} // namespace GameEffects::Effects
-
-namespace GameEffects::Effects {
-
 // Linux XP2 RVA 0x2370840
 bool PlayerDistrictAndBuildingsCreateUnitWithAbilityByClass::Initialize(const GameEffects::EffectParameters & parameters) {
     ArgumentProcessor args(parameters);

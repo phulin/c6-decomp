@@ -44,8 +44,24 @@
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Unit.h"
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Objects_UnitDeath.h"
 #include "au/GameEffects/Functions.cpp.h"
-
 #include <memory>
+#include "au/GameEffects/GreatPersonIndividualReference.cpp.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.inl"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Belief.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
+#include "Civ6/Src/GameCore/XP2/Common/Improvement_Builder.h"
+#include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
+#include "Civ6/Src/GameCore/XP2/Common/MapGen/Terrain_Builder.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
+#include "Civ6/Src/GameCore/Shared/Base/Unit_Manager.h"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+#include "Reconstruction/inc/GameEffects/Functions.hpp"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_RequirementSystem.h"
+#include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_PlayerHasImprovement.h"
+#include "au/GameEffects/ImprovementReference.cpp.h"
+#include "au/GameEffects/PlotGoodyHutReference.cpp.h"
+#include "au/GameEffects/UnitGoodyHutReference.cpp.h"
 
 template<class T>
 GameEffects::ModifierObjectReference DefaultMakeObject() {
@@ -338,6 +354,142 @@ ModifierObjectReference MakeObject(const EmergencyReference & emergency) {
 // Linux XP2 RVA 0x23ddea0
 ModifierObjectReference MakeCongressObject() {
     return DefaultMakeObject<Objects::Congress>();
+}
+
+template<class T>
+bool ComponentID_LessThan(const T* a, const T* b);
+
+// Linux XP2 RVA 0x242e6e0
+template<>
+bool ComponentID_LessThan(const GameCore::Unit::Instance* a, const GameCore::Unit::Instance* b) {
+    if (!a || !b) return !a && b;
+    const auto first = a->GetComponentID();
+    return first < b->GetComponentID();
+}
+
+// Linux XP2 RVA 0x23de240
+GreatPersonIndividualReference::GreatPersonIndividualReference()
+    : Unit(nullptr), eGreatPersonIndividual(GameCore::GreatPersonIndividualTypes::NO_GREAT_PERSON_INDIVIDUAL) {}
+
+// Linux XP2 RVA 0x23de250
+GreatPersonIndividualReference::GreatPersonIndividualReference(
+    UnitReference unit, GameCore::GreatPersonIndividualTypes individual)
+    : Unit(unit), eGreatPersonIndividual(individual) {}
+
+// Linux XP2 RVA 0x23de260
+bool GreatPersonIndividualReference::operator==(const GameEffects::GreatPersonIndividualReference & other) const {
+    return other.Unit == Unit && other.eGreatPersonIndividual == eGreatPersonIndividual;
+}
+
+// Linux XP2 RVA 0x23de280
+bool GreatPersonIndividualReference::operator<(const GameEffects::GreatPersonIndividualReference & other) const {
+    return ComponentID_LessThan(Unit, other.Unit) && eGreatPersonIndividual < other.eGreatPersonIndividual;
+}
+
+// Linux XP2 RVA 0x23ddeb0
+ImprovementReference::ImprovementReference() {
+    PlotIndex = -1;
+    eImprovement = static_cast<GameCore::ImprovementTypes>(-1);
+    ePlayerId = static_cast<GameCore::PlayerTypes>(-1);
+}
+
+// Linux XP2 RVA 0x23dded0
+ImprovementReference::ImprovementReference(const GameCore::Map::Plot::Instance * plot, const GameCore::ImprovementTypes improvement)
+    : PlotIndex(-1), eImprovement(improvement), ePlayerId(static_cast<GameCore::PlayerTypes>(-1)) {
+    if (plot) {
+        PlotIndex = plot->GetIndex();
+        CityId = plot->GetCityAttributes().GetOwningCity();
+        ePlayerId = plot->GetImprovementOwner();
+    }
+}
+
+// Linux XP2 RVA 0x23ddf40
+ImprovementReference::ImprovementReference(const GameCore::Player::CityID owner, const GameCore::Map::Plot::Instance * plot, const GameCore::ImprovementTypes improvement)
+    : CityId(owner), PlotIndex(-1), eImprovement(improvement) {
+    if (plot) {
+        PlotIndex = plot->GetIndex();
+        ePlayerId = plot->GetImprovementOwner();
+    } else {
+        ePlayerId = owner.GetOwner();
+    }
+}
+
+// Linux XP2 RVA 0x23ddfa0
+ImprovementReference::ImprovementReference(const GameCore::Map::Plot::Instance * plot, const GameCore::ImprovementTypes improvement, const GameCore::PlayerTypes ePlayer)
+    : PlotIndex(-1), eImprovement(improvement), ePlayerId(ePlayer) {
+    if (plot) {
+        PlotIndex = plot->GetIndex();
+        CityId = plot->GetCityAttributes().GetOwningCity();
+    }
+}
+
+// Linux XP2 RVA 0x242ea20
+GameEffects::ImprovementReference ImprovementReference::Create(GameCore::Map::Plot::Instance * plot, const GameCore::ImprovementInitializationParameters & kParams) {
+    return ImprovementReference(plot, kParams.m_eType);
+}
+
+bool ImprovementReference::operator<(const GameEffects::ImprovementReference & other) const {
+    return std::make_tuple(PlotIndex, eImprovement, CityId, ePlayerId) <
+           std::make_tuple(other.PlotIndex, other.eImprovement, other.CityId, other.ePlayerId);
+}
+
+// Linux XP2 RVA 0x23de1d0
+PlotGoodyHutReference::PlotGoodyHutReference()
+    : Plot(nullptr), eGoodyHut(static_cast<decltype(eGoodyHut)>(-1)) {}
+
+// Linux XP2 RVA 0x23de1e0
+PlotGoodyHutReference::PlotGoodyHutReference(const GameCore::Map::Plot::Instance * plot, GameCore::GoodyHutTypes goody)
+    : Plot(const_cast<PlotReference>(plot)), eGoodyHut(goody) {}
+
+// Linux XP2 RVA 0x23de1f0
+bool PlotGoodyHutReference::operator==(const PlotGoodyHutReference& other) const {
+    return other.Plot == Plot && other.eGoodyHut == eGoodyHut;
+}
+
+// Linux XP2 RVA 0x242e740
+template<class T>
+bool Index_LessThan(const T* a, const T* b) {
+    if (!a || !b) return !a && b;
+    return a->GetIndex() < b->GetIndex();
+}
+
+// Linux XP2 RVA 0x23de210
+bool PlotGoodyHutReference::operator<(const PlotGoodyHutReference& other) const {
+    return Index_LessThan(Plot, other.Plot) && eGoodyHut < other.eGoodyHut;
+}
+
+// Linux XP2 RVA 0x242f410
+GameEffects::PlotGoodyHutReference PlotGoodyHutReference::Create(const GameCore::Map::Plot::Instance * plot, GameCore::GoodyHutTypes goody) {
+    return {plot, goody};
+}
+
+// Linux XP2 RVA 0x23de160
+UnitGoodyHutReference::UnitGoodyHutReference()
+    : Unit(nullptr), eGoodyHut(static_cast<decltype(eGoodyHut)>(-1)) {}
+
+// Linux XP2 RVA 0x23de170
+UnitGoodyHutReference::UnitGoodyHutReference(UnitReference unit, GameCore::GoodyHutTypes goody)
+    : Unit(unit), eGoodyHut(goody) {}
+
+// Linux XP2 RVA 0x23de180
+bool UnitGoodyHutReference::operator==(const UnitGoodyHutReference& other) const {
+    return other.Unit == Unit && other.eGoodyHut == eGoodyHut;
+}
+
+// Linux XP2 RVA 0x242f330
+GameEffects::UnitGoodyHutReference UnitGoodyHutReference::Create(GameCore::Unit::Instance * unit, GameCore::GoodyHutTypes goody) {
+    return {unit, goody};
+}
+
+template<class T>
+bool ComponentID_LessThan(const T* a, const T* b);
+
+template<>
+bool ComponentID_LessThan(const GameCore::Unit::Instance* a, const GameCore::Unit::Instance* b);
+
+// Linux XP2 RVA 0x23de1a0
+bool UnitGoodyHutReference::operator<(const GameEffects::UnitGoodyHutReference & other) const {
+    return ComponentID_LessThan(Unit, other.Unit) && eGoodyHut < other.eGoodyHut;
 }
 
 } // namespace GameEffects

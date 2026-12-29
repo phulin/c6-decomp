@@ -1,9 +1,13 @@
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Game_RandomEvents.h"
+#include "Civ6/Src/GameCore/XP2/Common/Trade_Route.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Effects_AdjustGameRealismSetting.h"
+#include "au/GameEffects/Effects/GameModifiers.cpp.h"
+
 #include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
-#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Effects_AdjustGameRealismSetting.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RealismSetting.h"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_RandomEvents.h"
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Terrain_Builder.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
@@ -35,3 +39,13 @@ bool AdjustGameRealismSetting::Remove(GameEffects::GameReference object) { retur
 namespace {
 GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustGameRealismSetting>> autoregAdjustGameRealismSetting;
 }
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x23d0530
+bool AdjustGameRealismSetting::Apply(GameEffects::GameReference object) {
+    GameCore::Game::RandomEvents::Edit().SetRealism(GameCore::RealismSettingTypes(m_Setting));
+    return true;
+}
+
+} // namespace GameEffects::Effects

@@ -14,7 +14,6 @@
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.parts/Allocator.inl"
 #include "au/GameEffects/Requirements/CollectionRequirement.cpp.h"
-
 #include <algorithm>
 #include <iterator>
 #include <memory>

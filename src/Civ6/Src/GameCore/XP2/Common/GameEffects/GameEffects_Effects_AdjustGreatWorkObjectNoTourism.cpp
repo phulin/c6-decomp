@@ -28,10 +28,6 @@ const char * AdjustGreatWorkObjectNoTourism::GetTypeName() { return "EFFECT_ADJU
 // Linux XP2 RVA 0x23d12b0
 void AdjustGreatWorkObjectNoTourism::GetTypeInfo(GameEffects::TypeInfo &) {}
 
-} // namespace GameEffects::Effects
-
-namespace GameEffects::Effects {
-
 // Linux XP2 RVA 0x23d12c0
 bool AdjustGreatWorkObjectNoTourism::Initialize(const GameEffects::EffectParameters & parameters) {
     ArgumentProcessor args(parameters);

@@ -26,10 +26,6 @@ const char * AdjustImprovementValidTerrain::GetTypeName() { return "EFFECT_ADJUS
 // Linux XP2 RVA 0x23d1be0
 void AdjustImprovementValidTerrain::GetTypeInfo(GameEffects::TypeInfo &) {}
 
-} // namespace GameEffects::Effects
-
-namespace GameEffects::Effects {
-
 // Linux XP2 RVA 0x23d1bf0
 bool AdjustImprovementValidTerrain::Initialize(const GameEffects::EffectParameters & parameters) {
     ArgumentProcessor args(parameters);

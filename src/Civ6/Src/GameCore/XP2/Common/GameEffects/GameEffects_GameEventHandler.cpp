@@ -76,10 +76,8 @@
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_EntryEvent.parts/Slot.inl"
 #include "CivTech/Libs/String/Common/String_Basic.h"
 #include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
-
 #include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
 #include "au/GameEffects/GameEventHandler.cpp.h"
-
 #include <sstream>
 #include <utility>
 

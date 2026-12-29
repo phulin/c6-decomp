@@ -27,7 +27,6 @@
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Modifier.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierDefinition.h"
 #include "au/GameEffects/Effects/AttachModifierToPlayerType.cpp.h"
-
 #include <algorithm>
 
 namespace GameEffects::Effects {

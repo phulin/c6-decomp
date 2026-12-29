@@ -23,10 +23,6 @@ const char * AdjustSettledForeignContinentUnitClass::GetTypeName() { return "EFF
 // Linux XP2 RVA 0x23d6b50
 void AdjustSettledForeignContinentUnitClass::GetTypeInfo(GameEffects::TypeInfo &) {}
 
-} // namespace GameEffects::Effects
-
-namespace GameEffects::Effects {
-
 // Linux XP2 RVA 0x23d6b60
 bool AdjustSettledForeignContinentUnitClass::Initialize(const GameEffects::EffectParameters & parameters) {
     ArgumentProcessor args(parameters);

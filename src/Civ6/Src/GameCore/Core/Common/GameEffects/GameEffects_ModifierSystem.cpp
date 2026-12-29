@@ -1,6 +1,6 @@
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ModifierSystem.h"
 #include "Reconstruction/src/MSVC2012.inl"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.parts/Allocator.inl"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ModifierSystem.h"
 #include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.parts/uint.hpp"
 #include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
@@ -31,6 +31,13 @@
 #include "au/GameEffects/ModifierSystem.cpp.h"
 
 namespace GameEffects {
+
+// Linux XP2 RVA 0x2331590
+AttachModifierResult::AttachModifierResult(AttachModifierResultCode code) : Code(code) {}
+
+// Linux XP2 RVA 0x23315a0
+AttachModifierResult::AttachModifierResult(AttachModifierResultCode code, ModifierReference reference)
+    : Code(code), Modifier(reference) {}
 
 } // namespace GameEffects
 

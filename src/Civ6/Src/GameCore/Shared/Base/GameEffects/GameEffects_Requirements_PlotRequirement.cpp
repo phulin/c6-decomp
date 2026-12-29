@@ -52,10 +52,6 @@ RequirementState PlotRequirement::Test() {
     return result;
 }
 
-} // namespace GameEffects::Requirements
-
-namespace GameEffects::Requirements {
-
 PlotRequirement::~PlotRequirement() {
     m_UnitMovedEventHandle.Unsubscribe();
 }

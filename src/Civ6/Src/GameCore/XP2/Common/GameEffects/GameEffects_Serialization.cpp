@@ -1,7 +1,14 @@
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.parts/Allocator.inl"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_SimpleModifierDefinition.h"
 #include "Reconstruction/inc/Serialization/Functions.hpp"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
+#include "Civ6/Src/GameCore/Shared/Serialization_Helpers.parts/FieldStreams.inl"
+#include "au/Serialization/GameEffects/ModifierDefinitionReference.cpp.h"
+#include <utility>
+#include <vector>
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
 #include "CivTech/Libs/Types/Types_GUID.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
@@ -9,7 +16,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
 #include "Reconstruction/inc/GameEffects/Functions.hpp"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_City.h"
 #include "Reconstruction/inc/GameEffects/Serialization/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Governor.h"
@@ -28,9 +34,119 @@
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Unit.h"
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Objects_UnitDeath.h"
 #include "au/Serialization/GameEffects/ModifierObjectReference.cpp.h"
-
 #include <cstdint>
 #include <memory>
+#include "au/Serialization/GameEffects/ArgumentDefinition.cpp.h"
+#include "Reconstruction/src/MSVC2012.inl"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ModifierSystem.h"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Modifier.h"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ObjectPool.h"
+#include "Reconstruction/src/ASL/StdLib/Sort.inl"
+#include "au/Serialization/GameEffects/ModifierSystem.cpp.h"
+#include <algorithm>
+#include <functional>
+#include <iterator>
+#include "Civ6/Src/GameCore/Shared/Stopwatch.h"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_RequirementSystem.h"
+#include "au/Serialization/GameEffects/Instance.cpp.h"
+#include <string>
+#include <tuple>
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Requirement.h"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_RequirementDefinition.h"
+#include "au/Serialization/GameEffects/RequirementSystem.cpp.h"
+
+static unsigned char ModifierDefinition_CurrentVersion = 3;
+
+namespace Serialization {
+
+template<class T, class Allocator>
+OStream& operator<<(OStream&, const std::vector<T, Allocator>&);
+
+template<class T, class Allocator>
+IStream& operator>>(IStream&, std::vector<T, Allocator>&);
+
+// Linux XP2 RVA 0x23f7fe0
+OStream& operator<<(OStream& saveTo, const GameEffects::ModifierDefinitionReference& definition) {
+    const auto id = definition->GetId();
+    const auto typeId = definition->GetTypeId();
+    const bool permanent = definition->IsPermanent();
+    const bool runOnce = definition->IsRunOnce();
+    const bool newOnly = definition->IsNewOnly();
+    const bool repeatable = definition->IsRepeatable();
+    const auto ownerRequirementSetId = definition->GetOwnerRequirementSetId();
+    const auto subjectRequirementSetId = definition->GetSubjectRequirementSetId();
+    const auto arguments = definition->GetArguments();
+    const auto ownerStackLimit = definition->GetOwnerStackLimit();
+    const auto subjectStackLimit = definition->GetSubjectStackLimit();
+
+    saveTo << ModifierDefinition_CurrentVersion;
+    saveTo << id;
+    saveTo << typeId;
+    saveTo << permanent;
+    saveTo << runOnce;
+    saveTo << ownerRequirementSetId;
+    saveTo << subjectRequirementSetId;
+    saveTo << arguments;
+    saveTo << newOnly;
+    saveTo << ownerStackLimit;
+    saveTo << subjectStackLimit;
+    saveTo << repeatable;
+    return saveTo;
+}
+
+// Linux XP2 RVA 0x23f81d0
+IStream& operator>>(IStream& loadFrom, GameEffects::ModifierDefinitionReference& definition) {
+    unsigned char version = 0;
+    loadFrom >> version;
+
+    GameEffects::ModifierId id;
+    loadFrom >> id;
+
+    GameEffects::ModifierTypeId typeId;
+    loadFrom >> typeId;
+
+    bool permanent = false;
+    loadFrom >> permanent;
+
+    bool runOnce = false;
+    loadFrom >> runOnce;
+
+    GameEffects::RequirementSetId ownerRequirementSetId;
+    loadFrom >> ownerRequirementSetId;
+
+    GameEffects::RequirementSetId subjectRequirementSetId;
+    loadFrom >> subjectRequirementSetId;
+
+    GameEffects::ArgumentList arguments;
+    loadFrom >> arguments;
+
+    bool newOnly = false;
+    bool repeatable = false;
+    unsigned short subjectStackLimit = 0;
+    unsigned short ownerStackLimit = 0;
+    if (version >= 2) {
+        loadFrom >> newOnly;
+        loadFrom >> ownerStackLimit;
+        loadFrom >> subjectStackLimit;
+        if (version >= 3) {
+            loadFrom >> repeatable;
+        }
+    }
+
+    GameEffects::ModifierFlags flags;
+    flags.Permanent = permanent;
+    flags.RunOnce = runOnce;
+    flags.NewOnly = newOnly;
+    flags.Repeatable = repeatable;
+    definition.reset(new GameEffects::SimpleModifierDefinition(
+        std::move(id), typeId, flags, std::move(arguments),
+        std::move(ownerRequirementSetId), std::move(subjectRequirementSetId),
+        ownerStackLimit, subjectStackLimit));
+    return loadFrom;
+}
+
+} // namespace Serialization
 
 static uint8_t ModifierObject_CurrentVersion = 1;
 
@@ -319,6 +435,426 @@ OStream& operator<<(OStream& saveTo, const GameEffects::ModifierObjectReferenceL
             saveTo << item;
     }
     return saveTo;
+}
+
+// Linux XP2 RVA 0x23f8720
+OStream& operator<<(OStream& saveTo, const GameEffects::ArgumentDefinition& readFrom) {
+    GameEffects::ArgumentString version = "a";
+    saveTo << version;
+    saveTo << readFrom.Name;
+    saveTo << readFrom.Value;
+    saveTo << readFrom.Function;
+    saveTo << readFrom.Extra;
+    saveTo << readFrom.SecondExtra;
+    return saveTo;
+}
+
+// Linux XP2 RVA 0x23f87e0
+IStream& operator>>(IStream& loadFrom, GameEffects::ArgumentDefinition& writeTo) {
+    GameEffects::ArgumentString charVersion;
+    int version;
+    loadFrom >> charVersion;
+    if (charVersion.length() == 1) {
+        version = charVersion.at(0) - 'a' + 1;
+        loadFrom >> writeTo.Name;
+    } else {
+        version = 0;
+        writeTo.Name = charVersion;
+    }
+
+    loadFrom >> writeTo.Value;
+    loadFrom >> writeTo.Function;
+    loadFrom >> writeTo.Extra;
+    if (version > 0) {
+        loadFrom >> writeTo.SecondExtra;
+    }
+    return loadFrom;
+}
+
+} // namespace Serialization
+
+static unsigned char ModifierSystem_CurrentVersion = 5;
+
+namespace Serialization {
+
+template<class T, class Allocator>
+OStream& operator<<(OStream&, const std::vector<T, Allocator>&);
+template<class T, class Allocator>
+IStream& operator>>(IStream&, std::vector<T, Allocator>&);
+
+// Linux XP2 RVA 0x23f5750
+OStream& operator<<(OStream& saveTo, const GameEffects::ModifierSystem& modifierSystem) {
+    saveTo << ModifierSystem_CurrentVersion;
+
+    saveTo << modifierSystem.GetNextModifierId();
+
+    std::vector<std::shared_ptr<GameEffects::IModifier>,
+                GameEffects::Memory::Allocator<std::shared_ptr<GameEffects::IModifier>>> modifiers =
+        modifierSystem.GetAllModifiers();
+    std::vector<GameEffects::ModifierDefinitionReference> persist_definitions;
+    {
+        std::MSVC2012::unordered_set<GameEffects::IModifierDefinition*,
+                                     std::MSVC2012::hash<GameEffects::IModifierDefinition*>,
+                                     std::equal_to<GameEffects::IModifierDefinition*>,
+                                     std::allocator<GameEffects::IModifierDefinition*>> definitions;
+        persist_definitions.reserve(modifiers.size());
+        for (const auto& modifier : modifiers) {
+            const auto& definition = modifier->GetDefinition();
+            const auto it = definitions.find(definition.get());
+            if (it == definitions.end()) {
+                definitions.emplace(definition.get());
+                persist_definitions.emplace_back(definition);
+            }
+        }
+    }
+
+    saveTo << static_cast<uint32_t>(persist_definitions.size());
+    for (const auto& definition : persist_definitions) saveTo << definition;
+
+    saveTo << static_cast<uint32_t>(modifiers.size());
+
+    for (auto& modifier : modifiers) {
+        const auto& owner = modifier->GetOwner();
+        const auto& definition = modifier->GetDefinition();
+        const auto subjects = modifier->GetSubjects();
+        const auto ignoredObjects = modifier->GetIgnoredObjects();
+        const auto trackedObjects = modifier->GetTrackedObjects();
+        const auto it = std::find(persist_definitions.begin(), persist_definitions.end(), definition);
+        uint32_t definitionIndex = static_cast<uint32_t>(std::distance(persist_definitions.begin(), it));
+
+        std::vector<int> persistSubjects;
+        persistSubjects.reserve(subjects.size());
+        std::vector<int> persistTrackedObjects;
+        persistTrackedObjects.reserve(trackedObjects.size());
+        std::vector<int> persistIgnoredObjects;
+        persistIgnoredObjects.reserve(ignoredObjects.size());
+
+        auto getInstanceId = [](const GameEffects::ModifierObjectReference& object) {
+            if (!object || object->IsTemporary()) return 0;
+            return object->GetInstanceId();
+        };
+        std::transform(subjects.begin(), subjects.end(), std::back_inserter(persistSubjects), getInstanceId);
+        std::transform(trackedObjects.begin(), trackedObjects.end(),
+                       std::back_inserter(persistTrackedObjects), getInstanceId);
+        std::transform(ignoredObjects.begin(), ignoredObjects.end(),
+                       std::back_inserter(persistIgnoredObjects), getInstanceId);
+
+        ASL::StdLib::Sort::sort(persistSubjects.begin(), persistSubjects.end());
+        ASL::StdLib::Sort::sort(persistTrackedObjects.begin(), persistTrackedObjects.end());
+        ASL::StdLib::Sort::sort(persistIgnoredObjects.begin(), persistIgnoredObjects.end());
+        persistSubjects.erase(std::remove(persistSubjects.begin(), persistSubjects.end(), 0),
+                              persistSubjects.end());
+        persistTrackedObjects.erase(std::remove(persistTrackedObjects.begin(), persistTrackedObjects.end(), 0),
+                                    persistTrackedObjects.end());
+        persistIgnoredObjects.erase(std::remove(persistIgnoredObjects.begin(), persistIgnoredObjects.end(), 0),
+                                    persistIgnoredObjects.end());
+
+        saveTo << owner->GetInstanceId();
+        saveTo << definitionIndex;
+        Serialization::operator<<(saveTo, persistSubjects);
+        saveTo << modifier->IsActivated();
+        saveTo << modifier->WasActivated();
+        saveTo << modifier->GetInstanceId();
+        Serialization::operator<<(saveTo, persistTrackedObjects);
+        Serialization::operator<<(saveTo, persistIgnoredObjects);
+    }
+
+    return saveTo;
+}
+
+// Linux XP2 RVA 0x23f7030
+IStream& operator>>(IStream& loadFrom, GameEffects::ModifierSystem& modifierSystem) {
+    unsigned char version = 0;
+    loadFrom >> version;
+
+    if (version >= 3) {
+        int nextModifierId = 0;
+        loadFrom >> nextModifierId;
+        modifierSystem.SetNextModifierId(nextModifierId);
+    } else {
+        modifierSystem.SetNextModifierId(0);
+    }
+
+    std::vector<GameEffects::ModifierDefinitionReference> definitions;
+    if (version >= 5) {
+        uint32_t count;
+        loadFrom >> count;
+        definitions.reserve(count);
+        for (uint32_t i = 0; i < count; ++i) {
+            GameEffects::ModifierDefinitionReference definition;
+            loadFrom >> definition;
+            definitions.emplace_back(std::move(definition));
+        }
+    }
+
+    if (version >= 5) {
+        GameEffects::ObjectPool* pool = GameEffects::GetObjectPool();
+
+        uint32_t modifierCount = 0;
+        loadFrom >> modifierCount;
+        for (uint32_t i = 0; i < modifierCount; ++i) {
+            int ownerId = 0;
+            GameEffects::ModifierObjectReference owner;
+            GameEffects::ModifierDefinitionReference definition;
+            std::vector<int> subjectIds;
+            GameEffects::ModifierObjectReferenceList subjects;
+            std::vector<int> trackedObjectIds;
+            GameEffects::ModifierObjectReferenceList trackedObjects;
+            std::vector<int> ignoredObjectIds;
+            GameEffects::ModifierObjectReferenceList ignoredObjects;
+            bool bActivated = false;
+            bool bWasActivated = false;
+
+            loadFrom >> ownerId;
+            uint32_t index = 0;
+            loadFrom >> index;
+            definition = definitions[index];
+
+            Serialization::operator>>(loadFrom, subjectIds);
+            loadFrom >> bActivated;
+            loadFrom >> bWasActivated;
+            int instanceId = 0;
+            loadFrom >> instanceId;
+            Serialization::operator>>(loadFrom, trackedObjectIds);
+            Serialization::operator>>(loadFrom, ignoredObjectIds);
+
+            auto getObjectById = [&pool](int id) { return pool->FindObject(id); };
+            owner = getObjectById(ownerId);
+            subjects.reserve(subjectIds.size());
+            std::transform(subjectIds.begin(), subjectIds.end(), std::back_inserter(subjects), getObjectById);
+            trackedObjects.reserve(trackedObjectIds.size());
+            std::transform(trackedObjectIds.begin(), trackedObjectIds.end(), std::back_inserter(trackedObjects), getObjectById);
+            ignoredObjects.reserve(ignoredObjectIds.size());
+            std::transform(ignoredObjectIds.begin(), ignoredObjectIds.end(), std::back_inserter(ignoredObjects), getObjectById);
+
+            auto result = modifierSystem.AttachModifierWithState(
+                owner, std::move(definition), std::move(subjects), std::move(trackedObjects),
+                std::move(ignoredObjects), bActivated, bWasActivated, instanceId);
+        }
+    } else {
+        uint32_t count = 0;
+        loadFrom >> count;
+        for (uint32_t i = 0; i < count; ++i) {
+            GameEffects::ModifierObjectReference owner;
+            GameEffects::ModifierDefinitionReference definition;
+            GameEffects::ModifierObjectReferenceList subjects;
+            GameEffects::ModifierObjectReferenceList trackedObjects;
+            GameEffects::ModifierObjectReferenceList ignoredObjects;
+            bool bActivated = false;
+            bool bWasActivated = false;
+
+            loadFrom >> owner;
+            loadFrom >> definition;
+            loadFrom >> subjects;
+            loadFrom >> bActivated;
+            if (version > 0) loadFrom >> bWasActivated;
+            int instanceId = 0;
+            if (version >= 3) {
+                loadFrom >> instanceId;
+            } else {
+                instanceId = modifierSystem.GetNextModifierId();
+                modifierSystem.SetNextModifierId(instanceId + 1);
+            }
+            if (version >= 4) {
+                loadFrom >> trackedObjects;
+                loadFrom >> ignoredObjects;
+            }
+
+            auto result = modifierSystem.AttachModifierWithState(
+                owner, std::move(definition), std::move(subjects), std::move(trackedObjects),
+                std::move(ignoredObjects), bActivated, bWasActivated, instanceId);
+        }
+    }
+
+    return loadFrom;
+}
+
+} // namespace Serialization
+
+static unsigned char Instance_CurrentVersion = 4;
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x23f4b20
+OStream& operator<<(OStream& saveTo, const GameEffects::Instance& readFrom) {
+    const std::string guard = "GAME_EFFECTS";
+    saveTo << guard;
+    saveTo << Instance_CurrentVersion;
+
+    GameEffects::ObjectPool* pool = GameEffects::GetObjectPool();
+    pool->Trim();
+    auto& weak = pool->GetObjects();
+    GameEffects::ModifierObjectReferenceList objects;
+    objects.reserve(weak.size());
+    for (auto& o : weak) {
+        auto& w = std::get<1>(o);
+        auto sp = w.lock();
+        if (sp && !sp->IsTemporary()) {
+            objects.push_back(std::move(sp));
+        }
+    }
+
+    saveTo << static_cast<unsigned int>(objects.size());
+    for (auto& o : objects) {
+        saveTo << o->GetInstanceId();
+        saveTo << o;
+    }
+
+    saveTo << readFrom.GetRequirementSystem();
+    saveTo << readFrom.GetModifierSystem();
+    saveTo << guard;
+    return saveTo;
+}
+
+// Linux XP2 RVA 0x23f5e70
+IStream& operator>>(IStream& loadFrom, GameEffects::Instance& instance) {
+    GameCore::Stopwatch kStopwatch("Game Effects Deserialization", 0, nullptr, 0, false, true);
+    const std::string guard = "GAME_EFFECTS";
+    std::string startGuardValue;
+    loadFrom >> startGuardValue;
+
+    unsigned char version = 0;
+    loadFrom >> version;
+
+    GameEffects::ObjectPool* pool = GameEffects::GetObjectPool();
+    GameEffects::ModifierObjectReferenceList temporaryObjects;
+    if (version >= 4) {
+        GameEffects::ObjectPool* pool = GameEffects::GetObjectPool();
+        pool->Trim();
+        uint32_t count = 0;
+        loadFrom >> count;
+        temporaryObjects.reserve(count);
+        for (uint32_t i = 0; i < count; ++i) {
+            int instanceId = 0;
+            loadFrom >> instanceId;
+            pool->SetNextInstanceId(instanceId);
+
+            GameEffects::ModifierObjectReference o;
+            loadFrom >> o;
+            if (o) {
+                temporaryObjects.push_back(std::move(o));
+            }
+        }
+    }
+
+    if (version <= 2) {
+        GameEffects::ModifierSystem& modifierSystem = instance.GetModifierSystem();
+        loadFrom >> modifierSystem;
+        if (version >= 2) {
+            GameEffects::RequirementSystem& requirementSystem = instance.GetRequirementSystem();
+            loadFrom >> requirementSystem;
+        }
+    } else {
+        GameEffects::RequirementSystem& requirementSystem = instance.GetRequirementSystem();
+        loadFrom >> requirementSystem;
+        GameEffects::ModifierSystem& modifierSystem = instance.GetModifierSystem();
+        loadFrom >> modifierSystem;
+        requirementSystem.ReleaseTemporaryRequirements();
+    }
+    temporaryObjects.clear();
+
+    pool->Trim();
+    std::string endGuardValue;
+    loadFrom >> endGuardValue;
+    return loadFrom;
+}
+
+} // namespace Serialization
+
+static unsigned char RequirementSystem_CurrentVersion = 3;
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x23f54c0
+OStream& operator<<(OStream& saveTo, const GameEffects::RequirementSystem& requirementSystem) {
+    saveTo << RequirementSystem_CurrentVersion;
+    auto reqs = requirementSystem.GetAllRequirements();
+    uint32_t size = 0;
+    for (auto& req : reqs) {
+        if (req->IsEphemeral()) continue;
+        const auto& definition = req->GetDefinition();
+        if (!definition) continue;
+        if (definition->GetId().empty()) continue;
+        const auto& subject = req->GetSubject();
+        const auto& context = req->GetContext();
+        if (!subject) continue;
+        if (subject->IsTemporary()) continue;
+        if (context && context->IsTemporary()) continue;
+        ++size;
+    }
+    saveTo << size;
+
+    for (auto& req : reqs) {
+        if (req->IsEphemeral()) continue;
+        const auto& definition = req->GetDefinition();
+        if (!definition) continue;
+        if (definition->GetId().empty()) continue;
+        const auto& subject = req->GetSubject();
+        const auto& context = req->GetContext();
+        if (!subject) continue;
+        if (subject->IsTemporary()) continue;
+        if (context && context->IsTemporary()) continue;
+
+        saveTo << req->GetDefinition()->GetId();
+        {
+            int id = context ? context->GetInstanceId() : 0;
+            saveTo << id;
+        }
+        {
+            int id = subject->GetInstanceId();
+            saveTo << id;
+        }
+        const unsigned char state = static_cast<unsigned char>(req->GetState());
+        saveTo << state;
+    }
+    return saveTo;
+}
+
+// Linux XP2 RVA 0x23f7d20
+IStream& operator>>(IStream& loadFrom, GameEffects::RequirementSystem& requirementSystem) {
+    unsigned char version = 0;
+    loadFrom >> version;
+    if (version < 2) return loadFrom;
+
+    uint32_t count = 0;
+    loadFrom >> count;
+    requirementSystem.ReserveTemporaryRequirements(count);
+    if (count == 0) return loadFrom;
+
+    uint32_t i = 0;
+    do {
+        {
+            std::string requirementId;
+            GameEffects::ModifierObjectReference context;
+            GameEffects::ModifierObjectReference subject;
+            unsigned char state = 1;
+            loadFrom >> requirementId;
+
+            if (version >= 3) {
+                int contextId = 0;
+                int subjectId = 0;
+                loadFrom >> contextId;
+                loadFrom >> subjectId;
+                GameEffects::ObjectPool* pool = GameEffects::GetObjectPool();
+                context = pool->FindObject(contextId);
+                subject = pool->FindObject(subjectId);
+            } else {
+                loadFrom >> context;
+                loadFrom >> subject;
+            }
+
+            loadFrom >> state;
+            if (subject) {
+                auto requirement = requirementSystem.GetRequirement(context, subject, requirementId);
+                if (requirement && !requirement->IsEphemeral()) {
+                    requirement->ForceState(static_cast<GameEffects::RequirementState>(state));
+                    requirementSystem.AddTemporaryRequirement(std::move(requirement));
+                }
+            }
+        }
+        ++i;
+    } while (i < count);
+    return loadFrom;
 }
 
 } // namespace Serialization

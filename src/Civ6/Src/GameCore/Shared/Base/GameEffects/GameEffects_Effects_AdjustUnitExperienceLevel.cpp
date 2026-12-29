@@ -1,5 +1,9 @@
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/Instance.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Unit_Manager.h"
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_AdjustUnitExperienceLevel.h"
+#include "au/GameEffects/Effects/UnitModifiers.cpp.h"
+
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitAbility.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitPromotion.h"
@@ -44,3 +48,15 @@ bool AdjustUnitExperienceLevel::Remove(GameEffects::UnitReference object) { retu
 namespace {
 GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustUnitExperienceLevel>> autoregAdjustUnitExperienceLevel;
 }
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x2357530
+bool AdjustUnitExperienceLevel::Apply(GameEffects::UnitReference object) {
+    if (!object) return false;
+    const int level = object->GetExperience().GetLevel();
+    object->EditExperience().SetLevel(level + m_Amount);
+    return true;
+}
+
+} // namespace GameEffects::Effects

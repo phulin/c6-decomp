@@ -1,5 +1,11 @@
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Instance.parts/Instance.inl"
+#include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_AdjustCityGrowth.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+#include "au/GameEffects/Effects/CityModifiers.cpp.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
@@ -39,3 +45,19 @@ bool AdjustCityGrowth::Initialize(const GameEffects::EffectParameters & paramete
 namespace {
 GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustCityGrowth>> autoregAdjustCityGrowth;
 }
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x2346c50
+bool AdjustCityGrowth::Apply(GameEffects::CityReference object) {
+    object->EditGrowth().ChangeOtherGrowthModifier(GameCore::FixedPoint(static_cast<float>(m_Amount) * 0.01f));
+    return true;
+}
+
+// Linux XP2 RVA 0x2346c90
+bool AdjustCityGrowth::Remove(GameEffects::CityReference object) {
+    object->EditGrowth().ChangeOtherGrowthModifier(GameCore::FixedPoint(static_cast<float>(m_Amount) * -0.01f));
+    return true;
+}
+
+} // namespace GameEffects::Effects

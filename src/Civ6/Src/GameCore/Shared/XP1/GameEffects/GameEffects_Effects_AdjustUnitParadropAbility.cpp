@@ -19,10 +19,6 @@ const char * AdjustUnitParadropAbility::GetTypeName() { return "EFFECT_ADJUST_UN
 // Linux XP2 RVA 0x23a9600
 void AdjustUnitParadropAbility::GetTypeInfo(GameEffects::TypeInfo &) {}
 
-} // namespace GameEffects::Effects
-
-namespace GameEffects::Effects {
-
 // Linux XP2 RVA 0x23a9610
 bool AdjustUnitParadropAbility::Initialize(const GameEffects::EffectParameters & parameters) {
     ArgumentProcessor args(parameters);

@@ -17,6 +17,8 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project.h"
 #include "au/GameEffects/Modifiers/DynamicModifier.cpp.h"
+#include "au/GameEffects/Modifiers/TrackedSubject.cpp.h"
+#include <utility>
 
 // Linux XP2 RVA 0x2333610
 void GameEffects::Modifiers::DynamicModifier::CheckIntegrity() const {
@@ -59,7 +61,6 @@ bool GameEffects::Modifiers::DynamicModifier::WasActivated() const { return m_Wa
 
 #include <algorithm>
 #include <functional>
-#include <utility>
 #include <sstream>
 
 namespace GameEffects::Logging {
@@ -615,3 +616,37 @@ const std::string& DynamicModifier::ToString() const {
 } // namespace GameEffects::Modifiers
 
 #include "Reconstruction/inc/AutoVariableBodies.hpp"
+
+namespace GameEffects::Modifiers {
+
+// Linux XP2 RVA 0x23315c0
+TrackedSubject::TrackedSubject(GameEffects::Modifiers::DynamicModifier * modifier,
+                               GameEffects::ModifierObjectReference subject)
+    : Subject(std::move(subject)), EffectApplied(false), Ignored(false) {
+    if (Subject) {
+        SubjectDestroyedEventHandle = Subject->GetOnDestroyed().Subscribe(
+            // Linux XP2 RVA 0x23f9300
+            [modifier](const GameEffects::ModifierObjectReference & target) {
+                modifier->DynamicModifier::ObjectDestroyed(target);
+            });
+    }
+}
+
+// Linux XP2 RVA 0x23316e0
+TrackedSubject::TrackedSubject(GameEffects::Modifiers::TrackedSubject && rhs)
+    : Subject(std::move(rhs.Subject)),
+      SubjectDestroyedEventHandle(std::move(rhs.SubjectDestroyedEventHandle)),
+      RequirementSet(std::move(rhs.RequirementSet)),
+      RequirementSetOnChangedHandle(std::move(rhs.RequirementSetOnChangedHandle)),
+      EffectApplied(rhs.EffectApplied),
+      Ignored(rhs.Ignored) {}
+
+// Linux XP2 RVA 0x2331780
+TrackedSubject::~TrackedSubject() {
+    SubjectDestroyedEventHandle.Unsubscribe();
+    RequirementSetOnChangedHandle.Unsubscribe();
+    RequirementSet = GameEffects::RequirementSetReference();
+    Subject = GameEffects::ModifierObjectReference();
+}
+
+} // namespace GameEffects::Modifiers

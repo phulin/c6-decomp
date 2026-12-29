@@ -16,7 +16,6 @@
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.parts/RecycledIDContainer.inl"
 #include "au/GameEffects/Effects/DiplomacyAgendaHammurabiDistricts.cpp.h"
-
 #include <algorithm>
 
 // Linux XP2 RVA 0x23627d0

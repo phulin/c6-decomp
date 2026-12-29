@@ -1,5 +1,33 @@
-#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Climate.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Eras.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_GreatPeople.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Bonuses.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Congress.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_CulturalIdentity.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Districts.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Espionage.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Governors.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Influence.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Religion.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Resources.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Techs.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Trade.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Treasury.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_AdjustGovernmentSlotType.h"
+#ifdef _MSC_VER
+#include "Civ6/Src/GameCore/Shared/Base/Game_HeroesManager.parts/HeroesManager.auto.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Rules_Cities_Shared.parts/Instance.auto.inl"
+#endif
+#include "au/GameEffects/Effects/PlayerModifiers.cpp.h"
+
+#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernmentSlot.h"
@@ -18,10 +46,6 @@ const char * AdjustGovernmentSlotType::GetTypeName() { return "EFFECT_ADJUST_PLA
 // Linux XP2 RVA 0x234ceb0
 void AdjustGovernmentSlotType::GetTypeInfo(GameEffects::TypeInfo &) {}
 
-} // namespace GameEffects::Effects
-
-namespace GameEffects::Effects {
-
 // Linux XP2 RVA 0x234cec0
 bool AdjustGovernmentSlotType::Initialize(const GameEffects::EffectParameters & parameters) {
     ArgumentProcessor args(parameters);
@@ -38,3 +62,19 @@ bool AdjustGovernmentSlotType::Initialize(const GameEffects::EffectParameters & 
 namespace {
 GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustGovernmentSlotType>> autoregAdjustGovernmentSlotType;
 }
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x234cf30
+bool AdjustGovernmentSlotType::Apply(GameEffects::PlayerReference object) {
+    object->EditCulture().SetModifiedPolicySlot(m_GovernmentSlotType, true);
+    return true;
+}
+
+// Linux XP2 RVA 0x234cf50
+bool AdjustGovernmentSlotType::Remove(GameEffects::PlayerReference object) {
+    object->EditCulture().RemoveModifiedPolicySlot(m_GovernmentSlotType, true);
+    return true;
+}
+
+} // namespace GameEffects::Effects

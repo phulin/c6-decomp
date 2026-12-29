@@ -1,6 +1,10 @@
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/Instance.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Unit_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Effects_AdjustBoostAllSpies.h"
+#include "au/GameEffects/Effects/UnitModifiers.cpp.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
 #include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Effects_AdjustBoostAllSpies.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.h"
@@ -39,3 +43,21 @@ bool AdjustBoostAllSpies::Initialize(const GameEffects::EffectParameters & param
 namespace {
 GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustBoostAllSpies>> autoregAdjustBoostAllSpies;
 }
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x23ce270
+bool AdjustBoostAllSpies::Apply(GameEffects::UnitReference object) {
+    if (m_bDefense) object->EditEspionage().ChangeNerfAllEnemySpies(m_iAmount);
+    else object->EditEspionage().ChangeBoostAllSpies(m_iAmount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23ce2b0
+bool AdjustBoostAllSpies::Remove(GameEffects::UnitReference object) {
+    if (m_bDefense) object->EditEspionage().ChangeNerfAllEnemySpies(static_cast<int>(0u - m_iAmount));
+    else object->EditEspionage().ChangeBoostAllSpies(static_cast<int>(0u - m_iAmount));
+    return true;
+}
+
+} // namespace GameEffects::Effects

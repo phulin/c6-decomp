@@ -7,7 +7,6 @@
 #include "Civ6/Src/GameCore/Shared/Signals.parts/Signal.inl"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.parts/Allocator.inl"
 #include "au/GameEffects/Requirements/ConstRequirement.cpp.h"
-
 #include <sstream>
 
 // Linux XP2 RVA 0x233a5c0

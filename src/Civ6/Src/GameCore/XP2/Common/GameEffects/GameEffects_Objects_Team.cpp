@@ -1,21 +1,54 @@
+#include "Reconstruction/inc/Serialization/Functions.hpp"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Combat_Results.h"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+#include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Districts.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+#include "Civ6/Src/GameCore/XP2/Common/Trade_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Trade_Route.h"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+#include "Reconstruction/inc/GameEffects/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_ExternalTypes.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Alliance.h"
+#include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Objects_ArtifactExtraction.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Belief.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Congress.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_District.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Emergency.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Game.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Improvement.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Player.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_PotentialTradeRoute.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Team.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_TradeRoute.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Unit.h"
+#include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Objects_UnitDeath.h"
+#include "au/Serialization/GameEffects/Objects.cpp.h"
+
+#include <cstdint>
+#include <memory>
+#include <tuple>
+
 #include "Reconstruction/inc/GameEffects/Logging/Functions.hpp"
 #include "CivTech/Libs/Types/Types_GUID.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Team.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.h"
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Belief.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
 #include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Civ6/Src/GameCore/XP2/Common/Improvement_Builder.h"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Terrain_Builder.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
 #include "Civ6/Src/GameCore/Shared/Base/Unit_Manager.h"
 #include "Reconstruction/inc/Localization/String.hpp"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
@@ -125,3 +158,44 @@ std::string Team::ToString() const {
 }
 
 } // namespace GameEffects::Objects
+
+static unsigned int GameEffects_Team_CurrentVersion = 1;
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x23efe00
+OStream& operator<<(OStream& saveTo,
+                    const std::shared_ptr<GameEffects::Objects::Team>& readFrom) {
+    saveTo << GameEffects_Team_CurrentVersion;
+    const int team = static_cast<int>(readFrom->GetTeam());
+    saveTo << team;
+    return saveTo;
+}
+
+// Linux XP2 RVA 0x23efe40
+IStream& operator>>(IStream& loadFrom,
+                    std::shared_ptr<GameEffects::Objects::Team>& writeTo) {
+    unsigned int version = 0;
+    loadFrom >> version;
+    (void)version;
+
+    int team = -1;
+    loadFrom >> team;
+    bool valid = false;
+    auto& pManager = GameCore::Context::Globals::GetPlayerManager();
+    for (const auto* pPlayer : pManager.GetWasEverAlive()) {
+        if (pPlayer->GetTeam() == static_cast<GameCore::TeamTypes>(team)) {
+            valid = true;
+            break;
+        }
+    }
+    if (team != -1 && valid) {
+        writeTo = std::static_pointer_cast<GameEffects::Objects::Team>(
+            GameEffects::MakeObject(static_cast<GameCore::TeamTypes>(team)));
+    } else {
+        writeTo.reset();
+    }
+    return loadFrom;
+}
+
+} // namespace Serialization

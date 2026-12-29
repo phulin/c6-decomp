@@ -1,4 +1,7 @@
+#include "Civ6/Src/GameCore/XP2/Common/Governor_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Effects_AdjustIgnoreIdentityPressure.h"
+#include "au/GameEffects/Effects/GovernorModifiers.cpp.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Gold.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
@@ -41,3 +44,21 @@ bool AdjustIgnoreIdentityPressure::Initialize(const GameEffects::EffectParameter
 namespace {
 GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustIgnoreIdentityPressure>> autoregAdjustIgnoreIdentityPressure;
 }
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x23d1b70
+bool AdjustIgnoreIdentityPressure::Apply(GameEffects::GovernorReference object) {
+    if (m_bIgnoreIdentityPressure) object->ChangeIgnoreIdentityPressure(1);
+    else object->ChangeIgnoreIdentityPressure(-1);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d1ba0
+bool AdjustIgnoreIdentityPressure::Remove(GameEffects::GovernorReference object) {
+    if (m_bIgnoreIdentityPressure) object->ChangeIgnoreIdentityPressure(-1);
+    else object->ChangeIgnoreIdentityPressure(1);
+    return true;
+}
+
+} // namespace GameEffects::Effects

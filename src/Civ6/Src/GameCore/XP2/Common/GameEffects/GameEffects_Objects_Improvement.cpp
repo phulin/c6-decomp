@@ -1,24 +1,56 @@
+#include "Reconstruction/inc/Serialization/Functions.hpp"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Combat_Results.h"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+#include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Districts.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+#include "Civ6/Src/GameCore/XP2/Common/Trade_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Trade_Route.h"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+#include "Reconstruction/inc/GameEffects/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_ExternalTypes.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Alliance.h"
+#include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Objects_ArtifactExtraction.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Belief.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Congress.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_District.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Emergency.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Game.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Improvement.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Player.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_PotentialTradeRoute.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Team.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_TradeRoute.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Unit.h"
+#include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Objects_UnitDeath.h"
+#include "au/Serialization/GameEffects/Objects.cpp.h"
+
+#include <cstdint>
+#include <memory>
+#include <tuple>
+
 #include "Reconstruction/inc/GameEffects/Logging/Functions.hpp"
 #include "CivTech/Libs/Types/Types_GUID.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Improvement.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Belief.h"
 #include "Reconstruction/inc/GameCore/Definitions/GetImprovementDefinitions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
 #include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Civ6/Src/GameCore/XP2/Common/Improvement_Builder.h"
-#include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Terrain_Builder.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
 #include "Civ6/Src/GameCore/Shared/Base/Unit_Manager.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
@@ -187,3 +219,66 @@ std::string Improvement::ToString() const {
 }
 
 } // namespace GameEffects::Objects
+
+static unsigned int GameEffects_Improvement_CurrentVersion = 3;
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x23ed1f0
+OStream& operator<<(OStream& saveTo,
+                    const std::shared_ptr<GameEffects::Objects::Improvement>& readFrom) {
+    const auto* plot = readFrom->GameEffects::Objects::Improvement::GetPlot();
+    const auto improvement = readFrom->GameEffects::Objects::Improvement::GetImprovement();
+    saveTo << GameEffects_Improvement_CurrentVersion;
+    saveTo << (plot ? plot->GetIndex() : -1);
+    saveTo << improvement;
+    saveTo << readFrom->GameEffects::Objects::Improvement::GetCityComponentId();
+    saveTo << readFrom->GameEffects::Objects::Improvement::GetPlayerId();
+    return saveTo;
+}
+
+// Linux XP2 RVA 0x23ed290
+IStream& operator>>(IStream& loadFrom,
+                    std::shared_ptr<GameEffects::Objects::Improvement>& writeTo) {
+    unsigned int version = 0;
+    loadFrom >> version;
+
+    if (version >= 2) {
+        int index = -1;
+        GameCore::ImprovementTypes improvement = static_cast<GameCore::ImprovementTypes>(-1);
+        GameCore::Player::CityID city;
+        loadFrom >> index;
+        loadFrom >> improvement;
+        loadFrom >> city;
+        GameCore::PlayerTypes owner = static_cast<GameCore::PlayerTypes>(-1);
+        const GameCore::Map::Plot::Instance* plot = GameCore::Context::Globals::GetMap()->GetPlot(index);
+        if (version > 2) loadFrom >> owner;
+        else if (plot) owner = plot->GetImprovementOwner();
+        if (plot) {
+            const GameEffects::ImprovementReference reference(city, plot, improvement, owner);
+            writeTo = std::static_pointer_cast<GameEffects::Objects::Improvement>(
+                GameEffects::MakeObject(reference));
+        } else {
+            writeTo.reset();
+        }
+        return loadFrom;
+    }
+
+    int x = 0;
+    int y = 0;
+    GameCore::ImprovementTypes improvement = static_cast<GameCore::ImprovementTypes>(-1);
+    loadFrom >> x;
+    loadFrom >> y;
+    loadFrom >> improvement;
+    const GameCore::Map::Plot::Instance* plot = GameCore::Context::Globals::GetMap()->GetPlot(x, y);
+    if (plot) {
+        const GameEffects::ImprovementReference reference(plot, improvement);
+        writeTo = std::static_pointer_cast<GameEffects::Objects::Improvement>(
+            GameEffects::MakeObject(reference));
+    } else {
+        writeTo.reset();
+    }
+    return loadFrom;
+}
+
+} // namespace Serialization

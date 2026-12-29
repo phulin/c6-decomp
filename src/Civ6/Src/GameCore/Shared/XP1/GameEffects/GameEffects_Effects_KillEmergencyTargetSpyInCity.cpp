@@ -26,7 +26,6 @@
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
 #include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
 #include "au/GameEffects/Effects/KillEmergencyTargetSpyInCity.cpp.h"
-
 #include "Reconstruction/src/GameCore/Unit/ArchivedOwner.inl"
 
 // Linux XP2 RVA 0x23aec70

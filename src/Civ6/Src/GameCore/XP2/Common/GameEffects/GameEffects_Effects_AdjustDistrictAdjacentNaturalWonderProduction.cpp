@@ -1,6 +1,12 @@
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
-#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/City_Instance.parts/Instance.inl"
+#include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Effects_AdjustDistrictAdjacentNaturalWonderProduction.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+#include "au/GameEffects/Effects/CityModifiers.cpp.h"
+
+#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
@@ -48,3 +54,22 @@ bool AdjustDistrictAdjacentNaturalWonderProduction::Initialize(const GameEffects
 namespace {
 GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustDistrictAdjacentNaturalWonderProduction>> autoregAdjustDistrictAdjacentNaturalWonderProduction;
 }
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x23cfda0
+bool AdjustDistrictAdjacentNaturalWonderProduction::Apply(GameEffects::CityReference object) {
+    if (m_Feature != GameCore::FeatureTypes(-1))
+        object->EditBuildQueue().ChangeDistrictAdjacentNaturalWonderProductionModifier(m_ProductionModifier, m_Feature);
+    return true;
+}
+
+// Linux XP2 RVA 0x23cfdd0
+bool AdjustDistrictAdjacentNaturalWonderProduction::Remove(GameEffects::CityReference object) {
+    if (m_Feature != GameCore::FeatureTypes(-1))
+        object->EditBuildQueue().ChangeDistrictAdjacentNaturalWonderProductionModifier(
+            -m_ProductionModifier, m_Feature);
+    return true;
+}
+
+} // namespace GameEffects::Effects

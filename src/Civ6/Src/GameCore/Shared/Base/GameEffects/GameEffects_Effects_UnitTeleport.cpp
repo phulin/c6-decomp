@@ -1,8 +1,13 @@
+#include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
+#include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_UnitTeleport.h"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.parts/Allocator.inl"
+#include "au/GameEffects/Effects/EffectLifetime.cpp.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.parts/IInstance.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/PlotCoordOperations.inl"
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
-#include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_UnitTeleport.h"
 #include "Reconstruction/inc/GameCore/Game/Functions.hpp"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
 #include "Reconstruction/inc/GameCore/Map/Functions.hpp"
@@ -19,8 +24,6 @@
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_TeleportTo.h"
 #include "CivTech/Libs/Types/Types_Vector.parts/BufferVector.inl"
-#include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
 #include "au/GameEffects/Effects/UnitTeleport.cpp.h"
 #include <algorithm>
@@ -115,3 +118,11 @@ bool UnitTeleport::Remove(GameEffects::UnitReference object) { return true; }
 namespace {
 GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::UnitTeleport>> autoregUnitTeleport;
 }
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x2371c70
+UnitTeleport::UnitTeleport()
+    : m_iMinRange(0), m_iMaxRange(9999), m_bKeepDomain(true) {}
+
+} // namespace GameEffects::Effects

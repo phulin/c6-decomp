@@ -1,5 +1,9 @@
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/Instance.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Unit_Manager.h"
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_AdjustUnitHeal.h"
+#include "au/GameEffects/Effects/UnitModifiers.cpp.h"
+
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/HealthModifiers.hpp"
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_TeleportTo.h"
@@ -39,3 +43,16 @@ bool AdjustUnitHeal::Remove(GameEffects::UnitReference object) { return false; }
 namespace {
 GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustUnitHeal>> autoregAdjustUnitHeal;
 }
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x2358100
+bool AdjustUnitHeal::Apply(GameEffects::UnitReference object) {
+    if (object->GetDamage() > 0) {
+        const int damage = object->GetDamage() - m_Amount;
+        object->SetDamage(damage < 0 ? 0 : damage);
+    }
+    return false;
+}
+
+} // namespace GameEffects::Effects

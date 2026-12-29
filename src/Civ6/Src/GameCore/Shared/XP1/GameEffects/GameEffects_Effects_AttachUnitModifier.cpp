@@ -15,7 +15,6 @@
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Objects_CombatResults.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
 #include "au/GameEffects/Effects/AttachUnitModifier.cpp.h"
-
 #include <algorithm>
 
 namespace GameEffects::Effects {

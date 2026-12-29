@@ -30,10 +30,6 @@ void AdjustBlockEntryUnitType::GetTypeInfo(GameEffects::TypeInfo & info) {
         .IsRequired();
 }
 
-} // namespace GameEffects::Effects
-
-namespace GameEffects::Effects {
-
 // Linux XP2 RVA 0x23ce0d0
 bool AdjustBlockEntryUnitType::Initialize(const GameEffects::EffectParameters & parameters) {
     ArgumentProcessor args(parameters);

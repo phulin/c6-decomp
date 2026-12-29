@@ -21,10 +21,6 @@ const char * EnableSpecificBuildingFaithPurchase::GetTypeName() { return "EFFECT
 // Linux XP2 RVA 0x23695e0
 void EnableSpecificBuildingFaithPurchase::GetTypeInfo(GameEffects::TypeInfo &) {}
 
-} // namespace GameEffects::Effects
-
-namespace GameEffects::Effects {
-
 // Linux XP2 RVA 0x23695f0
 bool EnableSpecificBuildingFaithPurchase::Initialize(const GameEffects::EffectParameters & parameters) {
     const auto & buildingDefinitions = GameCore::Definitions::GetBuildingDefinitions();

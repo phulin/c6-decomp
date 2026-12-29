@@ -2,7 +2,6 @@
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
 #include "Reconstruction/src/MSVC2012.inl"
 #include "au/GameEffects/SimpleModifierDefinition.cpp.h"
-
 #include <algorithm>
 #include <iterator>
 

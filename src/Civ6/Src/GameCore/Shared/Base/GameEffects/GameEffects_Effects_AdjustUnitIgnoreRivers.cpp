@@ -1,4 +1,8 @@
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/Instance.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Unit_Manager.h"
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_AdjustUnitIgnoreRivers.h"
+#include "au/GameEffects/Effects/UnitModifiers.cpp.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_CoastalRaid.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
@@ -28,3 +32,19 @@ bool AdjustUnitIgnoreRivers::Initialize(const GameEffects::EffectParameters & pa
 namespace {
 GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustUnitIgnoreRivers>> autoregAdjustUnitIgnoreRivers;
 }
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x2358ad0
+bool AdjustUnitIgnoreRivers::Apply(GameEffects::UnitReference object) {
+    object->EditMovementModifiers().SetIgnoreRivers(m_Ignore != 0);
+    return true;
+}
+
+// Linux XP2 RVA 0x2358b00
+bool AdjustUnitIgnoreRivers::Remove(GameEffects::UnitReference object) {
+    object->EditMovementModifiers().SetIgnoreRivers(m_Ignore == 0);
+    return true;
+}
+
+} // namespace GameEffects::Effects

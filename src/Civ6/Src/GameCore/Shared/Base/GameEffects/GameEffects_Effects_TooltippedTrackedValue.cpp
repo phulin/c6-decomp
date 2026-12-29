@@ -1,6 +1,11 @@
+#include "CivTech/Libs/Types/Types_Vector.parts/Vector.inl"
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
-#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_TooltippedTrackedValue.h"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.parts/Allocator.inl"
+#include "au/GameEffects/Effects/EffectLifetime.cpp.h"
+
+#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_EmergencyAlliance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernmentSlot.h"
@@ -12,7 +17,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Treasury.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
 #include "au/GameEffects/Effects/TooltippedTrackedValue.cpp.h"
 
 namespace GameEffects::Effects {
@@ -35,5 +39,9 @@ bool TooltippedTrackedValue::Initialize(const GameEffects::EffectParameters & pa
     m_StringHash = GameCore::Utilities::MakeHash(m_String.c_str());
     return true;
 }
+
+// Linux XP2 RVA 0x25fdfd0
+TooltippedTrackedValue::TooltippedTrackedValue()
+    : m_Amount(0), m_StringHash(0), m_String("") {}
 
 } // namespace GameEffects::Effects

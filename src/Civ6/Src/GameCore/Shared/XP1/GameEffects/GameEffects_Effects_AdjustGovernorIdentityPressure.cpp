@@ -1,5 +1,8 @@
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Governor_Instance.h"
 #include "Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Effects_AdjustGovernorIdentityPressure.h"
+#include "au/GameEffects/Effects/GovernorModifiers.cpp.h"
+
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Gold.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
@@ -66,3 +69,31 @@ bool AdjustGovernorIdentityPressure::Initialize(const GameEffects::EffectParamet
 namespace {
 GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustGovernorIdentityPressure>> autoregAdjustGovernorIdentityPressure;
 }
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x23a5350
+bool AdjustGovernorIdentityPressure::Apply(GameEffects::GovernorReference object) {
+    if (m_OncePerCity) {
+        if (m_DomesticCities) object->EditIdentityPressureDomesticOncePerCity(m_Amount);
+        else if (m_ForeignCities) object->EditIdentityPressureForeignOncePerCity(m_Amount);
+    } else {
+        if (m_DomesticCities) object->EditIdentityPressureDomestic(m_Amount);
+        else if (m_ForeignCities) object->EditIdentityPressureForeign(m_Amount);
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x23a53b0
+bool AdjustGovernorIdentityPressure::Remove(GameEffects::GovernorReference object) {
+    if (m_OncePerCity) {
+        if (m_DomesticCities) object->EditIdentityPressureDomesticOncePerCity(-m_Amount);
+        else if (m_ForeignCities) object->EditIdentityPressureForeignOncePerCity(-m_Amount);
+    } else {
+        if (m_DomesticCities) object->EditIdentityPressureDomestic(-m_Amount);
+        else if (m_ForeignCities) object->EditIdentityPressureForeign(-m_Amount);
+    }
+    return true;
+}
+
+} // namespace GameEffects::Effects

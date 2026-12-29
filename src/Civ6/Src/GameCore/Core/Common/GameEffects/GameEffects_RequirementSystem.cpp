@@ -3,7 +3,6 @@
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_RequirementSystem.parts/TrimWeakList.inl"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_RequirementSystem.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_RequirementLibrary.parts/RequirementLibrary.inl"
-
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Requirement.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_RequirementDefinition.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"

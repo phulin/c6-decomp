@@ -1,6 +1,12 @@
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
-#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/City_Instance.parts/Instance.inl"
+#include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
 #include "Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Effects_AdjustProjectProduction.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+#include "au/GameEffects/Effects/CityModifiers.cpp.h"
+
+#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
@@ -48,3 +54,22 @@ bool AdjustProjectProduction::Initialize(const GameEffects::EffectParameters & p
 namespace {
 GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustProjectProduction>> autoregAdjustProjectProduction;
 }
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x23a85b0
+bool AdjustProjectProduction::Apply(GameEffects::CityReference object) {
+    if (m_ProjectType != GameCore::ProjectTypes(-1))
+        object->EditBuildQueue().ChangeProductionModifier(m_ProjectType, m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23a85e0
+bool AdjustProjectProduction::Remove(GameEffects::CityReference object) {
+    if (m_ProjectType != GameCore::ProjectTypes(-1))
+        object->EditBuildQueue().ChangeProductionModifier(m_ProjectType,
+            -m_Amount);
+    return true;
+}
+
+} // namespace GameEffects::Effects

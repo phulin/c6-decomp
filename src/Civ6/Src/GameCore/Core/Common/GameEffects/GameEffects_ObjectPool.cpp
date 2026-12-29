@@ -3,7 +3,6 @@
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
 #include "CivTech/Libs/Types/Types_GUID.h"
 #include "au/GameEffects/ObjectPool.cpp.h"
-
 #include <algorithm>
 #include <cstdlib>
 #include <tuple>

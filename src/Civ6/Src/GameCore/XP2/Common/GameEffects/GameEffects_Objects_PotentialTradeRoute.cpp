@@ -1,15 +1,49 @@
+#include "Reconstruction/inc/Serialization/Functions.hpp"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Combat_Results.h"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+#include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Districts.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+#include "Civ6/Src/GameCore/XP2/Common/Trade_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Trade_Route.h"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+#include "Reconstruction/inc/GameEffects/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_ExternalTypes.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Alliance.h"
+#include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Objects_ArtifactExtraction.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Belief.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Congress.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_District.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Emergency.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Game.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Improvement.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Player.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_PotentialTradeRoute.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Team.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_TradeRoute.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Unit.h"
+#include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Objects_UnitDeath.h"
+#include "au/Serialization/GameEffects/Objects.cpp.h"
+
+#include <cstdint>
+#include <memory>
+#include <tuple>
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.inl"
 #include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
 #include "Reconstruction/inc/GameEffects/Logging/Functions.hpp"
 #include "CivTech/Libs/Types/Types_GUID.h"
-#include "Civ6/Src/GameCore/XP2/Common/Trade_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_PotentialTradeRoute.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Trade_Route.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
 #include "au/GameEffects/Objects/PotentialTradeRoute.cpp.h"
 #include <sstream>
@@ -132,3 +166,39 @@ std::string PotentialTradeRoute::ToString() const {
 }
 
 } // namespace GameEffects::Objects
+
+static unsigned int Serialization_TradeRoutes_CurrentVersion = 1;
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x23eefb0
+OStream& operator<<(OStream& saveTo,
+                    const std::shared_ptr<GameEffects::Objects::PotentialTradeRoute>& readFrom) {
+    saveTo << Serialization_TradeRoutes_CurrentVersion;
+    saveTo << readFrom->GameEffects::Objects::PotentialTradeRoute::GetOriginCity();
+    saveTo << readFrom->GameEffects::Objects::PotentialTradeRoute::GetDestinationCity();
+    return saveTo;
+}
+
+// Linux XP2 RVA 0x23ef010
+IStream& operator>>(IStream& loadFrom,
+                    std::shared_ptr<GameEffects::Objects::PotentialTradeRoute>& writeTo) {
+    unsigned int version = 0;
+    loadFrom >> version;
+    (void)version;
+
+    GameCore::Player::CityID origin;
+    GameCore::Player::CityID destination;
+    loadFrom >> origin;
+    loadFrom >> destination;
+    const auto* route = GameCore::Trade::Manager::Get().GetTempRoute(origin, destination);
+    if (route) {
+        writeTo = std::static_pointer_cast<GameEffects::Objects::PotentialTradeRoute>(
+            GameEffects::MakeObject(route));
+    } else {
+        writeTo.reset();
+    }
+    return loadFrom;
+}
+
+} // namespace Serialization

@@ -80,7 +80,6 @@ bool ResidentEmbassy::OnInitialize(const RequirementParameters& parameters) {
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.parts/AutoRegister.inl"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.parts/RequirementFactory.inl"
-#include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_ResidentEmbassy.h"
 namespace {
 GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::ResidentEmbassy>> autoregResidentEmbassy;
 }

@@ -35,10 +35,6 @@ bool AddCultureBombTrigger::Apply(GameEffects::PlayerReference object) {
     return true;
 }
 
-} // namespace GameEffects::Effects
-
-namespace GameEffects::Effects {
-
 // Linux XP2 RVA 0x2343a00
 bool AddCultureBombTrigger::Initialize(const GameEffects::EffectParameters & parameters) {
     const auto& buildings = GameCore::Definitions::GetBuildingDefinitions();

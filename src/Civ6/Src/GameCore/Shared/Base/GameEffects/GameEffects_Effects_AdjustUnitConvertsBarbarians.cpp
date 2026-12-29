@@ -1,4 +1,8 @@
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/Instance.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Unit_Manager.h"
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_AdjustUnitConvertsBarbarians.h"
+#include "au/GameEffects/Effects/UnitModifiers.cpp.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Religion.h"
@@ -35,3 +39,19 @@ bool AdjustUnitConvertsBarbarians::Initialize(const GameEffects::EffectParameter
 namespace {
 GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustUnitConvertsBarbarians>> autoregAdjustUnitConvertsBarbarians;
 }
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x2356940
+bool AdjustUnitConvertsBarbarians::Apply(GameEffects::UnitReference object) {
+    object->EditReligion().SetConvertsBarbarians(m_Converts != 0);
+    return true;
+}
+
+// Linux XP2 RVA 0x2356970
+bool AdjustUnitConvertsBarbarians::Remove(GameEffects::UnitReference object) {
+    object->EditReligion().SetConvertsBarbarians(m_Converts == 0);
+    return true;
+}
+
+} // namespace GameEffects::Effects

@@ -22,7 +22,6 @@
 #include "Civ6/Src/GameCore/Core/Common/Context_Instance.h"
 #include "Reconstruction/inc/GameEffects/Logging/Functions.hpp"
 #include "au/GameEffects/Validation.cpp.h"
-
 #include <sstream>
 
 namespace GameEffects {

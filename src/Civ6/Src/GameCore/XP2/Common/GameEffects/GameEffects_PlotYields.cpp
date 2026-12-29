@@ -149,7 +149,6 @@ std::vector<std::tuple<GameCore::YieldTypes, int>> PlotYieldData::GetPlotYields(
 } // namespace GameEffects
 
 #include "Civ6/Src/GameCore/Shared/Signals.parts/Signal.inl"
-#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_HarvestResource.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"

@@ -17,8 +17,6 @@
 
 // XP2 emits the promotion-list parser at 0x2423fd0 with the other
 // ArgumentProcessor instantiations. Share that definition in factory builds.
-namespace GameEffects {
-}
 
 // Linux XP2 RVA 0x236c910
 bool GameEffects::Effects::GrantPromotion::SupportsRemove() const {

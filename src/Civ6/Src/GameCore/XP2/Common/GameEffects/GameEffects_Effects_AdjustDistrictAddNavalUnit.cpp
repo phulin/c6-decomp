@@ -23,10 +23,6 @@ const char * AdjustDistrictAddNavalUnit::GetTypeName() { return "EFFECT_DISTRICT
 // Linux XP2 RVA 0x23cfbf0
 void AdjustDistrictAddNavalUnit::GetTypeInfo(GameEffects::TypeInfo &) {}
 
-} // namespace GameEffects::Effects
-
-namespace GameEffects::Effects {
-
 // Linux XP2 RVA 0x23cfc00
 bool AdjustDistrictAddNavalUnit::Initialize(const GameEffects::EffectParameters & parameters) {
     ArgumentProcessor args(parameters);

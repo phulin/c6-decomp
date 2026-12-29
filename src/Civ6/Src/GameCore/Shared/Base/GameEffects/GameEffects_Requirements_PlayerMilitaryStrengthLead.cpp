@@ -21,7 +21,6 @@
 #include "Civ6/Src/GameCore/Shared/Signals.parts/Signal.inl"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "au/GameEffects/Requirements/PlayerMilitaryStrengthLead.cpp.h"
-
 #include <cstdlib>
 
 namespace GameEffects::Requirements {

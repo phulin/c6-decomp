@@ -1,5 +1,4 @@
 #include "Reconstruction/inc/GameEffects/LexicalConversion/Functions.hpp"
-
 #include "Reconstruction/src/Platform/String.hpp"
 
 namespace GameEffects::LexicalConversion {

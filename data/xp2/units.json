@@ -525,14 +525,7 @@
 ],
 "_GameEffects_XP2_All.obj": [
 "Reconstruction/src/Serialization/OStream.cpp",
-"Civ6/Src/GameCore/Shared/Serialization_STL.parts/StandardContainerInstances.cpp",
-"Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Serialization.parts/ModifierDefinitionReference.cpp",
-"Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Serialization.cpp",
-"Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Serialization.parts/ArgumentDefinition.cpp",
-"Reconstruction/src/Serialization/GameEffects/Objects.cpp",
-"Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Serialization.parts/ModifierSystem.cpp",
-"Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Serialization.parts/Instance.cpp",
-"Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Serialization.parts/RequirementSystem.cpp"
+"Civ6/Src/GameCore/Shared/Serialization_STL.parts/StandardContainerInstances.cpp"
 ],
 "Unit_Operations_BaseHandler.obj": [
 "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_BaseHandler.cpp"

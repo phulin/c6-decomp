@@ -23,10 +23,6 @@ const char * AdjustPlayerBanResource::GetTypeName() { return "EFFECT_ADJUST_PLAY
 // Linux XP2 RVA 0x23d2b10
 void AdjustPlayerBanResource::GetTypeInfo(GameEffects::TypeInfo &) {}
 
-} // namespace GameEffects::Effects
-
-namespace GameEffects::Effects {
-
 // Linux XP2 RVA 0x23d2b20
 bool AdjustPlayerBanResource::Initialize(const GameEffects::EffectParameters & parameters) {
     ArgumentProcessor args(parameters);

@@ -1,4 +1,8 @@
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/Instance.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Unit_Manager.h"
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_AdjustCityReligionOnCapture.h"
+#include "au/GameEffects/Effects/UnitModifiers.cpp.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
@@ -42,3 +46,13 @@ bool AdjustCityReligionOnCapture::Remove(GameEffects::UnitReference object) { re
 namespace {
 GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustCityReligionOnCapture>> autoregAdjustCityReligionOnCapture;
 }
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x2347af0
+bool AdjustCityReligionOnCapture::Apply(GameEffects::UnitReference object) {
+    object->SetDominantOnConquer(m_bReligionCapture != 0);
+    return false;
+}
+
+} // namespace GameEffects::Effects

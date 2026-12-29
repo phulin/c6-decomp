@@ -22,10 +22,6 @@ const char * AdjustPlayerNoCapResource::GetTypeName() { return "EFFECT_ADJUST_PL
 // Linux XP2 RVA 0x23d3e30
 void AdjustPlayerNoCapResource::GetTypeInfo(GameEffects::TypeInfo &) {}
 
-} // namespace GameEffects::Effects
-
-namespace GameEffects::Effects {
-
 // Linux XP2 RVA 0x23d3e40
 bool AdjustPlayerNoCapResource::Initialize(const GameEffects::EffectParameters & parameters) {
     ArgumentProcessor args(parameters);

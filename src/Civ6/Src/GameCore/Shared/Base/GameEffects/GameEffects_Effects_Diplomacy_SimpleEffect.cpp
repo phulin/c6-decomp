@@ -1,5 +1,11 @@
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_DiplomacyBlackboard.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_Diplomacy_SimpleEffect.h"
+#include "au/GameEffects/Effects/DiplomacyModifiers.cpp.h"
+#include <iterator>
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civilization.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticAction.h"
@@ -9,9 +15,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_Warning.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_DiplomacyBlackboard.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Techs.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Trade.h"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
@@ -130,3 +133,18 @@ void DiplomacySimpleEffect::PushTextArguments(GameEffects::LocalizedString & str
 namespace {
 GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::DiplomacySimpleEffect>> autoregDiplomacySimpleEffect;
 }
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x2368040
+void DiplomacySimpleEffect::AttachModifier(int modifierId) {}
+
+// Linux XP2 RVA 0x2368050
+void DiplomacySimpleEffect::DetachModifier(int modifierId) {}
+
+// Linux XP2 RVA 0x2434150
+const char * DiplomacySimpleEffect::GetEffectNameTextKey(GameCore::PlayerTypes other) const {
+    return m_SimpleModifierDescription.c_str();
+}
+
+} // namespace GameEffects::Effects

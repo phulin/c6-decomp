@@ -15,7 +15,6 @@
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.parts/Allocator.inl"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
 #include "au/GameEffects/Collections/TeamDistricts.cpp.h"
-
 #include <cstddef>
 
 namespace GameEffects::Collections {

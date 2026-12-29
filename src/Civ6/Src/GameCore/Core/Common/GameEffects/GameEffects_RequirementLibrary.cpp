@@ -3,7 +3,6 @@
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "au/GameEffects/RequirementLibrary.cpp.h"
-
 #include <algorithm>
 #include <tuple>
 

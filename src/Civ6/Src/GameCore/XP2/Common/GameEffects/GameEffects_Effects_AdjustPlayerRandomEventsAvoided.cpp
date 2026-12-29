@@ -28,10 +28,6 @@ const char * AdjustPlayerRandomEventsAvoided::GetTypeName() { return "EFFECT_ADJ
 // Linux XP2 RVA 0x23d4230
 void AdjustPlayerRandomEventsAvoided::GetTypeInfo(GameEffects::TypeInfo &) {}
 
-} // namespace GameEffects::Effects
-
-namespace GameEffects::Effects {
-
 // Linux XP2 RVA 0x23d4240
 bool AdjustPlayerRandomEventsAvoided::Initialize(const GameEffects::EffectParameters & parameters) {
     ArgumentProcessor args(parameters);

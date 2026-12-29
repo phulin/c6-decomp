@@ -35,7 +35,6 @@
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Validation.h"
 #include "au/GameEffects/Objects/PlotYields.cpp.h"
-
 #include <sstream>
 
 namespace GameEffects::Objects {

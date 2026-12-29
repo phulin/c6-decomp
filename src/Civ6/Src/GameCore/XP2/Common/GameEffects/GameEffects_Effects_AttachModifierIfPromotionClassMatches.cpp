@@ -29,7 +29,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_TradeRoute.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
 #include "au/GameEffects/Effects/AttachModifierIfPromotionClassMatches.cpp.h"
-
 #include <algorithm>
 
 namespace GameEffects::Effects {

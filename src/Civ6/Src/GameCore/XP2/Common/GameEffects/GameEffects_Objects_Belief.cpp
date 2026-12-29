@@ -1,18 +1,53 @@
+#include "Reconstruction/inc/Serialization/Functions.hpp"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Combat_Results.h"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+#include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Districts.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+#include "Civ6/Src/GameCore/XP2/Common/Trade_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Trade_Route.h"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+#include "Reconstruction/inc/GameEffects/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_ExternalTypes.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Alliance.h"
+#include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Objects_ArtifactExtraction.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Belief.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Congress.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_District.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Emergency.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Game.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Improvement.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Player.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_PotentialTradeRoute.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Team.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_TradeRoute.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Unit.h"
+#include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Objects_UnitDeath.h"
+#include "au/Serialization/GameEffects/Objects.cpp.h"
+
+#include <cstdint>
+#include <memory>
+#include <tuple>
+
 #include "Reconstruction/inc/GameEffects/Logging/Functions.hpp"
 #include "CivTech/Libs/Types/Types_GUID.h"
-#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Belief.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Belief.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
 #include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Civ6/Src/GameCore/XP2/Common/Improvement_Builder.h"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Terrain_Builder.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
 #include "Civ6/Src/GameCore/Shared/Base/Unit_Manager.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
@@ -107,3 +142,42 @@ std::string Belief::ToString() const {
 }
 
 } // namespace GameEffects::Objects
+
+static unsigned int Serialization_CurrentVersion = 1;
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x23e8c00
+OStream& operator<<(OStream& saveTo,
+                    const std::shared_ptr<GameEffects::Objects::Belief>& readFrom) {
+    saveTo << Serialization_CurrentVersion;
+    const auto* object = readFrom.get();
+    const auto belief = object->GameEffects::Objects::Belief::GetBelief();
+    const auto religion = object->GameEffects::Objects::Belief::GetReligion();
+    saveTo << std::get<0>(belief);
+    saveTo << std::get<0>(religion);
+    saveTo << std::get<1>(religion);
+    return saveTo;
+}
+
+// Linux XP2 RVA 0x23e8c70
+IStream& operator>>(IStream& loadFrom,
+                    std::shared_ptr<GameEffects::Objects::Belief>& writeTo) {
+    unsigned int version = 0;
+    loadFrom >> version;
+    (void)version;
+
+    GameCore::BeliefTypes eBelief = static_cast<GameCore::BeliefTypes>(-1);
+    GameCore::PlayerTypes ePlayer = static_cast<GameCore::PlayerTypes>(-1);
+    GameCore::ReligionTypes eReligion = static_cast<GameCore::ReligionTypes>(-1);
+    loadFrom >> eBelief;
+    loadFrom >> ePlayer;
+    loadFrom >> eReligion;
+    const GameEffects::ReligionReference religion{ePlayer, eReligion};
+    const GameEffects::BeliefReference belief{eBelief, religion};
+    writeTo = std::static_pointer_cast<GameEffects::Objects::Belief>(
+        GameEffects::MakeObject(belief));
+    return loadFrom;
+}
+
+} // namespace Serialization

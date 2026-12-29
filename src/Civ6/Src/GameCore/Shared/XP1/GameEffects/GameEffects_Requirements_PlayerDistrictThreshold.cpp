@@ -12,7 +12,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
 #include "au/GameEffects/Requirements/PlayerDistrictThreshold.cpp.h"
-
 #include <algorithm>
 
 namespace GameEffects::Requirements {

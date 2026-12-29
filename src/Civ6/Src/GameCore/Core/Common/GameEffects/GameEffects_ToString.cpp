@@ -5,7 +5,6 @@
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
 #include "CivTech/Libs/Types/Types_GUID.h"
 #include "au/GameEffects/TextOperators.cpp.h"
-
 #include <memory>
 #include <string>
 #include <vector>

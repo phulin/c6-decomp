@@ -22,10 +22,6 @@ const char * ChangeUnitOperationAvailable::GetTypeName() { return "EFFECT_CHANGE
 // Linux XP2 RVA 0x23d97f0
 void ChangeUnitOperationAvailable::GetTypeInfo(GameEffects::TypeInfo &) {}
 
-} // namespace GameEffects::Effects
-
-namespace GameEffects::Effects {
-
 // Linux XP2 RVA 0x23d9800
 bool ChangeUnitOperationAvailable::Initialize(const GameEffects::EffectParameters & parameters) {
     ArgumentProcessor args(parameters);

@@ -1,6 +1,12 @@
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
-#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/City_Instance.parts/Instance.inl"
+#include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_AdjustCityHappinessYield.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+#include "au/GameEffects/Effects/CityModifiers.cpp.h"
+
+#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
@@ -43,3 +49,19 @@ bool AdjustCityHappinessYield::Initialize(const GameEffects::EffectParameters & 
 namespace {
 GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustCityHappinessYield>> autoregAdjustCityHappinessYield;
 }
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x2346f50
+bool AdjustCityHappinessYield::Apply(GameEffects::CityReference object) {
+    object->AddCityHappinessModifier(m_eHappiness, m_eYieldType, GameCore::GreatPersonClassTypes(-1), m_iAmount, 0);
+    return true;
+}
+
+// Linux XP2 RVA 0x2346f80
+bool AdjustCityHappinessYield::Remove(GameEffects::CityReference object) {
+    object->RemoveCityHappinessModifier(m_eHappiness, m_eYieldType, GameCore::GreatPersonClassTypes(-1), m_iAmount, 0);
+    return true;
+}
+
+} // namespace GameEffects::Effects

@@ -1,4 +1,11 @@
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Instance.parts/Instance.inl"
+#include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_GrantCityTradingPost.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+#include "au/GameEffects/Effects/CityModifiers.cpp.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
@@ -37,3 +44,13 @@ bool GrantCityTradingPost::Remove(GameEffects::CityReference object) { return fa
 namespace {
 GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::GrantCityTradingPost>> autoregGrantCityTradingPost;
 }
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x2369d80
+bool GrantCityTradingPost::Apply(GameEffects::CityReference object) {
+    object->EditTrade().SetHasConstructedTradingPost(object->GetOwner(), true);
+    return false;
+}
+
+} // namespace GameEffects::Effects

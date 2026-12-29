@@ -8,7 +8,6 @@
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
 #include "au/GameEffects/Effects/DiplomacyAgendaRavenBanner.cpp.h"
-
 #include <algorithm>
 
 namespace GameEffects::Effects {

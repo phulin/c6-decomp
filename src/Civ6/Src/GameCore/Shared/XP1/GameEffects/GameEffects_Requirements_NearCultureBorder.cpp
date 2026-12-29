@@ -28,7 +28,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
 #include "CivTech/Libs/Math/Common/Math_Hex.parts/EnumerateNeighborhood.inl"
 #include "au/GameEffects/Requirements/NearCultureBorder.cpp.h"
-
 #include <algorithm>
 
 namespace GameEffects::Requirements {

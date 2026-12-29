@@ -1,6 +1,10 @@
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/Instance.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Unit_Manager.h"
+#include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_AdjustUnitBuildCharges.h"
+#include "au/GameEffects/Effects/UnitModifiers.cpp.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
 #include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
-#include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_AdjustUnitBuildCharges.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitAbility.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitPromotion.h"
@@ -63,3 +67,23 @@ bool AdjustUnitBuildCharges::Initialize(const GameEffects::EffectParameters & pa
 namespace {
 GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustUnitBuildCharges>> autoregAdjustUnitBuildCharges;
 }
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x23558b0
+bool AdjustUnitBuildCharges::Apply(GameEffects::UnitReference object) {
+    object->ChangeBuildCharges(m_Amount);
+    if (object->GetBuildCharges() == 0 && object->GetCombat(true) == 0)
+        GameCore::Unit::Manager::Edit().Kill(object, true, GameCore::PlayerTypes::NO_PLAYER);
+    return true;
+}
+
+// Linux XP2 RVA 0x2355900
+bool AdjustUnitBuildCharges::Remove(GameEffects::UnitReference object) {
+    object->ChangeBuildCharges(-m_Amount);
+    if (object->GetBuildCharges() == 0 && object->GetCombat(true) == 0)
+        GameCore::Unit::Manager::Edit().Kill(object, true, GameCore::PlayerTypes::NO_PLAYER);
+    return true;
+}
+
+} // namespace GameEffects::Effects

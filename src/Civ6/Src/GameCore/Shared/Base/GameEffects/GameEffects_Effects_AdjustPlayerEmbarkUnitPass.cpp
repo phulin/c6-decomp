@@ -29,10 +29,6 @@ const char * AdjustPlayerEmbarkUnitPass::GetTypeName() { return "EFFECT_ADJUST_P
 // Linux XP2 RVA 0x234e4f0
 void AdjustPlayerEmbarkUnitPass::GetTypeInfo(GameEffects::TypeInfo &) {}
 
-} // namespace GameEffects::Effects
-
-namespace GameEffects::Effects {
-
 // Linux XP2 RVA 0x234e500
 bool AdjustPlayerEmbarkUnitPass::Initialize(const GameEffects::EffectParameters & parameters) {
     ArgumentProcessor args(parameters);

@@ -1,4 +1,7 @@
+#include "Civ6/Src/GameCore/XP2/Common/Governor_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Effects_AdjustPreventStructuralDamage.h"
+#include "au/GameEffects/Effects/GovernorModifiers.cpp.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Gold.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
@@ -41,3 +44,21 @@ bool AdjustPreventStructuralDamage::Initialize(const GameEffects::EffectParamete
 namespace {
 GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustPreventStructuralDamage>> autoregAdjustPreventStructuralDamage;
 }
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x23d6250
+bool AdjustPreventStructuralDamage::Apply(GameEffects::GovernorReference object) {
+    if (m_bPreventStructuralDamage) object->ChangePreventStructuralDamage(1);
+    else object->ChangePreventStructuralDamage(-1);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d6280
+bool AdjustPreventStructuralDamage::Remove(GameEffects::GovernorReference object) {
+    if (m_bPreventStructuralDamage) object->ChangePreventStructuralDamage(-1);
+    else object->ChangePreventStructuralDamage(1);
+    return true;
+}
+
+} // namespace GameEffects::Effects

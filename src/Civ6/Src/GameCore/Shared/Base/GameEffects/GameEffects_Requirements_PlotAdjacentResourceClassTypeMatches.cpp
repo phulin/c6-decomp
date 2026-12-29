@@ -29,7 +29,6 @@
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_PlotWonderEra.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
 #include "au/GameEffects/Requirements/PlotAdjacentResourceClassTypeMatches.cpp.h"
-
 #include <cstring>
 
 namespace GameEffects::Requirements {

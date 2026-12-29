@@ -1,6 +1,9 @@
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/CombatModifiers.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/Instance.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Unit_Manager.h"
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_AdjustUnitEnableWallAttack.h"
+#include "au/GameEffects/Effects/UnitModifiers.cpp.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/CombatModifiers.hpp"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_CoastalRaid.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
@@ -36,3 +39,13 @@ bool AdjustUnitEnableWallAttack::Remove(GameEffects::UnitReference object) {
 namespace {
 GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustUnitEnableWallAttack>> autoregAdjustUnitEnableWallAttack;
 }
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x2356e90
+bool AdjustUnitEnableWallAttack::Apply(GameEffects::UnitReference object) {
+    object->EditCombatModifiers().SetEnableWallAttack(m_Enable != 0);
+    return true;
+}
+
+} // namespace GameEffects::Effects

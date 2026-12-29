@@ -1,4 +1,7 @@
+#include "Civ6/Src/GameCore/XP2/Common/Governor_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Effects_AdjustCanFaithPurchaseDistricts.h"
+#include "au/GameEffects/Effects/GovernorModifiers.cpp.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Gold.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
@@ -41,3 +44,21 @@ bool AdjustCanFaithPurchaseDistricts::Initialize(const GameEffects::EffectParame
 namespace {
 GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustCanFaithPurchaseDistricts>> autoregAdjustCanFaithPurchaseDistricts;
 }
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x23ce4c0
+bool AdjustCanFaithPurchaseDistricts::Apply(GameEffects::GovernorReference object) {
+    if (m_bFaithPurchaseDistricts) object->ChangeFaithPurchaseDistricts(1);
+    else object->ChangeFaithPurchaseDistricts(-1);
+    return true;
+}
+
+// Linux XP2 RVA 0x23ce4f0
+bool AdjustCanFaithPurchaseDistricts::Remove(GameEffects::GovernorReference object) {
+    if (m_bFaithPurchaseDistricts) object->ChangeFaithPurchaseDistricts(-1);
+    else object->ChangeFaithPurchaseDistricts(1);
+    return true;
+}
+
+} // namespace GameEffects::Effects

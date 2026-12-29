@@ -1,5 +1,11 @@
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Instance.parts/Instance.inl"
+#include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
 #include "Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Effects_GrantCityLoyalty.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+#include "au/GameEffects/Effects/CityModifiers.cpp.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
@@ -38,3 +44,13 @@ bool GrantCityLoyalty::Initialize(const EffectParameters& parameters) {
 namespace {
 GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::GrantCityLoyalty>> autoregGrantCityLoyalty;
 }
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x23ae190
+bool GrantCityLoyalty::Apply(GameEffects::CityReference object) {
+    object->EditCulturalIdentity().ChangeLoyalty(m_Amount);
+    return false;
+}
+
+} // namespace GameEffects::Effects

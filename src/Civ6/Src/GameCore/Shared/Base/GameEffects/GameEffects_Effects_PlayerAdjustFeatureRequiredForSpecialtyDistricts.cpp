@@ -34,10 +34,6 @@ void PlayerAdjustFeatureRequiredForSpecialtyDistricts::GetTypeInfo(GameEffects::
         .IsRequired();
 }
 
-} // namespace GameEffects::Effects
-
-namespace GameEffects::Effects {
-
 // Linux XP2 RVA 0x236fee0
 bool PlayerAdjustFeatureRequiredForSpecialtyDistricts::Initialize(const GameEffects::EffectParameters & parameters) {
     ArgumentProcessor args(parameters);

@@ -1,4 +1,8 @@
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/Instance.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Unit_Manager.h"
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_AdjustUnitIgnoreZoc.h"
+#include "au/GameEffects/Effects/UnitModifiers.cpp.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature.h"
@@ -40,3 +44,19 @@ bool AdjustUnitIgnoreZoc::Initialize(const GameEffects::EffectParameters & param
 namespace {
 GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustUnitIgnoreZoc>> autoregAdjustUnitIgnoreZoc;
 }
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x23592d0
+bool AdjustUnitIgnoreZoc::Apply(GameEffects::UnitReference object) {
+    object->SetIgnoreZOC(m_Ignore != 0);
+    return true;
+}
+
+// Linux XP2 RVA 0x23592f0
+bool AdjustUnitIgnoreZoc::Remove(GameEffects::UnitReference object) {
+    object->SetIgnoreZOC(m_Ignore == 0);
+    return true;
+}
+
+} // namespace GameEffects::Effects

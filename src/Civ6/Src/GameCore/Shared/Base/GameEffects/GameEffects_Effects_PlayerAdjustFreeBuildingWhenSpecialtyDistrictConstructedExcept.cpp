@@ -32,10 +32,6 @@ const char * PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructedExcept::Get
 // Linux XP2 RVA 0x2370020
 void PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructedExcept::GetTypeInfo(GameEffects::TypeInfo &) {}
 
-} // namespace GameEffects::Effects
-
-namespace GameEffects::Effects {
-
 // Linux XP2 RVA 0x2370030
 bool PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructedExcept::Initialize(const GameEffects::EffectParameters & parameters) {
     ArgumentProcessor args(parameters);

@@ -1,4 +1,8 @@
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/Instance.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Unit_Manager.h"
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_AdjustUnitSeeThroughTerrain.h"
+#include "au/GameEffects/Effects/UnitModifiers.cpp.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature.h"
@@ -40,3 +44,19 @@ bool AdjustUnitSeeThroughTerrain::Initialize(const GameEffects::EffectParameters
 namespace {
 GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustUnitSeeThroughTerrain>> autoregAdjustUnitSeeThroughTerrain;
 }
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x235b440
+bool AdjustUnitSeeThroughTerrain::Apply(GameEffects::UnitReference object) {
+    object->SetCanSeeThroughTerrain(m_bCanSee != 0);
+    return true;
+}
+
+// Linux XP2 RVA 0x235b460
+bool AdjustUnitSeeThroughTerrain::Remove(GameEffects::UnitReference object) {
+    object->SetCanSeeThroughTerrain(m_bCanSee == 0);
+    return true;
+}
+
+} // namespace GameEffects::Effects

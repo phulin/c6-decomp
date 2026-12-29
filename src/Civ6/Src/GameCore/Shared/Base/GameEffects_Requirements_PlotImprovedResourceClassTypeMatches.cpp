@@ -38,7 +38,6 @@
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
 #include "au/GameEffects/Requirements/PlotImprovedResourceClassTypeMatches.cpp.h"
-
 #include <cstring>
 
 namespace GameEffects::Requirements {

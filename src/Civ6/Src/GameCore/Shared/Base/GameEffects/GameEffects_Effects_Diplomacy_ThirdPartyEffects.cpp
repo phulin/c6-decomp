@@ -1,5 +1,11 @@
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_DiplomacyBlackboard.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_Diplomacy_ThirdPartyEffects.h"
+#include "au/GameEffects/Effects/DiplomacyModifiers.cpp.h"
+#include <iterator>
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civilization.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticAction.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticVisibilitySource.h"
@@ -9,8 +15,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_Warning.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Techs.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Trade.h"
@@ -357,3 +361,41 @@ void DiplomacyThirdPartyEffects::PushTextArguments(LocalizedString& str, int mod
 namespace {
 GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::DiplomacyThirdPartyEffects>> autoregDiplomacyThirdPartyEffects;
 }
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x2368240
+const char * DiplomacyThirdPartyEffects::GetEffectNameTextKey(GameCore::PlayerTypes other) const {
+    const char* outStr = nullptr;
+    switch (m_eEfectType) {
+    case TPET_DeclaredSurpriseWarOnFriend:
+        outStr = "LOC_TOOLTIP_SAMPLE_DIPLOMACY_DECLARED_SURPRISE_WAR_ON_FRIEND";
+        break;
+    case TPET_DenoucedFriend:
+        outStr = "LOC_TOOLTIP_SAMPLE_DIPLOMACY_DENOUNCED_FRIEND";
+        break;
+    case TPET_DeclaredFriendshipWithFriend:
+        outStr = "LOC_TOOLTIP_SAMPLE_DIPLOMACY_DECLARED_FRIENDHIP_With_FRIEND";
+        break;
+    case TPET_AlliedWithFriend:
+        outStr = "LOC_TOOLTIP_SAMPLE_DIPLOMACY_ALLIED_WITH_FRIEND";
+        break;
+    case TPET_DeclaredSurpriseWarOnEnemy:
+        outStr = "LOC_TOOLTIP_SAMPLE_DIPLOMACY_DECLARED_SURPRISE_WAR_ON_ENEMY";
+        break;
+    case TPET_DenouncedEnemy:
+        outStr = "LOC_TOOLTIP_SAMPLE_DIPLOMACY_DENOUNCED_ENEMY";
+        break;
+    case TPET_DeclaredFriendshipWithEnemy:
+        outStr = "LOC_TOOLTIP_SAMPLE_DIPLOMACY_DECLARED_FRIENDSHIP_WITH_ENEMY";
+        break;
+    case TPET_AlliedWithEnemy:
+        outStr = "LOC_TOOLTIP_SAMPLE_DIPLOMACY_ALLIED_WITH_ENEMY";
+        break;
+    default:
+        break;
+    }
+    return outStr;
+}
+
+} // namespace GameEffects::Effects

@@ -30,10 +30,6 @@ void CityGrantRandomResourceProduct::GetTypeInfo(GameEffects::TypeInfo & info) {
         .IsRequired();
 }
 
-} // namespace GameEffects::Effects
-
-namespace GameEffects::Effects {
-
 // Linux XP2 RVA 0x235edf0
 bool CityGrantRandomResourceProduct::Initialize(const GameEffects::EffectParameters & parameters) {
     ArgumentProcessor args(parameters);

@@ -12,7 +12,6 @@
 #include "Reconstruction/src/Localization/Functions.hpp"
 #include "Reconstruction/inc/Localization/String.hpp"
 #include "au/GameEffects/Effects/DiplomacyAgendaShortLifeGlory.cpp.h"
-
 #include <algorithm>
 
 // Linux XP2 RVA 0x23ac630

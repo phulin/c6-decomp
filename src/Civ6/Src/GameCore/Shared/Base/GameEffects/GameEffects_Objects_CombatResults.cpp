@@ -94,10 +94,6 @@ const GameCore::PlotCoord CombatResults::GetPlotLocation() const {
     return m_CombatResults->GetLocation();
 }
 
-} // namespace GameEffects::Objects
-
-namespace GameEffects::Objects {
-
 CombatResults::CombatResults(const GameCore::Combat::Results * results)
     : m_CombatResults(results) {
     for (int & randomNumber : m_RandNumbers) {

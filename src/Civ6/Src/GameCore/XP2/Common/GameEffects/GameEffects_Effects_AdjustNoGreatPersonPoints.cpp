@@ -23,10 +23,6 @@ const char * AdjustNoGreatPersonPoints::GetTypeName() { return "EFFECT_ADJUST_NO
 // Linux XP2 RVA 0x23d22a0
 void AdjustNoGreatPersonPoints::GetTypeInfo(GameEffects::TypeInfo &) {}
 
-} // namespace GameEffects::Effects
-
-namespace GameEffects::Effects {
-
 // Linux XP2 RVA 0x23d22b0
 bool AdjustNoGreatPersonPoints::Initialize(const GameEffects::EffectParameters & parameters) {
     ArgumentProcessor args(parameters);

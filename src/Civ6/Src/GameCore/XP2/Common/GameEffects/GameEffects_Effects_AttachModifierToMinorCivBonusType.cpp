@@ -28,7 +28,6 @@
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Modifier.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierDefinition.h"
 #include "au/GameEffects/Effects/AttachModifierToMinorCivBonusType.cpp.h"
-
 #include <algorithm>
 
 namespace GameEffects::Effects {
@@ -37,10 +36,6 @@ namespace GameEffects::Effects {
 const char * AttachModifierToMinorCivBonusType::GetTypeName() {
     return "EFFECT_ATTACH_MODIFIER_TO_MINORCIVBONUSTYPE";
 }
-
-} // namespace GameEffects::Effects
-
-namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x23d9190
 bool AttachModifierToMinorCivBonusType::Apply(const GameEffects::ModifierObjectReference &, int) {
@@ -99,10 +94,6 @@ bool AttachModifierToMinorCivBonusType::Remove(const GameEffects::ModifierObject
     }
     return succeeded;
 }
-
-} // namespace GameEffects::Effects
-
-namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x23d9060
 bool AttachModifierToMinorCivBonusType::Initialize(const GameEffects::EffectParameters & parameters) {

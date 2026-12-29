@@ -14,7 +14,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
 #include "au/GameEffects/Requirements/PlayerMeetsScoreThreshold.cpp.h"
-
 #include <algorithm>
 #include <cstdint>
 

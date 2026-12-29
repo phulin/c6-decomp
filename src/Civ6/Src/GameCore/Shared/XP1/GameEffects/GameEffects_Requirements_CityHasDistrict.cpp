@@ -34,10 +34,6 @@ namespace GameEffects::Requirements {
 // Linux XP2 RVA 0x23b0340
 const char * CityHasDistrict::GetTypeName() { return "REQUIREMENT_CITY_HAS_DISTRICT"; }
 
-} // namespace GameEffects::Requirements
-
-namespace GameEffects::Requirements {
-
 // Linux XP2 RVA 0x23b0350
 void CityHasDistrict::GetTypeInfo(GameEffects::TypeInfo & info) {
     info.Description("Test if a city contains at least 1 instance of the District.");

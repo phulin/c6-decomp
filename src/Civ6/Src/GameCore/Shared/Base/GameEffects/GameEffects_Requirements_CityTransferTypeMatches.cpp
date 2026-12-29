@@ -19,10 +19,6 @@ namespace GameEffects::Requirements {
 // Linux XP2 RVA 0x23779b0
 const char * CityTransferTypeMatches::GetTypeName() { return "REQUIREMENT_CITY_TRANSFER_TYPE_MATCHES"; }
 
-} // namespace GameEffects::Requirements
-
-namespace GameEffects::Requirements {
-
 // Linux XP2 RVA 0x23779c0
 void CityTransferTypeMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
     info.CommonName("CityTransferTypeMatches");

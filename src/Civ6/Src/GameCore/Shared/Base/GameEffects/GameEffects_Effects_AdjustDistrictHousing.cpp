@@ -1,5 +1,9 @@
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Instance.parts/Instance.inl"
+#include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_AdjustDistrictHousing.h"
+#include "au/GameEffects/Effects/DistrictModifiers.cpp.h"
+
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
@@ -39,3 +43,19 @@ bool AdjustDistrictHousing::Initialize(const GameEffects::EffectParameters & par
 namespace {
 GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustDistrictHousing>> autoregAdjustDistrictHousing;
 }
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x234a820
+bool AdjustDistrictHousing::Apply(GameEffects::DistrictReference object) {
+    object->EditCity()->EditGrowth().ChangeHousingFromDistrictsModifer(m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x234a850
+bool AdjustDistrictHousing::Remove(GameEffects::DistrictReference object) {
+    object->EditCity()->EditGrowth().ChangeHousingFromDistrictsModifer(-m_Amount);
+    return true;
+}
+
+} // namespace GameEffects::Effects

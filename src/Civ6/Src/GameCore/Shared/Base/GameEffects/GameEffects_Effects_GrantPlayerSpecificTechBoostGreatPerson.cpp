@@ -63,10 +63,6 @@ const char * GrantPlayerSpecificTechBoostGreatPerson::GetTypeName() { return "EF
 // Linux XP2 RVA 0x236bfa0
 void GrantPlayerSpecificTechBoostGreatPerson::GetTypeInfo(GameEffects::TypeInfo &) {}
 
-} // namespace GameEffects::Effects
-
-namespace GameEffects::Effects {
-
 // Linux XP2 RVA 0x236bfb0
 bool GrantPlayerSpecificTechBoostGreatPerson::Initialize(const GameEffects::EffectParameters & parameters) {
     ArgumentProcessor args(parameters);

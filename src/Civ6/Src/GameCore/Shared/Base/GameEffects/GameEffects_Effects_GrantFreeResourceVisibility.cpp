@@ -27,10 +27,6 @@ const char * GrantFreeResourceVisibility::GetTypeName() { return "EFFECT_GRANT_F
 // Linux XP2 RVA 0x236af30
 void GrantFreeResourceVisibility::GetTypeInfo(GameEffects::TypeInfo &) {}
 
-} // namespace GameEffects::Effects
-
-namespace GameEffects::Effects {
-
 // Linux XP2 RVA 0x236af40
 bool GrantFreeResourceVisibility::Initialize(const GameEffects::EffectParameters & parameters) {
     ArgumentProcessor args(parameters);

@@ -1,18 +1,31 @@
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.inl"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/OStream.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+#include "Civ6/Src/GameCore/XP2/Common/Governor_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Governors.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+#include "Reconstruction/inc/GameEffects/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_City.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Governor.h"
+#include "Reconstruction/inc/GameEffects/Serialization/Functions.hpp"
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+#include "au/GameEffects/Serialization/Functions.cpp.h"
+
+namespace Serialization {
+::Serialization::OStream& operator<<(::Serialization::OStream&, const GameCore::PlayerTypes&);
+::Serialization::IStream& operator>>(::Serialization::IStream&, GameCore::PlayerTypes&);
+} // namespace Serialization
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDAssignment.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.inl"
 #include "Reconstruction/inc/GameEffects/Logging/Functions.hpp"
 #include "CivTech/Libs/Types/Types_GUID.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Governors.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Governor.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Governor_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
 #include "au/GameEffects/Objects/Governor.cpp.h"
 #include <sstream>
@@ -154,10 +167,6 @@ bool Governor::operator==(const IModifierObject& rhs) const {
            m_SubValue == other.m_SubValue;
 }
 
-} // namespace GameEffects::Objects
-
-namespace GameEffects::Objects {
-
 // Linux XP2 RVA 0x23ebac0
 Governor::Governor(const GameCore::Governor::Instance * governor,
                    GameEffects::GovernorSubType subType,
@@ -207,3 +216,56 @@ std::string Governor::ToString() const {
 }
 
 } // namespace GameEffects::Objects
+
+static uint32_t GameEffects_Governor_CurrentVersion = 1;
+
+namespace GameEffects::Serialization {
+
+// Linux XP2 RVA 0x23ec660
+bool Load(::Serialization::IStream& loadFrom, GameEffects::ModifierObjectReference& object, GovernorObject_t) {
+    uint32_t version = 0;
+    loadFrom >> version;
+
+    GameCore::PlayerTypes eOwner = static_cast<GameCore::PlayerTypes>(-1);
+    uint32_t guvnaId = 0;
+    int32_t subType = 0;
+    int32_t subValue = 0;
+    loadFrom >> eOwner;
+    loadFrom >> guvnaId;
+    loadFrom >> subType;
+    loadFrom >> subValue;
+
+    GameCore::Player::Manager& playerManager = GameCore::Context::Globals::GetPlayerManager();
+    const GameCore::Player::Instance* player = playerManager.GetValidPlayer(eOwner);
+    if (player) {
+        const GameCore::Governor::Instance* governor =
+            GameCore::Player::Governors::Get(player).GetGovernor(guvnaId);
+        if (governor) {
+            object = GameEffects::MakeObject(
+                governor, static_cast<GameEffects::GovernorSubType>(subType), subValue);
+            return true;
+        }
+    }
+
+    object.reset();
+    return false;
+}
+
+// Linux XP2 RVA 0x23ec7a0
+bool Save(::Serialization::OStream& saveTo, const GameEffects::ModifierObjectReference& object, GovernorObject_t) {
+    bool result = false;
+    const auto governorObject = std::static_pointer_cast<GameEffects::Objects::Governor>(object);
+    if (governorObject) {
+        const GameCore::Player::ComponentID guvna =
+            governorObject->GameEffects::Objects::Governor::GetGovernorComponentId();
+        saveTo << GameEffects_Governor_CurrentVersion;
+        saveTo << guvna.GetOwner();
+        saveTo << guvna.GetID();
+        saveTo << static_cast<int>(governorObject->GetGovernorSubType());
+        saveTo << governorObject->GetGovernorSubValue();
+        result = true;
+    }
+    return result;
+}
+
+} // namespace GameEffects::Serialization

@@ -32,10 +32,6 @@ const char * AdjustPlayerBanCityProduction::GetTypeName() { return "EFFECT_ADJUS
 // Linux XP2 RVA 0x23d2810
 void AdjustPlayerBanCityProduction::GetTypeInfo(GameEffects::TypeInfo &) {}
 
-} // namespace GameEffects::Effects
-
-namespace GameEffects::Effects {
-
 // Linux XP2 RVA 0x23d2820
 bool AdjustPlayerBanCityProduction::Initialize(const GameEffects::EffectParameters & parameters) {
     ArgumentProcessor args(parameters);

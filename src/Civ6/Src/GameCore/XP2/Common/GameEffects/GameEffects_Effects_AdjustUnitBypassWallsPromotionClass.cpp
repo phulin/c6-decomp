@@ -23,10 +23,6 @@ const char * AdjustUnitBypassWallsPromotionClass::GetTypeName() { return "EFFECT
 // Linux XP2 RVA 0x23d78a0
 void AdjustUnitBypassWallsPromotionClass::GetTypeInfo(GameEffects::TypeInfo &) {}
 
-} // namespace GameEffects::Effects
-
-namespace GameEffects::Effects {
-
 // Linux XP2 RVA 0x23d78b0
 bool AdjustUnitBypassWallsPromotionClass::Initialize(const GameEffects::EffectParameters & parameters) {
     ArgumentProcessor args(parameters);

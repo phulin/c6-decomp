@@ -6,7 +6,6 @@
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Reconstruction/inc/GameEffects/Logging/Functions.hpp"
 #include "au/GameEffects/Logging/Functions.cpp.h"
-
 #include <cstdio>
 #include <sstream>
 
@@ -67,10 +66,6 @@ bool IsEnabled() {
     return GetLogPriority() != LogPriority::Quiet;
 }
 
-} // namespace GameEffects::Logging
-
-namespace GameEffects::Logging {
-
 // Linux XP2 RVA 0x2329590
 void LogMessage(const std::string& message) {
     if (GetLogPriority() < LogPriority::Detailed) return;
@@ -118,10 +113,6 @@ void ObjectDoesNotSupportInterface(const std::string& object, const ModifierObje
     }
 }
 
-} // namespace GameEffects::Logging
-
-namespace GameEffects::Logging {
-
 // Linux XP2 RVA 0x2329300
 int GetCurrentGameTurn() {
     const auto* game = GameCore::Context::Globals::GetGame();
@@ -133,7 +124,6 @@ int GetCurrentGameTurn() {
 // Messages for GameEffects.log about definitions, modifiers and requirements.
 #include "Reconstruction/src/Database/IDatabaseConnection1.hpp"
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierDefinition.h"
@@ -142,10 +132,7 @@ int GetCurrentGameTurn() {
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_RequirementDefinition.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_RequirementSet.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_RequirementSetDefinition.h"
-#include "Reconstruction/inc/GameEffects/Logging/Functions.hpp"
 #include "au/GameEffects/Logging/Messages.cpp.h"
-
-#include <sstream>
 
 namespace GameEffects::Logging {
 

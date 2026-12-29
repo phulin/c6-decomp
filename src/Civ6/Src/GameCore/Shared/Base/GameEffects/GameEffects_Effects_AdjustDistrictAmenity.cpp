@@ -1,5 +1,9 @@
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Instance.parts/Instance.inl"
+#include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_AdjustDistrictAmenity.h"
+#include "au/GameEffects/Effects/DistrictModifiers.cpp.h"
+
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
@@ -39,3 +43,19 @@ bool AdjustDistrictAmenity::Initialize(const GameEffects::EffectParameters & par
 namespace {
 GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustDistrictAmenity>> autoregAdjustDistrictAmenity;
 }
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x234a240
+bool AdjustDistrictAmenity::Apply(GameEffects::DistrictReference object) {
+    object->EditCity()->EditGrowth().ChangeAmenitiesFromDistricts(m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x234a270
+bool AdjustDistrictAmenity::Remove(GameEffects::DistrictReference object) {
+    object->EditCity()->EditGrowth().ChangeAmenitiesFromDistricts(-m_Amount);
+    return true;
+}
+
+} // namespace GameEffects::Effects

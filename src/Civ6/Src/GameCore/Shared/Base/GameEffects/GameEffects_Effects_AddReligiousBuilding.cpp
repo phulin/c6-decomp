@@ -32,10 +32,6 @@ const char * AddReligiousBuilding::GetTypeName() { return "EFFECT_ADD_RELIGIOUS_
 // Linux XP2 RVA 0x23443a0
 void AddReligiousBuilding::GetTypeInfo(GameEffects::TypeInfo &) {}
 
-} // namespace GameEffects::Effects
-
-namespace GameEffects::Effects {
-
 // Linux XP2 RVA 0x23443b0
 bool AddReligiousBuilding::Initialize(const GameEffects::EffectParameters & parameters) {
     ArgumentProcessor args(parameters);

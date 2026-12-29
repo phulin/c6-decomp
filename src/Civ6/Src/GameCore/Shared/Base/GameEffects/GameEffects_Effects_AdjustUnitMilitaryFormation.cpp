@@ -1,6 +1,10 @@
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/Instance.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Unit_Manager.h"
+#include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_AdjustUnitMilitaryFormation.h"
+#include "au/GameEffects/Effects/UnitModifiers.cpp.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Converter.h"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
-#include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_AdjustUnitMilitaryFormation.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitAbility.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitPromotion.h"
@@ -46,3 +50,14 @@ bool AdjustUnitMilitaryFormation::Initialize(const EffectParameters& parameters)
 namespace {
 GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustUnitMilitaryFormation>> autoregAdjustUnitMilitaryFormation;
 }
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x23597b0
+bool AdjustUnitMilitaryFormation::Apply(GameEffects::UnitReference object) {
+    if (!object) return false;
+    object->SetMilitaryFormation(m_eFormationType);
+    return true;
+}
+
+} // namespace GameEffects::Effects

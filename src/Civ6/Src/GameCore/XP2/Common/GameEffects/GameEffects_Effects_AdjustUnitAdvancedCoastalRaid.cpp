@@ -1,8 +1,11 @@
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/Instance.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Unit_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Effects_AdjustUnitAdvancedCoastalRaid.h"
+#include "au/GameEffects/Effects/UnitModifiers.cpp.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
-#include "Civ6/Src/GameCore/Shared/Base/Unit_Manager.h"
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_CoastalRaid.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
@@ -31,3 +34,25 @@ bool AdjustUnitAdvancedCoastalRaid::Initialize(const GameEffects::EffectParamete
 namespace {
 GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustUnitAdvancedCoastalRaid>> autoregAdjustUnitAdvancedCoastalRaid;
 }
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x23d7670
+bool AdjustUnitAdvancedCoastalRaid::Apply(GameEffects::UnitReference object) {
+    const bool useAdvancedCoastalRaid = m_UseAdvancedCoastalRaid;
+    auto& modifiers = object->EditCombatModifiers();
+    if (useAdvancedCoastalRaid) modifiers.ChangeAdvancedCoastalRaid(1);
+    else modifiers.ChangeAdvancedCoastalRaid(-1);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d76a0
+bool AdjustUnitAdvancedCoastalRaid::Remove(GameEffects::UnitReference object) {
+    const bool useAdvancedCoastalRaid = m_UseAdvancedCoastalRaid;
+    auto& modifiers = object->EditCombatModifiers();
+    if (useAdvancedCoastalRaid) modifiers.ChangeAdvancedCoastalRaid(-1);
+    else modifiers.ChangeAdvancedCoastalRaid(1);
+    return true;
+}
+
+} // namespace GameEffects::Effects

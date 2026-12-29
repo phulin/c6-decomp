@@ -31,10 +31,6 @@ const char * AdjustValidFeaturesDistricts::GetTypeName() { return "EFFECT_ADJUST
 // Linux XP2 RVA 0x235c270
 void AdjustValidFeaturesDistricts::GetTypeInfo(GameEffects::TypeInfo &) {}
 
-} // namespace GameEffects::Effects
-
-namespace GameEffects::Effects {
-
 // Linux XP2 RVA 0x235c280
 bool AdjustValidFeaturesDistricts::Initialize(const GameEffects::EffectParameters & parameters) {
     ArgumentProcessor args(parameters);

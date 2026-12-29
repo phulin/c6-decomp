@@ -28,10 +28,6 @@ const char * AdjustBannedDiplomaticActionsSpecificCivilization::GetTypeName() { 
 // Linux XP2 RVA 0x23cdf80
 void AdjustBannedDiplomaticActionsSpecificCivilization::GetTypeInfo(GameEffects::TypeInfo &) {}
 
-} // namespace GameEffects::Effects
-
-namespace GameEffects::Effects {
-
 // Linux XP2 RVA 0x23cdf90
 bool AdjustBannedDiplomaticActionsSpecificCivilization::Initialize(const GameEffects::EffectParameters & parameters) {
     ArgumentProcessor args(parameters);

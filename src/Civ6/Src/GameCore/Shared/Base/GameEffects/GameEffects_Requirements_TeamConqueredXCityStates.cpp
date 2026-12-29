@@ -19,7 +19,6 @@
 #include "Civ6/Src/GameCore/Shared/Signals.parts/Signal.inl"
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
 #include "au/GameEffects/Requirements/TeamConqueredXCityStates.cpp.h"
-
 #include <algorithm>
 
 namespace GameEffects::Requirements {

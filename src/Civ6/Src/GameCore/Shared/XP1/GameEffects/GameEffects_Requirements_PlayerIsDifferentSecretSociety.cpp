@@ -62,10 +62,6 @@ PlayerIsDifferentSecretSociety::~PlayerIsDifferentSecretSociety() {
     m_OnPlayerLeftSecretSocietyHandle.Unsubscribe();
 }
 
-} // namespace GameEffects::Requirements
-
-namespace GameEffects::Requirements {
-
 void PlayerIsDifferentSecretSociety::OnSecretSocietyChanged(GameCore::PlayerTypes ePlayer, GameCore::SecretSocietyTypes) {
     auto* owner = GetContext()->QueryInterface<IPlayerInterface>();
     auto* target = GetSubject()->QueryInterface<IPlayerInterface>();

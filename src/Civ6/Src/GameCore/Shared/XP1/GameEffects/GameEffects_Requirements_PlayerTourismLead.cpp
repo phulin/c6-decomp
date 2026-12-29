@@ -20,7 +20,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
 #include "au/GameEffects/Requirements/PlayerTourismLead.cpp.h"
-
 #include <cstdlib>
 
 namespace GameEffects::Requirements {

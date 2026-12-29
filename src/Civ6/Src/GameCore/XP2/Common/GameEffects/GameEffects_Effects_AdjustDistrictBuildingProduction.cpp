@@ -1,6 +1,12 @@
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
-#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/City_Instance.parts/Instance.inl"
+#include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Effects_AdjustDistrictBuildingProduction.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+#include "au/GameEffects/Effects/CityModifiers.cpp.h"
+
+#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
@@ -48,3 +54,21 @@ bool AdjustDistrictBuildingProduction::Initialize(const GameEffects::EffectParam
 namespace {
 GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustDistrictBuildingProduction>> autoregAdjustDistrictBuildingProduction;
 }
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x23cfff0
+bool AdjustDistrictBuildingProduction::Apply(GameEffects::CityReference object) {
+    if (m_DistrictType != GameCore::DistrictTypes(-1))
+        object->EditBuildQueue().AddDistrictBuildingModifier(m_DistrictType, m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d0020
+bool AdjustDistrictBuildingProduction::Remove(GameEffects::CityReference object) {
+    if (m_DistrictType != GameCore::DistrictTypes(-1))
+        object->EditBuildQueue().RemoveDistrictBuildingModifier(m_DistrictType, m_Amount);
+    return true;
+}
+
+} // namespace GameEffects::Effects

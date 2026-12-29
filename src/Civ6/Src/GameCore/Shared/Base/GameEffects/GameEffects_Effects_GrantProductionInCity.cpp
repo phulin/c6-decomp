@@ -1,5 +1,11 @@
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Instance.parts/Instance.inl"
+#include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_GrantProductionInCity.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+#include "au/GameEffects/Effects/CityModifiers.cpp.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
@@ -54,3 +60,13 @@ bool GrantProductionInCity::Remove(GameEffects::CityReference object) { return f
 namespace {
 GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::GrantProductionInCity>> autoregGrantProductionInCity;
 }
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x236c6f0
+bool GrantProductionInCity::Apply(GameEffects::CityReference object) {
+    object->EditBuildQueue().AddProgress(GameCore::FixedPoint(m_Amount), GameCore::FixedPoint(int(m_KeepOverflow)), true);
+    return true;
+}
+
+} // namespace GameEffects::Effects

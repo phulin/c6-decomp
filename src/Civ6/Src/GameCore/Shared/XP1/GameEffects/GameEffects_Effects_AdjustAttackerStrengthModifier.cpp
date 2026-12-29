@@ -19,7 +19,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_CombatProposals.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
 #include "au/GameEffects/Effects/AdjustAttackerStrengthModifier.cpp.h"
-
 #include <cmath>
 
 namespace GameEffects::Effects {

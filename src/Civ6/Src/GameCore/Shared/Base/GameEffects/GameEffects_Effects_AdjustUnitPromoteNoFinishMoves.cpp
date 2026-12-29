@@ -1,4 +1,8 @@
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/Instance.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Unit_Manager.h"
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_AdjustUnitPromoteNoFinishMoves.h"
+#include "au/GameEffects/Effects/UnitModifiers.cpp.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitAbility.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitPromotion.h"
@@ -40,3 +44,25 @@ bool AdjustUnitPromoteNoFinishMoves::Initialize(const GameEffects::EffectParamet
 namespace {
 GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustUnitPromoteNoFinishMoves>> autoregAdjustUnitPromoteNoFinishMoves;
 }
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x235a8c0
+bool AdjustUnitPromoteNoFinishMoves::Apply(GameEffects::UnitReference object) {
+    const bool noFinishMoves = m_NoFinishMoves;
+    auto& experience = object->EditExperience();
+    if (noFinishMoves) experience.ChangePromoteNoFinishMoves(1);
+    else experience.ChangePromoteNoFinishMoves(-1);
+    return true;
+}
+
+// Linux XP2 RVA 0x235a8f0
+bool AdjustUnitPromoteNoFinishMoves::Remove(GameEffects::UnitReference object) {
+    const bool noFinishMoves = m_NoFinishMoves;
+    auto& experience = object->EditExperience();
+    if (noFinishMoves) experience.ChangePromoteNoFinishMoves(-1);
+    else experience.ChangePromoteNoFinishMoves(1);
+    return true;
+}
+
+} // namespace GameEffects::Effects

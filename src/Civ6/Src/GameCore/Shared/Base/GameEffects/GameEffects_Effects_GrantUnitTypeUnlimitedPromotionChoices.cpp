@@ -28,10 +28,6 @@ void GrantUnitTypeUnlimitedPromotionChoices::GetTypeInfo(GameEffects::TypeInfo &
         .IsRequired();
 }
 
-} // namespace GameEffects::Effects
-
-namespace GameEffects::Effects {
-
 // Linux XP2 RVA 0x236e800
 bool GrantUnitTypeUnlimitedPromotionChoices::Initialize(const GameEffects::EffectParameters & parameters) {
     ArgumentProcessor args(parameters);

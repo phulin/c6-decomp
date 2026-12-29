@@ -19,10 +19,6 @@ const char * GrantBoostWithGreatPerson::GetTypeName() { return "EFFECT_GRANT_BOO
 // Linux XP2 RVA 0x23adfa0
 void GrantBoostWithGreatPerson::GetTypeInfo(GameEffects::TypeInfo &) {}
 
-} // namespace GameEffects::Effects
-
-namespace GameEffects::Effects {
-
 // Linux XP2 RVA 0x23adfb0
 bool GrantBoostWithGreatPerson::Initialize(const GameEffects::EffectParameters & parameters) {
     ArgumentProcessor args(parameters);

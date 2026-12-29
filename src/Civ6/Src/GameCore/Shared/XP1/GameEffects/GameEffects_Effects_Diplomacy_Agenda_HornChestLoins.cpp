@@ -10,7 +10,6 @@
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
 #include "au/GameEffects/Effects/DiplomacyAgendaHornChestLoins.cpp.h"
-
 #include <algorithm>
 
 // Linux XP2 RVA 0x23ac330

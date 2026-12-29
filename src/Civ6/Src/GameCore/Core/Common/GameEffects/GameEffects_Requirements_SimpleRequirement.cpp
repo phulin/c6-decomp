@@ -7,7 +7,6 @@
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.parts/Allocator.inl"
 #include "Civ6/Src/GameCore/Shared/Signals.parts/Signal.inl"
 #include "au/GameEffects/Requirements/SimpleRequirement.cpp.h"
-
 #include <sstream>
 
 // Linux XP2 RVA 0x233aba0
@@ -167,10 +166,6 @@ void SimpleRequirement::SetState(RequirementState state, bool dispatchIfChanged)
         m_OnStateChanged.Dispatch(this, previous, m_State);
     }
 }
-
-} // namespace GameEffects::Requirements
-
-namespace GameEffects::Requirements {
 
 // Linux XP2 RVA 0x24269d0
 // Linux XP2 RVA 0x2426a00

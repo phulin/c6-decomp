@@ -24,10 +24,6 @@ const char * AdjustUnitEnableWallAttackWholeGamePromotionClass::GetTypeName() { 
 // Linux XP2 RVA 0x23d7cb0
 void AdjustUnitEnableWallAttackWholeGamePromotionClass::GetTypeInfo(GameEffects::TypeInfo &) {}
 
-} // namespace GameEffects::Effects
-
-namespace GameEffects::Effects {
-
 // Linux XP2 RVA 0x23d7cc0
 bool AdjustUnitEnableWallAttackWholeGamePromotionClass::Initialize(const GameEffects::EffectParameters & parameters) {
     ArgumentProcessor args(parameters);

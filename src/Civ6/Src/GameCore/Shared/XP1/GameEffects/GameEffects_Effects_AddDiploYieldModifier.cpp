@@ -20,7 +20,6 @@
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
 #include "au/GameEffects/Effects/AddDiploYieldModifier.cpp.h"
-
 #include <cstring>
 
 // Linux XP2 RVA 0x23a1490

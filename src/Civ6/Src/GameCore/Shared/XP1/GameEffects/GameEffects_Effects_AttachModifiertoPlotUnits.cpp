@@ -15,7 +15,6 @@
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
 #include "au/GameEffects/Effects/AttachModifierPlotUnitsEffect.cpp.h"
-
 #include <algorithm>
 
 // Linux XP2 RVA 0x23ab6e0

@@ -1,5 +1,9 @@
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/Instance.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Unit_Manager.h"
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_AdjustUnitSeaMovement.h"
+#include "au/GameEffects/Effects/UnitModifiers.cpp.h"
+
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature.h"
@@ -41,3 +45,19 @@ bool AdjustUnitSeaMovement::Initialize(const GameEffects::EffectParameters & par
 namespace {
 GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustUnitSeaMovement>> autoregAdjustUnitSeaMovement;
 }
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x235b1a0
+bool AdjustUnitSeaMovement::Apply(GameEffects::UnitReference object) {
+    if (object->GetDomain() == GameCore::DomainTypes::DOMAIN_SEA) object->EditMovementModifiers().ChangeExtraMoves(m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x235b1e0
+bool AdjustUnitSeaMovement::Remove(GameEffects::UnitReference object) {
+    if (object->GetDomain() == GameCore::DomainTypes::DOMAIN_SEA) object->EditMovementModifiers().ChangeExtraMoves(-m_Amount);
+    return true;
+}
+
+} // namespace GameEffects::Effects

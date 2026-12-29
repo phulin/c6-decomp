@@ -1,5 +1,9 @@
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/Instance.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Unit_Manager.h"
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_AdjustUnitSpreadCharges.h"
+#include "au/GameEffects/Effects/UnitModifiers.cpp.h"
+
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
@@ -14,7 +18,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_Techs.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
-#include "Civ6/Src/GameCore/Shared/Base/Unit_Manager.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
@@ -60,3 +63,23 @@ bool AdjustUnitSpreadCharges::Initialize(const GameEffects::EffectParameters & p
 namespace {
 GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustUnitSpreadCharges>> autoregAdjustUnitSpreadCharges;
 }
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x235b6c0
+bool AdjustUnitSpreadCharges::Apply(GameEffects::UnitReference object) {
+    if (object->GetReligion().GetSpreadCharges() <= 0) return true;
+    object->EditReligion().ChangeSpreadCharges(m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x235b700
+bool AdjustUnitSpreadCharges::Remove(GameEffects::UnitReference object) {
+    if (object->GetReligion().GetSpreadCharges() <= 0) return true;
+    object->EditReligion().ChangeSpreadCharges(-m_Amount);
+    if (object->GetReligion().GetSpreadCharges() == 0)
+        GameCore::Unit::Manager::Edit().Kill(object, true, GameCore::PlayerTypes::NO_PLAYER);
+    return true;
+}
+
+} // namespace GameEffects::Effects

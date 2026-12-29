@@ -16,7 +16,6 @@
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
 #include "au/GameEffects/Requirements/PlayerDominationVictory.cpp.h"
-
 #include <algorithm>
 
 namespace GameEffects::Requirements {

@@ -31,10 +31,6 @@ const char * GrantFreeUnitByClass::GetTypeName() { return "EFFECT_GRANT_UNIT_BY_
 // Linux XP2 RVA 0x236b000
 void GrantFreeUnitByClass::GetTypeInfo(GameEffects::TypeInfo &) {}
 
-} // namespace GameEffects::Effects
-
-namespace GameEffects::Effects {
-
 // Linux XP2 RVA 0x236b010
 bool GrantFreeUnitByClass::Initialize(const GameEffects::EffectParameters & parameters) {
     ArgumentProcessor args(parameters);

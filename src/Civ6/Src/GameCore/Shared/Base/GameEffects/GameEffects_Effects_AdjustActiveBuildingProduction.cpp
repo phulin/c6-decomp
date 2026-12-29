@@ -1,9 +1,14 @@
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Instance.parts/Instance.inl"
+#include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
+#include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_AdjustActiveBuildingProduction.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+#include "au/GameEffects/Effects/CityModifiers.cpp.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
 #include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
-#include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_AdjustActiveBuildingProduction.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Instance.parts/Instance.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building_XP2.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
@@ -40,3 +45,15 @@ bool AdjustActiveBuildingProduction::Initialize(const EffectParameters& paramete
 namespace {
 GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustActiveBuildingProduction>> autoregAdjustActiveBuildingProduction;
 }
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x23447d0
+bool AdjustActiveBuildingProduction::Apply(GameEffects::CityReference object) {
+    auto& queue = object->EditBuildQueue();
+    if (queue.GetCurrentProductionBuilding() == m_Building)
+        queue.ChangeProductionModifier(m_Building, m_ProductionModifier);
+    return true;
+}
+
+} // namespace GameEffects::Effects

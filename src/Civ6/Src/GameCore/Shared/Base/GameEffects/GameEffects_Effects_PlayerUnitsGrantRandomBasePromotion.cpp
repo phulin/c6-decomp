@@ -23,10 +23,6 @@ const char * PlayerUnitsGrantRandomBasePromotion::GetTypeName() { return "EFFECT
 // Linux XP2 RVA 0x2370e60
 void PlayerUnitsGrantRandomBasePromotion::GetTypeInfo(GameEffects::TypeInfo &) {}
 
-} // namespace GameEffects::Effects
-
-namespace GameEffects::Effects {
-
 // Linux XP2 RVA 0x2370e70
 bool PlayerUnitsGrantRandomBasePromotion::Initialize(const GameEffects::EffectParameters & parameters) {
     ArgumentProcessor args(parameters);

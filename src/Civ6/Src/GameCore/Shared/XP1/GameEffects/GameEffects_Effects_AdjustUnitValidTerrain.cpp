@@ -1,6 +1,10 @@
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/Instance.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Unit_Manager.h"
+#include "Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Effects_AdjustUnitValidTerrain.h"
+#include "au/GameEffects/Effects/UnitModifiers.cpp.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
 #include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
-#include "Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Effects_AdjustUnitValidTerrain.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature.h"
@@ -23,10 +27,6 @@ namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x23a9cd0
 const char * AdjustUnitValidTerrain::GetTypeName() { return "EFFECT_ADJUST_UNIT_VALID_TERRAIN"; }
-
-} // namespace GameEffects::Effects
-
-namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x23a9d70
 bool AdjustUnitValidTerrain::Initialize(const GameEffects::EffectParameters & parameters) {
@@ -59,3 +59,21 @@ void AdjustUnitValidTerrain::GetTypeInfo(GameEffects::TypeInfo & info) {
 namespace {
 GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustUnitValidTerrain>> autoregAdjustUnitValidTerrain;
 }
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x23a9e10
+bool AdjustUnitValidTerrain::Apply(GameEffects::UnitReference object) {
+    if (m_Valid) object->RemoveInvalidTerrain(m_Terrain);
+    else object->SetInvalidTerrain(m_Terrain);
+    return true;
+}
+
+// Linux XP2 RVA 0x23a9e30
+bool AdjustUnitValidTerrain::Remove(GameEffects::UnitReference object) {
+    if (object->GetInvalidTerrain(m_Terrain)) object->RemoveInvalidTerrain(m_Terrain);
+    else object->SetInvalidTerrain(m_Terrain);
+    return true;
+}
+
+} // namespace GameEffects::Effects

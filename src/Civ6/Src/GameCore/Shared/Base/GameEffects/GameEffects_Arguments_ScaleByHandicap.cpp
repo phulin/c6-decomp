@@ -19,22 +19,6 @@ using GameEffects::ArgumentNumeric;
 using GameEffects::ArgumentString;
 using GameEffects::ModifierObjectReference;
 
-class ScaleByGameSpeedFunction : public GameEffects::ArgumentFunction {
-public:
-    // Linux XP2 RVA 0x23f8ba0
-    const char* GetTypeName() const override { return "ScaleByGameSpeed"; }
-
-    // Linux XP2 RVA 0x23f8bb0
-    bool DependsOnOwner() const override { return false; }
-
-    // Linux XP2 RVA 0x23f8bc0
-    bool Apply(const ArgumentNumeric& input, const ArgumentString&, const ArgumentString&, ArgumentNumeric& output,
-               const ModifierObjectReference&) const override {
-        output = GameCore::Rules::Economic::Get().AdjustForGameSpeed(input);
-        return true;
-    }
-};
-
 class ScaleByHandicapFunction : public GameEffects::ArgumentFunction {
 public:
     // Linux XP2 RVA 0x23f8c40
@@ -108,7 +92,6 @@ public:
     }
 };
 
-ScaleByGameSpeedFunction gs;
 ScaleByHandicapFunction s;
 LinearScaleFromDefaultHandicap ls;
 SetValueAboveDifficulty sv;

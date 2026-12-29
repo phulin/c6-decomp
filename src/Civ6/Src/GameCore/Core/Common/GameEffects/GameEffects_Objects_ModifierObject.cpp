@@ -9,7 +9,6 @@
 #include "Civ6/Src/GameCore/Shared/Signals.parts/Signal.inl"
 #include "Reconstruction/src/MSVC2012.inl"
 #include "au/GameEffects/Objects/ModifierObject.cpp.h"
-
 #include <algorithm>
 #include <cstdint>
 #include <functional>

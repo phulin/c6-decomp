@@ -1,4 +1,8 @@
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/Instance.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Unit_Manager.h"
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_AdjustUnitBypassCombatUnit.h"
+#include "au/GameEffects/Effects/UnitModifiers.cpp.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
@@ -27,3 +31,19 @@ bool AdjustUnitBypassCombatUnit::Initialize(const GameEffects::EffectParameters 
 namespace {
 GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustUnitBypassCombatUnit>> autoregAdjustUnitBypassCombatUnit;
 }
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x23559e0
+bool AdjustUnitBypassCombatUnit::Apply(GameEffects::UnitReference object) {
+    object->EditCombatModifiers().SetBypassCombatUnits(m_Bypass != 0);
+    return true;
+}
+
+// Linux XP2 RVA 0x2355a10
+bool AdjustUnitBypassCombatUnit::Remove(GameEffects::UnitReference object) {
+    object->EditCombatModifiers().SetBypassCombatUnits(m_Bypass == 0);
+    return true;
+}
+
+} // namespace GameEffects::Effects

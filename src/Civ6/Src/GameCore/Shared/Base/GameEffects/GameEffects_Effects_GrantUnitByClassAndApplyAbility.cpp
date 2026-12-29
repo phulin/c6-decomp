@@ -37,10 +37,6 @@ const char * GrantUnitByClassAndApplyAbility::GetTypeName() { return "EFFECT_GRA
 // Linux XP2 RVA 0x236d8f0
 void GrantUnitByClassAndApplyAbility::GetTypeInfo(GameEffects::TypeInfo &) {}
 
-} // namespace GameEffects::Effects
-
-namespace GameEffects::Effects {
-
 // Linux XP2 RVA 0x236d900
 bool GrantUnitByClassAndApplyAbility::Initialize(const GameEffects::EffectParameters & parameters) {
     ArgumentProcessor args(parameters);

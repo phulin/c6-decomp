@@ -1,6 +1,12 @@
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
-#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/City_Instance.parts/Instance.inl"
+#include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
 #include "Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Effects_AdjustTradeRouteYieldToOthers.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+#include "au/GameEffects/Effects/CityModifiers.cpp.h"
+
+#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
@@ -42,3 +48,21 @@ bool AdjustTradeRouteYieldToOthers::Initialize(const GameEffects::EffectParamete
 namespace {
 GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustTradeRouteYieldToOthers>> autoregAdjustTradeRouteYieldToOthers;
 }
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x23a8e50
+bool AdjustTradeRouteYieldToOthers::Apply(GameEffects::CityReference object) {
+    if (m_bDomestic) object->EditTrade().ChangeFlatYieldBonusToOthersForDomestic(m_YieldType, m_Amount);
+    else object->EditTrade().ChangeFlatYieldBonusToOthers(m_YieldType, m_Amount);
+    return false;
+}
+
+// Linux XP2 RVA 0x23a8ec0
+bool AdjustTradeRouteYieldToOthers::Remove(GameEffects::CityReference object) {
+    if (m_bDomestic) object->EditTrade().ChangeFlatYieldBonusToOthersForDomestic(m_YieldType, -m_Amount);
+    else object->EditTrade().ChangeFlatYieldBonusToOthers(m_YieldType, -m_Amount);
+    return false;
+}
+
+} // namespace GameEffects::Effects

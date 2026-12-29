@@ -31,10 +31,6 @@ const char * BecomeCitySuzerain::GetTypeName() { return "EFFECT_BECOME_CITY_SUZE
 // Linux XP2 RVA 0x235e730
 void BecomeCitySuzerain::GetTypeInfo(GameEffects::TypeInfo &) {}
 
-} // namespace GameEffects::Effects
-
-namespace GameEffects::Effects {
-
 // Linux XP2 RVA 0x235e740
 bool BecomeCitySuzerain::Initialize(const GameEffects::EffectParameters & parameters) {
     ArgumentProcessor args(parameters);

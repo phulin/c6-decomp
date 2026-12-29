@@ -35,10 +35,6 @@ const char * GrantFreeBuilding::GetTypeName() { return "EFFECT_GRANT_BUILDING_IN
 // Linux XP2 RVA 0x236a160
 void GrantFreeBuilding::GetTypeInfo(GameEffects::TypeInfo &) {}
 
-} // namespace GameEffects::Effects
-
-namespace GameEffects::Effects {
-
 // Linux XP2 RVA 0x236a170
 bool GrantFreeBuilding::Initialize(const GameEffects::EffectParameters & parameters) {
     ArgumentProcessor args(parameters);

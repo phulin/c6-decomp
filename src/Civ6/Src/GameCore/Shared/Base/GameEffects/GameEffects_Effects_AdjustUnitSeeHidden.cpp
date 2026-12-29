@@ -1,4 +1,8 @@
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/Instance.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Unit_Manager.h"
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_AdjustUnitSeeHidden.h"
+#include "au/GameEffects/Effects/UnitModifiers.cpp.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature.h"
@@ -40,3 +44,19 @@ bool AdjustUnitSeeHidden::Initialize(const GameEffects::EffectParameters & param
 namespace {
 GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustUnitSeeHidden>> autoregAdjustUnitSeeHidden;
 }
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x235b2a0
+bool AdjustUnitSeeHidden::Apply(GameEffects::UnitReference object) {
+    object->SetSeeHiddenType(GameCore::HiddenVisibilityTypes::HIDDEN_VISIBILITY_1);
+    return true;
+}
+
+// Linux XP2 RVA 0x235b2c0
+bool AdjustUnitSeeHidden::Remove(GameEffects::UnitReference object) {
+    object->SetSeeHiddenType(GameCore::HiddenVisibilityTypes::NO_HIDDEN_VISIBILITY);
+    return true;
+}
+
+} // namespace GameEffects::Effects

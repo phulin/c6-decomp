@@ -22,10 +22,6 @@ const char * GrantAbility::GetTypeName() { return "EFFECT_GRANT_ABILITY"; }
 // Linux XP2 RVA 0x2369920
 void GrantAbility::GetTypeInfo(GameEffects::TypeInfo &) {}
 
-} // namespace GameEffects::Effects
-
-namespace GameEffects::Effects {
-
 // Linux XP2 RVA 0x2369930
 bool GrantAbility::Initialize(const GameEffects::EffectParameters & parameters) {
     ArgumentProcessor args(parameters);

@@ -33,10 +33,6 @@ const char * AddDiploActionOverride::GetTypeName() { return "EFFECT_ADD_DIPLOMAT
 // Linux XP2 RVA 0x23a0a00
 void AddDiploActionOverride::GetTypeInfo(GameEffects::TypeInfo &) {}
 
-} // namespace GameEffects::Effects
-
-namespace GameEffects::Effects {
-
 // Linux XP2 RVA 0x23a0a10
 bool AddDiploActionOverride::Initialize(const GameEffects::EffectParameters & parameters) {
     ArgumentProcessor args(parameters);

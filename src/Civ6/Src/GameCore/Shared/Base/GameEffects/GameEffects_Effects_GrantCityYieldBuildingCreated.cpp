@@ -1,6 +1,12 @@
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
-#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/City_Instance.parts/Instance.inl"
+#include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_GrantCityYieldBuildingCreated.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+#include "au/GameEffects/Effects/CityModifiers.cpp.h"
+
+#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
@@ -49,3 +55,21 @@ bool GrantCityYieldBuildingCreated::Initialize(const GameEffects::EffectParamete
 namespace {
 GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::GrantCityYieldBuildingCreated>> autoregGrantCityYieldBuildingCreated;
 }
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x2369ef0
+bool GrantCityYieldBuildingCreated::Apply(GameEffects::CityReference object) {
+    object->ChangeYieldPerBuildingComplete(m_Yield, m_BuildingProductionPercent);
+    if (m_bIncludeWonder) object->ChangeYieldPerWonderComplete(m_Yield, m_BuildingProductionPercent);
+    return true;
+}
+
+// Linux XP2 RVA 0x2369f30
+bool GrantCityYieldBuildingCreated::Remove(GameEffects::CityReference object) {
+    object->ChangeYieldPerBuildingComplete(m_Yield, -m_BuildingProductionPercent);
+    if (m_bIncludeWonder) object->ChangeYieldPerWonderComplete(m_Yield, -m_BuildingProductionPercent);
+    return true;
+}
+
+} // namespace GameEffects::Effects

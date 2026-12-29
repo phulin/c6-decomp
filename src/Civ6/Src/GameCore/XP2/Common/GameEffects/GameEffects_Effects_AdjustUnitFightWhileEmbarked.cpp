@@ -1,4 +1,8 @@
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.parts/Instance.inl"
+#include "Civ6/Src/GameCore/Shared/Base/Unit_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Effects_AdjustUnitFightWhileEmbarked.h"
+#include "au/GameEffects/Effects/UnitModifiers.cpp.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
@@ -27,3 +31,19 @@ bool AdjustUnitFightWhileEmbarked::Initialize(const GameEffects::EffectParameter
 namespace {
 GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustUnitFightWhileEmbarked>> autoregAdjustUnitFightWhileEmbarked;
 }
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x23d7ee0
+bool AdjustUnitFightWhileEmbarked::Apply(GameEffects::UnitReference object) {
+    object->EditCombatModifiers().SetFightWhileEmbarked(m_bCanFight != 0);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d7f10
+bool AdjustUnitFightWhileEmbarked::Remove(GameEffects::UnitReference object) {
+    object->EditCombatModifiers().SetFightWhileEmbarked(m_bCanFight == 0);
+    return true;
+}
+
+} // namespace GameEffects::Effects

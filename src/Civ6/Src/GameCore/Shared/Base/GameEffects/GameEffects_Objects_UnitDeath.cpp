@@ -1,18 +1,53 @@
+#include "Reconstruction/inc/Serialization/Functions.hpp"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Combat_Results.h"
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+#include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Districts.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+#include "Civ6/Src/GameCore/XP2/Common/Trade_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Trade_Route.h"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+#include "Reconstruction/inc/GameEffects/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_ExternalTypes.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Alliance.h"
+#include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Objects_ArtifactExtraction.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Belief.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Congress.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_District.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Emergency.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Game.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Improvement.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Player.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_PotentialTradeRoute.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Team.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_TradeRoute.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Unit.h"
+#include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Objects_UnitDeath.h"
+#include "au/Serialization/GameEffects/Objects.cpp.h"
+
+#include <cstdint>
+#include <memory>
+#include <tuple>
+
 #include "Reconstruction/inc/GameEffects/Logging/Functions.hpp"
 #include "CivTech/Libs/Types/Types_GUID.h"
-#include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Objects_UnitDeath.h"
 #include "Civ6/Src/GameCore/XP2/Common/Combat_Results.parts/Results.inl"
 #include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.parts/IInstance.inl"
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
-#include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Improvement_Yields.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Experience.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
 #include "au/GameEffects/Objects/UnitDeath.cpp.h"
-
 #include <sstream>
 
 // Linux XP2 RVA 0x2373960
@@ -195,3 +230,45 @@ const GameCore::PlayerTypes GameEffects::Objects::UnitDeath::GetKillerPlayerType
 const int GameEffects::Objects::UnitDeath::GetTurnOfDeath() const {
     return m_Turn;
 }
+
+static unsigned int GameEffects_UnitDeath_CurrentVersion = 1;
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x23739b0
+OStream& operator<<(OStream& saveTo,
+                    const std::shared_ptr<GameEffects::Objects::UnitDeath>& readFrom) {
+    saveTo << GameEffects_UnitDeath_CurrentVersion;
+    saveTo << readFrom->m_UniqueID;
+    saveTo << readFrom->m_VictimUnit;
+    saveTo << readFrom->m_VictimPlayer;
+    saveTo << readFrom->m_KillingPlayer;
+    saveTo << readFrom->m_KillingUnit;
+    saveTo << readFrom->m_KillingDistrict;
+    saveTo << readFrom->m_PlotID;
+    saveTo << readFrom->m_Turn;
+    return saveTo;
+}
+
+// Linux XP2 RVA 0x2373a60
+IStream& operator>>(IStream& loadFrom,
+                    std::shared_ptr<GameEffects::Objects::UnitDeath>& writeTo) {
+    unsigned int version = 0;
+    loadFrom >> version;
+    (void)version;
+
+    int uniqueId = -1;
+    loadFrom >> uniqueId;
+    writeTo = std::static_pointer_cast<GameEffects::Objects::UnitDeath>(
+        GameEffects::MakeObject(static_cast<const GameCore::Combat::Results*>(nullptr), uniqueId));
+    loadFrom >> writeTo->m_VictimUnit;
+    loadFrom >> writeTo->m_VictimPlayer;
+    loadFrom >> writeTo->m_KillingPlayer;
+    loadFrom >> writeTo->m_KillingUnit;
+    loadFrom >> writeTo->m_KillingDistrict;
+    loadFrom >> writeTo->m_PlotID;
+    loadFrom >> writeTo->m_Turn;
+    return loadFrom;
+}
+
+} // namespace Serialization

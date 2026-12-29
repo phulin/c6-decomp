@@ -1,5 +1,11 @@
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
+#include "Civ6/Src/GameCore/XP2/Common/City_Instance.parts/Instance.inl"
+#include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
 #include "Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Effects_AdjustAllBuildingProductionModifier.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+#include "au/GameEffects/Effects/CityModifiers.cpp.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
@@ -46,3 +52,23 @@ bool AdjustAllBuildingProductionModifier::Initialize(const GameEffects::EffectPa
 namespace {
 GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustAllBuildingProductionModifier>> autoregAdjustAllBuildingProductionModifier;
 }
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x23a1760
+bool AdjustAllBuildingProductionModifier::Apply(GameEffects::CityReference object) {
+    auto& queue = object->EditBuildQueue();
+    if (m_bIsWonder) queue.ChangeBuildingProductionModifier(m_Amount);
+    else queue.ChangeBuildingNonWonderProductionModifier(m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23a1790
+bool AdjustAllBuildingProductionModifier::Remove(GameEffects::CityReference object) {
+    auto& queue = object->EditBuildQueue();
+    if (m_bIsWonder) queue.ChangeBuildingProductionModifier(-m_Amount);
+    else queue.ChangeBuildingNonWonderProductionModifier(-m_Amount);
+    return true;
+}
+
+} // namespace GameEffects::Effects

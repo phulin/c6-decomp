@@ -27,7 +27,6 @@
 #include "Reconstruction/src/Localization/Functions.hpp"
 #include "Reconstruction/inc/Localization/String.hpp"
 #include "au/GameEffects/Effects/AdjustPlayerStrengthModifier.cpp.h"
-
 #include <algorithm>
 #include <cmath>
 

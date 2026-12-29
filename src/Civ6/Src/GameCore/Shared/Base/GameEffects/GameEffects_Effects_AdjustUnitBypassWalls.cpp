@@ -15,10 +15,6 @@ const char * AdjustUnitBypassWalls::GetTypeName() { return "EFFECT_ADJUST_UNIT_B
 // Linux XP2 RVA 0x2355a50
 void AdjustUnitBypassWalls::GetTypeInfo(GameEffects::TypeInfo &) {}
 
-} // namespace GameEffects::Effects
-
-namespace GameEffects::Effects {
-
 // Linux XP2 RVA 0x2355a60
 bool AdjustUnitBypassWalls::Initialize(const GameEffects::EffectParameters & parameters) {
     ArgumentProcessor args(parameters);

@@ -1,5 +1,11 @@
-#include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_Diplomacy_BaseEffect.h"
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.parts/FixedPointT.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_DiplomacyBlackboard.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+#include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_Diplomacy_BaseEffect.h"
+#include "au/GameEffects/Effects/DiplomacyModifiers.cpp.h"
+#include <iterator>
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civilization.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticAction.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticVisibilitySource.h"
@@ -7,9 +13,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_Warning.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_DiplomacyBlackboard.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Techs.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Trade.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
@@ -149,5 +152,28 @@ bool DiplomacyBaseEffect::GetMetaDataValue(const std::string & fieldName,
 
 // Linux XP2 RVA 0x23667e0
 bool DiplomacyBaseEffect::GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, std::string & value) const { return false; }
+
+// Linux XP2 RVA 0x2366290
+void DiplomacyBaseEffect::BeforeUpdate(int modifierId) {
+    m_modifierId = modifierId;
+}
+
+// Linux XP2 RVA 0x23662a0
+void DiplomacyBaseEffect::AfterUpdate(int modifierId) {}
+
+// Linux XP2 RVA 0x23667f0
+GameEffects::Instance & DiplomacyBaseEffect::GetGameEffects() {
+    return *m_pGameEffects;
+}
+
+// Linux XP2 RVA 0x2366500
+void DiplomacyBaseEffect::AccumulateExtraValue(int extraValue, GameCore::PlayerTypes onPlayer) {
+    m_AccumulationValueSet = true;
+    m_AccumulationValue = int(unsigned(GetCurrentValue(onPlayer)) + unsigned(extraValue));
+    if (int(unsigned(m_AccumulationValue) * unsigned(m_IncrementValue)) < 0)
+        m_IncrementValue = int(0u - unsigned(m_IncrementValue));
+    if (int(unsigned(m_AccumulationValue) * unsigned(m_ReductionValue)) > 0)
+        m_ReductionValue = int(0u - unsigned(m_ReductionValue));
+}
 
 } // namespace GameEffects::Effects
