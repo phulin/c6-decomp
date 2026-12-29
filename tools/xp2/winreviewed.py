@@ -9,7 +9,7 @@ from winreplay import bind
 
 SUMMARY = 'GameSummary_BaseSharedDataProviders'
 JSON = 'DataVariant_Data_Variant_JSONSerialization'
-LUA = 'Host_Windows_Lua_TypedVariants'
+LUA = 'Lua_Lua_DataVariantSupport'
 CONTEXT = 'Export_Context'
 METHODS = {
     0x58fc60: (CONTEXT, '?Create@Context@Exports@'),

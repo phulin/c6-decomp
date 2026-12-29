@@ -13,7 +13,7 @@ from winunits import dh, regular_units
 def compile_unit(directory, name, source):
     flags = []
     # Host services use Windows SDK and library headers independently of GameCore.
-    if not source.startswith('Host/') and source != 'Reconstruction/src/Platform/Functions.cpp':
+    if 'Windows' not in Path(source).parts:
         flags = ['/FI_pch0.hpp', '/Yu_pch0.hpp', '/Fp' + run.w(str(Path('_pch0.pch').resolve()))]
     target = directory / (name + '.cpp.obj')
     temporary = str(target) + '.new'
@@ -40,7 +40,7 @@ def main():
     header = Path('_pch0.hash').read_text()
     cache = directory / 'hash.json'
     old = json.loads(cache.read_text()) if cache.exists() else {}
-    hashes = {k: ('' if f.startswith('Host/') else header) + dh(['src/' + f, 'ub.py'])
+    hashes = {k: ('' if 'Windows' in Path(f).parts else header) + dh(['src/' + f, 'ub.py'])
               for k, f in units.items()}
     pending = [k for k in units if old.get(k) != hashes[k]
                or not (directory / (k + '.cpp.obj')).is_file()]

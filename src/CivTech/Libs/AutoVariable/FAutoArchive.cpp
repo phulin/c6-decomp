@@ -1,6 +1,6 @@
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
-#include "Reconstruction/inc/FAutoVariableBase.hpp"
+#include "CivTech/Libs/AutoVariable/FAutoVariableBase.h"
 #include "Reconstruction/inc/FGameSyncInterface.hpp"
 #include "Reconstruction/src/Platform/Logging.hpp"
 #include "Reconstruction/src/Platform/Memory.hpp"

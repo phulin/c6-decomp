@@ -1544,7 +1544,7 @@ inline int GameCore::Unit::Instance::GetBuildCharges() const {
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
-#include "Reconstruction/inc/FAutoVariableBase.hpp"
+#include "CivTech/Libs/AutoVariable/FAutoVariableBase.h"
 #include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"

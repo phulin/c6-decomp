@@ -443,7 +443,7 @@ inline Instance::Layer::EntryType * Instance::EditLayerEntry(VisibilityGroup eGr
 #include "Reconstruction/inc/Serialization/Functions.hpp"
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
-#include "Reconstruction/inc/FAutoVariableBase.hpp"
+#include "CivTech/Libs/AutoVariable/FAutoVariableBase.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"

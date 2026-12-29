@@ -1,17 +1,14 @@
 // Small Windows executable for the XML tree. Compile the implementation
 // here to exercise the private RapidXML types without linking the game.
-#include "Host/Windows/XML/Document.cpp"
+#include "CivTech/Libs/XML/XML.cpp"
 #include <cstdio>
 
-#include "Host/Windows/XML/Traverser.cpp"
+#include "CivTech/Libs/XML/XML_Traverser.cpp"
 #include "CivTech/Libs/Platform/Common/Platform_MemoryBuffer.cpp"
 #include "CivTech/Libs/Platform/Common/Platform_String.cpp"
 #include "CivTech/Libs/Platform/Common/Platform_Memory.cpp"
-#include "Reconstruction/src/String/Details/BasicStringHeader.cpp"
+#include "CivTech/Libs/String/Common/String_Basic.cpp"
 
-namespace String {
-template BasicT<Platform::StaticHeapAllocator<5, 0>, ASCII>::~BasicT();
-} // namespace String
 
 int main() {
     XML::Document doc;

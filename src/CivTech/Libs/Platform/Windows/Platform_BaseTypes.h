@@ -8,7 +8,6 @@ using BOOL = int;
 using byte = unsigned char;
 using word = unsigned short;
 using dword = unsigned int;
-using DWORD = unsigned int;
 using int16 = short;
 using int32 = int;
 using int64 = std::int64_t;

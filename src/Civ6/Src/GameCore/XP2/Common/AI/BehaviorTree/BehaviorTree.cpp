@@ -37,7 +37,7 @@ const ::String::Basic & BehaviorTreeControlCallbacks::GetName() const {
 #include <algorithm>
 #include <cstring>
 #include "Reconstruction/inc/AutoVariable/Functions.hpp"
-#include "Reconstruction/inc/FAutoVariableBase.hpp"
+#include "CivTech/Libs/AutoVariable/FAutoVariableBase.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BtAddGoalTech.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/ArchaeologistNodes.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BarbarianManagement.h"

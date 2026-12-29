@@ -79,3 +79,23 @@ void PublishEvent(TagData& data) {
 }
 
 } // namespace Telemetry
+
+namespace Telemetry {
+
+// XP2 0x9947a0 caches the session ID returned by the host, retrying on zero.
+static std::atomic<std::uint64_t> sessionHash{0};
+
+std::uint64_t GetSessionHash() {
+    const auto hash = sessionHash.load(std::memory_order_relaxed);
+    if (hash) return hash;
+    auto get = reinterpret_cast<decltype(&GetSessionHash)>(
+        Platform::GetProcAddress("EXP_GetTelemetrySessionHash"));
+    if (get) {
+        const auto value = get();
+        sessionHash.store(value, std::memory_order_relaxed);
+        return value;
+    }
+    return sessionHash.load(std::memory_order_relaxed);
+}
+
+} // namespace Telemetry

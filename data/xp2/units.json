@@ -3141,20 +3141,8 @@
 "Lua_IPlayerWMDs.obj": [
 "Civ6/Src/GameCore/Shared/Base/Lua/Lua_IPlayerWMDs.cpp"
 ],
-"eastl_allocator.obj": [
-"Reconstruction/src/eastl_allocator.cpp"
-],
 "Definition_IProperties.obj": [
 "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.cpp"
-],
-"String_Details_BasicStringHeader.obj": [
-"Reconstruction/src/String/Details/BasicStringHeader.cpp"
-],
-"Platform_SimpleTimer.obj": [
-"Reconstruction/src/Platform/SimpleTimer.cpp"
-],
-"Platform_Functions.obj": [
-"Reconstruction/src/Platform/Functions.cpp"
 ],
 "Cache_BarbarianTribe_Manager.obj": [
 "Civ6/Src/GameCore/Core/Cache/Cache_BarbarianTribe_Manager.cpp"
@@ -3216,77 +3204,14 @@
 "Map_Utility.obj": [
 "Civ6/Src/GameCore/Core/Common/Map_Utility.cpp"
 ],
-"Lua_Table.obj": [
-"Reconstruction/src/Lua/Table.cpp"
-],
-"String_Hash.obj": [
-"Reconstruction/src/String/Hash.cpp"
-],
-"Host_Windows_Telemetry.obj": [
-"Host/Windows/Telemetry.cpp"
-],
-"Host_Windows_Database.obj": [
-"Host/Windows/Database.cpp"
-],
-"Host_Windows_AutoArchive_Text.obj": [
-"Host/Windows/AutoArchive/Text.cpp"
-],
-"Host_Windows_AutoArchive_Variable.obj": [
-"Host/Windows/AutoArchive/Variable.cpp"
-],
-"Host_Windows_AutoArchive_Archive.obj": [
-"Host/Windows/AutoArchive/Archive.cpp"
-],
-"Host_Windows_String_Translate.obj": [
-"Host/Windows/String/Translate.cpp"
-],
-"Host_Windows_String_Text.obj": [
-"Host/Windows/String/Text.cpp"
-],
-"Host_Windows_Crypto_CRC.obj": [
-"Host/Windows/Crypto/CRC.cpp"
-],
-"Host_Windows_Platform_Files.obj": [
-"Host/Windows/Platform/Files.cpp"
-],
-"Host_Windows_Platform_Paths.obj": [
-"Host/Windows/Platform/Paths.cpp"
-],
-"Host_Windows_Hex_Vector.obj": [
-"Host/Windows/Hex/Vector.cpp"
-],
-"Host_Windows_Math_RandomPCG32.obj": [
-"Host/Windows/Math/RandomPCG32.cpp"
-],
-"Host_Windows_Math_Round.obj": [
-"Host/Windows/Math/Round.cpp"
-],
-"Host_Windows_Lua_Value.obj": [
-"Host/Windows/Lua/Value.cpp"
-],
-"Host_Windows_Lua_Table.obj": [
-"Host/Windows/Lua/Table.cpp"
-],
 "Host_Windows_Lua_HavokSettings.obj": [
 "Host/Windows/Lua/HavokSettings.cpp"
 ],
 "Host_Windows_Lua_HavokSlots.obj": [
 "Host/Windows/Lua/HavokSlots.cpp"
 ],
-"Host_Windows_Lua_Details.obj": [
-"Host/Windows/Lua/Details.cpp"
-],
 "Host_Windows_Lua_Havok.obj": [
 "Host/Windows/Lua/Havok.cpp"
-],
-"Host_Windows_Lua_TypedVariants.obj": [
-"Host/Windows/Lua/TypedVariants.cpp"
-],
-"Host_Windows_XML_Traverser.obj": [
-"Host/Windows/XML/Traverser.cpp"
-],
-"Host_Windows_XML_Document.obj": [
-"Host/Windows/XML/Document.cpp"
 ],
 "Cache_Deal_Manager.obj": [
 "Civ6/Src/GameCore/XP2/Cache/Cache_Deal_Manager.cpp"
@@ -3365,6 +3290,75 @@
 ],
 "DataVariant:Data_TypedVariantMap.obj": [
 "CivTech/Libs/DataVariant/Data_TypedVariantMap.cpp"
+],
+"AutoVariable:FAutoArchive.obj": [
+"CivTech/Libs/AutoVariable/FAutoArchive.cpp"
+],
+"AutoVariable:FAutoVariableBase.obj": [
+"CivTech/Libs/AutoVariable/FAutoVariableBase.cpp"
+],
+"AutoVariable:ToString_DeclUtil.obj": [
+"CivTech/Libs/AutoVariable/ToString_DeclUtil.cpp"
+],
+"Math:Math_Scalar.obj": [
+"CivTech/Libs/Math/Common/Math_Scalar.cpp"
+],
+"Math:Math_Random.obj": [
+"CivTech/Libs/Math/Common/Math_Random.cpp"
+],
+"Math:Math_Hex.obj": [
+"CivTech/Libs/Math/Common/Math_Hex.cpp"
+],
+"FileSystem:Path_Builder.obj": [
+"CivTech/Libs/FileSystem/Common/Path_Builder.cpp"
+],
+"String_4DLLs:String_Functions.obj": [
+"CivTech/Libs/String/Common/String_Functions.cpp"
+],
+"EASTL:allocator.obj": [
+"CivTech/SDKSources/EASTL/source/allocator.cpp"
+],
+"Lua:Lua_Common.obj": [
+"CivTech/Libs/Lua/Lua_Common.cpp"
+],
+"Lua:Lua_Types.obj": [
+"CivTech/Libs/Lua/Lua_Types.cpp"
+],
+"Lua:Lua_DataVariantSupport.obj": [
+"CivTech/Libs/Lua/Lua_DataVariantSupport.cpp"
+],
+"XML:XML.obj": [
+"CivTech/Libs/XML/XML.cpp"
+],
+"XML:XML_Traverser.obj": [
+"CivTech/Libs/XML/XML_Traverser.cpp"
+],
+"Database:DatabaseUtility_QueryCache.obj": [
+"CivTech/Libs/Database/src/DatabaseUtility_QueryCache.cpp"
+],
+"Database:DatabaseUtility_XmlSerializer.obj": [
+"CivTech/Libs/Database/src/Windows/DatabaseUtility_XmlSerializer.cpp"
+],
+"Platform_4DLLs:Platform_IO.obj": [
+"CivTech/Libs/Platform/Windows/Platform_IO.cpp"
+],
+"Platform_4DLLs:Platform_Time.obj": [
+"CivTech/Libs/Platform/Windows/Platform_Time.cpp"
+],
+"Platform_4DLLs:Platform_GUID.obj": [
+"CivTech/Libs/Platform/Windows/Platform_GUID.cpp"
+],
+"Platform_4DLLs:Platform_CriticalSection.obj": [
+"CivTech/Libs/Platform/Windows/Platform_CriticalSection.cpp"
+],
+"Platform_4DLLs:Platform_System.obj": [
+"CivTech/Libs/Platform/Windows/Platform_System.cpp"
+],
+"Platform_4DLLs:Platform_Log.obj": [
+"CivTech/Libs/Platform/Windows/Platform_Log.cpp"
+],
+"Telemetry_4DLLs:Telemetry.obj": [
+"CivTech/Libs/Telemetry/src/Windows/Telemetry.cpp"
 ]
 },
 "definitions": [

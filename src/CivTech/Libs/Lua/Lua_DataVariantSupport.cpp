@@ -1,5 +1,4 @@
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
-#include "Host.hpp"
 #include "CivTech/Libs/Lua/Lua_Common.h"
 #include "CivTech/Libs/Lua/Lua_Types.h"
 #include "Reconstruction/src/Platform/Memory.hpp"

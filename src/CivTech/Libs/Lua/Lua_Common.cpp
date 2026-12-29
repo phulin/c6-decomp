@@ -1,4 +1,4 @@
-#include "Host.hpp"
+#include "CivTech/Libs/Lua/Lua_Common.h"
 #include "CivTech/Libs/Platform/Windows/Platform_CriticalSection.h"
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
 

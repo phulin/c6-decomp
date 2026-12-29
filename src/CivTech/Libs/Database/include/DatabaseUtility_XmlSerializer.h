@@ -6,7 +6,7 @@ namespace Database { class IDatabaseConnection1; }
 namespace Database { class QueryCache; }
 namespace XML { class Traverser; }
 
-#include "Reconstruction/inc/XML/Document.hpp"
+#include "CivTech/Libs/XML/XML.h"
 
 namespace Database {
 

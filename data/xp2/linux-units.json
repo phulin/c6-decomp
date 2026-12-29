@@ -2348,9 +2348,6 @@
 "Serialization_IOStreams.cpp": [
 "CivTech/Libs/Serialization/Common/Serialization_IOStreams.cpp"
 ],
-"eastl_allocator.cpp": [
-"Reconstruction/src/eastl_allocator.cpp"
-],
 "Messages_PlayerConnect.cpp": [
 "Civ6/Src/GameCore/Core/Common/Messages/Messages_PlayerConnect.cpp"
 ],
@@ -3100,21 +3097,6 @@
 ],
 "XP2_Map_Terrain_Manager.cpp": [
 "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Terrain_Manager.cpp"
-],
-"Lua/Table.cpp": [
-"Reconstruction/src/Lua/Table.cpp"
-],
-"Platform/Functions.cpp": [
-"Reconstruction/src/Platform/Functions.cpp"
-],
-"Platform/SimpleTimer.cpp": [
-"Reconstruction/src/Platform/SimpleTimer.cpp"
-],
-"String/Details/BasicStringHeader.cpp": [
-"Reconstruction/src/String/Details/BasicStringHeader.cpp"
-],
-"String/Hash.cpp": [
-"Reconstruction/src/String/Hash.cpp"
 ],
 "BtPriorityNode.cpp": [
 "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BtPriorityNode.cpp"
@@ -4856,5 +4838,50 @@
 ],
 "Data_TypedVariantMap.cpp": [
 "CivTech/Libs/DataVariant/Data_TypedVariantMap.cpp"
+],
+"FAutoArchive.cpp": [
+"CivTech/Libs/AutoVariable/FAutoArchive.cpp"
+],
+"FAutoVariableBase.cpp": [
+"CivTech/Libs/AutoVariable/FAutoVariableBase.cpp"
+],
+"ToString_DeclUtil.cpp": [
+"CivTech/Libs/AutoVariable/ToString_DeclUtil.cpp"
+],
+"Math_Scalar.cpp": [
+"CivTech/Libs/Math/Common/Math_Scalar.cpp"
+],
+"Math_Random.cpp": [
+"CivTech/Libs/Math/Common/Math_Random.cpp"
+],
+"Math_Hex.cpp": [
+"CivTech/Libs/Math/Common/Math_Hex.cpp"
+],
+"Path_Builder.cpp": [
+"CivTech/Libs/FileSystem/Common/Path_Builder.cpp"
+],
+"String_Functions.cpp": [
+"CivTech/Libs/String/Common/String_Functions.cpp"
+],
+"allocator.cpp": [
+"CivTech/SDKSources/EASTL/source/allocator.cpp"
+],
+"Lua_Common.cpp": [
+"CivTech/Libs/Lua/Lua_Common.cpp"
+],
+"Lua_Types.cpp": [
+"CivTech/Libs/Lua/Lua_Types.cpp"
+],
+"Lua_DataVariantSupport.cpp": [
+"CivTech/Libs/Lua/Lua_DataVariantSupport.cpp"
+],
+"XML.cpp": [
+"CivTech/Libs/XML/XML.cpp"
+],
+"XML_Traverser.cpp": [
+"CivTech/Libs/XML/XML_Traverser.cpp"
+],
+"DatabaseUtility_QueryCache.cpp": [
+"CivTech/Libs/Database/src/DatabaseUtility_QueryCache.cpp"
 ]
 }

@@ -35,8 +35,7 @@ def eastl_objects():
 
 def check_sources(regular, large):
     files = Counter(f for group in [*regular.values(), *large.values()] for f in group)
-    expected = build_linux.sources()
-    expected = expected.union(p.relative_to('src').as_posix() for p in Path('src/Host/Windows').rglob('*.cpp'))
+    expected = build_linux.sources(windows=True)
     extra = sorted(set(files) - expected)
     missing = sorted(expected - set(files))
     repeated = sorted(f for f, count in files.items() if count > 1)

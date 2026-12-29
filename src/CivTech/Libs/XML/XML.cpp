@@ -1,8 +1,7 @@
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
 #include "CivTech/Libs/String/Common/String_Basic.h"
-#include "Reconstruction/inc/XML/Document.hpp"
-#include "Host/Windows/XML/Element.hpp"
-#include "Host/Windows/XML/Tree.hpp"
+#include "CivTech/Libs/XML/XML.h"
+#include "CivTech/SDKSources/rapidxml/rapidxml.hpp"
 #include <cstdlib>
 
 namespace Platform {

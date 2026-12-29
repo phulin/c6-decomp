@@ -32,3 +32,16 @@ unsigned int CRC::CalcString(const char* text, unsigned int seed) const {
 }
 
 } // namespace Crypto
+
+#include <cstdint>
+
+namespace Crypto {
+
+// Linux Civ6 VA 0x39508ca
+unsigned int CRC::Calc(const void* data, int length, unsigned int crc) const {
+    const unsigned char* bytes = static_cast<const unsigned char*>(data);
+    while (length-- != 0) crc = (crc >> 8) ^ m_table[(crc ^ *bytes++) & 0xff];
+    return crc;
+}
+
+} // namespace Crypto

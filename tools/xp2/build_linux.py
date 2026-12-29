@@ -13,10 +13,10 @@ BUILD = ROOT / 'lin' / 'xp2'
 FLAGS = [*lin.B, '-O1', '-fno-strict-aliasing', '-g']
 
 
-def sources():
+def sources(*, windows=False):
     return {str(p.relative_to(ROOT / 'src')) for p in (ROOT / 'src').rglob('*.cpp')
             if not any(s.startswith('_') for s in p.relative_to(ROOT / 'src').parts)
-            and p.relative_to(ROOT / 'src').parts[0] != 'Host'}
+            and (windows or 'Windows' not in p.relative_to(ROOT / 'src').parts)}
 
 
 def groups():

@@ -169,7 +169,7 @@ inline void OperationsListReader::Apply(Database::IDatabaseQuery1 * query, Opera
 #include "Civ6/Src/GameCore/XP2/Common/AI/Targets.h"
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/algorithm"
-#include "Reconstruction/inc/FAutoVariableBase.hpp"
+#include "CivTech/Libs/AutoVariable/FAutoVariableBase.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.h"
 #include "Reconstruction/inc/AutoVariable/Functions.hpp"

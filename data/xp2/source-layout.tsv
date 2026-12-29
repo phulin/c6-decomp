@@ -2811,7 +2811,7 @@ inc/FAutoArchiveClassContainer.hpp	src/CivTech/Libs/AutoVariable/FAutoArchiveCla
 inc/FAutoArchiveClassContainerBase.hpp	src/CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h	CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h	35	type
 inc/FAutoArchiveHeader.hpp	src/CivTech/Libs/AutoVariable/FAutoArchive.h	CivTech/Libs/AutoVariable/FAutoArchive.h	57	type
 inc/FAutoVariable.hpp	src/CivTech/Libs/AutoVariable/FAutoVariable.h	CivTech/Libs/AutoVariable/FAutoVariable.h	74	type
-inc/FAutoVariableBase.hpp	src/Reconstruction/inc/FAutoVariableBase.hpp		0	unknown
+inc/FAutoVariableBase.hpp	src/CivTech/Libs/AutoVariable/FAutoVariableBase.h		0	unknown
 inc/FGXInt2.hpp	src/CivTech/Libs/Types/Types_BaseMath.h	CivTech/Libs/Types/Types_BaseMath.h	1152	type
 inc/FGXInt3.hpp	src/CivTech/Libs/Types/Types_BaseMath.h	CivTech/Libs/Types/Types_BaseMath.h	1153	type
 inc/FGXVector2.hpp	src/CivTech/Libs/Types/Types_BaseMath.h	CivTech/Libs/Types/Types_BaseMath.h	205	type
@@ -9458,7 +9458,7 @@ inc/Types/guid_t.hpp	src/CivTech/Libs/Types/Types_GUID.h	CivTech/Libs/Types/Type
 inc/Types/pair.hpp	src/CivTech/Libs/Types/Types_Pair.h	CivTech/Libs/Types/Types_Pair.h	23	type
 inc/Types/ptr64.hpp	src/CivTech/Libs/Types/Types_ptr64.h	CivTech/Libs/Types/Types_ptr64.h	34	type
 inc/VertexToIndex.hpp	src/Civ6/Src/GameCore/XP2/Common/Trade_Graph.h	Civ6/Src/GameCore/XP2/Common/Trade_Graph.h	182	type
-inc/XML/Document.hpp	src/Reconstruction/inc/XML/Document.hpp		0	unknown
+inc/XML/Document.hpp	src/CivTech/Libs/XML/XML.h		0	unknown
 inc/XP2.hpp	src/Reconstruction/inc/XP2.hpp		0	unknown
 inc/aaCreatorFunc.hpp	src/CivTech/Libs/AutoVariable/FAutoArchiveFactoryInterface.h	CivTech/Libs/AutoVariable/FAutoArchiveFactoryInterface.h	28	type
 inc/aaDestructorFunc.hpp	src/CivTech/Libs/AutoVariable/FAutoArchiveFactoryInterface.h	CivTech/Libs/AutoVariable/FAutoArchiveFactoryInterface.h	29	type
@@ -15579,7 +15579,7 @@ src/Lua/Details/Conversions.inl	src/CivTech/Libs/Lua/Lua_Common.h	CivTech/Libs/L
 src/Lua/Details/Functions.cpp	src/Civ6/Src/GameCore/Core/Lua/Lua_Utility.cpp	Civ6/Src/GameCore/Core/Lua/Lua_Utility.cpp	48	definition
 src/Lua/Details/Push.inl	src/CivTech/Libs/Lua/Lua_Common.h	CivTech/Libs/Lua/Lua_Common.h	445	definition
 src/Lua/HavokScript.cpp	src/Reconstruction/src/GameCore/Lua/API.hpp		0	includes
-src/Lua/Table.cpp	src/Reconstruction/src/Lua/Table.cpp		0	unknown
+src/Lua/Table.cpp	src/CivTech/Libs/Lua/Lua_Types.cpp		0	unknown
 src/Lua/Table.inl	src/CivTech/Libs/Lua/Lua_Types.h	CivTech/Libs/Lua/Lua_Types.h	222	definition
 src/Lua/Value.inl	src/CivTech/Libs/Lua/Lua_Types.h	CivTech/Libs/Lua/Lua_Types.h	89	definition
 src/MSVC2012.inl	src/WIP/ASL.Shared/Public/Emu/MSVC/ASL.MSVCXhash2012.h	WIP/ASL.Shared/Public/Emu/MSVC/ASL.MSVCXhash2012.h	0	owner
@@ -15593,7 +15593,11 @@ src/Platform/AllocationSites.hpp	src/Reconstruction/src/Platform/AllocationSites
 src/Platform/Allocator.cpp	src/CivTech/Libs/Platform/Common/Platform_Memory.cpp	CivTech/Libs/Platform/Common/Platform_Allocators.h	43	windows map
 src/Platform/CompareExchange.hpp	src/Reconstruction/src/Platform/CompareExchange.hpp		0	unknown
 src/Platform/DebugPrint.inl	src/CivTech/Libs/Platform/Common/Platform_dprintf.h	CivTech/Libs/Platform/Common/Platform_dprintf.h	26	definition
-src/Platform/Functions.cpp	src/Reconstruction/src/Platform/Functions.cpp		0	unknown
+src/Platform/Functions.cpp	src/CivTech/Libs/Platform/Windows/Platform_GUID.cpp		0	unknown
+src/Platform/Functions.cpp	src/CivTech/Libs/Platform/Windows/Platform_CriticalSection.cpp		0	unknown
+src/Platform/Functions.cpp	src/CivTech/Libs/Platform/Windows/Platform_System.cpp		0	unknown
+src/Platform/Functions.cpp	src/CivTech/Libs/Platform/Windows/Platform_Log.cpp		0	unknown
+src/Platform/Functions.cpp	src/CivTech/Libs/Telemetry/src/Windows/Telemetry.cpp		0	unknown
 src/Platform/GUID.hpp	src/Reconstruction/src/Platform/GUID.hpp		0	unknown
 src/Platform/HeapAllocator.inl	src/CivTech/Libs/Platform/Common/Platform_Allocators.h	CivTech/Libs/Platform/Common/Platform_Allocators.h	58	definition
 src/Platform/Host.hpp	src/Reconstruction/src/Platform/Host.hpp		0	unknown
@@ -15607,7 +15611,7 @@ src/Platform/Math.inl	src/CivTech/Libs/Platform/Windows/Platform_Math.h	CivTech/
 src/Platform/Memory.hpp	src/Reconstruction/src/Platform/Memory.hpp		0	unknown
 src/Platform/MemoryBuffer.cpp	src/CivTech/Libs/Platform/Common/Platform_MemoryBuffer.cpp	CivTech/Libs/Platform/Common/Platform_MemoryBuffer.h	108	definition
 src/Platform/ReadWriteLock.inl	src/CivTech/Libs/Platform/Common/Platform_Atomics.h	CivTech/Libs/Platform/Common/Platform_Atomics.h	30	definition
-src/Platform/SimpleTimer.cpp	src/Reconstruction/src/Platform/SimpleTimer.cpp		0	unknown
+src/Platform/SimpleTimer.cpp	src/CivTech/Libs/Platform/Windows/Platform_Time.cpp		0	unknown
 src/Platform/SourcePaths.hpp	src/Reconstruction/src/Platform/SourcePaths.hpp		0	unknown
 src/Platform/StaticHeapAllocator.cpp	src/Civ6/Src/GameCore/Shared/XP2/XP2_Map_Terrain_Manager.cpp		0	owner
 src/Platform/StaticHeapAllocator.cpp	src/Civ6/Src/GameCore/Shared/XP2/UnitOperations/XP2_Unit_Operations_SpyBreachDam.cpp		0	owner
@@ -16064,10 +16068,10 @@ src/String/BasicT.cpp	src/CivTech/Libs/String/Common/String_Basic.cpp	CivTech/Li
 src/String/BasicT.inl	src/CivTech/Libs/String/Common/String_Basic.h	CivTech/Libs/String/Common/String_Basic.h	123	definition
 src/String/Buffer.inl	src/CivTech/Libs/String/Common/String_Buffer.h		0	multiple
 src/String/BufferIOPath.inl	src/CivTech/Libs/String/Common/String_Buffer.h	CivTech/Libs/String/Common/String_Buffer.h	345	definition
-src/String/Details/BasicStringHeader.cpp	src/Reconstruction/src/String/Details/BasicStringHeader.cpp		0	unknown
+src/String/Details/BasicStringHeader.cpp	src/CivTech/Libs/String/Common/String_Basic.cpp		0	unknown
 src/String/Details/BasicStringHeader.inl	src/CivTech/Libs/String/Common/String_Basic.h	CivTech/Libs/String/Common/String_Basic.h	55	owner
 src/String/Functions.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/GameRequirementAnalyzers.cpp		0	multiple
-src/String/Hash.cpp	src/Reconstruction/src/String/Hash.cpp		0	unknown
+src/String/Hash.cpp	src/CivTech/Libs/String/Common/String_Functions.cpp		0	unknown
 src/String/PaletteAllocator.inl	src/CivTech/Libs/String/Common/String_PaletteAllocator.h	CivTech/Libs/String/Common/String_PaletteAllocator.h	35	definition
 src/String/PaletteT.inl	src/CivTech/Libs/String/Common/String_Palette.h	CivTech/Libs/String/Common/String_Palette.h	31	definition
 src/String/TempT.inl	src/CivTech/Libs/String/Common/String_Basic.h		0	unknown
@@ -16127,7 +16131,7 @@ src/Types/VectorSize.inl	src/CivTech/Libs/Types/Types_Vector.h	CivTech/Libs/Type
 src/Types/pair.inl	src/CivTech/Libs/Types/Types_Pair.h	CivTech/Libs/Types/Types_Pair.h	28	definition
 src/Types/ptr64.inl	src/CivTech/Libs/Types/Types_ptr64.h	CivTech/Libs/Types/Types_ptr64.h	45	definition
 src/VertexToIndex.inl	src/Civ6/Src/GameCore/XP2/Common/Trade_Graph.h	Civ6/Src/GameCore/XP2/Common/Trade_Graph.h	184	definition
-src/eastl_allocator.cpp	src/Reconstruction/src/eastl_allocator.cpp		0	unknown
+src/eastl_allocator.cpp	src/CivTech/SDKSources/EASTL/source/allocator.cpp		0	unknown
 src/fastdelegate/DelegateMemento.cpp	src/CivTech/Libs/Types/Types_FastDelegate.h		0	includes
 src/fastdelegate/FastDelegate1.inl	src/CivTech/Libs/Types/Types_FastDelegate.h	CivTech/Libs/Types/Types_FastDelegate.h	958	definition
 src/fastdelegate/FastDelegate2.inl	src/CivTech/Libs/Types/Types_FastDelegate.h	CivTech/Libs/Types/Types_FastDelegate.h	1043	definition

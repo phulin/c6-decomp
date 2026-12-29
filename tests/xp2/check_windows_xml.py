@@ -46,7 +46,7 @@ TARGETS = {
 
 def check(paths=None):
     if paths is None:
-        paths = [Path('obj6') / ('Host_Windows_XML_'+p+'.cpp.obj') for p in ('Document','Traverser')]
+        paths = [Path('obj6') / (p+'.cpp.obj') for p in ('XML_XML', 'XML_XML_Traverser')]
     funcs, literals = winevidence.definitions(paths)
     image = winevidence.reg.pd.load(cmp.DLL['new'])[0]
     imports, base, tls, _, _ = winsymbols.pe_symbols(Path(cmp.DLL['new']), image)

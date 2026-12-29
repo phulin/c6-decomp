@@ -52,7 +52,7 @@ class SourceLayoutTests(unittest.TestCase):
         units = build_linux.groups()
         shared = {p for group in units.values() for p in group}
         count = build_windows.check_sources(winunits.regular_units(), winunits.large_units())
-        host = list((ROOT / 'src/Host/Windows').rglob('*.cpp'))
+        host = list((ROOT / 'src').glob('**/Windows/**/*.cpp'))
         self.assertEqual(count, len(shared) + len(host))
         with (ROOT / 'data/ports.tsv').open() as stream:
             paths = {row['output'] for row in csv.DictReader(stream, delimiter='\t')}

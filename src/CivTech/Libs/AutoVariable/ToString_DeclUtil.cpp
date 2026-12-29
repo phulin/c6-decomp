@@ -1,5 +1,5 @@
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
-#include "Reconstruction/inc/FAutoVariableBase.hpp"
+#include "CivTech/Libs/AutoVariable/FAutoVariableBase.h"
 
 // Linux Civ6 VA 0x3c49f58
 AutoVariableString& operator<<(AutoVariableString& saveTo, const unsigned char& readFrom) {

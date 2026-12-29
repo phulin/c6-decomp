@@ -83,7 +83,7 @@
 #include <algorithm>
 #include <utility>
 #include "Reconstruction/inc/AutoVariable/Functions.hpp"
-#include "Reconstruction/inc/FAutoVariableBase.hpp"
+#include "CivTech/Libs/AutoVariable/FAutoVariableBase.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/UnitPlanning_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/UnitProduction.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
