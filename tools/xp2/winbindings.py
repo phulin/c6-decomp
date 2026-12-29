@@ -607,6 +607,51 @@ def callback_owners(image, tls, mapping, funcs, names, known, literals=None):
     return {t:p for t,p in unique(refs).items() if len(owners[p])==1}
 
 
+def named_references(fields, mapping, funcs, names, known, layout):
+    """Identify a named callee by its own sequence of calls and data accesses.
+
+    A body can differ in the instructions between references. Only use it
+    to locate the callee, never as a match for the callee itself. Require
+    a unique sequence in the entire DLL and an independent name at that
+    address. Ignore caller displacements and layout predictions.
+    """
+    starts = list(mapping)
+    references = defaultdict(list)
+    for site, (_, _, op, target) in sorted(fields.items()):
+        if site < starts[0]:
+            continue
+        a = starts[bisect_right(starts, site) - 1]
+        if site < a + mapping[a][-1] and not a <= target < a + mapping[a][-1]:
+            references[a].append((op, target))
+    locations = defaultdict(set)
+    for a, refs in references.items():
+        if len(refs) >= 3:
+            locations[tuple(refs)].add(a)
+    places = unique(locations)
+    candidates = defaultdict(set)
+    for n, bodies in funcs.items():
+        if len(bodies) != 1 or (n in known and n not in layout):
+            continue
+        code, refs = next(iter(bodies))
+        if len(refs) < 3:
+            continue
+        sequence = []
+        bases = set()
+        for off, kind, target, _, same in sorted(refs):
+            if same or not 4 <= kind <= 9 or target not in known or target in layout:
+                break
+            op = {0xe8:'call', 0xe9:'jmp'}.get(code[off-1], 'rip') if off and kind == 4 else 'rip'
+            bases.add(known[target])
+            sequence.append((op, known[target] + struct.unpack_from('<i', code, off)[0]))
+        else:
+            if len(bases) < 3:
+                continue
+            a = places.get(tuple(sequence))
+            if a is not None and n in names.get(a, ()) and not mapping[a][2]:
+                candidates[a].add(n)
+    return {n:a for a,n in unique(candidates).items()}
+
+
 def call_sequences(fields, mapping, funcs, known, layout, *, allow_unknown=False):
     """Predict callees from their own outgoing calls, ignoring inbound edges.
 
@@ -1385,6 +1430,7 @@ def interface_tables(image, base, tls, sections, mapping, funcs, literals, table
     all its references. Tables may fold, so multiple C++ names can use one
     address. Reject multiple fitting addresses for a single C++ name.
     """
+    from collections import ChainMap
     import cmp
 
     requested = set()
@@ -1408,8 +1454,34 @@ def interface_tables(image, base, tls, sections, mapping, funcs, literals, table
     reliable = {n:a for n,a in known.items() if n not in layout}
     cache = {}
 
-    def pointers(slot):
+    helper_addresses = defaultdict(set)
+    for a, (label, how, _, _) in mapping.items():
+        if how in ('reviewed helper', 'manual review') and label.endswith(' deleting destructor'):
+            helper_addresses[label].add(a)
+    helpers = unique(helper_addresses)
+
+    def pointers(slot, table):
         n = aliases.get(slot,slot)
+        # A deleting destructor can write its own table. In that case
+        # try each relocated pointer to the method and link the body
+        # back to the very same pointer. Check every other slot too.
+        if table and n.startswith('??_G') and len(funcs.get(n, ())) == 1:
+            (code, refs), obj = next(iter(funcs[n].items()))
+            if any(r[2] == table for r in refs):
+                qualified = '::'.join(reversed(table[4:].split('@@')[0].split('@')))
+                reviewed = helpers.get(qualified + ' deleting destructor')
+                possible = set()
+                for a in starts[code[:3]]:
+                    if (reviewed is not None and a != reviewed) or reliable.get(n, a) != a:
+                        continue
+                    if not mapping[a][-1] <= len(code) <= ends[a] - a:
+                        continue
+                    for p in sites[a]:
+                        targets = ChainMap({table: p}, reliable)
+                        if check_body(image, a, mapping[a][-1], ends[a], n, code, refs,
+                                      literals[obj], targets, tls)[0] == 'match':
+                            possible.add(p)
+                return possible
         if n in reliable:
             return sites.get(reliable[n],())
         if len(funcs.get(n,()))!=1:
@@ -1427,6 +1499,7 @@ def interface_tables(image, base, tls, sections, mapping, funcs, literals, table
         return cache[n]
 
     result = {}
+    owners = defaultdict(set)
     for t in requested:
         if t.startswith((winnames.FUNC,'??_7?$_Ref_count_obj_alloc@')):
             continue
@@ -1434,13 +1507,25 @@ def interface_tables(image, base, tls, sections, mapping, funcs, literals, table
         for i,(off,n) in enumerate(tables[t]):
             if off!=i*8:
                 break
-            places = {p-off for p in pointers(n)}
+            places = {p-off for p in pointers(n, t if not off else None)}
             fits = places if fits is None else fits & places
             if not fits:
                 break
         else:
             if fits and len(fits)==1:
                 result[t], = fits
+                first = tables[t][0][1]
+                method = aliases.get(first, first)
+                if method.startswith('??_G') and len(funcs.get(method, ())) == 1:
+                    _, refs = next(iter(funcs[method]))
+                    if any(r[2] == t for r in refs):
+                        target = struct.unpack_from('<Q', image, result[t])[0] - base
+                        owners[method].add(target)
+    for method, target in unique(owners).items():
+        names.setdefault(target, set()).add(method)
+        known[method] = target
+        layout.discard(method)
+
     return result
 
 

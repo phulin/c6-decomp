@@ -41,6 +41,17 @@ class FocusTests(unittest.TestCase):
                  'g':{(body,()):'new',(b'\x90'*12+b'\xc3',()):'old'}}
         return winfocus.check(image,None,mapping,rows,names,{},set(),{},funcs,{'new':{},'old':{}})
 
+    def test_record_all_matching_copies_of_inline_function(self):
+        image = bytes.fromhex('48 8b 41 10 48 03 41 18 48 83 c0 01 c3')
+        mapping = {0:('', '', '', len(image))}
+        rows = {0:['', '', '', '', len(image)]}
+        copies = {('get', (image, ())):{'second'}}
+        verified = defaultdict(set)
+        winfocus.check(image, None, mapping, rows, {0:{'get'}}, {}, set(), {},
+                       {'get':{(image, ()):'first'}}, {'first':{}, 'second':{}},
+                       verified, copies)
+        self.assertEqual(verified[0, 'get'], {'first', 'second'})
+
     def test_recompiled_inline_body_resolves_its_caller(self):
         self.assertEqual(set(self.check(16)),{0,16})
 

@@ -197,6 +197,9 @@ def measure(focus=None):
     known.update(listeners)
     import wincross
     fields = wincross.decoded(dll,image,digest)
+    located = winbindings.named_references(fields, mapping, funcs, names, known, layout)
+    known.update(located)
+    layout.difference_update(located)
     sequences = winbindings.call_sequences(fields, mapping, funcs, known, layout)
     named = {n:a for n,a in sequences.items() if n in names.get(a,())}
     print('Named functions confirmed by unique sequences of calls',len(named))

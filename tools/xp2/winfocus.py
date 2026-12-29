@@ -9,6 +9,7 @@ import track
 import ports
 import winbindings as wb
 import wincoverage as wc
+import wincross
 import winevidence as we
 import winsymbols
 from winnames import LAMBDA
@@ -121,7 +122,7 @@ def renamed_candidates(objects, names, known, layout, local):
                     local.setdefault((a, new), {translate(t): p for t, p in local[a, n].items()})
 
 
-def check(image, tls, mapping, rows, names, known, layout, local, funcs, pools, verified_objects=None):
+def check(image, tls, mapping, rows, names, known, layout, local, funcs, pools, verified_objects=None, copies=None):
     ends = dict(zip(mapping,list(mapping)[1:]+[len(image)]))
 
     def matches():
@@ -162,7 +163,22 @@ def check(image, tls, mapping, rows, names, known, layout, local, funcs, pools, 
     for a,n,code,rs,obj in matches():
         if verified_objects is not None:
             verified_objects[a, n].add(obj)
-        hits.setdefault(a,(obj,n,len(code),len(rs)))
+            # The evidence index keeps one object per distinct body. Inline
+            # copies can have different literal pools, so check those too.
+            for other in (copies or {}).get((n, (code, rs)), ()):
+                targets = ChainMap(known, local.get((a, n), {}))
+                if wc.check_body(image, a, int(rows[a][4]), ends[a], n, code, rs,
+                                 pools[other], targets, tls)[0] == 'match':
+                    verified_objects[a, n].add(other)
+        # Where the linker merged destructors, prefer the class identified
+        # by the DLL map to the first alphabetically identical implementation.
+        hit = obj, n, len(code), len(rs)
+        label = rows[a][2]
+        if n.startswith('??_G') and (' deleting dtor' in label or ' deleting destructor' in label):
+            owner = '::'.join(reversed(n[4:].partition('@@')[0].split('@')))
+            if ' ' + owner + '::' in label or label == owner + ' deleting destructor':
+                hits[a] = hit
+        hits.setdefault(a, hit)
     return hits
 
 
@@ -178,31 +194,38 @@ def snapshot(digest, rows, hits):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('objects',type=Path,nargs='+')
-    parser.add_argument('--save', type=Path, help='write newly matched addresses to a separate CSV')
+    parser.add_argument('--save', type=Path, help='save new matches and replacement symbols to a CSV')
     parser.add_argument('--snapshot', type=Path,
                         help='save the full count including these objects if no matches were lost')
     args = parser.parse_args()
     if len(set(p.name for p in args.objects)) != len(args.objects):
         parser.error('provide only one version of each object')
     data = load()
-    _, _, _, rows, names, known, layout, local = data
+    image, tls, mapping, rows, names, known, layout, local = data
+    dll = Path(cmp.DLL['new'])
     renamed_candidates(args.objects, names, known, layout, local)
-    funcs,pools = we.definitions(args.objects)
-    # A source change can split an old shared destructor. Recheck the four
-    # control-block slots using only this build's definitions and tables.
-    if any(n.startswith('?_Destroy@?$_Ref_count_obj_alloc@') for n in funcs):
+    copies = defaultdict(set)
+    funcs,pools = we.definitions(args.objects, copies)
+    # A source change can split an old shared destructor. Use the new
+    # tables for both ordinary classes and shared_ptr control blocks.
+    if any(n.startswith(('??_G', '?_Destroy@?$_Ref_count_obj_alloc@')) for n in funcs):
         import winnames
-        image, tls, mapping = data[:3]
-        dll = Path(cmp.DLL['new'])
         sections = we.reg.pd.load(dll)[2]
         base = winsymbols.pe_symbols(dll, image)[1]
         rdata = next((a, a+size) for name, a, size, *_ in sections if name == b'.rdata')
         tables = winnames.load_tables(args.objects)
         aliases = wb.fallbacks(args.objects, funcs)
+        known.update(wb.interface_tables(image, base, tls, sections, mapping, funcs, pools,
+                                         tables, aliases, names, known, layout, wc.check_body))
         known.update(wb.control_blocks(image, base, tls, rdata, mapping, funcs, tables,
                                        aliases, known, names, layout))
+    digest = track.match_linux.sha(dll)
+    fields = wincross.decoded(dll, image, digest)
+    located = wb.named_references(fields, mapping, funcs, names, known, layout)
+    known.update(located)
+    layout.difference_update(located)
     verified_objects = defaultdict(set)
-    hits = check(*data,funcs,pools,verified_objects)
+    hits = check(*data,funcs,pools,verified_objects,copies)
     gains = [(hex(a),*hits[a]) for a in sorted(hits) if rows[a][1]!='match']
     missing = [a for a,r in rows.items() if r[1]=='match' and r[5] in pools and r[6] and a not in hits]
     print(f'{len(hits)} matches in selected objects, {len(gains)} new addresses, '
@@ -210,12 +233,19 @@ def main():
     for a,obj,n,_,_ in gains:
         print('+',a,obj,n)
     if args.save:
+        # A previously folded method may now have a separate body. Retain
+        # the address but replace its stale source assignment in the report.
+        replacements = [(hex(a), *hits[a]) for a, r in rows.items()
+                        if r[1] == 'match' and r[5] in pools and a in hits
+                        and r[6] in funcs
+                        and r[5] not in verified_objects.get((a, r[6]), ())
+                        and (r[6] == hits[a][1] or (a, r[6]) not in verified_objects)]
         wc.save(args.save.parent,args.save.name,
-                ['2024 RVA','Object','MSVC symbol','Object bytes','Address fields'],gains)
+                ['2024 RVA','Object','MSVC symbol','Object bytes','Address fields'],gains + replacements)
     if missing:
         raise SystemExit('Previously matched in these objects: '+' '.join(hex(a) for a in missing))
     if args.snapshot:
-        result = snapshot(track.match_linux.sha(Path(cmp.DLL['new'])), rows, hits)
+        result = snapshot(digest, rows, hits)
         ports.record_windows(result, rows.values(), verified_objects, pools)
         track.save(args.snapshot, result)
         print(f"{len(result['matches']):,} of {len(rows):,} including the selected objects")

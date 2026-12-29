@@ -14,6 +14,7 @@ def overlay(rows, report):
     """Use the actual COFF name from the latest focused comparison."""
     for addr, obj, symbol, size, fields in read(report.parent, report.name):
         row = rows[int(addr, 16)]
+        row[1] = 'match'
         row[5:9] = obj, symbol, size, fields
 
 
@@ -81,6 +82,14 @@ def infer_source(index, symbol, label):
     # Argument types do not identify the file containing a callback.
     if '<lambda_' in symbol or '<lambda_' in label:
         return ''
+    # A deleting destructor has no ordinary method name. Its class
+    # follows the ABI prefix directly. Short class names such as Met
+    # can also be the first template argument of a factory.
+    match = re.match(r'^(?:[?][?]_[GE]|[?]\w+@[?]\$\w+Factory@V)(\w+)@', symbol)
+    if match:
+        candidate = unique(stems.get(match[1], ()))
+        if candidate:
+            return candidate
     owner = symbol.split('@@', 1)[0] if symbol else label.partition('(')[0]
     words = re.findall(r'[A-Za-z_]\w{4,}', owner)
     for word in words:
@@ -155,7 +164,16 @@ def related_sources(entries, objects, units, index, creators):
 
 def inventory(rows, names, known, units, definitions, selected, objects):
     from wincoverage import REPORT
+    import winsymbols
     dedicated = {r['rva']: r for r in selected}
+    # A nonmatching body can be an unrelated folded method from the
+    # earlier layout. Prefer the full 2024 signature, including overloads.
+    # The lambda IDs in an older DLL label can refer to a different
+    # translation unit in the current build.
+    candidates = {a for a, row in rows.items() if row[1] != 'match'
+                  and row[0] not in dedicated and '__cdecl ' in row[2]
+                  and '<lambda_' not in row[2] and '<lambda_' not in row[6]}
+    labels = winsymbols.demangle({n for a in candidates for n in names.get(a, ())})
     sources, hints_by_addr = hints(REPORT, units)
     old, callbacks, creators = original_objects()
     owners = {p: obj for obj, members in units.items() for p in members}
@@ -172,6 +190,13 @@ def inventory(rows, names, known, units, definitions, selected, objects):
             obj = owners[rec['output'].removeprefix('src/')]
             result.append(dict(rec, name=label, object=obj, name_evidence=how))
             continue
+        if a in candidates and labels.get(symbol) != label:
+            exact = unique({n for n in names.get(a, ()) if labels.get(n) == label})
+            if exact:
+                copies = definitions.get(exact, {})
+                if not symbol or len(copies) == 1:
+                    symbol = exact
+                    obj = unique(copies) or obj
         if not symbol:
             aliases = {s for s in names.get(a, ()) if s.startswith('?')}
             symbol = unique({s for s in aliases if known.get(s) == a}) or unique(aliases)
@@ -183,6 +208,11 @@ def inventory(rows, names, known, units, definitions, selected, objects):
                 current = obj.removesuffix('.obj').replace(':', '_') + '.cpp.obj'
                 if current in units:
                     obj = current
+        if obj.startswith('DataVariant:Data_'):
+            stem = obj.partition(':')[2].removesuffix('.obj')
+            current = 'Host_Windows_' + stem + '.cpp.obj'
+            if current in units:
+                obj = current
         members = units.get(obj, ())
         if how == 'verified import jump':
             evidence = 'import'

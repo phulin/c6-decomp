@@ -95,6 +95,20 @@ class RegistrationTests(unittest.TestCase):
         self.assertEqual(rows[1]['output'], 'a.cpp')
         self.assertEqual(rows[1]['evidence'], 'nearby')
 
+    def test_new_source_registration_preserves_old_checks(self):
+        old = {'registered':{'0x10':['f', True]}}
+        new = {'registered':{'0x10':['f', False], '0x20':['g', True]}}
+        self.assertEqual(ports.windows_delta(old, new), ({'0x20'}, {'0x10'}))
+        new['registered']['0x10'][0] = 'h'
+        with self.assertRaises(ValueError):
+            ports.windows_delta(old, new)
+
+    def test_folded_destructor_and_short_factory_name(self):
+        index = ({'GrantSpy':{'GrantSpy.cpp'}, 'Met':{'Met.cpp'}}, {})
+        self.assertEqual(winports.infer_source(index, '??_GGrantSpy@Effects@@', ''), 'GrantSpy.cpp')
+        self.assertEqual(winports.infer_source(index, '?Create@?$RequirementFactory@VMet@@', ''),
+                         'Met.cpp')
+
     def test_windows_uses_registered_symbol_and_object(self):
         rows = [['0x10', 'match', '', '', '', 'a', 'f']]
         def matched(hits, selected):

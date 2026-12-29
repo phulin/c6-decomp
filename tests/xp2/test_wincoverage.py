@@ -86,6 +86,43 @@ class CoverageTests(unittest.TestCase):
         image[33] ^= 1
         self.assertFalse(find())
 
+    def test_deleting_destructor_links_back_to_its_unique_table(self):
+        table = '??_7Base@Game@@6B@'
+        method = '??_GBase@Game@@UEAAPEAXI@Z'
+        image = bytearray(256)
+        code = bytes.fromhex('48 8d 05 00 00 00 00 48 89 01 c3')
+        refs = ((3, 4, table, 0, False),)
+        mapping = {a:('', '', '', len(code)) for a in (16, 32, 64)}
+        tables = {table:[(0, method), (8, 'g')]}
+        sites = {16:{128}, 64:{136}}
+        funcs = {method:{(code, refs):'obj'}}
+
+        def insert(a, p):
+            image[a:a+len(code)] = code
+            struct.pack_into('<i', image, a+3, p-a-7)
+            struct.pack_into('<QQ', image, p, a, 64)
+
+        def find():
+            known, layout = {method:32, 'g':64}, {method}
+            with patch.object(wb, 'relocated_pointers', return_value=sites):
+                result = wb.interface_tables(bytes(image), 0, None, [], mapping, funcs,
+                                             {'obj':{}}, tables, {}, {16:{method}},
+                                             known, layout, wc.check_body)
+            return result, known[method], method in layout
+
+        insert(16, 128)
+        self.assertEqual(find(), ({table:128}, 16, False))
+        image[19] ^= 1
+        self.assertEqual(find(), ({}, 32, True))
+        image[19] ^= 1
+        sites[64].clear()
+        self.assertEqual(find(), ({}, 32, True))
+        insert(32, 160)
+        sites.update({32:{160}, 64:{136, 168}})
+        self.assertEqual(find(), ({}, 32, True))
+        mapping[16] = ('Game::Base deleting destructor', 'reviewed helper', '', len(code))
+        self.assertEqual(find(), ({table:128}, 16, False))
+
     def test_full_extent(self):
         check = lambda n,code: wc.check_body(
             b'\x90\xc3\xcc\xcc',0,n,4,'f',code,[],{}, {}, None)[0]
@@ -605,6 +642,25 @@ class CoverageTests(unittest.TestCase):
         fields[0] = (1,5,'jmp',32)
         self.assertEqual(find(),{'owner':16})
         del known['c']
+        self.assertFalse(find())
+
+    def test_named_callee_uses_entire_reference_sequence_with_data_offsets(self):
+        mapping = {a:('', '', '', 20) for a in (0, 32, 64, 96)}
+        code = call(5, 0) + bytes.fromhex('48 8d 05 10 00 00 00') + call(5, 0)
+        refs = ((1, 4, 'a', 0, False), (9, 4, 'data', 0, False), (14, 4, 'b', 0, False))
+        funcs = {'owner':{(code, refs):'obj'}}
+        fields = {0:(1, 5, 'call', 64), 6:(9, 13, 'rip', 144), 13:(14, 18, 'call', 96)}
+        known = dict(a=64, b=96, data=128)
+
+        def find(*layout):
+            return wb.named_references(fields, mapping, funcs, {0:{'owner'}}, known, set(layout))
+        self.assertEqual(find(), {'owner':0})
+        self.assertFalse(find('data'))
+        self.assertFalse(wb.named_references(fields, mapping, funcs, {}, known, set()))
+        known['data'] -= 1
+        self.assertFalse(find())
+        known['data'] += 1
+        fields.update({a+32:(x+32, y+32, op, t) for a,(x,y,op,t) in fields.items()})
         self.assertFalse(find())
 
     def test_unknown_calls_keep_order_and_identity_without_proving_themselves(self):

@@ -333,7 +333,9 @@ def windows_delta(before, after):
     if 'registered' not in after:
         raise ValueError('Windows registration results missing')
     old, new = before['registered'], after['registered']
-    if {a: v[0] for a, v in old.items()} != {a: v[0] for a, v in new.items()}:
+    # Restoring an out-of-line definition adds a source registration within
+    # the same DLL inventory. No old entry may disappear or change linkage.
+    if any(a not in new or new[a][0] != symbol for a, (symbol, _) in old.items()):
         raise ValueError('Windows registrations changed')
     previous = {a for a, (_, matched) in old.items() if matched}
     current = {a for a, (_, matched) in new.items() if matched}

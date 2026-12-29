@@ -102,7 +102,10 @@ Run these commands after building the objects and preparing the Windows
 report. Add `--write` to install the changes after reviewing them. Use
 `--focus focus/Player_Influence.cpp.obj` with `ports windows` for a
 replacement object. If you saved a CSV with `winfocus --save`, supply
-that path with `--focus-report` to include the new assignments.
+that path with `--focus-report` to include new matches and corrections to
+the source of previously matched addresses. When the linker combines
+identical destructors, the report prefers the class named in the DLL
+inventory.
 Regenerating the files does not compile the project.
 
 ~~~sh
@@ -114,7 +117,9 @@ python3 -B tools/xp2/xp2.py registered --save matches/linux-rows.gz
 `track` reports Linux registrations alongside whole-library results.
 `wincoverage` and `winfocus --snapshot` record Windows registrations.
 `compare --fail-on-regression` checks both address sets independently.
-A change to registered addresses or symbols requires a new baseline.
+New Windows source registrations can be added within the current DLL
+inventory. Removing a registration, changing its symbol, or changing the
+set of in-scope DLL addresses requires a new baseline.
 
 ## Full comparisons
 

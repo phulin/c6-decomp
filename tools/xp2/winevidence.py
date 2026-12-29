@@ -47,7 +47,7 @@ def read_object(path):
     return path.name, cmp.objfuncs(path)[1], cmp2.lits(path)
 
 
-def definitions(paths):
+def definitions(paths, copies=None):
     # Never choose a body by the order in which objects happen to be read.
     funcs = defaultdict(dict)
     literals = {}
@@ -56,7 +56,10 @@ def definitions(paths):
             literals[obj] = pool_data
             for n, c, r, _ in rows:
                 if c:
-                    funcs[n].setdefault((c, tuple(r)), obj)
+                    key = c, tuple(r)
+                    first = funcs[n].setdefault(key, obj)
+                    if copies is not None and first != obj:
+                        copies[n, key].add(obj)
     return funcs, literals
 
 
