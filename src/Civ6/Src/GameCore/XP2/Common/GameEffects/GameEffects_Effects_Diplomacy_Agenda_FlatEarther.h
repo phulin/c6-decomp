@@ -34,3 +34,12 @@ private:
 };
 
 } // namespace GameEffects::Effects
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x2438920
+inline const char * DiplomacyAgendaFlatEarther::GetEffectNameTextKey(GameCore::PlayerTypes) const {
+    return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_FLAT_EARTHER";
+}
+
+} // namespace GameEffects::Effects

@@ -31,11 +31,6 @@ inline void DiplomaticTriggerRequiredStateCollectionPropertyBuilder::AssignPrope
     diplomaticTrigger->SetRequiredStateCollection(std::move(requiredStateCollection));
 }
 
-// Linux XP2 RVA 0x231b940
-const char * DiplomaticTrigger::GetTypeName() const {
-    return m_TriggerType.c_str();
-}
-
 // Linux XP2 RVA 0x21f3c40
 GameCore::Definition::DiplomaticTrigger * DiplomaticTriggerCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
     // Linux XP2 RVA 0x222d3f0

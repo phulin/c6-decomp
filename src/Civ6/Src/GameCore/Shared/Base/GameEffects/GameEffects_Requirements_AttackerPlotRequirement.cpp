@@ -86,3 +86,11 @@ bool AttackerPlotRequirement::IsFixedPlot() {
 }
 
 } // namespace GameEffects::Requirements
+
+namespace GameEffects::Requirements {
+
+AttackerPlotRequirement::~AttackerPlotRequirement() {
+    m_UnitMovedEventHandle.Unsubscribe();
+}
+
+} // namespace GameEffects::Requirements

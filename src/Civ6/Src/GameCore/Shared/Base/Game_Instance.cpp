@@ -248,12 +248,6 @@ void Instance::UninitializeComponents() {
         EditComponentByIndex(count - 1)->Uninitialize();
 }
 
-// Linux XP2 RVA 0x2667a40
-bool Instance::IsKindOf(uint uiType) const { return uiType == 0; }
-
-// Linux XP2 RVA 0x2667a50
-bool Instance::IsFinalKindOf(uint uiType) const { return uiType == 0; }
-
 // Linux XP2 RVA 0x2661cb0
 bool Instance::IsTurnProcessing() const {
     return Game::Processor::IsTurnProcessing();
@@ -760,3 +754,11 @@ int Instance::GetNumPlayersAlive() const {
 
 // Linux XP2 RVA 0x2661e40
 void GameCore::Game::Instance::DoBeginTurn() {}
+
+namespace GameCore::Game {
+
+const GameEffects::Instance * Instance::GetGameEffects() const {
+    return m_GameEffects.get();
+}
+
+} // namespace GameCore::Game

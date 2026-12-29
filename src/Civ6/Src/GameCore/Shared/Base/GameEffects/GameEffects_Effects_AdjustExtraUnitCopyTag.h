@@ -63,4 +63,22 @@ public:
 } // namespace GameEffects::Effects
 
 namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x2488a10
+inline AdjustExtraUnitCopyTag::AdjustExtraUnitCopyTag()
+    : m_Tag() {}
+
+} // namespace GameEffects::Effects
+
+// Linux XP2 RVA 0x2431b80
+inline void GameEffects::Effects::AdjustExtraUnitCopyTag::BeforeUpdate(int modifierId) {
+}
+
+// Linux XP2 RVA 0x2431b90
+inline void GameEffects::Effects::AdjustExtraUnitCopyTag::AfterUpdate(int modifierId) {
+}
+
+// Linux XP2 RVA 0x2431ba0
+inline bool GameEffects::Effects::AdjustExtraUnitCopyTag::SupportsRemove() const {
+    return true;
 }

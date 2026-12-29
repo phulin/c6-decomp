@@ -139,3 +139,12 @@ inline void RandomAgendaForCivic::SetAgendaTagCollection(AgendaTagReferenceColle
     m_AgendaTagCollection = std::move(agendaTagCollection);
 }
 }
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x231d990
+inline const char * RandomAgendaForCivic::GetTypeName() const {
+    return m_CivicType.c_str();
+}
+
+} // namespace GameCore::Definition

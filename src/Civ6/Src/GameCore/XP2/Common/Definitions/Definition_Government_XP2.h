@@ -93,3 +93,12 @@ inline void Government_XP2::ResolveProperties(::Database::IDatabaseQuery1 * quer
 inline int32 GameCore::Definition::Government_XP2::GetFavor() const {
     return m_Favor;
 }
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x231c3a0
+inline const char * Government_XP2::GetTypeName() const {
+    return m_GovernmentType.c_str();
+}
+
+} // namespace GameCore::Definition

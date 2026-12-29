@@ -94,3 +94,9 @@ bool PlayerReligion::CanAfford(uint uiCityID, uint uiTypeHash, GameCore::Militar
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+PlayerReligion::~PlayerReligion() = default;
+
+} // namespace GameCore::Exports

@@ -427,3 +427,32 @@ inline bool Instance::ObserverCanSeePlayer(GameCore::PlayerTypes ePlayer) const 
     return m_kPlayerManager.ObserverCanSeePlayer(ePlayer);
 }
 }
+
+namespace GameCore::Cache::Game {
+
+// Linux XP2 RVA 0x27247d0
+inline int Instance::GetCurrentGameTurn() const {
+    return m_kValues.m_kVariants.m_iCurrentTurn;
+}
+
+// Linux XP2 RVA 0x278ad20
+inline int Instance::GetMaxGameTurns() const {
+    return m_kValues.m_kConstants.m_iMaxTurns;
+}
+
+// Linux XP2 RVA 0x278ad30
+inline int Instance::GetGameEndTurn() const {
+    return m_kValues.m_kConstants.m_iGameEndTurn;
+}
+
+} // namespace GameCore::Cache::Game
+
+#ifdef _MSC_VER
+namespace GameCore::Cache::Game {
+
+inline GameID Instance::GetComponentID() const {
+    return GameID(PlayerTypes::NO_PLAYER, 0, GameID::GAME);
+}
+
+} // namespace GameCore::Cache::Game
+#endif

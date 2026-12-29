@@ -49,11 +49,36 @@ namespace GameCore::Cache::Lua {
 #ifdef _MSC_VER
 __declspec(noinline)
 #endif
-inline void IGameHeroesManager::Register(lua_State* L) {
-    if (!ms_pkInitializer) {
-        ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
-            C6_SRC_SHARED_BASE_CACHE("Cache_Lua_IGameHeroesManager.cpp"),
-            25, 51, 0) IGameHeroesManager());
-    }
+
 }
+
+#ifdef _MSC_VER
+namespace GameCore::Cache::Lua {
+
+inline int32 IGameHeroesManager::lGetUnitHeroClass(lua_State* L) {
+    auto* manager = GetInstance(L, 1, true);
+    const auto unit = static_cast<UnitTypes>(lua_tointeger(L, 2));
+    const auto result = manager->GetUnitHeroClass(unit);
+    lua_pushinteger(L, static_cast<int>(result));
+    return 1;
 }
+
+inline int32 IGameHeroesManager::lIsHeroDiscovered(lua_State* L) {
+    auto* manager = GetInstance(L, 1, true);
+    const auto heroclass = static_cast<HeroClassTypes>(lua_tointeger(L, 3));
+    const auto player = static_cast<PlayerTypes>(lua_tointeger(L, 2));
+    const auto result = manager->IsHeroDiscovered(player, heroclass);
+    lua_pushboolean(L, static_cast<int>(result));
+    return 1;
+}
+
+inline int32 IGameHeroesManager::lGetHeroClaimPlayer(lua_State* L) {
+    auto* manager = GetInstance(L, 1, true);
+    const auto heroclass = static_cast<HeroClassTypes>(lua_tointeger(L, 2));
+    const auto result = manager->GetHeroClaimPlayer(heroclass);
+    lua_pushinteger(L, static_cast<int>(result));
+    return 1;
+}
+
+} // namespace GameCore::Cache::Lua
+#endif

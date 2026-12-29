@@ -5,16 +5,6 @@
 
 namespace GameCore::Definition {
 
-// Linux XP2 RVA 0x231e340
-const char * Season::GetTypeName() const {
-    return m_SeasonType.c_str();
-}
-
-// Linux XP2 RVA 0x29651f0
-const char * Season::GetDescription() const {
-    return m_Description.c_str();
-}
-
 // Linux XP2 RVA 0x2217690
 GameCore::Definition::Season * SeasonCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
     // Linux XP2 RVA 0x226e1e0

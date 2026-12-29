@@ -54,11 +54,6 @@ void TriggeredBehaviorTree::SetOperationName(const char * operationName) {
     else m_OperationName.Clear();
 }
 
-// Linux XP2 RVA 0x231eb20
-const char * TriggeredBehaviorTree::GetTypeName() const {
-    return m_TriggerType.c_str();
-}
-
 // Linux XP2 RVA 0x221a5a0
 GameCore::Definition::TriggeredBehaviorTree * TriggeredBehaviorTreeCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
     // Linux XP2 RVA 0x2272bb0

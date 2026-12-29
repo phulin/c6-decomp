@@ -246,3 +246,15 @@ bool Save(::Serialization::OStream& saveTo, const GameEffects::ModifierObjectRef
 }
 
 } // namespace GameEffects::Serialization
+
+namespace GameEffects::Objects {
+
+City::~City() {}
+
+int32_t City::GetCitySubValue() const {
+    return m_SubValue;
+}
+
+} // namespace GameEffects::Objects
+
+GameEffects::CitySubType GameEffects::Objects::City::GetCitySubType() const { return m_SubType; }

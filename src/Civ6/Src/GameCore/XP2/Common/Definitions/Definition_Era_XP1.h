@@ -122,3 +122,12 @@ inline void Era_XP1::SetGameEraMinimumTurns(const GameCore::Optional<int> & game
     m_GameEraMinimumTurns = gameEraMinimumTurns;
 }
 }
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x231be20
+inline const char * Era_XP1::GetTypeName() const {
+    return m_EraType.c_str();
+}
+
+} // namespace GameCore::Definition

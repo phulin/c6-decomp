@@ -59,6 +59,3 @@ inline unsigned int QuestsManager::DecrementReference() {
     return --m_uiRefCount;
 }
 }
-namespace GameCore::Exports {
-inline QuestsManager::~QuestsManager() = default;
-}

@@ -87,19 +87,3 @@ inline int Area::Container::GetCount() const {
     return m_kAreas.Size();
 }
 }
-namespace GameCore::Map {
-inline GameCore::Map::Area::Instance * Area::Container::Get(int iID) {
-    return m_kAreas.Find(iID);
-}
-}
-
-namespace GameCore::Map {
-inline GameCore::Map::Area::Instance * Area::Container::First(int * pIterIdx, bool bRev) {
-    return bRev ? m_kAreas.EndIndex(pIterIdx) : m_kAreas.BeginIndex(pIterIdx);
-}
-}
-namespace GameCore::Map {
-inline GameCore::Map::Area::Instance * Area::Container::Next(int * pIterIdx, bool bRev) {
-    return bRev ? m_kAreas.PrevIndex(pIterIdx) : m_kAreas.NextIndex(pIterIdx);
-}
-}

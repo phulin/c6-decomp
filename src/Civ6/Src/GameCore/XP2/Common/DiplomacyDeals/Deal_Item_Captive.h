@@ -21,7 +21,7 @@ public:
     Captive();
     // XP2 declaration 0x2c6dc50
     // XP2 declaration 0x2c6dc60
-    virtual ~Captive() {}
+    virtual ~Captive();
     // XP2 declaration 0x2c6e4c0
     virtual uint GetType() const;
     // XP2 declaration 0x2c6dc80
@@ -78,4 +78,19 @@ inline uint Captive::GetType() const { return ms_uiTypeHash; }
 
 namespace GameCore::Diplomacy::Deal::Item {
 inline uint Captive::TranslateValueType(uint uiForSubType, uint eValueType) { return eValueType; }
+}
+
+// Linux XP2 RVA 0x2c6e4e0
+inline bool GameCore::Diplomacy::Deal::Item::Captive::HasPossibleValues() const {
+    return true;
+}
+
+// Linux XP2 RVA 0x2c6e4f0
+inline bool GameCore::Diplomacy::Deal::Item::Captive::HasPossibleDurations() const {
+    return false;
+}
+
+// Linux XP2 RVA 0x2c6e500
+inline bool GameCore::Diplomacy::Deal::Item::Captive::HasPossibleAmounts() const {
+    return false;
 }

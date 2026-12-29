@@ -36,11 +36,6 @@ const char * DiplomacyArchaeology::GetTypeName() { return "EFFECT_DIPLOMACY_ARCH
 // Linux XP2 RVA 0x2365bf0
 void DiplomacyArchaeology::GetTypeInfo(GameEffects::TypeInfo &) {}
 
-// Linux XP2 RVA 0x2434040
-const char * DiplomacyArchaeology::GetEffectNameTextKey(GameCore::PlayerTypes) const {
-    return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_ARCHAEOLOGY";
-}
-
 // Linux XP2 RVA 0x2365e20
 bool DiplomacyArchaeology::Remove(const GameEffects::PlayerReference & object, int modifierId) { return true; }
 
@@ -90,3 +85,15 @@ void DiplomacyArchaeology::PushTextArguments(LocalizedString& str, int modifierI
 namespace {
 GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::DiplomacyArchaeology>> autoregDiplomacyArchaeology;
 }
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x2365c90
+bool DiplomacyArchaeology::HasNewIncursions(GameCore::PlayerTypes otherPlayer, uint sinceTurn) const {
+    const GameCore::PlayerTypes owner = GetOwner()->GetID();
+    const int count = GameCore::Context::Globals::GetPlayer(owner).GetDiplomacy().GetIncursionsSince(
+        otherPlayer, GameCore::PromiseTypes::PROMISE_DONT_DIG_UP_MY_ARTIFACTS, sinceTurn, nullptr);
+    return count > 0;
+}
+
+} // namespace GameEffects::Effects

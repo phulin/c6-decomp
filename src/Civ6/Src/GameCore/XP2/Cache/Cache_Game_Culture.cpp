@@ -74,3 +74,15 @@ void Culture::Check(const GameCore::Game::Culture* pkGame, const Values&) {
 }
 
 } // namespace GameCore::Cache::Game
+
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Techs.h"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_GameCulture.h"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_GameTechs.h"
+
+#ifdef _MSC_VER
+namespace GameCore::Cache::Game {
+
+const Culture::CivicNodeList& Culture::GetActiveCivicNodes() const { return m_kValues.m_vActiveCivicNodes; }
+
+} // namespace GameCore::Cache::Game
+#endif

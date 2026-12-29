@@ -156,12 +156,3 @@ inline unsigned int CityBuildQueue::DecrementReference() {
     return --m_uiRefCount;
 }
 }
-namespace GameCore::Exports {
-inline void CityBuildQueue::FillCache(GameCore::CityBuildQueue::Reflection::Constants1 *) {}
-}
-namespace GameCore::Exports {
-inline void CityBuildQueue::FillCache(GameCore::CityBuildQueue::Reflection::Variants1 *, bool) {}
-}
-namespace GameCore::Exports {
-inline CityBuildQueue::~CityBuildQueue() = default;
-}

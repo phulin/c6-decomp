@@ -126,3 +126,9 @@ IStream& operator>>(IStream& loadFrom,
 }
 
 } // namespace Serialization
+
+namespace GameEffects::Objects {
+
+Congress::~Congress() {}
+
+} // namespace GameEffects::Objects

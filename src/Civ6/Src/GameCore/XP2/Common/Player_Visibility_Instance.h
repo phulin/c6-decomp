@@ -544,22 +544,20 @@ inline void Instance::SetGroupRevealed(VisibilityGroup eGroup, uint uiPlotIndex,
 #endif
 }
 }
-namespace GameCore::Map::Player::Visibility {
-inline void Instance::Uninitialize() {
-    m_syncArchive.SetID(~0u);
-    m_bIsInitialized = false;
-    m_pkParent = nullptr;
-    m_ePlayer = PlayerTypes::NO_PLAYER;
-#ifndef _WIN32
-    m_uiCachedNumRevealedHexes = 0u;
-    m_bCachedNumRevealedHexesOld = false;
-#endif
-}
-}
 
 namespace GameCore::Map::Player::Visibility {
-inline Instance::Layer::EntryType Instance::ChangeGroupVisibilityCount(VisibilityGroup eGroup, uint uiPlotIndex, int iDelta, uint uiLayerID) {
-    auto* layer = FindLayer(eGroup, uiLayerID);
-    return layer ? layer->ChangeCount(uiPlotIndex, iDelta) : 0;
-}
-}
+
+// Linux XP2 RVA 0x2bbc980
+inline Instance::Layer::Layer(GameCore::Map::Player::Visibility::Instance::Layer && source) { MoveCopy(std::move(source)); }
+
+} // namespace GameCore::Map::Player::Visibility
+
+namespace GameCore::Map {
+
+// Linux XP2 RVA 0x2bbfb90
+inline Player::Visibility::Instance::Layer::Layer() : m_id(~0u), m_uiIndex(~0u), m_uiCount(0), m_uiGridWidth(0), m_pCount(nullptr) {}
+
+// Linux XP2 RVA 0x2bbc0d0
+inline Player::Visibility::Instance::Layer::Layer(uint id, uint index) : m_id(id), m_uiIndex(index), m_uiCount(0), m_uiGridWidth(0), m_pCount(nullptr) {}
+
+} // namespace GameCore::Map

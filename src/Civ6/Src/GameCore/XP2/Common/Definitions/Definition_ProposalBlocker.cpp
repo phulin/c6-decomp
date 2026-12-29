@@ -5,11 +5,6 @@
 
 namespace GameCore::Definition {
 
-// Linux XP2 RVA 0x231d730
-const char * ProposalBlocker::GetTypeName() const {
-    return m_ProposalBlockerType.c_str();
-}
-
 // Linux XP2 RVA 0x22075a0
 GameCore::Definition::ProposalBlocker * ProposalBlockerCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
     // Linux XP2 RVA 0x2244070

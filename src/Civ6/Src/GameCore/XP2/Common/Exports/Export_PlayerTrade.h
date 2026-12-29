@@ -61,6 +61,3 @@ inline unsigned int PlayerTrade::DecrementReference() {
     return --m_uiRefCount;
 }
 }
-namespace GameCore::Exports {
-inline PlayerTrade::~PlayerTrade() = default;
-}

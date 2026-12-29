@@ -545,11 +545,6 @@ void Unit::SetUnitType(const char * unitType) {
     }
 }
 
-// Linux XP2 RVA 0x29c75d0
-const char * Unit::GetTraitType() const {
-    return m_TraitType.IsValid() ? m_TraitType.Get().c_str() : nullptr;
-}
-
 // Linux XP2 RVA 0x22811d0
 // Linux XP2 RVA 0x2281360
 

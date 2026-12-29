@@ -45,21 +45,6 @@ void IAiDiplomacy::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "SetTradeWithHuman");
 }
 
-// Linux XP2 RVA 0x2c9f650
-int32 IAiDiplomacy::lAdjustBaseDiplomacy(lua_State * L) {
-    return BasicLuaMethod<GameCore::PlayerTypes, int>(L, &GameCore::AI::Diplomatic::AdjustBaseDiplomacy);
-}
-
-// Linux XP2 RVA 0x2c9f660
-int32 IAiDiplomacy::lGetDiplomaticScore(lua_State * L) {
-    return BasicLuaMethod<int, GameCore::PlayerTypes>(L, &GameCore::AI::Diplomatic::GetDiplomaticScore);
-}
-
-// Linux XP2 RVA 0x2c9f670
-int32 IAiDiplomacy::lGetDiplomaticState(lua_State * L) {
-    return BasicLuaMethod<char const*, GameCore::PlayerTypes>(L, &GameCore::AI::Diplomatic::GetDiplomaticState);
-}
-
 // Linux XP2 RVA 0x2c9f640
 void IAiDiplomacy::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 

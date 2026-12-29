@@ -180,6 +180,3 @@ inline unsigned int Plot::DecrementReference() {
     return --m_uiRefCount;
 }
 }
-namespace GameCore::Exports {
-inline Plot::~Plot() = default;
-}

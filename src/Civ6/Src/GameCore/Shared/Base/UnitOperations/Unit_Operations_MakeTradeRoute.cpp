@@ -131,14 +131,6 @@ SharedParameters::InstanceRef MakeTradeRoute::MakeParameters() const {
         308, 51, 0) ClassParameters());
 }
 
-// Linux XP2 RVA 0x2da10c0
-void MakeTradeRoute::ClassParameters::SetResource(ResourceTypes eRes) {
-    eResource = eRes;
-}
-
-// Linux XP2 RVA 0x2da10d0
-MakeTradeRoute::ClassParameters::ClassParameters() : eResource(ResourceTypes::NO_RESOURCE) {}
-
 // Linux XP2 RVA 0x2da04c0
 bool MakeTradeRoute::ClassParameters::Write(Serialization::OStream & saveTo) const {
     saveTo << CurrentVersion;

@@ -85,3 +85,17 @@ inline void SavingType::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
 }
 }
+
+// Linux XP2 RVA 0x210d560
+inline int32 GameCore::Definition::SavingType::GetDatabaseRowId() const noexcept {
+    return m_DatabaseRowId;
+}
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x231e1f0
+inline const char * SavingType::GetTypeName() const {
+    return m_SavingType.c_str();
+}
+
+} // namespace GameCore::Definition

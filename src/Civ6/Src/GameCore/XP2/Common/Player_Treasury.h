@@ -185,11 +185,7 @@ namespace GameCore::Player {
 #ifdef _MSC_VER
 __declspec(noinline)
 #endif
-inline void Treasury::ChangeGoldInterestPercent(GameCore::FixedPoint xPercent) {
-    m_xGoldInterestPercent += xPercent;
-    if (m_xGoldInterestPercent.get() >= FixedPointT<8>{0}) return;
-    m_xGoldInterestPercent.edit() = 0;
-}
+
 }
 namespace GameCore::Player {
 inline GameCore::FixedPoint Treasury::GetLastIncomeExcludingTrade() const {

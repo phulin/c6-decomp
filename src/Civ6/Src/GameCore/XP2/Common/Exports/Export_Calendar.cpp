@@ -79,3 +79,9 @@ uint Calendar::GetEraOrder(uint * puiEras, uint uiCount) const {
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+Calendar::~Calendar() = default;
+
+} // namespace GameCore::Exports

@@ -2434,3 +2434,13 @@ void RockBandAnalyzer::Initialize(::Types::Vector<GameCore::AI::RockBandAnalysis
 }
 
 } // namespace GameCore::AI
+
+namespace GameCore::AI {
+
+CivicAnalysis::~CivicAnalysis() = default;
+
+GameCore::Player::Culture & CultureAi::GetCulture() {
+    return m_player->EditCulture();
+}
+
+} // namespace GameCore::AI

@@ -15,9 +15,6 @@
 
 namespace Data {
 
-// Linux XP2 RVA 0x2724960
-ArrayVariant::operator float() const { return m_fValue; }
-
 Serialization::OStream& operator<<(Serialization::OStream& stream, const VariantVector& value);
 Serialization::OStream& operator<<(Serialization::OStream& stream, const ArrayVariant& value);
 Serialization::IStream& operator>>(Serialization::IStream& stream, VariantMap& value);

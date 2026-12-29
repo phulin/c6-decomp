@@ -63,12 +63,3 @@ inline unsigned int CityCitizens::DecrementReference() {
     return --m_uiRefCount;
 }
 }
-namespace GameCore::Exports {
-inline void CityCitizens::FillCache(GameCore::CityCitizens::Reflection::Constants1 *) {}
-}
-namespace GameCore::Exports {
-inline void CityCitizens::FillCache(GameCore::CityCitizens::Reflection::Variants1 *, bool) {}
-}
-namespace GameCore::Exports {
-inline CityCitizens::~CityCitizens() = default;
-}

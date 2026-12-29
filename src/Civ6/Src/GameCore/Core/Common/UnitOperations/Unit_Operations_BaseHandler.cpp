@@ -70,11 +70,6 @@ IStream & operator>>(IStream &, GameCore::UnitActivityTypes &);
 IStream & operator>>(IStream &, GameCore::UnitAutomateTypes &);
 } // namespace Serialization
 
-// Linux XP2 RVA 0x2d95660
-bool GameCore::Unit::Operations::BaseHandler::CanBeInterrupted() const {
-    return true;
-}
-
 namespace GameCore::Unit::Operations {
 
 static const int CurrentVersion = 2;
@@ -88,21 +83,6 @@ static bool IsReadyToSelect(Unit::Instance * pkUnit) {
          pkUnit->GetActivityType() == UnitActivityTypes::ACTIVITY_AWAKE))
         return true;
     return false;
-}
-
-// Linux XP2 RVA 0x2d956a0
-bool BaseHandler::TimerComplete(Unit::Instance * pkUnit, const Node & kNode, ProcessingData & kCallerData) {
-    return false;
-}
-
-// Linux XP2 RVA 0x2d956c0
-bool BaseHandler::CheckInsert(Unit::Instance * pkUnit, Request & kRequest) {
-    return true;
-}
-
-// Linux XP2 RVA 0x2d956d0
-const Map::Plot::Instance * BaseHandler::GetTargetPlot(Unit::Instance * pkUnit, const Node & kNode) const {
-    return nullptr;
 }
 
 // Linux XP2 RVA 0x2d964c0
@@ -186,11 +166,6 @@ int BaseHandler::GetTimeToComplete(Unit::Instance * pkUnit) const {
     return 0;
 }
 
-// Linux XP2 RVA 0x2d96890
-bool BaseHandler::Update(Unit::Instance * pkUnit, const Node & kNode, ProcessingData & kCallerData) {
-    return false;
-}
-
 // Linux XP2 RVA 0x2d96840
 Localization::String BaseHandler::GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const {
     return Localization::String("");
@@ -203,9 +178,6 @@ Localization::String BaseHandler::GetOperationDetailText(
 }
 
 } // namespace GameCore::Unit::Operations
-
-// Linux XP2 RVA 0x2d95680
-bool GameCore::Unit::Operations::BaseHandler::TurnStartCheck(GameCore::Unit::Instance *) { return false; }
 
 namespace GameCore::Unit::Operations {
 

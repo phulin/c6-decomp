@@ -140,3 +140,13 @@ inline bool Manager::IsVisibleToAnyPlayer(int iX, int iY) const {
     return IsVisibleToAnyPlayer(iX + (iY * m_uiGridWidth));
 }
 }
+
+#ifdef _MSC_VER
+namespace GameCore::Cache {
+
+inline uint Map::Player::Visibility::Manager::GetHiddenVisibilityLayerIndex(HiddenVisibilityTypes type) const {
+    return m_aHiddenTypeToLayerIndex[static_cast<int>(type)];
+}
+
+} // namespace GameCore::Cache
+#endif

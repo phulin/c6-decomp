@@ -84,9 +84,6 @@ namespace GameCore::City::Operations {
 static const uint BuildClassParameters_CurrentVersion = 1;
 static const int CurrentVersion = 2;
 
-// Linux XP2 RVA 0x2822950
-void Build::ClassParameters::SetModifiers(uint value) { uiModifiers = value; }
-
 // Linux XP2 RVA 0x28216f0
 bool Build::ClassParameters::Read(::Serialization::IStream & loadFrom) {
     uint uiVersion;

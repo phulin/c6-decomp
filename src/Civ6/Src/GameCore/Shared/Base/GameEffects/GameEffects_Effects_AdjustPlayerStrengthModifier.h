@@ -64,5 +64,7 @@ public:
 
 } // namespace GameEffects::Effects
 
-namespace GameEffects::Effects {
+// Linux XP2 RVA 0x2432390
+inline bool GameEffects::Effects::AdjustPlayerStrengthModifier::SupportsRemove() const {
+    return true;
 }

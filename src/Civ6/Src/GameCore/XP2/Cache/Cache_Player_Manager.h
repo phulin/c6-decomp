@@ -221,3 +221,19 @@ inline bool Manager::IsInitialized() const {
     return m_bIsInitialized;
 }
 }
+
+#ifdef _MSC_VER
+namespace GameCore::Cache::Player {
+
+inline Instance* Manager::EditValidPlayer(PlayerTypes player) {
+    return IsValid(player) ? m_aIDToPlayer[static_cast<unsigned>(player)] : nullptr;
+}
+
+} // namespace GameCore::Cache::Player
+#endif
+
+#ifdef _MSC_VER
+inline const GameCore::PlayerTypes* GameCore::Cache::Player::Manager::GetPlayerToID() const {
+    return m_aIDToID.data();
+}
+#endif

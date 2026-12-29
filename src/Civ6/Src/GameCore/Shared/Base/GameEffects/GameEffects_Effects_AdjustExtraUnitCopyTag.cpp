@@ -26,33 +26,12 @@
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
 
-namespace GameEffects::Effects {
-
-// Linux XP2 RVA 0x2488a10
-AdjustExtraUnitCopyTag::AdjustExtraUnitCopyTag()
-    : m_Tag() {}
-
-} // namespace GameEffects::Effects
-
 // Linux XP2 RVA 0x234bc80
 void GameEffects::Effects::AdjustExtraUnitCopyTag::AttachModifier(int modifierId) {
 }
 
 // Linux XP2 RVA 0x234bc90
 void GameEffects::Effects::AdjustExtraUnitCopyTag::DetachModifier(int modifierId) {
-}
-
-// Linux XP2 RVA 0x2431b80
-void GameEffects::Effects::AdjustExtraUnitCopyTag::BeforeUpdate(int modifierId) {
-}
-
-// Linux XP2 RVA 0x2431b90
-void GameEffects::Effects::AdjustExtraUnitCopyTag::AfterUpdate(int modifierId) {
-}
-
-// Linux XP2 RVA 0x2431ba0
-bool GameEffects::Effects::AdjustExtraUnitCopyTag::SupportsRemove() const {
-    return true;
 }
 
 namespace GameEffects::Effects {

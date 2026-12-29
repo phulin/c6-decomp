@@ -156,3 +156,9 @@ GameCore::DistrictTypes District::GetType() const {
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+District::~District() = default;
+
+} // namespace GameCore::Exports

@@ -61,3 +61,12 @@ inline int32 IPlayerTrade::lGetWaterRangeRefuel(lua_State * L) {
     return BasicLuaMethod(L, &GameCore::Cache::Player::Trade::GetWaterRangeRefuel);
 }
 }
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x27a9130
+inline int32 IPlayerTrade::lGetInternationalYieldModifier(lua_State * L) {
+    return BasicLuaMethod<FixedPointT<8u>, GameCore::YieldTypes>(L, &GameCore::Cache::Player::Trade::GetInternationalYieldModifier);
+}
+
+} // namespace GameCore::Cache::Lua

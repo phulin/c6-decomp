@@ -51,3 +51,22 @@ inline int32 IAiDiplomacy::lSetTradeWithHuman(lua_State * L) {
     return BasicLuaMethod(L, &GameCore::AI::Diplomatic::SetTradeWithHuman);
 }
 }
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2c9f650
+inline int32 IAiDiplomacy::lAdjustBaseDiplomacy(lua_State * L) {
+    return BasicLuaMethod<GameCore::PlayerTypes, int>(L, &GameCore::AI::Diplomatic::AdjustBaseDiplomacy);
+}
+
+// Linux XP2 RVA 0x2c9f660
+inline int32 IAiDiplomacy::lGetDiplomaticScore(lua_State * L) {
+    return BasicLuaMethod<int, GameCore::PlayerTypes>(L, &GameCore::AI::Diplomatic::GetDiplomaticScore);
+}
+
+// Linux XP2 RVA 0x2c9f670
+inline int32 IAiDiplomacy::lGetDiplomaticState(lua_State * L) {
+    return BasicLuaMethod<char const*, GameCore::PlayerTypes>(L, &GameCore::AI::Diplomatic::GetDiplomaticState);
+}
+
+} // namespace GameCore::Lua

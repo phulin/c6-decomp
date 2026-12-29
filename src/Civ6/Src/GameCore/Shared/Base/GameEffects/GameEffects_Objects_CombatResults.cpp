@@ -10,11 +10,6 @@
 #include <sstream>
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
 
-// Linux XP2 RVA 0x2434eb0
-bool GameEffects::Objects::CombatResults::IsFixedLocation() const {
-    return true;
-}
-
 // Linux XP2 RVA 0x2373020
 bool GameEffects::Objects::CombatResults::IsTemporary() const { return true; }
 
@@ -100,5 +95,11 @@ CombatResults::CombatResults(const GameCore::Combat::Results * results)
             100, "Random value for CombatResults Object");
     }
 }
+
+} // namespace GameEffects::Objects
+
+namespace GameEffects::Objects {
+
+CombatResults::~CombatResults() {}
 
 } // namespace GameEffects::Objects

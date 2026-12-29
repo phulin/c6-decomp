@@ -179,3 +179,9 @@ IStream& operator>>(IStream& loadFrom,
 }
 
 } // namespace Serialization
+
+namespace GameEffects::Objects {
+
+Belief::~Belief() {}
+
+} // namespace GameEffects::Objects

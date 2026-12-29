@@ -56,3 +56,9 @@ const GameCore::Player::ComponentID MapCities::GetDistrict(int iX, int iY) const
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+MapCities::~MapCities() = default;
+
+} // namespace GameCore::Exports

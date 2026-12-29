@@ -52,16 +52,6 @@ protected:
 #include "CivTech/Libs/Serialization/Common/Serialization_MemoryStreams.h"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 namespace GameCore::Messages {
-inline DiplomacyDeal::DiplomacyDeal(
-    GameCore::Diplomacy::Deal::ProposalAction eActionType,
-    GameCore::PlayerTypes eFromPlayer,
-    GameCore::PlayerTypes eToPlayer,
-    const GameCore::Diplomacy::Deal::Instance& kDeal)
-    : BaseMessage(HashValue, GetInstanceName()) {
-    Init(eActionType, eFromPlayer, eToPlayer, kDeal);
-}
-}
-namespace GameCore::Messages {
 inline const char * DiplomacyDeal::GetInstanceName() { return ms_szIntanceName; }
 }
 namespace GameCore::Messages {
@@ -70,4 +60,9 @@ inline BaseMessage* DiplomacyDeal::CreateMessage() {
                 C6_SRC_CORE_COMMON_MESSAGES("Messages_DiplomacyDeal.h"),
                 31, 51, 0) DiplomacyDeal;
 }
+}
+
+// Linux XP2 RVA 0x2d22840
+inline bool GameCore::Messages::DiplomacyDeal::GetUnreadiesTurn() const {
+    return false;
 }

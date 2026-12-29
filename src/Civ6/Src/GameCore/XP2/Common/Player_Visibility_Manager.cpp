@@ -1159,3 +1159,19 @@ const SharedVisibilityPlayerCount & Manager::GetOutgoingVisibilityBlockers(Playe
 }
 
 } // namespace GameCore::Map::Player::Visibility
+
+namespace GameCore::Map {
+
+const GameCore::Map::Player::Visibility::Instance & Player::Visibility::Manager::GetNoVisibilityInstance() const {
+    return *m_pkNoVisibility;
+}
+
+GameCore::Map::Player::Visibility::Instance & Player::Visibility::Manager::EditNoVisibilityInstance() {
+    return *m_pkNoVisibility;
+}
+
+GameCore::Map::Player::Visibility::Instance & Player::Visibility::Manager::EditAllVisibilityInstance() {
+    return *m_pkAllVisibility;
+}
+
+} // namespace GameCore::Map

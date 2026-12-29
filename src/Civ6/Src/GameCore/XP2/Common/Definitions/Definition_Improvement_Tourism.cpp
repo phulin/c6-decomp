@@ -79,11 +79,6 @@ void Improvement_Tourism::SetPrereqTech(const char * prereqTech) {
     else m_PrereqTech.Clear();
 }
 
-// Linux XP2 RVA 0x231cb20
-const char * Improvement_Tourism::GetTypeName() const {
-    return m_ImprovementType.c_str();
-}
-
 // Linux XP2 RVA 0x22003b0
 GameCore::Definition::Improvement_Tourism * Improvement_TourismCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
     // Linux XP2 RVA 0x223c0c0

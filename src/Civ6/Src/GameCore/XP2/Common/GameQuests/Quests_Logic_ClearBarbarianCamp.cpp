@@ -156,3 +156,11 @@ void ClearBarbarianCamp::StartQuest_Impl(GameCore::Quests::QuestData &, GameCore
 void ClearBarbarianCamp::CancelQuest_Impl(GameCore::Quests::QuestData &) {}
 
 } // namespace GameCore::Quests::Logic
+
+namespace GameCore::Quests::Logic {
+
+ClearBarbarianCamp::~ClearBarbarianCamp() {
+    m_OnImprovementDestroyedByUnit.Unsubscribe();
+}
+
+} // namespace GameCore::Quests::Logic

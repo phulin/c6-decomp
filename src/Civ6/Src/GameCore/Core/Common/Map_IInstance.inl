@@ -170,9 +170,21 @@ inline GameCore::DirectionTypes IInstance::GetDirectionToPlot(int iSource, int i
     return GetDirectionToPlot(source, dest);
 }
 }
+
 namespace GameCore::Map {
-inline void IInstance::IterateRingClockwise(const GameCore::PlotCoord & kLocation, uint iRange,
-                                     std::function<void (const GameCore::Map::Plot::Instance *)> FUNC) const {
-    IterateRingClockwise(kLocation.x, kLocation.y, iRange, FUNC);
+
+inline const GameCore::Map::Plot::Instance * IInstance::GetPlotFromDeltaWithRangeCheck(GameCore::PlotCoord kLoc, int iDX, int iDY, int iRange) const {
+    const int dx = std::abs(iDX);
+    const int dy = std::abs(iDY);
+    const int distance = (iDX ^ iDY) >= 0 ? dx + dy : std::max(dx, dy);
+    if (distance > iRange) return nullptr;
+    return GetPlotFromDelta(kLoc, iDX, iDY);
 }
+
+// XP2 inlines the hex overload at 0x2d1ac91 (lines 63–64).
+inline __attribute__((always_inline)) const Plot::Instance* IInstance::GetPlot(const HEXVec_i& kLocation) const {
+    const PlotCoord loc(Hexspace::XToPlotX(kLocation.i, kLocation.j), kLocation.j);
+    return GetPlot(loc);
 }
+
+} // namespace GameCore::Map

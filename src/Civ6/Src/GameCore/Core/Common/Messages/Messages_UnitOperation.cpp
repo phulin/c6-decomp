@@ -72,11 +72,6 @@
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Placement.h"
 
-// Linux XP2 RVA 0x2d28e00
-bool GameCore::Messages::UnitOperation::GetUnreadiesTurn() const {
-    return true;
-}
-
 namespace GameCore::Messages {
 
 const char* UnitOperation::ms_szIntanceName = "UnitOperation";

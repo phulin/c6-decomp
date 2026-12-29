@@ -165,11 +165,6 @@ inline void StartEraEraReferencePropertyBuilder::AssignProperty(GameCore::Defini
     row->SetEraReference(value);
 }
 
-// Linux XP2 RVA 0x231e570
-const char * StartEra::GetTypeName() const {
-    return m_EraType.c_str();
-}
-
 // Linux XP2 RVA 0x2218100
 StartEra * StartEraCollectionBuilder::BuildDefinition(Database::IDatabaseQuery1 * query) {
     // Linux XP2 RVA 0x226edf0

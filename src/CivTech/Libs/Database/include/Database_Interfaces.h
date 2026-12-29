@@ -30,3 +30,11 @@ public:
 };
 
 } // namespace Database
+
+namespace Database {
+
+// Linux XP2 RVA 0x2d322c0
+// Linux XP2 RVA 0x2d322f0
+inline IDatabaseScalerFunction::~IDatabaseScalerFunction() = default;
+
+} // namespace Database

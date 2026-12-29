@@ -256,3 +256,14 @@ inline TypedVariantVectorMap& TypedVariantVectorMap::operator=(const TypedVarian
 }
 
 } // namespace Data
+
+namespace Data {
+
+// Linux XP2 RVA 0x291a370
+template<class T>
+TypedVariant* TypedVariantVectorMap::SetVariant(unsigned key, const T& value,
+                                               VariantValueType type, unsigned flags) {
+    return SetVariant(key, type, &value, sizeof(T), 1, flags);
+}
+
+} // namespace Data

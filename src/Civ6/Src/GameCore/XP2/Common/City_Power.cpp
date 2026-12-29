@@ -783,3 +783,12 @@ void Power::ResetRequiredPower() {
 }
 
 } // namespace GameCore::City
+
+namespace GameCore::City {
+
+void Power::ChangeModifiedFreePower(int iChange) {
+    m_iModifiedFreePower += iChange;
+    RecalculatePower();
+}
+
+} // namespace GameCore::City

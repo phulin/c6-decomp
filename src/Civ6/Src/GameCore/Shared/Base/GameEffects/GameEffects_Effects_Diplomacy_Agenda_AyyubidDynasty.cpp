@@ -32,11 +32,6 @@ void DiplomacyAgendaAyyubidDynasty::GetTypeInfo(GameEffects::TypeInfo &) {}
 // Linux XP2 RVA 0x2360ab0
 bool DiplomacyAgendaAyyubidDynasty::Remove(const GameEffects::PlayerReference &, int) { return true; }
 
-// Linux XP2 RVA 0x2433cd0
-const char * DiplomacyAgendaAyyubidDynasty::GetEffectNameTextKey(GameCore::PlayerTypes) const {
-    return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_AYYUBID_DYNASTY";
-}
-
 // Linux XP2 RVA 0x2360770
 bool DiplomacyAgendaAyyubidDynasty::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
     const ArgumentProcessor args(parameters);

@@ -70,14 +70,3 @@ protected:
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Events.h"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
-namespace GameCore::Cache::GameHeroesManager::EventStream {
-#ifndef _MSC_VER
-inline void Manager::Initialize() {
-    Dispatcher::Register(new (Platform::GetMemBlockType(),
-        C6_SRC_CORE_CACHE("Cache_Game_HeroesManager_EventStream.cpp"),
-        29, 51, 0) Manager);
-    Dispatcher::RegisterEntryType("GAME_HEROESMANAGER");
-    RegisterEvents();
-}
-#endif
-}

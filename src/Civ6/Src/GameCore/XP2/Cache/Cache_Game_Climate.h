@@ -274,5 +274,14 @@ inline const DroughtModel& Manager::GetDroughtModel() const { return m_kValues; 
 // Linux XP2 RVA 0x2c87e10
 inline const ClimateDataModel& Manager::GetClimateModel() const { return m_kValues; }
 
-inline Manager::~Manager() {}
 }
+
+#ifdef _MSC_VER
+namespace GameCore::Cache::Game::Climate {
+
+inline StormUpdateData::StormUpdateData() : m_uiID(~0u) {}
+
+inline DroughtUpdateData::DroughtUpdateData() : m_uiID(~0u) {}
+
+} // namespace GameCore::Cache::Game::Climate
+#endif

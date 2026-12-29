@@ -77,3 +77,9 @@ bool ChooseEscapeRoute::IsExpired() const {
 }
 
 } // namespace GameCore::Reporting::Notification
+
+namespace GameCore::Reporting::Notification {
+
+ChooseEscapeRoute::ChooseEscapeRoute() : Instance(Notifications::Types::NOTIFICATION_SPY_CHOOSE_ESCAPE_ROUTE) {}
+
+} // namespace GameCore::Reporting::Notification

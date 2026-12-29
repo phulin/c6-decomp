@@ -102,3 +102,9 @@ Instance* CommemorationAvailable::Create(Notifications::Types eType, PlayerTypes
 }
 
 } // namespace GameCore::Reporting::Notification
+
+namespace GameCore::Reporting::Notification {
+
+CommemorationAvailable::CommemorationAvailable() : Instance(Notifications::Types::NOTIFICATION_COMMEMORATION_AVAILABLE) {}
+
+} // namespace GameCore::Reporting::Notification

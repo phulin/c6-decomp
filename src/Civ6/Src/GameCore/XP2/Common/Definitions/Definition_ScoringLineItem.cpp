@@ -31,11 +31,6 @@ inline void ScoringLineItemCategoryReferencePropertyBuilder::AssignProperty(Game
     row->SetCategoryReference(value);
 }
 
-// Linux XP2 RVA 0x231e2e0
-const char * ScoringLineItem::GetTypeName() const {
-    return m_LineItemType.c_str();
-}
-
 // Linux XP2 RVA 0x2217320
 GameCore::Definition::ScoringLineItem * ScoringLineItemCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
     // Linux XP2 RVA 0x226de60

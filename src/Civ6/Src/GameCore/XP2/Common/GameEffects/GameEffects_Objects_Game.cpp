@@ -139,3 +139,18 @@ IStream& operator>>(IStream& loadFrom,
 }
 
 } // namespace Serialization
+
+namespace GameEffects::Objects {
+
+Game::~Game() {}
+
+Game::Game(GameEffects::GameSubType subType, int32_t subValue)
+    : m_SubType(subType), m_SubValue(subValue) {}
+
+int32_t Game::GetGameSubValue() const {
+    return m_SubValue;
+}
+
+} // namespace GameEffects::Objects
+
+GameEffects::GameSubType GameEffects::Objects::Game::GetGameSubType() const { return m_SubType; }

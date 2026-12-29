@@ -15,9 +15,6 @@
 
 namespace Data {
 
-// Linux XP2 RVA 0x27754c0
-unsigned int TypedVariantMap::GetSize() const { return variants.size(); }
-
 #ifdef _MSC_VER
 // Both map types forward counted arrays to the same virtual overload.
 // Pass the count through unchanged, including for character buffers.
@@ -100,17 +97,6 @@ namespace Platform { void* memcpy(void*, const void*, std::size_t); }
 #include "CivTech/Libs/String/Common/String_Buffer.h"
 
 namespace Data {
-
-// Linux XP2 RVA 0x2d4cf60
-void ArrayVariant::Set(const char* value, uint flags) {
-    if (HasFlag(ElementFlags::OwnsMemory) || !value || !*value) return;
-    const uint count = static_cast<uint>(String::SafeLength(value)) + 1;
-    void* buffer = Platform::Malloc(count, C6_SRC_DATA_VARIANT("Data_Variant.h"),
-                                    392, 1, 0);
-    if (!buffer) return;
-    Set(sizeof(char), count, buffer, flags | static_cast<uint>(ElementFlags::OwnsMemory));
-    Platform::memcpy(m_pBuffer, value, count);
-}
 
 template<class T>
 T* ArrayVariant::GetAs() const { return static_cast<T*>(m_pBuffer); }

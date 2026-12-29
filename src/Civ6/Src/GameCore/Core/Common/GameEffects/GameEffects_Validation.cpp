@@ -212,3 +212,9 @@ int Validation::Check_NoUnitReferences(GameCore::Unit::Instance* target) {
 }
 
 } // namespace GameEffects
+
+namespace GameEffects {
+
+Validation::~Validation() = default;
+
+} // namespace GameEffects

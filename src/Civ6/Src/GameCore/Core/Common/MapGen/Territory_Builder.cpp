@@ -874,3 +874,39 @@ void Builder::Recalculate() {
 }
 
 } // namespace GameCore::Map::Territory
+
+namespace GameCore::Map::Territory {
+
+Builder::~Builder() {
+    delete m_pkTerritoryFinder;
+}
+
+} // namespace GameCore::Map::Territory
+
+namespace GameCore::Map {
+
+const GameCore::Map::Territory::Builder & Territory::Builder::Get() {
+    return *static_cast<const Territory::Builder*>(Map::GetInstance().GetComponentByIndex(ms_uiComponentIndex));
+}
+
+const GameCore::Map::Territory::Builder & Territory::Builder::Get(const GameCore::Map::IInstance * pkParent) {
+    return *static_cast<const Territory::Builder*>(pkParent->GetComponentByIndex(ms_uiComponentIndex));
+}
+
+const GameCore::Map::Territory::Builder & Territory::Builder::Get(const GameCore::Map::IInstance & kParent) {
+    return *static_cast<const Territory::Builder*>(kParent.GetComponentByIndex(ms_uiComponentIndex));
+}
+
+GameCore::Map::Territory::Builder & Territory::Builder::Edit() {
+    return *static_cast<Territory::Builder*>(Map::EditInstance().EditComponentByIndex(ms_uiComponentIndex));
+}
+
+GameCore::Map::Territory::Builder & Territory::Builder::Edit(GameCore::Map::IInstance * pkParent) {
+    return *static_cast<Territory::Builder*>(pkParent->EditComponentByIndex(ms_uiComponentIndex));
+}
+
+GameCore::Map::Territory::Builder & Territory::Builder::Edit(GameCore::Map::IInstance & kParent) {
+    return *static_cast<Territory::Builder*>(kParent.EditComponentByIndex(ms_uiComponentIndex));
+}
+
+} // namespace GameCore::Map

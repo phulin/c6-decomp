@@ -189,19 +189,14 @@ protected:
     static void OnMapPlotCacheUpdate(const GameCore::Events::CacheEventData & kEvent);
 };
 
-inline PlotPropertiesEntry::~PlotPropertiesEntry() { Clear(); }
 }
+
+#ifdef _MSC_VER
 namespace GameCore::Cache::Map::EventStream {
-inline PlotPropertiesEntry::PlotPropertiesEntry() : m_pkProperties(nullptr) {}
-}
-namespace GameCore::Cache::Map::EventStream {
-inline PlotPropertiesEntry::PlotPropertiesEntry(const PlotPropertiesEntry& rhs)
-    : m_eCommand(rhs.m_eCommand), m_uiPlotIndex(rhs.m_uiPlotIndex), m_hKey(rhs.m_hKey), m_pkProperties(nullptr) {}
-}
-namespace GameCore::Cache::Map::EventStream {
-inline PlotPropertiesEntry::PlotPropertiesEntry(PlotPropertiesEntry&& rhs)
-    : m_eCommand(rhs.m_eCommand), m_uiPlotIndex(rhs.m_uiPlotIndex), m_hKey(rhs.m_hKey),
-      m_pkProperties(rhs.m_pkProperties) {
-    rhs.m_pkProperties = nullptr;
-}
-}
+
+inline PlotAppealEntryValue::PlotAppealEntryValue() : m_iAppeal(0) {}
+
+inline void PlotAppealEntryValue::Set(int appeal) { m_iAppeal = appeal; }
+
+} // namespace GameCore::Cache::Map::EventStream
+#endif

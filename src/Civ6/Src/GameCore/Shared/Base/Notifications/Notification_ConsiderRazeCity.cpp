@@ -125,3 +125,9 @@ Instance* ConsiderRazeCity::Create(Notifications::Types eType, PlayerTypes ePlay
 }
 
 } // namespace GameCore::Reporting::Notification
+
+namespace GameCore::Reporting::Notification {
+
+ConsiderRazeCity::ConsiderRazeCity() : Instance(Notifications::Types::NOTIFICATION_CONSIDER_RAZE_CITY) {}
+
+} // namespace GameCore::Reporting::Notification

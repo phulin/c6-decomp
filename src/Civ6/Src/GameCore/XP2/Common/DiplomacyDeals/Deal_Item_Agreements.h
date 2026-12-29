@@ -94,7 +94,6 @@ private:
 // Linux XP2 RVA 0x206f6f0
 inline AgreementTypes Agreements::GetAgreementType() const { return static_cast<AgreementTypes>(m_uiSubType); }
 
-inline Agreements::~Agreements() { Revoke(); }
 }
 
 namespace GameCore::Diplomacy::Deal::Item {

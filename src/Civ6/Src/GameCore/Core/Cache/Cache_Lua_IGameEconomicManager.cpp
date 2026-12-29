@@ -101,58 +101,6 @@ int32 IGameEconomicManager::lGetCorporationName(lua_State* L) {
     return 1;
 }
 
-int32 IGameEconomicManager::lCanHaveIndustry(lua_State* L) {
-    auto* manager = GetInstance(L, 1, true);
-    const auto resource = static_cast<ResourceTypes>(lua_tointeger(L, 3));
-    const auto player = static_cast<PlayerTypes>(lua_tointeger(L, 2));
-    const auto result = manager->CanHaveIndustry(player, resource);
-    lua_pushboolean(L, result);
-    return 1;
-}
-
-int32 IGameEconomicManager::lCanHaveCorporation(lua_State* L) {
-    auto* manager = GetInstance(L, 1, true);
-    const auto resource = static_cast<ResourceTypes>(lua_tointeger(L, 3));
-    const auto player = static_cast<PlayerTypes>(lua_tointeger(L, 2));
-    const auto result = manager->CanHaveCorporation(player, resource);
-    lua_pushboolean(L, result);
-    return 1;
-}
-
-int32 IGameEconomicManager::lHasIndustry(lua_State* L) {
-    auto* manager = GetInstance(L, 1, true);
-    const auto player = static_cast<PlayerTypes>(lua_tointeger(L, 2));
-    const auto result = manager->HasIndustry(player);
-    lua_pushboolean(L, result);
-    return 1;
-}
-
-int32 IGameEconomicManager::lHasCorporation(lua_State* L) {
-    auto* manager = GetInstance(L, 1, true);
-    const auto player = static_cast<PlayerTypes>(lua_tointeger(L, 2));
-    const auto result = manager->HasCorporation(player);
-    lua_pushboolean(L, result);
-    return 1;
-}
-
-int32 IGameEconomicManager::lHasIndustryOf(lua_State* L) {
-    auto* manager = GetInstance(L, 1, true);
-    const auto resource = static_cast<ResourceTypes>(lua_tointeger(L, 3));
-    const auto player = static_cast<PlayerTypes>(lua_tointeger(L, 2));
-    const auto result = manager->HasIndustryOf(player, resource);
-    lua_pushboolean(L, result);
-    return 1;
-}
-
-int32 IGameEconomicManager::lHasCorporationOf(lua_State* L) {
-    auto* manager = GetInstance(L, 1, true);
-    const auto resource = static_cast<ResourceTypes>(lua_tointeger(L, 3));
-    const auto player = static_cast<PlayerTypes>(lua_tointeger(L, 2));
-    const auto result = manager->HasCorporationOf(player, resource);
-    lua_pushboolean(L, result);
-    return 1;
-}
-
 } // namespace GameCore::Cache::Lua
 #endif
 
@@ -189,6 +137,18 @@ void IGameEconomicManager::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "HasCorporationOf");
     hks_pushnamedcclosure(L, lGetCorporationName, 0, "lGetCorporationName", 0);
     lua_setfield(L, t, "GetCorporationName");
+}
+
+} // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
+void IGameEconomicManager::Register(lua_State* L) {
+    if (!ms_pkInitializer) {
+        ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
+            C6_SRC_CORE_CACHE("Cache_Lua_IGameEconomicManager.cpp"),
+            25, 51, 0) IGameEconomicManager());
+    }
 }
 
 } // namespace GameCore::Cache::Lua

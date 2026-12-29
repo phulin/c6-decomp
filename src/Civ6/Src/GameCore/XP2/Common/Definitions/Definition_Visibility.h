@@ -99,3 +99,12 @@ inline void Visibility::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
 }
 }
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x231f2f0
+inline const char * Visibility::GetTypeName() const {
+    return m_VisibilityType.c_str();
+}
+
+} // namespace GameCore::Definition

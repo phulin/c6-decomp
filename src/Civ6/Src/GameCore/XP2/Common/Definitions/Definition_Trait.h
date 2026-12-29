@@ -126,3 +126,17 @@ inline void Trait::SetModifierCollection(TraitModifierReferenceCollection && mod
     m_ModifierCollection = std::move(modifierCollection);
 }
 }
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x231ea90
+inline const char * Trait::GetTypeName() const {
+    return m_TraitType.c_str();
+}
+
+// Linux XP2 RVA 0x2915680
+inline const TraitModifierReferenceCollection & Trait::GetModifierCollection() const {
+    return m_ModifierCollection;
+}
+
+} // namespace GameCore::Definition

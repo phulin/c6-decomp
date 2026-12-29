@@ -245,3 +245,14 @@ protected:
 inline uint Instance::GetID() const { return 0x8256dbe1; }
 
 } // namespace GameCore::Rules::Combat
+
+namespace GameCore::Rules::Combat {
+
+// Linux XP2 RVA 0x2be20e0
+inline Instance::DamageParameters::DamageParameters()
+    : xAttackerStrength(0), xDefenderStrength(0), iDefenderMaxHitPoints(0),
+      iOuterDefenseDamage(0), iOuterDefenseMaxHitPoints(0), eDefenseType(DefenseTypes::NO_DEFENSE),
+      xPowerScaling(1), iMinimumDamage(0), iBaseDamage(0), iPowerDampener(0),
+      iMaxExtraDamage(0), bUseAverage(false), bBypassDefenses(false) {}
+
+} // namespace GameCore::Rules::Combat

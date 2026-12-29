@@ -34,3 +34,12 @@ private:
 };
 
 } // namespace GameEffects::Effects
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x24388c0
+inline const char * DiplomacyAgendaAngevinEmpire::GetEffectNameTextKey(GameCore::PlayerTypes) const {
+    return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_ANGEVIN_EMPIRE";
+}
+
+} // namespace GameEffects::Effects

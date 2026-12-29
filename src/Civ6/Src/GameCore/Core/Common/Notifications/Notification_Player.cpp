@@ -219,3 +219,13 @@ void PlayerNotifications::ExpireAllSupersededBy(const Instance& kAddedEntry) {
 }
 
 } // namespace GameCore::Reporting::Notification
+
+namespace GameCore::Reporting::Notification {
+
+const Instance* PlayerNotifications::Find(uint uiID) const {
+    for (auto* entry : m_lstNotifications)
+        if (entry->GetID().GetID() == uiID) return entry;
+    return nullptr;
+}
+
+} // namespace GameCore::Reporting::Notification

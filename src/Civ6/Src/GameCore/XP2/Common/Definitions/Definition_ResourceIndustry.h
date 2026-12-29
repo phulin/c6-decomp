@@ -94,3 +94,12 @@ inline void ResourceIndustry::ResolveProperties(::Database::IDatabaseQuery1 * qu
 namespace GameCore::Definition {
 inline const char * ResourceIndustry::GetResourceEffectTExt() const { return m_ResourceEffectTExt.IsValid() ? m_ResourceEffectTExt.Get().c_str() : nullptr; }
 }
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x231e070
+inline const char * ResourceIndustry::GetTypeName() const {
+    return m_ResourceType.c_str();
+}
+
+} // namespace GameCore::Definition

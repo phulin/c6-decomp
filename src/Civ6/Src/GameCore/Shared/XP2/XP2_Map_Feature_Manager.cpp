@@ -170,11 +170,6 @@ IStream& operator>>(IStream& stream, GameCore::Map::Feature::Volcano& value) {
 
 } // namespace Serialization
 
-// Linux XP2 RVA 0x2dd9a40
-bool GameCore::Map::Feature::Volcano::IsNaturalWonder() const {
-    return false;
-}
-
 namespace GameCore::Map::Feature {
 
 // Linux XP2 RVA 0x2dd2150
@@ -283,16 +278,6 @@ void Volcano::DoTurn(int iCurrentTurn) {
 AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Map::Feature::Volcano & readFrom) {
     saveTo += readFrom.toString();
     return saveTo;
-}
-
-// Linux XP2 RVA 0x2dd9a80
-bool GameCore::Map::Feature::NaturalWonderVolcano::IsNaturalWonder() const {
-    return true;
-}
-
-// Linux XP2 RVA 0x2dd9a90
-bool GameCore::Map::Feature::NaturalWonderVolcano::IsActive() const {
-    return true;
 }
 
 namespace GameCore::Map::Feature {

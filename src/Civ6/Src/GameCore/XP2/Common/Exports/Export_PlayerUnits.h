@@ -68,6 +68,3 @@ inline unsigned int PlayerUnits::DecrementReference() {
     return --m_uiRefCount;
 }
 }
-namespace GameCore::Exports {
-inline PlayerUnits::~PlayerUnits() = default;
-}

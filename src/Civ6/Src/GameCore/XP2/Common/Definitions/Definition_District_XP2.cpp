@@ -5,11 +5,6 @@
 
 namespace GameCore::Definition {
 
-// Linux XP2 RVA 0x231bb30
-const char * District_XP2::GetTypeName() const {
-    return m_DistrictType.c_str();
-}
-
 // Linux XP2 RVA 0x21f5c20
 GameCore::Definition::District_XP2 * District_XP2CollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
     // Linux XP2 RVA 0x2230e30

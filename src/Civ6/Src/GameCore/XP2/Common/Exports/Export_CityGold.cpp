@@ -82,3 +82,13 @@ bool CityGold::CanPlaceUnit(unsigned int unitHash) {
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+void CityGold::FillCache(GameCore::CityGold::Reflection::Constants1 *) {}
+
+void CityGold::FillCache(GameCore::CityGold::Reflection::Variants1 *, bool) {}
+
+CityGold::~CityGold() = default;
+
+} // namespace GameCore::Exports

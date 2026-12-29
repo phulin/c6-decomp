@@ -824,3 +824,14 @@ const char* Manager::GetCivilizationName(PlayerTypes ePlayer) const {
 
 // Linux XP2 RVA 0x2b53250
 void GameCore::Player::Manager::CreateComponents() {}
+
+namespace GameCore::Player {
+
+GameCore::Player::Manager & Manager::GetInstance() { return Edit(); }
+
+void Manager::ReleaseScratchPlayer() {
+    if (m_aIDToPlayer[static_cast<int>(PlayerTypes::SCRATCH_PLAYER)])
+        UninitializePlayer(PlayerTypes::SCRATCH_PLAYER);
+}
+
+} // namespace GameCore::Player

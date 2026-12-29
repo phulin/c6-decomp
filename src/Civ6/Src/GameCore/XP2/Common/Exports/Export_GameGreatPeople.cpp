@@ -94,3 +94,9 @@ uint GameGreatPeople::GetTimelineSize() {
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+GameGreatPeople::~GameGreatPeople() = default;
+
+} // namespace GameCore::Exports

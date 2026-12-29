@@ -240,3 +240,19 @@ void Area::Container::Remove(int iID) {
 }
 
 } // namespace GameCore::Map
+
+namespace GameCore::Map {
+
+GameCore::Map::Area::Instance * Area::Container::Get(int iID) {
+    return m_kAreas.Find(iID);
+}
+
+GameCore::Map::Area::Instance * Area::Container::First(int * pIterIdx, bool bRev) {
+    return bRev ? m_kAreas.EndIndex(pIterIdx) : m_kAreas.BeginIndex(pIterIdx);
+}
+
+GameCore::Map::Area::Instance * Area::Container::Next(int * pIterIdx, bool bRev) {
+    return bRev ? m_kAreas.PrevIndex(pIterIdx) : m_kAreas.NextIndex(pIterIdx);
+}
+
+} // namespace GameCore::Map

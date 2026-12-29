@@ -54,5 +54,4 @@ public:
     static void DeallocateAttributes(uint uiIndex);
 };
 
-inline CityPlots::~CityPlots() = default;
 }

@@ -202,45 +202,6 @@ inline int PathNode::GetTurn() const {
 }
 }
 
-namespace GameCore::Formation::MovementCost {
-inline Values::Values(const GameCore::Formation::Instance * pFormationIn,
-               const GameCore::Map::Plot::Instance * pkFromPlotIn,
-               const GameCore::Map::Plot::Instance * pkToPlotIn,
-               int iBaseMovesIn,
-               GameCore::FixedPoint xMaxMovesIn,
-               GameCore::FixedPoint xMovesRemainingIn,
-               GameCore::FixedPoint xExitMovesIn,
-               GameCore::Formation::MovementCost::Values::ZOCValue eInZOCIn)
-    : pFormation(pFormationIn),
-      pkFromPlot(pkFromPlotIn),
-      pkToPlot(pkToPlotIn),
-      xBaseMoves(iBaseMovesIn),
-      xMaxMoves(xMaxMovesIn),
-      xMovesRemaining(xMovesRemainingIn),
-      xExitMoves(xExitMovesIn),
-      eInZOC(eInZOCIn),
-      xHardMinimumCost(0),
-      xSoftMaximumCost(8388607),
-      xRegularCost(0),
-      xToPlotExitMoves(0) {}
-}
-
-namespace GameCore::Formation::MovementCost {
-inline Values::Values()
-    : pFormation(nullptr),
-      pkFromPlot(nullptr),
-      pkToPlot(nullptr),
-      xBaseMoves(0),
-      xMaxMoves(0),
-      xMovesRemaining(0),
-      xExitMoves(0),
-      eInZOC(ZOCValue::NeedsCalculation),
-      xHardMinimumCost(0),
-      xSoftMaximumCost(8388607),
-      xRegularCost(0),
-      xToPlotExitMoves(0) {}
-}
-
 #include "Civ6/Src/GameCore/XP2/Common/Formation_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Religion.h"
@@ -256,9 +217,6 @@ inline Values::Values()
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
 
 namespace GameCore::Formation {
-inline Movement::~Movement() = default;
-}
-namespace GameCore::Formation {
 inline int Movement::TestMoveTo(Formation::Instance * formation, const Map::Plot::Instance * plot,
                          uint modifiers) {
     if (!plot) return 0;
@@ -270,29 +228,6 @@ inline int Movement::TestMoveTo(GameCore::Pathfinder::ResultNodeArray & outputPa
                          const Formation::Instance * formation, const PlotCoord location,
                          uint modifiers) {
     return TestMoveTo(&outputPathList, formation, location, modifiers);
-}
-}
-namespace GameCore::Formation {
-inline GameCore::FixedPoint Movement::MovementCost(
-    GameCore::Formation::MovementCost::Values & values,
-    const Map::Plot::Instance * finalDestination, uint modifiers) {
-    if (!(modifiers & 0x800) &&
-        (static_cast<int>(values.eInZOC) == 2 ||
-         (static_cast<int>(values.eInZOC) == 0 &&
-          IsSlowedByZOC(values.pFormation, values.pkFromPlot,
-                        values.pkToPlot, finalDestination)))) {
-        const auto & movesRemaining = values.xMovesRemaining;
-        GameCore::FixedPoint zero(0);
-        if (movesRemaining > zero) {
-            values.UpdateHardMinimumCost(values.xMovesRemaining);
-        } else {
-            values.UpdateHardMinimumCost(values.xMaxMoves);
-        }
-    } else {
-        values.UpdateHardMinimumCost(values.xExitMoves);
-    }
-    ApplyMovementRules(values);
-    return values.GetFinalCost();
 }
 }
 

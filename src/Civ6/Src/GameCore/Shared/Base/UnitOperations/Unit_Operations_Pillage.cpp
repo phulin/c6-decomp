@@ -343,3 +343,16 @@ UnitOperationTypes Pillage::GetOperationType() {
 }
 
 } // namespace GameCore::Unit::Operations
+
+namespace GameCore::Unit::Operations {
+
+ImprovementTypes Pillage::GetRequestImprovementType(const SharedParameters::InstanceRef pkOperationRequest) {
+    const auto *parameters = static_cast<const ClassParameters *>(pkOperationRequest.get());
+    return parameters ? parameters->eImprovementType : ImprovementTypes::NO_IMPROVEMENT;
+}
+
+void Pillage::SetAsRequestImprovementType(SharedParameters::InstanceRef pkOperationRequest, ImprovementTypes improvement) {
+    if (pkOperationRequest) static_cast<ClassParameters *>(pkOperationRequest.get())->eImprovementType = improvement;
+}
+
+} // namespace GameCore::Unit::Operations

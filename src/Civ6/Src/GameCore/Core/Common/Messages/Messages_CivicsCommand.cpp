@@ -31,11 +31,6 @@
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
 
-// Linux XP2 RVA 0x2d22180
-bool GameCore::Messages::CivicsCommand::GetUnreadiesTurn() const {
-    return true;
-}
-
 namespace GameCore::Messages {
 
 const char* CivicsCommand::ms_szIntanceName = "CivicsCommand";

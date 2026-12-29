@@ -5,11 +5,6 @@
 
 namespace GameCore::Definition {
 
-// Linux XP2 RVA 0x231c3a0
-const char * Government_XP2::GetTypeName() const {
-    return m_GovernmentType.c_str();
-}
-
 // Linux XP2 RVA 0x21fb320
 GameCore::Definition::Government_XP2 * Government_XP2CollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
     // Linux XP2 RVA 0x22367f0

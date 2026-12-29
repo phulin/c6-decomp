@@ -68,3 +68,15 @@ inline const SwapTileOwner::ClassParameters* SwapTileOwner::GetParameters(const 
     return static_cast<const ClassParameters*>(pkParameters);
 }
 }
+
+namespace GameCore::City::Commands {
+
+// Linux XP2 RVA 0x281f010
+inline SwapTileOwner::ClassParameters::ClassParameters() : eDirective(0) {}
+
+// Linux XP2 RVA 0x281f0f0
+inline bool SwapTileOwner::UpdatesEndTurnBlockingState() const {
+    return false;
+}
+
+} // namespace GameCore::City::Commands

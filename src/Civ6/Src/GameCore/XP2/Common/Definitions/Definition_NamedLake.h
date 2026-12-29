@@ -119,3 +119,12 @@ inline const CivilizationReferenceCollection & NamedLake::GetLakeCivilizations()
 }
 
 } // namespace GameCore::Definition
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x231d170
+inline const char * NamedLake::GetTypeName() const {
+    return m_NamedLakeType.c_str();
+}
+
+} // namespace GameCore::Definition

@@ -50,11 +50,6 @@ inline void RandomAgendaLeaderCollectionPropertyBuilder::AssignProperty(RandomAg
     randomAgenda->SetLeaderCollection(std::move(leaderCollection));
 }
 
-// Linux XP2 RVA 0x231d8b0
-const char * RandomAgenda::GetTypeName() const {
-    return m_AgendaType.c_str();
-}
-
 // Linux XP2 RVA 0x2207dc0
 GameCore::Definition::RandomAgenda * RandomAgendaCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
     // Linux XP2 RVA 0x2244340

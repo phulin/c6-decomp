@@ -170,3 +170,12 @@ inline void Strategy::SetYieldCollection(Strategy_YieldPriorityReferenceCollecti
     m_YieldCollection = std::move(yieldCollection);
 }
 }
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x231e740
+inline const char * Strategy::GetTypeName() const {
+    return m_StrategyType.c_str();
+}
+
+} // namespace GameCore::Definition

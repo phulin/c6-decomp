@@ -80,11 +80,6 @@
 #include "Civ6/Src/GameCore/Core/Common/Player_Operations_Types.h"
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
 
-// Linux XP2 RVA 0x2d233c0
-bool GameCore::Messages::GameTurnComplete::GetUnreadiesTurn() const {
-    return false;
-}
-
 namespace GameCore::Messages {
 
 const char* GameTurnComplete::ms_szIntanceName = "GameTurnComplete";

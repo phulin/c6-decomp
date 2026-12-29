@@ -156,15 +156,6 @@ public:
 #include "Reconstruction/src/GameCore/Interfaces/IEngineUtility1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Exports/Export_Context.h"
 namespace GameCore::Exports {
-inline void Player::operator delete(void* p) { Context::Free(p); }
-}
-namespace GameCore::Exports {
-inline Player::~Player() {
-    if (m_pkPlayer && GameCore::Context::Globals::GetEngineUtility())
-        GameCore::Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
-}
-}
-namespace GameCore::Exports {
 inline unsigned int Player::DecrementReference() {
     if (m_uiRefCount == 1) {
         delete this;
@@ -173,3 +164,13 @@ inline unsigned int Player::DecrementReference() {
     return --m_uiRefCount;
 }
 }
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c8d190
+inline unsigned int Player::IncrementReference() {
+    m_uiRefCount = m_uiRefCount + 1;
+    return m_uiRefCount + 1;
+}
+
+} // namespace GameCore::Exports

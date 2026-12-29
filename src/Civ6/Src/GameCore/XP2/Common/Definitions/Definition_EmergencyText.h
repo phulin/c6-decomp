@@ -139,3 +139,12 @@ inline const char * EmergencyText::GetExtraRewards() const {
     return m_ExtraRewards.IsValid() ? m_ExtraRewards.Get().c_str() : nullptr;
 }
 }
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x231bd90
+inline const char * EmergencyText::GetTypeName() const {
+    return m_Type.c_str();
+}
+
+} // namespace GameCore::Definition

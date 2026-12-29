@@ -43,11 +43,6 @@ void Manager::Initialize() {
     if (m_pkPrimaryLuaState) scripts->ExposeStateToTuner(m_pkPrimaryLuaState);
 }
 
-// Linux XP2 RVA 0x2d56c70
-Manager::StateEntry::StateEntry() {
-    m_pkState = nullptr;
-}
-
 } // namespace GameCore::Tuner
 
 #ifdef _MSC_VER

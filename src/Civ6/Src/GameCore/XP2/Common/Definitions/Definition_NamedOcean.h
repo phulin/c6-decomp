@@ -119,3 +119,12 @@ inline const CivilizationReferenceCollection & NamedOcean::GetOceanCivilizations
 }
 
 } // namespace GameCore::Definition
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x231d210
+inline const char * NamedOcean::GetTypeName() const {
+    return m_NamedOceanType.c_str();
+}
+
+} // namespace GameCore::Definition

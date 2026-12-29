@@ -405,3 +405,12 @@ inline void ScoringLineItem::SetCategoryReference(const ScoringCategory * catego
     m_CategoryReference = categoryReference;
 }
 }
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x231e2e0
+inline const char * ScoringLineItem::GetTypeName() const {
+    return m_LineItemType.c_str();
+}
+
+} // namespace GameCore::Definition

@@ -66,11 +66,6 @@ bool DiplomacyAgendaHornChestLoins::Remove(const GameEffects::PlayerReference &,
     return true;
 }
 
-// Linux XP2 RVA 0x2436ac0
-const char * DiplomacyAgendaHornChestLoins::GetEffectNameTextKey(GameCore::PlayerTypes) const {
-    return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_HORN_CHEST_LOINS";
-}
-
 // Linux XP2 RVA 0x23abec0
 bool DiplomacyAgendaHornChestLoins::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
     const ArgumentProcessor args(parameters);

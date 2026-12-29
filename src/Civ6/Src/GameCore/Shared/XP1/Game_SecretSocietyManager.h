@@ -97,7 +97,7 @@ public:
     SecretSocietyManager();
     // XP2 declaration 0x2dcc1b0
     // XP2 declaration 0x2dcc240
-    virtual ~SecretSocietyManager() = default;
+    virtual ~SecretSocietyManager();
     SecretSocietyManager(const GameCore::Game::SecretSocietyManager &);
     GameCore::Game::SecretSocietyManager & operator=(const GameCore::Game::SecretSocietyManager &);
     // XP2 declaration 0x2dcc260

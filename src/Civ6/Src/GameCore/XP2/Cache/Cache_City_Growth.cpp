@@ -373,3 +373,49 @@ void Growth::Check(const GameCore::City::Growth * pkCityGrowth, const GameCore::
 }
 
 } // namespace GameCore::Cache::City
+
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_RockBand.h"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_GreatPerson.h"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Eras.h"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Trade.h"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Culture.h"
+#include "Reconstruction/inc/GameCore/Cache/Context/Functions.hpp"
+#include "Civ6/Src/GameCore/Core/Cache/Cache_Context_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Units.h"
+
+#ifndef _MSC_VER
+namespace GameCore::Cache::City {
+
+int Growth::GetHousingFromGreatWorks() const {
+    return m_kValues.m_kVariants.m_iHousingFromGreatWorks;
+}
+
+int Growth::GetTurnsUntilGrowth() const {
+    return m_kValues.m_kVariants.m_iTurnsUntilGrowth;
+}
+
+int Growth::GetTurnsUntilStarvation() const {
+    return m_kValues.m_kVariants.m_iTurnsUntilStarvation;
+}
+
+} // namespace GameCore::Cache::City
+#endif
+
+#ifdef _MSC_VER
+namespace GameCore::Cache::City {
+
+int Growth::GetHousingFromGreatWorks() const {
+    return m_kValues.m_kVariants.m_iHousingFromGreatWorks;
+}
+
+int Growth::GetTurnsUntilGrowth() const {
+    return m_kValues.m_kVariants.m_iTurnsUntilGrowth;
+}
+
+int Growth::GetTurnsUntilStarvation() const {
+    return m_kValues.m_kVariants.m_iTurnsUntilStarvation;
+}
+
+} // namespace GameCore::Cache::City
+#endif

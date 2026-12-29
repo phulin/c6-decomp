@@ -56,9 +56,6 @@ public:
 
 #include "Civ6/Src/GameCore/XP2/Common/Exports/Export_Context.h"
 namespace GameCore::Exports {
-inline void PlayerCulturalIdentity::operator delete(void* p) { Context::Free(p); }
-}
-namespace GameCore::Exports {
 inline unsigned int PlayerCulturalIdentity::DecrementReference() {
     if (m_uiRefCount == 1) {
         delete this;
@@ -70,3 +67,13 @@ inline unsigned int PlayerCulturalIdentity::DecrementReference() {
 namespace GameCore::Exports {
 inline PlayerCulturalIdentity::~PlayerCulturalIdentity() = default;
 }
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c8e1b0
+inline unsigned int PlayerCulturalIdentity::IncrementReference() {
+    m_uiRefCount = m_uiRefCount + 1;
+    return m_uiRefCount + 1;
+}
+
+} // namespace GameCore::Exports

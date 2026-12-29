@@ -180,3 +180,20 @@ bool HasInstance() {
 }
 
 } // namespace GameCore::Game::Capabilities
+
+namespace GameCore::Game::Capabilities {
+
+GameCore::AllowanceTypes PlayerAllowances::Get(GameCore::PlayerTypes ePlayer) const {
+    const auto index = static_cast<uint>(ePlayer);
+    return index < m_aAllowances.size() ? m_aAllowances[index] : AllowanceTypes::None;
+}
+
+bool PlayerAllowances::operator==(const GameCore::Game::Capabilities::PlayerAllowances & rhs) const {
+    return m_aAllowances == rhs.m_aAllowances;
+}
+
+AllowanceTypes Manager::GetAllowance(PlayerTypes player, const char* name) const {
+    return name ? GetAllowance(player, Utilities::MakeHash(name)) : AllowanceTypes::None;
+}
+
+} // namespace GameCore::Game::Capabilities

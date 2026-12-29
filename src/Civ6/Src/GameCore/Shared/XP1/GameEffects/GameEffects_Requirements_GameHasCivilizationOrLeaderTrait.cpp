@@ -68,3 +68,9 @@ GameEffects::RequirementState GameHasCivilizationOrLeaderTrait::Test() {
 namespace {
 GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::GameHasCivilizationOrLeaderTrait>> autoregGameHasCivilizationOrLeaderTrait;
 }
+
+namespace GameEffects::Requirements {
+
+GameHasCivilizationOrLeaderTrait::~GameHasCivilizationOrLeaderTrait() {}
+
+} // namespace GameEffects::Requirements

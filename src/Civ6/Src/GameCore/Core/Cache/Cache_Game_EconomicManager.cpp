@@ -148,3 +148,21 @@ void Manager::Fill(const GameCore::Game::Economic::Manager* pkEconomicManager, V
 }
 
 } // namespace GameCore::Cache::Game::Economic
+
+namespace GameCore::Cache::Game::Economic {
+
+Manager::~Manager() = default;
+
+void Manager::Update(const GameCore::Game::Economic::Manager* pkEconomicManager, bool, bool) {
+    Fill(pkEconomicManager, m_kValues);
+}
+
+} // namespace GameCore::Cache::Game::Economic
+
+#ifdef _MSC_VER
+namespace GameCore::Cache::Game::Economic {
+
+__declspec(noinline) void Manager::Update(const EventStream::Entry&) { Update(m_pkParent, false, false); }
+
+} // namespace GameCore::Cache::Game::Economic
+#endif

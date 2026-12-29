@@ -1,13 +1,6 @@
 #include "CivTech/Libs/Serialization/Common/Serialization_MemoryStreams.h"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 
-namespace Serialization {
-
-// Linux XP2 RVA 0x2c02590
-bool MemoryOStream::IsMemoryStream() const { return true; }
-
-} // namespace Serialization
-
 #ifdef _MSC_VER
 #include "Reconstruction/inc/Serialization/MemoryIStream.hpp"
 #include "CivTech/Libs/Platform/Common/Platform_IO.h"

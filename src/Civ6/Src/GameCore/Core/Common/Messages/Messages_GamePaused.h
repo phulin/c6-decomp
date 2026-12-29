@@ -56,3 +56,8 @@ inline BaseMessage* GamePaused::CreateMessage() {
                 28, 51, 0) GamePaused();
 }
 }
+
+// Linux XP2 RVA 0x2d23220
+inline bool GameCore::Messages::GamePaused::GetUnreadiesTurn() const {
+    return false;
+}

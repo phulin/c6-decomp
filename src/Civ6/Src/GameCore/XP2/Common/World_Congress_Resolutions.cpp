@@ -709,22 +709,6 @@ void Resolution::GetChosenTargetsForUI(::Types::StaticArray<::String::BasicT<::P
 
 } // namespace GameCore::Congress
 
-#ifdef _MSC_VER
-
-namespace GameCore::Congress {
-
-// Linux XP2 RVA 0x2c4f950
-String::Basic Resolution::GetTargetTypeString() const {
-    return m_target ? m_target->GetTargetTypeString() : String::Basic();
-}
-
-String::Basic Resolution::GetTargetStringForUI() const {
-    return m_target ? m_target->GetTargetStringForUI() : String::Basic();
-}
-
-} // namespace GameCore::Congress
-#endif
-
 namespace GameCore::Congress {
 
 // Linux XP2 RVA 0x2c58480
@@ -2815,89 +2799,6 @@ namespace GameCore::Congress {
 template<class T>
 using TargetVector = ::Types::Vector<T, ::Types::LinearAlloc::Default<1, 0>>;
 
-template<class T>
-void ResolutionTarget::SubmitTarget(PlayerTypes, const T&) {}
-
-// Linux XP2 RVA 0x2c614b0
-const TargetVector<PlayerTypes>& ResolutionTarget::GetPossibleResolutionTargetsFor(PlayerTypes player, PlayerTypes value) {
-    return GetPossibleResolutionTargetsFor<PlayerTypes>(player, value);
-}
-
-// Linux XP2 RVA 0x2c61380
-const TargetVector<ReligionTypes>& ResolutionTarget::GetPossibleResolutionTargetsFor(PlayerTypes player, ReligionTypes value) {
-    return GetPossibleResolutionTargetsFor<ReligionTypes>(player, value);
-}
-
-// Linux XP2 RVA 0x2c61390
-const TargetVector<ResourceTypes>& ResolutionTarget::GetPossibleResolutionTargetsFor(PlayerTypes player, ResourceTypes value) {
-    return GetPossibleResolutionTargetsFor<ResourceTypes>(player, value);
-}
-
-// Linux XP2 RVA 0x2c613a0
-const TargetVector<UnitPromotionClassTypes>& ResolutionTarget::GetPossibleResolutionTargetsFor(PlayerTypes player, UnitPromotionClassTypes value) {
-    return GetPossibleResolutionTargetsFor<UnitPromotionClassTypes>(player, value);
-}
-
-// Linux XP2 RVA 0x2c613b0
-const TargetVector<DistrictTypes>& ResolutionTarget::GetPossibleResolutionTargetsFor(PlayerTypes player, DistrictTypes value) {
-    return GetPossibleResolutionTargetsFor<DistrictTypes>(player, value);
-}
-
-// Linux XP2 RVA 0x2c613c0
-const TargetVector<PolicyTypes>& ResolutionTarget::GetPossibleResolutionTargetsFor(PlayerTypes player, PolicyTypes value) {
-    return GetPossibleResolutionTargetsFor<PolicyTypes>(player, value);
-}
-
-// Linux XP2 RVA 0x2c613d0
-const TargetVector<GovernmentTypes>& ResolutionTarget::GetPossibleResolutionTargetsFor(PlayerTypes player, GovernmentTypes value) {
-    return GetPossibleResolutionTargetsFor<GovernmentTypes>(player, value);
-}
-
-// Linux XP2 RVA 0x2c613e0
-const TargetVector<ProjectTypes>& ResolutionTarget::GetPossibleResolutionTargetsFor(PlayerTypes player, ProjectTypes value) {
-    return GetPossibleResolutionTargetsFor<ProjectTypes>(player, value);
-}
-
-// Linux XP2 RVA 0x2c613f0
-const TargetVector<GreatWorkObjectTypes>& ResolutionTarget::GetPossibleResolutionTargetsFor(PlayerTypes player, GreatWorkObjectTypes value) {
-    return GetPossibleResolutionTargetsFor<GreatWorkObjectTypes>(player, value);
-}
-
-// Linux XP2 RVA 0x2c61400
-const TargetVector<GreatPersonClassTypes>& ResolutionTarget::GetPossibleResolutionTargetsFor(PlayerTypes player, GreatPersonClassTypes value) {
-    return GetPossibleResolutionTargetsFor<GreatPersonClassTypes>(player, value);
-}
-
-// Linux XP2 RVA 0x2c61410
-const TargetVector<MinorCivBonusTypes>& ResolutionTarget::GetPossibleResolutionTargetsFor(PlayerTypes player, MinorCivBonusTypes value) {
-    return GetPossibleResolutionTargetsFor<MinorCivBonusTypes>(player, value);
-}
-
-// Linux XP2 RVA 0x2c61420
-const TargetVector<GovernorTypes>& ResolutionTarget::GetPossibleResolutionTargetsFor(PlayerTypes player, GovernorTypes value) {
-    return GetPossibleResolutionTargetsFor<GovernorTypes>(player, value);
-}
-
-// Linux XP2 RVA 0x2c61430
-const TargetVector<YieldTypes>& ResolutionTarget::GetPossibleResolutionTargetsFor(PlayerTypes player, YieldTypes value) {
-    return GetPossibleResolutionTargetsFor<YieldTypes>(player, value);
-}
-
-// Linux XP2 RVA 0x2c61440
-const TargetVector<BuildingTypes>& ResolutionTarget::GetPossibleResolutionTargetsFor(PlayerTypes player, BuildingTypes value) {
-    return GetPossibleResolutionTargetsFor<BuildingTypes>(player, value);
-}
-
-// Linux XP2 RVA 0x2c61450
-const TargetVector<FeatureTypes>& ResolutionTarget::GetPossibleResolutionTargetsFor(PlayerTypes player, FeatureTypes value) {
-    return GetPossibleResolutionTargetsFor<FeatureTypes>(player, value);
-}
-
-// Linux XP2 RVA 0x2c61460
-const TargetVector<UnitOperationTypes>& ResolutionTarget::GetPossibleResolutionTargetsFor(PlayerTypes player, UnitOperationTypes value) {
-    return GetPossibleResolutionTargetsFor<UnitOperationTypes>(player, value);
-}
-
 // Linux XP2 RVA 0x2c61e70
 template void ResolutionTarget::SubmitTarget<ReligionTypes>(PlayerTypes, const ReligionTypes&);
 
@@ -2945,12 +2846,6 @@ template void ResolutionTarget::SubmitTarget<UnitOperationTypes>(PlayerTypes, co
 
 // Linux XP2 RVA 0x2c626e0
 template void ResolutionTarget::SubmitTarget<PlayerTypes>(PlayerTypes, const PlayerTypes&);
-
-template<class T>
-const TargetVector<T>& ResolutionTarget::GetPossibleResolutionTargetsFor(PlayerTypes, T) {
-    static const TargetVector<T> kEmptyVector;
-    return kEmptyVector;
-}
 
 // Linux XP2 RVA 0x2c61f60
 template const TargetVector<ReligionTypes>& ResolutionTarget::GetPossibleResolutionTargetsFor<ReligionTypes>(PlayerTypes, ReligionTypes);

@@ -72,6 +72,3 @@ inline unsigned int MapUnits::DecrementReference() {
     return --m_uiRefCount;
 }
 }
-namespace GameCore::Exports {
-inline MapUnits::~MapUnits() = default;
-}

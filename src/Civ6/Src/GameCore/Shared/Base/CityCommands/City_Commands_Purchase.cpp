@@ -195,11 +195,6 @@ SharedParameters::InstanceRef Purchase::MakeParameters() const {
         411, 51, 0) ClassParameters());
 }
 
-// Linux XP2 RVA 0x2705d40
-bool Purchase::UpdatesEndTurnBlockingState() const {
-    return false;
-}
-
 // Linux XP2 RVA 0x281cd00
 bool Purchase::CanStart(const GameCore::City::Instance* pkCity, const GameCore::District::Instance*,
     const Command& kRequest, bool bIsExclusionTest, ResultsType* pkResults) {
@@ -460,6 +455,28 @@ GameCore::City::Commands::Purchase * Purchase::Create() {
     return new (Platform::GetMemBlockType(),
         C6_SRC_SHARED_BASE_CITY_COMMANDS("City_Commands_Purchase.cpp"),
         39, 51, 0) Purchase();
+}
+
+} // namespace GameCore::City::Commands
+
+namespace GameCore::City::Commands {
+
+bool Purchase::MakeRequest(GameCore::BuildingTypes eBuildingType, Request* pkRequest) {
+    const auto* handler = static_cast<const Purchase*>(Manager::Get().GetHandlerFromHash(Types::PURCHASE));
+    if (!handler) return false;
+    pkRequest->eCommand = handler->GetType();
+    pkRequest->pkParameters = handler->MakeParameters();
+    handler->SetParameters(eBuildingType, pkRequest->pkParameters.get());
+    return true;
+}
+
+bool Purchase::MakeRequest(GameCore::UnitTypes eUnitType, GameCore::MilitaryFormationTypes eMilitaryFormation, Request* pkRequest) {
+    const auto* handler = static_cast<const Purchase*>(Manager::Get().GetHandlerFromHash(Types::PURCHASE));
+    if (!handler) return false;
+    pkRequest->eCommand = handler->GetType();
+    pkRequest->pkParameters = handler->MakeParameters();
+    handler->SetParameters(eUnitType, eMilitaryFormation, pkRequest->pkParameters.get());
+    return true;
 }
 
 } // namespace GameCore::City::Commands

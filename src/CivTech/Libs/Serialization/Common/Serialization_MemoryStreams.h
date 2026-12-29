@@ -37,3 +37,10 @@ protected:
 C6_ASSERT(sizeof(MemoryOStream) == 0x28);
 
 } // namespace Serialization
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x2c02590
+inline bool MemoryOStream::IsMemoryStream() const { return true; }
+
+} // namespace Serialization

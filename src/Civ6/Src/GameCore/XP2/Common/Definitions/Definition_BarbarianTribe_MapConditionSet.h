@@ -124,3 +124,12 @@ inline void BarbarianTribe_MapConditionSet::ResolveProperties(::Database::IDatab
     _ResolveProperties(query, GetTypeName());
 }
 }
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x231adb0
+inline const char * BarbarianTribe_MapConditionSet::GetTypeName() const {
+    return m_MapConditionSetType.c_str();
+}
+
+} // namespace GameCore::Definition

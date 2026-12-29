@@ -82,9 +82,6 @@ namespace GameCore::City::Commands {
 
 static const int CurrentVersion = 1;
 
-// Linux XP2 RVA 0x281ac10
-ManageCitizen::ClassParameters::ClassParameters() : eDirective(0) {}
-
 // Linux XP2 RVA 0x281a820
 bool ManageCitizen::ClassParameters::Write(Serialization::OStream& saveTo) const {
     saveTo << CurrentVersion;
@@ -123,11 +120,6 @@ SharedParameters::InstanceRef ManageCitizen::MakeParameters() const {
     return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
         C6_SRC_SHARED_BASE_CITY_COMMANDS("City_Commands_ManageCitizen.cpp"),
         138, 51, 0) ClassParameters());
-}
-
-// Linux XP2 RVA 0x281ad00
-bool ManageCitizen::UpdatesEndTurnBlockingState() const {
-    return false;
 }
 
 // Linux XP2 RVA 0x281ab30

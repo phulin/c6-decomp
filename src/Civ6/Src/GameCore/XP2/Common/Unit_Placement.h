@@ -103,12 +103,3 @@ inline GameCore::Unit::Placement::PLACEMENT_RESULT GameCore::Unit::Placement::Se
     const GameCore::PlotCoord where(x, y);
     return Set(unit, where, options, validation);
 }
-inline bool GameCore::Unit::Placement::HasVisibleEnemyUnit(
-    GameCore::PlayerTypes player, const GameCore::Map::ComponentIDFixedVector& units,
-    bool* isCombatUnit) {
-    if (isCombatUnit) *isCombatUnit = false;
-    GameCore::Unit::ConstInstanceArray opposing;
-    if (GetVisibleOpposingUnits(player, units, &opposing) &&
-        GameCore::Rules::Combat::Get().HasEnemyUnit(player, opposing, isCombatUnit)) return true;
-    return false;
-}

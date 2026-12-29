@@ -663,3 +663,9 @@ void TriggeredTransition::Initialize(const GameCore::Definition::DiplomaticTrigg
 void DiplomaticState::InitializeSignals(GameCore::AI::Diplomatic *) {}
 
 } // namespace GameCore::AI
+
+namespace GameCore::AI {
+
+DiplomaticTransition::~DiplomaticTransition() = default;
+
+} // namespace GameCore::AI

@@ -51,11 +51,6 @@ const char * DiplomacyNoPledge::GetTypeName() { return "EFFECT_DIPLOMACY_NO_PLED
 // Linux XP2 RVA 0x23acb40
 void DiplomacyNoPledge::GetTypeInfo(GameEffects::TypeInfo &) {}
 
-// Linux XP2 RVA 0x2436b70
-const char * DiplomacyNoPledge::GetEffectNameTextKey(GameCore::PlayerTypes) const {
-    return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_NO_PLEDGE";
-}
-
 // Linux XP2 RVA 0x23acca0
 bool DiplomacyNoPledge::Remove(const GameEffects::PlayerReference & object, int modifierId) { return true; }
 

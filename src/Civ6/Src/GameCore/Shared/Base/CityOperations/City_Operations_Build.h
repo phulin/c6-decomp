@@ -187,3 +187,10 @@ inline const Build::ClassParameters * Build::GetParameters(const GameCore::Share
 }
 
 } // namespace GameCore::City::Operations
+
+namespace GameCore::City::Operations {
+
+// Linux XP2 RVA 0x2822950
+inline void Build::ClassParameters::SetModifiers(uint value) { uiModifiers = value; }
+
+} // namespace GameCore::City::Operations

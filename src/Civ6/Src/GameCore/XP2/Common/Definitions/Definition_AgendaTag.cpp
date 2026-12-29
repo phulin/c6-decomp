@@ -31,11 +31,6 @@ inline void AgendaTagRandomAgendaCollectionPropertyBuilder::AssignProperty(Agend
     agendaTag->SetRandomAgendaCollection(std::move(randomAgendaCollection));
 }
 
-// Linux XP2 RVA 0x231aa10
-const char * AgendaTag::GetTypeName() const {
-    return m_AgendaTagType.c_str();
-}
-
 // Linux XP2 RVA 0x21e8360
 GameCore::Definition::AgendaTag * AgendaTagCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
     // Linux XP2 RVA 0x2220fa0

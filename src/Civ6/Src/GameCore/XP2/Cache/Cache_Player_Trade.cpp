@@ -116,3 +116,40 @@ GameCore::FixedPoint Trade::GetInternationalYieldModifier(GameCore::YieldTypes e
 }
 
 } // namespace GameCore::Cache::Player
+
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_RockBand.h"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_GreatPerson.h"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Eras.h"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Culture.h"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Growth.h"
+#include "Reconstruction/inc/GameCore/Cache/Context/Functions.hpp"
+#include "Civ6/Src/GameCore/Core/Cache/Cache_Context_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Units.h"
+
+#ifndef _MSC_VER
+namespace GameCore::Cache::Player {
+
+int Trade::GetNumOutgoingRoutes() const {
+    return m_Variants.m_iNumOutgoingRoutes;
+}
+
+int Trade::GetOutgoingRouteCapacity() const {
+    return m_Variants.m_iOutgoingRouteCapacity;
+}
+
+} // namespace GameCore::Cache::Player
+#endif
+
+#ifdef _MSC_VER
+namespace GameCore::Cache::Player {
+
+int Trade::GetNumOutgoingRoutes() const {
+    return m_Variants.m_iNumOutgoingRoutes;
+}
+
+int Trade::GetOutgoingRouteCapacity() const {
+    return m_Variants.m_iOutgoingRouteCapacity;
+}
+
+} // namespace GameCore::Cache::Player
+#endif

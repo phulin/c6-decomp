@@ -96,3 +96,12 @@ inline const char * ResourceCorporation::GetResourceEffectTExt() const {
     return m_ResourceEffectTExt.IsValid() ? m_ResourceEffectTExt.Get().c_str() : nullptr;
 }
 }
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x231e010
+inline const char * ResourceCorporation::GetTypeName() const {
+    return m_ResourceType.c_str();
+}
+
+} // namespace GameCore::Definition

@@ -179,3 +179,12 @@ inline void CopyPlotProperty(TypedVariantKeyedContainer& properties, unsigned in
 }
 
 } // namespace Data
+
+namespace GameCore::Cache::Map::Plot {
+
+// Linux XP2 RVA 0x27f8cb0
+inline int Instance::GetAppeal() const {
+    return m_kVariants.m_iPlotAppeal;
+}
+
+} // namespace GameCore::Cache::Map::Plot

@@ -146,3 +146,9 @@ void PromoteUnit::RemovePromotableUnit(const Player::ComponentID& unitID) {
 }
 
 } // namespace GameCore::Reporting::Notification
+
+namespace GameCore::Reporting::Notification {
+
+PromoteUnit::PromoteUnit() : Instance(Notifications::Types::NOTIFICATION_UNIT_PROMOTION_AVAILABLE) {}
+
+} // namespace GameCore::Reporting::Notification

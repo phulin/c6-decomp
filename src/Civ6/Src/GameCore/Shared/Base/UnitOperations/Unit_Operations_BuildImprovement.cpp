@@ -615,3 +615,12 @@ SharedParameters::InstanceRef BuildImprovement::MakeParameters() const {
 }
 
 } // namespace GameCore::Unit::Operations
+
+namespace GameCore::Unit::Operations {
+
+ImprovementTypes BuildImprovement::GetRequestImprovementType(const Request & kOperationRequest) {
+    const auto *parameters = static_cast<const ClassParameters *>(kOperationRequest.pkParameters.get());
+    return parameters ? parameters->eImprovementType : ImprovementTypes::NO_IMPROVEMENT;
+}
+
+} // namespace GameCore::Unit::Operations

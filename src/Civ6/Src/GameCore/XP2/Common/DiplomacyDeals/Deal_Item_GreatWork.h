@@ -22,7 +22,7 @@ public:
     GreatWork();
     // XP2 declaration 0x2c71110
     // XP2 declaration 0x2c71120
-    virtual ~GreatWork() {}
+    virtual ~GreatWork();
     // XP2 declaration 0x2c71cd0
     virtual uint GetType() const;
     // XP2 declaration 0x2c71140
@@ -85,4 +85,19 @@ inline uint GreatWork::TranslateValueType(uint uiForSubType, uint eValueType) { 
 }
 namespace GameCore::Diplomacy::Deal::Item {
 inline GreatWorkListIndex GreatWork::GetGreatWorkIndex() const { return static_cast<GreatWorkListIndex>(static_cast<int>(GetValueType())); }
+}
+
+// Linux XP2 RVA 0x2c71ce0
+inline bool GameCore::Diplomacy::Deal::Item::GreatWork::HasPossibleValues() const {
+    return false;
+}
+
+// Linux XP2 RVA 0x2c71cf0
+inline bool GameCore::Diplomacy::Deal::Item::GreatWork::HasPossibleDurations() const {
+    return false;
+}
+
+// Linux XP2 RVA 0x2c71d00
+inline bool GameCore::Diplomacy::Deal::Item::GreatWork::HasPossibleAmounts() const {
+    return true;
 }

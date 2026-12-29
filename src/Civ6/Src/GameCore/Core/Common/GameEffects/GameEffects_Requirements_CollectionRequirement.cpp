@@ -161,3 +161,11 @@ bool CollectionRequirement::References(const ModifierObjectReference& object) co
 }
 
 } // namespace GameEffects::Requirements
+
+namespace GameEffects::Requirements {
+
+const CollectionRequirement::ItemList& CollectionRequirement::GetRequirements() const {
+    return m_CollectionItemRequirements;
+}
+
+} // namespace GameEffects::Requirements

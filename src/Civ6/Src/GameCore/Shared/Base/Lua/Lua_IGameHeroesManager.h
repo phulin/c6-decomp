@@ -44,11 +44,5 @@ namespace GameCore::Lua {
 #ifdef _MSC_VER
 __declspec(noinline)
 #endif
-inline void IGameHeroesManager::Register(lua_State* L) {
-    if (!ms_pkInitializer) {
-        ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
-            C6_SRC_SHARED_BASE_LUA("Lua_IGameHeroesManager.cpp"),
-            32, 51, 0) IGameHeroesManager());
-    }
-}
+
 }

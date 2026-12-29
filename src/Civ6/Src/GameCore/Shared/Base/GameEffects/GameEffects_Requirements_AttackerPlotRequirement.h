@@ -36,9 +36,3 @@ private:
 };
 
 } // namespace GameEffects::Requirements
-
-namespace GameEffects::Requirements {
-inline AttackerPlotRequirement::~AttackerPlotRequirement() {
-    m_UnitMovedEventHandle.Unsubscribe();
-}
-}

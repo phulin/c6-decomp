@@ -47,12 +47,15 @@ public:
 
 } // namespace GameCore::Player::Operations
 
-namespace GameCore::Player::Operations {
-}
 inline void GameCore::Player::Operations::BaseHandler::Start() {
 }
 namespace GameCore::Player::Operations {
 inline Types::TypeHash BaseHandler::GetType() const {
     return m_eOperationType;
 }
+}
+
+// Linux XP2 RVA 0x26a4db0
+inline bool GameCore::Player::Operations::BaseHandler::CanBeInterrupted() const {
+    return false;
 }

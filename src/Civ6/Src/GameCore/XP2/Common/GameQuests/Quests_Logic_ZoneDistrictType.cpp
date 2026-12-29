@@ -175,3 +175,11 @@ void ZoneDistrictType::ReadParameterData(::Serialization::IStream & in, GameCore
 void ZoneDistrictType::CancelQuest_Impl(GameCore::Quests::QuestData &) {}
 
 } // namespace GameCore::Quests::Logic
+
+namespace GameCore::Quests::Logic {
+
+ZoneDistrictType::~ZoneDistrictType() {
+    m_OnDistrictConstructed.Unsubscribe();
+}
+
+} // namespace GameCore::Quests::Logic

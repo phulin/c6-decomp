@@ -68,7 +68,3 @@ inline unsigned int UnitGreatPerson::DecrementReference() {
     return --m_uiRefCount;
 }
 }
-
-namespace GameCore::Exports {
-inline UnitGreatPerson::~UnitGreatPerson() = default;
-}

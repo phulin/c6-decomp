@@ -44,7 +44,7 @@ public:
     // XP2 declaration 0x275aab0
     HeroesManager() = default;
     // XP2 declaration 0x275aac0
-    ~HeroesManager() = default;
+    ~HeroesManager();
     // XP2 declaration 0x275aad0
     void Initialize(const GameCore::Game::HeroesManager * pkGameHeroesManager);
     // XP2 declaration 0x275ad20
@@ -77,5 +77,12 @@ namespace GameCore::Cache::Game {
 #ifdef _MSC_VER
 __declspec(noinline)
 #endif
-inline void HeroesManager::Update(const Values& kValues) { m_kValues = kValues; }
+
 }
+
+namespace GameCore::Cache::Game {
+
+// Linux XP2 RVA 0x275b060
+inline HeroesManager::PlayerHeroesCacheData::PlayerHeroesCacheData() : eOriginBuildingType(static_cast<BuildingTypes>(-1)) {}
+
+} // namespace GameCore::Cache::Game

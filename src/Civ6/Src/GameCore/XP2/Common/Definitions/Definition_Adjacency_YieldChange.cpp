@@ -265,11 +265,6 @@ void Adjacency_YieldChange::SetPrereqTech(const char * prereqTech) {
     else m_PrereqTech.Clear();
 }
 
-// Linux XP2 RVA 0x2a41420
-const char * Adjacency_YieldChange::GetDescription() const {
-    return m_Description.c_str();
-}
-
 // Linux XP2 RVA 0x21e7900
 GameCore::Definition::Adjacency_YieldChange * Adjacency_YieldChangeCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
     // Linux XP2 RVA 0x221f9f0

@@ -152,3 +152,17 @@ const char * Manager::GetName() const {
 }
 
 } // namespace GameCore::Cache::GameHeroesManager::EventStream
+
+#ifndef _MSC_VER
+namespace GameCore::Cache::GameHeroesManager::EventStream {
+
+void Manager::Initialize() {
+    Dispatcher::Register(new (Platform::GetMemBlockType(),
+        C6_SRC_CORE_CACHE("Cache_Game_HeroesManager_EventStream.cpp"),
+        29, 51, 0) Manager);
+    Dispatcher::RegisterEntryType("GAME_HEROESMANAGER");
+    RegisterEvents();
+}
+
+} // namespace GameCore::Cache::GameHeroesManager::EventStream
+#endif

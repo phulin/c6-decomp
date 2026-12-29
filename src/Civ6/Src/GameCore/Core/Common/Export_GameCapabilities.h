@@ -55,6 +55,3 @@ inline unsigned int GameCapabilities::DecrementReference() {
     return --m_uiRefCount;
 }
 }
-namespace GameCore::Exports {
-inline GameCapabilities::~GameCapabilities() = default;
-}

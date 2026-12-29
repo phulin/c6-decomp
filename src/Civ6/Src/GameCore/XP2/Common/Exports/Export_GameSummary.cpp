@@ -162,3 +162,9 @@ GameCore::FixedPoint GameSummary::SumTurnDataForPlayer(GameCore::PlayerTypes pla
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+GameSummary::~GameSummary() = default;
+
+} // namespace GameCore::Exports

@@ -6,11 +6,6 @@
 
 namespace GameCore::Definition {
 
-// Linux XP2 RVA 0x231ef50
-const char * UnitAiType::GetTypeName() const {
-    return m_AiType.c_str();
-}
-
 // Linux XP2 RVA 0x221c680
 UnitAiType * UnitAiTypeCollectionBuilder::BuildDefinition(Database::IDatabaseQuery1 * query) {
     // Linux XP2 RVA 0x22755f0

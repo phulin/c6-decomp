@@ -73,3 +73,8 @@ inline uint Gold::GetType() const { return ms_uiTypeHash; }
 namespace GameCore::Diplomacy::Deal::Item {
 inline uint Gold::TranslateValueType(uint uiForSubType, uint eValueType) { return eValueType; }
 }
+
+// Linux XP2 RVA 0x2c70ef0
+inline bool GameCore::Diplomacy::Deal::Item::Gold::HasPossibleValues() const {
+    return false;
+}

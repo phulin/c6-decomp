@@ -857,3 +857,19 @@ AutoVariableString GreatPerson::toString() const {
 }
 
 } // namespace GameCore::Unit
+
+namespace GameCore::Unit {
+
+void GreatPerson::GetActivationPlots(
+    ::Types::Vector<unsigned int, ::Types::LinearAlloc::Default<1, 0> > & plotIndices,
+    int range) const {
+    GameCore::Unit::Movement::PlotList plotList;
+    GetActivationPlots(plotList, range);
+    plotIndices.clear();
+    for (int i = 0; i < static_cast<int>(plotList.size()); ++i) {
+        unsigned int plotIndex = static_cast<unsigned int>(plotList[i].plotIndex);
+        plotIndices.push_back(std::move(plotIndex));
+    }
+}
+
+} // namespace GameCore::Unit

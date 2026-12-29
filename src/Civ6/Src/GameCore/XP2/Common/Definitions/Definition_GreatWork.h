@@ -235,3 +235,10 @@ inline void GreatWork::SetYieldChanges(GreatWork_YieldChangeReferenceCollection 
     m_YieldChanges = std::move(yieldChanges);
 }
 }
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x2869c90
+inline const char * GreatWork::GetGreatPersonIndividualType() const { return m_GreatPersonIndividualType.IsValid() ? m_GreatPersonIndividualType.Get().c_str() : nullptr; }
+
+} // namespace GameCore::Definition

@@ -43,7 +43,7 @@ public:
     // XP2 declaration 0x202a7e0
     CivicAnalysis();
     // XP2 declaration 0x202a850
-    ~CivicAnalysis() = default;
+    ~CivicAnalysis();
     // XP2 declaration 0x20282c0
     void Initialize(GameCore::CivicTypes civic, const GameCore::Player::Instance * player);
     // XP2 declaration 0x202a870
@@ -711,11 +711,6 @@ inline GameCore::FixedPoint CultureAi::BestPolicyValue(GameCore::GovernmentSlotT
 }
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
-namespace GameCore::AI {
-inline GameCore::Player::Culture & CultureAi::GetCulture() {
-    return m_player->EditCulture();
-}
-}
 namespace GameCore::AI {
 inline bool CultureAi::IsDiscussionDisfavored(GameCore::DiscussionTypes res) const {
     return m_favoredDiscussions.get().at(static_cast<std::size_t>(res)) < 0;

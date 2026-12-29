@@ -38,8 +38,13 @@ bool TooltippedTrackedValue::Initialize(const GameEffects::EffectParameters & pa
     return true;
 }
 
-// Linux XP2 RVA 0x25fdfd0
-TooltippedTrackedValue::TooltippedTrackedValue()
-    : m_Amount(0), m_StringHash(0), m_String("") {}
+} // namespace GameEffects::Effects
+
+namespace GameEffects::Effects {
+
+GameCore::FixedPoint TooltippedTrackedValue::GetChangeAmount() {
+    if (!m_Divisor) m_Divisor = 1;
+    return GameCore::FixedPoint(m_Amount / m_Divisor);
+}
 
 } // namespace GameEffects::Effects

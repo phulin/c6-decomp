@@ -104,3 +104,11 @@ void SendTradeRoute::StartQuest_Impl(GameCore::Quests::QuestData &, GameCore::Pl
 void SendTradeRoute::CancelQuest_Impl(GameCore::Quests::QuestData &) {}
 
 } // namespace GameCore::Quests::Logic
+
+namespace GameCore::Quests::Logic {
+
+SendTradeRoute::~SendTradeRoute() {
+    m_OnTradeRouteStartedHandle.Unsubscribe();
+}
+
+} // namespace GameCore::Quests::Logic

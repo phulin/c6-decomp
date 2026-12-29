@@ -54,11 +54,6 @@
 #include "Civ6/Src/GameCore/Core/Common/Player_Operations_Types.h"
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
 
-// Linux XP2 RVA 0x2d23220
-bool GameCore::Messages::GamePaused::GetUnreadiesTurn() const {
-    return false;
-}
-
 namespace GameCore::Messages {
 
 // Linux XP2 RVA 0x2d23100

@@ -110,3 +110,12 @@ inline void BeliefClass::ResolveProperties(::Database::IDatabaseQuery1 * query) 
     _ResolveProperties(query, GetTypeName());
 }
 }
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x231af00
+inline const char * BeliefClass::GetTypeName() const {
+    return m_BeliefClassType.c_str();
+}
+
+} // namespace GameCore::Definition

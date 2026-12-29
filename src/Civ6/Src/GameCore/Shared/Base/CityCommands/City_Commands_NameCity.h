@@ -60,3 +60,12 @@ inline const NameCity::ClassParameters* NameCity::GetParameters(const SharedPara
     return static_cast<const ClassParameters*>(pkParameters);
 }
 }
+
+namespace GameCore::City::Commands {
+
+// Linux XP2 RVA 0x281c820
+inline bool NameCity::UpdatesEndTurnBlockingState() const {
+    return true;
+}
+
+} // namespace GameCore::City::Commands

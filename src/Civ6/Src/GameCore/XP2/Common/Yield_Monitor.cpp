@@ -62,11 +62,6 @@ namespace GameCore { extern int NUM_YIELD_TYPES; }
 
 namespace GameCore::YieldMonitor {
 
-// Linux XP2 RVA 0x2c67050
-Instance::TradeYieldsKey::TradeYieldsKey(
-    GameCore::Player::CityID kOrigin, GameCore::Player::CityID kDestination)
-    : m_Origin(kOrigin), m_Destination(kDestination) {}
-
 // Linux XP2 RVA 0x2c660d0
 void Instance::Initialize() {
     InitializePlotYields();
@@ -242,18 +237,6 @@ void Instance::CheckForTradeYieldChanges() {
         }
     };
     GameCore::Trade::Manager::Get().IterateRoutes(visitRoute);
-}
-
-// Linux XP2 RVA 0x2c67090
-const bool Instance::TradeYieldsKey::operator!=(const GameCore::YieldMonitor::Instance::TradeYieldsKey& rhs) const {
-    return m_Origin != rhs.m_Origin || m_Destination != rhs.m_Destination;
-}
-
-// Linux XP2 RVA 0x2c67660
-const bool Instance::TradeYieldsKey::operator<(const GameCore::YieldMonitor::Instance::TradeYieldsKey& rhs) const {
-    if (m_Origin.GetBits() == rhs.m_Origin.GetBits())
-        return m_Destination.GetBits() < rhs.m_Destination.GetBits();
-    return m_Origin.GetBits() < rhs.m_Origin.GetBits();
 }
 
 void Instance::Uninitialize() {

@@ -110,5 +110,4 @@ public:
     bool IsInSession() const;
 };
 
-inline Manager::~Manager() {}
 }

@@ -137,3 +137,12 @@ inline uint32 RandomAgenda::GetCollectionIndex() const {
 }
 
 } // namespace GameCore::Definition
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x231d8b0
+inline const char * RandomAgenda::GetTypeName() const {
+    return m_AgendaType.c_str();
+}
+
+} // namespace GameCore::Definition

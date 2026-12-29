@@ -261,3 +261,9 @@ void Unit::GetOperationParams(::Data::TypedVariantMap & kParams) const {
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+Unit::~Unit() = default;
+
+} // namespace GameCore::Exports

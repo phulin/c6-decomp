@@ -146,3 +146,12 @@ inline const char * EmergencyGoalText::GetTargetListGoal() const {
     return m_TargetListGoal.IsValid() ? m_TargetListGoal.Get().c_str() : nullptr;
 }
 }
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x231bc80
+inline const char * EmergencyGoalText::GetTypeName() const {
+    return m_GoalType.c_str();
+}
+
+} // namespace GameCore::Definition

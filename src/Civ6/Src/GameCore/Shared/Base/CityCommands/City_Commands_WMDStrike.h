@@ -68,3 +68,15 @@ inline const WMDStrike::ClassParameters* WMDStrike::GetParameters(const SharedPa
     return static_cast<const ClassParameters*>(pkParameters);
 }
 }
+
+namespace GameCore::City::Commands {
+
+// Linux XP2 RVA 0x281fce0
+inline WMDStrike::ClassParameters::ClassParameters() : eWMDType(WMDTypes::NO_WMD) {}
+
+// Linux XP2 RVA 0x281fdd0
+inline bool WMDStrike::UpdatesEndTurnBlockingState() const {
+    return false;
+}
+
+} // namespace GameCore::City::Commands

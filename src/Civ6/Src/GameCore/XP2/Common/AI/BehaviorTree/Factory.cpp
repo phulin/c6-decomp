@@ -668,3 +668,9 @@ Factory::Factory() : m_protoypeBehaviorTrees(nullptr) {
 }
 
 } // namespace GameCore::AI::BehaviorTree
+
+namespace GameCore::AI::BehaviorTree {
+
+Factory::~Factory() = default;
+
+} // namespace GameCore::AI::BehaviorTree

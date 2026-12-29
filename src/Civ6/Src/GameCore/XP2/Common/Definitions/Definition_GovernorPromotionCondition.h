@@ -112,3 +112,12 @@ inline void GovernorPromotionCondition::ResolveProperties(::Database::IDatabaseQ
 namespace GameCore::Definition {
 inline const GameCore::Definition::Era * GovernorPromotionCondition::GetEarliestGameEraReference() const { return m_EarliestGameEraReference; }
 }
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x231c640
+inline const char * GovernorPromotionCondition::GetTypeName() const {
+    return m_GovernorPromotionType.c_str();
+}
+
+} // namespace GameCore::Definition

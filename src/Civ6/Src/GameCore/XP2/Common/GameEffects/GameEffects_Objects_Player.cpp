@@ -203,3 +203,15 @@ IStream& operator>>(IStream& loadFrom,
 }
 
 } // namespace Serialization
+
+namespace GameEffects::Objects {
+
+Player::~Player() {}
+
+int32_t Player::GetPlayerSubValue() const {
+    return m_SubValue;
+}
+
+} // namespace GameEffects::Objects
+
+GameEffects::PlayerSubType GameEffects::Objects::Player::GetPlayerSubType() const { return m_SubType; }

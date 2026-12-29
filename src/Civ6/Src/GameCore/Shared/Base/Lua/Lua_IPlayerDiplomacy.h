@@ -193,3 +193,12 @@ inline int32 IPlayerDiplomacy::lSendWarningTo(lua_State * L) {
     return BasicLuaMethod(L, &GameCore::Player::Diplomacy::SendWarningTo);
 }
 }
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2cd90c0
+inline int32 IPlayerDiplomacy::lNeverMakePeaceWith(lua_State * L) {
+    return BasicLuaMethod<GameCore::PlayerTypes>(L, &GameCore::Player::Diplomacy::NeverMakePeaceWith);
+}
+
+} // namespace GameCore::Lua

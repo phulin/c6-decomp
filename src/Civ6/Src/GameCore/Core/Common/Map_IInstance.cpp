@@ -491,18 +491,6 @@ IInstance::~IInstance() {
 }
 }
 
-namespace GameCore::Map {
-
-const GameCore::Map::Plot::Instance * IInstance::GetPlotFromDeltaWithRangeCheck(GameCore::PlotCoord kLoc, int iDX, int iDY, int iRange) const {
-    const int dx = std::abs(iDX);
-    const int dy = std::abs(iDY);
-    const int distance = (iDX ^ iDY) >= 0 ? dx + dy : std::max(dx, dy);
-    if (distance > iRange) return nullptr;
-    return GetPlotFromDelta(kLoc, iDX, iDY);
-}
-
-} // namespace GameCore::Map
-
 // Linux XP2 RVA 0x2a44510
 void GameCore::Map::IInstance::RegisterComponents() {
 }
@@ -516,6 +504,15 @@ bool IInstance::AreSameArea(const GameCore::PlotCoord & coord1, const GameCore::
     const auto * firstArea = first->GetArea();
     const auto * secondArea = second->GetArea();
     return firstArea->GetID() == secondArea->GetID();
+}
+
+} // namespace GameCore::Map
+
+namespace GameCore::Map {
+
+void IInstance::IterateRingClockwise(const GameCore::PlotCoord & kLocation, uint iRange,
+                                     std::function<void (const GameCore::Map::Plot::Instance *)> FUNC) const {
+    IterateRingClockwise(kLocation.x, kLocation.y, iRange, FUNC);
 }
 
 } // namespace GameCore::Map

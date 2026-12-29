@@ -479,3 +479,8 @@ inline void GameAttribute::GenerateModifierToolTip(const TrackedValue& value, ui
 
 // Linux XP2 RVA 0x2126a70
 inline TrackedValue& GameAttribute::Base() { return m_Base; }
+
+// Linux XP2 RVA 0x2128eb0
+inline bool TrackedValue::TrackedStepComparer::operator()(const TrackedStep& step, const int& priority) const {
+    return std::get<3>(step) < priority;
+}

@@ -43,7 +43,7 @@ public:
     // XP2 declaration 0x2184100
     TechTreeAnalysis();
     // XP2 declaration 0x2184170
-    ~TechTreeAnalysis() = default;
+    ~TechTreeAnalysis();
     // XP2 declaration 0x2184190
     void Initialize(GameCore::TechTypes tech, const GameCore::Player::Instance & player);
     // XP2 declaration 0x21843a0

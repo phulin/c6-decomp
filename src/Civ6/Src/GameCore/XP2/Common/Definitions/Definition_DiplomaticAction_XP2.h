@@ -146,3 +146,12 @@ inline void DiplomaticAction_XP2::ResolveProperties(::Database::IDatabaseQuery1 
 namespace GameCore::Definition {
 inline const char * DiplomaticAction_XP2::GetRequiredPromise() const { return m_RequiredPromise.IsValid() ? m_RequiredPromise.Get().c_str() : nullptr; }
 }
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x231b890
+inline const char * DiplomaticAction_XP2::GetTypeName() const {
+    return m_DiplomaticActionType.c_str();
+}
+
+} // namespace GameCore::Definition

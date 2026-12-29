@@ -36,3 +36,12 @@ private:
 };
 
 } // namespace GameEffects::Effects
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x2433f70
+inline const char * DiplomacyAgendaPerpetuallyOnGuard::GetEffectNameTextKey(GameCore::PlayerTypes) const {
+    return "LOC_DIPLO_MODIFIER_ON_GUARD_OCCUPY";
+}
+
+} // namespace GameEffects::Effects

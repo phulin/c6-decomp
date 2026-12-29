@@ -56,3 +56,11 @@ PlotRequirement::~PlotRequirement() {
 }
 
 } // namespace GameEffects::Requirements
+
+namespace GameEffects::Requirements {
+
+bool PlotRequirement::IsFixedPlot() {
+    return m_bFixedPlot;
+}
+
+} // namespace GameEffects::Requirements

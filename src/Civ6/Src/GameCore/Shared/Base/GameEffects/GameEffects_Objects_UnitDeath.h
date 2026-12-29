@@ -40,7 +40,7 @@ public:
     // XP2 declaration 0x2373150
     UnitDeath(const GameCore::Combat::Results * combatResults, int UniqueID);
     // XP2 declaration 0x2373470
-    virtual ~UnitDeath() {}
+    virtual ~UnitDeath();
     // XP2 declaration 0x2373490
     virtual GameEffects::ModifierObjectTypeId GetTypeId() const;
     // XP2 declaration 0x2373530
@@ -87,5 +87,32 @@ public:
 
 } // namespace GameEffects::Objects
 
-namespace GameEffects::Objects {
+// Linux XP2 RVA 0x2434ed0
+inline const GameCore::UnitTypes GameEffects::Objects::UnitDeath::GetVictimUnitType() const {
+    return m_VictimUnit;
+}
+
+// Linux XP2 RVA 0x2434ee0
+inline const GameCore::PlayerTypes GameEffects::Objects::UnitDeath::GetVictimPlayerType() const {
+    return m_VictimPlayer;
+}
+
+// Linux XP2 RVA 0x2434ef0
+inline const GameCore::UnitTypes GameEffects::Objects::UnitDeath::GetKillerUnitType() const {
+    return m_KillingUnit;
+}
+
+// Linux XP2 RVA 0x2434f00
+inline const GameCore::DistrictTypes GameEffects::Objects::UnitDeath::GetKillerDistrictType() const {
+    return m_KillingDistrict;
+}
+
+// Linux XP2 RVA 0x2434f10
+inline const GameCore::PlayerTypes GameEffects::Objects::UnitDeath::GetKillerPlayerType() const {
+    return m_KillingPlayer;
+}
+
+// Linux XP2 RVA 0x2434f20
+inline const int GameEffects::Objects::UnitDeath::GetTurnOfDeath() const {
+    return m_Turn;
 }

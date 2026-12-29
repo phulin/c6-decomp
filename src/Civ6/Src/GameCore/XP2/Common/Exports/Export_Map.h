@@ -122,6 +122,3 @@ inline unsigned int Map::DecrementReference() {
     return --m_uiRefCount;
 }
 }
-namespace GameCore::Exports {
-inline Map::~Map() = default;
-}

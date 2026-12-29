@@ -1932,9 +1932,6 @@ Manager::~Manager() = default;
 
 #include <algorithm>
 
-// Linux XP2 RVA 0x2c4fef0
-bool GameCore::Congress::Policy::IsVotingAllowed() const { return false; }
-
 namespace GameCore::Congress {
 
 // Linux XP2 RVA 0x2c4e310

@@ -97,3 +97,9 @@ bool ChooseArtifactPlayer::IsExpired() const {
 }
 
 } // namespace GameCore::Reporting::Notification
+
+namespace GameCore::Reporting::Notification {
+
+ChooseArtifactPlayer::ChooseArtifactPlayer() : Instance(Notifications::Types::NOTIFICATION_CHOOSE_ARTIFACT_PLAYER) {}
+
+} // namespace GameCore::Reporting::Notification

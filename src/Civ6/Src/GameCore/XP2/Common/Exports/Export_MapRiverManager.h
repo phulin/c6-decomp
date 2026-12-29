@@ -80,6 +80,3 @@ inline unsigned int MapRiverManager::DecrementReference() {
     return --m_uiRefCount;
 }
 }
-namespace GameCore::Exports {
-inline MapRiverManager::~MapRiverManager() = default;
-}

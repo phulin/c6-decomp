@@ -53,3 +53,9 @@ bool GameCapabilities::HasCapability(GameCore::Game::CapabilityTypes::Types eTyp
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+GameCapabilities::~GameCapabilities() = default;
+
+} // namespace GameCore::Exports

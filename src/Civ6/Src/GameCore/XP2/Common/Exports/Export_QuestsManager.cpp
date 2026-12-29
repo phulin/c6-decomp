@@ -71,3 +71,9 @@ void QuestsManager::FillCache(GameCore::QuestsManager::Reflection::Variants1 * p
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+QuestsManager::~QuestsManager() = default;
+
+} // namespace GameCore::Exports

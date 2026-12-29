@@ -89,3 +89,13 @@ int CityDistricts::GetNumDistricts(bool bIgnoreInternal, bool bMustBeComplete, b
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+void CityDistricts::FillCache(GameCore::CityDistricts::Reflection::Constants1 *) {}
+
+void CityDistricts::FillCache(GameCore::CityDistricts::Reflection::Variants1 *, bool) {}
+
+CityDistricts::~CityDistricts() = default;
+
+} // namespace GameCore::Exports

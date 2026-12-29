@@ -34,3 +34,26 @@ public:
 };
 
 } // namespace GameCore::Cache::Map::Hexspace
+
+#ifdef _MSC_VER
+namespace GameCore::Cache::Map {
+
+inline PlotCoord GetAdjacentPlotCoord(const PlotCoord& location, DirectionTypes direction,
+                               int width, int height, bool wrapX, bool wrapY) {
+    return GameCore::Map::GetAdjacentPlotCoord(location, direction, width, height, wrapX, wrapY);
+}
+
+} // namespace GameCore::Cache::Map
+#endif
+
+namespace GameCore::Cache::Map {
+
+inline int CoordRange(int iCoord, int iRange, bool bWrap) {
+    if (bWrap) {
+        if (iCoord < 0) return iRange + iCoord % iRange;
+        if (iCoord >= iRange) return iCoord % iRange;
+    }
+    return iCoord;
+}
+
+} // namespace GameCore::Cache::Map

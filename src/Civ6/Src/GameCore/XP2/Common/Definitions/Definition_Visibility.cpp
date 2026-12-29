@@ -5,11 +5,6 @@
 
 namespace GameCore::Definition {
 
-// Linux XP2 RVA 0x231f2f0
-const char * Visibility::GetTypeName() const {
-    return m_VisibilityType.c_str();
-}
-
 // Linux XP2 RVA 0x221f010
 GameCore::Definition::Visibility * VisibilityCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
     // Linux XP2 RVA 0x2277750

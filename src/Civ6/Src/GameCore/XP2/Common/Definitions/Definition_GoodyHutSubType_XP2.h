@@ -102,3 +102,12 @@ inline void GoodyHutSubType_XP2::ResolveProperties(::Database::IDatabaseQuery1 *
     _ResolveProperties(query, GetTypeName());
 }
 }
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x231c290
+inline const char * GoodyHutSubType_XP2::GetTypeName() const {
+    return m_SubTypeGoodyHut.c_str();
+}
+
+} // namespace GameCore::Definition

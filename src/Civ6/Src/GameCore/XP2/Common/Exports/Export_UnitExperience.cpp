@@ -70,3 +70,9 @@ uint UnitExperience::GetPromotionListSize() {
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+UnitExperience::~UnitExperience() = default;
+
+} // namespace GameCore::Exports

@@ -55,3 +55,8 @@ inline BaseMessage* UnitCommand::CreateMessage() {
                 29, 51, 0) UnitCommand();
 }
 }
+
+// Linux XP2 RVA 0x2d28870
+inline bool GameCore::Messages::UnitCommand::GetUnreadiesTurn() const {
+    return true;
+}

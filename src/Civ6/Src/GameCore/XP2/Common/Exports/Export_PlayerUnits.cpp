@@ -126,3 +126,9 @@ void* PlayerUnits::Next(void* entry) const {
 
 } // namespace GameCore::Exports
 #endif
+
+namespace GameCore::Exports {
+
+PlayerUnits::~PlayerUnits() = default;
+
+} // namespace GameCore::Exports

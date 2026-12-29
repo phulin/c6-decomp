@@ -179,13 +179,6 @@ void Instance::Uninitialize() {
     ms_pkInstance = nullptr;
 }
 
-// Linux XP2 RVA 0x2be20e0
-Instance::DamageParameters::DamageParameters()
-    : xAttackerStrength(0), xDefenderStrength(0), iDefenderMaxHitPoints(0),
-      iOuterDefenseDamage(0), iOuterDefenseMaxHitPoints(0), eDefenseType(DefenseTypes::NO_DEFENSE),
-      xPowerScaling(1), iMinimumDamage(0), iBaseDamage(0), iPowerDampener(0),
-      iMaxExtraDamage(0), bUseAverage(false), bBypassDefenses(false) {}
-
 // Linux XP2 RVA 0x2bd8980
 int Instance::CalculateDamage(const DamageParameters& kParams) {
     int iRtnValue;

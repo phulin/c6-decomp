@@ -185,3 +185,9 @@ GameCore::FixedPoint MapFeatureManager::GetVolcanicPeriod(int plotIndex, int min
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+MapFeatureManager::~MapFeatureManager() = default;
+
+} // namespace GameCore::Exports

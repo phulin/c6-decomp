@@ -25,7 +25,7 @@ public:
     // XP2 declaration 0x23f0080
     TradeRoute(const GameCore::Player::CityID & start, const GameCore::Player::CityID & end);
     // XP2 declaration 0x23f0150
-    virtual ~TradeRoute() {}
+    virtual ~TradeRoute();
     // XP2 declaration 0x23f0170
     virtual GameEffects::ModifierObjectTypeId GetTypeId() const;
     // XP2 declaration 0x23f0370
@@ -63,6 +63,3 @@ public:
 };
 
 } // namespace GameEffects::Objects
-
-namespace GameEffects::Objects {
-}

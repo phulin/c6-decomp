@@ -129,9 +129,6 @@ struct ProposedCombat {
 
 } // namespace GameEffects
 
-inline const GameEffects::ModifierObjectReferenceList & GameEffects::CombatProposals::GetCollection() const { return m_Objects; }
-inline GameEffects::CombatProposals::CombatProposedEvent & GameEffects::CombatProposals::GetCombatProposedEvent() { return m_CombatProposedEvent; }
-
 // Linux XP2 RVA 0x28e0600
 inline bool GameEffects::ProposedCombat::CanCaptureCombatUnits() const {
     return bCanCaptureCombatUnits;
@@ -144,3 +141,12 @@ inline void GameEffects::ProposedCombat::SetCaptureCombatUnits(bool CanCapture) 
 inline GameCore::UnitTypes GameEffects::ProposedCombat::GetCaptureUnitType() const { return eCaptureUnitType; }
 
 inline void GameEffects::ProposedCombat::SetCaptureUnitType(GameCore::UnitTypes value) { this->eCaptureUnitType = value; }
+
+// Linux XP2 RVA 0x242ab40
+inline GameEffects::ProposedCombat::PostCombatYield::PostCombatYield(
+    GameCore::YieldTypes eYield, int iPercentDefeatedStrength,
+    int iOnlyWhenDefeatedEarlierEraUnit, int iReligiousCombat)
+    : m_eYield(eYield),
+      m_iPercentDefeatedStrength(iPercentDefeatedStrength),
+      m_bOnlyWhenDefeatedEarlierEraUnit(iOnlyWhenDefeatedEarlierEraUnit),
+      m_bReligiousCombat(iReligiousCombat) {}

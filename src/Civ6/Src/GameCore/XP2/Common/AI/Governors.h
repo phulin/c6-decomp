@@ -217,21 +217,6 @@ private:
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
 
 namespace GameCore::AI {
-inline GameCore::FixedPoint GovernorAnalysis::Value() const {
-    const auto bestValue = std::max_element(m_values.begin(), m_values.end());
-    return bestValue ? *bestValue : FixedPoint{-1};
-}
-}
-namespace GameCore::AI {
-inline GameCore::FixedPoint GovernorAnalysis::Value(GameCore::Player::CityID cityId) const {
-    if (m_cityIds.size() != m_values.size()) return FixedPoint{-1};
-    for (std::size_t i = 0; i < m_cityIds.size(); ++i) {
-        if (m_cityIds[i] == cityId) return m_values[i];
-    }
-    return FixedPoint{-1};
-}
-}
-namespace GameCore::AI {
 inline GovernorAnalysis::GovernorAnalysis()
     : m_player(nullptr), m_governor(static_cast<GameCore::GovernorTypes>(-1)) {}
 }
@@ -257,14 +242,3 @@ inline void GameCore::AI::GovernorAnalyzer::ResetTurn() {
 }
 
 #include "Civ6/Src/GameCore/Core/Common/Player_IInstance.h"
-namespace GameCore::AI {
-inline const GameCore::AI::Governors & Governors::Get(const GameCore::Player::IInstance * player) {
-    return static_cast<const Governors &>(*player->GetAIComponentByIndex(ms_uiComponentIndex));
-}
-}
-namespace GameCore::AI {
-inline GameCore::AI::Governors & Governors::Edit(GameCore::PlayerTypes player) {
-    auto & instance = GameCore::Player::Manager::GetInstance().GetPlayer(player);
-    return static_cast<Governors &>(*instance.EditAIComponentByIndex(ms_uiComponentIndex));
-}
-}

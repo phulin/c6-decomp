@@ -51,11 +51,6 @@ inline const char * SendTradeRoute::GetTypeName() const {
 
 } // namespace GameCore::Quests::Logic
 
-namespace GameCore::Quests::Logic {
-inline SendTradeRoute::~SendTradeRoute() {
-    m_OnTradeRouteStartedHandle.Unsubscribe();
-}
-}
 #include "Civ6/Src/GameCore/XP2/Common/GameQuests/Quests_QuestData.h"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"

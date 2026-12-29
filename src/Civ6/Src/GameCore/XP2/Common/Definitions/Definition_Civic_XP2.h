@@ -104,3 +104,12 @@ inline void Civic_XP2::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
 }
 }
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x231b300
+inline const char * Civic_XP2::GetTypeName() const {
+    return m_CivicType.c_str();
+}
+
+} // namespace GameCore::Definition

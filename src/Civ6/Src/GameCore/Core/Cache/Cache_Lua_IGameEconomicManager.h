@@ -63,11 +63,63 @@ namespace GameCore::Cache::Lua {
 #ifdef _MSC_VER
 __declspec(noinline)
 #endif
-inline void IGameEconomicManager::Register(lua_State* L) {
-    if (!ms_pkInitializer) {
-        ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
-            C6_SRC_CORE_CACHE("Cache_Lua_IGameEconomicManager.cpp"),
-            25, 51, 0) IGameEconomicManager());
-    }
+
 }
+
+#ifdef _MSC_VER
+namespace GameCore::Cache::Lua {
+
+inline int32 IGameEconomicManager::lCanHaveIndustry(lua_State* L) {
+    auto* manager = GetInstance(L, 1, true);
+    const auto resource = static_cast<ResourceTypes>(lua_tointeger(L, 3));
+    const auto player = static_cast<PlayerTypes>(lua_tointeger(L, 2));
+    const auto result = manager->CanHaveIndustry(player, resource);
+    lua_pushboolean(L, result);
+    return 1;
 }
+
+inline int32 IGameEconomicManager::lCanHaveCorporation(lua_State* L) {
+    auto* manager = GetInstance(L, 1, true);
+    const auto resource = static_cast<ResourceTypes>(lua_tointeger(L, 3));
+    const auto player = static_cast<PlayerTypes>(lua_tointeger(L, 2));
+    const auto result = manager->CanHaveCorporation(player, resource);
+    lua_pushboolean(L, result);
+    return 1;
+}
+
+inline int32 IGameEconomicManager::lHasIndustry(lua_State* L) {
+    auto* manager = GetInstance(L, 1, true);
+    const auto player = static_cast<PlayerTypes>(lua_tointeger(L, 2));
+    const auto result = manager->HasIndustry(player);
+    lua_pushboolean(L, result);
+    return 1;
+}
+
+inline int32 IGameEconomicManager::lHasCorporation(lua_State* L) {
+    auto* manager = GetInstance(L, 1, true);
+    const auto player = static_cast<PlayerTypes>(lua_tointeger(L, 2));
+    const auto result = manager->HasCorporation(player);
+    lua_pushboolean(L, result);
+    return 1;
+}
+
+inline int32 IGameEconomicManager::lHasIndustryOf(lua_State* L) {
+    auto* manager = GetInstance(L, 1, true);
+    const auto resource = static_cast<ResourceTypes>(lua_tointeger(L, 3));
+    const auto player = static_cast<PlayerTypes>(lua_tointeger(L, 2));
+    const auto result = manager->HasIndustryOf(player, resource);
+    lua_pushboolean(L, result);
+    return 1;
+}
+
+inline int32 IGameEconomicManager::lHasCorporationOf(lua_State* L) {
+    auto* manager = GetInstance(L, 1, true);
+    const auto resource = static_cast<ResourceTypes>(lua_tointeger(L, 3));
+    const auto player = static_cast<PlayerTypes>(lua_tointeger(L, 2));
+    const auto result = manager->HasCorporationOf(player, resource);
+    lua_pushboolean(L, result);
+    return 1;
+}
+
+} // namespace GameCore::Cache::Lua
+#endif

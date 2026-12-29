@@ -217,9 +217,6 @@ void Instance::OnLayerDesync(FAutoVariableBase *) {
     InitializeVisibilityLayer();
 }
 
-// Linux XP2 RVA 0x2bbc980
-Instance::Layer::Layer(GameCore::Map::Player::Visibility::Instance::Layer && source) { MoveCopy(std::move(source)); }
-
 } // namespace GameCore::Map::Player::Visibility
 
 namespace GameCore::Map {
@@ -233,12 +230,6 @@ GameCore::Map::Player::Visibility::Instance::Layer & Player::Visibility::Instanc
 const GameCore::Map::Player::Visibility::Instance::LayerArray & Player::Visibility::Instance::GetGroupLayerArray(GameCore::Map::Player::Visibility::VisibilityGroup eGroup) const {
     return static_cast<uint>(eGroup) == 0 ? m_aExplicitLayers.get() : m_aCombinedLayers.get();
 }
-
-// Linux XP2 RVA 0x2bbfb90
-Player::Visibility::Instance::Layer::Layer() : m_id(~0u), m_uiIndex(~0u), m_uiCount(0), m_uiGridWidth(0), m_pCount(nullptr) {}
-
-// Linux XP2 RVA 0x2bbc0d0
-Player::Visibility::Instance::Layer::Layer(uint id, uint index) : m_id(id), m_uiIndex(index), m_uiCount(0), m_uiGridWidth(0), m_pCount(nullptr) {}
 
 } // namespace GameCore::Map
 
@@ -725,6 +716,26 @@ uint Instance::GetAdjacentRevealedCount(int iX, int iY) const {
         if (coord.IsValid() && IsRevealed(coord)) ++count;
     }
     return count;
+}
+
+} // namespace GameCore::Map::Player::Visibility
+
+namespace GameCore::Map::Player::Visibility {
+
+void Instance::Uninitialize() {
+    m_syncArchive.SetID(~0u);
+    m_bIsInitialized = false;
+    m_pkParent = nullptr;
+    m_ePlayer = PlayerTypes::NO_PLAYER;
+#ifndef _WIN32
+    m_uiCachedNumRevealedHexes = 0u;
+    m_bCachedNumRevealedHexesOld = false;
+#endif
+}
+
+Instance::Layer::EntryType Instance::ChangeGroupVisibilityCount(VisibilityGroup eGroup, uint uiPlotIndex, int iDelta, uint uiLayerID) {
+    auto* layer = FindLayer(eGroup, uiLayerID);
+    return layer ? layer->ChangeCount(uiPlotIndex, iDelta) : 0;
 }
 
 } // namespace GameCore::Map::Player::Visibility

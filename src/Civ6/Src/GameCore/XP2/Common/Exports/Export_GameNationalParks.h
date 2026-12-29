@@ -67,6 +67,3 @@ inline unsigned int GameNationalParks::DecrementReference() {
     return --m_uiRefCount;
 }
 }
-namespace GameCore::Exports {
-inline GameNationalParks::~GameNationalParks() = default;
-}

@@ -40,11 +40,6 @@ void Unit_XP2::SetResourceMaintenanceType(const char * resourceMaintenanceType) 
     }
 }
 
-// Linux XP2 RVA 0x231ee40
-const char * Unit_XP2::GetTypeName() const {
-    return m_UnitType.c_str();
-}
-
 // Linux XP2 RVA 0x221ea20
 GameCore::Definition::Unit_XP2 * Unit_XP2CollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
     // Linux XP2 RVA 0x2277420

@@ -833,8 +833,6 @@ bool IHistoricMomentDispatcher::HasMomentWithActionPlot(
     return false;
 }
 
-IHistoricMomentDispatcher::~IHistoricMomentDispatcher() = default;
-
 } // namespace GameCore::Game::History
 
 namespace GameCore {
@@ -3847,3 +3845,15 @@ void UnsubscribeFromSignal(Message::Handle handle) {
 }
 
 } // namespace GameCore::Game::History::OnWorldCircumnavigated
+
+namespace GameCore::Game::History {
+
+CivicCompletedMomentDispatcher::~CivicCompletedMomentDispatcher() = default;
+
+DiplomaticVPChanged::~DiplomaticVPChanged() = default;
+
+EmergencyEndedMomentDispatcher::~EmergencyEndedMomentDispatcher() = default;
+
+GameEraChangedMomentDispatcher::~GameEraChangedMomentDispatcher() = default;
+
+} // namespace GameCore::Game::History

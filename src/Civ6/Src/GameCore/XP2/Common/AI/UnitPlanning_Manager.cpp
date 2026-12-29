@@ -281,10 +281,6 @@ extern AiTargetType TARGET_TRADER;
 
 namespace GameCore::AI::Planning {
 
-// Linux XP2 RVA 0x21b9870
-Instance::TargetInformation::TargetInformation() : NumAttackPositions(0) {
-}
-
 // Linux XP2 RVA 0x21b7a90
 void Instance::SetupTargets(const GameCore::AI::Targets & targets) {
     const int range = m_unit->GetMaxMoves() * m_turnsToSearch;
@@ -855,3 +851,11 @@ bool Instance::IsUnit(GameCore::IDType id) const {
 bool GameCore::AI::Planning::Manager::IsInitialized() const {
     return m_Initialized;
 }
+
+namespace GameCore::AI::Planning {
+
+Instance::~Instance() {
+    m_availablePlots.clear();
+}
+
+} // namespace GameCore::AI::Planning

@@ -30,11 +30,10 @@ int Platform::_strnicmp(const char* left, const char* right, std::size_t count) 
 
 namespace Platform {
 
-int strcmp(const char* a, const char* b) { return std::strcmp(a, b); }
 char* strcpy(char* dest, const char* source) { return std::strcpy(dest, source); }
-int strcpy_s(char* dest, std::size_t size, const char* source) { return ::strcpy_s(dest, size, source); }
+
 int stricmp(const char* a, const char* b) { return ::_stricmp(a, b); }
-int _stricmp(const char* a, const char* b) { return ::_stricmp(a, b); }
+
 int strnicmp(const char* a, const char* b, std::size_t n) { return ::_strnicmp(a, b, n); }
 char* strncat(char* dest, const char* source, std::size_t n) { return std::strncat(dest, source, n); }
 int strncmp(const char* a, const char* b, std::size_t n) { return std::strncmp(a, b, n); }
@@ -183,3 +182,5 @@ int Vsnprintf(char* __restrict dest, std::size_t size,
 }
 } // namespace EA::StdC
 #endif
+
+#include "CivTech/Libs/Platform/Common/Platform_String.h"

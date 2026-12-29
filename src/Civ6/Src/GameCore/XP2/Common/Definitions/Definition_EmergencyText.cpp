@@ -42,11 +42,6 @@ void EmergencyText::SetFlavor(const char * flavor) {
     else m_Flavor.Clear();
 }
 
-// Linux XP2 RVA 0x231bd90
-const char * EmergencyText::GetTypeName() const {
-    return m_Type.c_str();
-}
-
 // Linux XP2 RVA 0x21f77f0
 GameCore::Definition::EmergencyText * EmergencyTextCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
     // Linux XP2 RVA 0x2231fb0

@@ -115,3 +115,12 @@ inline int32 IPlayerTechs::lIsResearchingTech(lua_State * L) {
     return BasicLuaMethod(L, &GameCore::Cache::Player::Techs::IsResearchingTech);
 }
 }
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x27a8a10
+inline int32 IPlayerTechs::lIsTechRevealed(lua_State * L) {
+    return BasicLuaMethod<bool, GameCore::TechTypes>(L, &GameCore::Cache::Player::Techs::IsTechRevealed);
+}
+
+} // namespace GameCore::Cache::Lua

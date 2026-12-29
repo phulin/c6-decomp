@@ -147,11 +147,6 @@ bool Manager::HasFallout(int iPlotID) {
     return false;
 }
 
-// Linux XP2 RVA 0x2812660
-int Manager::GetReactorCount() const {
-    return m_kValues.m_aNuclearReactors.size();
-}
-
 // Linux XP2 RVA 0x27521e0
 void Manager::UpdateReactor(const GameCore::Cache::Game::Fallout::EventStream::ReactorEntry & kEventEntry) {
     if (static_cast<int>(kEventEntry.m_iPlotID) < m_kValues.m_Plots.size()) GameCore::Game::Fallout::Manager::GetInstance().GetReactorData(m_kValues.m_aNuclearReactors);
@@ -205,3 +200,16 @@ int Manager::GetReactorAccidentThreshold(const City::Instance* city) {
 
 } // namespace GameCore::Cache::Game::Fallout
 #endif
+
+namespace GameCore::Cache::Game::Fallout {
+
+int Manager::GetReactorAge(int iPlotIndex) {
+    if (iPlotIndex >= 0) {
+        for (auto& m_kValuesm_aNuclearReactor : m_kValues.m_aNuclearReactors) {
+            if (m_kValuesm_aNuclearReactor.iPlotIndex == iPlotIndex) return m_kValuesm_aNuclearReactor.iBuildingAge;
+        }
+    }
+    return 0;
+}
+
+} // namespace GameCore::Cache::Game::Fallout

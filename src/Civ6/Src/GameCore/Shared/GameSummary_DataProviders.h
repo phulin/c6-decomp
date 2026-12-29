@@ -147,3 +147,12 @@ AutoRegister<BaseTypeT, T>::AutoRegister() {
 }
 
 } // namespace GameCore::GameSummary
+
+namespace GameCore::GameSummary {
+
+// Linux XP2 RVA 0x2d34910
+inline bool TurnDataProvider::Initialize(GameCore::Game::Instance & game) {
+    return true;
+}
+
+} // namespace GameCore::GameSummary

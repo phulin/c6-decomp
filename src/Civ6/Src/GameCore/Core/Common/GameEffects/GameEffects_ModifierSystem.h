@@ -29,7 +29,7 @@ public:
     // XP2 declaration 0x232efd0
     ModifierSystem(GameEffects::Instance & gameEffects);
     // XP2 declaration 0x232f040
-    ~ModifierSystem() = default;
+    ~ModifierSystem();
     ModifierSystem(const GameEffects::ModifierSystem &);
     ModifierSystem(GameEffects::ModifierSystem &&);
     // XP2 declaration 0x2328cf0
@@ -112,13 +112,3 @@ struct AttachModifierResult {
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_set"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "Reconstruction/inc/GameEffects/Functions.hpp"
-inline int GameEffects::ModifierSystem::GetNextModifierId() const { return m_nextModifierId; }
-inline void GameEffects::ModifierSystem::SetNextModifierId(int value) { this->m_nextModifierId = value; }
-inline GameEffects::ModifierLibrary & GameEffects::ModifierSystem::GetLibrary() { return m_ModifierLibrary; }
-inline void GameEffects::ModifierSystem::ClearAllModifierDefinitions() {
-    m_ModifierDefinitions.clear();
-}
-inline void GameEffects::ModifierSystem::Initialize() {
-    m_ModifierLibrary.Initialize();
-    m_CollectionOwnerTypeId = GameCore::Utilities::MakeHash("COLLECTION_OWNER");
-}

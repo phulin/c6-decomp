@@ -41,3 +41,20 @@ protected:
 };
 
 } // namespace GameCore::Messages
+
+// Linux XP2 RVA 0x2d27760
+inline bool GameCore::Messages::PlayerSnapshotStatus::GetUnreadiesTurn() const {
+    return false;
+}
+
+namespace GameCore::Messages {
+
+inline const char * PlayerSnapshotStatus::GetInstanceName() { return ms_szIntanceName; }
+
+inline BaseMessage* PlayerSnapshotStatus::CreateMessage() {
+    return new (Platform::GetMemBlockType(),
+                C6_SRC_CORE_COMMON_MESSAGES("Messages_PlayerSnapshotStatus.h"),
+                29, 51, 0) PlayerSnapshotStatus();
+}
+
+} // namespace GameCore::Messages

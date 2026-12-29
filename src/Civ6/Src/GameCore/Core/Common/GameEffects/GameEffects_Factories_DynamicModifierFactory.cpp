@@ -83,3 +83,12 @@ GameEffects::EffectTypeId DynamicModifierFactory::GetEffectTypeId() const {
 }
 
 } // namespace GameEffects::Factories
+
+namespace GameEffects::Factories {
+
+DynamicModifierFactory::DynamicModifierFactory(GameEffects::Instance& gameEffects,
+        GameEffects::IModifierCollectionFactory* collectionFactory,
+        GameEffects::IModifierEffectFactory* effectFactory)
+    : m_GameEffects(gameEffects), m_CollectionFactory(collectionFactory), m_EffectFactory(effectFactory) {}
+
+} // namespace GameEffects::Factories

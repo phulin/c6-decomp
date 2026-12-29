@@ -177,3 +177,9 @@ void PlayerTechs::GetCanTriggerBoostList(bool * pbList, uint uiListSize) const {
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+PlayerTechs::~PlayerTechs() = default;
+
+} // namespace GameCore::Exports

@@ -84,3 +84,9 @@ bool GovernorAppointment::IsExpired() const {
 }
 
 } // namespace GameCore::Reporting::Notification
+
+namespace GameCore::Reporting::Notification {
+
+GovernorAppointment::GovernorAppointment() : Instance(Notifications::Types::NOTIFICATION_GOVERNOR_APPOINTMENT_AVAILABLE) {}
+
+} // namespace GameCore::Reporting::Notification

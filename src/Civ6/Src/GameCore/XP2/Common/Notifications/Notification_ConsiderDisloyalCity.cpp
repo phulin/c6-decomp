@@ -124,3 +124,9 @@ bool ConsiderDisloyalCity::IsExpired() const {
 }
 
 } // namespace GameCore::Reporting::Notification
+
+namespace GameCore::Reporting::Notification {
+
+ConsiderDisloyalCity::ConsiderDisloyalCity() : Instance(Notifications::Types::NOTIFICATION_CONSIDER_DISLOYAL_CITY) {}
+
+} // namespace GameCore::Reporting::Notification

@@ -24,9 +24,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Game_Techs.h"
 #include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
 
-#ifdef _MSC_VER
-#endif
-
 namespace GameCore::Cache::Player {
 
 #ifdef _MSC_VER
@@ -138,5 +135,11 @@ void Techs::Fill(const GameCore::Player::Techs* pkTechs, GameCore::PlayerTechs::
     pkBuffer->m_eCurrentResearch = pkTechs->GetResearchingTech();
     pkBuffer->m_iTurnsLeft = pkTechs->GetTurnsLeft();
 }
+
+} // namespace GameCore::Cache::Player
+
+namespace GameCore::Cache::Player {
+
+Techs::~Techs() = default;
 
 } // namespace GameCore::Cache::Player

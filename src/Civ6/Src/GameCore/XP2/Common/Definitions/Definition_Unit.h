@@ -1064,3 +1064,12 @@ inline const Civic * Unit::GetPrereqCivicReference() const {
 }
 
 } // namespace GameCore::Definition
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x29c75d0
+inline const char * Unit::GetTraitType() const {
+    return m_TraitType.IsValid() ? m_TraitType.Get().c_str() : nullptr;
+}
+
+} // namespace GameCore::Definition

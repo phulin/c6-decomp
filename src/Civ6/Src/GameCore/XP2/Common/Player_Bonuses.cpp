@@ -213,3 +213,15 @@ uint Bonuses::ms_uiComponentIndex = ~0u;
 } // namespace GameCore::Player
 
 #include "Reconstruction/inc/AutoVariableBodies.hpp"
+
+namespace GameCore::Player {
+
+const GameCore::Player::Bonuses & Bonuses::Get(const GameCore::Player::IInstance * pkPlayer) {
+    return *static_cast<const Bonuses *>(pkPlayer->GetComponentByIndex(ms_uiComponentIndex));
+}
+
+GameCore::Player::Bonuses & Bonuses::Edit(GameCore::PlayerTypes ePlayer) {
+    return *static_cast<Bonuses *>(Manager::GetInstance().GetPlayer(ePlayer).EditComponentByIndex(ms_uiComponentIndex));
+}
+
+} // namespace GameCore::Player

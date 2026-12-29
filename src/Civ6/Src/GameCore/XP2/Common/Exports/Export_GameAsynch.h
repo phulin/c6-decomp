@@ -84,6 +84,3 @@ inline unsigned int GameAsynch::DecrementReference() {
     return --m_uiRefCount;
 }
 }
-namespace GameCore::Exports {
-inline GameAsynch::~GameAsynch() = default;
-}

@@ -23,7 +23,7 @@ public:
     Cities();
     // XP2 declaration 0x2c6e5c0
     // XP2 declaration 0x2c6e5d0
-    virtual ~Cities() {}
+    virtual ~Cities();
     // XP2 declaration 0x2c6fe70
     virtual uint GetType() const;
     // XP2 declaration 0x2c6e5f0
@@ -97,4 +97,19 @@ inline uint Cities::GetType() const { return ms_uiTypeHash; }
 
 namespace GameCore::Diplomacy::Deal::Item {
 inline uint Cities::TranslateValueType(uint uiForSubType, uint eValueType) { return eValueType; }
+}
+
+// Linux XP2 RVA 0x2c6fe80
+inline bool GameCore::Diplomacy::Deal::Item::Cities::HasPossibleValues() const {
+    return true;
+}
+
+// Linux XP2 RVA 0x2c6fe90
+inline bool GameCore::Diplomacy::Deal::Item::Cities::HasPossibleDurations() const {
+    return false;
+}
+
+// Linux XP2 RVA 0x2c6fea0
+inline bool GameCore::Diplomacy::Deal::Item::Cities::HasPossibleAmounts() const {
+    return false;
 }

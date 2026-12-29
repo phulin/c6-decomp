@@ -1830,3 +1830,11 @@ void CityPlanner::ResetExpansionScore(int baseScore, int perCity) {
 }
 
 } // namespace GameCore::AI
+
+namespace GameCore::AI {
+
+CityPlanner::~CityPlanner() {
+    Uninitialize();
+}
+
+} // namespace GameCore::AI

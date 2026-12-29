@@ -2256,3 +2256,14 @@ void Manager::ScoreOnSacrificedUnit(const Unit::Instance * pUnit,
 }
 
 } // namespace GameCore::Emergency
+
+namespace GameCore::Emergency {
+
+Instance * Manager::EditEmergency(PlayerTypes eTarget, EmergencyTypes eEmergencyType, int iStartingTurn) {
+    for (auto& entry : m_Emergencies)
+        if (entry.eTarget == eTarget && (int(eEmergencyType) == -1 || entry.eEmergencyType == eEmergencyType) &&
+            entry.iStartingTurn == iStartingTurn) return &entry;
+    return nullptr;
+}
+
+} // namespace GameCore::Emergency

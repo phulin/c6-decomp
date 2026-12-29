@@ -68,3 +68,22 @@ inline bool Manager::GetDisableAssertsForAutoplay() {
 namespace GameCore::Game::Autoplay {
 inline bool Manager::IsActive() { return m_bActive; }
 }
+
+namespace GameCore::Game::Autoplay {
+
+// Linux XP2 RVA 0x2ca07d0
+inline GameCore::PlayerTypes Manager::GetObserveAsPlayer() {
+    return m_eLocalObserveAs;
+}
+
+// Linux XP2 RVA 0x2ca07c0
+inline GameCore::PlayerTypes Manager::GetReturnAsPlayer() {
+    return m_eLocalPlayerResumeAs;
+}
+
+// Linux XP2 RVA 0x2ca07b0
+inline int Manager::GetTurns() {
+    return m_iTurns;
+}
+
+} // namespace GameCore::Game::Autoplay

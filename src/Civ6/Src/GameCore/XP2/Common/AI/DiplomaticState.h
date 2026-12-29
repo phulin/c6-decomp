@@ -65,7 +65,7 @@ public:
     // XP2 declaration 0x2095400
     DiplomaticTransition();
     // XP2 declaration 0x20954f0
-    ~DiplomaticTransition() = default;
+    ~DiplomaticTransition();
     // XP2 declaration 0x2095530
     void Initialize(int transitionIndex, const GameCore::AI::ActionList & actions);
     // XP2 declaration 0x2095910

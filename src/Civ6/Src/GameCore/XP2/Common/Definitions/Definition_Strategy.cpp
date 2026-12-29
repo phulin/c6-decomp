@@ -94,11 +94,6 @@ void Strategy::SetVictoryType(const char * victoryType) {
     else m_VictoryType.Clear();
 }
 
-// Linux XP2 RVA 0x231e740
-const char * Strategy::GetTypeName() const {
-    return m_StrategyType.c_str();
-}
-
 // Linux XP2 RVA 0x2218c60
 GameCore::Definition::Strategy * StrategyCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
     // Linux XP2 RVA 0x226ff60

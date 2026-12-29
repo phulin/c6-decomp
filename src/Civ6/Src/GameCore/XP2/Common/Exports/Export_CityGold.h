@@ -72,12 +72,3 @@ inline unsigned int CityGold::DecrementReference() {
     return --m_uiRefCount;
 }
 }
-namespace GameCore::Exports {
-inline void CityGold::FillCache(GameCore::CityGold::Reflection::Constants1 *) {}
-}
-namespace GameCore::Exports {
-inline void CityGold::FillCache(GameCore::CityGold::Reflection::Variants1 *, bool) {}
-}
-namespace GameCore::Exports {
-inline CityGold::~CityGold() = default;
-}

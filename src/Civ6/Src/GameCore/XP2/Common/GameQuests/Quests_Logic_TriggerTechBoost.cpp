@@ -244,3 +244,12 @@ void TriggerTechBoost::ReadParameterData(::Serialization::IStream & in, GameCore
 void TriggerTechBoost::CancelQuest_Impl(GameCore::Quests::QuestData &) {}
 
 } // namespace GameCore::Quests::Logic
+
+namespace GameCore::Quests::Logic {
+
+TriggerTechBoost::~TriggerTechBoost() {
+    m_OnTechnologyResearched.Unsubscribe();
+    m_OnTechnologyBoosted.Unsubscribe();
+}
+
+} // namespace GameCore::Quests::Logic

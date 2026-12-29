@@ -99,11 +99,6 @@ SharedParameters::InstanceRef RangeAttack::MakeParameters() const {
         197, 51, 0) ClassParameters());
 }
 
-// Linux XP2 RVA 0x281e800
-bool RangeAttack::UpdatesEndTurnBlockingState() const {
-    return true;
-}
-
 // Linux XP2 RVA 0x281e4f0
 void RangeAttack::SetParameters(const GameCore::PlotCoord& kLocation, SharedParameters::Instance* pkParameters) const {
     auto* parameters = EditParameters(pkParameters);

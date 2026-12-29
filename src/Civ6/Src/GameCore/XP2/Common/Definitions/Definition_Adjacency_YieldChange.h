@@ -333,3 +333,12 @@ inline const GameCore::Definition::Technology * Adjacency_YieldChange::GetObsole
 namespace GameCore::Definition {
 inline const char * Adjacency_YieldChange::GetID() const { return m_ID.c_str(); }
 }
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x2a41420
+inline const char * Adjacency_YieldChange::GetDescription() const {
+    return m_Description.c_str();
+}
+
+} // namespace GameCore::Definition

@@ -140,9 +140,4 @@ void DiplomacySimpleEffect::AttachModifier(int modifierId) {}
 // Linux XP2 RVA 0x2368050
 void DiplomacySimpleEffect::DetachModifier(int modifierId) {}
 
-// Linux XP2 RVA 0x2434150
-const char * DiplomacySimpleEffect::GetEffectNameTextKey(GameCore::PlayerTypes other) const {
-    return m_SimpleModifierDescription.c_str();
-}
-
 } // namespace GameEffects::Effects

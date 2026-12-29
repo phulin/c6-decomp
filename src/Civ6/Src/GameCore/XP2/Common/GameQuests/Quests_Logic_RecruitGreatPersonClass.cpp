@@ -198,3 +198,11 @@ void RecruitGreatPersonClass::ReadParameterData(::Serialization::IStream & in, G
 void RecruitGreatPersonClass::CancelQuest_Impl(GameCore::Quests::QuestData &) {}
 
 } // namespace GameCore::Quests::Logic
+
+namespace GameCore::Quests::Logic {
+
+RecruitGreatPersonClass::~RecruitGreatPersonClass() {
+    m_OnGreatPersonCreated.Unsubscribe();
+}
+
+} // namespace GameCore::Quests::Logic

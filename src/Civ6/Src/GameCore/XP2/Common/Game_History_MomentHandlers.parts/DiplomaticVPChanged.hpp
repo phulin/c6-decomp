@@ -10,7 +10,7 @@ namespace GameCore::Game::History {
 class DiplomaticVPChanged : public GameCore::Game::History::IHistoricMomentDispatcher {
 public:
     // XP2 declaration 0x29ed6d0
-    virtual ~DiplomaticVPChanged() = default;
+    virtual ~DiplomaticVPChanged();
     // XP2 declaration 0x29e5740
     virtual bool Initialize();
     // XP2 declaration 0x29e57b0

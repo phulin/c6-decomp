@@ -263,8 +263,6 @@ inline void IStream::ReadObject(double& value) {
 }
 
 namespace Serialization {
-}
-namespace Serialization {
 inline void OStream::WriteObject(const bool& value) {
     Write(&value, sizeof(value));
 }
@@ -314,3 +312,12 @@ inline void OStream::WriteObject(const double& value) {
     Write(&value, sizeof(value));
 }
 }
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x2d25360
+inline size_t IStream::GetSizeLeft() const {
+    return GetOffset() < GetSize() ? GetSize() - GetOffset() : 0;
+}
+
+} // namespace Serialization

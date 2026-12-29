@@ -343,3 +343,9 @@ GameCore::PlotCoord Map::GetAdjacentPlotLocation(const GameCore::PlotCoord & kLo
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+Map::~Map() = default;
+
+} // namespace GameCore::Exports

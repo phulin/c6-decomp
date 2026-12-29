@@ -112,3 +112,9 @@ bool MapTerrainManager::IsSubmerged(int iPlotIndex) const {
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+MapTerrainManager::~MapTerrainManager() = default;
+
+} // namespace GameCore::Exports

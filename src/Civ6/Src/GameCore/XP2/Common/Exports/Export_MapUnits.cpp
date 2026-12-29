@@ -97,3 +97,9 @@ const GameCore::Map::ComponentIDFixedVector & MapUnits::GetUnitsByIndex(int iX, 
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+MapUnits::~MapUnits() = default;
+
+} // namespace GameCore::Exports

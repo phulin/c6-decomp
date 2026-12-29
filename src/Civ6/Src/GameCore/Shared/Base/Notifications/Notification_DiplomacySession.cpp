@@ -277,3 +277,5 @@ Diplomacy::Statement::Types::Type DiplomacySession::GetStatementType() const {
 }
 
 } // namespace GameCore::Reporting::Notification
+
+GameCore::Reporting::Notification::DiplomacySession::DiplomacySession() : Instance(GameCore::Notifications::Types::NOTIFICATION_DIPLOMACY_SESSION) {}

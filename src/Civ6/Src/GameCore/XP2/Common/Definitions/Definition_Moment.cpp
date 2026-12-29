@@ -132,11 +132,6 @@ void Moment::SetObsoleteEra(const char * obsoleteEra) {
     else m_ObsoleteEra.Clear();
 }
 
-// Linux XP2 RVA 0x2792530
-const char * Moment::GetMomentType() const {
-    return m_MomentType.c_str();
-}
-
 // Linux XP2 RVA 0x2202c10
 Moment * MomentCollectionBuilder::BuildDefinition(Database::IDatabaseQuery1 * query) {
     // Linux XP2 RVA 0x223ed30

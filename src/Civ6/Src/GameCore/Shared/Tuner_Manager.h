@@ -46,3 +46,12 @@ private:
 };
 
 } // namespace GameCore::Tuner
+
+namespace GameCore::Tuner {
+
+// Linux XP2 RVA 0x2d56c70
+inline Manager::StateEntry::StateEntry() {
+    m_pkState = nullptr;
+}
+
+} // namespace GameCore::Tuner

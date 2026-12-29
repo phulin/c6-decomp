@@ -103,11 +103,6 @@ int32 IPlayerTechs::lGetResearchQueue(lua_State * L) {
     return 1;
 }
 
-// Linux XP2 RVA 0x27a8a10
-int32 IPlayerTechs::lIsTechRevealed(lua_State * L) {
-    return BasicLuaMethod<bool, GameCore::TechTypes>(L, &GameCore::Cache::Player::Techs::IsTechRevealed);
-}
-
 // Linux XP2 RVA 0x27a85b0
 int32 IPlayerTechs::lResearchQueueAux(lua_State * L) {
     auto& queue = GetInstance(L, 1, true)->GetResearchQueue();

@@ -30,8 +30,9 @@ public:
 } // namespace GameEffects::Effects
 
 namespace GameEffects::Effects {
-inline GameCore::FixedPoint TooltippedTrackedValue::GetChangeAmount() {
-    if (!m_Divisor) m_Divisor = 1;
-    return GameCore::FixedPoint(m_Amount / m_Divisor);
-}
-}
+
+// Linux XP2 RVA 0x25fdfd0
+inline TooltippedTrackedValue::TooltippedTrackedValue()
+    : m_Amount(0), m_StringHash(0), m_String("") {}
+
+} // namespace GameEffects::Effects

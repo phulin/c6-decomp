@@ -128,3 +128,9 @@ void IHistoricMomentDispatcher::Listen(Signal& signal, Slot slot) {
 }
 
 } // namespace GameCore::Game::History
+
+namespace GameCore::Game::History {
+
+inline IHistoricMomentDispatcher::~IHistoricMomentDispatcher() = default;
+
+} // namespace GameCore::Game::History

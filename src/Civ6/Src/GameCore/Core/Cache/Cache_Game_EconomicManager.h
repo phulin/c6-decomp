@@ -32,7 +32,7 @@ public:
     // XP2 declaration 0x2747e30
     Manager() = default;
     // XP2 declaration 0x2747e40
-    ~Manager() = default;
+    ~Manager();
     // XP2 declaration 0x2747e50
     void Initialize(const GameCore::Game::Economic::Manager * pkParent, bool bInitailizeChildObjects);
     // XP2 declaration 0x2747e70
@@ -73,7 +73,4 @@ public:
     ::String::BasicU8 GetCorporationName(GameCore::PlayerTypes ePlayer, GameCore::ResourceTypes eResource) const;
 };
 
-inline void Manager::Update(const GameCore::Game::Economic::Manager* pkEconomicManager, bool, bool) {
-    Fill(pkEconomicManager, m_kValues);
-}
 }

@@ -49,11 +49,6 @@ const char * DiplomacyKeptPledge::GetTypeName() { return "EFFECT_DIPLOMACY_KEPT_
 // Linux XP2 RVA 0x23ac960
 void DiplomacyKeptPledge::GetTypeInfo(GameEffects::TypeInfo &) {}
 
-// Linux XP2 RVA 0x2436b40
-const char * DiplomacyKeptPledge::GetEffectNameTextKey(GameCore::PlayerTypes) const {
-    return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_KEPT_PLEDGE";
-}
-
 // Linux XP2 RVA 0x23acac0
 bool DiplomacyKeptPledge::Remove(const GameEffects::PlayerReference & object, int modifierId) { return true; }
 

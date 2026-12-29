@@ -58,11 +58,3 @@ inline void FirstMeeting::SetHospitalityCityLocation(PlotCoord coord) { m_Hospit
 namespace GameCore::Diplomacy::Statement {
 inline PlotCoord FirstMeeting::GetHospitalityCityLocation() const { return m_HospitalityCityCoord; }
 }
-namespace GameCore::Diplomacy::Statement {
-inline FirstMeeting* FirstMeeting::Create(PlayerTypes eFromPlayer, PlayerTypes eToPlayer) {
-    auto* statement = static_cast<FirstMeeting*>(Create(Types::Type::GREETING));
-    statement->SetFromPlayer(eFromPlayer);
-    statement->SetToPlayer(eToPlayer);
-    return statement;
-}
-}

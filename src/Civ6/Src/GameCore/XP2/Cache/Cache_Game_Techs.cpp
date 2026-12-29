@@ -90,3 +90,15 @@ void Techs::Check(const GameCore::Game::Techs* pkGame, const Values&) {
 }
 
 } // namespace GameCore::Cache::Game
+
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Culture.h"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_GameCulture.h"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_GameTechs.h"
+
+#ifdef _MSC_VER
+namespace GameCore::Cache::Game {
+
+const Techs::TechNodeList& Techs::GetActiveTechNodes() const { return m_kValues.m_vActiveTechNodes; }
+
+} // namespace GameCore::Cache::Game
+#endif

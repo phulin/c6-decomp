@@ -21,7 +21,7 @@ public:
     // XP2 declaration 0x23ef780
     Team(const GameCore::TeamTypes eTeam);
     // XP2 declaration 0x23ef800
-    virtual ~Team() {}
+    virtual ~Team();
     // XP2 declaration 0x23ef820
     virtual GameEffects::ModifierObjectTypeId GetTypeId() const;
     // XP2 declaration 0x23ef910
@@ -55,9 +55,3 @@ public:
 };
 
 } // namespace GameEffects::Objects
-
-namespace GameEffects::Objects {
-}
-namespace GameEffects::Objects {
-inline Team::Team(GameCore::TeamTypes team) : m_Team(team) {}
-}

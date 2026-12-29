@@ -238,3 +238,12 @@ inline void Moment::SetRepeatTurnCooldown(const GameCore::Optional<int> & repeat
     m_RepeatTurnCooldown = repeatTurnCooldown;
 }
 }
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x2792530
+inline const char * Moment::GetMomentType() const {
+    return m_MomentType.c_str();
+}
+
+} // namespace GameCore::Definition

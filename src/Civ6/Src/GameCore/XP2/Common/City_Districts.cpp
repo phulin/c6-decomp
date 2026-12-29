@@ -788,3 +788,11 @@ GameCore::City::Districts::MatchNextFunction Districts::GetMatchOccupiedByEnemy(
 }
 
 } // namespace GameCore::City
+
+namespace GameCore::City {
+
+GameCore::District::Instance * Districts::Create(int iX, int iY, GameCore::DistrictTypes eDistrictType, bool bComplete, bool bOriginalCompletion) {
+    return Create(PlotCoord(iX, iY), eDistrictType, bComplete, bOriginalCompletion);
+}
+
+} // namespace GameCore::City

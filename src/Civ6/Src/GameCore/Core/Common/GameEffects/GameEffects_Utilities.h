@@ -28,3 +28,22 @@ namespace GameEffects {
 inline void MakeHash(uint64_t &) {}
 
 } // namespace GameEffects
+
+namespace GameEffects {
+
+// Linux XP2 RVA 0x242e6e0
+template<>
+bool ComponentID_LessThan(const GameCore::Unit::Instance* a, const GameCore::Unit::Instance* b) {
+    if (!a || !b) return !a && b;
+    const auto first = a->GetComponentID();
+    return first < b->GetComponentID();
+}
+
+// Linux XP2 RVA 0x242e740
+template<class T>
+bool Index_LessThan(const T* a, const T* b) {
+    if (!a || !b) return !a && b;
+    return a->GetIndex() < b->GetIndex();
+}
+
+} // namespace GameEffects

@@ -59,3 +59,8 @@ inline BaseMessage* PlayerRetire::CreateMessage() {
                 28, 51, 0) PlayerRetire();
 }
 }
+
+// Linux XP2 RVA 0x2d27110
+inline bool GameCore::Messages::PlayerRetire::GetUnreadiesTurn() const {
+    return false;
+}

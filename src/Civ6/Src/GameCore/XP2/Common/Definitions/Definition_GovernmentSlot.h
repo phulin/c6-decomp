@@ -109,3 +109,12 @@ inline void GovernmentSlot::ResolveProperties(::Database::IDatabaseQuery1 * quer
     _ResolveProperties(query, GetTypeName());
 }
 }
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x29c6000
+inline const char * GovernmentSlot::GetName() const {
+    return m_Name.c_str();
+}
+
+} // namespace GameCore::Definition

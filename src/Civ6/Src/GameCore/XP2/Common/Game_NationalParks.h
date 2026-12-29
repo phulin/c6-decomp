@@ -173,7 +173,3 @@ inline ParkData::ParkData(PlayerTypes eFounder, PlotCoord) : m_eFounder(eFounder
     m_iTurnFounded = Context::Globals::GetGame()->GetCurrentGameTurn();
 }
 }
-
-namespace GameCore::Game {
-inline NationalParks::~NationalParks() = default;
-}

@@ -371,17 +371,6 @@ GameCore::Cache::Map::Instance & EditInstance() { return GameCore::Cache::Contex
 
 } // namespace GameCore::Cache::Map
 
-#ifdef _MSC_VER
-namespace GameCore::Cache::Map {
-
-PlotCoord GetAdjacentPlotCoord(const PlotCoord& location, DirectionTypes direction,
-                               int width, int height, bool wrapX, bool wrapY) {
-    return GameCore::Map::GetAdjacentPlotCoord(location, direction, width, height, wrapX, wrapY);
-}
-
-} // namespace GameCore::Cache::Map
-#endif
-
 namespace GameCore::Cache::Map {
 
 // Linux XP2 RVA 0x27c3980
@@ -407,3 +396,5 @@ GameCore::Cache::Game::Instance & Instance::EditParent() {
 }
 
 } // namespace GameCore::Cache::Map
+
+#include "Civ6/Src/GameCore/Core/Cache/Cache_Map_Utility.h"

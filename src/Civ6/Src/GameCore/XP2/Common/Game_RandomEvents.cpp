@@ -1962,3 +1962,12 @@ template RecycledIDContainer<GameCore::City::Instance, 8, 16>::const_iterator Re
 // Linux XP2 RVA 0x2a0f450
 void GameCore::Game::RandomEvents::Uninitialize() {
 }
+
+namespace GameCore::Game {
+
+int RandomEvents::DestroyImprovement(int plot) {
+    PlayerTypes owner;
+    return DestroyImprovement(plot, owner);
+}
+
+} // namespace GameCore::Game

@@ -52,3 +52,8 @@ public:
 };
 
 } // namespace GameEffects::Effects
+
+// Linux XP2 RVA 0x2431780
+inline bool GameEffects::Effects::AdjustCivicBoost::SupportsRemove() const {
+    return true;
+}

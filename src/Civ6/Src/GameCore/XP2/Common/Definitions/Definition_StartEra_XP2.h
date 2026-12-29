@@ -87,10 +87,17 @@ inline void StartEra_XP2::ResolveProperties(::Database::IDatabaseQuery1 * query)
     _ResolveProperties(query, GetTypeName());
 }
 }
-namespace GameCore::Definition {
-}
 
 // Linux XP2 RVA 0x2b2c3b0
 inline int32 GameCore::Definition::StartEra_XP2::GetDiploVP() const {
     return m_DiploVP;
 }
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x231e5d0
+inline const char * StartEra_XP2::GetTypeName() const {
+    return m_EraType ? m_EraType.Get().c_str() : nullptr;
+}
+
+} // namespace GameCore::Definition

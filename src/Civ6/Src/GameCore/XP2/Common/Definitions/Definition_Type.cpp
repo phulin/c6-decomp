@@ -5,11 +5,6 @@
 
 namespace GameCore::Definition {
 
-// Linux XP2 RVA 0x231ec70
-const char * Type::GetTypeName() const {
-    return m_Type.c_str();
-}
-
 // Linux XP2 RVA 0x221ae60
 GameCore::Definition::Type * TypeCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
     // Linux XP2 RVA 0x22732b0

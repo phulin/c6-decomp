@@ -69,21 +69,6 @@ namespace GameCore::Diplomacy::Deal::Item {
 const int CurrentVersion = 2;
 }
 
-// Linux XP2 RVA 0x2c6e4e0
-bool GameCore::Diplomacy::Deal::Item::Captive::HasPossibleValues() const {
-    return true;
-}
-
-// Linux XP2 RVA 0x2c6e4f0
-bool GameCore::Diplomacy::Deal::Item::Captive::HasPossibleDurations() const {
-    return false;
-}
-
-// Linux XP2 RVA 0x2c6e500
-bool GameCore::Diplomacy::Deal::Item::Captive::HasPossibleAmounts() const {
-    return false;
-}
-
 namespace GameCore::Diplomacy::Deal::Item {
 
 // Linux XP2 RVA 0x2c6dc90
@@ -283,5 +268,11 @@ Captive::Captive() { SetCapturedSpyIndex(-1); }
 
 // Linux XP2 RVA 0x2c6dc80
 void Captive::DoTurn(uint dealId) {}
+
+} // namespace GameCore::Diplomacy::Deal::Item
+
+namespace GameCore::Diplomacy::Deal::Item {
+
+Captive::~Captive() {}
 
 } // namespace GameCore::Diplomacy::Deal::Item

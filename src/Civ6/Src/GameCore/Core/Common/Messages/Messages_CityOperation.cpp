@@ -113,11 +113,6 @@ Serialization::IStream& operator>>(
     return loadFrom;
 }
 
-// Linux XP2 RVA 0x2d21910
-bool GameCore::Messages::CityOperation::GetUnreadiesTurn() const {
-    return true;
-}
-
 namespace GameCore::Messages {
 
 const char* CityOperation::ms_szIntanceName = "CityOperation";
@@ -163,6 +158,17 @@ void CityOperation::SetFromBufferBody(Serialization::IStream& kStream) {
 // Linux XP2 RVA 0x2d217b0
 void CityOperation::DebugPrintBody(char* buffer, size_t size) const {
     Platform::snprintf(buffer, size, "ePlayer=%i, eCity=%i, eOperation=0x%X", m_kCity.GetOwner(), m_kCity.GetID(), m_kRequest.eOperation);
+}
+
+} // namespace GameCore::Messages
+
+namespace GameCore::Messages {
+
+CityOperation::CityOperation(
+    const GameCore::Player::ComponentID& kCity,
+    const GameCore::City::Operations::Request& kRequest)
+    : BaseMessage(HashValue, GetInstanceName()) {
+    Init(kCity, kRequest);
 }
 
 } // namespace GameCore::Messages

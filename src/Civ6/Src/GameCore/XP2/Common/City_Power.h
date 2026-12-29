@@ -306,10 +306,7 @@ namespace GameCore::City {
 #ifdef _MSC_VER
 __declspec(noinline)
 #endif
-inline void Power::ChangeModifiedFreePower(int iChange) {
-    m_iModifiedFreePower += iChange;
-    RecalculatePower();
-}
+
 }
 
 namespace GameCore::City {

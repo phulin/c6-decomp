@@ -60,6 +60,3 @@ inline unsigned int FeatureLayout::DecrementReference() {
     return --m_uiRefCount;
 }
 }
-namespace GameCore::Exports {
-inline FeatureLayout::~FeatureLayout() = default;
-}

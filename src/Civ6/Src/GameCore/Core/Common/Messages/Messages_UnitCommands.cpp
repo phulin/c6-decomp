@@ -103,11 +103,6 @@
 #include "Reconstruction/src/Localization/Functions.hpp"
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
 
-// Linux XP2 RVA 0x2d28870
-bool GameCore::Messages::UnitCommand::GetUnreadiesTurn() const {
-    return true;
-}
-
 namespace GameCore::Messages {
 
 const char* UnitCommand::ms_szIntanceName = "UnitCommand";

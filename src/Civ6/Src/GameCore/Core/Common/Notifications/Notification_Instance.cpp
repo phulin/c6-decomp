@@ -111,9 +111,6 @@ namespace Data {
 Serialization::IStream& operator>>(Serialization::IStream&, TypedVariantVectorMap&);
 }
 
-// Linux XP2 RVA 0x2d29200
-bool GameCore::Reporting::Notification::Instance::IsValidForPhase() const { return true; }
-
 // Linux XP2 RVA 0x2d2e2c0
 bool GameCore::Reporting::Notification::Instance::CanUserDismiss() const { return m_bCanUserDismiss; }
 
@@ -488,26 +485,6 @@ bool Instance::IsVisibleInUI() const {
     return true;
 }
 
-// Linux XP2 RVA 0x2cd0490
-int Instance::GetExpireTurn() const {
-    return m_iExpireOnTurnDelta + m_iAddedOnTurn;
-}
-
-// Linux XP2 RVA 0x2cd04f0
-GameCore::Notifications::Group::Types Instance::GetGroup() const {
-    return m_eGroup;
-}
-
-// Linux XP2 RVA 0x2cd0640
-bool Instance::IsAutoNotify() const {
-    return m_bIsAutoNotify;
-}
-
-// Linux XP2 RVA 0x2cd0650
-bool Instance::IsLocationValid() const {
-    return m_kLocation.IsValid();
-}
-
 // Linux XP2 RVA 0x2d2e670
 void PoolType::Clear() {
     for (auto it = begin(); it != end(); ++it) delete *it;
@@ -577,3 +554,9 @@ IStream& operator>>(IStream& stream, GameCore::Notifications::Severity::Types& v
 }
 
 } // namespace Serialization
+
+namespace GameCore::Reporting::Notification {
+
+void Instance::SetPool(PoolType* pkPool) { m_pkParent = pkPool; }
+
+} // namespace GameCore::Reporting::Notification

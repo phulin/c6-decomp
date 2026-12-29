@@ -72,11 +72,6 @@ SharedParameters::InstanceRef WaitFor::MakeParameters() const {
         78, 51, 0) ClassParameters());
 }
 
-// Linux XP2 RVA 0x2dba4c0
-bool WaitFor::CanStart(const Unit::Instance * pkUnit, const Operation & kRequest, const Map::Plot::Instance * pkPlot, bool bIsExclusionTest, ResultsType * pkResults) const {
-    return true;
-}
-
 // Linux XP2 RVA 0x2dba0d0
 WaitFor * WaitFor::Create() {
     return new (Platform::GetMemBlockType(),

@@ -403,5 +403,4 @@ public:
     static void * operator new(size_t bytes);
 };
 
-inline Definitions::~Definitions() = default;
 }

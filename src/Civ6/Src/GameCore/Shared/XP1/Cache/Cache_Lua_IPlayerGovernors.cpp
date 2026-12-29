@@ -190,16 +190,6 @@ int32 IPlayerGovernors::lCanPromoteGovernor(lua_State * L) {
     return 1;
 }
 
-// Linux XP2 RVA 0x27a44a0
-int32 IPlayerGovernors::lGetSecretSociety(lua_State * L) {
-    return BasicLuaMethod<GameCore::HashID>(L, &GameCore::Cache::Player::Governors::GetSecretSociety);
-}
-
-// Linux XP2 RVA 0x27a44b0
-int32 IPlayerGovernors::lIsAwareOfSecretSociety(lua_State * L) {
-    return BasicLuaMethod<bool, GameCore::HashID>(L, &GameCore::Cache::Player::Governors::IsAwareOfSecretSociety);
-}
-
 // Linux XP2 RVA 0x27a4060
 int32 IPlayerGovernors::lGetGovernorList(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);

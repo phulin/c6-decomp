@@ -1334,3 +1334,11 @@ void Targets::PlayerIntroduced(const GameCore::Player::Instance * pkPlayer, Game
 }
 
 } // namespace GameCore::AI
+
+namespace GameCore::AI {
+
+TargetList::TargetList(GameCore::AI::TargetList && rhs) {
+    *this = std::move(rhs);
+}
+
+} // namespace GameCore::AI

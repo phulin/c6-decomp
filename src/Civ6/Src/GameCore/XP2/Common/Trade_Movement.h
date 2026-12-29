@@ -101,10 +101,3 @@ inline Movement & Movement::Edit() {
     return ms_kInstance;
 }
 }
-namespace GameCore::Trade {
-inline Movement::Movement() : m_pkParent(nullptr), m_uiMaxPathFinders(1) {}
-}
-
-namespace GameCore::Trade {
-inline Movement::~Movement() = default;
-}

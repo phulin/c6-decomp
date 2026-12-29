@@ -809,3 +809,41 @@ int Eras::GetPlayerPreviousEraScorePerUnitPromotionEarned(GameCore::PlayerTypes 
 }
 
 } // namespace GameCore::Cache::Game
+
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_RockBand.h"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_GreatPerson.h"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Trade.h"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Culture.h"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Growth.h"
+#include "Reconstruction/inc/GameCore/Cache/Context/Functions.hpp"
+#include "Civ6/Src/GameCore/Core/Cache/Cache_Context_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Units.h"
+
+#ifndef _MSC_VER
+namespace GameCore::Cache::Game {
+
+int Eras::GetCurrentEraStartTurn() const {
+    return m_kValues.m_kVariants.m_iCurrentEraStartTurn;
+}
+
+int Eras::GetCurrentEraMinimumEndTurn() const {
+    return m_kValues.m_kVariants.m_iCurrentEraMinimumEndTurn;
+}
+
+} // namespace GameCore::Cache::Game
+#endif
+
+#ifdef _MSC_VER
+namespace GameCore::Cache::Game {
+
+int Eras::GetCurrentEraStartTurn() const {
+    return m_kValues.m_kVariants.m_iCurrentEraStartTurn;
+}
+
+int Eras::GetCurrentEraMinimumEndTurn() const {
+    return m_kValues.m_kVariants.m_iCurrentEraMinimumEndTurn;
+}
+
+} // namespace GameCore::Cache::Game
+#endif

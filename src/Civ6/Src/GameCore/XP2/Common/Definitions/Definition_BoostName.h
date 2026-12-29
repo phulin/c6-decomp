@@ -95,3 +95,12 @@ inline void BoostName::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
 }
 }
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x231af90
+inline const char * BoostName::GetTypeName() const {
+    return m_BoostType.c_str();
+}
+
+} // namespace GameCore::Definition

@@ -75,11 +75,6 @@
 #include "Civ6/Src/GameCore/Core/Common/Player_Operations_Types.h"
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
 
-// Linux XP2 RVA 0x2d27760
-bool GameCore::Messages::PlayerSnapshotStatus::GetUnreadiesTurn() const {
-    return false;
-}
-
 namespace GameCore::Messages {
 
 const char* PlayerSnapshotStatus::ms_szIntanceName = "PlayerSnapshotStatus";
@@ -208,14 +203,3 @@ PlayerSnapshotStatus::PlayerSnapshotStatus(
       m_snapShotType(snapshotType),
       m_isHost(isHost) {}
 }
-namespace GameCore::Messages {
-inline const char * PlayerSnapshotStatus::GetInstanceName() { return ms_szIntanceName; }
-}
-namespace GameCore::Messages {
-inline BaseMessage* PlayerSnapshotStatus::CreateMessage() {
-    return new (Platform::GetMemBlockType(),
-                C6_SRC_CORE_COMMON_MESSAGES("Messages_PlayerSnapshotStatus.h"),
-                29, 51, 0) PlayerSnapshotStatus();
-}
-
-} // namespace GameCore::Messages

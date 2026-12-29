@@ -1151,27 +1151,6 @@ inline void Culture::EndAnarchy() {
 }
 
 namespace GameCore::Player {
-inline void Culture::RemoveCultureBombTrigger(BuildingTypes eBuilding, bool bCapturesOwnedTiles) {
-    for (auto it = m_aCultureBombTriggers.edit().begin(); it != m_aCultureBombTriggers.edit().end(); ++it) {
-        if (it->m_eBuilding == eBuilding && it->m_bCapturesOwnedTerritory == bCapturesOwnedTiles) {
-            m_aCultureBombTriggers.edit().erase(it);
-            return;
-        }
-    }
-}
-}
-namespace GameCore::Player {
-inline void Culture::RemoveCultureBombTrigger(ImprovementTypes eImprovement, bool bCapturesOwnedTiles) {
-    for (auto it = m_aCultureBombTriggers.edit().begin(); it != m_aCultureBombTriggers.edit().end(); ++it) {
-        if (it->m_eImprovement == eImprovement && it->m_bCapturesOwnedTerritory == bCapturesOwnedTiles) {
-            m_aCultureBombTriggers.edit().erase(it);
-            return;
-        }
-    }
-}
-}
-
-namespace GameCore::Player {
 inline int Culture::GetTurnsLeft(CivicTypes eCivic) const {
     return GetTurnsLeft(eCivic, GetCultureYield());
 }

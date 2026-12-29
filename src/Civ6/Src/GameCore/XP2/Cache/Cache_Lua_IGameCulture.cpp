@@ -36,3 +36,25 @@ int32 IGameCulture::lGetActiveCivicNodes(lua_State * L) {
 void IGameCulture::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
 } // namespace GameCore::Cache::Lua
+
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Lua_IGameTechs.h"
+#include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IGame.h"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Instance.h"
+#include "Reconstruction/inc/Lua/Details/Functions.hpp"
+
+#ifdef _MSC_VER
+namespace GameCore::Cache::Lua {
+
+::Lua::Table IGameCulture::ExposeCivicNode(lua_State* L, const Game::Culture::CivicNode& node) {
+    auto result = ::Lua::Table::Create(L, 0, 2);
+    auto prereqs = ::Lua::Table::Create(L, node.m_vPrereqs.size(), 0);
+    result["CivicType"] = node.m_eType;
+    result["Cost"] = node.m_xCost.AsInt();
+    result["PrereqCivicTypes"] = prereqs;
+    int index = 1;
+    for (auto type : node.m_vPrereqs) prereqs[index++] = type;
+    return result;
+}
+
+} // namespace GameCore::Cache::Lua
+#endif

@@ -289,3 +289,15 @@ IStream& operator>>(IStream& loadFrom,
 }
 
 } // namespace Serialization
+
+namespace GameEffects::Objects {
+
+District::~District() {}
+
+int32_t District::GetDistrictSubValue() const {
+    return m_SubValue;
+}
+
+} // namespace GameEffects::Objects
+
+GameEffects::DistrictSubType GameEffects::Objects::District::GetDistrictSubType() const { return m_SubType; }

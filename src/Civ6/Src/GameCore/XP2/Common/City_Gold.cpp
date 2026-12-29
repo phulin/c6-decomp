@@ -697,3 +697,32 @@ AutoVariableString Gold::toString() const {
 }
 
 } // namespace GameCore::City
+
+namespace GameCore::City {
+
+void Gold::SetBuildingFaithPurchaseEnabled(GameCore::BuildingTypes buildingType, bool bNewValue) {
+    if (buildingType == GameCore::BuildingTypes::NO_BUILDING) return;
+    const auto* building = Definitions::GetBuildingDefinitions().Find(static_cast<uint>(buildingType));
+    const int index = static_cast<int>(building->GetCollectionIndex());
+    int& count = m_aiBuildingFaithPurchaseEnabled[index];
+    int value = count;
+    if (bNewValue) value += 1;
+    else value -= 1;
+    count = value;
+}
+
+bool Gold::IsUnitFaithPurchaseEnabled(GameCore::UnitTypes unitType) const {
+    if (unitType == UnitTypes::NO_UNIT) return false;
+    const auto* definition = Definitions::GetUnitDefinitions().Find(static_cast<uint>(unitType));
+    const int index = static_cast<int>(definition->GetCollectionIndex());
+    return m_aiUnitFaithPurchaseEnabled[index] > 0;
+}
+
+bool Gold::IsBuildingFaithPurchaseEnabled(GameCore::BuildingTypes buildingType) const {
+    if (buildingType == BuildingTypes::NO_BUILDING) return false;
+    const auto* definition = Definitions::GetBuildingDefinitions().Find(static_cast<uint>(buildingType));
+    const int index = static_cast<int>(definition->GetCollectionIndex());
+    return m_aiBuildingFaithPurchaseEnabled[index] > 0;
+}
+
+} // namespace GameCore::City

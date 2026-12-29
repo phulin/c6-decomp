@@ -673,3 +673,81 @@ inline TypedVariantMap::const_iterator TypedVariantMap::begin() const { return v
 namespace Data {
 inline TypedVariantMap::const_iterator TypedVariantMap::end() const { return variants.end(); }
 }
+
+namespace Data {
+
+// Linux XP2 RVA 0x28ec3a0
+template<unsigned Size, unsigned MaxNameSize>
+auto VariantKeyPairArray<Size, MaxNameSize>::operator[](uint index) const -> const KeyPair& {
+    return m_keys[index];
+}
+
+// Linux XP2 RVA 0x28ec3b0
+template<unsigned KeyNameSize>
+VariantKey VariantKeyPair<KeyNameSize>::GetKey() const { return m_key; }
+
+// Linux XP2 RVA 0x27754c0
+inline unsigned int TypedVariantMap::GetSize() const { return variants.size(); }
+
+// Linux XP2 RVA 0x2d4cf60
+inline void ArrayVariant::Set(const char* value, uint flags) {
+    if (HasFlag(ElementFlags::OwnsMemory) || !value || !*value) return;
+    const uint count = static_cast<uint>(String::SafeLength(value)) + 1;
+    void* buffer = Platform::Malloc(count, C6_SRC_DATA_VARIANT("Data_Variant.h"),
+                                    392, 1, 0);
+    if (!buffer) return;
+    Set(sizeof(char), count, buffer, flags | static_cast<uint>(ElementFlags::OwnsMemory));
+    Platform::memcpy(m_pBuffer, value, count);
+}
+
+} // namespace Data
+
+#ifdef _MSC_VER
+namespace Data {
+
+// Linux Civ6 VA 0x395e100
+inline TypedVariant::TypedVariant(const TypedVariant& source) {
+    m_type = source.m_type;
+    m_value = source.m_value;
+}
+
+// Linux Civ6 VA 0x395e130
+inline TypedVariant::TypedVariant(TypedVariant&& source) {
+    m_type = source.m_type;
+    m_value = source.m_value;
+    source.Clear();
+}
+
+// Linux Civ6 VA 0x395eeb0
+inline TypedVariant::TypedVariant(TypedVariantMap* map, uint flags) {
+    m_type.m_type = VariantValueType::dvt_TypedVariantMap;
+    m_value.Set(map, flags);
+}
+
+// Linux Civ6 VA 0x395eef0
+inline TypedVariant::TypedVariant(VariantMap* map, uint flags) {
+    m_type.m_type = VariantValueType::dvt_VariantMap;
+    m_value.Set(map, flags);
+}
+
+// Linux Civ6 VA 0x395ef30
+inline TypedVariant::TypedVariant(TypedVariantVector* vector, uint flags) {
+    m_type.m_type = VariantValueType::dvt_TypedVariantVector;
+    m_value.Set(vector, flags);
+}
+
+} // namespace Data
+#endif
+
+namespace Data {
+
+// Linux XP2 RVA 0x2724960
+inline ArrayVariant::operator float() const { return m_fValue; }
+
+// Linux Civ6 VA 0x396ade0
+inline ArrayVariant::ArrayVariant(VariantMap* map, uint flags) { Set(map, flags); }
+
+// Linux Civ6 VA 0x396aec0
+inline ArrayVariant::ArrayVariant(VariantVector* vector, uint flags) { Set(vector, flags); }
+
+} // namespace Data

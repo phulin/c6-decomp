@@ -70,11 +70,6 @@ inline void RandomAgendaForCivicVisibilityReferencePropertyBuilder::AssignProper
     row->SetVisibilityReference(value);
 }
 
-// Linux XP2 RVA 0x231d990
-const char * RandomAgendaForCivic::GetTypeName() const {
-    return m_CivicType.c_str();
-}
-
 // Linux XP2 RVA 0x2208110
 GameCore::Definition::RandomAgendaForCivic * RandomAgendaForCivicCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
     // Linux XP2 RVA 0x22446c0

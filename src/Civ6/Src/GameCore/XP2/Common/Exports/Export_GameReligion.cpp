@@ -96,3 +96,9 @@ bool GameReligion::IsTooManyForReligion(GameCore::BeliefTypes eBelief, GameCore:
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+GameReligion::~GameReligion() = default;
+
+} // namespace GameCore::Exports

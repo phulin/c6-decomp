@@ -68,3 +68,15 @@ inline const ManageCitizen::ClassParameters* ManageCitizen::GetParameters(const 
     return static_cast<const ClassParameters*>(pkParameters);
 }
 }
+
+namespace GameCore::City::Commands {
+
+// Linux XP2 RVA 0x281ac10
+inline ManageCitizen::ClassParameters::ClassParameters() : eDirective(0) {}
+
+// Linux XP2 RVA 0x281ad00
+inline bool ManageCitizen::UpdatesEndTurnBlockingState() const {
+    return false;
+}
+
+} // namespace GameCore::City::Commands

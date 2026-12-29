@@ -6,11 +6,6 @@
 
 namespace GameCore::Definition {
 
-// Linux XP2 RVA 0x231c7d0
-const char * GreatWork_ImprovementType::GetTypeName() const {
-    return m_GreatWorkType.c_str();
-}
-
 void GreatWork_ImprovementType::SetResourceType(const char * resourceType) {
     if (resourceType) {
         m_ResourceType = resourceType;

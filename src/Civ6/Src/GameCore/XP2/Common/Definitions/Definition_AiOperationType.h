@@ -98,3 +98,17 @@ inline void AiOperationType::ResolveProperties(::Database::IDatabaseQuery1 * que
     _ResolveProperties(query, GetTypeName());
 }
 }
+
+// Linux XP2 RVA 0x21143b0
+inline int32 GameCore::Definition::AiOperationType::GetDatabaseRowId() const noexcept {
+    return m_DatabaseRowId;
+}
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x231ab20
+inline const char * AiOperationType::GetTypeName() const {
+    return m_OperationType.c_str();
+}
+
+} // namespace GameCore::Definition

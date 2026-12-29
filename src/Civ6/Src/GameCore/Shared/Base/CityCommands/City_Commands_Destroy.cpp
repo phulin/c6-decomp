@@ -71,9 +71,6 @@ namespace GameCore::City::Commands {
 
 static const int CurrentVersion = 1;
 
-// Linux XP2 RVA 0x281a4a0
-Destroy::ClassParameters::ClassParameters() : eDirective(0) {}
-
 // Linux XP2 RVA 0x2819b80
 bool Destroy::ClassParameters::Write(Serialization::OStream& saveTo) const {
     saveTo << CurrentVersion;
@@ -195,11 +192,6 @@ SharedParameters::InstanceRef Destroy::MakeParameters() const {
     return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
         C6_SRC_SHARED_BASE_CITY_COMMANDS("City_Commands_Destroy.cpp"),
         200, 51, 0) ClassParameters());
-}
-
-// Linux XP2 RVA 0x281a570
-bool Destroy::UpdatesEndTurnBlockingState() const {
-    return true;
 }
 
 // Linux XP2 RVA 0x281a1e0

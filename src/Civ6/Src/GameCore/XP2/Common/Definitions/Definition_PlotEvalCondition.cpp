@@ -4,11 +4,6 @@
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 
-// Linux XP2 RVA 0x2113010
-int32 GameCore::Definition::PlotEvalCondition::GetDatabaseRowId() const noexcept {
-    return m_DatabaseRowId;
-}
-
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x22050f0

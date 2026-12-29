@@ -213,3 +213,9 @@ const GameCore::Cache::City::Instance * CityPlots::GetWorkingCity(const GameCore
 }
 
 } // namespace GameCore::Cache::Map
+
+namespace GameCore::Cache::Map {
+
+CityPlots::~CityPlots() = default;
+
+} // namespace GameCore::Cache::Map

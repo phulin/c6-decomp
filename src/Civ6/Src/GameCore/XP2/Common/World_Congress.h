@@ -428,3 +428,6 @@ if (it == m_Resolutions.edit().end() || !it) return false;
 }
 
 } // namespace GameCore::Congress
+
+// Linux XP2 RVA 0x2c4fef0
+inline bool GameCore::Congress::Policy::IsVotingAllowed() const { return false; }

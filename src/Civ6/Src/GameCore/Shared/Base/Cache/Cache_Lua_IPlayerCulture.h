@@ -331,3 +331,17 @@ inline int32 IPlayerCulture::lSetGovernmentChangeConsidered(lua_State * L) {
     return BasicLuaMethod(L, &GameCore::Cache::Player::Culture::SetGovernmentChangeConsidered);
 }
 }
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x27a0e70
+inline int32 IPlayerCulture::lIsCivicRevealed(lua_State * L) {
+    return BasicLuaMethod<bool, GameCore::CivicTypes>(L, &GameCore::Cache::Player::Culture::IsCivicRevealed);
+}
+
+// Linux XP2 RVA 0x27a0e50
+inline int32 IPlayerCulture::lIsDominantOver(lua_State * L) {
+    return BasicLuaMethod<bool, GameCore::PlayerTypes>(L, &GameCore::Cache::Player::Culture::IsDominantOver);
+}
+
+} // namespace GameCore::Cache::Lua

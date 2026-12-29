@@ -426,3 +426,37 @@ inline uint Districts::GetCount() const {
     return m_kDistricts.Size();
 }
 }
+
+namespace GameCore::Player {
+
+// Linux XP2 RVA 0x2ae4310
+inline const GameCore::Player::Instance & Districts::GetPlayer() const {
+    return *m_pPlayer;
+}
+
+// Linux XP2 RVA 0x2ae43e0
+inline GameCore::Player::Instance & Districts::EditPlayer() {
+    return *m_pPlayer;
+}
+
+// Linux XP2 RVA 0x2ae4830
+inline bool Districts::GetFreeBuildingWhenSpecialtyDistrictConstructed() {
+    return m_iFreeBuildingWhenSpecialtyDistrictConstructed.get() > 0;
+}
+
+// Linux XP2 RVA 0x2ae4840
+inline int Districts::GetEnvoysNonSpecialty() {
+    return m_iEnvoysNonSpecialty.get();
+}
+
+// Linux XP2 RVA 0x2c8f590
+inline RecycledIDContainer<GameCore::District::Instance, 8, 16>::iterator Districts::Begin() {
+    return m_kDistricts.Begin();
+}
+
+// Linux XP2 RVA 0x2c8f5d0
+inline RecycledIDContainer<GameCore::District::Instance, 8, 16>::iterator Districts::End() {
+    return m_kDistricts.End();
+}
+
+} // namespace GameCore::Player

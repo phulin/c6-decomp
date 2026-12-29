@@ -234,3 +234,15 @@ SharedParameters::InstanceRef BuildDistrict::MakeParameters() const {
 }
 
 } // namespace GameCore::Unit::Operations
+
+namespace GameCore::Unit::Operations {
+
+DistrictTypes BuildDistrict::GetRequestDistrictType(const SharedParameters::InstanceRef pkOperationRequest) {
+    return static_cast<const ClassParameters *>(pkOperationRequest.get())->eDistrictType;
+}
+
+void BuildDistrict::SetAsRequestDistrictType(SharedParameters::InstanceRef pkOperationRequest, DistrictTypes eDistrictType) {
+    static_cast<ClassParameters *>(pkOperationRequest.get())->eDistrictType = eDistrictType;
+}
+
+} // namespace GameCore::Unit::Operations

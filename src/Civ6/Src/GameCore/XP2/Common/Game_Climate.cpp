@@ -3326,3 +3326,41 @@ void Manager::InitializeLists() {
 }
 
 } // namespace GameCore::Game::Climate
+
+namespace GameCore::Game::Climate {
+
+bool ClimateData::IsOneOffRevealed(const GameCore::OneOffID kID, GameCore::PlayerTypes ePlayer) const {
+    const GameCore::Game::Climate::OneOff * kOneOff = GetOneOffByID(kID);
+    return kOneOff && IsOneOffRevealed(*kOneOff, ePlayer);
+}
+
+bool ClimateData::IsOneOffRevealed(const GameCore::Game::Climate::OneOff & kOneOff, GameCore::PlayerTypes ePlayer) const {
+    const GameCore::Player::Instance & kPlayer = GameCore::Context::Globals::GetPlayer(ePlayer);
+    GameCore::Game::Climate::PlotIndexVector kPlots;
+    GetOneOffPlots(kOneOff, kPlots);
+    for (int iPlotIndex : kPlots)
+        if (kPlayer.GetVisibility().IsRevealed(static_cast<uint>(iPlotIndex))) return true;
+    return false;
+}
+
+bool ClimateData::IsDroughtRevealed(const GameCore::DroughtID kID, GameCore::PlayerTypes ePlayer) const {
+    if (!IsDroughtActive(kID)) return false;
+    const GameCore::Player::Instance & kPlayer = GameCore::Context::Globals::GetPlayer(ePlayer);
+    GameCore::Game::Climate::PlotIndexVector kPlots;
+    GetDroughtPlots(kID, kPlots);
+    for (int iPlotIndex : kPlots)
+        if (kPlayer.GetVisibility().IsRevealed(static_cast<uint>(iPlotIndex))) return true;
+    return false;
+}
+
+Manager::~Manager() {}
+
+bool Manager::IsTerrainValid(GameCore::Game::PossibleEvent & kEvent, GameCore::TerrainTypes eTerrain) const {
+    return IsTerrainValid(kEvent.m_eRandomEvent, eTerrain);
+}
+
+bool Manager::IsFeatureValid(GameCore::Game::PossibleEvent & kEvent, GameCore::FeatureTypes eFeature) const {
+    return IsFeatureValid(kEvent.m_eRandomEvent, eFeature);
+}
+
+} // namespace GameCore::Game::Climate

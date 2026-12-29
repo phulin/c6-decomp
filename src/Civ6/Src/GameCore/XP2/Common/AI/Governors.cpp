@@ -960,3 +960,29 @@ bool GovernorPromotionAnalysis::HasGovernor(GameCore::GovernorTypes eGovernor) c
 }
 
 } // namespace GameCore::AI
+
+namespace GameCore::AI {
+
+GameCore::FixedPoint GovernorAnalysis::Value() const {
+    const auto bestValue = std::max_element(m_values.begin(), m_values.end());
+    return bestValue ? *bestValue : FixedPoint{-1};
+}
+
+GameCore::FixedPoint GovernorAnalysis::Value(GameCore::Player::CityID cityId) const {
+    if (m_cityIds.size() != m_values.size()) return FixedPoint{-1};
+    for (std::size_t i = 0; i < m_cityIds.size(); ++i) {
+        if (m_cityIds[i] == cityId) return m_values[i];
+    }
+    return FixedPoint{-1};
+}
+
+const GameCore::AI::Governors & Governors::Get(const GameCore::Player::IInstance * player) {
+    return static_cast<const Governors &>(*player->GetAIComponentByIndex(ms_uiComponentIndex));
+}
+
+GameCore::AI::Governors & Governors::Edit(GameCore::PlayerTypes player) {
+    auto & instance = GameCore::Player::Manager::GetInstance().GetPlayer(player);
+    return static_cast<Governors &>(*instance.EditAIComponentByIndex(ms_uiComponentIndex));
+}
+
+} // namespace GameCore::AI

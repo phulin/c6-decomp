@@ -31,3 +31,12 @@ protected:
 };
 
 } // namespace GameEffects::Effects
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x2434120
+inline const char * DiplomacyForceIncursion::GetEffectNameTextKey(GameCore::PlayerTypes) const {
+    return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_INCURSION";
+}
+
+} // namespace GameEffects::Effects

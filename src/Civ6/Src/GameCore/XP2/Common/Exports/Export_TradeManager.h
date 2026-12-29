@@ -88,6 +88,3 @@ inline unsigned int TradeManager::DecrementReference() {
     return --m_uiRefCount;
 }
 }
-namespace GameCore::Exports {
-inline TradeManager::~TradeManager() = default;
-}

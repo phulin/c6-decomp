@@ -112,3 +112,12 @@ inline const GameCore::Definition::Unit * UnitReplace::GetReplacementUnitReferen
 namespace GameCore::Definition {
 inline const GameCore::Definition::Unit * UnitReplace::GetBaseUnitReference() const { return m_BaseUnitReference; }
 }
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x231f1d0
+inline const char * UnitReplace::GetTypeName() const {
+    return m_CivUniqueUnitType.c_str();
+}
+
+} // namespace GameCore::Definition

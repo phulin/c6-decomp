@@ -484,3 +484,17 @@ const char * DatabaseUtility::GetGreatWorkModifiersSql() {
 }
 
 } // namespace GameEffects
+
+namespace GameEffects {
+
+DatabaseUtility::DatabaseUtility(ModifierSystem & modifierSystem, RequirementSystem & requirementSystem)
+    : m_ModifierSystem(modifierSystem), m_RequirementSystem(requirementSystem) {}
+
+void DatabaseUtility::Initialize() {
+    auto * pDB = GameCore::Context::Globals::GetContext()->GetGameplayDatabase();
+    PopulateModifierDefinitions(pDB, m_ModifierSystem);
+    PopulateRequirementDefinitions(pDB, m_RequirementSystem);
+    PopulateRequirementSetDefinitions(pDB, m_RequirementSystem);
+}
+
+} // namespace GameEffects

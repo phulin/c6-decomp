@@ -1262,34 +1262,6 @@ inline const GameCore::Game::Climate::CO2ByUsageTypeList & ClimateData::GetCO2By
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
-namespace GameCore::Game::Climate {
-inline bool ClimateData::IsOneOffRevealed(const GameCore::OneOffID kID, GameCore::PlayerTypes ePlayer) const {
-    const GameCore::Game::Climate::OneOff * kOneOff = GetOneOffByID(kID);
-    return kOneOff && IsOneOffRevealed(*kOneOff, ePlayer);
-}
-}
-namespace GameCore::Game::Climate {
-inline bool ClimateData::IsOneOffRevealed(const GameCore::Game::Climate::OneOff & kOneOff, GameCore::PlayerTypes ePlayer) const {
-    const GameCore::Player::Instance & kPlayer = GameCore::Context::Globals::GetPlayer(ePlayer);
-    GameCore::Game::Climate::PlotIndexVector kPlots;
-    GetOneOffPlots(kOneOff, kPlots);
-    for (int iPlotIndex : kPlots)
-        if (kPlayer.GetVisibility().IsRevealed(static_cast<uint>(iPlotIndex))) return true;
-    return false;
-}
-}
-
-namespace GameCore::Game::Climate {
-inline bool ClimateData::IsDroughtRevealed(const GameCore::DroughtID kID, GameCore::PlayerTypes ePlayer) const {
-    if (!IsDroughtActive(kID)) return false;
-    const GameCore::Player::Instance & kPlayer = GameCore::Context::Globals::GetPlayer(ePlayer);
-    GameCore::Game::Climate::PlotIndexVector kPlots;
-    GetDroughtPlots(kID, kPlots);
-    for (int iPlotIndex : kPlots)
-        if (kPlayer.GetVisibility().IsRevealed(static_cast<uint>(iPlotIndex))) return true;
-    return false;
-}
-}
 
 namespace GameCore::Game::Climate {
 inline int SeaLevelModel::GetClimateChangeForLastSeaLevelEvent() const {
@@ -1801,19 +1773,6 @@ inline void Manager::SetSeverityForLastSeaLevelEvent(int iLevel) {
 namespace GameCore::Game::Climate {
 inline int Manager::GetFertilityRemovalChance() const {
     return m_kValues.GetFertilityRemovalChance();
-}
-}
-namespace GameCore::Game::Climate {
-inline Manager::~Manager() {}
-}
-namespace GameCore::Game::Climate {
-inline bool Manager::IsTerrainValid(GameCore::Game::PossibleEvent & kEvent, GameCore::TerrainTypes eTerrain) const {
-    return IsTerrainValid(kEvent.m_eRandomEvent, eTerrain);
-}
-}
-namespace GameCore::Game::Climate {
-inline bool Manager::IsFeatureValid(GameCore::Game::PossibleEvent & kEvent, GameCore::FeatureTypes eFeature) const {
-    return IsFeatureValid(kEvent.m_eRandomEvent, eFeature);
 }
 }
 

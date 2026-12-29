@@ -113,3 +113,12 @@ inline void MapTemperature::SetScale(const GameCore::Optional<float> & scale) {
     m_Scale = scale;
 }
 }
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x231ced0
+inline const char * MapTemperature::GetTypeName() const {
+    return m_MapTemperatureType.c_str();
+}
+
+} // namespace GameCore::Definition

@@ -141,3 +141,13 @@ bool Instance::HasPromotion(GameCore::HashID ePromotionHash) const {
 }
 
 } // namespace GameCore::Cache::Governor
+
+namespace GameCore::Cache::Governor {
+
+void Instance::Fill(const GameCore::Governor::Instance* pkGovernor, GameCore::Governor::Reflection::Constants1* pkData) {
+    pkData->m_id = pkGovernor->GetID();
+    pkData->m_eTypeIndex = pkGovernor->GetType();
+    pkData->m_eOriginalOwner = pkGovernor->GetOwner();
+}
+
+} // namespace GameCore::Cache::Governor

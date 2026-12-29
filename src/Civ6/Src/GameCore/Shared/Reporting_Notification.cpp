@@ -174,3 +174,35 @@ Player::ComponentID Send(PlayerTypes eToPlayer, Type kEvent,
 }
 
 } // namespace GameCore::Reporting::Notification
+
+namespace GameCore::Reporting::Notification {
+
+Player::ComponentID Send(PlayerTypes eToPlayer, Type kEvent,
+    const Value& kValue0,
+    const Value& kValue1) {
+    if (Manager::Edit().AcceptsNotifications(eToPlayer)) {
+        ParameterMap parameters;
+        parameters.SetVariant(kValue0.GetKey(), kValue0.GetValue());
+        parameters.SetVariant(kValue1.GetKey(), kValue1.GetValue());
+        auto* entry = Manager::Edit().Create(Notifications::Types(kEvent.m_hType), eToPlayer, false, &parameters);
+        if (entry) return Manager::Edit().Send(eToPlayer, entry);
+    }
+    return {};
+}
+
+Player::ComponentID Send(PlayerTypes eToPlayer, Type kEvent,
+    const Value& kValue0,
+    const Value& kValue1,
+    const Value& kValue2) {
+    if (Manager::Edit().AcceptsNotifications(eToPlayer)) {
+        ParameterMap parameters;
+        parameters.SetVariant(kValue0.GetKey(), kValue0.GetValue());
+        parameters.SetVariant(kValue1.GetKey(), kValue1.GetValue());
+        parameters.SetVariant(kValue2.GetKey(), kValue2.GetValue());
+        auto* entry = Manager::Edit().Create(Notifications::Types(kEvent.m_hType), eToPlayer, false, &parameters);
+        if (entry) return Manager::Edit().Send(eToPlayer, entry);
+    }
+    return {};
+}
+
+} // namespace GameCore::Reporting::Notification

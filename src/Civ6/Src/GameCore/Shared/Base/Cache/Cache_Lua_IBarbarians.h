@@ -67,11 +67,64 @@ namespace GameCore::Cache::Lua {
 #ifdef _MSC_VER
 __declspec(noinline)
 #endif
-inline void IBarbarians::Register(lua_State* L) {
-    if (!ms_pkInitializer) {
-        ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
-            C6_SRC_SHARED_BASE_CACHE("Cache_Lua_IBarbarians.cpp"),
-            26, 51, 0) IBarbarians());
-    }
+
 }
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x276f5f0
+inline int32 IBarbarians::lGetTribeBribeTurnsRemaining(lua_State * L) {
+    return BasicLuaMethod<int, int, GameCore::PlayerTypes>(L, &GameCore::Cache::Barbarian::Manager::GetTribeBribeTurnsRemaining);
 }
+
+// Linux XP2 RVA 0x276f5e0
+inline int32 IBarbarians::lGetTribeConversionPercent(lua_State * L) {
+    return BasicLuaMethod<int, int>(L, &GameCore::Cache::Barbarian::Manager::GetTribeConversionPercent);
+}
+
+// Linux XP2 RVA 0x276f5d0
+inline int32 IBarbarians::lGetTribeConversionPoints(lua_State * L) {
+    return BasicLuaMethod<int, int>(L, &GameCore::Cache::Barbarian::Manager::GetTribeConversionPoints);
+}
+
+// Linux XP2 RVA 0x276f5c0
+inline int32 IBarbarians::lGetTribeConversionPointsRequired(lua_State * L) {
+    return BasicLuaMethod<int, int>(L, &GameCore::Cache::Barbarian::Manager::GetTribeConversionPointsRequired);
+}
+
+// Linux XP2 RVA 0x276f620
+inline int32 IBarbarians::lGetTribeInciteCost(lua_State * L) {
+    return BasicLuaMethod<int, int, GameCore::PlayerTypes, GameCore::PlayerTypes>(L, &GameCore::Cache::Barbarian::Manager::GetTribeInciteCost);
+}
+
+// Linux XP2 RVA 0x276f610
+inline int32 IBarbarians::lGetTribeInciteSourcePlayer(lua_State * L) {
+    return BasicLuaMethod<GameCore::PlayerTypes, int>(L, &GameCore::Cache::Barbarian::Manager::GetTribeInciteSourcePlayer);
+}
+
+// Linux XP2 RVA 0x276f600
+inline int32 IBarbarians::lGetTribeInciteTargetPlayer(lua_State * L) {
+    return BasicLuaMethod<GameCore::PlayerTypes, int>(L, &GameCore::Cache::Barbarian::Manager::GetTribeInciteTargetPlayer);
+}
+
+// Linux XP2 RVA 0x276f590
+inline int32 IBarbarians::lGetTribeIndexAtLocation(lua_State * L) {
+    return BasicLuaMethod<int, int, int>(L, &GameCore::Cache::Barbarian::Manager::GetTribeIndexAtLocation);
+}
+
+// Linux XP2 RVA 0x276f5b0
+inline int32 IBarbarians::lGetTribeNameType(lua_State * L) {
+    return BasicLuaMethod<GameCore::BarbarianNameTypes, int>(L, &GameCore::Cache::Barbarian::Manager::GetTribeNameType);
+}
+
+// Linux XP2 RVA 0x276f5a0
+inline int32 IBarbarians::lGetTribeType(lua_State * L) {
+    return BasicLuaMethod<GameCore::BarbarianTribeTypes, int>(L, &GameCore::Cache::Barbarian::Manager::GetTribeType);
+}
+
+// Linux XP2 RVA 0x276f630
+inline int32 IBarbarians::lIsClanExcludeUnitType(lua_State * L) {
+    return BasicLuaMethod<bool, GameCore::UnitTypes>(L, &GameCore::Cache::Barbarian::Manager::IsClanExcludeUnitType);
+}
+
+} // namespace GameCore::Cache::Lua

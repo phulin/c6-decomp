@@ -67,11 +67,6 @@ void EmergencyScoreSource::SetScoreSourceType(const char * scoreSourceType) {
     }
 }
 
-// Linux XP2 RVA 0x231bd10
-const char * EmergencyScoreSource::GetTypeName() const {
-    return m_ScoreSourceType ? m_ScoreSourceType.Get().c_str() : nullptr;
-}
-
 // Linux XP2 RVA 0x21f71c0
 GameCore::Definition::EmergencyScoreSource * EmergencyScoreSourceCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
     // Linux XP2 RVA 0x2231cf0

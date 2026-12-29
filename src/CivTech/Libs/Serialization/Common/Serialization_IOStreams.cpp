@@ -3,11 +3,6 @@
 
 namespace Serialization {
 
-// Linux XP2 RVA 0x2d25360
-size_t IStream::GetSizeLeft() const {
-    return GetOffset() < GetSize() ? GetSize() - GetOffset() : 0;
-}
-
 // Civ6 VA 0x3c53d5c
 bool IStream::IsMemoryStream() const { return false; }
 

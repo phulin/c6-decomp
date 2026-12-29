@@ -9930,6 +9930,7 @@ src/GameCore/AI/BehaviorTree/RunBehaviorTreeNode.cpp	src/Civ6/Src/GameCore/XP2/C
 src/GameCore/AI/BehaviorTree/RunBehaviorTreeNode.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BtRunBehaviorTree.cpp	Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BtRunBehaviorTree.cpp	41	definition
 src/GameCore/AI/BehaviorTree/SequenceNode.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BtSequenceNode.cpp	Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BtSequenceNode.cpp	15	definition
 src/GameCore/AI/BehaviorTree/SettleActionNode.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BtMoveUnit.cpp	Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BtMoveUnit.cpp	390	definition
+src/GameCore/AI/BehaviorTree/SharedData.inl	src/Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Blackboard.h	Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Blackboard.h	0	owner
 src/GameCore/AI/BehaviorTree/SharedData.inl	src/Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeUtility.h	Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeUtility.h	0	owner
 src/GameCore/AI/BehaviorTree/SpyAtCityEvaluator.cpp	src/Civ6/Src/GameCore/Core/Cache/Cache_Map_Instance.cpp		0	includes
 src/GameCore/AI/BehaviorTree/SpyChooseMissionNode.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/SpyNodes.cpp	Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/SpyNodes.cpp	425	definition
@@ -12928,7 +12929,7 @@ src/GameCore/InvalidID.hpp	src/Reconstruction/src/GameCore/InvalidID.hpp		0	unkn
 src/GameCore/LayeredPlotCoord.cpp	src/Civ6/Src/GameCore/Interfaces/GameCoreTypes.h		0	includes
 src/GameCore/LocalOptions/Functions.cpp	src/Civ6/Src/GameCore/Core/Common/LocalOptions.cpp	Civ6/Src/GameCore/Core/Common/LocalOptions.cpp	22	definition
 src/GameCore/Lua/API.hpp	src/Reconstruction/src/GameCore/Lua/API.hpp		0	unknown
-src/GameCore/Lua/Args/Functions.inl	src/Civ6/Src/GameCore/Shared/Lua_MethodWrapper.h	Civ6/Src/GameCore/Shared/Lua_MethodWrapper.h	0	owner
+src/GameCore/Lua/Args/Functions.inl	src/Civ6/Src/GameCore/Shared/Lua_Args_Templates.h	Civ6/Src/GameCore/Shared/Lua_Args_Templates.h	0	owner
 src/GameCore/Lua/Args/Handle.cpp	src/Civ6/Src/GameCore/Shared/Lua_Args_Handle.cpp	Civ6/Src/GameCore/Shared/Lua_Args_Handle.cpp	13	definition
 src/GameCore/Lua/Args/Handle.inl	src/Civ6/Src/GameCore/Shared/Lua_Args_Handle.h	Civ6/Src/GameCore/Shared/Lua_Args_Handle.h	40	definition
 src/GameCore/Lua/GameSignals.cpp	src/Civ6/Src/GameCore/XP2/Common/Lua/Lua_GameSignals.cpp	Civ6/Src/GameCore/XP2/Common/Lua/Lua_GameSignals.cpp	58	definition

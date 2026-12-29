@@ -59,6 +59,3 @@ inline unsigned int MapCities::DecrementReference() {
     return --m_uiRefCount;
 }
 }
-namespace GameCore::Exports {
-inline MapCities::~MapCities() = default;
-}

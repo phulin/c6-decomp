@@ -25,12 +25,6 @@ void * GameHistoryManager::QueryInterface(::Types::GUID guidInterface) {
     return nullptr;
 }
 
-// Linux XP2 RVA 0x2c886f0
-unsigned int GameHistoryManager::IncrementReference() {
-    m_uiRefCount = m_uiRefCount + 1;
-    return m_uiRefCount + 1;
-}
-
 // Linux XP2 RVA 0x2c884e0
 GameHistoryManager::GameHistoryManager(const GameCore::Game::History::Manager & gameHistoryManager) : m_GameHistoryManager(gameHistoryManager) {
 #ifndef _MSC_VER
@@ -61,5 +55,35 @@ int GameHistoryManager::GetMinorMomentCountByPlayer(GameCore::PlayerTypes ePlaye
     }
     return count;
 }
+
+} // namespace GameCore::Exports
+
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_Context.h"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_CityCommands.h"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_CityOperations.h"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_Game.h"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_GameClimateManager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_GameCulture.h"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_GameEras.h"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_GameStats.h"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_GameTechs.h"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_InfluenceMap.h"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_MapFeature.h"
+#include "Civ6/Src/GameCore/Core/Exports/Export_MapImprovement.h"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_Player.h"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_PlayerCulturalIdentity.h"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_PlayerGovernors.h"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_PlayerStats.h"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_UnitCommands.h"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_UnitOperations.h"
+
+namespace GameCore::Exports {
+
+void GameHistoryManager::operator delete(void* p) { Context::Free(p); }
+
+GameHistoryManager::~GameHistoryManager() = default;
+
+// Linux XP2 RVA 0x2c884d0
+void* GameHistoryManager::operator new(size_t bytes) { return Context::Allocate(bytes); }
 
 } // namespace GameCore::Exports

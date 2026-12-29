@@ -121,3 +121,12 @@ inline uint32 GameCore::Definition::UnitAiType::GetCollectionIndex() const {
 inline uint32 GameCore::Definition::UnitAiType::GetAiTypeHash() const {
     return m_AiTypeHash;
 }
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x231ef50
+inline const char * UnitAiType::GetTypeName() const {
+    return m_AiType.c_str();
+}
+
+} // namespace GameCore::Definition

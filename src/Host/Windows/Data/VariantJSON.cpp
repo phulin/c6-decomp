@@ -3,14 +3,6 @@
 #include <cstdlib>
 #include "Reconstruction/inc/Data/VariantJSON.hpp"
 
-namespace Data {
-inline void TypedVariant::Set(const char* value) {
-    m_type.m_type = VariantValueType::dvt_char8;
-    m_type.m_modifiers = VariantModifierType::dvt_NoModifiers;
-    m_value.Set(value, 0);
-}
-}
-
 namespace Data::VariantJSON {
 namespace {
 enum : unsigned short {

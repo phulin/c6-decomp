@@ -42,7 +42,3 @@ public:
 } // namespace GameCore::Player
 
 #include "Civ6/Src/GameCore/XP2/Common/City_TurnManager.h"
-
-namespace GameCore::Player {
-inline TurnManager::~TurnManager() = default;
-}

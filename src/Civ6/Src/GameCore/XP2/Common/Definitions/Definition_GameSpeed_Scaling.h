@@ -126,3 +126,12 @@ inline void GameSpeed_Scaling::SetGameSpeedDurationCollection(GameSpeed_Duration
     m_GameSpeedDurationCollection = std::move(gameSpeedDurationCollection);
 }
 }
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x231c180
+inline const char * GameSpeed_Scaling::GetTypeName() const {
+    return m_GameSpeedScalingType.c_str();
+}
+
+} // namespace GameCore::Definition

@@ -44,3 +44,9 @@ Instance* TechDiscovered::Create(Notifications::Types eType, PlayerTypes ePlayer
 }
 
 } // namespace GameCore::Reporting::Notification
+
+namespace GameCore::Reporting::Notification {
+
+TechDiscovered::TechDiscovered() : Instance(Notifications::Types::NOTIFICATION_TECH_DISCOVERED) {}
+
+} // namespace GameCore::Reporting::Notification

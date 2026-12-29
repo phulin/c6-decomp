@@ -24,9 +24,6 @@ void GameEffects::Objects::ModifierObject::SetInstanceId(int value) { this->m_In
 // Linux XP2 RVA 0x2335a20
 const std::vector<int, std::allocator<int> > & GameEffects::Objects::ModifierObject::GetOwnedModifiers() const { return m_ModifiersOwnedByThis; }
 
-// Linux XP2 RVA 0x2430a90
-GameEffects::SignalWithObject & GameEffects::Objects::ModifierObject::GetOnDestroyed() { return m_OnDestroyedEvent; }
-
 namespace GameEffects::Objects {
 
 // Linux XP2 RVA 0x23357f0
@@ -142,5 +139,11 @@ size_t ModifierObject::LookupKeyHasher::operator()(const LookupKey& key) const {
     GameEffects::MakeHash(seed, std::get<0>(key), std::get<1>(key));
     return seed;
 }
+
+} // namespace GameEffects::Objects
+
+namespace GameEffects::Objects {
+
+ModifierObject::~ModifierObject() = default;
 
 } // namespace GameEffects::Objects

@@ -59,11 +59,6 @@ const char * DiplomacyRandomEffect::GetTypeName() { return "EFFECT_DIPLOMACY_RAN
 // Linux XP2 RVA 0x23acd20
 void DiplomacyRandomEffect::GetTypeInfo(GameEffects::TypeInfo &) {}
 
-// Linux XP2 RVA 0x2436ba0
-const char * DiplomacyRandomEffect::GetEffectNameTextKey(GameCore::PlayerTypes) const {
-    return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_RANDOM";
-}
-
 // Linux XP2 RVA 0x23acf30
 bool DiplomacyRandomEffect::Remove(const GameEffects::PlayerReference & object, int modifierId) { return true; }
 

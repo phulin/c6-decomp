@@ -51,9 +51,4 @@ inline const char * ConvertCapitalToReligion::GetTypeName() const {
 
 } // namespace GameCore::Quests::Logic
 
-namespace GameCore::Quests::Logic {
-inline ConvertCapitalToReligion::~ConvertCapitalToReligion() {
-    m_OnCityChangesReligionHandle.Unsubscribe();
-}
-}
 #include "Civ6/Src/GameCore/XP2/Common/GameQuests/Quests_QuestData.h"

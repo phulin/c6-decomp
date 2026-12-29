@@ -54,11 +54,6 @@
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
 #include "Civ6/Src/GameCore/Core/Common/Player_Operations_Types.h"
 
-// Linux XP2 RVA 0x2d26fa0
-bool GameCore::Messages::PlayerOperation::GetUnreadiesTurn() const {
-    return true;
-}
-
 namespace GameCore::Messages {
 
 const char* PlayerOperation::ms_szIntanceName = "PlayerOperation";

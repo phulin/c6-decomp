@@ -30,5 +30,3 @@ protected:
 };
 
 } // namespace GameCore::Reporting::Notification
-
-inline GameCore::Reporting::Notification::CongressResults::CongressResults() : Instance(GameCore::Notifications::Types::NOTIFICATION_WORLD_CONGRESS_RESULTS) {}

@@ -30,11 +30,6 @@ inline void ScoringCategoryScoringLineItemCollectionPropertyBuilder::AssignPrope
     scoringCategory->SetScoringLineItemCollection(std::move(scoringLineItemCollection));
 }
 
-// Linux XP2 RVA 0x231e280
-const char * ScoringCategory::GetTypeName() const {
-    return m_CategoryType.c_str();
-}
-
 // Linux XP2 RVA 0x22171c0
 GameCore::Definition::ScoringCategory * ScoringCategoryCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
     // Linux XP2 RVA 0x226dca0

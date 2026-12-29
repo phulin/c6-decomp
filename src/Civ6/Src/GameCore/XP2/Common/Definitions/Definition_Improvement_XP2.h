@@ -151,3 +151,12 @@ inline void Improvement_XP2::SetIsPreventsDrought(bool preventsDrought) {
     m_PreventsDrought = preventsDrought;
 }
 }
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x231cbe0
+inline const char * Improvement_XP2::GetTypeName() const {
+    return m_ImprovementType.c_str();
+}
+
+} // namespace GameCore::Definition

@@ -3056,3 +3056,11 @@ void Tactical::PlotChaseTargetMoves() {
 }
 
 } // namespace GameCore::AI
+
+namespace GameCore::AI {
+
+void Tactical::ExecuteMoveToPlot(PlotCoord kLocation, bool bSaveMoves) {
+    ExecuteMoveToPlot(m_UnitsForMove[0].GetID(), kLocation, bSaveMoves);
+}
+
+} // namespace GameCore::AI

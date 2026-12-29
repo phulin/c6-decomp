@@ -225,3 +225,12 @@ inline int32 GoodyHutSubType::GetWeight() const {
 }
 
 } // namespace GameCore::Definition
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x231c230
+inline const char * GoodyHutSubType::GetTypeName() const {
+    return m_SubTypeGoodyHut.c_str();
+}
+
+} // namespace GameCore::Definition

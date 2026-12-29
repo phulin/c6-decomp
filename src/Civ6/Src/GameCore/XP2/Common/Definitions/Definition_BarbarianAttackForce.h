@@ -222,3 +222,12 @@ inline const GameCore::Definition::Difficulty * BarbarianAttackForce::GetMinDiff
 namespace GameCore::Definition {
 inline const GameCore::Definition::Difficulty * BarbarianAttackForce::GetMaxDifficultyReference() const { return m_MaxDifficultyReference; }
 }
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x231acf0
+inline const char * BarbarianAttackForce::GetTypeName() const {
+    return m_AttackForceType.c_str();
+}
+
+} // namespace GameCore::Definition

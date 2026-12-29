@@ -57,3 +57,9 @@ const uint16 * FeatureLayout::GetPlots() const {
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+FeatureLayout::~FeatureLayout() = default;
+
+} // namespace GameCore::Exports

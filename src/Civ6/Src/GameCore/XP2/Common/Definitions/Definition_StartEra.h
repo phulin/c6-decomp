@@ -407,3 +407,12 @@ inline void StartEra::SetEraReference(const Era * eraReference) {
     m_EraReference = eraReference;
 }
 }
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x231e570
+inline const char * StartEra::GetTypeName() const {
+    return m_EraType.c_str();
+}
+
+} // namespace GameCore::Definition

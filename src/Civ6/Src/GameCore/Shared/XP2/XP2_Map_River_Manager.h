@@ -621,22 +621,6 @@ inline int River::Instance::GetEdgeCount() const {
 }
 }
 
-namespace GameCore::Map::River {
-inline bool Instance::IsEdgeInRiver(int iPlotIndex, DirectionTypes eDirection) const {
-    return IsEdgeInRiver(iPlotIndex, Map::Get().GetAdjacentPlotIndex(iPlotIndex, eDirection));
-}
-}
-namespace GameCore::Map::River {
-inline bool Instance::InsertEdge(int iPlotIndex, DirectionTypes eDirection, int iIndex) {
-    return InsertEdge(iPlotIndex, Map::Get().GetAdjacentPlotIndex(iPlotIndex, eDirection), iIndex);
-}
-}
-namespace GameCore::Map::River {
-inline bool Instance::RemoveEdge(int iPlotIndex, DirectionTypes eDirection) {
-    return RemoveEdge(iPlotIndex, Map::Get().GetAdjacentPlotIndex(iPlotIndex, eDirection));
-}
-}
-
 namespace GameCore::Map {
 
 // Linux XP2 RVA 0x21d6940

@@ -175,3 +175,11 @@ inline GameCore::Tuner::Manager & Instance::GetTuner() {
 }
 }
 inline void GameCore::Context::Instance::SetLoadingState(bool value) { this->m_bIsLoading = value; }
+
+#ifdef _MSC_VER
+namespace GameCore::Context {
+
+inline Achievements* Instance::EditAchievements() { return m_Achievements.get(); }
+
+} // namespace GameCore::Context
+#endif

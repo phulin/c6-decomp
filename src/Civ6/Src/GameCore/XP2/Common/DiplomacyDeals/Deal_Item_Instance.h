@@ -308,3 +308,15 @@ inline bool Instance::IsUnacceptable() const { return m_bIsUnacceptable; }
 namespace GameCore::Diplomacy::Deal::Item {
 inline void Instance::SetUnacceptable(bool bState) { m_bIsUnacceptable = bState; }
 }
+
+namespace GameCore::Diplomacy::Deal::Item {
+
+// Linux XP2 RVA 0x2c6db30
+inline uint Instance::GetSubType() const { return m_uiSubType; }
+
+} // namespace GameCore::Diplomacy::Deal::Item
+
+// Linux XP2 RVA 0x2c6e4d0
+inline bool GameCore::Diplomacy::Deal::Item::Instance::IsBidirectional() const {
+    return false;
+}

@@ -206,3 +206,9 @@ GameCore::City::Commands::XP1::Destroy * Destroy::Create() {
 }
 
 } // namespace GameCore::City::Commands::XP1
+
+namespace GameCore::City::Commands::XP1 {
+
+Destroy::Destroy() = default;
+
+} // namespace GameCore::City::Commands::XP1

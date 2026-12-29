@@ -14,31 +14,6 @@ __declspec(noinline) lua_Integer hksi_lua_tointeger(lua_State*, int);
 
 namespace GameCore::Cache::Lua {
 
-int32 IGameHeroesManager::lGetUnitHeroClass(lua_State* L) {
-    auto* manager = GetInstance(L, 1, true);
-    const auto unit = static_cast<UnitTypes>(lua_tointeger(L, 2));
-    const auto result = manager->GetUnitHeroClass(unit);
-    lua_pushinteger(L, static_cast<int>(result));
-    return 1;
-}
-
-int32 IGameHeroesManager::lIsHeroDiscovered(lua_State* L) {
-    auto* manager = GetInstance(L, 1, true);
-    const auto heroclass = static_cast<HeroClassTypes>(lua_tointeger(L, 3));
-    const auto player = static_cast<PlayerTypes>(lua_tointeger(L, 2));
-    const auto result = manager->IsHeroDiscovered(player, heroclass);
-    lua_pushboolean(L, static_cast<int>(result));
-    return 1;
-}
-
-int32 IGameHeroesManager::lGetHeroClaimPlayer(lua_State* L) {
-    auto* manager = GetInstance(L, 1, true);
-    const auto heroclass = static_cast<HeroClassTypes>(lua_tointeger(L, 2));
-    const auto result = manager->GetHeroClaimPlayer(heroclass);
-    lua_pushinteger(L, static_cast<int>(result));
-    return 1;
-}
-
 // These three methods read the stack slot directly in the Windows build.
 static int ReadHeroArgument(lua_State* L) {
     HksObject* object;
@@ -94,6 +69,18 @@ void IGameHeroesManager::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "GetPlayerHeroOriginBuildingType");
     hks_pushnamedcclosure(L, lGetHeroClassBaseCharges, 0, "lGetHeroClassBaseCharges", 0);
     lua_setfield(L, t, "GetHeroClassBaseCharges");
+}
+
+} // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
+void IGameHeroesManager::Register(lua_State* L) {
+    if (!ms_pkInitializer) {
+        ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
+            C6_SRC_SHARED_BASE_CACHE("Cache_Lua_IGameHeroesManager.cpp"),
+            25, 51, 0) IGameHeroesManager());
+    }
 }
 
 } // namespace GameCore::Cache::Lua

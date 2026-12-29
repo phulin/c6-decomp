@@ -361,3 +361,9 @@ Container::Container(GameCore::Map::IInstance * owner)
     : IInstance(owner) {}
 
 } // namespace GameCore::Map::Territory
+
+namespace GameCore::Map::Territory {
+
+Container::~Container() = default;
+
+} // namespace GameCore::Map::Territory

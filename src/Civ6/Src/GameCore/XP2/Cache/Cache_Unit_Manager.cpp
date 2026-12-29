@@ -329,9 +329,6 @@ Localization::String Manager::GetCommandHelpText(GameCore::Unit::Commands::Types
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Movement.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.h"
 
-namespace GameCore::Unit::Movement {
-inline PlotEntryWithTurns::PlotEntryWithTurns(int plot, int count) : plotIndex(plot), turns(count) {}
-}
 namespace GameCore::Cache::Unit {
 
 int Manager::GetQueuedDestination(const GameCore::Player::ComponentID& id) {

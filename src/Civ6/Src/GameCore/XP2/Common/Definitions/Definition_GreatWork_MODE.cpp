@@ -6,11 +6,6 @@
 
 namespace GameCore::Definition {
 
-// Linux XP2 RVA 0x231c830
-const char * GreatWork_MODE::GetTypeName() const {
-    return m_GreatWorkType.c_str();
-}
-
 void GreatWork_MODE::SetRequiredGovernor(const char * requiredGovernor) {
     if (requiredGovernor) {
         m_RequiredGovernor = requiredGovernor;

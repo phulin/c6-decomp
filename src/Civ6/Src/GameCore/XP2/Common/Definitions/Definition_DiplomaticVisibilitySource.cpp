@@ -85,9 +85,6 @@ void DiplomaticVisibilitySource::SetTraitType(const char * traitType) {
     else m_TraitType.Clear();
 }
 
-// Linux XP2 RVA 0x231b9a0
-const char * DiplomaticVisibilitySource::GetTypeName() const { return m_VisibilitySourceType.c_str(); }
-
 // Linux XP2 RVA 0x21f4180
 GameCore::Definition::DiplomaticVisibilitySource * DiplomaticVisibilitySourceCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
     // Linux XP2 RVA 0x222db90

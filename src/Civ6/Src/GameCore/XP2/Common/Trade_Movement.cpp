@@ -601,3 +601,11 @@ int Movement::PathHeuristic(int iFromX, int iFromY, int iToX, int iToY, FixedPoi
 }
 
 } // namespace GameCore::Trade
+
+namespace GameCore::Trade {
+
+Movement::Movement() : m_pkParent(nullptr), m_uiMaxPathFinders(1) {}
+
+Movement::~Movement() = default;
+
+} // namespace GameCore::Trade

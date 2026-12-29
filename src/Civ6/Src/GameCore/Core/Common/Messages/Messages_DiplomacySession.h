@@ -81,26 +81,6 @@ protected:
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 namespace GameCore::Messages {
-inline void DiplomacySession::Init(
-    GameCore::Diplomacy::SessionID id,
-    GameCore::Diplomacy::Session::CommandTypes::Type eCommand,
-    GameCore::PlayerTypes eFromPlayer) {
-    m_id = id;
-    m_eCommand = eCommand;
-    m_eFromPlayer = eFromPlayer;
-}
-}
-namespace GameCore::Messages {
-inline void DiplomacySession::Init(
-    GameCore::Diplomacy::Session::CommandTypes::Type eCommand,
-    const GameCore::Diplomacy::Statement::Instance* pkStatement) {
-    m_id = pkStatement->GetSessionID();
-    m_eCommand = eCommand;
-    m_eFromPlayer = pkStatement->GetFromPlayer();
-    pkStatement->ToVariants(m_kStatement, nullptr);
-}
-}
-namespace GameCore::Messages {
 inline const char * DiplomacySession::GetInstanceName() { return ms_szIntanceName; }
 }
 namespace GameCore::Messages {
@@ -109,4 +89,9 @@ inline BaseMessage* DiplomacySession::CreateMessage() {
                 C6_SRC_CORE_COMMON_MESSAGES("Messages_DiplomacySession.h"),
                 31, 51, 0) DiplomacySession();
 }
+}
+
+// Linux XP2 RVA 0x2d22d60
+inline bool GameCore::Messages::DiplomacySession::GetUnreadiesTurn() const {
+    return false;
 }

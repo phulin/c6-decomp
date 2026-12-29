@@ -14,7 +14,7 @@ class GameHasCivilizationOrLeaderTrait final : public GameEffects::Requirements:
     const char * m_szTrait;
 public:
     // XP2 declaration 0x23b5610
-    virtual ~GameHasCivilizationOrLeaderTrait() {}
+    virtual ~GameHasCivilizationOrLeaderTrait();
     // XP2 declaration 0x23b5550
     static const char * GetTypeName();
     // XP2 declaration 0x23b5560

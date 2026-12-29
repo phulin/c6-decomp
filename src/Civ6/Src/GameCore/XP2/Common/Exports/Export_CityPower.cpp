@@ -75,3 +75,9 @@ bool CityPower::IsFullyPowered() const {
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+CityPower::~CityPower() = default;
+
+} // namespace GameCore::Exports

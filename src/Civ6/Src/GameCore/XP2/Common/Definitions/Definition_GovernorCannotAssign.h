@@ -101,3 +101,12 @@ inline uint32 GovernorCannotAssign::GetGovernorTypeHash() const {
     return m_GovernorTypeHash;
 }
 }
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x231c590
+inline const char * GovernorCannotAssign::GetTypeName() const {
+    return m_GovernorType.c_str();
+}
+
+} // namespace GameCore::Definition

@@ -312,3 +312,12 @@ inline const char * EmergencyScoreSource::GetFromBuilding() const { return m_Fro
 namespace GameCore::Definition {
 inline const char * EmergencyScoreSource::GetFromDistrict() const { return m_FromDistrict.IsValid() ? m_FromDistrict.Get().c_str() : nullptr; }
 }
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x231bd10
+inline const char * EmergencyScoreSource::GetTypeName() const {
+    return m_ScoreSourceType ? m_ScoreSourceType.Get().c_str() : nullptr;
+}
+
+} // namespace GameCore::Definition

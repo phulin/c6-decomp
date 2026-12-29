@@ -80,3 +80,12 @@ inline void MomentIllustrationType::ResolveProperties(::Database::IDatabaseQuery
     _ResolveProperties(query, GetTypeName());
 }
 }
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x231d060
+inline const char * MomentIllustrationType::GetTypeName() const {
+    return m_MomentIllustrationType.c_str();
+}
+
+} // namespace GameCore::Definition

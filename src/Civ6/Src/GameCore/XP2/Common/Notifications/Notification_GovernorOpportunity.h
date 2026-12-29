@@ -32,6 +32,3 @@ protected:
 } // namespace GameCore::Reporting::Notification
 
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
-namespace GameCore::Reporting::Notification {
-inline GovernorOpportunity::GovernorOpportunity() : Instance(Notifications::Types::NOTIFICATION_GOVERNOR_OPPORTUNITY_AVAILABLE) {}
-}

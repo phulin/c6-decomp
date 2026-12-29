@@ -54,3 +54,13 @@ void Manager::Uninitialize() {}
 void Manager::Update(const GameCore::Quests::Manager*, bool, bool) {}
 
 } // namespace GameCore::Cache::Quests
+
+namespace GameCore::Cache::Quests {
+
+void Manager::Fill(const GameCore::Quests::Manager*, QuestsManager::Reflection::Constants1*) {}
+
+void Manager::Fill(const GameCore::Quests::Manager*, QuestsManager::Reflection::Variants1*, bool) {}
+
+Manager::~Manager() {}
+
+} // namespace GameCore::Cache::Quests

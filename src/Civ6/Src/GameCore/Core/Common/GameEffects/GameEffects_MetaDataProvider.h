@@ -29,5 +29,4 @@ public:
     bool GetValue(GameEffects::ModifierReference & modifier, const std::string & fieldName, const GameEffects::ModifierObjectReference & subject, std::string & value);
 };
 
-inline MetaDataProvider::MetaDataProvider(Instance& gameEffects) : m_GameEffects(gameEffects) {}
 }

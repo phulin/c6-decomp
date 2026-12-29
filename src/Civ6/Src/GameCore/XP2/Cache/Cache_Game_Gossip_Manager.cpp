@@ -135,8 +135,6 @@ void Manager::GetVisibleGossip(PlayerTypes viewer, PlayerTypes viewed, VisibleOc
     }
 }
 
-VisibleOccurrencEntry::VisibleOccurrencEntry() = default;
-
 void Manager::PopulateVisibileGossipStringList(OccurrenceStringList& strings) {
     if (strings.GetViewingPlayer() == PlayerTypes::NO_PLAYER) return;
     VisibleOccurrencList visible;
@@ -156,16 +154,6 @@ void Manager::PopulateVisibileGossipStringList(OccurrenceStringList& strings) {
         ++position;
     }
 }
-
-} // namespace GameCore::Cache::Game::Gossip
-#endif
-
-#ifdef _MSC_VER
-
-namespace GameCore::Cache::Game::Gossip {
-
-PlayerTypes OccurrenceStringList::GetViewedPlayer() const { return m_eViewedPlayer; }
-PlayerTypes OccurrenceStringList::GetViewingPlayer() const { return m_eViewingPlayer; }
 
 } // namespace GameCore::Cache::Game::Gossip
 #endif

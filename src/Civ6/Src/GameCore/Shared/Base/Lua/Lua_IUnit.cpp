@@ -702,14 +702,6 @@ int32 IUnit::lGetTypeHash(lua_State* L) {
     return 1;
 }
 
-int32 IUnit::lIsHero(lua_State * L) {
-    return BasicLuaMethod(L, &Unit::Instance::IsHero);
-}
-
-int32 IUnit::lSetActionCharges(lua_State* L) {
-    return BasicLuaMethod(L, &Unit::Instance::SetActionCharges);
-}
-
 int32 IUnit::lGetActionCharges(lua_State* L) {
     lua_pushinteger(L, GetInstance(L, 1, true)->GetActionCharges());
     return 1;

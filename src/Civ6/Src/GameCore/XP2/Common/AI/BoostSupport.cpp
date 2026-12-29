@@ -645,3 +645,19 @@ bool BoostSupportFunctions::NoCampKnowledge(const GameCore::Definition::Boost & 
 }
 
 } // namespace GameCore::AI
+
+namespace GameCore::AI {
+
+const GameCore::Definition::Boost * BoostManager::GetBoostPtr(GameCore::CivicTypes civic) {
+    const auto & civicBoosts =
+        Definitions::GetCivicDefinitions().At(static_cast<unsigned>(civic))->GetBoostCollectionRef();
+    return civicBoosts.GetCount() != 0 ? civicBoosts.At(0) : nullptr;
+}
+
+const GameCore::Definition::Boost * BoostManager::GetBoostPtr(GameCore::TechTypes tech) {
+    const auto & techBoosts =
+        Definitions::GetTechnologyDefinitions().At(static_cast<unsigned>(tech))->GetBoostCollectionReference();
+    return techBoosts.GetCount() != 0 ? techBoosts.At(0) : nullptr;
+}
+
+} // namespace GameCore::AI

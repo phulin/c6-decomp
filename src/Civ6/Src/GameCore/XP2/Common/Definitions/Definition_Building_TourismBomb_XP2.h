@@ -104,3 +104,12 @@ inline void Building_TourismBomb_XP2::ResolveProperties(::Database::IDatabaseQue
     _ResolveProperties(query, GetTypeName());
 }
 }
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x231b070
+inline const char * Building_TourismBomb_XP2::GetTypeName() const {
+    return m_BuildingType.c_str();
+}
+
+} // namespace GameCore::Definition

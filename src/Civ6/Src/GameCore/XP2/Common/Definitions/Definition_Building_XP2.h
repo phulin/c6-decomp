@@ -298,3 +298,12 @@ inline int32 Building_XP2::GetCostMultiplierPerSeaLevel() const {
 }
 
 } // namespace GameCore::Definition
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x231b0b0
+inline const char * Building_XP2::GetTypeName() const {
+    return m_BuildingType.c_str();
+}
+
+} // namespace GameCore::Definition

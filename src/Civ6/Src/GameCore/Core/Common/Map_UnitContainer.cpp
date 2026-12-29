@@ -509,3 +509,36 @@ AutoVariableString UnitContainer::toString() const {
 }
 
 } // namespace GameCore::Map
+
+namespace GameCore::Map {
+
+SparseComponentIDGrid::~SparseComponentIDGrid() { Destroy(); }
+
+SparseComponentIDGrid::SparseComponentIDGrid()
+    : m_uiWidth(0), m_uiHeight(0), m_uiMaxIndex(0), m_uiNumAllocated(0),
+      m_paEntries(nullptr), m_pkAllocator(nullptr) {}
+
+const GameCore::Map::ComponentIDFixedVector * SparseComponentIDGrid::Get(uint index) const {
+    if (index < m_uiMaxIndex && m_paEntries[index]) return m_paEntries[index];
+    return nullptr;
+}
+
+bool SparseComponentIDGrid::Add(const GameCore::Player::ComponentID & id, int x, int y) {
+    return Add(id, y * m_uiWidth + x);
+}
+
+UnitContainer::UnitContainer(const GameCore::Map::UnitContainer & rhs)
+    : m_uiWidth(0), m_uiHeight(0), m_kAllocator(::Platform::StaticHeapAllocator<51, 0>()) {
+    *this = rhs;
+}
+
+GameCore::Map::SparseComponentIDGrid * UnitContainer::FindLayer(uint layer) {
+    auto entry = m_aLayers.begin();
+    while (entry != m_aLayers.end()) {
+        if (entry->m_uiID == layer) return entry->m_pkGrid;
+        ++entry;
+    }
+    return nullptr;
+}
+
+} // namespace GameCore::Map

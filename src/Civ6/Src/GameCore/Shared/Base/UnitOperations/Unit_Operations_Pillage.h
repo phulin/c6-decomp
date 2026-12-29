@@ -73,17 +73,6 @@ inline Types::TypeHash Pillage::GetOperationHash() {
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
 
 namespace GameCore::Unit::Operations {
-inline ImprovementTypes Pillage::GetRequestImprovementType(const SharedParameters::InstanceRef pkOperationRequest) {
-    const auto *parameters = static_cast<const ClassParameters *>(pkOperationRequest.get());
-    return parameters ? parameters->eImprovementType : ImprovementTypes::NO_IMPROVEMENT;
-}
-}
-namespace GameCore::Unit::Operations {
-inline void Pillage::SetAsRequestImprovementType(SharedParameters::InstanceRef pkOperationRequest, ImprovementTypes improvement) {
-    if (pkOperationRequest) static_cast<ClassParameters *>(pkOperationRequest.get())->eImprovementType = improvement;
-}
-}
-namespace GameCore::Unit::Operations {
 inline Pillage::ClassParameters * Pillage::EditParameters(SharedParameters::Instance * pkParameters) const {
     return static_cast<ClassParameters *>(pkParameters);
 }

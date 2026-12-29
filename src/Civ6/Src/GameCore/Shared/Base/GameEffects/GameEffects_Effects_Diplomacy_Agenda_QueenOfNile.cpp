@@ -58,11 +58,6 @@ bool DiplomacyAgendaQueenNile::Apply(const GameEffects::PlayerReference & object
 // Linux XP2 RVA 0x2364d10
 bool DiplomacyAgendaQueenNile::Remove(const GameEffects::PlayerReference &, int) { return true; }
 
-// Linux XP2 RVA 0x2433fa0
-const char * DiplomacyAgendaQueenNile::GetEffectNameTextKey(GameCore::PlayerTypes) const {
-    return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_QUEEN_NILE";
-}
-
 // Linux XP2 RVA 0x2364990
 bool DiplomacyAgendaQueenNile::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
     const ArgumentProcessor args(parameters);

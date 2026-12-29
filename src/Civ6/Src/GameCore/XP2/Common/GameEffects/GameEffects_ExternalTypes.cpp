@@ -107,17 +107,6 @@ GameEffects::ModifierObjectReference DefaultMakeObject(
 
 namespace GameEffects {
 
-// Linux XP2 RVA 0x242e7d0
-GameEffects::BeliefReference MakeBeliefReference(GameCore::PlayerTypes p, GameCore::ReligionTypes r, GameCore::BeliefTypes b) {
-    return {b, {p, r}};
-}
-
-// Linux XP2 RVA 0x242eb00
-GameEffects::CityReference MakeCityReference(GameCore::City::Instance * city) { return city; }
-
-// Linux XP2 RVA 0x242ec10
-GameEffects::DistrictReference MakeDistrictReference(GameCore::District::Instance * district) { return district; }
-
 // Linux XP2 RVA 0x233e320
 ModifierObjectReference MakeObject(const GameCore::City::Instance * pCity) {
     if (pCity) {
@@ -355,14 +344,6 @@ ModifierObjectReference MakeCongressObject() {
 template<class T>
 bool ComponentID_LessThan(const T* a, const T* b);
 
-// Linux XP2 RVA 0x242e6e0
-template<>
-bool ComponentID_LessThan(const GameCore::Unit::Instance* a, const GameCore::Unit::Instance* b) {
-    if (!a || !b) return !a && b;
-    const auto first = a->GetComponentID();
-    return first < b->GetComponentID();
-}
-
 // Linux XP2 RVA 0x23de240
 GreatPersonIndividualReference::GreatPersonIndividualReference()
     : Unit(nullptr), eGreatPersonIndividual(GameCore::GreatPersonIndividualTypes::NO_GREAT_PERSON_INDIVIDUAL) {}
@@ -419,11 +400,6 @@ ImprovementReference::ImprovementReference(const GameCore::Map::Plot::Instance *
     }
 }
 
-// Linux XP2 RVA 0x242ea20
-GameEffects::ImprovementReference ImprovementReference::Create(GameCore::Map::Plot::Instance * plot, const GameCore::ImprovementInitializationParameters & kParams) {
-    return ImprovementReference(plot, kParams.m_eType);
-}
-
 bool ImprovementReference::operator<(const GameEffects::ImprovementReference & other) const {
     return std::make_tuple(PlotIndex, eImprovement, CityId, ePlayerId) <
            std::make_tuple(other.PlotIndex, other.eImprovement, other.CityId, other.ePlayerId);
@@ -442,21 +418,9 @@ bool PlotGoodyHutReference::operator==(const PlotGoodyHutReference& other) const
     return other.Plot == Plot && other.eGoodyHut == eGoodyHut;
 }
 
-// Linux XP2 RVA 0x242e740
-template<class T>
-bool Index_LessThan(const T* a, const T* b) {
-    if (!a || !b) return !a && b;
-    return a->GetIndex() < b->GetIndex();
-}
-
 // Linux XP2 RVA 0x23de210
 bool PlotGoodyHutReference::operator<(const PlotGoodyHutReference& other) const {
     return Index_LessThan(Plot, other.Plot) && eGoodyHut < other.eGoodyHut;
-}
-
-// Linux XP2 RVA 0x242f410
-GameEffects::PlotGoodyHutReference PlotGoodyHutReference::Create(const GameCore::Map::Plot::Instance * plot, GameCore::GoodyHutTypes goody) {
-    return {plot, goody};
 }
 
 // Linux XP2 RVA 0x23de160
@@ -470,11 +434,6 @@ UnitGoodyHutReference::UnitGoodyHutReference(UnitReference unit, GameCore::Goody
 // Linux XP2 RVA 0x23de180
 bool UnitGoodyHutReference::operator==(const UnitGoodyHutReference& other) const {
     return other.Unit == Unit && other.eGoodyHut == eGoodyHut;
-}
-
-// Linux XP2 RVA 0x242f330
-GameEffects::UnitGoodyHutReference UnitGoodyHutReference::Create(GameCore::Unit::Instance * unit, GameCore::GoodyHutTypes goody) {
-    return {unit, goody};
 }
 
 template<class T>
@@ -496,5 +455,24 @@ namespace GameEffects {
 
 // Linux XP2 RVA 0x23289e0
 ObjectPool * GetObjectPool() { return &s_ObjectPool; }
+
+} // namespace GameEffects
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Utilities.h"
+
+namespace GameEffects {
+
+// Linux XP2 RVA 0x23de010
+ImprovementReference::ImprovementReference(const GameCore::Player::CityID owner, const GameCore::Map::Plot::Instance * plot, const GameCore::ImprovementTypes improvement, const GameCore::PlayerTypes ePlayer)
+    : CityId(owner), PlotIndex(-1), eImprovement(improvement), ePlayerId(ePlayer) {
+    if (plot) {
+        PlotIndex = plot->GetIndex();
+    }
+}
+
+bool ImprovementReference::operator==(const GameEffects::ImprovementReference & other) const {
+    return other.PlotIndex == PlotIndex && other.CityId == CityId &&
+           other.eImprovement == eImprovement && other.ePlayerId == ePlayerId;
+}
 
 } // namespace GameEffects

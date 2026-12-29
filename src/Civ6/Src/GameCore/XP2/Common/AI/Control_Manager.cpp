@@ -932,27 +932,9 @@ namespace GameCore::Player {
 template Signals::CollectorFirstValid<PlotCoord>::CollectorFirstValid();
 template Signals::CollectorVector<::Types::Vector<unsigned, ::Types::LinearAlloc::Default<1, 0>>>::CollectorVector();
 
-// Linux XP2 RVA 0x2026f80
-Signals::CollectorOne::CollectorOne()
-    : m_result(false) {}
-
-// Linux XP2 RVA 0x2026f90
-auto Signals::CollectorOne::Result() -> const CollectorResult& { return m_result; }
-
-// Linux XP2 RVA 0x2027000
-bool Signals::CollectorOne::operator()(AI::OffTurnProcessingStatus res) {
-    m_result |= res != AI::OffTurnProcessingStatus::NOT_PROCESSED;
-    return res != AI::OffTurnProcessingStatus::PROCESSED_STOP;
-}
-
 } // namespace GameCore::Player
 
 template GameCore::Message::CollectorOr<bool>::CollectorOr();
-
-// Linux XP2 RVA 0x213d5d0
-bool GameCore::AI::Control::UnitEvaluator::IsDoneRecruiting() const {
-    return false;
-}
 
 namespace Serialization {
 
@@ -981,6 +963,18 @@ namespace GameCore::AI::Control {
 // Linux XP2 RVA 0x201f2b0
 GameCore::PlayerTypes Manager::GetPlayer() const {
     return m_player->GetID();
+}
+
+} // namespace GameCore::AI::Control
+
+namespace GameCore::AI::Control {
+
+void Manager::DestroyController(GameCore::AI::Control::Instance * controller) {
+    GameCore::IDType controlId = controller->GetID();
+    if (m_destroying != controlId) {
+        FreeUnits(controlId);
+        m_controllers.Remove(controlId);
+    }
 }
 
 } // namespace GameCore::AI::Control

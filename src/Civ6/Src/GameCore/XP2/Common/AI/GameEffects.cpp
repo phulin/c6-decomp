@@ -462,10 +462,6 @@ GameRequirementSetAnalyzer::~GameRequirementSetAnalyzer() {
     }
 }
 
-// Linux XP2 RVA 0x20eb0a0
-GameRequirementSetAnalyzer::RequirementInfo::RequirementInfo()
-    : Requirement(nullptr), Data(nullptr), InvertResult(false) {}
-
 // Linux XP2 RVA 0x20e7d60
 bool GameEffectAnalyzer::InitializeModifierAnalysis(
     const GameEffects::ModifierDefinitionReference& mod,
@@ -1204,5 +1200,33 @@ ModifierAnalyzer::~ModifierAnalyzer() {
 ModifierAnalyzer::ModifierAnalyzer()
     : EffectAnalyzer(nullptr), CollectionAnalyzer(nullptr), SubjectRequirementHash(0),
       ModifierId(), EffectAnalyzerData(nullptr) {}
+
+} // namespace GameCore::AI
+
+namespace GameCore::AI {
+
+GameCore::AI::GameRequirementSetAnalyzer & GameRequirementSetAnalyzer::operator=(const GameCore::AI::GameRequirementSetAnalyzer & rhs) {
+    m_setType = rhs.m_setType;
+    // XP2 appends clones and leaves each new inversion flag at its default.
+    m_requirements.reserve(rhs.m_requirements.size());
+    for (const auto& source : rhs.m_requirements) {
+        auto& info = m_requirements.emplace_back();
+        info.Requirement = source.Requirement;
+        info.Data = info.Requirement->clone(source.Data);
+    }
+    return *this;
+}
+
+GameCore::AI::GameRequirementSetAnalyzer & GameRequirementSetAnalyzer::operator=(GameCore::AI::GameRequirementSetAnalyzer && rhs) {
+    m_setType = rhs.m_setType;
+    m_requirements = std::move(rhs.m_requirements);
+    return *this;
+}
+
+GameRequirementSetAnalyzer::GameRequirementSetAnalyzer(
+    const GameCore::AI::GameRequirementSetAnalyzer& rhs)
+    : m_setType(TestType::ALL) {
+    *this = rhs;
+}
 
 } // namespace GameCore::AI

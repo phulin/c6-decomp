@@ -100,3 +100,12 @@ inline void StartBiasRiver::ResolveProperties(::Database::IDatabaseQuery1 * quer
 namespace GameCore::Definition {
 inline void StartBiasRiver::SetCivilizationReference(const GameCore::Definition::Civilization * civilizationReference) { m_CivilizationReference = civilizationReference; }
 }
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x231e4e0
+inline const char * StartBiasRiver::GetTypeName() const {
+    return m_CivilizationType.c_str();
+}
+
+} // namespace GameCore::Definition

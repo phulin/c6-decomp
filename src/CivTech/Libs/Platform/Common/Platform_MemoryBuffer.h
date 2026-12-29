@@ -50,3 +50,22 @@ private:
 };
 
 } // namespace Platform
+
+namespace Platform {
+
+// Linux XP2 RVA 0x2d328d0
+inline byte * MemoryBuffer::GetBytes() {
+    return m_pBytes;
+}
+
+// Linux XP2 RVA 0x2d328c0
+inline size_t MemoryBuffer::GetOffset() const {
+    return m_nOffset;
+}
+
+// Linux XP2 RVA 0x2792a60
+inline void MemoryBuffer::SetOffset(size_t nOffs) {
+    m_nOffset = nOffs;
+}
+
+} // namespace Platform

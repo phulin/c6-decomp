@@ -83,11 +83,6 @@ Serialization::OStream& operator<<(Serialization::OStream&, const TypedVariantMa
 Serialization::IStream& operator>>(Serialization::IStream&, TypedVariantMap&);
 }
 
-// Linux XP2 RVA 0x2d22550
-bool GameCore::Messages::DiplomacyAction::GetUnreadiesTurn() const {
-    return true;
-}
-
 namespace GameCore::Messages {
 
 const char* DiplomacyAction::ms_szIntanceName = "DiplomacyAction";
@@ -131,6 +126,33 @@ void DiplomacyAction::DebugPrintBody(char* buffer, size_t size) const {
     const char* name = Diplomacy::Manager::GetKeyName(type);
     Platform::snprintf(buffer, size, "eFromPlayer=%i, eToPlayer=%i, Type=%s (%d)", m_eFromPlayer, m_eToPlayer,
                        name ? name : "Unknown", type);
+}
+
+} // namespace GameCore::Messages
+
+namespace GameCore::Messages {
+
+DiplomacyAction::DiplomacyAction(
+    GameCore::PlayerTypes eFromPlayer,
+    GameCore::PlayerTypes eToPlayer,
+    const ::Data::TypedVariantMap& kValues)
+    : BaseMessage(HashValue, GetInstanceName()) {
+    Init(eFromPlayer, eToPlayer, kValues);
+}
+
+DiplomacyAction::DiplomacyAction(
+    const GameCore::Diplomacy::Action::Instance& kAction)
+    : BaseMessage(HashValue, GetInstanceName()) {
+    Init(kAction);
+}
+
+void DiplomacyAction::Init(
+    GameCore::PlayerTypes eFromPlayer,
+    GameCore::PlayerTypes eToPlayer,
+    const ::Data::TypedVariantMap& kValues) {
+    m_eFromPlayer = eFromPlayer;
+    m_eToPlayer = eToPlayer;
+    m_kValues = kValues;
 }
 
 } // namespace GameCore::Messages

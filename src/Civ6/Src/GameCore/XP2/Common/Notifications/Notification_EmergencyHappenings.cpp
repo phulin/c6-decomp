@@ -54,3 +54,9 @@ Instance* EmergencyHappenings::Create(Notifications::Types eType, PlayerTypes eP
 }
 
 } // namespace GameCore::Reporting::Notification
+
+namespace GameCore::Reporting::Notification {
+
+EmergencyHappenings::EmergencyHappenings() : Instance(Notifications::Types::NOTIFICATION_DEFAULT) {}
+
+} // namespace GameCore::Reporting::Notification

@@ -70,6 +70,3 @@ inline unsigned int MapTerrainManager::DecrementReference() {
     return --m_uiRefCount;
 }
 }
-namespace GameCore::Exports {
-inline MapTerrainManager::~MapTerrainManager() = default;
-}

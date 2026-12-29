@@ -104,7 +104,7 @@ public:
         // XP2 declaration 0x26c5190
         JobHolder();
         // XP2 declaration 0x26c48b0
-        ~JobHolder() = default;
+        ~JobHolder();
     };
 private:
     GameCore::AI::BehaviorTree::BlackboardVector<::Types::Vector<GameCore::AI::BehaviorTree::BehaviorTreePriority<GameCore::UnitTypes>, ::Types::LinearAlloc::Default<1, 0> > > m_unitsData;
@@ -255,5 +255,12 @@ uint Blackboard::Get(const String::Basic& tag, const T* defaultValue) {
     if (tag.GetLength() > 0) m_dataStringTable.SetIndex(hash, Type, newIndex);
     return newIndex;
 }
+
+} // namespace GameCore::AI::BehaviorTree
+
+namespace GameCore::AI::BehaviorTree {
+
+// Linux XP2 RVA 0x26c5190
+inline Blackboard::JobHolder::JobHolder() : Jobs(nullptr) {}
 
 } // namespace GameCore::AI::BehaviorTree

@@ -131,14 +131,3 @@ inline GameCore::Map::Region::ChokepointArray & Region::Container::EditChokepoin
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
 #include "Civ6/Src/GameCore/Core/Common/Pathfinder_Instance.h"
-namespace GameCore::Map {
-inline GameCore::Map::Region::Instance * Region::Container::Get(int id) {
-    return m_regions.Find(id);
-}
-}
-
-namespace GameCore::Map {
-inline GameCore::Map::Region::Chokepoint * Region::Container::GetChokepoint(int id) {
-    return m_chokepoints.Find(id);
-}
-}

@@ -90,6 +90,3 @@ inline unsigned int GameSummary::DecrementReference() {
     return --m_uiRefCount;
 }
 }
-namespace GameCore::Exports {
-inline GameSummary::~GameSummary() = default;
-}

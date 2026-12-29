@@ -456,3 +456,24 @@ void GameEffects::ModifierSystem::ObjectDestroyed(GameEffects::ModifierObjectRef
     ClearModifiers(object);
     object->GetOnDestroyed().Dispatch(object);
 }
+
+namespace GameEffects {
+
+ModifierSystem::~ModifierSystem() = default;
+
+} // namespace GameEffects
+
+int GameEffects::ModifierSystem::GetNextModifierId() const { return m_nextModifierId; }
+
+void GameEffects::ModifierSystem::SetNextModifierId(int value) { this->m_nextModifierId = value; }
+
+GameEffects::ModifierLibrary & GameEffects::ModifierSystem::GetLibrary() { return m_ModifierLibrary; }
+
+void GameEffects::ModifierSystem::ClearAllModifierDefinitions() {
+    m_ModifierDefinitions.clear();
+}
+
+void GameEffects::ModifierSystem::Initialize() {
+    m_ModifierLibrary.Initialize();
+    m_CollectionOwnerTypeId = GameCore::Utilities::MakeHash("COLLECTION_OWNER");
+}

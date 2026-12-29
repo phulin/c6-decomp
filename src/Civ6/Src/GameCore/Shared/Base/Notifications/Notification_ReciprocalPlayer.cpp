@@ -52,3 +52,9 @@ Instance* ReciprocalPlayer::Create(Notifications::Types eType, PlayerTypes ePlay
 }
 
 } // namespace GameCore::Reporting::Notification
+
+namespace GameCore::Reporting::Notification {
+
+ReciprocalPlayer::ReciprocalPlayer() : Instance(Notifications::Types::NOTIFICATION_DEFAULT) {}
+
+} // namespace GameCore::Reporting::Notification

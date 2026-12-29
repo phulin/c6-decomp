@@ -296,3 +296,12 @@ inline void BarbarianTribe::SetTribeNames(BarbarianTribeNameReferenceCollection 
     m_TribeNames = std::move(tribeNames);
 }
 }
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x231ad30
+inline const char * BarbarianTribe::GetTypeName() const {
+    return m_TribeType.c_str();
+}
+
+} // namespace GameCore::Definition

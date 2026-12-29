@@ -325,13 +325,3 @@ inline const Route * Manager::GetRoute(Player::CityID fromCity, Player::CityID t
     return m_kGraph.GetRoute(fromCity, toCity);
 }
 }
-namespace GameCore::Trade {
-inline bool Manager::HasActiveRoute(int plotIndex) const {
-    return m_kGraph.HasActiveRoute(plotIndex);
-}
-}
-namespace GameCore::Trade {
-inline bool Manager::HasActiveRoute(const Map::Plot::Instance & plot) const {
-    return HasActiveRoute(plot.GetIndex());
-}
-}

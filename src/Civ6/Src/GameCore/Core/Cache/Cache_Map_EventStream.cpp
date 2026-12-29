@@ -531,3 +531,34 @@ void PlotPropertiesEntry::Clear() {
 }
 
 } // namespace GameCore::Cache::Map::EventStream
+
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Visibility_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Instance.h"
+
+namespace GameCore::Cache::Map::EventStream {
+
+PlotPropertiesEntry::~PlotPropertiesEntry() { Clear(); }
+
+PlotPropertiesEntry::PlotPropertiesEntry() : m_pkProperties(nullptr) {}
+
+PlotPropertiesEntry::PlotPropertiesEntry(const PlotPropertiesEntry& rhs)
+    : m_eCommand(rhs.m_eCommand), m_uiPlotIndex(rhs.m_uiPlotIndex), m_hKey(rhs.m_hKey), m_pkProperties(nullptr) {}
+
+PlotPropertiesEntry::PlotPropertiesEntry(PlotPropertiesEntry&& rhs)
+    : m_eCommand(rhs.m_eCommand), m_uiPlotIndex(rhs.m_uiPlotIndex), m_hKey(rhs.m_hKey),
+      m_pkProperties(rhs.m_pkProperties) {
+    rhs.m_pkProperties = nullptr;
+}
+
+} // namespace GameCore::Cache::Map::EventStream
+
+#ifdef _MSC_VER
+namespace GameCore::Cache::Map::EventStream {
+
+PlayerTypes GetPlayerOrLocalObserver(const ::Data::TypedVariantMap* values) {
+    const auto* player = values ? values->FindVariant(0xf06a2af2) : nullptr;
+    return player ? static_cast<PlayerTypes>(static_cast<int>(*player)) : Context::GetLocalObserver();
+}
+
+} // namespace GameCore::Cache::Map::EventStream
+#endif

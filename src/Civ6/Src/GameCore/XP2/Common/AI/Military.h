@@ -299,27 +299,6 @@ inline void MilitaryDefense::SetNeededDefenders(int num) {
 }
 }
 namespace GameCore::AI {
-inline MilitaryDefense::MilitaryDefense()
-    : m_player(nullptr), m_type(DefenseType::INVALID), m_subject(UINT32_MAX),
-      m_desiredNumUnits(0), m_currentNumUnits(0) {}
-}
-namespace GameCore::AI {
-inline MilitaryDefense::MilitaryDefense(MilitaryDefense&& other)
-    : m_player(nullptr), m_type(DefenseType::INVALID), m_subject(UINT32_MAX),
-      m_desiredNumUnits(0) {
-    // XP2 leaves m_currentNumUnits unset before the swap in move assignment.
-    *this = std::move(other);
-}
-}
-namespace GameCore::AI {
-inline void MilitaryDefense::Initialize(const GameCore::Player::Instance * player, GameCore::IDType chokepointRegion) {
-    m_player = player;
-    m_subject = chokepointRegion;
-    m_type = DefenseType::CHOKE;
-    m_desiredNumUnits = 1;
-}
-}
-namespace GameCore::AI {
 inline bool MilitaryDefense::IsType(GameCore::AI::MilitaryDefense::DefenseType defType) const {
     return m_type == defType;
 }
@@ -328,28 +307,6 @@ namespace GameCore::AI {
 inline GameCore::IDType MilitaryDefense::GetId() const {
     return m_subject;
 }
-}
-namespace GameCore::AI {
-inline void MilitaryDefense::Initialize(const GameCore::City::Instance * city) {
-    m_player = &Context::Globals::GetPlayer(city->GetOwner());
-    m_subject = city->GetID();
-    m_type = DefenseType::CITY;
-    m_desiredNumUnits = 1;
-}
-}
-namespace GameCore::AI {
-inline MilitaryDefense& MilitaryDefense::operator=(MilitaryDefense&& other) {
-    std::swap(m_player, other.m_player);
-    std::swap(m_type, other.m_type);
-    std::swap(m_subject, other.m_subject);
-    std::swap(m_desiredNumUnits, other.m_desiredNumUnits);
-    std::swap(m_currentNumUnits, other.m_currentNumUnits);
-    std::swap(m_assignments, other.m_assignments);
-    return *this;
-}
-}
-namespace GameCore::AI {
-inline MilitaryDefense::~MilitaryDefense() = default;
 }
 
 inline bool GameCore::AI::Military::HasAnalyzedForces() const {
@@ -409,5 +366,12 @@ inline ::Types::Vector<FixedPointT<8>, ::Types::LinearAlloc::Default<1, 0> >& Mi
 inline ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0> >& Military::GetAllowedOperationTypes() {
     return m_allowedOperationTypes.edit();
 }
+
+} // namespace GameCore::AI
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x214fe20
+inline MilitaryDefense::Assignment::Assignment() : AssignedUnit(UINT32_MAX) {}
 
 } // namespace GameCore::AI

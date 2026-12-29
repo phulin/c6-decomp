@@ -264,3 +264,15 @@ bool Save(::Serialization::OStream& saveTo, const GameEffects::ModifierObjectRef
 }
 
 } // namespace GameEffects::Serialization
+
+namespace GameEffects::Objects {
+
+Governor::~Governor() {}
+
+int32_t Governor::GetGovernorSubValue() const {
+    return m_SubValue;
+}
+
+} // namespace GameEffects::Objects
+
+GameEffects::GovernorSubType GameEffects::Objects::Governor::GetGovernorSubType() const { return m_SubType; }

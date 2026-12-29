@@ -85,3 +85,17 @@ inline void Season::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
 }
 }
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x231e340
+inline const char * Season::GetTypeName() const {
+    return m_SeasonType.c_str();
+}
+
+// Linux XP2 RVA 0x29651f0
+inline const char * Season::GetDescription() const {
+    return m_Description.c_str();
+}
+
+} // namespace GameCore::Definition

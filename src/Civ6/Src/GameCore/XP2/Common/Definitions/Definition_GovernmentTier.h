@@ -120,3 +120,12 @@ inline void GovernmentTier::SetGovernmentsOfTier(GovernmentReferenceCollection &
     m_GovernmentsOfTier = std::move(governmentsOfTier);
 }
 }
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x231c490
+inline const char * GovernmentTier::GetTypeName() const {
+    return m_TierType.c_str();
+}
+
+} // namespace GameCore::Definition

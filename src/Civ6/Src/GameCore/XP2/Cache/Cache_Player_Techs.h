@@ -147,6 +147,3 @@ inline const GameCore::Cache::Player::Techs::ResearchQueue & Techs::GetResearchQ
     return m_kValues.m_kResearchQueue;
 }
 }
-namespace GameCore::Cache::Player {
-inline Techs::~Techs() = default;
-}

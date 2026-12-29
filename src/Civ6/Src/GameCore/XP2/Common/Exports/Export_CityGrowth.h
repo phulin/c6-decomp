@@ -64,12 +64,3 @@ inline unsigned int CityGrowth::DecrementReference() {
     return --m_uiRefCount;
 }
 }
-namespace GameCore::Exports {
-inline void CityGrowth::FillCache(GameCore::CityGrowth::Reflection::Constants1 *) {}
-}
-namespace GameCore::Exports {
-inline void CityGrowth::FillCache(GameCore::CityGrowth::Reflection::Variants1 *, bool) {}
-}
-namespace GameCore::Exports {
-inline CityGrowth::~CityGrowth() = default;
-}

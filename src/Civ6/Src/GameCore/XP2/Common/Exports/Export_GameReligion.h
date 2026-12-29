@@ -68,6 +68,3 @@ inline unsigned int GameReligion::DecrementReference() {
     return --m_uiRefCount;
 }
 }
-namespace GameCore::Exports {
-inline GameReligion::~GameReligion() = default;
-}

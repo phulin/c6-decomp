@@ -47,12 +47,6 @@ const GameCore::Interfaces::IFeatureLayout1 * MapFeature::GetFeatureLayout() con
     return nullptr;
 }
 
-// Linux XP2 RVA 0x2c8af50
-unsigned int MapFeature::IncrementReference() {
-    m_uiRefCount = m_uiRefCount + 1;
-    return m_uiRefCount + 1;
-}
-
 static ::Data::TypedVariantVectorMap ms_kEmptyProperties;
 
 const GameCore::Interfaces::IMapFeature1::PropertyMap & MapFeature::GetProperties() const {
@@ -62,5 +56,35 @@ const GameCore::Interfaces::IMapFeature1::PropertyMap & MapFeature::GetPropertie
 
 // Linux XP2 RVA 0x2c8ad60
 MapFeature::MapFeature(GameCore::Map::Feature::Instance kFeature) : m_kFeature(kFeature), m_uiRefCount(1) {}
+
+} // namespace GameCore::Exports
+
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_Context.h"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_CityCommands.h"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_CityOperations.h"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_Game.h"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_GameClimateManager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_GameCulture.h"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_GameEras.h"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_GameHistoryManager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_GameStats.h"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_GameTechs.h"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_InfluenceMap.h"
+#include "Civ6/Src/GameCore/Core/Exports/Export_MapImprovement.h"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_Player.h"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_PlayerCulturalIdentity.h"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_PlayerGovernors.h"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_PlayerStats.h"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_UnitCommands.h"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_UnitOperations.h"
+
+namespace GameCore::Exports {
+
+void MapFeature::operator delete(void* p) { Context::Free(p); }
+
+MapFeature::~MapFeature() = default;
+
+// Linux XP2 RVA 0x2c8ad50
+void* MapFeature::operator new(size_t bytes) { return Context::Allocate(bytes); }
 
 } // namespace GameCore::Exports

@@ -80,3 +80,12 @@ inline void Feature_Floodplain::ResolveProperties(::Database::IDatabaseQuery1 * 
     _ResolveProperties(query, GetTypeName());
 }
 }
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x231bf90
+inline const char * Feature_Floodplain::GetTypeName() const {
+    return m_FeatureType.c_str();
+}
+
+} // namespace GameCore::Definition

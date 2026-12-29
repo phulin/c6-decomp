@@ -1210,3 +1210,37 @@ void Trade::ChangeInternationalYieldPerImprovementAtOrigin(YieldTypes eYield, Im
 }
 
 } // namespace GameCore::Player
+
+namespace GameCore::Player {
+
+void Trade::ChangeFlatYieldBonusForCityState(YieldTypes eYield, FixedPoint xChange) {
+    const auto index = static_cast<unsigned>(eYield);
+    if (index < m_axFlatYieldBonusForCityState.get().size())
+        m_axFlatYieldBonusForCityState.edit()[index] = m_axFlatYieldBonusForCityState.get()[index] + xChange;
+}
+
+void Trade::ChangeOriginYieldForSuzerainRoute(YieldTypes eYield, FixedPoint xChange) {
+    const auto index = static_cast<unsigned>(eYield);
+    if (index < m_axOriginYieldForSuzerainRoute.get().size())
+        m_axOriginYieldForSuzerainRoute.edit()[index] = m_axOriginYieldForSuzerainRoute.get()[index] + xChange;
+}
+
+void Trade::ChangeDestinationYieldForSuzerainRoute(YieldTypes eYield, FixedPoint xChange) {
+    const auto index = static_cast<unsigned>(eYield);
+    if (index < m_axDestinationYieldForSuzerainRoute.get().size())
+        m_axDestinationYieldForSuzerainRoute.edit()[index] = m_axDestinationYieldForSuzerainRoute.get()[index] + xChange;
+}
+
+void Trade::ChangeYieldPerFollower(YieldTypes eYield, FixedPoint xChange) {
+    const auto index = static_cast<unsigned>(eYield);
+    if (index < m_axYieldBonusPerFollower.get().size())
+        m_axYieldBonusPerFollower.edit()[index] += xChange;
+}
+
+void Trade::ChangeExtraWaterRangeRefuel(int iChange) {
+    if (!iChange) return;
+    m_iExtraWaterRangeRefuel += iChange;
+    Reporting::Event::Send(0x39a17bf7u, static_cast<int>(GetPlayer().GetID()));
+}
+
+} // namespace GameCore::Player

@@ -772,15 +772,6 @@ const GameCore::Tag::Repository * Instance::GetTags() const {
 
 } // namespace GameCore::Context
 
-#ifdef _MSC_VER
-
-namespace GameCore::Context {
-
-Achievements* Instance::EditAchievements() { return m_Achievements.get(); }
-
-} // namespace GameCore::Context
-#endif
-
 #include "Civ6/Src/GameCore/XP2/UnitTests/GameplayDatabaseTests.h"
 
 #include <vector>

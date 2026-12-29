@@ -109,3 +109,5 @@ bool CongressInSession::IsExpired() const {
 }
 
 } // namespace GameCore::Reporting::Notification
+
+GameCore::Reporting::Notification::CongressInSession::CongressInSession() : Instance(GameCore::Notifications::Types::NOTIFICATION_WORLD_CONGRESS_BLOCKING) {}

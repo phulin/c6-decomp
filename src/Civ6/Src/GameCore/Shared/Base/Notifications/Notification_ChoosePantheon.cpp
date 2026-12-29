@@ -78,3 +78,9 @@ bool ChoosePantheon::IsExpired() const {
 }
 
 } // namespace GameCore::Reporting::Notification
+
+namespace GameCore::Reporting::Notification {
+
+ChoosePantheon::ChoosePantheon() : Instance(Notifications::Types::NOTIFICATION_CHOOSE_PANTHEON) {}
+
+} // namespace GameCore::Reporting::Notification

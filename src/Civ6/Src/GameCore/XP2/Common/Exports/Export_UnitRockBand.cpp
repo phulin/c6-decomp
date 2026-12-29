@@ -47,3 +47,9 @@ void UnitRockBand::Destroy() {
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+UnitRockBand::~UnitRockBand() = default;
+
+} // namespace GameCore::Exports

@@ -225,11 +225,6 @@ inline void TerrainValidResourcesPropertyBuilder::AssignProperty(Terrain * terra
 // Linux XP2 RVA 0x2280d00
 // Linux XP2 RVA 0x2280d70
 
-// Linux XP2 RVA 0x2d61540
-bool Terrain::IsMountain() const {
-    return m_Mountain;
-}
-
 // Linux XP2 RVA 0x2219c40
 GameCore::Definition::Terrain * TerrainCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
     // Linux XP2 RVA 0x2271ee0

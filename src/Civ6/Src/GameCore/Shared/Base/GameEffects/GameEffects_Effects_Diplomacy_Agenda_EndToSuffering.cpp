@@ -92,11 +92,6 @@ bool DiplomacyAgendaEndToSuffering::Remove(const GameEffects::PlayerReference &,
     return true;
 }
 
-// Linux XP2 RVA 0x2433d60
-const char * DiplomacyAgendaEndToSuffering::GetEffectNameTextKey(GameCore::PlayerTypes) const {
-    return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_END_TO_SUFFERING";
-}
-
 // Linux XP2 RVA 0x2361ab0
 void DiplomacyAgendaEndToSuffering::PushTextArguments(LocalizedString& str, int modifierId, ModifierObjectReference subject) const {
     DiplomacySimpleEffect::PushTextArguments(str, modifierId, subject);

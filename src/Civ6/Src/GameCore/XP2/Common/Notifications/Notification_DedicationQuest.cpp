@@ -51,3 +51,9 @@ Instance* DedicationQuest::Create(Notifications::Types eType, PlayerTypes ePlaye
 }
 
 } // namespace GameCore::Reporting::Notification
+
+namespace GameCore::Reporting::Notification {
+
+DedicationQuest::DedicationQuest() : Instance(Notifications::Types::NOTIFICATION_DEFAULT) {}
+
+} // namespace GameCore::Reporting::Notification

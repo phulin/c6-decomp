@@ -179,3 +179,15 @@ inline int32 IUnit::lChangeMovesRemaining(lua_State* L) {
     return BasicLuaMethod(L, &Unit::Instance::ChangeMovesRemaining);
 }
 }
+
+namespace GameCore::Lua {
+
+inline int32 IUnit::lIsHero(lua_State * L) {
+    return BasicLuaMethod(L, &Unit::Instance::IsHero);
+}
+
+inline int32 IUnit::lSetActionCharges(lua_State* L) {
+    return BasicLuaMethod(L, &Unit::Instance::SetActionCharges);
+}
+
+} // namespace GameCore::Lua

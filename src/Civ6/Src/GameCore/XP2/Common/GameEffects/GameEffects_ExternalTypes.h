@@ -109,14 +109,6 @@ struct ImprovementReference {
     bool operator<(const GameEffects::ImprovementReference & other) const;
 };
 
-// Linux XP2 RVA 0x23de010
-inline ImprovementReference::ImprovementReference(const GameCore::Player::CityID owner, const GameCore::Map::Plot::Instance * plot, const GameCore::ImprovementTypes improvement, const GameCore::PlayerTypes ePlayer)
-    : CityId(owner), PlotIndex(-1), eImprovement(improvement), ePlayerId(ePlayer) {
-    if (plot) {
-        PlotIndex = plot->GetIndex();
-    }
-}
-
 } // namespace GameEffects
 
 namespace GameCore::Unit { class Instance; }
@@ -198,10 +190,6 @@ inline EmergencyReference MakeEmergencyReference(GameCore::PlayerTypes p,
     return {p, r, i};
 }
 
-inline bool ImprovementReference::operator==(const GameEffects::ImprovementReference & other) const {
-    return other.PlotIndex == PlotIndex && other.CityId == CityId &&
-           other.eImprovement == eImprovement && other.ePlayerId == ePlayerId;
-}
 }
 
 namespace GameEffects {
@@ -210,3 +198,33 @@ inline GreatPersonIndividualReference GreatPersonIndividualReference::Create(
     return {unit, individual};
 }
 }
+
+namespace GameEffects {
+
+// Linux XP2 RVA 0x242e7d0
+inline GameEffects::BeliefReference MakeBeliefReference(GameCore::PlayerTypes p, GameCore::ReligionTypes r, GameCore::BeliefTypes b) {
+    return {b, {p, r}};
+}
+
+// Linux XP2 RVA 0x242eb00
+inline GameEffects::CityReference MakeCityReference(GameCore::City::Instance * city) { return city; }
+
+// Linux XP2 RVA 0x242ec10
+inline GameEffects::DistrictReference MakeDistrictReference(GameCore::District::Instance * district) { return district; }
+
+// Linux XP2 RVA 0x242ea20
+inline GameEffects::ImprovementReference ImprovementReference::Create(GameCore::Map::Plot::Instance * plot, const GameCore::ImprovementInitializationParameters & kParams) {
+    return ImprovementReference(plot, kParams.m_eType);
+}
+
+// Linux XP2 RVA 0x242f410
+inline GameEffects::PlotGoodyHutReference PlotGoodyHutReference::Create(const GameCore::Map::Plot::Instance * plot, GameCore::GoodyHutTypes goody) {
+    return {plot, goody};
+}
+
+// Linux XP2 RVA 0x242f330
+inline GameEffects::UnitGoodyHutReference UnitGoodyHutReference::Create(GameCore::Unit::Instance * unit, GameCore::GoodyHutTypes goody) {
+    return {unit, goody};
+}
+
+} // namespace GameEffects

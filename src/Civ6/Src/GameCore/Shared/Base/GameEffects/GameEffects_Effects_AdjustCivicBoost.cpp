@@ -41,11 +41,6 @@ bool GameEffects::Effects::AdjustCivicBoost::Remove(const GameEffects::ModifierO
     return true;
 }
 
-// Linux XP2 RVA 0x2431780
-bool GameEffects::Effects::AdjustCivicBoost::SupportsRemove() const {
-    return true;
-}
-
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x23499d0

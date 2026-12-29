@@ -51,3 +51,13 @@ void * CityCulture::QueryInterface(::Types::GUID guidInterface) {
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+void CityCulture::FillCache(GameCore::CityCulture::Reflection::Constants1 *) {}
+
+void CityCulture::FillCache(GameCore::CityCulture::Reflection::Variants1 *, bool) {}
+
+CityCulture::~CityCulture() = default;
+
+} // namespace GameCore::Exports

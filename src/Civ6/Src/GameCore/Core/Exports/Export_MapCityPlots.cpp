@@ -69,3 +69,9 @@ GameCore::Player::CityID MapCityPlots::GetWorkingCityID(const GameCore::PlotCoor
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+MapCityPlots::~MapCityPlots() = default;
+
+} // namespace GameCore::Exports

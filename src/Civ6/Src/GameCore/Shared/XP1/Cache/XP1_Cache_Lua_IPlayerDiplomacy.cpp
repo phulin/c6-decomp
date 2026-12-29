@@ -40,3 +40,15 @@ int32 IPlayerDiplomacy::lGetAlliancePointsTooltip(lua_State* L) {
 
 } // namespace GameCore::Cache::Lua::XP1
 #endif
+
+namespace GameCore::Cache::Lua::XP1 {
+
+void IPlayerDiplomacy::Register(lua_State* L) {
+    if (!ms_pkInitializer) {
+        ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/XP1/Cache/XP1_Cache_Lua_IPlayerDiplomacy.cpp",
+            30, 51, 0) IPlayerDiplomacy());
+    }
+}
+
+} // namespace GameCore::Cache::Lua::XP1

@@ -71,6 +71,3 @@ inline unsigned int CityReligion::DecrementReference() {
     return --m_uiRefCount;
 }
 }
-namespace GameCore::Exports {
-inline CityReligion::~CityReligion() = default;
-}

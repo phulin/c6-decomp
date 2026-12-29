@@ -177,3 +177,9 @@ GameCore::PlayerTypes GameAsynch::GetPlayerProcessingAutomation() const {
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+GameAsynch::~GameAsynch() = default;
+
+} // namespace GameCore::Exports

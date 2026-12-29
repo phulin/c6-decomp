@@ -3,17 +3,7 @@
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 
-// Linux XP2 RVA 0x210e160
-int32 GameCore::Definition::CityEvent::GetDatabaseRowId() const noexcept {
-    return m_DatabaseRowId;
-}
-
 namespace GameCore::Definition {
-
-// Linux XP2 RVA 0x231b230
-const char * CityEvent::GetTypeName() const {
-    return m_EventType.c_str();
-}
 
 // Linux XP2 RVA 0x21eed80
 GameCore::Definition::CityEvent * CityEventCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {

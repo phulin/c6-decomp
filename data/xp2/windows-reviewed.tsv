@@ -39,7 +39,7 @@ RVA	Name	Source	Evidence
 0xcef0	GameCore::Cache::GameHeroesManager::EventStream::Manager::Process	Civ6/Src/GameCore/Core/Cache/Cache_Game_HeroesManager_EventStream.cpp	Called by the matching cache update handler. Reads and releases an event node.
 0xd090	GameCore::Cache::GameHeroesManager::EventStream::Manager::Uninitialize	Civ6/Src/GameCore/Core/Cache/Cache_Game_HeroesManager_EventStream.cpp	Dispatcher::Uninitialize tail call to destroy the event pool.
 0x9b1170	destroy GameCore::Cache::GameHeroesManager::EventStream::ms_aEventInstances	Civ6/Src/GameCore/Core/Cache/Cache_Game_HeroesManager_EventStream.cpp	The cleanup references the same event pool as Add and Process at 0xb8a7a0.
-0x9d20	GameCore::Cache::Barbarian::Manager::GetTribeInciteTargets	Host/Windows/Cache/Barbarian.cpp	Called by lGetTribeInciteTargets. Looks up the tribe and queries the clans manager.
+0x9d20	GameCore::Cache::Barbarian::Manager::GetTribeInciteTargets	Civ6/Src/GameCore/Core/Cache/Cache_BarbarianTribe_Manager.cpp	Called by lGetTribeInciteTargets. Looks up the tribe and queries the clans manager.
 0x218230	GameCore::Game::History::GovernmentEnactedMomentDispatcher::Initialize	Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.cpp	Hashes Tier1 through Tier4 and subscribes to the government event.
 0x21d480	GameCore::Game::History::Register<GovernmentEnactedMomentDispatcher>	Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.cpp	Installs table 0x9e10b8 whose Initialize is 0x218230. Calls the history registry.
 0x2ed0	GameCore::Game::History::initialize GovernmentEnactedMomentDispatcher	Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.cpp	Startup jump to 0x21d480.
@@ -199,8 +199,8 @@ RVA	Name	Source	Evidence
 0x121bd0	GameCore::City::Gold::IsUnitFaithPurchaseEnabled(UnitTypes)	Civ6/Src/GameCore/XP2/Common/City_Gold.cpp	Used by HeroesManager::CanTrain. The preceding overload takes a hash.
 0x121ca0	GameCore::City::Gold::SetBuildingFaithPurchaseEnabled	Civ6/Src/GameCore/XP2/Common/City_Gold.cpp	Called by the Lua building setter and uses the building definitions.
 0x121db0	GameCore::City::Gold::SetUnitFaithPurchaseEnabled	Civ6/Src/GameCore/XP2/Common/City_Gold.cpp	Called when a hero is captured or destroyed. Looks up the unit definition before updating purchase eligibility.
-0x58fc60	GameCore::Exports::Context::Create	Host/Windows/Exports/Context.cpp	Allocates the object, calls Context::Context at 0x58fb40 and inserts the new pointer into the context vector.
-0x58fd10	GameCore::Exports::Context::Destroy(Context*)	Host/Windows/Exports/Context.cpp	Removes a context from the same global list as Create. Immediately precedes DestroyAll.
+0x58fc60	GameCore::Exports::Context::Create	Civ6/Src/GameCore/XP2/Common/Exports/Export_Context.cpp	Allocates the object, calls Context::Context at 0x58fb40 and inserts the new pointer into the context vector.
+0x58fd10	GameCore::Exports::Context::Destroy(Context*)	Civ6/Src/GameCore/XP2/Common/Exports/Export_Context.cpp	Removes a context from the same global list as Create. Immediately precedes DestroyAll.
 0x64d740	GameCore::Rules::Cities::Shared::Instance::GetNearestPlayerCity	Civ6/Src/GameCore/Shared/Base/Rules_Cities_Shared.cpp	Trade::Movement::MoveTo invokes this player and city distance search.
 0x64db30	GameCore::Rules::Combat::Shared::Instance::GetNeighborCombatBonus	Civ6/Src/GameCore/Shared/Base/Rules_Combat_Shared.cpp	Called by GetAttackStrengthModifier. Uses LOC_COMBAT_PREVIEW_NEIGHBOR_COMBAT_BONUS_DESC for the result breakdown.
 0xb4b0	GameCore::Cache::Game::Economic::EventStream::Manager::OnImprovementChanged (shared handler)	Civ6/Src/GameCore/Core/Cache/Cache_Game_EconomicManager_EventStream.cpp	RegisterEvents uses a shared implementation for improvement changes, visibility changes and corporation name changes. Gets a plot index and calls Add.
@@ -240,7 +240,7 @@ RVA	Name	Source	Evidence
 0x3731a0	GameCore::Rules::Espionage::Instance::DisplacePlayerSpiesFromCity	Civ6/Src/GameCore/XP2/Common/Rules_Espionage.cpp	Spy displacement has the two LOC_NOTIFICATION_SPY_FLED_CITY strings and precedes the city capture method.
 0x385b80	GameCore::Trade::PathfinderCachingJob::Execute	Civ6/Src/GameCore/XP2/Common/Trade_Graph.cpp	UpdatePaths schedules this job. Acquires the pathfinder, tests paths and adds them from the cache before releasing the lock.
 0x3a3830	GameCore::Unit::Instance::GetEraStrengthModifier	Civ6/Src/GameCore/XP2/Common/Unit_Instance.cpp	Used by GetAntiAirCombat. Retrieves the owner's era and its era definition.
-0x58fbc0	GameCore::Exports::Context::Allocate	Host/Windows/Exports/Context.cpp	The exported operator new functions use the heap references shared by Context::Create and Free.
+0x58fbc0	GameCore::Exports::Context::Allocate	Civ6/Src/GameCore/XP2/Common/Exports/Export_Context.cpp	The exported operator new functions use the heap references shared by Context::Create and Free.
 0x5d7340	GameCore::Map::StartPositioner::GetTooCloseFertilityPenalty	Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.cpp	GetPlotFertility calls this function between the two start-position getters. C++ similarity of 0.699 with no close alternative.
 0x5dd0f0	GameCore::Map::Terrain::Builder::_SetTerrainType	Civ6/Src/GameCore/XP2/Common/MapGen/Terrain_Builder.cpp	Called by SetTerrainType, following _SetFeatureType. Looks up terrain definitions and checks water state.
 0x64d920	GameCore::Rules::Cities::Shared::Instance::OnCityBuildingOverrideAdded	Civ6/Src/GameCore/Shared/Base/Rules_Cities_Shared.cpp	Called from AddBuildingReplacementOverride. Checks the heroes mode and forwards the event to HeroesManager.

@@ -139,3 +139,13 @@ void ObjectPool::Trim() {
 
 // Linux XP2 RVA 0x23350c0
 int GameEffects::ObjectPool::GetNextInstanceId() const { return m_NextInstanceId; }
+
+namespace GameEffects {
+
+ObjectPool::~ObjectPool() = default;
+
+} // namespace GameEffects
+
+std::vector<std::tuple<int, std::weak_ptr<GameEffects::IModifierObject> >, std::allocator<std::tuple<int, std::weak_ptr<GameEffects::IModifierObject> > > > & GameEffects::ObjectPool::GetObjects() { return m_ReferencesById; }
+
+void GameEffects::ObjectPool::SetNextInstanceId(int value) { this->m_NextInstanceId = value; }

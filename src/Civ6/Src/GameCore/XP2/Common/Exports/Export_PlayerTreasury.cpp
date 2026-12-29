@@ -121,3 +121,9 @@ bool PlayerTreasury::CanAfford(uint uiCityID, uint eProductionHash, GameCore::Mi
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+PlayerTreasury::~PlayerTreasury() = default;
+
+} // namespace GameCore::Exports

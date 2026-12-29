@@ -74,3 +74,15 @@ inline const Destroy::ClassParameters* Destroy::GetParameters(const SharedParame
     return static_cast<const ClassParameters*>(pkParameters);
 }
 }
+
+namespace GameCore::City::Commands {
+
+// Linux XP2 RVA 0x281a4a0
+inline Destroy::ClassParameters::ClassParameters() : eDirective(0) {}
+
+// Linux XP2 RVA 0x281a570
+inline bool Destroy::UpdatesEndTurnBlockingState() const {
+    return true;
+}
+
+} // namespace GameCore::City::Commands

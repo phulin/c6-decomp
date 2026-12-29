@@ -66,10 +66,4 @@ inline const char * TriggerTechBoost::GetTypeName() const {
 
 } // namespace GameCore::Quests::Logic
 
-namespace GameCore::Quests::Logic {
-inline TriggerTechBoost::~TriggerTechBoost() {
-    m_OnTechnologyResearched.Unsubscribe();
-    m_OnTechnologyBoosted.Unsubscribe();
-}
-}
 #include "Civ6/Src/GameCore/XP2/Common/GameQuests/Quests_QuestData.h"

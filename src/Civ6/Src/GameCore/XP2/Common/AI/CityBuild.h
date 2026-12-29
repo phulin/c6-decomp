@@ -523,13 +523,3 @@ inline void CityBuild::CacheCityPseudoYield(GameCore::FixedPoint amount, GameCor
 }
 }
 #include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
-
-namespace GameCore::AI {
-inline GameCore::FixedPoint CityBuild::PresentValueOf(GameCore::ProjectTypes project) const {
-    if (!m_plotEvaluations.size()) return ValueManager::INVALID_PV;
-    GameCore::FixedPoint value(0);
-    if (project != GameCore::ProjectTypes(-1))
-        value = m_plotEvaluations[0].GetEvaluation().ProjectPresentValue[static_cast<int>(project)];
-    return value;
-}
-}

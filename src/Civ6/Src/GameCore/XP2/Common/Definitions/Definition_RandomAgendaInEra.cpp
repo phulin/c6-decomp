@@ -70,11 +70,6 @@ inline void RandomAgendaInEraVisibilityReferencePropertyBuilder::AssignProperty(
     row->SetVisibilityReference(value);
 }
 
-// Linux XP2 RVA 0x231d9d0
-const char * RandomAgendaInEra::GetTypeName() const {
-    return m_EraType.c_str();
-}
-
 // Linux XP2 RVA 0x2208290
 GameCore::Definition::RandomAgendaInEra * RandomAgendaInEraCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
     // Linux XP2 RVA 0x2244a80

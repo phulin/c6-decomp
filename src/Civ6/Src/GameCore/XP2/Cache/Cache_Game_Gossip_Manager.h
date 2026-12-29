@@ -136,3 +136,15 @@ inline Localization::String & OccurenceString::GetShort() { return m_String; }
 namespace GameCore::Cache::Game::Gossip {
 inline int32 OccurenceString::GetType() { return static_cast<int32_t>(m_eType); }
 }
+
+#ifdef _MSC_VER
+namespace GameCore::Cache::Game::Gossip {
+
+inline VisibleOccurrencEntry::VisibleOccurrencEntry() = default;
+
+inline PlayerTypes OccurrenceStringList::GetViewedPlayer() const { return m_eViewedPlayer; }
+
+inline PlayerTypes OccurrenceStringList::GetViewingPlayer() const { return m_eViewingPlayer; }
+
+} // namespace GameCore::Cache::Game::Gossip
+#endif

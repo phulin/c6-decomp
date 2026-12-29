@@ -31,11 +31,6 @@ inline void NamedSeaSeaCivilizationsPropertyBuilder::AssignProperty(NamedSea * n
     namedSea->SetSeaCivilizations(std::move(seaCivilizations));
 }
 
-// Linux XP2 RVA 0x231d2b0
-const char * NamedSea::GetTypeName() const {
-    return m_NamedSeaType.c_str();
-}
-
 // Linux XP2 RVA 0x2204330
 GameCore::Definition::NamedSea * NamedSeaCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
     // Linux XP2 RVA 0x2240970

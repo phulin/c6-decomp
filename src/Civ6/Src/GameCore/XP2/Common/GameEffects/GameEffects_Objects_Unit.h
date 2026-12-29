@@ -27,7 +27,7 @@ public:
     // XP2 declaration 0x23f0b90
     Unit(const GameCore::Unit::Instance * unit, GameEffects::UnitSubType subType, int32_t subValue);
     // XP2 declaration 0x23f0cc0
-    virtual ~Unit() {}
+    virtual ~Unit();
     // XP2 declaration 0x23f0ce0
     virtual GameEffects::ModifierObjectTypeId GetTypeId() const;
     // XP2 declaration 0x23f0d00
@@ -81,12 +81,3 @@ public:
 };
 
 } // namespace GameEffects::Objects
-
-namespace GameEffects::Objects {
-}
-namespace GameEffects::Objects {
-inline int32_t Unit::GetUnitSubValue() const {
-    return m_SubValue;
-}
-}
-inline GameEffects::UnitSubType GameEffects::Objects::Unit::GetUnitSubType() const { return m_SubType; }

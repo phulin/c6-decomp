@@ -352,3 +352,19 @@ GameSummaryRepository::DataSet GameSummaryRepository::CoalesceDataSet(
 
 } // namespace GameCore::Shared
 #endif
+
+namespace GameCore::Shared {
+
+uint GameSummaryRepository::GetMomentCount() const {
+    return unsigned(m_Moments.size());
+}
+
+uint GameSummaryRepository::AddDataSet(const char * szName, const char * szLocName, const char * szLocDescription, bool visible, GameCore::Shared::GameSummaryRepository::CollectionType dataCollectionType) {
+    if (!szName || !*szName) return 0;
+    std::string name(szName);
+    std::string locName(szLocName);
+    std::string locDescription(szLocDescription);
+    return AddDataSet(name, locName, locDescription, visible, dataCollectionType);
+}
+
+} // namespace GameCore::Shared

@@ -79,6 +79,3 @@ inline unsigned int PlayerInfluence::DecrementReference() {
     return --m_uiRefCount;
 }
 }
-namespace GameCore::Exports {
-inline PlayerInfluence::~PlayerInfluence() = default;
-}

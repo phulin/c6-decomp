@@ -65,6 +65,3 @@ inline unsigned int CityPower::DecrementReference() {
     return --m_uiRefCount;
 }
 }
-namespace GameCore::Exports {
-inline CityPower::~CityPower() = default;
-}

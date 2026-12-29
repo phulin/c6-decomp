@@ -230,3 +230,61 @@ template TypeInfo& TypeInfo::SubjectInterface<IPlayerInterface>();
 template TypeInfo& TypeInfo::SubjectInterface<ITeamInterface>();
 
 } // namespace GameEffects
+
+namespace GameEffects {
+
+template<class Interface>
+TypeInfo& TypeInfo::ContextInterface() {
+    return ContextInterface(Interface::GetInterfaceTypeId());
+}
+
+template<class Interface>
+TypeInfo& TypeInfo::SubjectInterface() {
+    return SubjectInterface(Interface::GetInterfaceTypeId());
+}
+
+const char* TypeInfoArgument::GetName() const { return m_Name.c_str(); }
+
+const char* TypeInfoArgument::GetCommonName() const { return m_CommonName.c_str(); }
+
+const char* TypeInfoArgument::GetDescription() const { return m_Description.c_str(); }
+
+const char* TypeInfoArgument::GetArgumentType() const { return m_ArgumentType.c_str(); }
+
+const char* TypeInfoArgument::GetDefaultValue() const { return m_DefaultValue.c_str(); }
+
+bool TypeInfoArgument::HasDefaultValue() const { return !m_DefaultValue.empty(); }
+
+TypeInfoArgument& TypeInfoArgument::IsRequired() { m_Required = true; return *this; }
+
+bool TypeInfoArgument::GetIsRequired() const { return m_Required; }
+
+const char* TypeInfoArgument::GetMinValue() const { return m_MinValue.c_str(); }
+
+const char* TypeInfoArgument::GetMaxValue() const { return m_MaxValue.c_str(); }
+
+const char* TypeInfoArgument::GetDatabaseKind() const { return m_DatabaseKind.c_str(); }
+
+const char* TypeInfo::GetCommonName() const { return m_CommonName.c_str(); }
+
+const char* TypeInfo::GetDescription() const { return m_Description.c_str(); }
+
+const char* TypeInfo::GetTags() const { return m_Tags.c_str(); }
+
+TypeInfo& TypeInfo::GameCapability(const char* value) {
+    if (value) {
+        if (!m_GameCapabilities.empty()) m_GameCapabilities.append(",");
+        m_GameCapabilities.append(value);
+    }
+    return *this;
+}
+
+const char* TypeInfo::GetGameCapabilities() const { return m_GameCapabilities.c_str(); }
+
+const char* TypeInfo::GetContextInterfaces() const { return m_ContextInterfaces.c_str(); }
+
+const char* TypeInfo::GetSubjectInterfaces() const { return m_SubjectInterfaces.c_str(); }
+
+const TypeInfo::ArgumentList& TypeInfo::GetArguments() const { return m_Arguments; }
+
+} // namespace GameEffects

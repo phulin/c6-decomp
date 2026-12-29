@@ -197,3 +197,11 @@ IStream& operator>>(IStream& loadFrom,
 }
 
 } // namespace Serialization
+
+namespace GameEffects::Objects {
+
+Team::~Team() {}
+
+Team::Team(GameCore::TeamTypes team) : m_Team(team) {}
+
+} // namespace GameEffects::Objects

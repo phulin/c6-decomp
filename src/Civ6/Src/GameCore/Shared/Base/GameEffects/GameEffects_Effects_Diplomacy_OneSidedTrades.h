@@ -37,3 +37,12 @@ private:
 };
 
 } // namespace GameEffects::Effects
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x24341e0
+inline const char * DiplomacyOneSidedTrades::GetEffectNameTextKey(GameCore::PlayerTypes) const {
+    return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_ONE_SIDED_TRADES";
+}
+
+} // namespace GameEffects::Effects

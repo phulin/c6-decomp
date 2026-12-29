@@ -90,3 +90,10 @@ const GameEffects::RequirementSetId & GameEffects::SimpleModifierDefinition::Get
 
 // Linux XP2 RVA 0x233b5b0
 const GameEffects::RequirementSetId & GameEffects::SimpleModifierDefinition::GetSubjectRequirementSetId() const { return m_SubjectRequirementSetId; }
+
+namespace GameEffects {
+
+ModifierFlags::ModifierFlags()
+    : Permanent(false), RunOnce(false), NewOnly(false), Repeatable(false) {}
+
+} // namespace GameEffects

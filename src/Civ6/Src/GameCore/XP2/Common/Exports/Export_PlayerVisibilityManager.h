@@ -85,6 +85,3 @@ inline unsigned int PlayerVisibilityManager::DecrementReference() {
     return --m_uiRefCount;
 }
 }
-namespace GameCore::Exports {
-inline PlayerVisibilityManager::~PlayerVisibilityManager() = default;
-}

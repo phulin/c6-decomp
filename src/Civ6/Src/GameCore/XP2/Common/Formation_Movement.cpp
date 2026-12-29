@@ -1503,3 +1503,70 @@ void Movement::ApplyMovementRules(GameCore::Formation::MovementCost::Values & va
 }
 
 } // namespace GameCore::Formation
+
+namespace GameCore::Formation::MovementCost {
+
+Values::Values(const GameCore::Formation::Instance * pFormationIn,
+               const GameCore::Map::Plot::Instance * pkFromPlotIn,
+               const GameCore::Map::Plot::Instance * pkToPlotIn,
+               int iBaseMovesIn,
+               GameCore::FixedPoint xMaxMovesIn,
+               GameCore::FixedPoint xMovesRemainingIn,
+               GameCore::FixedPoint xExitMovesIn,
+               GameCore::Formation::MovementCost::Values::ZOCValue eInZOCIn)
+    : pFormation(pFormationIn),
+      pkFromPlot(pkFromPlotIn),
+      pkToPlot(pkToPlotIn),
+      xBaseMoves(iBaseMovesIn),
+      xMaxMoves(xMaxMovesIn),
+      xMovesRemaining(xMovesRemainingIn),
+      xExitMoves(xExitMovesIn),
+      eInZOC(eInZOCIn),
+      xHardMinimumCost(0),
+      xSoftMaximumCost(8388607),
+      xRegularCost(0),
+      xToPlotExitMoves(0) {}
+
+Values::Values()
+    : pFormation(nullptr),
+      pkFromPlot(nullptr),
+      pkToPlot(nullptr),
+      xBaseMoves(0),
+      xMaxMoves(0),
+      xMovesRemaining(0),
+      xExitMoves(0),
+      eInZOC(ZOCValue::NeedsCalculation),
+      xHardMinimumCost(0),
+      xSoftMaximumCost(8388607),
+      xRegularCost(0),
+      xToPlotExitMoves(0) {}
+
+} // namespace GameCore::Formation::MovementCost
+
+namespace GameCore::Formation {
+
+Movement::~Movement() = default;
+
+GameCore::FixedPoint Movement::MovementCost(
+    GameCore::Formation::MovementCost::Values & values,
+    const Map::Plot::Instance * finalDestination, uint modifiers) {
+    if (!(modifiers & 0x800) &&
+        (static_cast<int>(values.eInZOC) == 2 ||
+         (static_cast<int>(values.eInZOC) == 0 &&
+          IsSlowedByZOC(values.pFormation, values.pkFromPlot,
+                        values.pkToPlot, finalDestination)))) {
+        const auto & movesRemaining = values.xMovesRemaining;
+        GameCore::FixedPoint zero(0);
+        if (movesRemaining > zero) {
+            values.UpdateHardMinimumCost(values.xMovesRemaining);
+        } else {
+            values.UpdateHardMinimumCost(values.xMaxMoves);
+        }
+    } else {
+        values.UpdateHardMinimumCost(values.xExitMoves);
+    }
+    ApplyMovementRules(values);
+    return values.GetFinalCost();
+}
+
+} // namespace GameCore::Formation

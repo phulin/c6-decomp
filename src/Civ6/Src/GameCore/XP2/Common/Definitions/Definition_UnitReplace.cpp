@@ -46,11 +46,6 @@ inline void UnitReplaceReplacementUnitReferencePropertyBuilder::AssignProperty(G
     row->SetReplacementUnitReference(value);
 }
 
-// Linux XP2 RVA 0x231f1d0
-const char * UnitReplace::GetTypeName() const {
-    return m_CivUniqueUnitType.c_str();
-}
-
 // Linux XP2 RVA 0x221ded0
 GameCore::Definition::UnitReplace * UnitReplaceCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
     // Linux XP2 RVA 0x2276a30

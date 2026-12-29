@@ -108,3 +108,9 @@ bool GiveInfluenceToken::IsExpired() const {
 }
 
 } // namespace GameCore::Reporting::Notification
+
+namespace GameCore::Reporting::Notification {
+
+GiveInfluenceToken::GiveInfluenceToken() : Instance(Notifications::Types::NOTIFICATION_GIVE_INFLUENCE_TOKEN) {}
+
+} // namespace GameCore::Reporting::Notification

@@ -58,11 +58,6 @@ inline void Resource_ConsumptionTechnologyReferencePropertyBuilder::AssignProper
     row->SetTechnologyReference(value);
 }
 
-// Linux XP2 RVA 0x231de60
-const char * Resource_Consumption::GetTypeName() const {
-    return m_ResourceType.c_str();
-}
-
 // Linux XP2 RVA 0x2215a80
 void Resource_Consumption::SetObsoleteTech(const char * obsoleteTech) {
     if (obsoleteTech) m_ObsoleteTech = ::String::Basic(obsoleteTech);

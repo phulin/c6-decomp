@@ -119,36 +119,7 @@ inline bool Manager::IsFlooded(int iPlotIndex) const { return GetCoastalLowlands
 // Linux XP2 RVA 0x2c8c010
 inline bool Manager::IsSubmerged(int iPlotIndex) const { return GetCoastalLowlands().IsSubmerged(iPlotIndex); }
 
-inline void CoastalLowlandDataHandler::Update(const GameCore::Map::Terrain::CoastalLowlandDataModel& kSource) {
-    m_aCoastalLowlands = kSource.*(&CoastalLowlandDataHandler::m_aCoastalLowlands);
-}
 }
 
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Manager.h"
-namespace GameCore::Cache::Map::Terrain {
-inline const Manager& Manager::Get(const GameCore::Map::IInstance* pkParent) {
-    return *static_cast<const Manager*>(pkParent->GetComponentByIndex(ms_uiComponentIndex));
-}
-}
-namespace GameCore::Cache::Map::Terrain {
-inline const Manager& Manager::Get(const GameCore::Map::IInstance& kParent) {
-    return *static_cast<const Manager*>(kParent.GetComponentByIndex(ms_uiComponentIndex));
-}
-}
-namespace GameCore::Cache::Map::Terrain {
-inline Manager& Manager::Edit(GameCore::Map::IInstance* pkParent) {
-    return *static_cast<Manager*>(pkParent->EditComponentByIndex(ms_uiComponentIndex));
-}
-}
-namespace GameCore::Cache::Map::Terrain {
-inline Manager& Manager::Edit(GameCore::Map::IInstance& kParent) {
-    return *static_cast<Manager*>(kParent.EditComponentByIndex(ms_uiComponentIndex));
-}
-}
-
-namespace GameCore::Cache::Map::Terrain {
-inline void Manager::FillCacheFromSource(CoastalLowlandDataHandler* pkBuffer) const {
-    if (pkBuffer) pkBuffer->Update(GameCore::Map::Terrain::Manager::Get().GetCoastalLowlands());
-}
-}

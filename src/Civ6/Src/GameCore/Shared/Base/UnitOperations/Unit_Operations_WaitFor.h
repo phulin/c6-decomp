@@ -57,3 +57,12 @@ inline const WaitFor::ClassParameters * WaitFor::GetParameters(const SharedParam
     return static_cast<const ClassParameters *>(pkParameters);
 }
 }
+
+namespace GameCore::Unit::Operations {
+
+// Linux XP2 RVA 0x2dba4c0
+inline bool WaitFor::CanStart(const Unit::Instance * pkUnit, const Operation & kRequest, const Map::Plot::Instance * pkPlot, bool bIsExclusionTest, ResultsType * pkResults) const {
+    return true;
+}
+
+} // namespace GameCore::Unit::Operations

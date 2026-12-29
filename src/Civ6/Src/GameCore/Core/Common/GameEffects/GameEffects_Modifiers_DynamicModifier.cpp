@@ -643,3 +643,13 @@ TrackedSubject::~TrackedSubject() {
 }
 
 } // namespace GameEffects::Modifiers
+
+namespace GameEffects::Modifiers {
+
+bool DynamicModifierComparator::operator()(const GameEffects::ModifierObjectReference& a,
+                                           const GameEffects::ModifierObjectReference& b) const {
+    if (!a || !b) return !a && b;
+    return *a < *b;
+}
+
+} // namespace GameEffects::Modifiers

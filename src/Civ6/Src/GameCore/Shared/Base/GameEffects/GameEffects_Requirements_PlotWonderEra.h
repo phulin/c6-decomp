@@ -63,36 +63,3 @@ protected:
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
-namespace GameEffects::Requirements {
-inline void PlotWonderEra::OnBuildingConstructed(
-    const GameCore::City::Instance * city,
-    const GameCore::BuildingTypes eBuilding) {
-    const auto& buildings = GameCore::Definitions::GetBuildingDefinitions();
-    if (!buildings.At(static_cast<uint32_t>(eBuilding))->IsIsWonder()) return;
-    const auto* view = SimpleRequirement::GetSubject()->QueryInterface<ICityInterface>();
-    const auto* subject = view ? view->GetCity() : nullptr;
-    if (subject && subject->GetOwner() == city->GetOwner()) Invalidate();
-}
-}
-namespace GameEffects::Requirements {
-inline void PlotWonderEra::OnBuildingDestroyed(
-    const GameCore::City::Instance * city,
-    const GameCore::BuildingTypes eBuilding) {
-    const auto& buildings = GameCore::Definitions::GetBuildingDefinitions();
-    if (!buildings.At(static_cast<uint32_t>(eBuilding))->IsIsWonder()) return;
-    const auto* view = SimpleRequirement::GetSubject()->QueryInterface<ICityInterface>();
-    const auto* subject = view ? view->GetCity() : nullptr;
-    if (subject && subject->GetOwner() == city->GetOwner()) Invalidate();
-}
-}
-namespace GameEffects::Requirements {
-inline void PlotWonderEra::OnBuildingPillageChanged(
-    const GameCore::City::Instance * city,
-    const GameCore::BuildingTypes eBuilding) {
-    const auto& buildings = GameCore::Definitions::GetBuildingDefinitions();
-    if (!buildings.At(static_cast<uint32_t>(eBuilding))->IsIsWonder()) return;
-    const auto* view = GetSubject()->QueryInterface<ICityInterface>();
-    const auto* subject = view ? view->GetCity() : nullptr;
-    if (subject && subject->GetOwner() == city->GetOwner()) Invalidate();
-}
-}

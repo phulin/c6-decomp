@@ -61,17 +61,12 @@ protected:
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Effects_Diplomacy_Tension.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
 namespace GameEffects::Effects {
-inline int DiplomacyThirdPartyWarmonger::GetTotalGrievancesAgainst(GameCore::PlayerTypes target,
-                                                              GameCore::PlayerTypes skippedPlayer) {
-    int grievances = 0;
-    const auto & aliveMajors = GameCore::Context::Globals::GetGame()->GetPlayerManager().GetAliveMajors();
-    auto player = aliveMajors.begin();
-    const auto end = aliveMajors.end();
-    for (; player != end; ++player) {
-        if ((*player)->GetID() != target && (*player)->GetID() != skippedPlayer)
-            grievances += (*player)->GetDiplomacy().GetGrievancesFromPlayer(target);
-    }
-    return grievances < 0 ? 0 : grievances;
+
+// Linux XP2 RVA 0x2438ad0
+inline const char * DiplomacyThirdPartyWarmonger::GetEffectNameTextKey(GameCore::PlayerTypes) const {
+    return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_THIRD_PARTY_WARMONGER";
 }
-}
+
+} // namespace GameEffects::Effects

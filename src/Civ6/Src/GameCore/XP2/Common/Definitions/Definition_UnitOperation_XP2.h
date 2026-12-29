@@ -112,3 +112,12 @@ inline int32 UnitOperation_XP2::GetCO2Production() const {
 }
 
 } // namespace GameCore::Definition
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x231f090
+inline const char * UnitOperation_XP2::GetTypeName() const {
+    return m_OperationType.c_str();
+}
+
+} // namespace GameCore::Definition

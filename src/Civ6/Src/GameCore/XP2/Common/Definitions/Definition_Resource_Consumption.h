@@ -229,3 +229,12 @@ inline int32 Resource_Consumption::GetImprovedExtractionRate() const {
 }
 
 } // namespace GameCore::Definition
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x231de60
+inline const char * Resource_Consumption::GetTypeName() const {
+    return m_ResourceType.c_str();
+}
+
+} // namespace GameCore::Definition

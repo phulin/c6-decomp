@@ -107,3 +107,9 @@ void Experience::Fill(const GameCore::Unit::Experience* pkUnitExperience, GameCo
 }
 
 } // namespace GameCore::Cache::Unit
+
+namespace GameCore::Cache::Unit {
+
+void Experience::Fill(const GameCore::Unit::Experience*, GameCore::UnitExperience::Reflection::Constants1*) {}
+
+} // namespace GameCore::Cache::Unit

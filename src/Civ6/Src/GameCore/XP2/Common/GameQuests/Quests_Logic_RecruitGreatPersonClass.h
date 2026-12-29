@@ -63,9 +63,4 @@ inline const char * RecruitGreatPersonClass::GetTypeName() const {
 
 } // namespace GameCore::Quests::Logic
 
-namespace GameCore::Quests::Logic {
-inline RecruitGreatPersonClass::~RecruitGreatPersonClass() {
-    m_OnGreatPersonCreated.Unsubscribe();
-}
-}
 #include "Civ6/Src/GameCore/XP2/Common/GameQuests/Quests_QuestData.h"

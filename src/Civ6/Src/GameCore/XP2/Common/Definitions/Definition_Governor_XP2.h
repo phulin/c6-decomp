@@ -91,3 +91,12 @@ inline void Governor_XP2::ResolveProperties(::Database::IDatabaseQuery1 * query)
     _ResolveProperties(query, GetTypeName());
 }
 }
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x231c530
+inline const char * Governor_XP2::GetTypeName() const {
+    return m_GovernorType.c_str();
+}
+
+} // namespace GameCore::Definition

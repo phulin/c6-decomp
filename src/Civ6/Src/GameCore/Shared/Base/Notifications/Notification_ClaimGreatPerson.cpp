@@ -103,3 +103,9 @@ bool ClaimGreatPerson::IsExpired() const {
 }
 
 } // namespace GameCore::Reporting::Notification
+
+namespace GameCore::Reporting::Notification {
+
+ClaimGreatPerson::ClaimGreatPerson() : Instance(Notifications::Types::NOTIFICATION_CLAIM_GREAT_PERSON) {}
+
+} // namespace GameCore::Reporting::Notification

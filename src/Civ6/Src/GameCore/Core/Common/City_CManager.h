@@ -107,8 +107,3 @@ public:
 
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
-namespace GameCore::City {
-inline GameCore::Map::Plot::CityAttributes & CManager::EditAttributes(int iPlotIndex) {
-    return Map::Edit().EditPlot(iPlotIndex)->EditCityAttributes();
-}
-}

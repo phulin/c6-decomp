@@ -12,11 +12,6 @@ void Calendar::SetDescription(const char * description) {
     else m_Description.Clear();
 }
 
-// Linux XP2 RVA 0x231b1d0
-const char * Calendar::GetTypeName() const {
-    return m_CalendarType.c_str();
-}
-
 // Linux XP2 RVA 0x21eec60
 GameCore::Definition::Calendar * CalendarCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
     // Linux XP2 RVA 0x22283b0

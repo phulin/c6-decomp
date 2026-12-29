@@ -105,3 +105,12 @@ inline void DiplomaticTrigger::SetRequiredStateCollection(DiplomaticStateReferen
     m_RequiredStateCollection = std::move(requiredStateCollection);
 }
 }
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x231b940
+inline const char * DiplomaticTrigger::GetTypeName() const {
+    return m_TriggerType.c_str();
+}
+
+} // namespace GameCore::Definition

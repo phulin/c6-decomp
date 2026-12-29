@@ -97,3 +97,12 @@ inline void Leader_XP2::ResolveProperties(::Database::IDatabaseQuery1 * query) {
 namespace GameCore::Definition {
 inline const char * Leader_XP2::GetMinorCivBonusType() const { return m_MinorCivBonusType.IsValid() ? m_MinorCivBonusType.Get().c_str() : nullptr; }
 }
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x231cd20
+inline const char * Leader_XP2::GetTypeName() const {
+    return m_LeaderType.c_str();
+}
+
+} // namespace GameCore::Definition

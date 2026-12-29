@@ -247,9 +247,6 @@ inline bool Instance::IsTargetValid() const {
 }
 
 namespace GameCore::Reporting::Notification {
-inline void Instance::SetPool(PoolType* pkPool) { m_pkParent = pkPool; }
-}
-namespace GameCore::Reporting::Notification {
 inline void Instance::SetLocation(const PlotCoord& kLocation) {
     m_kLocation = kLocation;
 }
@@ -259,3 +256,30 @@ inline void Instance::SetTarget(const Player::ComponentID& kTarget) {
     m_kTarget = kTarget;
 }
 }
+
+// Linux XP2 RVA 0x2d29200
+inline bool GameCore::Reporting::Notification::Instance::IsValidForPhase() const { return true; }
+
+namespace GameCore::Reporting::Notification {
+
+// Linux XP2 RVA 0x2cd0490
+inline int Instance::GetExpireTurn() const {
+    return m_iExpireOnTurnDelta + m_iAddedOnTurn;
+}
+
+// Linux XP2 RVA 0x2cd04f0
+inline GameCore::Notifications::Group::Types Instance::GetGroup() const {
+    return m_eGroup;
+}
+
+// Linux XP2 RVA 0x2cd0640
+inline bool Instance::IsAutoNotify() const {
+    return m_bIsAutoNotify;
+}
+
+// Linux XP2 RVA 0x2cd0650
+inline bool Instance::IsLocationValid() const {
+    return m_kLocation.IsValid();
+}
+
+} // namespace GameCore::Reporting::Notification

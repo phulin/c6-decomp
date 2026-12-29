@@ -70,6 +70,3 @@ inline unsigned int PlayerCities::DecrementReference() {
     return --m_uiRefCount;
 }
 }
-namespace GameCore::Exports {
-inline PlayerCities::~PlayerCities() = default;
-}

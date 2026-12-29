@@ -851,10 +851,6 @@ void CivKnowledge::InitLogging() {
                             GameCore::Context::Globals::GetLogging()->IsEnabled(0x10b39140u));
 }
 
-// Linux XP2 RVA 0x2004570
-CivKnowledge::ArmyUnitInfo::ArmyUnitInfo(GameCore::UnitTypes unit, uint num)
-    : UnitType(unit), Num(num) {}
-
 // Linux XP2 RVA 0x1ffd320
 void CivKnowledge::Write(Serialization::OStream & stream) const {
     uint version = 7;
@@ -1217,10 +1213,6 @@ void CivKnowledge::InitializePlayer(GameCore::PlayerTypes player) {
 const GameCore::AI::PlayerKnowledge & CivKnowledge::GetPlayerKnowledge(GameCore::PlayerTypes player) const {
     return m_playerKnowledge[GameCore::Player::Manager::GetInstance().GetPlayerToIndex()[int(player)]];
 }
-
-// Linux XP2 RVA 0x20045e0
-CivKnowledge::ArmyUnitInfo::ArmyUnitInfo(GameCore::UnitTypes unit, const GameCore::PlotCoord & location)
-    : UnitType(unit), Num(1), Location(location) {}
 
 // Linux XP2 RVA 0x1ffdbe0
 AutoVariableString CivKnowledge::toString() const {
@@ -1854,3 +1846,11 @@ OStream& operator<<(OStream& stream, const GameCore::AI::ArmyKnowledge& value) {
 }
 
 } // namespace Serialization
+
+namespace GameCore::AI {
+
+ArmyKnowledge::~ArmyKnowledge() = default;
+
+TradeKnowledge::~TradeKnowledge() = default;
+
+} // namespace GameCore::AI

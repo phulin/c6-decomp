@@ -82,9 +82,6 @@ public:
 
 #include "Civ6/Src/GameCore/XP2/Common/Exports/Export_Context.h"
 namespace GameCore::Exports {
-inline void PlayerStats::operator delete(void* p) { Context::Free(p); }
-}
-namespace GameCore::Exports {
 inline unsigned int PlayerStats::DecrementReference() {
     if (m_uiRefCount == 1) {
         delete this;
@@ -96,3 +93,13 @@ inline unsigned int PlayerStats::DecrementReference() {
 namespace GameCore::Exports {
 inline PlayerStats::~PlayerStats() = default;
 }
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c905a0
+inline unsigned int PlayerStats::IncrementReference() {
+    m_uiRefCount = m_uiRefCount + 1;
+    return m_uiRefCount + 1;
+}
+
+} // namespace GameCore::Exports

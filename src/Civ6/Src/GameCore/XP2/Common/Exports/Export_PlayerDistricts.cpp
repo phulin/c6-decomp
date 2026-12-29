@@ -128,3 +128,9 @@ void* PlayerDistricts::Next(void* entry) const {
 
 } // namespace GameCore::Exports
 #endif
+
+namespace GameCore::Exports {
+
+PlayerDistricts::~PlayerDistricts() = default;
+
+} // namespace GameCore::Exports

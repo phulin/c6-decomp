@@ -91,3 +91,12 @@ inline void Happiness_XP1::ResolveProperties(::Database::IDatabaseQuery1 * query
     _ResolveProperties(query, GetTypeName());
 }
 }
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x231c9d0
+inline const char * Happiness_XP1::GetTypeName() const {
+    return m_HappinessType.c_str();
+}
+
+} // namespace GameCore::Definition

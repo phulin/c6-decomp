@@ -36,3 +36,12 @@ protected:
 };
 
 } // namespace GameEffects::Effects
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x24340c0
+inline const char * DiplomacyConvertCity::GetEffectNameTextKey(GameCore::PlayerTypes) const {
+    return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_CONVERT_CITY";
+}
+
+} // namespace GameEffects::Effects

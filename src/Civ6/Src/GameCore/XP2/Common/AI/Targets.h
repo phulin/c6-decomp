@@ -312,11 +312,6 @@ inline void TargetList::push_back(GameCore::AI::AiTarget & target) {
 #include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Sparse_Plot_Vector.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/SiteEvaluator.h"
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
-namespace GameCore::AI {
-inline TargetList::TargetList(GameCore::AI::TargetList && rhs) {
-    *this = std::move(rhs);
-}
-}
 
 namespace GameCore::AI {
 inline GameCore::AI::TargetList & TargetList::operator=(const GameCore::AI::TargetList & rhs) {

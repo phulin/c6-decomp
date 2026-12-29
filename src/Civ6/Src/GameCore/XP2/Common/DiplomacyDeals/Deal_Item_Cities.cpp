@@ -120,21 +120,6 @@ namespace GameCore::Diplomacy::Deal::Item {
 const int CurrentVersion = 1;
 }
 
-// Linux XP2 RVA 0x2c6fe80
-bool GameCore::Diplomacy::Deal::Item::Cities::HasPossibleValues() const {
-    return true;
-}
-
-// Linux XP2 RVA 0x2c6fe90
-bool GameCore::Diplomacy::Deal::Item::Cities::HasPossibleDurations() const {
-    return false;
-}
-
-// Linux XP2 RVA 0x2c6fea0
-bool GameCore::Diplomacy::Deal::Item::Cities::HasPossibleAmounts() const {
-    return false;
-}
-
 namespace GameCore::Diplomacy::Deal::Item {
 
 // Linux XP2 RVA 0x2c6e560
@@ -548,5 +533,11 @@ Cities::Cities() { SetCityID(~0u); }
 
 // Linux XP2 RVA 0x2c6e5f0
 void Cities::DoTurn(uint dealId) {}
+
+} // namespace GameCore::Diplomacy::Deal::Item
+
+namespace GameCore::Diplomacy::Deal::Item {
+
+Cities::~Cities() {}
 
 } // namespace GameCore::Diplomacy::Deal::Item

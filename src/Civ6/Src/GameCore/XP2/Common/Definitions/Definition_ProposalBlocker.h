@@ -84,3 +84,12 @@ inline void ProposalBlocker::ResolveProperties(::Database::IDatabaseQuery1 * que
     _ResolveProperties(query, GetTypeName());
 }
 }
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x231d730
+inline const char * ProposalBlocker::GetTypeName() const {
+    return m_ProposalBlockerType.c_str();
+}
+
+} // namespace GameCore::Definition

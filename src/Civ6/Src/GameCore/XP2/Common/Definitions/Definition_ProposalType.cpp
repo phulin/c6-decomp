@@ -4,11 +4,6 @@
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 
-// Linux XP2 RVA 0x27ba8a0
-uint32 GameCore::Definition::ProposalType::GetProposalTypeHash() const {
-    return m_ProposalTypeHash;
-}
-
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x22076a0
@@ -20,11 +15,6 @@ void ProposalType::SetProposalType(const char * proposalType) {
         m_ProposalType.Clear();
         m_ProposalTypeHash = 0;
     }
-}
-
-// Linux XP2 RVA 0x231d790
-const char * ProposalType::GetTypeName() const {
-    return m_ProposalType ? m_ProposalType.Get().c_str() : nullptr;
 }
 
 // Linux XP2 RVA 0x2207720

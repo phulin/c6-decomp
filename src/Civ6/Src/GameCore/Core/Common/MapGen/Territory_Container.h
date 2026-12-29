@@ -131,6 +131,3 @@ inline const GameCore::Map::Instance & Territory::Container::GetParent() const {
     return *static_cast<Map::Instance*>(m_pkParent);
 }
 }
-namespace GameCore::Map::Territory {
-inline Container::~Container() = default;
-}

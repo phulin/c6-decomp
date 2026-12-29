@@ -35,19 +35,6 @@ void GameEffects::Effects::AdjustUnitProduction::AttachModifier(int modifierId) 
 void GameEffects::Effects::AdjustUnitProduction::DetachModifier(int modifierId) {
 }
 
-// Linux XP2 RVA 0x24334f0
-void GameEffects::Effects::AdjustUnitProduction::BeforeUpdate(int modifierId) {
-}
-
-// Linux XP2 RVA 0x2433500
-void GameEffects::Effects::AdjustUnitProduction::AfterUpdate(int modifierId) {
-}
-
-// Linux XP2 RVA 0x2433510
-bool GameEffects::Effects::AdjustUnitProduction::SupportsRemove() const {
-    return true;
-}
-
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x235a230

@@ -182,12 +182,6 @@ inline void CityAttributes::SetOwningCity(const GameCore::Player::ComponentID& k
 }
 }
 
-namespace GameCore::Map {
-inline void Plot::CityAttributes::SetDomainValid(GameCore::DomainTypes eDomain, bool bValid) {
-    SetDomainValid(GetDomainMask(eDomain), bValid);
-}
-}
-
 namespace GameCore::Map::Plot {
 
 // Linux XP2 RVA 0x27bbbf0

@@ -85,6 +85,3 @@ inline unsigned int PlayerTechs::DecrementReference() {
     return --m_uiRefCount;
 }
 }
-namespace GameCore::Exports {
-inline PlayerTechs::~PlayerTechs() = default;
-}

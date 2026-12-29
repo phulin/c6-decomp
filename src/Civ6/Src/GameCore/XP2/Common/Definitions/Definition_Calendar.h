@@ -86,3 +86,12 @@ inline void Calendar::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
 }
 }
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x231b1d0
+inline const char * Calendar::GetTypeName() const {
+    return m_CalendarType.c_str();
+}
+
+} // namespace GameCore::Definition

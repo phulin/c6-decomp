@@ -90,3 +90,12 @@ inline void MomentDataType::SetName(const GameCore::Optional<int> & name) {
     m_Name = name;
 }
 }
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x231cfd0
+inline const char * MomentDataType::GetTypeName() const {
+    return m_MomentDataType.c_str();
+}
+
+} // namespace GameCore::Definition

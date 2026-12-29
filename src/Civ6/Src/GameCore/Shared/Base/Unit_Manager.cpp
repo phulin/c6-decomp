@@ -717,3 +717,11 @@ void MovementNode::Copy(const Pathfinder::ResultNode& kSrc) {
 // Linux XP2 RVA 0x26aee70
 void GameCore::Unit::Manager::Uninitialize() {
 }
+
+namespace GameCore::Unit {
+
+Manager::Manager() = default;
+
+Manager::~Manager() = default;
+
+} // namespace GameCore::Unit

@@ -53,3 +53,5 @@ Instance* CongressResults::Create(Notifications::Types eType, PlayerTypes ePlaye
 }
 
 } // namespace GameCore::Reporting::Notification
+
+GameCore::Reporting::Notification::CongressResults::CongressResults() : Instance(GameCore::Notifications::Types::NOTIFICATION_WORLD_CONGRESS_RESULTS) {}

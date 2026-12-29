@@ -64,12 +64,3 @@ inline unsigned int CityCulture::DecrementReference() {
     return --m_uiRefCount;
 }
 }
-namespace GameCore::Exports {
-inline void CityCulture::FillCache(GameCore::CityCulture::Reflection::Constants1 *) {}
-}
-namespace GameCore::Exports {
-inline void CityCulture::FillCache(GameCore::CityCulture::Reflection::Variants1 *, bool) {}
-}
-namespace GameCore::Exports {
-inline CityCulture::~CityCulture() = default;
-}

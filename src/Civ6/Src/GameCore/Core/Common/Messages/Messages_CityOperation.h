@@ -49,14 +49,6 @@ protected:
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 namespace GameCore::Messages {
-inline CityOperation::CityOperation(
-    const GameCore::Player::ComponentID& kCity,
-    const GameCore::City::Operations::Request& kRequest)
-    : BaseMessage(HashValue, GetInstanceName()) {
-    Init(kCity, kRequest);
-}
-}
-namespace GameCore::Messages {
 inline const char * CityOperation::GetInstanceName() { return ms_szIntanceName; }
 }
 namespace GameCore::Messages {
@@ -65,4 +57,9 @@ inline BaseMessage* CityOperation::CreateMessage() {
                 C6_SRC_CORE_COMMON_MESSAGES("Messages_CityOperation.h"),
                 28, 51, 0) CityOperation();
 }
+}
+
+// Linux XP2 RVA 0x2d21910
+inline bool GameCore::Messages::CityOperation::GetUnreadiesTurn() const {
+    return true;
 }

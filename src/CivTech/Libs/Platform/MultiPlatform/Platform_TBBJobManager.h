@@ -70,3 +70,17 @@ inline Job::Job(const Job&) = default;
 namespace Platform {
 inline Job& Job::operator=(const Job&) = default;
 }
+
+namespace Platform {
+
+// Linux XP2 RVA 0x2101890
+inline JobSet::~JobSet() {
+    JobManager::DestroyJobSet(this);
+}
+
+// Linux XP2 RVA 0x2103fc0
+inline void JobSet::Wait(const char* name, uint32 channel) {
+    JobManager::Wait(this, JobID(name, channel));
+}
+
+} // namespace Platform

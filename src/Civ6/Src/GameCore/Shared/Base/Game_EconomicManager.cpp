@@ -1372,29 +1372,6 @@ AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Gam
 
 namespace GameCore::Game::Economic {
 
-PlayerCorporation::PlayerCorporation()
-    : m_ePlayer(GameCore::PlayerTypes::NO_PLAYER),
-      m_eResource(GameCore::ResourceTypes::NO_RESOURCE),
-      m_bDisabled(false),
-      m_kLocation(),
-      m_sName(String::Base<String::UTF8>::EmptyString) {}
-}
-namespace GameCore::Game::Economic {
-inline AutoVariableString PlayerCorporation::toString() const {
-    AutoVariableString text;
-    text += "m_ePlayer: ";
-    text << m_ePlayer;
-    text += "m_eResource: ";
-    text << m_eResource;
-    text += "m_bDisabled: ";
-    text << m_bDisabled;
-    text += "m_kLocation: ";
-    text << m_kLocation;
-    text += "m_sName: ";
-    text += m_sName.c_str();
-    return text;
-}
-
 // Linux XP2 RVA 0x26472c0
 void Manager::RecalculateValues() {
     if (!IsActive()) return;
@@ -1866,3 +1843,41 @@ IStream& operator>>(IStream& stream, GameCore::Game::Economic::Manager& value) {
 }
 
 } // namespace Serialization
+
+namespace GameCore::Game::Economic {
+
+const GameCore::Game::Economic::Manager & Manager::Get() {
+    return *static_cast<const Manager*>(Game::GetInstance().GetComponentByIndex(ms_uiComponentIndex));
+}
+
+bool Manager::IsActive() const {
+    const auto& capabilities = Capabilities::Manager::Get();
+    return capabilities.HasCapability(0x10c40410u) != false;
+}
+
+void Manager::GetPlayerIndustries(PlayerIndustryArray & buffer) const {
+    buffer.clear();
+#ifdef _MSC_VER
+    for (PlayerIndustry source : m_aPlayerIndustries.get()) {
+        PlayerIndustry industry;
+        industry.m_ePlayer = source.m_ePlayer;
+        industry.m_eResource = source.m_eResource;
+        industry.m_bDisabled = source.m_bDisabled;
+        buffer.push_back(industry);
+    }
+#else
+    for (const PlayerIndustry & source : m_aPlayerIndustries.get()) {
+        const GameCore::PlayerTypes player = source.m_ePlayer;
+        const GameCore::ResourceTypes resource = source.m_eResource;
+        unsigned char disabled = *reinterpret_cast<const unsigned char *>(&source.m_bDisabled);
+        PlayerIndustry industry;
+        industry.m_ePlayer = player;
+        industry.m_eResource = resource;
+        disabled &= 1;
+        *reinterpret_cast<unsigned char *>(&industry.m_bDisabled) = disabled;
+        buffer.push_back(industry);
+    }
+#endif
+}
+
+} // namespace GameCore::Game::Economic

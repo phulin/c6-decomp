@@ -254,3 +254,17 @@ inline uint32 Resolution::GetLatestEraHash() const {
 }
 
 } // namespace GameCore::Definition
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x280cd60
+inline const char * Resolution::GetEffect1Description() const {
+    return m_Effect1Description.IsValid() ? m_Effect1Description.Get().c_str() : nullptr;
+}
+
+// Linux XP2 RVA 0x280cd90
+inline const char * Resolution::GetEffect2Description() const {
+    return m_Effect2Description.IsValid() ? m_Effect2Description.Get().c_str() : nullptr;
+}
+
+} // namespace GameCore::Definition

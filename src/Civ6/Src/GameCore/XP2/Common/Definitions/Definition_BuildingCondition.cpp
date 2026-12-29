@@ -28,11 +28,6 @@ inline void BuildingConditionBuildingReferencePropertyBuilder::AssignProperty(Ga
     row->SetBuildingReference(value);
 }
 
-// Linux XP2 RVA 0x231b150
-const char * BuildingCondition::GetTypeName() const {
-    return m_BuildingType.c_str();
-}
-
 GameCore::Definition::BuildingCondition * BuildingConditionCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
     // Linux XP2 RVA 0x2226870
     auto* row = new BuildingCondition();

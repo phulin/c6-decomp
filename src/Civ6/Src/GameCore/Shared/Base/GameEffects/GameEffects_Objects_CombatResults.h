@@ -22,7 +22,7 @@ public:
     // XP2 declaration 0x2372b80
     CombatResults(const GameCore::Combat::Results * results);
     // XP2 declaration 0x2372c40
-    virtual ~CombatResults() {}
+    virtual ~CombatResults();
     // XP2 declaration 0x2372c60
     virtual GameEffects::ModifierObjectTypeId GetTypeId() const;
     // XP2 declaration 0x2372d00
@@ -64,5 +64,8 @@ public:
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
-namespace GameEffects::Objects {
+
+// Linux XP2 RVA 0x2434eb0
+inline bool GameEffects::Objects::CombatResults::IsFixedLocation() const {
+    return true;
 }

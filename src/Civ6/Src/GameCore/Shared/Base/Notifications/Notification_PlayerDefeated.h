@@ -36,6 +36,3 @@ protected:
 } // namespace GameCore::Reporting::Notification
 
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
-namespace GameCore::Reporting::Notification {
-inline PlayerDefeated::PlayerDefeated() : Instance(Notifications::Types::NOTIFICATION_PLAYER_DEFEATED) {}
-}

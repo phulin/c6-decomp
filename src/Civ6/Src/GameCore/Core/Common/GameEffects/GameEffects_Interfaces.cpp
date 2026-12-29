@@ -36,10 +36,6 @@
 
 namespace GameEffects {
 
-// Linux XP2 RVA 0x241b760
-EffectParameters::EffectParameters(GameEffects::Instance & gameEffects, GameEffects::ModifierDefinitionReference definition, GameEffects::ModifierObjectReference owner)
-    : GameEffects(gameEffects), Definition(std::move(definition)), Owner(std::move(owner)) {}
-
 // Linux XP2 RVA 0x243e130 (implicit default constructor)
 
 // Linux XP2 RVA 0x241ea00 (implicit default constructor)
@@ -147,16 +143,6 @@ template IAllianceInterface* IModifierObject::TryQueryInterface<IAllianceInterfa
 // Linux XP2 RVA 0x241ece0 (implicit default constructor)
 
 // Linux XP2 RVA 0x244d010 (implicit default constructor)
-
-// Linux XP2 RVA 0x241e040
-RequirementParameters::RequirementParameters(GameEffects::Instance & gameEffects, GameEffects::RequirementDefinitionReference definition, GameEffects::ModifierObjectReference context, GameEffects::ModifierObjectReference subject)
-    : GameEffects(gameEffects), Definition(std::move(definition)),
-      Context(std::move(context)), Subject(std::move(subject)) {}
-
-// Linux XP2 RVA 0x241e130
-RequirementSetParameters::RequirementSetParameters(GameEffects::Instance & gameEffects, GameEffects::RequirementSetDefinitionReference definition, GameEffects::ModifierObjectReference context, GameEffects::ModifierObjectReference subject)
-    : GameEffects(gameEffects), Definition(std::move(definition)),
-      Context(std::move(context)), Subject(std::move(subject)) {}
 
 } // namespace GameEffects
 

@@ -85,3 +85,17 @@ inline void Month::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
 }
 }
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x231d0c0
+inline const char * Month::GetTypeName() const {
+    return m_MonthType.c_str();
+}
+
+// Linux XP2 RVA 0x29651a0
+inline const char * Month::GetDescription() const {
+    return m_Description.c_str();
+}
+
+} // namespace GameCore::Definition

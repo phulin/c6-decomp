@@ -90,3 +90,9 @@ int CityReligion::GetTurnsToNextReligion() const {
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+CityReligion::~CityReligion() = default;
+
+} // namespace GameCore::Exports

@@ -222,3 +222,12 @@ inline void Project_XP2::SetEmergencyScoreCollectionReference(EmergencyScoreSour
     m_EmergencyScoreCollectionReference = std::move(emergencyScoreCollectionReference);
 }
 }
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x231d6b0
+inline const char * Project_XP2::GetTypeName() const {
+    return m_ProjectType.c_str();
+}
+
+} // namespace GameCore::Definition

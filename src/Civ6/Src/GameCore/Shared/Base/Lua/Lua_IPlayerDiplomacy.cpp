@@ -131,11 +131,6 @@ int32 IPlayerDiplomacy::lCanDeclareWarOn(lua_State * L) {
     return 1;
 }
 
-// Linux XP2 RVA 0x2cd90c0
-int32 IPlayerDiplomacy::lNeverMakePeaceWith(lua_State * L) {
-    return BasicLuaMethod<GameCore::PlayerTypes>(L, &GameCore::Player::Diplomacy::NeverMakePeaceWith);
-}
-
 // Linux XP2 RVA 0x2cd88e0
 void IPlayerDiplomacy::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 

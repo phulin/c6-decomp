@@ -46,11 +46,6 @@ const char * DiplomacyBrokenPledge::GetTypeName() { return "EFFECT_DIPLOMACY_BRO
 // Linux XP2 RVA 0x23ac780
 void DiplomacyBrokenPledge::GetTypeInfo(GameEffects::TypeInfo &) {}
 
-// Linux XP2 RVA 0x2436b10
-const char * DiplomacyBrokenPledge::GetEffectNameTextKey(GameCore::PlayerTypes) const {
-    return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_BROKEN_PLEDGE";
-}
-
 // Linux XP2 RVA 0x23ac790
 bool DiplomacyBrokenPledge::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
     const ArgumentProcessor args(parameters);

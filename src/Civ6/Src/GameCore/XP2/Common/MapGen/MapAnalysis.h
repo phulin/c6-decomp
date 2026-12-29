@@ -42,7 +42,7 @@ public:
     // XP2 declaration 0x2cf4d20
     RegionCell();
     // XP2 declaration 0x2cf4d90
-    ~RegionCell() = default;
+    ~RegionCell();
     RegionCell(const GameCore::Map::RegionCell &);
     GameCore::Map::RegionCell & operator=(const GameCore::Map::RegionCell &);
     // XP2 declaration 0x2cf4dc0
@@ -253,8 +253,6 @@ private:
     void MarkMapCells(const GameCore::PlotCoord & a, const GameCore::PlotCoord & b, GameCore::Interfaces::ILogFile1 * log, const GameCore::Map::FloatCoord & center, uint tri);
 };
 
-inline RegionCell::RegionCell()
-    : m_radius(0.0f), m_isRegion(false), m_isChokePoint(false), m_hasBeenPruned(false) {}
 }
 namespace GameCore::Map {
 inline const GameCore::Map::FloatCoord & RegionCell::Center() const {
@@ -342,3 +340,12 @@ inline const eastl::vector<GameCore::Map::MapAnalysis::ChokePointLine, eastl::al
     return m_storedChokePoints;
 }
 }
+
+namespace GameCore::Map {
+
+// Linux XP2 RVA 0x2d00690
+inline bool MapAnalysis::ChokePointLine::operator==(const ChokePointLine& rhs) const {
+    return rhs.EndPointA == EndPointA && rhs.EndPointB == EndPointB;
+}
+
+} // namespace GameCore::Map

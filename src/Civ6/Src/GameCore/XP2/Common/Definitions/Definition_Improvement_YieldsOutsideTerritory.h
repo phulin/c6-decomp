@@ -84,3 +84,12 @@ inline void Improvement_YieldsOutsideTerritory::ResolveProperties(::Database::ID
     _ResolveProperties(query, GetTypeName());
 }
 }
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x231cc50
+inline const char * Improvement_YieldsOutsideTerritory::GetTypeName() const {
+    return m_ImprovementType.c_str();
+}
+
+} // namespace GameCore::Definition

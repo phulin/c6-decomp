@@ -81,9 +81,6 @@ namespace GameCore::Diplomacy::Deal::Item {
 // Linux XP2 RVA 0x2c71da0
 Instance::~Instance() = default;
 
-// Linux XP2 RVA 0x2c6db30
-uint Instance::GetSubType() const { return m_uiSubType; }
-
 // Linux XP2 RVA 0x2c72520
 const char* Instance::GetSubTypeID(char* pszBuffer, size_t uiBufferSize) const {
     if (pszBuffer) *pszBuffer = '\0';
@@ -228,11 +225,6 @@ Serialization::OStream & operator<<(Serialization::OStream &, const TypedVariant
 namespace GameCore::Diplomacy::Deal::Item {
 const int CurrentVersion = 5;
 const int CurrentParameterVersion = 1;
-}
-
-// Linux XP2 RVA 0x2c6e4d0
-bool GameCore::Diplomacy::Deal::Item::Instance::IsBidirectional() const {
-    return false;
 }
 
 namespace GameCore::Diplomacy::Deal::Item {

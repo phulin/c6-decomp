@@ -58,3 +58,8 @@ inline BaseMessage* PlayerOperation::CreateMessage() {
                 28, 51, 0) PlayerOperation();
 }
 }
+
+// Linux XP2 RVA 0x2d26fa0
+inline bool GameCore::Messages::PlayerOperation::GetUnreadiesTurn() const {
+    return true;
+}

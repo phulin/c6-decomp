@@ -26,5 +26,4 @@ public:
     virtual void Start(GameCore::City::Instance * pkCity, GameCore::District::Instance * pkDistrict, const GameCore::City::Commands::Command & kRequest);
 };
 
-inline Destroy::Destroy() = default;
 }

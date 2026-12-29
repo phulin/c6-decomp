@@ -80,3 +80,12 @@ inline void Flavor::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
 }
 }
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x231c0d0
+inline const char * Flavor::GetTypeName() const {
+    return m_FlavorType.c_str();
+}
+
+} // namespace GameCore::Definition

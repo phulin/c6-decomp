@@ -200,15 +200,6 @@ const GameEffects::ProposedCombat * GameEffects::CombatProposals::GetCombatInfo(
     return nullptr;
 }
 
-// Linux XP2 RVA 0x242ab40
-GameEffects::ProposedCombat::PostCombatYield::PostCombatYield(
-    GameCore::YieldTypes eYield, int iPercentDefeatedStrength,
-    int iOnlyWhenDefeatedEarlierEraUnit, int iReligiousCombat)
-    : m_eYield(eYield),
-      m_iPercentDefeatedStrength(iPercentDefeatedStrength),
-      m_bOnlyWhenDefeatedEarlierEraUnit(iOnlyWhenDefeatedEarlierEraUnit),
-      m_bReligiousCombat(iReligiousCombat) {}
-
 // Linux XP2 RVA 0x23ca920
 GameEffects::ProposedCombat::ProposedCombat(
     const GameCore::Unit::Instance *attacker,
@@ -369,3 +360,7 @@ GameCore::CombatVersusTypes GameEffects::ProposedCombat::GetVersusType() const {
                ? GameCore::CombatVersusTypes::COMBAT_DISTRICT_VS_UNIT
                : GameCore::CombatVersusTypes::COMBAT_DISTRICT_VS_LOCATION;
 }
+
+const GameEffects::ModifierObjectReferenceList & GameEffects::CombatProposals::GetCollection() const { return m_Objects; }
+
+GameEffects::CombatProposals::CombatProposedEvent & GameEffects::CombatProposals::GetCombatProposedEvent() { return m_CombatProposedEvent; }

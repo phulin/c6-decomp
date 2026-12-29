@@ -108,3 +108,9 @@ bool DiplomacyManager::FindTextKey(char * pszOutputBuffer, uint uiOutputLength, 
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+DiplomacyManager::~DiplomacyManager() = default;
+
+} // namespace GameCore::Exports

@@ -932,3 +932,13 @@ Treasury::~Treasury() {
 }
 
 } // namespace GameCore::Player
+
+namespace GameCore::Player {
+
+void Treasury::ChangeGoldInterestPercent(GameCore::FixedPoint xPercent) {
+    m_xGoldInterestPercent += xPercent;
+    if (m_xGoldInterestPercent.get() >= FixedPointT<8>{0}) return;
+    m_xGoldInterestPercent.edit() = 0;
+}
+
+} // namespace GameCore::Player

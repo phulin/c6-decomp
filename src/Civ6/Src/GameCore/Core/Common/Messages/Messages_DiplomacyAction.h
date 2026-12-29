@@ -56,22 +56,6 @@ protected:
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 namespace GameCore::Messages {
-inline DiplomacyAction::DiplomacyAction(
-    GameCore::PlayerTypes eFromPlayer,
-    GameCore::PlayerTypes eToPlayer,
-    const ::Data::TypedVariantMap& kValues)
-    : BaseMessage(HashValue, GetInstanceName()) {
-    Init(eFromPlayer, eToPlayer, kValues);
-}
-}
-namespace GameCore::Messages {
-inline DiplomacyAction::DiplomacyAction(
-    const GameCore::Diplomacy::Action::Instance& kAction)
-    : BaseMessage(HashValue, GetInstanceName()) {
-    Init(kAction);
-}
-}
-namespace GameCore::Messages {
 inline const char * DiplomacyAction::GetInstanceName() { return ms_szIntanceName; }
 }
 namespace GameCore::Messages {
@@ -81,13 +65,8 @@ inline BaseMessage* DiplomacyAction::CreateMessage() {
                 30, 51, 0) DiplomacyAction();
 }
 }
-namespace GameCore::Messages {
-inline void DiplomacyAction::Init(
-    GameCore::PlayerTypes eFromPlayer,
-    GameCore::PlayerTypes eToPlayer,
-    const ::Data::TypedVariantMap& kValues) {
-    m_eFromPlayer = eFromPlayer;
-    m_eToPlayer = eToPlayer;
-    m_kValues = kValues;
-}
+
+// Linux XP2 RVA 0x2d22550
+inline bool GameCore::Messages::DiplomacyAction::GetUnreadiesTurn() const {
+    return true;
 }

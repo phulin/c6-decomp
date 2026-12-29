@@ -44,12 +44,9 @@ private:
 
 namespace GameEffects::Effects {
 
-// Linux XP2 RVA 0x2365c90
-inline bool DiplomacyArchaeology::HasNewIncursions(GameCore::PlayerTypes otherPlayer, uint sinceTurn) const {
-    const GameCore::PlayerTypes owner = GetOwner()->GetID();
-    const int count = GameCore::Context::Globals::GetPlayer(owner).GetDiplomacy().GetIncursionsSince(
-        otherPlayer, GameCore::PromiseTypes::PROMISE_DONT_DIG_UP_MY_ARTIFACTS, sinceTurn, nullptr);
-    return count > 0;
+// Linux XP2 RVA 0x2434040
+inline const char * DiplomacyArchaeology::GetEffectNameTextKey(GameCore::PlayerTypes) const {
+    return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_ARCHAEOLOGY";
 }
 
 } // namespace GameEffects::Effects

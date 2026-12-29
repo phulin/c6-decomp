@@ -143,3 +143,16 @@ namespace GameCore::Cache::Game {
 void NationalParks::Uninitialize() {}
 
 } // namespace GameCore::Cache::Game
+
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_History_Manager.h"
+
+#ifdef _MSC_VER
+namespace GameCore::Cache::Game {
+
+Localization::String NationalParks::GetNationalParkName(PlotCoord location) const {
+    const auto* park = FindPark(location);
+    return Localization::String(park ? park->m_szName.c_str() : "");
+}
+
+} // namespace GameCore::Cache::Game
+#endif

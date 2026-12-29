@@ -137,11 +137,6 @@ void Instance::CreateComponents() {
     m_pkMap->CreateComponents();
 }
 
-// Linux XP2 RVA 0x27247d0
-int Instance::GetCurrentGameTurn() const {
-    return m_kValues.m_kVariants.m_iCurrentTurn;
-}
-
 // Linux XP2 RVA 0x27633d0
 void Instance::Uninitialize() {
     GameCore::YieldMonitor::EditInstance().Uninitialize();
@@ -172,16 +167,6 @@ void Instance::Uninitialize() {
     }
 
     GameCore::Cache::Dispatcher::Uninitialize();
-}
-
-// Linux XP2 RVA 0x278ad20
-int Instance::GetMaxGameTurns() const {
-    return m_kValues.m_kConstants.m_iMaxTurns;
-}
-
-// Linux XP2 RVA 0x278ad30
-int Instance::GetGameEndTurn() const {
-    return m_kValues.m_kConstants.m_iGameEndTurn;
 }
 
 // Linux XP2 RVA 0x2762b60

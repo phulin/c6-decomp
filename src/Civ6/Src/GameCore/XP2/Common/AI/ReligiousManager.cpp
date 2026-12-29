@@ -228,3 +228,14 @@ bool ReligiousManager::DestroyMajorCivReligious(FAutoArchiveHeader& destroyArchi
 }
 
 } // namespace GameCore::AI
+
+namespace GameCore::AI {
+
+const Religious& ReligiousManager::GetReligiousAi(PlayerTypes player) const {
+    for (const auto& pkReligion : m_aPlayerReligious) {
+        if (pkReligion->GetOwner() == player) return *pkReligion;
+    }
+    return *m_aPlayerReligious[0];
+}
+
+} // namespace GameCore::AI

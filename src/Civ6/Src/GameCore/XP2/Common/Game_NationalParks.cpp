@@ -800,3 +800,9 @@ AutoVariableString ParkData::toString() const {
 // Linux XP2 RVA 0x2a04e90
 void GameCore::Game::NationalParks::DoTurn() {
 }
+
+namespace GameCore::Game {
+
+NationalParks::~NationalParks() = default;
+
+} // namespace GameCore::Game

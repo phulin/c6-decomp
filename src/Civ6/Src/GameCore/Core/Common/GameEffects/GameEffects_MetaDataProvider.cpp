@@ -24,3 +24,9 @@ bool MetaDataProvider::GetValue(GameEffects::ModifierReference& modifier, const 
 }
 
 } // namespace GameEffects
+
+namespace GameEffects {
+
+MetaDataProvider::MetaDataProvider(Instance& gameEffects) : m_GameEffects(gameEffects) {}
+
+} // namespace GameEffects

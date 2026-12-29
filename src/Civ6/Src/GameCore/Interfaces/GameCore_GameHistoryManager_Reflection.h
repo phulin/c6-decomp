@@ -25,3 +25,23 @@ struct Moment1 {
 };
 
 } // namespace GameCore::GameHistoryManager::Reflection
+
+namespace GameCore::GameHistoryManager::Reflection {
+
+// Linux XP2 RVA 0x275ec40. The formatted description is excluded from the comparison.
+inline bool Moment1::operator==(const Moment1& rhs) const {
+    return m_iID == rhs.m_iID && m_iEraScore == rhs.m_iEraScore && m_eTypeHash == rhs.m_eTypeHash &&
+           m_eActingPlayerID == rhs.m_eActingPlayerID && m_kActionPlot == rhs.m_kActionPlot &&
+           m_iTurn == rhs.m_iTurn && m_eGameEra == rhs.m_eGameEra &&
+           m_bHasEverBeenCommemorated == rhs.m_bHasEverBeenCommemorated && m_vExtraData == rhs.m_vExtraData;
+}
+
+} // namespace GameCore::GameHistoryManager::Reflection
+
+#ifdef _MSC_VER
+namespace GameCore::GameHistoryManager::Reflection {
+
+inline bool Moment1::operator!=(const Moment1& rhs) const { return !(*this == rhs); }
+
+} // namespace GameCore::GameHistoryManager::Reflection
+#endif

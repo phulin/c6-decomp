@@ -181,7 +181,7 @@ public:
     // XP2 declaration 0x1ffec30
     ArmyKnowledge() = default;
     // XP2 declaration 0x1ffec40
-    ~ArmyKnowledge() = default;
+    ~ArmyKnowledge();
     // XP2 declaration 0x1ffec50
     void Initialize();
     // XP2 declaration 0x1ffec70
@@ -392,7 +392,7 @@ public:
     // XP2 declaration 0x1fffc90
     TradeKnowledge();
     // XP2 declaration 0x1fffcb0
-    ~TradeKnowledge() = default;
+    ~TradeKnowledge();
     // XP2 declaration 0x1fffcc0
     void Initialize(GameCore::PlayerTypes player);
     // XP2 declaration 0x1fffcd0
@@ -777,5 +777,17 @@ namespace GameCore::AI {
 inline const GameCore::AI::CivKnowledge::CityKnowledgeList & CivKnowledge::GetKnownCities() const {
     return m_knownCities;
 }
+
+} // namespace GameCore::AI
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x2004570
+inline CivKnowledge::ArmyUnitInfo::ArmyUnitInfo(GameCore::UnitTypes unit, uint num)
+    : UnitType(unit), Num(num) {}
+
+// Linux XP2 RVA 0x20045e0
+inline CivKnowledge::ArmyUnitInfo::ArmyUnitInfo(GameCore::UnitTypes unit, const GameCore::PlotCoord & location)
+    : UnitType(unit), Num(1), Location(location) {}
 
 } // namespace GameCore::AI

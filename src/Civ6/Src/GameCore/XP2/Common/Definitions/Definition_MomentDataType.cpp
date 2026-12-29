@@ -6,11 +6,6 @@
 
 namespace GameCore::Definition {
 
-// Linux XP2 RVA 0x231cfd0
-const char * MomentDataType::GetTypeName() const {
-    return m_MomentDataType.c_str();
-}
-
 // Linux XP2 RVA 0x2203070
 MomentDataType * MomentDataTypeCollectionBuilder::BuildDefinition(Database::IDatabaseQuery1 * query) {
     // Linux XP2 RVA 0x223f320

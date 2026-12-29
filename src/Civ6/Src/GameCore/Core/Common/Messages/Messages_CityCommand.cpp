@@ -69,11 +69,6 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
 
-// Linux XP2 RVA 0x2d21440
-bool GameCore::Messages::CityCommand::GetUnreadiesTurn() const {
-    return true;
-}
-
 namespace GameCore::Messages {
 
 const char* CityCommand::ms_szIntanceName = "CityCommand";
@@ -163,3 +158,14 @@ Serialization::IStream& operator>>(
     if (writeTo.pkParameters) writeTo.pkParameters->Read(loadFrom);
     return loadFrom;
 }
+
+namespace GameCore::Messages {
+
+CityCommand::CityCommand(
+    const GameCore::Player::ComponentID& kCityOrDistrict,
+    const GameCore::City::Commands::Request& kRequest)
+    : BaseMessage(HashValue, GetInstanceName()) {
+    Init(kCityOrDistrict, kRequest);
+}
+
+} // namespace GameCore::Messages

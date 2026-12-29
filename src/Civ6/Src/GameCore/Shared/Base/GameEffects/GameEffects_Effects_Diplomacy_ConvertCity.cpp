@@ -33,11 +33,6 @@ const char * DiplomacyConvertCity::GetTypeName() { return "EFFECT_DIPLOMACY_CONV
 // Linux XP2 RVA 0x23669f0
 void DiplomacyConvertCity::GetTypeInfo(GameEffects::TypeInfo &) {}
 
-// Linux XP2 RVA 0x24340c0
-const char * DiplomacyConvertCity::GetEffectNameTextKey(GameCore::PlayerTypes) const {
-    return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_CONVERT_CITY";
-}
-
 // Linux XP2 RVA 0x2366b40
 bool DiplomacyConvertCity::Remove(const GameEffects::PlayerReference & object, int modifierId) { return true; }
 

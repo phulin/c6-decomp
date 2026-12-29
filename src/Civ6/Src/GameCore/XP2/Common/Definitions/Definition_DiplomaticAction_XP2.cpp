@@ -28,11 +28,6 @@ void DiplomaticAction_XP2::SetRequiredPromise(const char * requiredPromise) {
     }
 }
 
-// Linux XP2 RVA 0x231b890
-const char * DiplomaticAction_XP2::GetTypeName() const {
-    return m_DiplomaticActionType.c_str();
-}
-
 // Linux XP2 RVA 0x21f3120
 GameCore::Definition::DiplomaticAction_XP2 * DiplomaticAction_XP2CollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
     // Linux XP2 RVA 0x222c580

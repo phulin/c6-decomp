@@ -37,3 +37,12 @@ protected:
 };
 
 } // namespace GameEffects::Effects
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x2438a70
+inline const char * DiplomacyNewWarmonger::GetEffectNameTextKey(GameCore::PlayerTypes) const {
+    return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_GRIEVANCES";
+}
+
+} // namespace GameEffects::Effects

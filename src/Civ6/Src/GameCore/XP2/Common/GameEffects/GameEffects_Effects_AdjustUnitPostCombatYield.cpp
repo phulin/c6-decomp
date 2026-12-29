@@ -50,11 +50,6 @@ bool GameEffects::Effects::AdjustUnitPostCombatYield::Apply(
     return false;
 }
 
-// Linux XP2 RVA 0x2438650
-bool GameEffects::Effects::AdjustUnitPostCombatYield::SupportsRemove() const {
-    return true;
-}
-
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x23d83e0

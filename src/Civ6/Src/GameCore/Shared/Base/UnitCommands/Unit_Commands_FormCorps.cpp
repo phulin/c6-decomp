@@ -266,3 +266,14 @@ FormCorps::FormCorps() {
 }
 
 } // namespace GameCore::Unit::Commands
+
+namespace GameCore::Unit::Commands {
+
+bool FormCorps::MakeRequests(const GameCore::Player::UnitID& unitId, Request* request) {
+    request->eCommand = Manager::Get().GetHandlerIDFromHash(Types::FORM_CORPS);
+    Manager::Get().MakeParameters(request);
+    EditParameters(request->pkParameters)->SetAsUnitID(unitId);
+    return true;
+}
+
+} // namespace GameCore::Unit::Commands

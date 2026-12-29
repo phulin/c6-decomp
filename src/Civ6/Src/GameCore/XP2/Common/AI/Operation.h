@@ -518,12 +518,6 @@ inline OperationTeam::iterator OperationTeam::end() {
 }
 
 namespace GameCore::AI::Operation {
-inline const GameCore::PlotCoord & OperationTeam::GetUnitListLocation(uint list) const {
-    return m_memberStorageLocation[list < m_memberStorageLocation.size() ? list : 0];
-}
-}
-
-namespace GameCore::AI::Operation {
 
 // Linux XP2 RVA 0x214f360
 inline const GameCore::PlotCoord & OperationTeam::GetOpPosition(GameCore::AI::Operation::OPERATION_POINTS point) const {

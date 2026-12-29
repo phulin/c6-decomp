@@ -211,3 +211,12 @@ inline int32 Unit_XP2::GetResourceMaintenanceAmount() const {
 }
 
 } // namespace GameCore::Definition
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x231ee40
+inline const char * Unit_XP2::GetTypeName() const {
+    return m_UnitType.c_str();
+}
+
+} // namespace GameCore::Definition

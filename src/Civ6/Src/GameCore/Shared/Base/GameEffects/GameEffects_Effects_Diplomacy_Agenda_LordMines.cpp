@@ -46,11 +46,6 @@ void DiplomacyAgendaLordMines::GetTypeInfo(GameEffects::TypeInfo &) {}
 // Linux XP2 RVA 0x2363650
 bool DiplomacyAgendaLordMines::Remove(const GameEffects::PlayerReference &, int) { return true; }
 
-// Linux XP2 RVA 0x2433e60
-const char * DiplomacyAgendaLordMines::GetEffectNameTextKey(GameCore::PlayerTypes) const {
-    return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_LORD_OF_MINES";
-}
-
 // Linux XP2 RVA 0x2363300
 bool DiplomacyAgendaLordMines::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
     const ArgumentProcessor args(parameters);

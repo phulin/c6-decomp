@@ -45,11 +45,6 @@ void GameEffects::Effects::AdjustTechnologyBoost::BeforeUpdate(int modifierId) {
 void GameEffects::Effects::AdjustTechnologyBoost::AfterUpdate(int modifierId) {
 }
 
-// Linux XP2 RVA 0x2432a20
-bool GameEffects::Effects::AdjustTechnologyBoost::SupportsRemove() const {
-    return true;
-}
-
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x23545e0

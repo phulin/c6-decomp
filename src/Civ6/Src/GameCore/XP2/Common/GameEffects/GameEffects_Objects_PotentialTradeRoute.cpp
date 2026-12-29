@@ -199,3 +199,9 @@ IStream& operator>>(IStream& loadFrom,
 }
 
 } // namespace Serialization
+
+namespace GameEffects::Objects {
+
+PotentialTradeRoute::~PotentialTradeRoute() {}
+
+} // namespace GameEffects::Objects

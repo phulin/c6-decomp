@@ -1924,9 +1924,6 @@ GameCore::IDType Military::StartScriptedOperationWithTargetAndRally(const char *
 
 namespace GameCore::AI {
 
-// Linux XP2 RVA 0x214fe20
-MilitaryDefense::Assignment::Assignment() : AssignedUnit(UINT32_MAX) {}
-
 // Linux XP2 RVA 0x21466c0
 void MilitaryDefense::Execute(const uint threadId) {
     m_currentNumUnits = 0;
@@ -2007,5 +2004,46 @@ bool Military::NeedsMoreMilitary() const {
     const int own = m_regionalCombatStrength.get();
     return own + 20 < m_regionalEnemyStrength.get() || own + 60 < m_regionalOtherStrength.get();
 }
+
+} // namespace GameCore::AI
+
+namespace GameCore::AI {
+
+MilitaryDefense::MilitaryDefense()
+    : m_player(nullptr), m_type(DefenseType::INVALID), m_subject(UINT32_MAX),
+      m_desiredNumUnits(0), m_currentNumUnits(0) {}
+
+MilitaryDefense::MilitaryDefense(MilitaryDefense&& other)
+    : m_player(nullptr), m_type(DefenseType::INVALID), m_subject(UINT32_MAX),
+      m_desiredNumUnits(0) {
+    // XP2 leaves m_currentNumUnits unset before the swap in move assignment.
+    *this = std::move(other);
+}
+
+void MilitaryDefense::Initialize(const GameCore::Player::Instance * player, GameCore::IDType chokepointRegion) {
+    m_player = player;
+    m_subject = chokepointRegion;
+    m_type = DefenseType::CHOKE;
+    m_desiredNumUnits = 1;
+}
+
+void MilitaryDefense::Initialize(const GameCore::City::Instance * city) {
+    m_player = &Context::Globals::GetPlayer(city->GetOwner());
+    m_subject = city->GetID();
+    m_type = DefenseType::CITY;
+    m_desiredNumUnits = 1;
+}
+
+MilitaryDefense& MilitaryDefense::operator=(MilitaryDefense&& other) {
+    std::swap(m_player, other.m_player);
+    std::swap(m_type, other.m_type);
+    std::swap(m_subject, other.m_subject);
+    std::swap(m_desiredNumUnits, other.m_desiredNumUnits);
+    std::swap(m_currentNumUnits, other.m_currentNumUnits);
+    std::swap(m_assignments, other.m_assignments);
+    return *this;
+}
+
+MilitaryDefense::~MilitaryDefense() = default;
 
 } // namespace GameCore::AI

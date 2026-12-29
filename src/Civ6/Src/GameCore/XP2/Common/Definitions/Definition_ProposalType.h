@@ -113,3 +113,17 @@ inline void ProposalType::SetIcon(const GameCore::Optional<int> & icon) {
     m_Icon = icon;
 }
 }
+
+// Linux XP2 RVA 0x27ba8a0
+inline uint32 GameCore::Definition::ProposalType::GetProposalTypeHash() const {
+    return m_ProposalTypeHash;
+}
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x231d790
+inline const char * ProposalType::GetTypeName() const {
+    return m_ProposalType ? m_ProposalType.Get().c_str() : nullptr;
+}
+
+} // namespace GameCore::Definition

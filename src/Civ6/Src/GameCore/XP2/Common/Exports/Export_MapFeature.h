@@ -50,9 +50,6 @@ public:
 
 #include "Civ6/Src/GameCore/XP2/Common/Exports/Export_Context.h"
 namespace GameCore::Exports {
-inline void MapFeature::operator delete(void* p) { Context::Free(p); }
-}
-namespace GameCore::Exports {
 inline unsigned int MapFeature::DecrementReference() {
     if (m_uiRefCount == 1) {
         delete this;
@@ -61,6 +58,13 @@ inline unsigned int MapFeature::DecrementReference() {
     return --m_uiRefCount;
 }
 }
+
 namespace GameCore::Exports {
-inline MapFeature::~MapFeature() = default;
+
+// Linux XP2 RVA 0x2c8af50
+inline unsigned int MapFeature::IncrementReference() {
+    m_uiRefCount = m_uiRefCount + 1;
+    return m_uiRefCount + 1;
 }
+
+} // namespace GameCore::Exports

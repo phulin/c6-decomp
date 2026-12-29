@@ -40,11 +40,6 @@ const char * DiplomacyTradeRelations::GetTypeName() { return "EFFECT_DIPLOMACY_T
 // Linux XP2 RVA 0x23acfb0
 void DiplomacyTradeRelations::GetTypeInfo(GameEffects::TypeInfo &) {}
 
-// Linux XP2 RVA 0x2436bd0
-const char * DiplomacyTradeRelations::GetEffectNameTextKey(GameCore::PlayerTypes) const {
-    return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_TRADE_RELATIONS";
-}
-
 // Linux XP2 RVA 0x23acfc0
 bool DiplomacyTradeRelations::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
     const ArgumentProcessor args(parameters);

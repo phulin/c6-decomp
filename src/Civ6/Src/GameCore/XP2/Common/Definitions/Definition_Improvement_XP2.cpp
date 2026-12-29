@@ -26,11 +26,6 @@
 
 namespace GameCore::Definition {
 
-// Linux XP2 RVA 0x231cbe0
-const char * Improvement_XP2::GetTypeName() const {
-    return m_ImprovementType.c_str();
-}
-
 // Linux XP2 RVA 0x2200f40
 GameCore::Definition::Improvement_XP2 * Improvement_XP2CollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
     // Linux XP2 RVA 0x223d5a0

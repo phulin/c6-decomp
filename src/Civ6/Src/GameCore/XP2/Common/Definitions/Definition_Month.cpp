@@ -5,16 +5,6 @@
 
 namespace GameCore::Definition {
 
-// Linux XP2 RVA 0x231d0c0
-const char * Month::GetTypeName() const {
-    return m_MonthType.c_str();
-}
-
-// Linux XP2 RVA 0x29651a0
-const char * Month::GetDescription() const {
-    return m_Description.c_str();
-}
-
 // Linux XP2 RVA 0x2203440
 GameCore::Definition::Month * MonthCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
     // Linux XP2 RVA 0x223f480

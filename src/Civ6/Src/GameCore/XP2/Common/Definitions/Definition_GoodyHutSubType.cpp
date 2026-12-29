@@ -12,11 +12,6 @@ void GoodyHutSubType::SetDescription(const char * description) {
     else m_Description.Clear();
 }
 
-// Linux XP2 RVA 0x231c230
-const char * GoodyHutSubType::GetTypeName() const {
-    return m_SubTypeGoodyHut.c_str();
-}
-
 // Linux XP2 RVA 0x21fa340
 GameCore::Definition::GoodyHutSubType * GoodyHutSubTypeCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
     // Linux XP2 RVA 0x2235a70

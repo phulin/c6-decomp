@@ -30,11 +30,6 @@ inline void GovernmentTierGovernmentsOfTierPropertyBuilder::AssignProperty(Gover
     governmentTier->SetGovernmentsOfTier(std::move(governmentsOfTier));
 }
 
-// Linux XP2 RVA 0x231c490
-const char * GovernmentTier::GetTypeName() const {
-    return m_TierType.c_str();
-}
-
 // Linux XP2 RVA 0x21fb0b0
 GameCore::Definition::GovernmentTier * GovernmentTierCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
     // Linux XP2 RVA 0x22363d0

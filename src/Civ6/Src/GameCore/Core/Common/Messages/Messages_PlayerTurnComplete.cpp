@@ -83,11 +83,6 @@
 #include "Civ6/Src/GameCore/Core/Common/Player_Operations_Types.h"
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
 
-// Linux XP2 RVA 0x2d28130
-bool GameCore::Messages::PlayerTurnComplete::GetUnreadiesTurn() const {
-    return false;
-}
-
 namespace GameCore::Messages {
 
 const char* PlayerTurnComplete::ms_szIntanceName = "PlayerTurnComplete";
@@ -253,5 +248,14 @@ void PlayerTurnComplete::Init(GameCore::PlayerTypes ePlayer, Reason eReason) {
     m_ePlayer = ePlayer;
     m_eReason = eReason;
 }
+
+} // namespace GameCore::Messages
+
+namespace GameCore::Messages {
+
+PlayerTurnComplete::PlayerTurnComplete(GameCore::PlayerTypes ePlayer)
+    : BaseMessage(HashValue, GetInstanceName()),
+      m_ePlayer(ePlayer),
+      m_eReason(Reason::NONE) {}
 
 } // namespace GameCore::Messages

@@ -3237,9 +3237,6 @@
 "String_Hash.obj": [
 "Reconstruction/src/String/Hash.cpp"
 ],
-"Host_Windows_RequirementText.obj": [
-"Host/Windows/RequirementText.cpp"
-],
 "Host_Windows_Telemetry.obj": [
 "Host/Windows/Telemetry.cpp"
 ],
@@ -3276,29 +3273,8 @@
 "Host_Windows_Hex_Vector.obj": [
 "Host/Windows/Hex/Vector.cpp"
 ],
-"Host_Windows_Cache_Research.obj": [
-"Host/Windows/Cache/Research.cpp"
-],
-"Host_Windows_Cache_History.obj": [
-"Host/Windows/Cache/History.cpp"
-],
-"Host_Windows_Cache_Visibility.obj": [
-"Host/Windows/Cache/Visibility.cpp"
-],
-"Host_Windows_Cache_LuaNodes.obj": [
-"Host/Windows/Cache/LuaNodes.cpp"
-],
-"Host_Windows_Cache_Player.obj": [
-"Host/Windows/Cache/Player.cpp"
-],
 "Host_Windows_Cache_Collections.obj": [
 "Host/Windows/Cache/Collections.cpp"
-],
-"Host_Windows_Cache_Context.obj": [
-"Host/Windows/Cache/Context.cpp"
-],
-"Host_Windows_Cache_Barbarian.obj": [
-"Host/Windows/Cache/Barbarian.cpp"
 ],
 "Host_Windows_Math_RandomPCG32.obj": [
 "Host/Windows/Math/RandomPCG32.cpp"
@@ -3309,14 +3285,8 @@
 "Host_Windows_Exports_Definitions.obj": [
 "Host/Windows/Exports/Definitions.cpp"
 ],
-"Host_Windows_Exports_Context.obj": [
-"Host/Windows/Exports/Context.cpp"
-],
 "Host_Windows_Exports_Plot.obj": [
 "Host/Windows/Exports/Plot.cpp"
-],
-"Host_Windows_Exports_Allocation.obj": [
-"Host/Windows/Exports/Allocation.cpp"
 ],
 "Host_Windows_Exports_MergeRegion.obj": [
 "Host/Windows/Exports/MergeRegion.cpp"

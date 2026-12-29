@@ -92,3 +92,12 @@ inline void GreatWork_MODE::ResolveProperties(::Database::IDatabaseQuery1 * quer
     _ResolveProperties(query, GetTypeName());
 }
 }
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x231c830
+inline const char * GreatWork_MODE::GetTypeName() const {
+    return m_GreatWorkType.c_str();
+}
+
+} // namespace GameCore::Definition

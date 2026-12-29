@@ -62,3 +62,8 @@ inline BaseMessage* PlayerConnectionChange::CreateMessage() {
                 30, 51, 0) PlayerConnectionChange();
 }
 }
+
+// Linux XP2 RVA 0x2d26c00
+inline bool GameCore::Messages::PlayerConnectionChange::GetUnreadiesTurn() const {
+    return false;
+}

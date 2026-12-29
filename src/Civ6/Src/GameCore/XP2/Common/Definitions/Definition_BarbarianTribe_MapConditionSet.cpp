@@ -28,11 +28,6 @@ inline void BarbarianTribe_MapConditionSetTribeTypeReferencePropertyBuilder::Ass
     row->SetTribeTypeReference(value);
 }
 
-// Linux XP2 RVA 0x231adb0
-const char * BarbarianTribe_MapConditionSet::GetTypeName() const {
-    return m_MapConditionSetType.c_str();
-}
-
 // Linux XP2 RVA 0x21eabc0
 GameCore::Definition::BarbarianTribe_MapConditionSet * BarbarianTribe_MapConditionSetCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
     // Linux XP2 RVA 0x2222b50

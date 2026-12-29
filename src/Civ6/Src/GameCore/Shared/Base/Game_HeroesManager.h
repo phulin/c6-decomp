@@ -334,10 +334,7 @@ namespace GameCore::Game {
 #ifdef _MSC_VER
 __declspec(noinline)
 #endif
-inline bool HeroesManager::IsActive() {
-    const auto& capabilities = Capabilities::Manager::Get();
-    return capabilities.HasCapability(0x82ef2304u) != false;
-}
+
 }
 
 namespace GameCore::Game {
@@ -368,13 +365,7 @@ namespace GameCore::Game {
 #ifdef _MSC_VER
 __declspec(noinline)
 #endif
-inline const GameCore::Game::HeroesManager & HeroesManager::Get() {
-    return *static_cast<const HeroesManager*>(Game::GetInstance().GetComponentByIndex(ms_uiComponentIndex));
-}
-}
 
-namespace GameCore::Game {
-inline HeroesManager::~HeroesManager() = default;
 }
 
 namespace GameCore::Game {

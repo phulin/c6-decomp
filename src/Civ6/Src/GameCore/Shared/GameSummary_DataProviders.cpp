@@ -18,11 +18,6 @@ int TurnDataProvider::GetCurrentGameTurn() const {
     return -1;
 }
 
-// Linux XP2 RVA 0x2d34910
-bool TurnDataProvider::Initialize(GameCore::Game::Instance & game) {
-    return true;
-}
-
 // Linux XP2 RVA 0x2d345f0
 bool TurnDataProvider::IsValidPlayer(GameCore::PlayerTypes ePlayer) const {
     if (ePlayer != static_cast<GameCore::PlayerTypes>(-1)) {

@@ -30,7 +30,7 @@ public:
     // XP2 declaration 0x23723d0
     ArtifactExtraction(GameCore::PlotCoord iPlotId, int iTurn);
     // XP2 declaration 0x23724a0
-    virtual ~ArtifactExtraction() {}
+    virtual ~ArtifactExtraction();
     // XP2 declaration 0x23724c0
     virtual GameEffects::ModifierObjectTypeId GetTypeId() const;
     // XP2 declaration 0x2372560
@@ -73,13 +73,3 @@ public:
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
-namespace GameEffects::Objects {
-inline ArtifactExtraction::ArtifactExtraction(GameCore::PlotCoord plotId, int turn) {
-    m_PlotID = plotId;
-    m_Turn = turn;
-    m_RandNumbers[0] = GameCore::Context::Globals::GetGame()->GetRandNum(
-        100, "Random value for UnitDeath Object");
-}
-}
-namespace GameEffects::Objects {
-}

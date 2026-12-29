@@ -209,3 +209,14 @@ FirstMeeting::FirstMeeting(Types::Type eType)
 Action::Types::Type FirstMeeting::GetActionType() const { return Action::Types::Type::NO_DIPLOMACY_ACTION_TYPE; }
 
 } // namespace GameCore::Diplomacy::Statement
+
+namespace GameCore::Diplomacy::Statement {
+
+FirstMeeting* FirstMeeting::Create(PlayerTypes eFromPlayer, PlayerTypes eToPlayer) {
+    auto* statement = static_cast<FirstMeeting*>(Create(Types::Type::GREETING));
+    statement->SetFromPlayer(eFromPlayer);
+    statement->SetToPlayer(eToPlayer);
+    return statement;
+}
+
+} // namespace GameCore::Diplomacy::Statement

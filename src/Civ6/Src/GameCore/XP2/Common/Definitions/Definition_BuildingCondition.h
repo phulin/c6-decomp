@@ -112,3 +112,12 @@ inline void BuildingCondition::ResolveProperties(::Database::IDatabaseQuery1 * q
     _ResolveProperties(query, GetTypeName());
 }
 }
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x231b150
+inline const char * BuildingCondition::GetTypeName() const {
+    return m_BuildingType.c_str();
+}
+
+} // namespace GameCore::Definition

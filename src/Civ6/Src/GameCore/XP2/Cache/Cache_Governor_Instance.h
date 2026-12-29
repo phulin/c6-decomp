@@ -131,10 +131,13 @@ inline bool Instance::CanAssignToMajorCiv() const {
 }
 }
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
+#ifdef _MSC_VER
 namespace GameCore::Cache::Governor {
-inline void Instance::Fill(const GameCore::Governor::Instance* pkGovernor, GameCore::Governor::Reflection::Constants1* pkData) {
-    pkData->m_id = pkGovernor->GetID();
-    pkData->m_eTypeIndex = pkGovernor->GetType();
-    pkData->m_eOriginalOwner = pkGovernor->GetOwner();
+
+inline GameCore::Player::GovernorID Instance::GetComponentID() const {
+    return GameCore::Player::GovernorID(m_kVariants.m_eOwningPlayer, m_kVariants.m_iGovernorID);
 }
-}
+
+} // namespace GameCore::Cache::Governor
+#endif

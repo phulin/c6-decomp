@@ -44,12 +44,6 @@ public:
 
 #include "Civ6/Src/GameCore/XP2/Common/Exports/Export_Context.h"
 namespace GameCore::Exports {
-inline void UnitCommands::operator delete(void* p) { Context::Free(p); }
-}
-namespace GameCore::Exports {
-inline UnitCommands::~UnitCommands() = default;
-}
-namespace GameCore::Exports {
 inline unsigned int UnitCommands::DecrementReference() {
     if (m_uiRefCount == 1) {
         delete this;
@@ -58,3 +52,13 @@ inline unsigned int UnitCommands::DecrementReference() {
     return --m_uiRefCount;
 }
 }
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c93f10
+inline unsigned int UnitCommands::IncrementReference() {
+    m_uiRefCount = m_uiRefCount + 1;
+    return m_uiRefCount + 1;
+}
+
+} // namespace GameCore::Exports

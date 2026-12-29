@@ -85,3 +85,12 @@ inline const char * IMap::GetInstanceName() { return "Map"; }
 }
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Map_Instance.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x2798dc0
+inline int32 IMap::lGetLandPlotCount(lua_State * L) {
+    return BasicLuaMethod<int>(L, &GameCore::Cache::Map::Instance::GetLandPlotCount);
+}
+
+} // namespace GameCore::Cache::Lua

@@ -109,3 +109,40 @@ void RockBand::Fill(const GameCore::Unit::RockBand* pkSource, GameCore::UnitRock
 }
 
 } // namespace GameCore::Cache::Unit
+
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_GreatPerson.h"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Eras.h"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Trade.h"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Culture.h"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Growth.h"
+#include "Civ6/Src/GameCore/Core/Cache/Cache_Context_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Units.h"
+
+#ifndef _MSC_VER
+namespace GameCore::Cache::Unit {
+
+int RockBand::GetRockBandLevel() const {
+    return m_Variants.m_iRockBandLevel;
+}
+
+int RockBand::GetAlbumSales() const {
+    return m_Variants.m_iAlbumSales;
+}
+
+} // namespace GameCore::Cache::Unit
+#endif
+
+#ifdef _MSC_VER
+namespace GameCore::Cache::Unit {
+
+int RockBand::GetRockBandLevel() const {
+    return m_Variants.m_iRockBandLevel;
+}
+
+int RockBand::GetAlbumSales() const {
+    return m_Variants.m_iAlbumSales;
+}
+
+} // namespace GameCore::Cache::Unit
+#endif

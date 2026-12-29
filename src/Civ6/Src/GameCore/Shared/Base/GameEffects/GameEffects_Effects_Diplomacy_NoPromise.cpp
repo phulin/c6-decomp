@@ -54,11 +54,6 @@ const char * DiplomacyNoPromise::GetTypeName() { return "EFFECT_DIPLOMACY_NO_PRO
 // Linux XP2 RVA 0x2367540
 void DiplomacyNoPromise::GetTypeInfo(GameEffects::TypeInfo &) {}
 
-// Linux XP2 RVA 0x24341b0
-const char * DiplomacyNoPromise::GetEffectNameTextKey(GameCore::PlayerTypes) const {
-    return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_NO_PROMISE";
-}
-
 // Linux XP2 RVA 0x23676a0
 bool DiplomacyNoPromise::Remove(const GameEffects::PlayerReference & object, int modifierId) { return true; }
 

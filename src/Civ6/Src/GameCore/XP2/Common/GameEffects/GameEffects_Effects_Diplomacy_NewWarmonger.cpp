@@ -51,11 +51,6 @@ const char * DiplomacyNewWarmonger::GetTypeName() { return "EFFECT_DIPLOMACY_NEW
 // Linux XP2 RVA 0x23dc180
 void DiplomacyNewWarmonger::GetTypeInfo(GameEffects::TypeInfo &) {}
 
-// Linux XP2 RVA 0x2438a70
-const char * DiplomacyNewWarmonger::GetEffectNameTextKey(GameCore::PlayerTypes) const {
-    return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_GRIEVANCES";
-}
-
 // Linux XP2 RVA 0x23dc190
 bool DiplomacyNewWarmonger::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
     const ArgumentProcessor args(parameters);

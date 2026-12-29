@@ -302,16 +302,6 @@ int32 IPlayerCulture::lIsPolicyActive(lua_State * L) {
     return 1;
 }
 
-// Linux XP2 RVA 0x27a0e70
-int32 IPlayerCulture::lIsCivicRevealed(lua_State * L) {
-    return BasicLuaMethod<bool, GameCore::CivicTypes>(L, &GameCore::Cache::Player::Culture::IsCivicRevealed);
-}
-
-// Linux XP2 RVA 0x27a0e50
-int32 IPlayerCulture::lIsDominantOver(lua_State * L) {
-    return BasicLuaMethod<bool, GameCore::PlayerTypes>(L, &GameCore::Cache::Player::Culture::IsDominantOver);
-}
-
 } // namespace GameCore::Cache::Lua
 
 #ifdef _MSC_VER

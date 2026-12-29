@@ -66,3 +66,16 @@ public:
 inline AdjustExtraUnitCopy::~AdjustExtraUnitCopy() {}
 
 } // namespace GameEffects::Effects
+
+// Linux XP2 RVA 0x2431b20
+inline void GameEffects::Effects::AdjustExtraUnitCopy::BeforeUpdate(int modifierId) {
+}
+
+// Linux XP2 RVA 0x2431b30
+inline void GameEffects::Effects::AdjustExtraUnitCopy::AfterUpdate(int modifierId) {
+}
+
+// Linux XP2 RVA 0x2431b40
+inline bool GameEffects::Effects::AdjustExtraUnitCopy::SupportsRemove() const {
+    return true;
+}

@@ -311,13 +311,27 @@ namespace GameEffects {
 
 using RequirementSetReferenceList = std::vector<std::shared_ptr<GameEffects::IRequirementSet>, GameEffects::Memory::Allocator<std::shared_ptr<GameEffects::IRequirementSet> > >;
 
-inline bool ArgumentDefinition::operator==(const ArgumentDefinition& rhs) const {
-    return Name == rhs.Name && Value == rhs.Value && Function == rhs.Function &&
-           Extra == rhs.Extra && SecondExtra == rhs.SecondExtra;
-}
 }
 
 namespace GameEffects {
 inline CollectionParameters::CollectionParameters(GameEffects::Instance & gameEffects, GameEffects::ModifierObjectReference owner)
     : GameEffects(gameEffects), Owner(std::move(owner)) {}
 }
+
+namespace GameEffects {
+
+// Linux XP2 RVA 0x241b760
+inline EffectParameters::EffectParameters(GameEffects::Instance & gameEffects, GameEffects::ModifierDefinitionReference definition, GameEffects::ModifierObjectReference owner)
+    : GameEffects(gameEffects), Definition(std::move(definition)), Owner(std::move(owner)) {}
+
+// Linux XP2 RVA 0x241e040
+inline RequirementParameters::RequirementParameters(GameEffects::Instance & gameEffects, GameEffects::RequirementDefinitionReference definition, GameEffects::ModifierObjectReference context, GameEffects::ModifierObjectReference subject)
+    : GameEffects(gameEffects), Definition(std::move(definition)),
+      Context(std::move(context)), Subject(std::move(subject)) {}
+
+// Linux XP2 RVA 0x241e130
+inline RequirementSetParameters::RequirementSetParameters(GameEffects::Instance & gameEffects, GameEffects::RequirementSetDefinitionReference definition, GameEffects::ModifierObjectReference context, GameEffects::ModifierObjectReference subject)
+    : GameEffects(gameEffects), Definition(std::move(definition)),
+      Context(std::move(context)), Subject(std::move(subject)) {}
+
+} // namespace GameEffects

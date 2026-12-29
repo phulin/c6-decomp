@@ -5,11 +5,6 @@
 
 namespace GameCore::Definition {
 
-// Linux XP2 RVA 0x231c000
-const char * Feature_UnitMovement::GetTypeName() const {
-    return m_FeatureType.c_str();
-}
-
 // Linux XP2 RVA 0x21f95b0
 GameCore::Definition::Feature_UnitMovement * Feature_UnitMovementCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
     // Linux XP2 RVA 0x2234dc0

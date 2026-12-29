@@ -101,17 +101,6 @@ inline GameCore::Unit::Operations::Types::TypeHash BuildDistrict::GetOperationHa
 #include "Reconstruction/src/Platform/Memory.hpp"
 
 namespace GameCore::Unit::Operations {
-inline DistrictTypes BuildDistrict::GetRequestDistrictType(const SharedParameters::InstanceRef pkOperationRequest) {
-    return static_cast<const ClassParameters *>(pkOperationRequest.get())->eDistrictType;
-}
-}
-namespace GameCore::Unit::Operations {
-inline void BuildDistrict::SetAsRequestDistrictType(SharedParameters::InstanceRef pkOperationRequest, DistrictTypes eDistrictType) {
-    static_cast<ClassParameters *>(pkOperationRequest.get())->eDistrictType = eDistrictType;
-}
-}
-
-namespace GameCore::Unit::Operations {
 inline BuildDistrict::ClassParameters * BuildDistrict::EditParameters(SharedParameters::Instance * pkParameters) const {
     return static_cast<ClassParameters *>(pkParameters);
 }

@@ -44,3 +44,9 @@ Instance* BoostCivic::Create(Notifications::Types eType, PlayerTypes ePlayer, bo
 }
 
 } // namespace GameCore::Reporting::Notification
+
+namespace GameCore::Reporting::Notification {
+
+BoostCivic::BoostCivic() : Instance(Notifications::Types::NOTIFICATION_CIVIC_BOOST) {}
+
+} // namespace GameCore::Reporting::Notification

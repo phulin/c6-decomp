@@ -33,3 +33,11 @@ using PlotListWithTurns = ::Types::Vector<GameCore::Unit::Movement::PlotEntryWit
 inline PlotEntry::PlotEntry(int iPlot) : plotIndex(iPlot) {}
 
 } // namespace GameCore::Unit::Movement
+
+#ifdef _MSC_VER
+namespace GameCore::Unit::Movement {
+
+inline PlotEntryWithTurns::PlotEntryWithTurns(int plot, int count) : plotIndex(plot), turns(count) {}
+
+} // namespace GameCore::Unit::Movement
+#endif

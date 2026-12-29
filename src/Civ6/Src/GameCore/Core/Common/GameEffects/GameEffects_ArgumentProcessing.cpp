@@ -280,3 +280,26 @@ void ArgumentProcessor::Trim(std::string& text) const {
 }
 
 } // namespace GameEffects
+
+namespace GameEffects {
+
+ArgumentFunction::ArgumentFunction() {
+    Add(this);
+}
+
+ArgumentFunction::~ArgumentFunction() {
+    Remove(this);
+}
+
+const ArgumentDefinition* ArgumentProcessor::FindArgument(ArgumentName name) const {
+    for (const auto& arg : *m_Arguments)
+        if (name.compare(arg.Name.c_str()) == 0) return &arg;
+    return nullptr;
+}
+
+bool ArgumentDefinition::operator==(const ArgumentDefinition& rhs) const {
+    return Name == rhs.Name && Value == rhs.Value && Function == rhs.Function &&
+           Extra == rhs.Extra && SecondExtra == rhs.SecondExtra;
+}
+
+} // namespace GameEffects

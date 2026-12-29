@@ -112,21 +112,3 @@ protected:
 
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
-
-namespace GameCore::Map {
-inline void CityPlots::SetWorkingCity(PlotCoord location, const GameCore::Player::CityID& id) {
-    if (auto* plot = m_pkParent->EditPlot(location.x, location.y))
-        plot->EditCityAttributes().SetWorkingCity(id);
-}
-}
-namespace GameCore::Map {
-inline void CityPlots::SetPurchasedByCity(PlotCoord location, const GameCore::Player::CityID& id) {
-    SetPurchasedByCity(location, id.GetOwner(), static_cast<int>(id.GetID()));
-}
-}
-namespace GameCore::Map {
-inline void CityPlots::Clear(int x, int) {
-    if (auto* plot = m_pkParent->EditPlot(x, x))
-        plot->SetOwner(PlayerTypes::NO_PLAYER, ~0u);
-}
-}

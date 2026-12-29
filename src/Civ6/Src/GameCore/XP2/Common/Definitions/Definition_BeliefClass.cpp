@@ -5,11 +5,6 @@
 
 namespace GameCore::Definition {
 
-// Linux XP2 RVA 0x231af00
-const char * BeliefClass::GetTypeName() const {
-    return m_BeliefClassType.c_str();
-}
-
 // Linux XP2 RVA 0x21eb210
 GameCore::Definition::BeliefClass * BeliefClassCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
     // Linux XP2 RVA 0x22230c0

@@ -91,15 +91,25 @@ private:
 } // namespace GameCore::Diplomacy::Deal::Item
 
 #include "Civ6/Src/GameCore/XP2/Common/Player_Resources.h"
-namespace GameCore::Diplomacy::Deal::Item {
-inline Resources::~Resources() {
-    Revoke();
-}
-}
 
 namespace GameCore::Diplomacy::Deal::Item {
 inline uint Resources::GetType() const { return ms_uiTypeHash; }
 }
 namespace GameCore::Diplomacy::Deal::Item {
 inline ResourceTypes Resources::GetResource() const { return static_cast<ResourceTypes>(static_cast<int>(GetValueType())); }
+}
+
+// Linux XP2 RVA 0x2c73a20
+inline bool GameCore::Diplomacy::Deal::Item::Resources::HasPossibleValues() const {
+    return false;
+}
+
+// Linux XP2 RVA 0x2c73a30
+inline bool GameCore::Diplomacy::Deal::Item::Resources::HasPossibleDurations() const {
+    return false;
+}
+
+// Linux XP2 RVA 0x2c73a40
+inline bool GameCore::Diplomacy::Deal::Item::Resources::HasPossibleAmounts() const {
+    return true;
 }

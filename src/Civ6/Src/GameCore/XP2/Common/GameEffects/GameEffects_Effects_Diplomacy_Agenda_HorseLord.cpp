@@ -22,11 +22,6 @@ bool DiplomacyAgendaHorseLord::Remove(const GameEffects::PlayerReference &, int)
     return true;
 }
 
-// Linux XP2 RVA 0x2438950
-const char * DiplomacyAgendaHorseLord::GetEffectNameTextKey(GameCore::PlayerTypes) const {
-    return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_HORSE_LORD";
-}
-
 // Linux XP2 RVA 0x23da8e0
 bool DiplomacyAgendaHorseLord::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
     const ArgumentProcessor args(parameters);

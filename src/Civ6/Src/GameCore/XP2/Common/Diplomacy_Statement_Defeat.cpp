@@ -93,3 +93,18 @@ Defeat::Defeat(Types::Type eType)
 Action::Types::Type Defeat::GetActionType() const { return Action::Types::Type::NO_DIPLOMACY_ACTION_TYPE; }
 
 } // namespace GameCore::Diplomacy::Statement
+
+namespace GameCore::Diplomacy::Statement {
+
+Defeat* Defeat::Create(PlayerTypes eFromPlayer, PlayerTypes eToPlayer, const AI::AiStateInformation* pkAiState) {
+    auto* statement = new (Platform::GetMemBlockType(),
+        C6_SRC_XP2_COMMON("Diplomacy_Statement_Defeat.cpp"),
+        83, 51, 0) Defeat(Types::Type::DEFEAT);
+    statement->SetFromPlayer(eFromPlayer);
+    statement->SetToPlayer(eToPlayer);
+    if (pkAiState) statement->SetAiInformation(*pkAiState);
+    statement->SetInitiator(eFromPlayer);
+    return statement;
+}
+
+} // namespace GameCore::Diplomacy::Statement

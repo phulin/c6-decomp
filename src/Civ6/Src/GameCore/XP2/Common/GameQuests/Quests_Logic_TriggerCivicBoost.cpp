@@ -236,3 +236,12 @@ void TriggerCivicBoost::ReadParameterData(::Serialization::IStream & in, GameCor
 void TriggerCivicBoost::CancelQuest_Impl(GameCore::Quests::QuestData &) {}
 
 } // namespace GameCore::Quests::Logic
+
+namespace GameCore::Quests::Logic {
+
+TriggerCivicBoost::~TriggerCivicBoost() {
+    m_OnCivicCulturevated.Unsubscribe();
+    m_OnCivicBoosted.Unsubscribe();
+}
+
+} // namespace GameCore::Quests::Logic

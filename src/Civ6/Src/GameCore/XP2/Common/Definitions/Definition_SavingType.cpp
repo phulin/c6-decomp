@@ -3,17 +3,7 @@
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 
-// Linux XP2 RVA 0x210d560
-int32 GameCore::Definition::SavingType::GetDatabaseRowId() const noexcept {
-    return m_DatabaseRowId;
-}
-
 namespace GameCore::Definition {
-
-// Linux XP2 RVA 0x231e1f0
-const char * SavingType::GetTypeName() const {
-    return m_SavingType.c_str();
-}
 
 // Linux XP2 RVA 0x2216f00
 GameCore::Definition::SavingType * SavingTypeCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {

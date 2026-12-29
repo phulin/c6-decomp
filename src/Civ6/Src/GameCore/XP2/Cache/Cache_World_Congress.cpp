@@ -417,3 +417,9 @@ const Manager::Values& Manager::GetCacheValues() const { return m_kValues; }
 }
 
 } // namespace GameCore::Cache::Congress
+
+namespace GameCore::Cache::Congress {
+
+Manager::~Manager() {}
+
+} // namespace GameCore::Cache::Congress

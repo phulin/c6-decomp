@@ -104,3 +104,12 @@ inline void Technology_XP2::ResolveProperties(::Database::IDatabaseQuery1 * quer
     _ResolveProperties(query, GetTypeName());
 }
 }
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x231e8f0
+inline const char * Technology_XP2::GetTypeName() const {
+    return m_TechnologyType.c_str();
+}
+
+} // namespace GameCore::Definition

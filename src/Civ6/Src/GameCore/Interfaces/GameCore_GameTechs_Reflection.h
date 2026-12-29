@@ -18,3 +18,9 @@ struct TechNode1 {
 };
 
 } // namespace GameCore::GameTechs::Reflection
+
+#ifdef _MSC_VER
+inline bool GameCore::GameTechs::Reflection::TechNode1::operator==(const TechNode1& rhs) const {
+    return m_eType == rhs.m_eType && m_xCost == rhs.m_xCost && m_vPrereqs == rhs.m_vPrereqs;
+}
+#endif

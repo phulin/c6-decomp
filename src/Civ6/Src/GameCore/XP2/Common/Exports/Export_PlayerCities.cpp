@@ -133,3 +133,9 @@ void* PlayerCities::End() const {
 
 } // namespace GameCore::Exports
 #endif
+
+namespace GameCore::Exports {
+
+PlayerCities::~PlayerCities() = default;
+
+} // namespace GameCore::Exports

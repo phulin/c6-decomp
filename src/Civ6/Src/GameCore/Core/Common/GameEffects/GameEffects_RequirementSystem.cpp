@@ -306,3 +306,27 @@ GameEffects::RequirementSetReferenceList RequirementSystem::GetRequirementSetsBy
 }
 
 } // namespace GameEffects
+
+namespace GameEffects {
+
+void RequirementSystem::ClearAllRequirementDefinitions() {
+    m_RequirementDefinitions.clear();
+}
+
+void RequirementSystem::ClearAllRequirementSetDefinitions() {
+    m_RequirementSetDefinitions.clear();
+}
+
+void RequirementSystem::AddTemporaryRequirement(GameEffects::RequirementReference req) {
+    m_TemporaryRequirements.push_back(std::move(req));
+}
+
+void RequirementSystem::ReleaseTemporaryRequirements() {
+    m_TemporaryRequirements.clear();
+}
+
+void RequirementSystem::ReserveTemporaryRequirements(uint32_t count) {
+    m_TemporaryRequirements.reserve(count);
+}
+
+} // namespace GameEffects

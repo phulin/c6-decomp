@@ -65,11 +65,6 @@ void DiplomacyAgendaLastVikingKing::GetTypeInfo(GameEffects::TypeInfo &) {}
 // Linux XP2 RVA 0x23631b0
 bool DiplomacyAgendaLastVikingKing::Remove(const GameEffects::PlayerReference &, int) { return true; }
 
-// Linux XP2 RVA 0x2433e30
-const char * DiplomacyAgendaLastVikingKing::GetEffectNameTextKey(GameCore::PlayerTypes) const {
-    return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_LAST_VIKING_KING";
-}
-
 // Linux XP2 RVA 0x2362df0
 bool DiplomacyAgendaLastVikingKing::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
     const ArgumentProcessor args(parameters);

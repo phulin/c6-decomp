@@ -342,13 +342,3 @@ __declspec(noinline) uint Manager::Add(uint event, Type type, Command command, u
 
 } // namespace GameCore::Cache::Game::Climate::EventStream
 #endif
-
-#ifdef _MSC_VER
-
-namespace GameCore::Cache::Game::Climate {
-
-StormUpdateData::StormUpdateData() : m_uiID(~0u) {}
-DroughtUpdateData::DroughtUpdateData() : m_uiID(~0u) {}
-
-} // namespace GameCore::Cache::Game::Climate
-#endif

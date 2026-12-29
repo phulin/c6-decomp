@@ -50,3 +50,13 @@ void * CityGrowth::QueryInterface(::Types::GUID guidInterface) {
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+void CityGrowth::FillCache(GameCore::CityGrowth::Reflection::Constants1 *) {}
+
+void CityGrowth::FillCache(GameCore::CityGrowth::Reflection::Variants1 *, bool) {}
+
+CityGrowth::~CityGrowth() = default;
+
+} // namespace GameCore::Exports

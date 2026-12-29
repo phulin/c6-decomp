@@ -188,3 +188,29 @@ void AwardPoints(TeamScoreVec& points, TeamScoreVec& scores) {
 }
 
 } // namespace GameEffects::Requirements::Victory
+
+namespace GameEffects::Requirements::Victory {
+
+int GetScoreForTeam(TeamScoreVec& scores, GameCore::TeamTypes team) {
+    int result = -1;
+    for (auto it = scores.begin(); it != scores.end(); ++it) {
+        const auto* members = std::get<0>(*it);
+        const auto currentTeam = GameCore::Context::Globals::GetPlayerManager().GetListTeamID(members);
+        if (currentTeam == team) {
+            result = std::get<1>(*it);
+            break;
+        }
+    }
+    return result;
+}
+
+bool ContainsTeam(TeamScoreVec& scores, GameCore::TeamTypes team) {
+    return std::any_of(scores.begin(), scores.end(),
+        // Linux XP2 RVA 0x240a150
+        [team](const TeamScoreVec::value_type& row) {
+            const auto* members = std::get<0>(row);
+            return GameCore::Context::Globals::GetPlayerManager().GetListTeamID(members) == team;
+        });
+}
+
+} // namespace GameEffects::Requirements::Victory

@@ -150,3 +150,12 @@ inline bool GameCore::Definition::Policy_XP1::IsRequiresDarkAge() const {
 inline bool GameCore::Definition::Policy_XP1::IsRequiresGoldenAge() const {
     return m_RequiresGoldenAge;
 }
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x231d4f0
+inline const char * Policy_XP1::GetTypeName() const {
+    return m_PolicyType.c_str();
+}
+
+} // namespace GameCore::Definition

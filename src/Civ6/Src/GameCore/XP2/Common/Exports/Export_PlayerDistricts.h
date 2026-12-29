@@ -68,6 +68,3 @@ inline unsigned int PlayerDistricts::DecrementReference() {
     return --m_uiRefCount;
 }
 }
-namespace GameCore::Exports {
-inline PlayerDistricts::~PlayerDistricts() = default;
-}

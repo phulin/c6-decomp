@@ -64,12 +64,3 @@ private:
 #include "Civ6/Src/GameCore/XP2/Common/AI/Espionage.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
-
-namespace GameCore::AI {
-inline const Espionage& EspionageManager::GetEspionageAi(GameCore::PlayerTypes player) const {
-    for (const auto& pkReligion : m_aPlayerEspionage) {
-        if (pkReligion->GetOwner() == player) return *pkReligion;
-    }
-    return *m_aPlayerEspionage[0];
-}
-}

@@ -22,11 +22,6 @@
 
 namespace GameCore::Definition {
 
-// Linux XP2 RVA 0x231c590
-const char * GovernorCannotAssign::GetTypeName() const {
-    return m_GovernorType.c_str();
-}
-
 GameCore::Definition::GovernorCannotAssign * GovernorCannotAssignCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
     // Linux XP2 RVA 0x2236c00
     auto* row = new GovernorCannotAssign();

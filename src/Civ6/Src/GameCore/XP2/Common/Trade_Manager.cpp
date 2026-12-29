@@ -1929,3 +1929,15 @@ bool Manager::HasRouteTo(PlayerTypes firstPlayer, PlayerTypes secondPlayer) cons
 }
 
 } // namespace GameCore::Trade
+
+namespace GameCore::Trade {
+
+bool Manager::HasActiveRoute(int plotIndex) const {
+    return m_kGraph.HasActiveRoute(plotIndex);
+}
+
+bool Manager::HasActiveRoute(const Map::Plot::Instance & plot) const {
+    return HasActiveRoute(plot.GetIndex());
+}
+
+} // namespace GameCore::Trade

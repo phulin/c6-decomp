@@ -5,11 +5,6 @@
 
 namespace GameCore::Definition {
 
-// Linux XP2 RVA 0x231c290
-const char * GoodyHutSubType_XP2::GetTypeName() const {
-    return m_SubTypeGoodyHut.c_str();
-}
-
 // Linux XP2 RVA 0x21fa5a0
 GameCore::Definition::GoodyHutSubType_XP2 * GoodyHutSubType_XP2CollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
     // Linux XP2 RVA 0x2235ba0

@@ -122,3 +122,9 @@ const Map::Player::Visibility::Manager& GetPlayerVisibility() {
 }
 
 } // namespace GameCore::Cache::Context
+
+namespace GameCore::Cache::Context {
+
+bool IsInitialized() { return HasInstance() && GetInstance().IsInitialized(); }
+
+} // namespace GameCore::Cache::Context

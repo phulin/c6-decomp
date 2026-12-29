@@ -59,3 +59,8 @@ inline BaseMessage* GameTurnComplete::CreateMessage() {
                 28, 51, 0) GameTurnComplete();
 }
 }
+
+// Linux XP2 RVA 0x2d233c0
+inline bool GameCore::Messages::GameTurnComplete::GetUnreadiesTurn() const {
+    return false;
+}

@@ -119,3 +119,9 @@ bool ProposedCombat::operator==(const IModifierObject& rhs) const {
 }
 
 } // namespace GameEffects::Objects
+
+namespace GameEffects::Objects {
+
+ProposedCombat::~ProposedCombat() = default;
+
+} // namespace GameEffects::Objects

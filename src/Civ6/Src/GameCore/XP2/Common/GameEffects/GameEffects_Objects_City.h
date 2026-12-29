@@ -30,7 +30,7 @@ public:
     // XP2 declaration 0x23e8d70
     City(const GameCore::City::Instance * city, GameEffects::CitySubType subType, int32_t subValue);
     // XP2 declaration 0x23e8ea0
-    virtual ~City() {}
+    virtual ~City();
     // XP2 declaration 0x23e8ec0
     virtual GameEffects::ModifierObjectTypeId GetTypeId() const;
     // XP2 declaration 0x23e8ee0
@@ -91,12 +91,3 @@ struct CityObject_t {
 };
 
 } // namespace GameEffects::Serialization
-
-namespace GameEffects::Objects {
-inline int32_t City::GetCitySubValue() const {
-    return m_SubValue;
-}
-}
-inline GameEffects::CitySubType GameEffects::Objects::City::GetCitySubType() const { return m_SubType; }
-namespace GameEffects::Objects {
-}

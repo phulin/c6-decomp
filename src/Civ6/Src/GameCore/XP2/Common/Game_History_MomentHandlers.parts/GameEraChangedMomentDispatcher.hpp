@@ -10,7 +10,7 @@ namespace GameCore::Game::History {
 class GameEraChangedMomentDispatcher : public GameCore::Game::History::IHistoricMomentDispatcher {
 public:
     // XP2 declaration 0x29ed750
-    virtual ~GameEraChangedMomentDispatcher() = default;
+    virtual ~GameEraChangedMomentDispatcher();
     // XP2 declaration 0x29e5dd0
     virtual bool Initialize();
     // XP2 declaration 0x29e5e40

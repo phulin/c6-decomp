@@ -241,3 +241,15 @@ void Region::Container::RemoveChokepoint(int id) {
 }
 
 } // namespace GameCore::Map
+
+namespace GameCore::Map {
+
+GameCore::Map::Region::Instance * Region::Container::Get(int id) {
+    return m_regions.Find(id);
+}
+
+GameCore::Map::Region::Chokepoint * Region::Container::GetChokepoint(int id) {
+    return m_chokepoints.Find(id);
+}
+
+} // namespace GameCore::Map

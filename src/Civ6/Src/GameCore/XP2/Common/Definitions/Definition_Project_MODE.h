@@ -98,3 +98,12 @@ inline void Project_MODE::ResolveProperties(::Database::IDatabaseQuery1 * query)
     _ResolveProperties(query, GetTypeName());
 }
 }
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x231d600
+inline const char * Project_MODE::GetTypeName() const {
+    return m_ProjectType.c_str();
+}
+
+} // namespace GameCore::Definition

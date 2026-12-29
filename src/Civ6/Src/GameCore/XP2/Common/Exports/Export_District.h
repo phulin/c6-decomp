@@ -92,6 +92,3 @@ inline unsigned int District::DecrementReference() {
     return --m_uiRefCount;
 }
 }
-namespace GameCore::Exports {
-inline District::~District() = default;
-}

@@ -437,3 +437,9 @@ void GameCore::Player::TurnManager::Uninitialize() {
 // Linux XP2 RVA 0x2ba0b50
 void GameCore::Player::TurnManager::Reset() {
 }
+
+namespace GameCore::Player {
+
+TurnManager::~TurnManager() = default;
+
+} // namespace GameCore::Player

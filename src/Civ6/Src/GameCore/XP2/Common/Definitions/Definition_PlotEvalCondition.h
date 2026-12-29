@@ -141,3 +141,8 @@ inline const char * PlotEvalCondition::GetTypeName() const {
     return m_ConditionType.c_str();
 }
 }
+
+// Linux XP2 RVA 0x2113010
+inline int32 GameCore::Definition::PlotEvalCondition::GetDatabaseRowId() const noexcept {
+    return m_DatabaseRowId;
+}

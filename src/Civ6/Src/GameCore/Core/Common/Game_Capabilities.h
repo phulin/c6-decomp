@@ -106,16 +106,6 @@ private:
     const GameCore::Game::Capabilities::PlayerAllowances * GetSharedAllowance(const GameCore::Game::Capabilities::PlayerAllowances & kAllownaces);
 };
 
-inline GameCore::AllowanceTypes PlayerAllowances::Get(GameCore::PlayerTypes ePlayer) const {
-    const auto index = static_cast<uint>(ePlayer);
-    return index < m_aAllowances.size() ? m_aAllowances[index] : AllowanceTypes::None;
-}
-}
-
-namespace GameCore::Game::Capabilities {
-inline bool PlayerAllowances::operator==(const GameCore::Game::Capabilities::PlayerAllowances & rhs) const {
-    return m_aAllowances == rhs.m_aAllowances;
-}
 }
 
 namespace GameCore::Game::Capabilities {
@@ -156,9 +146,3 @@ inline bool InstanceComparator::operator()(const Instance& a, const Instance& b)
 
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
-
-namespace GameCore::Game::Capabilities {
-inline AllowanceTypes Manager::GetAllowance(PlayerTypes player, const char* name) const {
-    return name ? GetAllowance(player, Utilities::MakeHash(name)) : AllowanceTypes::None;
-}
-}

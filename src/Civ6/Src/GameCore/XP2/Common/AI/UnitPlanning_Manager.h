@@ -275,11 +275,13 @@ inline bool GameCore::AI::Planning::Instance::GetsCombatInfo() const {
 }
 
 namespace GameCore::AI::Planning {
-inline Instance::~Instance() {
-    m_availablePlots.clear();
-}
+inline const GameCore::Unit::Instance * Instance::GetUnit() const { return m_unit; }
 }
 
 namespace GameCore::AI::Planning {
-inline const GameCore::Unit::Instance * Instance::GetUnit() const { return m_unit; }
+
+// Linux XP2 RVA 0x21b9870
+inline Instance::TargetInformation::TargetInformation() : NumAttackPositions(0) {
 }
+
+} // namespace GameCore::AI::Planning

@@ -604,3 +604,10 @@ inline const GreatPersonClass * GreatPersonIndividual::GetGreatPersonClassRefere
 inline const Era * GreatPersonIndividual::GetEraReference() const { return m_EraReference; }
 
 } // namespace GameCore::Definition
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x242fa20
+inline const char * GreatPersonIndividual::GetActionRequiresMilitaryUnitDomain() const { return m_ActionRequiresMilitaryUnitDomain.IsValid() ? m_ActionRequiresMilitaryUnitDomain.Get().c_str() : nullptr; }
+
+} // namespace GameCore::Definition

@@ -260,3 +260,35 @@ const GameEffects::PlotYieldData * PlotYields::GetPlotYields(Handle handle) cons
 }
 
 } // namespace GameEffects
+
+namespace GameEffects {
+
+PlotYields::~PlotYields() = default;
+
+PlotYields::PlotYields(GameEffects::Instance & gameEffects)
+    : m_GameEffects(gameEffects),
+      m_Counter(0),
+      m_CollectionItemAddedEvent(),
+      m_ObjectHandles(),
+      m_Objects() {}
+
+GameCore::ImprovementTypes PlotYieldData::GetImprovementOverride() const { return m_eImprovementOverride; }
+
+const GameCore::Map::Plot::Instance * PlotYieldData::GetPlot() const { return m_pPlot; }
+
+PlotYieldData::PlotYieldData(const GameCore::Map::Plot::Instance * plot, const GameCore::City::Instance * city, GameCore::ImprovementTypes improvement)
+    : m_pCity(city), m_pPlot(plot), m_eImprovementOverride(improvement) {}
+
+PlotIndex PlotYieldData::GetPlotIndex() const {
+    return m_pPlot ? m_pPlot->GetIndex() : -1;
+}
+
+GameCore::PlotCoord PlotYieldData::GetPlotLocation() const {
+    return m_pPlot ? m_pPlot->GetLocation() : GameCore::PlotCoord{};
+}
+
+} // namespace GameEffects
+
+const GameEffects::ModifierObjectReferenceList & GameEffects::PlotYields::GetCollection() const { return m_Objects; }
+
+GameEffects::SignalWithObject & GameEffects::PlotYields::GetCollectionItemAddedEvent() { return m_CollectionItemAddedEvent; }

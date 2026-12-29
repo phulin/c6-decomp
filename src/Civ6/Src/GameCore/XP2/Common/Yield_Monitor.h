@@ -80,3 +80,24 @@ private:
 
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
+namespace GameCore::YieldMonitor {
+
+// Linux XP2 RVA 0x2c67050
+inline Instance::TradeYieldsKey::TradeYieldsKey(
+    GameCore::Player::CityID kOrigin, GameCore::Player::CityID kDestination)
+    : m_Origin(kOrigin), m_Destination(kDestination) {}
+
+// Linux XP2 RVA 0x2c67090
+inline const bool Instance::TradeYieldsKey::operator!=(const GameCore::YieldMonitor::Instance::TradeYieldsKey& rhs) const {
+    return m_Origin != rhs.m_Origin || m_Destination != rhs.m_Destination;
+}
+
+// Linux XP2 RVA 0x2c67660
+inline const bool Instance::TradeYieldsKey::operator<(const GameCore::YieldMonitor::Instance::TradeYieldsKey& rhs) const {
+    if (m_Origin.GetBits() == rhs.m_Origin.GetBits())
+        return m_Destination.GetBits() < rhs.m_Destination.GetBits();
+    return m_Origin.GetBits() < rhs.m_Origin.GetBits();
+}
+
+} // namespace GameCore::YieldMonitor

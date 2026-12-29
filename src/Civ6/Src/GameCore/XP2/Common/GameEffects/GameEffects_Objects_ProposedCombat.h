@@ -22,7 +22,7 @@ public:
     ProposedCombat(const GameEffects::ProposedCombat & proposedCombat);
     // XP2 declaration 0x23ef200
     // XP2 declaration 0x23ef250
-    virtual ~ProposedCombat() = default;
+    virtual ~ProposedCombat();
     // XP2 declaration 0x23ef270
     virtual GameEffects::ModifierObjectTypeId GetTypeId() const;
     // XP2 declaration 0x23ef310

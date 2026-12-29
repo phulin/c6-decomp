@@ -491,20 +491,6 @@ IStream& operator>>(IStream& stream, GameCore::Player::Districts& value) {
 
 } // namespace Serialization
 
-namespace GameCore::Player {
-
-// Linux XP2 RVA 0x2ae4310
-const GameCore::Player::Instance & Districts::GetPlayer() const {
-    return *m_pPlayer;
-}
-
-// Linux XP2 RVA 0x2ae43e0
-GameCore::Player::Instance & Districts::EditPlayer() {
-    return *m_pPlayer;
-}
-
-} // namespace GameCore::Player
-
 #include "Civ6/Src/GameCore/XP2/Common/City_Manager.h"
 
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
@@ -574,26 +560,6 @@ GameCore::District::Instance * Districts::Find(GameCore::IDType id) const {
 // Linux XP2 RVA 0x2ae12f0
 int Districts::GetCost(GameCore::DistrictTypes eDistrict) const {
     return m_aCurrentDistrictCost.get()[static_cast<size_t>(eDistrict)];
-}
-
-// Linux XP2 RVA 0x2ae4830
-bool Districts::GetFreeBuildingWhenSpecialtyDistrictConstructed() {
-    return m_iFreeBuildingWhenSpecialtyDistrictConstructed.get() > 0;
-}
-
-// Linux XP2 RVA 0x2ae4840
-int Districts::GetEnvoysNonSpecialty() {
-    return m_iEnvoysNonSpecialty.get();
-}
-
-// Linux XP2 RVA 0x2c8f590
-RecycledIDContainer<GameCore::District::Instance, 8, 16>::iterator Districts::Begin() {
-    return m_kDistricts.Begin();
-}
-
-// Linux XP2 RVA 0x2c8f5d0
-RecycledIDContainer<GameCore::District::Instance, 8, 16>::iterator Districts::End() {
-    return m_kDistricts.End();
 }
 
 // Linux XP2 RVA 0x2ae1280

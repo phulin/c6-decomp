@@ -87,11 +87,6 @@ inline void Building_XP2ResourceTypeConvertedToPowerReferencePropertyBuilder::As
     row->SetResourceTypeConvertedToPowerReference(value);
 }
 
-// Linux XP2 RVA 0x231b0b0
-const char * Building_XP2::GetTypeName() const {
-    return m_BuildingType.c_str();
-}
-
 // Linux XP2 RVA 0x21ee3b0
 void Building_XP2::SetResourceTypeConvertedToPower(const char * resourceTypeConvertedToPower) {
     if (resourceTypeConvertedToPower) m_ResourceTypeConvertedToPower = ::String::Basic(resourceTypeConvertedToPower);

@@ -25,5 +25,4 @@ protected:
     static GameCore::Reporting::Notification::Instance * Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const ::Data::TypedVariantKeyedContainer * pkParameters);
 };
 
-inline PrideMomentRecorded::PrideMomentRecorded() : Instance(Notifications::Types::NOTIFICATION_PRIDE_MOMENT_RECORDED) {}
 }

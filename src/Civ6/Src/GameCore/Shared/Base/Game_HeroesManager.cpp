@@ -1621,3 +1621,18 @@ void HeroesManager::OnCityBuildingOverrideAdded(City::Instance& kCity, const Bui
 }
 
 } // namespace GameCore::Game
+
+namespace GameCore::Game {
+
+bool HeroesManager::IsActive() {
+    const auto& capabilities = Capabilities::Manager::Get();
+    return capabilities.HasCapability(0x82ef2304u) != false;
+}
+
+const GameCore::Game::HeroesManager & HeroesManager::Get() {
+    return *static_cast<const HeroesManager*>(Game::GetInstance().GetComponentByIndex(ms_uiComponentIndex));
+}
+
+HeroesManager::~HeroesManager() = default;
+
+} // namespace GameCore::Game

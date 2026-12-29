@@ -266,22 +266,6 @@ void Culture::Initialize(GameCore::City::Instance * pCity) {
 
 } // namespace GameCore::City
 
-// Linux XP2 RVA 0x2882d70
-__declspec(noinline)
-int GameCore::City::Culture::GetNationalParkTourismModifier() const {
-    // XP2 emits repeated getter calls from its callers.
-    ;
-    return m_iNationalParkTourismModifier;
-}
-
-// Linux XP2 RVA 0x2883150
-__declspec(noinline)
-int GameCore::City::Culture::GetExpendedGreatPersonTiles() const {
-    // XP2 emits repeated getter calls from its callers.
-    ;
-    return m_iExpendedGreatPersonTiles;
-}
-
 namespace GameCore::City {
 
 // Linux XP2 RVA 0x287fd90

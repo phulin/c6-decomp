@@ -58,3 +58,8 @@ inline BaseMessage* PlayerSwap::CreateMessage() {
                 29, 51, 0) PlayerSwap();
 }
 }
+
+// Linux XP2 RVA 0x2d27a70
+inline bool GameCore::Messages::PlayerSwap::GetUnreadiesTurn() const {
+    return false;
+}

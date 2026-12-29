@@ -1101,3 +1101,11 @@ void Culture::InitializePostLoad() {
 }
 
 } // namespace GameCore::Game
+
+namespace GameCore::Game {
+
+uint Culture::GetNumCivics() const {
+    return Definitions::GetCivicDefinitions().GetCount();
+}
+
+} // namespace GameCore::Game

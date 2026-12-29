@@ -940,3 +940,9 @@ IStream& operator>>(IStream& stream, GameCore::Game::SecretSocietyManager& value
 }
 
 } // namespace Serialization
+
+namespace GameCore::Game {
+
+SecretSocietyManager::~SecretSocietyManager() = default;
+
+} // namespace GameCore::Game

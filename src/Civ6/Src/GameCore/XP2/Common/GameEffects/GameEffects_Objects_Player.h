@@ -24,7 +24,7 @@ public:
     // XP2 declaration 0x23ed4c0
     Player(const GameCore::Player::Instance * player, GameEffects::PlayerSubType subType, int32_t subValue);
     // XP2 declaration 0x23ed590
-    virtual ~Player() {}
+    virtual ~Player();
     // XP2 declaration 0x23ed5b0
     virtual GameEffects::ModifierObjectTypeId GetTypeId() const;
     // XP2 declaration 0x23ed5d0
@@ -64,12 +64,3 @@ public:
 };
 
 } // namespace GameEffects::Objects
-
-namespace GameEffects::Objects {
-}
-inline GameEffects::PlayerSubType GameEffects::Objects::Player::GetPlayerSubType() const { return m_SubType; }
-namespace GameEffects::Objects {
-inline int32_t Player::GetPlayerSubValue() const {
-    return m_SubValue;
-}
-}

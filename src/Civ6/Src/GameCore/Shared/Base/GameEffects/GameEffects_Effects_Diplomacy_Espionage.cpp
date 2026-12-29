@@ -63,11 +63,6 @@ const char * DiplomacyEspionage::GetTypeName() { return "EFFECT_DIPLOMACY_ESPION
 // Linux XP2 RVA 0x2366c00
 void DiplomacyEspionage::GetTypeInfo(GameEffects::TypeInfo &) {}
 
-// Linux XP2 RVA 0x24340f0
-const char * DiplomacyEspionage::GetEffectNameTextKey(GameCore::PlayerTypes) const {
-    return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_ESPIONAGE";
-}
-
 // Linux XP2 RVA 0x2366e40
 bool DiplomacyEspionage::Remove(const GameEffects::PlayerReference & object, int modifierId) { return true; }
 
@@ -91,3 +86,16 @@ void DiplomacyEspionage::PushTextArguments(LocalizedString& str, int modifierId,
 namespace {
 GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::DiplomacyEspionage>> autoregDiplomacyEspionage;
 }
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x2366ca0
+bool DiplomacyEspionage::HasNewIncursions(GameCore::PlayerTypes otherPlayer, uint sinceTurn) const {
+    const auto owner = GetOwner();
+    const GameCore::PlayerTypes ownerPlayer = owner->GetID();
+    const auto & diplomacy = GameCore::Context::Globals::GetPlayer(ownerPlayer).GetDiplomacy();
+    return diplomacy.GetIncursionsSince(otherPlayer, GameCore::PromiseTypes::PROMISE_DONT_SPY_ON_ME,
+                                        sinceTurn, nullptr) > 0;
+}
+
+} // namespace GameEffects::Effects

@@ -216,19 +216,4 @@ void Manager::SetDisableAssertsForAutoplay(bool bState) {
 
 void Manager::Uninitialize() {}
 
-// Linux XP2 RVA 0x2ca07d0
-GameCore::PlayerTypes Manager::GetObserveAsPlayer() {
-    return m_eLocalObserveAs;
-}
-
-// Linux XP2 RVA 0x2ca07c0
-GameCore::PlayerTypes Manager::GetReturnAsPlayer() {
-    return m_eLocalPlayerResumeAs;
-}
-
-// Linux XP2 RVA 0x2ca07b0
-int Manager::GetTurns() {
-    return m_iTurns;
-}
-
 } // namespace GameCore::Game::Autoplay

@@ -97,3 +97,21 @@ GameEffects::PlotYields & GameEffects::Instance::GetPlotYields() {
 const GameEffects::PlotYields & GameEffects::Instance::GetPlotYields() const {
     return *m_PlotYields;
 }
+
+GameEffects::ModifierSystem & GameEffects::Instance::GetModifierSystem() {
+    return *m_ModifierSystem;
+}
+
+const GameEffects::ModifierSystem & GameEffects::Instance::GetModifierSystem() const {
+    return *m_ModifierSystem;
+}
+
+const GameEffects::RequirementSystem & GameEffects::Instance::GetRequirementSystem() const {
+    return *m_RequirementSystem;
+}
+
+GameCore::Game::Signals& GameEffects::Instance::GetSignals() {
+    return GameCore::Context::Globals::GetGame()->GetSignals();
+}
+
+GameEffects::GameEventHandler & GameEffects::Instance::GetGameEventHandler() { return m_GameEventHandler; }

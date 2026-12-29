@@ -115,3 +115,9 @@ void PlayerDefeated::Activate(bool) {
 }
 
 } // namespace GameCore::Reporting::Notification
+
+namespace GameCore::Reporting::Notification {
+
+PlayerDefeated::PlayerDefeated() : Instance(Notifications::Types::NOTIFICATION_PLAYER_DEFEATED) {}
+
+} // namespace GameCore::Reporting::Notification

@@ -59,3 +59,9 @@ void UnitGreatPerson::Destroy() {
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+UnitGreatPerson::~UnitGreatPerson() = default;
+
+} // namespace GameCore::Exports

@@ -142,12 +142,7 @@ inline bool GameCore::AI::Control::Manager::HasOutOfTurnProcessing() const { ret
 #include "Civ6/Src/GameCore/XP2/Common/Formation_Instance.h"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
 
-namespace GameCore::AI::Control {
-inline void Manager::DestroyController(GameCore::AI::Control::Instance * controller) {
-    GameCore::IDType controlId = controller->GetID();
-    if (m_destroying != controlId) {
-        FreeUnits(controlId);
-        m_controllers.Remove(controlId);
-    }
-}
+// Linux XP2 RVA 0x213d5d0
+inline bool GameCore::AI::Control::UnitEvaluator::IsDoneRecruiting() const {
+    return false;
 }

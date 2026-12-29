@@ -76,6 +76,3 @@ inline unsigned int DiplomacyManager::DecrementReference() {
     return --m_uiRefCount;
 }
 }
-namespace GameCore::Exports {
-inline DiplomacyManager::~DiplomacyManager() = default;
-}

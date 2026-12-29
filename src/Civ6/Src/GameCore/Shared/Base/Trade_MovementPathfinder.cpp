@@ -68,3 +68,9 @@ void MovementPathFinder::Uninitialize() {
 }
 
 } // namespace GameCore::Trade
+
+namespace GameCore::Trade {
+
+MovementPathFinder::~MovementPathFinder() = default;
+
+} // namespace GameCore::Trade

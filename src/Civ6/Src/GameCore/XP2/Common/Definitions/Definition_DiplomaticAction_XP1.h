@@ -146,3 +146,12 @@ inline const GameCore::Definition::CommemorationType * DiplomaticAction_XP1::Get
 namespace GameCore::Definition {
 inline const char * DiplomaticAction_XP1::GetAllianceType() const { return m_AllianceType.IsValid() ? m_AllianceType.Get().c_str() : nullptr; }
 }
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x231b830
+inline const char * DiplomaticAction_XP1::GetTypeName() const {
+    return m_DiplomaticActionType.c_str();
+}
+
+} // namespace GameCore::Definition

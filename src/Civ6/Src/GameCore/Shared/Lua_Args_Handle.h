@@ -37,11 +37,3 @@ inline GameCore::Interfaces::IScriptSystemArgs1 * Handle::operator->() const {
 
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Reconstruction/src/GameCore/Interfaces/IScriptSystem1.hpp"
-namespace GameCore::Lua::Args {
-inline Handle::Handle(unsigned int uiReserve) : m_Ptr(nullptr) {
-    auto * pScriptSystem = Context::Globals::GetScriptSystem();
-    if (pScriptSystem) {
-        m_Ptr = pScriptSystem->CreateArgs(uiReserve);
-    }
-}
-}

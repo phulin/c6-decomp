@@ -31,5 +31,4 @@ public:
     virtual void Uninitialize();
 };
 
-inline MovementPathFinder::~MovementPathFinder() = default;
 }

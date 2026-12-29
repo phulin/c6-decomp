@@ -83,3 +83,9 @@ bool ChooseReligion::IsExpired() const {
 }
 
 } // namespace GameCore::Reporting::Notification
+
+namespace GameCore::Reporting::Notification {
+
+ChooseReligion::ChooseReligion() : Instance(Notifications::Types::NOTIFICATION_CHOOSE_RELIGION) {}
+
+} // namespace GameCore::Reporting::Notification

@@ -90,3 +90,8 @@ inline const char * AiScoutUse::GetTypeName() const {
     return m_ScoutUseType.c_str();
 }
 }
+
+// Linux XP2 RVA 0x210f9c0
+inline int32 GameCore::Definition::AiScoutUse::GetDatabaseRowId() const noexcept {
+    return m_DatabaseRowId;
+}

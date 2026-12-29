@@ -115,6 +115,3 @@ inline unsigned int Unit::DecrementReference() {
     return --m_uiRefCount;
 }
 }
-namespace GameCore::Exports {
-inline Unit::~Unit() = default;
-}

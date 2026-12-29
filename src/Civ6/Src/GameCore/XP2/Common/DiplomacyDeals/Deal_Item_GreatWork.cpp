@@ -115,21 +115,6 @@ namespace GameCore::Diplomacy::Deal::Item {
 const int CurrentVersion = 1;
 }
 
-// Linux XP2 RVA 0x2c71ce0
-bool GameCore::Diplomacy::Deal::Item::GreatWork::HasPossibleValues() const {
-    return false;
-}
-
-// Linux XP2 RVA 0x2c71cf0
-bool GameCore::Diplomacy::Deal::Item::GreatWork::HasPossibleDurations() const {
-    return false;
-}
-
-// Linux XP2 RVA 0x2c71d00
-bool GameCore::Diplomacy::Deal::Item::GreatWork::HasPossibleAmounts() const {
-    return true;
-}
-
 namespace GameCore::Diplomacy::Deal::Item {
 
 // Linux XP2 RVA 0x2c710b0
@@ -345,5 +330,11 @@ const char* GreatWork::ItemDescription(char* pszBuffer, size_t uiBufferSize) con
 
 // Linux XP2 RVA 0x2c71140
 void GreatWork::DoTurn(uint dealId) {}
+
+} // namespace GameCore::Diplomacy::Deal::Item
+
+namespace GameCore::Diplomacy::Deal::Item {
+
+GreatWork::~GreatWork() {}
 
 } // namespace GameCore::Diplomacy::Deal::Item

@@ -4,11 +4,6 @@
 #include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 
-// Linux XP2 RVA 0x2d2e8c0
-bool GameCore::Definition::Notification::IsVisibleInUI() const {
-    return m_VisibleInUI;
-}
-
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x22048d0
@@ -60,11 +55,6 @@ void Notification::SetSubType(const char * subType) {
 void Notification::SetSummary(const char * summary) {
     if (summary) m_Summary = summary;
     else m_Summary.Clear();
-}
-
-// Linux XP2 RVA 0x2cd0340
-const char * Notification::GetIcon() const {
-    return m_Icon.IsValid() ? m_Icon.Get().c_str() : nullptr;
 }
 
 // Linux XP2 RVA 0x2204bb0

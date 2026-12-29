@@ -44,11 +44,6 @@ const char * DiplomacyCulturalId::GetTypeName() { return "EFFECT_DIPLOMACY_CULTU
 // Linux XP2 RVA 0x23abc80
 void DiplomacyCulturalId::GetTypeInfo(GameEffects::TypeInfo &) {}
 
-// Linux XP2 RVA 0x2436a90
-const char * DiplomacyCulturalId::GetEffectNameTextKey(GameCore::PlayerTypes) const {
-    return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_CULTURAL_ID";
-}
-
 // Linux XP2 RVA 0x23abd80
 bool DiplomacyCulturalId::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
     const ArgumentProcessor args(parameters);

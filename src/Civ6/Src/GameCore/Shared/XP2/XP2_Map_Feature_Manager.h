@@ -492,3 +492,18 @@ inline const XP2::Map::Instance & Manager::GetParent() const {
 }
 
 } // namespace GameCore::Map::Feature
+
+// Linux XP2 RVA 0x2dd9a40
+inline bool GameCore::Map::Feature::Volcano::IsNaturalWonder() const {
+    return false;
+}
+
+// Linux XP2 RVA 0x2dd9a80
+inline bool GameCore::Map::Feature::NaturalWonderVolcano::IsNaturalWonder() const {
+    return true;
+}
+
+// Linux XP2 RVA 0x2dd9a90
+inline bool GameCore::Map::Feature::NaturalWonderVolcano::IsActive() const {
+    return true;
+}

@@ -46,11 +46,6 @@ inline void DistrictReplaceReplacementDistrictReferencePropertyBuilder::AssignPr
     row->SetReplacementDistrictReference(value);
 }
 
-// Linux XP2 RVA 0x231bb70
-const char * DistrictReplace::GetTypeName() const {
-    return m_CivUniqueDistrictType.c_str();
-}
-
 // Linux XP2 RVA 0x21f5380
 GameCore::Definition::DistrictReplace * DistrictReplaceCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
     // Linux XP2 RVA 0x222ffb0

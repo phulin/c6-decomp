@@ -427,3 +427,97 @@ inline bool Contract::RemoveHandle() {
     return --m_numHandles == 0;
 }
 }
+
+namespace GameCore::AI::Control {
+
+// Linux XP2 RVA 0x200e5c0
+inline bool Contract::Execute(GameCore::AI::CultureAi & controller) {
+    return Execute<CultureAi>(controller);
+}
+
+// Linux XP2 RVA 0x200e5d0
+inline bool Contract::Execute(GameCore::AI::Diplomatic & controller) {
+    return Execute<Diplomatic>(controller);
+}
+
+// Linux XP2 RVA 0x200e5e0
+inline bool Contract::Execute(GameCore::AI::Research & controller) {
+    return Execute<Research>(controller);
+}
+
+// Linux XP2 RVA 0x200e5f0
+inline bool Contract::Update(const GameCore::AI::CultureAi & controller) {
+    return Update<CultureAi>(controller);
+}
+
+// Linux XP2 RVA 0x200e600
+inline bool Contract::Update(const GameCore::AI::Diplomatic & controller) {
+    return Update<Diplomatic>(controller);
+}
+
+// Linux XP2 RVA 0x200e610
+inline bool Contract::Update(const GameCore::AI::Research & controller) {
+    return Update<Research>(controller);
+}
+
+// Linux XP2 RVA 0x200e620
+inline bool Contract::Validate(const GameCore::AI::CultureAi & controller) const {
+    return Validate<CultureAi>(controller);
+}
+
+// Linux XP2 RVA 0x200e630
+inline bool Contract::Validate(const GameCore::AI::Diplomatic & controller) const {
+    return Validate<Diplomatic>(controller);
+}
+
+// Linux XP2 RVA 0x200e640
+inline bool Contract::Validate(const GameCore::AI::Research & controller) const {
+    return Validate<Research>(controller);
+}
+
+// Linux XP2 RVA 0x200e6c0
+inline bool Contract::Execute(GameCore::AI::CityBuild & controller) {
+    return Execute<CityBuild>(controller);
+}
+
+// Linux XP2 RVA 0x200e6d0
+inline bool Contract::Execute(GameCore::AI::Economic & controller) {
+    return Execute<Economic>(controller);
+}
+
+// Linux XP2 RVA 0x200e6e0
+inline bool Contract::Execute(GameCore::AI::Religious & controller) {
+    return Execute<Religious>(controller);
+}
+
+// Linux XP2 RVA 0x200e6f0
+inline bool Contract::Update(const GameCore::AI::CityBuild & controller) {
+    return Update<CityBuild>(controller);
+}
+
+// Linux XP2 RVA 0x200e700
+inline bool Contract::Update(const GameCore::AI::Economic & controller) {
+    return Update<Economic>(controller);
+}
+
+// Linux XP2 RVA 0x200e710
+inline bool Contract::Update(const GameCore::AI::Religious & controller) {
+    return Update<Religious>(controller);
+}
+
+// Linux XP2 RVA 0x200e720
+inline bool Contract::Validate(const GameCore::AI::CityBuild & controller) const {
+    return Validate<CityBuild>(controller);
+}
+
+// Linux XP2 RVA 0x200e730
+inline bool Contract::Validate(const GameCore::AI::Economic & controller) const {
+    return Validate<Economic>(controller);
+}
+
+// Linux XP2 RVA 0x200e740
+inline bool Contract::Validate(const GameCore::AI::Religious & controller) const {
+    return Validate<Religious>(controller);
+}
+
+} // namespace GameCore::AI::Control

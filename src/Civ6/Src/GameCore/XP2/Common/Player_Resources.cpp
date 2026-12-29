@@ -1676,3 +1676,17 @@ int Resources::CalculateExcessLuxuries() const {
 }
 
 } // namespace GameCore::Player
+
+namespace GameCore::Player {
+
+ResourceTypes Resources::GetResourceExtractableAt(const Map::Plot::Instance * plot, DistrictTypes assumedDistrict) const {
+    if (!plot) return ResourceTypes(-1);
+    auto assumedImprovement = ImprovementTypes(-1);
+    // This overload retains only pillaged improvements in XP2.
+    if (plot->GetImprovementType() != ImprovementTypes(-1) && plot->IsImprovementPillaged()) {
+        assumedImprovement = plot->GetImprovementType();
+    }
+    return GetResourceExtractableAt(plot, assumedImprovement, assumedDistrict);
+}
+
+} // namespace GameCore::Player

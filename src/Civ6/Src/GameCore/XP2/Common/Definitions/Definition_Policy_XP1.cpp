@@ -59,11 +59,6 @@ void Policy_XP1::SetMinimumGameEra(const char * minimumGameEra) {
     else m_MinimumGameEra.Clear();
 }
 
-// Linux XP2 RVA 0x231d4f0
-const char * Policy_XP1::GetTypeName() const {
-    return m_PolicyType.c_str();
-}
-
 // Linux XP2 RVA 0x2205af0
 GameCore::Definition::Policy_XP1 * Policy_XP1CollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
     // Linux XP2 RVA 0x2241c90

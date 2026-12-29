@@ -18,8 +18,4 @@ public:
     void Destroy();
 };
 
-inline Attributes::Attributes() = default;
-}
-namespace GameCore::Map::Team {
-inline Attributes::~Attributes() = default;
 }

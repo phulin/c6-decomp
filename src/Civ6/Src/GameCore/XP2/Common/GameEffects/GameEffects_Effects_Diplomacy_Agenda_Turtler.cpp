@@ -18,11 +18,6 @@ void DiplomacyAgendaTurtler::GetTypeInfo(GameEffects::TypeInfo &) {}
 // Linux XP2 RVA 0x23dc160
 bool DiplomacyAgendaTurtler::Remove(const GameEffects::PlayerReference &, int) { return true; }
 
-// Linux XP2 RVA 0x2438a40
-const char * DiplomacyAgendaTurtler::GetEffectNameTextKey(GameCore::PlayerTypes) const {
-    return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_TURTLER";
-}
-
 // Linux XP2 RVA 0x23dc010
 bool DiplomacyAgendaTurtler::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
     const ArgumentProcessor args(parameters);

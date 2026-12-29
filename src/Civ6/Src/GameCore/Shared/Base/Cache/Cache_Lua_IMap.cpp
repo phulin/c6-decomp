@@ -497,11 +497,6 @@ int32 IMap::lGetAdjacentPlots(lua_State * L) {
     return 1;
 }
 
-// Linux XP2 RVA 0x2798dc0
-int32 IMap::lGetLandPlotCount(lua_State * L) {
-    return BasicLuaMethod<int>(L, &GameCore::Cache::Map::Instance::GetLandPlotCount);
-}
-
 // Linux XP2 RVA 0x2797d60
 int32 IMap::lGetPlot(lua_State * L) {
     if (lua_gettop(L) == 1) {

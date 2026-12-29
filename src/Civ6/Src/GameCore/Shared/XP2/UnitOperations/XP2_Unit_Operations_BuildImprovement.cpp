@@ -661,3 +661,12 @@ bool BuildImprovement::MakeRequest(ImprovementTypes improvement, Request * pkReq
 }
 
 } // namespace GameCore::Unit::Operations::XP2
+
+namespace GameCore::Unit::Operations::XP2 {
+
+ImprovementTypes BuildImprovement::GetRequestImprovementType(const Request & kOperationRequest) {
+    const auto *parameters = static_cast<const ClassParameters *>(kOperationRequest.pkParameters.get());
+    return parameters ? parameters->eImprovementType : ImprovementTypes::NO_IMPROVEMENT;
+}
+
+} // namespace GameCore::Unit::Operations::XP2

@@ -233,3 +233,31 @@ void Manager::Uninitialize() {}
 void Manager::Reset() {}
 
 } // namespace GameCore::Cache::Map::Terrain
+
+namespace GameCore::Cache::Map::Terrain {
+
+void CoastalLowlandDataHandler::Update(const GameCore::Map::Terrain::CoastalLowlandDataModel& kSource) {
+    m_aCoastalLowlands = kSource.*(&CoastalLowlandDataHandler::m_aCoastalLowlands);
+}
+
+const Manager& Manager::Get(const GameCore::Map::IInstance* pkParent) {
+    return *static_cast<const Manager*>(pkParent->GetComponentByIndex(ms_uiComponentIndex));
+}
+
+const Manager& Manager::Get(const GameCore::Map::IInstance& kParent) {
+    return *static_cast<const Manager*>(kParent.GetComponentByIndex(ms_uiComponentIndex));
+}
+
+Manager& Manager::Edit(GameCore::Map::IInstance* pkParent) {
+    return *static_cast<Manager*>(pkParent->EditComponentByIndex(ms_uiComponentIndex));
+}
+
+Manager& Manager::Edit(GameCore::Map::IInstance& kParent) {
+    return *static_cast<Manager*>(kParent.EditComponentByIndex(ms_uiComponentIndex));
+}
+
+void Manager::FillCacheFromSource(CoastalLowlandDataHandler* pkBuffer) const {
+    if (pkBuffer) pkBuffer->Update(GameCore::Map::Terrain::Manager::Get().GetCoastalLowlands());
+}
+
+} // namespace GameCore::Cache::Map::Terrain

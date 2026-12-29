@@ -18,7 +18,7 @@ public:
     // XP2 declaration 0x233d5b0
     Validation(GameEffects::Instance & gameEffects);
     // XP2 declaration 0x233d5c0
-    ~Validation() = default;
+    ~Validation();
     // XP2 declaration 0x2328ad0
     void PreInit_Database_CheckDynamicModifiers();
     // XP2 declaration 0x2328db0

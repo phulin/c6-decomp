@@ -262,3 +262,13 @@ bool Instance::GetDefaultNotificationText(const char* szKey, const char* szSuffi
 void Instance::ProcessResultAction() {}
 
 } // namespace GameCore::Diplomacy::Statement
+
+namespace GameCore::Diplomacy::Statement {
+
+Instance::Instance()
+    : m_eType(Types::Type::NO_DIPLOMACY_TYPE), m_eSubType(SubTypes::Type::NONE), m_eInitiator(PlayerTypes::NO_PLAYER),
+      m_eFromPlayer(PlayerTypes::NO_PLAYER), m_eToPlayer(PlayerTypes::NO_PLAYER), m_idSession(~0u),
+      m_eFromPlayerMood(MoodTypes::Type::UNDEFINED), m_eToPlayerMood(MoodTypes::Type::UNDEFINED),
+      m_eResponseType(ResponseTypes::Type::NONE) {}
+
+} // namespace GameCore::Diplomacy::Statement

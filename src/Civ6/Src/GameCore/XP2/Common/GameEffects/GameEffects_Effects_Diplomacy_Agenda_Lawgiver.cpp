@@ -24,11 +24,6 @@ void DiplomacyAgendaLawgiver::GetTypeInfo(GameEffects::TypeInfo &) {}
 // Linux XP2 RVA 0x23db8e0
 bool DiplomacyAgendaLawgiver::Remove(const GameEffects::PlayerReference &, int) { return true; }
 
-// Linux XP2 RVA 0x24389b0
-const char * DiplomacyAgendaLawgiver::GetEffectNameTextKey(GameCore::PlayerTypes) const {
-    return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_LAWGIVER";
-}
-
 // Linux XP2 RVA 0x23db3f0
 bool DiplomacyAgendaLawgiver::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
     const ArgumentProcessor args(parameters);

@@ -67,9 +67,6 @@ namespace GameCore::City::Commands {
 
 static const int CurrentVersion = 1;
 
-// Linux XP2 RVA 0x2819920
-SetFocus::ClassParameters::ClassParameters() : eDirective(0), eYield(YieldTypes::NO_YIELD), bIsFavor(false) {}
-
 // Linux XP2 RVA 0x2819510
 bool SetFocus::ClassParameters::Write(Serialization::OStream& saveTo) const {
     saveTo << CurrentVersion;
@@ -119,11 +116,6 @@ SharedParameters::InstanceRef SetFocus::MakeParameters() const {
     return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
         C6_SRC_SHARED_BASE_CITY_COMMANDS("City_Commands_CityFocus.cpp"),
         144, 51, 0) ClassParameters());
-}
-
-// Linux XP2 RVA 0x2819a10
-bool SetFocus::UpdatesEndTurnBlockingState() const {
-    return false;
 }
 
 // Linux XP2 RVA 0x2819760

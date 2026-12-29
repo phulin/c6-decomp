@@ -102,11 +102,6 @@ void Agenda::SetOperationList(const char * operationList) {
 // Linux XP2 RVA 0x2278180
 // Linux XP2 RVA 0x22781f0
 
-// Linux XP2 RVA 0x2915650
-const TraitReferenceCollection & Agenda::GetTraitCollection() const {
-    return m_TraitCollection;
-}
-
 // Linux XP2 RVA 0x21e8060
 GameCore::Definition::Agenda * AgendaCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
     // Linux XP2 RVA 0x2220790

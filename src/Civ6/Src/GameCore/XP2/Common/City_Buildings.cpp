@@ -1896,3 +1896,17 @@ void Buildings::SetBuildingNameOverride(GameCore::BuildingTypes eBuilding, Local
 }
 
 } // namespace GameCore::City
+
+namespace GameCore::City {
+
+GreatWorkBuilding::GreatWorkBuilding() {
+    m_eBuilding = BuildingTypes::NO_BUILDING;
+}
+
+GameCore::City::GreatWorkBuilding& GreatWorkBuilding::operator=(const GameCore::City::GreatWorkBuilding& rhs) {
+    m_eBuilding = rhs.m_eBuilding;
+    m_kSlots = rhs.m_kSlots;
+    return *this;
+}
+
+} // namespace GameCore::City

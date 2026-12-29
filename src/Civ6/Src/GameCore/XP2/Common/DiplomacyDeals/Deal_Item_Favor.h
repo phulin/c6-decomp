@@ -74,3 +74,13 @@ inline uint Favor::GetType() const { return ms_uiTypeHash; }
 namespace GameCore::Diplomacy::Deal::Item {
 inline uint Favor::TranslateValueType(uint uiForSubType, uint eValueType) { return eValueType; }
 }
+
+// Linux XP2 RVA 0x2c70480
+inline bool GameCore::Diplomacy::Deal::Item::Favor::HasPossibleValues() const {
+    return false;
+}
+
+// Linux XP2 RVA 0x2c70490
+inline bool GameCore::Diplomacy::Deal::Item::Favor::HasPossibleDurations() const {
+    return false;
+}

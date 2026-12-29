@@ -59,5 +59,7 @@ public:
 
 } // namespace GameEffects::Effects
 
-namespace GameEffects::Effects {
+// Linux XP2 RVA 0x24348a0
+inline bool GameEffects::Effects::GrantStrengthPerAdjacentUnitType::SupportsRemove() const {
+    return true;
 }

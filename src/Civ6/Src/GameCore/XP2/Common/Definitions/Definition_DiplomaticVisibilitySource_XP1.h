@@ -105,3 +105,12 @@ namespace GameCore::Definition {
 inline const GameCore::Definition::Trait * DiplomaticVisibilitySource_XP1::GetTradePostTraitReference() const { return m_TradePostTraitReference; }
 
 } // namespace GameCore::Definition
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x231b9e0
+inline const char * DiplomaticVisibilitySource_XP1::GetTypeName() const {
+    return m_VisibilitySourceType.c_str();
+}
+
+} // namespace GameCore::Definition

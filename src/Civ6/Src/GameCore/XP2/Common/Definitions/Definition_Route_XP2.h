@@ -171,3 +171,12 @@ inline void Route_XP2::SetRouteReference(const Route * routeReference) {
     m_RouteReference = routeReference;
 }
 }
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x231e190
+inline const char * Route_XP2::GetTypeName() const {
+    return m_RouteType.c_str();
+}
+
+} // namespace GameCore::Definition

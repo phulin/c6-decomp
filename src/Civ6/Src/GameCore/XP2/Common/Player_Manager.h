@@ -286,7 +286,7 @@ public:
     GameCore::Player::Manager::PropertyMap & EditDefaultProperties();
     // XP2 declaration 0x2b53260
     static GameCore::Player::Manager * ms_pkInstance;
-    static GameCore::Player::Manager & GetInstance() { return Edit(); }
+    static GameCore::Player::Manager & GetInstance();
     // XP2 declaration 0x2b53270
     static const GameCore::Player::Manager & Get();
     // XP2 declaration 0x2b53280
@@ -368,12 +368,6 @@ inline const GameCore::Player::List & GameCore::Player::Manager::GetWasEverAlive
 inline const GameCore::Player::List & GameCore::Player::Manager::GetAliveFreeCities() const { return m_aAliveFreeCityCivs.players; }
 inline const GameCore::Player::List & GameCore::Player::Manager::GetAliveBarbarians() const { return m_aAliveBarbarianCivs.players; }
 
-namespace GameCore::Player {
-inline void Manager::ReleaseScratchPlayer() {
-    if (m_aIDToPlayer[static_cast<int>(PlayerTypes::SCRATCH_PLAYER)])
-        UninitializePlayer(PlayerTypes::SCRATCH_PLAYER);
-}
-}
 namespace GameCore::Player {
 inline const Instance * Manager::GetValidPlayer(PlayerTypes ePlayer) const {
     return IsValid(ePlayer) ? m_aIDToPlayer[static_cast<int>(ePlayer)] : nullptr;

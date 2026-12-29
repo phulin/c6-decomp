@@ -45,9 +45,6 @@ public:
 
 #include "Civ6/Src/GameCore/XP2/Common/Exports/Export_Context.h"
 namespace GameCore::Exports {
-inline void GameEras::operator delete(void* p) { Context::Free(p); }
-}
-namespace GameCore::Exports {
 inline unsigned int GameEras::DecrementReference() {
     if (m_uiRefCount == 1) {
         delete this;
@@ -59,3 +56,13 @@ inline unsigned int GameEras::DecrementReference() {
 namespace GameCore::Exports {
 inline GameEras::~GameEras() = default;
 }
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c882d0
+inline unsigned int GameEras::IncrementReference() {
+    m_uiRefCount = m_uiRefCount + 1;
+    return m_uiRefCount + 1;
+}
+
+} // namespace GameCore::Exports

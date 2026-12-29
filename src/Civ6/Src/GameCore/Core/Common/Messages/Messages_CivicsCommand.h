@@ -67,3 +67,8 @@ inline BaseMessage* CivicsCommand::CreateMessage() {
                 41, 51, 0) CivicsCommand();
 }
 }
+
+// Linux XP2 RVA 0x2d22180
+inline bool GameCore::Messages::CivicsCommand::GetUnreadiesTurn() const {
+    return true;
+}

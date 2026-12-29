@@ -60,11 +60,6 @@ void DiplomaticAction_XP1::SetRequiresGoldenAgeCommemorationType(const char * re
     else m_RequiresGoldenAgeCommemorationType.Clear();
 }
 
-// Linux XP2 RVA 0x231b830
-const char * DiplomaticAction_XP1::GetTypeName() const {
-    return m_DiplomaticActionType.c_str();
-}
-
 // Linux XP2 RVA 0x21f2e40
 GameCore::Definition::DiplomaticAction_XP1 * DiplomaticAction_XP1CollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
     // Linux XP2 RVA 0x222c2c0

@@ -12,7 +12,7 @@ namespace GameCore::Game::History {
 class CivicCompletedMomentDispatcher : public GameCore::Game::History::IHistoricMomentDispatcher {
 public:
     // XP2 declaration 0x29ed670
-    virtual ~CivicCompletedMomentDispatcher() = default;
+    virtual ~CivicCompletedMomentDispatcher();
     // XP2 declaration 0x29e51c0
     virtual bool Initialize();
     // XP2 declaration 0x29e5230

@@ -133,26 +133,6 @@ public:
 } // namespace GameCore::Cache::Map::River
 
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
-namespace GameCore::Cache::Map::River {
-inline const Manager& Manager::Get(const GameCore::Map::IInstance* pkParent) {
-    return *static_cast<const Manager*>(pkParent->GetComponentByIndex(ms_uiComponentIndex));
-}
-}
-namespace GameCore::Cache::Map::River {
-inline const Manager& Manager::Get(const GameCore::Map::IInstance& kParent) {
-    return *static_cast<const Manager*>(kParent.GetComponentByIndex(ms_uiComponentIndex));
-}
-}
-namespace GameCore::Cache::Map::River {
-inline Manager& Manager::Edit(GameCore::Map::IInstance* pkParent) {
-    return *static_cast<Manager*>(pkParent->EditComponentByIndex(ms_uiComponentIndex));
-}
-}
-namespace GameCore::Cache::Map::River {
-inline Manager& Manager::Edit(GameCore::Map::IInstance& kParent) {
-    return *static_cast<Manager*>(kParent.EditComponentByIndex(ms_uiComponentIndex));
-}
-}
 
 namespace GameCore::Cache::Map::River {
 

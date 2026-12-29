@@ -5,11 +5,6 @@
 
 namespace GameCore::Definition {
 
-// Linux XP2 RVA 0x231c0d0
-const char * Flavor::GetTypeName() const {
-    return m_FlavorType.c_str();
-}
-
 // Linux XP2 RVA 0x21f99b0
 GameCore::Definition::Flavor * FlavorCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
     // Linux XP2 RVA 0x2235050

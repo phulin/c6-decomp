@@ -105,3 +105,12 @@ inline const AgendaReferenceCollection& AgendaTag::GetRandomAgendaCollection() c
 }
 
 } // namespace GameCore::Definition
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x231aa10
+inline const char * AgendaTag::GetTypeName() const {
+    return m_AgendaTagType.c_str();
+}
+
+} // namespace GameCore::Definition

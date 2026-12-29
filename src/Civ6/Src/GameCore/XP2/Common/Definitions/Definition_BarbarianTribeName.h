@@ -233,3 +233,12 @@ inline void BarbarianTribeName::SetAttackCollection(BarbarianAttackForceReferenc
     m_AttackCollection = std::move(attackCollection);
 }
 }
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x231ae50
+inline const char * BarbarianTribeName::GetTypeName() const {
+    return m_TribeNameType.c_str();
+}
+
+} // namespace GameCore::Definition

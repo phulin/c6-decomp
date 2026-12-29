@@ -60,11 +60,6 @@ const char * DiplomacyForceIncursion::GetTypeName() { return "EFFECT_DIPLOMACY_F
 // Linux XP2 RVA 0x2366ec0
 void DiplomacyForceIncursion::GetTypeInfo(GameEffects::TypeInfo &) {}
 
-// Linux XP2 RVA 0x2434120
-const char * DiplomacyForceIncursion::GetEffectNameTextKey(GameCore::PlayerTypes) const {
-    return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_INCURSION";
-}
-
 // Linux XP2 RVA 0x2367050
 void DiplomacyForceIncursion::PushTextArguments(LocalizedString& str, int modifierId, ModifierObjectReference subject) const {
     DiplomacySimpleEffect::PushTextArguments(str, modifierId, subject);

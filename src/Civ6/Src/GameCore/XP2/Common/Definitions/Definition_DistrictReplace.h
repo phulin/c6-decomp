@@ -124,3 +124,12 @@ namespace GameCore::Definition {
 inline const District * DistrictReplace::GetBaseDistrictReference() const { return m_BaseDistrictReference; }
 
 } // namespace GameCore::Definition
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x231bb70
+inline const char * DistrictReplace::GetTypeName() const {
+    return m_CivUniqueDistrictType.c_str();
+}
+
+} // namespace GameCore::Definition

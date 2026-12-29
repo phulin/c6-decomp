@@ -111,11 +111,6 @@ bool DiplomacyAgendaKaitiakitanga::Apply(const GameEffects::PlayerReference & ob
 // Linux XP2 RVA 0x23db3c0
 bool DiplomacyAgendaKaitiakitanga::Remove(const GameEffects::PlayerReference &, int) { return true; }
 
-// Linux XP2 RVA 0x2438980
-const char * DiplomacyAgendaKaitiakitanga::GetEffectNameTextKey(GameCore::PlayerTypes) const {
-    return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_KAITIAKITANGA";
-}
-
 // Linux XP2 RVA 0x23dacc0
 bool DiplomacyAgendaKaitiakitanga::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
     const ArgumentProcessor args(parameters);

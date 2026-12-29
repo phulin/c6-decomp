@@ -86,3 +86,9 @@ int PlayerTrade::GetOutgoingRouteCapacity() {
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+PlayerTrade::~PlayerTrade() = default;
+
+} // namespace GameCore::Exports

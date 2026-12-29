@@ -22,7 +22,7 @@ public:
     // XP2 declaration 0x2708980
     Manager() = default;
     // XP2 declaration 0x2708990
-    ~Manager() = default;
+    ~Manager();
     // XP2 declaration 0x27089a0
     void Initialize(const GameCore::Barbarian::Manager * pkBarbarianManager, bool bInitailizeChildObjects);
     // XP2 declaration 0x27089c0
@@ -67,9 +67,4 @@ public:
     static void Check(const GameCore::Barbarian::Manager * pkBarbarianManager, const GameCore::Cache::Barbarian::Manager::Values & kValues);
 };
 
-inline void Manager::Update(const GameCore::Barbarian::Manager*, bool, bool) {}
-}
-
-namespace GameCore::Cache::Barbarian {
-inline void Manager::Update(const Values&) {}
 }

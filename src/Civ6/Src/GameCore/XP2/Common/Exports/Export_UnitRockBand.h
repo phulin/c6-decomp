@@ -69,7 +69,3 @@ inline unsigned int UnitRockBand::DecrementReference() {
     return --m_uiRefCount;
 }
 }
-
-namespace GameCore::Exports {
-inline UnitRockBand::~UnitRockBand() = default;
-}

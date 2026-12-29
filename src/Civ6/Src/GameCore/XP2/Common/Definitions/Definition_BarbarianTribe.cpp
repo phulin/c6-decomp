@@ -85,11 +85,6 @@ void BarbarianTribe::SetSupportTag(const char * supportTag) {
     else m_SupportTag.Clear();
 }
 
-// Linux XP2 RVA 0x231ad30
-const char * BarbarianTribe::GetTypeName() const {
-    return m_TribeType.c_str();
-}
-
 // Linux XP2 RVA 0x2278790
 // Linux XP2 RVA 0x2278840
 

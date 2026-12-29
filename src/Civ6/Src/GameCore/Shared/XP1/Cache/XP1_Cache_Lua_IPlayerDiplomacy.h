@@ -39,15 +39,6 @@ protected:
 #include "Reconstruction/src/GameCore/Lua/API.hpp"
 #include "Civ6/Src/GameCore/Shared/Lua_ScopedVirtualInstance.h"
 namespace GameCore::Cache::Lua::XP1 {
-inline void IPlayerDiplomacy::Register(lua_State* L) {
-    if (!ms_pkInitializer) {
-        ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
-            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/XP1/Cache/XP1_Cache_Lua_IPlayerDiplomacy.cpp",
-            30, 51, 0) IPlayerDiplomacy());
-    }
-}
-}
-namespace GameCore::Cache::Lua::XP1 {
 inline int32 IPlayerDiplomacy::lGetAllianceLevel(lua_State * L) {
     return BasicLuaMethod(L, &GameCore::Cache::Player::Diplomacy::GetAllianceLevel);
 }

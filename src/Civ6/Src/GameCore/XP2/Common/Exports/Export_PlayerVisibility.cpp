@@ -136,3 +136,9 @@ void PlayerVisibility::FillLayerCache(uint uiLayerIndex, GameCore::Interfaces::I
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+PlayerVisibility::~PlayerVisibility() = default;
+
+} // namespace GameCore::Exports

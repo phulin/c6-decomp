@@ -252,3 +252,37 @@ protected:
 };
 
 } // namespace GameCore::Cache::City::EventStream
+
+namespace GameCore::Cache::City::EventStream {
+
+// Linux XP2 RVA 0x2717f10
+inline Entry::Common::Common() : m_eCommand{} {}
+
+// Linux XP2 RVA 0x2717f20
+inline Entry::Growth::Growth() : m_eCommand{} {}
+
+// Linux XP2 RVA 0x2717f30
+inline Entry::Culture::Culture() : m_eCommand{} {}
+
+// Linux XP2 RVA 0x2717f40
+inline Entry::Gold::Gold() : m_eCommand{} {}
+
+// Linux XP2 RVA 0x2717f50
+inline Entry::Religion::Religion() : m_eCommand{} {}
+
+// Linux XP2 RVA 0x2717f60
+inline Entry::Districts::Districts() : m_eCommand{} {}
+
+// Linux XP2 RVA 0x2717f70
+inline Entry::Trade::Trade() : m_eCommand{} {}
+
+// Linux XP2 RVA 0x2717f80
+inline Entry::CulturalIdentity::CulturalIdentity() : m_eCommand{} {}
+
+// Linux XP2 RVA 0x2717f90
+inline Entry::Power::Power() : m_eCommand{} {}
+
+// Linux XP2 RVA 0x2717fa0
+inline Entry::CityAi::CityAi() : m_eCommand{} {}
+
+} // namespace GameCore::Cache::City::EventStream

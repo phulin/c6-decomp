@@ -37,3 +37,12 @@ private:
 };
 
 } // namespace GameEffects::Effects
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x24341b0
+inline const char * DiplomacyNoPromise::GetEffectNameTextKey(GameCore::PlayerTypes) const {
+    return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_NO_PROMISE";
+}
+
+} // namespace GameEffects::Effects

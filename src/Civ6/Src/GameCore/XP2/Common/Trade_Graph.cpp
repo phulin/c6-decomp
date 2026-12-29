@@ -1383,3 +1383,54 @@ void Graph::WaitForJobs() {
 }
 
 } // namespace GameCore::Trade
+
+namespace GameCore::Trade {
+
+PathfinderCachingJob::~PathfinderCachingJob() {}
+
+Vertex::Vertex() : m_eType(VertexTypes::NO_VERTEX) {}
+
+Vertex::Vertex(Vertex::VertexTypes eType)
+    : m_eType(eType), m_iData1(-1), m_iData2(-1) {}
+
+Vertex::Vertex(Player::CityID kCityID)
+    : m_eType(VertexTypes::VERTEX_CITY), m_iData1(static_cast<int>(kCityID.GetPlayer())), m_iData2(kCityID.GetID()) {}
+
+Vertex::Vertex(Player::UnitID kUnitID)
+    : m_eType(VertexTypes::VERTEX_UNIT), m_iData1(static_cast<int>(kUnitID.GetPlayer())), m_iData2(kUnitID.GetID()) {}
+
+Vertex::Vertex(PlotCoord kPlotCoord)
+    : m_eType(VertexTypes::VERTEX_PLOT), m_iData1(kPlotCoord.x), m_iData2(kPlotCoord.y) {}
+
+Vertex::Vertex(Vertex::VertexTypes eType, int iData1, int iData2)
+    : m_eType(eType), m_iData1(iData1), m_iData2(iData2) {}
+
+GameCore::Trade::Edge & Edge::operator=(const GameCore::Trade::Edge & other) { return Assign(other); }
+
+void PathfinderCachingJob::Execute(MovementPathFinder * pkPathfinder, PathfinderCachingJob::WorkEntry & kEntry) {
+    if (pkPathfinder && Movement::TestPath(pkPathfinder, kEntry.m_eOriginPlayer, kEntry.m_kOrigin,
+                                           kEntry.m_kDestination, 0, &m_kResults) && kEntry.m_pkEdge)
+        kEntry.m_pkEdge->AddNewPathFromCacheResult(m_kResults);
+}
+
+Edge * Graph::AddEdge(Player::CityID fromCity, Player::CityID toCity) {
+    return AddEdge(Vertex(fromCity), Vertex(toCity));
+}
+
+Edge * Graph::EditEdge(int iID) {
+    Edge* edge = nullptr;
+    m_kEdgeMap.Find(iID, &edge);
+    return edge;
+}
+
+Edge * Graph::EditEdge(Vertex fromVertex, Vertex toVertex) {
+    auto it = m_kOriginMap.find(fromVertex);
+    if (it != m_kOriginMap.end()) {
+        Edge* edge = nullptr;
+        it->second.Find(toVertex, &edge);
+        return edge;
+    }
+    return nullptr;
+}
+
+} // namespace GameCore::Trade

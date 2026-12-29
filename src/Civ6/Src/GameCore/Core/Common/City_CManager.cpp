@@ -311,3 +311,11 @@ GameCore::Player::DistrictID CManager::GetComponentID(const GameCore::District::
 }
 
 } // namespace GameCore::City
+
+namespace GameCore::City {
+
+GameCore::Map::Plot::CityAttributes & CManager::EditAttributes(int iPlotIndex) {
+    return Map::Edit().EditPlot(iPlotIndex)->EditCityAttributes();
+}
+
+} // namespace GameCore::City

@@ -828,16 +828,6 @@ bool Instance::IsAlive() const {
 
 namespace Data {
 
-// Linux XP2 RVA 0x28ec3a0
-template<unsigned Size, unsigned MaxNameSize>
-auto VariantKeyPairArray<Size, MaxNameSize>::operator[](uint index) const -> const KeyPair& {
-    return m_keys[index];
-}
-
-// Linux XP2 RVA 0x28ec3b0
-template<unsigned KeyNameSize>
-VariantKey VariantKeyPair<KeyNameSize>::GetKey() const { return m_key; }
-
 template struct VariantKeyPairArray<64, 64>;
 template struct VariantKeyPair<64>;
 
@@ -863,6 +853,16 @@ bool Instance::IsPossibleParticipant() const {
     default:
         return false;
     }
+}
+
+} // namespace GameCore::Configuration::Player
+
+namespace GameCore::Configuration::Player {
+
+// Linux XP2 RVA 0x28ebcb0
+LeaderRandomPoolTypes Instance::GetLeaderRandomPoolID() const {
+    const auto* value = m_pkVariants->FindVariant(Key_LeaderRandomPoolID);
+    return LeaderRandomPoolTypes(value ? int(*value) : 0);
 }
 
 } // namespace GameCore::Configuration::Player

@@ -97,11 +97,6 @@ void EmergencyAlliance_XP2::SetUIType(const char * uIType) {
     }
 }
 
-// Linux XP2 RVA 0x231bbf0
-const char * EmergencyAlliance_XP2::GetTypeName() const {
-    return m_EmergencyType ? m_EmergencyType.Get().c_str() : nullptr;
-}
-
 // Linux XP2 RVA 0x21f63d0
 GameCore::Definition::EmergencyAlliance_XP2 * EmergencyAlliance_XP2CollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
     // Linux XP2 RVA 0x2231550

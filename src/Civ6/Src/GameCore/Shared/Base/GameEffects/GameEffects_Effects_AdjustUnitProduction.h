@@ -63,3 +63,16 @@ public:
 };
 
 } // namespace GameEffects::Effects
+
+// Linux XP2 RVA 0x24334f0
+inline void GameEffects::Effects::AdjustUnitProduction::BeforeUpdate(int modifierId) {
+}
+
+// Linux XP2 RVA 0x2433500
+inline void GameEffects::Effects::AdjustUnitProduction::AfterUpdate(int modifierId) {
+}
+
+// Linux XP2 RVA 0x2433510
+inline bool GameEffects::Effects::AdjustUnitProduction::SupportsRemove() const {
+    return true;
+}

@@ -335,3 +335,13 @@ void CityBuildQueue::GetProjectsCost(int * pkBuffer, unsigned int uiBufferSize) 
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+void CityBuildQueue::FillCache(GameCore::CityBuildQueue::Reflection::Constants1 *) {}
+
+void CityBuildQueue::FillCache(GameCore::CityBuildQueue::Reflection::Variants1 *, bool) {}
+
+CityBuildQueue::~CityBuildQueue() = default;
+
+} // namespace GameCore::Exports

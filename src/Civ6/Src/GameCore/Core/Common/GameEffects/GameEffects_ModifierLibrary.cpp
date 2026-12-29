@@ -55,3 +55,12 @@ void ModifierLibrary::Initialize() {
 }
 
 } // namespace GameEffects
+
+namespace GameEffects {
+
+ModifierLibrary::~ModifierLibrary() {}
+
+ModifierLibrary::ModifierLibrary(GameEffects::Instance& gameEffects)
+    : m_GameEffects(gameEffects) {}
+
+} // namespace GameEffects

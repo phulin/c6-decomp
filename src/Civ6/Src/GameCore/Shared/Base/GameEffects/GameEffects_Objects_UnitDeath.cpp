@@ -198,36 +198,6 @@ bool UnitDeath::operator==(const IModifierObject& rhs) const {
 
 } // namespace GameEffects::Objects
 
-// Linux XP2 RVA 0x2434ed0
-const GameCore::UnitTypes GameEffects::Objects::UnitDeath::GetVictimUnitType() const {
-    return m_VictimUnit;
-}
-
-// Linux XP2 RVA 0x2434ee0
-const GameCore::PlayerTypes GameEffects::Objects::UnitDeath::GetVictimPlayerType() const {
-    return m_VictimPlayer;
-}
-
-// Linux XP2 RVA 0x2434ef0
-const GameCore::UnitTypes GameEffects::Objects::UnitDeath::GetKillerUnitType() const {
-    return m_KillingUnit;
-}
-
-// Linux XP2 RVA 0x2434f00
-const GameCore::DistrictTypes GameEffects::Objects::UnitDeath::GetKillerDistrictType() const {
-    return m_KillingDistrict;
-}
-
-// Linux XP2 RVA 0x2434f10
-const GameCore::PlayerTypes GameEffects::Objects::UnitDeath::GetKillerPlayerType() const {
-    return m_KillingPlayer;
-}
-
-// Linux XP2 RVA 0x2434f20
-const int GameEffects::Objects::UnitDeath::GetTurnOfDeath() const {
-    return m_Turn;
-}
-
 static unsigned int GameEffects_UnitDeath_CurrentVersion = 1;
 
 namespace Serialization {
@@ -269,3 +239,9 @@ IStream& operator>>(IStream& loadFrom,
 }
 
 } // namespace Serialization
+
+namespace GameEffects::Objects {
+
+UnitDeath::~UnitDeath() {}
+
+} // namespace GameEffects::Objects

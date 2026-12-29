@@ -539,12 +539,6 @@ const GameCore::Map::CityPlots & Instance::GetCityPlots() const { return m_pkVal
 // Linux XP2 RVA 0x2a488c0
 const GameCore::Map::FeaturePlots & Instance::GetFeaturePlots() const { return m_pkValues->m_kFeaturePlots; }
 
-// Linux XP2 RVA 0x2a496d0
-bool Instance::IsKindOf(uint uiType) const { return uiType == 0; }
-
-// Linux XP2 RVA 0x2a496e0
-bool Instance::IsFinalKindOf(uint uiType) const { return uiType == 0; }
-
 // Linux XP2 RVA 0x2a48740
 const GameCore::Map::Player::Visibility::Instance & Instance::GetPlayerVisibility(GameCore::PlayerTypes ePlayer) const {
     return m_pkValues->m_kPlayerVisibility.GetVisibility(ePlayer);
@@ -598,11 +592,6 @@ const GameCore::Map::Region::Container & Instance::GetRegions() const {
 // Linux XP2 RVA 0x2a487f0
 GameCore::Map::Region::Container & Instance::EditRegions() {
     return m_pkValues->m_kRegions;
-}
-
-// Linux XP2 RVA 0x2a497b0
-int Instance::GetNaturalWonderCount() const {
-    return m_iNaturalWonderCount.get();
 }
 
 // Linux XP2 RVA 0x2a48500

@@ -813,3 +813,13 @@ bool GameCore::Unit::Placement::CanShareLocation(
     const GameCore::Unit::Instance* first, const GameCore::Unit::Instance* second) {
     return false;
 }
+
+bool GameCore::Unit::Placement::HasVisibleEnemyUnit(
+    GameCore::PlayerTypes player, const GameCore::Map::ComponentIDFixedVector& units,
+    bool* isCombatUnit) {
+    if (isCombatUnit) *isCombatUnit = false;
+    GameCore::Unit::ConstInstanceArray opposing;
+    if (GetVisibleOpposingUnits(player, units, &opposing) &&
+        GameCore::Rules::Combat::Get().HasEnemyUnit(player, opposing, isCombatUnit)) return true;
+    return false;
+}

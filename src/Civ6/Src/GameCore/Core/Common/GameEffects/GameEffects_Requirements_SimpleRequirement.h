@@ -38,9 +38,9 @@ public:
     // XP2 declaration 0x233ad80
     virtual const GameEffects::RequirementDefinitionReference & GetDefinition() const;
     // XP2 declaration 0x233ad90
-    virtual const GameEffects::ModifierObjectReference & GetContext() const final { return m_Context; }
+    virtual const GameEffects::ModifierObjectReference & GetContext() const final;
     // XP2 declaration 0x2339b70
-    virtual const GameEffects::ModifierObjectReference & GetSubject() const final { return m_Subject; }
+    virtual const GameEffects::ModifierObjectReference & GetSubject() const final;
     // XP2 declaration 0x233ada0
     virtual GameEffects::RequirementState GetState();
     // XP2 declaration 0x233ad30
@@ -58,7 +58,7 @@ public:
     // XP2 declaration 0x233adf0
     virtual bool IsEphemeral() const;
     // XP2 declaration 0x233a290
-    void Invalidate() { SetState(true); }
+    void Invalidate();
     // XP2 declaration 0x233ae00
     virtual GameEffects::IRequirement::OnStateChangedEvent & GetOnStateChanged();
     // XP2 declaration 0x233ae10
@@ -87,5 +87,19 @@ public:
     template<class MethodT0>
     MethodT0 * CascadeQueryInterface();
 };
+
+} // namespace GameEffects::Requirements
+
+namespace GameEffects::Requirements {
+
+// Linux XP2 RVA 0x24269d0
+// Linux XP2 RVA 0x2426a00
+template<class Interface>
+Interface* SimpleRequirement::CascadeQueryInterface() {
+    if (auto* subject = GetSubject()->TryQueryInterface<Interface>()) {
+        return subject;
+    }
+    return GetContext()->TryQueryInterface<Interface>();
+}
 
 } // namespace GameEffects::Requirements

@@ -109,11 +109,6 @@ void Project_XP2::SetRequiredBuilding(const char * requiredBuilding) {
     }
 }
 
-// Linux XP2 RVA 0x231d6b0
-const char * Project_XP2::GetTypeName() const {
-    return m_ProjectType.c_str();
-}
-
 // Linux XP2 RVA 0x2207160
 Project_XP2 * Project_XP2CollectionBuilder::BuildDefinition(Database::IDatabaseQuery1 * query) {
     // Linux XP2 RVA 0x2243880

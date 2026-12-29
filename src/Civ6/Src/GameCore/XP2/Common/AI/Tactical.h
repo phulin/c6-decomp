@@ -376,9 +376,3 @@ inline void GameCore::AI::TacticalUnit::SetExpectedSelfDamage(int damage) {
 inline int GameCore::AI::TacticalUnit::GetMovesToTarget() const {
     return m_iMovesToTarget;
 }
-
-namespace GameCore::AI {
-inline void Tactical::ExecuteMoveToPlot(PlotCoord kLocation, bool bSaveMoves) {
-    ExecuteMoveToPlot(m_UnitsForMove[0].GetID(), kLocation, bSaveMoves);
-}
-}

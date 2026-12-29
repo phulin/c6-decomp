@@ -69,3 +69,13 @@ PlayerCapturedCities::~PlayerCapturedCities() {
 }
 
 } // namespace GameEffects::Collections
+
+namespace GameEffects::Collections {
+
+void PlayerCapturedCities::OnCityOccupied(GameCore::PlayerTypes ePlayer, const GameCore::City::Instance* pCity) {
+    const auto id = pCity->GetOwner();
+    if (pCity && id == m_PlayerId && !GameCore::Context::Globals::GetPlayer(ePlayer).IsFreeCities())
+        SimpleCollection::RemoveItem(MakeObject(pCity));
+}
+
+} // namespace GameEffects::Collections

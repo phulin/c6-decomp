@@ -150,3 +150,40 @@ void GreatPerson::Fill(const GameCore::Unit::GreatPerson* pkSource, GameCore::Un
 }
 
 } // namespace GameCore::Cache::Unit
+
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_RockBand.h"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Eras.h"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Trade.h"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Culture.h"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Growth.h"
+#include "Civ6/Src/GameCore/Core/Cache/Cache_Context_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Units.h"
+
+#ifndef _MSC_VER
+namespace GameCore::Cache::Unit {
+
+GameCore::GreatPersonIndividualTypes GreatPerson::GetIndividual() const {
+    return m_Variants.m_eIndividual;
+}
+
+GameCore::GreatPersonClassTypes GreatPerson::GetClass() const {
+    return m_Variants.m_eClass;
+}
+
+} // namespace GameCore::Cache::Unit
+#endif
+
+#ifdef _MSC_VER
+namespace GameCore::Cache::Unit {
+
+GameCore::GreatPersonIndividualTypes GreatPerson::GetIndividual() const {
+    return m_Variants.m_eIndividual;
+}
+
+GameCore::GreatPersonClassTypes GreatPerson::GetClass() const {
+    return m_Variants.m_eClass;
+}
+
+} // namespace GameCore::Cache::Unit
+#endif

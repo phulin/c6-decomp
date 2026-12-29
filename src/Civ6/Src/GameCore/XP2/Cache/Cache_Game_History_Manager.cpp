@@ -151,3 +151,15 @@ GameCore::MomentTypes Manager::GetMomentType(int iID) const {
 void Manager::Uninitialize() {}
 
 } // namespace GameCore::Cache::Game::History
+
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_NationalParks.h"
+
+#ifdef _MSC_VER
+namespace GameCore::Cache::Game {
+
+const History::Manager::MomentVector* History::Manager::GetAllMoments() const {
+    return &m_kValues.m_vkMoments;
+}
+
+} // namespace GameCore::Cache::Game
+#endif

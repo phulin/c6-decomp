@@ -364,11 +364,6 @@ AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Pla
     return saveTo;
 }
 
-// Linux XP2 RVA 0x2128eb0
-bool TrackedValue::TrackedStepComparer::operator()(const TrackedStep& step, const int& priority) const {
-    return std::get<3>(step) < priority;
-}
-
 // Argument packs used by XP2's localized value breakdowns.
 template void TrackedValue::AddStep<const char*>(GameCore::FixedPoint, const char*, const char*&&);
 template void TrackedValue::AddStep<const char (&)[17]>(GameCore::FixedPoint, const char*, const char (&)[17]);

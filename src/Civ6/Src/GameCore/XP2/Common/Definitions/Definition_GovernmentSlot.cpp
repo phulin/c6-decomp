@@ -5,11 +5,6 @@
 
 namespace GameCore::Definition {
 
-// Linux XP2 RVA 0x29c6000
-const char * GovernmentSlot::GetName() const {
-    return m_Name.c_str();
-}
-
 // Linux XP2 RVA 0x21faf90
 GameCore::Definition::GovernmentSlot * GovernmentSlotCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
     // Linux XP2 RVA 0x2236350

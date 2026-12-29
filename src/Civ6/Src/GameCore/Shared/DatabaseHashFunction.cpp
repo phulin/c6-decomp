@@ -3,14 +3,6 @@
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
 
-namespace Database {
-
-// Linux XP2 RVA 0x2d322c0
-// Linux XP2 RVA 0x2d322f0
-inline IDatabaseScalerFunction::~IDatabaseScalerFunction() = default;
-
-} // namespace Database
-
 namespace GameCore::Serializer {
 
 // Linux XP2 RVA 0x2d32240
@@ -34,3 +26,5 @@ void DatabaseHashFunction::Execute(Database::IDatabaseFunctionContext1* context)
 
 DatabaseHashFunction::DatabaseHashFunction() = default;
 }
+
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"

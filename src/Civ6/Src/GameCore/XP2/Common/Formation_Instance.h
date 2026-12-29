@@ -256,19 +256,3 @@ inline GameCore::IDType Instance::GetUnitID(uint uiIndex) const {
     return uiIndex < kUnitIDList.size() ? kUnitIDList[uiIndex] : GameCore::Player::ComponentID::INVALID_ID;
 }
 }
-
-namespace GameCore::Formation {
-inline bool Instance::GetIgnoreCost() const {
-    bool ignoreCost = true;
-    const GameCore::Player::Units & kUnits = m_pPlayer->GetUnits();
-    for (auto it = m_kUnitIDList.get().begin(); it != m_kUnitIDList.get().end(); ++it) {
-        const auto * pkUnit = kUnits.Find(*it);
-        if (!pkUnit) continue;
-        if (!pkUnit->GetIgnoreTerrainCost()) ignoreCost = false;
-        else if (pkUnit->GetMovementModifiers().HasEscortMobility()) return true;
-    }
-    return ignoreCost;
-}
-}
-
-inline const GameCore::Pathfinder::ResultNodeArray & GameCore::Formation::Instance::GetPathNodeArray() const { return m_kLastPath.get(); }

@@ -256,45 +256,35 @@ inline Terrain::Builder::FeatureCheckOptions::IgnoreExistingFeature::operator bo
 #include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
 #include "Civ6/Src/GameCore/Shared/Utilities.h"
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
-namespace GameCore::Map::Terrain {
-inline bool Builder::GetFeaturePlotList(int iX, int iY, PlotIndexArray & aPlots) const {
-    return GetFeaturePlotList(Map::Get().GetPlot(iX, iY), aPlots);
-}
-}
-namespace GameCore::Map::Terrain {
-inline bool Builder::GetFeaturePlotList(const Map::Plot::Instance * pkPlot, PlotIndexArray & aPlots) const {
-    aPlots.clear();
-    if (pkPlot->GetFeatureType() == static_cast<FeatureTypes>(-1)) return false;
-    const auto feature = pkPlot->GetFeature();
-    const auto* layout = feature.GetLayout();
-    if (!layout) {
-        aPlots.push_back(pkPlot->GetIndex());
-        return true;
-    }
-    const auto& plots = layout->GetPlots();
-    for (auto plot = plots.begin(), end = plots.end(); plot != end; ++plot)
-        aPlots.push_back(static_cast<int>(*plot));
-    return true;
-}
-}
 
 namespace GameCore::Map::Terrain {
-inline void Builder::SetTerrainType(int iX, int iY, TerrainTypes eNewValue) {
-    SetTerrainType(Context::Globals::EditMap()->EditPlot(iX, iY), eNewValue);
+
+// Linux XP2 RVA 0x2cce6d0
+inline Builder::FeatureCheckOptions::CheckMultiTiled::CheckMultiTiled(GameCore::Map::Terrain::Builder::FeatureCheckOptions::CheckMultiTiled::Value value)
+    : bValue(value) {}
+
+// Linux XP2 RVA 0x2cce6e0
+inline Builder::FeatureCheckOptions::IgnoreExistingFeature::IgnoreExistingFeature(GameCore::Map::Terrain::Builder::FeatureCheckOptions::IgnoreExistingFeature::Value value)
+    : bValue(value) {}
+
+// Linux XP2 RVA 0x2cce660
+inline GameCore::Map::Terrain::Builder::FeatureCheckOptions::IgnoreExistingFeature & Builder::FeatureCheckOptions::IgnoreExistingFeature::operator=(bool state) {
+    bValue = Value(state);
+    return *this;
 }
+
+// Linux XP2 RVA 0x2cce670
+inline GameCore::Map::Terrain::Builder::FeatureCheckOptions::CheckMultiTiled & Builder::FeatureCheckOptions::CheckMultiTiled::operator=(bool state) {
+    bValue = Value(state);
+    return *this;
 }
-namespace GameCore::Map::Terrain {
-inline void Builder::SetTerrainType(int iX, int iY, TerrainTypes eNewValue, ContinentTypes eNewContinentValue) {
-    SetTerrainType(Context::Globals::EditMap()->EditPlot(iX, iY), eNewValue, eNewContinentValue);
-}
-}
-namespace GameCore::Map::Terrain {
-inline bool Builder::SetFeatureType(int iX, int iY, FeatureTypes eNewValue, DirectionTypes eDirection) {
-    return SetFeatureType(Map::EditInstance().EditPlot(iX, iY), eNewValue, eDirection);
-}
-}
-namespace GameCore::Map::Terrain {
-inline bool Builder::SetFeatureType(int iX, int iY, Builder::FeatureParam kFeature) {
-    return SetFeatureType(Map::EditInstance().EditPlot(iX, iY), kFeature);
-}
-}
+
+} // namespace GameCore::Map::Terrain
+
+namespace GameCore::Map {
+
+// Linux XP2 RVA 0x2d19ba0
+inline Terrain::Builder::FeatureCheckOptions::FeatureCheckOptions(CheckMultiTiled checkMultiTiled, IgnoreExistingFeature ignoreExistingFeature)
+    : eCheckMultiTiled(checkMultiTiled), eIgnoreExistingFeature(ignoreExistingFeature) {}
+
+} // namespace GameCore::Map

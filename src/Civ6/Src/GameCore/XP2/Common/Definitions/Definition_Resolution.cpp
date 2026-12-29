@@ -79,20 +79,10 @@ void Resolution::SetEarliestEra(const char * earliestEra) {
     }
 }
 
-// Linux XP2 RVA 0x280cd60
-const char * Resolution::GetEffect1Description() const {
-    return m_Effect1Description.IsValid() ? m_Effect1Description.Get().c_str() : nullptr;
-}
-
 // Linux XP2 RVA 0x2214ae0
 void Resolution::SetEffect1Description(const char * effect1Description) {
     if (effect1Description) m_Effect1Description = ::String::Basic(effect1Description);
     else m_Effect1Description.Clear();
-}
-
-// Linux XP2 RVA 0x280cd90
-const char * Resolution::GetEffect2Description() const {
-    return m_Effect2Description.IsValid() ? m_Effect2Description.Get().c_str() : nullptr;
 }
 
 // Linux XP2 RVA 0x2214b40

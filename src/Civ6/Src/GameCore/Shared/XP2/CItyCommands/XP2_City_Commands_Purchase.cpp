@@ -365,3 +365,9 @@ GameCore::City::Commands::XP2::Purchase * Purchase::Create() {
 }
 
 } // namespace GameCore::City::Commands::XP2
+
+namespace GameCore::City::Commands::XP2 {
+
+Purchase::Purchase() = default;
+
+} // namespace GameCore::City::Commands::XP2

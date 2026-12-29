@@ -734,3 +734,11 @@ void Techs::InitializePostLoad() {
 }
 
 } // namespace GameCore::Game
+
+namespace GameCore::Game {
+
+uint Techs::GetNumTechs() const {
+    return Definitions::GetTechnologyDefinitions().GetCount();
+}
+
+} // namespace GameCore::Game

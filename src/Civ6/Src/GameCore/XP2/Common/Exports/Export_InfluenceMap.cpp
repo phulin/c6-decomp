@@ -67,12 +67,6 @@ void InfluenceMap::FillCells(short * cellData, uint mapSize) const {
     if (mapSize != 0) memcpy(cellData, &m_pkCacheInfluenceMap->m_influence.front(), (numCells2 <= mapSize ? m_pkCacheInfluenceMap->NumCells() : mapSize) + (numCells2 <= mapSize ? m_pkCacheInfluenceMap->NumCells() : mapSize));
 }
 
-// Linux XP2 RVA 0x2c898c0
-unsigned int InfluenceMap::IncrementReference() {
-    m_uiRefCount = m_uiRefCount + 1;
-    return m_uiRefCount + 1;
-}
-
 // Linux XP2 RVA 0x2c896a0
 InfluenceMap::InfluenceMap(const GameCore::Cache::AI::InfluenceMap * pkInfluenceMap) {
     m_pkInfluenceMap = nullptr;
@@ -87,5 +81,35 @@ namespace GameCore::Exports {
 // Linux XP2 RVA 0x2c89660
 InfluenceMap::InfluenceMap(GameCore::AI::InfluenceMap* map)
     : m_pkInfluenceMap(map), m_pkCacheInfluenceMap(nullptr), m_uiRefCount(1) {}
+
+} // namespace GameCore::Exports
+
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_Context.h"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_CityCommands.h"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_CityOperations.h"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_Game.h"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_GameClimateManager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_GameCulture.h"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_GameEras.h"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_GameHistoryManager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_GameStats.h"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_GameTechs.h"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_MapFeature.h"
+#include "Civ6/Src/GameCore/Core/Exports/Export_MapImprovement.h"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_Player.h"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_PlayerCulturalIdentity.h"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_PlayerGovernors.h"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_PlayerStats.h"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_UnitCommands.h"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_UnitOperations.h"
+
+namespace GameCore::Exports {
+
+void InfluenceMap::operator delete(void* p) { Context::Free(p); }
+
+InfluenceMap::~InfluenceMap() = default;
+
+// Linux XP2 RVA 0x2c89650
+void* InfluenceMap::operator new(size_t bytes) { return Context::Allocate(bytes); }
 
 } // namespace GameCore::Exports

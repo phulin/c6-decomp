@@ -407,3 +407,19 @@ bool GameCore::Map::Resource::Manager::HasResourceInTerritory(
     }
     return false;
 }
+
+bool GameCore::Map::Resource::Manager::IsResourceVisible(GameCore::PlayerTypes ePlayer,
+    GameCore::ResourceTypes eResource) {
+    if (ePlayer == GameCore::PlayerTypes::NO_PLAYER) return eResource != GameCore::ResourceTypes::NO_RESOURCE;
+    return IsResourceVisible(GameCore::Context::Globals::GetPlayer(ePlayer), eResource);
+}
+
+bool GameCore::Map::Resource::Manager::IsResourceVisible(const GameCore::Player::Instance& kPlayer,
+    GameCore::ResourceTypes eResource) {
+    return kPlayer.GetResources().IsResourceVisible(eResource);
+}
+
+GameCore::ResourceTypes GameCore::Map::Resource::Manager::GetVisibleResource(
+    const GameCore::Player::Instance& kPlayer, GameCore::ResourceTypes eResource) {
+    return kPlayer.GetResources().GetVisibleResource(eResource);
+}

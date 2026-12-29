@@ -49,16 +49,6 @@ bool GameCore::Diplomacy::Deal::Item::Favor::HasPossibleAmounts() const {
     return true;
 }
 
-// Linux XP2 RVA 0x2c70480
-bool GameCore::Diplomacy::Deal::Item::Favor::HasPossibleValues() const {
-    return false;
-}
-
-// Linux XP2 RVA 0x2c70490
-bool GameCore::Diplomacy::Deal::Item::Favor::HasPossibleDurations() const {
-    return false;
-}
-
 namespace GameCore::Diplomacy::Deal::Item {
 
 // Linux XP2 RVA 0x2c6fff0

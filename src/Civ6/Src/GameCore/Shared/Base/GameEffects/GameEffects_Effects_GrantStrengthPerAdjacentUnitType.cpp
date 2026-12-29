@@ -86,11 +86,6 @@ bool GameEffects::Effects::GrantStrengthPerAdjacentUnitType::Apply(
     return false;
 }
 
-// Linux XP2 RVA 0x24348a0
-bool GameEffects::Effects::GrantStrengthPerAdjacentUnitType::SupportsRemove() const {
-    return true;
-}
-
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x236d290

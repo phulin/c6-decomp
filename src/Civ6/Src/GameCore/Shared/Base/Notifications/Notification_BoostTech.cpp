@@ -44,3 +44,9 @@ Instance* BoostTech::Create(Notifications::Types eType, PlayerTypes ePlayer, boo
 }
 
 } // namespace GameCore::Reporting::Notification
+
+namespace GameCore::Reporting::Notification {
+
+BoostTech::BoostTech() : Instance(Notifications::Types::NOTIFICATION_TECH_BOOST) {}
+
+} // namespace GameCore::Reporting::Notification

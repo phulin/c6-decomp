@@ -77,12 +77,3 @@ inline unsigned int CityBuildings::DecrementReference() {
     return --m_uiRefCount;
 }
 }
-namespace GameCore::Exports {
-inline void CityBuildings::FillCache(GameCore::CityBuildings::Reflection::Constants1 *) {}
-}
-namespace GameCore::Exports {
-inline void CityBuildings::FillCache(GameCore::CityBuildings::Reflection::Variants1 *, bool) {}
-}
-namespace GameCore::Exports {
-inline CityBuildings::~CityBuildings() = default;
-}

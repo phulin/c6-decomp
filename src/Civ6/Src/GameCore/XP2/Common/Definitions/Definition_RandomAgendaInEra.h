@@ -139,3 +139,12 @@ inline void RandomAgendaInEra::SetAgendaTagCollection(AgendaTagReferenceCollecti
     m_AgendaTagCollection = std::move(agendaTagCollection);
 }
 }
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x231d9d0
+inline const char * RandomAgendaInEra::GetTypeName() const {
+    return m_EraType.c_str();
+}
+
+} // namespace GameCore::Definition

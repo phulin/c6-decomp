@@ -882,3 +882,21 @@ const GameCore::Formation::PathNode * Instance::GetPathLastNode() const {
 }
 
 } // namespace GameCore::Formation
+
+namespace GameCore::Formation {
+
+bool Instance::GetIgnoreCost() const {
+    bool ignoreCost = true;
+    const GameCore::Player::Units & kUnits = m_pPlayer->GetUnits();
+    for (auto it = m_kUnitIDList.get().begin(); it != m_kUnitIDList.get().end(); ++it) {
+        const auto * pkUnit = kUnits.Find(*it);
+        if (!pkUnit) continue;
+        if (!pkUnit->GetIgnoreTerrainCost()) ignoreCost = false;
+        else if (pkUnit->GetMovementModifiers().HasEscortMobility()) return true;
+    }
+    return ignoreCost;
+}
+
+} // namespace GameCore::Formation
+
+const GameCore::Pathfinder::ResultNodeArray & GameCore::Formation::Instance::GetPathNodeArray() const { return m_kLastPath.get(); }

@@ -30,7 +30,7 @@ public:
     ModifierObject();
     // XP2 declaration 0x23358c0
     // XP2 declaration 0x2335910
-    virtual ~ModifierObject() = default;
+    virtual ~ModifierObject();
     // XP2 declaration 0x2335920
     virtual GameEffects::ModifierObjectReference GetPrimaryObject();
     // XP2 declaration 0x2335940
@@ -66,3 +66,6 @@ public:
 };
 
 } // namespace GameEffects::Objects
+
+// Linux XP2 RVA 0x2430a90
+inline GameEffects::SignalWithObject & GameEffects::Objects::ModifierObject::GetOnDestroyed() { return m_OnDestroyedEvent; }

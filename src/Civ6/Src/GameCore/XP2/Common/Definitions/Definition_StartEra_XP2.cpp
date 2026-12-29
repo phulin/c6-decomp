@@ -17,11 +17,6 @@ void StartEra_XP2::SetEraType(const char * eraType) {
     }
 }
 
-// Linux XP2 RVA 0x231e5d0
-const char * StartEra_XP2::GetTypeName() const {
-    return m_EraType ? m_EraType.Get().c_str() : nullptr;
-}
-
 // Linux XP2 RVA 0x2218460
 GameCore::Definition::StartEra_XP2 * StartEra_XP2CollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
     // Linux XP2 RVA 0x226f080

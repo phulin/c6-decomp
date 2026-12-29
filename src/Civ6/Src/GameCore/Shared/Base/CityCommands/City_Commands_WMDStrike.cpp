@@ -126,9 +126,6 @@ namespace GameCore::City::Commands {
 
 static const int CurrentVersion = 1;
 
-// Linux XP2 RVA 0x281fce0
-WMDStrike::ClassParameters::ClassParameters() : eWMDType(WMDTypes::NO_WMD) {}
-
 // Linux XP2 RVA 0x281f210
 bool WMDStrike::ClassParameters::Write(Serialization::OStream& saveTo) const {
     saveTo << CurrentVersion;
@@ -263,11 +260,6 @@ SharedParameters::InstanceRef WMDStrike::MakeParameters() const {
     return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
         C6_SRC_SHARED_BASE_CITY_COMMANDS("City_Commands_WMDStrike.cpp"),
         256, 51, 0) ClassParameters());
-}
-
-// Linux XP2 RVA 0x281fdd0
-bool WMDStrike::UpdatesEndTurnBlockingState() const {
-    return false;
 }
 
 // Linux XP2 RVA 0x281f940

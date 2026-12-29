@@ -28,11 +28,6 @@ inline void StartBiasRiverCivilizationReferencePropertyBuilder::AssignProperty(G
     row->SetCivilizationReference(value);
 }
 
-// Linux XP2 RVA 0x231e4e0
-const char * StartBiasRiver::GetTypeName() const {
-    return m_CivilizationType.c_str();
-}
-
 // Linux XP2 RVA 0x2217ec0
 GameCore::Definition::StartBiasRiver * StartBiasRiverCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
     // Linux XP2 RVA 0x226ea10

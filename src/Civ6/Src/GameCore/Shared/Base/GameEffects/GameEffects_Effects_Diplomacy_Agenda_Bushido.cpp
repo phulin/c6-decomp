@@ -30,11 +30,6 @@ void DiplomacyAgendaBushido::GetTypeInfo(GameEffects::TypeInfo &) {}
 // Linux XP2 RVA 0x23614b0
 bool DiplomacyAgendaBushido::Remove(const GameEffects::PlayerReference &, int) { return true; }
 
-// Linux XP2 RVA 0x2433d30
-const char * DiplomacyAgendaBushido::GetEffectNameTextKey(GameCore::PlayerTypes) const {
-    return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_BUSHIDO";
-}
-
 // Linux XP2 RVA 0x23610e0
 bool DiplomacyAgendaBushido::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
     const ArgumentProcessor args(parameters);

@@ -177,3 +177,23 @@ void DiplomacyBaseEffect::AccumulateExtraValue(int extraValue, GameCore::PlayerT
 }
 
 } // namespace GameEffects::Effects
+
+namespace GameEffects::Effects {
+
+DiplomacyBaseEffect::DiplomacyBaseEffect()
+    : m_ScoreVisibility(0), m_ReasonVisibility(1), m_ReductionValue(0), m_ReductionTurns(0),
+      m_pGameEffects(nullptr), m_modifierId(0), m_playerOwner(nullptr), m_InitialValue(0),
+      m_MaxValue(0), m_IncrementValue(0), m_IncrementTurns(0), m_AccumulationValueSet(false),
+      m_AccumulationValue(0), m_accumulates(false), m_updateWhileDead(true) {}
+
+void DiplomacyBaseEffect::SetModifierValue(int value) {
+    m_AccumulationValueSet = true;
+    m_AccumulationValue = value;
+}
+
+int DiplomacyBaseEffect::GetCurrentValue(GameCore::PlayerTypes other) const {
+    return m_playerOwner->GetDiplomacy().GetBlackboard().GetDiplomaticModifierFrom(
+        other, GameCore::DiplomaticVisibilityTypes(-1), m_modifierId).AsInt();
+}
+
+} // namespace GameEffects::Effects

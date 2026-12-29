@@ -140,10 +140,6 @@ GameCore::Scripting::Manager & Manager::GetInstance() {
     return Context::Globals::GetContext()->GetScripting();
 }
 
-// Linux XP2 RVA 0x2d4d7e0
-Manager::StateEntry::StateEntry()
-    : m_pkState(nullptr) {}
-
 Manager::Manager() = default;
 }
 

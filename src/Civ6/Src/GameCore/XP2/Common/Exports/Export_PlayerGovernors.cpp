@@ -24,12 +24,6 @@ void * PlayerGovernors::QueryInterface(::Types::GUID guidInterface) {
     return nullptr;
 }
 
-// Linux XP2 RVA 0x2c8f9e0
-unsigned int PlayerGovernors::IncrementReference() {
-    m_uiRefCount = m_uiRefCount + 1;
-    return m_uiRefCount + 1;
-}
-
 PlayerGovernors::PlayerGovernors(const GameCore::Player::Governors & governors) : m_uiRefCount(1), m_Governors(governors) {}
 
 int PlayerGovernors::GetMinGovernorPromotionsEarned() const {
@@ -66,5 +60,33 @@ float PlayerGovernors::GetAverageGovernorPromotionsEarned() const {
     if (count == 0.0f) return 0.0f;
     return total / count;
 }
+
+} // namespace GameCore::Exports
+
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_Context.h"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_CityCommands.h"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_CityOperations.h"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_Game.h"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_GameClimateManager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_GameCulture.h"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_GameEras.h"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_GameHistoryManager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_GameStats.h"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_GameTechs.h"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_InfluenceMap.h"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_MapFeature.h"
+#include "Civ6/Src/GameCore/Core/Exports/Export_MapImprovement.h"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_Player.h"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_PlayerCulturalIdentity.h"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_PlayerStats.h"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_UnitCommands.h"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_UnitOperations.h"
+
+namespace GameCore::Exports {
+
+void PlayerGovernors::operator delete(void* p) { Context::Free(p); }
+
+// Linux XP2 RVA 0x2c8f6a0
+void* PlayerGovernors::operator new(size_t bytes) { return Context::Allocate(bytes); }
 
 } // namespace GameCore::Exports

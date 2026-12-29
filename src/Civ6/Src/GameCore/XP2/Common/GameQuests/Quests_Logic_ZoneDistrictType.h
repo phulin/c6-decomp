@@ -63,9 +63,4 @@ inline const char * ZoneDistrictType::GetTypeName() const {
 
 } // namespace GameCore::Quests::Logic
 
-namespace GameCore::Quests::Logic {
-inline ZoneDistrictType::~ZoneDistrictType() {
-    m_OnDistrictConstructed.Unsubscribe();
-}
-}
 #include "Civ6/Src/GameCore/XP2/Common/GameQuests/Quests_QuestData.h"

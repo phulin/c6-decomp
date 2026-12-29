@@ -26,11 +26,6 @@ bool DiplomacyAgendaArchipelagicState::Remove(const GameEffects::PlayerReference
     return true;
 }
 
-// Linux XP2 RVA 0x2433ca0
-const char * DiplomacyAgendaArchipelagicState::GetEffectNameTextKey(GameCore::PlayerTypes) const {
-    return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_ARCHIPELAGIC_STATE";
-}
-
 // Linux XP2 RVA 0x2360120
 bool DiplomacyAgendaArchipelagicState::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
     const ArgumentProcessor args(parameters);

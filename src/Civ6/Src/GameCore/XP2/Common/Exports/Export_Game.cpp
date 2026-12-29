@@ -319,12 +319,6 @@ Game::Game(const GameCore::Cache::Game::Instance * pkGame) {
     m_uiRefCount = 1;
 }
 
-// Linux XP2 RVA 0x2c86ab0
-unsigned int Game::IncrementReference() {
-    m_uiRefCount = m_uiRefCount + 1;
-    return m_uiRefCount + 1;
-}
-
 // Linux XP2 RVA 0x2c862f0
 void Game::InitializeCache(bool bInitailizeChildObjects) {
     if (m_pkCacheGame) const_cast<GameCore::Cache::Game::Instance *>(m_pkCacheGame)->Initialize(GameCore::Context::Globals::GetGame(), bInitailizeChildObjects);
@@ -369,5 +363,28 @@ namespace GameCore::Exports {
 // Linux XP2 RVA 0x2c85ce0
 Game::Game(GameCore::Game::Instance* game)
     : m_pkGame(game), m_pkCacheGame(nullptr), m_uiRefCount(1) {}
+
+} // namespace GameCore::Exports
+
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_Context.h"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_CityCommands.h"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_CityOperations.h"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_InfluenceMap.h"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_MapFeature.h"
+#include "Civ6/Src/GameCore/Core/Exports/Export_MapImprovement.h"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_PlayerCulturalIdentity.h"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_PlayerGovernors.h"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_PlayerStats.h"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_UnitCommands.h"
+#include "Civ6/Src/GameCore/XP2/Common/Exports/Export_UnitOperations.h"
+
+namespace GameCore::Exports {
+
+void Game::operator delete(void* p) { Context::Free(p); }
+
+Game::~Game() = default;
+
+// Linux XP2 RVA 0x2c85cd0
+void* Game::operator new(size_t bytes) { return Context::Allocate(bytes); }
 
 } // namespace GameCore::Exports

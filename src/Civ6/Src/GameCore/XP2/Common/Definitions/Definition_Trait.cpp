@@ -43,16 +43,6 @@ void Trait::SetName(const char * name) {
     else m_Name.Clear();
 }
 
-// Linux XP2 RVA 0x231ea90
-const char * Trait::GetTypeName() const {
-    return m_TraitType.c_str();
-}
-
-// Linux XP2 RVA 0x2915680
-const TraitModifierReferenceCollection & Trait::GetModifierCollection() const {
-    return m_ModifierCollection;
-}
-
 // Linux XP2 RVA 0x221a240
 GameCore::Definition::Trait * TraitCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
     // Linux XP2 RVA 0x2272960

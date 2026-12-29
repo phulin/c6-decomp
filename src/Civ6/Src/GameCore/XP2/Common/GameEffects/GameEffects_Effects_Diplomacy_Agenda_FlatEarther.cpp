@@ -54,11 +54,6 @@ bool DiplomacyAgendaFlatEarther::Apply(const GameEffects::PlayerReference & obje
 // Linux XP2 RVA 0x23da8b0
 bool DiplomacyAgendaFlatEarther::Remove(const GameEffects::PlayerReference &, int) { return true; }
 
-// Linux XP2 RVA 0x2438920
-const char * DiplomacyAgendaFlatEarther::GetEffectNameTextKey(GameCore::PlayerTypes) const {
-    return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_FLAT_EARTHER";
-}
-
 // Linux XP2 RVA 0x23da5e0
 bool DiplomacyAgendaFlatEarther::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
     const ArgumentProcessor args(parameters);

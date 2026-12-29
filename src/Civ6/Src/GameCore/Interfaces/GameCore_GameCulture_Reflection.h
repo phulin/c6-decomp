@@ -18,3 +18,9 @@ struct CivicNode1 {
 };
 
 } // namespace GameCore::GameCulture::Reflection
+
+#ifdef _MSC_VER
+inline bool GameCore::GameCulture::Reflection::CivicNode1::operator==(const CivicNode1& rhs) const {
+    return m_eType == rhs.m_eType && m_xCost == rhs.m_xCost && m_vPrereqs == rhs.m_vPrereqs;
+}
+#endif

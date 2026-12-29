@@ -147,3 +147,13 @@ unsigned int CityBuildings::GetWonderCount() const {
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+void CityBuildings::FillCache(GameCore::CityBuildings::Reflection::Constants1 *) {}
+
+void CityBuildings::FillCache(GameCore::CityBuildings::Reflection::Variants1 *, bool) {}
+
+CityBuildings::~CityBuildings() = default;
+
+} // namespace GameCore::Exports

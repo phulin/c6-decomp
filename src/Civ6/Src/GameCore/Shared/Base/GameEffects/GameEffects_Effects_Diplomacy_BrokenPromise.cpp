@@ -47,11 +47,6 @@ const char * DiplomacyBrokenPromise::GetTypeName() { return "EFFECT_DIPLOMACY_BR
 // Linux XP2 RVA 0x2366810
 void DiplomacyBrokenPromise::GetTypeInfo(GameEffects::TypeInfo &) {}
 
-// Linux XP2 RVA 0x2434090
-const char * DiplomacyBrokenPromise::GetEffectNameTextKey(GameCore::PlayerTypes) const {
-    return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_BROKEN_PROMISE";
-}
-
 // Linux XP2 RVA 0x2366970
 bool DiplomacyBrokenPromise::Remove(const GameEffects::PlayerReference & object, int modifierId) {
     DiplomacySimpleEffect::Remove(object, modifierId);

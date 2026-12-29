@@ -130,11 +130,6 @@ SharedParameters::InstanceRef NameCity::MakeParameters() const {
         128, 51, 0) ClassParameters());
 }
 
-// Linux XP2 RVA 0x281c820
-bool NameCity::UpdatesEndTurnBlockingState() const {
-    return true;
-}
-
 // Linux XP2 RVA 0x281c400
 bool NameCity::ClassParameters::Read(const ::Data::TypedVariantMap& parameters) {
     if (const auto* name = parameters.FindVariant(0xd98081f5u)) sName = name->GetAs<const char>();

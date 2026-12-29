@@ -93,3 +93,15 @@ inline const MakeTradeRoute::ClassParameters * MakeTradeRoute::GetParameters(con
     return static_cast<const ClassParameters *>(pkParameters);
 }
 }
+
+namespace GameCore::Unit::Operations {
+
+// Linux XP2 RVA 0x2da10c0
+inline void MakeTradeRoute::ClassParameters::SetResource(ResourceTypes eRes) {
+    eResource = eRes;
+}
+
+// Linux XP2 RVA 0x2da10d0
+inline MakeTradeRoute::ClassParameters::ClassParameters() : eResource(ResourceTypes::NO_RESOURCE) {}
+
+} // namespace GameCore::Unit::Operations

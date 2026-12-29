@@ -3370,3 +3370,15 @@ bool CityBuild::IsReserved(const GameCore::PlotCoord& location) const {
 }
 
 } // namespace GameCore::AI
+
+namespace GameCore::AI {
+
+GameCore::FixedPoint CityBuild::PresentValueOf(GameCore::ProjectTypes project) const {
+    if (!m_plotEvaluations.size()) return ValueManager::INVALID_PV;
+    GameCore::FixedPoint value(0);
+    if (project != GameCore::ProjectTypes(-1))
+        value = m_plotEvaluations[0].GetEvaluation().ProjectPresentValue[static_cast<int>(project)];
+    return value;
+}
+
+} // namespace GameCore::AI

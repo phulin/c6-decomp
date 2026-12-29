@@ -106,3 +106,12 @@ inline void Improvement_MODE::ResolveProperties(::Database::IDatabaseQuery1 * qu
     _ResolveProperties(query, GetTypeName());
 }
 }
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x231cae0
+inline const char * Improvement_MODE::GetTypeName() const {
+    return m_ImprovementType.c_str();
+}
+
+} // namespace GameCore::Definition

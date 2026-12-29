@@ -56,3 +56,8 @@ public:
 };
 
 } // namespace GameEffects::Effects
+
+// Linux XP2 RVA 0x2438650
+inline bool GameEffects::Effects::AdjustUnitPostCombatYield::SupportsRemove() const {
+    return true;
+}

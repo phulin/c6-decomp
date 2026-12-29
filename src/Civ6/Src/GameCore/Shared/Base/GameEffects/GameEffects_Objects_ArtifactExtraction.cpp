@@ -171,3 +171,16 @@ IStream& operator>>(IStream& loadFrom,
 }
 
 } // namespace Serialization
+
+namespace GameEffects::Objects {
+
+ArtifactExtraction::~ArtifactExtraction() {}
+
+ArtifactExtraction::ArtifactExtraction(GameCore::PlotCoord plotId, int turn) {
+    m_PlotID = plotId;
+    m_Turn = turn;
+    m_RandNumbers[0] = GameCore::Context::Globals::GetGame()->GetRandNum(
+        100, "Random value for UnitDeath Object");
+}
+
+} // namespace GameEffects::Objects

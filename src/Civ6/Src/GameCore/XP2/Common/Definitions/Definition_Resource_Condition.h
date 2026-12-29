@@ -108,3 +108,12 @@ inline void Resource_Condition::ResolveProperties(::Database::IDatabaseQuery1 * 
 namespace GameCore::Definition {
 inline void Resource_Condition::SetResourceReference(const GameCore::Definition::Resource * resourceReference) { m_ResourceReference = resourceReference; }
 }
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x231de00
+inline const char * Resource_Condition::GetTypeName() const {
+    return m_ResourceType.c_str();
+}
+
+} // namespace GameCore::Definition

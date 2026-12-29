@@ -108,3 +108,17 @@ inline int32 IPlayerGovernors::lSetTitleConsidered(lua_State * L) {
     return BasicLuaMethod(L, &GameCore::Cache::Player::Governors::SetTitleConsidered);
 }
 }
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x27a44a0
+inline int32 IPlayerGovernors::lGetSecretSociety(lua_State * L) {
+    return BasicLuaMethod<GameCore::HashID>(L, &GameCore::Cache::Player::Governors::GetSecretSociety);
+}
+
+// Linux XP2 RVA 0x27a44b0
+inline int32 IPlayerGovernors::lIsAwareOfSecretSociety(lua_State * L) {
+    return BasicLuaMethod<bool, GameCore::HashID>(L, &GameCore::Cache::Player::Governors::IsAwareOfSecretSociety);
+}
+
+} // namespace GameCore::Cache::Lua

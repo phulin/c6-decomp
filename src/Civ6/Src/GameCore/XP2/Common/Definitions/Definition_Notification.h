@@ -205,3 +205,17 @@ inline const char * Notification::GetMessageA() const { return m_Message.IsValid
 namespace GameCore::Definition {
 inline const char * Notification::GetSummary() const { return m_Summary.IsValid() ? m_Summary.Get().c_str() : nullptr; }
 }
+
+// Linux XP2 RVA 0x2d2e8c0
+inline bool GameCore::Definition::Notification::IsVisibleInUI() const {
+    return m_VisibleInUI;
+}
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x2cd0340
+inline const char * Notification::GetIcon() const {
+    return m_Icon.IsValid() ? m_Icon.Get().c_str() : nullptr;
+}
+
+} // namespace GameCore::Definition

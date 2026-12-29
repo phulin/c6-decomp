@@ -315,9 +315,7 @@ namespace GameCore::Game {
 #ifdef _MSC_VER
 __declspec(noinline)
 #endif
-inline uint Culture::GetNumCivics() const {
-    return Definitions::GetCivicDefinitions().GetCount();
-}
+
 }
 namespace GameCore::Game {
 inline eastl::vector<CivicTypes, eastl::allocator>::const_iterator Culture::begin() const {

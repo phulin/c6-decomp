@@ -28,11 +28,6 @@ inline void Resource_ConditionResourceReferencePropertyBuilder::AssignProperty(G
     row->SetResourceReference(value);
 }
 
-// Linux XP2 RVA 0x231de00
-const char * Resource_Condition::GetTypeName() const {
-    return m_ResourceType.c_str();
-}
-
 GameCore::Definition::Resource_Condition * Resource_ConditionCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
     // Linux XP2 RVA 0x226c4b0
     auto* row = new Resource_Condition();

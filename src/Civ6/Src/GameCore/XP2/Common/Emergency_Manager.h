@@ -450,12 +450,3 @@ inline EmergencySignal::EmergencySignal(const PlayerTypes ePlayer, const Instanc
 #include "Reconstruction/src/Localization/Functions.hpp"
 #include "Reconstruction/inc/Localization/String.hpp"
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/algorithm"
-
-namespace GameCore::Emergency {
-inline Instance * Manager::EditEmergency(PlayerTypes eTarget, EmergencyTypes eEmergencyType, int iStartingTurn) {
-    for (auto& entry : m_Emergencies)
-        if (entry.eTarget == eTarget && (int(eEmergencyType) == -1 || entry.eEmergencyType == eEmergencyType) &&
-            entry.iStartingTurn == iStartingTurn) return &entry;
-    return nullptr;
-}
-}

@@ -572,34 +572,6 @@ inline Member* Results::EditCombatMember(CombatMemberTypes memberType) {
 }
 }
 namespace GameCore::Combat {
-inline const char* Results::GetCombatName(CombatTypes eType) {
-    switch (eType) {
-    case CombatTypes::NO_COMBAT: return "NO_COMBAT";
-    case CombatTypes::COMBAT_MELEE: return "COMBAT_MELEE";
-    case CombatTypes::COMBAT_RANGED: return "COMBAT_RANGED";
-    case CombatTypes::COMBAT_BOMBARD: return "COMBAT_BOMBARD";
-    case CombatTypes::COMBAT_AIR: return "COMBAT_AIR";
-    case CombatTypes::COMBAT_ICBM: return "COMBAT_ICBM";
-    case CombatTypes::COMBAT_RELIGIOUS: return "COMBAT_RELIGIOUS";
-    default: return "Unknown";
-    }
-}
-}
-namespace GameCore::Combat {
-inline const char* Results::GetCombatVsName(CombatVersusTypes eType) {
-    switch (eType) {
-    case CombatVersusTypes::COMBAT_VS_UNKNOWN: return "COMBAT_VS_UNKNOWN";
-    case CombatVersusTypes::COMBAT_UNIT_VS_UNIT: return "COMBAT_UNIT_VS_UNIT";
-    case CombatVersusTypes::COMBAT_UNIT_VS_DISTRICT: return "COMBAT_UNIT_VS_DISTRICT";
-    case CombatVersusTypes::COMBAT_DISTRICT_VS_UNIT: return "COMBAT_DISTRICT_VS_UNIT";
-    case CombatVersusTypes::COMBAT_DISTRICT_VS_DISTRICT: return "COMBAT_DISTRICT_VS_DISTRICT";
-    case CombatVersusTypes::COMBAT_UNIT_VS_LOCATION: return "COMBAT_UNIT_VS_LOCATION";
-    case CombatVersusTypes::COMBAT_DISTRICT_VS_LOCATION: return "COMBAT_DISTRICT_VS_LOCATION";
-    default: return "Unknown";
-    }
-}
-}
-namespace GameCore::Combat {
 inline void Results::AddPreviewText(CombatMemberTypes memberType, Member::PreviewTextType eType,
         const Localization::String& str) {
     m_kCombatMembers[memberType].AddPreviewText(eType, str);
@@ -672,59 +644,12 @@ inline void GameCore::Combat::Results::SetDefenderCaptured(bool value) { this->m
 inline void GameCore::Combat::Results::SetWMDStrikeRange(int value) { this->m_iWMDStrikeRange = value; }
 
 namespace GameCore::Combat {
-inline Results& Results::operator=(const Results& rhs) {
-    m_kTargetLocation = rhs.m_kTargetLocation;
-    m_kAltSourceLocation = rhs.m_kAltSourceLocation;
-    m_eCombatType = rhs.m_eCombatType;
-    m_bAttackerAdvances = rhs.m_bAttackerAdvances;
-    m_bDefenderCaptured = rhs.m_bDefenderCaptured;
-    m_bLocationPillaged = rhs.m_bLocationPillaged;
-    m_bDefenderRetaliates = rhs.m_bDefenderRetaliates;
-    m_bVisualize = rhs.m_bVisualize;
-    m_bAttackedAdvancedVis = rhs.m_bAttackedAdvancedVis;
-    m_eWMDType = rhs.m_eWMDType;
-    m_iWMDStrikeRange = rhs.m_iWMDStrikeRange;
-    m_eWMDStatus = rhs.m_eWMDStatus;
-    m_eDefenseType = rhs.m_eDefenseType;
-    for (int i = 0; i < MEMBER_COUNT; ++i) {
-        m_pUnits[i] = rhs.m_pUnits[i];
-        m_pDistricts[i] = rhs.m_pDistricts[i];
-        m_kCombatMembers[i] = rhs.m_kCombatMembers[i];
-    }
-    m_iDamageMemberCount = rhs.m_iDamageMemberCount;
-    for (int i = 0; i < m_iDamageMemberCount; ++i)
-        m_kDamageMembers[i] = rhs.m_kDamageMembers[i];
-    return *this;
-}
-}
-
-namespace GameCore::Combat {
 inline void Results::SetLocation(const PlotCoord* pkLocation) { if (pkLocation) m_kTargetLocation = *pkLocation; }
 }
 namespace GameCore::Combat {
 inline void Results::SetAltSourceLocation(const PlotCoord* pkLocation) {
     if (pkLocation) m_kAltSourceLocation = *pkLocation;
 }
-}
-
-namespace GameCore::Combat {
-inline const char* Results::GetDefenseName(DefenseTypes eType) {
-    switch (eType) {
-    case DefenseTypes::NO_DEFENSE: return "NO_DEFENSE";
-    case DefenseTypes::DISTRICT_DEFENSE_OUTER: return "DISTRICT_DEFENSE_OUTER";
-    case DefenseTypes::DISTRICT_DEFENSE_GARRISON: return "DISTRICT_DEFENSE_GARRISON";
-    default: return "Unknown";
-    }
-}
-}
-namespace GameCore::Combat {
-inline const char* Results::GetCombatName() const { return GetCombatName(m_eCombatType); }
-}
-namespace GameCore::Combat {
-inline const char* Results::GetDefenseName() const { return GetDefenseName(m_eDefenseType); }
-}
-namespace GameCore::Combat {
-inline const char* Results::GetCombatVsName() const { return GetCombatVsName(GetVersusType()); }
 }
 
 namespace GameCore::Combat {

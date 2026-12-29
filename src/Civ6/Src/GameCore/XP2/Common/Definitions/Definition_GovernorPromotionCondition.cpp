@@ -29,11 +29,6 @@ inline void GovernorPromotionConditionEarliestGameEraReferencePropertyBuilder::A
     row->SetEarliestGameEraReference(value);
 }
 
-// Linux XP2 RVA 0x231c640
-const char * GovernorPromotionCondition::GetTypeName() const {
-    return m_GovernorPromotionType.c_str();
-}
-
 // Linux XP2 RVA 0x21fbbc0
 GameCore::Definition::GovernorPromotionCondition * GovernorPromotionConditionCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
     // Linux XP2 RVA 0x2237000

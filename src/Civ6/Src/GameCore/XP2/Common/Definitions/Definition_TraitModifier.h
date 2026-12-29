@@ -80,3 +80,8 @@ inline int32 GameCore::Definition::TraitModifier::GetDatabaseRowId() const noexc
 namespace GameCore::Definition {
 inline void TraitModifier::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
+
+// Linux XP2 RVA 0x29156b0
+inline uint32 GameCore::Definition::TraitModifier::GetModifierIdHash() const {
+    return m_ModifierIdHash;
+}

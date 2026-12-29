@@ -5,11 +5,6 @@
 
 namespace GameCore::Definition {
 
-// Linux XP2 RVA 0x231f3b0
-const char * VotingBlocker::GetTypeName() const {
-    return m_VotingBlockerType.c_str();
-}
-
 // Linux XP2 RVA 0x221f270
 GameCore::Definition::VotingBlocker * VotingBlockerCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
     // Linux XP2 RVA 0x2277840

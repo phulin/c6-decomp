@@ -1508,3 +1508,9 @@ GameCore::Interfaces::IFeatureDefinition1* Definitions::GetDefinition(GameCore::
 
 Definitions::Definitions() = default;
 }
+
+namespace GameCore::Exports {
+
+Definitions::~Definitions() = default;
+
+} // namespace GameCore::Exports

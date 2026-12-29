@@ -140,3 +140,9 @@ GameCore::Cache::City::Instance * Gold::GetCity() const {
 }
 
 } // namespace GameCore::Cache::City
+
+namespace GameCore::Cache::City {
+
+void Gold::Update(const GameCore::City::Gold *, bool, bool) {}
+
+} // namespace GameCore::Cache::City

@@ -30,11 +30,6 @@ inline void GameSpeed_ScalingGameSpeedDurationCollectionPropertyBuilder::AssignP
     gameSpeed_Scaling->SetGameSpeedDurationCollection(std::move(gameSpeedDurationCollection));
 }
 
-// Linux XP2 RVA 0x231c180
-const char * GameSpeed_Scaling::GetTypeName() const {
-    return m_GameSpeedScalingType.c_str();
-}
-
 // Linux XP2 RVA 0x21f9ec0
 GameCore::Definition::GameSpeed_Scaling * GameSpeed_ScalingCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
     // Linux XP2 RVA 0x2235450

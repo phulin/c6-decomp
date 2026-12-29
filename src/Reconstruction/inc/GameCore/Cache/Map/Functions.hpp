@@ -20,12 +20,4 @@ const GameCore::Cache::Map::Instance & GetInstance();
 
 } // namespace GameCore::Cache::Map
 
-namespace GameCore::Cache::Map {
-inline int CoordRange(int iCoord, int iRange, bool bWrap) {
-    if (bWrap) {
-        if (iCoord < 0) return iRange + iCoord % iRange;
-        if (iCoord >= iRange) return iCoord % iRange;
-    }
-    return iCoord;
-}
-}
+#include "Civ6/Src/GameCore/Core/Cache/Cache_Map_Utility.h"

@@ -225,3 +225,47 @@ inline bool Instance::IsLayerVisible(int iX, int iY, uint uiLayerID) const {
     return IsLayerVisible(iX + (iY * m_uiGridWidth), uiLayerID);
 }
 }
+
+namespace GameCore::Cache::Map::Player::Visibility {
+
+// Linux XP2 RVA 0x27f5290
+inline Instance::Layer::Layer(uint id)
+    : m_id(id), m_uiIndex(UINT32_MAX), m_uiCount(0), m_pCount(nullptr) {}
+
+// Linux XP2 RVA 0x27aa900
+inline const GameCore::Cache::Map::Player::Visibility::Instance::Layer::EntryType * Instance::Layer::GetEntry(uint uiPlotIndex) const {
+    return m_pCount + uiPlotIndex;
+}
+
+// Linux XP2 RVA 0x27aa860
+inline bool Instance::IsRevealed(const GameCore::PlotCoord & kCoord) const {
+    return m_pbRevealed[(m_uiGridWidth * kCoord.y) + kCoord.x];
+}
+
+// Linux XP2 RVA 0x2c918d0
+inline bool Instance::IsValid(int iX, int iY) const {
+    if (m_uiGridWidth > iX) return m_uiGridHeight > iY;
+    return false;
+}
+
+// Linux XP2 RVA 0x2c91900
+inline bool Instance::IsValid(uint uiPlotIndex) const {
+    return (m_uiGridHeight * m_uiGridWidth) > uiPlotIndex;
+}
+
+} // namespace GameCore::Cache::Map::Player::Visibility
+
+#ifdef _MSC_VER
+namespace GameCore::Cache::Map::Player::Visibility {
+
+inline RevealedState Instance::GetRevealedState(const PlotCoord& coord) const {
+    return GetRevealedState(coord.y * m_uiGridWidth + coord.x);
+}
+
+inline RevealedState Instance::GetRevealedState(uint index) const {
+    if (IsVisible(index)) return RevealedState::VISIBLE;
+    return m_pbRevealed[index] ? RevealedState::REVEALED : RevealedState::HIDDEN;
+}
+
+} // namespace GameCore::Cache::Map::Player::Visibility
+#endif

@@ -7,3 +7,11 @@ void GameCore::Map::Team::Attributes::Destroy() {
 // Linux XP2 RVA 0x2a4daa0
 void GameCore::Map::Team::Attributes::Initialize(uint iPlotCount) {
 }
+
+namespace GameCore::Map::Team {
+
+Attributes::Attributes() = default;
+
+Attributes::~Attributes() = default;
+
+} // namespace GameCore::Map::Team

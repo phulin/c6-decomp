@@ -46,11 +46,6 @@ bool DiplomacyAgendaRavenBanner::Apply(const GameEffects::PlayerReference & obje
 // Linux XP2 RVA 0x23dbfe0
 bool DiplomacyAgendaRavenBanner::Remove(const GameEffects::PlayerReference &, int) { return true; }
 
-// Linux XP2 RVA 0x2438a10
-const char * DiplomacyAgendaRavenBanner::GetEffectNameTextKey(GameCore::PlayerTypes) const {
-    return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_RAVEN_BANNER";
-}
-
 // Linux XP2 RVA 0x23dbc90
 bool DiplomacyAgendaRavenBanner::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
     const ArgumentProcessor args(parameters);

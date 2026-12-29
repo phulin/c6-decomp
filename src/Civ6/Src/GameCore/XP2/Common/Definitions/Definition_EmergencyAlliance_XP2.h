@@ -170,3 +170,12 @@ inline const EmergencyScoreSourceReferenceCollection & EmergencyAlliance_XP2::Ge
 }
 
 } // namespace GameCore::Definition
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x231bbf0
+inline const char * EmergencyAlliance_XP2::GetTypeName() const {
+    return m_EmergencyType ? m_EmergencyType.Get().c_str() : nullptr;
+}
+
+} // namespace GameCore::Definition

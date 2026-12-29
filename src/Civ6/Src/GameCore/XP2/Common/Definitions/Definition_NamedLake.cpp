@@ -31,11 +31,6 @@ inline void NamedLakeLakeCivilizationsPropertyBuilder::AssignProperty(NamedLake 
     namedLake->SetLakeCivilizations(std::move(lakeCivilizations));
 }
 
-// Linux XP2 RVA 0x231d170
-const char * NamedLake::GetTypeName() const {
-    return m_NamedLakeType.c_str();
-}
-
 // Linux XP2 RVA 0x22039f0
 GameCore::Definition::NamedLake * NamedLakeCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
     // Linux XP2 RVA 0x223fcf0

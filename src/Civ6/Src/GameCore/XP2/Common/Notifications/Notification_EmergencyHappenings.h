@@ -25,5 +25,4 @@ protected:
     static GameCore::Reporting::Notification::Instance * Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const ::Data::TypedVariantKeyedContainer * pkParameters);
 };
 
-inline EmergencyHappenings::EmergencyHappenings() : Instance(Notifications::Types::NOTIFICATION_DEFAULT) {}
 }

@@ -171,3 +171,9 @@ void TradeManager::FillCache(GameCore::TradeManager::Reflection::Variants1 * pkD
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+TradeManager::~TradeManager() = default;
+
+} // namespace GameCore::Exports

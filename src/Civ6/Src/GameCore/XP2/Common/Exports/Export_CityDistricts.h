@@ -71,12 +71,3 @@ inline unsigned int CityDistricts::DecrementReference() {
     return --m_uiRefCount;
 }
 }
-namespace GameCore::Exports {
-inline void CityDistricts::FillCache(GameCore::CityDistricts::Reflection::Constants1 *) {}
-}
-namespace GameCore::Exports {
-inline void CityDistricts::FillCache(GameCore::CityDistricts::Reflection::Variants1 *, bool) {}
-}
-namespace GameCore::Exports {
-inline CityDistricts::~CityDistricts() = default;
-}

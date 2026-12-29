@@ -160,3 +160,12 @@ inline const Technology * Improvement_Tourism::GetPrereqTechReference() const {
 }
 
 } // namespace GameCore::Definition
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x231cb20
+inline const char * Improvement_Tourism::GetTypeName() const {
+    return m_ImprovementType.c_str();
+}
+
+} // namespace GameCore::Definition

@@ -32,3 +32,12 @@ private:
 };
 
 } // namespace GameEffects::Effects
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x2434010
+inline const char * DiplomacyAgendaZealot::GetEffectNameTextKey(GameCore::PlayerTypes) const {
+    return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_ZEALOT";
+}
+
+} // namespace GameEffects::Effects

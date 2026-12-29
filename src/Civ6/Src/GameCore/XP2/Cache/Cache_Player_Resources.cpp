@@ -211,3 +211,16 @@ void Resources::Fill(const GameCore::Player::Resources* pkResources, Values& kVa
 }
 
 } // namespace GameCore::Cache::Player
+
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Governor_Instance.h"
+
+#ifdef _MSC_VER
+namespace GameCore::Cache::Player {
+
+int Resources::GetResourceImportPerTurn(ResourceTypes resource) const {
+    return m_kValues.m_aImportedResourcePerTurn[static_cast<size_t>(GameCore::Types::GetIndex(resource))];
+}
+
+} // namespace GameCore::Cache::Player
+#endif

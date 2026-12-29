@@ -35,11 +35,6 @@ void DiplomaticVisibilitySource_XP1::SetTradePostTrait(const char * tradePostTra
     else m_TradePostTrait.Clear();
 }
 
-// Linux XP2 RVA 0x231b9e0
-const char * DiplomaticVisibilitySource_XP1::GetTypeName() const {
-    return m_VisibilitySourceType.c_str();
-}
-
 // Linux XP2 RVA 0x21f44c0
 GameCore::Definition::DiplomaticVisibilitySource_XP1 * DiplomaticVisibilitySource_XP1CollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
     // Linux XP2 RVA 0x222e000

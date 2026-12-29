@@ -41,12 +41,6 @@ std::size_t Length(const char* text) { return text ? std::strlen(text) : 0; }
 std::size_t Length(const char16_t* text) { return text ? Platform::Details::impl_strlen(text) : 0; }
 } // namespace
 
-// Linux Civ6 VA 0x396ade0
-inline ArrayVariant::ArrayVariant(VariantMap* map, uint flags) { Set(map, flags); }
-
-// Linux Civ6 VA 0x396aec0
-inline ArrayVariant::ArrayVariant(VariantVector* vector, uint flags) { Set(vector, flags); }
-
 // Linux Civ6 VA 0x3968610
 VariantMap::VariantMap() { SetManager(&ms_DefaultManager); }
 

@@ -165,3 +165,35 @@ inline const SharedParameters::Instance * BaseHandler::GetParameters(const Share
     return pkParameters;
 }
 }
+
+// Linux XP2 RVA 0x2d95660
+inline bool GameCore::Unit::Operations::BaseHandler::CanBeInterrupted() const {
+    return true;
+}
+
+// Linux XP2 RVA 0x2d95680
+inline bool GameCore::Unit::Operations::BaseHandler::TurnStartCheck(GameCore::Unit::Instance *) { return false; }
+
+namespace GameCore::Unit::Operations {
+
+// Linux XP2 RVA 0x2d956a0
+inline bool BaseHandler::TimerComplete(Unit::Instance * pkUnit, const Node & kNode, ProcessingData & kCallerData) {
+    return false;
+}
+
+// Linux XP2 RVA 0x2d956c0
+inline bool BaseHandler::CheckInsert(Unit::Instance * pkUnit, Request & kRequest) {
+    return true;
+}
+
+// Linux XP2 RVA 0x2d956d0
+inline const Map::Plot::Instance * BaseHandler::GetTargetPlot(Unit::Instance * pkUnit, const Node & kNode) const {
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x2d96890
+inline bool BaseHandler::Update(Unit::Instance * pkUnit, const Node & kNode, ProcessingData & kCallerData) {
+    return false;
+}
+
+} // namespace GameCore::Unit::Operations

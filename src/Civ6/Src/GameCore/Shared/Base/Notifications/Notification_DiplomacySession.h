@@ -63,5 +63,3 @@ protected:
 };
 
 } // namespace GameCore::Reporting::Notification
-
-inline GameCore::Reporting::Notification::DiplomacySession::DiplomacySession() : Instance(GameCore::Notifications::Types::NOTIFICATION_DIPLOMACY_SESSION) {}

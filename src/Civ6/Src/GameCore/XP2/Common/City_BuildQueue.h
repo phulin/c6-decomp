@@ -847,3 +847,15 @@ inline GameCore::FixedPoint BuildQueue::GetCorpsArmiesProductionDiscount(GameCor
 }
 
 } // namespace GameCore::City
+
+namespace GameCore::City {
+
+// Linux XP2 RVA 0x285f560
+inline BuildQueue::ProgressUpdateParameters::ProgressUpdateParameters()
+    : xProgress(0), xCurrentProgress(0), xTotalBonuses(1) {}
+
+// Linux XP2 RVA 0x285f5a0
+inline BuildQueue::BuildProgressStatus::BuildProgressStatus()
+    : iRequiredProgress(0), xCurrentProgress(0), bIsComplete(false) {}
+
+} // namespace GameCore::City

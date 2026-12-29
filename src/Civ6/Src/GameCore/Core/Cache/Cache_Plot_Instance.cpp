@@ -246,11 +246,6 @@ bool Instance::IsFinalKindOf(uint uiType) const {
     return uiType == 0x49ec56a8;
 }
 
-// Linux XP2 RVA 0x27f8cb0
-int Instance::GetAppeal() const {
-    return m_kVariants.m_iPlotAppeal;
-}
-
 // Linux XP2 RVA 0x27f8b30
 const GameCore::Cache::Map::Plot::CityAttributes & Instance::GetCityAttributes() const {
     return GameCore::Cache::Map::CityPlots::GetAttributes(m_iCityAttributeIndex);

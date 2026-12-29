@@ -27,7 +27,7 @@ public:
     // XP2 declaration 0x23f1790
     PlotYields(GameEffects::Instance & gameEffects);
     // XP2 declaration 0x23f1810
-    ~PlotYields() = default;
+    ~PlotYields();
     PlotYields(const GameEffects::PlotYields &);
     PlotYields(GameEffects::PlotYields &&);
     GameEffects::PlotYields & operator=(const GameEffects::PlotYields &);
@@ -91,36 +91,8 @@ public:
     std::vector<std::tuple<GameCore::YieldTypes, int>, std::allocator<std::tuple<GameCore::YieldTypes, int> > > GetPlotYields() const;
 };
 
-inline PlotYields::PlotYields(GameEffects::Instance & gameEffects)
-    : m_GameEffects(gameEffects),
-      m_Counter(0),
-      m_CollectionItemAddedEvent(),
-      m_ObjectHandles(),
-      m_Objects() {}
 }
-inline const GameEffects::ModifierObjectReferenceList & GameEffects::PlotYields::GetCollection() const { return m_Objects; }
-inline GameEffects::SignalWithObject & GameEffects::PlotYields::GetCollectionItemAddedEvent() { return m_CollectionItemAddedEvent; }
 
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Economic.h"
-namespace GameEffects {
-inline GameCore::ImprovementTypes PlotYieldData::GetImprovementOverride() const { return m_eImprovementOverride; }
-}
-namespace GameEffects {
-inline const GameCore::Map::Plot::Instance * PlotYieldData::GetPlot() const { return m_pPlot; }
-}
-namespace GameEffects {
-inline PlotYieldData::PlotYieldData(const GameCore::Map::Plot::Instance * plot, const GameCore::City::Instance * city, GameCore::ImprovementTypes improvement)
-    : m_pCity(city), m_pPlot(plot), m_eImprovementOverride(improvement) {}
-}
-namespace GameEffects {
-inline PlotIndex PlotYieldData::GetPlotIndex() const {
-    return m_pPlot ? m_pPlot->GetIndex() : -1;
-}
-}
-namespace GameEffects {
-inline GameCore::PlotCoord PlotYieldData::GetPlotLocation() const {
-    return m_pPlot ? m_pPlot->GetLocation() : GameCore::PlotCoord{};
-}
-}

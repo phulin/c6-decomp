@@ -42,11 +42,6 @@ void EmergencyGoalText::SetTentativeGoalDescription(const char * tentativeGoalDe
     else m_TentativeGoalDescription.Clear();
 }
 
-// Linux XP2 RVA 0x231bc80
-const char * EmergencyGoalText::GetTypeName() const {
-    return m_GoalType.c_str();
-}
-
 // Linux XP2 RVA 0x21f6a20
 GameCore::Definition::EmergencyGoalText * EmergencyGoalTextCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
     // Linux XP2 RVA 0x2231b10

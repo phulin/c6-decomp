@@ -344,3 +344,14 @@ bool MakeDeal::GetNotificationText(Localization::String& kMessage, Localization:
 }
 
 } // namespace GameCore::Diplomacy::Statement
+
+namespace GameCore::Diplomacy::Statement {
+
+MakeDeal* MakeDeal::Create(Types::Type eStatementTypeID, PlayerTypes eFromPlayer, PlayerTypes eToPlayer) {
+    auto* statement = static_cast<MakeDeal*>(Create(eStatementTypeID));
+    statement->SetFromPlayer(eFromPlayer);
+    statement->SetToPlayer(eToPlayer);
+    return statement;
+}
+
+} // namespace GameCore::Diplomacy::Statement

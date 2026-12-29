@@ -415,11 +415,6 @@ inline const GameCore::Analysis::Manager & Instance::GetAnalysisManager() const 
     return *m_pkAnalysisManager;
 }
 }
-namespace GameCore::Game {
-inline const GameEffects::Instance * Instance::GetGameEffects() const {
-    return m_GameEffects.get();
-}
-}
 
 namespace GameCore::Game {
 inline GameCore::IntRange Instance::GetRandNum(GameCore::IntRange iNum, const char * pszLog) {
@@ -460,5 +455,15 @@ namespace GameCore::Game {
 inline Signals& Instance::GetSignals() {
     return *m_pkGameSignals.get();
 }
+
+} // namespace GameCore::Game
+
+namespace GameCore::Game {
+
+// Linux XP2 RVA 0x2667a40
+inline bool Instance::IsKindOf(uint uiType) const { return uiType == 0; }
+
+// Linux XP2 RVA 0x2667a50
+inline bool Instance::IsFinalKindOf(uint uiType) const { return uiType == 0; }
 
 } // namespace GameCore::Game

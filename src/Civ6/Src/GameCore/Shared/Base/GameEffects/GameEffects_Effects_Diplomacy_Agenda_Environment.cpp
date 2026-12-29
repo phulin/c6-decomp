@@ -66,11 +66,6 @@ bool DiplomacyAgendaEnvironment::Remove(const GameEffects::PlayerReference & obj
     return true;
 }
 
-// Linux XP2 RVA 0x2433d90
-const char * DiplomacyAgendaEnvironment::GetEffectNameTextKey(GameCore::PlayerTypes) const {
-    return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_ENVIRONMENT";
-}
-
 // Linux XP2 RVA 0x2361c40
 bool DiplomacyAgendaEnvironment::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
     const ArgumentProcessor args(parameters);

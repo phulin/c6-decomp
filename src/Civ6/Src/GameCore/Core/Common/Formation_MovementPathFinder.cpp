@@ -59,3 +59,9 @@ void MovementPathFinder::Uninitialize() {
 }
 
 } // namespace GameCore::Formation
+
+namespace GameCore::Formation {
+
+MovementPathFinder::~MovementPathFinder() = default;
+
+} // namespace GameCore::Formation

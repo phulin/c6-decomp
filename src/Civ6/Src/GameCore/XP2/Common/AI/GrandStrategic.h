@@ -319,12 +319,6 @@ inline ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0> > & CityPlanner:
 }
 
 namespace GameCore::AI {
-inline CityPlanner::~CityPlanner() {
-    Uninitialize();
-}
-}
-
-namespace GameCore::AI {
 inline void CityPlanner::SetBaseExpansionScore(int baseScore) {
     m_expansionScore = std::min(baseScore, m_expansionScore);
 }

@@ -144,21 +144,6 @@
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 
 #include "Civ6/Src/GameCore/Interfaces/GameCore_DealTypes.h"
-namespace GameCore::Diplomacy::Deal::Item {
-inline bool IsActionTypeAlliance(ActionTypes action) {
-    switch (action) {
-    case ActionTypes::ALLIANCE:
-    case ActionTypes::ALLIANCE_CULTURAL:
-    case ActionTypes::ALLIANCE_ECONOMIC:
-    case ActionTypes::ALLIANCE_MILITARY:
-    case ActionTypes::ALLIANCE_RESEARCH:
-    case ActionTypes::ALLIANCE_RELIGIOUS:
-        return true;
-    default:
-        return false;
-    }
-}
-}
 
 namespace Data {
 Serialization::IStream& operator>>(Serialization::IStream&, TypedVariantMap&);
@@ -950,5 +935,11 @@ const Agreements* Agreements::Find(GameCore::PlayerTypes eFromPlayer,
     }
     return nullptr;
 }
+
+} // namespace GameCore::Diplomacy::Deal::Item
+
+namespace GameCore::Diplomacy::Deal::Item {
+
+Agreements::~Agreements() { Revoke(); }
 
 } // namespace GameCore::Diplomacy::Deal::Item

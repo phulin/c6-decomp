@@ -52,3 +52,8 @@ public:
 };
 
 } // namespace GameEffects::Effects
+
+// Linux XP2 RVA 0x2432a20
+inline bool GameEffects::Effects::AdjustTechnologyBoost::SupportsRemove() const {
+    return true;
+}

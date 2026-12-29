@@ -60,9 +60,3 @@ protected:
 };
 
 } // namespace GameEffects::Collections
-
-namespace GameEffects::Collections {
-inline const ModifierObjectReference& SimpleCollection::GetOwner() const {
-    return m_Owner;
-}
-}

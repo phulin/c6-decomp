@@ -44,9 +44,6 @@ public:
 
 #include "Civ6/Src/GameCore/XP2/Common/Exports/Export_Context.h"
 namespace GameCore::Exports {
-inline void PlayerGovernors::operator delete(void* p) { Context::Free(p); }
-}
-namespace GameCore::Exports {
 inline unsigned int PlayerGovernors::DecrementReference() {
     if (m_uiRefCount == 1) {
         delete this;
@@ -58,3 +55,13 @@ inline unsigned int PlayerGovernors::DecrementReference() {
 namespace GameCore::Exports {
 inline PlayerGovernors::~PlayerGovernors() = default;
 }
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c8f9e0
+inline unsigned int PlayerGovernors::IncrementReference() {
+    m_uiRefCount = m_uiRefCount + 1;
+    return m_uiRefCount + 1;
+}
+
+} // namespace GameCore::Exports

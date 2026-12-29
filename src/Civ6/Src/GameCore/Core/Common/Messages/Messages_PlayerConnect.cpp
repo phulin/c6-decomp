@@ -102,11 +102,6 @@ namespace GameCore::Configuration::Player {
 extern Data::VariantKey Key_SlotStatus;
 }
 
-// Linux XP2 RVA 0x2d26c00
-bool GameCore::Messages::PlayerConnectionChange::GetUnreadiesTurn() const {
-    return false;
-}
-
 namespace GameCore::Messages {
 
 const char* PlayerConnectionChange::ms_szIntanceName = "PlayerConnectionChange";

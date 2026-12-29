@@ -66,10 +66,4 @@ inline const char * TriggerCivicBoost::GetTypeName() const {
 
 } // namespace GameCore::Quests::Logic
 
-namespace GameCore::Quests::Logic {
-inline TriggerCivicBoost::~TriggerCivicBoost() {
-    m_OnCivicCulturevated.Unsubscribe();
-    m_OnCivicBoosted.Unsubscribe();
-}
-}
 #include "Civ6/Src/GameCore/XP2/Common/GameQuests/Quests_QuestData.h"

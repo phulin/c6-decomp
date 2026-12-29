@@ -49,3 +49,9 @@ Instance* PrideMomentRecorded::Create(Notifications::Types eType, PlayerTypes eP
 }
 
 } // namespace GameCore::Reporting::Notification
+
+namespace GameCore::Reporting::Notification {
+
+PrideMomentRecorded::PrideMomentRecorded() : Instance(Notifications::Types::NOTIFICATION_PRIDE_MOMENT_RECORDED) {}
+
+} // namespace GameCore::Reporting::Notification

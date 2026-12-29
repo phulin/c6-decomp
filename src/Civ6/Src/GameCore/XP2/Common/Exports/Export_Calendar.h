@@ -62,6 +62,3 @@ inline unsigned int Calendar::DecrementReference() {
     return --m_uiRefCount;
 }
 }
-namespace GameCore::Exports {
-inline Calendar::~Calendar() = default;
-}

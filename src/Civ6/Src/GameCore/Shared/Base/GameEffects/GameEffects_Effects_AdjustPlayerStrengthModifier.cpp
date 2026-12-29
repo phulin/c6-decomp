@@ -45,11 +45,6 @@ void GameEffects::Effects::AdjustPlayerStrengthModifier::BeforeUpdate(int modifi
 void GameEffects::Effects::AdjustPlayerStrengthModifier::AfterUpdate(int modifierId) {
 }
 
-// Linux XP2 RVA 0x2432390
-bool GameEffects::Effects::AdjustPlayerStrengthModifier::SupportsRemove() const {
-    return true;
-}
-
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x23505f0

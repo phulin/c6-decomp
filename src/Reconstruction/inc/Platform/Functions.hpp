@@ -11,4 +11,4 @@ void dprintf(const char * format, ...);
 
 } // namespace Platform
 
-inline void Platform::AssertEnable(bool) {}
+#include "CivTech/Libs/Platform/Common/Platform_Assert.h"

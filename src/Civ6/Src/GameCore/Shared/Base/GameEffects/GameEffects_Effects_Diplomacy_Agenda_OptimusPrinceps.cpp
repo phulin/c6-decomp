@@ -58,11 +58,6 @@ bool DiplomacyAgendaOptimusPrinceps::Apply(const GameEffects::PlayerReference & 
 // Linux XP2 RVA 0x2364070
 bool DiplomacyAgendaOptimusPrinceps::Remove(const GameEffects::PlayerReference &, int) { return true; }
 
-// Linux XP2 RVA 0x2433f10
-const char * DiplomacyAgendaOptimusPrinceps::GetEffectNameTextKey(GameCore::PlayerTypes) const {
-    return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_OPTIMUS_PRINCEPS";
-}
-
 // Linux XP2 RVA 0x2363d00
 bool DiplomacyAgendaOptimusPrinceps::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
     const ArgumentProcessor args(parameters);

@@ -38,3 +38,12 @@ private:
 };
 
 } // namespace GameEffects::Effects
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x2436a90
+inline const char * DiplomacyCulturalId::GetEffectNameTextKey(GameCore::PlayerTypes) const {
+    return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_CULTURAL_ID";
+}
+
+} // namespace GameEffects::Effects

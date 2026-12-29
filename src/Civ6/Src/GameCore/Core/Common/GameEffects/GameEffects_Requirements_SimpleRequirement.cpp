@@ -166,17 +166,17 @@ void SimpleRequirement::SetState(RequirementState state, bool dispatchIfChanged)
     }
 }
 
-// Linux XP2 RVA 0x24269d0
-// Linux XP2 RVA 0x2426a00
-template<class Interface>
-Interface* SimpleRequirement::CascadeQueryInterface() {
-    if (auto* subject = GetSubject()->TryQueryInterface<Interface>()) {
-        return subject;
-    }
-    return GetContext()->TryQueryInterface<Interface>();
-}
-
 template IUnitInterface* SimpleRequirement::CascadeQueryInterface<IUnitInterface>();
 template IPlayerInterface* SimpleRequirement::CascadeQueryInterface<IPlayerInterface>();
+
+} // namespace GameEffects::Requirements
+
+namespace GameEffects::Requirements {
+
+const GameEffects::ModifierObjectReference & SimpleRequirement::GetContext() const { return m_Context; }
+
+const GameEffects::ModifierObjectReference & SimpleRequirement::GetSubject() const { return m_Subject; }
+
+void SimpleRequirement::Invalidate() { SetState(true); }
 
 } // namespace GameEffects::Requirements

@@ -6,11 +6,6 @@
 
 namespace GameCore::Definition {
 
-// Linux XP2 RVA 0x231d600
-const char * Project_MODE::GetTypeName() const {
-    return m_ProjectType.c_str();
-}
-
 void Project_MODE::SetResourceType(const char * resourceType) {
     if (resourceType) {
         m_ResourceType = resourceType;

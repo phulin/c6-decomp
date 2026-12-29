@@ -275,3 +275,18 @@ GameCore::HeroClassTypes Instance::GetHeroClassType() const {
 }
 
 } // namespace GameCore::Cache::Unit
+
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Visibility_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Visibility_Instance.h"
+#include "Civ6/Src/GameCore/Core/Cache/Cache_Map_EventStream.h"
+#include "Reconstruction/inc/GameCore/Cache/Map/EventStream/Functions.hpp"
+
+#ifdef _MSC_VER
+namespace GameCore::Cache {
+
+Definition::UnitReference Unit::Instance::GetDefinition() const {
+    return Definitions::GetUnitDefinitions().At(static_cast<uint>(m_kConstants.m_eTypeIndex));
+}
+
+} // namespace GameCore::Cache
+#endif

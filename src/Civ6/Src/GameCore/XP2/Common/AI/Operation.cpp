@@ -2267,3 +2267,11 @@ void OperationTeam::RemoveUnit(GameCore::IDType unitId) {
 }
 
 } // namespace GameCore::AI::Operation
+
+namespace GameCore::AI::Operation {
+
+const GameCore::PlotCoord & OperationTeam::GetUnitListLocation(uint list) const {
+    return m_memberStorageLocation[list < m_memberStorageLocation.size() ? list : 0];
+}
+
+} // namespace GameCore::AI::Operation

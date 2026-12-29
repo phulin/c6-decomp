@@ -135,6 +135,3 @@ inline unsigned int City::DecrementReference() {
     return --m_uiRefCount;
 }
 }
-namespace GameCore::Exports {
-inline City::~City() = default;
-}

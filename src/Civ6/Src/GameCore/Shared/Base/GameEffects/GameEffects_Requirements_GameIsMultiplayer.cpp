@@ -36,3 +36,9 @@ RequirementState GameIsMultiplayer::Test() {
 namespace {
 GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::GameIsMultiplayer>> autoregGameIsMultiplayer;
 }
+
+namespace GameEffects::Requirements {
+
+GameIsMultiplayer::~GameIsMultiplayer() {}
+
+} // namespace GameEffects::Requirements

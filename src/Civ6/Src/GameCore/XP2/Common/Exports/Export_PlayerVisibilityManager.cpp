@@ -137,3 +137,9 @@ GameCore::Interfaces::IPlayerVisibility1 * PlayerVisibilityManager::GetVisibilit
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+PlayerVisibilityManager::~PlayerVisibilityManager() = default;
+
+} // namespace GameCore::Exports

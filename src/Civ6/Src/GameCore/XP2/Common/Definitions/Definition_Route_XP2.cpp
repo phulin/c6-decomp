@@ -58,11 +58,6 @@ inline void Route_XP2RouteReferencePropertyBuilder::AssignProperty(GameCore::Def
     row->SetRouteReference(value);
 }
 
-// Linux XP2 RVA 0x231e190
-const char * Route_XP2::GetTypeName() const {
-    return m_RouteType.c_str();
-}
-
 // Linux XP2 RVA 0x2216d00
 void Route_XP2::SetPrereqTech(const char * prereqTech) {
     if (prereqTech) m_PrereqTech = ::String::Basic(prereqTech);

@@ -44,3 +44,9 @@ Instance* CivicDiscovered::Create(Notifications::Types eType, PlayerTypes ePlaye
 }
 
 } // namespace GameCore::Reporting::Notification
+
+namespace GameCore::Reporting::Notification {
+
+CivicDiscovered::CivicDiscovered() : Instance(Notifications::Types::NOTIFICATION_CIVIC_DISCOVERED) {}
+
+} // namespace GameCore::Reporting::Notification

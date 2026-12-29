@@ -111,9 +111,6 @@ IStream& operator>>(IStream& stream, GameCore::AI::BehaviorTree::BlackboardVecto
 
 namespace GameCore::AI::BehaviorTree {
 
-// Linux XP2 RVA 0x26c5190
-Blackboard::JobHolder::JobHolder() : Jobs(nullptr) {}
-
 // Linux XP2 RVA 0x26c4460
 Blackboard::Blackboard() : m_jobIndex(1) {
     m_indexer[0] = &m_unitsData;
@@ -401,5 +398,11 @@ int Blackboard::AddJobs(::Platform::Job* jobs) {
         if (entry.JobNumber == jobNumber) return entry.Jobs;
     return nullptr;
 }
+
+} // namespace GameCore::AI::BehaviorTree
+
+namespace GameCore::AI::BehaviorTree {
+
+Blackboard::JobHolder::~JobHolder() = default;
 
 } // namespace GameCore::AI::BehaviorTree

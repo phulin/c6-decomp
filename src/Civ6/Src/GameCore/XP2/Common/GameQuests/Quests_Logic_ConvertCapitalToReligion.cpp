@@ -117,3 +117,11 @@ void ConvertCapitalToReligion::OnCityChangesReligion(const City::Instance * pCit
 void ConvertCapitalToReligion::CancelQuest_Impl(GameCore::Quests::QuestData &) {}
 
 } // namespace GameCore::Quests::Logic
+
+namespace GameCore::Quests::Logic {
+
+ConvertCapitalToReligion::~ConvertCapitalToReligion() {
+    m_OnCityChangesReligionHandle.Unsubscribe();
+}
+
+} // namespace GameCore::Quests::Logic

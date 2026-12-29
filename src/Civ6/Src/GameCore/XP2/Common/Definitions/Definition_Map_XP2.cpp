@@ -5,11 +5,6 @@
 
 namespace GameCore::Definition {
 
-// Linux XP2 RVA 0x231ce70
-const char * Map_XP2::GetTypeName() const {
-    return m_MapSizeType.c_str();
-}
-
 // Linux XP2 RVA 0x22025f0
 GameCore::Definition::Map_XP2 * Map_XP2CollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
     // Linux XP2 RVA 0x223ec10

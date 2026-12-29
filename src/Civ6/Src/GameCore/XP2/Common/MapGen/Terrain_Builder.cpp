@@ -189,40 +189,12 @@ namespace Platform { int strcmp(const char*, const char*); }
 
 namespace GameCore { extern YieldTypes YIELD_CULTURE, YIELD_FAITH, YIELD_FOOD, YIELD_GOLD, YIELD_PRODUCTION, YIELD_SCIENCE; }
 
-namespace GameCore::Map::Terrain {
-
-// Linux XP2 RVA 0x2cce6d0
-Builder::FeatureCheckOptions::CheckMultiTiled::CheckMultiTiled(GameCore::Map::Terrain::Builder::FeatureCheckOptions::CheckMultiTiled::Value value)
-    : bValue(value) {}
-
-// Linux XP2 RVA 0x2cce6e0
-Builder::FeatureCheckOptions::IgnoreExistingFeature::IgnoreExistingFeature(GameCore::Map::Terrain::Builder::FeatureCheckOptions::IgnoreExistingFeature::Value value)
-    : bValue(value) {}
-
-// Linux XP2 RVA 0x2cce660
-GameCore::Map::Terrain::Builder::FeatureCheckOptions::IgnoreExistingFeature & Builder::FeatureCheckOptions::IgnoreExistingFeature::operator=(bool state) {
-    bValue = Value(state);
-    return *this;
-}
-
-// Linux XP2 RVA 0x2cce670
-GameCore::Map::Terrain::Builder::FeatureCheckOptions::CheckMultiTiled & Builder::FeatureCheckOptions::CheckMultiTiled::operator=(bool state) {
-    bValue = Value(state);
-    return *this;
-}
-
-} // namespace GameCore::Map::Terrain
-
 namespace GameCore::Map {
 
 // Linux XP2 RVA 0x2d15ea0
 bool Terrain::Builder::SetFeatureType(GameCore::Map::Plot::Instance * pkPlot, GameCore::Map::Terrain::Builder::FeatureParam kFeature) {
     return _SetFeatureType(pkPlot, kFeature, 0);
 }
-
-// Linux XP2 RVA 0x2d19ba0
-Terrain::Builder::FeatureCheckOptions::FeatureCheckOptions(CheckMultiTiled checkMultiTiled, IgnoreExistingFeature ignoreExistingFeature)
-    : eCheckMultiTiled(checkMultiTiled), eIgnoreExistingFeature(ignoreExistingFeature) {}
 
 // Linux XP2 RVA 0x2d14690
 GameCore::Random & Terrain::Builder::GetRandom() {
@@ -1558,6 +1530,45 @@ ContinentTypes Builder::FindClosestPrimaryContinent(
         }
     }
     return eClosestContinent;
+}
+
+} // namespace GameCore::Map::Terrain
+
+namespace GameCore::Map::Terrain {
+
+bool Builder::GetFeaturePlotList(int iX, int iY, PlotIndexArray & aPlots) const {
+    return GetFeaturePlotList(Map::Get().GetPlot(iX, iY), aPlots);
+}
+
+bool Builder::GetFeaturePlotList(const Map::Plot::Instance * pkPlot, PlotIndexArray & aPlots) const {
+    aPlots.clear();
+    if (pkPlot->GetFeatureType() == static_cast<FeatureTypes>(-1)) return false;
+    const auto feature = pkPlot->GetFeature();
+    const auto* layout = feature.GetLayout();
+    if (!layout) {
+        aPlots.push_back(pkPlot->GetIndex());
+        return true;
+    }
+    const auto& plots = layout->GetPlots();
+    for (auto plot = plots.begin(), end = plots.end(); plot != end; ++plot)
+        aPlots.push_back(static_cast<int>(*plot));
+    return true;
+}
+
+void Builder::SetTerrainType(int iX, int iY, TerrainTypes eNewValue) {
+    SetTerrainType(Context::Globals::EditMap()->EditPlot(iX, iY), eNewValue);
+}
+
+void Builder::SetTerrainType(int iX, int iY, TerrainTypes eNewValue, ContinentTypes eNewContinentValue) {
+    SetTerrainType(Context::Globals::EditMap()->EditPlot(iX, iY), eNewValue, eNewContinentValue);
+}
+
+bool Builder::SetFeatureType(int iX, int iY, FeatureTypes eNewValue, DirectionTypes eDirection) {
+    return SetFeatureType(Map::EditInstance().EditPlot(iX, iY), eNewValue, eDirection);
+}
+
+bool Builder::SetFeatureType(int iX, int iY, Builder::FeatureParam kFeature) {
+    return SetFeatureType(Map::EditInstance().EditPlot(iX, iY), kFeature);
 }
 
 } // namespace GameCore::Map::Terrain

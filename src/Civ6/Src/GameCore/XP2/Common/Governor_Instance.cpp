@@ -463,3 +463,21 @@ void Instance::ResetTurnsOnSite(const GameCore::Player::CityID cityID) {
 }
 
 } // namespace GameCore::Governor
+
+namespace GameCore::Governor {
+
+void Instance::EditIdentityPressureDomesticOncePerCity(int delta) {
+    m_iDomesticIdentityPressureOncePerCity += delta;
+    GameCore::Reporting::Event::Send(0xcb6c9e05u,
+                                     static_cast<int>(GetOwner()),
+                                     static_cast<int>(GetType()));
+}
+
+void Instance::EditIdentityPressureForeignOncePerCity(int delta) {
+    m_iForeignIdentityPressureOncePerCity += delta;
+    GameCore::Reporting::Event::Send(0xcb6c9e05u,
+                                     static_cast<int>(GetOwner()),
+                                     static_cast<int>(GetType()));
+}
+
+} // namespace GameCore::Governor

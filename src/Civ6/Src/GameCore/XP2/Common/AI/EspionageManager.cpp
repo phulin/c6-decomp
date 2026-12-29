@@ -219,3 +219,14 @@ bool EspionageManager::DestroyMajorCivEspionage(FAutoArchiveHeader& destroyArchi
 }
 
 } // namespace GameCore::AI
+
+namespace GameCore::AI {
+
+const Espionage& EspionageManager::GetEspionageAi(GameCore::PlayerTypes player) const {
+    for (const auto& pkReligion : m_aPlayerEspionage) {
+        if (pkReligion->GetOwner() == player) return *pkReligion;
+    }
+    return *m_aPlayerEspionage[0];
+}
+
+} // namespace GameCore::AI

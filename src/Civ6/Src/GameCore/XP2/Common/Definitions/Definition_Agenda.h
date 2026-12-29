@@ -186,3 +186,12 @@ inline uint32 Agenda::GetCollectionIndex() const {
 }
 
 } // namespace GameCore::Definition
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x2915650
+inline const TraitReferenceCollection & Agenda::GetTraitCollection() const {
+    return m_TraitCollection;
+}
+
+} // namespace GameCore::Definition

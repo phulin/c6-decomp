@@ -67,3 +67,10 @@ protected:
 };
 
 } // namespace GameCore::Rules
+
+namespace GameCore::Rules {
+
+// Linux XP2 RVA 0x2bec7e0
+inline Manager::Entry::Entry() : m_pkRule(nullptr), m_uiID(0) {}
+
+} // namespace GameCore::Rules

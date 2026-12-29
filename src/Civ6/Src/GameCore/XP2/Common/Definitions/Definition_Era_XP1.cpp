@@ -6,11 +6,6 @@
 
 namespace GameCore::Definition {
 
-// Linux XP2 RVA 0x231be20
-const char * Era_XP1::GetTypeName() const {
-    return m_EraType.c_str();
-}
-
 // Linux XP2 RVA 0x21f7f80
 Era_XP1 * Era_XP1CollectionBuilder::BuildDefinition(Database::IDatabaseQuery1 * query) {
     // Linux XP2 RVA 0x2232e80

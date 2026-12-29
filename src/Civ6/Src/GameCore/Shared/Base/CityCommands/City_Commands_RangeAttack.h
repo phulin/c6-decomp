@@ -66,3 +66,12 @@ inline const RangeAttack::ClassParameters* RangeAttack::GetParameters(const Shar
     return static_cast<const ClassParameters*>(pkParameters);
 }
 }
+
+namespace GameCore::City::Commands {
+
+// Linux XP2 RVA 0x281e800
+inline bool RangeAttack::UpdatesEndTurnBlockingState() const {
+    return true;
+}
+
+} // namespace GameCore::City::Commands

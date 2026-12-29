@@ -10,7 +10,7 @@ namespace GameCore::Game::History {
 class EmergencyEndedMomentDispatcher : public GameCore::Game::History::IHistoricMomentDispatcher {
 public:
     // XP2 declaration 0x29ed730
-    virtual ~EmergencyEndedMomentDispatcher() = default;
+    virtual ~EmergencyEndedMomentDispatcher();
     // XP2 declaration 0x29e5ba0
     virtual bool Initialize();
     // XP2 declaration 0x29e5c10

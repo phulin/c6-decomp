@@ -163,3 +163,9 @@ GameCore::Map::River::NamedRiverTypesVector MapRiverManager::GetRiverTypes(int i
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+MapRiverManager::~MapRiverManager() = default;
+
+} // namespace GameCore::Exports

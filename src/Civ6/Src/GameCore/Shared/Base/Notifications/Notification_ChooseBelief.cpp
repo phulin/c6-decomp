@@ -82,3 +82,9 @@ bool ChooseBelief::IsExpired() const {
 }
 
 } // namespace GameCore::Reporting::Notification
+
+namespace GameCore::Reporting::Notification {
+
+ChooseBelief::ChooseBelief() : Instance(Notifications::Types::NOTIFICATION_CHOOSE_BELIEF) {}
+
+} // namespace GameCore::Reporting::Notification

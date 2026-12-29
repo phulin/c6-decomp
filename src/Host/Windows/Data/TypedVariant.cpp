@@ -89,41 +89,10 @@ TypedVariant& TypedVariant::operator=(const TypedVariant& source) {
     return *this;
 }
 
-// Linux Civ6 VA 0x395e100
-TypedVariant::TypedVariant(const TypedVariant& source) {
-    m_type = source.m_type;
-    m_value = source.m_value;
-}
-
-// Linux Civ6 VA 0x395e130
-TypedVariant::TypedVariant(TypedVariant&& source) {
-    m_type = source.m_type;
-    m_value = source.m_value;
-    source.Clear();
-}
-
 // Linux Civ6 VA 0x395e1a0
 inline TypedVariantVector& TypedVariantVector::operator=(const TypedVariantVector& source) {
     Copy(source);
     return *this;
-}
-
-// Linux Civ6 VA 0x395eeb0
-TypedVariant::TypedVariant(TypedVariantMap* map, uint flags) {
-    m_type.m_type = VariantValueType::dvt_TypedVariantMap;
-    m_value.Set(map, flags);
-}
-
-// Linux Civ6 VA 0x395eef0
-TypedVariant::TypedVariant(VariantMap* map, uint flags) {
-    m_type.m_type = VariantValueType::dvt_VariantMap;
-    m_value.Set(map, flags);
-}
-
-// Linux Civ6 VA 0x395ef30
-TypedVariant::TypedVariant(TypedVariantVector* vector, uint flags) {
-    m_type.m_type = VariantValueType::dvt_TypedVariantVector;
-    m_value.Set(vector, flags);
 }
 
 // Linux Civ6 VA 0x395ef70

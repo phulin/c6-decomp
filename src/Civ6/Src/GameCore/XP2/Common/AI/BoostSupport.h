@@ -159,17 +159,3 @@ inline BoostSupport::BoostSupport()
 #include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Districts.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
-namespace GameCore::AI {
-inline const GameCore::Definition::Boost * BoostManager::GetBoostPtr(GameCore::CivicTypes civic) {
-    const auto & civicBoosts =
-        Definitions::GetCivicDefinitions().At(static_cast<unsigned>(civic))->GetBoostCollectionRef();
-    return civicBoosts.GetCount() != 0 ? civicBoosts.At(0) : nullptr;
-}
-}
-namespace GameCore::AI {
-inline const GameCore::Definition::Boost * BoostManager::GetBoostPtr(GameCore::TechTypes tech) {
-    const auto & techBoosts =
-        Definitions::GetTechnologyDefinitions().At(static_cast<unsigned>(tech))->GetBoostCollectionReference();
-    return techBoosts.GetCount() != 0 ? techBoosts.At(0) : nullptr;
-}
-}

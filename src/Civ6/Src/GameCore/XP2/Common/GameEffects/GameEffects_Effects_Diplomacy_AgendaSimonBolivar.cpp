@@ -53,11 +53,6 @@ bool DiplomacyAgendaSimonBolivar::Remove(const GameEffects::PlayerReference &, i
     return true;
 }
 
-// Linux XP2 RVA 0x2438890
-const char * DiplomacyAgendaSimonBolivar::GetEffectNameTextKey(GameCore::PlayerTypes) const {
-    return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_SIMON_BOLIVAR";
-}
-
 // Linux XP2 RVA 0x23d9a20
 bool DiplomacyAgendaSimonBolivar::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
     const ArgumentProcessor args(parameters);

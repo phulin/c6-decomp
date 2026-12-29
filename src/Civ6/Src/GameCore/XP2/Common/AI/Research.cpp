@@ -998,3 +998,9 @@ void Research::AddFavoredTech(GameCore::TechTypes tech, bool favored) {
 }
 
 } // namespace GameCore::AI
+
+namespace GameCore::AI {
+
+TechTreeAnalysis::~TechTreeAnalysis() = default;
+
+} // namespace GameCore::AI

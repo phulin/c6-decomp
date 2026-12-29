@@ -316,10 +316,3 @@ inline GameCore::FixedPoint RandomEvents::GetEruptionClimateIncreasedChance() co
 namespace GameCore::Game {
 inline GameCore::FixedPoint RandomEvents::GetFireClimateIncreasedChance() const { return m_xFireClimateIncreasedChance; }
 }
-
-namespace GameCore::Game {
-inline int RandomEvents::DestroyImprovement(int plot) {
-    PlayerTypes owner;
-    return DestroyImprovement(plot, owner);
-}
-}

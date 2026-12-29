@@ -75,6 +75,3 @@ inline unsigned int PlayerTreasury::DecrementReference() {
     return --m_uiRefCount;
 }
 }
-namespace GameCore::Exports {
-inline PlayerTreasury::~PlayerTreasury() = default;
-}

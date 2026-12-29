@@ -292,3 +292,18 @@ inline void Instance::ResetRaidScore() {
 }
 
 } // namespace GameCore::Barbarian
+
+namespace GameCore::Barbarian {
+
+// Linux XP2 RVA 0x28326e0
+inline int Instance::GetRaidScore() const {
+    return int(unsigned(m_raidingScore) + unsigned(m_turnsInEnemyTerritory));
+}
+
+// Linux XP2 RVA 0x282b3b0
+inline Instance::ClanPlayerStats::ClanPlayerStats()
+    : m_iRaidCount(0), m_iHireCount(0), m_iBribeCount(0), m_iInciteCount(0), m_iRansomCount(0),
+      m_iLastTurnRaided(-1), m_iLastTurnHired(-1), m_iLastTurnBribed(-1),
+      m_iLastTurnIncited(-1), m_iLastTurnRansomed(-1) {}
+
+} // namespace GameCore::Barbarian

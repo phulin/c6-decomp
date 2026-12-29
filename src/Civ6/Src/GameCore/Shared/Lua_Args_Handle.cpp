@@ -25,3 +25,14 @@ Handle::~Handle() {
 }
 
 } // namespace GameCore::Lua::Args
+
+namespace GameCore::Lua::Args {
+
+Handle::Handle(unsigned int uiReserve) : m_Ptr(nullptr) {
+    auto * pScriptSystem = Context::Globals::GetScriptSystem();
+    if (pScriptSystem) {
+        m_Ptr = pScriptSystem->CreateArgs(uiReserve);
+    }
+}
+
+} // namespace GameCore::Lua::Args

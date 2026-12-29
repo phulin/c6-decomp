@@ -44,14 +44,4 @@ void JobManager::Wait(JobSet* set, JobID id) {
 }
 #endif
 
-// Linux XP2 RVA 0x2101890
-JobSet::~JobSet() {
-    JobManager::DestroyJobSet(this);
-}
-
-// Linux XP2 RVA 0x2103fc0
-void JobSet::Wait(const char* name, uint32 channel) {
-    JobManager::Wait(this, JobID(name, channel));
-}
-
 } // namespace Platform

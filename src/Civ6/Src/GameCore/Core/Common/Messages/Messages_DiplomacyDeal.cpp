@@ -116,11 +116,6 @@
 #include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
 
-// Linux XP2 RVA 0x2d22840
-bool GameCore::Messages::DiplomacyDeal::GetUnreadiesTurn() const {
-    return false;
-}
-
 namespace GameCore::Messages {
 
 // Linux XP2 RVA 0x2d22560
@@ -167,6 +162,19 @@ void DiplomacyDeal::SetFromBufferBody(Serialization::IStream& kStream) {
 // Linux XP2 RVA 0x2d22730
 void DiplomacyDeal::DebugPrintBody(char* buffer, size_t size) const {
     Platform::snprintf(buffer, size, "eActionType=%i, eFromPlayer=%i, eToPlayer=%i", m_eActionType, m_eFromPlayer, m_eToPlayer);
+}
+
+} // namespace GameCore::Messages
+
+namespace GameCore::Messages {
+
+DiplomacyDeal::DiplomacyDeal(
+    GameCore::Diplomacy::Deal::ProposalAction eActionType,
+    GameCore::PlayerTypes eFromPlayer,
+    GameCore::PlayerTypes eToPlayer,
+    const GameCore::Diplomacy::Deal::Instance& kDeal)
+    : BaseMessage(HashValue, GetInstanceName()) {
+    Init(eActionType, eFromPlayer, eToPlayer, kDeal);
 }
 
 } // namespace GameCore::Messages

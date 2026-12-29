@@ -77,9 +77,6 @@ namespace GameCore::City::Commands {
 
 static const int CurrentVersion = 1;
 
-// Linux XP2 RVA 0x281f010
-SwapTileOwner::ClassParameters::ClassParameters() : eDirective(0) {}
-
 // Linux XP2 RVA 0x281eaa0
 void SwapTileOwner::Register() {
     Manager::Edit().Register(Create());
@@ -152,11 +149,6 @@ SharedParameters::InstanceRef SwapTileOwner::MakeParameters() const {
     return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
         C6_SRC_SHARED_BASE_CITY_COMMANDS("City_Commands_SwapTileOwner.cpp"),
         146, 51, 0) ClassParameters());
-}
-
-// Linux XP2 RVA 0x281f0f0
-bool SwapTileOwner::UpdatesEndTurnBlockingState() const {
-    return false;
 }
 
 // Linux XP2 RVA 0x281eeb0

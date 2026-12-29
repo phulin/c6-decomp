@@ -185,3 +185,14 @@ void PlotAdjacentFriendlyUnitTagMatches::OnUnitMoved(
 namespace {
 GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::PlotAdjacentFriendlyUnitTagMatches>> autoregPlotAdjacentFriendlyUnitTagMatches;
 }
+
+namespace GameEffects::Requirements {
+
+// Linux XP2 RVA 0x238abd0
+bool PlotAdjacentFriendlyUnitTagMatches::IsFriendlyUnit(
+        GameCore::PlayerTypes observer, const GameCore::Player::Instance& other) const {
+    return other.GetID() == observer || other.GetInfluence().GetSuzerain() == observer ||
+           other.GetDiplomacy().HasAllied(observer);
+}
+
+} // namespace GameEffects::Requirements

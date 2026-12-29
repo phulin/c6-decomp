@@ -156,22 +156,6 @@ public:
     std::array<unsigned int, 32>::iterator GetDefinitionIndices(GameEffects::ArgumentProcessor::ArgumentName name, const MethodT0 & definitions, GameEffects::ArgumentProcessor::ArgumentIndexList & values) const;
 };
 
-inline ArgumentFunction::ArgumentFunction() {
-    Add(this);
-}
-}
-namespace GameEffects {
-inline ArgumentFunction::~ArgumentFunction() {
-    Remove(this);
-}
-}
-
-namespace GameEffects {
-inline const ArgumentDefinition* ArgumentProcessor::FindArgument(ArgumentName name) const {
-    for (const auto& arg : *m_Arguments)
-        if (name.compare(arg.Name.c_str()) == 0) return &arg;
-    return nullptr;
-}
 }
 
 namespace GameEffects {

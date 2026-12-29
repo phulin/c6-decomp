@@ -70,3 +70,15 @@ inline const SetFocus::ClassParameters* SetFocus::GetParameters(const SharedPara
     return static_cast<const ClassParameters*>(pkParameters);
 }
 }
+
+namespace GameCore::City::Commands {
+
+// Linux XP2 RVA 0x2819920
+inline SetFocus::ClassParameters::ClassParameters() : eDirective(0), eYield(YieldTypes::NO_YIELD), bIsFavor(false) {}
+
+// Linux XP2 RVA 0x2819a10
+inline bool SetFocus::UpdatesEndTurnBlockingState() const {
+    return false;
+}
+
+} // namespace GameCore::City::Commands

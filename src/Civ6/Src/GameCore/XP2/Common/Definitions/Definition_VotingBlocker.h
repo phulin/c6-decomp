@@ -110,3 +110,12 @@ inline void VotingBlocker::ResolveProperties(::Database::IDatabaseQuery1 * query
     _ResolveProperties(query, GetTypeName());
 }
 }
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x231f3b0
+inline const char * VotingBlocker::GetTypeName() const {
+    return m_VotingBlockerType.c_str();
+}
+
+} // namespace GameCore::Definition

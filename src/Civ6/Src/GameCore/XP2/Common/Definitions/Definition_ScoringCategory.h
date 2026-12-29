@@ -124,3 +124,12 @@ inline void ScoringCategory::SetScoringLineItemCollection(ScoringLineItemReferen
     m_ScoringLineItemCollection = std::move(scoringLineItemCollection);
 }
 }
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x231e280
+inline const char * ScoringCategory::GetTypeName() const {
+    return m_CategoryType.c_str();
+}
+
+} // namespace GameCore::Definition

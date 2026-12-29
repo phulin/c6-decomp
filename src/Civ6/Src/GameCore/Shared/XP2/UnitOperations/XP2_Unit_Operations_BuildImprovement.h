@@ -80,13 +80,6 @@ inline Types::TypeHash BuildImprovement::GetOperationHash() {
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
 
 namespace GameCore::Unit::Operations::XP2 {
-inline ImprovementTypes BuildImprovement::GetRequestImprovementType(const Request & kOperationRequest) {
-    const auto *parameters = static_cast<const ClassParameters *>(kOperationRequest.pkParameters.get());
-    return parameters ? parameters->eImprovementType : ImprovementTypes::NO_IMPROVEMENT;
-}
-}
-
-namespace GameCore::Unit::Operations::XP2 {
 inline BuildImprovement::ClassParameters * BuildImprovement::EditParameters(SharedParameters::Instance * pkParameters) const {
     return static_cast<ClassParameters *>(pkParameters);
 }

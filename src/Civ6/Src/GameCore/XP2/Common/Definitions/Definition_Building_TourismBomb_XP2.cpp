@@ -28,11 +28,6 @@ inline void Building_TourismBomb_XP2BuildingReferencePropertyBuilder::AssignProp
     row->SetBuildingReference(value);
 }
 
-// Linux XP2 RVA 0x231b070
-const char * Building_TourismBomb_XP2::GetTypeName() const {
-    return m_BuildingType.c_str();
-}
-
 // Linux XP2 RVA 0x21ee2a0
 GameCore::Definition::Building_TourismBomb_XP2 * Building_TourismBomb_XP2CollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
     // Linux XP2 RVA 0x2227820

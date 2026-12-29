@@ -132,6 +132,3 @@ inline unsigned int PlayerCulture::DecrementReference() {
     return --m_uiRefCount;
 }
 }
-namespace GameCore::Exports {
-inline PlayerCulture::~PlayerCulture() = default;
-}

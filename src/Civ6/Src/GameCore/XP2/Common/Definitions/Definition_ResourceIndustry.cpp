@@ -6,11 +6,6 @@
 
 namespace GameCore::Definition {
 
-// Linux XP2 RVA 0x231e070
-const char * ResourceIndustry::GetTypeName() const {
-    return m_ResourceType.c_str();
-}
-
 // Linux XP2 RVA 0x2215860
 GameCore::Definition::ResourceIndustry * ResourceIndustryCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
     // Linux XP2 RVA 0x226c420

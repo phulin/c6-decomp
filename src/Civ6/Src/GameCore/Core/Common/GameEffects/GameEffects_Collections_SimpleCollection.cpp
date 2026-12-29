@@ -89,3 +89,11 @@ bool SimpleCollection::OnInitialize(const CollectionParameters& parameters) {
 }
 
 } // namespace GameEffects::Collections
+
+namespace GameEffects::Collections {
+
+const ModifierObjectReference& SimpleCollection::GetOwner() const {
+    return m_Owner;
+}
+
+} // namespace GameEffects::Collections

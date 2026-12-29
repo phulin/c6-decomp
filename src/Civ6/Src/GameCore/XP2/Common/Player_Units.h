@@ -607,16 +607,6 @@ inline void Units::ChangeProductionModifier(UnitTypes eUnit, int iDelta) {
 }
 
 namespace GameCore::Player {
-inline Unit::Instance* Units::Create(const Unit::InitializationParameters& parameters,
-                              const Unit::Placement::Parameters& placement) {
-    auto* unit = Create(parameters);
-    if (!unit) return nullptr;
-    if (Unit::Placement::Set(unit, placement.m_kWhere, 1, 0)) return unit;
-    Destroy(unit);
-    return nullptr;
-}
-}
-namespace GameCore::Player {
 inline void Units::ChangeFreePass(UnitTypes eBuildUnit) {
     m_aUnitFreePass.edit().push_back(eBuildUnit);
     SetCanEverTrain();

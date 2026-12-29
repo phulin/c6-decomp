@@ -49,9 +49,3 @@ private:
 };
 
 } // namespace GameEffects::Requirements
-
-namespace GameEffects::Requirements {
-inline const CollectionRequirement::ItemList& CollectionRequirement::GetRequirements() const {
-    return m_CollectionItemRequirements;
-}
-}

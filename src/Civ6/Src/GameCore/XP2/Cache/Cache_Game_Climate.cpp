@@ -530,3 +530,9 @@ void Manager::Uninitialize() {}
 void Manager::Reset() {}
 
 } // namespace GameCore::Cache::Game::Climate
+
+namespace GameCore::Cache::Game::Climate {
+
+Manager::~Manager() {}
+
+} // namespace GameCore::Cache::Game::Climate

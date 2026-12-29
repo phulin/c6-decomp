@@ -110,3 +110,12 @@ inline bool Feature_UnitMovement::IsAllowPassthrough() const {
     return m_AllowPassthrough;
 }
 }
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x231c000
+inline const char * Feature_UnitMovement::GetTypeName() const {
+    return m_FeatureType.c_str();
+}
+
+} // namespace GameCore::Definition

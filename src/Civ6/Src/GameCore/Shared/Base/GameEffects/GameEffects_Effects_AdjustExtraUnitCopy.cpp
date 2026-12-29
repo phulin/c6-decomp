@@ -35,19 +35,6 @@ void GameEffects::Effects::AdjustExtraUnitCopy::AttachModifier(int modifierId) {
 void GameEffects::Effects::AdjustExtraUnitCopy::DetachModifier(int modifierId) {
 }
 
-// Linux XP2 RVA 0x2431b20
-void GameEffects::Effects::AdjustExtraUnitCopy::BeforeUpdate(int modifierId) {
-}
-
-// Linux XP2 RVA 0x2431b30
-void GameEffects::Effects::AdjustExtraUnitCopy::AfterUpdate(int modifierId) {
-}
-
-// Linux XP2 RVA 0x2431b40
-bool GameEffects::Effects::AdjustExtraUnitCopy::SupportsRemove() const {
-    return true;
-}
-
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x234b890

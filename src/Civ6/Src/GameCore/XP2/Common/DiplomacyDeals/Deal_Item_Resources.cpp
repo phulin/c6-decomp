@@ -103,21 +103,6 @@ Serialization::IStream & operator>>(Serialization::IStream &, TypedVariantMap &)
 Serialization::OStream & operator<<(Serialization::OStream &, const TypedVariantMap &);
 }
 
-// Linux XP2 RVA 0x2c73a20
-bool GameCore::Diplomacy::Deal::Item::Resources::HasPossibleValues() const {
-    return false;
-}
-
-// Linux XP2 RVA 0x2c73a30
-bool GameCore::Diplomacy::Deal::Item::Resources::HasPossibleDurations() const {
-    return false;
-}
-
-// Linux XP2 RVA 0x2c73a40
-bool GameCore::Diplomacy::Deal::Item::Resources::HasPossibleAmounts() const {
-    return true;
-}
-
 namespace GameCore::Diplomacy::Deal::Item {
 
 const int CurrentVersion = 2;
@@ -440,5 +425,13 @@ Instance& Resources::operator=(const Instance& rhs) {
 // Linux XP2 RVA 0x2c72b90
 Resources::Resources()
     : m_iAmount(0) { SetResource(ResourceTypes::NO_RESOURCE); }
+
+} // namespace GameCore::Diplomacy::Deal::Item
+
+namespace GameCore::Diplomacy::Deal::Item {
+
+Resources::~Resources() {
+    Revoke();
+}
 
 } // namespace GameCore::Diplomacy::Deal::Item

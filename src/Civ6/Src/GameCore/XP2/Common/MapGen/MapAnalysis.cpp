@@ -358,11 +358,6 @@ void MapAnalysis::LogRegions() {
     }
 }
 
-// Linux XP2 RVA 0x2d00690
-bool MapAnalysis::ChokePointLine::operator==(const ChokePointLine& rhs) const {
-    return rhs.EndPointA == EndPointA && rhs.EndPointB == EndPointB;
-}
-
 // Linux XP2 RVA 0x2cf5410
 bool MapAnalysis::ChokePointChain::InChain(const ChokePointLine* line) const {
     for (const auto& chain : ChokePointChains) {
@@ -1772,3 +1767,20 @@ GameCore::PlotCoord operator-(const GameCore::PlotCoord& a, const GameCore::Plot
 }
 
 } // namespace GameCore::Map
+
+namespace GameCore::Map {
+
+RegionCell::~RegionCell() = default;
+
+RegionCell::RegionCell()
+    : m_radius(0.0f), m_isRegion(false), m_isChokePoint(false), m_hasBeenPruned(false) {}
+
+} // namespace GameCore::Map
+
+#ifdef _MSC_VER
+namespace GameCore::Map {
+
+MergeRegion::MergeRegion(const MergeRegion&) = default;
+
+} // namespace GameCore::Map
+#endif

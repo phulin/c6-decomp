@@ -29,11 +29,6 @@ void DiplomacyAgendaBlackQueen::GetTypeInfo(GameEffects::TypeInfo &) {}
 // Linux XP2 RVA 0x2360fc0
 bool DiplomacyAgendaBlackQueen::Remove(const GameEffects::PlayerReference &, int) { return true; }
 
-// Linux XP2 RVA 0x2433d00
-const char * DiplomacyAgendaBlackQueen::GetEffectNameTextKey(GameCore::PlayerTypes) const {
-    return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_BLACK_QUEEN";
-}
-
 // Linux XP2 RVA 0x2360bd0
 bool DiplomacyAgendaBlackQueen::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
     const ArgumentProcessor args(parameters);

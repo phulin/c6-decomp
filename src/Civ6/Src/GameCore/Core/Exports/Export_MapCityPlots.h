@@ -62,6 +62,3 @@ inline unsigned int MapCityPlots::DecrementReference() {
     return --m_uiRefCount;
 }
 }
-namespace GameCore::Exports {
-inline MapCityPlots::~MapCityPlots() = default;
-}

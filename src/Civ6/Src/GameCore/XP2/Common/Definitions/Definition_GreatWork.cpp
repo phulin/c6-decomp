@@ -141,9 +141,6 @@ void GreatWork::SetQuote(const char * quote) {
     else m_Quote.Clear();
 }
 
-// Linux XP2 RVA 0x2869c90
-const char * GreatWork::GetGreatPersonIndividualType() const { return m_GreatPersonIndividualType.IsValid() ? m_GreatPersonIndividualType.Get().c_str() : nullptr; }
-
 // Linux XP2 RVA 0x21fd6c0
 GameCore::Definition::GreatWork * GreatWorkCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
     // Linux XP2 RVA 0x2238860

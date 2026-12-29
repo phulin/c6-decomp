@@ -32,11 +32,6 @@ const char * DiplomacyTension::GetTypeName() { return "EFFECT_DIPLOMACY_TENSION"
 // Linux XP2 RVA 0x23dc360
 void DiplomacyTension::GetTypeInfo(GameEffects::TypeInfo &) {}
 
-// Linux XP2 RVA 0x2438aa0
-const char * DiplomacyTension::GetEffectNameTextKey(GameCore::PlayerTypes) const {
-    return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_TENSION";
-}
-
 // Linux XP2 RVA 0x23dc410
 void DiplomacyTension::PushTextArguments(LocalizedString& str, int modifierId, ModifierObjectReference subject) const {
     DiplomacySimpleEffect::PushTextArguments(str, modifierId, subject);

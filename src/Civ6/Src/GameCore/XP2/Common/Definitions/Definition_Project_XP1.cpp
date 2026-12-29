@@ -5,11 +5,6 @@
 
 namespace GameCore::Definition {
 
-// Linux XP2 RVA 0x231d670
-const char * Project_XP1::GetTypeName() const {
-    return m_ProjectType.c_str();
-}
-
 // Linux XP2 RVA 0x2206f40
 GameCore::Definition::Project_XP1 * Project_XP1CollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
     // Linux XP2 RVA 0x2243810

@@ -56,3 +56,13 @@ bool CityCitizens::IsPlotWorked(const GameCore::PlotCoord & kLocation) const {
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+void CityCitizens::FillCache(GameCore::CityCitizens::Reflection::Constants1 *) {}
+
+void CityCitizens::FillCache(GameCore::CityCitizens::Reflection::Variants1 *, bool) {}
+
+CityCitizens::~CityCitizens() = default;
+
+} // namespace GameCore::Exports

@@ -31,11 +31,6 @@ inline void NamedOceanOceanCivilizationsPropertyBuilder::AssignProperty(NamedOce
     namedOcean->SetOceanCivilizations(std::move(oceanCivilizations));
 }
 
-// Linux XP2 RVA 0x231d210
-const char * NamedOcean::GetTypeName() const {
-    return m_NamedOceanType.c_str();
-}
-
 // Linux XP2 RVA 0x2203e90
 GameCore::Definition::NamedOcean * NamedOceanCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
     // Linux XP2 RVA 0x2240330

@@ -70,3 +70,12 @@ inline int DiplomacySimpleEffect::GetMessageThrottleTurns() const {
     return m_MessageThrottleTurns;
 }
 }
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x2434150
+inline const char * DiplomacySimpleEffect::GetEffectNameTextKey(GameCore::PlayerTypes other) const {
+    return m_SimpleModifierDescription.c_str();
+}
+
+} // namespace GameEffects::Effects

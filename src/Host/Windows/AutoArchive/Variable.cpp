@@ -2,8 +2,6 @@
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
 
-inline AutoVariableString::AutoVariableString(const eastl::string& s) : eastl::string(s) {}
-
 // Linux Civ6 VA 0x3c49c18
 FAutoVariableBase::FAutoVariableBase() {}
 

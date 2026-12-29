@@ -233,3 +233,11 @@ GameCore::DomainMask Plot::CityAttributes::GetDomainMask(GameCore::DomainTypes e
 }
 
 } // namespace GameCore::Map
+
+namespace GameCore::Map {
+
+void Plot::CityAttributes::SetDomainValid(GameCore::DomainTypes eDomain, bool bValid) {
+    SetDomainValid(GetDomainMask(eDomain), bValid);
+}
+
+} // namespace GameCore::Map

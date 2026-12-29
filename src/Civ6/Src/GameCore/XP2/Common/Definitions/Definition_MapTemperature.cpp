@@ -6,11 +6,6 @@
 
 namespace GameCore::Definition {
 
-// Linux XP2 RVA 0x231ced0
-const char * MapTemperature::GetTypeName() const {
-    return m_MapTemperatureType.c_str();
-}
-
 // Linux XP2 RVA 0x2202270
 MapTemperature * MapTemperatureCollectionBuilder::BuildDefinition(Database::IDatabaseQuery1 * query) {
     // Linux XP2 RVA 0x223e8d0

@@ -225,3 +225,10 @@ inline const char * DiplomaticVisibilitySource::GetGossipString() const {
 namespace GameCore::Definition {
 inline const GameCore::Definition::GreatPersonIndividual * DiplomaticVisibilitySource::GetGreatPersonIndividualReference() const { return m_GreatPersonIndividualReference; }
 }
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x231b9a0
+inline const char * DiplomaticVisibilitySource::GetTypeName() const { return m_VisibilitySourceType.c_str(); }
+
+} // namespace GameCore::Definition

@@ -64,3 +64,8 @@ inline BaseMessage* GameUpdate::CreateMessage() {
                 27, 51, 0) GameUpdate();
 }
 }
+
+// Linux XP2 RVA 0x2d237d0
+inline bool GameCore::Messages::GameUpdate::GetUnreadiesTurn() const {
+    return false;
+}

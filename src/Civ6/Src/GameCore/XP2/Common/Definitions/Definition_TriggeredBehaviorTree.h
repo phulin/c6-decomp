@@ -142,3 +142,12 @@ inline void TriggeredBehaviorTree::SetEventReference(const GameCore::Definition:
 namespace GameCore::Definition {
 inline void TriggeredBehaviorTree::SetTreeReference(const GameCore::Definition::BehaviorTree * treeReference) { m_TreeReference = treeReference; }
 }
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x231eb20
+inline const char * TriggeredBehaviorTree::GetTypeName() const {
+    return m_TriggerType.c_str();
+}
+
+} // namespace GameCore::Definition

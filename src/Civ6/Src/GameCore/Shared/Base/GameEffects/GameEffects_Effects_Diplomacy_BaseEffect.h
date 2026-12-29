@@ -96,29 +96,8 @@ protected:
 #include "Civ6/Src/GameCore/XP2/Common/Player_DiplomacyBlackboard.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
 namespace GameEffects::Effects {
-inline DiplomacyBaseEffect::DiplomacyBaseEffect()
-    : m_ScoreVisibility(0), m_ReasonVisibility(1), m_ReductionValue(0), m_ReductionTurns(0),
-      m_pGameEffects(nullptr), m_modifierId(0), m_playerOwner(nullptr), m_InitialValue(0),
-      m_MaxValue(0), m_IncrementValue(0), m_IncrementTurns(0), m_AccumulationValueSet(false),
-      m_AccumulationValue(0), m_accumulates(false), m_updateWhileDead(true) {}
-}
-namespace GameEffects::Effects {
-}
-namespace GameEffects::Effects {
-inline void DiplomacyBaseEffect::SetModifierValue(int value) {
-    m_AccumulationValueSet = true;
-    m_AccumulationValue = value;
-}
-}
-namespace GameEffects::Effects {
 inline const GameEffects::PlayerReference DiplomacyBaseEffect::GetOwner() const {
     return m_playerOwner;
-}
-}
-namespace GameEffects::Effects {
-inline int DiplomacyBaseEffect::GetCurrentValue(GameCore::PlayerTypes other) const {
-    return m_playerOwner->GetDiplomacy().GetBlackboard().GetDiplomaticModifierFrom(
-        other, GameCore::DiplomaticVisibilityTypes(-1), m_modifierId).AsInt();
 }
 }
 namespace GameEffects::Effects {

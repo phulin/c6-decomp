@@ -354,3 +354,12 @@ inline void Terrain::SetValidResources(ResourceReferenceCollection && validResou
     m_ValidResources = std::move(validResources);
 }
 }
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x2d61540
+inline bool Terrain::IsMountain() const {
+    return m_Mountain;
+}
+
+} // namespace GameCore::Definition

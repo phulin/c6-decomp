@@ -63,11 +63,6 @@ void BarbarianTribeName::SetScoutingBehaviorTree(const char * scoutingBehaviorTr
     else m_ScoutingBehaviorTree.Clear();
 }
 
-// Linux XP2 RVA 0x231ae50
-const char * BarbarianTribeName::GetTypeName() const {
-    return m_TribeNameType.c_str();
-}
-
 // Linux XP2 RVA 0x21ea2b0
 BarbarianTribeName * BarbarianTribeNameCollectionBuilder::BuildDefinition(Database::IDatabaseQuery1 * query) {
     // Linux XP2 RVA 0x2222570

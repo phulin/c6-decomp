@@ -293,3 +293,18 @@ inline GameCore::Map::Plot::Instance * Instance::EditPlotUnchecked(int iIndex) {
 }
 
 } // namespace GameCore::Map
+
+namespace GameCore::Map {
+
+// Linux XP2 RVA 0x2a496d0
+inline bool Instance::IsKindOf(uint uiType) const { return uiType == 0; }
+
+// Linux XP2 RVA 0x2a496e0
+inline bool Instance::IsFinalKindOf(uint uiType) const { return uiType == 0; }
+
+// Linux XP2 RVA 0x2a497b0
+inline int Instance::GetNaturalWonderCount() const {
+    return m_iNaturalWonderCount.get();
+}
+
+} // namespace GameCore::Map

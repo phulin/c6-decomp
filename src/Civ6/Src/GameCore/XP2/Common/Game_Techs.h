@@ -209,9 +209,7 @@ namespace GameCore::Game {
 #ifdef _MSC_VER
 __declspec(noinline)
 #endif
-inline uint Techs::GetNumTechs() const {
-    return Definitions::GetTechnologyDefinitions().GetCount();
-}
+
 }
 namespace GameCore::Game {
 inline TechList::const_iterator Techs::begin() const {

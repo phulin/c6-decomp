@@ -177,3 +177,17 @@ inline uint32 Discussion::GetDiscussionTypeHash() const {
 inline const GameCore::Definition::EmergencyAlliance * Discussion::GetEmergencyReference() const { return m_EmergencyReference; }
 
 } // namespace GameCore::Definition
+
+// Linux XP2 RVA 0x27ba890
+inline uint32 GameCore::Definition::Discussion::GetProposalTypeHash() const {
+    return m_ProposalTypeHash;
+}
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x27ba8d0
+inline const char * Discussion::GetDescription() const {
+    return m_Description.c_str();
+}
+
+} // namespace GameCore::Definition

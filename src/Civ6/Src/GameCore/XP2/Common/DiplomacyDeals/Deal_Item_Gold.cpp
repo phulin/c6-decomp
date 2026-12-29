@@ -76,11 +76,6 @@ bool GameCore::Diplomacy::Deal::Item::Gold::HasPossibleAmounts() const {
     return true;
 }
 
-// Linux XP2 RVA 0x2c70ef0
-bool GameCore::Diplomacy::Deal::Item::Gold::HasPossibleValues() const {
-    return false;
-}
-
 namespace GameCore::Diplomacy::Deal::Item {
 
 // Linux XP2 RVA 0x2c704d0

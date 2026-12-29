@@ -60,6 +60,3 @@ inline unsigned int UnitExperience::DecrementReference() {
     return --m_uiRefCount;
 }
 }
-namespace GameCore::Exports {
-inline UnitExperience::~UnitExperience() = default;
-}

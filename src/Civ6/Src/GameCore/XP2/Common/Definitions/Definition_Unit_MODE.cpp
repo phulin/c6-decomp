@@ -5,11 +5,6 @@
 
 namespace GameCore::Definition {
 
-// Linux XP2 RVA 0x231ed50
-const char * Unit_MODE::GetTypeName() const {
-    return m_UnitType.c_str();
-}
-
 // Linux XP2 RVA 0x221e490
 void Unit_MODE::SetUnitType(const char * unitType) {
     if (unitType) {

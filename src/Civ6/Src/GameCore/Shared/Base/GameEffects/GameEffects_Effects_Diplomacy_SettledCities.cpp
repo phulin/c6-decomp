@@ -82,11 +82,6 @@ const char * DiplomacySettledCities::GetTypeName() { return "EFFECT_DIPLOMACY_SE
 // Linux XP2 RVA 0x2367930
 void DiplomacySettledCities::GetTypeInfo(GameEffects::TypeInfo &) {}
 
-// Linux XP2 RVA 0x2434210
-const char * DiplomacySettledCities::GetEffectNameTextKey(GameCore::PlayerTypes) const {
-    return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_SETTLED_CITIES";
-}
-
 // Linux XP2 RVA 0x2367c00
 bool DiplomacySettledCities::Remove(const GameEffects::PlayerReference & object, int modifierId) { return true; }
 

@@ -267,9 +267,6 @@ void GreatPersonIndividual::SetBirthNameTextOverride(const char * birthNameTextO
     }
 }
 
-// Linux XP2 RVA 0x242fa20
-const char * GreatPersonIndividual::GetActionRequiresMilitaryUnitDomain() const { return m_ActionRequiresMilitaryUnitDomain.IsValid() ? m_ActionRequiresMilitaryUnitDomain.Get().c_str() : nullptr; }
-
 // Linux XP2 RVA 0x227cc60
 // Linux XP2 RVA 0x227cd50
 

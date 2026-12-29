@@ -66,11 +66,6 @@ OStream& operator<<(OStream& stream, const GameCore::PlayerTypes& player);
 IStream& operator>>(IStream& stream, GameCore::PlayerTypes& player);
 }
 
-// Linux XP2 RVA 0x2d237d0
-bool GameCore::Messages::GameUpdate::GetUnreadiesTurn() const {
-    return false;
-}
-
 namespace GameCore::Messages {
 
 // Linux XP2 RVA 0x2d233d0

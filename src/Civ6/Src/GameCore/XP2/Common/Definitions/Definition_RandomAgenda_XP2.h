@@ -123,3 +123,12 @@ inline bool RandomAgenda_XP2::IsRequiresReligion() const {
 }
 
 } // namespace GameCore::Definition
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x231d8f0
+inline const char * RandomAgenda_XP2::GetTypeName() const {
+    return m_AgendaType.c_str();
+}
+
+} // namespace GameCore::Definition

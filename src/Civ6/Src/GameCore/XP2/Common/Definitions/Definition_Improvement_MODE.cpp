@@ -5,11 +5,6 @@
 
 namespace GameCore::Definition {
 
-// Linux XP2 RVA 0x231cae0
-const char * Improvement_MODE::GetTypeName() const {
-    return m_ImprovementType.c_str();
-}
-
 GameCore::Definition::Improvement_MODE * Improvement_MODECollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
     // Linux XP2 RVA 0x223c050
     auto* row = new Improvement_MODE();

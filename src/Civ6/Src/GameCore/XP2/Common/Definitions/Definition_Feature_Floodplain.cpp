@@ -5,11 +5,6 @@
 
 namespace GameCore::Definition {
 
-// Linux XP2 RVA 0x231bf90
-const char * Feature_Floodplain::GetTypeName() const {
-    return m_FeatureType.c_str();
-}
-
 // Linux XP2 RVA 0x21f9390
 GameCore::Definition::Feature_Floodplain * Feature_FloodplainCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
     // Linux XP2 RVA 0x2234af0

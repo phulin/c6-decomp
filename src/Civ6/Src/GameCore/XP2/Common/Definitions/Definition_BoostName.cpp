@@ -5,11 +5,6 @@
 
 namespace GameCore::Definition {
 
-// Linux XP2 RVA 0x231af90
-const char * BoostName::GetTypeName() const {
-    return m_BoostType.c_str();
-}
-
 // Linux XP2 RVA 0x21ec5b0
 GameCore::Definition::BoostName * BoostNameCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
     // Linux XP2 RVA 0x22245e0

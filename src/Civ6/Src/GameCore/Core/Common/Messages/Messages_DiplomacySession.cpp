@@ -87,11 +87,6 @@ Serialization::IStream& operator>>(Serialization::IStream&,
                                   TypedVariantVectorMap&);
 }
 
-// Linux XP2 RVA 0x2d22d60
-bool GameCore::Messages::DiplomacySession::GetUnreadiesTurn() const {
-    return false;
-}
-
 namespace GameCore::Messages {
 
 const char* DiplomacySession::ms_szIntanceName = "DiplomacySession";
@@ -181,6 +176,28 @@ void DiplomacySession::SetFromBufferBody(Serialization::IStream& kStream) {
 void DiplomacySession::DebugPrintBody(char* buffer, size_t size) const {
     const char* name = Diplomacy::Manager::GetKeyName(uint(m_eCommand));
     Platform::snprintf(buffer, size, "Type=%s (%d), FromPlayer=%d", name ? name : "Unknown", m_eCommand, m_eFromPlayer);
+}
+
+} // namespace GameCore::Messages
+
+namespace GameCore::Messages {
+
+void DiplomacySession::Init(
+    GameCore::Diplomacy::SessionID id,
+    GameCore::Diplomacy::Session::CommandTypes::Type eCommand,
+    GameCore::PlayerTypes eFromPlayer) {
+    m_id = id;
+    m_eCommand = eCommand;
+    m_eFromPlayer = eFromPlayer;
+}
+
+void DiplomacySession::Init(
+    GameCore::Diplomacy::Session::CommandTypes::Type eCommand,
+    const GameCore::Diplomacy::Statement::Instance* pkStatement) {
+    m_id = pkStatement->GetSessionID();
+    m_eCommand = eCommand;
+    m_eFromPlayer = pkStatement->GetFromPlayer();
+    pkStatement->ToVariants(m_kStatement, nullptr);
 }
 
 } // namespace GameCore::Messages

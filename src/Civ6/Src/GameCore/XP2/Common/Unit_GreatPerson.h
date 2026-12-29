@@ -111,17 +111,3 @@ inline bool GreatPerson::IsGreatPerson() const {
     return m_eIndividual != GreatPersonIndividualTypes(-1) && m_eClass != GreatPersonClassTypes(-1);
 }
 }
-
-namespace GameCore::Unit {
-inline void GreatPerson::GetActivationPlots(
-    ::Types::Vector<unsigned int, ::Types::LinearAlloc::Default<1, 0> > & plotIndices,
-    int range) const {
-    GameCore::Unit::Movement::PlotList plotList;
-    GetActivationPlots(plotList, range);
-    plotIndices.clear();
-    for (int i = 0; i < static_cast<int>(plotList.size()); ++i) {
-        unsigned int plotIndex = static_cast<unsigned int>(plotList[i].plotIndex);
-        plotIndices.push_back(std::move(plotIndex));
-    }
-}
-}

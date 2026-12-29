@@ -28,11 +28,6 @@ void DiplomacyAgendaParanoid::GetTypeInfo(GameEffects::TypeInfo &) {}
 // Linux XP2 RVA 0x23645b0
 bool DiplomacyAgendaParanoid::Remove(const GameEffects::PlayerReference &, int) { return true; }
 
-// Linux XP2 RVA 0x2433f40
-const char * DiplomacyAgendaParanoid::GetEffectNameTextKey(GameCore::PlayerTypes) const {
-    return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_PARANOID";
-}
-
 // Linux XP2 RVA 0x23641c0
 bool DiplomacyAgendaParanoid::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
     const ArgumentProcessor args(parameters);

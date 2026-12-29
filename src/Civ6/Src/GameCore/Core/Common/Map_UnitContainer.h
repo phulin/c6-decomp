@@ -226,26 +226,7 @@ inline uint GameCore::Map::SparseComponentIDGrid::GetWidth() const {
 inline uint GameCore::Map::SparseComponentIDGrid::GetHeight() const {
     return m_uiHeight;
 }
-namespace GameCore::Map {
-inline SparseComponentIDGrid::~SparseComponentIDGrid() { Destroy(); }
-}
-namespace GameCore::Map {
-inline SparseComponentIDGrid::SparseComponentIDGrid()
-    : m_uiWidth(0), m_uiHeight(0), m_uiMaxIndex(0), m_uiNumAllocated(0),
-      m_paEntries(nullptr), m_pkAllocator(nullptr) {}
-}
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
-namespace GameCore::Map {
-inline const GameCore::Map::ComponentIDFixedVector * SparseComponentIDGrid::Get(uint index) const {
-    if (index < m_uiMaxIndex && m_paEntries[index]) return m_paEntries[index];
-    return nullptr;
-}
-}
-namespace GameCore::Map {
-inline bool SparseComponentIDGrid::Add(const GameCore::Player::ComponentID & id, int x, int y) {
-    return Add(id, y * m_uiWidth + x);
-}
-}
 
 inline uint GameCore::Map::SparseComponentIDGridEntry::GetID() const {
     return m_uiID;
@@ -256,23 +237,6 @@ inline GameCore::Map::SparseComponentIDGrid * SparseComponentIDGridEntry::GetGri
 namespace GameCore::Map {
 inline SparseComponentIDGridEntry::SparseComponentIDGridEntry(uint id, GameCore::Map::SparseComponentIDGrid * grid)
     : m_uiID(id), m_pkGrid(grid) {}
-}
-
-namespace GameCore::Map {
-inline UnitContainer::UnitContainer(const GameCore::Map::UnitContainer & rhs)
-    : m_uiWidth(0), m_uiHeight(0), m_kAllocator(::Platform::StaticHeapAllocator<51, 0>()) {
-    *this = rhs;
-}
-}
-namespace GameCore::Map {
-inline GameCore::Map::SparseComponentIDGrid * UnitContainer::FindLayer(uint layer) {
-    auto entry = m_aLayers.begin();
-    while (entry != m_aLayers.end()) {
-        if (entry->m_uiID == layer) return entry->m_pkGrid;
-        ++entry;
-    }
-    return nullptr;
-}
 }
 
 namespace GameCore::Map {

@@ -80,3 +80,9 @@ bool GovernorIdleNotification::IsValidForPhase() const {
 }
 
 } // namespace GameCore::Reporting::Notification
+
+namespace GameCore::Reporting::Notification {
+
+GovernorIdleNotification::GovernorIdleNotification() : Instance(Notifications::Types::NOTIFICATION_GOVERNOR_IDLE) {}
+
+} // namespace GameCore::Reporting::Notification

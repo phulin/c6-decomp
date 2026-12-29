@@ -5,11 +5,6 @@
 
 namespace GameCore::Definition {
 
-// Linux XP2 RVA 0x231c9d0
-const char * Happiness_XP1::GetTypeName() const {
-    return m_HappinessType.c_str();
-}
-
 // Linux XP2 RVA 0x21fe6c0
 GameCore::Definition::Happiness_XP1 * Happiness_XP1CollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
     // Linux XP2 RVA 0x22398c0

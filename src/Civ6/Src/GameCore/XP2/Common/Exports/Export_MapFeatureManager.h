@@ -94,6 +94,3 @@ inline unsigned int MapFeatureManager::DecrementReference() {
     return --m_uiRefCount;
 }
 }
-namespace GameCore::Exports {
-inline MapFeatureManager::~MapFeatureManager() = default;
-}

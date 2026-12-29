@@ -48,11 +48,6 @@ bool DiplomacyAgendaPatronArts::Apply(const GameEffects::PlayerReference & objec
 // Linux XP2 RVA 0x23dbc60
 bool DiplomacyAgendaPatronArts::Remove(const GameEffects::PlayerReference &, int) { return true; }
 
-// Linux XP2 RVA 0x24389e0
-const char * DiplomacyAgendaPatronArts::GetEffectNameTextKey(GameCore::PlayerTypes) const {
-    return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_PATRON_OF_ARTS";
-}
-
 // Linux XP2 RVA 0x23db910
 bool DiplomacyAgendaPatronArts::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
     const ArgumentProcessor args(parameters);

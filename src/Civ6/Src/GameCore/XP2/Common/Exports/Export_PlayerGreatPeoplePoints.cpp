@@ -91,3 +91,9 @@ void PlayerGreatPeoplePoints::SetPointsTotal(uint uiGreatPersonClass, GameCore::
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+PlayerGreatPeoplePoints::~PlayerGreatPeoplePoints() = default;
+
+} // namespace GameCore::Exports

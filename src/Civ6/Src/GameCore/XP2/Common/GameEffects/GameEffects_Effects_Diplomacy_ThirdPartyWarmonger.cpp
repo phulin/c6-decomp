@@ -55,11 +55,6 @@ const char * DiplomacyThirdPartyWarmonger::GetTypeName() { return "EFFECT_DIPLOM
 // Linux XP2 RVA 0x23dc470
 void DiplomacyThirdPartyWarmonger::GetTypeInfo(GameEffects::TypeInfo &) {}
 
-// Linux XP2 RVA 0x2438ad0
-const char * DiplomacyThirdPartyWarmonger::GetEffectNameTextKey(GameCore::PlayerTypes) const {
-    return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_THIRD_PARTY_WARMONGER";
-}
-
 // Linux XP2 RVA 0x23dc480
 bool DiplomacyThirdPartyWarmonger::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
     const ArgumentProcessor args(parameters);
@@ -81,3 +76,20 @@ void DiplomacyThirdPartyWarmonger::PushTextArguments(LocalizedString& str, int m
 namespace {
 GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::DiplomacyThirdPartyWarmonger>> autoregDiplomacyThirdPartyWarmonger;
 }
+
+namespace GameEffects::Effects {
+
+int DiplomacyThirdPartyWarmonger::GetTotalGrievancesAgainst(GameCore::PlayerTypes target,
+                                                              GameCore::PlayerTypes skippedPlayer) {
+    int grievances = 0;
+    const auto & aliveMajors = GameCore::Context::Globals::GetGame()->GetPlayerManager().GetAliveMajors();
+    auto player = aliveMajors.begin();
+    const auto end = aliveMajors.end();
+    for (; player != end; ++player) {
+        if ((*player)->GetID() != target && (*player)->GetID() != skippedPlayer)
+            grievances += (*player)->GetDiplomacy().GetGrievancesFromPlayer(target);
+    }
+    return grievances < 0 ? 0 : grievances;
+}
+
+} // namespace GameEffects::Effects

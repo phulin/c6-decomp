@@ -117,3 +117,9 @@ GameCore::FixedPoint PlayerInfluence::GetPointsPerTurn() const {
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+PlayerInfluence::~PlayerInfluence() = default;
+
+} // namespace GameCore::Exports

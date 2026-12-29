@@ -20,7 +20,7 @@ public:
     // XP2 declaration 0x23eb610
     Game(GameEffects::GameSubType subType, int32_t subValue);
     // XP2 declaration 0x23eb660
-    virtual ~Game() {}
+    virtual ~Game();
     // XP2 declaration 0x23eb680
     virtual GameEffects::ModifierObjectTypeId GetTypeId() const;
     // XP2 declaration 0x23eb6a0
@@ -50,16 +50,3 @@ public:
 };
 
 } // namespace GameEffects::Objects
-
-namespace GameEffects::Objects {
-}
-namespace GameEffects::Objects {
-inline Game::Game(GameEffects::GameSubType subType, int32_t subValue)
-    : m_SubType(subType), m_SubValue(subValue) {}
-}
-namespace GameEffects::Objects {
-inline int32_t Game::GetGameSubValue() const {
-    return m_SubValue;
-}
-}
-inline GameEffects::GameSubType GameEffects::Objects::Game::GetGameSubType() const { return m_SubType; }

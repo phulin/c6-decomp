@@ -185,11 +185,6 @@ inline uint Player::Visibility::Manager::GetPlayerCount() const {
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 
 namespace GameCore::Map {
-inline const GameCore::Map::Player::Visibility::Instance & Player::Visibility::Manager::GetNoVisibilityInstance() const {
-    return *m_pkNoVisibility;
-}
-}
-namespace GameCore::Map {
 inline bool Player::Visibility::Manager::IsValid(GameCore::PlayerTypes ePlayer) const {
     const auto index = static_cast<uint>(ePlayer);
     const bool hasIndex = m_pPlayerToIndex != nullptr;
@@ -209,16 +204,6 @@ inline bool Player::Visibility::Manager::IsValid(GameCore::PlotCoord kLocation) 
 namespace GameCore::Map {
 inline bool Player::Visibility::Manager::IsValid(uint uiPlotIndex) const {
     return uiPlotIndex < m_uiGridWidth * m_uiGridHeight;
-}
-}
-namespace GameCore::Map {
-inline GameCore::Map::Player::Visibility::Instance & Player::Visibility::Manager::EditNoVisibilityInstance() {
-    return *m_pkNoVisibility;
-}
-}
-namespace GameCore::Map {
-inline GameCore::Map::Player::Visibility::Instance & Player::Visibility::Manager::EditAllVisibilityInstance() {
-    return *m_pkAllVisibility;
 }
 }
 

@@ -62,3 +62,12 @@ inline uint BaseHandler::GetHash() const {
     return m_uiCommandTypeHash;
 }
 }
+
+namespace GameCore::Unit::Commands {
+
+// Linux XP2 RVA 0x2d7d200
+inline bool BaseHandler::GetResults(const GameCore::Unit::Instance* pkUnit, const Command& kRequest, bool bIsExclusionTest, ResultsType* pkResults) {
+    return false;
+}
+
+} // namespace GameCore::Unit::Commands

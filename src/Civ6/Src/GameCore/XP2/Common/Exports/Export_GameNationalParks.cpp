@@ -130,3 +130,9 @@ void GameNationalParks::GetAtIndex(uint uiIndex, GameCore::GameNationalParks::Re
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+GameNationalParks::~GameNationalParks() = default;
+
+} // namespace GameCore::Exports

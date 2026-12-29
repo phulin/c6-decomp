@@ -140,3 +140,20 @@ bool Signals::CollectorVector<T>::operator()(T res) {
 }
 
 } // namespace GameCore::Player
+
+namespace GameCore::Player {
+
+// Linux XP2 RVA 0x2026f80
+inline Signals::CollectorOne::CollectorOne()
+    : m_result(false) {}
+
+// Linux XP2 RVA 0x2026f90
+inline auto Signals::CollectorOne::Result() -> const CollectorResult& { return m_result; }
+
+// Linux XP2 RVA 0x2027000
+inline bool Signals::CollectorOne::operator()(AI::OffTurnProcessingStatus res) {
+    m_result |= res != AI::OffTurnProcessingStatus::NOT_PROCESSED;
+    return res != AI::OffTurnProcessingStatus::PROCESSED_STOP;
+}
+
+} // namespace GameCore::Player

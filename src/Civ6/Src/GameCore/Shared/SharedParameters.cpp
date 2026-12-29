@@ -11,9 +11,6 @@ namespace GameCore::SharedParameters {
 // Linux XP2 RVA 0x2d51cb0
 Instance::Instance() : uiModifiers(0) {}
 
-// Linux XP2 RVA 0x28199e0
-bool Instance::Write(::Data::TypedVariantMap &) const { return false; }
-
 Instance::~Instance() = default;
 }
 
@@ -120,6 +117,23 @@ AutoVariableString SingleUnit::toString() const {
     result.reserve(128);
     result.sprintf("Unit ID: %d:%d, uiModifiers: %u", static_cast<int>(kUnit0.GetPlayer()), kUnit0.GetID(), uiModifiers);
     return result;
+}
+
+} // namespace GameCore::SharedParameters
+
+namespace GameCore::SharedParameters {
+
+bool SingleUnit::Read(const ::Data::TypedVariantMap & kParameters, uint uiPlayerKey,
+                      uint uiIDKey, GameCore::Player::UnitID * pkOut) {
+    const ::Data::TypedVariant * pkPlayer = kParameters.FindVariant(uiPlayerKey);
+    const ::Data::TypedVariant * pkID = kParameters.FindVariant(uiIDKey);
+    if (pkPlayer && pkID) {
+        pkOut->SetPlayer(static_cast<GameCore::PlayerTypes>(pkPlayer->GetValue().m_iValue));
+        pkOut->SetID(pkID->GetValue().m_uiValue);
+    } else {
+        pkOut->Reset();
+    }
+    return true;
 }
 
 } // namespace GameCore::SharedParameters

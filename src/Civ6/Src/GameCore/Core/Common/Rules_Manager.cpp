@@ -143,7 +143,4 @@ void Manager::Set(Manager* instance) {
     ms_pkInstance = instance;
 }
 
-// Linux XP2 RVA 0x2bec7e0
-Manager::Entry::Entry() : m_pkRule(nullptr), m_uiID(0) {}
-
 } // namespace GameCore::Rules

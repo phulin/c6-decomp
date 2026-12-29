@@ -83,11 +83,6 @@ void BarbarianAttackForce::SetSupportTag(const char * supportTag) {
     else m_SupportTag.Clear();
 }
 
-// Linux XP2 RVA 0x231acf0
-const char * BarbarianAttackForce::GetTypeName() const {
-    return m_AttackForceType.c_str();
-}
-
 // Linux XP2 RVA 0x21e96a0
 GameCore::Definition::BarbarianAttackForce * BarbarianAttackForceCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
     // Linux XP2 RVA 0x2221bc0

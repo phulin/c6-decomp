@@ -20,5 +20,4 @@ public:
     virtual void Log(const char * szMessage, ::Database::LogTypes eType);
 };
 
-inline DatabaseLogger::~DatabaseLogger() = default;
 }

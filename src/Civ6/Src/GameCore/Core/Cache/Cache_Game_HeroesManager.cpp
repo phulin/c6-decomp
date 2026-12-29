@@ -86,9 +86,6 @@ bool HeroesManager::Values::operator==(const Values& rhs) const {
            m_aPlayerHeroesCache.size() == rhs.m_aPlayerHeroesCache.size();
 }
 
-// Linux XP2 RVA 0x275b060
-HeroesManager::PlayerHeroesCacheData::PlayerHeroesCacheData() : eOriginBuildingType(static_cast<BuildingTypes>(-1)) {}
-
 void HeroesManager::Update(const GameCore::Game::HeroesManager* pkGameHeroesManager, bool, bool bSyncCheck) {
     if (bSyncCheck) Check(pkGameHeroesManager, m_kValues);
     Fill(pkGameHeroesManager, m_kValues);
@@ -150,5 +147,13 @@ void HeroesManager::Check(const GameCore::Game::HeroesManager* pkGameHeroesManag
     Values kValues;
     Fill(pkGameHeroesManager, kValues);
 }
+
+} // namespace GameCore::Cache::Game
+
+namespace GameCore::Cache::Game {
+
+HeroesManager::~HeroesManager() = default;
+
+void HeroesManager::Update(const Values& kValues) { m_kValues = kValues; }
 
 } // namespace GameCore::Cache::Game

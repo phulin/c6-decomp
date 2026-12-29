@@ -287,3 +287,15 @@ void Manager::Uninitialize() {}
 void Manager::Update(const GameCore::Trade::Manager*, bool, bool) {}
 
 } // namespace GameCore::Cache::Trade
+
+namespace GameCore::Cache::Trade {
+
+void Manager::Fill(const GameCore::Trade::Manager*, TradeManager::Reflection::Constants1*) {}
+
+void Manager::Fill(const GameCore::Trade::Manager*, TradeManager::Reflection::Variants1*, bool) {}
+
+Manager::Manager() = default;
+
+Manager::~Manager() = default;
+
+} // namespace GameCore::Cache::Trade

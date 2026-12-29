@@ -4187,14 +4187,6 @@ int BuildQueue::GetConstructionPlot(GameCore::DistrictTypes eDistrict) const {
     return -1;
 }
 
-// Linux XP2 RVA 0x285f560
-BuildQueue::ProgressUpdateParameters::ProgressUpdateParameters()
-    : xProgress(0), xCurrentProgress(0), xTotalBonuses(1) {}
-
-// Linux XP2 RVA 0x285f5a0
-BuildQueue::BuildProgressStatus::BuildProgressStatus()
-    : iRequiredProgress(0), xCurrentProgress(0), bIsComplete(false) {}
-
 // Linux XP2 RVA 0x2858620
 bool BuildQueue::HasProductionProgress(GameCore::UnitTypes eUnit) const {
     if (uint(eUnit) >= m_axUnitProgress.size()) return false;
