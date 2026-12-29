@@ -9,6 +9,7 @@ import ports
 import registered
 import track
 import winfocus
+import winports
 
 
 class RegistrationTests(unittest.TestCase):
@@ -69,6 +70,30 @@ class RegistrationTests(unittest.TestCase):
         self.assertFalse(candidates({'a': True}))
         rows[0][6] = 'other'
         self.assertFalse(candidates({'a': False}))
+
+    def test_inventory_preserves_repeated_symbols_and_name_only_rows(self):
+        row = dict(self.row, name='initializer', object='a', name_evidence='estimate')
+        rows = [row, dict(row, rva='0x20'), dict(row, rva='0x30', linkage='', output='')]
+        self.assertEqual(len(ports.render(rows, ports.WINDOWS_FIELDS).splitlines()), 4)
+        with self.assertRaises(ValueError):
+            ports.render(rows + [row], ports.WINDOWS_FIELDS)
+
+    def test_callback_parameters_do_not_identify_the_creator(self):
+        index = ({'Player': {'Player.cpp'}, 'AddBelief': {'AddBelief.cpp'}}, {})
+        self.assertFalse(winports.infer_source(index, '?_Copy@V<lambda_0000>@@VPlayer@@', ''))
+        self.assertEqual(winports.infer_source(index, '?Create@?$Factory@VAddBelief@@', ''),
+                         'AddBelief.cpp')
+
+    def test_fill_gaps_requires_agreement_on_both_sides(self):
+        rows = [dict(rva='0x10', object='a', output='a.cpp'),
+                dict(rva='0x20', object='', output=''),
+                dict(rva='0x30', object='b', output='b.cpp')]
+        winports.fill_gaps(rows)
+        self.assertFalse(rows[1]['object'])
+        rows[2].update(object='a', output='a.cpp')
+        winports.fill_gaps(rows)
+        self.assertEqual(rows[1]['output'], 'a.cpp')
+        self.assertEqual(rows[1]['evidence'], 'nearby')
 
     def test_windows_uses_registered_symbol_and_object(self):
         rows = [['0x10', 'match', '', '', '', 'a', 'f']]

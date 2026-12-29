@@ -63,15 +63,33 @@ python3 -B tools/xp2/xp2.py winnames --build
 python3 -B tools/xp2/xp2.py wincoverage --prepare-focus
 ~~~
 
-## Registered functions
+## Function tables
 
-[Linux](../../data/ports.tsv) and [Windows](../../data/xp2/windows-ports.tsv)
-each record an address, an emitting source, the evidence for that source
-and the exact compiler symbol. Each address and each symbol occur once
-per platform. A registration says which definition to check. It stays in
-the count when the compiler omits it or the generated code differs.
+[Windows](../../data/xp2/windows-ports.tsv) covers all 37,945 in-scope
+entries of the 2024 DLL. Look up a function by its address in the DLL
+(`rva`). This remains unique even when several generated functions share
+a compiler symbol. Every entry has a display name and `name_evidence`.
+An estimate can change as better information becomes available.
 
-Linux keeps the original 42,127 address and symbol pairs. When several
+The `linkage` column holds the best available compiler symbol. The
+`object` and `output` columns identify the object and source file where
+known. Blank fields mean that the corresponding information is missing.
+The `evidence` column describes how the source was assigned.
+
+| Evidence | Meaning |
+| --- | --- |
+| native, inline, included | A specific source and symbol tracked across builds |
+| review, unit | A source from the project notes or the only file in the object |
+| identifier, caller | Likely source inferred from a C++ identifier or a caller |
+| nearby, object estimate | Estimate from neighboring addresses or the main file of a combined object |
+| object, name | Only an object or name could be assigned |
+| runtime, import | Runtime library function or linker-generated import jump |
+
+The Windows match count uses the entire table. Comparisons with older
+snapshots also track the original source subset. Naming a function or
+estimating its source does not count it as a match.
+
+[Linux](../../data/ports.tsv) keeps the original 42,127 address and symbol pairs. When several
 files compile together, the source identifies their shared object. For an
 inline definition, prefer its existing object if it still emits the symbol.
 Otherwise use the strong definition or the first weak copy in link order.
@@ -80,19 +98,12 @@ where possible. The source can represent the group when callers are
 ambiguous. The optimized check uses the original Linux comparison rules,
 including a second compilation of affected units for short jumps.
 
-Windows uses the in-scope 2024 address assignments and emitted VS2015
-symbols. The DLL has no complete symbol table, so some assignments are
-estimates. Check the name evidence in `matches/current-report/coverage.csv`.
-Ordinary external functions qualify when the assignment and emitting
-object agree. For inline and defaulted methods also require a unique
-registered C++ signature in the shared sources. Compiler-generated code,
-imports and unresolved aliases stay outside this list. The broader DLL
-report continues to check those addresses.
-
 Run these commands after building the objects and preparing the Windows
 report. Add `--write` to install the changes after reviewing them. Use
 `--focus focus/Player_Influence.cpp.obj` with `ports windows` for a
-replacement object. Regenerating the files does not compile the project.
+replacement object. If you saved a CSV with `winfocus --save`, supply
+that path with `--focus-report` to include the new assignments.
+Regenerating the files does not compile the project.
 
 ~~~sh
 python3 -B tools/xp2/xp2.py ports linux

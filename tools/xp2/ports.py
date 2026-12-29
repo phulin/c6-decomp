@@ -14,25 +14,31 @@ from workspace import ROOT, DATA
 LINUX = ROOT / 'data/ports.tsv'
 WINDOWS = DATA / 'windows-ports.tsv'
 FIELDS = ('rva', 'output', 'evidence', 'linkage')
+WINDOWS_FIELDS = (*FIELDS, 'name', 'object', 'name_evidence')
+SOURCE_ROWS = {'native', 'inline', 'included'}
 WEAK = {'inline', 'source-inline', 'included', 'defaulted'}
 
 
 def read(path):
     with path.open() as stream:
         records = csv.DictReader(stream, delimiter='\t')
-        if tuple(records.fieldnames) != FIELDS:
+        expected = WINDOWS_FIELDS if path == WINDOWS else FIELDS
+        if tuple(records.fieldnames) != expected:
             raise ValueError(f'unexpected columns in {path}')
         return list(records)
 
 
-def render(rows):
+def render(rows, fields=FIELDS):
     addresses, symbols = set(), set()
     out = io.StringIO()
-    writer = csv.DictWriter(out, FIELDS, delimiter='\t', lineterminator='\n')
+    writer = csv.DictWriter(out, fields, delimiter='\t', lineterminator='\n')
     writer.writeheader()
     for row in sorted(rows, key=lambda r: int(r['rva'], 16)):
         addr, name = int(row['rva'], 16), row['linkage']
-        if addr in addresses or not name or name in symbols:
+        # Only a DLL address uniquely identifies a Windows entry. Local
+        # functions may repeat a symbol, and some have only a display name.
+        invalid = not row['name'] if fields == WINDOWS_FIELDS else not name or name in symbols
+        if addr in addresses or invalid:
             raise ValueError(f'ambiguous registration {row}')
         addresses.add(addr)
         symbols.add(name)
@@ -270,7 +276,8 @@ def windows_rows(rows, names, known, definitions, units, sources):
         yield dict(rva=row[0], output=source, evidence=evidence, linkage=symbol)
 
 
-def windows(linux, focused):
+def windows(linux, focused, previous, focus_report=None):
+    import winports
     import build_windows
     import winfocus
     import winunits
@@ -281,11 +288,14 @@ def windows(linux, focused):
         if obj.name not in objects:
             raise ValueError(f'unknown Windows object {obj}')
         objects[obj.name] = obj
+    if focus_report:
+        winports.overlay(rows, focus_report)
     symbols = {n for a in rows for n in names.get(a, ())}
     definitions = windows_definitions(units, symbols, objects.values())
     found = list(windows_rows(rows.values(), names, known, definitions, units, linux_signatures(linux)))
     print('Windows candidates', len(found), dict(Counter(r['evidence'] for r in found)))
-    return found
+    selected = extend([r for r in previous if r['evidence'] in SOURCE_ROWS], found)
+    return winports.inventory(rows, names, known, units, definitions, selected, objects)
 
 
 def windows_results(rows, hits, registrations, units, selected=()):
@@ -308,9 +318,12 @@ def windows_results(rows, hits, registrations, units, selected=()):
 
 
 def record_windows(snapshot, rows, hits, selected=()):
-    results = windows_results(rows, hits, read(WINDOWS), windows_units(), selected)
+    # Retain source-level regression checks for snapshots from before the
+    # inventory included generated code. The DLL total already covers all rows.
+    source = [r for r in read(WINDOWS) if r['evidence'] in SOURCE_ROWS]
+    results = windows_results(rows, hits, source, windows_units(), selected)
     count = sum(matched for _, matched in results.values())
-    print(f'Windows registered {count:,} / {len(results):,}')
+    print(f'Windows source subset {count:,} / {len(results):,}')
     snapshot['registered'] = results
 
 
@@ -340,7 +353,7 @@ def extend(previous, candidates):
 
 
 def update(path, rows, write):
-    text = render(rows)
+    text = render(rows, WINDOWS_FIELDS if path == WINDOWS else FIELDS)
     if path.exists() and text == path.read_text():
         print(f'{path.name} unchanged')
     elif write:
@@ -356,7 +369,10 @@ def main():
     parser.add_argument('--write', action='store_true', help='update the file instead of checking it')
     parser.add_argument('--objects', type=Path, help='directory of Linux object files')
     parser.add_argument('--focus', type=Path, nargs='+', default=[], help='replacement Windows objects')
+    parser.add_argument('--focus-report', type=Path, help='CSV saved by winfocus for the replacement objects')
     args = parser.parse_args()
+    if args.focus_report and not args.focus:
+        parser.error('--focus-report requires --focus')
     if args.objects and args.platform != 'linux' or args.focus and args.platform != 'windows':
         parser.error('--objects is for Linux and --focus is for Windows')
     args.objects = args.objects or build_linux.BUILD
@@ -371,8 +387,8 @@ def main():
         update(LINUX, updated, args.write)
     else:
         current = read(WINDOWS) if WINDOWS.is_file() else []
-        updated = extend(current, windows(rows, args.focus))
-        print(f'{len(updated):,} registrations, {len(updated)-len(current):,} added')
+        updated = windows(rows, args.focus, current, args.focus_report)
+        print(f'{len(updated):,} in-scope addresses, {len(updated)-len(current):,} added')
         update(WINDOWS, updated, args.write)
 
 

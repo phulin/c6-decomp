@@ -28,7 +28,7 @@ def compare_windows(before, after, focused, destination):
     if 'registered' in after:
         current = sum(ok for _, ok in after['registered'].values())
         delta = f' (+{len(reg_gained)} -{len(reg_lost)})' if 'registered' in before else ''
-        print(f"Windows registered {current:,} / {len(after['registered']):,}{delta}")
+        print(f"Windows source subset {current:,} / {len(after['registered']):,}{delta}")
     with destination.open('w', newline='') as stream:
         writer = csv.writer(stream)
         writer.writerow(['Change', '2024 RVA', 'Previous match'])
