@@ -4,6 +4,8 @@
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
 #include "au/GameCore/Map/Improvement/Instance.cpp.h"
 
+#include "Civ6/Src/GameCore/Core/Common/Improvement_Instance.parts/Manager.auto.inl"
+
 namespace GameCore::Map::Improvement {
 
 // Linux XP2 RVA 0x2a3e750
@@ -54,7 +56,7 @@ void Improvement::Instance::SetDirection(GameCore::DirectionTypes eDirection, bo
 
 // Linux XP2 RVA 0x2a3e7d0
 const GameCore::Map::Improvement::Instance::PropertyMap & Improvement::Instance::GetProperties() const {
-    return m_pkOwner->GetDynamicProperties(Properties::Improvement);
+    return m_pkOwner->GetDynamicProperties(GameCore::Map::Properties::Improvement);
 }
 
 } // namespace GameCore::Map

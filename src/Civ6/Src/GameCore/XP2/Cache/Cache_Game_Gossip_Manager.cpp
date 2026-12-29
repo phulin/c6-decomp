@@ -12,6 +12,8 @@
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "au/GameCore/Cache/Game/Gossip/Manager.cpp.h"
 
+#include "au/GameCore/Cache/Game/Gossip/OccurrenceStringListCreate.cpp.h"
+
 namespace GameCore::Cache::Game::Gossip {
 
 // Linux XP2 RVA 0x2755ff0

@@ -20,6 +20,11 @@
 #include "au/GameCore/Map/Route/Manager.cpp.h"
 #include <utility>
 
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.inl"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/Instance.auto.inl"
+#include "Civ6/Src/GameCore/Core/Common/Route_Instance.parts/Instance.auto.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Map_Route.parts/Connections.auto.inl"
+
 namespace GameCore::Map {
 
 // Linux XP2 RVA 0x2bcf400

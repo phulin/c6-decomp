@@ -1,8 +1,10 @@
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantKey.hpp"
+#include "Reconstruction/inc/Data/VariantManager.hpp"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ConfigurationKeys_Map.h"
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Map.h"
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.h"
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Utility.h"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantKey.hpp"
 #include "CivTech/Libs/FileSystem/Common/Path_Buffer.parts/FixedBuffer.inl"
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "Reconstruction/src/Platform/String.hpp"
@@ -21,16 +23,6 @@ Instance::Instance() : m_pkParent(nullptr), m_pkVariants(nullptr) { Reset(); }
 
 constexpr const char* mapSource =
     C6_SRC_XP2_COMMON("Configuration_Map.cpp");
-
-extern Data::VariantKey Key_IsRandomMapScript;
-extern Data::VariantKey Key_IsRandomMapSize;
-extern Data::VariantKey Key_IsWorldBuilder;
-extern Data::VariantKey Key_IsWrapOn;
-extern Data::VariantKey Key_Map;
-extern Data::VariantKey Key_MapScript;
-extern Data::VariantKey Key_MapSize;
-extern Data::VariantKey Key_MapImportFilename;
-extern Data::VariantKey Key_RandomSeed;
 
 } // namespace GameCore::Configuration::Map
 

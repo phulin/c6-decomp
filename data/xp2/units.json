@@ -493,11 +493,7 @@
 "Civ6/Src/GameCore/XP2/Common/Rules_Diplomacy.cpp"
 ],
 "String_4DLLs:String_Basic.obj": [
-"Reconstruction/src/GameCore/AI/Control/Callbacks.cpp",
 "CivTech/Libs/String/Common/String_Basic.cpp"
-],
-"Data_Variant.obj": [
-"CivTech/Libs/DataVariant/Data_Variant.cpp"
 ],
 "Cache_Player_Trade.obj": [
 "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Trade.cpp"
@@ -523,10 +519,6 @@
 "Serialization_IOStreams.obj": [
 "CivTech/Libs/Serialization/Common/Serialization_IOStreams.cpp"
 ],
-"_GameEffects_XP2_All.obj": [
-"Reconstruction/src/Serialization/OStream.cpp",
-"Civ6/Src/GameCore/Shared/Serialization_STL.parts/StandardContainerInstances.cpp"
-],
 "Unit_Operations_BaseHandler.obj": [
 "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_BaseHandler.cpp"
 ],
@@ -547,9 +539,6 @@
 ],
 "Player_Operations_ExecuteScript.obj": [
 "Civ6/Src/GameCore/Core/Common/Player_Operations_ExecuteScript.cpp"
-],
-"Serialization:Serialization_MemoryStreams.obj": [
-"CivTech/Libs/Serialization/Common/Serialization_MemoryStreams.parts/MemoryOStream.cpp"
 ],
 "Governors.obj": [
 "Civ6/Src/GameCore/XP2/Common/AI/Governors.cpp"
@@ -975,7 +964,6 @@
 "Civ6/Src/GameCore/Core/Common/Pathfinder_Node.cpp"
 ],
 "Cache_Lua_ICityPower.obj": [
-"CivTech/Libs/Localization/include/Localization.parts/Functions.cpp",
 "Civ6/Src/GameCore/XP2/Cache/Cache_Lua_ICityPower.cpp"
 ],
 "Unit_Commands_Manager.obj": [
@@ -1093,8 +1081,7 @@
 "Civ6/Src/GameCore/Shared/WorldBuilder_Unit_Manager.cpp"
 ],
 "Reporting_Value.obj": [
-"Civ6/Src/GameCore/Shared/Reporting_Value.cpp",
-"Reconstruction/src/Data/ArrayVariant.cpp"
+"Civ6/Src/GameCore/Shared/Reporting_Value.cpp"
 ],
 "Reporting_Event.obj": [
 "Civ6/Src/GameCore/Shared/Reporting_Event.cpp"
@@ -1465,9 +1452,6 @@
 "Lua_IUnit.obj": [
 "Civ6/Src/GameCore/Shared/Base/Lua/Lua_IUnit.cpp"
 ],
-"Platform_4DLLs:Platform_String.obj": [
-"Reconstruction/src/Platform/String.cpp"
-],
 "Unit_Operations_MoveToUnit.obj": [
 "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_MoveToUnit.cpp"
 ],
@@ -1563,9 +1547,6 @@
 ],
 "Lua_IUnitReligion.obj": [
 "Civ6/Src/GameCore/Shared/Base/Lua/Lua_IUnitReligion.cpp"
-],
-"Platform_4DLLs:Platform_Memory.obj": [
-"CivTech/Libs/Platform/Common/Platform_Allocators.parts/Allocator.cpp"
 ],
 "Events_Registration.obj": [
 "Civ6/Src/GameCore/XP2/Common/Events_Registration.cpp"
@@ -2854,9 +2835,6 @@
 "Cache_Unit_Archaeology_EventStream.obj": [
 "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Archaeology_EventStream.cpp"
 ],
-"Crypto:Crypto_Crc32.obj": [
-"Reconstruction/src/Crypto/CRC.cpp"
-],
 "XP2_Cache_Lua_IPlayerCulture.obj": [
 "Civ6/Src/GameCore/Shared/XP2/Cache/XP2_Cache_Lua_IPlayerCulture.cpp"
 ],
@@ -2868,9 +2846,6 @@
 ],
 "Lua_IDealManager.obj": [
 "Civ6/Src/GameCore/Shared/Base/Lua/Lua_IDealManager.cpp"
-],
-"Platform_4DLLs:Platform_JobManager.obj": [
-"Reconstruction/src/Platform/Job.cpp"
 ],
 "Cache_Lua_IAiCityBuild.obj": [
 "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IAiCityBuild.cpp"
@@ -3172,41 +3147,14 @@
 "Definition_IProperties.obj": [
 "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.cpp"
 ],
-"GameAttributeText.obj": [
-"Reconstruction/Includes/GameAttributeText.cpp"
-],
-"GameAttribute.obj": [
-"Reconstruction/Includes/GameAttribute.cpp"
-],
 "FixedPointT.obj": [
 "Reconstruction/src/FixedPointT.cpp"
-],
-"GameplayDatabase_t.obj": [
-"Reconstruction/Includes/GameplayDatabase_t.cpp"
-],
-"FAutoArchive.obj": [
-"Reconstruction/Includes/FAutoArchive.cpp"
-],
-"HEXVec.obj": [
-"Reconstruction/Includes/HEXVec.cpp"
-],
-"FAutoArchiveHeader.obj": [
-"Reconstruction/Includes/FAutoArchiveHeader.cpp"
-],
-"HEXVec_i.obj": [
-"Reconstruction/Includes/HEXVec_i.cpp"
 ],
 "String_Details_BasicStringHeader.obj": [
 "Reconstruction/src/String/Details/BasicStringHeader.cpp"
 ],
-"Platform_JobSet.obj": [
-"CivTech/Libs/Platform/MultiPlatform/Platform_TBBJobManager.parts/JobSet.cpp"
-],
 "Platform_SimpleTimer.obj": [
 "Reconstruction/src/Platform/SimpleTimer.cpp"
-],
-"Platform_JobID.obj": [
-"Reconstruction/Includes/Platform/JobID.cpp"
 ],
 "Platform_StaticHeapAllocator.obj": [
 "Reconstruction/src/Platform/StaticHeapAllocator.cpp"
@@ -3214,473 +3162,11 @@
 "Platform_Functions.obj": [
 "Reconstruction/src/Platform/Functions.cpp"
 ],
-"Path_FixedBuffer.obj": [
-"Reconstruction/Includes/Path/FixedBuffer.cpp"
-],
-"Hex_SquareGridPolicyX_OptionalWrapX.obj": [
-"Reconstruction/Includes/Hex/SquareGridPolicyX_OptionalWrapX.cpp"
-],
-"Hex_GridPolicy_Base.obj": [
-"Reconstruction/Includes/Hex/GridPolicy_Base.cpp"
-],
-"Hex_SquareGridPolicyX_Conversions.obj": [
-"Reconstruction/Includes/Hex/SquareGridPolicyX_Conversions.cpp"
-],
-"Database_IDatabaseUnknown.obj": [
-"Reconstruction/Includes/Database/IDatabaseUnknown.cpp"
-],
-"Database_IDatabaseLogger.obj": [
-"Reconstruction/Includes/Database/IDatabaseLogger.cpp"
-],
-"Math_Functions.obj": [
-"Reconstruction/Includes/Math/Functions.cpp"
-],
-"Types_Functions.obj": [
-"Reconstruction/Includes/Types/Functions.cpp"
-],
-"GameCore_OneOffID.obj": [
-"Reconstruction/Includes/GameCore/OneOffID.cpp"
-],
-"GameCore_PlotCoordInvalid.obj": [
-"Reconstruction/Includes/GameCore/PlotCoordInvalid.cpp"
-],
-"GameCore_PlotCoordCopy.obj": [
-"Reconstruction/src/GameCore/PlotCoordCopy.cpp"
-],
 "GameCore_PlotCoord.obj": [
 "Reconstruction/src/GameCore/PlotCoord.cpp"
 ],
-"GameCore_ScopedRandom.obj": [
-"Reconstruction/Includes/GameCore/ScopedRandom.cpp"
-],
-"GameCore_TPlotCoord2.obj": [
-"Reconstruction/src/GameCore/TPlotCoord2.cpp"
-],
-"GameCore_StormID.obj": [
-"Reconstruction/Includes/GameCore/StormID.cpp"
-],
-"GameCore_NationalParkID.obj": [
-"Reconstruction/Includes/GameCore/NationalParkID.cpp"
-],
-"GameCore_LayeredPlotCoord.obj": [
-"Reconstruction/Includes/GameCore/LayeredPlotCoord.cpp"
-],
-"GameCore_HashID.obj": [
-"Reconstruction/Includes/GameCore/HashID.cpp"
-],
-"GameCore_ExecuteGameCore.obj": [
-"Reconstruction/src/GameCore/ExecuteGameCore.cpp"
-],
-"GameCore_DroughtID.obj": [
-"Reconstruction/Includes/GameCore/DroughtID.cpp"
-],
-"GameCore_AI_UnitEfficiencyInfo.obj": [
-"Reconstruction/Includes/GameCore/AI/UnitEfficiencyInfo.cpp"
-],
-"GameCore_AI_Move.obj": [
-"Reconstruction/Includes/GameCore/AI/Move.cpp"
-],
-"GameCore_AI_CivicAnalyzer.obj": [
-"Reconstruction/Includes/GameCore/AI/CivicAnalyzer.cpp"
-],
-"GameCore_AI_TacticalAiControlCallbacks.obj": [
-"Reconstruction/Includes/GameCore/AI/TacticalAiControlCallbacks.cpp"
-],
-"GameCore_AI_CityPlotInfo.obj": [
-"Reconstruction/Includes/GameCore/AI/CityPlotInfo.cpp"
-],
-"GameCore_AI_GrantHeroEffect.obj": [
-"Reconstruction/Includes/GameCore/AI/GrantHeroEffect.cpp"
-],
-"GameCore_AI_GameEffectAnalysis.obj": [
-"Reconstruction/Includes/GameCore/AI/GameEffectAnalysis.cpp"
-],
-"GameCore_AI_AdjustGreatPersonPatronageEffect.obj": [
-"Reconstruction/Includes/GameCore/AI/AdjustGreatPersonPatronageEffect.cpp"
-],
-"GameCore_AI_GreatWorkCollectionAnalysis.obj": [
-"Reconstruction/Includes/GameCore/AI/GreatWorkCollectionAnalysis.cpp"
-],
-"GameCore_AI_SettleScoreInformation.obj": [
-"Reconstruction/Includes/GameCore/AI/SettleScoreInformation.cpp"
-],
-"GameCore_AI_AdjustCitySpyYieldEffect.obj": [
-"Reconstruction/Includes/GameCore/AI/AdjustCitySpyYieldEffect.cpp"
-],
-"GameCore_AI_HomelandUnit.obj": [
-"Reconstruction/Includes/GameCore/AI/HomelandUnit.cpp"
-],
-"GameCore_AI_DealItemEval.obj": [
-"Reconstruction/Includes/GameCore/AI/DealItemEval.cpp"
-],
-"GameCore_AI_TriggeredTransition.obj": [
-"Reconstruction/Includes/GameCore/AI/TriggeredTransition.cpp"
-],
-"GameCore_AI_AiTarget.obj": [
-"Reconstruction/Includes/GameCore/AI/AiTarget.cpp"
-],
-"GameCore_AI_CombatOrders.obj": [
-"Reconstruction/Includes/GameCore/AI/CombatOrders.cpp"
-],
-"GameCore_AI_TacticalUnit.obj": [
-"Reconstruction/Includes/GameCore/AI/TacticalUnit.cpp"
-],
-"GameCore_AI_AiMapChange.obj": [
-"Reconstruction/Includes/GameCore/AI/AiMapChange.cpp"
-],
-"GameCore_AI_HomelandAiControlCallbacks.obj": [
-"Reconstruction/Includes/GameCore/AI/HomelandAiControlCallbacks.cpp"
-],
-"GameCore_AI_ExplorationInfo.obj": [
-"Reconstruction/Includes/GameCore/AI/ExplorationInfo.cpp"
-],
-"GameCore_AI_TradeItem.obj": [
-"Reconstruction/Includes/GameCore/AI/TradeItem.cpp"
-],
-"GameCore_AI_Operation_TeamDefinition.obj": [
-"Reconstruction/Includes/GameCore/AI/Operation/TeamDefinition.cpp"
-],
-"GameCore_AI_Operation_TeamRequirement.obj": [
-"Reconstruction/Includes/GameCore/AI/Operation/TeamRequirement.cpp"
-],
-"GameCore_AI_Trade_CityTradeConnection.obj": [
-"Reconstruction/Includes/GameCore/AI/Trade/CityTradeConnection.cpp"
-],
-"GameCore_SharedParameters_Unit0.obj": [
-"Reconstruction/Includes/GameCore/SharedParameters/Unit0.cpp"
-],
-"GameCore_SharedParameters_Location1.obj": [
-"Reconstruction/Includes/GameCore/SharedParameters/Location1.cpp"
-],
-"GameCore_SharedParameters_Location0.obj": [
-"Reconstruction/Includes/GameCore/SharedParameters/Location0.cpp"
-],
-"GameCore_Configuration_MapParameterID.obj": [
-"Reconstruction/Includes/GameCore/Configuration/MapParameterID.cpp"
-],
-"GameCore_Configuration_Keys.obj": [
-"Reconstruction/src/GameCore/Configuration/Keys.cpp"
-],
-"GameCore_Barbarian_UniqueUnitClaimData.obj": [
-"Reconstruction/Includes/GameCore/Barbarian/UniqueUnitClaimData.cpp"
-],
-"GameCore_Formation_PathNode.obj": [
-"Reconstruction/Includes/GameCore/Formation/PathNode.cpp"
-],
-"GameCore_Formation_UnitPathCacheData.obj": [
-"Reconstruction/Includes/GameCore/Formation/UnitPathCacheData.cpp"
-],
-"GameCore_Interfaces_IScriptSystemUtility1.obj": [
-"Reconstruction/Includes/GameCore/Interfaces/IScriptSystemUtility1.cpp"
-],
-"GameCore_Interfaces_IMapCities1.obj": [
-"Reconstruction/Includes/GameCore/Interfaces/IMapCities1.cpp"
-],
-"GameCore_Interfaces_IPlayerDiplomacy2.obj": [
-"Reconstruction/Includes/GameCore/Interfaces/IPlayerDiplomacy2.cpp"
-],
-"GameCore_Interfaces_IUnitGreatPerson1.obj": [
-"Reconstruction/Includes/GameCore/Interfaces/IUnitGreatPerson1.cpp"
-],
-"GameCore_Interfaces_ICityDistricts1.obj": [
-"Reconstruction/Includes/GameCore/Interfaces/ICityDistricts1.cpp"
-],
-"GameCore_Interfaces_IUnitExperience1.obj": [
-"Reconstruction/Includes/GameCore/Interfaces/IUnitExperience1.cpp"
-],
-"GameCore_Interfaces_IDiplomacyManager1.obj": [
-"Reconstruction/Includes/GameCore/Interfaces/IDiplomacyManager1.cpp"
-],
-"GameCore_Interfaces_IUnit2.obj": [
-"Reconstruction/Includes/GameCore/Interfaces/IUnit2.cpp"
-],
-"GameCore_Interfaces_ICityBuildings1.obj": [
-"Reconstruction/Includes/GameCore/Interfaces/ICityBuildings1.cpp"
-],
-"GameCore_Interfaces_IPlayerUnits1.obj": [
-"Reconstruction/Includes/GameCore/Interfaces/IPlayerUnits1.cpp"
-],
-"GameCore_Interfaces_IPlayerInfluence1.obj": [
-"Reconstruction/Includes/GameCore/Interfaces/IPlayerInfluence1.cpp"
-],
-"GameCore_Interfaces_IUnit1.obj": [
-"Reconstruction/Includes/GameCore/Interfaces/IUnit1.cpp"
-],
-"GameCore_Interfaces_ICityPower1.obj": [
-"Reconstruction/Includes/GameCore/Interfaces/ICityPower1.cpp"
-],
-"GameCore_Interfaces_IPlayerTrade1.obj": [
-"Reconstruction/Includes/GameCore/Interfaces/IPlayerTrade1.cpp"
-],
-"GameCore_Interfaces_IFeatureLayout1.obj": [
-"Reconstruction/Includes/GameCore/Interfaces/IFeatureLayout1.cpp"
-],
-"GameCore_Interfaces_IMapUnits1.obj": [
-"Reconstruction/Includes/GameCore/Interfaces/IMapUnits1.cpp"
-],
-"GameCore_Interfaces_IQuestsManager1.obj": [
-"Reconstruction/Includes/GameCore/Interfaces/IQuestsManager1.cpp"
-],
-"GameCore_Interfaces_ICity1.obj": [
-"Reconstruction/Includes/GameCore/Interfaces/ICity1.cpp"
-],
-"GameCore_Interfaces_IPlayerDistricts1.obj": [
-"Reconstruction/Includes/GameCore/Interfaces/IPlayerDistricts1.cpp"
-],
-"GameCore_Interfaces_IPlayerTechs1.obj": [
-"Reconstruction/Includes/GameCore/Interfaces/IPlayerTechs1.cpp"
-],
-"GameCore_Interfaces_ITradeManager1.obj": [
-"Reconstruction/Includes/GameCore/Interfaces/ITradeManager1.cpp"
-],
-"GameCore_Interfaces_IGameGreatPeople1.obj": [
-"Reconstruction/Includes/GameCore/Interfaces/IGameGreatPeople1.cpp"
-],
-"GameCore_Interfaces_IGameSummary1.obj": [
-"Reconstruction/Includes/GameCore/Interfaces/IGameSummary1.cpp"
-],
-"GameCore_Interfaces_IEngineUtility1.obj": [
-"Reconstruction/Includes/GameCore/Interfaces/IEngineUtility1.cpp"
-],
-"GameCore_Interfaces_ICityGold1.obj": [
-"Reconstruction/Includes/GameCore/Interfaces/ICityGold1.cpp"
-],
-"GameCore_Interfaces_IPlayerDiplomacy1.obj": [
-"Reconstruction/Includes/GameCore/Interfaces/IPlayerDiplomacy1.cpp"
-],
-"GameCore_Interfaces_ICore.obj": [
-"Reconstruction/Includes/GameCore/Interfaces/ICore.cpp"
-],
-"GameCore_Interfaces_IPlot1.obj": [
-"Reconstruction/Includes/GameCore/Interfaces/IPlot1.cpp"
-],
-"GameCore_Interfaces_ICityCulture1.obj": [
-"Reconstruction/Includes/GameCore/Interfaces/ICityCulture1.cpp"
-],
-"GameCore_Interfaces_IMapFeatureManager1.obj": [
-"Reconstruction/Includes/GameCore/Interfaces/IMapFeatureManager1.cpp"
-],
-"GameCore_Interfaces_IPlayerGreatPeoplePoints1.obj": [
-"Reconstruction/Includes/GameCore/Interfaces/IPlayerGreatPeoplePoints1.cpp"
-],
-"GameCore_Interfaces_IDefinitions1.obj": [
-"Reconstruction/Includes/GameCore/Interfaces/IDefinitions1.cpp"
-],
-"GameCore_Interfaces_IGameNationalParks1.obj": [
-"Reconstruction/Includes/GameCore/Interfaces/IGameNationalParks1.cpp"
-],
-"GameCore_Interfaces_ICvUnknown.obj": [
-"Reconstruction/Includes/GameCore/Interfaces/ICvUnknown.cpp"
-],
-"GameCore_Interfaces_IMapRiverManager1.obj": [
-"Reconstruction/Includes/GameCore/Interfaces/IMapRiverManager1.cpp"
-],
-"GameCore_Interfaces_IMapTerrainManager1.obj": [
-"Reconstruction/Includes/GameCore/Interfaces/IMapTerrainManager1.cpp"
-],
-"GameCore_Interfaces_IPlayerVisibility1.obj": [
-"Reconstruction/Includes/GameCore/Interfaces/IPlayerVisibility1.cpp"
-],
-"GameCore_Interfaces_ICalendar1.obj": [
-"Reconstruction/Includes/GameCore/Interfaces/ICalendar1.cpp"
-],
-"GameCore_Interfaces_IMapCityPlots1.obj": [
-"Reconstruction/Includes/GameCore/Interfaces/IMapCityPlots1.cpp"
-],
-"GameCore_Interfaces_IDefinitions2.obj": [
-"Reconstruction/Includes/GameCore/Interfaces/IDefinitions2.cpp"
-],
-"GameCore_Interfaces_IMap1.obj": [
-"Reconstruction/Includes/GameCore/Interfaces/IMap1.cpp"
-],
-"GameCore_Interfaces_ICityReligion1.obj": [
-"Reconstruction/Includes/GameCore/Interfaces/ICityReligion1.cpp"
-],
-"GameCore_Interfaces_IPlayerReligion1.obj": [
-"Reconstruction/Includes/GameCore/Interfaces/IPlayerReligion1.cpp"
-],
-"GameCore_Interfaces_IPlayerCulture1.obj": [
-"Reconstruction/Includes/GameCore/Interfaces/IPlayerCulture1.cpp"
-],
-"GameCore_Interfaces_IYieldManager1.obj": [
-"Reconstruction/Includes/GameCore/Interfaces/IYieldManager1.cpp"
-],
-"GameCore_Interfaces_ICityBuildQueue1.obj": [
-"Reconstruction/Includes/GameCore/Interfaces/ICityBuildQueue1.cpp"
-],
-"GameCore_Interfaces_IDistrict1.obj": [
-"Reconstruction/Includes/GameCore/Interfaces/IDistrict1.cpp"
-],
-"GameCore_Interfaces_ICityGrowth1.obj": [
-"Reconstruction/Includes/GameCore/Interfaces/ICityGrowth1.cpp"
-],
-"GameCore_Interfaces_IPlayerCities1.obj": [
-"Reconstruction/Includes/GameCore/Interfaces/IPlayerCities1.cpp"
-],
-"GameCore_Interfaces_IGameCapabilities1.obj": [
-"Reconstruction/Includes/GameCore/Interfaces/IGameCapabilities1.cpp"
-],
-"GameCore_Interfaces_IUnitRockBand1.obj": [
-"Reconstruction/Includes/GameCore/Interfaces/IUnitRockBand1.cpp"
-],
-"GameCore_Interfaces_IPlayerVisibilityManager1.obj": [
-"Reconstruction/Includes/GameCore/Interfaces/IPlayerVisibilityManager1.cpp"
-],
-"GameCore_Interfaces_IPlayerTreasury1.obj": [
-"Reconstruction/Includes/GameCore/Interfaces/IPlayerTreasury1.cpp"
-],
-"GameCore_Interfaces_ICityCitizens1.obj": [
-"Reconstruction/Includes/GameCore/Interfaces/ICityCitizens1.cpp"
-],
-"GameCore_Interfaces_IGameAsynch1.obj": [
-"Reconstruction/Includes/GameCore/Interfaces/IGameAsynch1.cpp"
-],
-"GameCore_Interfaces_IGameReligion1.obj": [
-"Reconstruction/Includes/GameCore/Interfaces/IGameReligion1.cpp"
-],
-"GameCore_City_InitializationParameters.obj": [
-"Reconstruction/Includes/GameCore/City/InitializationParameters.cpp"
-],
-"GameCore_City_ReligionInCity.obj": [
-"Reconstruction/Includes/GameCore/City/ReligionInCity.cpp"
-],
-"GameCore_City_IInitializationParameters.obj": [
-"Reconstruction/Includes/GameCore/City/IInitializationParameters.cpp"
-],
-"GameCore_City_BuildQueueType.obj": [
-"Reconstruction/Includes/GameCore/City/BuildQueueType.cpp"
-],
-"GameCore_City_TemporaryPowerSource.obj": [
-"Reconstruction/Includes/GameCore/City/TemporaryPowerSource.cpp"
-],
-"GameCore_City_ReligionAccessors.obj": [
-"Reconstruction/Includes/GameCore/City/ReligionAccessors.cpp"
-],
-"GameCore_City_CityReligiousPressure.obj": [
-"Reconstruction/Includes/GameCore/City/CityReligiousPressure.cpp"
-],
-"GameCore_City_GeneratedPowerSource.obj": [
-"Reconstruction/Includes/GameCore/City/GeneratedPowerSource.cpp"
-],
-"GameCore_City_CityIdentityPressure.obj": [
-"Reconstruction/Includes/GameCore/City/CityIdentityPressure.cpp"
-],
-"GameCore_City_FreePowerSource.obj": [
-"Reconstruction/Includes/GameCore/City/FreePowerSource.cpp"
-],
-"GameCore_City_RequiredPowerSource.obj": [
-"Reconstruction/Includes/GameCore/City/RequiredPowerSource.cpp"
-],
-"GameCore_City_Operations_Request.obj": [
-"Reconstruction/Includes/GameCore/City/Operations/Request.cpp"
-],
-"GameCore_City_Operations_Operation.obj": [
-"Reconstruction/Includes/GameCore/City/Operations/Operation.cpp"
-],
-"GameCore_City_Commands_Command.obj": [
-"Reconstruction/Includes/GameCore/City/Commands/Command.cpp"
-],
-"GameCore_City_Commands_Request.obj": [
-"Reconstruction/Includes/GameCore/City/Commands/Request.cpp"
-],
-"GameCore_Pathfinder_WorkingNodeCacheData.obj": [
-"Reconstruction/Includes/GameCore/Pathfinder/WorkingNodeCacheData.cpp"
-],
-"GameCore_Pathfinder_ResultNode.obj": [
-"Reconstruction/Includes/GameCore/Pathfinder/ResultNode.cpp"
-],
-"GameCore_Pathfinder_WorkingNode.obj": [
-"Reconstruction/Includes/GameCore/Pathfinder/WorkingNode.cpp"
-],
-"GameCore_Pathfinder_PackedCoord.obj": [
-"Reconstruction/Includes/GameCore/Pathfinder/PackedCoord.cpp"
-],
-"GameCore_Messages_GenericUnitMessage.obj": [
-"Reconstruction/Includes/GameCore/Messages/GenericUnitMessage.cpp"
-],
-"GameCore_Diplomacy_PendingAction.obj": [
-"Reconstruction/Includes/GameCore/Diplomacy/PendingAction.cpp"
-],
-"GameCore_Diplomacy_AI_AiStateInformation.obj": [
-"Reconstruction/Includes/GameCore/Diplomacy/AI/AiStateInformation.cpp"
-],
-"GameCore_Diplomacy_Deal_ItemCreator.obj": [
-"Reconstruction/Includes/GameCore/Diplomacy/Deal/ItemCreator.cpp"
-],
-"GameCore_Diplomacy_Deal_PendingDeal.obj": [
-"Reconstruction/Includes/GameCore/Diplomacy/Deal/PendingDeal.cpp"
-],
-"GameCore_Diplomacy_Deal_PlayerDeals.obj": [
-"Reconstruction/Includes/GameCore/Diplomacy/Deal/PlayerDeals.cpp"
-],
-"GameCore_Diplomacy_Deal_Item_Functions.obj": [
-"Reconstruction/Includes/GameCore/Diplomacy/Deal/Item/Functions.cpp"
-],
-"GameCore_Player_TradeCapacity.obj": [
-"Reconstruction/Includes/GameCore/Player/TradeCapacity.cpp"
-],
-"GameCore_Player_GovernorID.obj": [
-"Reconstruction/Includes/GameCore/Player/GovernorID.cpp"
-],
-"GameCore_Player_DiplomaticModifierTrackerText.obj": [
-"Reconstruction/Includes/GameCore/Player/DiplomaticModifierTrackerText.cpp"
-],
-"GameCore_Player_UnitID.obj": [
-"Reconstruction/Includes/GameCore/Player/UnitID.cpp"
-],
-"GameCore_Player_PlayerDiploInitParameters.obj": [
-"Reconstruction/Includes/GameCore/Player/PlayerDiploInitParameters.cpp"
-],
-"GameCore_Player_NotificationID.obj": [
-"Reconstruction/Includes/GameCore/Player/NotificationID.cpp"
-],
-"GameCore_Player_HeroDiscoverySourceData.obj": [
-"Reconstruction/Includes/GameCore/Player/HeroDiscoverySourceData.cpp"
-],
-"GameCore_Player_ComponentIDConstructors.obj": [
-"Reconstruction/Includes/GameCore/Player/ComponentIDConstructors.cpp"
-],
-"GameCore_Player_OldPromiseData_Do_Not_Use.obj": [
-"Reconstruction/Includes/GameCore/Player/OldPromiseData_Do_Not_Use.cpp"
-],
-"GameCore_Player_Functions.obj": [
-"Reconstruction/Includes/GameCore/Player/Functions.cpp"
-],
-"GameCore_Player_IncursionData.obj": [
-"Reconstruction/Includes/GameCore/Player/IncursionData.cpp"
-],
-"GameCore_Player_DistrictID.obj": [
-"Reconstruction/Includes/GameCore/Player/DistrictID.cpp"
-],
-"GameCore_Player_PreviousGovernmentPolicySort.obj": [
-"Reconstruction/Includes/GameCore/Player/PreviousGovernmentPolicySort.cpp"
-],
-"GameCore_Player_Operations_Request.obj": [
-"Reconstruction/Includes/GameCore/Player/Operations/Request.cpp"
-],
-"GameCore_Player_Reflection_Constants1.obj": [
-"Reconstruction/Includes/GameCore/Player/Reflection/Constants1.cpp"
-],
-"GameCore_Cache_Entry.obj": [
-"Reconstruction/Includes/GameCore/Cache/Entry.cpp"
-],
 "Cache_BarbarianTribe_Manager.obj": [
 "Civ6/Src/GameCore/Core/Cache/Cache_BarbarianTribe_Manager.cpp"
-],
-"GameCore_Cache_System_EventStream_EntryStatus.obj": [
-"Reconstruction/Includes/GameCore/Cache/System/EventStream/EntryStatus.cpp"
-],
-"GameCore_Cache_Diplomacy_Deal_Manager.obj": [
-"Reconstruction/Includes/GameCore/Cache/Diplomacy/Deal/Manager.cpp"
-],
-"GameCore_Cache_Player_ManagerObserver.obj": [
-"Reconstruction/Includes/GameCore/Cache/Player/ManagerObserver.cpp"
-],
-"GameCore_Cache_Game_Gossip_OccurenceString.obj": [
-"Reconstruction/Includes/GameCore/Cache/Game/Gossip/OccurenceString.cpp"
-],
-"GameCore_Cache_Game_Gossip_OccurrenceStringListCreate.obj": [
-"Reconstruction/Includes/GameCore/Cache/Game/Gossip/OccurrenceStringListCreate.cpp"
 ],
 "Cache_Game_EconomicManager_EventStream.obj": [
 "Civ6/Src/GameCore/Core/Cache/Cache_Game_EconomicManager_EventStream.cpp"
@@ -3688,23 +3174,11 @@
 "Cache_Game_HeroesManager_EventStream.obj": [
 "Civ6/Src/GameCore/Core/Cache/Cache_Game_HeroesManager_EventStream.cpp"
 ],
-"GameCore_Cache_Map_EventStream_PlotPropertiesEntry.obj": [
-"Reconstruction/Includes/GameCore/Cache/Map/EventStream/PlotPropertiesEntry.cpp"
-],
 "Cache_Lua_IGameHeroesManager.obj": [
 "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IGameHeroesManager.cpp"
 ],
 "Cache_Lua_IGameEconomicManager.obj": [
 "Civ6/Src/GameCore/Core/Cache/Cache_Lua_IGameEconomicManager.cpp"
-],
-"GameCore_Cache_Emergency_Manager.obj": [
-"Reconstruction/Includes/GameCore/Cache/Emergency/Manager.cpp"
-],
-"GameCore_Cache_Unit_MovementNode.obj": [
-"Reconstruction/Includes/GameCore/Cache/Unit/MovementNode.cpp"
-],
-"GameCore_Cache_Unit_MovementNodeArray.obj": [
-"Reconstruction/Includes/GameCore/Cache/Unit/MovementNodeArray.cpp"
 ],
 "GameSummary_XP2SharedDataProviders.obj": [
 "Civ6/Src/GameCore/Shared/XP2/GameSummary_XP2SharedDataProviders.cpp"
@@ -3714,42 +3188,6 @@
 ],
 "GameSummary_DataProviders.obj": [
 "Civ6/Src/GameCore/Shared/GameSummary_DataProviders.cpp"
-],
-"GameCore_Trade_PathTransportationFeatures.obj": [
-"Reconstruction/Includes/GameCore/Trade/PathTransportationFeatures.cpp"
-],
-"GameCore_Trade_TradePathCacheData.obj": [
-"Reconstruction/Includes/GameCore/Trade/TradePathCacheData.cpp"
-],
-"GameCore_PlayerTechs_Reflection_Variants1.obj": [
-"Reconstruction/Includes/GameCore/PlayerTechs/Reflection/Variants1.cpp"
-],
-"GameCore_GameEras_Reflection_PlayerThresholds1.obj": [
-"Reconstruction/Includes/GameCore/GameEras/Reflection/PlayerThresholds1.cpp"
-],
-"GameCore_GameEras_Reflection_PlayerChoices1.obj": [
-"Reconstruction/Includes/GameCore/GameEras/Reflection/PlayerChoices1.cpp"
-],
-"GameCore_GameEras_Reflection_Variants1.obj": [
-"Reconstruction/Includes/GameCore/GameEras/Reflection/Variants1.cpp"
-],
-"GameCore_GameEras_Reflection_PlayerScores1.obj": [
-"Reconstruction/Includes/GameCore/GameEras/Reflection/PlayerScores1.cpp"
-],
-"GameCore_Requirements_Results.obj": [
-"Reconstruction/Includes/GameCore/Requirements/Results.cpp"
-],
-"GameCore_Events_CacheEventStreamID.obj": [
-"Reconstruction/Includes/GameCore/Events/CacheEventStreamID.cpp"
-],
-"GameCore_Events_EventData.obj": [
-"Reconstruction/Includes/GameCore/Events/EventData.cpp"
-],
-"GameCore_Events_EventData1.obj": [
-"Reconstruction/Includes/GameCore/Events/EventData1.cpp"
-],
-"GameCore_Rules_IInstance.obj": [
-"Reconstruction/Includes/GameCore/Rules/IInstance.cpp"
 ],
 "Rules_Improvement_Shared.obj": [
 "Civ6/Src/GameCore/Shared/Base/Rules_Improvement_Shared.cpp"
@@ -3784,188 +3222,17 @@
 "Rules_Civilizations_Shared.obj": [
 "Civ6/Src/GameCore/Shared/Base/Rules_Civilizations_Shared.cpp"
 ],
-"GameCore_Game_TempArchaeologicalRecord.obj": [
-"Reconstruction/Includes/GameCore/Game/TempArchaeologicalRecord.cpp"
-],
-"GameCore_Game_HistoricalEvent.obj": [
-"Reconstruction/Includes/GameCore/Game/HistoricalEvent.cpp"
-],
-"GameCore_Game_TempVectorRecord.obj": [
-"Reconstruction/Includes/GameCore/Game/TempVectorRecord.cpp"
-],
-"GameCore_Game_Eras_Government.obj": [
-"Reconstruction/Includes/GameCore/Game/Eras/Government.cpp"
-],
-"GameCore_Game_Climate_StormModel.obj": [
-"Reconstruction/Includes/GameCore/Game/Climate/StormModel.cpp"
-],
-"GameCore_Game_History_OnPlotTriggerGoodyHut_Functions.obj": [
-"Reconstruction/Includes/GameCore/Game/History/OnPlotTriggerGoodyHut/Functions.cpp"
-],
-"GameCore_Game_Gossip_RegistrationEntry.obj": [
-"Reconstruction/Includes/GameCore/Game/Gossip/RegistrationEntry.cpp"
-],
-"GameCore_Game_Capabilities_Instance.obj": [
-"Reconstruction/Includes/GameCore/Game/Capabilities/Instance.cpp"
-],
-"GameCore_Game_Capabilities_PlayerAllowances.obj": [
-"Reconstruction/Includes/GameCore/Game/Capabilities/PlayerAllowances.cpp"
-],
-"GameCore_PlayerCulture_Reflection_SlotValuePair.obj": [
-"Reconstruction/Includes/GameCore/PlayerCulture/Reflection/SlotValuePair.cpp"
-],
-"GameCore_Utilities_WeightedVector.obj": [
-"Civ6/Src/GameCore/Shared/Utilities_WeightedVector.parts/WeightedVector.cpp"
-],
-"GameCore_Map_SparseComponentIDGridEntry.obj": [
-"Reconstruction/Includes/GameCore/Map/SparseComponentIDGridEntry.cpp"
-],
-"GameCore_Map_ComponentIDFixedVector.obj": [
-"Reconstruction/Includes/GameCore/Map/ComponentIDFixedVector.cpp"
-],
-"GameCore_Map_Route_Instance.obj": [
-"Reconstruction/Includes/GameCore/Map/Route/Instance.cpp"
-],
-"GameCore_Map_Route_Connections.obj": [
-"Reconstruction/Includes/GameCore/Map/Route/Connections.cpp"
-],
-"GameCore_Map_Improvement_Manager.obj": [
-"Reconstruction/Includes/GameCore/Map/Improvement/Manager.cpp"
-],
-"GameCore_Map_Region_ContinentMarking.obj": [
-"Reconstruction/Includes/GameCore/Map/Region/ContinentMarking.cpp"
-],
-"GameCore_Map_Feature_IVolcano.obj": [
-"Reconstruction/Includes/GameCore/Map/Feature/IVolcano.cpp"
-],
-"GameCore_Map_Feature_Eruption.obj": [
-"Reconstruction/Includes/GameCore/Map/Feature/Eruption.cpp"
-],
-"GameCore_Map_Player_Visibility_Functions.obj": [
-"Reconstruction/Includes/GameCore/Map/Player/Visibility/Functions.cpp"
-],
-"GameCore_Map_Team_Attributes.obj": [
-"Reconstruction/Includes/GameCore/Map/Team/Attributes.cpp"
-],
-"GameCore_Map_Territory_Boundaries.obj": [
-"Reconstruction/Includes/GameCore/Map/Territory/Boundaries.cpp"
-],
-"GameCore_Map_Plot_IInstance.obj": [
-"Reconstruction/Includes/GameCore/Map/Plot/IInstance.cpp"
-],
-"GameCore_Map_Plot_Reflection_CityAttributes1.obj": [
-"Reconstruction/Includes/GameCore/Map/Plot/Reflection/CityAttributes1.cpp"
-],
-"GameCore_Map_River_IRiverDataModel.obj": [
-"Reconstruction/Includes/GameCore/Map/River/IRiverDataModel.cpp"
-],
-"GameCore_Map_Area_Boundaries.obj": [
-"Reconstruction/Includes/GameCore/Map/Area/Boundaries.cpp"
-],
 "Map_Utility.obj": [
 "Civ6/Src/GameCore/Core/Common/Map_Utility.cpp"
-],
-"GameCore_Map_Hexspace_Functions.obj": [
-"Reconstruction/Includes/GameCore/Map/Hexspace/Functions.cpp"
-],
-"GameCore_Lua_TypeNames.obj": [
-"Reconstruction/Includes/GameCore/Lua/TypeNames.cpp"
-],
-"GameCore_Lua_IUnitRockBand.obj": [
-"Reconstruction/Includes/GameCore/Lua/IUnitRockBand.cpp"
-],
-"GameCore_Emergency_Reflection_DynamicData1.obj": [
-"Reconstruction/Includes/GameCore/Emergency/Reflection/DynamicData1.cpp"
-],
-"GameCore_Emergency_Reflection_Status1.obj": [
-"Reconstruction/Includes/GameCore/Emergency/Reflection/Status1.cpp"
-],
-"GameCore_Emergency_Reflection_Constants1.obj": [
-"Reconstruction/Includes/GameCore/Emergency/Reflection/Constants1.cpp"
-],
-"GameCore_Reporting_ConfigurationEvent_Type.obj": [
-"Reconstruction/Includes/GameCore/Reporting/ConfigurationEvent/Type.cpp"
 ],
 "GameCore_Unit_ArchivedInt.obj": [
 "Reconstruction/src/GameCore/Unit/ArchivedInt.cpp"
 ],
-"GameCore_Unit_InitializationParameters.obj": [
-"Reconstruction/Includes/GameCore/Unit/InitializationParameters.cpp"
-],
-"GameCore_Unit_MovementNode.obj": [
-"Reconstruction/Includes/GameCore/Unit/MovementNode.cpp"
-],
-"GameCore_Unit_MovementNodeArray.obj": [
-"Reconstruction/Includes/GameCore/Unit/MovementNodeArray.cpp"
-],
-"GameCore_Unit_Movement_PlotEntry.obj": [
-"Reconstruction/Includes/GameCore/Unit/Movement/PlotEntry.cpp"
-],
-"GameCore_Unit_Operations_Request.obj": [
-"Reconstruction/Includes/GameCore/Unit/Operations/Request.cpp"
-],
-"GameCore_Unit_Operations_Node.obj": [
-"Reconstruction/Includes/GameCore/Unit/Operations/Node.cpp"
-],
-"GameCore_Unit_Operations_PreOperationState.obj": [
-"Reconstruction/Includes/GameCore/Unit/Operations/PreOperationState.cpp"
-],
-"GameCore_Unit_Commands_Command.obj": [
-"Reconstruction/Includes/GameCore/Unit/Commands/Command.cpp"
-],
-"GameCore_Unit_Commands_Request.obj": [
-"Reconstruction/Includes/GameCore/Unit/Commands/Request.cpp"
-],
-"Data_TypedVariantVector.obj": [
-"Reconstruction/src/Data/TypedVariantVector.cpp"
-],
-"Data_TypedVariant.obj": [
-"Reconstruction/src/Data/TypedVariant.cpp"
-],
-"Data_TypedVariantVectorMap.obj": [
-"CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.parts/TypedVariantVectorMap.cpp"
-],
-"Data_VariantMap.obj": [
-"Reconstruction/Includes/Data/VariantMap.cpp"
-],
-"Data_VariantType.obj": [
-"Reconstruction/Includes/Data/VariantType.cpp"
-],
-"Data_TypedVariantKeyedContainer.obj": [
-"Reconstruction/Includes/Data/TypedVariantKeyedContainer.cpp"
-],
 "Lua_Table.obj": [
 "Reconstruction/src/Lua/Table.cpp"
 ],
-"Lua_API.obj": [
-"Reconstruction/Includes/Lua/API.cpp"
-],
-"Lua_HavokScript.obj": [
-"Reconstruction/Includes/Lua/HavokScript.cpp"
-],
-"fastdelegate_DelegateMemento.obj": [
-"Reconstruction/Includes/fastdelegate/DelegateMemento.cpp"
-],
 "Serialization_AutoVariable.obj": [
 "Reconstruction/src/Serialization/AutoVariable.cpp"
-],
-"Serialization_GameCore_Notifications.obj": [
-"Reconstruction/Includes/Serialization/GameCore/Notifications.cpp"
-],
-"Serialization_GameCore_HeroClassTypes.obj": [
-"Reconstruction/Includes/Serialization/GameCore/HeroClassTypes.cpp"
-],
-"Serialization_GameCore_SecretSocietyTypes.obj": [
-"Reconstruction/Includes/Serialization/GameCore/SecretSocietyTypes.cpp"
-],
-"Serialization_GameCore_RelicSource.obj": [
-"Reconstruction/Includes/Serialization/GameCore/RelicSource.cpp"
-],
-"Serialization_GameCore_Player_CasusBelliData.obj": [
-"Reconstruction/Includes/Serialization/GameCore/Player/CasusBelliData.cpp"
-],
-"Serialization_GameCore_Map_FeatureLayout.obj": [
-"Reconstruction/Includes/Serialization/GameCore/Map/FeatureLayout.cpp"
 ],
 "String_Hash.obj": [
 "Reconstruction/src/String/Hash.cpp"
@@ -4147,11 +3414,62 @@
 "Host_Windows_XML_Document.obj": [
 "Host/Windows/XML/Document.cpp"
 ],
-"Platform_MemoryBuffer.obj": [
-"CivTech/Libs/Platform/Common/Platform_MemoryBuffer.cpp"
+"Cache_Deal_Manager.obj": [
+"Civ6/Src/GameCore/XP2/Cache/Cache_Deal_Manager.cpp"
 ],
-"GameCore_WorldBuilder_Map_BaseCommand.obj": [
-"Civ6/Src/GameCore/Shared/WorldBuilder_Map_Manager.parts/BaseCommand.cpp"
+"Lua_IUnitRockBand.obj": [
+"Civ6/Src/GameCore/XP2/Common/Lua/Lua_IUnitRockBand.cpp"
+],
+"Map_Team_Attributes.obj": [
+"Civ6/Src/GameCore/Core/Common/Map_Team_Attributes.cpp"
+],
+"Messages_GenericUnit.obj": [
+"Civ6/Src/GameCore/Core/Common/Messages/Messages_GenericUnit.cpp"
+],
+"ScopedRandom.obj": [
+"Civ6/Src/GameCore/Shared/ScopedRandom.cpp"
+],
+"Serialization_STL.obj": [
+"Civ6/Src/GameCore/Shared/Serialization_STL.cpp"
+],
+"Platform_4DLLs:Platform_Memory.obj": [
+"CivTech/Libs/Platform/Common/Platform_Memory.cpp"
+],
+"Serialization:Serialization_MemoryStreams.obj": [
+"CivTech/Libs/Serialization/Common/Serialization_MemoryStreams.cpp"
+],
+"GameCore_Utilities_WeightedVector.obj": [
+"Reconstruction/src/GameCore/Utilities/WeightedVector.cpp"
+],
+"Localization_Functions.obj": [
+"Reconstruction/src/Localization/Functions.cpp"
+],
+"Platform_JobSet.obj": [
+"Reconstruction/src/Platform/JobSet.cpp"
+],
+"DataVariant:Data_TypedVariant.obj": [
+"CivTech/Libs/DataVariant/Data_TypedVariant.cpp"
+],
+"DataVariant:Data_TypedVariantVector.obj": [
+"CivTech/Libs/DataVariant/Data_TypedVariantVector.cpp"
+],
+"DataVariant:Data_TypedVariantVectorMap.obj": [
+"CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.cpp"
+],
+"Platform_4DLLs:Platform_JobManager.obj": [
+"CivTech/Libs/Platform/Common/Platform_JobManager.cpp"
+],
+"Platform_4DLLs:Platform_String.obj": [
+"CivTech/Libs/Platform/Common/Platform_String.cpp"
+],
+"Crypto:Crypto_Crc32.obj": [
+"CivTech/Libs/Crypto/Common/Crypto_Crc32.cpp"
+],
+"DataVariant:Data_Variant.obj": [
+"CivTech/Libs/DataVariant/Data_Variant.cpp"
+],
+"Platform_4DLLs:Platform_MemoryBuffer.obj": [
+"CivTech/Libs/Platform/Common/Platform_MemoryBuffer.cpp"
 ]
 },
 "definitions": [

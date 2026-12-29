@@ -129,9 +129,9 @@ build reconstruction/XP2.stamp: declarations {quote(src)} | {quote(wrapper)}
             objects.append(quote(obj))
             ninja += f"build {quote(obj)}: object {quote(path)} | {quote(wrapper)}\n"
             source_paths.update("src/" + f for f in members)
-            if any(f.endswith(("/BuildingVisualState.cpp", "/Plot_Instance.parts/Properties.cpp",
-                               "/Configuration/Keys.cpp", "/OperationEvaluator.cpp",
-                               "/WorldBuilder_Value_Manager.cpp")) for f in members):
+            if name in {"City_Buildings.cpp", "Plot_Instance.cpp", "Configuration_Game.cpp",
+                        "Configuration_Map.cpp", "Configuration_Player.cpp",
+                        "OperationEvaluator.cpp", "WorldBuilder_Value_Manager.cpp"}:
                 startup.add(obj)
         with (ROOT / "data/ports.tsv").open() as stream:
             for row in csv.DictReader(stream, delimiter="\t"):

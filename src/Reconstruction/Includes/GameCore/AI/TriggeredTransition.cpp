@@ -1,6 +1,0 @@
-#include "Civ6/Src/GameCore/XP2/Common/AI/DiplomaticState.h"
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticState.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticTrigger.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticTriggeredTransition.h"
-#include "au/GameCore/AI/TriggeredTransition.cpp.h"

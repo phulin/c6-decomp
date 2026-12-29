@@ -1,3 +1,5 @@
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Configuration_Types.h"
+#include "au/GameCore/Configuration/MapParameterID.cpp.h"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.parts/ValueEntry.auto.inl"
 #include "Reconstruction/inc/GameCore/Functions.hpp"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Manager.h"

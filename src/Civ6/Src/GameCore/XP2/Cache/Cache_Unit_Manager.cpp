@@ -52,6 +52,8 @@
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Manager.h"
 #include "au/GameCore/Cache/Unit/Manager.cpp.h"
 
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Manager.parts/MovementNode.auto.inl"
+
 namespace GameCore::Cache::Unit {
 
 // Linux XP2 RVA 0x2806020

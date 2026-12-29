@@ -1,3 +1,5 @@
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Player_Reflection.h"
+#include "au/GameCore/Player/Reflection/Constants1.cpp.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.parts/InstanceValues.hpp"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.h"
 #include "au/GameCore/Cache/Player/InstanceValues.cpp.h"
@@ -55,7 +57,6 @@ InstanceValues::InstanceValues(GameCore::Cache::Player::Instance * parent)
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_GreatPeoplePoints.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Improvements.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Influence.h"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.parts/InstanceValues.hpp"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Religion.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Resources.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Stats.h"
@@ -383,7 +384,6 @@ std::string Instance::GetFavorPerTurnToolTip() const {
 #include "Civ6/Src/GameCore/XP2/Common/AI/GrandStrategic.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/InfluenceMap.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Research.h"
-#include "Civ6/Src/GameCore/Core/Common/Player_Processor.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
@@ -401,10 +401,7 @@ std::string Instance::GetFavorPerTurnToolTip() const {
 #include "Civ6/Src/GameCore/XP2/Common/Player_Treasury.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_WMDs.h"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.parts/InstanceValues.hpp"
 #include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableAccess.inl"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
 #include "Reconstruction/inc/Localization/String.hpp"
 #include "au/GameCore/Cache/Player/InstanceUpdate.cpp.h"
 
@@ -504,7 +501,6 @@ void Instance::Update(const GameCore::Player::Instance* pkPlayer, bool bUpdateCh
 
 } // namespace GameCore::Cache::Player
 
-#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
 #include "au/GameCore/Cache/Player/InstanceBarbarian.cpp.h"
 
 namespace GameCore::Cache::Player {

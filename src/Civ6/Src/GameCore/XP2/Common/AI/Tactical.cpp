@@ -158,6 +158,8 @@ template const TacticalUnitPtr*
 // Tactical.cpp:755 sees the archived target list read before copying the filter.
 template const GameCore::AI::TargetList& FAutoVariable<GameCore::AI::TargetList, GameCore::AI::Targets>::get() const;
 
+#include "Civ6/Src/GameCore/XP2/Common/AI/Tactical.parts/TacticalUnit.auto.inl"
+
 namespace GameCore {
 extern PseudoYieldTypes PSEUDOYIELD_UNIT_SETTLER;
 }

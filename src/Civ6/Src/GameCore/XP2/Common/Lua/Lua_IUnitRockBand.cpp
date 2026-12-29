@@ -37,7 +37,8 @@
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_IUnitReligion.h"
 #include "Civ6/Src/GameCore/XP2/Common/Lua/Lua_IUnitRockBand.h"
 #include "au/GameCore/Lua/TypeNames.cpp.h"
-
-namespace GameCore::Lua {
-
-} // namespace GameCore::Lua
+#include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.h"
+#include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
+#include "Reconstruction/src/GameCore/Lua/API.hpp"
+#include "Civ6/Src/GameCore/Shared/Lua_ScopedInstance.parts/ScopedInstance.inl"
+#include "au/GameCore/Lua/IUnitRockBand.cpp.h"

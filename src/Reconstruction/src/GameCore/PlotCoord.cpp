@@ -12,3 +12,11 @@ template TPlotCoord2<FixedPointT<8>>::TPlotCoord2(FixedPointT<8>, FixedPointT<8>
 template bool TPlotCoord2<FixedPointT<8>>::operator==(const TPlotCoord2<FixedPointT<8>>&) const;
 
 } // namespace GameCore
+
+#include "au/GameCore/PlotCoordCopy.cpp.h"
+
+template GameCore::TPlotCoord2<int>::TPlotCoord2(int, int);
+
+#include "au/GameCore/TPlotCoord2.cpp.h"
+
+template bool GameCore::TPlotCoord2<int>::operator==(const GameCore::TPlotCoord2<int>&) const;

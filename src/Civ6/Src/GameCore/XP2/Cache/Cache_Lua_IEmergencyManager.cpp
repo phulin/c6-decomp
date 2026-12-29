@@ -1,3 +1,7 @@
+#include "Civ6/Src/GameCore/Interfaces/GameCore_EmergencyManager_Reflection.h"
+#include "au/GameCore/Emergency/Reflection/Status1.cpp.h"
+#include "au/GameCore/Emergency/Reflection/DynamicData1.cpp.h"
+#include "au/GameCore/Emergency/Reflection/Constants1.cpp.h"
 #include "CivTech/Libs/Lua/Lua_Types.h"
 #include "Civ6/Src/GameCore/XP2/Common/Emergency_Manager.h"
 #include "Reconstruction/inc/GameCore/Functions.hpp"

@@ -1,3 +1,7 @@
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantKey.hpp"
+#include "Reconstruction/inc/Data/VariantManager.hpp"
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantKeyPairArray.inl"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ConfigurationKeys_Player.h"
 #include "Reconstruction/inc/Functions.hpp"
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.hpp"
@@ -157,7 +161,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Upgrade_Manager.h"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Player_Serializer.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantKey.hpp"
 #include "Reconstruction/src/GameCore/Configuration/Predicates.hpp"
 #include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "Reconstruction/inc/GameCore/Types/Functions.hpp"
@@ -171,7 +174,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civilization.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Leader.h"
 #include "au/GameCore/Configuration/Player/Instance.cpp.h"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantKeyPairArray.inl"
 #include "au/Data/VariantKeyPairArray.cpp.h"
 #include "au/GameCore/Configuration/Player/Functions.cpp.h"
 
@@ -196,33 +198,6 @@ bool Instance::IsInUse() const {
 // Linux XP2 RVA 0x28ead70
 Instance::Instance()
     : m_eID(PlayerTypes::NO_PLAYER), m_pkParent(nullptr), m_pkVariants(nullptr), m_pkParentManager(nullptr) {}
-
-extern Data::VariantKey Key_AgendaTypeID;
-extern Data::VariantKey Key_AgendaTypeName;
-extern Data::VariantKey Key_CivilizationAdjective;
-extern Data::VariantKey Key_CivilizationDescription;
-extern Data::VariantKey Key_CivilizationLevelTypeID;
-extern Data::VariantKey Key_CivilizationLevelTypeName;
-extern Data::VariantKey Key_CivilizationShortDescription;
-extern Data::VariantKey Key_CivilizationTypeID;
-extern Data::VariantKey Key_CivilizationTypeName;
-extern Data::VariantKey Key_HumanRequired;
-extern Data::VariantKey Key_IsAlive;
-extern Data::VariantKey Key_IsHidden;
-extern Data::VariantKey Key_LeaderDescription;
-extern Data::VariantKey Key_LeaderName;
-extern Data::VariantKey Key_LeaderRandomPoolID;
-extern Data::VariantKey Key_LeaderShortDescription;
-extern Data::VariantKey Key_LeaderTypeID;
-extern Data::VariantKey Key_LeaderTypeName;
-extern Data::VariantKey Key_HandicapTypeID;
-extern Data::VariantKey Key_NickName;
-extern Data::VariantKey Key_PlayerColorType;
-extern Data::VariantKey Key_SlotStatus;
-extern Data::VariantKey Key_StartingEraTypeName;
-extern Data::VariantKey Key_StartingPosition;
-extern Data::VariantKey Key_Team;
-extern Data::VariantKeyPairArray<64, 64> Key_Players;
 
 // Linux XP2 RVA 0x28ead90
 void Instance::Initialize(GameCore::Configuration::Game::Instance* pkParentManager,

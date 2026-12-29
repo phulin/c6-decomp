@@ -1755,26 +1755,6 @@ def globals_by_section(paths, known, sections, component_ids=None):
                          if n.startswith('?ms_uiComponentID@') and n.endswith('@@1IA'))
         component_ids.update(n for n,count in counts.items() if count==1)
     data = next((a,a+size) for n,a,size,*_ in sections if n==b'.data')
-    # The compiler filled eight alignment bytes before Key_Players with
-    # PlayerID and CivilizationTypeName. The shipped initializer at 0x2220
-    # instead starts 64 entries of 68 bytes at the aligned array address,
-    # followed by the player scalars in declaration order. Keep that group
-    # separate and check each group against its own independent anchors.
-    for group,items in list(groups.items()):
-        if group[0].name != 'GameCore_Configuration_Keys.cpp.obj':
-            continue
-        players = [(n,o) for n,o in items if '@Player@Configuration@GameCore@@' in n]
-        arrays = [(n,o) for n,o in players if n.startswith('?Key_Players@')]
-        if len(arrays)!=1:
-            continue
-        array,offset = arrays[0]
-        scalars = sorted((o,n) for n,o in players if n!=array)
-        if (len(scalars)<3 or any(not n.endswith('@@3IA') for o,n in scalars)
-                or [o for o,n in scalars[:2]] != [offset-8,offset-4]
-                or any(o!=offset+64*68+4*i for i,(o,_) in enumerate(scalars[2:]))):
-            continue
-        groups[group] = [item for item in items if item not in players]
-        groups[group,'players'] = [(array,0)] + [(n,64*68+4*i) for i,(_,n) in enumerate(scalars)]
     return section_addresses(groups,known,data)
 
 

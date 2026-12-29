@@ -36,9 +36,9 @@ def check_library(build):
     # it actually uses. In particular it does not depend on XP2 initialization.
     host = ROOT / 'src/Host/Windows'
     names = ['CivTech/Libs/DataVariant/Data_Variant.cpp', 'Reconstruction/src/String/Details/BasicStringHeader.cpp',
-             'Reconstruction/src/Platform/String.cpp', 'CivTech/Libs/Platform/Common/Platform_Allocators.parts/Allocator.cpp', 'Reconstruction/src/Platform/Functions.cpp',
-             'CivTech/Libs/Platform/Common/Platform_MemoryBuffer.cpp', 'Reconstruction/src/Crypto/CRC.cpp', 'Reconstruction/src/eastl_allocator.cpp',
-             'Reconstruction/src/Data/TypedVariantVector.cpp', 'CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.parts/TypedVariantVectorMap.cpp']
+             'CivTech/Libs/Platform/Common/Platform_String.cpp', 'CivTech/Libs/Platform/Common/Platform_Memory.cpp', 'Reconstruction/src/Platform/Functions.cpp',
+             'CivTech/Libs/Platform/Common/Platform_MemoryBuffer.cpp', 'CivTech/Libs/Crypto/Common/Crypto_Crc32.cpp', 'Reconstruction/src/eastl_allocator.cpp',
+             'CivTech/Libs/DataVariant/Data_TypedVariantVector.cpp', 'CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.cpp']
     for folder in ('Data', 'Math', 'Platform', 'AutoArchive', 'Crypto', 'Hex', 'String'):
         names.extend(p.relative_to(ROOT / 'src').as_posix() for p in sorted((host / folder).glob('*.cpp')))
 
@@ -66,7 +66,7 @@ def check_library(build):
 
 def check_database(build, compile_object):
     names = ['Host/Windows/Database.cpp', 'CivTech/Libs/String/Common/String_Basic.cpp', 'Host/Windows/String/Text.cpp', 'Reconstruction/src/String/Details/BasicStringHeader.cpp',
-             'CivTech/Libs/Platform/Common/Platform_Allocators.parts/Allocator.cpp', 'CivTech/Libs/Platform/Common/Platform_MemoryBuffer.cpp', 'Reconstruction/src/Platform/String.cpp']
+             'CivTech/Libs/Platform/Common/Platform_Memory.cpp', 'CivTech/Libs/Platform/Common/Platform_MemoryBuffer.cpp', 'CivTech/Libs/Platform/Common/Platform_String.cpp']
     libs = [run.w(str(compile_object(name))) for name in names]
     dll = next(dll for dll in link_xp2.DEPENDENCIES if dll.name == 'DatabaseDLL_FinalRelease.dll')
     shutil.copyfile(dll, build / dll.name)
@@ -88,14 +88,14 @@ def check_dll(build):
 
 if __name__ == '__main__':
     cases = [
-        ['tests/Platform/AlignedAllocation.cpp', 'src/CivTech/Libs/Platform/Common/Platform_Allocators.parts/Allocator.cpp'],
-        ['tests/Platform/Runtime.cpp', 'src/CivTech/Libs/Platform/Common/Platform_Allocators.parts/Allocator.cpp', 'src/Reconstruction/src/Platform/String.cpp',
+        ['tests/Platform/AlignedAllocation.cpp', 'src/CivTech/Libs/Platform/Common/Platform_Memory.cpp'],
+        ['tests/Platform/Runtime.cpp', 'src/CivTech/Libs/Platform/Common/Platform_Memory.cpp', 'src/CivTech/Libs/Platform/Common/Platform_String.cpp',
          'src/Reconstruction/src/Platform/SimpleTimer.cpp', 'src/Reconstruction/src/Platform/Functions.cpp'],
-        ['tests/Platform/Host.cpp', 'src/Reconstruction/src/Platform/Functions.cpp', 'src/CivTech/Libs/Platform/MultiPlatform/Platform_TBBJobManager.parts/JobSet.cpp',
-         'src/Reconstruction/src/Platform/String.cpp', 'src/CivTech/Libs/Platform/Common/Platform_Allocators.parts/Allocator.cpp', 'src/Host/Windows/Telemetry.cpp'],
-        ['tests/Platform/Streams.cpp', 'src/CivTech/Libs/Platform/Common/Platform_Allocators.parts/Allocator.cpp', 'src/CivTech/Libs/Platform/Common/Platform_MemoryBuffer.cpp',
-         'src/CivTech/Libs/Serialization/Common/Serialization_MemoryStreams.parts/MemoryOStream.cpp', 'src/CivTech/Libs/Serialization/Common/Serialization_IOStreams.cpp', 'src/Reconstruction/src/Serialization/OStream.cpp'],
-        ['tests/Platform/Eastl.cpp', 'src/Reconstruction/src/eastl_allocator.cpp', 'src/Reconstruction/src/Platform/String.cpp',
+        ['tests/Platform/Host.cpp', 'src/Reconstruction/src/Platform/Functions.cpp', 'src/Reconstruction/src/Platform/JobSet.cpp',
+         'src/CivTech/Libs/Platform/Common/Platform_String.cpp', 'src/CivTech/Libs/Platform/Common/Platform_Memory.cpp', 'src/Host/Windows/Telemetry.cpp'],
+        ['tests/Platform/Streams.cpp', 'src/CivTech/Libs/Platform/Common/Platform_Memory.cpp', 'src/CivTech/Libs/Platform/Common/Platform_MemoryBuffer.cpp',
+         'src/CivTech/Libs/Serialization/Common/Serialization_MemoryStreams.cpp', 'src/CivTech/Libs/Serialization/Common/Serialization_IOStreams.cpp'],
+        ['tests/Platform/Eastl.cpp', 'src/Reconstruction/src/eastl_allocator.cpp', 'src/CivTech/Libs/Platform/Common/Platform_String.cpp',
          *build_windows.eastl_objects()],
         ['tests/Lua/Registry.cpp', 'src/Reconstruction/src/Lua/Table.cpp'],
     ]

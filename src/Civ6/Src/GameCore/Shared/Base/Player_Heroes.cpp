@@ -69,6 +69,8 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_HeroClass.parts/HeroClass.inl"
 #include "au/GameCore/Player/HeroesLogging.cpp.h"
 
+#include "Civ6/Src/GameCore/Shared/Base/Player_Heroes.parts/HeroDiscoverySourceData.auto.inl"
+
 namespace Serialization {
 
 static const int CurrentVersion = 6;

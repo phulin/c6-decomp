@@ -304,6 +304,13 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
 #include "au/GameCore/AI/GrantFreeResourceVisibilityEffect.cpp.h"
 
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_HeroClass.parts/HeroClass.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.parts/GrantHeroEffect.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/GameEffects.parts/GameEffectAnalysis.inl"
+#include "Reconstruction/auto/GameCore/AI/GameEffectAnalysis.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.parts/AdjustGreatPersonPatronageEffect.auto.inl"
+#include "Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.parts/AdjustCitySpyYieldEffect.auto.inl"
+
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20bd1c0

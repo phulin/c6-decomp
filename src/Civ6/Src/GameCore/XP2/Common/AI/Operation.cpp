@@ -1,3 +1,6 @@
+#include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+#include "au/GameCore/Map/Hexspace/Functions.cpp.h"
 #include "CivTech/Libs/AutoVariable/FAutoVariable.parts/FAutoVariableAccess.inl"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Operation.h"
 #include "Civ6/Src/GameCore/Shared/Serialization_Helpers.parts/FieldStreams.inl"
@@ -130,7 +133,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Improvement_Yields.h"
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.h"
 #include "Reconstruction/inc/GameCore/Map/Functions.hpp"
-#include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_Utility.parts/Hexspace_Functions.inl"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.parts/UnitCount.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Districts.h"
@@ -249,8 +251,6 @@ IStream& operator>>(IStream& stream, GameCore::AI::Operation::OperationDef& valu
 
 } // namespace Serialization
 
-#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/Enum.inl"
-#include "Civ6/Src/GameCore/Shared/Serialization_Helpers.parts/FieldStreams.inl"
 #include "au/Serialization/GameCore/AI/Operation/OperationTarget.cpp.h"
 
 namespace Serialization {

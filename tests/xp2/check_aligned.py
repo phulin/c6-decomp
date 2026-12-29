@@ -10,7 +10,7 @@ from check_windows import build_and_run
 
 SOURCES = [ROOT / 'tests/Platform/AlignedAllocation.cpp',
            ROOT / 'tests/Platform/IntegerTypes.cpp',
-           ROOT / 'src/CivTech/Libs/Platform/Common/Platform_Allocators.parts/Allocator.cpp']
+           ROOT / 'src/CivTech/Libs/Platform/Common/Platform_Memory.cpp']
 
 
 def linux(build):

@@ -109,6 +109,8 @@
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
 #include "au/GameCore/Game/Gossip/TurnVisibility.cpp.h"
 
+#include "Civ6/Src/GameCore/XP2/Common/Game_GossipManager.parts/RegistrationEntry.auto.inl"
+
 namespace Serialization {
 
 static const int CurrentVersion = 3;

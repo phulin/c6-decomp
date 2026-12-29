@@ -507,3 +507,17 @@ CommandSetTerrain::CommandSetTerrain(GameCore::TerrainTypes eTerrainType, GameCo
 }
 
 } // namespace GameCore::WorldBuilder::Map
+
+namespace GameCore::WorldBuilder::Map {
+
+// Linux XP2 RVA 0x2d5ebb0
+const GameCore::Map::Plot::Instance * BaseCommand::GetPlot() const {
+    return GameCore::Map::GetInstance().GetPlot(m_iPlotIndex);
+}
+
+// Linux XP2 RVA 0x2d5ebd0
+bool BaseCommand::IsValidPlot() const {
+    return GameCore::Map::GetInstance().GetPlot(m_iPlotIndex);
+}
+
+} // namespace GameCore::WorldBuilder::Map

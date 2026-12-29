@@ -1,4 +1,18 @@
+#include "Reconstruction/inc/GameCore/Game/History/OnPlotTriggerGoodyHut/Functions.hpp"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+#include "Reconstruction/inc/GameCore/Game/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Game_History_Manager.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_History_Moment.h"
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+#include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+#include "Civ6/Src/GameCore/Shared/Signals.parts/Signal.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollectionWithTypeIndex.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GoodyHut.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GoodyHutSubType.h"
+#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+#include "au/GameCore/Game/History/OnPlotTriggerGoodyHut/Functions.cpp.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.parts/ArtifactExtracted.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.parts/BeliefAddedToReligionMomentDispatcher.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.parts/BuildingConstructedMomentDispatcher.hpp"
@@ -23,8 +37,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.parts/ImprovementConstructedMomentDispatcher.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.parts/InquisitionLaunchedMomentDispatcher.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Game_History_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_History_Moment.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.parts/NationalParkCreatedDispatcher.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.parts/ProjectCompletedMomentDispatcher.hpp"
@@ -46,10 +58,6 @@
 #include "au/GameCore/Game/History/IHistoricMomentDispatcher.cpp.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatPersonIndividual.parts/GreatPersonIndividual.inl"
 #include "Reconstruction/inc/GameCore/Game/History/OnGreatPersonCreated/Functions.hpp"
-#include "Reconstruction/inc/GameCore/Game/Functions.hpp"
-#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
-#include "Civ6/Src/GameCore/Shared/Signals.parts/Signal.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatPersonIndividual.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatPersonClass.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era.h"
@@ -60,7 +68,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
 #include "au/GameCore/Game/History/OnGreatPersonCreated/Functions.cpp.h"
 #include "Reconstruction/inc/GameCore/Game/History/OnFindNewContinent/Functions.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
 #include "au/GameCore/Game/History/OnFindNewContinent/Functions.cpp.h"
 #include "Reconstruction/inc/GameCore/Game/History/OnFindWonder/Functions.hpp"
@@ -74,7 +81,6 @@
 #include "Reconstruction/inc/GameCore/Game/History/OnPlayerLevyMilitary/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
 #include "au/GameCore/Game/History/OnPlayerLevyMilitary/Functions.cpp.h"
 #include "Reconstruction/inc/GameCore/Game/History/OnPlayersMet/Functions.hpp"
@@ -82,10 +88,6 @@
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Manager.h"
 #include "au/GameCore/Game/History/OnPlayersMet/Functions.cpp.h"
 #include "Reconstruction/inc/GameCore/Game/History/OnUnitTriggerGoodyHut/Functions.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollectionWithTypeIndex.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GoodyHut.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GoodyHutSubType.h"
-#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
 #include "au/GameCore/Game/History/OnUnitTriggerGoodyHut/Functions.cpp.h"
 #include "Reconstruction/inc/GameCore/Game/History/OnWarDeclared/Functions.hpp"
 #include "au/GameCore/Game/History/OnWarDeclared/Functions.cpp.h"
@@ -294,20 +296,7 @@ Message::Handle SubscribeToSignal() {
 } // namespace GameCore::Game::History::OnFindWonder
 
 #include "Reconstruction/inc/GameCore/Game/History/OnImprovementDestroyedByUnit/Functions.hpp"
-#include "Reconstruction/inc/GameCore/Game/Functions.hpp"
-#include "Civ6/Src/GameCore/Shared/Signals.parts/Signal.inl"
-#include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollectionWithTypeIndex.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
-#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
-#include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
-#include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
 
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
 #include "au/GameCore/Game/History/OnImprovementDestroyedByUnit/Functions.cpp.h"
 
 namespace GameCore::Game::History::OnImprovementDestroyedByUnit {
@@ -638,7 +627,6 @@ void ArtifactExtracted::OnSignal(const GameCore::Unit::Instance* pkUnit,
 
 } // namespace GameCore::Game::History
 
-#include "Civ6/Src/GameCore/Core/Common/StaticRegistry.parts/AutoRegister.inl"
 namespace {
 GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameCore::Game::History::ArtifactExtracted> autoregArtifactExtracted;
 }
@@ -688,7 +676,6 @@ void BeliefAddedToReligionMomentDispatcher::OnSignal(PlayerTypes ePlayer,
 
 } // namespace GameCore::Game::History
 
-#include "Civ6/Src/GameCore/Core/Common/StaticRegistry.parts/AutoRegister.inl"
 namespace {
 GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameCore::Game::History::BeliefAddedToReligionMomentDispatcher> autoregBeliefAddedToReligionMomentDispatcher;
 }
@@ -797,7 +784,6 @@ bool BuildingConstructedMomentDispatcher::Initialize() {
 
 } // namespace GameCore::Game::History
 
-#include "Civ6/Src/GameCore/Core/Common/StaticRegistry.parts/AutoRegister.inl"
 namespace {
 GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameCore::Game::History::BuildingConstructedMomentDispatcher> autoregBuildingConstructedMomentDispatcher;
 }
@@ -970,7 +956,6 @@ void CityBuiltMomentDispatcher::OnSignal(const GameCore::City::Instance* city,
 
 } // namespace GameCore::Game::History
 
-#include "Civ6/Src/GameCore/Core/Common/StaticRegistry.parts/AutoRegister.inl"
 namespace {
 GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameCore::Game::History::CityBuiltMomentDispatcher> autoregCityBuiltMomentDispatcher;
 }
@@ -1041,7 +1026,6 @@ void CityChangesReligionMomentDispatcher::OnSignal(
 
 } // namespace GameCore::Game::History
 
-#include "Civ6/Src/GameCore/Core/Common/StaticRegistry.parts/AutoRegister.inl"
 namespace {
 GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameCore::Game::History::CityChangesReligionMomentDispatcher> autoregCityChangesReligionMomentDispatcher;
 }
@@ -1102,15 +1086,11 @@ void CityPopulationChangedMomentDispatcher::OnSignal(const City::Instance* city,
 
 } // namespace GameCore::Game::History
 
-#include "Civ6/Src/GameCore/Core/Common/StaticRegistry.parts/AutoRegister.inl"
 namespace {
 GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameCore::Game::History::CityPopulationChangedMomentDispatcher> autoregCityPopulationChangedMomentDispatcher;
 }
 
-#include "Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.parts/CityPowerGeneratedFromResource.hpp"
 #include "Reconstruction/inc/GameCore/Definitions/GetResourceDefinitions.hpp"
-#include "Reconstruction/src/GameCore/Message/Functions.inl"
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
 #include "au/GameCore/Game/History/CityPowerGeneratedFromResource.cpp.h"
 
 namespace GameCore::Game::History {
@@ -1147,15 +1127,10 @@ void CityPowerGeneratedFromResource::OnSignal(const GameCore::City::Instance* pk
 
 } // namespace GameCore::Game::History
 
-#include "Civ6/Src/GameCore/Core/Common/StaticRegistry.parts/AutoRegister.inl"
 namespace {
 GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameCore::Game::History::CityPowerGeneratedFromResource> autoregCityPowerGeneratedFromResource;
 }
 
-#include "Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.parts/CityTransferredMomentDispatcher.hpp"
-#include "Reconstruction/src/GameCore/Message/Functions.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
 #include "au/GameCore/Game/History/CityTransferredMomentDispatcher.cpp.h"
 
 namespace GameCore::Game::History {
@@ -1208,22 +1183,11 @@ void CityTransferredMomentDispatcher::OnSignal(
 
 } // namespace GameCore::Game::History
 
-#include "Civ6/Src/GameCore/Core/Common/StaticRegistry.parts/AutoRegister.inl"
 namespace {
 GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameCore::Game::History::CityTransferredMomentDispatcher> autoregCityTransferredMomentDispatcher;
 }
 
-#include "Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.parts/CivicCompletedMomentDispatcher.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era.h"
-#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
-#include "Reconstruction/src/GameCore/Message/Functions.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
-#include "Civ6/Src/GameCore/XP2/Common/Rules_Era.h"
-#include "Reconstruction/inc/GameCore/Rules/Era/Functions.hpp"
 #include "Civ6/Src/GameCore/Shared/Base/Rules_Era_Shared.h"
 #include "au/GameCore/Game/History/CivicCompletedMomentDispatcher.cpp.h"
 
@@ -1288,17 +1252,10 @@ void CivicCompletedMomentDispatcher::OnSignal(Player::Instance* player, CivicTyp
 
 } // namespace GameCore::Game::History
 
-#include "Civ6/Src/GameCore/Core/Common/StaticRegistry.parts/AutoRegister.inl"
 namespace {
 GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameCore::Game::History::CivicCompletedMomentDispatcher> autoregCivicCompletedMomentDispatcher;
 }
 
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentID.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.parts/CoastalFloodMitigated.hpp"
-#include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
-#include "Reconstruction/src/GameCore/Message/Functions.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
-#include "CivTech/Libs/String/Common/String_Basic.parts/BasicT.inl"
 #include "au/GameCore/Game/History/CoastalFloodMitigated.cpp.h"
 
 namespace GameCore::Game::History {
@@ -1334,7 +1291,6 @@ void CoastalFloodMitigated::OnSignal(GameCore::Player::CityID kMitigatingCity,
 
 } // namespace GameCore::Game::History
 
-#include "Civ6/Src/GameCore/Core/Common/StaticRegistry.parts/AutoRegister.inl"
 namespace {
 GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameCore::Game::History::CoastalFloodMitigated> autoregCoastalFloodMitigated;
 }
@@ -1505,7 +1461,6 @@ bool CombatOccurredMomentDispatcher::Initialize() {
 
 } // namespace GameCore::Game::History
 
-#include "Civ6/Src/GameCore/Core/Common/StaticRegistry.parts/AutoRegister.inl"
 namespace {
 GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameCore::Game::History::CombatOccurredMomentDispatcher> autoregCombatOccurredMomentDispatcher;
 }
@@ -1532,14 +1487,10 @@ void DiplomaticVPChanged::OnSignal(PlayerTypes ePlayer, int iChange, bool bVicto
 
 } // namespace GameCore::Game::History
 
-#include "Civ6/Src/GameCore/Core/Common/StaticRegistry.parts/AutoRegister.inl"
 namespace {
 GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameCore::Game::History::DiplomaticVPChanged> autoregDiplomaticVPChanged;
 }
 
-#include "Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.parts/DisloyalCityKeptMomentDispatcher.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
-#include "Reconstruction/src/GameCore/Message/Functions.inl"
 #include "au/GameCore/Game/History/DisloyalCityKeptMomentDispatcher.cpp.h"
 
 namespace GameCore::Game::History {
@@ -1574,7 +1525,6 @@ void DisloyalCityKeptMomentDispatcher::OnSignal(
 
 } // namespace GameCore::Game::History
 
-#include "Civ6/Src/GameCore/Core/Common/StaticRegistry.parts/AutoRegister.inl"
 namespace {
 GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameCore::Game::History::DisloyalCityKeptMomentDispatcher> autoregDisloyalCityKeptMomentDispatcher;
 }
@@ -1672,7 +1622,6 @@ bool DistrictConstructedMomentDispatcher::Initialize() {
 
 } // namespace GameCore::Game::History
 
-#include "Civ6/Src/GameCore/Core/Common/StaticRegistry.parts/AutoRegister.inl"
 namespace {
 GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameCore::Game::History::DistrictConstructedMomentDispatcher> autoregDistrictConstructedMomentDispatcher;
 }
@@ -1731,16 +1680,10 @@ void EmergencyEndedMomentDispatcher::OnSignal(
 
 } // namespace GameCore::Game::History
 
-#include "Civ6/Src/GameCore/Core/Common/StaticRegistry.parts/AutoRegister.inl"
 namespace {
 GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameCore::Game::History::EmergencyEndedMomentDispatcher> autoregEmergencyEndedMomentDispatcher;
 }
 
-#include "Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.parts/GameEraChangedMomentDispatcher.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Eras.h"
-#include "Reconstruction/src/GameCore/Message/Functions.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
 #include "Reconstruction/inc/GameCore/Types/Functions.hpp"
 #include "au/GameCore/Game/History/GameEraChangedMomentDispatcher.cpp.h"
 
@@ -1786,7 +1729,6 @@ void GameEraChangedMomentDispatcher::OnSignal(GameCore::EraTypes,
 
 } // namespace GameCore::Game::History
 
-#include "Civ6/Src/GameCore/Core/Common/StaticRegistry.parts/AutoRegister.inl"
 namespace {
 GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameCore::Game::History::GameEraChangedMomentDispatcher> autoregGameEraChangedMomentDispatcher;
 }
@@ -1858,7 +1800,6 @@ bool GovernmentEnactedMomentDispatcher::Initialize() {
 
 } // namespace GameCore::Game::History
 
-#include "Civ6/Src/GameCore/Core/Common/StaticRegistry.parts/AutoRegister.inl"
 namespace {
 GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameCore::Game::History::GovernmentEnactedMomentDispatcher> autoregGovernmentEnactedMomentDispatcher;
 }
@@ -1924,7 +1865,6 @@ void GovernorPromotedMomentDispatcher::OnSignal(const Governor::Instance* govern
 
 } // namespace GameCore::Game::History
 
-#include "Civ6/Src/GameCore/Core/Common/StaticRegistry.parts/AutoRegister.inl"
 namespace {
 GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameCore::Game::History::GovernorPromotedMomentDispatcher> autoregGovernorPromotedMomentDispatcher;
 }
@@ -1977,7 +1917,6 @@ void GovernorAppointedMomentDispatcher::OnSignal(const Governor::Instance* gover
 
 } // namespace GameCore::Game::History
 
-#include "Civ6/Src/GameCore/Core/Common/StaticRegistry.parts/AutoRegister.inl"
 namespace {
 GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameCore::Game::History::GovernorAppointedMomentDispatcher> autoregGovernorAppointedMomentDispatcher;
 }
@@ -2141,7 +2080,6 @@ bool ImprovementConstructedMomentDispatcher::Initialize() {
 
 } // namespace GameCore::Game::History
 
-#include "Civ6/Src/GameCore/Core/Common/StaticRegistry.parts/AutoRegister.inl"
 namespace {
 GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameCore::Game::History::ImprovementConstructedMomentDispatcher> autoregImprovementConstructedMomentDispatcher;
 }
@@ -2179,13 +2117,10 @@ void InquisitionLaunchedMomentDispatcher::OnSignal(PlayerTypes ePlayer,
 
 } // namespace GameCore::Game::History
 
-#include "Civ6/Src/GameCore/Core/Common/StaticRegistry.parts/AutoRegister.inl"
 namespace {
 GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameCore::Game::History::InquisitionLaunchedMomentDispatcher> autoregInquisitionLaunchedMomentDispatcher;
 }
 
-#include "Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.parts/NationalParkCreatedDispatcher.hpp"
-#include "Reconstruction/src/GameCore/Message/Functions.inl"
 #include "au/GameCore/Game/History/NationalParkCreatedDispatcher.cpp.h"
 
 namespace GameCore::Game::History {
@@ -2216,7 +2151,6 @@ void NationalParkCreatedDispatcher::OnSignal(PlayerTypes ePlayer,
 
 } // namespace GameCore::Game::History
 
-#include "Civ6/Src/GameCore/Core/Common/StaticRegistry.parts/AutoRegister.inl"
 namespace {
 GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameCore::Game::History::NationalParkCreatedDispatcher> autoregNationalParkCreatedDispatcher;
 }
@@ -2307,7 +2241,6 @@ bool ProjectCompletedMomentDispatcher::Initialize() {
 
 } // namespace GameCore::Game::History
 
-#include "Civ6/Src/GameCore/Core/Common/StaticRegistry.parts/AutoRegister.inl"
 namespace {
 GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameCore::Game::History::ProjectCompletedMomentDispatcher> autoregProjectCompletedMomentDispatcher;
 }
@@ -2337,15 +2270,10 @@ void RandomEventSeaLevelDispatcher::OnSignal(GameCore::RandomEventTypes eRandomE
 
 } // namespace GameCore::Game::History
 
-#include "Civ6/Src/GameCore/Core/Common/StaticRegistry.parts/AutoRegister.inl"
 namespace {
 GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameCore::Game::History::RandomEventSeaLevelDispatcher> autoregRandomEventSeaLevelDispatcher;
 }
 
-#include "Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.parts/ReligionFoundedMomentDispatcher.hpp"
-#include "Reconstruction/src/GameCore/Message/Functions.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Religion.h"
 #include "au/GameCore/Game/History/ReligionFoundedMomentDispatcher.cpp.h"
 
 namespace GameCore::Game::History {
@@ -2382,13 +2310,10 @@ void ReligionFoundedMomentDispatcher::OnSignal(PlayerTypes ePlayer,
 
 } // namespace GameCore::Game::History
 
-#include "Civ6/Src/GameCore/Core/Common/StaticRegistry.parts/AutoRegister.inl"
 namespace {
 GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameCore::Game::History::ReligionFoundedMomentDispatcher> autoregReligionFoundedMomentDispatcher;
 }
 
-#include "Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.parts/RiverFloodMitigated.hpp"
-#include "Reconstruction/src/GameCore/Message/Functions.inl"
 #include "au/GameCore/Game/History/RiverFloodMitigated.cpp.h"
 
 namespace GameCore::Game::History {
@@ -2422,7 +2347,6 @@ void RiverFloodMitigated::OnSignal(PlayerTypes eMitigatingPlayer,
 
 } // namespace GameCore::Game::History
 
-#include "Civ6/Src/GameCore/Core/Common/StaticRegistry.parts/AutoRegister.inl"
 namespace {
 GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameCore::Game::History::RiverFloodMitigated> autoregRiverFloodMitigated;
 }
@@ -2430,11 +2354,6 @@ GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameC
 #ifdef _MSC_VER
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Route.parts/Route.inl"
 #endif
-#include "Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.parts/IHistoricMomentDispatcher.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Game_History_Moment.h"
-#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
-#include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Route_Builder.h"
 #include "au/GameCore/Game/History/RouteChangedDispatched.cpp.h"
 
@@ -2489,7 +2408,6 @@ bool RouteChangedDispatched::Initialize() {
 
 } // namespace GameCore::Game::History
 
-#include "Civ6/Src/GameCore/Core/Common/StaticRegistry.parts/AutoRegister.inl"
 namespace {
 GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameCore::Game::History::RouteChangedDispatched> autoregRouteChangedDispatched;
 }
@@ -2555,15 +2473,10 @@ void TechCompletedMomentDispatcher::OnSignal(Player::Instance* player, TechTypes
 
 } // namespace GameCore::Game::History
 
-#include "Civ6/Src/GameCore/Core/Common/StaticRegistry.parts/AutoRegister.inl"
 namespace {
 GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameCore::Game::History::TechCompletedMomentDispatcher> autoregTechCompletedMomentDispatcher;
 }
 
-#include "Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.parts/TradingPostChangedDispatcher.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
-#include "Reconstruction/src/GameCore/Message/Functions.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Trade.h"
 #include "au/GameCore/Game/History/TradingPostChangedDispatcher.cpp.h"
 
@@ -2644,7 +2557,6 @@ void TradingPostChangedDispatcher::OnSignal(const GameCore::City::Instance& city
 
 } // namespace GameCore::Game::History
 
-#include "Civ6/Src/GameCore/Core/Common/StaticRegistry.parts/AutoRegister.inl"
 namespace {
 GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameCore::Game::History::TradingPostChangedDispatcher> autoregTradingPostChangedDispatcher;
 }
@@ -2690,7 +2602,6 @@ bool UnitPromotedMomentDispatcher::Initialize() {
 
 } // namespace GameCore::Game::History
 
-#include "Civ6/Src/GameCore/Core/Common/StaticRegistry.parts/AutoRegister.inl"
 namespace {
 GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameCore::Game::History::UnitPromotedMomentDispatcher> autoregUnitPromotedMomentDispatcher;
 }
@@ -2736,13 +2647,10 @@ void UnitArmyFormedMomentDispatcher::OnSignal(const GameCore::Unit::Instance* un
 
 } // namespace GameCore::Game::History
 
-#include "Civ6/Src/GameCore/Core/Common/StaticRegistry.parts/AutoRegister.inl"
 namespace {
 GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameCore::Game::History::UnitArmyFormedMomentDispatcher> autoregUnitArmyFormedMomentDispatcher;
 }
 
-#include "Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.parts/UnitCorpsFormedMomentDispatcher.hpp"
-#include "Reconstruction/src/GameCore/Message/Functions.inl"
 #include "au/GameCore/Game/History/UnitCorpsFormedMomentDispatcher.cpp.h"
 
 namespace GameCore::Game::History {
@@ -2786,7 +2694,6 @@ void UnitCorpsFormedMomentDispatcher::OnSignal(const GameCore::Unit::Instance* u
 
 } // namespace GameCore::Game::History
 
-#include "Civ6/Src/GameCore/Core/Common/StaticRegistry.parts/AutoRegister.inl"
 namespace {
 GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameCore::Game::History::UnitCorpsFormedMomentDispatcher> autoregUnitCorpsFormedMomentDispatcher;
 }
@@ -2914,7 +2821,6 @@ void UnitCreatedMomentDispatcher::OnSignal(const GameCore::Unit::Instance* unit,
 
 } // namespace GameCore::Game::History
 
-#include "Civ6/Src/GameCore/Core/Common/StaticRegistry.parts/AutoRegister.inl"
 namespace {
 GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameCore::Game::History::UnitCreatedMomentDispatcher> autoregUnitCreatedMomentDispatcher;
 }
@@ -2966,7 +2872,6 @@ void UnitTourismBombMomentDispatcher::OnSignal(const GameCore::Unit::Instance* p
 
 } // namespace GameCore::Game::History
 
-#include "Civ6/Src/GameCore/Core/Common/StaticRegistry.parts/AutoRegister.inl"
 namespace {
 GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameCore::Game::History::UnitTourismBombMomentDispatcher> autoregUnitTourismBombMomentDispatcher;
 }
@@ -2998,15 +2903,10 @@ void WorldCongressResolutionBidSuccessful::OnSignal(
 
 } // namespace GameCore::Game::History
 
-#include "Civ6/Src/GameCore/Core/Common/StaticRegistry.parts/AutoRegister.inl"
 namespace {
 GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameCore::Game::History::WorldCongressResolutionBidSuccessful> autoregWorldCongressResolutionBidSuccessful;
 }
 
-#include "Civ6/Src/GameCore/XP2/Common/World_Congress_Resolutions.parts/Resolution.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.parts/WorldCongressResolutionVoteSuccessful.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
-#include "Reconstruction/src/GameCore/Message/Functions.inl"
 #include "au/GameCore/Game/History/WorldCongressResolutionVoteSuccessful.cpp.h"
 
 namespace GameCore::Game::History {
@@ -3045,7 +2945,6 @@ void WorldCongressResolutionVoteSuccessful::OnSignal(
 
 } // namespace GameCore::Game::History
 
-#include "Civ6/Src/GameCore/Core/Common/StaticRegistry.parts/AutoRegister.inl"
 namespace {
 GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameCore::Game::History::WorldCongressResolutionVoteSuccessful> autoregWorldCongressResolutionVoteSuccessful;
 }
@@ -3169,7 +3068,6 @@ template void IHistoricMomentDispatcher::Listen(
 
 } // namespace GameCore::Game::History
 
-#include "Civ6/Src/GameCore/Core/Common/StaticRegistry.parts/AutoRegister.inl"
 namespace {
 GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameCore::Game::History::ResourceMonopolyGained> autoregResourceMonopolyGained;
 }

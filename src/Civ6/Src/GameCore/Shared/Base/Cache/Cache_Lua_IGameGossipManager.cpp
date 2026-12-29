@@ -1,6 +1,7 @@
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Gossip_Manager.h"
+#include "au/GameCore/Cache/Game/Gossip/OccurenceString.cpp.h"
 #include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IGameGossipManager.h"
 #include "Reconstruction/src/Platform/Memory.hpp"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Gossip_Manager.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
 #include "Reconstruction/src/GameCore/Lua/API.hpp"
 #include "Civ6/Src/GameCore/Shared/Lua_ScopedVirtualInstance.parts/ScopedVirtualInstance.inl"

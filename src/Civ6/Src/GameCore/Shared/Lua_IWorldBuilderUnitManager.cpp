@@ -1,3 +1,5 @@
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+#include "au/GameCore/Player/UnitID.cpp.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.parts/ComponentIDAccess.inl"
 #include "Reconstruction/src/GameCore/PlotCoordDefault.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.parts/PlotCoordXY.inl"
@@ -8,7 +10,6 @@
 #include "Civ6/Src/GameCore/Core/Lua/Lua_IMapPlot.h"
 #include "Reconstruction/inc/GameCore/Lua/Functions.hpp"
 #include "Reconstruction/inc/GameCore/WorldBuilder/Unit/Functions.hpp"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
 #include "Civ6/Src/GameCore/Shared/Lua_IWorldBuilderUnitManager.h"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Unit_Manager.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"

@@ -1,3 +1,5 @@
+#include "Reconstruction/src/GameCore/Lua/API.hpp"
+#include "Reconstruction/inc/Lua/HavokInline.hpp"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.h"
 #include "Reconstruction/auto/GameCore/Map/Functions.inl"
 #include "Reconstruction/inc/GameCore/Map/Functions.hpp"
@@ -41,7 +43,6 @@
 #include "Civ6/Src/GameCore/Shared/Scripting_Manager.h"
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_TeleportTo.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
-#include "Reconstruction/src/GameCore/Lua/API.hpp"
 #include "Civ6/Src/GameCore/Shared/Lua_ScopedInstance.parts/ScopedInstance.inl"
 #include "Civ6/Src/GameCore/Shared/Lua_ScopedVirtualInstance.parts/ScopedVirtualInstance.inl"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"

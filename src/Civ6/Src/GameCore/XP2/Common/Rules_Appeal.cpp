@@ -1,3 +1,7 @@
+#include "Civ6/Src/GameCore/Core/Common/Rules_IInstance.h"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.hpp"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
+#include "au/GameCore/Rules/IInstance.cpp.h"
 #include "Reconstruction/inc/GameCore/Rules/Appeal/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Appeal.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
@@ -30,7 +34,6 @@
 #include "Civ6/Src/GameCore/Shared/Reporting_Event.parts/Type.inl"
 #include "Reconstruction/src/Platform/Memory.hpp"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.parts/IStream.inl"
-#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 #include "au/GameCore/Rules/Appeal/Instance.cpp.h"
 
 namespace GameCore::Rules::Appeal {

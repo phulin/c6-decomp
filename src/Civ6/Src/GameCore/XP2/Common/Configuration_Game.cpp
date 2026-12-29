@@ -1,3 +1,6 @@
+#include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantKey.hpp"
+#include "Reconstruction/inc/Data/VariantManager.hpp"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ConfigurationKeys_Game.h"
 #include "Reconstruction/inc/GameCore/Configuration/Game/Functions.hpp"
 #include "Reconstruction/inc/GameCore/AI/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.h"
@@ -41,7 +44,6 @@
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Player_Serializer.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
 #include "Reconstruction/src/Localization/Functions.hpp"
-#include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantKey.hpp"
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariant.inl"
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/VariantType.inl"
 #include "CivTech/Libs/DataVariant/Data_Variant.parts/TypedVariantVector.hpp"
@@ -71,28 +73,6 @@ bool Instance::IsSynchronousMultiplayer() const {
 Instance::~Instance() {
     if (m_bOwnsValues) delete m_pkRootVariants;
 }
-
-extern Data::VariantKey Key_Game;
-extern Data::VariantKey Key_GameMode;
-extern Data::VariantKey Key_GameHandicap;
-extern Data::VariantKey Key_GameRealism;
-extern Data::VariantKey Key_EnabledMods;
-extern Data::VariantKey Key_ModID;
-extern Data::VariantKey Key_ModTitle_Loc;
-extern Data::VariantKey Key_LastTurnPhaseType;
-extern Data::VariantKey Key_MaxTurns;
-extern Data::VariantKey Key_QuickMovement;
-extern Data::VariantKey Key_RuleSet;
-extern Data::VariantKey Key_StartEra;
-extern Data::VariantKey Key_StartTurn;
-extern Data::VariantKey Key_StartYear;
-extern Data::VariantKey Key_SyncRandomSeed;
-extern Data::VariantKey Key_TurnLimitType;
-extern Data::VariantKey Key_TurnPhaseType;
-extern Data::VariantKey Key_TurnTimerType;
-extern Data::VariantKey Key_GameSpeedType;
-extern Data::VariantKey Key_CalendarType;
-extern Data::VariantKey Key_WorldBuilder;
 
 // Linux XP2 RVA 0x28e47b0
 int Instance::GetStartTurn() const {
