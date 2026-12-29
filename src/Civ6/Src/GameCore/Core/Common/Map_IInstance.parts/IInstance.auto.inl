@@ -100,24 +100,22 @@ inline GameCore::Map::Plot::Instance * IInstance::EditPlotFromDeltaWithRangeChec
 }
 namespace GameCore::Map {
 inline GameCore::Map::Plot::Instance * IInstance::EditAdjacentPlot(int iX, int iY, GameCore::DirectionTypes eDirection) {
-    if (eDirection != DirectionTypes::NO_DIRECTION) {
-        const int start = Hexspace::PlotXToX(iX, iY);
-        const int hx = start + Hexspace::Direction::X(eDirection);
-        const int y = iY + Hexspace::Direction::Y(eDirection);
-        const int x = Hexspace::XToPlotX(hx, y);
-        return EditPlot(x, y);
-    }
+    if (eDirection == DirectionTypes::NO_DIRECTION) return EditPlot(iX, iY);
+    iX = Hexspace::PlotXToX(iX, iY);
+    iX += Hexspace::Direction::X(eDirection);
+    iY += Hexspace::Direction::Y(eDirection);
+    iX = Hexspace::XToPlotX(iX, iY);
     return EditPlot(iX, iY);
 }
 }
 namespace GameCore::Map {
 inline const GameCore::Map::Plot::Instance * IInstance::GetAdjacentPlot(int iX, int iY, GameCore::DirectionTypes eDirection) const {
     if (eDirection == DirectionTypes::NO_DIRECTION) return GetPlot(iX, iY);
-    const int start = Hexspace::PlotXToX(iX, iY);
-    const int hx = start + Hexspace::Direction::X(eDirection);
-    const int y = iY + Hexspace::Direction::Y(eDirection);
-    const int x = Hexspace::XToPlotX(hx, y);
-    return GetPlot(x, y);
+    iX = Hexspace::PlotXToX(iX, iY);
+    iX += Hexspace::Direction::X(eDirection);
+    iY += Hexspace::Direction::Y(eDirection);
+    iX = Hexspace::XToPlotX(iX, iY);
+    return GetPlot(iX, iY);
 }
 }
 namespace GameCore::Map {

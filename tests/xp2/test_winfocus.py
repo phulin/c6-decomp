@@ -28,6 +28,20 @@ class FocusTests(unittest.TestCase):
         self.assertFalse(winfocus.lambda_ids(before, [use(b), use(b)]))
         self.assertFalse(winfocus.lambda_ids(before, [use(b), use(c)]))
 
+    def test_moved_call_keeps_the_same_lambda_definition(self):
+        a, b = ('<lambda_' + x*32 + '>' for x in 'ab')
+
+        def use(key, prefix, owner='init', extra='f', addend=0):
+            refs = [(len(prefix), 4, key, 0, False), (len(prefix)+4, 4, extra, 0, False)]
+            return [(key, b'body', [], '.text'),
+                    (owner, prefix+struct.pack('<ii', addend, 0), refs, '.text')]
+
+        before = use(a, b'old')
+        self.assertEqual(winfocus.lambda_ids(before, use(b, b'longer')), {a:b})
+        self.assertFalse(winfocus.lambda_ids(before, use(b, b'longer', owner='other')))
+        self.assertFalse(winfocus.lambda_ids(before, use(b, b'longer', extra='g')))
+        self.assertFalse(winfocus.lambda_ids(before, use(b, b'longer', addend=1)))
+
     def test_lambda_renaming_tracks_external_globals_by_name(self):
         a, b = ('<lambda_' + x*32 + '>' for x in 'ab')
 

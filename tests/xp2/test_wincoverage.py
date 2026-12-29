@@ -13,6 +13,23 @@ def call(target, start):
 
 
 class CoverageTests(unittest.TestCase):
+    def test_direction_tables_need_both_the_offsets_and_their_use(self):
+        image = bytearray(0xb616a0)
+        struct.pack_into('<12i', image, 0xb61670, 0, 1, 1, 0, -1, -1, 1, 0, -1, -1, 0, 1)
+        self.assertEqual(wb.direction_tables(image), {})
+        pos = 0x60d810 + 90
+        loads = bytes.fromhex('44 8b 84 8a 70 16 b6 00 8b 8c 8a 88 16 b6 00')
+        image[pos:pos+len(loads)] = loads
+        self.assertEqual(wb.direction_tables(image), {
+            '?ms_iHexDirectionX@Direction@Hexspace@Map@GameCore@@0PAHA': 0xb61670,
+            '?ms_iHexDirectionY@Direction@Hexspace@Map@GameCore@@0PAHA': 0xb61688,
+        })
+        image[pos+11] ^= 1
+        self.assertEqual(wb.direction_tables(image), {})
+        image[pos+11] ^= 1
+        image[0xb61688] ^= 1
+        self.assertEqual(wb.direction_tables(image), {})
+
     def test_competing_lambda_tables(self):
         first = wb.winnames.FUNC + 'a'*32 + '>'
         other = wb.winnames.FUNC + 'b'*32 + '>'

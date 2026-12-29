@@ -38,12 +38,14 @@ def load():
 def lambda_ids(before, after):
     """Pair compiler-generated IDs by their complete use in two builds of one object.
 
-    Include the owner, instructions, section, all relocation records, and the
-    ordinal of each ID within the symbol. Reject ambiguous or changed uses.
+    Match complete lambda definitions, including code and every relocation.
+    For an enclosing function, require the same named owner and ordered
+    references. Other instructions in that function can change independently.
     The ID is only a key for finding candidates, never a substitute for RTTI.
     """
     def index(bodies):
         uses = defaultdict(Counter)
+        defined = {key for n, *_ in bodies for key in LAMBDA.findall(n)}
         for n, code, refs, section in bodies:
             symbols = [n, *(r[2] for r in refs)]
             if not any('<lambda_' in s for s in symbols):
@@ -54,6 +56,12 @@ def lambda_ids(before, after):
             signature = (section, code, tuple(LAMBDA.sub('<lambda>', s) for s in symbols),
                          tuple((off, kind, value if local else None, local)
                                for off, kind, _, value, local in refs))
+            if '<lambda_' not in n and all(key in defined for s in symbols for key in LAMBDA.findall(s)):
+                # A changed inline operation can move every subsequent call
+                # in the owner. Keep the targets, addends and their order.
+                signature = (section, None, signature[2],
+                             tuple((code[off:off+4], kind, value if local else None, local)
+                                   for off, kind, _, value, local in refs))
             for i, symbol in enumerate(symbols):
                 for j, key in enumerate(LAMBDA.findall(symbol)):
                     uses[key][signature, i, j] += 1
@@ -218,6 +226,9 @@ def main():
     data = load()
     image, tls, mapping, rows, names, known, layout, local = data
     dll = Path(cmp.DLL['new'])
+    for symbol, address in wb.direction_tables(image).items():
+        if known.setdefault(symbol, address) != address:
+            raise ValueError(f'conflicting map direction address for {symbol}')
     renamed_candidates(args.objects, names, known, layout, local)
     copies = defaultdict(set)
     funcs,pools = we.definitions(args.objects, copies)

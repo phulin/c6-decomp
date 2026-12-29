@@ -14,10 +14,8 @@ inline int XToPlotX(const PlotCoord& kCoord) {
 
 // Linux XP2 RVA 0x1fe6c70
 inline int XToPlotX(int iHexspaceX, int iHexspaceY) {
-    if (iHexspaceY < 0) {
-        return iHexspaceX + (iHexspaceY - 1) / 2;
-    }
-    return iHexspaceX + (iHexspaceY >> 1);
+    const int offset = iHexspaceY >= 0 ? (iHexspaceY >> 1) : (iHexspaceY - 1) / 2;
+    return iHexspaceX + offset;
 }
 
 } // namespace GameCore::Map::Hexspace

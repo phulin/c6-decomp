@@ -18,10 +18,8 @@ inline int Distance(int iDX, int iDY) {
 
 // Linux XP2 RVA 0x1fe6c30
 inline int PlotXToX(int iX, int iY) {
-    if (iY < 0) {
-        return iX - (iY - 1) / 2;
-    }
-    return iX - (iY >> 1);
+    const int offset = iY >= 0 ? (iY >> 1) : (iY - 1) / 2;
+    return iX - offset;
 }
 
 } // namespace GameCore::Map::Hexspace

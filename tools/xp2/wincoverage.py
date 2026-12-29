@@ -105,6 +105,7 @@ def bindings(digest, funcs, tables, aliases, image, tls, mapping, literals):
     known = defaultdict(set)
     names = defaultdict(set)
     supplemental = winbindings.additional(REPORT, digest, funcs, tables)
+    supplemental.update(winbindings.direction_tables(image))
     supplemental.update(winbindings.adjacent_plot_index(image, funcs))
     for path, query in [
         (winevidence.DB, 'SELECT symbol,rva,evidence FROM fixed'),

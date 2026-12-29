@@ -357,11 +357,11 @@ int Yields::GetPlayerYieldFrom(GameCore::PlayerTypes player, const GameCore::Def
 
 // Linux XP2 RVA 0x2a3f9c0
 int Yields::GetYieldFrom(GameCore::TerrainTypes terrain, int amount, const GameCore::Map::Plot::Instance * plot) const {
-    auto * map = Context::Globals::GetMap();
     int total = 0;
-    for (int direction = 0; direction != 6; ++direction) {
+    auto * map = Context::Globals::GetMap();
+    for (int direction = 0; direction < 6; ++direction) {
         const auto * adjacent = map->GetAdjacentPlot(plot->GetLocation(), static_cast<GameCore::DirectionTypes>(direction));
-        if (terrain != static_cast<GameCore::TerrainTypes>(-1) && adjacent && adjacent->GetTerrainType() == terrain) {
+        if (adjacent && terrain != static_cast<GameCore::TerrainTypes>(-1) && terrain == adjacent->GetTerrainType()) {
             total += amount;
         }
     }
@@ -370,11 +370,11 @@ int Yields::GetYieldFrom(GameCore::TerrainTypes terrain, int amount, const GameC
 
 // Linux XP2 RVA 0x2a3fa50
 int Yields::GetYieldFrom(GameCore::FeatureTypes feature, int amount, const GameCore::Map::Plot::Instance * plot) const {
-    auto * map = Context::Globals::GetMap();
     int total = 0;
-    for (int direction = 0; direction != 6; ++direction) {
+    auto * map = Context::Globals::GetMap();
+    for (int direction = 0; direction < 6; ++direction) {
         const auto * adjacent = map->GetAdjacentPlot(plot->GetLocation(), static_cast<GameCore::DirectionTypes>(direction));
-        if (feature != static_cast<GameCore::FeatureTypes>(-1) && adjacent && adjacent->GetFeatureType() == feature) {
+        if (adjacent && feature != static_cast<GameCore::FeatureTypes>(-1) && feature == adjacent->GetFeatureType()) {
             total += amount;
         }
     }
@@ -383,11 +383,11 @@ int Yields::GetYieldFrom(GameCore::FeatureTypes feature, int amount, const GameC
 
 // Linux XP2 RVA 0x2a3fae0
 int Yields::GetYieldFrom(GameCore::ImprovementTypes improvement, int amount, const GameCore::Map::Plot::Instance * plot) const {
-    auto * map = Context::Globals::GetMap();
     int total = 0;
-    for (int direction = 0; direction != 6; ++direction) {
+    auto * map = Context::Globals::GetMap();
+    for (int direction = 0; direction < 6; ++direction) {
         const auto * adjacent = map->GetAdjacentPlot(plot->GetLocation(), static_cast<GameCore::DirectionTypes>(direction));
-        if (improvement != static_cast<GameCore::ImprovementTypes>(-1) && adjacent && adjacent->GetImprovementType() == improvement) {
+        if (adjacent && improvement != static_cast<GameCore::ImprovementTypes>(-1) && improvement == adjacent->GetImprovementType()) {
             total += amount;
         }
     }

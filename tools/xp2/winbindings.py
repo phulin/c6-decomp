@@ -106,6 +106,23 @@ def additional(folder, digest, funcs, tables):
     return result
 
 
+def direction_tables(image):
+    """Identify the two six-element coordinate tables used by the map.
+
+    The cache has its own copy of these offsets. Distinguish the game
+    tables using the indexed loads in IInstance::GetAdjacentPlotIndex.
+    """
+    code = image[0x60d810:0x60d810+218]
+    offsets = (0,1,1,0,-1,-1,1,0,-1,-1,0,1)
+    if image[0xb61670:0xb616a0] != struct.pack('<12i', *offsets):
+        return {}
+    loads = bytes.fromhex('44 8b 84 8a 70 16 b6 00 8b 8c 8a 88 16 b6 00')
+    if loads not in code:
+        return {}
+    return {'?ms_iHexDirectionX@Direction@Hexspace@Map@GameCore@@0PAHA':0xb61670,
+            '?ms_iHexDirectionY@Direction@Hexspace@Map@GameCore@@0PAHA':0xb61688}
+
+
 def adjacent_plot_index(image, funcs):
     """Recognize the index conversion from its grid arithmetic and two tables.
 
@@ -118,12 +135,7 @@ def adjacent_plot_index(image, funcs):
             or bytes.fromhex('44 8b 49 28 99 41 f7 f9') not in code
             or not code.endswith(bytes.fromhex('41 0f af c1 41 03 c0 48 83 c4 08 c3'))):
         return {}
-    offsets = (0,1,1,0,-1,-1,1,0,-1,-1,0,1)
-    if image[0xb61670:0xb616a0] != struct.pack('<12i', *offsets):
-        return {}
-    # A pair of indexed loads using the image base and the same direction.
-    loads = bytes.fromhex('44 8b 84 8a 70 16 b6 00 8b 8c 8a 88 16 b6 00')
-    if loads not in code or a+0x3d+struct.unpack_from('<i',code,0x39)[0]!=0:
+    if not direction_tables(image) or a+0x3d+struct.unpack_from('<i',code,0x39)[0]!=0:
         return {}
     return {n:a for n in funcs if n=='?GetAdjacentPlotIndex@IInstance@Map@GameCore@@QEBAHHW4DirectionTypes@3@@Z'}
 
