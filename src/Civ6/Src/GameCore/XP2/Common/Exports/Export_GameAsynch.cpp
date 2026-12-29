@@ -1,6 +1,6 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include "Reconstruction/inc/GameCore/Functions.hpp"
-#include "Reconstruction/inc/GameCore/Player/Functions.hpp"
+#include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
 #include "Civ6/Src/GameCore/Core/Common/Game_Processor.h"
 #include "Civ6/Src/GameCore/Core/Common/Player_Processor.h"
 #include "Civ6/Src/GameCore/XP2/Common/Exports/Export_Context.h"

@@ -150,8 +150,7 @@ namespace Serialization { class OStream; }
 #include "Civ6/Src/GameCore/XP2/Common/AI/Trade.h"
 
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
-#include "Reconstruction/inc/GameCore/Definitions/GetPseudoYieldDefinitions.hpp"
-#include "Reconstruction/inc/GameCore/Definitions/GetYieldDefinitions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
 
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"

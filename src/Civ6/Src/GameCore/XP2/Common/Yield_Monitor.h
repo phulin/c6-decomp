@@ -9,7 +9,7 @@ namespace GameCore::Trade { class Route; }
 
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
-#include "Reconstruction/inc/GameCore/Definitions/GetYieldDefinitions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
 #include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
@@ -99,5 +99,16 @@ inline const bool Instance::TradeYieldsKey::operator<(const GameCore::YieldMonit
         return m_Destination.GetBits() < rhs.m_Destination.GetBits();
     return m_Origin.GetBits() < rhs.m_Origin.GetBits();
 }
+
+} // namespace GameCore::YieldMonitor
+
+namespace GameCore::YieldMonitor { class Instance; }
+
+namespace GameCore::YieldMonitor {
+
+// XP2 declaration 0x2c66940
+GameCore::YieldMonitor::Instance & EditInstance();
+// XP2 declaration 0x2c66930
+const GameCore::YieldMonitor::Instance & GetInstance();
 
 } // namespace GameCore::YieldMonitor

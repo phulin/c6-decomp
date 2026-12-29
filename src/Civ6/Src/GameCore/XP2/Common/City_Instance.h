@@ -186,7 +186,7 @@ class TrackedValue;
 #include "Civ6/Src/GameCore/XP2/Common/City_TurnManager.h"
 
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
-#include "Reconstruction/inc/GameCore/Definitions/GetYieldDefinitions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
 
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IDType.h"
 
@@ -1259,5 +1259,16 @@ namespace GameCore::City {
 
 // Linux XP2 RVA 0x1fe5950
 inline int Instance::GetTurnCityFounded() const { return m_iTurnCityFounded.get(); }
+
+} // namespace GameCore::City
+
+namespace GameCore::City { class Buildings; }
+
+namespace GameCore::City {
+
+// XP2 declaration 0x2896bb0
+GameCore::FixedPoint ApplyYieldModifiers(GameCore::FixedPoint xBuildingYield, GameCore::YieldTypes eYield, GameCore::BuildingTypes eBuildingType, const GameCore::City::Buildings & rCityBuildings);
+// XP2 declaration 0x28969f0
+GameCore::FixedPoint CalculateYieldFromBuildingType(const GameCore::Definition::BuildingReference & pkBuildingType, GameCore::YieldTypes eYield, bool bCityIsPowered, int iModifiedPowerYield);
 
 } // namespace GameCore::City

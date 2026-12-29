@@ -4,7 +4,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernmentSlot.h"
-#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"

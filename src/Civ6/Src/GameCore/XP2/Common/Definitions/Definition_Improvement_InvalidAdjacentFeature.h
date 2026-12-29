@@ -74,7 +74,7 @@ public:
 
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 inline void GameCore::Definition::Improvement_InvalidAdjacentFeature::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -97,3 +97,16 @@ inline void Improvement_InvalidAdjacentFeature::ResolveProperties(::Database::ID
 namespace GameCore::Definition {
 inline const GameCore::Definition::Feature * Improvement_InvalidAdjacentFeature::GetFeatureReference() const { return m_FeatureReference; }
 }
+
+namespace Database { class IDatabaseConnection1; }
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x2200130
+void ResolveReferences_Improvement_InvalidAdjacentFeatureFeatureReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Improvement_InvalidAdjacentFeatureCollection & improvement_InvalidAdjacentFeature, const GameCore::Definition::FeatureCollection & featureDefinitions);
+// XP2 declaration 0x2200140
+void ResolveReferences_Improvement_InvalidAdjacentFeatureImprovementReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Improvement_InvalidAdjacentFeatureCollection & improvement_InvalidAdjacentFeature, const GameCore::Definition::ImprovementCollection & improvementDefinitions);
+
+} // namespace GameCore::Definition

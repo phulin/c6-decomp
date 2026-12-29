@@ -1,6 +1,7 @@
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
-#include "Reconstruction/inc/GameCore/Lua/Utility/Functions.hpp"
-#include "Reconstruction/inc/GameCore/Reporting/Event/Functions.hpp"
+#include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
+#include "Civ6/Src/GameCore/Core/Lua/Lua_DynamicPropertiesHelpers.h"
+#include "Civ6/Src/GameCore/Shared/Reporting_Event.h"
 #include "Civ6/Src/GameCore/Shared/Lua_IReportingEvents.h"
 #include "Reconstruction/src/GameCore/Lua/API.hpp"
 

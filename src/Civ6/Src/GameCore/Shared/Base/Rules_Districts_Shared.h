@@ -33,7 +33,7 @@ public:
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
-#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DistrictReplace.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Districts.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"

@@ -79,7 +79,7 @@ public:
 
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.h"
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 inline void GameCore::Definition::Feature_Remove::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -112,5 +112,18 @@ inline const GameCore::Definition::Yield * Feature_Remove::GetYieldReference() c
 inline int32 Feature_Remove::GetYield() const {
     return m_Yield;
 }
+
+} // namespace GameCore::Definition
+
+namespace Database { class IDatabaseConnection1; }
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x21f9550
+void ResolveReferences_Feature_RemoveFeatureReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Feature_RemoveCollection & feature_Remove, const GameCore::Definition::FeatureCollection & featureDefinitions);
+// XP2 declaration 0x21f9560
+void ResolveReferences_Feature_RemoveYieldReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Feature_RemoveCollection & feature_Remove, const GameCore::Definition::YieldCollection & yieldDefinitions);
 
 } // namespace GameCore::Definition

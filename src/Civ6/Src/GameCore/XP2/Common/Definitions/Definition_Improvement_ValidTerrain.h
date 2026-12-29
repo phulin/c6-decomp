@@ -148,3 +148,20 @@ inline const char * Improvement_ValidTerrain::GetPrereqCivic() const { return m_
 namespace GameCore::Definition {
 inline const char * Improvement_ValidTerrain::GetPrereqTech() const { return m_PrereqTech.IsValid() ? m_PrereqTech.Get().c_str() : nullptr; }
 }
+
+namespace Database { class IDatabaseConnection1; }
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x2200ec0
+void ResolveReferences_Improvement_ValidTerrainImprovementReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Improvement_ValidTerrainCollection & improvement_ValidTerrain, const GameCore::Definition::ImprovementCollection & improvementDefinitions);
+// XP2 declaration 0x2200ed0
+void ResolveReferences_Improvement_ValidTerrainPrereqCivicReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Improvement_ValidTerrainCollection & improvement_ValidTerrain, const GameCore::Definition::CivicCollection & civicDefinitions);
+// XP2 declaration 0x2200ee0
+void ResolveReferences_Improvement_ValidTerrainPrereqTechReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Improvement_ValidTerrainCollection & improvement_ValidTerrain, const GameCore::Definition::TechnologyCollection & technologyDefinitions);
+// XP2 declaration 0x2200ef0
+void ResolveReferences_Improvement_ValidTerrainTerrainReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Improvement_ValidTerrainCollection & improvement_ValidTerrain, const GameCore::Definition::TerrainCollection & terrainDefinitions);
+
+} // namespace GameCore::Definition

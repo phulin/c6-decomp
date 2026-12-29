@@ -19,7 +19,7 @@
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_PlayerEraAtLeast.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
-#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era.h"
 
 namespace GameEffects::Requirements {

@@ -73,7 +73,7 @@ public:
 
 } // namespace GameCore::Definition
 
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Route.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
 inline void GameCore::Definition::Route_ValidBuildUnit::SetDatabaseRowId(int32 rowId) {
@@ -101,3 +101,16 @@ inline const GameCore::Definition::Unit * Route_ValidBuildUnit::GetUnitReference
 namespace GameCore::Definition {
 inline const GameCore::Definition::Route * Route_ValidBuildUnit::GetRouteReference() const { return m_RouteReference; }
 }
+
+namespace Database { class IDatabaseConnection1; }
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x2211a50
+void ResolveReferences_Route_ValidBuildUnitRouteReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Route_ValidBuildUnitCollection & route_ValidBuildUnit, const GameCore::Definition::RouteCollection & routeDefinitions);
+// XP2 declaration 0x2211a60
+void ResolveReferences_Route_ValidBuildUnitUnitReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Route_ValidBuildUnitCollection & route_ValidBuildUnit, const GameCore::Definition::UnitCollection & unitDefinitions);
+
+} // namespace GameCore::Definition

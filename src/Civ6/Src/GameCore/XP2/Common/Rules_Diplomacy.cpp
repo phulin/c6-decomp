@@ -8,14 +8,12 @@ enum class DiplomacyConfigurationKeys : uint { GAME_ALLIES_SHARE_VISIBILITY = 12
 
 } // namespace GameCore::Rules::Diplomacy
 
-#include "Reconstruction/inc/GameCore/Rules/Economic/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Economic.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.h"
-#include "Reconstruction/inc/GameCore/Rules/Diplomacy/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Diplomacy.h"
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.h"
-#include "Reconstruction/src/Platform/Memory.hpp"
+#include "CivTech/Libs/Platform/Common/Platform_Memory.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Culture.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/World_Congress.h"

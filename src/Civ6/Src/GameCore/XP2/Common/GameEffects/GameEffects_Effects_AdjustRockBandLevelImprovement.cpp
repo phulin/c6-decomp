@@ -1,5 +1,5 @@
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
-#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Effects_AdjustRockBandLevelImprovement.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"

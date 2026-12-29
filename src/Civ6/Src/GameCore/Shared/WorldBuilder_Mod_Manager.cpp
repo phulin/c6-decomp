@@ -1,7 +1,6 @@
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.h"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Mod_Manager.h"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Manager.h"
-#include "Reconstruction/inc/Localization/String.hpp"
 #include "CivTech/Libs/String/Common/String_Buffer.h"
 #include "CivTech/Libs/Types/Types_GUID.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Types.h"

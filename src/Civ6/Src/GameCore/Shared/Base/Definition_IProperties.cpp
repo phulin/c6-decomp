@@ -20,8 +20,8 @@ public:
 
 } // namespace GameCore::Definition
 
-#include "Reconstruction/src/Platform/Memory.hpp"
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
 

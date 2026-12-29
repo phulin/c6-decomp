@@ -5,7 +5,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.h"
 #include "Civ6/Src/GameCore/XP2/Common/World_Congress.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
-#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Difficulty.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Eras.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"

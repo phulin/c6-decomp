@@ -76,8 +76,8 @@ public:
 
 } // namespace GameCore::Definition
 
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
-#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
+#include "Civ6/Src/GameCore/Shared/Utilities.h"
 inline void GameCore::Definition::NamedSea::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -117,13 +117,18 @@ inline const CivilizationReferenceCollection & NamedSea::GetSeaCivilizations() c
     return m_SeaCivilizations;
 }
 
-} // namespace GameCore::Definition
-
-namespace GameCore::Definition {
-
 // Linux XP2 RVA 0x231d2b0
 inline const char * NamedSea::GetTypeName() const {
     return m_NamedSeaType.c_str();
 }
+
+} // namespace GameCore::Definition
+
+namespace Database { class IDatabaseConnection1; }
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x2204400
+void ResolveReferences_NamedSeaSeaCivilizations(::Database::IDatabaseConnection1 * db, GameCore::Definition::NamedSeaCollection & namedSea, const GameCore::Definition::CivilizationCollection & civilizationDefinitions);
 
 } // namespace GameCore::Definition

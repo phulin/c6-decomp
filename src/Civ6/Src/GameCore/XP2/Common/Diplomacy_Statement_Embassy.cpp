@@ -1,7 +1,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_Embassy.h"
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Action_SetEmbassy.h"
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.h"
-#include "Reconstruction/src/Platform/Memory.hpp"
+#include "CivTech/Libs/Platform/Common/Platform_Memory.h"
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Action.h"
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Diplomacy_Types.h"

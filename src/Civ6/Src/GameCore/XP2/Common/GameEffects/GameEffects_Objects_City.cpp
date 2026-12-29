@@ -7,10 +7,11 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_Governors.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
-#include "Reconstruction/inc/GameEffects/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_ExternalTypes.h"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Utilities.h"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_City.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Governor.h"
-#include "Reconstruction/inc/GameEffects/Serialization/Functions.hpp"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 
 namespace Serialization {
@@ -18,7 +19,7 @@ namespace Serialization {
 ::Serialization::IStream& operator>>(::Serialization::IStream&, GameCore::PlayerTypes&);
 } // namespace Serialization
 
-#include "Reconstruction/inc/GameEffects/Logging/Functions.hpp"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Logging.h"
 #include "CivTech/Libs/Types/Types_GUID.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Belief.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"

@@ -1,8 +1,7 @@
 #include "Civ6/Src/GameCore/Shared/DatabaseLogger.h"
 
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
-#include "Reconstruction/inc/GameCore/Interfaces/ILogFile1.hpp"
-#include "Reconstruction/inc/GameCore/Interfaces/ILoggingManager1.hpp"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ILogging.h"
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Continent.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Types.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"

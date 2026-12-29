@@ -814,7 +814,7 @@ inline uint32 uint64ToIndex::Hash(uint64 nUint) {
 
 } // namespace Types::Indexing
 
-#include "Reconstruction/src/Platform/Memory.hpp"
+#include "CivTech/Libs/Platform/Common/Platform_Memory.h"
 
 namespace Types {
 

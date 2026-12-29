@@ -5,7 +5,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
-#include "Reconstruction/inc/GameCore/Definitions/GetUnitDefinitions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Terrain_Builder.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"

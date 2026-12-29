@@ -1,6 +1,8 @@
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ConfigurationKeys_Player.h"
-#include "Reconstruction/inc/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/GameCore_InternalTypes.h"
+#include "Reconstruction/src/GameCore/Lua/API.hpp"
+#include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/DiplomaticActions.h"
@@ -143,7 +145,6 @@
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
 #include "CivTech/Libs/Platform/MultiPlatform/Platform_TBBJobManager.h"
 #include "CivTech/Libs/Platform/Common/Platform_JobManager.h"
-#include "Reconstruction/inc/GameCore/Configuration/Player/Functions.hpp"
 #include "Reconstruction/inc/GameCore/AI/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Player.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Manager.h"
@@ -175,13 +176,12 @@
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Upgrade_Manager.h"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Player_Serializer.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
-#include "Reconstruction/src/GameCore/Configuration/Predicates.hpp"
-#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Configuration_Utility.h"
+#include "Civ6/Src/GameCore/Shared/Utilities.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
-#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
-#include "Reconstruction/src/Database/IDatabaseConnection1.hpp"
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
-#include "Reconstruction/src/Platform/Memory.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
+#include "CivTech/Libs/Platform/Common/Platform_Memory.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civilization.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Leader.h"
@@ -206,7 +206,6 @@
 #include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Signals.h"
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
-#include "Reconstruction/inc/AutoVariable/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Homeland.parts/HomelandAiRecruiter.hpp"
@@ -214,15 +213,13 @@
 #include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AllowedMove.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
-#include "Reconstruction/src/GameCore/InvalidID.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Converter.h"
 #include "Civ6/Src/GameCore/XP2/Common/Formation_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Formation_Movement.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
 #include "Civ6/Src/GameCore/XP2/Common/Route_Builder.h"
-#include "Reconstruction/inc/GameCore/Interfaces/ILogFile1.hpp"
-#include "Reconstruction/inc/GameCore/Interfaces/ILoggingManager1.hpp"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ILogging.h"
 #include "Civ6/Src/GameCore/Shared/Base/Rules_Player_Shared.h"
 #include "Civ6/Src/GameCore/Core/Common/Unit_CManager.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Placement.h"
@@ -274,6 +271,9 @@
 
 // Linux XP2 RVA 0x28ead60
 bool IsNullOrEmpty(const char * text) { return !text || !*text; }
+
+// XP2 declaration 0x28ead60
+bool IsNullOrEmpty(const char * szString);
 
 namespace Platform { int _stricmp(const char*, const char*); }
 
@@ -847,10 +847,6 @@ bool Instance::IsPossibleParticipant() const {
         return false;
     }
 }
-
-} // namespace GameCore::Configuration::Player
-
-namespace GameCore::Configuration::Player {
 
 // Linux XP2 RVA 0x28ebcb0
 LeaderRandomPoolTypes Instance::GetLeaderRandomPoolID() const {

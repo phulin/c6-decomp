@@ -56,7 +56,7 @@ protected:
 } // namespace GameCore::Cache::Lua
 
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
-#include "Reconstruction/src/Platform/Memory.hpp"
+#include "CivTech/Libs/Platform/Common/Platform_Memory.h"
 #include "Civ6/Src/GameCore/Core/Cache/Cache_BarbarianTribe_Manager.h"
 #include "Reconstruction/src/GameCore/Lua/API.hpp"
 

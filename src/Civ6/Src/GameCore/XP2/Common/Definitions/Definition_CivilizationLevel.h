@@ -122,8 +122,8 @@ public:
 
 } // namespace GameCore::Definition
 
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
-#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
+#include "Civ6/Src/GameCore/Shared/Utilities.h"
 inline bool GameCore::Definition::CivilizationLevel::IsCanBuildWonders() const {
     return m_CanBuildWonders;
 }
@@ -223,3 +223,12 @@ inline void CivilizationLevel::SetDiplomaticStartCollection(DiplomaticStartState
     m_DiplomaticStartCollection = std::move(diplomaticStartCollection);
 }
 }
+
+namespace Database { class IDatabaseConnection1; }
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x21f0120
+void ResolveReferences_CivilizationLevelDiplomaticStartCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::CivilizationLevelCollection & civilizationLevel, const GameCore::Definition::DiplomaticStartStateCollection & diplomaticStartStateDefinitions);
+
+} // namespace GameCore::Definition

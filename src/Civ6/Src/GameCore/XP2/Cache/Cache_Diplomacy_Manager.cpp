@@ -1,14 +1,13 @@
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement.h"
-#include "Reconstruction/inc/GameCore/Functions.hpp"
+#include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Diplomacy_Types.h"
-#include "Reconstruction/inc/GameCore/Diplomacy/Session/Functions.hpp"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Diplomacy_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Manager.h"
-#include "Reconstruction/inc/GameCore/Cache/Player/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Diplomacy.h"
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Session.h"
-#include "Reconstruction/inc/Localization/String.hpp"
+#include "CivTech/Libs/Localization/include/Localization.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IDType.h"
 
 namespace GameCore::Cache::Diplomacy {

@@ -3,8 +3,7 @@
 #include <algorithm>
 
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/algorithm"
-#include "Reconstruction/src/Database/IDatabaseConnection1.hpp"
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 
 namespace GameCore::Tag {
 

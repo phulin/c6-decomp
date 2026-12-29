@@ -2,7 +2,7 @@
 #include "CivTech/Libs/FileSystem/Common/Path_Buffer.h"
 #include "CivTech/Libs/Types/Types_List.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
-#include "Reconstruction/src/GameCore/Interfaces/IScriptSystem1.hpp"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_IScriptSystem.h"
 #include "Reconstruction/src/GameCore/Lua/API.hpp"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Instance.h"

@@ -49,7 +49,6 @@ inline const char * IPlayerCities::GetTypeName() { return "PlayerCities"; }
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_ICity.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
-#include "Reconstruction/inc/GameCore/Rules/Players/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Player.h"
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_TeleportTo.h"
 #include "Reconstruction/src/GameCore/Lua/API.hpp"

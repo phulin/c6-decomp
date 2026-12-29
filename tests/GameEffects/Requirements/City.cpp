@@ -1,7 +1,7 @@
 #include "Civ6/Src/GameCore/Shared/XP1/GameEffects/GameEffects_Requirements_CityHasDistrict.h"
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_CityTransferTypeMatches.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/Utilities.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"

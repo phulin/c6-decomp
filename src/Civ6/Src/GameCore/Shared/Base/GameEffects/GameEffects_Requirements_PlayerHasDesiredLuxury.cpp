@@ -13,8 +13,8 @@
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.h"
-#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
-#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+#include "Civ6/Src/GameCore/Shared/Utilities.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 
 namespace GameEffects::Requirements {

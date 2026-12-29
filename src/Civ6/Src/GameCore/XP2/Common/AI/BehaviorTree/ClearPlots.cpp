@@ -12,8 +12,8 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
-#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
-#include "Reconstruction/inc/GameCore/Map/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.h"
+#include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.h"
 #include "Civ6/Src/GameCore/XP2/Common/Improvement_Builder.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
@@ -89,8 +89,8 @@
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
-#include "Reconstruction/src/Platform/Memory.hpp"
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Plot_Reflection.h"
@@ -453,7 +453,6 @@ void PurchasePlotNode::Execute(
 
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/NodeDataStructs.h"
-#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Trade.h"
 
 namespace GameCore::AI::BehaviorTree {

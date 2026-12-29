@@ -3,7 +3,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Action.h"
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.h"
-#include "Reconstruction/inc/GameCore/Diplomacy/Session/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Session.h"
 #include "CivTech/Libs/Platform/Common/Platform_String.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
@@ -75,9 +74,7 @@
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Map.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Diplomacy_Types.h"
-#include "Reconstruction/inc/GameCore/Interfaces/ILogFile1.hpp"
-#include "Reconstruction/inc/GameCore/Interfaces/ILoggingManager1.hpp"
-#include "Reconstruction/inc/GameCore/Diplomacy/Deal/_INTERNAL/Functions.hpp"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ILogging.h"
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Agreements.h"
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Captive.h"
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Cities.h"
@@ -92,11 +89,10 @@
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_MakeDemand.h"
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_DiplomacyDeal.h"
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_Manager.h"
-#include "Reconstruction/inc/GameCore/Reporting/Event/Functions.hpp"
 #include "Civ6/Src/GameCore/Shared/Reporting_Event.h"
 #include "Civ6/Src/GameCore/Shared/Base/Notifications/Notification_DiplomacySession.h"
-#include "Reconstruction/src/Platform/Memory.hpp"
-#include "Reconstruction/inc/Serialization/Functions.hpp"
+#include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+#include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 
 #include "Reconstruction/inc/Libraries.hpp"
@@ -137,8 +133,9 @@ PendingAction::PendingAction(uint uiType, PlayerTypes eFromPlayer, PlayerTypes e
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
-#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
-#include "Reconstruction/inc/Platform/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/Utilities.h"
+#include "CivTech/Libs/Platform/Common/Platform_Assert.h"
+#include "CivTech/Libs/Platform/Common/Platform_dprintf.h"
 
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
 
@@ -192,10 +189,8 @@ using ActionCreatorMap = eastl::hash_map<unsigned int, GameCore::Diplomacy::Acti
 
 } // namespace GameCore::Diplomacy
 
-#include "Reconstruction/inc/GameCore/Game/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
-#include "Reconstruction/src/Database/IDatabaseConnection1.hpp"
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 #include "CivTech/Libs/String/Common/String_Base.h"
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_DiplomacyAction.h"
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_Greeting.h"
@@ -1268,11 +1263,10 @@ void Manager::Log(const Action::Instance* action, const char* text) {
 } // namespace GameCore::Diplomacy
 
 #ifdef _MSC_VER
-#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Agenda.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Trait.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TraitModifier.h"
-#include "Reconstruction/src/Localization/Functions.hpp"
 
 namespace Localization {
 // Exported by Localization_FinalRelease.dll.

@@ -43,7 +43,7 @@ GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Fact
 
 #ifdef _WIN32
 
-#include "Reconstruction/inc/GameEffects/Effects/AdjustUnitNoBarbXPLimit.hpp"
+#include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_UnitEffect.h"
 
 namespace GameEffects::Effects {
 

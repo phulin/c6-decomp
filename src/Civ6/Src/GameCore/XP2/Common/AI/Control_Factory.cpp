@@ -8,7 +8,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
-#include "Reconstruction/src/Platform/Memory.hpp"
+#include "CivTech/Libs/Platform/Common/Platform_Memory.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"

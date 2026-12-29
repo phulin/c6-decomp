@@ -1,7 +1,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/Lua/Lua_IEnums.h"
 #include "Reconstruction/src/GameCore/Lua/API.hpp"
 
-#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/Utilities.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"

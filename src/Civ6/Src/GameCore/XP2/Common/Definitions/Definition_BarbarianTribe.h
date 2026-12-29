@@ -189,7 +189,7 @@ inline uint32 BarbarianTribe::GetCollectionIndex() const {
 
 } // namespace GameCore::Definition
 
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 inline void GameCore::Definition::BarbarianTribe::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -302,5 +302,18 @@ namespace GameCore::Definition {
 inline const char * BarbarianTribe::GetTypeName() const {
     return m_TribeType.c_str();
 }
+
+} // namespace GameCore::Definition
+
+namespace Database { class IDatabaseConnection1; }
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x21e9f40
+void ResolveReferences_BarbarianTribeAttackCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::BarbarianTribeCollection & barbarianTribe, const GameCore::Definition::BarbarianAttackForceCollection & barbarianAttackForceDefinitions);
+// XP2 declaration 0x21e9f50
+void ResolveReferences_BarbarianTribeRequiredResourceReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::BarbarianTribeCollection & barbarianTribe, const GameCore::Definition::ResourceCollection & resourceDefinitions);
+// XP2 declaration 0x21e9f60
+void ResolveReferences_BarbarianTribeTribeNames(::Database::IDatabaseConnection1 * db, GameCore::Definition::BarbarianTribeCollection & barbarianTribe, const GameCore::Definition::BarbarianTribeNameCollection & barbarianTribeNameDefinitions);
 
 } // namespace GameCore::Definition

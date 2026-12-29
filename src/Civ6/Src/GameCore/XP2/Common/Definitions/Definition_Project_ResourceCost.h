@@ -83,7 +83,7 @@ inline const GameCore::Definition::Resource * Project_ResourceCost::GetResourceR
 
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.h"
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 inline void GameCore::Definition::Project_ResourceCost::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -112,3 +112,16 @@ inline void Project_ResourceCost::ResolveProperties(::Database::IDatabaseQuery1 
 namespace GameCore::Definition {
 inline const GameCore::Definition::Project * Project_ResourceCost::GetProjectReference() const { return m_ProjectReference; }
 }
+
+namespace Database { class IDatabaseConnection1; }
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x2206ee0
+void ResolveReferences_Project_ResourceCostProjectReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Project_ResourceCostCollection & project_ResourceCost, const GameCore::Definition::ProjectCollection & projectDefinitions);
+// XP2 declaration 0x2206ef0
+void ResolveReferences_Project_ResourceCostResourceReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Project_ResourceCostCollection & project_ResourceCost, const GameCore::Definition::ResourceCollection & resourceDefinitions);
+
+} // namespace GameCore::Definition

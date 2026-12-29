@@ -57,11 +57,10 @@ InitializationParameters::InitializationParameters()
 
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Instance.h"
-#include "Reconstruction/inc/GameCore/Interfaces/ILogFile1.hpp"
-#include "Reconstruction/inc/GameCore/Interfaces/ILoggingManager1.hpp"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ILogging.h"
 #include "Civ6/Src/GameCore/Core/Common/Pathfinder_Node.h"
 #include "Civ6/Src/GameCore/Core/Common/Pathfinder_NodeVector.h"
-#include "Reconstruction/src/Platform/Memory.hpp"
+#include "CivTech/Libs/Platform/Common/Platform_Memory.h"
 #include <climits>
 #include "Civ6/Src/GameCore/XP2/Common/AI/UnitPlanning_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/Formation_Movement.h"

@@ -11,7 +11,7 @@ using EventEntryVector = GameCore::Cache::KeyedBlockContainer<GameCore::Cache::B
 } // namespace GameCore::Cache::Game::Economic::EventStream
 
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Game_EconomicManager_EventStream.h"
-#include "Reconstruction/src/Platform/Memory.hpp"
+#include "CivTech/Libs/Platform/Common/Platform_Memory.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Dispatcher.h"
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Events.h"
@@ -37,11 +37,13 @@ void Manager::Uninitialize() {
 #include "Civ6/Src/GameCore/Core/Cache/Cache_System_EventStream_IComponentManager.h"
 #include "Civ6/Src/GameCore/Core/Cache/Cache_System_EventStream_IComponentManager.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
-#include "Reconstruction/src/GameCore/Interfaces/IEngineUtility1.hpp"
-#include "Reconstruction/inc/GameCore/Cache/Context/Functions.hpp"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_IUtility.h"
+#include "Civ6/Src/GameCore/Core/Cache/Cache_Context_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Instance.h"
-#include "Reconstruction/inc/GameCore/Map/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.h"
+#include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
+#include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Game_EconomicManager.h"
 namespace GameCore::Cache::Game::Economic::EventStream {

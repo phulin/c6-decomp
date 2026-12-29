@@ -1,6 +1,7 @@
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Map_Values.h"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.h"
-#include "Reconstruction/inc/GameCore/Map/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.h"
+#include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Feature_Instance.h"

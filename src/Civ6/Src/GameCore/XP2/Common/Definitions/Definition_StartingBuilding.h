@@ -99,7 +99,7 @@ public:
 
 } // namespace GameCore::Definition
 
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Difficulty.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
@@ -144,3 +144,20 @@ inline const GameCore::Definition::District * StartingBuilding::GetDistrictRefer
 namespace GameCore::Definition {
 inline const GameCore::Definition::Difficulty * StartingBuilding::GetDifficultyReference() const { return m_DifficultyReference; }
 }
+
+namespace Database { class IDatabaseConnection1; }
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x2211b80
+void ResolveReferences_StartingBuildingBuildingReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::StartingBuildingCollection & startingBuilding, const GameCore::Definition::BuildingCollection & buildingDefinitions);
+// XP2 declaration 0x2211b90
+void ResolveReferences_StartingBuildingDifficultyReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::StartingBuildingCollection & startingBuilding, const GameCore::Definition::DifficultyCollection & difficultyDefinitions);
+// XP2 declaration 0x2211ba0
+void ResolveReferences_StartingBuildingDistrictReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::StartingBuildingCollection & startingBuilding, const GameCore::Definition::DistrictCollection & districtDefinitions);
+// XP2 declaration 0x2211bb0
+void ResolveReferences_StartingBuildingEraReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::StartingBuildingCollection & startingBuilding, const GameCore::Definition::EraCollection & eraDefinitions);
+
+} // namespace GameCore::Definition

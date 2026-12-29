@@ -6,7 +6,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/Improvement_Yields.h"
 #include "Civ6/Src/GameCore/Shared/Base/ObjectPairingManager.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
-#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/Utilities.h"
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_TeleportTo.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"

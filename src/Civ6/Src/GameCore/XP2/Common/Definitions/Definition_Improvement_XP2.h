@@ -88,7 +88,7 @@ inline bool Improvement_XP2::IsBuildOnAdjacentPlot() const {
 
 } // namespace GameCore::Definition
 
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 namespace GameCore::Definition {
 inline void Improvement_XP2::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());

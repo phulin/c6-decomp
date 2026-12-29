@@ -77,10 +77,10 @@ public:
 
 } // namespace GameCore::Definition
 
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civilization.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature.h"
-#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/Utilities.h"
 inline void GameCore::Definition::StartBiasFeature::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -103,3 +103,16 @@ inline void StartBiasFeature::SetCivilizationReference(const GameCore::Definitio
 namespace GameCore::Definition {
 inline void StartBiasFeature::SetFeatureReference(const GameCore::Definition::Feature * featureReference) { m_FeatureReference = featureReference; }
 }
+
+namespace Database { class IDatabaseConnection1; }
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x2211ac0
+void ResolveReferences_StartBiasFeatureCivilizationReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::StartBiasFeatureCollection & startBiasFeature, const GameCore::Definition::CivilizationCollection & civilizationDefinitions);
+// XP2 declaration 0x2211ad0
+void ResolveReferences_StartBiasFeatureFeatureReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::StartBiasFeatureCollection & startBiasFeature, const GameCore::Definition::FeatureCollection & featureDefinitions);
+
+} // namespace GameCore::Definition

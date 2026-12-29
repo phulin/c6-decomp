@@ -11,7 +11,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_Religion.h"
 #include "Civ6/Src/GameCore/Shared/Tag_Repository.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Experience.h"
-#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/Utilities.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"

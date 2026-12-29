@@ -36,7 +36,7 @@ namespace Serialization { class OStream; }
 
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
 
-#include "Reconstruction/inc/Localization/String.hpp"
+#include "CivTech/Libs/Localization/include/Localization.h"
 #include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 namespace GameCore::Reporting::Notification {
@@ -281,5 +281,19 @@ inline bool Instance::IsAutoNotify() const {
 inline bool Instance::IsLocationValid() const {
     return m_kLocation.IsValid();
 }
+
+} // namespace GameCore::Reporting::Notification
+
+namespace Data { class TypedVariantVectorMap; }
+namespace GameCore::Player { class ComponentID; }
+namespace GameCore { struct PlotCoord; }
+namespace GameCore::Reporting::Notification { struct Type; }
+namespace GameCore::Reporting { class Value; }
+namespace Localization { class String; }
+
+namespace GameCore::Reporting::Notification {
+
+// XP2 declaration 0x2d2d640
+GameCore::Notifications::Severity::Types GetSeverityTypeFromHash(uint hSeverityType);
 
 } // namespace GameCore::Reporting::Notification

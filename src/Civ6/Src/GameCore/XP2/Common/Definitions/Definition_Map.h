@@ -151,7 +151,7 @@ public:
 
 } // namespace GameCore::Definition
 
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 inline void GameCore::Definition::Map::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -258,3 +258,12 @@ inline void Map::SetGreatPersonClassesReference(Map_GreatPersonClassReferenceCol
     m_GreatPersonClassesReference = std::move(greatPersonClassesReference);
 }
 }
+
+namespace Database { class IDatabaseConnection1; }
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x22021e0
+void ResolveReferences_MapGreatPersonClassesReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::MapCollection & map, const GameCore::Definition::Map_GreatPersonClassCollection & map_GreatPersonClassDefinitions);
+
+} // namespace GameCore::Definition

@@ -12,9 +12,10 @@
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
-#include "Reconstruction/inc/GameEffects/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_ExternalTypes.h"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Utilities.h"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
-#include "Reconstruction/inc/Localization/String.hpp"
+#include "CivTech/Libs/Localization/include/Localization.h"
 #include <utility>
 
 namespace GameEffects::Requirements {

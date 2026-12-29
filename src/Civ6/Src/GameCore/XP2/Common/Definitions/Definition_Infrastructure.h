@@ -5600,8 +5600,7 @@ inline DefinitionCollectionBuilder::DefinitionCollectionBuilder(Database::IDatab
     : m_Connection(connection) {}
 }
 
-#include "Reconstruction/src/Database/IDatabaseConnection1.hpp"
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 
 namespace GameCore::Definition {
 
@@ -5793,7 +5792,7 @@ void CollectionPropertyBuilder<Derived, CollectionType>::ResolveReferences(
 
 } // namespace GameCore::Definition
 
-#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/Utilities.h"
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/algorithm"
 
 #include <algorithm>

@@ -40,4 +40,4 @@ protected:
 #include "Civ6/Src/GameCore/XP2/Common/AI/Diplomatic.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_DealTypes.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
-#include "Reconstruction/src/Platform/Memory.hpp"
+#include "CivTech/Libs/Platform/Common/Platform_Memory.h"

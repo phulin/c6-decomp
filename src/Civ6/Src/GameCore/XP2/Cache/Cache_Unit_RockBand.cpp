@@ -1,9 +1,9 @@
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Unit_PlotList.h"
-#include "Reconstruction/inc/GameCore/Functions.hpp"
+#include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
 #include "Civ6/Src/GameCore/Core/Common/Unit_CManager.h"
-#include "Reconstruction/inc/GameCore/Unit/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Placement.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_RockBand.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_RockBand_EventStream.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.h"
@@ -17,7 +17,7 @@
 #include "Civ6/Src/GameCore/Core/Common/Unit_Movement_PlotList.h"
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
 #include "CivTech/Libs/Types/Types_BaseMath.h"
-#include "Reconstruction/inc/String/Base.hpp"
+#include "CivTech/Libs/String/Common/String_Base.h"
 #include "CivTech/Libs/String/Common/String_Basic.h"
 #include "CivTech/Libs/String/Common/String_Buffer.h"
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
@@ -65,7 +65,6 @@ void RockBand::GetActivationPlots(GameCore::Cache::Unit::PlotList & kPlots, int 
 } // namespace GameCore::Cache::Unit
 
 #ifdef _MSC_VER
-#include "Reconstruction/inc/GameCore/Cache/Context/Functions.hpp"
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Map_Instance.h"
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Plot_Instance.h"
 namespace GameCore::Cache::Unit {

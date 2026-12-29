@@ -106,7 +106,7 @@ public:
 
 } // namespace GameCore::Definition
 
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 inline uint32 GameCore::Definition::Discussion::GetTypeHash() const {
     return m_DiscussionTypeHash;
 }
@@ -188,5 +188,16 @@ namespace GameCore::Definition {
 inline const char * Discussion::GetDescription() const {
     return m_Description.c_str();
 }
+
+} // namespace GameCore::Definition
+
+namespace Database { class IDatabaseConnection1; }
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x21f4840
+void ResolveReferences_DiscussionAiChangeCollectionReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::DiscussionCollection & discussion, const GameCore::Definition::CongressAiChangeCollection & congressAiChangeDefinitions);
+// XP2 declaration 0x21f4850
+void ResolveReferences_DiscussionEmergencyReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::DiscussionCollection & discussion, const GameCore::Definition::EmergencyAllianceCollection & emergencyAllianceDefinitions);
 
 } // namespace GameCore::Definition

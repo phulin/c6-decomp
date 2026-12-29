@@ -1,8 +1,8 @@
 #include "Civ6/Src/GameCore/XP2/Common/Exports/Export_GameStats.h"
-#include "Reconstruction/inc/GameCore/Game/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
 #include "CivTech/Libs/Types/Types_GUID.h"
-#include "Reconstruction/inc/GameCore/Functions.hpp"
+#include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IGameStats.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Stats.h"
 

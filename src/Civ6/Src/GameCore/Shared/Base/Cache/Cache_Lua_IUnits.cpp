@@ -10,15 +10,14 @@ using TempUnitArray = ::Types::Vector<GameCore::Unit::Instance *, ::Types::Linea
 
 } // namespace GameCore::Cache::Lua
 
-#include "Reconstruction/inc/GameCore/Cache/Map/Functions.hpp"
+#include "Civ6/Src/GameCore/Core/Cache/Cache_Map_Utility.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Map_Instance.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include "Reconstruction/inc/GameCore/Functions.hpp"
-#include "Reconstruction/inc/GameCore/Cache/Lua/Utility/Functions.hpp"
-#include "Reconstruction/inc/GameCore/Cache/Context/Functions.hpp"
+#include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
+#include "Civ6/Src/GameCore/Core/Cache/Cache_Context_Instance.h"
 #include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IUnits.h"
-#include "Reconstruction/src/Platform/Memory.hpp"
+#include "CivTech/Libs/Platform/Common/Platform_Memory.h"
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Map_UnitContainer.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
 #include "Reconstruction/src/GameCore/Lua/API.hpp"

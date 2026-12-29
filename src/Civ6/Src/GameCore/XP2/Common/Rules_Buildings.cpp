@@ -1,6 +1,5 @@
-#include "Reconstruction/inc/GameCore/Rules/Buildings/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Buildings.h"
-#include "Reconstruction/src/Platform/Memory.hpp"
+#include "CivTech/Libs/Platform/Common/Platform_Memory.h"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Shared/Base/Rules_Buildings_Shared.h"

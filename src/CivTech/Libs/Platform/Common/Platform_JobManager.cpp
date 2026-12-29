@@ -9,7 +9,7 @@ Job::~Job() = default;
 }
 
 #ifdef _MSC_VER
-#include "Reconstruction/src/Platform/Host.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_System.h"
 #endif
 
 namespace Platform {

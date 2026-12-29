@@ -75,7 +75,7 @@ public:
 
 } // namespace GameCore::Definition
 
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 inline uint32 GameCore::Definition::DiplomaticVisibilitySource_XP1::GetTypeHash() const {
     return m_VisibilitySourceTypeHash;
 }
@@ -103,13 +103,20 @@ namespace GameCore::Definition {
 // Linux XP2 RVA 0x21b6f90
 inline const GameCore::Definition::Trait * DiplomaticVisibilitySource_XP1::GetTradePostTraitReference() const { return m_TradePostTraitReference; }
 
-} // namespace GameCore::Definition
-
-namespace GameCore::Definition {
-
 // Linux XP2 RVA 0x231b9e0
 inline const char * DiplomaticVisibilitySource_XP1::GetTypeName() const {
     return m_VisibilitySourceType.c_str();
 }
+
+} // namespace GameCore::Definition
+
+namespace Database { class IDatabaseConnection1; }
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x21f45a0
+void ResolveReferences_DiplomaticVisibilitySource_XP1TradePostTraitReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::DiplomaticVisibilitySource_XP1Collection & diplomaticVisibilitySource_XP1, const GameCore::Definition::TraitCollection & traitDefinitions);
 
 } // namespace GameCore::Definition

@@ -77,7 +77,7 @@ public:
 
 } // namespace GameCore::Definition
 
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
 inline void GameCore::Definition::Unit_BuildingPrereq::SetDatabaseRowId(int32 rowId) {
@@ -108,3 +108,16 @@ inline void Unit_BuildingPrereq::SetUnitReference(const GameCore::Definition::Un
 namespace GameCore::Definition {
 inline const GameCore::Definition::Building * Unit_BuildingPrereq::GetPrereqBuildingReference() const { return m_PrereqBuildingReference; }
 }
+
+namespace Database { class IDatabaseConnection1; }
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x2211f80
+void ResolveReferences_Unit_BuildingPrereqPrereqBuildingReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Unit_BuildingPrereqCollection & unit_BuildingPrereq, const GameCore::Definition::BuildingCollection & buildingDefinitions);
+// XP2 declaration 0x2211f90
+void ResolveReferences_Unit_BuildingPrereqUnitReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Unit_BuildingPrereqCollection & unit_BuildingPrereq, const GameCore::Definition::UnitCollection & unitDefinitions);
+
+} // namespace GameCore::Definition

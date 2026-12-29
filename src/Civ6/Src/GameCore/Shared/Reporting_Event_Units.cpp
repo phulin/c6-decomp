@@ -1,7 +1,7 @@
 #include "Civ6/Src/GameCore/Shared/Reporting_Event_Units.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include "Reconstruction/inc/GameCore/Reporting/Event/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/Reporting_Event.h"
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"

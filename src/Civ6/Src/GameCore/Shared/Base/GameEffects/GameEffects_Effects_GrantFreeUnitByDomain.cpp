@@ -5,7 +5,7 @@
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Converter.h"
-#include "Reconstruction/inc/GameCore/Definitions/GetUnitDefinitions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
@@ -13,7 +13,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
 #include "Civ6/Src/GameCore/Shared/Base/Unit_Manager.h"
-#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/Utilities.h"
 
 // Linux XP2 RVA 0x236b370
 bool GameEffects::Effects::GrantFreeUnitByDomain::SupportsRemove() const {

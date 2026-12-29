@@ -1,7 +1,6 @@
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Events.h"
-#include "Reconstruction/inc/GameCore/Events/Functions.hpp"
-#include "Reconstruction/src/GameCore/Interfaces/IEngineUtility1.hpp"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_IUtility.h"
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Continent.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Types.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"

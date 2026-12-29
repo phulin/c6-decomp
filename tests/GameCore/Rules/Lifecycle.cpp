@@ -1,11 +1,9 @@
-#include "Reconstruction/inc/GameCore/Rules/Buildings/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Buildings.h"
-#include "Reconstruction/inc/GameCore/Rules/Civics/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Civics.h"
 #include "Civ6/Src/GameCore/Core/Common/Rules_Manager.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Placement.h"
-#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/Utilities.h"
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Espionage.h"
 #include <cassert>
 

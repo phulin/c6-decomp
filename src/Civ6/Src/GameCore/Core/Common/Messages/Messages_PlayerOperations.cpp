@@ -2,10 +2,12 @@
 #include "CivTech/Libs/Platform/Common/Platform_String.h"
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_PlayerOperations.h"
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_BaseMessage.h"
-#include "Reconstruction/src/Platform/Memory.hpp"
+#include "CivTech/Libs/Platform/Common/Platform_Memory.h"
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_CityOperation.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Operations_Manager.h"
-#include "Reconstruction/inc/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/GameCore_InternalTypes.h"
+#include "Reconstruction/src/GameCore/Lua/API.hpp"
+#include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/MapChanges.h"
@@ -43,7 +45,7 @@
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
 #include "CivTech/Libs/Types/Types_BaseMath.h"
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
-#include "Reconstruction/inc/String/Base.hpp"
+#include "CivTech/Libs/String/Common/String_Base.h"
 #include "CivTech/Libs/String/Common/String_Basic.h"
 #include "CivTech/Libs/String/Common/String_Buffer.h"
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
@@ -94,7 +96,7 @@ void PlayerOperation::DebugPrintBody(char* buffer, size_t size) const {
 
 } // namespace GameCore::Messages
 
-#include "Reconstruction/inc/Serialization/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
 #include "Civ6/Src/GameCore/Core/Common/CityCommands/City_Commands_Manager.h"
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Manager.h"

@@ -2,7 +2,7 @@
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Archaeology_EventStream.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Operations_Manager.h"
-#include "Reconstruction/inc/GameCore/Cache/Context/Functions.hpp"
+#include "Civ6/Src/GameCore/Core/Cache/Cache_Context_Instance.h"
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Map_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"

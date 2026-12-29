@@ -1,4 +1,4 @@
-#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_PlotYields.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/MapChanges.h"
@@ -145,8 +145,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
 #include "Civ6/Src/GameCore/Shared/Utilities_WeightedVector.h"
-#include "Reconstruction/src/Localization/Functions.hpp"
-#include "Reconstruction/inc/Localization/String.hpp"
+#include "CivTech/Libs/Localization/include/Localization.h"
 
 namespace GameEffects {
 

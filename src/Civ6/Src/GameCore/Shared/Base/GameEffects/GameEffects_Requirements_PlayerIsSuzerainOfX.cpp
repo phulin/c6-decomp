@@ -8,7 +8,7 @@
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Leader.h"
-#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Influence.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"

@@ -79,8 +79,8 @@ public:
 } // namespace GameCore::Definition
 
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.h"
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
-#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
+#include "Civ6/Src/GameCore/Shared/Utilities.h"
 inline int32 GameCore::Definition::Feature_YieldChange::GetYieldChange() const {
     return m_YieldChange;
 }
@@ -112,3 +112,14 @@ inline void Feature_YieldChange::SetYieldReference(const GameCore::Definition::Y
 namespace GameCore::Definition {
 inline void Feature_YieldChange::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
+
+namespace Database { class IDatabaseConnection1; }
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x21f9960
+void ResolveReferences_Feature_YieldChangeYieldReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Feature_YieldChangeCollection & feature_YieldChange, const GameCore::Definition::YieldCollection & yieldDefinitions);
+
+} // namespace GameCore::Definition

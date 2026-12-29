@@ -8400,7 +8400,7 @@ struct Allocator {
 
 } // namespace GameEffects::Memory
 
-#include "Reconstruction/src/Platform/Memory.hpp"
+#include "CivTech/Libs/Platform/Common/Platform_Memory.h"
 #include "Reconstruction/src/Platform/AllocationSites.hpp"
 
 #include <new>

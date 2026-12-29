@@ -64,7 +64,7 @@ protected:
 
 #include "Civ6/Src/GameCore/Shared/Base/Notifications/Notification_DiplomacySession.h"
 #include "CivTech/Libs/Platform/Common/Platform_String.h"
-#include "Reconstruction/src/Platform/Memory.hpp"
+#include "CivTech/Libs/Platform/Common/Platform_Memory.h"
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Action_RenewAlliance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Action_SetAllied.h"
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Action_SetDelegation.h"

@@ -72,7 +72,7 @@ public:
 
 } // namespace GameCore::Definition
 
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.h"
 inline void GameCore::Definition::StartingBoostedTechnology::SetDatabaseRowId(int32 rowId) {
@@ -97,3 +97,16 @@ inline void StartingBoostedTechnology::SetTechnologyReference(const GameCore::De
 namespace GameCore::Definition {
 inline const GameCore::Definition::Technology * StartingBoostedTechnology::GetTechnologyReference() const { return m_TechnologyReference; }
 }
+
+namespace Database { class IDatabaseConnection1; }
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x2211b60
+void ResolveReferences_StartingBoostedTechnologyEraReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::StartingBoostedTechnologyCollection & startingBoostedTechnology, const GameCore::Definition::EraCollection & eraDefinitions);
+// XP2 declaration 0x2211b70
+void ResolveReferences_StartingBoostedTechnologyTechnologyReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::StartingBoostedTechnologyCollection & startingBoostedTechnology, const GameCore::Definition::TechnologyCollection & technologyDefinitions);
+
+} // namespace GameCore::Definition

@@ -48,3 +48,15 @@ public:
 namespace GameCore::Rules::Buildings {
 inline uint Instance::GetID() const { return 0x216c57b7; }
 }
+
+namespace GameCore::Rules::Buildings { class Instance; }
+namespace GameCore::Rules { class IInstance; }
+
+namespace GameCore::Rules::Buildings {
+
+// XP2 declaration 0x2bd3ec0
+GameCore::Rules::IInstance * Create();
+// XP2 declaration 0x2bd3f40
+GameCore::Rules::Buildings::Instance & Get();
+
+} // namespace GameCore::Rules::Buildings

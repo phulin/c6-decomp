@@ -20,8 +20,7 @@ public:
 
 #include "Civ6/Src/GameCore/XP2/UnitTests/UnitTest_Game.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
-#include "Reconstruction/inc/GameCore/Interfaces/ILogFile1.hpp"
-#include "Reconstruction/inc/GameCore/Interfaces/ILoggingManager1.hpp"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ILogging.h"
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Plot_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
@@ -62,7 +61,7 @@ public:
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
-#include "Reconstruction/inc/String/Base.hpp"
+#include "CivTech/Libs/String/Common/String_Base.h"
 #include "CivTech/Libs/String/Common/String_Basic.h"
 #include "CivTech/Libs/String/Common/String_Buffer.h"
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"

@@ -3,7 +3,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Route.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Effects_AdjustGameRealismSetting.h"
 
-#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RealismSetting.h"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"

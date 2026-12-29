@@ -1,7 +1,6 @@
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
-#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
-#include "Reconstruction/inc/GameCore/Game/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/Utilities.h"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"

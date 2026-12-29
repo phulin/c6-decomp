@@ -1,7 +1,7 @@
 #include "CivTech/Libs/Lua/Lua_Common.h"
 #include "CivTech/Libs/Lua/Lua_Types.h"
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
-#include "Reconstruction/inc/String/Base.hpp"
+#include "CivTech/Libs/String/Common/String_Base.h"
 #include "CivTech/Libs/String/Common/String_Basic.h"
 #include "CivTech/Libs/String/Common/String_Buffer.h"
 

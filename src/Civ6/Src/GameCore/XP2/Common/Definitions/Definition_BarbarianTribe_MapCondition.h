@@ -156,3 +156,14 @@ inline const char * BarbarianTribe_MapCondition::GetResourceType() const {
     return m_ResourceType.IsValid() ? m_ResourceType.Get().c_str() : nullptr;
 }
 }
+
+namespace Database { class IDatabaseConnection1; }
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x21eaaf0
+void ResolveReferences_BarbarianTribe_MapConditionMapConditionSetTypeReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::BarbarianTribe_MapConditionCollection & barbarianTribe_MapCondition, const GameCore::Definition::BarbarianTribe_MapConditionSetCollection & barbarianTribe_MapConditionSetDefinitions);
+
+} // namespace GameCore::Definition

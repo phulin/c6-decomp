@@ -65,7 +65,7 @@ protected:
 } // namespace GameCore::Cache::GameHeroesManager::EventStream
 
 #include "Civ6/Src/GameCore/Core/Common/Cache_EventStreamNodePolicy.h"
-#include "Reconstruction/src/Platform/Memory.hpp"
+#include "CivTech/Libs/Platform/Common/Platform_Memory.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Dispatcher.h"
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Events.h"

@@ -118,3 +118,16 @@ inline void HeroClassUnitCommand::SetIsPassive(const GameCore::Optional<bool> & 
     m_Passive = passive;
 }
 }
+
+namespace Database { class IDatabaseConnection1; }
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x21ff040
+void ResolveReferences_HeroClassUnitCommandHeroClassReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::HeroClassUnitCommandCollection & heroClassUnitCommand, const GameCore::Definition::HeroClassCollection & heroClassDefinitions);
+// XP2 declaration 0x21ff050
+void ResolveReferences_HeroClassUnitCommandUnitCommandReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::HeroClassUnitCommandCollection & heroClassUnitCommand, const GameCore::Definition::UnitCommandCollection & unitCommandDefinitions);
+
+} // namespace GameCore::Definition

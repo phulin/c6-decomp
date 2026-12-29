@@ -12,7 +12,7 @@
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
-#include "Reconstruction/inc/String/Base.hpp"
+#include "CivTech/Libs/String/Common/String_Base.h"
 #include "CivTech/Libs/String/Common/String_Basic.h"
 #include "CivTech/Libs/String/Common/String_Buffer.h"
 #include "CivTech/Libs/Types/Types_Array.h"
@@ -23,7 +23,7 @@
 
 #ifdef _MSC_VER
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
-#include "Reconstruction/src/GameCore/Interfaces/IEngineUtility1.hpp"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_IUtility.h"
 
 namespace GameCore::Cache::Game::Economic {
 

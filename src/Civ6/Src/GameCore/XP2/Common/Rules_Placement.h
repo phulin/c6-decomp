@@ -141,9 +141,17 @@ inline ExpelOptions::ExpelOptions() { Clear(); }
 inline uint Instance::GetID() const { return 0xf3e6941e; }
 }
 
-#include "Reconstruction/inc/GameCore/Rules/Placement/Functions.hpp"
+namespace GameCore::Rules { class IInstance; }
+namespace GameCore::Rules::Placement { class Instance; }
 
 namespace GameCore::Rules::Placement {
+
+// XP2 declaration 0x2bef060
+GameCore::Rules::IInstance * Create();
+// XP2 declaration 0x2bef0e0
+GameCore::Rules::Placement::Instance & Get();
+// XP2 declaration 0x2889810
+GameCore::Rules::Placement::Instance & GetInstance();
 
 // Linux XP2 RVA 0x2889810
 inline Instance& GetInstance() { return Get(); }

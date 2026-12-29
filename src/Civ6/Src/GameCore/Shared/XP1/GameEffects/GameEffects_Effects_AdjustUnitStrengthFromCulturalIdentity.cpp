@@ -14,8 +14,7 @@
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_CombatProposals.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
-#include "Reconstruction/src/Localization/Functions.hpp"
-#include "Reconstruction/inc/Localization/String.hpp"
+#include "CivTech/Libs/Localization/include/Localization.h"
 
 namespace GameEffects::Effects {
 

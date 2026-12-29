@@ -82,7 +82,7 @@ inline uint32 GreatWork_ImprovementType::GetResourceTypeHash() const {
 
 } // namespace GameCore::Definition
 
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 inline void GameCore::Definition::GreatWork_ImprovementType::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }

@@ -1,7 +1,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Session.h"
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement.h"
-#include "Reconstruction/inc/GameCore/Game/Functions.hpp"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_DiplomacySession.h"
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_DiplomacyStatement.h"
@@ -41,7 +40,6 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Diplomacy_Types.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
-#include "Reconstruction/inc/GameCore/Diplomacy/Session/Functions.hpp"
 
 namespace GameCore::Diplomacy::Session {
 

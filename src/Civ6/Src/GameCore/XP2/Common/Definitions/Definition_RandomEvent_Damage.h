@@ -209,3 +209,14 @@ inline void RandomEvent_Damage::SetMinTurn(const GameCore::Optional<int> & minTu
     m_MinTurn = minTurn;
 }
 }
+
+namespace Database { class IDatabaseConnection1; }
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x2208fa0
+void ResolveReferences_RandomEvent_DamageRandomEventReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::RandomEvent_DamageCollection & randomEvent_Damage, const GameCore::Definition::RandomEventCollection & randomEventDefinitions);
+
+} // namespace GameCore::Definition

@@ -1,5 +1,5 @@
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
-#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/Utilities.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Effects_AdjustCityFreePower.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"

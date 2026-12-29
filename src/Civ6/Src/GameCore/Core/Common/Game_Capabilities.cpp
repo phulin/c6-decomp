@@ -3,13 +3,11 @@
 #include "Civ6/Src/GameCore/Core/Common/Context_Instance.h"
 #include <algorithm>
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/algorithm"
-#include "Reconstruction/src/Database/IDatabaseConnection1.hpp"
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
-#include "Reconstruction/inc/GameCore/Configuration/Game/Functions.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.h"
 #include "Civ6/Src/GameCore/Core/Common/Game_IInstance.h"
-#include "Reconstruction/src/GameCore/Interfaces/IEngineUtility1.hpp"
-#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_IUtility.h"
+#include "Civ6/Src/GameCore/Shared/Utilities.h"
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeData.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTree.h"
@@ -54,7 +52,6 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Events.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
-#include "Reconstruction/inc/GameCore/Game/Capabilities/Functions.hpp"
 
 namespace GameCore::Game::Capabilities {
 

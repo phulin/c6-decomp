@@ -178,7 +178,7 @@ inline const District * UnitOperation::GetTargetDistrictReference() const {
 
 } // namespace GameCore::Definition
 
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 namespace GameCore::Definition {
 inline void UnitOperation::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
@@ -317,3 +317,18 @@ inline void UnitOperation::SetTargetDistrictReference(const District * targetDis
     m_TargetDistrictReference = targetDistrictReference;
 }
 }
+
+namespace Database { class IDatabaseConnection1; }
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x2212000
+void ResolveReferences_UnitOperationPrereqCivicReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::UnitOperationCollection & unitOperation, const GameCore::Definition::CivicCollection & civicDefinitions);
+// XP2 declaration 0x2212010
+void ResolveReferences_UnitOperationPrereqTechReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::UnitOperationCollection & unitOperation, const GameCore::Definition::TechnologyCollection & technologyDefinitions);
+// XP2 declaration 0x2212020
+void ResolveReferences_UnitOperationTargetDistrictReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::UnitOperationCollection & unitOperation, const GameCore::Definition::DistrictCollection & districtDefinitions);
+
+} // namespace GameCore::Definition

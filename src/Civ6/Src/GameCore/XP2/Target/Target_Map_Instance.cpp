@@ -46,7 +46,7 @@
 #include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_NamedRiver.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomEvent.h"
-#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
 #include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
@@ -59,8 +59,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include "Reconstruction/src/Localization/Functions.hpp"
-#include "Reconstruction/inc/Localization/String.hpp"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
 
 namespace GameCore::XP2::Map {

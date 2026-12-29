@@ -5,11 +5,11 @@
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Events.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
-#include "Reconstruction/inc/GameCore/Map/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.h"
+#include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Player_Processor.h"
-#include "Reconstruction/inc/GameCore/Reporting/Event/Functions.hpp"
 #include "Civ6/Src/GameCore/Shared/Reporting_Event.h"
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Route.h"
@@ -246,7 +246,6 @@ void Instance::Uninitialize() {
 
 } // namespace GameCore::YieldMonitor
 
-#include "Reconstruction/inc/GameCore/YieldMonitor/Functions.hpp"
 
 namespace GameCore::YieldMonitor {
 

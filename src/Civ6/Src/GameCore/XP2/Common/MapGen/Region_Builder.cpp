@@ -266,10 +266,9 @@ inline uint RegionSplitter::CountMark(const MarkGrid &kGrid, uint mMark) {
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
-#include "Reconstruction/inc/GameCore/Map/Functions.hpp"
-#include "Reconstruction/inc/GameCore/Interfaces/ILogFile1.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.h"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ILogging.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
-#include "Reconstruction/inc/GameCore/Interfaces/ILoggingManager1.hpp"
 
 namespace GameCore::Map {
 inline Region::ContinentMarking::ContinentMarking() : NumPlots(0) {}
@@ -289,8 +288,8 @@ inline HEXVec_i Region::RegionSplitter::ToHexFromGrid(FGXInt2 i2Pos) {
     return m_kTerrainGrid.ToHexFromGrid(i2Pos);
 }
 }
-#include "Reconstruction/inc/Math/Functions.hpp"
-#include "Reconstruction/inc/Platform/Functions.hpp"
+#include "CivTech/Libs/Platform/Common/Platform_Assert.h"
+#include "CivTech/Libs/Platform/Common/Platform_dprintf.h"
 namespace GameCore::Map::Region {
 inline RegionSplitter::RegionSplitter(GameCore::Map::Instance *pMap)
     : m_aStack(Platform::HeapAllocator<0, 0>()) {

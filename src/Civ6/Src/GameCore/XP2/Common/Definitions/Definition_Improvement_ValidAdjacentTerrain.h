@@ -74,7 +74,7 @@ public:
 
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Terrain.h"
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 inline void GameCore::Definition::Improvement_ValidAdjacentTerrain::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -97,3 +97,16 @@ inline void Improvement_ValidAdjacentTerrain::ResolveProperties(::Database::IDat
 namespace GameCore::Definition {
 inline const GameCore::Definition::Terrain * Improvement_ValidAdjacentTerrain::GetTerrainReference() const { return m_TerrainReference; }
 }
+
+namespace Database { class IDatabaseConnection1; }
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x2200760
+void ResolveReferences_Improvement_ValidAdjacentTerrainImprovementReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Improvement_ValidAdjacentTerrainCollection & improvement_ValidAdjacentTerrain, const GameCore::Definition::ImprovementCollection & improvementDefinitions);
+// XP2 declaration 0x2200770
+void ResolveReferences_Improvement_ValidAdjacentTerrainTerrainReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Improvement_ValidAdjacentTerrainCollection & improvement_ValidAdjacentTerrain, const GameCore::Definition::TerrainCollection & terrainDefinitions);
+
+} // namespace GameCore::Definition

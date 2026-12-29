@@ -28,7 +28,7 @@
 #include "CivTech/Libs/Types/Types_BaseMath.h"
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
-#include "Reconstruction/inc/String/Base.hpp"
+#include "CivTech/Libs/String/Common/String_Base.h"
 #include "CivTech/Libs/String/Common/String_Basic.h"
 #include "CivTech/Libs/String/Common/String_Buffer.h"
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
@@ -44,12 +44,10 @@
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.h"
-#include "Reconstruction/inc/Serialization/Functions.hpp"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Types.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Sight.h"
-#include "Reconstruction/inc/AutoVariable/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.h"
 
 #include "Reconstruction/inc/Libraries.hpp"
@@ -92,9 +90,8 @@ inline void UnitPlanningJob::Intialize(InstanceArray * planners, PlannerInUseVec
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TargetType.h"
 #include "Civ6/Src/GameCore/XP2/Common/Formation_Movement.h"
-#include "Reconstruction/inc/GameCore/Game/Functions.hpp"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
-#include "Reconstruction/inc/GameCore/Interfaces/ILoggingManager1.hpp"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ILogging.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Route_Instance.h"
@@ -110,7 +107,6 @@ inline void UnitPlanningJob::Intialize(InstanceArray * planners, PlannerInUseVec
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_Fortify.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Placement.h"
 #include <algorithm>
-#include "Reconstruction/inc/GameCore/Interfaces/ILogFile1.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AiScoutUse.h"
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
@@ -160,12 +156,12 @@ inline UnitPlanningJob::UnitPlanningJob() : m_planners(nullptr), m_availablePlan
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
-#include "Reconstruction/src/Platform/Memory.hpp"
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
 #include "CivTech/Libs/Platform/Common/Platform_JobManager.h"
-#include "Reconstruction/src/Platform/CompareExchange.hpp"
+#include "CivTech/Libs/Platform/Common/Platform_Atomics.h"
 
 namespace Serialization {
 
@@ -264,7 +260,8 @@ PlotsOnly::~PlotsOnly() = default;
 #include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
 #include "Civ6/Src/GameCore/XP2/Common/Combat_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
-#include "Reconstruction/inc/GameCore/Map/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.h"
+#include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
 #include <algorithm>
 #include <utility>

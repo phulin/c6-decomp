@@ -11,7 +11,6 @@
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Player_Processor.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
-#include "Reconstruction/inc/GameCore/Rules/Espionage/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Espionage.h"
 #include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"

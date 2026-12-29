@@ -182,7 +182,7 @@ inline const GameCore::City::Districts::DistrictIDList & Districts::GetList() co
 } // namespace GameCore::City
 
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
-#include "Reconstruction/src/Localization/Functions.hpp"
+#include "CivTech/Libs/Localization/include/Localization.h"
 
 namespace GameCore::City {
 inline uint Districts::size() const {

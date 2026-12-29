@@ -1,6 +1,6 @@
 #include "CivTech/Libs/Lua/Lua_Types.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_GameCulture_Reflection.h"
-#include "Reconstruction/inc/GameCore/Functions.hpp"
+#include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_ExternalTypes.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
 #include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.h"
@@ -40,7 +40,6 @@ void IGameCulture::HandleMissingInstance(lua_State * L) { DefaultHandleMissingIn
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Lua_IGameTechs.h"
 #include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IGame.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Instance.h"
-#include "Reconstruction/inc/Lua/Details/Functions.hpp"
 
 #ifdef _MSC_VER
 namespace GameCore::Cache::Lua {

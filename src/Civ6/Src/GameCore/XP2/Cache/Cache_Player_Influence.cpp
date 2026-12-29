@@ -140,7 +140,6 @@ Influence::~Influence() = default;
 void GameCore::Cache::Player::Influence::Uninitialize() {
 }
 
-#include "Reconstruction/inc/Localization/String.hpp"
 
 namespace GameCore::Cache::Player {
 

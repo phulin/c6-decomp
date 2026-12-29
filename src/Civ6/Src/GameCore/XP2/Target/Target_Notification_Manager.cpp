@@ -39,7 +39,7 @@
 #include "Civ6/Src/GameCore/Shared/Base/Notifications/Notification_PromoteUnit.h"
 #include "Civ6/Src/GameCore/Shared/Base/Notifications/Notification_ReciprocalPlayer.h"
 #include "Civ6/Src/GameCore/Shared/Base/Notifications/Notification_TechDiscovered.h"
-#include "Reconstruction/src/Platform/Memory.hpp"
+#include "CivTech/Libs/Platform/Common/Platform_Memory.h"
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Continent.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
 #include "CivTech/Libs/Localization/include/Localization.h"

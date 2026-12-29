@@ -1,7 +1,6 @@
-#include "Reconstruction/inc/GameCore/Reporting/Notification/Functions.hpp"
-#include "Reconstruction/inc/GameCore/Reporting/Event/Functions.hpp"
-#include "Reconstruction/inc/GameCore/Reporting/ConfigurationEvent/Functions.hpp"
-#include "Reconstruction/inc/GameCore/Reporting/Status/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/Reporting_Notification.h"
+#include "Civ6/Src/GameCore/Shared/Reporting_Event.h"
+#include "Civ6/Src/GameCore/Shared/Reporting_ConfigurationEvent.h"
 #include "Civ6/Src/GameCore/Core/Common/Notifications/Notification_Instance.h"
 
 #include "Civ6/Src/GameCore/Core/Common/Notifications/Notification_Player.h"

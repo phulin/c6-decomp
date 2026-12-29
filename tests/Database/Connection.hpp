@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Reconstruction/src/Database/IDatabaseConnection1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 
 #include <cstdlib>
 

@@ -1,4 +1,5 @@
-#include "Reconstruction/inc/Math/Functions.hpp"
+#include "CivTech/Libs/Math/Common/Math_Scalar.h"
+#include "CivTech/Libs/Math/SSE/Math_Scalar_SSE.h"
 
 #include <cassert>
 #include <limits>

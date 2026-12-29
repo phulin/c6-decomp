@@ -91,7 +91,7 @@ public:
 
 } // namespace GameCore::Definition
 
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 inline void GameCore::Definition::GoodyHut::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -150,5 +150,16 @@ inline int32 GoodyHut::GetWeight() const {
 inline const GoodyHutSubTypeReferenceCollection & GoodyHut::GetSubTypeGoodyHutCollection() const {
     return m_SubTypeGoodyHutCollection;
 }
+
+} // namespace GameCore::Definition
+
+namespace Database { class IDatabaseConnection1; }
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x21fa240
+void ResolveReferences_GoodyHutImprovementReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::GoodyHutCollection & goodyHut, const GameCore::Definition::ImprovementCollection & improvementDefinitions);
+// XP2 declaration 0x21fa250
+void ResolveReferences_GoodyHutSubTypeGoodyHutCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::GoodyHutCollection & goodyHut, const GameCore::Definition::GoodyHutSubTypeCollection & goodyHutSubTypeDefinitions);
 
 } // namespace GameCore::Definition

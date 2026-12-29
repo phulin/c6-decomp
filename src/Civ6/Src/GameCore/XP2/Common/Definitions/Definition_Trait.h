@@ -87,7 +87,7 @@ public:
 
 } // namespace GameCore::Definition
 
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 inline void GameCore::Definition::Trait::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -137,5 +137,14 @@ inline const char * Trait::GetTypeName() const {
 inline const TraitModifierReferenceCollection & Trait::GetModifierCollection() const {
     return m_ModifierCollection;
 }
+
+} // namespace GameCore::Definition
+
+namespace Database { class IDatabaseConnection1; }
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x2211de0
+void ResolveReferences_TraitModifierCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::TraitCollection & trait, const GameCore::Definition::TraitModifierCollection & traitModifierDefinitions);
 
 } // namespace GameCore::Definition

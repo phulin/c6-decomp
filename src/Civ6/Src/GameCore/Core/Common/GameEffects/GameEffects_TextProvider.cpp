@@ -1,19 +1,17 @@
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
-#include "Reconstruction/inc/GameEffects/Logging/Functions.hpp"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Logging.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ModifierSystem.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TextProvider.h"
-#include "Reconstruction/src/Database/IDatabaseConnection1.hpp"
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Modifier.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierDefinition.h"
-#include "Reconstruction/inc/GameEffects/LexicalConversion/Functions.hpp"
-#include "Reconstruction/src/Localization/Functions.hpp"
-#include "Reconstruction/inc/Localization/String.hpp"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Utilities.h"
+#include "CivTech/Libs/Localization/include/Localization.h"
 
 namespace GameEffects {
 

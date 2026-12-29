@@ -156,7 +156,7 @@ inline const Resource * Building_XP2::GetResourceTypeConvertedToPowerReference()
 
 } // namespace GameCore::Definition
 
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 namespace GameCore::Definition {
 inline void Building_XP2::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
@@ -296,13 +296,22 @@ inline int32 Building_XP2::GetCostMultiplierPerSeaLevel() const {
     return m_CostMultiplierPerSeaLevel;
 }
 
-} // namespace GameCore::Definition
-
-namespace GameCore::Definition {
-
 // Linux XP2 RVA 0x231b0b0
 inline const char * Building_XP2::GetTypeName() const {
     return m_BuildingType.c_str();
 }
+
+} // namespace GameCore::Definition
+
+namespace Database { class IDatabaseConnection1; }
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x21ee630
+void ResolveReferences_Building_XP2BuildingReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Building_XP2Collection & building_XP2, const GameCore::Definition::BuildingCollection & buildingDefinitions);
+// XP2 declaration 0x21ee640
+void ResolveReferences_Building_XP2ResourceTypeConvertedToPowerReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Building_XP2Collection & building_XP2, const GameCore::Definition::ResourceCollection & resourceDefinitions);
 
 } // namespace GameCore::Definition

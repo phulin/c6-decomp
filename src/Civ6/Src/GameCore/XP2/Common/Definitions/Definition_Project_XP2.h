@@ -135,7 +135,7 @@ inline const Project_BuildingCostReferenceCollection & Project_XP2::GetBuildingC
 
 } // namespace GameCore::Definition
 
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 inline bool GameCore::Definition::Project_XP2::IsUnlocksFromEffect() const {
     return m_UnlocksFromEffect;
 }
@@ -228,5 +228,20 @@ namespace GameCore::Definition {
 inline const char * Project_XP2::GetTypeName() const {
     return m_ProjectType.c_str();
 }
+
+} // namespace GameCore::Definition
+
+namespace Database { class IDatabaseConnection1; }
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x22073c0
+void ResolveReferences_Project_XP2BuildingCostCollectionReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Project_XP2Collection & project_XP2, const GameCore::Definition::Project_BuildingCostCollection & project_BuildingCostDefinitions);
+// XP2 declaration 0x22073d0
+void ResolveReferences_Project_XP2CreateBuildingReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Project_XP2Collection & project_XP2, const GameCore::Definition::BuildingCollection & buildingDefinitions);
+// XP2 declaration 0x22073e0
+void ResolveReferences_Project_XP2EmergencyScoreCollectionReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Project_XP2Collection & project_XP2, const GameCore::Definition::EmergencyScoreSourceCollection & emergencyScoreSourceDefinitions);
+// XP2 declaration 0x22073f0
+void ResolveReferences_Project_XP2RequiredBuildingReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Project_XP2Collection & project_XP2, const GameCore::Definition::BuildingCollection & buildingDefinitions);
 
 } // namespace GameCore::Definition

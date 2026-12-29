@@ -97,7 +97,7 @@ public:
 
 } // namespace GameCore::Definition
 
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 inline int32 GameCore::Definition::TriggeredBehaviorTree::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
@@ -148,5 +148,18 @@ namespace GameCore::Definition {
 inline const char * TriggeredBehaviorTree::GetTypeName() const {
     return m_TriggerType.c_str();
 }
+
+} // namespace GameCore::Definition
+
+namespace Database { class IDatabaseConnection1; }
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x2211df0
+void ResolveReferences_TriggeredBehaviorTreeEventReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::TriggeredBehaviorTreeCollection & triggeredBehaviorTree, const GameCore::Definition::AiEventCollection & aiEventDefinitions);
+// XP2 declaration 0x2211e00
+void ResolveReferences_TriggeredBehaviorTreeTreeReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::TriggeredBehaviorTreeCollection & triggeredBehaviorTree, const GameCore::Definition::BehaviorTreeCollection & behaviorTreeDefinitions);
 
 } // namespace GameCore::Definition

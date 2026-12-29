@@ -100,7 +100,7 @@ public:
 
 } // namespace GameCore::Definition
 
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 inline uint32 GameCore::Definition::Strategy::GetCollectionIndex() const {
     return m_CollectionIndex;
 }
@@ -176,5 +176,20 @@ namespace GameCore::Definition {
 inline const char * Strategy::GetTypeName() const {
     return m_StrategyType.c_str();
 }
+
+} // namespace GameCore::Definition
+
+namespace Database { class IDatabaseConnection1; }
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x2211c00
+void ResolveReferences_StrategyConditionCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::StrategyCollection & strategy, const GameCore::Definition::StrategyConditionCollection & strategyConditionDefinitions);
+// XP2 declaration 0x2211c10
+void ResolveReferences_StrategyPriorityCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::StrategyCollection & strategy, const GameCore::Definition::Strategy_PriorityCollection & strategy_PriorityDefinitions);
+// XP2 declaration 0x2211c20
+void ResolveReferences_StrategyVictoryReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::StrategyCollection & strategy, const GameCore::Definition::VictoryCollection & victoryDefinitions);
+// XP2 declaration 0x2211c30
+void ResolveReferences_StrategyYieldCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::StrategyCollection & strategy, const GameCore::Definition::Strategy_YieldPriorityCollection & strategy_YieldPriorityDefinitions);
 
 } // namespace GameCore::Definition

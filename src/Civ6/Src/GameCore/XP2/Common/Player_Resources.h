@@ -79,7 +79,7 @@ namespace Serialization { class OStream; }
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
 
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
-#include "Reconstruction/inc/GameCore/Definitions/GetResourceDefinitions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
 
 #include "Civ6/Src/GameCore/Interfaces/GameCore_FixedPoint.h"
 
@@ -346,7 +346,7 @@ inline GameCore::Player::Instance & Resources::EditPlayer() {
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Eras.h"
-#include "Reconstruction/src/Localization/Functions.hpp"
+#include "CivTech/Libs/Localization/include/Localization.h"
 namespace GameCore::Player {
 inline bool Resources::IsPreventHarvestResource() const {
     return m_iPreventHarvestResource.get() > 0;

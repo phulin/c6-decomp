@@ -1,10 +1,10 @@
-#include "Reconstruction/inc/GameCore/Reporting/Notification/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/Reporting_Notification.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include "Reconstruction/inc/GameCore/Functions.hpp"
+#include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
 #include "Civ6/Src/GameCore/Core/Common/Notifications/Notification_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Notification.h"
-#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_INotificationInstance.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
 #include "Reconstruction/src/GameCore/Lua/API.hpp"
@@ -138,10 +138,10 @@ int32 INotificationInstance::lGetSummary(lua_State * L) {
 } // namespace GameCore::Lua
 
 #ifdef _MSC_VER
-#include "Reconstruction/src/GameCore/Interfaces/IScriptSystem1.hpp"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_IScriptSystem.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
-#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/Utilities.h"
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
 #include "CivTech/Libs/String/Common/String_Buffer.h"
 namespace GameCore::Lua {

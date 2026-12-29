@@ -91,9 +91,11 @@ inline GameCore::Map::Instance & Builder::EditParent() {
 
 } // namespace GameCore::Map::Territory
 
-#include "Reconstruction/inc/GameCore/Map/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.h"
+#include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
+#include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.h"
 #include "EASTL/sort.h"
-#include "Reconstruction/src/Platform/Memory.hpp"
+#include "CivTech/Libs/Platform/Common/Platform_Memory.h"
 
 namespace GameCore::Map {
 inline const GameCore::Map::Instance & Territory::Builder::GetParent() const {

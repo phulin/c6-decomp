@@ -13,3 +13,12 @@ inline unsigned char count_bits_set(unsigned int v) {
 }
 
 } // namespace Math
+
+#include "Reconstruction/inc/Libraries.hpp"
+
+namespace Math {
+
+// XP2 declaration 0x2d08500
+unsigned char count_bits_set(unsigned int v);
+
+} // namespace Math

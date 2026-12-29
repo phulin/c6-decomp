@@ -1,12 +1,13 @@
 #include "CivTech/Libs/Lua/Lua_Types.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include "Reconstruction/inc/GameCore/Functions.hpp"
+#include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
 #include "CivTech/Libs/Types/Types_Vector.h"
 #include "CivTech/Libs/Types/Types_GUID.h"
 #include "CivTech/Libs/String/Common/String_Basic.h"
 #include "CivTech/Libs/String/Common/String_Base.h"
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
-#include "Reconstruction/inc/Platform/Functions.hpp"
+#include "CivTech/Libs/Platform/Common/Platform_Assert.h"
+#include "CivTech/Libs/Platform/Common/Platform_dprintf.h"
 #include "CivTech/Libs/String/Common/String_Encoding.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_ExternalTypes.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
@@ -17,7 +18,6 @@
 #include "Reconstruction/src/GameCore/Lua/API.hpp"
 #include "Civ6/Src/GameCore/Shared/Lua_ScopedInstance.h"
 #include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
-#include "Reconstruction/inc/String/Base.hpp"
 #include "CivTech/Libs/String/Common/String_Buffer.h"
 
 namespace GameCore::Cache::Lua {

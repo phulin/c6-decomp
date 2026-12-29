@@ -86,8 +86,7 @@ namespace GameCore::Definition { class Governor; }
 namespace GameCore::Definition { class GovernorPromotion; }
 
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
-#include "Reconstruction/inc/GameCore/Definitions/GetGovernorDefinitions.hpp"
-#include "Reconstruction/inc/GameCore/Definitions/GetGovernorPromotionDefinitions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
 #include "CivTech/Libs/Platform/MultiPlatform/Platform_TBBJobManager.h"
 #include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"

@@ -73,7 +73,7 @@ inline const Adjacency_YieldChange * District_Adjacency::GetYieldChangeReference
 } // namespace GameCore::Definition
 
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Adjacency_YieldChange.h"
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 inline void GameCore::Definition::District_Adjacency::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -92,3 +92,14 @@ inline void District_Adjacency::SetYieldChangeReference(const GameCore::Definiti
 namespace GameCore::Definition {
 inline void District_Adjacency::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
+
+namespace Database { class IDatabaseConnection1; }
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x21f5560
+void ResolveReferences_District_AdjacencyYieldChangeReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::District_AdjacencyCollection & district_Adjacency, const GameCore::Definition::Adjacency_YieldChangeCollection & adjacency_YieldChangeDefinitions);
+
+} // namespace GameCore::Definition

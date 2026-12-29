@@ -1,6 +1,5 @@
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Area_Container.h"
-#include "Reconstruction/inc/GameCore/Functions.hpp"
-#include "Reconstruction/inc/GameCore/Lua/Functions.hpp"
+#include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
 #include "Civ6/Src/GameCore/Core/Lua/Lua_IMapAreas.h"
 #include "Civ6/Src/GameCore/Core/Lua/Lua_IMapArea.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"

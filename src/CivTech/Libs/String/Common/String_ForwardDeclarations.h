@@ -2,7 +2,7 @@
 
 #include "Reconstruction/inc/Libraries.hpp"
 
-#include "Reconstruction/inc/String/Base.hpp"
+#include "CivTech/Libs/String/Common/String_Base.h"
 
 namespace String {
 
@@ -10,7 +10,6 @@ using BaseA = ::String::Base<::String::ASCII>;
 
 } // namespace String
 
-#include "Reconstruction/inc/String/TempT.hpp"
 
 namespace String {
 

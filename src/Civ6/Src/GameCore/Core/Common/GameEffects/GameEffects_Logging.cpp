@@ -1,10 +1,9 @@
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
 #include "CivTech/Libs/Platform/Common/Platform_String.h"
 #include "CivTech/Libs/Types/Types_GUID.h"
-#include "Reconstruction/inc/GameCore/Interfaces/ILogFile1.hpp"
-#include "Reconstruction/inc/GameCore/Interfaces/ILoggingManager1.hpp"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ILogging.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
-#include "Reconstruction/inc/GameEffects/Logging/Functions.hpp"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Logging.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
 #include <cstdio>
 #include <sstream>
@@ -122,8 +121,7 @@ int GetCurrentGameTurn() {
 } // namespace GameEffects::Logging
 
 // Messages for GameEffects.log about definitions, modifiers and requirements.
-#include "Reconstruction/src/Database/IDatabaseConnection1.hpp"
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierDefinition.h"

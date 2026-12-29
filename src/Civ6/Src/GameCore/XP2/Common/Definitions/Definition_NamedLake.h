@@ -76,8 +76,8 @@ public:
 
 } // namespace GameCore::Definition
 
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
-#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
+#include "Civ6/Src/GameCore/Shared/Utilities.h"
 inline void GameCore::Definition::NamedLake::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -117,13 +117,18 @@ inline const CivilizationReferenceCollection & NamedLake::GetLakeCivilizations()
     return m_LakeCivilizations;
 }
 
-} // namespace GameCore::Definition
-
-namespace GameCore::Definition {
-
 // Linux XP2 RVA 0x231d170
 inline const char * NamedLake::GetTypeName() const {
     return m_NamedLakeType.c_str();
 }
+
+} // namespace GameCore::Definition
+
+namespace Database { class IDatabaseConnection1; }
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x2203ac0
+void ResolveReferences_NamedLakeLakeCivilizations(::Database::IDatabaseConnection1 * db, GameCore::Definition::NamedLakeCollection & namedLake, const GameCore::Definition::CivilizationCollection & civilizationDefinitions);
 
 } // namespace GameCore::Definition

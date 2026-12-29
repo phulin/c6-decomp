@@ -1,5 +1,4 @@
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
-#include "Reconstruction/inc/Serialization/MemoryIStream.hpp"
 #include "CivTech/Libs/Serialization/Common/Serialization_MemoryStreams.h"
 #include <cassert>
 #include <malloc.h>

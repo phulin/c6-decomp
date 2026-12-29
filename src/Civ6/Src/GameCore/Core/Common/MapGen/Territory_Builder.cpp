@@ -4,7 +4,8 @@
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Territory_Builder.h"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
-#include "Reconstruction/inc/GameCore/Map/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.h"
+#include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_FeaturePlots.h"
@@ -89,7 +90,7 @@ private:
 
 } // namespace GameCore::Map::Territory
 
-#include "Reconstruction/inc/Platform/Functions.hpp"
+#include "CivTech/Libs/Platform/Common/Platform_Assert.h"
 
 // Linux XP2 RVA 0x2d1d0a0
 // Linux XP2 RVA 0x2d1dab0
@@ -285,7 +286,7 @@ inline bool GameCore::Map::Territory::OceanSplitter::SubdivideLandmassIntoTerrit
 #include "EASTL/sort.h"
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
 #include "CivTech/Libs/Platform/Common/Platform_dprintf.h"
-#include "Reconstruction/src/Platform/Memory.hpp"
+#include "CivTech/Libs/Platform/Common/Platform_Memory.h"
 #include "CivTech/Libs/Platform/Common/Platform_Time.h"
 #include "CivTech/Libs/Types/Types_Vector.h"
 #include "Civ6/Src/GameCore/XP2/Common/Governor_Instance.h"
@@ -517,7 +518,7 @@ inline OceanSplitter::~OceanSplitter() {}
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomAgendaForCivic.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Visibility.h"
-#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Initializer.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"

@@ -1,13 +1,11 @@
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_SerializationDatabase.h"
-#include "Reconstruction/src/Database/IDatabaseConnection1.hpp"
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "CivTech/Libs/String/Common/String_Buffer.h"
 #include "CivTech/Libs/String/Common/String_Basic.h"
 
 #include <cstring>
 #include "Civ6/Src/GameCore/Shared/DatabaseLogger.h"
-#include "Reconstruction/src/GameCore/Interfaces/IEngineUtility1.hpp"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_IUtility.h"
 #include "Civ6/Src/GameCore/Shared/DatabaseHashFunction.h"
 #include "Civ6/Src/GameCore/Shared/DatabaseLoader.h"
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"

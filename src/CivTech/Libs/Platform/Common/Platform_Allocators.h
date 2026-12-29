@@ -79,7 +79,7 @@ namespace Platform {
 inline void Allocator::LocalFree(void* data) { Free(data); }
 }
 
-#include "Reconstruction/src/Platform/Memory.hpp"
+#include "CivTech/Libs/Platform/Common/Platform_Memory.h"
 #include "Reconstruction/src/Platform/AllocationSites.hpp"
 
 namespace Platform {

@@ -100,7 +100,7 @@ public:
 } // namespace GameCore::Definition
 
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_BoostName.h"
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 inline int32 GameCore::Definition::BoostHandler::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
@@ -134,3 +134,14 @@ inline void BoostHandler::SetBoostTypeReference(const GameCore::Definition::Boos
 namespace GameCore::Definition {
 inline void BoostHandler::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
+
+namespace Database { class IDatabaseConnection1; }
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x21ec560
+void ResolveReferences_BoostHandlerBoostTypeReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::BoostHandlerCollection & boostHandler, const GameCore::Definition::BoostNameCollection & boostNameDefinitions);
+
+} // namespace GameCore::Definition

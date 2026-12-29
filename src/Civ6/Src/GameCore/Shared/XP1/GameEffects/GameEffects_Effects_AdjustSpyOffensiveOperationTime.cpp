@@ -4,7 +4,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitOperation.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.h"
-#include "Reconstruction/inc/GameCore/Definitions/GetUnitOperationDefinitions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
 #include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Emergency_Manager.h"
 #include "Civ6/Src/GameCore/Core/Common/Player_Processor.h"

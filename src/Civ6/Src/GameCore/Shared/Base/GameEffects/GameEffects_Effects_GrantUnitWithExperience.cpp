@@ -1,5 +1,5 @@
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
-#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_GrantUnitWithExperience.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"

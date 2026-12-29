@@ -52,7 +52,6 @@ WMDs::~WMDs() = default;
 void GameCore::Cache::Player::WMDs::Uninitialize() {
 }
 
-#include "Reconstruction/inc/Localization/String.hpp"
 #include "CivTech/Libs/Localization/include/Localization.h"
 
 namespace GameCore::Cache::Player {

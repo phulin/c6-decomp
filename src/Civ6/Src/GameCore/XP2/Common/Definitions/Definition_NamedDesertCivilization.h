@@ -69,7 +69,7 @@ public:
 } // namespace GameCore::Definition
 
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_NamedDesert.h"
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 inline void GameCore::Definition::NamedDesertCivilization::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -94,5 +94,16 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2df2a80
 inline const GameCore::Definition::NamedDesert * NamedDesertCivilization::GetNamedDesertReference() const { return m_NamedDesertReference; }
+
+} // namespace GameCore::Definition
+
+namespace Database { class IDatabaseConnection1; }
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x2203980
+void ResolveReferences_NamedDesertCivilizationNamedDesertReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::NamedDesertCivilizationCollection & namedDesertCivilization, const GameCore::Definition::NamedDesertCollection & namedDesertDefinitions);
 
 } // namespace GameCore::Definition

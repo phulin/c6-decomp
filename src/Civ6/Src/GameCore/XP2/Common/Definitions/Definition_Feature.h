@@ -334,7 +334,7 @@ inline uint32 Feature::GetTypeHash() const {
 
 } // namespace GameCore::Definition
 
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Instance.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Plot_Reflection.h"
@@ -747,5 +747,36 @@ namespace GameCore::Definition {
 inline const Technology * Feature::GetRemoveTechReference() const {
     return m_RemoveTechReference;
 }
+
+} // namespace GameCore::Definition
+
+namespace Database { class IDatabaseConnection1; }
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x21f9160
+void ResolveReferences_FeatureAddCivicReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::FeatureCollection & feature, const GameCore::Definition::CivicCollection & civicDefinitions);
+// XP2 declaration 0x21f9170
+void ResolveReferences_FeatureAdjacentFeatures(::Database::IDatabaseConnection1 * db, GameCore::Definition::FeatureCollection & feature, const GameCore::Definition::FeatureCollection & featureDefinitions);
+// XP2 declaration 0x21f9180
+void ResolveReferences_FeatureAdjacentTerrains(::Database::IDatabaseConnection1 * db, GameCore::Definition::FeatureCollection & feature, const GameCore::Definition::TerrainCollection & terrainDefinitions);
+// XP2 declaration 0x21f9190
+void ResolveReferences_FeatureAdjacentYields(::Database::IDatabaseConnection1 * db, GameCore::Definition::FeatureCollection & feature, const GameCore::Definition::Feature_AdjacentYieldCollection & feature_AdjacentYieldDefinitions);
+// XP2 declaration 0x21f91a0
+void ResolveReferences_FeatureFeatureRemoveCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::FeatureCollection & feature, const GameCore::Definition::Feature_RemoveCollection & feature_RemoveDefinitions);
+// XP2 declaration 0x21f91b0
+void ResolveReferences_FeatureNotAdjacentTerrains(::Database::IDatabaseConnection1 * db, GameCore::Definition::FeatureCollection & feature, const GameCore::Definition::TerrainCollection & terrainDefinitions);
+// XP2 declaration 0x21f91c0
+void ResolveReferences_FeatureNotNearFeatures(::Database::IDatabaseConnection1 * db, GameCore::Definition::FeatureCollection & feature, const GameCore::Definition::FeatureCollection & featureDefinitions);
+// XP2 declaration 0x21f91d0
+void ResolveReferences_FeatureRemoveTechReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::FeatureCollection & feature, const GameCore::Definition::TechnologyCollection & technologyDefinitions);
+// XP2 declaration 0x21f91e0
+void ResolveReferences_FeatureStartBiasFeatureCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::FeatureCollection & feature, const GameCore::Definition::StartBiasFeatureCollection & startBiasFeatureDefinitions);
+// XP2 declaration 0x21f91f0
+void ResolveReferences_FeatureUnitMovements(::Database::IDatabaseConnection1 * db, GameCore::Definition::FeatureCollection & feature, const GameCore::Definition::Feature_UnitMovementCollection & feature_UnitMovementDefinitions);
+// XP2 declaration 0x21f9200
+void ResolveReferences_FeatureValidTerrains(::Database::IDatabaseConnection1 * db, GameCore::Definition::FeatureCollection & feature, const GameCore::Definition::TerrainCollection & terrainDefinitions);
+// XP2 declaration 0x21f9210
+void ResolveReferences_FeatureYieldChanges(::Database::IDatabaseConnection1 * db, GameCore::Definition::FeatureCollection & feature, const GameCore::Definition::Feature_YieldChangeCollection & feature_YieldChangeDefinitions);
 
 } // namespace GameCore::Definition

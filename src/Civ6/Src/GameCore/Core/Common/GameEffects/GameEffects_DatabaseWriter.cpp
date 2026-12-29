@@ -1,6 +1,6 @@
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_DatabaseWriter.h"
-#include "Reconstruction/src/Database/IDatabaseConnection1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"

@@ -80,7 +80,7 @@ public:
 
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatPersonClass.h"
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 inline void GameCore::Definition::District_GreatPersonPoint::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -116,5 +116,18 @@ inline const GameCore::Definition::GreatPersonClass * District_GreatPersonPoint:
 inline int32 District_GreatPersonPoint::GetPointsPerTurn() const {
     return m_PointsPerTurn;
 }
+
+} // namespace GameCore::Definition
+
+namespace Database { class IDatabaseConnection1; }
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x21f5a50
+void ResolveReferences_District_GreatPersonPointDistrictReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::District_GreatPersonPointCollection & district_GreatPersonPoint, const GameCore::Definition::DistrictCollection & districtDefinitions);
+// XP2 declaration 0x21f5a60
+void ResolveReferences_District_GreatPersonPointGreatPersonClassReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::District_GreatPersonPointCollection & district_GreatPersonPoint, const GameCore::Definition::GreatPersonClassCollection & greatPersonClassDefinitions);
 
 } // namespace GameCore::Definition

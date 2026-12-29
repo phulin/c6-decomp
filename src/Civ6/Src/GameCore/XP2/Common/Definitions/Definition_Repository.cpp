@@ -1,4 +1,3 @@
-#include "Reconstruction/inc/GameCore/Definition/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Adjacency_YieldChange.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Adjacent_AppealYieldChange.h"
@@ -325,8 +324,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_WMD.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Repository.h"
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
-#include "Reconstruction/src/Database/IDatabaseConnection1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 #include "Civ6/Src/GameCore/XP2/Common/World_Congress.h"
 #include "Civ6/Src/GameCore/XP2/Common/Improvement_Builder.h"
 #include "Civ6/Src/GameCore/XP2/Common/Route_Builder.h"
@@ -337,7 +335,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_Resources.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Techs.h"
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Manager.h"
-#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 
 namespace GameCore::Definition {

@@ -13,7 +13,7 @@ namespace Serialization { class OStream; }
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
-#include "Reconstruction/inc/GameCore/Definitions/GetQuestDefinitions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Civ6/Src/GameCore/Core/Common/Game_Component.h"
 #include "Civ6/Src/GameCore/Core/Common/Game_ComponentAccessor.h"

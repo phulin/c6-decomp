@@ -39,4 +39,4 @@ protected:
 
 } // namespace GameCore::Diplomacy::Statement
 
-#include "Reconstruction/src/Platform/Memory.hpp"
+#include "CivTech/Libs/Platform/Common/Platform_Memory.h"

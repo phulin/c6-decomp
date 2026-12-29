@@ -13,8 +13,7 @@ namespace Serialization { class IStream; }
 namespace Serialization { class OStream; }
 
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
-#include "Reconstruction/inc/GameCore/Definitions/GetBuildingDefinitions.hpp"
-#include "Reconstruction/inc/GameCore/Definitions/GetUnitDefinitions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IDType.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.h"

@@ -1,9 +1,9 @@
-#include "Reconstruction/src/GameCore/Interfaces/IEngineUtility1.hpp"
-#include "Reconstruction/inc/GameCore/Game/Functions.hpp"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_IUtility.h"
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
-#include "Reconstruction/inc/GameCore/Functions.hpp"
-#include "Reconstruction/inc/GameCore/Player/Functions.hpp"
+#include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
 #include "Civ6/Src/GameCore/XP2/Common/Lua/Lua_IGameRandomEvents.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_RandomEvents.h"
 #include "Civ6/Src/GameCore/Shared/Scripting_Manager.h"
@@ -117,7 +117,7 @@ int32 IGameRandomEvents::lGetEventsForTurn(lua_State* L) {
 #endif
 
 #ifdef _MSC_VER
-#include "Reconstruction/inc/GameCore/Lua/Utility/Functions.hpp"
+#include "Civ6/Src/GameCore/Core/Lua/Lua_DynamicPropertiesHelpers.h"
 namespace GameCore::Lua {
 
 int32 IGameRandomEvents::lApplyEvent(lua_State* L) {

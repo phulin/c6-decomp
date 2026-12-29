@@ -151,7 +151,7 @@ inline const char * GreatPersonClass::GetName() const { return m_Name.c_str(); }
 
 } // namespace GameCore::Definition
 
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 inline uint32 GameCore::Definition::GreatPersonClass::GetTypeHash() const {
     return m_GreatPersonClassTypeHash;
 }
@@ -231,3 +231,18 @@ inline void GreatPersonClass::SetExclusionReference(ExcludedGreatPersonClassRefe
     m_ExclusionReference = std::move(exclusionReference);
 }
 }
+
+namespace Database { class IDatabaseConnection1; }
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x21fc590
+void ResolveReferences_GreatPersonClassDistrictReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::GreatPersonClassCollection & greatPersonClass, const GameCore::Definition::DistrictCollection & districtDefinitions);
+// XP2 declaration 0x21fc5a0
+void ResolveReferences_GreatPersonClassExclusionReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::GreatPersonClassCollection & greatPersonClass, const GameCore::Definition::ExcludedGreatPersonClassCollection & excludedGreatPersonClassDefinitions);
+// XP2 declaration 0x21fc5b0
+void ResolveReferences_GreatPersonClassPseudoYieldReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::GreatPersonClassCollection & greatPersonClass, const GameCore::Definition::PseudoYieldCollection & pseudoYieldDefinitions);
+// XP2 declaration 0x21fc5c0
+void ResolveReferences_GreatPersonClassUnitReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::GreatPersonClassCollection & greatPersonClass, const GameCore::Definition::UnitCollection & unitDefinitions);
+
+} // namespace GameCore::Definition

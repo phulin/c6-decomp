@@ -106,11 +106,11 @@ public:
 
 } // namespace GameCore::Definition
 
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Difficulty.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
-#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/Utilities.h"
 inline void GameCore::Definition::BonusMinorStartingUnit::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -160,3 +160,18 @@ inline const GameCore::Definition::Unit * BonusMinorStartingUnit::GetUnitReferen
 namespace GameCore::Definition {
 inline const GameCore::Definition::Difficulty * BonusMinorStartingUnit::GetDifficultyReference() const { return m_DifficultyReference; }
 }
+
+namespace Database { class IDatabaseConnection1; }
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x21eb570
+void ResolveReferences_BonusMinorStartingUnitDifficultyReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::BonusMinorStartingUnitCollection & bonusMinorStartingUnit, const GameCore::Definition::DifficultyCollection & difficultyDefinitions);
+// XP2 declaration 0x21eb580
+void ResolveReferences_BonusMinorStartingUnitEraReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::BonusMinorStartingUnitCollection & bonusMinorStartingUnit, const GameCore::Definition::EraCollection & eraDefinitions);
+// XP2 declaration 0x21eb590
+void ResolveReferences_BonusMinorStartingUnitUnitReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::BonusMinorStartingUnitCollection & bonusMinorStartingUnit, const GameCore::Definition::UnitCollection & unitDefinitions);
+
+} // namespace GameCore::Definition

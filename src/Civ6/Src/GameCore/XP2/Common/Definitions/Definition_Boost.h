@@ -401,3 +401,36 @@ inline const Unit * Boost::GetUnit2Reference() const {
 }
 
 } // namespace GameCore::Definition
+
+namespace Database { class IDatabaseConnection1; }
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x21ebfd0
+void ResolveReferences_BoostBoostReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::BoostCollection & boost, const GameCore::Definition::BoostNameCollection & boostNameDefinitions);
+// XP2 declaration 0x21ebfb0
+void ResolveReferences_BoostBoostingCivicReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::BoostCollection & boost, const GameCore::Definition::CivicCollection & civicDefinitions);
+// XP2 declaration 0x21ebfc0
+void ResolveReferences_BoostBoostingTechReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::BoostCollection & boost, const GameCore::Definition::TechnologyCollection & technologyDefinitions);
+// XP2 declaration 0x21ebfe0
+void ResolveReferences_BoostBuildingReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::BoostCollection & boost, const GameCore::Definition::BuildingCollection & buildingDefinitions);
+// XP2 declaration 0x21ebff0
+void ResolveReferences_BoostCivicReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::BoostCollection & boost, const GameCore::Definition::CivicCollection & civicDefinitions);
+// XP2 declaration 0x21ec000
+void ResolveReferences_BoostDistrictReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::BoostCollection & boost, const GameCore::Definition::DistrictCollection & districtDefinitions);
+// XP2 declaration 0x21ec010
+void ResolveReferences_BoostGovernmentTierReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::BoostCollection & boost, const GameCore::Definition::GovernmentTierCollection & governmentTierDefinitions);
+// XP2 declaration 0x21ec020
+void ResolveReferences_BoostImprovementReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::BoostCollection & boost, const GameCore::Definition::ImprovementCollection & improvementDefinitions);
+// XP2 declaration 0x21ec030
+void ResolveReferences_BoostResourceReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::BoostCollection & boost, const GameCore::Definition::ResourceCollection & resourceDefinitions);
+// XP2 declaration 0x21ec040
+void ResolveReferences_BoostTechnologyReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::BoostCollection & boost, const GameCore::Definition::TechnologyCollection & technologyDefinitions);
+// XP2 declaration 0x21ec050
+void ResolveReferences_BoostUnit1Reference(::Database::IDatabaseConnection1 * db, GameCore::Definition::BoostCollection & boost, const GameCore::Definition::UnitCollection & unitDefinitions);
+// XP2 declaration 0x21ec060
+void ResolveReferences_BoostUnit2Reference(::Database::IDatabaseConnection1 * db, GameCore::Definition::BoostCollection & boost, const GameCore::Definition::UnitCollection & unitDefinitions);
+
+} // namespace GameCore::Definition

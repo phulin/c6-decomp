@@ -110,5 +110,6 @@ struct AttachModifierResult {
 #include "WIP/ASL.Shared/Public/Emu/MSVC/ASL.MSVCXhash2012.h"
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_map"
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_set"
-#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
-#include "Reconstruction/inc/GameEffects/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/Utilities.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_ExternalTypes.h"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Utilities.h"

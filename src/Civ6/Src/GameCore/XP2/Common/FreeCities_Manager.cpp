@@ -46,7 +46,6 @@
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
-#include "Reconstruction/inc/Serialization/Functions.hpp"
 
 namespace Serialization {
 
@@ -85,10 +84,9 @@ IStream& operator>>(IStream& stream, GameCore::FreeCities::Manager& value) {
 
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
-#include "Reconstruction/src/Platform/Memory.hpp"
+#include "CivTech/Libs/Platform/Common/Platform_Memory.h"
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
 #include "Civ6/Src/GameCore/Shared/Signals.h"
-#include "Reconstruction/inc/AutoVariable/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AiScoutUse.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_PseudoYield.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resolution.h"
@@ -131,11 +129,10 @@ IStream& operator>>(IStream& stream, GameCore::FreeCities::Manager& value) {
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Plot_Reflection.h"
-#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
-#include "Reconstruction/inc/Platform/Functions.hpp"
+#include "CivTech/Libs/Platform/Common/Platform_Assert.h"
+#include "CivTech/Libs/Platform/Common/Platform_dprintf.h"
 
 #include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
-#include "Reconstruction/inc/GameCore/Game/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
 

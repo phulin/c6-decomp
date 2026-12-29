@@ -107,3 +107,16 @@ inline void Government_SlotCount::SetSlotReference(const GameCore::Definition::G
 namespace GameCore::Definition {
 inline void Government_SlotCount::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
+
+namespace Database { class IDatabaseConnection1; }
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x21fb2c0
+void ResolveReferences_Government_SlotCountGovernmentReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Government_SlotCountCollection & government_SlotCount, const GameCore::Definition::GovernmentCollection & governmentDefinitions);
+// XP2 declaration 0x21fb2d0
+void ResolveReferences_Government_SlotCountSlotReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Government_SlotCountCollection & government_SlotCount, const GameCore::Definition::GovernmentSlotCollection & governmentSlotDefinitions);
+
+} // namespace GameCore::Definition

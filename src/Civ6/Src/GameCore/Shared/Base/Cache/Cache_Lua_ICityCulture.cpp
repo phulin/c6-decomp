@@ -1,5 +1,5 @@
 #include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_ICityCulture.h"
-#include "Reconstruction/src/Platform/Memory.hpp"
+#include "CivTech/Libs/Platform/Common/Platform_Memory.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Culture.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
 #include "Reconstruction/src/GameCore/Lua/API.hpp"

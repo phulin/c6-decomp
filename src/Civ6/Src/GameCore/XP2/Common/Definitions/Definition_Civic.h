@@ -212,7 +212,7 @@ inline const Era * Civic::GetEraReference() const {
 
 } // namespace GameCore::Definition
 
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_GreatPeople.h"
 inline int32 GameCore::Definition::Civic::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
@@ -379,3 +379,34 @@ inline void Civic::SetUnitCollection(UnitReferenceCollection && unitCollection) 
     m_UnitCollection = std::move(unitCollection);
 }
 }
+
+namespace Database { class IDatabaseConnection1; }
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x21ef540
+void ResolveReferences_CivicBoostCollectionRef(::Database::IDatabaseConnection1 * db, GameCore::Definition::CivicCollection & civic, const GameCore::Definition::BoostCollection & boostDefinitions);
+// XP2 declaration 0x21ef550
+void ResolveReferences_CivicBuildingCollectionReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::CivicCollection & civic, const GameCore::Definition::BuildingCollection & buildingDefinitions);
+// XP2 declaration 0x21ef560
+void ResolveReferences_CivicDistrictCollectionReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::CivicCollection & civic, const GameCore::Definition::DistrictCollection & districtDefinitions);
+// XP2 declaration 0x21ef570
+void ResolveReferences_CivicEraReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::CivicCollection & civic, const GameCore::Definition::EraCollection & eraDefinitions);
+// XP2 declaration 0x21ef580
+void ResolveReferences_CivicGovernmentCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::CivicCollection & civic, const GameCore::Definition::GovernmentCollection & governmentDefinitions);
+// XP2 declaration 0x21ef590
+void ResolveReferences_CivicImprovementTourismCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::CivicCollection & civic, const GameCore::Definition::Improvement_TourismCollection & improvement_TourismDefinitions);
+// XP2 declaration 0x21ef5a0
+void ResolveReferences_CivicMandatoryObsoleteCivicCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::CivicCollection & civic, const GameCore::Definition::UnitCollection & unitDefinitions);
+// XP2 declaration 0x21ef5b0
+void ResolveReferences_CivicObsoleteCivicCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::CivicCollection & civic, const GameCore::Definition::UnitCollection & unitDefinitions);
+// XP2 declaration 0x21ef5c0
+void ResolveReferences_CivicPolicyCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::CivicCollection & civic, const GameCore::Definition::PolicyCollection & policyDefinitions);
+// XP2 declaration 0x21ef5d0
+void ResolveReferences_CivicPrereqCivicCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::CivicCollection & civic, const GameCore::Definition::CivicPrereqCollection & civicPrereqDefinitions);
+// XP2 declaration 0x21ef5e0
+void ResolveReferences_CivicStartingCivicCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::CivicCollection & civic, const GameCore::Definition::StartingCivicCollection & startingCivicDefinitions);
+// XP2 declaration 0x21ef5f0
+void ResolveReferences_CivicUnitCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::CivicCollection & civic, const GameCore::Definition::UnitCollection & unitDefinitions);
+
+} // namespace GameCore::Definition

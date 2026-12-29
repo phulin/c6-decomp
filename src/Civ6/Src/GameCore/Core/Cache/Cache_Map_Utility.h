@@ -57,3 +57,15 @@ inline int CoordRange(int iCoord, int iRange, bool bWrap) {
 }
 
 } // namespace GameCore::Cache::Map
+
+namespace GameCore::Cache::Map { class Instance; }
+namespace GameCore { struct PlotCoord; }
+
+namespace GameCore::Cache::Map {
+
+// XP2 declaration 0x278b120
+int CoordRange(int iCoord, int iRange, bool bWrap);
+// XP2 declaration 0x278a4a0
+GameCore::PlotCoord GetAdjacentPlotCoord(const GameCore::PlotCoord & kCoord, GameCore::DirectionTypes eDirection, int iMapWidth, int iMapHeight, bool bWrapX, bool bWrapY);
+
+} // namespace GameCore::Cache::Map

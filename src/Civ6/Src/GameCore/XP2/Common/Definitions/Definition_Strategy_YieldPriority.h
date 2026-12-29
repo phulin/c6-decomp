@@ -85,7 +85,7 @@ public:
 
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_PseudoYield.h"
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 inline int32 GameCore::Definition::Strategy_YieldPriority::GetPercentageDelta() const {
     return m_PercentageDelta;
 }
@@ -118,3 +118,16 @@ inline void Strategy_YieldPriority::SetYieldReference(const GameCore::Definition
 }
 namespace GameCore::Definition {
 }
+
+namespace Database { class IDatabaseConnection1; }
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x2211c40
+void ResolveReferences_Strategy_YieldPriorityPseudoYieldReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Strategy_YieldPriorityCollection & strategy_YieldPriority, const GameCore::Definition::PseudoYieldCollection & pseudoYieldDefinitions);
+// XP2 declaration 0x2211c50
+void ResolveReferences_Strategy_YieldPriorityYieldReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Strategy_YieldPriorityCollection & strategy_YieldPriority, const GameCore::Definition::YieldCollection & yieldDefinitions);
+
+} // namespace GameCore::Definition

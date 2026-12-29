@@ -119,7 +119,7 @@ inline uint32 UnitPromotion::GetPromotionClassHash() const {
 
 } // namespace GameCore::Definition
 
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 inline int32 GameCore::Definition::UnitPromotion::GetLevel() const {
     return m_Level;
 }
@@ -169,3 +169,14 @@ inline void UnitPromotion::SetPrereqUnitPromotionCollection(UnitPromotionPrereqR
     m_PrereqUnitPromotionCollection = std::move(prereqUnitPromotionCollection);
 }
 }
+
+namespace Database { class IDatabaseConnection1; }
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x2212030
+void ResolveReferences_UnitPromotionPrereqUnitPromotionCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::UnitPromotionCollection & unitPromotion, const GameCore::Definition::UnitPromotionPrereqCollection & unitPromotionPrereqDefinitions);
+// XP2 declaration 0x2212040
+void ResolveReferences_UnitPromotionPromotionClassReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::UnitPromotionCollection & unitPromotion, const GameCore::Definition::UnitPromotionClassCollection & unitPromotionClassDefinitions);
+
+} // namespace GameCore::Definition

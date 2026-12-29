@@ -2,8 +2,7 @@
 #include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_ExecuteScript.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
-#include "Reconstruction/src/GameCore/Interfaces/IScriptSystem1.hpp"
-#include "Reconstruction/inc/GameCore/Reporting/Event/Functions.hpp"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_IScriptSystem.h"
 #include "Civ6/Src/GameCore/Shared/Reporting_Event.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Manager.h"
@@ -11,7 +10,7 @@
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_BaseHandler.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "CivTech/Libs/String/Common/String_Basic.h"
-#include "Reconstruction/src/Platform/Memory.hpp"
+#include "CivTech/Libs/Platform/Common/Platform_Memory.h"
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
 #include "Civ6/Src/GameCore/XP2/Common/Governor_Instance.h"
 #include "CivTech/Libs/Localization/include/Localization.h"
@@ -50,7 +49,6 @@
 #include "Civ6/Src/GameCore/Core/Common/Unit_CInstance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.h"
-#include "Reconstruction/inc/Serialization/Functions.hpp"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 
 namespace GameCore::Unit::Operations {

@@ -103,7 +103,7 @@ public:
 
 } // namespace GameCore::Definition
 
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 inline int32 GameCore::Definition::Improvement_Tourism::GetScalingFactor() const {
     return m_ScalingFactor;
 }
@@ -158,13 +158,24 @@ inline const Technology * Improvement_Tourism::GetPrereqTechReference() const {
     return m_PrereqTechReference;
 }
 
-} // namespace GameCore::Definition
-
-namespace GameCore::Definition {
-
 // Linux XP2 RVA 0x231cb20
 inline const char * Improvement_Tourism::GetTypeName() const {
     return m_ImprovementType.c_str();
 }
+
+} // namespace GameCore::Definition
+
+namespace Database { class IDatabaseConnection1; }
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x2200510
+void ResolveReferences_Improvement_TourismImprovementReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Improvement_TourismCollection & improvement_Tourism, const GameCore::Definition::ImprovementCollection & improvementDefinitions);
+// XP2 declaration 0x2200520
+void ResolveReferences_Improvement_TourismPrereqCivicReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Improvement_TourismCollection & improvement_Tourism, const GameCore::Definition::CivicCollection & civicDefinitions);
+// XP2 declaration 0x2200530
+void ResolveReferences_Improvement_TourismPrereqTechReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Improvement_TourismCollection & improvement_Tourism, const GameCore::Definition::TechnologyCollection & technologyDefinitions);
 
 } // namespace GameCore::Definition

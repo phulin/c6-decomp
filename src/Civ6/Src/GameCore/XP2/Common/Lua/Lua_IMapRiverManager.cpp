@@ -1,8 +1,10 @@
-#include "Reconstruction/inc/GameCore/Lua/Utility/Functions.hpp"
+#include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
+#include "Civ6/Src/GameCore/Core/Lua/Lua_DynamicPropertiesHelpers.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include "Reconstruction/inc/GameCore/Functions.hpp"
 #include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_River_Manager.h"
-#include "Reconstruction/inc/GameCore/Map/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.h"
+#include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
+#include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.h"
 #include "Civ6/Src/GameCore/XP2/Common/Lua/Lua_IMapRiverManager.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/MapChanges.h"
@@ -31,7 +33,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_NamedRiver.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomEvent.h"
-#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
 #include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
@@ -45,8 +47,6 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
-#include "Reconstruction/src/Localization/Functions.hpp"
-#include "Reconstruction/inc/Localization/String.hpp"
 
 #include "Civ6/Src/GameCore/Shared/Scripting_Manager.h"
 #include "Civ6/Src/GameCore/Shared/XP2/Cache/XP2_Cache_Map_River_Manager.h"
@@ -192,9 +192,7 @@ int32 IMapRiverManager::lGetRiverTypeAtIndex(lua_State * L) {
 
 #ifdef _MSC_VER
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Map_Reflection.h"
-#include "Reconstruction/inc/GameCore/Game/Functions.hpp"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
-#include "Reconstruction/inc/GameCore/Cache/Game/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Instance.h"
 #include "CivTech/Libs/Lua/Lua_Types.h"
 

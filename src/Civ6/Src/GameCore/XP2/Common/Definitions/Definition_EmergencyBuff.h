@@ -108,3 +108,14 @@ inline const char * EmergencyBuff::GetDescription() const {
 namespace GameCore::Definition {
 inline const char * EmergencyBuff::GetModifierID() const { return m_ModifierID.c_str(); }
 }
+
+namespace Database { class IDatabaseConnection1; }
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x21f6790
+void ResolveReferences_EmergencyBuffEmergencyRef(::Database::IDatabaseConnection1 * db, GameCore::Definition::EmergencyBuffCollection & emergencyBuff, const GameCore::Definition::EmergencyAllianceCollection & emergencyAllianceDefinitions);
+
+} // namespace GameCore::Definition

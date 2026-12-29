@@ -182,7 +182,7 @@ inline uint32 GreatWork::GetGreatWorkTypeHash() const {
 
 } // namespace GameCore::Definition
 
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 inline void GameCore::Definition::GreatWork::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -239,5 +239,22 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2869c90
 inline const char * GreatWork::GetGreatPersonIndividualType() const { return m_GreatPersonIndividualType.IsValid() ? m_GreatPersonIndividualType.Get().c_str() : nullptr; }
+
+} // namespace GameCore::Definition
+
+namespace Database { class IDatabaseConnection1; }
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x21fd910
+void ResolveReferences_GreatWorkBuildingCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::GreatWorkCollection & greatWork, const GameCore::Definition::BuildingCollection & buildingDefinitions);
+// XP2 declaration 0x21fd920
+void ResolveReferences_GreatWorkEraReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::GreatWorkCollection & greatWork, const GameCore::Definition::EraCollection & eraDefinitions);
+// XP2 declaration 0x21fd930
+void ResolveReferences_GreatWorkGreatPersonReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::GreatWorkCollection & greatWork, const GameCore::Definition::GreatPersonIndividualCollection & greatPersonIndividualDefinitions);
+// XP2 declaration 0x21fd940
+void ResolveReferences_GreatWorkGreatWorkObjectReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::GreatWorkCollection & greatWork, const GameCore::Definition::GreatWorkObjectTypeCollection & greatWorkObjectTypeDefinitions);
+// XP2 declaration 0x21fd950
+void ResolveReferences_GreatWorkYieldChanges(::Database::IDatabaseConnection1 * db, GameCore::Definition::GreatWorkCollection & greatWork, const GameCore::Definition::GreatWork_YieldChangeCollection & greatWork_YieldChangeDefinitions);
 
 } // namespace GameCore::Definition

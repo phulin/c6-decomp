@@ -1,5 +1,16 @@
 #include "Reconstruction/inc/Libraries.hpp"
 
+namespace Data { class TypedVariantMap; }
+
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
+namespace GameCore::Cache::Map::EventStream {
+
+// XP2 declaration 0x27bbd10
+GameCore::PlayerTypes GetPlayerOrLocalObserver(const ::Data::TypedVariantMap * pkEventVariantMap);
+
+} // namespace GameCore::Cache::Map::EventStream
+
 namespace GameCore::Cache::Map::EventStream { class PlotEntry; }
 
 #include "Civ6/Src/GameCore/Core/Common/Cache_EventStreamNodePolicy.h"
@@ -70,26 +81,25 @@ using PlotEntryNode = GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameC
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Map_EventStream.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Map_Instance.h"
-#include "Reconstruction/src/GameCore/Interfaces/IEngineUtility1.hpp"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_IUtility.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include "Reconstruction/inc/GameCore/Map/Player/Visibility/Functions.hpp"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Plot_Reflection.h"
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Plot_Instance.h"
-#include "Reconstruction/inc/GameCore/Cache/Map/Functions.hpp"
+#include "Civ6/Src/GameCore/Core/Cache/Cache_Map_Utility.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Dispatcher.h"
 #include "Civ6/Src/GameCore/Core/Cache/Cache_System_EventStream_IComponentManager.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Events.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Visibility_Instance.h"
-#include "Reconstruction/inc/GameCore/Map/Functions.hpp"
-#include "Reconstruction/inc/GameCore/Events/Functions.hpp"
-#include "Reconstruction/inc/GameCore/Cache/Context/Functions.hpp"
-#include "Reconstruction/inc/GameCore/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.h"
+#include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
+#include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.h"
+#include "Civ6/Src/GameCore/Core/Cache/Cache_Context_Instance.h"
+#include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
-#include "Reconstruction/src/Platform/Memory.hpp"
+#include "CivTech/Libs/Platform/Common/Platform_Memory.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
 
 namespace GameCore::Cache::Map::EventStream {
@@ -469,7 +479,6 @@ void Manager::OnPlotAppealChanged(uint hEvent, const GameCore::Events::EventData
     }
 }
 
-
 uint Manager::Add(Type type, Command command, const GameCore::Map::Plot::Instance* plot, bool) {
     if (type != Type::PLOT) return 0xffffffffu;
     PlotEntry entry;
@@ -542,10 +551,6 @@ void Manager::PublishMapPlotImprovementYieldCacheUpdate(uint event, const PlotCo
         send(nullptr);
     }
 }
-
-} // namespace GameCore::Cache::Map::EventStream
-
-namespace GameCore::Cache::Map::EventStream {
 
 // Linux XP2 RVA 0x27bbdb0
 void PlotPropertiesEntry::Clear() {

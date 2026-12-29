@@ -350,7 +350,7 @@ inline PlayerTypes Manager::GetLocalPlayer() const { return m_eLocalPlayer; }
 
 } // namespace GameCore::Player
 
-#include "Reconstruction/src/Platform/Memory.hpp"
+#include "CivTech/Libs/Platform/Common/Platform_Memory.h"
 namespace GameCore::Player {
 inline bool Manager::ObserverCanSeePlayer(GameCore::PlayerTypes ePlayer) const {
     return m_eLocalObserver == ePlayer || static_cast<int>(m_eLocalObserver) == 1000;

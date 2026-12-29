@@ -1,4 +1,4 @@
-#include "Reconstruction/inc/GameCore/Functions.hpp"
+#include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
 #include "CivTech/Libs/Types/Types_Vector.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Ai_InfluenceMap.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/InfluenceMap.h"

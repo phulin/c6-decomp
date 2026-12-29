@@ -80,7 +80,7 @@ public:
 
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatPersonClass.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 inline int32 GameCore::Definition::Building_GreatPersonPoint::GetPointsPerTurn() const {
     return m_PointsPerTurn;
 }
@@ -112,3 +112,16 @@ inline void Building_GreatPersonPoint::ResolveProperties(::Database::IDatabaseQu
 namespace GameCore::Definition {
 inline const GameCore::Definition::Building * Building_GreatPersonPoint::GetBuildingReference() const { return m_BuildingReference; }
 }
+
+namespace Database { class IDatabaseConnection1; }
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x21ede10
+void ResolveReferences_Building_GreatPersonPointBuildingReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Building_GreatPersonPointCollection & building_GreatPersonPoint, const GameCore::Definition::BuildingCollection & buildingDefinitions);
+// XP2 declaration 0x21ede20
+void ResolveReferences_Building_GreatPersonPointGreatPersonClassReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Building_GreatPersonPointCollection & building_GreatPersonPoint, const GameCore::Definition::GreatPersonClassCollection & greatPersonClassDefinitions);
+
+} // namespace GameCore::Definition

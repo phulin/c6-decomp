@@ -4,7 +4,6 @@
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Techs_EventStream.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Techs.h"
-#include "Reconstruction/inc/Localization/String.hpp"
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
 #include "CivTech/Libs/Localization/include/Localization.h"
 #include "CivTech/Libs/DataVariant/Data_Variant.h"

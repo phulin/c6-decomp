@@ -1,6 +1,6 @@
 #include "CivTech/Libs/Types/Types_Vector.h"
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
-#include "Reconstruction/inc/GameCore/Rules/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/Utilities.h"
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
 
 namespace GameCore::Rules {

@@ -102,7 +102,7 @@ inline uint32 GreatWorkObjectType::GetCollectionIndex() const {
 
 } // namespace GameCore::Definition
 
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 inline uint32 GameCore::Definition::GreatWorkObjectType::GetTypeHash() const {
     return m_GreatWorkObjectTypeHash;
 }
@@ -155,3 +155,14 @@ inline void GreatWorkObjectType::SetBuildingCollection(BuildingReferenceCollecti
     m_BuildingCollection = std::move(buildingCollection);
 }
 }
+
+namespace Database { class IDatabaseConnection1; }
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x21fdc20
+void ResolveReferences_GreatWorkObjectTypeBuildingCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::GreatWorkObjectTypeCollection & greatWorkObjectType, const GameCore::Definition::BuildingCollection & buildingDefinitions);
+// XP2 declaration 0x21fdc30
+void ResolveReferences_GreatWorkObjectTypePseudoYieldReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::GreatWorkObjectTypeCollection & greatWorkObjectType, const GameCore::Definition::PseudoYieldCollection & pseudoYieldDefinitions);
+
+} // namespace GameCore::Definition

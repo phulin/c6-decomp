@@ -77,7 +77,7 @@ public:
 
 } // namespace GameCore::Definition
 
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Government.h"
 inline void GameCore::Definition::StartingGovernment::SetDatabaseRowId(int32 rowId) {
@@ -108,3 +108,16 @@ inline void StartingGovernment::SetGovernmentReference(const GameCore::Definitio
 namespace GameCore::Definition {
 inline const GameCore::Definition::Government * StartingGovernment::GetGovernmentReference() const { return m_GovernmentReference; }
 }
+
+namespace Database { class IDatabaseConnection1; }
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x2211be0
+void ResolveReferences_StartingGovernmentEraReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::StartingGovernmentCollection & startingGovernment, const GameCore::Definition::EraCollection & eraDefinitions);
+// XP2 declaration 0x2211bf0
+void ResolveReferences_StartingGovernmentGovernmentReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::StartingGovernmentCollection & startingGovernment, const GameCore::Definition::GovernmentCollection & governmentDefinitions);
+
+} // namespace GameCore::Definition

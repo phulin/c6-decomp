@@ -68,8 +68,8 @@ public:
 
 } // namespace GameCore::Definition
 
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
-#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
+#include "Civ6/Src/GameCore/Shared/Utilities.h"
 inline void GameCore::Definition::BehaviorTree::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -99,3 +99,12 @@ inline void BehaviorTree::SetTriggerCollection(TriggeredBehaviorTreeReferenceCol
     m_TriggerCollection = std::move(triggerCollection);
 }
 }
+
+namespace Database { class IDatabaseConnection1; }
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x21eafd0
+void ResolveReferences_BehaviorTreeTriggerCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::BehaviorTreeCollection & behaviorTree, const GameCore::Definition::TriggeredBehaviorTreeCollection & triggeredBehaviorTreeDefinitions);
+
+} // namespace GameCore::Definition

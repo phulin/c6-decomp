@@ -3,7 +3,7 @@
 #include "CivTech/Libs/Types/Types_List.h"
 #include "CivTech/Libs/String/Common/String_Buffer.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
-#include "Reconstruction/src/GameCore/Interfaces/IScriptSystem1.hpp"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_IScriptSystem.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Continent.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Types.h"

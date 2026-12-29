@@ -175,7 +175,7 @@ public:
 
 } // namespace GameCore::Definition
 
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 namespace GameCore::Definition {
 inline void ScoringLineItem::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
@@ -411,5 +411,16 @@ namespace GameCore::Definition {
 inline const char * ScoringLineItem::GetTypeName() const {
     return m_LineItemType.c_str();
 }
+
+} // namespace GameCore::Definition
+
+namespace Database { class IDatabaseConnection1; }
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x2211aa0
+void ResolveReferences_ScoringLineItemCategoryReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::ScoringLineItemCollection & scoringLineItem, const GameCore::Definition::ScoringCategoryCollection & scoringCategoryDefinitions);
 
 } // namespace GameCore::Definition

@@ -1,6 +1,5 @@
-#include "Reconstruction/inc/GameCore/Reporting/ConfigurationEvent/Functions.hpp"
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
-#include "Reconstruction/src/GameCore/Interfaces/IEngineUtility1.hpp"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_IUtility.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/Shared/Reporting_ConfigurationEvent.h"
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Continent.h"

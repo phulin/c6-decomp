@@ -70,7 +70,7 @@ public:
 
 } // namespace GameCore::Definition
 
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.h"
 inline void GameCore::Definition::Resource_TradeRouteYield::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
@@ -91,3 +91,14 @@ inline void Resource_TradeRouteYield::ResolveProperties(::Database::IDatabaseQue
 namespace GameCore::Definition {
 inline void Resource_TradeRouteYield::SetYieldReference(const GameCore::Definition::Yield * yieldReference) { m_YieldReference = yieldReference; }
 }
+
+namespace Database { class IDatabaseConnection1; }
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x22119f0
+void ResolveReferences_Resource_TradeRouteYieldYieldReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Resource_TradeRouteYieldCollection & resource_TradeRouteYield, const GameCore::Definition::YieldCollection & yieldDefinitions);
+
+} // namespace GameCore::Definition

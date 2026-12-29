@@ -1,5 +1,5 @@
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Lua_IGameEconomicManager.h"
-#include "Reconstruction/src/Platform/Memory.hpp"
+#include "CivTech/Libs/Platform/Common/Platform_Memory.h"
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Game_EconomicManager.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
 #include "Reconstruction/src/GameCore/Lua/API.hpp"
@@ -11,13 +11,13 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
 #include "CivTech/Libs/Types/Types_BaseMath.h"
-#include "Reconstruction/inc/String/Base.hpp"
+#include "CivTech/Libs/String/Common/String_Base.h"
 #include "CivTech/Libs/String/Common/String_Basic.h"
 #include "CivTech/Libs/String/Common/String_Buffer.h"
 #include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.h"
 
 #ifdef _MSC_VER
-#include "Reconstruction/inc/GameCore/Cache/Lua/Utility/Functions.hpp"
+#include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
 
 __declspec(noinline) lua_Integer hksi_lua_tointeger(lua_State*, int);
 

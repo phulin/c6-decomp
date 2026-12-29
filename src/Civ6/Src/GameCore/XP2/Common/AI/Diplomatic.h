@@ -47,8 +47,7 @@ namespace Serialization { class OStream; }
 #include "Civ6/Src/GameCore/XP2/Common/AI/DiplomaticState.h"
 
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
-#include "Reconstruction/inc/GameCore/Definitions/GetAllianceDefinitions.hpp"
-#include "Reconstruction/inc/GameCore/Definitions/GetDiplomaticActionDefinitions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_DealTypes.h"
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Instance.h"
 

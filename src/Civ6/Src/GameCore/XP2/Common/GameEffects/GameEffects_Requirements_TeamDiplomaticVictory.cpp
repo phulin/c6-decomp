@@ -16,8 +16,9 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
-#include "Reconstruction/inc/GameEffects/Functions.hpp"
-#include "Reconstruction/inc/Localization/String.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_ExternalTypes.h"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Utilities.h"
+#include "CivTech/Libs/Localization/include/Localization.h"
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
 #include "CivTech/Libs/Platform/Windows/Platform_Math.h"
 

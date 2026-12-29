@@ -1,5 +1,5 @@
-#include "Reconstruction/src/Platform/Host.hpp"
-#include "Reconstruction/src/Platform/Logging.hpp"
+#include "CivTech/Libs/Platform/Windows/Platform_System.h"
+#include "CivTech/Libs/Platform/Common/Platform_Log.h"
 
 namespace Platform {
 

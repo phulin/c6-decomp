@@ -10,7 +10,7 @@
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Registry.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
 #include "Civ6/Src/GameCore/Shared/Signals.h"
-#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/Utilities.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
 #include <algorithm>
 #include <iterator>

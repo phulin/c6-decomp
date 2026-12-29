@@ -137,7 +137,7 @@ inline const GovernorPromotionReferenceCollection & Governor::GetPromotionCollec
 
 } // namespace GameCore::Definition
 
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_GreatPeople.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
@@ -257,3 +257,14 @@ inline void Governor::SetSecretSocietyCollection(SecretSocietyReferenceCollectio
     m_SecretSocietyCollection = std::move(secretSocietyCollection);
 }
 }
+
+namespace Database { class IDatabaseConnection1; }
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x21fb720
+void ResolveReferences_GovernorPromotionCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::GovernorCollection & governor, const GameCore::Definition::GovernorPromotionCollection & governorPromotionDefinitions);
+// XP2 declaration 0x21fb730
+void ResolveReferences_GovernorSecretSocietyCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::GovernorCollection & governor, const GameCore::Definition::SecretSocietyCollection & secretSocietyDefinitions);
+
+} // namespace GameCore::Definition

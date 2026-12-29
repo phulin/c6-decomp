@@ -95,11 +95,19 @@ public:
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
-#include "Reconstruction/inc/GameCore/Rules/Combat/Functions.hpp"
-#include "Reconstruction/inc/GameCore/Rules/Players/Functions.hpp"
 #include "Civ6/Src/GameCore/Shared/Base/Unit_Manager.h"
 inline GameCore::Unit::Placement::PLACEMENT_RESULT GameCore::Unit::Placement::Set(
     GameCore::Unit::Instance* unit, int x, int y, uint options, uint validation) {
     const GameCore::PlotCoord where(x, y);
     return Set(unit, where, options, validation);
 }
+
+namespace GameCore { struct PlotCoord; }
+namespace GameCore::Unit { class Instance; }
+
+namespace GameCore::Unit {
+
+// XP2 declaration 0x2c41200
+void AdjustParent(GameCore::Unit::Instance * pkInstance, const GameCore::PlotCoord & kLocation);
+
+} // namespace GameCore::Unit

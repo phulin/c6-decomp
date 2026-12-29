@@ -271,7 +271,7 @@ inline int32 DiplomaticAction::GetDuration() const {
 
 } // namespace GameCore::Definition
 
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 inline uint32 GameCore::Definition::DiplomaticAction::GetTypeHash() const {
     return m_DiplomaticActionTypeHash;
 }
@@ -482,3 +482,22 @@ inline void DiplomaticAction::SetValidStates(DiplomaticStateReferenceCollection 
     m_ValidStates = std::move(validStates);
 }
 }
+
+namespace Database { class IDatabaseConnection1; }
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x21f2ce0
+void ResolveReferences_DiplomaticActionInitiatorObsoleteCivicReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::DiplomaticActionCollection & diplomaticAction, const GameCore::Definition::CivicCollection & civicDefinitions);
+// XP2 declaration 0x21f2cf0
+void ResolveReferences_DiplomaticActionInitiatorPrereqCivicReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::DiplomaticActionCollection & diplomaticAction, const GameCore::Definition::CivicCollection & civicDefinitions);
+// XP2 declaration 0x21f2d00
+void ResolveReferences_DiplomaticActionInitiatorPrereqTechReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::DiplomaticActionCollection & diplomaticAction, const GameCore::Definition::TechnologyCollection & technologyDefinitions);
+// XP2 declaration 0x21f2d10
+void ResolveReferences_DiplomaticActionTargetPrereqCivicReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::DiplomaticActionCollection & diplomaticAction, const GameCore::Definition::CivicCollection & civicDefinitions);
+// XP2 declaration 0x21f2d20
+void ResolveReferences_DiplomaticActionTargetPrereqTechReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::DiplomaticActionCollection & diplomaticAction, const GameCore::Definition::TechnologyCollection & technologyDefinitions);
+// XP2 declaration 0x21f2d30
+void ResolveReferences_DiplomaticActionValidStates(::Database::IDatabaseConnection1 * db, GameCore::Definition::DiplomaticActionCollection & diplomaticAction, const GameCore::Definition::DiplomaticStateCollection & diplomaticStateDefinitions);
+
+} // namespace GameCore::Definition

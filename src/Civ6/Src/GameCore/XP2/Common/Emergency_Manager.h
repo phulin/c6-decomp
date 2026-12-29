@@ -447,6 +447,5 @@ inline EmergencySignal::EmergencySignal(const PlayerTypes ePlayer, const Instanc
 
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
-#include "Reconstruction/src/Localization/Functions.hpp"
-#include "Reconstruction/inc/Localization/String.hpp"
+#include "CivTech/Libs/Localization/include/Localization.h"
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/algorithm"

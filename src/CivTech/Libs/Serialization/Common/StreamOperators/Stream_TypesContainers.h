@@ -764,7 +764,6 @@ IStream& operator>>(IStream& stream, String::BasicT<A, E>& value) {
 #include "CivTech/Libs/Types/Types_HashTable.h"
 #include "CivTech/Libs/Types/Types_BitField.h"
 #include <EASTL/list.h>
-#include <EASTL/hash_map.h>
 #include <EASTL/map.h>
 
 #include <utility>
@@ -885,5 +884,28 @@ OStream& operator<<(OStream& stream, const ::Types::HashTable<T, 1, 0>& table) {
     }
     return stream;
 }
+
+} // namespace Serialization
+
+#include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
+#include "CivTech/Libs/Types/Types_Array.h"
+
+namespace Serialization {
+
+// XP2 uses free overloads for nested containers, ahead of the scalar
+// stream member templates. Keep the non-type arguments in their ABI order.
+template<class T, class A>
+OStream& operator<<(OStream&, const ::Types::Vector<T, A>&);
+template<class T, class A>
+IStream& operator>>(IStream&, ::Types::Vector<T, A>&);
+template<class T, size_t N>
+OStream& operator<<(OStream&, const ::Types::StaticArray<T, N>&);
+template<class T, size_t N>
+IStream& operator>>(IStream&, ::Types::StaticArray<T, N>&);
+template<class T, class C, const C& (*F)()>
+OStream& operator<<(OStream&, const GameCore::IndexList<T, C, F, void>&);
+template<class T, class C, const C& (*F)()>
+IStream& operator>>(IStream&, GameCore::IndexList<T, C, F, void>&);
 
 } // namespace Serialization

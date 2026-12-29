@@ -130,7 +130,7 @@ public:
 
 } // namespace GameCore::AI::Lists
 
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 
 namespace GameCore::AI::Lists {
 

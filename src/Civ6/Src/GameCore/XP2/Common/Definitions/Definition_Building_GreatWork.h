@@ -222,3 +222,12 @@ inline void Building_GreatWork::SetValidObjectTypes(GreatWorkObjectTypeReference
     m_ValidObjectTypes = std::move(validObjectTypes);
 }
 }
+
+namespace Database { class IDatabaseConnection1; }
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x21ee0f0
+void ResolveReferences_Building_GreatWorkValidObjectTypes(::Database::IDatabaseConnection1 * db, GameCore::Definition::Building_GreatWorkCollection & building_GreatWork, const GameCore::Definition::GreatWorkObjectTypeCollection & greatWorkObjectTypeDefinitions);
+
+} // namespace GameCore::Definition

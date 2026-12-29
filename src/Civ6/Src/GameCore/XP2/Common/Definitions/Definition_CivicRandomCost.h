@@ -77,7 +77,7 @@ inline int32 CivicRandomCost::GetCost() const {
 } // namespace GameCore::Definition
 
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.h"
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 inline void GameCore::Definition::CivicRandomCost::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -97,3 +97,14 @@ inline void CivicRandomCost::SetCivicReference(const GameCore::Definition::Civic
 namespace GameCore::Definition {
 inline void CivicRandomCost::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
+
+namespace Database { class IDatabaseConnection1; }
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x21ef800
+void ResolveReferences_CivicRandomCostCivicReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::CivicRandomCostCollection & civicRandomCost, const GameCore::Definition::CivicCollection & civicDefinitions);
+
+} // namespace GameCore::Definition

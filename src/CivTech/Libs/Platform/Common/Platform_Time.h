@@ -15,16 +15,7 @@ struct DateTime {
     uint Second;
 };
 
-} // namespace Platform
-
-
-namespace Platform {
-
 using timestamp_t = uint64;
-
-} // namespace Platform
-
-namespace Platform {
 
 struct SimpleTimer {
 private:
@@ -40,17 +31,10 @@ public:
     void Reset();
 };
 
-} // namespace Platform
-
-namespace Platform {
-
 // Host calls from SimpleTimer at XP2 0x1fc9534 and 0x1fc956f.
 timestamp_t QueryPlatformCounter();
 double CounterDeltaToSeconds(timestamp_t start, timestamp_t end);
 
-} // namespace Platform
-
-namespace Platform {
 inline SimpleTimer::SimpleTimer() : m_mark(QueryPlatformCounter()) {}
 }
 namespace Platform {
@@ -68,3 +52,11 @@ inline double SimpleTimer::Peek() const {
     return CounterDeltaToSeconds(m_mark, QueryPlatformCounter());
 }
 }
+
+namespace Platform {
+
+// Civ6 0x3c449e3 reads a 64-bit FILETIME and optionally converts it
+// to signed milliseconds since the Unix epoch.
+int64 GetTime(bool unixMilliseconds, bool utc);
+
+} // namespace Platform

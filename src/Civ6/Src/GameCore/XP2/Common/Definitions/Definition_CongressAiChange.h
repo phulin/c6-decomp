@@ -100,7 +100,7 @@ public:
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Discussion.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resolution.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.h"
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 inline int32 GameCore::Definition::CongressAiChange::GetValue() const {
     return m_Value;
 }
@@ -136,3 +136,20 @@ inline void CongressAiChange::ResolveProperties(::Database::IDatabaseQuery1 *) n
 }
 namespace GameCore::Definition {
 }
+
+namespace Database { class IDatabaseConnection1; }
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x21f0eb0
+void ResolveReferences_CongressAiChangeDiscussionReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::CongressAiChangeCollection & congressAiChange, const GameCore::Definition::DiscussionCollection & discussionDefinitions);
+// XP2 declaration 0x21f0ec0
+void ResolveReferences_CongressAiChangePseudoYieldReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::CongressAiChangeCollection & congressAiChange, const GameCore::Definition::PseudoYieldCollection & pseudoYieldDefinitions);
+// XP2 declaration 0x21f0ed0
+void ResolveReferences_CongressAiChangeResolutionReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::CongressAiChangeCollection & congressAiChange, const GameCore::Definition::ResolutionCollection & resolutionDefinitions);
+// XP2 declaration 0x21f0ee0
+void ResolveReferences_CongressAiChangeYieldReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::CongressAiChangeCollection & congressAiChange, const GameCore::Definition::YieldCollection & yieldDefinitions);
+
+} // namespace GameCore::Definition

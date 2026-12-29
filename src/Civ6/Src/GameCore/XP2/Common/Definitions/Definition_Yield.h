@@ -114,7 +114,7 @@ inline uint32 Yield::GetYieldTypeHash() const {
 
 } // namespace GameCore::Definition
 
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 inline uint32 GameCore::Definition::Yield::GetTypeHash() const {
     return m_YieldTypeHash;
 }
@@ -174,3 +174,18 @@ inline void Yield::SetTerrainChange_Refs(Terrain_YieldChangeReferenceCollection 
     m_TerrainChange_Refs = std::move(terrainChange_Refs);
 }
 }
+
+namespace Database { class IDatabaseConnection1; }
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x22120d0
+void ResolveReferences_YieldFeatureChange_Refs(::Database::IDatabaseConnection1 * db, GameCore::Definition::YieldCollection & yield, const GameCore::Definition::Feature_YieldChangeCollection & feature_YieldChangeDefinitions);
+// XP2 declaration 0x22120e0
+void ResolveReferences_YieldImprovementChange_Refs(::Database::IDatabaseConnection1 * db, GameCore::Definition::YieldCollection & yield, const GameCore::Definition::Improvement_BonusYieldChangeCollection & improvement_BonusYieldChangeDefinitions);
+// XP2 declaration 0x22120f0
+void ResolveReferences_YieldResourceChange_Refs(::Database::IDatabaseConnection1 * db, GameCore::Definition::YieldCollection & yield, const GameCore::Definition::Resource_YieldChangeCollection & resource_YieldChangeDefinitions);
+// XP2 declaration 0x2212100
+void ResolveReferences_YieldTerrainChange_Refs(::Database::IDatabaseConnection1 * db, GameCore::Definition::YieldCollection & yield, const GameCore::Definition::Terrain_YieldChangeCollection & terrain_YieldChangeDefinitions);
+
+} // namespace GameCore::Definition

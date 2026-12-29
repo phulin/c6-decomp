@@ -134,7 +134,7 @@ public:
 
 } // namespace GameCore::Definition
 
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 inline void GameCore::Definition::UnitCommand::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -196,3 +196,16 @@ inline const GameCore::Definition::Technology * UnitCommand::GetPrereqTechRefere
 namespace GameCore::Definition {
 inline const char * UnitCommand::GetHelp() const { return m_Help.IsValid() ? m_Help.Get().c_str() : nullptr; }
 }
+
+namespace Database { class IDatabaseConnection1; }
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x2211fe0
+void ResolveReferences_UnitCommandPrereqCivicReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::UnitCommandCollection & unitCommand, const GameCore::Definition::CivicCollection & civicDefinitions);
+// XP2 declaration 0x2211ff0
+void ResolveReferences_UnitCommandPrereqTechReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::UnitCommandCollection & unitCommand, const GameCore::Definition::TechnologyCollection & technologyDefinitions);
+
+} // namespace GameCore::Definition

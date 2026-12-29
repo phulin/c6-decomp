@@ -65,7 +65,7 @@ public:
 
 } // namespace GameEffects::Objects
 
-#include "Reconstruction/inc/GameEffects/Logging/Functions.hpp"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Logging.h"
 #include "CivTech/Libs/Types/Types_GUID.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"

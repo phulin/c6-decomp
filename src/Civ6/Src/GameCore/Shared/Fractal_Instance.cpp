@@ -1,4 +1,3 @@
-#include "Reconstruction/inc/GameCore/Fractal/Functions.hpp"
 
 namespace GameCore::Fractal {
 

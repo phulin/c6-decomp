@@ -107,7 +107,7 @@ inline uint32 GovernorPromotion::GetCollectionIndex() const {
 
 } // namespace GameCore::Definition
 
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 inline uint32 GameCore::Definition::GovernorPromotion::GetTypeHash() const {
     return m_GovernorPromotionTypeHash;
 }
@@ -177,3 +177,14 @@ inline void GovernorPromotion::SetPrereqGovernorPromotions(GovernorPromotionRefe
     m_PrereqGovernorPromotions = std::move(prereqGovernorPromotions);
 }
 }
+
+namespace Database { class IDatabaseConnection1; }
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x21fbb00
+void ResolveReferences_GovernorPromotionGovernorCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::GovernorPromotionCollection & governorPromotion, const GameCore::Definition::GovernorCollection & governorDefinitions);
+// XP2 declaration 0x21fbb10
+void ResolveReferences_GovernorPromotionPrereqGovernorPromotions(::Database::IDatabaseConnection1 * db, GameCore::Definition::GovernorPromotionCollection & governorPromotion, const GameCore::Definition::GovernorPromotionCollection & governorPromotionDefinitions);
+
+} // namespace GameCore::Definition

@@ -123,7 +123,7 @@ public:
 
 } // namespace GameCore::Definition
 
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 inline uint32 GameCore::Definition::Unit_XP2::GetTypeHash() const {
     return m_UnitTypeHash;
 }
@@ -209,13 +209,20 @@ inline int32 Unit_XP2::GetResourceMaintenanceAmount() const {
     return m_ResourceMaintenanceAmount;
 }
 
-} // namespace GameCore::Definition
-
-namespace GameCore::Definition {
-
 // Linux XP2 RVA 0x231ee40
 inline const char * Unit_XP2::GetTypeName() const {
     return m_UnitType.c_str();
 }
+
+} // namespace GameCore::Definition
+
+namespace Database { class IDatabaseConnection1; }
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x2211fa0
+void ResolveReferences_Unit_XP2ResourceReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Unit_XP2Collection & unit_XP2, const GameCore::Definition::ResourceCollection & resourceDefinitions);
 
 } // namespace GameCore::Definition

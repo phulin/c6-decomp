@@ -8,7 +8,6 @@
 #include "Civ6/Src/GameCore/Shared/Signals.h"
 #include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
-#include "Reconstruction/inc/GameCore/Rules/Districts/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Districts.h"
 #include "Civ6/Src/GameCore/Shared/Tag_Repository.h"
 #include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"

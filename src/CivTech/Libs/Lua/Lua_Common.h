@@ -102,7 +102,7 @@ struct PushAnalog {
 } // namespace Lua::Details
 
 #include "Reconstruction/src/GameCore/Lua/API.hpp"
-#include "Reconstruction/inc/Lua/Details/Functions.hpp"
+#include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
 
 #include <limits>
 

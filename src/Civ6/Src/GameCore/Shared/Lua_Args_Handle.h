@@ -36,4 +36,4 @@ inline GameCore::Interfaces::IScriptSystemArgs1 * Handle::operator->() const {
 } // namespace GameCore::Lua::Args
 
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
-#include "Reconstruction/src/GameCore/Interfaces/IScriptSystem1.hpp"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_IScriptSystem.h"

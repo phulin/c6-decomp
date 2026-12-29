@@ -107,7 +107,7 @@ namespace Serialization { class OStream; }
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
 #include "Civ6/Src/GameCore/XP2/Common/World_Congress_Resolutions.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
-#include "Reconstruction/inc/GameCore/Definitions/GetResolutionDefinitions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
 
 #include "Civ6/Src/GameCore/Core/Common/Game_Component.h"
 #include "Civ6/Src/GameCore/Core/Common/Game_ComponentAccessor.h"
@@ -359,7 +359,7 @@ inline GameCore::DiscussionTypes Discussion::GetDiscussionType() const { return 
 } // namespace GameCore::Congress
 
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Discussion.h"
-#include "Reconstruction/inc/GameCore/Interfaces/ILogFile1.hpp"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ILogging.h"
 
 namespace GameCore::Congress {
 inline CongressPolicyTypes Discussion::GetPolicyType() const { return CongressPolicyTypes::DISCUSSION; }

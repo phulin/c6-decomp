@@ -230,7 +230,7 @@ inline const Era * Technology::GetEraReference() const {
 
 } // namespace GameCore::Definition
 
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_GreatPeople.h"
 inline int32 GameCore::Definition::Technology::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
@@ -422,3 +422,36 @@ inline void Technology::SetUnitCollection(UnitReferenceCollection && unitCollect
     m_UnitCollection = std::move(unitCollection);
 }
 }
+
+namespace Database { class IDatabaseConnection1; }
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x2211c70
+void ResolveReferences_TechnologyBoostCollectionReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::TechnologyCollection & technology, const GameCore::Definition::BoostCollection & boostDefinitions);
+// XP2 declaration 0x2211c80
+void ResolveReferences_TechnologyBuildingCollectionReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::TechnologyCollection & technology, const GameCore::Definition::BuildingCollection & buildingDefinitions);
+// XP2 declaration 0x2211c90
+void ResolveReferences_TechnologyDistrictCollectionReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::TechnologyCollection & technology, const GameCore::Definition::DistrictCollection & districtDefinitions);
+// XP2 declaration 0x2211ca0
+void ResolveReferences_TechnologyEmbarkUnitReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::TechnologyCollection & technology, const GameCore::Definition::UnitCollection & unitDefinitions);
+// XP2 declaration 0x2211cb0
+void ResolveReferences_TechnologyEraReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::TechnologyCollection & technology, const GameCore::Definition::EraCollection & eraDefinitions);
+// XP2 declaration 0x2211cc0
+void ResolveReferences_TechnologyImprovementCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::TechnologyCollection & technology, const GameCore::Definition::ImprovementCollection & improvementDefinitions);
+// XP2 declaration 0x2211cd0
+void ResolveReferences_TechnologyImprovementTourismCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::TechnologyCollection & technology, const GameCore::Definition::Improvement_TourismCollection & improvement_TourismDefinitions);
+// XP2 declaration 0x2211ce0
+void ResolveReferences_TechnologyMandatoryObsoleteTechCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::TechnologyCollection & technology, const GameCore::Definition::UnitCollection & unitDefinitions);
+// XP2 declaration 0x2211cf0
+void ResolveReferences_TechnologyObsoleteTechCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::TechnologyCollection & technology, const GameCore::Definition::UnitCollection & unitDefinitions);
+// XP2 declaration 0x2211d00
+void ResolveReferences_TechnologyPolicyCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::TechnologyCollection & technology, const GameCore::Definition::PolicyCollection & policyDefinitions);
+// XP2 declaration 0x2211d10
+void ResolveReferences_TechnologyPrereqTechCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::TechnologyCollection & technology, const GameCore::Definition::TechnologyPrereqCollection & technologyPrereqDefinitions);
+// XP2 declaration 0x2211d20
+void ResolveReferences_TechnologyProjectCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::TechnologyCollection & technology, const GameCore::Definition::ProjectCollection & projectDefinitions);
+// XP2 declaration 0x2211d30
+void ResolveReferences_TechnologyUnitCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::TechnologyCollection & technology, const GameCore::Definition::UnitCollection & unitDefinitions);
+
+} // namespace GameCore::Definition

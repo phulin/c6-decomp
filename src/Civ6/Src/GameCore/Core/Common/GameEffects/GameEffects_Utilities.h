@@ -8,7 +8,32 @@ enum class LexicalType : int { Null = 0, Integer = 1, Real = 2, Text = 3, };
 
 } // namespace GameEffects::LexicalConversion
 
-#include "Reconstruction/inc/GameEffects/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_ExternalTypes.h"
+
+namespace GameCore::City { class Instance; }
+namespace GameCore::Combat { class Results; }
+namespace GameCore::District { class Instance; }
+namespace GameCore::Governor { class Instance; }
+namespace GameCore::Player { class CityID; }
+namespace GameCore::Player { class Instance; }
+namespace GameCore { struct PlotCoord; }
+namespace GameCore::Trade { class Route; }
+namespace GameCore::Unit { class Instance; }
+namespace GameEffects { struct ImprovementReference; }
+namespace GameEffects { class ObjectPool; }
+
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
+namespace GameEffects {
+
+// XP2 declaration 0x244c060
+void MakeHash(uint64_t & seed);
+// XP2 declaration 0x233d560
+std::string StringOrEmpty(const char * szText);
+
+} // namespace GameEffects
+
 #include "WIP/ASL.Shared/Public/Emu/MSVC/ASL.MSVCXhash2012.h"
 
 namespace GameEffects {
@@ -21,15 +46,7 @@ void MakeHash(std::uint64_t& seed, const T& value, Args... args) {
     MakeHash(seed, args...);
 }
 
-} // namespace GameEffects
-
-namespace GameEffects {
-
 inline void MakeHash(uint64_t &) {}
-
-} // namespace GameEffects
-
-namespace GameEffects {
 
 // Linux XP2 RVA 0x242e6e0
 template<class T>
@@ -47,3 +64,18 @@ bool Index_LessThan(const T* a, const T* b) {
 }
 
 } // namespace GameEffects
+
+namespace GameEffects::LexicalConversion {
+
+// XP2 declaration 0x2326e80
+bool Convert(const std::string & from, float & to);
+// XP2 declaration 0x233d410
+bool Convert(const std::string & from, int & to);
+// XP2 declaration 0x233d4d0
+bool Convert(float from, std::string & to);
+// XP2 declaration 0x233d430
+bool Convert(int from, std::string & to);
+// XP2 declaration 0x2326da0
+GameEffects::LexicalConversion::LexicalType GetLexicalType(const std::string & str);
+
+} // namespace GameEffects::LexicalConversion

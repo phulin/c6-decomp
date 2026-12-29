@@ -100,3 +100,14 @@ inline void Instance::SetToPlayer(PlayerTypes ePlayer) { m_eToPlayer = ePlayer; 
 namespace GameCore::Diplomacy::Session {
 inline void Instance::SetID(SessionID id) { m_id = id; }
 }
+
+namespace GameCore::Diplomacy::Session {
+
+// XP2 declaration 0x2917b60
+GameCore::PlayerTypes GetPlayer1FromID(GameCore::Diplomacy::SessionID id);
+// XP2 declaration 0x2917b70
+GameCore::PlayerTypes GetPlayer2FromID(GameCore::Diplomacy::SessionID id);
+// XP2 declaration 0x2917b40
+GameCore::Diplomacy::SessionID MakeID(GameCore::PlayerTypes ePlayer1, GameCore::PlayerTypes ePlayer2);
+
+} // namespace GameCore::Diplomacy::Session

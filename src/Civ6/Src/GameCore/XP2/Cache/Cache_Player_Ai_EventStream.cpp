@@ -11,9 +11,10 @@ using EntryNode = GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore:
 } // namespace GameCore::Cache::PlayerAi::EventStream
 
 #include "Civ6/Src/GameCore/Core/Cache/Cache_System_EventStream_IComponentManager.h"
-#include "Reconstruction/inc/GameCore/Functions.hpp"
+#include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Dispatcher.h"
-#include "Reconstruction/inc/Platform/Functions.hpp"
+#include "CivTech/Libs/Platform/Common/Platform_Assert.h"
+#include "CivTech/Libs/Platform/Common/Platform_dprintf.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Ai_EventStream.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/CityBuild.h"
 #include "CivTech/Libs/Types/Types_Array.h"

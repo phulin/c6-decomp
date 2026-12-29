@@ -107,7 +107,7 @@ public:
 } // namespace GameCore::Definition
 
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_EmergencyAlliance.h"
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 inline uint32 GameCore::Definition::EmergencyAlliance_XP2::GetTypeHash() const {
     return m_EmergencyTypeHash;
 }
@@ -168,13 +168,22 @@ inline const EmergencyScoreSourceReferenceCollection & EmergencyAlliance_XP2::Ge
     return m_ScoreSources;
 }
 
-} // namespace GameCore::Definition
-
-namespace GameCore::Definition {
-
 // Linux XP2 RVA 0x231bbf0
 inline const char * EmergencyAlliance_XP2::GetTypeName() const {
     return m_EmergencyType ? m_EmergencyType.Get().c_str() : nullptr;
 }
+
+} // namespace GameCore::Definition
+
+namespace Database { class IDatabaseConnection1; }
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x21f6580
+void ResolveReferences_EmergencyAlliance_XP2DiscussionCollectionReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::EmergencyAlliance_XP2Collection & emergencyAlliance_XP2, const GameCore::Definition::DiscussionCollection & discussionDefinitions);
+// XP2 declaration 0x21f6590
+void ResolveReferences_EmergencyAlliance_XP2EmergencyReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::EmergencyAlliance_XP2Collection & emergencyAlliance_XP2, const GameCore::Definition::EmergencyAllianceCollection & emergencyAllianceDefinitions);
+// XP2 declaration 0x21f65a0
+void ResolveReferences_EmergencyAlliance_XP2ScoreSources(::Database::IDatabaseConnection1 * db, GameCore::Definition::EmergencyAlliance_XP2Collection & emergencyAlliance_XP2, const GameCore::Definition::EmergencyScoreSourceCollection & emergencyScoreSourceDefinitions);
 
 } // namespace GameCore::Definition

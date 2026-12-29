@@ -83,7 +83,7 @@ public:
 
 } // namespace GameCore::Definition
 
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 inline void GameCore::Definition::RandomAgenda_XP2::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -121,13 +121,20 @@ inline bool RandomAgenda_XP2::IsRequiresReligion() const {
     return m_RequiresReligion;
 }
 
-} // namespace GameCore::Definition
-
-namespace GameCore::Definition {
-
 // Linux XP2 RVA 0x231d8f0
 inline const char * RandomAgenda_XP2::GetTypeName() const {
     return m_AgendaType.c_str();
 }
+
+} // namespace GameCore::Definition
+
+namespace Database { class IDatabaseConnection1; }
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x2208500
+void ResolveReferences_RandomAgenda_XP2AgendaReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::RandomAgenda_XP2Collection & randomAgenda_XP2, const GameCore::Definition::AgendaCollection & agendaDefinitions);
+// XP2 declaration 0x2208510
+void ResolveReferences_RandomAgenda_XP2RandomAgendaCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::RandomAgenda_XP2Collection & randomAgenda_XP2, const GameCore::Definition::RandomAgendaCollection & randomAgendaDefinitions);
 
 } // namespace GameCore::Definition

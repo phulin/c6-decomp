@@ -88,7 +88,7 @@ public:
 
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Policy.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatPersonClass.h"
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 inline void GameCore::Definition::ObsoletePolicy::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -126,3 +126,18 @@ inline const char * ObsoletePolicy::GetRequiresAvailableGreatPersonClass() const
 namespace GameCore::Definition {
 inline const GameCore::Definition::GreatPersonClass * ObsoletePolicy::GetRequiresAvailableGreatPersonClassReference() const { return m_RequiresAvailableGreatPersonClassReference; }
 }
+
+namespace Database { class IDatabaseConnection1; }
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x2205080
+void ResolveReferences_ObsoletePolicyObsoletePolicyReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::ObsoletePolicyCollection & obsoletePolicy, const GameCore::Definition::PolicyCollection & policyDefinitions);
+// XP2 declaration 0x2205090
+void ResolveReferences_ObsoletePolicyPolicyReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::ObsoletePolicyCollection & obsoletePolicy, const GameCore::Definition::PolicyCollection & policyDefinitions);
+// XP2 declaration 0x22050a0
+void ResolveReferences_ObsoletePolicyRequiresAvailableGreatPersonClassReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::ObsoletePolicyCollection & obsoletePolicy, const GameCore::Definition::GreatPersonClassCollection & greatPersonClassDefinitions);
+
+} // namespace GameCore::Definition

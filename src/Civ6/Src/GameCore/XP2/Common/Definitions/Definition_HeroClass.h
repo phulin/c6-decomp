@@ -133,7 +133,7 @@ inline const Unit* HeroClass::GetUnitReference() const {
 
 } // namespace GameCore::Definition
 
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 inline void GameCore::Definition::HeroClass::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -193,3 +193,16 @@ inline const char * HeroClass::GetArtifactGreatWorkType() const {
 namespace GameCore::Definition {
 inline const GameCore::Definition::Era * HeroClass::GetDiscoveryMinEraReference() const { return m_DiscoveryMinEraReference; }
 }
+
+namespace Database { class IDatabaseConnection1; }
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x21febf0
+void ResolveReferences_HeroClassDiscoveryMinEraReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::HeroClassCollection & heroClass, const GameCore::Definition::EraCollection & eraDefinitions);
+// XP2 declaration 0x21fec00
+void ResolveReferences_HeroClassUnitReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::HeroClassCollection & heroClass, const GameCore::Definition::UnitCollection & unitDefinitions);
+
+} // namespace GameCore::Definition

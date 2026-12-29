@@ -1,7 +1,7 @@
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include "Reconstruction/inc/GameCore/Functions.hpp"
+#include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/BoostSupport.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Contract.h"
@@ -63,7 +63,6 @@ void GameCore::Cache::Player::GreatPeoplePoints::Uninitialize() {
 }
 
 #include "EASTL/vector.h"
-#include "Reconstruction/inc/Localization/String.hpp"
 
 namespace GameCore::Cache::Player {
 

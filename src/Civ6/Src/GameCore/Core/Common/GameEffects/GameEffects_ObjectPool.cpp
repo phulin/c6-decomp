@@ -1,9 +1,14 @@
 #include "Reconstruction/inc/Libraries.hpp"
 
+// XP2 declaration 0x2335000
+bool HasNoOutstandingReferences(const std::vector<std::tuple<int, std::weak_ptr<GameEffects::IModifierObject> >, std::allocator<std::tuple<int, std::weak_ptr<GameEffects::IModifierObject> > > > & objects);
+
 namespace GameEffects { class IModifierObject; }
 
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ObjectPool.h"
-#include "Reconstruction/inc/GameEffects/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_ExternalTypes.h"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Utilities.h"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
 #include "CivTech/Libs/Types/Types_GUID.h"
 #include <algorithm>

@@ -2,7 +2,7 @@
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_PlayerRetire.h"
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_BaseMessage.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
-#include "Reconstruction/src/Platform/Memory.hpp"
+#include "CivTech/Libs/Platform/Common/Platform_Memory.h"
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Exports/Export_Calendar.h"
 #include "Civ6/Src/GameCore/XP2/Common/Exports/Export_Definitions.h"

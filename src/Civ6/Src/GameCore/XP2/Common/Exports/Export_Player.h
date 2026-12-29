@@ -153,7 +153,7 @@ public:
 } // namespace GameCore::Exports
 
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
-#include "Reconstruction/src/GameCore/Interfaces/IEngineUtility1.hpp"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_IUtility.h"
 #include "Civ6/Src/GameCore/XP2/Common/Exports/Export_Context.h"
 namespace GameCore::Exports {
 inline unsigned int Player::DecrementReference() {

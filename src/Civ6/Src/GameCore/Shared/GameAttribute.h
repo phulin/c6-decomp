@@ -168,7 +168,7 @@ protected:
     void load(::Serialization::IStream & loadFrom);
 };
 
-#include "Reconstruction/src/Localization/Functions.hpp"
+#include "CivTech/Libs/Localization/include/Localization.h"
 
 #include <utility>
 
@@ -417,7 +417,6 @@ inline void TrackedValue::load(Serialization::IStream& loadFrom) {
 inline TrackedValue& GameAttribute::Modifier() { return m_Modifier; }
 
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
-#include "Reconstruction/inc/Localization/String.hpp"
 inline GameAttribute::GameAttribute(bool includeSteps, FixedPointT<8> base, FixedPointT<8> modifier)
     : m_Base(includeSteps, base), m_Modifier(includeSteps, modifier) {}
 inline const TrackedValue& GameAttribute::Base() const { return m_Base; }

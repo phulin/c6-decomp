@@ -4,8 +4,8 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_Congress.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Summary.h"
-#include "Reconstruction/inc/GameCore/Player/Functions.hpp"
-#include "Reconstruction/inc/GameCore/Game/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
 #include "Civ6/Src/GameCore/Shared/XP2/GameSummary_XP2SharedDataProviders.h"
 

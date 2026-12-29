@@ -1,7 +1,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include "Reconstruction/inc/GameCore/Functions.hpp"
-#include "Reconstruction/inc/GameCore/Cache/Lua/Functions.hpp"
+#include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
 #include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IDefinitions.h"
 #include "Reconstruction/src/GameCore/Lua/API.hpp"
 

@@ -65,7 +65,7 @@ public:
 
 } // namespace GameCore::Definition
 
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 inline uint32 GameCore::Definition::SettlementPreference::GetCollectionIndex() const {
     return m_CollectionIndex;
 }

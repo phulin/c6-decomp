@@ -5,7 +5,7 @@
 #include "Civ6/Src/GameCore/Shared/Lua_ScopedInstance.h"
 #include "CivTech/Libs/Localization/include/Localization.h"
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
-#include "Reconstruction/inc/String/Base.hpp"
+#include "CivTech/Libs/String/Common/String_Base.h"
 #include "CivTech/Libs/String/Common/String_Basic.h"
 #include "CivTech/Libs/String/Common/String_Buffer.h"
 

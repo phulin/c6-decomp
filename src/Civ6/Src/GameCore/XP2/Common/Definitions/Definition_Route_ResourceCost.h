@@ -78,7 +78,7 @@ public:
 
 } // namespace GameCore::Definition
 
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Route.h"
 namespace GameCore::Definition {
@@ -130,3 +130,16 @@ inline void Route_ResourceCost::SetRouteReference(const Route * routeReference) 
     m_RouteReference = routeReference;
 }
 }
+
+namespace Database { class IDatabaseConnection1; }
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x2211a30
+void ResolveReferences_Route_ResourceCostResourceReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Route_ResourceCostCollection & route_ResourceCost, const GameCore::Definition::ResourceCollection & resourceDefinitions);
+// XP2 declaration 0x2211a40
+void ResolveReferences_Route_ResourceCostRouteReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Route_ResourceCostCollection & route_ResourceCost, const GameCore::Definition::RouteCollection & routeDefinitions);
+
+} // namespace GameCore::Definition

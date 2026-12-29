@@ -292,10 +292,6 @@ inline GameCore::Map::Plot::Instance * Instance::EditPlotUnchecked(int iIndex) {
     return &m_aPlots.edit()[iIndex];
 }
 
-} // namespace GameCore::Map
-
-namespace GameCore::Map {
-
 // Linux XP2 RVA 0x2a496d0
 inline bool Instance::IsKindOf(uint uiType) const { return uiType == 0; }
 
@@ -306,5 +302,35 @@ inline bool Instance::IsFinalKindOf(uint uiType) const { return uiType == 0; }
 inline int Instance::GetNaturalWonderCount() const {
     return m_iNaturalWonderCount.get();
 }
+
+} // namespace GameCore::Map
+
+namespace GameCore::Interfaces { class ICore; }
+namespace GameCore::Map { class IInstance; }
+namespace GameCore::Map { class Instance; }
+namespace GameCore { struct PlotCoord; }
+struct HEXVec;
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_FixedPoint.h"
+#include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.h"
+
+namespace GameCore::Map {
+
+// XP2 declaration 0x2a47580
+GameCore::Map::Instance & Edit();
+// XP2 declaration 0x2a47570
+GameCore::Map::Instance & EditInstance();
+// XP2 declaration 0x2a47510
+const GameCore::Map::IInstance & Get(const GameCore::Interfaces::ICore * pkParent);
+// XP2 declaration 0x2a47550
+const GameCore::Map::IInstance & Get(const GameCore::Interfaces::ICore & kParent);
+// XP2 declaration 0x2a474e0
+const GameCore::Map::Instance & Get();
+// XP2 declaration 0x2a474f0
+const GameCore::Map::IInstance & GetInstance(const GameCore::Interfaces::ICore * pkParent);
+// XP2 declaration 0x2a47530
+const GameCore::Map::IInstance & GetInstance(const GameCore::Interfaces::ICore & kParent);
+// XP2 declaration 0x2a474d0
+const GameCore::Map::Instance & GetInstance();
 
 } // namespace GameCore::Map

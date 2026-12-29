@@ -109,7 +109,7 @@ public:
 
 } // namespace GameCore::Definition
 
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 namespace GameCore::Definition {
 inline const char * GameSpeed::GetGameSpeedType() const {
     return m_GameSpeedType.c_str();
@@ -216,3 +216,14 @@ inline void GameSpeed::SetGameSpeedTurnCollection(GameSpeed_TurnReferenceCollect
     m_GameSpeedTurnCollection = std::move(gameSpeedTurnCollection);
 }
 }
+
+namespace Database { class IDatabaseConnection1; }
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x21f9d00
+void ResolveReferences_GameSpeedGameSpeedScalingCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::GameSpeedCollection & gameSpeed, const GameCore::Definition::GameSpeed_ScalingCollection & gameSpeed_ScalingDefinitions);
+// XP2 declaration 0x21f9d10
+void ResolveReferences_GameSpeedGameSpeedTurnCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::GameSpeedCollection & gameSpeed, const GameCore::Definition::GameSpeed_TurnCollection & gameSpeed_TurnDefinitions);
+
+} // namespace GameCore::Definition

@@ -120,7 +120,7 @@ inline const DiplomaticState * DiplomaticStateTransition::GetTransitionStateRefe
 } // namespace GameCore::Definition
 
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticState.h"
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 inline int32 GameCore::Definition::DiplomaticStateTransition::GetThrottleTurns() const {
     return m_ThrottleTurns;
 }
@@ -210,3 +210,16 @@ inline void DiplomaticStateTransition::SetRequireTransitionMin(const GameCore::O
     m_RequireTransitionMin = requireTransitionMin;
 }
 }
+
+namespace Database { class IDatabaseConnection1; }
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x21f3be0
+void ResolveReferences_DiplomaticStateTransitionBaseStateReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::DiplomaticStateTransitionCollection & diplomaticStateTransition, const GameCore::Definition::DiplomaticStateCollection & diplomaticStateDefinitions);
+// XP2 declaration 0x21f3bf0
+void ResolveReferences_DiplomaticStateTransitionTransitionStateReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::DiplomaticStateTransitionCollection & diplomaticStateTransition, const GameCore::Definition::DiplomaticStateCollection & diplomaticStateDefinitions);
+
+} // namespace GameCore::Definition

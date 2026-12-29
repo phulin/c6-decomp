@@ -19,7 +19,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Converter.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
 #include "Civ6/Src/GameCore/Shared/Signals.h"
-#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/Utilities.h"
 #include <cstdlib>
 
 namespace GameEffects::Requirements {

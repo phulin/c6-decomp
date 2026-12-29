@@ -49,7 +49,50 @@ public:
 
 } // namespace GameCore::Map::Hexspace
 
-#include "Reconstruction/inc/GameCore/Map/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.h"
+
+namespace GameCore::Interfaces { class ICore; }
+namespace GameCore::Map { class IInstance; }
+namespace GameCore::Map { class Instance; }
+namespace GameCore { struct PlotCoord; }
+struct HEXVec;
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_FixedPoint.h"
+#include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.h"
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
+
+namespace GameCore::Map {
+
+// XP2 declaration 0x243bb00
+int CoordRange(int iCoord, int iRange, bool bWrap);
+// XP2 declaration 0x2c48160
+GameCore::PlotCoord GetAdjacentPlotCoord(const GameCore::PlotCoord & kCoord, GameCore::DirectionTypes eDirection, int iMapWidth, int iMapHeight, bool bWrapX, bool bWrapY);
+// XP2 declaration 0x2bbc630
+GameCore::PlotCoord GetAdjacentPlotCoord(int iX, int iY, GameCore::DirectionTypes eDirection, int iMapWidth, int iMapHeight, bool bWrapX, bool bWrapY);
+// XP2 declaration 0x2166e70
+GameCore::PlotCoord GetPlotDelta(const GameCore::PlotCoord & a, const GameCore::PlotCoord & b, int mapWidth, int mapHeight, bool wrapX, bool wrapY);
+// XP2 declaration 0x2c48240
+int GetPlotDistance(const GameCore::PlotCoord & kSource, const GameCore::PlotCoord & kDest, int iMapWidth, int iMapHeight, bool bWrapX, bool bWrapY);
+// XP2 declaration 0x2c48300
+int GetPlotDistance(int iX1, int iY1, int iX2, int iY2, int iMapWidth, int iMapHeight, bool bWrapX, bool bWrapY);
+// XP2 declaration 0x2a4f620
+GameCore::TerrainClassTypes GetTerrainClassType(GameCore::TerrainTypes eType);
+// XP2 declaration 0x2166f40
+float HexDotProduct(const GameCore::PlotCoord & a, const GameCore::PlotCoord & b);
+// XP2 declaration 0x2166f00
+float HexMagnitudeSq(const GameCore::PlotCoord & a);
+// XP2 declaration 0x2a4f650
+void InitializeUtilities();
+// XP2 declaration 0x26b1030
+bool IsAdjacentPlotCoord(const GameCore::PlotCoord & kCoordFrom, const GameCore::PlotCoord & kCoordTo, int iMapWidth, int iMapHeight, bool bWrapX, bool bWrapY);
+// XP2 declaration 0x2a4f700
+void UninitializeUtilities();
+// XP2 declaration 0x2167b50
+int WrapCoordDifference(int iDiff, uint uiRange, bool bWrap);
+
+} // namespace GameCore::Map
+
+#include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
 
 namespace GameCore::Map {
 
@@ -173,10 +216,6 @@ inline int GetPlotDistance(int iX1, int iY1, int iX2, int iY2,
     return iDistance;
 }
 
-} // namespace GameCore::Map
-
-namespace GameCore::Map {
-
 inline GameCore::PlotCoord GetPlotDelta(const GameCore::PlotCoord& a, const GameCore::PlotCoord& b,
                                  int mapWidth, int, bool wrapX, bool) {
     const int wrappedDx = WrapCoordDifference(b.x - a.x, static_cast<uint>(mapWidth), wrapX);
@@ -253,10 +292,6 @@ inline GameCore::PlotCoord GetAdjacentPlotCoord(const GameCore::PlotCoord& kCoor
     return iMapX >= 0 && iMapX < iMapWidth && iMapY >= 0 && iMapY < iMapHeight
         ? GameCore::PlotCoord(iMapX, iMapY) : GameCore::PlotCoord();
 }
-
-} // namespace GameCore::Map
-
-namespace GameCore::Map {
 
 // Map_Utility.h:208, inlined in GetPlotCoord.
 inline __attribute__((always_inline)) bool IsPlot(int x, int y, int width, int height) {

@@ -11,9 +11,10 @@
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Interfaces_Objects.h"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
-#include "Reconstruction/inc/GameEffects/Requirements/Victory/Functions.hpp"
-#include "Reconstruction/inc/GameEffects/Functions.hpp"
-#include "Reconstruction/inc/Localization/String.hpp"
+#include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_Victory_Helpers.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_ExternalTypes.h"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Utilities.h"
+#include "CivTech/Libs/Localization/include/Localization.h"
 
 namespace GameEffects::Requirements {
 

@@ -293,7 +293,7 @@ inline AutoVariableString DistrictCreateYield::toString() const {
 }
 }
 
-#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/Utilities.h"
 namespace GameCore::Player {
 inline DistrictCreateUnit::DistrictCreateUnit()
     : m_eDistrict(static_cast<decltype(m_eDistrict)>(-1)), m_eUnitTypeHash(Utilities::MakeHash("NO_UNIT")) {}

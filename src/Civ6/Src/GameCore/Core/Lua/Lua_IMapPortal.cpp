@@ -1,5 +1,6 @@
 #include "Civ6/Src/GameCore/Core/Common/Route_Instance.h"
-#include "Reconstruction/inc/GameCore/Lua/Utility/Functions.hpp"
+#include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
+#include "Civ6/Src/GameCore/Core/Lua/Lua_DynamicPropertiesHelpers.h"
 #include "Civ6/Src/GameCore/Core/Lua/Lua_IMapPortal.h"
 #include "Civ6/Src/GameCore/Shared/Scripting_Manager.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"

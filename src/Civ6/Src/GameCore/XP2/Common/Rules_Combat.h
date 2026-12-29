@@ -244,15 +244,27 @@ protected:
 
 inline uint Instance::GetID() const { return 0x8256dbe1; }
 
-} // namespace GameCore::Rules::Combat
-
-namespace GameCore::Rules::Combat {
-
 // Linux XP2 RVA 0x2be20e0
 inline Instance::DamageParameters::DamageParameters()
     : xAttackerStrength(0), xDefenderStrength(0), iDefenderMaxHitPoints(0),
       iOuterDefenseDamage(0), iOuterDefenseMaxHitPoints(0), eDefenseType(DefenseTypes::NO_DEFENSE),
       xPowerScaling(1), iMinimumDamage(0), iBaseDamage(0), iPowerDampener(0),
       iMaxExtraDamage(0), bUseAverage(false), bBypassDefenses(false) {}
+
+} // namespace GameCore::Rules::Combat
+
+namespace GameCore::District { class Instance; }
+namespace GameCore::Rules::Combat { class Instance; }
+namespace GameCore::Rules { class IInstance; }
+namespace GameCore::Unit { class Instance; }
+
+namespace GameCore::Rules::Combat {
+
+// XP2 declaration 0x2bd8820
+GameCore::Rules::IInstance * Create();
+// XP2 declaration 0x2bd88a0
+GameCore::Rules::Combat::Instance & Get();
+// XP2 declaration 0x2be18e0
+bool TestAdjacentEnemyUnits(const GameCore::District::Instance * pkDistrict, GameCore::PlayerTypes eEnemy, std::function<bool (const GameCore::Unit::Instance *)> kFunc);
 
 } // namespace GameCore::Rules::Combat

@@ -72,7 +72,7 @@ public:
 
 } // namespace GameCore::Definition
 
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era.h"
 inline void GameCore::Definition::StartingBoostedCivic::SetDatabaseRowId(int32 rowId) {
@@ -97,3 +97,16 @@ inline void StartingBoostedCivic::SetEraReference(const GameCore::Definition::Er
 namespace GameCore::Definition {
 inline const GameCore::Definition::Civic * StartingBoostedCivic::GetCivicReference() const { return m_CivicReference; }
 }
+
+namespace Database { class IDatabaseConnection1; }
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x2211b40
+void ResolveReferences_StartingBoostedCivicCivicReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::StartingBoostedCivicCollection & startingBoostedCivic, const GameCore::Definition::CivicCollection & civicDefinitions);
+// XP2 declaration 0x2211b50
+void ResolveReferences_StartingBoostedCivicEraReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::StartingBoostedCivicCollection & startingBoostedCivic, const GameCore::Definition::EraCollection & eraDefinitions);
+
+} // namespace GameCore::Definition

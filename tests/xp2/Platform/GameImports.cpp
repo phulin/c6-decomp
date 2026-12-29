@@ -1,4 +1,4 @@
-#include "Reconstruction/inc/Localization/String.hpp"
+#include "CivTech/Libs/Localization/include/Localization.h"
 #include "Reconstruction/src/GameCore/Lua/API.hpp"
 
 namespace Database {

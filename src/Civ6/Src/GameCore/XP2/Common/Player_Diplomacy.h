@@ -296,8 +296,7 @@ namespace Serialization { class OStream; }
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
 
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
-#include "Reconstruction/inc/GameCore/Definitions/GetDiscussionDefinitions.hpp"
-#include "Reconstruction/inc/GameCore/Definitions/GetYieldDefinitions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
 
 #include "Civ6/Src/GameCore/Interfaces/GameCore_FixedPoint.h"
 
@@ -1119,7 +1118,10 @@ inline Instance & Diplomacy::EditPlayer() {
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_DiplomacyDeal.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Eras.h"
-#include "Reconstruction/inc/GameCore/Map/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.h"
+#include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
+#include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.h"
+#include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
 namespace GameCore::Player {
 inline void Diplomacy::SetNoOccupationPenalties(bool value) {
@@ -1435,5 +1437,12 @@ inline GameCore::Player::DiplomacyBlackboard & Diplomacy::GetBlackboard() {
 inline const GameCore::Player::DiplomacyBlackboard & Diplomacy::GetBlackboard() const {
     return m_blackboard.get();
 }
+
+// XP2 declaration 0x2aaf200
+int GetNumberOfTurnsIncurionIsRemembered(GameCore::PromiseTypes ePromiseType);
+// XP2 declaration 0x2aaf9b0
+int GetPromiseCompletionTurns(GameCore::PromiseTypes ePromiseType);
+// XP2 declaration 0x2aaf9a0
+int GetPromiseComplianceAllowanceTurns(GameCore::PromiseTypes ePromiseType);
 
 } // namespace GameCore::Player

@@ -146,7 +146,7 @@ public:
 
 } // namespace GameCore::Definition
 
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 namespace GameCore::Definition {
 inline void Government::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
@@ -281,3 +281,18 @@ inline void Government::SetStartingGovernmentCollection(StartingGovernmentRefere
     m_StartingGovernmentCollection = std::move(startingGovernmentCollection);
 }
 }
+
+namespace Database { class IDatabaseConnection1; }
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x21fae10
+void ResolveReferences_GovernmentGovernmentSlotsReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::GovernmentCollection & government, const GameCore::Definition::Government_SlotCountCollection & government_SlotCountDefinitions);
+// XP2 declaration 0x21fae20
+void ResolveReferences_GovernmentPolicyToUnlockReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::GovernmentCollection & government, const GameCore::Definition::PolicyCollection & policyDefinitions);
+// XP2 declaration 0x21fae30
+void ResolveReferences_GovernmentPrereqCivicReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::GovernmentCollection & government, const GameCore::Definition::CivicCollection & civicDefinitions);
+// XP2 declaration 0x21fae40
+void ResolveReferences_GovernmentStartingGovernmentCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::GovernmentCollection & government, const GameCore::Definition::StartingGovernmentCollection & startingGovernmentDefinitions);
+
+} // namespace GameCore::Definition

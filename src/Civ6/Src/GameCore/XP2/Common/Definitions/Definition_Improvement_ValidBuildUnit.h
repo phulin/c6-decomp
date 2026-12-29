@@ -81,7 +81,7 @@ inline const GameCore::Definition::Unit * Improvement_ValidBuildUnit::GetUnitRef
 } // namespace GameCore::Definition
 
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 inline bool GameCore::Definition::Improvement_ValidBuildUnit::IsConsumesCharge() const {
     return m_ConsumesCharge;
 }
@@ -110,3 +110,14 @@ inline void Improvement_ValidBuildUnit::SetUnitReference(const GameCore::Definit
 namespace GameCore::Definition {
 inline void Improvement_ValidBuildUnit::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
+
+namespace Database { class IDatabaseConnection1; }
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x22008c0
+void ResolveReferences_Improvement_ValidBuildUnitUnitReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Improvement_ValidBuildUnitCollection & improvement_ValidBuildUnit, const GameCore::Definition::UnitCollection & unitDefinitions);
+
+} // namespace GameCore::Definition

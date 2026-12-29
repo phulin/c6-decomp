@@ -44,8 +44,8 @@ protected:
 
 } // namespace GameCore::Messages
 
-#include "Reconstruction/src/Platform/Memory.hpp"
-#include "Reconstruction/src/Platform/Logging.hpp"
+#include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+#include "CivTech/Libs/Platform/Common/Platform_Log.h"
 #include "CivTech/Libs/Platform/Common/Platform_String.h"
 #include "Civ6/Src/GameCore/XP2/Common/Exports/Export_Calendar.h"
 #include "Civ6/Src/GameCore/XP2/Common/Exports/Export_Definitions.h"

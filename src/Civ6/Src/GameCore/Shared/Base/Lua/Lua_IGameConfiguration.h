@@ -50,9 +50,9 @@ protected:
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Instance.h"
-#include "Reconstruction/src/GameCore/Interfaces/IScriptSystem1.hpp"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_IScriptSystem.h"
 #include "Reconstruction/src/GameCore/Lua/API.hpp"
-#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/Utilities.h"
 namespace GameCore::Lua {
 inline const char * IGameConfiguration::GetInstanceName() { return "GameConfiguration"; }
 }

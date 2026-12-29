@@ -88,8 +88,8 @@ inline const char * IUnitManager::GetInstanceName() { return "UnitManager"; }
 
 #include "Reconstruction/src/GameCore/Lua/API.hpp"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
-#include "Reconstruction/src/GameCore/Interfaces/IScriptSystem1.hpp"
-#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_IScriptSystem.h"
+#include "Civ6/Src/GameCore/Shared/Utilities.h"
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
 
 namespace Lua::Details {

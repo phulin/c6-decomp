@@ -86,7 +86,7 @@ inline const CivilizationReferenceCollection & NamedRiver::GetRiverCivilizations
 
 } // namespace GameCore::Definition
 
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 inline void GameCore::Definition::NamedRiver::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -118,3 +118,12 @@ inline void NamedRiver::SetRiverCivilizations(CivilizationReferenceCollection &&
     m_RiverCivilizations = std::move(riverCivilizations);
 }
 }
+
+namespace Database { class IDatabaseConnection1; }
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x22041b0
+void ResolveReferences_NamedRiverRiverCivilizations(::Database::IDatabaseConnection1 * db, GameCore::Definition::NamedRiverCollection & namedRiver, const GameCore::Definition::CivilizationCollection & civilizationDefinitions);
+
+} // namespace GameCore::Definition

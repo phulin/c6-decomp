@@ -195,7 +195,7 @@ inline const CivicReferenceCollection & Era::GetCivicCollectionReference() const
 
 } // namespace GameCore::Definition
 
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 inline uint32 GameCore::Definition::Era::GetTypeHash() const {
     return m_EraTypeHash;
 }
@@ -352,3 +352,30 @@ inline void Era::SetTechCollectionReference(TechnologyReferenceCollection && tec
 inline uint32 GameCore::Definition::Era::GetEraTypeHash() const {
     return m_EraTypeHash;
 }
+
+namespace Database { class IDatabaseConnection1; }
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x21f7ea0
+void ResolveReferences_EraBonusMinorStartingUnitCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::EraCollection & era, const GameCore::Definition::BonusMinorStartingUnitCollection & bonusMinorStartingUnitDefinitions);
+// XP2 declaration 0x21f7eb0
+void ResolveReferences_EraCivicCollectionReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::EraCollection & era, const GameCore::Definition::CivicCollection & civicDefinitions);
+// XP2 declaration 0x21f7ec0
+void ResolveReferences_EraMajorStartingUnitCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::EraCollection & era, const GameCore::Definition::MajorStartingUnitCollection & majorStartingUnitDefinitions);
+// XP2 declaration 0x21f7ed0
+void ResolveReferences_EraStartingBuildingCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::EraCollection & era, const GameCore::Definition::StartingBuildingCollection & startingBuildingDefinitions);
+// XP2 declaration 0x21f7ee0
+void ResolveReferences_EraStartingCivicBoostedCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::EraCollection & era, const GameCore::Definition::StartingBoostedCivicCollection & startingBoostedCivicDefinitions);
+// XP2 declaration 0x21f7ef0
+void ResolveReferences_EraStartingCivicCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::EraCollection & era, const GameCore::Definition::StartingCivicCollection & startingCivicDefinitions);
+// XP2 declaration 0x21f7f00
+void ResolveReferences_EraStartingEraCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::EraCollection & era, const GameCore::Definition::StartEraCollection & startEraDefinitions);
+// XP2 declaration 0x21f7f10
+void ResolveReferences_EraStartingGovernmentCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::EraCollection & era, const GameCore::Definition::StartingGovernmentCollection & startingGovernmentDefinitions);
+// XP2 declaration 0x21f7f20
+void ResolveReferences_EraStartingTechnologyBoostedCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::EraCollection & era, const GameCore::Definition::StartingBoostedTechnologyCollection & startingBoostedTechnologyDefinitions);
+// XP2 declaration 0x21f7f30
+void ResolveReferences_EraTechCollectionReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::EraCollection & era, const GameCore::Definition::TechnologyCollection & technologyDefinitions);
+
+} // namespace GameCore::Definition

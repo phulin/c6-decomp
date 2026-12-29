@@ -48,7 +48,6 @@ public:
 } // namespace GameCore::Map
 
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
-#include "Reconstruction/src/Serialization/ContainerStreams.hpp"
 
 namespace Serialization {
 

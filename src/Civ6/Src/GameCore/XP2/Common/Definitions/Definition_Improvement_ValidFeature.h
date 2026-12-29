@@ -96,7 +96,7 @@ public:
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.h"
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 inline void GameCore::Definition::Improvement_ValidFeature::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -140,3 +140,18 @@ inline const char * Improvement_ValidFeature::GetPrereqCivic() const { return m_
 namespace GameCore::Definition {
 inline const char * Improvement_ValidFeature::GetPrereqTech() const { return m_PrereqTech.IsValid() ? m_PrereqTech.Get().c_str() : nullptr; }
 }
+
+namespace Database { class IDatabaseConnection1; }
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x2200b10
+void ResolveReferences_Improvement_ValidFeatureFeatureReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Improvement_ValidFeatureCollection & improvement_ValidFeature, const GameCore::Definition::FeatureCollection & featureDefinitions);
+// XP2 declaration 0x2200b20
+void ResolveReferences_Improvement_ValidFeaturePrereqCivicReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Improvement_ValidFeatureCollection & improvement_ValidFeature, const GameCore::Definition::CivicCollection & civicDefinitions);
+// XP2 declaration 0x2200b30
+void ResolveReferences_Improvement_ValidFeaturePrereqTechReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Improvement_ValidFeatureCollection & improvement_ValidFeature, const GameCore::Definition::TechnologyCollection & technologyDefinitions);
+
+} // namespace GameCore::Definition

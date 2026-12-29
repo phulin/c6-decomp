@@ -301,7 +301,7 @@ inline int32 RandomEvent::GetClimateChangePoints() const {
 
 } // namespace GameCore::Definition
 
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 inline void GameCore::Definition::RandomEvent::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -450,3 +450,22 @@ inline void RandomEvent::SetYieldCollection(RandomEvent_YieldReferenceCollection
     m_YieldCollection = std::move(yieldCollection);
 }
 }
+
+namespace Database { class IDatabaseConnection1; }
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x2208c40
+void ResolveReferences_RandomEventDamageCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::RandomEventCollection & randomEvent, const GameCore::Definition::RandomEvent_DamageCollection & randomEvent_DamageDefinitions);
+// XP2 declaration 0x2208c50
+void ResolveReferences_RandomEventFrequencyCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::RandomEventCollection & randomEvent, const GameCore::Definition::RandomEvent_FrequencyCollection & randomEvent_FrequencyDefinitions);
+// XP2 declaration 0x2208c60
+void ResolveReferences_RandomEventNaturalWonderReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::RandomEventCollection & randomEvent, const GameCore::Definition::FeatureCollection & featureDefinitions);
+// XP2 declaration 0x2208c70
+void ResolveReferences_RandomEventPillagedImprovementCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::RandomEventCollection & randomEvent, const GameCore::Definition::RandomEvent_PillagedImprovementCollection & randomEvent_PillagedImprovementDefinitions);
+// XP2 declaration 0x2208c80
+void ResolveReferences_RandomEventTerrainCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::RandomEventCollection & randomEvent, const GameCore::Definition::RandomEvent_TerrainCollection & randomEvent_TerrainDefinitions);
+// XP2 declaration 0x2208c90
+void ResolveReferences_RandomEventYieldCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::RandomEventCollection & randomEvent, const GameCore::Definition::RandomEvent_YieldCollection & randomEvent_YieldDefinitions);
+
+} // namespace GameCore::Definition

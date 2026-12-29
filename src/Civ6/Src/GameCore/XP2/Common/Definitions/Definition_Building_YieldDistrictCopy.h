@@ -83,7 +83,7 @@ public:
 
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.h"
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 inline void GameCore::Definition::Building_YieldDistrictCopy::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -112,3 +112,18 @@ inline const GameCore::Definition::Yield * Building_YieldDistrictCopy::GetOldYie
 namespace GameCore::Definition {
 inline const GameCore::Definition::Yield * Building_YieldDistrictCopy::GetNewYieldTypeReference() const { return m_NewYieldTypeReference; }
 }
+
+namespace Database { class IDatabaseConnection1; }
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x21eea30
+void ResolveReferences_Building_YieldDistrictCopyBuildingReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Building_YieldDistrictCopyCollection & building_YieldDistrictCopy, const GameCore::Definition::BuildingCollection & buildingDefinitions);
+// XP2 declaration 0x21eea40
+void ResolveReferences_Building_YieldDistrictCopyNewYieldTypeReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Building_YieldDistrictCopyCollection & building_YieldDistrictCopy, const GameCore::Definition::YieldCollection & yieldDefinitions);
+// XP2 declaration 0x21eea50
+void ResolveReferences_Building_YieldDistrictCopyOldYieldTypeReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Building_YieldDistrictCopyCollection & building_YieldDistrictCopy, const GameCore::Definition::YieldCollection & yieldDefinitions);
+
+} // namespace GameCore::Definition

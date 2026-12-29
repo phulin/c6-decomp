@@ -2,7 +2,6 @@
 #include "Civ6/Src/GameCore/Core/Common/Notifications/Notification_Manager.h"
 #include "Civ6/Src/GameCore/Core/Common/Notifications/Notification_Player.h"
 #include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
-#include "Reconstruction/inc/Serialization/Functions.hpp"
 #include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.h"
 #include "CivTech/Libs/Localization/include/Localization.h"
 #include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
@@ -68,9 +67,8 @@ IStream& operator>>(IStream& loadFrom,
 
 } // namespace Serialization
 
-#include "Reconstruction/inc/GameCore/Reporting/Event/Functions.hpp"
 #include "Civ6/Src/GameCore/Shared/Reporting_Event.h"
-#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/Utilities.h"
 
 namespace GameCore::Reporting::Notification {
 

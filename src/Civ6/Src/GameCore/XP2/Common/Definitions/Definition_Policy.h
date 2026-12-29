@@ -124,7 +124,7 @@ public:
 
 } // namespace GameCore::Definition
 
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 inline uint32 GameCore::Definition::Policy::GetCollectionIndex() const {
     return m_CollectionIndex;
 }
@@ -206,3 +206,18 @@ inline void Policy::SetPolicyModifiers(PolicyModifierReferenceCollection && poli
 inline uint32 GameCore::Definition::Policy::GetPolicyTypeHash() const {
     return m_PolicyTypeHash;
 }
+
+namespace Database { class IDatabaseConnection1; }
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x22056f0
+void ResolveReferences_PolicyPolicyModifiers(::Database::IDatabaseConnection1 * db, GameCore::Definition::PolicyCollection & policy, const GameCore::Definition::PolicyModifierCollection & policyModifierDefinitions);
+// XP2 declaration 0x2205700
+void ResolveReferences_PolicyPrereqCivicReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::PolicyCollection & policy, const GameCore::Definition::CivicCollection & civicDefinitions);
+// XP2 declaration 0x2205710
+void ResolveReferences_PolicyPrereqTechReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::PolicyCollection & policy, const GameCore::Definition::TechnologyCollection & technologyDefinitions);
+// XP2 declaration 0x2205720
+void ResolveReferences_PolicySlotReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::PolicyCollection & policy, const GameCore::Definition::GovernmentSlotCollection & governmentSlotDefinitions);
+
+} // namespace GameCore::Definition

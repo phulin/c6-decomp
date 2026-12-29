@@ -74,7 +74,7 @@ inline const GameCore::Definition::Adjacency_YieldChange * Improvement_Adjacency
 } // namespace GameCore::Definition
 
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Adjacency_YieldChange.h"
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 inline void GameCore::Definition::Improvement_Adjacency::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -94,3 +94,14 @@ inline void Improvement_Adjacency::ResolveProperties(::Database::IDatabaseQuery1
 namespace GameCore::Definition {
 inline const char * Improvement_Adjacency::GetYieldChangeId() const { return m_YieldChangeId.c_str(); }
 }
+
+namespace Database { class IDatabaseConnection1; }
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x21ffd60
+void ResolveReferences_Improvement_AdjacencyYieldChangeReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Improvement_AdjacencyCollection & improvement_Adjacency, const GameCore::Definition::Adjacency_YieldChangeCollection & adjacency_YieldChangeDefinitions);
+
+} // namespace GameCore::Definition

@@ -179,7 +179,7 @@ public:
 
 #include <new>
 
-#include "Reconstruction/src/Platform/Memory.hpp"
+#include "CivTech/Libs/Platform/Common/Platform_Memory.h"
 
 // Linux XP2 RVA 0x27c9690
 // Linux XP2 RVA 0x27d1600

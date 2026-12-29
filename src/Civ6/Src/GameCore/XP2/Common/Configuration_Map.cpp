@@ -4,7 +4,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.h"
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Utility.h"
 #include "CivTech/Libs/FileSystem/Common/Path_Buffer.h"
-#include "Reconstruction/src/Platform/Memory.hpp"
+#include "CivTech/Libs/Platform/Common/Platform_Memory.h"
 #include "CivTech/Libs/Platform/Common/Platform_String.h"
 #include "CivTech/Libs/String/Common/String_Buffer.h"
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Continent.h"
@@ -15,7 +15,6 @@
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
 #include "CivTech/Libs/String/Common/String_Basic.h"
 #include <cstddef>
-#include "Reconstruction/inc/GameCore/Configuration/Map/Functions.hpp"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/Shared/Reflection_BaseInstance.h"
 

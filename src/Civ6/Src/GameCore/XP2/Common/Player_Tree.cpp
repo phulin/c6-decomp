@@ -13,7 +13,6 @@ TreeManagement::~TreeManagement() = default;
 }
 
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
-#include "Reconstruction/inc/Serialization/Functions.hpp"
 #include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
 
 namespace Serialization {

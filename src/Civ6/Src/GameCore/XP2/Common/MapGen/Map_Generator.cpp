@@ -1,9 +1,9 @@
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Map_Generator.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
-#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Map.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Initializer.h"
-#include "Reconstruction/src/GameCore/Interfaces/IScriptSystem1.hpp"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_IScriptSystem.h"
 #include "Reconstruction/src/GameCore/Lua/API.hpp"
 
 #include "Reconstruction/inc/Libraries.hpp"
@@ -39,7 +39,8 @@ struct GetMapInitDataArgs {
 
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
 #include "Civ6/Src/GameCore/Shared/Random.h"
-#include "Reconstruction/inc/Platform/Functions.hpp"
+#include "CivTech/Libs/Platform/Common/Platform_Assert.h"
+#include "CivTech/Libs/Platform/Common/Platform_dprintf.h"
 #include "CivTech/Libs/String/Common/String_Buffer.h"
 #ifdef C6_NATIVE_SCRIPTS
 #include "Host/Scripting/Maps/Pangaea.hpp"
@@ -68,8 +69,8 @@ struct GetMapInitDataArgs {
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
-#include "Reconstruction/src/Platform/Memory.hpp"
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
 #endif
 

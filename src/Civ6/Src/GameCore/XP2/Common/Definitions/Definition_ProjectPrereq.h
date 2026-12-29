@@ -78,7 +78,7 @@ public:
 } // namespace GameCore::Definition
 
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project.h"
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 inline void GameCore::Definition::ProjectPrereq::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -110,3 +110,16 @@ inline void ProjectPrereq::SetProjectReference(const GameCore::Definition::Proje
 namespace GameCore::Definition {
 inline void ProjectPrereq::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
+
+namespace Database { class IDatabaseConnection1; }
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x2206820
+void ResolveReferences_ProjectPrereqPrereqProjectReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::ProjectPrereqCollection & projectPrereq, const GameCore::Definition::ProjectCollection & projectDefinitions);
+// XP2 declaration 0x2206830
+void ResolveReferences_ProjectPrereqProjectReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::ProjectPrereqCollection & projectPrereq, const GameCore::Definition::ProjectCollection & projectDefinitions);
+
+} // namespace GameCore::Definition

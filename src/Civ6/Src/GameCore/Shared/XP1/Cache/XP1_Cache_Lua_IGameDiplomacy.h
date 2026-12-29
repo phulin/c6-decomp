@@ -22,6 +22,6 @@ protected:
 
 } // namespace GameCore::Cache::Lua::XP1
 
-#include "Reconstruction/src/Platform/Memory.hpp"
+#include "CivTech/Libs/Platform/Common/Platform_Memory.h"
 #include "Reconstruction/src/GameCore/Lua/API.hpp"
 #include "Civ6/Src/GameCore/Shared/Lua_ScopedVirtualInstance.h"

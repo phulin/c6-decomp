@@ -16,7 +16,7 @@ namespace Data { class TypedVariantMap; }
 
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
 
-#include "Reconstruction/inc/Localization/String.hpp"
+#include "CivTech/Libs/Localization/include/Localization.h"
 #include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 namespace GameCore::Combat {

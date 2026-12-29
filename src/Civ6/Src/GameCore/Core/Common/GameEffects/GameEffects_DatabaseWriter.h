@@ -42,7 +42,7 @@ private:
 
 } // namespace GameEffects
 
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 
 namespace GameEffects {
 

@@ -40,7 +40,7 @@ public:
 
 } // namespace GameCore::Interfaces
 
-#include "Reconstruction/inc/Localization/String.hpp"
+#include "CivTech/Libs/Localization/include/Localization.h"
 namespace GameCore::Interfaces {
 inline ::Types::GUID IMapFeatureManager1::GetInterfaceId() {
     static const ::Types::GUID id = {0x9ac1e6dd, 0x06bd, 0x4a3b,

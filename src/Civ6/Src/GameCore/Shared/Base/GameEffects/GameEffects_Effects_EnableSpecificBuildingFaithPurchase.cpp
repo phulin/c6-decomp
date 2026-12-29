@@ -1,5 +1,5 @@
 #include "Civ6/Src/GameCore/XP2/Common/City_Gold.h"
-#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_EnableSpecificBuildingFaithPurchase.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"

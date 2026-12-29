@@ -107,7 +107,7 @@ inline const DiplomaticStateActionReferenceCollection & DiplomaticState::GetVali
 
 } // namespace GameCore::Definition
 
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 inline uint32 GameCore::Definition::DiplomaticState::GetCollectionIndex() const {
     return m_CollectionIndex;
 }
@@ -173,3 +173,16 @@ inline void DiplomaticState::SetValidActions(DiplomaticStateActionReferenceColle
     m_ValidActions = std::move(validActions);
 }
 }
+
+namespace Database { class IDatabaseConnection1; }
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x21f3590
+void ResolveReferences_DiplomaticStateTransitionActionCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::DiplomaticStateCollection & diplomaticState, const GameCore::Definition::DiplomaticStateActionCollection & diplomaticStateActionDefinitions);
+// XP2 declaration 0x21f35a0
+void ResolveReferences_DiplomaticStateTransitionsOut(::Database::IDatabaseConnection1 * db, GameCore::Definition::DiplomaticStateCollection & diplomaticState, const GameCore::Definition::DiplomaticStateTransitionCollection & diplomaticStateTransitionDefinitions);
+// XP2 declaration 0x21f35b0
+void ResolveReferences_DiplomaticStateValidActions(::Database::IDatabaseConnection1 * db, GameCore::Definition::DiplomaticStateCollection & diplomaticState, const GameCore::Definition::DiplomaticStateActionCollection & diplomaticStateActionDefinitions);
+
+} // namespace GameCore::Definition

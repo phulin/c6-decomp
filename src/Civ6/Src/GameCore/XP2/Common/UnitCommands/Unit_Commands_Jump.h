@@ -48,7 +48,6 @@ public:
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
-#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Formation_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Formation_Movement.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
@@ -57,16 +56,13 @@ public:
 #include "Civ6/Src/GameCore/XP2/Common/Player_Formations.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
-#include "Reconstruction/inc/GameCore/Reporting/Event/Functions.hpp"
 #include "Civ6/Src/GameCore/Shared/Reporting_Event.h"
-#include "Reconstruction/inc/GameCore/Reporting/Functions.hpp"
-#include "Reconstruction/inc/GameCore/Rules/Movement/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Movement.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Placement.h"
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Manager.h"
-#include "Reconstruction/inc/Localization/String.hpp"
-#include "Reconstruction/src/Platform/Memory.hpp"
+#include "CivTech/Libs/Localization/include/Localization.h"
+#include "CivTech/Libs/Platform/Common/Platform_Memory.h"
 namespace GameCore::Unit::Commands {
 inline Jump::ClassParameters* Jump::EditParameters(SharedParameters::InstanceRef pkParameters) {
     return static_cast<ClassParameters*>(pkParameters.get());

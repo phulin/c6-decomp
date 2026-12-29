@@ -153,7 +153,7 @@ using IBuildingsPtr = std::unique_ptr<const GameCore::Interfaces::ICityBuildings
 
 class AutoVariableString;
 
-#include "Reconstruction/inc/Localization/String.hpp"
+#include "CivTech/Libs/Localization/include/Localization.h"
 
 namespace GameCore::City {
 

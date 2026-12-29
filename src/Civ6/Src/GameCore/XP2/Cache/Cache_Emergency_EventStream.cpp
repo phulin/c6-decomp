@@ -34,7 +34,7 @@ using InstanceEntryNode = GameCore::Cache::BlockAllocatorEventStreamNodePolicy<G
 
 } // namespace GameCore::Cache::Emergency::EventStream
 
-#include "Reconstruction/src/GameCore/Interfaces/IEngineUtility1.hpp"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_IUtility.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Dispatcher.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Events.h"
@@ -42,12 +42,10 @@ using InstanceEntryNode = GameCore::Cache::BlockAllocatorEventStreamNodePolicy<G
 #include "Civ6/Src/GameCore/XP2/Common/Emergency_Manager.h"
 #include "Civ6/Src/GameCore/Core/Cache/Cache_System_EventStream_IComponentManager.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Instance.h"
-#include "Reconstruction/inc/GameCore/Cache/Game/Functions.hpp"
-#include "Reconstruction/inc/GameCore/Events/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Emergency_EventStream.h"
-#include "Reconstruction/inc/GameCore/Functions.hpp"
+#include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
-#include "Reconstruction/src/Platform/Memory.hpp"
+#include "CivTech/Libs/Platform/Common/Platform_Memory.h"
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"

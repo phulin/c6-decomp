@@ -104,7 +104,7 @@ inline const DiplomaticActionReferenceCollection & Alliance::GetActionCollection
 
 } // namespace GameCore::Definition
 
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 inline int32 GameCore::Definition::Alliance::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
@@ -136,3 +136,12 @@ inline void Alliance::SetActionCollection(DiplomaticActionReferenceCollection &&
     m_ActionCollection = std::move(actionCollection);
 }
 }
+
+namespace Database { class IDatabaseConnection1; }
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x21e8fa0
+void ResolveReferences_AllianceActionCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::AllianceCollection & alliance, const GameCore::Definition::DiplomaticActionCollection & diplomaticActionDefinitions);
+
+} // namespace GameCore::Definition

@@ -1,5 +1,5 @@
 #include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_ICityTrade.h"
-#include "Reconstruction/src/Platform/Memory.hpp"
+#include "CivTech/Libs/Platform/Common/Platform_Memory.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
 #include "Reconstruction/src/GameCore/Lua/API.hpp"
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"

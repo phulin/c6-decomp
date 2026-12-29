@@ -1,6 +1,6 @@
 #include "Civ6/Src/GameCore/Shared/Reporting_Event.h"
-#include "Reconstruction/inc/GameCore/Reporting/Event/Functions.hpp"
-#include "Reconstruction/inc/GameCore/Lua/Utility/Functions.hpp"
+#include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
+#include "Civ6/Src/GameCore/Core/Lua/Lua_DynamicPropertiesHelpers.h"
 #include "Civ6/Src/GameCore/Shared/Lua_ITunerManager.h"
 #include "Civ6/Src/GameCore/Shared/Tuner_Manager.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"

@@ -80,7 +80,7 @@ public:
 
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.h"
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 inline void GameCore::Definition::Improvement_ValidResource::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -118,5 +118,18 @@ inline const Improvement * Improvement_ValidResource::GetImprovementReference() 
 inline bool Improvement_ValidResource::IsMustRemoveFeature() const {
     return m_MustRemoveFeature;
 }
+
+} // namespace GameCore::Definition
+
+namespace Database { class IDatabaseConnection1; }
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x2200c60
+void ResolveReferences_Improvement_ValidResourceImprovementReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Improvement_ValidResourceCollection & improvement_ValidResource, const GameCore::Definition::ImprovementCollection & improvementDefinitions);
+// XP2 declaration 0x2200c70
+void ResolveReferences_Improvement_ValidResourceResourceReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Improvement_ValidResourceCollection & improvement_ValidResource, const GameCore::Definition::ResourceCollection & resourceDefinitions);
 
 } // namespace GameCore::Definition

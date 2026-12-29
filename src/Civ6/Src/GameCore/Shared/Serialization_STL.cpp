@@ -9,14 +9,13 @@
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
-#include "Reconstruction/inc/String/Base.hpp"
+#include "CivTech/Libs/String/Common/String_Base.h"
 #include "CivTech/Libs/String/Common/String_Basic.h"
 #include "CivTech/Libs/String/Common/String_Buffer.h"
 #include "CivTech/Libs/Types/Types_Array.h"
 #include "CivTech/Libs/Types/Types_Vector.h"
 #include "CivTech/Libs/Types/Types_Pair.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
-#include "Reconstruction/inc/Serialization/Functions.hpp"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 
 namespace Serialization {
@@ -39,7 +38,8 @@ template Serialization::IStream& Serialization::operator>><GameCore::Player::Com
 // Linux XP2 RVA 0x24307a0
 template Serialization::IStream& Serialization::operator>><int, std::allocator<int> >(Serialization::IStream&, std::vector<int, std::allocator<int> >&);
 
-#include "Reconstruction/inc/GameEffects/Serialization/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_City.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Governor.h"
 #include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
 
 namespace Serialization {

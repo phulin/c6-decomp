@@ -99,7 +99,7 @@ public:
 
 } // namespace GameCore::Definition
 
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 inline uint32 GameCore::Definition::DiplomaticAction_XP1::GetTypeHash() const {
     return m_DiplomaticActionTypeHash;
 }
@@ -152,5 +152,18 @@ namespace GameCore::Definition {
 inline const char * DiplomaticAction_XP1::GetTypeName() const {
     return m_DiplomaticActionType.c_str();
 }
+
+} // namespace GameCore::Definition
+
+namespace Database { class IDatabaseConnection1; }
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x21f2fc0
+void ResolveReferences_DiplomaticAction_XP1AllianceReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::DiplomaticAction_XP1Collection & diplomaticAction_XP1, const GameCore::Definition::AllianceCollection & allianceDefinitions);
+// XP2 declaration 0x21f2fd0
+void ResolveReferences_DiplomaticAction_XP1RequiresGoldenAgeCommemorationTypeReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::DiplomaticAction_XP1Collection & diplomaticAction_XP1, const GameCore::Definition::CommemorationTypeCollection & commemorationTypeDefinitions);
 
 } // namespace GameCore::Definition

@@ -1,6 +1,5 @@
 #include "Civ6/Src/GameCore/Shared/DatabaseHashFunction.h"
-#include "Reconstruction/src/Database/IDatabaseFunctionContext1.hpp"
-#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/Utilities.h"
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
 
 namespace GameCore::Serializer {

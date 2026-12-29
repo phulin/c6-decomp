@@ -1,5 +1,5 @@
 #include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IGameHeroesManager.h"
-#include "Reconstruction/src/Platform/Memory.hpp"
+#include "CivTech/Libs/Platform/Common/Platform_Memory.h"
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Game_HeroesManager.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
 #include "Reconstruction/src/GameCore/Lua/API.hpp"
@@ -8,7 +8,7 @@
 
 #ifdef _MSC_VER
 #include "Civ6/Src/GameCore/Shared/Base/Game_HeroesManager.h"
-#include "Reconstruction/inc/Lua/Details/Functions.hpp"
+#include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
 
 __declspec(noinline) lua_Integer hksi_lua_tointeger(lua_State*, int);
 

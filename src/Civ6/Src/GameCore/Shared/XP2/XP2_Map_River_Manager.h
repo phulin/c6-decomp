@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Reconstruction/inc/Localization/String.hpp"
+#include "CivTech/Libs/Localization/include/Localization.h"
 
 #include "Civ6/Src/GameCore/XP2/Target/Target_Map_Instance.h"
 

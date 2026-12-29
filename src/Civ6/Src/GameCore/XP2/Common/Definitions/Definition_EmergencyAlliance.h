@@ -208,7 +208,7 @@ inline int32 EmergencyAlliance::GetLockoutTime() const {
 
 } // namespace GameCore::Definition
 
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 inline uint32 GameCore::Definition::EmergencyAlliance::GetTypeHash() const {
     return m_EmergencyTypeHash;
 }
@@ -310,5 +310,20 @@ inline const EmergencyGoalText * EmergencyAlliance::GetGoalTextBlock() const { r
 inline int32 EmergencyAlliance::GetDuration() const {
     return m_Duration;
 }
+
+} // namespace GameCore::Definition
+
+namespace Database { class IDatabaseConnection1; }
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x21f6230
+void ResolveReferences_EmergencyAllianceEffects(::Database::IDatabaseConnection1 * db, GameCore::Definition::EmergencyAllianceCollection & emergencyAlliance, const GameCore::Definition::EmergencyBuffCollection & emergencyBuffDefinitions);
+// XP2 declaration 0x21f6240
+void ResolveReferences_EmergencyAllianceEmergencyTextBlock(::Database::IDatabaseConnection1 * db, GameCore::Definition::EmergencyAllianceCollection & emergencyAlliance, const GameCore::Definition::EmergencyTextCollection & emergencyTextDefinitions);
+// XP2 declaration 0x21f6250
+void ResolveReferences_EmergencyAllianceGoalTextBlock(::Database::IDatabaseConnection1 * db, GameCore::Definition::EmergencyAllianceCollection & emergencyAlliance, const GameCore::Definition::EmergencyGoalTextCollection & emergencyGoalTextDefinitions);
+// XP2 declaration 0x21f6260
+void ResolveReferences_EmergencyAllianceRewards(::Database::IDatabaseConnection1 * db, GameCore::Definition::EmergencyAllianceCollection & emergencyAlliance, const GameCore::Definition::EmergencyRewardCollection & emergencyRewardDefinitions);
 
 } // namespace GameCore::Definition

@@ -10,9 +10,8 @@
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
 #include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
-#include "Reconstruction/inc/GameCore/Rules/Districts/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Districts.h"
-#include "Reconstruction/inc/GameCore/Definitions/GetDistrictDefinitions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 

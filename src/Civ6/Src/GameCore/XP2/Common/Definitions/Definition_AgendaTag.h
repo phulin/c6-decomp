@@ -70,8 +70,8 @@ public:
 
 } // namespace GameCore::Definition
 
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
-#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
+#include "Civ6/Src/GameCore/Shared/Utilities.h"
 inline void GameCore::Definition::AgendaTag::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -103,13 +103,18 @@ inline const AgendaReferenceCollection& AgendaTag::GetRandomAgendaCollection() c
     return m_RandomAgendaCollection;
 }
 
-} // namespace GameCore::Definition
-
-namespace GameCore::Definition {
-
 // Linux XP2 RVA 0x231aa10
 inline const char * AgendaTag::GetTypeName() const {
     return m_AgendaTagType.c_str();
 }
+
+} // namespace GameCore::Definition
+
+namespace Database { class IDatabaseConnection1; }
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x21e8400
+void ResolveReferences_AgendaTagRandomAgendaCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::AgendaTagCollection & agendaTag, const GameCore::Definition::AgendaCollection & agendaDefinitions);
 
 } // namespace GameCore::Definition

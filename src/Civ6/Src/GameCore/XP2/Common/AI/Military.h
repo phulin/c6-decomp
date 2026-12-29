@@ -102,7 +102,7 @@ namespace Serialization { class OStream; }
 #include "Civ6/Src/GameCore/XP2/Common/AI/Operation.h"
 
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
-#include "Reconstruction/inc/GameCore/Definitions/GetAiScoutUseDefinitions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_FixedPoint.h"
 
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"

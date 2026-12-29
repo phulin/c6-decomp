@@ -58,7 +58,7 @@ public:
 } // namespace GameCore::Exports
 
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_SerializationDatabase.h"
-#include "Reconstruction/inc/GameCore/Functions.hpp"
+#include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/Exports/Export_Context.h"
 namespace GameCore::Exports {

@@ -91,7 +91,7 @@ public:
 
 } // namespace GameCore::Definition
 
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 inline void GameCore::Definition::RandomAgendaForCivic::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -145,5 +145,18 @@ namespace GameCore::Definition {
 inline const char * RandomAgendaForCivic::GetTypeName() const {
     return m_CivicType.c_str();
 }
+
+} // namespace GameCore::Definition
+
+namespace Database { class IDatabaseConnection1; }
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x2208200
+void ResolveReferences_RandomAgendaForCivicAgendaTagCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::RandomAgendaForCivicCollection & randomAgendaForCivic, const GameCore::Definition::AgendaTagCollection & agendaTagDefinitions);
+// XP2 declaration 0x2208210
+void ResolveReferences_RandomAgendaForCivicCivicReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::RandomAgendaForCivicCollection & randomAgendaForCivic, const GameCore::Definition::CivicCollection & civicDefinitions);
+// XP2 declaration 0x2208220
+void ResolveReferences_RandomAgendaForCivicVisibilityReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::RandomAgendaForCivicCollection & randomAgendaForCivic, const GameCore::Definition::VisibilityCollection & visibilityDefinitions);
 
 } // namespace GameCore::Definition

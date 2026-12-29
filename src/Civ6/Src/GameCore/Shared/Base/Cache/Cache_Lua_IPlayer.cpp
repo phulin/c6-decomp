@@ -1,18 +1,17 @@
-#include "Reconstruction/src/GameCore/Interfaces/IScriptSystem1.hpp"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_IScriptSystem.h"
 #include "Civ6/Src/GameCore/Core/Common/Pathfinder_Instance.h"
 #include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IPlayer.h"
-#include "Reconstruction/inc/Lua/Details/Functions.hpp"
+#include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
-#include "Reconstruction/inc/GameCore/Lua/Utility/Functions.hpp"
-#include "Reconstruction/inc/GameCore/Lua/Functions.hpp"
+#include "Civ6/Src/GameCore/Core/Lua/Lua_DynamicPropertiesHelpers.h"
+#include "Civ6/Src/GameCore/Shared/Lua_ScopedInstance.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Manager.h"
-#include "Reconstruction/inc/GameCore/Cache/Player/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Diplomacy.h"
 #include "CivTech/Libs/Types/Types_Vector.h"
 #include "CivTech/Libs/Types/Types_GUID.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include "Reconstruction/inc/GameCore/Functions.hpp"
 #include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IPlayerCities.h"
-#include "Reconstruction/inc/GameCore/Cache/Lua/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IDefinitions.h"
 #include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IPlayerCulture.h"
 #include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IPlayerDiplomacy.h"
 #include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IAiDiplomacy.h"
@@ -504,7 +503,7 @@ int IPlayer::pRegister(lua_State * L) {
 } // namespace GameCore::Cache::Lua
 
 #ifdef _MSC_VER
-#include "Reconstruction/src/Platform/Memory.hpp"
+#include "CivTech/Libs/Platform/Common/Platform_Memory.h"
 
 namespace GameCore::Lua {
 inline PlayerReference::PlayerReference(PlayerTypes id) : m_id(id) {}

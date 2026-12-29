@@ -6,7 +6,6 @@ using AliasMap = eastl::hash_map<unsigned int, eastl::vector<unsigned int, eastl
 
 } // namespace GameCore::Utilities
 
-#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
 #include "CivTech/Libs/Crypto/Common/Crypto_Crc32.h"
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
@@ -31,7 +30,7 @@ using AliasMap = eastl::hash_map<unsigned int, eastl::vector<unsigned int, eastl
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
-#include "Reconstruction/inc/String/Base.hpp"
+#include "CivTech/Libs/String/Common/String_Base.h"
 #include "CivTech/Libs/String/Common/String_Basic.h"
 #include "CivTech/Libs/String/Common/String_Buffer.h"
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"

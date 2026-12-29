@@ -221,7 +221,7 @@ inline const UnitReferenceCollection & Resource::GetStrategicUnitCollection() co
 
 } // namespace GameCore::Definition
 
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Instance.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Plot_Reflection.h"
@@ -456,5 +456,34 @@ inline const Improvement_ValidResourceReferenceCollection & Resource::GetImprove
 inline const Resource_HarvestReferenceCollection & Resource::GetHarvests() const {
     return m_Harvests;
 }
+
+} // namespace GameCore::Definition
+
+namespace Database { class IDatabaseConnection1; }
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x22118f0
+void ResolveReferences_ResourceHarvests(::Database::IDatabaseConnection1 * db, GameCore::Definition::ResourceCollection & resource, const GameCore::Definition::Resource_HarvestCollection & resource_HarvestDefinitions);
+// XP2 declaration 0x2211900
+void ResolveReferences_ResourceImprovementAdjacentResourceCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::ResourceCollection & resource, const GameCore::Definition::Improvement_ValidAdjacentResourceCollection & improvement_ValidAdjacentResourceDefinitions);
+// XP2 declaration 0x2211910
+void ResolveReferences_ResourceImprovementCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::ResourceCollection & resource, const GameCore::Definition::Improvement_ValidResourceCollection & improvement_ValidResourceDefinitions);
+// XP2 declaration 0x2211920
+void ResolveReferences_ResourcePrereqCivicReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::ResourceCollection & resource, const GameCore::Definition::CivicCollection & civicDefinitions);
+// XP2 declaration 0x2211930
+void ResolveReferences_ResourcePrereqTechReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::ResourceCollection & resource, const GameCore::Definition::TechnologyCollection & technologyDefinitions);
+// XP2 declaration 0x2211940
+void ResolveReferences_ResourceResourceProjectCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::ResourceCollection & resource, const GameCore::Definition::ProjectCollection & projectDefinitions);
+// XP2 declaration 0x2211950
+void ResolveReferences_ResourceStartBiasResourceCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::ResourceCollection & resource, const GameCore::Definition::StartBiasResourceCollection & startBiasResourceDefinitions);
+// XP2 declaration 0x2211960
+void ResolveReferences_ResourceStrategicUnitCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::ResourceCollection & resource, const GameCore::Definition::UnitCollection & unitDefinitions);
+// XP2 declaration 0x2211970
+void ResolveReferences_ResourceTradeRouteYieldChanges(::Database::IDatabaseConnection1 * db, GameCore::Definition::ResourceCollection & resource, const GameCore::Definition::Resource_TradeRouteYieldCollection & resource_TradeRouteYieldDefinitions);
+// XP2 declaration 0x2211980
+void ResolveReferences_ResourceValidTerrains(::Database::IDatabaseConnection1 * db, GameCore::Definition::ResourceCollection & resource, const GameCore::Definition::TerrainCollection & terrainDefinitions);
+// XP2 declaration 0x2211990
+void ResolveReferences_ResourceYieldChangeCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::ResourceCollection & resource, const GameCore::Definition::Resource_YieldChangeCollection & resource_YieldChangeDefinitions);
 
 } // namespace GameCore::Definition

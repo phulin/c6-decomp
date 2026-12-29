@@ -152,7 +152,7 @@ public:
 
 } // namespace GameCore::Definition
 
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 inline void GameCore::Definition::Moment::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -244,5 +244,22 @@ namespace GameCore::Definition {
 inline const char * Moment::GetMomentType() const {
     return m_MomentType.c_str();
 }
+
+} // namespace GameCore::Definition
+
+namespace Database { class IDatabaseConnection1; }
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x2202ff0
+void ResolveReferences_MomentCommemorationReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::MomentCollection & moment, const GameCore::Definition::CommemorationTypeCollection & commemorationTypeDefinitions);
+// XP2 declaration 0x2203000
+void ResolveReferences_MomentMaximumGameEraReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::MomentCollection & moment, const GameCore::Definition::EraCollection & eraDefinitions);
+// XP2 declaration 0x2203010
+void ResolveReferences_MomentMinimumGameEraReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::MomentCollection & moment, const GameCore::Definition::EraCollection & eraDefinitions);
+// XP2 declaration 0x2203020
+void ResolveReferences_MomentObsoleteEraReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::MomentCollection & moment, const GameCore::Definition::EraCollection & eraDefinitions);
 
 } // namespace GameCore::Definition

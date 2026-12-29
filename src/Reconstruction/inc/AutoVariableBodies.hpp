@@ -12,10 +12,10 @@ Serialization::OStream& operator<<(Serialization::OStream&, const VariantMap&);
 }
 #include "Reconstruction/inc/GameCore/AI/Control/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
-#include "Reconstruction/inc/GameCore/Map/Player/Visibility/Functions.hpp"
-#include "Reconstruction/inc/GameCore/Configuration/Player/Functions.hpp"
-#include "Reconstruction/inc/GameCore/Configuration/Game/Functions.hpp"
-#include "Reconstruction/inc/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Configuration_Player.h"
+#include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.h"
+#include "Civ6/Src/GameCore/Shared/GameCore_InternalTypes.h"
+#include "Reconstruction/src/GameCore/Lua/API.hpp"
 // Bodies of the save, load, compare and text functions that a class with FAutoVariable members emits.
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
@@ -23,7 +23,6 @@ Serialization::OStream& operator<<(Serialization::OStream&, const VariantMap&);
 #include "CivTech/Libs/Types/Types_Vector.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.h"
-#include "Reconstruction/inc/Serialization/Functions.hpp"
 #include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.h"
 #include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
 #include "Civ6/Src/GameCore/Shared/Utilities_WeightedVector.h"

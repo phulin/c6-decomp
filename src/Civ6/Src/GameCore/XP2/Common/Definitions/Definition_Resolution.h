@@ -228,7 +228,7 @@ inline void Resolution::ResolveProperties(::Database::IDatabaseQuery1 * query) {
 }
 }
 
-#include "Reconstruction/inc/String/Base.hpp"
+#include "CivTech/Libs/String/Common/String_Base.h"
 
 namespace GameCore::Definition {
 
@@ -252,10 +252,6 @@ inline uint32 Resolution::GetLatestEraHash() const {
     return m_LatestEraHash;
 }
 
-} // namespace GameCore::Definition
-
-namespace GameCore::Definition {
-
 // Linux XP2 RVA 0x280cd60
 inline const char * Resolution::GetEffect1Description() const {
     return m_Effect1Description.IsValid() ? m_Effect1Description.Get().c_str() : nullptr;
@@ -265,5 +261,16 @@ inline const char * Resolution::GetEffect1Description() const {
 inline const char * Resolution::GetEffect2Description() const {
     return m_Effect2Description.IsValid() ? m_Effect2Description.Get().c_str() : nullptr;
 }
+
+} // namespace GameCore::Definition
+
+namespace Database { class IDatabaseConnection1; }
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x22118d0
+void ResolveReferences_ResolutionAiChangeCollectionReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::ResolutionCollection & resolution, const GameCore::Definition::CongressAiChangeCollection & congressAiChangeDefinitions);
+// XP2 declaration 0x22118e0
+void ResolveReferences_ResolutionEffects(::Database::IDatabaseConnection1 * db, GameCore::Definition::ResolutionCollection & resolution, const GameCore::Definition::ResolutionEffectCollection & resolutionEffectDefinitions);
 
 } // namespace GameCore::Definition

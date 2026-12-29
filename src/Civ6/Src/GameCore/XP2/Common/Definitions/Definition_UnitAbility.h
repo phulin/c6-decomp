@@ -107,7 +107,7 @@ inline const UnitAbilityModifierReferenceCollection & UnitAbility::GetUnitAbilit
 
 } // namespace GameCore::Definition
 
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 inline void GameCore::Definition::UnitAbility::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -161,5 +161,14 @@ namespace GameCore::Definition {
 inline bool UnitAbility::IsPermanent() const {
     return m_Permanent;
 }
+
+} // namespace GameCore::Definition
+
+namespace Database { class IDatabaseConnection1; }
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x2211fb0
+void ResolveReferences_UnitAbilityUnitAbilityModifierCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::UnitAbilityCollection & unitAbility, const GameCore::Definition::UnitAbilityModifierCollection & unitAbilityModifierDefinitions);
 
 } // namespace GameCore::Definition

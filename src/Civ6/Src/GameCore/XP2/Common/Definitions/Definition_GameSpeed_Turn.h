@@ -73,7 +73,7 @@ public:
 } // namespace GameCore::Definition
 
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GameSpeed.h"
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 inline void GameCore::Definition::GameSpeed_Turn::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -102,3 +102,14 @@ inline void GameSpeed_Turn::SetGameSpeedReference(const GameCore::Definition::Ga
 namespace GameCore::Definition {
 inline void GameSpeed_Turn::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
+
+namespace Database { class IDatabaseConnection1; }
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x21fa0d0
+void ResolveReferences_GameSpeed_TurnGameSpeedReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::GameSpeed_TurnCollection & gameSpeed_Turn, const GameCore::Definition::GameSpeedCollection & gameSpeedDefinitions);
+
+} // namespace GameCore::Definition

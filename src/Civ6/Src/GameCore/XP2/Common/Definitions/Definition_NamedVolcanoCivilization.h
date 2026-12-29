@@ -72,7 +72,7 @@ inline const GameCore::Definition::NamedVolcano * NamedVolcanoCivilization::GetN
 } // namespace GameCore::Definition
 
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_NamedVolcano.h"
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 inline void GameCore::Definition::NamedVolcanoCivilization::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -92,3 +92,14 @@ inline void NamedVolcanoCivilization::ResolveProperties(::Database::IDatabaseQue
 namespace GameCore::Definition {
 inline const char * NamedVolcanoCivilization::GetCivilizationType() const { return m_CivilizationType.c_str(); }
 }
+
+namespace Database { class IDatabaseConnection1; }
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x2204760
+void ResolveReferences_NamedVolcanoCivilizationNamedVolcanoReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::NamedVolcanoCivilizationCollection & namedVolcanoCivilization, const GameCore::Definition::NamedVolcanoCollection & namedVolcanoDefinitions);
+
+} // namespace GameCore::Definition

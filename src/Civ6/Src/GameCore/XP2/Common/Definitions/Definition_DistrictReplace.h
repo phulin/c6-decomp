@@ -81,8 +81,8 @@ public:
 } // namespace GameCore::Definition
 
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
-#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
+#include "Civ6/Src/GameCore/Shared/Utilities.h"
 inline void GameCore::Definition::DistrictReplace::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -122,13 +122,22 @@ namespace GameCore::Definition {
 // Linux XP2 RVA 0x20dd960
 inline const District * DistrictReplace::GetBaseDistrictReference() const { return m_BaseDistrictReference; }
 
-} // namespace GameCore::Definition
-
-namespace GameCore::Definition {
-
 // Linux XP2 RVA 0x231bb70
 inline const char * DistrictReplace::GetTypeName() const {
     return m_CivUniqueDistrictType.c_str();
 }
+
+} // namespace GameCore::Definition
+
+namespace Database { class IDatabaseConnection1; }
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x21f5440
+void ResolveReferences_DistrictReplaceBaseDistrictReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::DistrictReplaceCollection & districtReplace, const GameCore::Definition::DistrictCollection & districtDefinitions);
+// XP2 declaration 0x21f5450
+void ResolveReferences_DistrictReplaceReplacementDistrictReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::DistrictReplaceCollection & districtReplace, const GameCore::Definition::DistrictCollection & districtDefinitions);
 
 } // namespace GameCore::Definition

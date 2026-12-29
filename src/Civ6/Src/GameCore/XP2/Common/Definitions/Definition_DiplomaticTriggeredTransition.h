@@ -96,7 +96,7 @@ public:
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticState.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticTrigger.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_CivilizationLevel.h"
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 inline void GameCore::Definition::DiplomaticTriggeredTransition::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -139,3 +139,20 @@ inline void DiplomaticTriggeredTransition::SetTriggerReference(const GameCore::D
 namespace GameCore::Definition {
 inline void DiplomaticTriggeredTransition::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
+
+namespace Database { class IDatabaseConnection1; }
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x21f3e70
+void ResolveReferences_DiplomaticTriggeredTransitionCivLevelReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::DiplomaticTriggeredTransitionCollection & diplomaticTriggeredTransition, const GameCore::Definition::CivilizationLevelCollection & civilizationLevelDefinitions);
+// XP2 declaration 0x21f3e80
+void ResolveReferences_DiplomaticTriggeredTransitionOpponentCivLevelReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::DiplomaticTriggeredTransitionCollection & diplomaticTriggeredTransition, const GameCore::Definition::CivilizationLevelCollection & civilizationLevelDefinitions);
+// XP2 declaration 0x21f3e90
+void ResolveReferences_DiplomaticTriggeredTransitionTransitionStateReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::DiplomaticTriggeredTransitionCollection & diplomaticTriggeredTransition, const GameCore::Definition::DiplomaticStateCollection & diplomaticStateDefinitions);
+// XP2 declaration 0x21f3ea0
+void ResolveReferences_DiplomaticTriggeredTransitionTriggerReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::DiplomaticTriggeredTransitionCollection & diplomaticTriggeredTransition, const GameCore::Definition::DiplomaticTriggerCollection & diplomaticTriggerDefinitions);
+
+} // namespace GameCore::Definition

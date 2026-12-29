@@ -30,7 +30,7 @@ template TypedVariant* TypedVariantMap::SetVariant(
 
 } // namespace Data
 
-#include "Reconstruction/src/Platform/Memory.hpp"
+#include "CivTech/Libs/Platform/Common/Platform_Memory.h"
 #include <cstring>
 
 namespace Platform { void* memcpy(void*, const void*, std::size_t); }

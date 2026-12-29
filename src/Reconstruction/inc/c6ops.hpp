@@ -167,7 +167,7 @@
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ModifierSystem.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_RequirementSystem.h"
-#include "Reconstruction/inc/Localization/String.hpp"
+#include "CivTech/Libs/Localization/include/Localization.h"
 #include "Reconstruction/inc/c6elems.hpp"
 namespace Serialization { class IStream; class OStream; }
 namespace Serialization { Serialization::IStream& operator>>(Serialization::IStream&, GameCore::AI::ActionEvalVector&); }

@@ -1,6 +1,6 @@
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.h"
 #include "Civ6/Src/GameCore/Shared/XP1/Cache/Cache_Lua_IPlayerGovernors.h"
-#include "Reconstruction/inc/GameCore/Cache/Lua/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IDefinitions.h"
 #include "Civ6/Src/GameCore/Shared/XP1/Cache/XP1_Cache_Lua_IPlayer.h"
 #include "Reconstruction/src/GameCore/Lua/API.hpp"
 #include "Civ6/Src/GameCore/Shared/Lua_ScopedVirtualInstance.h"
@@ -48,7 +48,7 @@ int32 IPlayer::lGetCivilianLoyalty(lua_State * L) {
 } // namespace GameCore::Cache::Lua::XP1
 
 #ifdef _MSC_VER
-#include "Reconstruction/src/Platform/Memory.hpp"
+#include "CivTech/Libs/Platform/Common/Platform_Memory.h"
 namespace GameCore::Cache::Lua::XP1 {
 
 void IPlayer::Register(lua_State* L) {

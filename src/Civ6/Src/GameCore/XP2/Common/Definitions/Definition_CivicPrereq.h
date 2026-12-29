@@ -75,7 +75,7 @@ inline const GameCore::Definition::Civic * CivicPrereq::GetPrereqCivicReference(
 } // namespace GameCore::Definition
 
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.h"
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 inline void GameCore::Definition::CivicPrereq::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -95,3 +95,16 @@ inline void CivicPrereq::SetPrereqCivicReference(const GameCore::Definition::Civ
 namespace GameCore::Definition {
 inline void CivicPrereq::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
+
+namespace Database { class IDatabaseConnection1; }
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x21ef700
+void ResolveReferences_CivicPrereqCivicReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::CivicPrereqCollection & civicPrereq, const GameCore::Definition::CivicCollection & civicDefinitions);
+// XP2 declaration 0x21ef710
+void ResolveReferences_CivicPrereqPrereqCivicReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::CivicPrereqCollection & civicPrereq, const GameCore::Definition::CivicCollection & civicDefinitions);
+
+} // namespace GameCore::Definition

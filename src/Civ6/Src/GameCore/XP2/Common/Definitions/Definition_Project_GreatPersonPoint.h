@@ -126,3 +126,16 @@ inline void Project_GreatPersonPoint::SetProjectReference(const GameCore::Defini
 namespace GameCore::Definition {
 inline void Project_GreatPersonPoint::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
+
+namespace Database { class IDatabaseConnection1; }
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x2206b40
+void ResolveReferences_Project_GreatPersonPointGreatPersonClassReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Project_GreatPersonPointCollection & project_GreatPersonPoint, const GameCore::Definition::GreatPersonClassCollection & greatPersonClassDefinitions);
+// XP2 declaration 0x2206b50
+void ResolveReferences_Project_GreatPersonPointProjectReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Project_GreatPersonPointCollection & project_GreatPersonPoint, const GameCore::Definition::ProjectCollection & projectDefinitions);
+
+} // namespace GameCore::Definition

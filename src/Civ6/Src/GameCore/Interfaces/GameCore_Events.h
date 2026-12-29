@@ -167,3 +167,10 @@ inline CacheEventStreamID::CacheEventStreamID(uint hTypeIn, uint uiIDIn) {
     uiID = uiIDIn;
 }
 }
+
+namespace GameCore::Events {
+
+// XP2 declaration 0x293b000
+void Register();
+
+} // namespace GameCore::Events

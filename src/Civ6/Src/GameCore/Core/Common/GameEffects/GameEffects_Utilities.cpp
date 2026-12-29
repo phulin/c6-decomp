@@ -1,4 +1,4 @@
-#include "Reconstruction/inc/GameEffects/LexicalConversion/Functions.hpp"
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Utilities.h"
 #include "CivTech/Libs/Platform/Common/Platform_String.h"
 
 namespace GameEffects::LexicalConversion {

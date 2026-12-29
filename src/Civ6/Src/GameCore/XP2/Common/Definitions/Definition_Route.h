@@ -122,7 +122,7 @@ inline uint32 Route::GetCollectionIndex() const {
 
 } // namespace GameCore::Definition
 
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 namespace GameCore::Definition {
 inline void Route::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
@@ -231,3 +231,14 @@ inline void Route::SetValidBuildUnits(Route_ValidBuildUnitReferenceCollection &&
     m_ValidBuildUnits = std::move(validBuildUnits);
 }
 }
+
+namespace Database { class IDatabaseConnection1; }
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x2211a10
+void ResolveReferences_RoutePrereqEraReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::RouteCollection & route, const GameCore::Definition::EraCollection & eraDefinitions);
+// XP2 declaration 0x2211a20
+void ResolveReferences_RouteValidBuildUnits(::Database::IDatabaseConnection1 * db, GameCore::Definition::RouteCollection & route, const GameCore::Definition::Route_ValidBuildUnitCollection & route_ValidBuildUnitDefinitions);
+
+} // namespace GameCore::Definition

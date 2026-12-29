@@ -149,7 +149,7 @@ inline uint32 GameCore::Definition::DiplomaticVisibilitySource::GetCollectionInd
     return m_CollectionIndex;
 }
 
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 inline void GameCore::Definition::DiplomaticVisibilitySource::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -229,5 +229,20 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x231b9a0
 inline const char * DiplomaticVisibilitySource::GetTypeName() const { return m_VisibilitySourceType.c_str(); }
+
+} // namespace GameCore::Definition
+
+namespace Database { class IDatabaseConnection1; }
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x21f43f0
+void ResolveReferences_DiplomaticVisibilitySourceGreatPersonIndividualReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::DiplomaticVisibilitySourceCollection & diplomaticVisibilitySource, const GameCore::Definition::GreatPersonIndividualCollection & greatPersonIndividualDefinitions);
+// XP2 declaration 0x21f4400
+void ResolveReferences_DiplomaticVisibilitySourcePrereqTechReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::DiplomaticVisibilitySourceCollection & diplomaticVisibilitySource, const GameCore::Definition::TechnologyCollection & technologyDefinitions);
+// XP2 declaration 0x21f4410
+void ResolveReferences_DiplomaticVisibilitySourceTraitReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::DiplomaticVisibilitySourceCollection & diplomaticVisibilitySource, const GameCore::Definition::TraitCollection & traitDefinitions);
 
 } // namespace GameCore::Definition

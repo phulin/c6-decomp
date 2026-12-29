@@ -19,7 +19,9 @@
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
 
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
-#include "Reconstruction/inc/GameCore/Map/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.h"
+#include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
+#include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.h"
 
 namespace GameCore::Map::Improvement {
 

@@ -61,7 +61,7 @@ Component* CoreComponentContainer<Component>::EditComponentByIndex(uint index) {
     return index < static_cast<uint>(m_kComponents.size()) ? m_kComponents[index].m_pkPtr.get() : nullptr;
 }
 
-#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/Utilities.h"
 
 #include <utility>
 

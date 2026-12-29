@@ -21,3 +21,14 @@ namespace GameCore::LocalOptions {
 using MapType = ::Data::TypedVariantKeyedContainer;
 
 } // namespace GameCore::LocalOptions
+
+#include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
+
+namespace GameCore::LocalOptions {
+
+// XP2 declaration 0x2a415d0
+const GameCore::LocalOptions::MapType & GetLocalOptions(uint uiKey);
+// XP2 declaration 0x2a415b0
+const GameCore::LocalOptions::MapType & GetLocalOptions();
+
+} // namespace GameCore::LocalOptions

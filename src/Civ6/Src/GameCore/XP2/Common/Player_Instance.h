@@ -177,8 +177,7 @@ namespace Serialization { class OStream; }
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
 
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
-#include "Reconstruction/inc/GameCore/Definitions/GetImprovementDefinitions.hpp"
-#include "Reconstruction/inc/GameCore/Definitions/GetProjectDefinitions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
 
 #include "Civ6/Src/GameCore/Interfaces/GameCore_FixedPoint.h"
 

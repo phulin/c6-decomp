@@ -55,7 +55,8 @@ protected:
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Landmass.h"
 #include "Reconstruction/src/GameCore/Lua/API.hpp"
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
-#include "Reconstruction/inc/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/GameCore_InternalTypes.h"
+#include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
 namespace GameCore::Lua {
 inline const char * IMapStartPositioner::GetInstanceName() { return "StartPositioner"; }
 }

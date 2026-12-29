@@ -298,3 +298,21 @@ inline void StartPositioner::SetStartPosition(int iPlot, GameCore::CivilizationT
     SetStartPosition(iPlot, info);
 }
 }
+
+namespace GameCore::Interfaces { class ICore; }
+namespace GameCore::Map { class IInstance; }
+namespace GameCore::Map { class Instance; }
+namespace GameCore { struct PlotCoord; }
+struct HEXVec;
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_FixedPoint.h"
+#include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.h"
+
+namespace GameCore::Map {
+
+// XP2 declaration 0x2d132f0
+void ClearPlayerStartPositionConfig(GameCore::PlayerTypes ePlayer);
+// XP2 declaration 0x2d0f1d0
+void SetPlayerStartPositionConfig(GameCore::PlayerTypes ePlayer, int iPlot);
+
+} // namespace GameCore::Map

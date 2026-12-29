@@ -121,7 +121,7 @@ public:
 
 } // namespace GameCore::Definition
 
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 inline uint32 GameCore::Definition::SecretSociety::GetCollectionIndex() const {
     return m_CollectionIndex;
 }
@@ -183,3 +183,14 @@ inline const char * SecretSociety::GetName() const {
 namespace GameCore::Definition {
 inline const GameCore::Definition::Governor * SecretSociety::GetGovernorReference() const { return m_GovernorReference; }
 }
+
+namespace Database { class IDatabaseConnection1; }
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x2211ab0
+void ResolveReferences_SecretSocietyGovernorReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::SecretSocietyCollection & secretSociety, const GameCore::Definition::GovernorCollection & governorDefinitions);
+
+} // namespace GameCore::Definition

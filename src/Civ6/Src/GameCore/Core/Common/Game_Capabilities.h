@@ -144,5 +144,18 @@ inline bool InstanceComparator::operator()(const Instance& a, const Instance& b)
 }
 }
 
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
-#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
+#include "Civ6/Src/GameCore/Shared/Utilities.h"
+
+namespace GameCore::Game::Capabilities { class Manager; }
+
+namespace GameCore::Game::Capabilities {
+
+// XP2 declaration 0x2965910
+const GameCore::Game::Capabilities::Manager & Get();
+// XP2 declaration 0x2965920
+const GameCore::Game::Capabilities::Manager & GetInstance();
+// XP2 declaration 0x2965930
+bool HasInstance();
+
+} // namespace GameCore::Game::Capabilities

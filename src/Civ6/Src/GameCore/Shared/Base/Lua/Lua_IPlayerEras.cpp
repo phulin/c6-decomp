@@ -1,6 +1,6 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include "Reconstruction/inc/GameCore/Functions.hpp"
-#include "Reconstruction/inc/GameCore/Lua/Utility/Functions.hpp"
+#include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
+#include "Civ6/Src/GameCore/Core/Lua/Lua_DynamicPropertiesHelpers.h"
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_IPlayerEras.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Eras.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"

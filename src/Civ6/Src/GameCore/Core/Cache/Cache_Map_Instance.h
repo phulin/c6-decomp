@@ -296,3 +296,15 @@ inline GameCore::Cache::Map::Plot::Instance * Instance::EditPlotUnchecked(int iI
     return m_aPlots ? m_aPlots + iIndex : nullptr;
 }
 }
+
+namespace GameCore::Cache::Map { class Instance; }
+namespace GameCore { struct PlotCoord; }
+
+namespace GameCore::Cache::Map {
+
+// XP2 declaration 0x27c3b10
+GameCore::Cache::Map::Instance & EditInstance();
+// XP2 declaration 0x27c3b00
+const GameCore::Cache::Map::Instance & GetInstance();
+
+} // namespace GameCore::Cache::Map

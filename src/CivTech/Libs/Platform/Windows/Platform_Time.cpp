@@ -1,8 +1,7 @@
 #include "CivTech/Libs/Platform/Common/Platform_Time.h"
 
 #ifdef _MSC_VER
-#include "Reconstruction/src/Platform/Logging.hpp"
-#include "Reconstruction/src/Platform/Time.hpp"
+#include "CivTech/Libs/Platform/Common/Platform_Log.h"
 #include <ctime>
 
 // The local VS2015 kit lacks the Windows SDK headers.

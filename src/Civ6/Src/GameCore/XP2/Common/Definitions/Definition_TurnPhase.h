@@ -164,3 +164,16 @@ inline void TurnPhase::SetInactiveSegment(const TurnSegment * inactiveSegment) {
     m_InactiveSegment = inactiveSegment;
 }
 }
+
+namespace Database { class IDatabaseConnection1; }
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x2211e10
+void ResolveReferences_TurnPhaseActiveSegment(::Database::IDatabaseConnection1 * db, GameCore::Definition::TurnPhaseCollection & turnPhase, const GameCore::Definition::TurnSegmentCollection & turnSegmentDefinitions);
+// XP2 declaration 0x2211e20
+void ResolveReferences_TurnPhaseInactiveSegment(::Database::IDatabaseConnection1 * db, GameCore::Definition::TurnPhaseCollection & turnPhase, const GameCore::Definition::TurnSegmentCollection & turnSegmentDefinitions);
+
+} // namespace GameCore::Definition

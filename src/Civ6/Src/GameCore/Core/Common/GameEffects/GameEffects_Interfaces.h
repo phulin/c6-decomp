@@ -335,3 +335,25 @@ inline RequirementSetParameters::RequirementSetParameters(GameEffects::Instance 
       Context(std::move(context)), Subject(std::move(subject)) {}
 
 } // namespace GameEffects
+
+namespace GameCore::City { class Instance; }
+namespace GameCore::Combat { class Results; }
+namespace GameCore::District { class Instance; }
+namespace GameCore::Governor { class Instance; }
+namespace GameCore::Player { class CityID; }
+namespace GameCore::Player { class Instance; }
+namespace GameCore { struct PlotCoord; }
+namespace GameCore::Trade { class Route; }
+namespace GameCore::Unit { class Instance; }
+namespace GameEffects { struct ImprovementReference; }
+namespace GameEffects { class ObjectPool; }
+
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_ExternalTypes.h"
+
+namespace GameEffects {
+
+// XP2 declaration 0x23292e0
+const char * SubRequirementStateIcon(GameEffects::SubRequirementState curState) noexcept;
+
+} // namespace GameEffects

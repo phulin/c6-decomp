@@ -83,7 +83,7 @@ public:
 
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_CivilizationLevel.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticState.h"
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 inline void GameCore::Definition::DiplomaticStartState::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -112,3 +112,18 @@ inline void DiplomaticStartState::SetPlayerCivLevelReference(const GameCore::Def
 namespace GameCore::Definition {
 inline void DiplomaticStartState::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
+
+namespace Database { class IDatabaseConnection1; }
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x21f33f0
+void ResolveReferences_DiplomaticStartStateDiplomaticStateReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::DiplomaticStartStateCollection & diplomaticStartState, const GameCore::Definition::DiplomaticStateCollection & diplomaticStateDefinitions);
+// XP2 declaration 0x21f3400
+void ResolveReferences_DiplomaticStartStateOpponentCivLevelReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::DiplomaticStartStateCollection & diplomaticStartState, const GameCore::Definition::CivilizationLevelCollection & civilizationLevelDefinitions);
+// XP2 declaration 0x21f3410
+void ResolveReferences_DiplomaticStartStatePlayerCivLevelReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::DiplomaticStartStateCollection & diplomaticStartState, const GameCore::Definition::CivilizationLevelCollection & civilizationLevelDefinitions);
+
+} // namespace GameCore::Definition

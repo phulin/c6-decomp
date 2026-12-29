@@ -1224,7 +1224,7 @@
 #include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_Victory_Helpers.cpp"
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Serialization.cpp"
 
-#include "Reconstruction/src/Localization/Functions.hpp"
+#include "CivTech/Libs/Localization/include/Localization.h"
 #include <utility>
 
 // Linux XP2 RVA 0x24239f0

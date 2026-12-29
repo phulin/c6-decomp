@@ -79,7 +79,7 @@ public:
 
 } // namespace GameCore::Definition
 
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 inline void GameCore::Definition::Resource_SeaLuxury::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }

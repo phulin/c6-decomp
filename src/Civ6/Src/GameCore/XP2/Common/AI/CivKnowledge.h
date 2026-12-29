@@ -33,7 +33,7 @@ namespace Serialization { class IStream; }
 namespace Serialization { class OStream; }
 
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
-#include "Reconstruction/inc/GameCore/Definitions/GetResourceDefinitions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
 
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IDType.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
@@ -430,7 +430,6 @@ namespace GameCore::Unit { class Instance; }
 namespace Serialization { class IStream; }
 namespace Serialization { class OStream; }
 
-#include "Reconstruction/inc/GameCore/Definitions/GetUnitDefinitions.hpp"
 
 namespace GameCore::AI { class CivKnowledge; }
 namespace Serialization {

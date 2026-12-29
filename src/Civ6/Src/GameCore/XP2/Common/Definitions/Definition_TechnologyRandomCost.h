@@ -76,7 +76,7 @@ inline int32 TechnologyRandomCost::GetCost() const {
 
 } // namespace GameCore::Definition
 
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.h"
 inline void GameCore::Definition::TechnologyRandomCost::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
@@ -97,3 +97,14 @@ inline void TechnologyRandomCost::ResolveProperties(::Database::IDatabaseQuery1 
 namespace GameCore::Definition {
 inline void TechnologyRandomCost::SetTechnologyReference(const GameCore::Definition::Technology * technologyReference) { m_TechnologyReference = technologyReference; }
 }
+
+namespace Database { class IDatabaseConnection1; }
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x2211d60
+void ResolveReferences_TechnologyRandomCostTechnologyReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::TechnologyRandomCostCollection & technologyRandomCost, const GameCore::Definition::TechnologyCollection & technologyDefinitions);
+
+} // namespace GameCore::Definition

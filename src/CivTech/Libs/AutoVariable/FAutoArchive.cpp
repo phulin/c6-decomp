@@ -2,8 +2,8 @@
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
 #include "CivTech/Libs/AutoVariable/FAutoVariableBase.h"
 #include "Reconstruction/inc/FGameSyncInterface.hpp"
-#include "Reconstruction/src/Platform/Logging.hpp"
-#include "Reconstruction/src/Platform/Memory.hpp"
+#include "CivTech/Libs/Platform/Common/Platform_Log.h"
+#include "CivTech/Libs/Platform/Common/Platform_Memory.h"
 #include "CivTech/Libs/Platform/Common/Platform_String.h"
 #include "CivTech/Libs/AutoVariable/FAutoVariableTypes.h"
 #include <algorithm>

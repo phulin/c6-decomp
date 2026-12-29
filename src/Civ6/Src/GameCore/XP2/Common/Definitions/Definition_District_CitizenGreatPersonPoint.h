@@ -80,7 +80,7 @@ public:
 
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatPersonClass.h"
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 inline void GameCore::Definition::District_CitizenGreatPersonPoint::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -112,3 +112,16 @@ inline const GameCore::Definition::District * District_CitizenGreatPersonPoint::
 namespace GameCore::Definition {
 inline const GameCore::Definition::GreatPersonClass * District_CitizenGreatPersonPoint::GetGreatPersonClassReference() const { return m_GreatPersonClassReference; }
 }
+
+namespace Database { class IDatabaseConnection1; }
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x21f57b0
+void ResolveReferences_District_CitizenGreatPersonPointDistrictReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::District_CitizenGreatPersonPointCollection & district_CitizenGreatPersonPoint, const GameCore::Definition::DistrictCollection & districtDefinitions);
+// XP2 declaration 0x21f57c0
+void ResolveReferences_District_CitizenGreatPersonPointGreatPersonClassReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::District_CitizenGreatPersonPointCollection & district_CitizenGreatPersonPoint, const GameCore::Definition::GreatPersonClassCollection & greatPersonClassDefinitions);
+
+} // namespace GameCore::Definition

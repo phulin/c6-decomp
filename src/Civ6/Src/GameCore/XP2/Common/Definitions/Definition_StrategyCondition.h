@@ -95,7 +95,7 @@ public:
 
 } // namespace GameCore::Definition
 
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Strategy.h"
 inline uint32 GameCore::Definition::StrategyCondition::GetConditionFunctionHash() const {
     return m_ConditionFunctionHash;
@@ -146,3 +146,14 @@ inline void StrategyCondition::SetStrategyReference(const GameCore::Definition::
 }
 namespace GameCore::Definition {
 }
+
+namespace Database { class IDatabaseConnection1; }
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x2211c60
+void ResolveReferences_StrategyConditionStrategyReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::StrategyConditionCollection & strategyCondition, const GameCore::Definition::StrategyCollection & strategyDefinitions);
+
+} // namespace GameCore::Definition

@@ -140,3 +140,14 @@ inline void HeroClassProgression::SetRangedCombatStrength(const GameCore::Option
     m_RangedCombatStrength = rangedCombatStrength;
 }
 }
+
+namespace Database { class IDatabaseConnection1; }
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x21fee80
+void ResolveReferences_HeroClassProgressionHeroClassReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::HeroClassProgressionCollection & heroClassProgression, const GameCore::Definition::HeroClassCollection & heroClassDefinitions);
+
+} // namespace GameCore::Definition

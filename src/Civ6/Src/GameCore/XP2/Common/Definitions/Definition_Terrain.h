@@ -165,7 +165,7 @@ inline const TerrainClassReferenceCollection & Terrain::GetTerrainClasses() cons
 
 } // namespace GameCore::Definition
 
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 namespace GameCore::Definition {
 inline void Terrain::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
@@ -360,5 +360,22 @@ namespace GameCore::Definition {
 inline bool Terrain::IsMountain() const {
     return m_Mountain;
 }
+
+} // namespace GameCore::Definition
+
+namespace Database { class IDatabaseConnection1; }
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x2211d70
+void ResolveReferences_TerrainImprovementAdjacentTerrainCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::TerrainCollection & terrain, const GameCore::Definition::Improvement_ValidAdjacentTerrainCollection & improvement_ValidAdjacentTerrainDefinitions);
+// XP2 declaration 0x2211d80
+void ResolveReferences_TerrainImprovementCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::TerrainCollection & terrain, const GameCore::Definition::Improvement_ValidTerrainCollection & improvement_ValidTerrainDefinitions);
+// XP2 declaration 0x2211d90
+void ResolveReferences_TerrainStartBiasTerrainCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::TerrainCollection & terrain, const GameCore::Definition::StartBiasTerrainCollection & startBiasTerrainDefinitions);
+// XP2 declaration 0x2211da0
+void ResolveReferences_TerrainTerrainClasses(::Database::IDatabaseConnection1 * db, GameCore::Definition::TerrainCollection & terrain, const GameCore::Definition::TerrainClassCollection & terrainClassDefinitions);
+// XP2 declaration 0x2211db0
+void ResolveReferences_TerrainValidResources(::Database::IDatabaseConnection1 * db, GameCore::Definition::TerrainCollection & terrain, const GameCore::Definition::ResourceCollection & resourceDefinitions);
 
 } // namespace GameCore::Definition

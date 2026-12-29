@@ -43,7 +43,7 @@ KeyedTypedVariant& KeyedTypedVariant::operator=(const KeyedTypedVariant& source)
 // XP2 compares float values without a separate unordered branch.
 #pragma float_control(precise, off, push)
 
-#include "Reconstruction/src/Platform/Memory.hpp"
+#include "CivTech/Libs/Platform/Common/Platform_Memory.h"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 #include "CivTech/Libs/Types/Types_ArrayMap.h"
 

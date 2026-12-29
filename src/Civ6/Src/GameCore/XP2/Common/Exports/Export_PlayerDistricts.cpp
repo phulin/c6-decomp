@@ -2,7 +2,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_District_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Districts.h"
-#include "Reconstruction/inc/GameCore/Functions.hpp"
+#include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IDType.h"
 #include "Civ6/Src/GameCore/XP2/Common/Exports/Export_District.h"
 #include "Civ6/Src/GameCore/XP2/Common/Exports/Export_Context.h"

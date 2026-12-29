@@ -1,6 +1,6 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCore_FixedPoint.h"
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Espionage.h"
-#include "Reconstruction/inc/GameCore/Rules/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/Utilities.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
@@ -14,21 +14,18 @@
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
-#include "Reconstruction/inc/GameCore/Functions.hpp"
-#include "Reconstruction/inc/GameCore/Rules/Espionage/Functions.hpp"
+#include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
-#include "Reconstruction/inc/Localization/String.hpp"
-#include "Reconstruction/inc/GameCore/Cache/Map/Functions.hpp"
-#include "Reconstruction/inc/GameCore/Unit/Functions.hpp"
+#include "Civ6/Src/GameCore/Core/Cache/Cache_Map_Utility.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
-#include "Reconstruction/inc/GameCore/Player/Functions.hpp"
-#include "Reconstruction/inc/GameCore/Cache/Context/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+#include "Civ6/Src/GameCore/Core/Cache/Cache_Context_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Units.h"
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Plot_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Manager.h"
-#include "Reconstruction/src/GameCore/Interfaces/IEngineUtility1.hpp"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_IUtility.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_Manager.h"
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_UnitCommand.h"
@@ -325,7 +322,6 @@ Localization::String Manager::GetCommandHelpText(GameCore::Unit::Commands::Types
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_BaseHandler.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.h"
 #include "Civ6/Src/GameCore/XP2/Common/Formation_Instance.h"
-#include "Reconstruction/inc/GameCore/Rules/Movement/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Movement.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.h"
 
@@ -407,7 +403,7 @@ bool Manager::GetReachableZonesOfControl(const GameCore::Player::ComponentID& id
 #ifdef _MSC_VER
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitAbility.h"
-#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierDefinition.h"
@@ -439,7 +435,9 @@ void Manager::GetUnitAbilitySummaries(UnitAbilityTypes type,
 #ifdef _MSC_VER
 #include "Civ6/Src/GameCore/Core/Common/Route_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Route_Instance.h"
-#include "Reconstruction/inc/GameCore/Map/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.h"
+#include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
+#include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.h"
 #include "Civ6/Src/GameCore/Core/Common/Pathfinder_Node.h"
 namespace GameCore::Cache::Unit {
 
@@ -531,7 +529,6 @@ bool Manager::GetMoveToPath(const GameCore::Player::ComponentID& unitID, uint en
 #ifdef _MSC_VER
 #include "Civ6/Src/GameCore/XP2/Common/Combat_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Combat.h"
-#include "Reconstruction/inc/GameCore/Rules/Combat/Functions.hpp"
 namespace GameCore::Cache::Unit {
 
 bool Manager::GetReachableTargets(const GameCore::Player::ComponentID& id, int turns, PlotListWithTurns& plots,

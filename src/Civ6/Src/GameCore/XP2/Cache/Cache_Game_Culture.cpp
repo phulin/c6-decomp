@@ -1,5 +1,5 @@
 #include "Civ6/Src/GameCore/XP2/Common/Game_Culture.h"
-#include "Reconstruction/inc/GameCore/Game/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
 #include "EASTL/vector.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Culture.h"
 #include "CivTech/Libs/Localization/include/Localization.h"

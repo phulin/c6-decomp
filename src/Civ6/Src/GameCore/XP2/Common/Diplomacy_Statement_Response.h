@@ -39,4 +39,4 @@ protected:
 } // namespace GameCore::Diplomacy::Statement
 
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.h"
-#include "Reconstruction/src/Platform/Memory.hpp"
+#include "CivTech/Libs/Platform/Common/Platform_Memory.h"

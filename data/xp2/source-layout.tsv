@@ -212,7 +212,7 @@ auto/GameCore/Cache/City/Manager.inl	src/Civ6/Src/GameCore/XP2/Cache/Cache_City_
 auto/GameCore/Cache/City/Power.inl	src/Civ6/Src/GameCore/XP2/Cache/Cache_City_Power.h	Civ6/Src/GameCore/XP2/Cache/Cache_City_Power.h	31	owner
 auto/GameCore/Cache/City/Religion.inl	src/Civ6/Src/GameCore/XP2/Cache/Cache_City_Religion.h	Civ6/Src/GameCore/XP2/Cache/Cache_City_Religion.h	0	owner
 auto/GameCore/Cache/Congress/Manager.inl	src/Civ6/Src/GameCore/XP2/Cache/Cache_World_Congress.h	Civ6/Src/GameCore/XP2/Cache/Cache_World_Congress.h	30	owner
-auto/GameCore/Cache/Context/Functions.inl	src/Reconstruction/inc/GameCore/Cache/Context/Functions.hpp		0	unknown
+auto/GameCore/Cache/Context/Functions.inl	src/Civ6/Src/GameCore/Core/Cache/Cache_Context_Instance.h		0	inferred
 auto/GameCore/Cache/Context/Instance.inl	src/Civ6/Src/GameCore/Core/Cache/Cache_Context_Instance.cpp	Civ6/Src/GameCore/Core/Cache/Cache_Context_Instance.cpp	0	definition
 auto/GameCore/Cache/Diplomacy/Deal/Manager.inl	src/Civ6/Src/GameCore/XP2/Cache/Cache_Deal_Manager.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Deal_Manager.cpp	0	definition
 auto/GameCore/Cache/District/Instance.inl	src/Civ6/Src/GameCore/XP2/Cache/Cache_District_Instance.h	Civ6/Src/GameCore/XP2/Cache/Cache_District_Instance.h	28	owner
@@ -326,7 +326,8 @@ auto/GameCore/Cache/Lua/XP2/IPlayerTrade.inl	src/Civ6/Src/GameCore/Shared/XP2/Ca
 auto/GameCore/Cache/Map/CityPlots.inl	src/Civ6/Src/GameCore/Core/Cache/Cache_Map_CityPlots.h	Civ6/Src/GameCore/Core/Cache/Cache_Map_CityPlots.h	32	owner
 auto/GameCore/Cache/Map/EventStream/PlotPropertiesEntry.inl	src/Civ6/Src/GameCore/Core/Cache/Cache_Map_EventStream.h	Civ6/Src/GameCore/Core/Cache/Cache_Map_EventStream.h	65	owner
 auto/GameCore/Cache/Map/Feature/Manager.inl	src/Civ6/Src/GameCore/Shared/XP2/Cache/XP2_Cache_Map_Feature_Manager.cpp	Civ6/Src/GameCore/Shared/XP2/Cache/XP2_Cache_Map_Feature_Manager.cpp	18	definition
-auto/GameCore/Cache/Map/Functions.inl	src/Reconstruction/inc/GameCore/Cache/Map/Functions.hpp		0	unknown
+auto/GameCore/Cache/Map/Functions.inl	src/Civ6/Src/GameCore/Core/Cache/Cache_Map_Utility.h	Civ6/Src/GameCore/Core/Cache/Cache_Map_Utility.h	0	declaration
+auto/GameCore/Cache/Map/Functions.inl	src/Civ6/Src/GameCore/Core/Cache/Cache_Map_Instance.h		0	inferred
 auto/GameCore/Cache/Map/Instance.inl	src/Civ6/Src/GameCore/Core/Cache/Cache_Map_Instance.h	Civ6/Src/GameCore/Core/Cache/Cache_Map_Instance.h	69	owner
 auto/GameCore/Cache/Map/Player/Visibility/Instance.inl	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_Visibility_Instance.h	Civ6/Src/GameCore/XP2/Cache/Cache_Player_Visibility_Instance.h	41	owner
 auto/GameCore/Cache/Map/Player/Visibility/Manager.inl	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_Visibility_Manager.h	Civ6/Src/GameCore/XP2/Cache/Cache_Player_Visibility_Manager.h	28	owner
@@ -1906,7 +1907,7 @@ auto/GameCore/Interfaces/IDefinitions1.inl	src/Civ6/Src/GameCore/Interfaces/Game
 auto/GameCore/Interfaces/IDefinitions2.inl	src/Civ6/Src/GameCore/Interfaces/GameCore_IDefinitions.h	Civ6/Src/GameCore/Interfaces/GameCore_IDefinitions.h	83	owner
 auto/GameCore/Interfaces/IDiplomacyManager1.inl	src/Civ6/Src/GameCore/Interfaces/GameCore_IDiplomacyManager.h	Civ6/Src/GameCore/Interfaces/GameCore_IDiplomacyManager.h	23	owner
 auto/GameCore/Interfaces/IDistrict1.inl	src/Civ6/Src/GameCore/Interfaces/GameCore_IDistrict.h	Civ6/Src/GameCore/Interfaces/GameCore_IDistrict.h	23	owner
-auto/GameCore/Interfaces/IEngineUtility1.inl	src/Reconstruction/src/GameCore/Interfaces/IEngineUtility1.hpp		0	unknown
+auto/GameCore/Interfaces/IEngineUtility1.inl	src/Civ6/Src/GameCore/Interfaces/GameCore_IUtility.h		0	inferred
 auto/GameCore/Interfaces/IFeatureLayout1.inl	src/Civ6/Src/GameCore/Interfaces/GameCore_IFeatureLayout.h	Civ6/Src/GameCore/Interfaces/GameCore_IFeatureLayout.h	24	owner
 auto/GameCore/Interfaces/IGameAsynch1.inl	src/Civ6/Src/GameCore/Interfaces/GameCore_IGameAsynch.h	Civ6/Src/GameCore/Interfaces/GameCore_IGameAsynch.h	20	owner
 auto/GameCore/Interfaces/IGameCapabilities1.inl	src/Civ6/Src/GameCore/Interfaces/GameCore_IGameCapabilities.h	Civ6/Src/GameCore/Interfaces/GameCore_IGameCapabilities.h	21	owner
@@ -2315,7 +2316,8 @@ auto/GameCore/Reporting/Notification/DiplomacySession.inl	src/Civ6/Src/GameCore/
 auto/GameCore/Reporting/Notification/EmergencyHappenings.inl	src/Civ6/Src/GameCore/XP2/Common/Notifications/Notification_EmergencyHappenings.h	Civ6/Src/GameCore/XP2/Common/Notifications/Notification_EmergencyHappenings.h	26	owner
 auto/GameCore/Reporting/Notification/FillCivicSlot.inl	src/Civ6/Src/GameCore/Shared/Base/Notifications/Notification_FillCivicSlot.cpp	Civ6/Src/GameCore/Shared/Base/Notifications/Notification_FillCivicSlot.cpp	0	definition
 auto/GameCore/Reporting/Notification/ForeignCityBecameFreeCity.inl	src/Civ6/Src/GameCore/XP2/Common/Notifications/Notification_ForeignCityBecameFreeCity.cpp	Civ6/Src/GameCore/XP2/Common/Notifications/Notification_ForeignCityBecameFreeCity.cpp	0	definition
-auto/GameCore/Reporting/Notification/Functions.inl	src/Reconstruction/inc/GameCore/Reporting/Notification/Functions.hpp		0	unknown
+auto/GameCore/Reporting/Notification/Functions.inl	src/Civ6/Src/GameCore/Core/Common/Notifications/Notification_Instance.h		0	inferred
+auto/GameCore/Reporting/Notification/Functions.inl	src/Civ6/Src/GameCore/Shared/Reporting_Notification.h		0	inferred
 auto/GameCore/Reporting/Notification/GiveInfluenceToken.inl	src/Civ6/Src/GameCore/Shared/Base/Notifications/Notification_GiveInfluenceToken.h	Civ6/Src/GameCore/Shared/Base/Notifications/Notification_GiveInfluenceToken.h	20	owner
 auto/GameCore/Reporting/Notification/GovernorAppointment.inl	src/Civ6/Src/GameCore/XP2/Common/Notifications/Notification_GovernorAppointment.h	Civ6/Src/GameCore/XP2/Common/Notifications/Notification_GovernorAppointment.h	20	owner
 auto/GameCore/Reporting/Notification/GovernorIdleNotification.inl	src/Civ6/Src/GameCore/XP2/Common/Notifications/Notification_GovernorIdle.h	Civ6/Src/GameCore/XP2/Common/Notifications/Notification_GovernorIdle.h	20	owner
@@ -2738,7 +2740,8 @@ auto/Math/Functions.inl	src/CivTech/Libs/Math/SSE/Math_Scalar_SSE.h	CivTech/Libs
 auto/Math/Functions.inl	src/CivTech/Libs/Math/Common/Math_Scalar.h	CivTech/Libs/Math/Common/Math_Scalar.h	172	definition
 auto/Platform/Allocator.inl	src/CivTech/Libs/Platform/Common/Platform_Allocators.h	CivTech/Libs/Platform/Common/Platform_Allocators.h	43	owner
 auto/Platform/FileData.inl	src/CivTech/Libs/Platform/Common/Platform_IO.h	CivTech/Libs/Platform/Common/Platform_IO.h	85	owner
-auto/Platform/Functions.inl	src/Reconstruction/inc/Platform/Functions.hpp		0	unknown
+auto/Platform/Functions.inl	src/CivTech/Libs/Platform/Common/Platform_Assert.h	CivTech/Libs/Platform/Common/Platform_Assert.h	0	declaration
+auto/Platform/Functions.inl	src/CivTech/Libs/Platform/Common/Platform_dprintf.h	CivTech/Libs/Platform/Common/Platform_dprintf.h	0	declaration
 auto/Platform/Job.inl	src/CivTech/Libs/Platform/MultiPlatform/Platform_TBBJobManager.h		0	unknown
 auto/Platform/JobID.inl	src/CivTech/Libs/Platform/Common/Platform_JobManager.h	CivTech/Libs/Platform/Common/Platform_JobManager.h	25	owner
 auto/Platform/SimpleTimer.inl	src/CivTech/Libs/Platform/Common/Platform_Time.h	CivTech/Libs/Platform/Common/Platform_Time.h	60	owner
@@ -2757,7 +2760,7 @@ auto/Serialization/OStream.inl	src/CivTech/Libs/Serialization/Common/Serializati
 auto/TrackedValue.inl	src/Civ6/Src/GameCore/Shared/GameAttribute.h	Civ6/Src/GameCore/Shared/GameAttribute.h	74	owner
 auto/Types/Functions.inl	src/CivTech/Libs/Types/Types_GUID.h	CivTech/Libs/Types/Types_GUID.h	0	owner
 auto/fastdelegate/DelegateMemento.inl	src/CivTech/Libs/Types/Types_FastDelegate.h	CivTech/Libs/Types/Types_FastDelegate.h	563	owner
-inc/AutoVariable/Functions.hpp	src/Reconstruction/inc/AutoVariable/Functions.hpp		0	declarations
+inc/AutoVariable/Functions.hpp	src/CivTech/Libs/AutoVariable/FAutoArchive.h		0	inferred
 inc/AutoVariableBodies.hpp	src/Reconstruction/inc/AutoVariableBodies.hpp		0	unknown
 inc/AutoVariableCallStack.hpp	src/CivTech/Libs/AutoVariable/FAutoVariableTypes.h	CivTech/Libs/AutoVariable/FAutoVariableTypes.h	52	type
 inc/AutoVariableNameMap.hpp	src/CivTech/Libs/AutoVariable/FAutoVariableTypes.h	CivTech/Libs/AutoVariable/FAutoVariableTypes.h	59	type
@@ -2819,7 +2822,12 @@ inc/FGXVector3.hpp	src/CivTech/Libs/Types/Types_BaseMath.h	CivTech/Libs/Types/Ty
 inc/FGXVector4.hpp	src/CivTech/Libs/Types/Types_BaseMath.h	CivTech/Libs/Types/Types_BaseMath.h	510	type
 inc/FGameSyncInterface.hpp	src/Reconstruction/inc/FGameSyncInterface.hpp		0	unknown
 inc/FixedPointT.hpp	src/CivTech/Libs/Math/Common/Math_FixedPointT.h	CivTech/Libs/Math/Common/Math_FixedPointT.h	23	type
-inc/Functions.hpp	src/Reconstruction/inc/Functions.hpp		0	multiple
+inc/Functions.hpp	src/Civ6/Src/GameCore/Shared/GameCore_InternalTypes.h		0	inferred
+inc/Functions.hpp	src/Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ObjectPool.cpp	Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ObjectPool.cpp	0	declaration
+inc/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Configuration_Player.cpp	Civ6/Src/GameCore/XP2/Common/Configuration_Player.cpp	0	declaration
+inc/Functions.hpp	src/Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Validation.cpp	Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Validation.cpp	0	declaration
+inc/Functions.hpp	src/Reconstruction/src/GameCore/Lua/API.hpp		0	inferred
+inc/Functions.hpp	src/Civ6/Src/GameCore/Shared/ToString_Helpers.h		0	inferred
 inc/GCOperations.hpp	src/CivTech/SDKSources/HavokScript/source/lua.h	CivTech/SDKSources/HavokScript/source/lua.h	1838	type
 inc/GameAttribute.hpp	src/Civ6/Src/GameCore/Shared/GameAttribute.h	Civ6/Src/GameCore/Shared/GameAttribute.h	449	type
 inc/GameCore/AI/ActionEvalVector.hpp	src/Civ6/Src/GameCore/XP2/Common/AI/DiplomaticActions.h	Civ6/Src/GameCore/XP2/Common/AI/DiplomaticActions.h	243	type
@@ -3593,7 +3601,7 @@ inc/GameCore/Cache/CityCitizens/EventStream/Type.hpp	src/Civ6/Src/GameCore/XP2/C
 inc/GameCore/Cache/ComponentManagerList.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Dispatcher.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Dispatcher.cpp	90	type
 inc/GameCore/Cache/ComponentManagerPtr.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Dispatcher.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Dispatcher.cpp	89	type
 inc/GameCore/Cache/Congress/Manager.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_World_Congress.h	Civ6/Src/GameCore/XP2/Cache/Cache_World_Congress.h	30	type
-inc/GameCore/Cache/Context/Functions.hpp	src/Reconstruction/inc/GameCore/Cache/Context/Functions.hpp		0	multiple
+inc/GameCore/Cache/Context/Functions.hpp	src/Civ6/Src/GameCore/Core/Cache/Cache_Context_Instance.h		0	inferred
 inc/GameCore/Cache/Context/Instance.hpp	src/Civ6/Src/GameCore/Core/Cache/Cache_Context_Instance.h	Civ6/Src/GameCore/Core/Cache/Cache_Context_Instance.h	33	type
 inc/GameCore/Cache/Diplomacy/Deal/DealArray.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Deal_Manager.h	Civ6/Src/GameCore/XP2/Cache/Cache_Deal_Manager.h	24	type
 inc/GameCore/Cache/Diplomacy/Deal/DealRef.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Deal_Manager.h	Civ6/Src/GameCore/XP2/Cache/Cache_Deal_Manager.h	29	type
@@ -3680,7 +3688,7 @@ inc/GameCore/Cache/Game/Fallout/EventStream/Type.hpp	src/Civ6/Src/GameCore/XP2/C
 inc/GameCore/Cache/Game/Fallout/Manager.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Game_Fallout_Manager.h	Civ6/Src/GameCore/XP2/Cache/Cache_Game_Fallout_Manager.h	33	type
 inc/GameCore/Cache/Game/Fallout/NuclearReactors.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Game_Fallout_Manager.h	Civ6/Src/GameCore/XP2/Cache/Cache_Game_Fallout_Manager.h	30	type
 inc/GameCore/Cache/Game/Fallout/ReactorList.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Game_Fallout_Manager.h	Civ6/Src/GameCore/XP2/Cache/Cache_Game_Fallout_Manager.h	31	type
-inc/GameCore/Cache/Game/Functions.hpp	src/Reconstruction/inc/GameCore/Cache/Game/Functions.hpp		0	declarations
+inc/GameCore/Cache/Game/Functions.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Game_Instance.h		0	inferred
 inc/GameCore/Cache/Game/GameID.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Game_Instance.h	Civ6/Src/GameCore/XP2/Cache/Cache_Game_Instance.h	56	type
 inc/GameCore/Cache/Game/Gossip/Manager.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Game_Gossip_Manager.h	Civ6/Src/GameCore/XP2/Cache/Cache_Game_Gossip_Manager.h	72	type
 inc/GameCore/Cache/Game/Gossip/OccurenceString.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Game_Gossip_Manager.h	Civ6/Src/GameCore/XP2/Cache/Cache_Game_Gossip_Manager.h	43	type
@@ -3743,7 +3751,7 @@ inc/GameCore/Cache/GameVictory/EventStream/Type.hpp	src/Civ6/Src/GameCore/XP2/Ca
 inc/GameCore/Cache/Governor/Instance.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Governor_Instance.h	Civ6/Src/GameCore/XP2/Cache/Cache_Governor_Instance.h	38	type
 inc/GameCore/Cache/HandlerMap.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Dispatcher.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Dispatcher.cpp	77	type
 inc/GameCore/Cache/KeyedBlockContainer.hpp	src/Civ6/Src/GameCore/Core/Common/Cache_EventStreamNodePolicy.h	Civ6/Src/GameCore/Core/Common/Cache_EventStreamNodePolicy.h	32	type
-inc/GameCore/Cache/Lua/Functions.hpp	src/Reconstruction/inc/GameCore/Cache/Lua/Functions.hpp		0	declarations
+inc/GameCore/Cache/Lua/Functions.hpp	src/Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IDefinitions.h		0	inferred
 inc/GameCore/Cache/Lua/IAiCityBuild.hpp	src/Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IAiCityBuild.h	Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IAiCityBuild.h	22	type
 inc/GameCore/Cache/Lua/IAiDiplomacy.hpp	src/Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IAiDiplomacy.h	Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IAiDiplomacy.h	21	type
 inc/GameCore/Cache/Lua/IAiGrandStrategic.hpp	src/Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IAiGrandStrategic.h	Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IAiGrandStrategic.h	22	type
@@ -3819,7 +3827,7 @@ inc/GameCore/Cache/Lua/IUnitTrade.hpp	src/Civ6/Src/GameCore/Shared/Base/Cache/Ca
 inc/GameCore/Cache/Lua/IUnits.hpp	src/Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IUnits.h	Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IUnits.h	23	type
 inc/GameCore/Cache/Lua/IWorldCongress.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Lua_IWorldCongress.h	Civ6/Src/GameCore/XP2/Cache/Cache_Lua_IWorldCongress.h	20	type
 inc/GameCore/Cache/Lua/TempUnitArray.hpp	src/Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IUnits.cpp	Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IUnits.cpp	72	type
-inc/GameCore/Cache/Lua/Utility/Functions.hpp	src/Reconstruction/inc/GameCore/Cache/Lua/Utility/Functions.hpp		0	declarations
+inc/GameCore/Cache/Lua/Utility/Functions.hpp	src/Civ6/Src/GameCore/Core/Lua/Lua_Utility.h		0	inferred
 inc/GameCore/Cache/Lua/XP1/ICity.hpp	src/Civ6/Src/GameCore/Shared/XP1/Cache/XP1_Cache_Lua_ICity.h	Civ6/Src/GameCore/Shared/XP1/Cache/XP1_Cache_Lua_ICity.h	19	type
 inc/GameCore/Cache/Lua/XP1/ICityGrowth.hpp	src/Civ6/Src/GameCore/Shared/XP1/Cache/XP1_Cache_Lua_ICityGrowth.h	Civ6/Src/GameCore/Shared/XP1/Cache/XP1_Cache_Lua_ICityGrowth.h	19	type
 inc/GameCore/Cache/Lua/XP1/IGame.hpp	src/Civ6/Src/GameCore/Shared/XP1/Cache/XP1_Cache_Lua_IGame.h	Civ6/Src/GameCore/Shared/XP1/Cache/XP1_Cache_Lua_IGame.h	18	type
@@ -3855,7 +3863,7 @@ inc/GameCore/Cache/Map/EventStream/EventPlotAppealEntryVector.hpp	src/Civ6/Src/G
 inc/GameCore/Cache/Map/EventStream/EventPlotEntryVector.hpp	src/Civ6/Src/GameCore/Core/Cache/Cache_Map_EventStream.cpp	Civ6/Src/GameCore/Core/Cache/Cache_Map_EventStream.cpp	28	type
 inc/GameCore/Cache/Map/EventStream/EventPlotPropertiesEntryVector.hpp	src/Civ6/Src/GameCore/Core/Cache/Cache_Map_EventStream.cpp	Civ6/Src/GameCore/Core/Cache/Cache_Map_EventStream.cpp	36	type
 inc/GameCore/Cache/Map/EventStream/EventVisibilityEntryVector.hpp	src/Civ6/Src/GameCore/Core/Cache/Cache_Map_EventStream.cpp	Civ6/Src/GameCore/Core/Cache/Cache_Map_EventStream.cpp	32	type
-inc/GameCore/Cache/Map/EventStream/Functions.hpp	src/Reconstruction/inc/GameCore/Cache/Map/EventStream/Functions.hpp		0	declarations
+inc/GameCore/Cache/Map/EventStream/Functions.hpp	src/Civ6/Src/GameCore/Core/Cache/Cache_Map_EventStream.cpp	Civ6/Src/GameCore/Core/Cache/Cache_Map_EventStream.cpp	0	declaration
 inc/GameCore/Cache/Map/EventStream/Manager.hpp	src/Civ6/Src/GameCore/Core/Cache/Cache_Map_EventStream.h	Civ6/Src/GameCore/Core/Cache/Cache_Map_EventStream.h	114	type
 inc/GameCore/Cache/Map/EventStream/PlotAppealEntry.hpp	src/Civ6/Src/GameCore/Core/Cache/Cache_Map_EventStream.h	Civ6/Src/GameCore/Core/Cache/Cache_Map_EventStream.h	105	type
 inc/GameCore/Cache/Map/EventStream/PlotAppealEntryNode.hpp	src/Civ6/Src/GameCore/Core/Cache/Cache_Map_EventStream.cpp	Civ6/Src/GameCore/Core/Cache/Cache_Map_EventStream.cpp	39	type
@@ -3870,7 +3878,8 @@ inc/GameCore/Cache/Map/EventStream/VisibilityEntryNode.hpp	src/Civ6/Src/GameCore
 inc/GameCore/Cache/Map/Feature/IVolcano.hpp	src/Civ6/Src/GameCore/Shared/XP2/Cache/XP2_Cache_Map_Feature_Manager.h	Civ6/Src/GameCore/Shared/XP2/Cache/XP2_Cache_Map_Feature_Manager.h	25	type
 inc/GameCore/Cache/Map/Feature/Manager.hpp	src/Civ6/Src/GameCore/Shared/XP2/Cache/XP2_Cache_Map_Feature_Manager.h	Civ6/Src/GameCore/Shared/XP2/Cache/XP2_Cache_Map_Feature_Manager.h	28	type
 inc/GameCore/Cache/Map/Feature/NamedVolcanoTypesVector.hpp	src/Civ6/Src/GameCore/Shared/XP2/Cache/XP2_Cache_Map_Feature_Manager.h	Civ6/Src/GameCore/Shared/XP2/Cache/XP2_Cache_Map_Feature_Manager.h	24	type
-inc/GameCore/Cache/Map/Functions.hpp	src/Reconstruction/inc/GameCore/Cache/Map/Functions.hpp		0	multiple
+inc/GameCore/Cache/Map/Functions.hpp	src/Civ6/Src/GameCore/Core/Cache/Cache_Map_Utility.h	Civ6/Src/GameCore/Core/Cache/Cache_Map_Utility.h	0	declaration
+inc/GameCore/Cache/Map/Functions.hpp	src/Civ6/Src/GameCore/Core/Cache/Cache_Map_Instance.h		0	inferred
 inc/GameCore/Cache/Map/Hexspace/Direction.hpp	src/Civ6/Src/GameCore/Core/Cache/Cache_Map_Utility.h	Civ6/Src/GameCore/Core/Cache/Cache_Map_Utility.h	149	type
 inc/GameCore/Cache/Map/Hexspace/Functions.hpp	src/Civ6/Src/GameCore/Core/Cache/Cache_Map_Utility.h	Civ6/Src/GameCore/Core/Cache/Cache_Map_Utility.h	97	declaration
 inc/GameCore/Cache/Map/Instance.hpp	src/Civ6/Src/GameCore/Core/Cache/Cache_Map_Instance.h	Civ6/Src/GameCore/Core/Cache/Cache_Map_Instance.h	69	type
@@ -3924,7 +3933,7 @@ inc/GameCore/Cache/Player/EventStream/PlayerInitializationEntryNode.hpp	src/Civ6
 inc/GameCore/Cache/Player/EventStream/PlayerManagerEntry.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Player_EventStream.h	49	type
 inc/GameCore/Cache/Player/EventStream/PlayerManagerEntryNode.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_EventStream.cpp	Civ6/Src/GameCore/XP2/Cache/Cache_Player_EventStream.cpp	33	type
 inc/GameCore/Cache/Player/EventStream/Type.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Player_EventStream.h	30	type
-inc/GameCore/Cache/Player/Functions.hpp	src/Reconstruction/inc/GameCore/Cache/Player/Functions.hpp		0	declarations
+inc/GameCore/Cache/Player/Functions.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_Diplomacy.h		0	inferred
 inc/GameCore/Cache/Player/Governors.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_Governors.h	Civ6/Src/GameCore/XP2/Cache/Cache_Player_Governors.h	36	type
 inc/GameCore/Cache/Player/GreatPeoplePoints.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_GreatPeoplePoints.h	Civ6/Src/GameCore/XP2/Cache/Cache_Player_GreatPeoplePoints.h	26	type
 inc/GameCore/Cache/Player/IDList.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Player_Manager.h	Civ6/Src/GameCore/XP2/Cache/Cache_Player_Manager.h	31	type
@@ -4072,7 +4081,7 @@ inc/GameCore/Cache/UnitTrade/EventStream/Manager.hpp	src/Civ6/Src/GameCore/XP2/C
 inc/GameCore/Cache/UnitTrade/EventStream/Type.hpp	src/Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Trade_EventStream.h	Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Trade_EventStream.h	28	type
 inc/GameCore/CachedValue.hpp	src/Civ6/Src/GameCore/Shared/Utilities.h	Civ6/Src/GameCore/Shared/Utilities.h	66	type
 inc/GameCore/CalendarTypes.hpp	src/Civ6/Src/GameCore/Interfaces/GameCoreTypes.h	Civ6/Src/GameCore/Interfaces/GameCoreTypes.h	376	type
-inc/GameCore/Censorship/Functions.hpp	src/Reconstruction/inc/GameCore/Censorship/Functions.hpp		0	declarations
+inc/GameCore/Censorship/Functions.hpp	src/Civ6/Src/GameCore/Shared/GameCore_InternalTypes.h		0	inferred
 inc/GameCore/City/Advisor.hpp	src/Civ6/Src/GameCore/XP2/Common/City_Advisor.h	Civ6/Src/GameCore/XP2/Common/City_Advisor.h	32	type
 inc/GameCore/City/BuildQueue.hpp	src/Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h	Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h	120	type
 inc/GameCore/City/BuildQueueNode.hpp	src/Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h	Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h	50	type
@@ -4132,7 +4141,7 @@ inc/GameCore/City/FeatureOverride.hpp	src/Civ6/Src/GameCore/XP2/Common/City_Buil
 inc/GameCore/City/FeatureOverrideList.hpp	src/Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h	Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h	111	type
 inc/GameCore/City/FreePowerSource.hpp	src/Civ6/Src/GameCore/XP2/Common/City_Power.h	Civ6/Src/GameCore/XP2/Common/City_Power.h	29	type
 inc/GameCore/City/FreePowerSourceList.hpp	src/Civ6/Src/GameCore/XP2/Common/City_Power.h	Civ6/Src/GameCore/XP2/Common/City_Power.h	47	type
-inc/GameCore/City/Functions.hpp	src/Reconstruction/inc/GameCore/City/Functions.hpp		0	declarations
+inc/GameCore/City/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/City_Instance.h		0	inferred
 inc/GameCore/City/GeneratedPowerSource.hpp	src/Civ6/Src/GameCore/XP2/Common/City_Power.h	Civ6/Src/GameCore/XP2/Common/City_Power.h	87	type
 inc/GameCore/City/GeneratedPowerSourceList.hpp	src/Civ6/Src/GameCore/XP2/Common/City_Power.h	Civ6/Src/GameCore/XP2/Common/City_Power.h	106	type
 inc/GameCore/City/Gold.hpp	src/Civ6/Src/GameCore/XP2/Common/City_Gold.h	Civ6/Src/GameCore/XP2/Common/City_Gold.h	34	type
@@ -4235,7 +4244,7 @@ inc/GameCore/CoastalLowlandTypes.hpp	src/Civ6/Src/GameCore/Interfaces/GameCoreTy
 inc/GameCore/Combat/CHECK_OPTIONS.hpp	src/Civ6/Src/GameCore/XP2/Common/Combat_Manager.h	Civ6/Src/GameCore/XP2/Common/Combat_Manager.h	29	type
 inc/GameCore/Combat/CaptureResultTypes.hpp	src/Civ6/Src/GameCore/XP2/Common/Combat_Results.h	Civ6/Src/GameCore/XP2/Common/Combat_Results.h	38	type
 inc/GameCore/Combat/CombatMemberTypes.hpp	src/Civ6/Src/GameCore/XP2/Common/Combat_Results.h	Civ6/Src/GameCore/XP2/Common/Combat_Results.h	27	type
-inc/GameCore/Combat/Functions.hpp	src/Reconstruction/inc/GameCore/Combat/Functions.hpp		0	declarations
+inc/GameCore/Combat/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Combat_Manager.h		0	inferred
 inc/GameCore/Combat/Manager.hpp	src/Civ6/Src/GameCore/XP2/Common/Combat_Manager.h	Civ6/Src/GameCore/XP2/Common/Combat_Manager.h	45	type
 inc/GameCore/Combat/Member.hpp	src/Civ6/Src/GameCore/XP2/Common/Combat_Results.h	Civ6/Src/GameCore/XP2/Common/Combat_Results.h	55	type
 inc/GameCore/Combat/Results.hpp	src/Civ6/Src/GameCore/XP2/Common/Combat_Results.h	Civ6/Src/GameCore/XP2/Common/Combat_Results.h	264	type
@@ -4243,19 +4252,19 @@ inc/GameCore/CombatSubTypes.hpp	src/Civ6/Src/GameCore/Interfaces/GameCoreTypes.h
 inc/GameCore/CombatTypes.hpp	src/Civ6/Src/GameCore/Interfaces/GameCoreTypes.h	Civ6/Src/GameCore/Interfaces/GameCoreTypes.h	1309	type
 inc/GameCore/CombatVersusTypes.hpp	src/Civ6/Src/GameCore/Interfaces/GameCoreTypes.h	Civ6/Src/GameCore/Interfaces/GameCoreTypes.h	1329	type
 inc/GameCore/CommemorationTypes.hpp	src/Civ6/Src/GameCore/Interfaces/GameCoreTypes.h	Civ6/Src/GameCore/Interfaces/GameCoreTypes.h	2078	type
-inc/GameCore/Configuration/Game/Functions.hpp	src/Reconstruction/inc/GameCore/Configuration/Game/Functions.hpp		0	declarations
+inc/GameCore/Configuration/Game/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Configuration_Game.h		0	inferred
 inc/GameCore/Configuration/Game/Instance.hpp	src/Civ6/Src/GameCore/XP2/Common/Configuration_Game.h	Civ6/Src/GameCore/XP2/Common/Configuration_Game.h	70	type
 inc/GameCore/Configuration/Game/PlayerIDList.hpp	src/Civ6/Src/GameCore/XP2/Common/Configuration_Game.h	Civ6/Src/GameCore/XP2/Common/Configuration_Game.h	64	type
 inc/GameCore/Configuration/Game/PlayerInstanceList.hpp	src/Civ6/Src/GameCore/XP2/Common/Configuration_Game.h	Civ6/Src/GameCore/XP2/Common/Configuration_Game.h	63	type
 inc/GameCore/Configuration/Game/PlayerList.hpp	src/Civ6/Src/GameCore/XP2/Common/Configuration_Game.h	Civ6/Src/GameCore/XP2/Common/Configuration_Game.h	62	type
 inc/GameCore/Configuration/Game/Resolver/CityStateTypeArray.hpp	src/Civ6/Src/GameCore/XP2/Common/Configuration_Game_Resolver.cpp	Civ6/Src/GameCore/XP2/Common/Configuration_Game_Resolver.cpp	96	type
-inc/GameCore/Configuration/Game/Resolver/Functions.hpp	src/Reconstruction/inc/GameCore/Configuration/Game/Resolver/Functions.hpp		0	declarations
+inc/GameCore/Configuration/Game/Resolver/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Configuration_Utility.h		0	inferred
 inc/GameCore/Configuration/GameModeTypes.hpp	src/Civ6/Src/GameCore/Interfaces/GameCoreTypes.h	Civ6/Src/GameCore/Interfaces/GameCoreTypes.h	2364	type
-inc/GameCore/Configuration/Map/Functions.hpp	src/Reconstruction/inc/GameCore/Configuration/Map/Functions.hpp		0	declarations
+inc/GameCore/Configuration/Map/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Configuration_Map.h		0	inferred
 inc/GameCore/Configuration/Map/Instance.hpp	src/Civ6/Src/GameCore/XP2/Common/Configuration_Map.h	Civ6/Src/GameCore/XP2/Common/Configuration_Map.h	25	type
 inc/GameCore/Configuration/MapParameterID.hpp	src/Civ6/Src/GameCore/Interfaces/GameCore_Configuration_Types.h	Civ6/Src/GameCore/Interfaces/GameCore_Configuration_Types.h	32	type
 inc/GameCore/Configuration/MapSourceTypes.hpp	src/Civ6/Src/GameCore/Interfaces/GameCoreTypes.h	Civ6/Src/GameCore/Interfaces/GameCoreTypes.h	2396	type
-inc/GameCore/Configuration/Player/Functions.hpp	src/Reconstruction/inc/GameCore/Configuration/Player/Functions.hpp		0	declarations
+inc/GameCore/Configuration/Player/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Configuration_Player.h		0	inferred
 inc/GameCore/Configuration/Player/Instance.hpp	src/Civ6/Src/GameCore/XP2/Common/Configuration_Player.h	Civ6/Src/GameCore/XP2/Common/Configuration_Player.h	25	type
 inc/GameCore/Configuration/Utility.hpp	src/Civ6/Src/GameCore/XP2/Common/Configuration_Utility.h	Civ6/Src/GameCore/XP2/Common/Configuration_Utility.h	17	type
 inc/GameCore/ConfigurationEvents/EventSubTypes.hpp	src/Civ6/Src/GameCore/Interfaces/GameCore_Configuration_Events.h	Civ6/Src/GameCore/Interfaces/GameCore_Configuration_Events.h	40	type
@@ -4935,7 +4944,195 @@ inc/GameCore/Definition/Feature_YieldChangeYieldReferencePropertyBuilder.hpp	src
 inc/GameCore/Definition/Flavor.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Flavor.h	Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Flavor.h	25	type
 inc/GameCore/Definition/FlavorCollection.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h	Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h	585	type
 inc/GameCore/Definition/FlavorCollectionBuilder.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Flavor.h	Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Flavor.h	58	type
-inc/GameCore/Definition/Functions.hpp	src/Reconstruction/inc/GameCore/Definition/Functions.hpp		0	multiple
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Adjacency_YieldChange.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Adjacent_AppealYieldChange.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Agenda.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AgendaPreferredLeader.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AgendaTag.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AiBuildSpecialization.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AiList.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Alliance.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_BarbarianAttackForce.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_BarbarianTribe.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_BarbarianTribeName.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_BarbarianTribe_MapCondition.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_BarbarianTribe_MapConditionSet.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_BehaviorTree.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Belief.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_BonusMinorStartingUnit.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Boost.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_BoostHandler.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_BuildingCondition.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_BuildingPrereq.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_BuildingReplace.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building_CitizenYieldChange.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building_GreatPersonPoint.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building_GreatWork.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building_ResourceCost.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building_TourismBomb_XP2.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building_XP2.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building_YieldChangeBonusWithPower.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building_YieldChange.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building_YieldDistrictCopy.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_CivicPrereq.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_CivicRandomCost.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civilization.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_CivilizationLevel.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_CommemorationType.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_CongressAiChange.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticAction.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticAction_XP1.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticStartState.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticStateAction.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticState.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticStateTransition.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticTrigger.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticTriggeredTransition.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticTriggers_RequiredState.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticVisibilitySource.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticVisibilitySource_XP1.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Discussion.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DistrictReplace.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District_Adjacency.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District_CitizenGreatPersonPoint.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District_CitizenYieldChange.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District_GreatPersonPoint.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District_TradeRouteYield.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_EmergencyAlliance.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_EmergencyAlliance_XP2.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_EmergencyBuff.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_ExcludedAdjacency.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_ExcludedDistrict.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_ExcludedGreatPersonClass.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_ExclusiveAgenda.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature_AdjacentYield.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature_Remove.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature_YieldChange.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GameSpeed.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GameSpeed_Scaling.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GameSpeed_Turn.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GoodyHut.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Government.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernmentTier.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Government_SlotCount.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Governor.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernorPromotionCondition.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernorPromotion.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernorPromotionModifier.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernorReplace.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatPersonClass.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatPersonIndividual.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWork.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWorkObjectType.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWork_ValidSubType.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWork_YieldChange.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_HeroClass.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_HeroClassProgression.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_HeroClassUnitCommand.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_Adjacency.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_BonusYieldChange.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_InvalidAdjacentFeature.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_Tourism.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_ValidAdjacentResource.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_ValidAdjacentTerrain.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_ValidBuildUnit.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_ValidFeature.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_ValidResource.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_ValidTerrain.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_YieldChange.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Leader.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_MajorStartingUnit.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Map.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Map_GreatPersonClass.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Moment.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_MutuallyExclusiveBuilding.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_MutuallyExclusiveDistrict.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_NamedDesertCivilization.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_NamedDesert.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_NamedLakeCivilization.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_NamedLake.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_NamedMountainCivilization.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_NamedMountain.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_NamedOceanCivilization.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_NamedOcean.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_NamedRiverCivilization.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_NamedRiver.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_NamedSeaCivilization.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_NamedSea.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_NamedVolcanoCivilization.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_NamedVolcano.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_ObsoletePolicy.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Policy.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Policy_XP1.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_ProjectPrereq.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project_BuildingCost.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project_GreatPersonPoint.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project_ResourceCost.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project_XP2.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project_YieldConversion.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomAgenda.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomAgendaForCivic.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomAgendaInEra.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomAgenda_XP2.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomEvent.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomEvent_Damage.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resolution.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource_Condition.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource_Consumption.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource_Harvest.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource_TradeRouteYield.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource_YieldChange.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Route.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Route_ResourceCost.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Route_ValidBuildUnit.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Route_XP2.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_ScoringCategory.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_ScoringLineItem.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_SecretSociety.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_StartBiasFeature.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_StartBiasResource.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_StartBiasRiver.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_StartBiasTerrain.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_StartEra.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_StartingBoostedCivic.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_StartingBoostedTechnology.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_StartingBuilding.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_StartingCivic.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_StartingGovernment.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Strategy.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_StrategyCondition.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Strategy_YieldPriority.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TechnologyPrereq.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TechnologyRandomCost.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TerrainClass.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Terrain.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Terrain_YieldChange.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Trait.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TriggeredBehaviorTree.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TurnPhase.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitAbility.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitAiInfo.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitCapture.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitCommand.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitOperation.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitPromotionClass.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitPromotionPrereq.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitPromotion.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitReplace.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitUpgrade.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit_BuildingPrereq.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit_XP2.h		0	inferred
+inc/GameCore/Definition/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.h		0	inferred
 inc/GameCore/Definition/GameSpeed.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GameSpeed.h	Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GameSpeed.h	26	type
 inc/GameCore/Definition/GameSpeedCollection.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h	Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h	590	type
 inc/GameCore/Definition/GameSpeedCollectionBuilder.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GameSpeed.h	Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GameSpeed.h	91	type
@@ -6006,34 +6203,34 @@ inc/GameCore/Definition/YieldImprovementChange_RefsPropertyBuilder.hpp	src/Civ6/
 inc/GameCore/Definition/YieldResourceChange_RefsPropertyBuilder.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.cpp	Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.cpp	123	type
 inc/GameCore/Definition/YieldTerrainChange_RefsPropertyBuilder.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.cpp	Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.cpp	137	type
 inc/GameCore/DefinitionTypes/TypeHash.hpp	src/Civ6/Src/GameCore/Interfaces/GameCoreTypes.h	Civ6/Src/GameCore/Interfaces/GameCoreTypes.h	2320	type
-inc/GameCore/Definitions/Functions.hpp	src/Reconstruction/inc/GameCore/Definitions/Functions.hpp		0	declarations
-inc/GameCore/Definitions/GetAgendaDefinitions.hpp	src/Reconstruction/inc/GameCore/Definitions/GetAgendaDefinitions.hpp		0	unknown
-inc/GameCore/Definitions/GetAiScoutUseDefinitions.hpp	src/Reconstruction/inc/GameCore/Definitions/GetAiScoutUseDefinitions.hpp		0	unknown
-inc/GameCore/Definitions/GetAllianceDefinitions.hpp	src/Reconstruction/inc/GameCore/Definitions/GetAllianceDefinitions.hpp		0	unknown
-inc/GameCore/Definitions/GetBuildingDefinitions.hpp	src/Reconstruction/inc/GameCore/Definitions/GetBuildingDefinitions.hpp		0	unknown
-inc/GameCore/Definitions/GetDiplomaticActionDefinitions.hpp	src/Reconstruction/inc/GameCore/Definitions/GetDiplomaticActionDefinitions.hpp		0	unknown
-inc/GameCore/Definitions/GetDiscussionDefinitions.hpp	src/Reconstruction/inc/GameCore/Definitions/GetDiscussionDefinitions.hpp		0	unknown
-inc/GameCore/Definitions/GetDistrictDefinitions.hpp	src/Reconstruction/inc/GameCore/Definitions/GetDistrictDefinitions.hpp		0	unknown
-inc/GameCore/Definitions/GetGovernmentDefinitions.hpp	src/Reconstruction/inc/GameCore/Definitions/GetGovernmentDefinitions.hpp		0	unknown
-inc/GameCore/Definitions/GetGovernorDefinitions.hpp	src/Reconstruction/inc/GameCore/Definitions/GetGovernorDefinitions.hpp		0	unknown
-inc/GameCore/Definitions/GetGovernorPromotionDefinitions.hpp	src/Reconstruction/inc/GameCore/Definitions/GetGovernorPromotionDefinitions.hpp		0	unknown
-inc/GameCore/Definitions/GetImprovementDefinitions.hpp	src/Reconstruction/inc/GameCore/Definitions/GetImprovementDefinitions.hpp		0	unknown
-inc/GameCore/Definitions/GetMinorCivBonusDefinitions.hpp	src/Reconstruction/inc/GameCore/Definitions/GetMinorCivBonusDefinitions.hpp		0	unknown
-inc/GameCore/Definitions/GetNodeDefinitionDefinitions.hpp	src/Reconstruction/inc/GameCore/Definitions/GetNodeDefinitionDefinitions.hpp		0	unknown
-inc/GameCore/Definitions/GetPolicyDefinitions.hpp	src/Reconstruction/inc/GameCore/Definitions/GetPolicyDefinitions.hpp		0	unknown
-inc/GameCore/Definitions/GetProjectDefinitions.hpp	src/Reconstruction/inc/GameCore/Definitions/GetProjectDefinitions.hpp		0	unknown
-inc/GameCore/Definitions/GetPseudoYieldDefinitions.hpp	src/Reconstruction/inc/GameCore/Definitions/GetPseudoYieldDefinitions.hpp		0	unknown
-inc/GameCore/Definitions/GetQuestDefinitions.hpp	src/Reconstruction/inc/GameCore/Definitions/GetQuestDefinitions.hpp		0	unknown
-inc/GameCore/Definitions/GetResolutionDefinitions.hpp	src/Reconstruction/inc/GameCore/Definitions/GetResolutionDefinitions.hpp		0	unknown
-inc/GameCore/Definitions/GetResourceDefinitions.hpp	src/Reconstruction/inc/GameCore/Definitions/GetResourceDefinitions.hpp		0	unknown
-inc/GameCore/Definitions/GetTargetTypeDefinitions.hpp	src/Reconstruction/inc/GameCore/Definitions/GetTargetTypeDefinitions.hpp		0	unknown
-inc/GameCore/Definitions/GetTechnologyDefinitions.hpp	src/Reconstruction/inc/GameCore/Definitions/GetTechnologyDefinitions.hpp		0	unknown
-inc/GameCore/Definitions/GetTerrainDefinitions.hpp	src/Reconstruction/inc/GameCore/Definitions/GetTerrainDefinitions.hpp		0	unknown
-inc/GameCore/Definitions/GetTurnSegmentDefinitions.hpp	src/Reconstruction/inc/GameCore/Definitions/GetTurnSegmentDefinitions.hpp		0	unknown
-inc/GameCore/Definitions/GetUnitDefinitions.hpp	src/Reconstruction/inc/GameCore/Definitions/GetUnitDefinitions.hpp		0	unknown
-inc/GameCore/Definitions/GetUnitOperationDefinitions.hpp	src/Reconstruction/inc/GameCore/Definitions/GetUnitOperationDefinitions.hpp		0	unknown
-inc/GameCore/Definitions/GetUnitPromotionClassDefinitions.hpp	src/Reconstruction/inc/GameCore/Definitions/GetUnitPromotionClassDefinitions.hpp		0	unknown
-inc/GameCore/Definitions/GetYieldDefinitions.hpp	src/Reconstruction/inc/GameCore/Definitions/GetYieldDefinitions.hpp		0	unknown
+inc/GameCore/Definitions/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h		0	inferred
+inc/GameCore/Definitions/GetAgendaDefinitions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h		0	inferred
+inc/GameCore/Definitions/GetAiScoutUseDefinitions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h		0	inferred
+inc/GameCore/Definitions/GetAllianceDefinitions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h		0	inferred
+inc/GameCore/Definitions/GetBuildingDefinitions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h		0	inferred
+inc/GameCore/Definitions/GetDiplomaticActionDefinitions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h		0	inferred
+inc/GameCore/Definitions/GetDiscussionDefinitions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h		0	inferred
+inc/GameCore/Definitions/GetDistrictDefinitions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h		0	inferred
+inc/GameCore/Definitions/GetGovernmentDefinitions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h		0	inferred
+inc/GameCore/Definitions/GetGovernorDefinitions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h		0	inferred
+inc/GameCore/Definitions/GetGovernorPromotionDefinitions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h		0	inferred
+inc/GameCore/Definitions/GetImprovementDefinitions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h		0	inferred
+inc/GameCore/Definitions/GetMinorCivBonusDefinitions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h		0	inferred
+inc/GameCore/Definitions/GetNodeDefinitionDefinitions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h		0	inferred
+inc/GameCore/Definitions/GetPolicyDefinitions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h		0	inferred
+inc/GameCore/Definitions/GetProjectDefinitions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h		0	inferred
+inc/GameCore/Definitions/GetPseudoYieldDefinitions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h		0	inferred
+inc/GameCore/Definitions/GetQuestDefinitions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h		0	inferred
+inc/GameCore/Definitions/GetResolutionDefinitions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h		0	inferred
+inc/GameCore/Definitions/GetResourceDefinitions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h		0	inferred
+inc/GameCore/Definitions/GetTargetTypeDefinitions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h		0	inferred
+inc/GameCore/Definitions/GetTechnologyDefinitions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h		0	inferred
+inc/GameCore/Definitions/GetTerrainDefinitions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h		0	inferred
+inc/GameCore/Definitions/GetTurnSegmentDefinitions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h		0	inferred
+inc/GameCore/Definitions/GetUnitDefinitions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h		0	inferred
+inc/GameCore/Definitions/GetUnitOperationDefinitions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h		0	inferred
+inc/GameCore/Definitions/GetUnitPromotionClassDefinitions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h		0	inferred
+inc/GameCore/Definitions/GetYieldDefinitions.hpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h		0	inferred
 inc/GameCore/Definitions/Kinds/KindTypes.hpp	src/Civ6/Src/GameCore/Interfaces/GameCore_Definitions.h	Civ6/Src/GameCore/Interfaces/GameCore_Definitions.h	22	type
 inc/GameCore/DeforestationEffectTypes.hpp	src/Civ6/Src/GameCore/Interfaces/GameCoreTypes.h	Civ6/Src/GameCore/Interfaces/GameCoreTypes.h	983	type
 inc/GameCore/DeforestationTypes.hpp	src/Civ6/Src/GameCore/Interfaces/GameCoreTypes.h	Civ6/Src/GameCore/Interfaces/GameCoreTypes.h	974	type
@@ -6064,7 +6261,7 @@ inc/GameCore/Diplomacy/Deal/ConstItemPtrArray.hpp	src/Civ6/Src/GameCore/XP2/Comm
 inc/GameCore/Diplomacy/Deal/DealArray.hpp	src/Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.h	Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.h	29	type
 inc/GameCore/Diplomacy/Deal/DealRef.hpp	src/Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.h	Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.h	31	type
 inc/GameCore/Diplomacy/Deal/Direction.hpp	src/Civ6/Src/GameCore/Interfaces/GameCore_DealTypes.h	Civ6/Src/GameCore/Interfaces/GameCore_DealTypes.h	51	type
-inc/GameCore/Diplomacy/Deal/Functions.hpp	src/Reconstruction/inc/GameCore/Diplomacy/Deal/Functions.hpp		0	declarations
+inc/GameCore/Diplomacy/Deal/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.h		0	inferred
 inc/GameCore/Diplomacy/Deal/Instance.hpp	src/Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Instance.h	Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Instance.h	35	type
 inc/GameCore/Diplomacy/Deal/Item/ActionTypes.hpp	src/Civ6/Src/GameCore/Interfaces/GameCore_DealTypes.h	Civ6/Src/GameCore/Interfaces/GameCore_DealTypes.h	145	type
 inc/GameCore/Diplomacy/Deal/Item/AgreementTypes.hpp	src/Civ6/Src/GameCore/Interfaces/GameCore_DealTypes.h	Civ6/Src/GameCore/Interfaces/GameCore_DealTypes.h	189	type
@@ -6107,7 +6304,7 @@ inc/GameCore/Diplomacy/Deal/ResultsType.hpp	src/Civ6/Src/GameCore/XP2/Common/Dip
 inc/GameCore/Diplomacy/Deal/ValidationResult.hpp	src/Civ6/Src/GameCore/Interfaces/GameCore_DealTypes.h	Civ6/Src/GameCore/Interfaces/GameCore_DealTypes.h	27	type
 inc/GameCore/Diplomacy/Deal/WorkingDeal.hpp	src/Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.cpp	Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.cpp	72	type
 inc/GameCore/Diplomacy/Deal/WorkingDealArray.hpp	src/Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.cpp	Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.cpp	84	type
-inc/GameCore/Diplomacy/Deal/_INTERNAL/Functions.hpp	src/Reconstruction/inc/GameCore/Diplomacy/Deal/_INTERNAL/Functions.hpp		0	declarations
+inc/GameCore/Diplomacy/Deal/_INTERNAL/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.h		0	inferred
 inc/GameCore/Diplomacy/DiplomacyDirection.hpp	src/Civ6/Src/GameCore/Interfaces/GameCore_Diplomacy_Types.h	Civ6/Src/GameCore/Interfaces/GameCore_Diplomacy_Types.h	17	type
 inc/GameCore/Diplomacy/HashToStringMap.hpp	src/Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.cpp	Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.cpp	111	type
 inc/GameCore/Diplomacy/Manager.hpp	src/Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.h	Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.h	35	type
@@ -6115,7 +6312,7 @@ inc/GameCore/Diplomacy/MoodTypes/Type.hpp	src/Civ6/Src/GameCore/Interfaces/GameC
 inc/GameCore/Diplomacy/PendingAction.hpp	src/Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.cpp	Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.cpp	130	type
 inc/GameCore/Diplomacy/PendingActionList.hpp	src/Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.cpp	Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.cpp	145	type
 inc/GameCore/Diplomacy/Session/CommandTypes/Type.hpp	src/Civ6/Src/GameCore/Interfaces/GameCore_Diplomacy_Types.h	Civ6/Src/GameCore/Interfaces/GameCore_Diplomacy_Types.h	206	type
-inc/GameCore/Diplomacy/Session/Functions.hpp	src/Reconstruction/inc/GameCore/Diplomacy/Session/Functions.hpp		0	declarations
+inc/GameCore/Diplomacy/Session/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Diplomacy_Session.h		0	inferred
 inc/GameCore/Diplomacy/Session/Instance.hpp	src/Civ6/Src/GameCore/XP2/Common/Diplomacy_Session.h	Civ6/Src/GameCore/XP2/Common/Diplomacy_Session.h	27	type
 inc/GameCore/Diplomacy/Session/MemberTypes/Type.hpp	src/Civ6/Src/GameCore/Interfaces/GameCore_Diplomacy_Types.h	Civ6/Src/GameCore/Interfaces/GameCore_Diplomacy_Types.h	195	type
 inc/GameCore/Diplomacy/SessionID.hpp	src/Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement.h	Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement.h	24	type
@@ -6197,7 +6394,7 @@ inc/GameCore/Events/DiplomacyEvent/EventSubTypes.hpp	src/Civ6/Src/GameCore/Inter
 inc/GameCore/Events/EventData.hpp	src/Civ6/Src/GameCore/Interfaces/GameCore_Events.h	Civ6/Src/GameCore/Interfaces/GameCore_Events.h	662	type
 inc/GameCore/Events/EventData1.hpp	src/Civ6/Src/GameCore/Interfaces/GameCore_Events.h	Civ6/Src/GameCore/Interfaces/GameCore_Events.h	674	type
 inc/GameCore/Events/EventTypes.hpp	src/Civ6/Src/GameCore/Interfaces/GameCore_Events.h	Civ6/Src/GameCore/Interfaces/GameCore_Events.h	26	type
-inc/GameCore/Events/Functions.hpp	src/Reconstruction/inc/GameCore/Events/Functions.hpp		0	declarations
+inc/GameCore/Events/Functions.hpp	src/Civ6/Src/GameCore/Interfaces/GameCore_Events.h		0	inferred
 inc/GameCore/Events/ImprovementEvent/EventSubTypes.hpp	src/Civ6/Src/GameCore/Interfaces/GameCore_Events.h	Civ6/Src/GameCore/Interfaces/GameCore_Events.h	488	type
 inc/GameCore/Events/PlotEvent/EventSubTypes.hpp	src/Civ6/Src/GameCore/Interfaces/GameCore_Events.h	Civ6/Src/GameCore/Interfaces/GameCore_Events.h	546	type
 inc/GameCore/Events/ReligionEvent/EventSubTypes.hpp	src/Civ6/Src/GameCore/Interfaces/GameCore_Events.h	Civ6/Src/GameCore/Interfaces/GameCore_Events.h	643	type
@@ -6293,16 +6490,16 @@ inc/GameCore/Formation/UnitIDList.hpp	src/Civ6/Src/GameCore/XP2/Common/Formation
 inc/GameCore/Formation/UnitPathCacheData.hpp	src/Civ6/Src/GameCore/XP2/Common/Formation_Movement.cpp	Civ6/Src/GameCore/XP2/Common/Formation_Movement.cpp	969	type
 inc/GameCore/FormationClassTypes.hpp	src/Civ6/Src/GameCore/Interfaces/GameCoreTypes.h	Civ6/Src/GameCore/Interfaces/GameCoreTypes.h	658	type
 inc/GameCore/Fractal/FracVals.hpp	src/Civ6/Src/GameCore/Shared/Fractal_Instance.h	Civ6/Src/GameCore/Shared/Fractal_Instance.h	24	type
-inc/GameCore/Fractal/Functions.hpp	src/Reconstruction/inc/GameCore/Fractal/Functions.hpp		0	declarations
+inc/GameCore/Fractal/Functions.hpp	src/Civ6/Src/GameCore/Shared/Fractal_Instance.h		0	inferred
 inc/GameCore/Fractal/Instance.hpp	src/Civ6/Src/GameCore/Shared/Fractal_Instance.h	Civ6/Src/GameCore/Shared/Fractal_Instance.h	37	type
 inc/GameCore/Fractal/VoronoiSeed.hpp	src/Civ6/Src/GameCore/Shared/Fractal_Instance.cpp	Civ6/Src/GameCore/Shared/Fractal_Instance.cpp	442	type
 inc/GameCore/FreeCities/Instance.hpp	src/Civ6/Src/GameCore/XP2/Common/FreeCities_Instance.h	Civ6/Src/GameCore/XP2/Common/FreeCities_Instance.h	32	type
 inc/GameCore/FreeCities/Manager.hpp	src/Civ6/Src/GameCore/XP2/Common/FreeCities_Manager.h	Civ6/Src/GameCore/XP2/Common/FreeCities_Manager.h	37	type
 inc/GameCore/FreePowerSourceTypes.hpp	src/Civ6/Src/GameCore/Interfaces/GameCoreTypes.h	Civ6/Src/GameCore/Interfaces/GameCoreTypes.h	929	type
-inc/GameCore/Functions.hpp	src/Reconstruction/inc/GameCore/Functions.hpp		0	declarations
+inc/GameCore/Functions.hpp	src/Civ6/Src/GameCore/Core/Lua/Lua_Utility.h		0	inferred
 inc/GameCore/GENERALIZEDASSIGNMENT_ALGORITHM/AssignFunction.hpp	src/Civ6/Src/GameCore/Shared/MathAlgorithm_GeneralizedAssignmentProblem.h	Civ6/Src/GameCore/Shared/MathAlgorithm_GeneralizedAssignmentProblem.h	35	type
 inc/GameCore/GENERALIZEDASSIGNMENT_ALGORITHM/CapacityFunction.hpp	src/Civ6/Src/GameCore/Shared/MathAlgorithm_GeneralizedAssignmentProblem.h	Civ6/Src/GameCore/Shared/MathAlgorithm_GeneralizedAssignmentProblem.h	34	type
-inc/GameCore/GENERALIZEDASSIGNMENT_ALGORITHM/Functions.hpp	src/Reconstruction/inc/GameCore/GENERALIZEDASSIGNMENT_ALGORITHM/Functions.hpp		0	declarations
+inc/GameCore/GENERALIZEDASSIGNMENT_ALGORITHM/Functions.hpp	src/Civ6/Src/GameCore/Shared/MathAlgorithm_GeneralizedAssignmentProblem.h		0	inferred
 inc/GameCore/GENERALIZEDASSIGNMENT_ALGORITHM/IntVector.hpp	src/Civ6/Src/GameCore/Shared/MathAlgorithm_GeneralizedAssignmentProblem.h	Civ6/Src/GameCore/Shared/MathAlgorithm_GeneralizedAssignmentProblem.h	31	type
 inc/GameCore/GENERALIZEDASSIGNMENT_ALGORITHM/KnapsackFunction.hpp	src/Civ6/Src/GameCore/Shared/MathAlgorithm_GeneralizedAssignmentProblem.h	Civ6/Src/GameCore/Shared/MathAlgorithm_GeneralizedAssignmentProblem.h	37	type
 inc/GameCore/GENERALIZEDASSIGNMENT_ALGORITHM/LookupFunction.hpp	src/Civ6/Src/GameCore/Shared/MathAlgorithm_GeneralizedAssignmentProblem.h	Civ6/Src/GameCore/Shared/MathAlgorithm_GeneralizedAssignmentProblem.h	33	type
@@ -6315,7 +6512,7 @@ inc/GameCore/Game/ArtifactType.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Archaeo
 inc/GameCore/Game/Autoplay/Manager.hpp	src/Civ6/Src/GameCore/Core/Common/Autoplay_Manager.h	Civ6/Src/GameCore/Core/Common/Autoplay_Manager.h	31	type
 inc/GameCore/Game/BeliefList.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Religion.h	Civ6/Src/GameCore/XP2/Common/Game_Religion.h	36	type
 inc/GameCore/Game/Calendar.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Calendar.h	Civ6/Src/GameCore/XP2/Common/Game_Calendar.h	27	type
-inc/GameCore/Game/Capabilities/Functions.hpp	src/Reconstruction/inc/GameCore/Game/Capabilities/Functions.hpp		0	declarations
+inc/GameCore/Game/Capabilities/Functions.hpp	src/Civ6/Src/GameCore/Core/Common/Game_Capabilities.h		0	inferred
 inc/GameCore/Game/Capabilities/Instance.hpp	src/Civ6/Src/GameCore/Core/Common/Game_Capabilities.h	Civ6/Src/GameCore/Core/Common/Game_Capabilities.h	39	type
 inc/GameCore/Game/Capabilities/InstanceComparator.hpp	src/Civ6/Src/GameCore/Core/Common/Game_Capabilities.h	Civ6/Src/GameCore/Core/Common/Game_Capabilities.h	57	type
 inc/GameCore/Game/Capabilities/Manager.hpp	src/Civ6/Src/GameCore/Core/Common/Game_Capabilities.h	Civ6/Src/GameCore/Core/Common/Game_Capabilities.h	68	type
@@ -6364,63 +6561,63 @@ inc/GameCore/Game/Fallout/Instance.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Fal
 inc/GameCore/Game/Fallout/Manager.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_FalloutManager.h	Civ6/Src/GameCore/XP2/Common/Game_FalloutManager.h	75	type
 inc/GameCore/Game/Fallout/NuclearReactors.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_FalloutManager.h	Civ6/Src/GameCore/XP2/Common/Game_FalloutManager.h	60	type
 inc/GameCore/Game/Fallout/ReactorList.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_FalloutManager.h	Civ6/Src/GameCore/XP2/Common/Game_FalloutManager.h	70	type
-inc/GameCore/Game/Functions.hpp	src/Reconstruction/inc/GameCore/Game/Functions.hpp		0	declarations
+inc/GameCore/Game/Functions.hpp	src/Civ6/Src/GameCore/Shared/Base/Game_Instance.h		0	inferred
 inc/GameCore/Game/GameID.hpp	src/Civ6/Src/GameCore/Shared/Base/Game_Instance.h	Civ6/Src/GameCore/Shared/Base/Game_Instance.h	75	type
 inc/GameCore/Game/GlobalParameters.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.h	Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.h	31	type
 inc/GameCore/Game/Gossip/AgendaData.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Gossip_OccurrenceHandlers.h	Civ6/Src/GameCore/XP2/Common/Game_Gossip_OccurrenceHandlers.h	21	type
-inc/GameCore/Game/Gossip/AgendaKudos/Functions.hpp	src/Reconstruction/inc/GameCore/Game/Gossip/AgendaKudos/Functions.hpp		0	declarations
-inc/GameCore/Game/Gossip/AgendaWarning/Functions.hpp	src/Reconstruction/inc/GameCore/Game/Gossip/AgendaWarning/Functions.hpp		0	declarations
-inc/GameCore/Game/Gossip/Allied/Functions.hpp	src/Reconstruction/inc/GameCore/Game/Gossip/Allied/Functions.hpp		0	declarations
-inc/GameCore/Game/Gossip/AnarchyBegins/Functions.hpp	src/Reconstruction/inc/GameCore/Game/Gossip/AnarchyBegins/Functions.hpp		0	declarations
+inc/GameCore/Game/Gossip/AgendaKudos/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Gossip_Occurrence.h		0	inferred
+inc/GameCore/Game/Gossip/AgendaWarning/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Gossip_Occurrence.h		0	inferred
+inc/GameCore/Game/Gossip/Allied/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Gossip_Occurrence.h		0	inferred
+inc/GameCore/Game/Gossip/AnarchyBegins/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Gossip_Occurrence.h		0	inferred
 inc/GameCore/Game/Gossip/AnarchyData.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Gossip_OccurrenceHandlers.h	Civ6/Src/GameCore/XP2/Common/Game_Gossip_OccurrenceHandlers.h	28	type
 inc/GameCore/Game/Gossip/ArtifactData.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Gossip_OccurrenceHandlers.h	Civ6/Src/GameCore/XP2/Common/Game_Gossip_OccurrenceHandlers.h	34	type
-inc/GameCore/Game/Gossip/ArtifactExtracted/Functions.hpp	src/Reconstruction/inc/GameCore/Game/Gossip/ArtifactExtracted/Functions.hpp		0	declarations
-inc/GameCore/Game/Gossip/BarbarianInvasionStarted/Functions.hpp	src/Reconstruction/inc/GameCore/Game/Gossip/BarbarianInvasionStarted/Functions.hpp		0	declarations
-inc/GameCore/Game/Gossip/BarbarianRaidStarted/Functions.hpp	src/Reconstruction/inc/GameCore/Game/Gossip/BarbarianRaidStarted/Functions.hpp		0	declarations
-inc/GameCore/Game/Gossip/BeachResortCreated/Functions.hpp	src/Reconstruction/inc/GameCore/Game/Gossip/BeachResortCreated/Functions.hpp		0	declarations
-inc/GameCore/Game/Gossip/BuildingConstructed/Functions.hpp	src/Reconstruction/inc/GameCore/Game/Gossip/BuildingConstructed/Functions.hpp		0	declarations
-inc/GameCore/Game/Gossip/CampDestroyed/Functions.hpp	src/Reconstruction/inc/GameCore/Game/Gossip/CampDestroyed/Functions.hpp		0	declarations
-inc/GameCore/Game/Gossip/CityBesieged/Functions.hpp	src/Reconstruction/inc/GameCore/Game/Gossip/CityBesieged/Functions.hpp		0	declarations
+inc/GameCore/Game/Gossip/ArtifactExtracted/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Gossip_Occurrence.h		0	inferred
+inc/GameCore/Game/Gossip/BarbarianInvasionStarted/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Gossip_Occurrence.h		0	inferred
+inc/GameCore/Game/Gossip/BarbarianRaidStarted/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Gossip_Occurrence.h		0	inferred
+inc/GameCore/Game/Gossip/BeachResortCreated/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Gossip_Occurrence.h		0	inferred
+inc/GameCore/Game/Gossip/BuildingConstructed/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Gossip_Occurrence.h		0	inferred
+inc/GameCore/Game/Gossip/CampDestroyed/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Gossip_Occurrence.h		0	inferred
+inc/GameCore/Game/Gossip/CityBesieged/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Gossip_Occurrence.h		0	inferred
 inc/GameCore/Game/Gossip/CityBuildingData.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Gossip_OccurrenceHandlers.h	Civ6/Src/GameCore/XP2/Common/Game_Gossip_OccurrenceHandlers.h	42	type
 inc/GameCore/Game/Gossip/CityData.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Gossip_OccurrenceHandlers.h	Civ6/Src/GameCore/XP2/Common/Game_Gossip_OccurrenceHandlers.h	38	type
 inc/GameCore/Game/Gossip/CityDistrictData.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Gossip_OccurrenceHandlers.h	Civ6/Src/GameCore/XP2/Common/Game_Gossip_OccurrenceHandlers.h	47	type
-inc/GameCore/Game/Gossip/CityFounded/Functions.hpp	src/Reconstruction/inc/GameCore/Game/Gossip/CityFounded/Functions.hpp		0	declarations
-inc/GameCore/Game/Gossip/CityLiberated/Functions.hpp	src/Reconstruction/inc/GameCore/Game/Gossip/CityLiberated/Functions.hpp		0	declarations
-inc/GameCore/Game/Gossip/CityRazed/Functions.hpp	src/Reconstruction/inc/GameCore/Game/Gossip/CityRazed/Functions.hpp		0	declarations
+inc/GameCore/Game/Gossip/CityFounded/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Gossip_Occurrence.h		0	inferred
+inc/GameCore/Game/Gossip/CityLiberated/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Gossip_Occurrence.h		0	inferred
+inc/GameCore/Game/Gossip/CityRazed/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Gossip_Occurrence.h		0	inferred
 inc/GameCore/Game/Gossip/CityStateData.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Gossip_OccurrenceHandlers.h	Civ6/Src/GameCore/XP2/Common/Game_Gossip_OccurrenceHandlers.h	52	type
-inc/GameCore/Game/Gossip/CityStateInfluence/Functions.hpp	src/Reconstruction/inc/GameCore/Game/Gossip/CityStateInfluence/Functions.hpp		0	declarations
-inc/GameCore/Game/Gossip/ConquerCity/Functions.hpp	src/Reconstruction/inc/GameCore/Game/Gossip/ConquerCity/Functions.hpp		0	declarations
+inc/GameCore/Game/Gossip/CityStateInfluence/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Gossip_Occurrence.h		0	inferred
+inc/GameCore/Game/Gossip/ConquerCity/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Gossip_Occurrence.h		0	inferred
 inc/GameCore/Game/Gossip/ConquerCityData.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Gossip_OccurrenceHandlers.h	Civ6/Src/GameCore/XP2/Common/Game_Gossip_OccurrenceHandlers.h	57	type
 inc/GameCore/Game/Gossip/CreateFunc.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_GossipManager.h	Civ6/Src/GameCore/XP2/Common/Game_GossipManager.h	93	type
-inc/GameCore/Game/Gossip/CulturevateCivic/Functions.hpp	src/Reconstruction/inc/GameCore/Game/Gossip/CulturevateCivic/Functions.hpp		0	declarations
-inc/GameCore/Game/Gossip/DOWMade/Functions.hpp	src/Reconstruction/inc/GameCore/Game/Gossip/DOWMade/Functions.hpp		0	declarations
-inc/GameCore/Game/Gossip/DOWReceived/Functions.hpp	src/Reconstruction/inc/GameCore/Game/Gossip/DOWReceived/Functions.hpp		0	declarations
-inc/GameCore/Game/Gossip/DeclaredFriendship/Functions.hpp	src/Reconstruction/inc/GameCore/Game/Gossip/DeclaredFriendship/Functions.hpp		0	declarations
-inc/GameCore/Game/Gossip/Delegation/Functions.hpp	src/Reconstruction/inc/GameCore/Game/Gossip/Delegation/Functions.hpp		0	declarations
-inc/GameCore/Game/Gossip/Denounced/Functions.hpp	src/Reconstruction/inc/GameCore/Game/Gossip/Denounced/Functions.hpp		0	declarations
-inc/GameCore/Game/Gossip/DistrictConstructed/Functions.hpp	src/Reconstruction/inc/GameCore/Game/Gossip/DistrictConstructed/Functions.hpp		0	declarations
-inc/GameCore/Game/Gossip/Embassy/Functions.hpp	src/Reconstruction/inc/GameCore/Game/Gossip/Embassy/Functions.hpp		0	declarations
-inc/GameCore/Game/Gossip/EraChanged/Functions.hpp	src/Reconstruction/inc/GameCore/Game/Gossip/EraChanged/Functions.hpp		0	declarations
-inc/GameCore/Game/Gossip/GovernmentChanged/Functions.hpp	src/Reconstruction/inc/GameCore/Game/Gossip/GovernmentChanged/Functions.hpp		0	declarations
+inc/GameCore/Game/Gossip/CulturevateCivic/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Gossip_Occurrence.h		0	inferred
+inc/GameCore/Game/Gossip/DOWMade/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Gossip_Occurrence.h		0	inferred
+inc/GameCore/Game/Gossip/DOWReceived/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Gossip_Occurrence.h		0	inferred
+inc/GameCore/Game/Gossip/DeclaredFriendship/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Gossip_Occurrence.h		0	inferred
+inc/GameCore/Game/Gossip/Delegation/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Gossip_Occurrence.h		0	inferred
+inc/GameCore/Game/Gossip/Denounced/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Gossip_Occurrence.h		0	inferred
+inc/GameCore/Game/Gossip/DistrictConstructed/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Gossip_Occurrence.h		0	inferred
+inc/GameCore/Game/Gossip/Embassy/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Gossip_Occurrence.h		0	inferred
+inc/GameCore/Game/Gossip/EraChanged/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Gossip_Occurrence.h		0	inferred
+inc/GameCore/Game/Gossip/GovernmentChanged/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Gossip_Occurrence.h		0	inferred
 inc/GameCore/Game/Gossip/GovernmentData.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Gossip_OccurrenceHandlers.h	Civ6/Src/GameCore/XP2/Common/Game_Gossip_OccurrenceHandlers.h	62	type
-inc/GameCore/Game/Gossip/GreatPersonCreated/Functions.hpp	src/Reconstruction/inc/GameCore/Game/Gossip/GreatPersonCreated/Functions.hpp		0	declarations
+inc/GameCore/Game/Gossip/GreatPersonCreated/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Gossip_Occurrence.h		0	inferred
 inc/GameCore/Game/Gossip/GreatPersonData.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Gossip_OccurrenceHandlers.h	Civ6/Src/GameCore/XP2/Common/Game_Gossip_OccurrenceHandlers.h	66	type
-inc/GameCore/Game/Gossip/InquisitionLaunched/Functions.hpp	src/Reconstruction/inc/GameCore/Game/Gossip/InquisitionLaunched/Functions.hpp		0	declarations
-inc/GameCore/Game/Gossip/LandUnitPromoted/Functions.hpp	src/Reconstruction/inc/GameCore/Game/Gossip/LandUnitPromoted/Functions.hpp		0	declarations
-inc/GameCore/Game/Gossip/LaunchingAttack/Functions.hpp	src/Reconstruction/inc/GameCore/Game/Gossip/LaunchingAttack/Functions.hpp		0	declarations
+inc/GameCore/Game/Gossip/InquisitionLaunched/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Gossip_Occurrence.h		0	inferred
+inc/GameCore/Game/Gossip/LandUnitPromoted/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Gossip_Occurrence.h		0	inferred
+inc/GameCore/Game/Gossip/LaunchingAttack/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Gossip_Occurrence.h		0	inferred
 inc/GameCore/Game/Gossip/Manager.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_GossipManager.h	Civ6/Src/GameCore/XP2/Common/Game_GossipManager.h	110	type
-inc/GameCore/Game/Gossip/NationalParkCreated/Functions.hpp	src/Reconstruction/inc/GameCore/Game/Gossip/NationalParkCreated/Functions.hpp		0	declarations
-inc/GameCore/Game/Gossip/NaturalWonderFound/Functions.hpp	src/Reconstruction/inc/GameCore/Game/Gossip/NaturalWonderFound/Functions.hpp		0	declarations
-inc/GameCore/Game/Gossip/NavalUnitPromoted/Functions.hpp	src/Reconstruction/inc/GameCore/Game/Gossip/NavalUnitPromoted/Functions.hpp		0	declarations
-inc/GameCore/Game/Gossip/NewReligiousMajority/Functions.hpp	src/Reconstruction/inc/GameCore/Game/Gossip/NewReligiousMajority/Functions.hpp		0	declarations
+inc/GameCore/Game/Gossip/NationalParkCreated/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Gossip_Occurrence.h		0	inferred
+inc/GameCore/Game/Gossip/NaturalWonderFound/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Gossip_Occurrence.h		0	inferred
+inc/GameCore/Game/Gossip/NavalUnitPromoted/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Gossip_Occurrence.h		0	inferred
+inc/GameCore/Game/Gossip/NewReligiousMajority/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Gossip_Occurrence.h		0	inferred
 inc/GameCore/Game/Gossip/Occurrence.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Gossip_Occurrence.h	Civ6/Src/GameCore/XP2/Common/Game_Gossip_Occurrence.h	35	type
 inc/GameCore/Game/Gossip/OccurrenceFactories.inl	src/Civ6/Src/GameCore/XP2/Common/Game_Gossip_OccurrenceHandlers.cpp		0	unknown
 inc/GameCore/Game/Gossip/OccurrenceInstance.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Gossip_OccurrenceHandlers.h	Civ6/Src/GameCore/XP2/Common/Game_Gossip_OccurrenceHandlers.h	172	type
 inc/GameCore/Game/Gossip/OccurrenceList.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Gossip_Occurrence.h	Civ6/Src/GameCore/XP2/Common/Game_Gossip_Occurrence.h	33	type
 inc/GameCore/Game/Gossip/OccurrenceRef.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Gossip_Occurrence.h	Civ6/Src/GameCore/XP2/Common/Game_Gossip_Occurrence.h	32	type
 inc/GameCore/Game/Gossip/OtherPlayerData.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Gossip_OccurrenceHandlers.h	Civ6/Src/GameCore/XP2/Common/Game_Gossip_OccurrenceHandlers.h	72	type
-inc/GameCore/Game/Gossip/PantheonCreated/Functions.hpp	src/Reconstruction/inc/GameCore/Game/Gossip/PantheonCreated/Functions.hpp		0	declarations
-inc/GameCore/Game/Gossip/Pillage/Functions.hpp	src/Reconstruction/inc/GameCore/Game/Gossip/Pillage/Functions.hpp		0	declarations
+inc/GameCore/Game/Gossip/PantheonCreated/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Gossip_Occurrence.h		0	inferred
+inc/GameCore/Game/Gossip/Pillage/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Gossip_Occurrence.h		0	inferred
 inc/GameCore/Game/Gossip/PlayerBeliefData.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Gossip_OccurrenceHandlers.h	Civ6/Src/GameCore/XP2/Common/Game_Gossip_OccurrenceHandlers.h	76	type
 inc/GameCore/Game/Gossip/PlayerCivicData.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Gossip_OccurrenceHandlers.h	Civ6/Src/GameCore/XP2/Common/Game_Gossip_OccurrenceHandlers.h	80	type
 inc/GameCore/Game/Gossip/PlayerEraData.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Gossip_OccurrenceHandlers.h	Civ6/Src/GameCore/XP2/Common/Game_Gossip_OccurrenceHandlers.h	84	type
@@ -6429,53 +6626,53 @@ inc/GameCore/Game/Gossip/PlayerReligionData.hpp	src/Civ6/Src/GameCore/XP2/Common
 inc/GameCore/Game/Gossip/PlayerTechData.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Gossip_OccurrenceHandlers.h	Civ6/Src/GameCore/XP2/Common/Game_Gossip_OccurrenceHandlers.h	97	type
 inc/GameCore/Game/Gossip/PlotData.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Gossip_OccurrenceHandlers.h	Civ6/Src/GameCore/XP2/Common/Game_Gossip_OccurrenceHandlers.h	101	type
 inc/GameCore/Game/Gossip/PolicyData.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Gossip_OccurrenceHandlers.h	Civ6/Src/GameCore/XP2/Common/Game_Gossip_OccurrenceHandlers.h	105	type
-inc/GameCore/Game/Gossip/PolicyEnacted/Functions.hpp	src/Reconstruction/inc/GameCore/Game/Gossip/PolicyEnacted/Functions.hpp		0	declarations
-inc/GameCore/Game/Gossip/PoweredCity/Functions.hpp	src/Reconstruction/inc/GameCore/Game/Gossip/PoweredCity/Functions.hpp		0	declarations
+inc/GameCore/Game/Gossip/PolicyEnacted/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Gossip_Occurrence.h		0	inferred
+inc/GameCore/Game/Gossip/PoweredCity/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Gossip_Occurrence.h		0	inferred
 inc/GameCore/Game/Gossip/ProjectData.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Gossip_OccurrenceHandlers.h	Civ6/Src/GameCore/XP2/Common/Game_Gossip_OccurrenceHandlers.h	109	type
-inc/GameCore/Game/Gossip/ProjectStarted/Functions.hpp	src/Reconstruction/inc/GameCore/Game/Gossip/ProjectStarted/Functions.hpp		0	declarations
-inc/GameCore/Game/Gossip/RandomEvent/Functions.hpp	src/Reconstruction/inc/GameCore/Game/Gossip/RandomEvent/Functions.hpp		0	declarations
+inc/GameCore/Game/Gossip/ProjectStarted/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Gossip_Occurrence.h		0	inferred
+inc/GameCore/Game/Gossip/RandomEvent/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Gossip_Occurrence.h		0	inferred
 inc/GameCore/Game/Gossip/RandomEventData.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Gossip_OccurrenceHandlers.h	Civ6/Src/GameCore/XP2/Common/Game_Gossip_OccurrenceHandlers.h	113	type
 inc/GameCore/Game/Gossip/RegistrationEntry.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_GossipManager.h	Civ6/Src/GameCore/XP2/Common/Game_GossipManager.h	97	type
 inc/GameCore/Game/Gossip/RegistrationMap.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_GossipManager.h	Civ6/Src/GameCore/XP2/Common/Game_GossipManager.h	108	type
-inc/GameCore/Game/Gossip/RelicReceived/Functions.hpp	src/Reconstruction/inc/GameCore/Game/Gossip/RelicReceived/Functions.hpp		0	declarations
-inc/GameCore/Game/Gossip/ReligionFounded/Functions.hpp	src/Reconstruction/inc/GameCore/Game/Gossip/ReligionFounded/Functions.hpp		0	declarations
-inc/GameCore/Game/Gossip/ResearchAgreement/Functions.hpp	src/Reconstruction/inc/GameCore/Game/Gossip/ResearchAgreement/Functions.hpp		0	declarations
-inc/GameCore/Game/Gossip/ResearchedTech/Functions.hpp	src/Reconstruction/inc/GameCore/Game/Gossip/ResearchedTech/Functions.hpp		0	declarations
-inc/GameCore/Game/Gossip/RockConcert/Functions.hpp	src/Reconstruction/inc/GameCore/Game/Gossip/RockConcert/Functions.hpp		0	declarations
+inc/GameCore/Game/Gossip/RelicReceived/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Gossip_Occurrence.h		0	inferred
+inc/GameCore/Game/Gossip/ReligionFounded/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Gossip_Occurrence.h		0	inferred
+inc/GameCore/Game/Gossip/ResearchAgreement/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Gossip_Occurrence.h		0	inferred
+inc/GameCore/Game/Gossip/ResearchedTech/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Gossip_Occurrence.h		0	inferred
+inc/GameCore/Game/Gossip/RockConcert/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Gossip_Occurrence.h		0	inferred
 inc/GameCore/Game/Gossip/RockConcertData.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Gossip_OccurrenceHandlers.h	Civ6/Src/GameCore/XP2/Common/Game_Gossip_OccurrenceHandlers.h	117	type
-inc/GameCore/Game/Gossip/SettlerCreated/Functions.hpp	src/Reconstruction/inc/GameCore/Game/Gossip/SettlerCreated/Functions.hpp		0	declarations
-inc/GameCore/Game/Gossip/SpaceRaceProjectCompleted/Functions.hpp	src/Reconstruction/inc/GameCore/Game/Gossip/SpaceRaceProjectCompleted/Functions.hpp		0	declarations
-inc/GameCore/Game/Gossip/SpyBreachDam/Functions.hpp	src/Reconstruction/inc/GameCore/Game/Gossip/SpyBreachDam/Functions.hpp		0	declarations
-inc/GameCore/Game/Gossip/SpyCaptured/Functions.hpp	src/Reconstruction/inc/GameCore/Game/Gossip/SpyCaptured/Functions.hpp		0	declarations
+inc/GameCore/Game/Gossip/SettlerCreated/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Gossip_Occurrence.h		0	inferred
+inc/GameCore/Game/Gossip/SpaceRaceProjectCompleted/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Gossip_Occurrence.h		0	inferred
+inc/GameCore/Game/Gossip/SpyBreachDam/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Gossip_Occurrence.h		0	inferred
+inc/GameCore/Game/Gossip/SpyCaptured/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Gossip_Occurrence.h		0	inferred
 inc/GameCore/Game/Gossip/SpyData.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Gossip_OccurrenceHandlers.h	Civ6/Src/GameCore/XP2/Common/Game_Gossip_OccurrenceHandlers.h	124	type
-inc/GameCore/Game/Gossip/SpyDisruptRocketry/Functions.hpp	src/Reconstruction/inc/GameCore/Game/Gossip/SpyDisruptRocketry/Functions.hpp		0	declarations
-inc/GameCore/Game/Gossip/SpyFomentUnrest/Functions.hpp	src/Reconstruction/inc/GameCore/Game/Gossip/SpyFomentUnrest/Functions.hpp		0	declarations
-inc/GameCore/Game/Gossip/SpyGreatWorkHeist/Functions.hpp	src/Reconstruction/inc/GameCore/Game/Gossip/SpyGreatWorkHeist/Functions.hpp		0	declarations
-inc/GameCore/Game/Gossip/SpyNeutralizeGovernor/Functions.hpp	src/Reconstruction/inc/GameCore/Game/Gossip/SpyNeutralizeGovernor/Functions.hpp		0	declarations
-inc/GameCore/Game/Gossip/SpyRecruitPartisans/Functions.hpp	src/Reconstruction/inc/GameCore/Game/Gossip/SpyRecruitPartisans/Functions.hpp		0	declarations
-inc/GameCore/Game/Gossip/SpySabotageProduction/Functions.hpp	src/Reconstruction/inc/GameCore/Game/Gossip/SpySabotageProduction/Functions.hpp		0	declarations
-inc/GameCore/Game/Gossip/SpySiphonFunds/Functions.hpp	src/Reconstruction/inc/GameCore/Game/Gossip/SpySiphonFunds/Functions.hpp		0	declarations
-inc/GameCore/Game/Gossip/SpyStealTechBoost/Functions.hpp	src/Reconstruction/inc/GameCore/Game/Gossip/SpyStealTechBoost/Functions.hpp		0	declarations
+inc/GameCore/Game/Gossip/SpyDisruptRocketry/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Gossip_Occurrence.h		0	inferred
+inc/GameCore/Game/Gossip/SpyFomentUnrest/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Gossip_Occurrence.h		0	inferred
+inc/GameCore/Game/Gossip/SpyGreatWorkHeist/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Gossip_Occurrence.h		0	inferred
+inc/GameCore/Game/Gossip/SpyNeutralizeGovernor/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Gossip_Occurrence.h		0	inferred
+inc/GameCore/Game/Gossip/SpyRecruitPartisans/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Gossip_Occurrence.h		0	inferred
+inc/GameCore/Game/Gossip/SpySabotageProduction/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Gossip_Occurrence.h		0	inferred
+inc/GameCore/Game/Gossip/SpySiphonFunds/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Gossip_Occurrence.h		0	inferred
+inc/GameCore/Game/Gossip/SpyStealTechBoost/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Gossip_Occurrence.h		0	inferred
 inc/GameCore/Game/Gossip/StrategyData.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Gossip_OccurrenceHandlers.h	Civ6/Src/GameCore/XP2/Common/Game_Gossip_OccurrenceHandlers.h	130	type
 inc/GameCore/Game/Gossip/SubscribeToSignalsFunc.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_GossipManager.h	Civ6/Src/GameCore/XP2/Common/Game_GossipManager.h	94	type
-inc/GameCore/Game/Gossip/TradeDeal/Functions.hpp	src/Reconstruction/inc/GameCore/Game/Gossip/TradeDeal/Functions.hpp		0	declarations
-inc/GameCore/Game/Gossip/TradeRenege/Functions.hpp	src/Reconstruction/inc/GameCore/Game/Gossip/TradeRenege/Functions.hpp		0	declarations
+inc/GameCore/Game/Gossip/TradeDeal/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Gossip_Occurrence.h		0	inferred
+inc/GameCore/Game/Gossip/TradeRenege/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Gossip_Occurrence.h		0	inferred
 inc/GameCore/Game/Gossip/TurnVisibility.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_GossipManager.h	Civ6/Src/GameCore/XP2/Common/Game_GossipManager.h	38	type
 inc/GameCore/Game/Gossip/TurnVisibilityRef.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_GossipManager.h	Civ6/Src/GameCore/XP2/Common/Game_GossipManager.h	89	type
-inc/GameCore/Game/Gossip/UnitCreated/Functions.hpp	src/Reconstruction/inc/GameCore/Game/Gossip/UnitCreated/Functions.hpp		0	declarations
+inc/GameCore/Game/Gossip/UnitCreated/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Gossip_Occurrence.h		0	inferred
 inc/GameCore/Game/Gossip/UnitData.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Gossip_OccurrenceHandlers.h	Civ6/Src/GameCore/XP2/Common/Game_Gossip_OccurrenceHandlers.h	143	type
 inc/GameCore/Game/Gossip/UnitImprovementBuildingData.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Gossip_OccurrenceHandlers.h	Civ6/Src/GameCore/XP2/Common/Game_Gossip_OccurrenceHandlers.h	152	type
 inc/GameCore/Game/Gossip/UnitImprovementData.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Gossip_OccurrenceHandlers.h	Civ6/Src/GameCore/XP2/Common/Game_Gossip_OccurrenceHandlers.h	147	type
 inc/GameCore/Game/Gossip/UnitPromotionData.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Gossip_OccurrenceHandlers.h	Civ6/Src/GameCore/XP2/Common/Game_Gossip_OccurrenceHandlers.h	159	type
 inc/GameCore/Game/Gossip/UnsubscribeFromSignalsFunc.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_GossipManager.h	Civ6/Src/GameCore/XP2/Common/Game_GossipManager.h	95	type
-inc/GameCore/Game/Gossip/VictoryStrategyChanged/Functions.hpp	src/Reconstruction/inc/GameCore/Game/Gossip/VictoryStrategyChanged/Functions.hpp		0	declarations
-inc/GameCore/Game/Gossip/WMDBuilt/Functions.hpp	src/Reconstruction/inc/GameCore/Game/Gossip/WMDBuilt/Functions.hpp		0	declarations
-inc/GameCore/Game/Gossip/WMDCityStrike/Functions.hpp	src/Reconstruction/inc/GameCore/Game/Gossip/WMDCityStrike/Functions.hpp		0	declarations
+inc/GameCore/Game/Gossip/VictoryStrategyChanged/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Gossip_Occurrence.h		0	inferred
+inc/GameCore/Game/Gossip/WMDBuilt/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Gossip_Occurrence.h		0	inferred
+inc/GameCore/Game/Gossip/WMDCityStrike/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Gossip_Occurrence.h		0	inferred
 inc/GameCore/Game/Gossip/WMDData.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Gossip_OccurrenceHandlers.h	Civ6/Src/GameCore/XP2/Common/Game_Gossip_OccurrenceHandlers.h	135	type
-inc/GameCore/Game/Gossip/WMDStrike/Functions.hpp	src/Reconstruction/inc/GameCore/Game/Gossip/WMDStrike/Functions.hpp		0	declarations
+inc/GameCore/Game/Gossip/WMDStrike/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Gossip_Occurrence.h		0	inferred
 inc/GameCore/Game/Gossip/WMDStrikeData.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Gossip_OccurrenceHandlers.h	Civ6/Src/GameCore/XP2/Common/Game_Gossip_OccurrenceHandlers.h	139	type
-inc/GameCore/Game/Gossip/WarPreparation/Functions.hpp	src/Reconstruction/inc/GameCore/Game/Gossip/WarPreparation/Functions.hpp		0	declarations
-inc/GameCore/Game/Gossip/WonderStarted/Functions.hpp	src/Reconstruction/inc/GameCore/Game/Gossip/WonderStarted/Functions.hpp		0	declarations
+inc/GameCore/Game/Gossip/WarPreparation/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Gossip_Occurrence.h		0	inferred
+inc/GameCore/Game/Gossip/WonderStarted/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Gossip_Occurrence.h		0	inferred
 inc/GameCore/Game/GreatPeople.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_GreatPeople.h	Civ6/Src/GameCore/XP2/Common/Game_GreatPeople.h	42	type
 inc/GameCore/Game/GreatWork.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Culture.h	Civ6/Src/GameCore/XP2/Common/Game_Culture.h	74	type
 inc/GameCore/Game/GreatWorkList.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Culture.h	Civ6/Src/GameCore/XP2/Common/Game_Culture.h	88	type
@@ -6512,18 +6709,18 @@ inc/GameCore/Game/History/Moment.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_Histo
 inc/GameCore/Game/History/MomentList.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_History_Manager.h	Civ6/Src/GameCore/XP2/Common/Game_History_Manager.h	37	type
 inc/GameCore/Game/History/MomentNotificationTypes.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_History_Manager.h	Civ6/Src/GameCore/XP2/Common/Game_History_Manager.h	39	type
 inc/GameCore/Game/History/NationalParkCreatedDispatcher.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.cpp	Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.cpp	2112	type
-inc/GameCore/Game/History/OnFindNewContinent/Functions.hpp	src/Reconstruction/inc/GameCore/Game/History/OnFindNewContinent/Functions.hpp		0	declarations
-inc/GameCore/Game/History/OnFindWonder/Functions.hpp	src/Reconstruction/inc/GameCore/Game/History/OnFindWonder/Functions.hpp		0	declarations
-inc/GameCore/Game/History/OnGreatPersonCreated/Functions.hpp	src/Reconstruction/inc/GameCore/Game/History/OnGreatPersonCreated/Functions.hpp		0	declarations
-inc/GameCore/Game/History/OnImprovementDestroyedByUnit/Functions.hpp	src/Reconstruction/inc/GameCore/Game/History/OnImprovementDestroyedByUnit/Functions.hpp		0	declarations
-inc/GameCore/Game/History/OnPantheonFounded/Functions.hpp	src/Reconstruction/inc/GameCore/Game/History/OnPantheonFounded/Functions.hpp		0	declarations
-inc/GameCore/Game/History/OnPlayerGaveInfluenceToken/Functions.hpp	src/Reconstruction/inc/GameCore/Game/History/OnPlayerGaveInfluenceToken/Functions.hpp		0	declarations
-inc/GameCore/Game/History/OnPlayerLevyMilitary/Functions.hpp	src/Reconstruction/inc/GameCore/Game/History/OnPlayerLevyMilitary/Functions.hpp		0	declarations
-inc/GameCore/Game/History/OnPlayersMet/Functions.hpp	src/Reconstruction/inc/GameCore/Game/History/OnPlayersMet/Functions.hpp		0	declarations
-inc/GameCore/Game/History/OnPlotTriggerGoodyHut/Functions.hpp	src/Reconstruction/inc/GameCore/Game/History/OnPlotTriggerGoodyHut/Functions.hpp		0	declarations
-inc/GameCore/Game/History/OnUnitTriggerGoodyHut/Functions.hpp	src/Reconstruction/inc/GameCore/Game/History/OnUnitTriggerGoodyHut/Functions.hpp		0	declarations
-inc/GameCore/Game/History/OnWarDeclared/Functions.hpp	src/Reconstruction/inc/GameCore/Game/History/OnWarDeclared/Functions.hpp		0	declarations
-inc/GameCore/Game/History/OnWorldCircumnavigated/Functions.hpp	src/Reconstruction/inc/GameCore/Game/History/OnWorldCircumnavigated/Functions.hpp		0	declarations
+inc/GameCore/Game/History/OnFindNewContinent/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.h		0	inferred
+inc/GameCore/Game/History/OnFindWonder/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.h		0	inferred
+inc/GameCore/Game/History/OnGreatPersonCreated/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.h		0	inferred
+inc/GameCore/Game/History/OnImprovementDestroyedByUnit/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.h		0	inferred
+inc/GameCore/Game/History/OnPantheonFounded/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.h		0	inferred
+inc/GameCore/Game/History/OnPlayerGaveInfluenceToken/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.h		0	inferred
+inc/GameCore/Game/History/OnPlayerLevyMilitary/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.h		0	inferred
+inc/GameCore/Game/History/OnPlayersMet/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.h		0	inferred
+inc/GameCore/Game/History/OnPlotTriggerGoodyHut/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.h		0	inferred
+inc/GameCore/Game/History/OnUnitTriggerGoodyHut/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.h		0	inferred
+inc/GameCore/Game/History/OnWarDeclared/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.h		0	inferred
+inc/GameCore/Game/History/OnWorldCircumnavigated/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.h		0	inferred
 inc/GameCore/Game/History/ProjectCompletedMomentDispatcher.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.cpp	Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.cpp	2122	type
 inc/GameCore/Game/History/RandomEventSeaLevelDispatcher.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.cpp	Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.cpp	2256	type
 inc/GameCore/Game/History/ReligionFoundedMomentDispatcher.hpp	src/Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.cpp	Civ6/Src/GameCore/XP2/Common/Game_History_MomentHandlers.cpp	2268	type
@@ -6639,7 +6836,7 @@ inc/GameCore/IdentityConversionOutcome.hpp	src/Civ6/Src/GameCore/Interfaces/Game
 inc/GameCore/ImprovementInitializationParameters.hpp	src/Civ6/Src/GameCore/Interfaces/GameCoreTypes.h	Civ6/Src/GameCore/Interfaces/GameCoreTypes.h	2721	type
 inc/GameCore/ImprovementTypes.hpp	src/Civ6/Src/GameCore/Interfaces/GameCoreTypes.h	Civ6/Src/GameCore/Interfaces/GameCoreTypes.h	315	type
 inc/GameCore/IndexList.hpp	src/Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h	Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h	51	type
-inc/GameCore/IndexSerializer/Functions.hpp	src/Reconstruction/inc/GameCore/IndexSerializer/Functions.hpp		0	declarations
+inc/GameCore/IndexSerializer/Functions.hpp	src/Civ6/Src/GameCore/Shared/GameCore_IndexTypes_Serializer.h		0	inferred
 inc/GameCore/InitializeOnUse.hpp	src/Civ6/Src/GameCore/Shared/Utilities.h	Civ6/Src/GameCore/Shared/Utilities.h	33	type
 inc/GameCore/IntRange.hpp	src/Civ6/Src/GameCore/Interfaces/GameCoreTypes.h	Civ6/Src/GameCore/Interfaces/GameCoreTypes.h	124	type
 inc/GameCore/Interfaces/CivicList.hpp	src/Civ6/Src/GameCore/Interfaces/GameCore_IGameCulture.h	Civ6/Src/GameCore/Interfaces/GameCore_IGameCulture.h	21	type
@@ -6679,8 +6876,8 @@ inc/GameCore/Interfaces/IGameStats1.hpp	src/Civ6/Src/GameCore/Interfaces/GameCor
 inc/GameCore/Interfaces/IGameSummary1.hpp	src/Civ6/Src/GameCore/Interfaces/GameCore_IGameSummary.h	Civ6/Src/GameCore/Interfaces/GameCore_IGameSummary.h	21	type
 inc/GameCore/Interfaces/IGameTechs1.hpp	src/Civ6/Src/GameCore/Interfaces/GameCore_IGameTechs.h	Civ6/Src/GameCore/Interfaces/GameCore_IGameTechs.h	23	type
 inc/GameCore/Interfaces/IInfluenceMap1.hpp	src/Civ6/Src/GameCore/Interfaces/GameCore_IInfluenceMap.h	Civ6/Src/GameCore/Interfaces/GameCore_IInfluenceMap.h	20	type
-inc/GameCore/Interfaces/ILogFile1.hpp	src/Reconstruction/inc/GameCore/Interfaces/ILogFile1.hpp		0	unknown
-inc/GameCore/Interfaces/ILoggingManager1.hpp	src/Reconstruction/inc/GameCore/Interfaces/ILoggingManager1.hpp		0	unknown
+inc/GameCore/Interfaces/ILogFile1.hpp	src/Civ6/Src/GameCore/Interfaces/GameCore_ILogging.h		0	inferred
+inc/GameCore/Interfaces/ILoggingManager1.hpp	src/Civ6/Src/GameCore/Interfaces/GameCore_ILogging.h		0	inferred
 inc/GameCore/Interfaces/IMap1.hpp	src/Civ6/Src/GameCore/Interfaces/GameCore_IMap.h	Civ6/Src/GameCore/Interfaces/GameCore_IMap.h	24	type
 inc/GameCore/Interfaces/IMapCities1.hpp	src/Civ6/Src/GameCore/Interfaces/GameCore_IMapCities.h	Civ6/Src/GameCore/Interfaces/GameCore_IMapCities.h	21	type
 inc/GameCore/Interfaces/IMapCityPlots1.hpp	src/Civ6/Src/GameCore/Interfaces/GameCore_IMapCityPlots.h	Civ6/Src/GameCore/Interfaces/GameCore_IMapCityPlots.h	24	type
@@ -6735,13 +6932,13 @@ inc/GameCore/LayeredPlotCoord.hpp	src/Civ6/Src/GameCore/Interfaces/GameCoreTypes
 inc/GameCore/LeaderRandomPoolTypes.hpp	src/Civ6/Src/GameCore/Interfaces/GameCoreTypes.h	Civ6/Src/GameCore/Interfaces/GameCoreTypes.h	230	type
 inc/GameCore/LeaderTypes.hpp	src/Civ6/Src/GameCore/Interfaces/GameCoreTypes.h	Civ6/Src/GameCore/Interfaces/GameCoreTypes.h	221	type
 inc/GameCore/LocalOptions/Category/Type.hpp	src/Civ6/Src/GameCore/Interfaces/GameCore_LocalOptions.h	Civ6/Src/GameCore/Interfaces/GameCore_LocalOptions.h	18	type
-inc/GameCore/LocalOptions/Functions.hpp	src/Reconstruction/inc/GameCore/LocalOptions/Functions.hpp		0	declarations
+inc/GameCore/LocalOptions/Functions.hpp	src/Civ6/Src/GameCore/Interfaces/GameCore_LocalOptions.h		0	inferred
 inc/GameCore/LocalOptions/MapType.hpp	src/Civ6/Src/GameCore/Interfaces/GameCore_LocalOptions.h	Civ6/Src/GameCore/Interfaces/GameCore_LocalOptions.h	33	type
 inc/GameCore/LocalOptions/Names.hpp	src/Civ6/Src/GameCore/Interfaces/GameCore_LocalOptions.h	Civ6/Src/GameCore/Interfaces/GameCore_LocalOptions.h	25	type
 inc/GameCore/LocalizationString.hpp	src/Civ6/Src/GameCore/Shared/GameCore_InternalTypes.h	Civ6/Src/GameCore/Shared/GameCore_InternalTypes.h	34	type
 inc/GameCore/LoyaltyLevels.hpp	src/Civ6/Src/GameCore/Interfaces/GameCoreTypes.h	Civ6/Src/GameCore/Interfaces/GameCoreTypes.h	2261	type
 inc/GameCore/Lua/Args/Handle.hpp	src/Civ6/Src/GameCore/Shared/Lua_Args_Handle.h	Civ6/Src/GameCore/Shared/Lua_Args_Handle.h	23	type
-inc/GameCore/Lua/Functions.hpp	src/Reconstruction/inc/GameCore/Lua/Functions.hpp		0	declarations
+inc/GameCore/Lua/Functions.hpp	src/Civ6/Src/GameCore/Shared/Lua_ScopedInstance.h		0	inferred
 inc/GameCore/Lua/GameSignals.hpp	src/Civ6/Src/GameCore/XP2/Common/Lua/Lua_GameSignals.h	Civ6/Src/GameCore/XP2/Common/Lua/Lua_GameSignals.h	17	type
 inc/GameCore/Lua/IAiDiplomacy.hpp	src/Civ6/Src/GameCore/Shared/Base/Lua/Lua_IAiDiplomacy.h	Civ6/Src/GameCore/Shared/Base/Lua/Lua_IAiDiplomacy.h	23	type
 inc/GameCore/Lua/IAiMilitary.hpp	src/Civ6/Src/GameCore/Shared/Base/Lua/Lua_IAiMilitary.h	Civ6/Src/GameCore/Shared/Base/Lua/Lua_IAiMilitary.h	23	type
@@ -6849,7 +7046,8 @@ inc/GameCore/Lua/ScopedVirtualInstance.hpp	src/Civ6/Src/GameCore/Shared/Lua_Scop
 inc/GameCore/Lua/StaticInstance.hpp	src/Civ6/Src/GameCore/Shared/Lua_StaticInstance.h	Civ6/Src/GameCore/Shared/Lua_StaticInstance.h	35	type
 inc/GameCore/Lua/StaticVirtualInstance.hpp	src/Civ6/Src/GameCore/Shared/Lua_StaticVirtualInstance.h	Civ6/Src/GameCore/Shared/Lua_StaticVirtualInstance.h	69	type
 inc/GameCore/Lua/TempUnitArray.hpp	src/Civ6/Src/GameCore/Shared/Base/Lua/Lua_IUnits.cpp	Civ6/Src/GameCore/Shared/Base/Lua/Lua_IUnits.cpp	62	type
-inc/GameCore/Lua/Utility/Functions.hpp	src/Reconstruction/inc/GameCore/Lua/Utility/Functions.hpp		0	multiple
+inc/GameCore/Lua/Utility/Functions.hpp	src/Civ6/Src/GameCore/Core/Lua/Lua_Utility.h		0	inferred
+inc/GameCore/Lua/Utility/Functions.hpp	src/Civ6/Src/GameCore/Core/Lua/Lua_DynamicPropertiesHelpers.h		0	inferred
 inc/GameCore/Lua/Utility/NumberOrHashArray.hpp	src/Civ6/Src/GameCore/Core/Lua/Lua_Utility.h	Civ6/Src/GameCore/Core/Lua/Lua_Utility.h	114	type
 inc/GameCore/Lua/Utility/PropertyMap.hpp	src/Civ6/Src/GameCore/Core/Lua/Lua_DynamicPropertiesHelpers.h	Civ6/Src/GameCore/Core/Lua/Lua_DynamicPropertiesHelpers.h	32	type
 inc/GameCore/Lua/Utility/PropertyResult.hpp	src/Civ6/Src/GameCore/Core/Lua/Lua_DynamicPropertiesHelpers.h	Civ6/Src/GameCore/Core/Lua/Lua_DynamicPropertiesHelpers.h	23	type
@@ -6906,7 +7104,10 @@ inc/GameCore/Map/FeatureLayoutCache.hpp	src/Civ6/Src/GameCore/Core/Common/Map_Fe
 inc/GameCore/Map/FeaturePlotArray.hpp	src/Civ6/Src/GameCore/Core/Common/Map_FeaturePlots.h	Civ6/Src/GameCore/Core/Common/Map_FeaturePlots.h	34	type
 inc/GameCore/Map/FeaturePlots.hpp	src/Civ6/Src/GameCore/Core/Common/Map_FeaturePlots.h	Civ6/Src/GameCore/Core/Common/Map_FeaturePlots.h	53	type
 inc/GameCore/Map/FloatCoord.hpp	src/Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.h	Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.h	28	type
-inc/GameCore/Map/Functions.hpp	src/Reconstruction/inc/GameCore/Map/Functions.hpp		0	multiple
+inc/GameCore/Map/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.h		0	inferred
+inc/GameCore/Map/Functions.hpp	src/Civ6/Src/GameCore/Core/Common/Map_Utility.h		0	inferred
+inc/GameCore/Map/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.h		0	inferred
+inc/GameCore/Map/Functions.hpp	src/Civ6/Src/GameCore/Core/Common/Map_Instance.h		0	inferred
 inc/GameCore/Map/Generator.hpp	src/Civ6/Src/GameCore/XP2/Common/MapGen/Map_Generator.h	Civ6/Src/GameCore/XP2/Common/MapGen/Map_Generator.h	27	type
 inc/GameCore/Map/GetGameInitialItemsOverridesArgs.hpp	src/Civ6/Src/GameCore/XP2/Common/MapGen/Map_Generator.cpp	Civ6/Src/GameCore/XP2/Common/MapGen/Map_Generator.cpp	34	type
 inc/GameCore/Map/GetMapInitDataArgs.hpp	src/Civ6/Src/GameCore/XP2/Common/MapGen/Map_Generator.cpp	Civ6/Src/GameCore/XP2/Common/MapGen/Map_Generator.cpp	25	type
@@ -6930,7 +7131,7 @@ inc/GameCore/Map/LayerUnitIDVector.hpp	src/Civ6/Src/GameCore/Core/Common/Map_Uni
 inc/GameCore/Map/MapAnalysis.hpp	src/Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.h	Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.h	115	type
 inc/GameCore/Map/MergeRegion.hpp	src/Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.h	Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.h	80	type
 inc/GameCore/Map/Player/Visibility/Builder.hpp	src/Civ6/Src/GameCore/XP2/Common/Map_Visibility_Builder.h	Civ6/Src/GameCore/XP2/Common/Map_Visibility_Builder.h	33	type
-inc/GameCore/Map/Player/Visibility/Functions.hpp	src/Reconstruction/inc/GameCore/Map/Player/Visibility/Functions.hpp		0	declarations
+inc/GameCore/Map/Player/Visibility/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h		0	inferred
 inc/GameCore/Map/Player/Visibility/Instance.hpp	src/Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h	Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h	56	type
 inc/GameCore/Map/Player/Visibility/Manager.hpp	src/Civ6/Src/GameCore/XP2/Common/Player_Visibility_Manager.h	Civ6/Src/GameCore/XP2/Common/Player_Visibility_Manager.h	39	type
 inc/GameCore/Map/Player/Visibility/PlayerTypeCount.hpp	src/Civ6/Src/GameCore/XP2/Common/Player_Visibility_Types.h	Civ6/Src/GameCore/XP2/Common/Player_Visibility_Types.h	26	type
@@ -7183,7 +7384,7 @@ inc/GameCore/Player/Espionage.hpp	src/Civ6/Src/GameCore/XP2/Common/Player_Espion
 inc/GameCore/Player/EventManager.hpp	src/Civ6/Src/GameCore/XP2/Common/Player_EventManager.h	Civ6/Src/GameCore/XP2/Common/Player_EventManager.h	23	type
 inc/GameCore/Player/FeatureUnlock.hpp	src/Civ6/Src/GameCore/XP2/Common/Player_Culture.h	Civ6/Src/GameCore/XP2/Common/Player_Culture.h	170	type
 inc/GameCore/Player/Formations.hpp	src/Civ6/Src/GameCore/XP2/Common/Player_Formations.h	Civ6/Src/GameCore/XP2/Common/Player_Formations.h	42	type
-inc/GameCore/Player/Functions.hpp	src/Reconstruction/inc/GameCore/Player/Functions.hpp		0	declarations
+inc/GameCore/Player/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h		0	inferred
 inc/GameCore/Player/Goody_Hut.hpp	src/Civ6/Src/GameCore/XP2/Common/Player_Goody_Hut.h	Civ6/Src/GameCore/XP2/Common/Player_Goody_Hut.h	35	type
 inc/GameCore/Player/GossipTypeCountList.hpp	src/Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h	Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h	52	type
 inc/GameCore/Player/GovernmentSlot.hpp	src/Civ6/Src/GameCore/XP2/Common/Player_Culture.h	Civ6/Src/GameCore/XP2/Common/Player_Culture.h	61	type
@@ -7353,15 +7554,15 @@ inc/GameCore/Reflection/ReflectionWriterType.hpp	src/Civ6/Src/GameCore/Shared/Re
 inc/GameCore/RelicSource.hpp	src/Civ6/Src/GameCore/Interfaces/GameCoreTypes.h	Civ6/Src/GameCore/Interfaces/GameCoreTypes.h	2166	type
 inc/GameCore/ReligionTypes.hpp	src/Civ6/Src/GameCore/Interfaces/GameCoreTypes.h	Civ6/Src/GameCore/Interfaces/GameCoreTypes.h	1716	type
 inc/GameCore/Reporting/ConfigurationEvent/ConfigurationValues.hpp	src/Civ6/Src/GameCore/Shared/Reporting_ConfigurationEvent.h	Civ6/Src/GameCore/Shared/Reporting_ConfigurationEvent.h	34	type
-inc/GameCore/Reporting/ConfigurationEvent/Functions.hpp	src/Reconstruction/inc/GameCore/Reporting/ConfigurationEvent/Functions.hpp		0	declarations
+inc/GameCore/Reporting/ConfigurationEvent/Functions.hpp	src/Civ6/Src/GameCore/Shared/Reporting_ConfigurationEvent.h		0	inferred
 inc/GameCore/Reporting/ConfigurationEvent/ParameterMap.hpp	src/Civ6/Src/GameCore/Shared/Reporting_ConfigurationEvent.h	Civ6/Src/GameCore/Shared/Reporting_ConfigurationEvent.h	33	type
 inc/GameCore/Reporting/ConfigurationEvent/Type.hpp	src/Civ6/Src/GameCore/Shared/Reporting_ConfigurationEvent.h	Civ6/Src/GameCore/Shared/Reporting_ConfigurationEvent.h	24	type
 inc/GameCore/Reporting/Event/BlockTypes.hpp	src/Civ6/Src/GameCore/Shared/Reporting_Event.cpp	Civ6/Src/GameCore/Shared/Reporting_Event.cpp	29	type
-inc/GameCore/Reporting/Event/Functions.hpp	src/Reconstruction/inc/GameCore/Reporting/Event/Functions.hpp		0	declarations
+inc/GameCore/Reporting/Event/Functions.hpp	src/Civ6/Src/GameCore/Shared/Reporting_Event.h		0	inferred
 inc/GameCore/Reporting/Event/ParameterMap.hpp	src/Civ6/Src/GameCore/Shared/Reporting_Event.h	Civ6/Src/GameCore/Shared/Reporting_Event.h	35	type
 inc/GameCore/Reporting/Event/Type.hpp	src/Civ6/Src/GameCore/Shared/Reporting_Event.h	Civ6/Src/GameCore/Shared/Reporting_Event.h	26	type
 inc/GameCore/Reporting/Event/UnitMoved.hpp	src/Civ6/Src/GameCore/Shared/Reporting_Event_Units.h	Civ6/Src/GameCore/Shared/Reporting_Event_Units.h	31	type
-inc/GameCore/Reporting/Functions.hpp	src/Reconstruction/inc/GameCore/Reporting/Functions.hpp		0	declarations
+inc/GameCore/Reporting/Functions.hpp	src/Civ6/Src/GameCore/Shared/Reporting_Event.h		0	inferred
 inc/GameCore/Reporting/Notification/AcknowledgeEmergency.hpp	src/Civ6/Src/GameCore/XP2/Common/Notifications/Notification_AcknowledgeEmergency.h	Civ6/Src/GameCore/XP2/Common/Notifications/Notification_AcknowledgeEmergency.h	20	type
 inc/GameCore/Reporting/Notification/BoostCivic.hpp	src/Civ6/Src/GameCore/Shared/Base/Notifications/Notification_BoostCivic.h	Civ6/Src/GameCore/Shared/Base/Notifications/Notification_BoostCivic.h	20	type
 inc/GameCore/Reporting/Notification/BoostTech.hpp	src/Civ6/Src/GameCore/Shared/Base/Notifications/Notification_BoostTech.h	Civ6/Src/GameCore/Shared/Base/Notifications/Notification_BoostTech.h	20	type
@@ -7390,7 +7591,8 @@ inc/GameCore/Reporting/Notification/DiplomacySession.hpp	src/Civ6/Src/GameCore/S
 inc/GameCore/Reporting/Notification/EmergencyHappenings.hpp	src/Civ6/Src/GameCore/XP2/Common/Notifications/Notification_EmergencyHappenings.h	Civ6/Src/GameCore/XP2/Common/Notifications/Notification_EmergencyHappenings.h	26	type
 inc/GameCore/Reporting/Notification/FillCivicSlot.hpp	src/Civ6/Src/GameCore/Shared/Base/Notifications/Notification_FillCivicSlot.h	Civ6/Src/GameCore/Shared/Base/Notifications/Notification_FillCivicSlot.h	20	type
 inc/GameCore/Reporting/Notification/ForeignCityBecameFreeCity.hpp	src/Civ6/Src/GameCore/XP2/Common/Notifications/Notification_ForeignCityBecameFreeCity.h	Civ6/Src/GameCore/XP2/Common/Notifications/Notification_ForeignCityBecameFreeCity.h	22	type
-inc/GameCore/Reporting/Notification/Functions.hpp	src/Reconstruction/inc/GameCore/Reporting/Notification/Functions.hpp		0	multiple
+inc/GameCore/Reporting/Notification/Functions.hpp	src/Civ6/Src/GameCore/Core/Common/Notifications/Notification_Instance.h		0	inferred
+inc/GameCore/Reporting/Notification/Functions.hpp	src/Civ6/Src/GameCore/Shared/Reporting_Notification.h		0	inferred
 inc/GameCore/Reporting/Notification/GiveInfluenceToken.hpp	src/Civ6/Src/GameCore/Shared/Base/Notifications/Notification_GiveInfluenceToken.h	Civ6/Src/GameCore/Shared/Base/Notifications/Notification_GiveInfluenceToken.h	20	type
 inc/GameCore/Reporting/Notification/GovernorAppointment.hpp	src/Civ6/Src/GameCore/XP2/Common/Notifications/Notification_GovernorAppointment.h	Civ6/Src/GameCore/XP2/Common/Notifications/Notification_GovernorAppointment.h	20	type
 inc/GameCore/Reporting/Notification/GovernorIdleNotification.hpp	src/Civ6/Src/GameCore/XP2/Common/Notifications/Notification_GovernorIdle.h	Civ6/Src/GameCore/XP2/Common/Notifications/Notification_GovernorIdle.h	20	type
@@ -7412,7 +7614,7 @@ inc/GameCore/Reporting/Notification/Type.hpp	src/Civ6/Src/GameCore/Shared/Report
 inc/GameCore/Reporting/Parameters/DiplomacyParameterTypes.hpp	src/Civ6/Src/GameCore/Interfaces/GameCore_Reporting.h	Civ6/Src/GameCore/Interfaces/GameCore_Reporting.h	176	type
 inc/GameCore/Reporting/Parameters/ParameterTypes.hpp	src/Civ6/Src/GameCore/Interfaces/GameCore_Reporting.h	Civ6/Src/GameCore/Interfaces/GameCore_Reporting.h	20	type
 inc/GameCore/Reporting/Parameters/Usage/UsageTypes.hpp	src/Civ6/Src/GameCore/Interfaces/GameCore_Reporting.h	Civ6/Src/GameCore/Interfaces/GameCore_Reporting.h	184	type
-inc/GameCore/Reporting/Status/Functions.hpp	src/Reconstruction/inc/GameCore/Reporting/Status/Functions.hpp		0	declarations
+inc/GameCore/Reporting/Status/Functions.hpp	src/Civ6/Src/GameCore/Shared/Reporting_Event.h		0	inferred
 inc/GameCore/Reporting/Status/StatusTypes.hpp	src/Civ6/Src/GameCore/Interfaces/GameCore_StatusTypes.h	Civ6/Src/GameCore/Interfaces/GameCore_StatusTypes.h	18	type
 inc/GameCore/Reporting/Value.hpp	src/Civ6/Src/GameCore/Shared/Reporting_Value.h	Civ6/Src/GameCore/Shared/Reporting_Value.h	21	type
 inc/GameCore/Requirements/Results.hpp	src/Civ6/Src/GameCore/XP2/Common/Requirement_Results.h	Civ6/Src/GameCore/XP2/Common/Requirement_Results.h	22	type
@@ -7425,93 +7627,93 @@ inc/GameCore/ResultFormat.hpp	src/Civ6/Src/GameCore/Interfaces/GameCoreTypes.h	C
 inc/GameCore/RevealedState.hpp	src/Civ6/Src/GameCore/Interfaces/GameCoreTypes.h	Civ6/Src/GameCore/Interfaces/GameCoreTypes.h	1639	type
 inc/GameCore/RockBandResultTypes.hpp	src/Civ6/Src/GameCore/Interfaces/GameCoreTypes.h	Civ6/Src/GameCore/Interfaces/GameCoreTypes.h	956	type
 inc/GameCore/RouteTypes.hpp	src/Civ6/Src/GameCore/Interfaces/GameCoreTypes.h	Civ6/Src/GameCore/Interfaces/GameCoreTypes.h	623	type
-inc/GameCore/Rules/Appeal/Functions.hpp	src/Reconstruction/inc/GameCore/Rules/Appeal/Functions.hpp		0	declarations
+inc/GameCore/Rules/Appeal/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Rules_Appeal.h		0	inferred
 inc/GameCore/Rules/Appeal/Instance.hpp	src/Civ6/Src/GameCore/XP2/Common/Rules_Appeal.h	Civ6/Src/GameCore/XP2/Common/Rules_Appeal.h	35	type
 inc/GameCore/Rules/Appeal/InstanceKind.hpp	src/Civ6/Src/GameCore/XP2/Common/Rules_Appeal.h	Civ6/Src/GameCore/XP2/Common/Rules_Appeal.h	30	type
 inc/GameCore/Rules/Appeal/Shared/Instance.hpp	src/Civ6/Src/GameCore/Shared/Base/Rules_Appeal_Shared.h	Civ6/Src/GameCore/Shared/Base/Rules_Appeal_Shared.h	21	type
-inc/GameCore/Rules/Buildings/Functions.hpp	src/Reconstruction/inc/GameCore/Rules/Buildings/Functions.hpp		0	declarations
+inc/GameCore/Rules/Buildings/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Rules_Buildings.h		0	inferred
 inc/GameCore/Rules/Buildings/Instance.hpp	src/Civ6/Src/GameCore/XP2/Common/Rules_Buildings.h	Civ6/Src/GameCore/XP2/Common/Rules_Buildings.h	27	type
 inc/GameCore/Rules/Buildings/InstanceKind.hpp	src/Civ6/Src/GameCore/XP2/Common/Rules_Buildings.h	Civ6/Src/GameCore/XP2/Common/Rules_Buildings.h	22	type
 inc/GameCore/Rules/Buildings/Shared/Instance.hpp	src/Civ6/Src/GameCore/Shared/Base/Rules_Buildings_Shared.h	Civ6/Src/GameCore/Shared/Base/Rules_Buildings_Shared.h	21	type
-inc/GameCore/Rules/Cities/Functions.hpp	src/Reconstruction/inc/GameCore/Rules/Cities/Functions.hpp		0	declarations
+inc/GameCore/Rules/Cities/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Rules_Cities.h		0	inferred
 inc/GameCore/Rules/Cities/Instance.hpp	src/Civ6/Src/GameCore/XP2/Common/Rules_Cities.h	Civ6/Src/GameCore/XP2/Common/Rules_Cities.h	38	type
 inc/GameCore/Rules/Cities/InstanceKind.hpp	src/Civ6/Src/GameCore/XP2/Common/Rules_Cities.h	Civ6/Src/GameCore/XP2/Common/Rules_Cities.h	33	type
 inc/GameCore/Rules/Cities/Shared/Instance.hpp	src/Civ6/Src/GameCore/Shared/Base/Rules_Cities_Shared.h	Civ6/Src/GameCore/Shared/Base/Rules_Cities_Shared.h	25	type
-inc/GameCore/Rules/Civics/Functions.hpp	src/Reconstruction/inc/GameCore/Rules/Civics/Functions.hpp		0	declarations
+inc/GameCore/Rules/Civics/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Rules_Civics.h		0	inferred
 inc/GameCore/Rules/Civics/Instance.hpp	src/Civ6/Src/GameCore/XP2/Common/Rules_Civics.h	Civ6/Src/GameCore/XP2/Common/Rules_Civics.h	27	type
 inc/GameCore/Rules/Civics/InstanceKind.hpp	src/Civ6/Src/GameCore/XP2/Common/Rules_Civics.h	Civ6/Src/GameCore/XP2/Common/Rules_Civics.h	22	type
 inc/GameCore/Rules/Civics/Shared/Instance.hpp	src/Civ6/Src/GameCore/Shared/Base/Rules_Civics_Shared.h	Civ6/Src/GameCore/Shared/Base/Rules_Civics_Shared.h	21	type
-inc/GameCore/Rules/Civilizations/Functions.hpp	src/Reconstruction/inc/GameCore/Rules/Civilizations/Functions.hpp		0	declarations
+inc/GameCore/Rules/Civilizations/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Rules_Civilizations.h		0	inferred
 inc/GameCore/Rules/Civilizations/Instance.hpp	src/Civ6/Src/GameCore/XP2/Common/Rules_Civilizations.h	Civ6/Src/GameCore/XP2/Common/Rules_Civilizations.h	33	type
 inc/GameCore/Rules/Civilizations/InstanceKind.hpp	src/Civ6/Src/GameCore/XP2/Common/Rules_Civilizations.h	Civ6/Src/GameCore/XP2/Common/Rules_Civilizations.h	28	type
 inc/GameCore/Rules/Civilizations/Shared/Instance.hpp	src/Civ6/Src/GameCore/Shared/Base/Rules_Civilizations_Shared.h	Civ6/Src/GameCore/Shared/Base/Rules_Civilizations_Shared.h	21	type
-inc/GameCore/Rules/Combat/Functions.hpp	src/Reconstruction/inc/GameCore/Rules/Combat/Functions.hpp		0	declarations
+inc/GameCore/Rules/Combat/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Rules_Combat.h		0	inferred
 inc/GameCore/Rules/Combat/Instance.hpp	src/Civ6/Src/GameCore/XP2/Common/Rules_Combat.h	Civ6/Src/GameCore/XP2/Common/Rules_Combat.h	42	type
 inc/GameCore/Rules/Combat/InstanceKind.hpp	src/Civ6/Src/GameCore/XP2/Common/Rules_Combat.h	Civ6/Src/GameCore/XP2/Common/Rules_Combat.h	37	type
 inc/GameCore/Rules/Combat/Shared/Instance.hpp	src/Civ6/Src/GameCore/Shared/Base/Rules_Combat_Shared.h	Civ6/Src/GameCore/Shared/Base/Rules_Combat_Shared.h	23	type
 inc/GameCore/Rules/CreateRuleFunc.hpp	src/Civ6/Src/GameCore/Core/Common/Rules_Manager.h	Civ6/Src/GameCore/Core/Common/Rules_Manager.h	34	type
 inc/GameCore/Rules/Diplomacy/DiplomacyConfigurationKeys.hpp	src/Civ6/Src/GameCore/XP2/Common/Rules_Diplomacy.cpp	Civ6/Src/GameCore/XP2/Common/Rules_Diplomacy.cpp	108	type
-inc/GameCore/Rules/Diplomacy/Functions.hpp	src/Reconstruction/inc/GameCore/Rules/Diplomacy/Functions.hpp		0	declarations
+inc/GameCore/Rules/Diplomacy/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Rules_Diplomacy.h		0	inferred
 inc/GameCore/Rules/Diplomacy/Instance.hpp	src/Civ6/Src/GameCore/XP2/Common/Rules_Diplomacy.h	Civ6/Src/GameCore/XP2/Common/Rules_Diplomacy.h	35	type
 inc/GameCore/Rules/Diplomacy/InstanceKind.hpp	src/Civ6/Src/GameCore/XP2/Common/Rules_Diplomacy.h	Civ6/Src/GameCore/XP2/Common/Rules_Diplomacy.h	30	type
 inc/GameCore/Rules/Diplomacy/Shared/Instance.hpp	src/Civ6/Src/GameCore/Shared/Base/Rules_Diplomacy_Shared.h	Civ6/Src/GameCore/Shared/Base/Rules_Diplomacy_Shared.h	21	type
-inc/GameCore/Rules/Districts/Functions.hpp	src/Reconstruction/inc/GameCore/Rules/Districts/Functions.hpp		0	declarations
+inc/GameCore/Rules/Districts/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Rules_Districts.h		0	inferred
 inc/GameCore/Rules/Districts/Instance.hpp	src/Civ6/Src/GameCore/XP2/Common/Rules_Districts.h	Civ6/Src/GameCore/XP2/Common/Rules_Districts.h	30	type
 inc/GameCore/Rules/Districts/InstanceKind.hpp	src/Civ6/Src/GameCore/XP2/Common/Rules_Districts.h	Civ6/Src/GameCore/XP2/Common/Rules_Districts.h	25	type
 inc/GameCore/Rules/Districts/Shared/Instance.hpp	src/Civ6/Src/GameCore/Shared/Base/Rules_Districts_Shared.h	Civ6/Src/GameCore/Shared/Base/Rules_Districts_Shared.h	23	type
-inc/GameCore/Rules/Economic/Functions.hpp	src/Reconstruction/inc/GameCore/Rules/Economic/Functions.hpp		0	declarations
+inc/GameCore/Rules/Economic/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Rules_Economic.h		0	inferred
 inc/GameCore/Rules/Economic/Instance.hpp	src/Civ6/Src/GameCore/XP2/Common/Rules_Economic.h	Civ6/Src/GameCore/XP2/Common/Rules_Economic.h	41	type
 inc/GameCore/Rules/Economic/InstanceKind.hpp	src/Civ6/Src/GameCore/XP2/Common/Rules_Economic.h	Civ6/Src/GameCore/XP2/Common/Rules_Economic.h	36	type
 inc/GameCore/Rules/Economic/Shared/Instance.hpp	src/Civ6/Src/GameCore/Shared/Base/Rules_Economic_Shared.h	Civ6/Src/GameCore/Shared/Base/Rules_Economic_Shared.h	23	type
-inc/GameCore/Rules/Era/Functions.hpp	src/Reconstruction/inc/GameCore/Rules/Era/Functions.hpp		0	declarations
+inc/GameCore/Rules/Era/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Rules_Era.h		0	inferred
 inc/GameCore/Rules/Era/Instance.hpp	src/Civ6/Src/GameCore/XP2/Common/Rules_Era.h	Civ6/Src/GameCore/XP2/Common/Rules_Era.h	36	type
 inc/GameCore/Rules/Era/InstanceKind.hpp	src/Civ6/Src/GameCore/XP2/Common/Rules_Era.h	Civ6/Src/GameCore/XP2/Common/Rules_Era.h	31	type
 inc/GameCore/Rules/Era/Shared/Instance.hpp	src/Civ6/Src/GameCore/Shared/Base/Rules_Era_Shared.h	Civ6/Src/GameCore/Shared/Base/Rules_Era_Shared.h	21	type
-inc/GameCore/Rules/Espionage/Functions.hpp	src/Reconstruction/inc/GameCore/Rules/Espionage/Functions.hpp		0	declarations
+inc/GameCore/Rules/Espionage/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Rules_Espionage.h		0	inferred
 inc/GameCore/Rules/Espionage/Instance.hpp	src/Civ6/Src/GameCore/XP2/Common/Rules_Espionage.h	Civ6/Src/GameCore/XP2/Common/Rules_Espionage.h	61	type
 inc/GameCore/Rules/Espionage/InstanceKind.hpp	src/Civ6/Src/GameCore/XP2/Common/Rules_Espionage.h	Civ6/Src/GameCore/XP2/Common/Rules_Espionage.h	56	type
 inc/GameCore/Rules/Espionage/Shared/Instance.hpp	src/Civ6/Src/GameCore/Shared/Base/Rules_Espionage_Shared.h	Civ6/Src/GameCore/Shared/Base/Rules_Espionage_Shared.h	22	type
 inc/GameCore/Rules/EspionageCityDisplacementReasonTypes.hpp	src/Civ6/Src/GameCore/XP2/Common/Rules_Espionage.h	Civ6/Src/GameCore/XP2/Common/Rules_Espionage.h	47	type
 inc/GameCore/Rules/EspionageResultTypes.hpp	src/Civ6/Src/GameCore/XP2/Common/Rules_Espionage.h	Civ6/Src/GameCore/XP2/Common/Rules_Espionage.h	35	type
-inc/GameCore/Rules/Functions.hpp	src/Reconstruction/inc/GameCore/Rules/Functions.hpp		0	declarations
-inc/GameCore/Rules/Governments/Functions.hpp	src/Reconstruction/inc/GameCore/Rules/Governments/Functions.hpp		0	declarations
+inc/GameCore/Rules/Functions.hpp	src/Civ6/Src/GameCore/Shared/Utilities.h		0	inferred
+inc/GameCore/Rules/Governments/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Rules_Governments.h		0	inferred
 inc/GameCore/Rules/Governments/Instance.hpp	src/Civ6/Src/GameCore/XP2/Common/Rules_Governments.h	Civ6/Src/GameCore/XP2/Common/Rules_Governments.h	27	type
 inc/GameCore/Rules/Governments/InstanceKind.hpp	src/Civ6/Src/GameCore/XP2/Common/Rules_Governments.h	Civ6/Src/GameCore/XP2/Common/Rules_Governments.h	22	type
 inc/GameCore/Rules/Governments/Shared/Instance.hpp	src/Civ6/Src/GameCore/Shared/Base/Rules_Governments_Shared.h	Civ6/Src/GameCore/Shared/Base/Rules_Governments_Shared.h	21	type
 inc/GameCore/Rules/IInstance.hpp	src/Civ6/Src/GameCore/Core/Common/Rules_IInstance.h	Civ6/Src/GameCore/Core/Common/Rules_IInstance.h	25	type
-inc/GameCore/Rules/Improvements/Functions.hpp	src/Reconstruction/inc/GameCore/Rules/Improvements/Functions.hpp		0	declarations
+inc/GameCore/Rules/Improvements/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Rules_Improvement.h		0	inferred
 inc/GameCore/Rules/Improvements/Instance.hpp	src/Civ6/Src/GameCore/XP2/Common/Rules_Improvement.h	Civ6/Src/GameCore/XP2/Common/Rules_Improvement.h	36	type
 inc/GameCore/Rules/Improvements/InstanceKind.hpp	src/Civ6/Src/GameCore/XP2/Common/Rules_Improvement.h	Civ6/Src/GameCore/XP2/Common/Rules_Improvement.h	31	type
 inc/GameCore/Rules/Improvements/Shared/Instance.hpp	src/Civ6/Src/GameCore/Shared/Base/Rules_Improvement_Shared.h	Civ6/Src/GameCore/Shared/Base/Rules_Improvement_Shared.h	21	type
 inc/GameCore/Rules/Manager.hpp	src/Civ6/Src/GameCore/Core/Common/Rules_Manager.h	Civ6/Src/GameCore/Core/Common/Rules_Manager.h	36	type
-inc/GameCore/Rules/Movement/Functions.hpp	src/Reconstruction/inc/GameCore/Rules/Movement/Functions.hpp		0	declarations
+inc/GameCore/Rules/Movement/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Rules_Movement.h		0	inferred
 inc/GameCore/Rules/Movement/Instance.hpp	src/Civ6/Src/GameCore/XP2/Common/Rules_Movement.h	Civ6/Src/GameCore/XP2/Common/Rules_Movement.h	37	type
 inc/GameCore/Rules/Movement/InstanceKind.hpp	src/Civ6/Src/GameCore/XP2/Common/Rules_Movement.h	Civ6/Src/GameCore/XP2/Common/Rules_Movement.h	32	type
 inc/GameCore/Rules/Movement/Shared/Instance.hpp	src/Civ6/Src/GameCore/Shared/Base/Rules_Movement_Shared.h	Civ6/Src/GameCore/Shared/Base/Rules_Movement_Shared.h	21	type
 inc/GameCore/Rules/Placement/ExpelOptions.hpp	src/Civ6/Src/GameCore/XP2/Common/Rules_Placement.h	Civ6/Src/GameCore/XP2/Common/Rules_Placement.h	45	type
-inc/GameCore/Rules/Placement/Functions.hpp	src/Reconstruction/inc/GameCore/Rules/Placement/Functions.hpp		0	multiple
+inc/GameCore/Rules/Placement/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Rules_Placement.h		0	inferred
 inc/GameCore/Rules/Placement/Instance.hpp	src/Civ6/Src/GameCore/XP2/Common/Rules_Placement.h	Civ6/Src/GameCore/XP2/Common/Rules_Placement.h	76	type
 inc/GameCore/Rules/Placement/InstanceKind.hpp	src/Civ6/Src/GameCore/XP2/Common/Rules_Placement.h	Civ6/Src/GameCore/XP2/Common/Rules_Placement.h	40	type
 inc/GameCore/Rules/Placement/MapLayers.hpp	src/Civ6/Src/GameCore/XP2/Common/Rules_Placement.h	Civ6/Src/GameCore/XP2/Common/Rules_Placement.h	33	type
 inc/GameCore/Rules/Placement/Shared/Instance.hpp	src/Civ6/Src/GameCore/Shared/Base/Rules_Placement_Shared.h	Civ6/Src/GameCore/Shared/Base/Rules_Placement_Shared.h	21	type
-inc/GameCore/Rules/Players/Functions.hpp	src/Reconstruction/inc/GameCore/Rules/Players/Functions.hpp		0	declarations
+inc/GameCore/Rules/Players/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Rules_Player.h		0	inferred
 inc/GameCore/Rules/Players/Instance.hpp	src/Civ6/Src/GameCore/XP2/Common/Rules_Player.h	Civ6/Src/GameCore/XP2/Common/Rules_Player.h	37	type
 inc/GameCore/Rules/Players/InstanceKind.hpp	src/Civ6/Src/GameCore/XP2/Common/Rules_Player.h	Civ6/Src/GameCore/XP2/Common/Rules_Player.h	32	type
 inc/GameCore/Rules/Players/Shared/Instance.hpp	src/Civ6/Src/GameCore/Shared/Base/Rules_Player_Shared.h	Civ6/Src/GameCore/Shared/Base/Rules_Player_Shared.h	21	type
-inc/GameCore/Rules/Religions/Functions.hpp	src/Reconstruction/inc/GameCore/Rules/Religions/Functions.hpp		0	declarations
+inc/GameCore/Rules/Religions/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Rules_Religions.h		0	inferred
 inc/GameCore/Rules/Religions/Instance.hpp	src/Civ6/Src/GameCore/XP2/Common/Rules_Religions.h	Civ6/Src/GameCore/XP2/Common/Rules_Religions.h	27	type
 inc/GameCore/Rules/Religions/InstanceKind.hpp	src/Civ6/Src/GameCore/XP2/Common/Rules_Religions.h	Civ6/Src/GameCore/XP2/Common/Rules_Religions.h	22	type
 inc/GameCore/Rules/Religions/Shared/Instance.hpp	src/Civ6/Src/GameCore/Shared/Base/Rules_Religions_Shared.h	Civ6/Src/GameCore/Shared/Base/Rules_Religions_Shared.h	21	type
-inc/GameCore/Rules/Techs/Functions.hpp	src/Reconstruction/inc/GameCore/Rules/Techs/Functions.hpp		0	declarations
+inc/GameCore/Rules/Techs/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Rules_Techs.h		0	inferred
 inc/GameCore/Rules/Techs/Instance.hpp	src/Civ6/Src/GameCore/XP2/Common/Rules_Techs.h	Civ6/Src/GameCore/XP2/Common/Rules_Techs.h	27	type
 inc/GameCore/Rules/Techs/InstanceKind.hpp	src/Civ6/Src/GameCore/XP2/Common/Rules_Techs.h	Civ6/Src/GameCore/XP2/Common/Rules_Techs.h	22	type
 inc/GameCore/Rules/Techs/Shared/Instance.hpp	src/Civ6/Src/GameCore/Shared/Base/Rules_Techs_Shared.h	Civ6/Src/GameCore/Shared/Base/Rules_Techs_Shared.h	21	type
 inc/GameCore/Rules/Tourism.hpp	src/Civ6/Src/GameCore/XP2/Common/Rules_Tourism.h	Civ6/Src/GameCore/XP2/Common/Rules_Tourism.h	26	type
-inc/GameCore/Rules/Units/Functions.hpp	src/Reconstruction/inc/GameCore/Rules/Units/Functions.hpp		0	declarations
+inc/GameCore/Rules/Units/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Rules_Units.h		0	inferred
 inc/GameCore/Rules/Units/Instance.hpp	src/Civ6/Src/GameCore/XP2/Common/Rules_Units.h	Civ6/Src/GameCore/XP2/Common/Rules_Units.h	36	type
 inc/GameCore/Rules/Units/InstanceKind.hpp	src/Civ6/Src/GameCore/XP2/Common/Rules_Units.h	Civ6/Src/GameCore/XP2/Common/Rules_Units.h	31	type
 inc/GameCore/Rules/Units/Shared/Instance.hpp	src/Civ6/Src/GameCore/Shared/Base/Rules_Units_Shared.h	Civ6/Src/GameCore/Shared/Base/Rules_Units_Shared.h	21	type
-inc/GameCore/Rules/Yields/Functions.hpp	src/Reconstruction/inc/GameCore/Rules/Yields/Functions.hpp		0	declarations
+inc/GameCore/Rules/Yields/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Rules_Yield.h		0	inferred
 inc/GameCore/Rules/Yields/Instance.hpp	src/Civ6/Src/GameCore/XP2/Common/Rules_Yield.h	Civ6/Src/GameCore/XP2/Common/Rules_Yield.h	35	type
 inc/GameCore/Rules/Yields/InstanceKind.hpp	src/Civ6/Src/GameCore/XP2/Common/Rules_Yield.h	Civ6/Src/GameCore/XP2/Common/Rules_Yield.h	30	type
 inc/GameCore/Rules/Yields/Shared/Instance.hpp	src/Civ6/Src/GameCore/Shared/Base/Rules_Yield_Shared.h	Civ6/Src/GameCore/Shared/Base/Rules_Yield_Shared.h	23	type
@@ -7638,7 +7840,7 @@ inc/GameCore/Unit/EspionageBonusList.hpp	src/Civ6/Src/GameCore/XP2/Common/Unit_E
 inc/GameCore/Unit/EspionageTimeReduction.hpp	src/Civ6/Src/GameCore/XP2/Common/Unit_Espionage.h	Civ6/Src/GameCore/XP2/Common/Unit_Espionage.h	45	type
 inc/GameCore/Unit/EspionageTimeReductionList.hpp	src/Civ6/Src/GameCore/XP2/Common/Unit_Espionage.h	Civ6/Src/GameCore/XP2/Common/Unit_Espionage.h	57	type
 inc/GameCore/Unit/Experience.hpp	src/Civ6/Src/GameCore/XP2/Common/Unit_Experience.h	Civ6/Src/GameCore/XP2/Common/Unit_Experience.h	32	type
-inc/GameCore/Unit/Functions.hpp	src/Reconstruction/inc/GameCore/Unit/Functions.hpp		0	declarations
+inc/GameCore/Unit/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Unit_Placement.h		0	inferred
 inc/GameCore/Unit/GreatPerson.hpp	src/Civ6/Src/GameCore/XP2/Common/Unit_GreatPerson.h	Civ6/Src/GameCore/XP2/Common/Unit_GreatPerson.h	32	type
 inc/GameCore/Unit/HealthModifiers.hpp	src/Civ6/Src/GameCore/XP2/Common/Unit_Instance.h	Civ6/Src/GameCore/XP2/Common/Unit_Instance.h	271	type
 inc/GameCore/Unit/HealthReligionModifiers.hpp	src/Civ6/Src/GameCore/XP2/Common/Unit_Instance.h	Civ6/Src/GameCore/XP2/Common/Unit_Instance.h	309	type
@@ -7799,7 +8001,7 @@ inc/GameCore/UnitTrade/Reflection/Variants1.hpp	src/Civ6/Src/GameCore/Interfaces
 inc/GameCore/UnitTypes.hpp	src/Civ6/Src/GameCore/Interfaces/GameCoreTypes.h	Civ6/Src/GameCore/Interfaces/GameCoreTypes.h	426	type
 inc/GameCore/Utilities/AliasArray.hpp	src/Civ6/Src/GameCore/Shared/Utilities.h	Civ6/Src/GameCore/Shared/Utilities.h	131	type
 inc/GameCore/Utilities/AliasMap.hpp	src/Civ6/Src/GameCore/Shared/Utilities.cpp	Civ6/Src/GameCore/Shared/Utilities.cpp	261	type
-inc/GameCore/Utilities/Functions.hpp	src/Reconstruction/inc/GameCore/Utilities/Functions.hpp		0	declarations
+inc/GameCore/Utilities/Functions.hpp	src/Civ6/Src/GameCore/Shared/Utilities.h		0	inferred
 inc/GameCore/Utilities/Queue.hpp	src/Civ6/Src/GameCore/Shared/Utilities_Queue.h	Civ6/Src/GameCore/Shared/Utilities_Queue.h	26	type
 inc/GameCore/Utilities/WeightedVector.hpp	src/Civ6/Src/GameCore/Shared/Utilities_WeightedVector.h	Civ6/Src/GameCore/Shared/Utilities_WeightedVector.h	33	type
 inc/GameCore/VariantDataTypes/VariantTypes.hpp	src/Civ6/Src/GameCore/Interfaces/GameCoreTypes.h	Civ6/Src/GameCore/Interfaces/GameCoreTypes.h	2740	type
@@ -7919,7 +8121,7 @@ inc/GameCore/XP2/Game/Instance.hpp	src/Civ6/Src/GameCore/XP2/Target/Target_Game_
 inc/GameCore/XP2/Map/Instance.hpp	src/Civ6/Src/GameCore/XP2/Target/Target_Map_Instance.h	Civ6/Src/GameCore/XP2/Target/Target_Map_Instance.h	21	type
 inc/GameCore/XP2/Reporting/Notification/Manager.hpp	src/Civ6/Src/GameCore/XP2/Target/Target_Notification_Manager.h	Civ6/Src/GameCore/XP2/Target/Target_Notification_Manager.h	21	type
 inc/GameCore/XP2/Unit/Commands/Manager.hpp	src/Civ6/Src/GameCore/XP2/Target/Target_Unit_Commands_Manager.h	Civ6/Src/GameCore/XP2/Target/Target_Unit_Commands_Manager.h	21	type
-inc/GameCore/YieldMonitor/Functions.hpp	src/Reconstruction/inc/GameCore/YieldMonitor/Functions.hpp		0	declarations
+inc/GameCore/YieldMonitor/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/Yield_Monitor.h		0	inferred
 inc/GameCore/YieldMonitor/Instance.hpp	src/Civ6/Src/GameCore/XP2/Common/Yield_Monitor.h	Civ6/Src/GameCore/XP2/Common/Yield_Monitor.h	27	type
 inc/GameCore/YieldTypes.hpp	src/Civ6/Src/GameCore/Interfaces/GameCoreTypes.h	Civ6/Src/GameCore/Interfaces/GameCoreTypes.h	499	type
 inc/GameEffects/AllianceReference.hpp	src/Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_ExternalTypes.h	Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_ExternalTypes.h	52	type
@@ -8532,7 +8734,7 @@ inc/GameEffects/Effects/AdjustUnitMoveAndAttack.hpp	src/Civ6/Src/GameCore/Shared
 inc/GameEffects/Effects/AdjustUnitMovement.hpp	src/Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_AdjustUnitMovement.h	Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_AdjustUnitMovement.h	18	type
 inc/GameEffects/Effects/AdjustUnitNWDeferredCharges.hpp	src/Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_AdjustUnitNWDeferredCharges.h	Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_AdjustUnitNWDeferredCharges.h	18	type
 inc/GameEffects/Effects/AdjustUnitNeighborCombatModifier.hpp	src/Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_AdjustUnitNeighborCombatModifier.h	Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_AdjustUnitNeighborCombatModifier.h	18	type
-inc/GameEffects/Effects/AdjustUnitNoBarbXPLimit.hpp	src/Reconstruction/inc/GameEffects/Effects/AdjustUnitNoBarbXPLimit.hpp		0	unknown
+inc/GameEffects/Effects/AdjustUnitNoBarbXPLimit.hpp	src/Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_UnitEffect.h		0	inferred
 inc/GameEffects/Effects/AdjustUnitNoForeignSpread.hpp	src/Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_AdjustUnitNoForeignSpread.h	Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_AdjustUnitNoForeignSpread.h	18	type
 inc/GameEffects/Effects/AdjustUnitNoReductionForDamage.hpp	src/Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_AdjustUnitNoReductionForDamage.h	Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_AdjustUnitNoReductionForDamage.h	18	type
 inc/GameEffects/Effects/AdjustUnitNumAttacks.hpp	src/Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_AdjustUnitNumAttacks.h	Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Effects_AdjustUnitNumAttacks.h	18	type
@@ -8800,7 +9002,9 @@ inc/GameEffects/Factories/EffectFactory.hpp	src/Civ6/Src/GameCore/Core/Common/Ga
 inc/GameEffects/Factories/RequirementFactory.hpp	src/Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h	Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementFactory.h	20	type
 inc/GameEffects/Factories/RequirementSetFactory.hpp	src/Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementSetFactory.h	Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Factories_SimpleRequirementSetFactory.h	21	type
 inc/GameEffects/FactoryRepository.hpp	src/Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_FactoryRepository.h	Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_FactoryRepository.h	18	type
-inc/GameEffects/Functions.hpp	src/Reconstruction/inc/GameEffects/Functions.hpp		0	multiple
+inc/GameEffects/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_ExternalTypes.h		0	inferred
+inc/GameEffects/Functions.hpp	src/Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Utilities.h		0	inferred
+inc/GameEffects/Functions.hpp	src/Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h		0	inferred
 inc/GameEffects/GameEventHandler.hpp	src/Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_GameEventHandler.h	Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_GameEventHandler.h	19	type
 inc/GameEffects/GameReference.hpp	src/Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_ExternalTypes.h	Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_ExternalTypes.h	42	type
 inc/GameEffects/GameSubType.hpp	src/Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_ExternalTypes.h	Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_ExternalTypes.h	140	type
@@ -8844,14 +9048,14 @@ inc/GameEffects/IUnitInterface.hpp	src/Civ6/Src/GameCore/XP2/Common/GameEffects/
 inc/GameEffects/Identifier.hpp	src/Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h	Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h	32	type
 inc/GameEffects/ImprovementReference.hpp	src/Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_ExternalTypes.h	Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_ExternalTypes.h	66	type
 inc/GameEffects/Instance.hpp	src/Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h	Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h	28	type
-inc/GameEffects/LexicalConversion/Functions.hpp	src/Reconstruction/inc/GameEffects/LexicalConversion/Functions.hpp		0	declarations
+inc/GameEffects/LexicalConversion/Functions.hpp	src/Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Utilities.h		0	inferred
 inc/GameEffects/LexicalConversion/LexicalType.hpp	src/Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Utilities.h	Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Utilities.h	17	type
-inc/GameEffects/Local/LinearScaleFromDefaultHandicap.hpp	src/Reconstruction/inc/GameEffects/Local/LinearScaleFromDefaultHandicap.hpp		0	declarations
-inc/GameEffects/Local/ScaleByGameSpeedFunction.hpp	src/Reconstruction/inc/GameEffects/Local/ScaleByGameSpeedFunction.hpp		0	declarations
-inc/GameEffects/Local/ScaleByHandicapFunction.hpp	src/Reconstruction/inc/GameEffects/Local/ScaleByHandicapFunction.hpp		0	declarations
-inc/GameEffects/Local/SetValueAboveDifficulty.hpp	src/Reconstruction/inc/GameEffects/Local/SetValueAboveDifficulty.hpp		0	declarations
+inc/GameEffects/Local/LinearScaleFromDefaultHandicap.hpp	src/Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Arguments_ScaleByHandicap.cpp	Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Arguments_ScaleByHandicap.cpp	0	type
+inc/GameEffects/Local/ScaleByGameSpeedFunction.hpp	src/Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Arguments_ScaleByGameSpeed.cpp	Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Arguments_ScaleByGameSpeed.cpp	0	type
+inc/GameEffects/Local/ScaleByHandicapFunction.hpp	src/Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Arguments_ScaleByHandicap.cpp	Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Arguments_ScaleByHandicap.cpp	0	type
+inc/GameEffects/Local/SetValueAboveDifficulty.hpp	src/Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Arguments_ScaleByHandicap.cpp	Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Arguments_ScaleByHandicap.cpp	0	type
 inc/GameEffects/LocalizedString.hpp	src/Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h	Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h	37	type
-inc/GameEffects/Logging/Functions.hpp	src/Reconstruction/inc/GameEffects/Logging/Functions.hpp		0	declarations
+inc/GameEffects/Logging/Functions.hpp	src/Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Logging.h		0	inferred
 inc/GameEffects/Logging/LogPriority.hpp	src/Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Logging.h	Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Logging.h	16	type
 inc/GameEffects/Memory/Allocator.hpp	src/Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h	Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h	31	type
 inc/GameEffects/MetaDataProvider.hpp	src/Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_MetaDataProvider.h	Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_MetaDataProvider.h	18	type
@@ -9262,13 +9466,14 @@ inc/GameEffects/Requirements/UnitPlotHasNationalPark.hpp	src/Civ6/Src/GameCore/X
 inc/GameEffects/Requirements/UnitPromotionClassMatches.hpp	src/Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_UnitPromotionClassMatches.h	Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_UnitPromotionClassMatches.h	17	type
 inc/GameEffects/Requirements/UnitTagMatches.hpp	src/Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_UnitTagMatches.h	Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_UnitTagMatches.h	17	type
 inc/GameEffects/Requirements/UnitTypeMatches.hpp	src/Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_UnitTypeMatches.h	Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_UnitTypeMatches.h	17	type
-inc/GameEffects/Requirements/Victory/Functions.hpp	src/Reconstruction/inc/GameEffects/Requirements/Victory/Functions.hpp		0	declarations
+inc/GameEffects/Requirements/Victory/Functions.hpp	src/Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_Victory_Helpers.h		0	inferred
 inc/GameEffects/Requirements/Victory/GetScoreFunction.hpp	src/Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_Victory_Helpers.h	Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_Victory_Helpers.h	22	type
 inc/GameEffects/Requirements/Victory/TeamListPtrVec.hpp	src/Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_Victory_Helpers.h	Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_Victory_Helpers.h	20	type
 inc/GameEffects/Requirements/Victory/TeamScore.hpp	src/Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_Victory_Helpers.h	Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_Victory_Helpers.h	18	type
 inc/GameEffects/Requirements/Victory/TeamScoreVec.hpp	src/Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_Victory_Helpers.h	Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_Victory_Helpers.h	19	type
 inc/GameEffects/Serialization/CityObject_t.hpp	src/Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_City.h	Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_City.h	80	type
-inc/GameEffects/Serialization/Functions.hpp	src/Reconstruction/inc/GameEffects/Serialization/Functions.hpp		0	multiple
+inc/GameEffects/Serialization/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_City.h		0	inferred
+inc/GameEffects/Serialization/Functions.hpp	src/Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Governor.h		0	inferred
 inc/GameEffects/Serialization/GovernorObject_t.hpp	src/Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Governor.h	Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Governor.h	84	type
 inc/GameEffects/Signal.hpp	src/Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h	Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h	116	type
 inc/GameEffects/SignalWithObject.hpp	src/Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h	Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h	117	type
@@ -9313,10 +9518,10 @@ inc/KeyType.hpp	src/Civ6/Src/GameCore/Core/Common/Cache_EventStreamNodePolicy.h	
 inc/LPVOID.hpp	src/Reconstruction/inc/LPVOID.hpp		0	unknown
 inc/Libraries.hpp	src/Reconstruction/inc/Libraries.hpp		0	unknown
 inc/Localization/ParameterArgument.hpp	src/CivTech/Libs/Localization/include/Localization.h	CivTech/Libs/Localization/include/Localization.h	63	type
-inc/Localization/String.hpp	src/Reconstruction/inc/Localization/String.hpp		0	unknown
+inc/Localization/String.hpp	src/CivTech/Libs/Localization/include/Localization.h		0	inferred
 inc/Lua/Details/ArgValidator.hpp	src/CivTech/Libs/Lua/Lua_Common.h	CivTech/Libs/Lua/Lua_Common.h	457	type
 inc/Lua/Details/FromLuaAnalog.hpp	src/CivTech/Libs/Lua/Lua_Common.h	CivTech/Libs/Lua/Lua_Common.h	513	type
-inc/Lua/Details/Functions.hpp	src/Reconstruction/inc/Lua/Details/Functions.hpp		0	declarations
+inc/Lua/Details/Functions.hpp	src/Civ6/Src/GameCore/Core/Lua/Lua_Utility.h		0	inferred
 inc/Lua/Details/LuaAnalog.hpp	src/CivTech/Libs/Lua/Lua_Common.h	CivTech/Libs/Lua/Lua_Common.h	232	type
 inc/Lua/Details/PushAnalog.hpp	src/CivTech/Libs/Lua/Lua_Common.h	CivTech/Libs/Lua/Lua_Common.h	1028	type
 inc/Lua/Details/ToLuaAnalog.hpp	src/CivTech/Libs/Lua/Lua_Common.h	CivTech/Libs/Lua/Lua_Common.h	554	type
@@ -9330,7 +9535,8 @@ inc/Lua/Table.hpp	src/CivTech/Libs/Lua/Lua_Types.h	CivTech/Libs/Lua/Lua_Types.h	
 inc/Lua/Type.hpp	src/CivTech/Libs/Lua/Lua_Common.h	CivTech/Libs/Lua/Lua_Common.h	36	type
 inc/Lua/Value.hpp	src/CivTech/Libs/Lua/Lua_Types.h	CivTech/Libs/Lua/Lua_Types.h	53	type
 inc/MSVC2012.hpp	src/Reconstruction/inc/MSVC2012.hpp		0	unknown
-inc/Math/Functions.hpp	src/Reconstruction/inc/Math/Functions.hpp		0	multiple
+inc/Math/Functions.hpp	src/CivTech/Libs/Math/Common/Math_Scalar.h	CivTech/Libs/Math/Common/Math_Scalar.h	0	declaration
+inc/Math/Functions.hpp	src/CivTech/Libs/Math/SSE/Math_Scalar_SSE.h	CivTech/Libs/Math/SSE/Math_Scalar_SSE.h	0	declaration
 inc/Math/RandomPCG32.hpp	src/CivTech/Libs/Math/Common/Math_Random.h	CivTech/Libs/Math/Common/Math_Random.h	61	type
 inc/Math/internal_state.hpp	src/CivTech/Libs/Math/Common/Math_Random.h	CivTech/Libs/Math/Common/Math_Random.h	55	type
 inc/ObjectPoolComparer.hpp	src/Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ObjectPool.cpp	Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ObjectPool.cpp	26	type
@@ -9342,7 +9548,8 @@ inc/Platform/CriticalSection.hpp	src/CivTech/Libs/Platform/Windows/Platform_Crit
 inc/Platform/DateTime.hpp	src/CivTech/Libs/Platform/Common/Platform_Time.h	CivTech/Libs/Platform/Common/Platform_Time.h	23	type
 inc/Platform/FILE_HANDLE.hpp	src/CivTech/Libs/Platform/Common/Platform_IO.h	CivTech/Libs/Platform/Common/Platform_IO.h	82	type
 inc/Platform/FileData.hpp	src/CivTech/Libs/Platform/Common/Platform_IO.h	CivTech/Libs/Platform/Common/Platform_IO.h	85	type
-inc/Platform/Functions.hpp	src/Reconstruction/inc/Platform/Functions.hpp		0	multiple
+inc/Platform/Functions.hpp	src/CivTech/Libs/Platform/Common/Platform_Assert.h	CivTech/Libs/Platform/Common/Platform_Assert.h	0	declaration
+inc/Platform/Functions.hpp	src/CivTech/Libs/Platform/Common/Platform_dprintf.h	CivTech/Libs/Platform/Common/Platform_dprintf.h	0	declaration
 inc/Platform/GENERIC_HMODULE.hpp	src/CivTech/Libs/Platform/Windows/Platform_System.h	CivTech/Libs/Platform/Windows/Platform_System.h	19	type
 inc/Platform/HeapAllocator.hpp	src/CivTech/Libs/Platform/Common/Platform_Allocators.h	CivTech/Libs/Platform/Common/Platform_Allocators.h	58	type
 inc/Platform/IO_FILE_SHARE_MODE.hpp	src/CivTech/Libs/Platform/Common/Platform_IO.h	CivTech/Libs/Platform/Common/Platform_IO.h	67	type
@@ -9373,15 +9580,15 @@ inc/Reflection/Field.hpp	src/CivTech/Libs/Reflection/Common/Reflection_Field.h	C
 inc/Reflection/TypeID.hpp	src/CivTech/Libs/Reflection/Common/Reflection_TypeID.h	CivTech/Libs/Reflection/Common/Reflection_TypeID.h	56	type
 inc/Reflection/TypeInfo.hpp	src/CivTech/Libs/Reflection/Common/Reflection_TypeInfo.h	CivTech/Libs/Reflection/Common/Reflection_TypeInfo.h	21	type
 inc/Serialization/Bitfield.hpp	src/Civ6/Src/GameCore/Core/Common/Plot_Instance.cpp	Civ6/Src/GameCore/Core/Common/Plot_Instance.cpp	89	type
-inc/Serialization/Functions.hpp	src/Reconstruction/inc/Serialization/Functions.hpp		0	multiple
+inc/Serialization/Functions.hpp	src/Civ6/Src/GameCore/Shared/Serialization_Helpers.h		0	inferred
 inc/Serialization/HeapMemoryOStream.hpp	src/CivTech/Libs/Serialization/Common/Serialization_HeapStreams.h	CivTech/Libs/Serialization/Common/Serialization_HeapStreams.h	24	type
 inc/Serialization/IStream.hpp	src/CivTech/Libs/Serialization/Common/Serialization_IOStreams.h	CivTech/Libs/Serialization/Common/Serialization_IOStreams.h	40	declaration
-inc/Serialization/MemoryIStream.hpp	src/Reconstruction/inc/Serialization/MemoryIStream.hpp		0	unknown
+inc/Serialization/MemoryIStream.hpp	src/CivTech/Libs/Serialization/Common/Serialization_MemoryStreams.h		0	inferred
 inc/Serialization/MemoryOStream.hpp	src/CivTech/Libs/Serialization/Common/Serialization_MemoryStreams.h	CivTech/Libs/Serialization/Common/Serialization_MemoryStreams.h	98	declaration
 inc/Serialization/OStream.hpp	src/CivTech/Libs/Serialization/Common/Serialization_IOStreams.h	CivTech/Libs/Serialization/Common/Serialization_IOStreams.h	142	declaration
 inc/Serialization/SerializeFromAssociativeContainer.hpp	src/CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.h	CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.h	223	type
 inc/Serialization/SerializeFromSequenceContainer.hpp	src/CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.h	CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.h	75	type
-inc/String/Base.hpp	src/Reconstruction/inc/String/Base.hpp		0	unknown
+inc/String/Base.hpp	src/CivTech/Libs/String/Common/String_Base.h		0	inferred
 inc/String/BaseA.hpp	src/CivTech/Libs/String/Common/String_ForwardDeclarations.h	CivTech/Libs/String/Common/String_ForwardDeclarations.h	16	type
 inc/String/Basic.hpp	src/CivTech/Libs/String/Common/String_Basic.h	CivTech/Libs/String/Common/String_Basic.h	45	type
 inc/String/BasicA.hpp	src/CivTech/Libs/String/Common/String_Basic.h	CivTech/Libs/String/Common/String_Basic.h	46	type
@@ -9400,7 +9607,7 @@ inc/String/PaletteAllocator.hpp	src/CivTech/Libs/String/Common/String_PaletteAll
 inc/String/PaletteMap.hpp	src/CivTech/Libs/String/Common/String_Palette.h	CivTech/Libs/String/Common/String_Palette.h	166	type
 inc/String/PaletteT.hpp	src/CivTech/Libs/String/Common/String_Palette.h	CivTech/Libs/String/Common/String_Palette.h	26	type
 inc/String/Temp.hpp	src/CivTech/Libs/String/Common/String_ForwardDeclarations.h	CivTech/Libs/String/Common/String_ForwardDeclarations.h	31	type
-inc/String/TempT.hpp	src/Reconstruction/inc/String/TempT.hpp		0	unknown
+inc/String/TempT.hpp	src/CivTech/Libs/String/Common/String_Base.h		0	inferred
 inc/String/Tokenizer.hpp	src/CivTech/Libs/String/Common/String_Tokenizer.h	CivTech/Libs/String/Common/String_Tokenizer.h	27	type
 inc/String/Translator/Details/TranslatorHelper.hpp	src/CivTech/Libs/String/Common/String_PlatformFunctions.h	CivTech/Libs/String/Common/String_PlatformFunctions.h	1170	type
 inc/TFGXInt2.hpp	src/CivTech/Libs/Types/Types_BaseMath.h	CivTech/Libs/Types/Types_BaseMath.h	822	type
@@ -9590,18 +9797,18 @@ src/Data/VariantMap.cpp	src/CivTech/Libs/DataVariant/Data_Variant.h		0	includes
 src/Data/VariantType.cpp	src/CivTech/Libs/DataVariant/Data_Variant.h		0	includes
 src/Data/VariantType.inl	src/CivTech/Libs/DataVariant/Data_Variant.h	CivTech/Libs/DataVariant/Data_Variant.h	109	definition
 src/Data/VariantValue.inl	src/CivTech/Libs/DataVariant/Data_Variant.h	CivTech/Libs/DataVariant/Data_Variant.h	407	definition
-src/Database/IDatabaseConnection1.hpp	src/Reconstruction/src/Database/IDatabaseConnection1.hpp		0	unknown
-src/Database/IDatabaseFunctionContext1.hpp	src/Reconstruction/src/Database/IDatabaseFunctionContext1.hpp		0	unknown
+src/Database/IDatabaseConnection1.hpp	src/CivTech/Libs/Database/include/Database_Interfaces.h		0	inferred
+src/Database/IDatabaseFunctionContext1.hpp	src/CivTech/Libs/Database/include/Database_Interfaces.h		0	inferred
 src/Database/IDatabaseLogger.cpp	src/CivTech/Libs/Database/include/Database_Interfaces.h		0	includes
-src/Database/IDatabaseQuery1.hpp	src/Reconstruction/src/Database/IDatabaseQuery1.hpp		0	unknown
-src/Database/IDatabaseUnknown.cpp	src/Reconstruction/src/Database/IDatabaseUnknown.hpp		0	includes
-src/Database/IDatabaseUnknown.hpp	src/Reconstruction/src/Database/IDatabaseUnknown.hpp		0	unknown
+src/Database/IDatabaseQuery1.hpp	src/CivTech/Libs/Database/include/Database_Interfaces.h		0	inferred
+src/Database/IDatabaseUnknown.cpp	src/CivTech/Libs/Database/include/Database_Interfaces.h		0	inferred
+src/Database/IDatabaseUnknown.hpp	src/CivTech/Libs/Database/include/Database_Interfaces.h		0	inferred
 src/ExecuteGameCore.inl	src/Civ6/Src/GameCore/Shared/Base/Lua/Lua_IGameEffects.cpp	Civ6/Src/GameCore/Shared/Base/Lua/Lua_IGameEffects.cpp	31	definition
 src/FAutoArchive.cpp	src/CivTech/Libs/AutoVariable/FAutoArchive.h		0	includes
 src/FAutoArchive.inl	src/CivTech/Libs/AutoVariable/FAutoArchive.h		0	unknown
 src/FAutoArchiveClassContainer.cpp	src/Civ6/Src/GameCore/XP2/Common/Player_Congress.cpp		0	unknown
 src/FAutoArchiveClassContainer.inl	src/CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h	CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h	38	definition
-src/FAutoArchiveFactory.hpp	src/Reconstruction/src/FAutoArchiveFactory.hpp		0	unknown
+src/FAutoArchiveFactory.hpp	src/CivTech/Libs/AutoVariable/FAutoArchive.h		0	inferred
 src/FAutoArchiveHeader.cpp	src/CivTech/Libs/AutoVariable/FAutoArchive.h		0	includes
 src/FAutoArchivePriority.inl	src/CivTech/Libs/AutoVariable/FAutoArchive.h	CivTech/Libs/AutoVariable/FAutoArchive.h	69	definition
 src/FAutoVariable.cpp	src/Civ6/Src/GameCore/XP2/Common/Unit_Instance.cpp	CivTech/Libs/AutoVariable/FAutoVariable.h	370	definition
@@ -10135,7 +10342,7 @@ src/GameCore/AI/MinorCivWarEvaluator.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/Dip
 src/GameCore/AI/MinorPlayersAnalyzer.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/GameCollectionAnalyzers.cpp	Civ6/Src/GameCore/XP2/Common/AI/GameCollectionAnalyzers.cpp	746	definition
 src/GameCore/AI/ModifierAnalyzer.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/GameEffects.cpp	Civ6/Src/GameCore/XP2/Common/AI/GameEffects.cpp	706	definition
 src/GameCore/AI/MountainTunnelEffect.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp	Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp	7496	definition
-src/GameCore/AI/Move.cpp	src/Reconstruction/inc/GameCore/Definitions/Functions.hpp		0	includes
+src/GameCore/AI/Move.cpp	src/Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h		0	inferred
 src/GameCore/AI/MoveList.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/Moves.cpp	Civ6/Src/GameCore/XP2/Common/AI/Moves.cpp	81	definition
 src/GameCore/AI/NearCultureBorderRequirement.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/GameRequirementAnalyzers.cpp	Civ6/Src/GameCore/XP2/Common/AI/GameRequirementAnalyzers.cpp	898	definition
 src/GameCore/AI/NeverMetRequirement.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/GameRequirementAnalyzers.cpp	Civ6/Src/GameCore/XP2/Common/AI/GameRequirementAnalyzers.h	45	definition
@@ -10787,7 +10994,7 @@ src/GameCore/Configuration/Player/Functions.cpp	src/Civ6/Src/GameCore/XP2/Common
 src/GameCore/Configuration/Player/Instance.cpp	src/Civ6/Src/GameCore/XP2/Common/Configuration_Player.cpp	Civ6/Src/GameCore/XP2/Common/Configuration_Player.cpp	33	definition
 src/GameCore/Configuration/Player/Instance.inl	src/Civ6/Src/GameCore/XP2/Common/Configuration_Player.h	Civ6/Src/GameCore/XP2/Common/Configuration_Player.h	140	definition
 src/GameCore/Configuration/Player/PlayerID.inl	src/Civ6/Src/GameCore/XP2/Common/Configuration_Player.h	Civ6/Src/GameCore/XP2/Common/Configuration_Player.h	39	definition
-src/GameCore/Configuration/Predicates.hpp	src/Reconstruction/src/GameCore/Configuration/Predicates.hpp		0	unknown
+src/GameCore/Configuration/Predicates.hpp	src/Civ6/Src/GameCore/XP2/Common/Configuration_Utility.h		0	inferred
 src/GameCore/Configuration/Utility.cpp	src/Civ6/Src/GameCore/XP2/Common/Configuration_Utility.cpp	Civ6/Src/GameCore/XP2/Common/Configuration_Utility.cpp	13	definition
 src/GameCore/Congress/Discussion.cpp	src/Civ6/Src/GameCore/XP2/Common/World_Congress.cpp	Civ6/Src/GameCore/XP2/Common/World_Congress.cpp	193	definition
 src/GameCore/Congress/Discussion.inl	src/Civ6/Src/GameCore/XP2/Common/World_Congress.h	Civ6/Src/GameCore/XP2/Common/World_Congress.h	95	definition
@@ -12866,7 +13073,7 @@ src/GameCore/IndexListDestructor.inl	src/Civ6/Src/GameCore/XP2/Common/GameCore_I
 src/GameCore/IndexSerializer/Functions.cpp	src/Civ6/Src/GameCore/Shared/GameCore_IndexTypes_Serializer.cpp	Civ6/Src/GameCore/Shared/GameCore_IndexTypes_Serializer.cpp	37	definition
 src/GameCore/IndexSerializer/Functions.inl	src/Civ6/Src/GameCore/Shared/GameCore_IndexTypes_Serializer.h	Civ6/Src/GameCore/Shared/GameCore_IndexTypes_Serializer.h	42	definition
 src/GameCore/InitializeOnUse.inl	src/Civ6/Src/GameCore/Shared/Utilities.h	Civ6/Src/GameCore/Shared/Utilities.h	37	definition
-src/GameCore/Interfaces/IAchievements1.hpp	src/Reconstruction/src/GameCore/Interfaces/IAchievements1.hpp		0	unknown
+src/GameCore/Interfaces/IAchievements1.hpp	src/Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h		0	inferred
 src/GameCore/Interfaces/ICalendar1.cpp	src/Civ6/Src/GameCore/Interfaces/GameCore_ICalendar.h		0	includes
 src/GameCore/Interfaces/ICity1.cpp	src/Civ6/Src/GameCore/Interfaces/GameCore_ICity.h		0	includes
 src/GameCore/Interfaces/ICityBuildQueue1.cpp	src/Civ6/Src/GameCore/Interfaces/GameCore_ICityBuildQueue.h		0	includes
@@ -12884,9 +13091,9 @@ src/GameCore/Interfaces/IDefinitions1.cpp	src/Civ6/Src/GameCore/Interfaces/GameC
 src/GameCore/Interfaces/IDefinitions2.cpp	src/Civ6/Src/GameCore/Interfaces/GameCore_IDefinitions.h		0	includes
 src/GameCore/Interfaces/IDiplomacyManager1.cpp	src/Civ6/Src/GameCore/Interfaces/GameCore_IDiplomacyManager.h		0	includes
 src/GameCore/Interfaces/IDistrict1.cpp	src/Civ6/Src/GameCore/Interfaces/GameCore_IDistrict.h		0	includes
-src/GameCore/Interfaces/IEngineUtility1.cpp	src/Reconstruction/src/GameCore/Interfaces/IEngineUtility1.hpp		0	includes
-src/GameCore/Interfaces/IEngineUtility1.hpp	src/Reconstruction/src/GameCore/Interfaces/IEngineUtility1.hpp		0	unknown
-src/GameCore/Interfaces/IErrorResults1.hpp	src/Reconstruction/src/GameCore/Interfaces/IErrorResults1.hpp		0	unknown
+src/GameCore/Interfaces/IEngineUtility1.cpp	src/Civ6/Src/GameCore/Interfaces/GameCore_IUtility.h		0	inferred
+src/GameCore/Interfaces/IEngineUtility1.hpp	src/Civ6/Src/GameCore/Interfaces/GameCore_IUtility.h		0	inferred
+src/GameCore/Interfaces/IErrorResults1.hpp	src/Civ6/Src/GameCore/Interfaces/GameCore_IErrors.h		0	inferred
 src/GameCore/Interfaces/IFeatureLayout1.cpp	src/Civ6/Src/GameCore/Interfaces/GameCore_IFeatureLayout.h		0	includes
 src/GameCore/Interfaces/IGameAsynch1.cpp	src/Civ6/Src/GameCore/Interfaces/GameCore_IGameAsynch.h		0	includes
 src/GameCore/Interfaces/IGameCapabilities1.cpp	src/Civ6/Src/GameCore/Interfaces/GameCore_IGameCapabilities.h		0	includes
@@ -12894,7 +13101,7 @@ src/GameCore/Interfaces/IGameGreatPeople1.cpp	src/Civ6/Src/GameCore/Interfaces/G
 src/GameCore/Interfaces/IGameNationalParks1.cpp	src/Civ6/Src/GameCore/Interfaces/GameCore_IGameNationalParks.h		0	includes
 src/GameCore/Interfaces/IGameReligion1.cpp	src/Civ6/Src/GameCore/Interfaces/GameCore_IGameReligion.h		0	includes
 src/GameCore/Interfaces/IGameSummary1.cpp	src/Civ6/Src/GameCore/Interfaces/GameCore_IGameSummary.h		0	includes
-src/GameCore/Interfaces/IHallofFame1.hpp	src/Reconstruction/src/GameCore/Interfaces/IHallofFame1.hpp		0	unknown
+src/GameCore/Interfaces/IHallofFame1.hpp	src/Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h		0	inferred
 src/GameCore/Interfaces/IMap1.cpp	src/Civ6/Src/GameCore/Interfaces/GameCore_IMap.h		0	includes
 src/GameCore/Interfaces/IMapCities1.cpp	src/Civ6/Src/GameCore/Interfaces/GameCore_IMapCities.h		0	includes
 src/GameCore/Interfaces/IMapCityPlots1.cpp	src/Civ6/Src/GameCore/Interfaces/GameCore_IMapCityPlots.h		0	includes
@@ -12918,7 +13125,7 @@ src/GameCore/Interfaces/IPlayerVisibility1.cpp	src/Civ6/Src/GameCore/Interfaces/
 src/GameCore/Interfaces/IPlayerVisibilityManager1.cpp	src/Civ6/Src/GameCore/Interfaces/GameCore_IPlayerVisibilityManager.h		0	includes
 src/GameCore/Interfaces/IPlot1.cpp	src/Civ6/Src/GameCore/Interfaces/GameCore_IPlot.h		0	includes
 src/GameCore/Interfaces/IQuestsManager1.cpp	src/Civ6/Src/GameCore/Interfaces/GameCore_IQuestsManager.h		0	includes
-src/GameCore/Interfaces/IScriptSystem1.hpp	src/Reconstruction/src/GameCore/Interfaces/IScriptSystem1.hpp		0	unknown
+src/GameCore/Interfaces/IScriptSystem1.hpp	src/Civ6/Src/GameCore/Interfaces/GameCore_IScriptSystem.h		0	inferred
 src/GameCore/Interfaces/IScriptSystemUtility1.cpp	src/Civ6/Src/GameCore/Interfaces/GameCore_IScriptSystem.h		0	includes
 src/GameCore/Interfaces/ITradeManager1.cpp	src/Civ6/Src/GameCore/Interfaces/GameCore_ITradeManager.h		0	includes
 src/GameCore/Interfaces/IUnit1.cpp	src/Civ6/Src/GameCore/Interfaces/GameCore_IUnit.h		0	includes
@@ -12927,7 +13134,7 @@ src/GameCore/Interfaces/IUnitExperience1.cpp	src/Civ6/Src/GameCore/Interfaces/Ga
 src/GameCore/Interfaces/IUnitGreatPerson1.cpp	src/Civ6/Src/GameCore/XP2/Common/Exports/Export_UnitGreatPerson.cpp	Civ6/Src/GameCore/XP2/Common/Exports/Export_UnitGreatPerson.cpp	0	unit
 src/GameCore/Interfaces/IUnitRockBand1.cpp	src/Civ6/Src/GameCore/XP2/Common/Exports/Export_UnitRockBand.cpp	Civ6/Src/GameCore/XP2/Common/Exports/Export_UnitRockBand.cpp	0	unit
 src/GameCore/Interfaces/IYieldManager1.cpp	src/Civ6/Src/GameCore/Interfaces/GameCore_IYieldManager.h		0	includes
-src/GameCore/InvalidID.hpp	src/Reconstruction/src/GameCore/InvalidID.hpp		0	unknown
+src/GameCore/InvalidID.hpp	src/Civ6/Src/GameCore/Interfaces/GameCoreTypes.h		0	inferred
 src/GameCore/LayeredPlotCoord.cpp	src/Civ6/Src/GameCore/Interfaces/GameCoreTypes.h		0	includes
 src/GameCore/LocalOptions/Functions.cpp	src/Civ6/Src/GameCore/Core/Common/LocalOptions.cpp	Civ6/Src/GameCore/Core/Common/LocalOptions.cpp	22	definition
 src/GameCore/Lua/API.hpp	src/Reconstruction/src/GameCore/Lua/API.hpp		0	unknown
@@ -13046,7 +13253,7 @@ src/GameCore/Lua/StaticInstance.inl	src/Civ6/Src/GameCore/Shared/Lua_StaticInsta
 src/GameCore/Lua/StaticVirtualInstance.inl	src/Civ6/Src/GameCore/Shared/Lua_StaticVirtualInstance.h	Civ6/Src/GameCore/Shared/Lua_StaticVirtualInstance.h	69	owner
 src/GameCore/Lua/TradeArguments.inl	src/Civ6/Src/GameCore/Shared/Base/Lua/Lua_ITradeManager.cpp	Civ6/Src/GameCore/Shared/Base/Lua/Lua_ITradeManager.cpp	0	owner
 src/GameCore/Lua/TypeNames.cpp	src/Civ6/Src/GameCore/XP2/Common/Lua/Lua_IUnitRockBand.cpp	Civ6/Src/GameCore/XP2/Common/Lua/Lua_IUnitRockBand.cpp	0	unit
-src/GameCore/Lua/Utility/Events.hpp	src/Reconstruction/src/GameCore/Lua/Utility/Events.hpp		0	unknown
+src/GameCore/Lua/Utility/Events.hpp	src/Civ6/Src/GameCore/Core/Lua/Lua_Utility.h		0	inferred
 src/GameCore/Lua/Utility/Functions.cpp	src/Civ6/Src/GameCore/Core/Lua/Lua_DynamicPropertiesHelpers.cpp	Civ6/Src/GameCore/Core/Lua/Lua_DynamicPropertiesHelpers.cpp	17	definition
 src/GameCore/Lua/Utility/Functions.cpp	src/Civ6/Src/GameCore/Core/Lua/Lua_Utility.cpp	Civ6/Src/GameCore/Core/Lua/Lua_Utility.cpp	191	mixed
 src/GameCore/Lua/Utility/Functions.cpp	src/Civ6/Src/GameCore/XP2/Common/Lua/Lua_Utility_ScriptRegistration.cpp	Civ6/Src/GameCore/XP2/Common/Lua/Lua_Utility_ScriptRegistration.cpp	102	definition
@@ -13119,7 +13326,7 @@ src/GameCore/Map/Landmass/Instance.inl	src/Civ6/Src/GameCore/Core/Common/MapGen/
 src/GameCore/Map/MapAnalysis.cpp	src/Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.cpp	Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.cpp	33	mixed
 src/GameCore/Map/MergeRegion.cpp	src/Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.cpp	Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.cpp	103	definition
 src/GameCore/Map/Player/Visibility/Builder.cpp	src/Civ6/Src/GameCore/XP2/Common/Map_Visibility_Builder.cpp	Civ6/Src/GameCore/XP2/Common/Map_Visibility_Builder.cpp	18	definition
-src/GameCore/Map/Player/Visibility/Functions.cpp	src/Reconstruction/inc/GameCore/Map/Player/Visibility/Functions.hpp		0	includes
+src/GameCore/Map/Player/Visibility/Functions.cpp	src/Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h		0	inferred
 src/GameCore/Map/Player/Visibility/Instance.cpp	src/Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.cpp	Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.cpp	163	mixed
 src/GameCore/Map/Player/Visibility/Instance.inl	src/Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h	Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h	384	definition
 src/GameCore/Map/Player/Visibility/InstanceText.cpp	src/Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.cpp	Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.cpp	147	definition
@@ -13331,7 +13538,7 @@ src/GameCore/Player/EventManager.cpp	src/Civ6/Src/GameCore/XP2/Common/Player_Tec
 src/GameCore/Player/FeatureUnlock.cpp	src/Civ6/Src/GameCore/XP2/Common/Player_Culture.cpp	Civ6/Src/GameCore/XP2/Common/Player_Culture.cpp	5257	definition
 src/GameCore/Player/Formations.cpp	src/Civ6/Src/GameCore/XP2/Common/Player_Formations.cpp	Civ6/Src/GameCore/XP2/Common/Player_Formations.cpp	42	definition
 src/GameCore/Player/FormationsAccess.inl	src/Civ6/Src/GameCore/XP2/Common/Player_Instance.h	Civ6/Src/GameCore/XP2/Common/Player_Instance.h	312	definition
-src/GameCore/Player/Functions.cpp	src/Reconstruction/inc/GameCore/Player/Functions.hpp		0	includes
+src/GameCore/Player/Functions.cpp	src/Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h		0	inferred
 src/GameCore/Player/Goody_Hut.cpp	src/Civ6/Src/GameCore/XP2/Common/Player_Goody_Hut.cpp	Civ6/Src/GameCore/XP2/Common/Player_Goody_Hut.cpp	83	definition
 src/GameCore/Player/GovernmentSlot.cpp	src/Civ6/Src/GameCore/XP2/Common/Player_Culture.cpp	Civ6/Src/GameCore/XP2/Common/Player_Culture.cpp	5251	definition
 src/GameCore/Player/GovernmentSlotReplacement.cpp	src/Civ6/Src/GameCore/XP2/Common/Player_Culture.cpp	Civ6/Src/GameCore/XP2/Common/Player_Culture.cpp	5252	definition
@@ -15573,7 +15780,7 @@ src/Localization/Functions.cpp	src/Civ6/Src/GameCore/Shared/XP2/UnitOperations/X
 src/Localization/Functions.cpp	src/Civ6/Src/GameCore/XP2/Common/Game_Calendar.cpp	CivTech/Libs/Localization/include/Localization.h	515	owner
 src/Localization/Functions.cpp	src/Civ6/Src/GameCore/Shared/XP2/UnitOperations/XP2_Unit_Operations_Pillage.cpp	CivTech/Libs/Localization/include/Localization.h	515	owner
 src/Localization/Functions.cpp	src/Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_ActivateGreatPerson.cpp	CivTech/Libs/Localization/include/Localization.h	515	owner
-src/Localization/Functions.hpp	src/Reconstruction/src/Localization/Functions.hpp		0	unknown
+src/Localization/Functions.hpp	src/CivTech/Libs/Localization/include/Localization.h		0	inferred
 src/Lua/API.cpp	src/Civ6/Src/GameCore/Core/Lua/Lua_IMapPlot.cpp	Civ6/Src/GameCore/Core/Lua/Lua_IMapPlot.cpp	0	unit
 src/Lua/Details/Conversions.inl	src/CivTech/Libs/Lua/Lua_Common.h	CivTech/Libs/Lua/Lua_Common.h	379	definition
 src/Lua/Details/Functions.cpp	src/Civ6/Src/GameCore/Core/Lua/Lua_Utility.cpp	Civ6/Src/GameCore/Core/Lua/Lua_Utility.cpp	48	definition
@@ -15586,29 +15793,30 @@ src/MSVC2012.inl	src/WIP/ASL.Shared/Public/Emu/MSVC/ASL.MSVCXhash2012.h	WIP/ASL.
 src/MSVC2012.inl	src/WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_map	WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_map	0	owner
 src/MSVC2012.inl	src/WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_set	WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_set	0	owner
 src/MSVC2012Instances.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/GameRequirementAnalyzers.cpp		0	unknown
-src/Math/Functions.cpp	src/Reconstruction/inc/Math/Functions.hpp		0	includes
+src/Math/Functions.cpp	src/CivTech/Libs/Math/Common/Math_Scalar.h	CivTech/Libs/Math/Common/Math_Scalar.h	0	declaration
+src/Math/Functions.cpp	src/CivTech/Libs/Math/SSE/Math_Scalar_SSE.h	CivTech/Libs/Math/SSE/Math_Scalar_SSE.h	0	declaration
 src/Path/FixedBuffer.cpp	src/CivTech/Libs/FileSystem/Common/Path_Buffer.h		0	includes
 src/Path/FixedBuffer.inl	src/CivTech/Libs/FileSystem/Common/Path_Buffer.h	CivTech/Libs/FileSystem/Common/Path_Buffer.h	18	definition
 src/Platform/AllocationSites.hpp	src/Reconstruction/src/Platform/AllocationSites.hpp		0	unknown
 src/Platform/Allocator.cpp	src/CivTech/Libs/Platform/Common/Platform_Memory.cpp	CivTech/Libs/Platform/Common/Platform_Allocators.h	43	windows map
-src/Platform/CompareExchange.hpp	src/Reconstruction/src/Platform/CompareExchange.hpp		0	unknown
+src/Platform/CompareExchange.hpp	src/CivTech/Libs/Platform/Common/Platform_Atomics.h		0	inferred
 src/Platform/DebugPrint.inl	src/CivTech/Libs/Platform/Common/Platform_dprintf.h	CivTech/Libs/Platform/Common/Platform_dprintf.h	26	definition
 src/Platform/Functions.cpp	src/CivTech/Libs/Platform/Windows/Platform_GUID.cpp		0	unknown
 src/Platform/Functions.cpp	src/CivTech/Libs/Platform/Windows/Platform_CriticalSection.cpp		0	unknown
 src/Platform/Functions.cpp	src/CivTech/Libs/Platform/Windows/Platform_System.cpp		0	unknown
 src/Platform/Functions.cpp	src/CivTech/Libs/Platform/Windows/Platform_Log.cpp		0	unknown
 src/Platform/Functions.cpp	src/CivTech/Libs/Telemetry/src/Windows/Telemetry.cpp		0	unknown
-src/Platform/GUID.hpp	src/Reconstruction/src/Platform/GUID.hpp		0	unknown
+src/Platform/GUID.hpp	src/CivTech/Libs/Types/Types_GUID.h		0	inferred
 src/Platform/HeapAllocator.inl	src/CivTech/Libs/Platform/Common/Platform_Allocators.h	CivTech/Libs/Platform/Common/Platform_Allocators.h	58	definition
-src/Platform/Host.hpp	src/Reconstruction/src/Platform/Host.hpp		0	unknown
+src/Platform/Host.hpp	src/CivTech/Libs/Platform/Windows/Platform_System.h		0	inferred
 src/Platform/Job.cpp	src/CivTech/Libs/Platform/Common/Platform_JobManager.cpp		0	windows map
 src/Platform/JobID.cpp	src/CivTech/Libs/Platform/Common/Platform_JobManager.h		0	includes
 src/Platform/JobManager.hpp	src/CivTech/Libs/Platform/Common/Platform_JobManager.h	CivTech/Libs/Platform/Common/Platform_JobManager.h	0	owner
 src/Platform/JobSet.cpp	src/CivTech/Libs/Platform/Common/Platform_JobManager.cpp	CivTech/Libs/Platform/MultiPlatform/Platform_TBBJobManager.h	49	definition
 src/Platform/JobSet.inl	src/CivTech/Libs/Platform/MultiPlatform/Platform_TBBJobManager.h	CivTech/Libs/Platform/MultiPlatform/Platform_TBBJobManager.h	48	definition
-src/Platform/Logging.hpp	src/Reconstruction/src/Platform/Logging.hpp		0	unknown
+src/Platform/Logging.hpp	src/CivTech/Libs/Platform/Common/Platform_Log.h		0	inferred
 src/Platform/Math.inl	src/CivTech/Libs/Platform/Windows/Platform_Math.h	CivTech/Libs/Platform/Windows/Platform_Math.h	22	definition
-src/Platform/Memory.hpp	src/Reconstruction/src/Platform/Memory.hpp		0	unknown
+src/Platform/Memory.hpp	src/CivTech/Libs/Platform/Common/Platform_Memory.h		0	inferred
 src/Platform/MemoryBuffer.cpp	src/CivTech/Libs/Platform/Common/Platform_MemoryBuffer.cpp	CivTech/Libs/Platform/Common/Platform_MemoryBuffer.h	108	definition
 src/Platform/ReadWriteLock.inl	src/CivTech/Libs/Platform/Common/Platform_Atomics.h	CivTech/Libs/Platform/Common/Platform_Atomics.h	30	definition
 src/Platform/SimpleTimer.cpp	src/CivTech/Libs/Platform/Windows/Platform_Time.cpp		0	unknown
@@ -15619,7 +15827,7 @@ src/Platform/StaticHeapAllocator.inl	src/CivTech/Libs/Platform/Common/Platform_A
 src/Platform/String.cpp	src/CivTech/Libs/Platform/Common/Platform_String.cpp		0	windows map
 src/Platform/String.hpp	src/CivTech/Libs/Platform/Common/Platform_String.h	CivTech/Libs/Platform/Common/Platform_String.h	0	owner
 src/Platform/StringLength.inl	src/CivTech/Libs/Platform/Common/Platform_String.h	CivTech/Libs/Platform/Common/Platform_String.h	0	owner
-src/Platform/Time.hpp	src/Reconstruction/src/Platform/Time.hpp		0	unknown
+src/Platform/Time.hpp	src/CivTech/Libs/Platform/Common/Platform_Time.h		0	inferred
 src/RecycledIDContainer.inl	src/Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h	Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h	245	definition
 src/RecycledIDFreeList.inl	src/Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h	Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h	709	definition
 src/ReflectedIDContainer.inl	src/Civ6/Src/GameCore/XP2/Cache/ReflectedIDContainer.h	Civ6/Src/GameCore/XP2/Cache/ReflectedIDContainer.h	41	definition
@@ -15636,7 +15844,7 @@ src/Serialization/AutoVariable.cpp	src/Civ6/Src/GameCore/XP2/Common/City_Citizen
 src/Serialization/AutoVariable.inl	src/CivTech/Libs/AutoVariable/FAutoVariable.h	CivTech/Libs/AutoVariable/FAutoVariable.h	172	definition
 src/Serialization/Bitfield.inl	src/Civ6/Src/GameCore/Core/Common/Plot_Instance.cpp	Civ6/Src/GameCore/Core/Common/Plot_Instance.cpp	0	owner
 src/Serialization/ContainerInstances.cpp	src/Civ6/Src/GameCore/XP2/Common/City_Power.cpp		0	multiple
-src/Serialization/ContainerStreams.hpp	src/Reconstruction/src/Serialization/ContainerStreams.hpp		0	unknown
+src/Serialization/ContainerStreams.hpp	src/CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.h		0	inferred
 src/Serialization/ContractInstances.cpp	src/Civ6/Src/GameCore/XP2/Common/AI/Contracts.cpp	CivTech/Libs/AutoVariable/FAutoVariable.h	172	definition
 src/Serialization/ElementArray.inl	src/Civ6/Src/GameCore/Shared/Serialization_Helpers.h	Civ6/Src/GameCore/Shared/Serialization_Helpers.h	109	definition
 src/Serialization/Enum.inl	src/CivTech/Libs/Serialization/Common/Serialization_IOStreams.h	CivTech/Libs/Serialization/Common/Serialization_IOStreams.h	209	definition
@@ -16063,7 +16271,7 @@ src/Serialization/StaticArrayInstances.cpp	src/Civ6/Src/GameCore/XP2/Common/Worl
 src/Serialization/StringStreams.cpp	src/Civ6/Src/GameCore/XP2/Common/Game_History_Moment.cpp		0	unknown
 src/Serialization/StringStreams.inl	src/CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.h	CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.h	348	definition
 src/SerializationHelpers.cpp	src/Civ6/Src/GameCore/Shared/Serialization_Helpers.cpp	Civ6/Src/GameCore/Shared/Serialization_Helpers.cpp	172	definition
-src/String/Base.inl	src/Reconstruction/inc/String/Base.hpp		0	unknown
+src/String/Base.inl	src/CivTech/Libs/String/Common/String_Base.h		0	inferred
 src/String/BasicT.cpp	src/CivTech/Libs/String/Common/String_Basic.cpp	CivTech/Libs/String/Common/String_Basic.h	200	definition
 src/String/BasicT.inl	src/CivTech/Libs/String/Common/String_Basic.h	CivTech/Libs/String/Common/String_Basic.h	123	definition
 src/String/Buffer.inl	src/CivTech/Libs/String/Common/String_Buffer.h		0	multiple

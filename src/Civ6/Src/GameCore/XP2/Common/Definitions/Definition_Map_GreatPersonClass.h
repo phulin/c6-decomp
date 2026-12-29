@@ -80,7 +80,7 @@ public:
 
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatPersonClass.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Map.h"
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 inline void GameCore::Definition::Map_GreatPersonClass::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -113,3 +113,16 @@ inline void Map_GreatPersonClass::SetMaxWorldInstances(const GameCore::Optional<
     m_MaxWorldInstances = maxWorldInstances;
 }
 }
+
+namespace Database { class IDatabaseConnection1; }
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x2202590
+void ResolveReferences_Map_GreatPersonClassGreatPersonClassReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Map_GreatPersonClassCollection & map_GreatPersonClass, const GameCore::Definition::GreatPersonClassCollection & greatPersonClassDefinitions);
+// XP2 declaration 0x22025a0
+void ResolveReferences_Map_GreatPersonClassMapSizeReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Map_GreatPersonClassCollection & map_GreatPersonClass, const GameCore::Definition::MapCollection & mapDefinitions);
+
+} // namespace GameCore::Definition

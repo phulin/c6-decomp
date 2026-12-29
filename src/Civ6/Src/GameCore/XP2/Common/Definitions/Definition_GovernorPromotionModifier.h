@@ -66,10 +66,6 @@ public:
     static const char * GetBuilderSql();
 };
 
-} // namespace GameCore::Definition
-
-namespace GameCore::Definition {
-
 // Linux XP2 RVA 0x242fa80
 inline const GovernorPromotion* GovernorPromotionModifier::GetGovernorPromotionReference() const {
     return m_GovernorPromotionReference;
@@ -78,7 +74,7 @@ inline const GovernorPromotion* GovernorPromotionModifier::GetGovernorPromotionR
 } // namespace GameCore::Definition
 
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernorPromotion.h"
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 inline void GameCore::Definition::GovernorPromotionModifier::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -98,3 +94,14 @@ inline void GovernorPromotionModifier::ResolveProperties(::Database::IDatabaseQu
 namespace GameCore::Definition {
 inline const char * GovernorPromotionModifier::GetModifierId() const { return m_ModifierId.c_str(); }
 }
+
+namespace Database { class IDatabaseConnection1; }
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x21fbdd0
+void ResolveReferences_GovernorPromotionModifierGovernorPromotionReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::GovernorPromotionModifierCollection & governorPromotionModifier, const GameCore::Definition::GovernorPromotionCollection & governorPromotionDefinitions);
+
+} // namespace GameCore::Definition

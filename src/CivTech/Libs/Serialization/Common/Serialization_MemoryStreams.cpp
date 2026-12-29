@@ -2,7 +2,6 @@
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 
 #ifdef _MSC_VER
-#include "Reconstruction/inc/Serialization/MemoryIStream.hpp"
 #include "CivTech/Libs/Platform/Common/Platform_IO.h"
 
 namespace Platform {

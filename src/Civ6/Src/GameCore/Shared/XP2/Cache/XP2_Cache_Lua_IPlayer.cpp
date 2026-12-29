@@ -2,9 +2,9 @@
 #include "CivTech/Libs/Types/Types_Vector.h"
 #include "CivTech/Libs/Types/Types_GUID.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include "Reconstruction/inc/GameCore/Functions.hpp"
+#include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Manager.h"
-#include "Reconstruction/inc/GameCore/Cache/Player/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Diplomacy.h"
 #include "Civ6/Src/GameCore/Shared/XP2/Cache/XP2_Cache_Lua_IPlayer.h"
 #include "Reconstruction/src/GameCore/Lua/API.hpp"
 #include "Civ6/Src/GameCore/Shared/Lua_ScopedVirtualInstance.h"
@@ -99,7 +99,7 @@ int32 IPlayer::lGetAgendasAndVisibilities(lua_State* L) {
 #endif
 
 #ifdef _MSC_VER
-#include "Reconstruction/src/Platform/Memory.hpp"
+#include "CivTech/Libs/Platform/Common/Platform_Memory.h"
 namespace GameCore::Cache::Lua::XP2 {
 
 void IPlayer::Register(lua_State* L) {

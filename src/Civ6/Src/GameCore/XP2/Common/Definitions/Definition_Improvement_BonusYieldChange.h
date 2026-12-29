@@ -146,3 +146,20 @@ inline const GameCore::Definition::Technology * Improvement_BonusYieldChange::Ge
 namespace GameCore::Definition {
 inline const GameCore::Definition::Civic * Improvement_BonusYieldChange::GetPrereqCivicReference() const { return m_PrereqCivicReference; }
 }
+
+namespace Database { class IDatabaseConnection1; }
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x21ffff0
+void ResolveReferences_Improvement_BonusYieldChangeImprovementReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Improvement_BonusYieldChangeCollection & improvement_BonusYieldChange, const GameCore::Definition::ImprovementCollection & improvementDefinitions);
+// XP2 declaration 0x2200000
+void ResolveReferences_Improvement_BonusYieldChangePrereqCivicReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Improvement_BonusYieldChangeCollection & improvement_BonusYieldChange, const GameCore::Definition::CivicCollection & civicDefinitions);
+// XP2 declaration 0x2200010
+void ResolveReferences_Improvement_BonusYieldChangePrereqTechReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Improvement_BonusYieldChangeCollection & improvement_BonusYieldChange, const GameCore::Definition::TechnologyCollection & technologyDefinitions);
+// XP2 declaration 0x2200020
+void ResolveReferences_Improvement_BonusYieldChangeYieldReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Improvement_BonusYieldChangeCollection & improvement_BonusYieldChange, const GameCore::Definition::YieldCollection & yieldDefinitions);
+
+} // namespace GameCore::Definition

@@ -8,3 +8,12 @@ inline int float_to_int(float value) {
 }
 
 } // namespace Math
+
+#include "Reconstruction/inc/Libraries.hpp"
+
+namespace Math {
+
+// XP2 declaration 0x2167b40
+int float_to_int(float pFloat);
+
+} // namespace Math

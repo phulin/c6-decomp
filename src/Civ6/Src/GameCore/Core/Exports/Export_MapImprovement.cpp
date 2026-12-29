@@ -6,7 +6,7 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IMapImprovement.h"
 #include "Civ6/Src/GameCore/Core/Common/Improvement_Instance.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include "Reconstruction/inc/GameCore/Functions.hpp"
+#include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
 
 namespace GameCore::Exports {
 

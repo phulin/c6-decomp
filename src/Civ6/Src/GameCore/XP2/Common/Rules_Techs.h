@@ -48,3 +48,15 @@ public:
 namespace GameCore::Rules::Techs {
 inline uint Instance::GetID() const { return 0xe09a3f3c; }
 }
+
+namespace GameCore::Rules { class IInstance; }
+namespace GameCore::Rules::Techs { class Instance; }
+
+namespace GameCore::Rules::Techs {
+
+// XP2 declaration 0x2bf22c0
+GameCore::Rules::IInstance * Create();
+// XP2 declaration 0x2bf2340
+GameCore::Rules::Techs::Instance & Get();
+
+} // namespace GameCore::Rules::Techs

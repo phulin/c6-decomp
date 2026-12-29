@@ -1,4 +1,4 @@
-#include "Reconstruction/inc/GameEffects/Requirements/Victory/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/Base/GameEffects/GameEffects_Requirements_Victory_Helpers.h"
 
 #include <cassert>
 

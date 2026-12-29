@@ -1,6 +1,5 @@
 #include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.h"
-#include "Reconstruction/src/Database/IDatabaseConnection1.hpp"
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
 
 // Linux XP2 RVA 0x29ad530

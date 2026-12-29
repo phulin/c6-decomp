@@ -1,7 +1,7 @@
 #include "Civ6/Src/GameCore/XP2/Target/Target_Cache_Context_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Target/Target_Context_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Target/Target_Game_Instance.h"
-#include "Reconstruction/src/Platform/Memory.hpp"
+#include "CivTech/Libs/Platform/Common/Platform_Memory.h"
 #include "CivTech/Libs/Types/Types_GUID.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/CityBuild.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"

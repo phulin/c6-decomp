@@ -71,7 +71,7 @@ public:
 
 } // namespace GameCore::Definition
 
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitPromotion.h"
 inline void GameCore::Definition::UnitPromotionPrereq::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
@@ -92,3 +92,16 @@ inline void UnitPromotionPrereq::SetPrereqUnitPromotionReference(const GameCore:
 namespace GameCore::Definition {
 inline void UnitPromotionPrereq::SetUnitPromotionReference(const GameCore::Definition::UnitPromotion * unitPromotionReference) { m_UnitPromotionReference = unitPromotionReference; }
 }
+
+namespace Database { class IDatabaseConnection1; }
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x2212070
+void ResolveReferences_UnitPromotionPrereqPrereqUnitPromotionReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::UnitPromotionPrereqCollection & unitPromotionPrereq, const GameCore::Definition::UnitPromotionCollection & unitPromotionDefinitions);
+// XP2 declaration 0x2212080
+void ResolveReferences_UnitPromotionPrereqUnitPromotionReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::UnitPromotionPrereqCollection & unitPromotionPrereq, const GameCore::Definition::UnitPromotionCollection & unitPromotionDefinitions);
+
+} // namespace GameCore::Definition

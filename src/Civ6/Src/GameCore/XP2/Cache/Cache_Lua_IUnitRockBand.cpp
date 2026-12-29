@@ -1,5 +1,5 @@
 #include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IUnit.h"
-#include "Reconstruction/inc/GameCore/Cache/Lua/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IDefinitions.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Lua_IUnitRockBand.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_RockBand.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"

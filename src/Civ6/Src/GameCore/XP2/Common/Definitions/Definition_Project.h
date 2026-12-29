@@ -243,7 +243,7 @@ inline const District * Project::GetPrereqDistrictReference() const {
 
 } // namespace GameCore::Definition
 
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 inline int32 GameCore::Definition::Project::GetCost() const {
     return m_Cost;
 }
@@ -450,3 +450,30 @@ inline void Project::SetYieldConversionsCollectionReference(Project_YieldConvers
     m_YieldConversionsCollectionReference = std::move(yieldConversionsCollectionReference);
 }
 }
+
+namespace Database { class IDatabaseConnection1; }
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x2206660
+void ResolveReferences_ProjectAntecedantProjectCollectionReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::ProjectCollection & project, const GameCore::Definition::ProjectPrereqCollection & projectPrereqDefinitions);
+// XP2 declaration 0x2206670
+void ResolveReferences_ProjectGreatPersonPointsReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::ProjectCollection & project, const GameCore::Definition::Project_GreatPersonPointCollection & project_GreatPersonPointDefinitions);
+// XP2 declaration 0x2206680
+void ResolveReferences_ProjectPrereqCivicReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::ProjectCollection & project, const GameCore::Definition::CivicCollection & civicDefinitions);
+// XP2 declaration 0x2206690
+void ResolveReferences_ProjectPrereqDistrictReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::ProjectCollection & project, const GameCore::Definition::DistrictCollection & districtDefinitions);
+// XP2 declaration 0x22066a0
+void ResolveReferences_ProjectPrereqProjectCollectionReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::ProjectCollection & project, const GameCore::Definition::ProjectPrereqCollection & projectPrereqDefinitions);
+// XP2 declaration 0x22066b0
+void ResolveReferences_ProjectPrereqResourceReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::ProjectCollection & project, const GameCore::Definition::ResourceCollection & resourceDefinitions);
+// XP2 declaration 0x22066c0
+void ResolveReferences_ProjectPrereqTechReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::ProjectCollection & project, const GameCore::Definition::TechnologyCollection & technologyDefinitions);
+// XP2 declaration 0x22066d0
+void ResolveReferences_ProjectRequiredBuildingReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::ProjectCollection & project, const GameCore::Definition::BuildingCollection & buildingDefinitions);
+// XP2 declaration 0x22066e0
+void ResolveReferences_ProjectVisualBuildingReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::ProjectCollection & project, const GameCore::Definition::BuildingCollection & buildingDefinitions);
+// XP2 declaration 0x22066f0
+void ResolveReferences_ProjectYieldConversionsCollectionReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::ProjectCollection & project, const GameCore::Definition::Project_YieldConversionCollection & project_YieldConversionDefinitions);
+
+} // namespace GameCore::Definition

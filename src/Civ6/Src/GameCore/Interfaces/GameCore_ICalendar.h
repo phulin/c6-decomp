@@ -24,7 +24,7 @@ public:
 
 } // namespace GameCore::Interfaces
 
-#include "Reconstruction/inc/Localization/String.hpp"
+#include "CivTech/Libs/Localization/include/Localization.h"
 namespace GameCore::Interfaces {
 inline ::Types::GUID ICalendar1::GetInterfaceId() {
     static const ::Types::GUID id = {0x26f489c6, 0x9547, 0x401c,

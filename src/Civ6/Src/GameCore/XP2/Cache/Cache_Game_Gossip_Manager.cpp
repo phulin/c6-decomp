@@ -1,14 +1,14 @@
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include "Reconstruction/inc/GameCore/Functions.hpp"
+#include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Gossip_Manager.h"
-#include "Reconstruction/inc/GameCore/Cache/Game/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Instance.h"
 #include <memory>
 #include "EASTL/list.h"
 #include "EASTL/vector.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_GossipManager.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Gossip_Occurrence.h"
-#include "Reconstruction/src/Platform/Memory.hpp"
+#include "CivTech/Libs/Platform/Common/Platform_Memory.h"
 #include "CivTech/Libs/Localization/include/Localization.h"
 #include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
@@ -105,7 +105,7 @@ GameCore::Cache::Game::Gossip::OccurrenceStringList & Manager::GetVisibleGossipS
 
 #ifdef _MSC_VER
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
-#include "Reconstruction/inc/GameCore/Definitions/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
 namespace GameCore::Cache::Game::Gossip {
 
 TurnVisibilityRef Manager::GetVisibilityForTurn(int turn, PlayerTypes viewer, PlayerTypes viewed) const {

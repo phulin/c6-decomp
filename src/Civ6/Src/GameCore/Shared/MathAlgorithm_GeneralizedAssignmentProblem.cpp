@@ -1,4 +1,4 @@
-#include "Reconstruction/inc/GameCore/GENERALIZEDASSIGNMENT_ALGORITHM/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/MathAlgorithm_GeneralizedAssignmentProblem.h"
 
 namespace GameCore::GENERALIZEDASSIGNMENT_ALGORITHM {
 

@@ -1,5 +1,4 @@
-#include "Reconstruction/src/Database/IDatabaseConnection1.hpp"
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 #include "CivTech/Libs/Database/include/DatabaseUtility_QueryCache.h"
 #include "CivTech/Libs/Database/include/DatabaseUtility_XmlSerializer.h"
 #include "CivTech/Libs/String/Common/String_Basic.h"

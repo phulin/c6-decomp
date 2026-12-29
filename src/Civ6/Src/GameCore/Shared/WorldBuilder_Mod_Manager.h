@@ -251,7 +251,7 @@ inline CommonData::CommonData()
     : m_bDirty(false) {}
 }
 
-#include "Reconstruction/inc/Localization/String.hpp"
+#include "CivTech/Libs/Localization/include/Localization.h"
 inline uint GameCore::WorldBuilder::Mod::MetaData::GetVersion() const {
     return m_uiVersion;
 }

@@ -1,7 +1,6 @@
 #pragma once
 
-#include "Reconstruction/src/Database/IDatabaseConnection1.hpp"
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 
 #include <memory>

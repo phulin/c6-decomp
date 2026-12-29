@@ -2765,7 +2765,7 @@ bool CollectorInvocation<Collector, R(Args...)>::Invoke(
 
 } // namespace GameCore::Message::SignalBase
 
-#include "Reconstruction/src/Platform/Memory.hpp"
+#include "CivTech/Libs/Platform/Common/Platform_Memory.h"
 
 namespace GameCore::Message::SignalBase {
 

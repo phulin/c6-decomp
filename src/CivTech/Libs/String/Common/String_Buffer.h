@@ -3,11 +3,9 @@
 #include "Reconstruction/inc/Libraries.hpp"
 
 #include "CivTech/Libs/Platform/Common/Platform_String.h"
-#include "Reconstruction/inc/String/Base.hpp"
 #include "CivTech/Libs/String/Common/String_Base.h"
 #include "CivTech/Libs/String/Common/String_Encoding.h"
 
-#include "Reconstruction/inc/String/TempT.hpp"
 #include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 namespace String {

@@ -1,5 +1,5 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include "Reconstruction/inc/GameCore/Functions.hpp"
+#include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_IPlayerInfluence.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Influence.h"
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"

@@ -111,7 +111,7 @@ inline bool DiplomaticStateAction::IsAiAllowed() const {
 
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticAction.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticState.h"
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 inline int32 GameCore::Definition::DiplomaticStateAction::GetCost() const {
     return m_Cost;
 }
@@ -157,3 +157,16 @@ inline void DiplomaticStateAction::SetTransitionStateReference(const GameCore::D
 namespace GameCore::Definition {
 inline void DiplomaticStateAction::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
+
+namespace Database { class IDatabaseConnection1; }
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x21f3790
+void ResolveReferences_DiplomaticStateActionDiplomaticActionReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::DiplomaticStateActionCollection & diplomaticStateAction, const GameCore::Definition::DiplomaticActionCollection & diplomaticActionDefinitions);
+// XP2 declaration 0x21f37a0
+void ResolveReferences_DiplomaticStateActionTransitionStateReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::DiplomaticStateActionCollection & diplomaticStateAction, const GameCore::Definition::DiplomaticStateCollection & diplomaticStateDefinitions);
+
+} // namespace GameCore::Definition

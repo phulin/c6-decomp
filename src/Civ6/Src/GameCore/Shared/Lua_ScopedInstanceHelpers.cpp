@@ -1,5 +1,5 @@
 #include "Reconstruction/src/GameCore/Lua/API.hpp"
-#include "Reconstruction/inc/GameCore/Lua/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/Lua_ScopedInstance.h"
 
 namespace GameCore::Lua {
 

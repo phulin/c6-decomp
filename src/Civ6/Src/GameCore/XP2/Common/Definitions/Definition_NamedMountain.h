@@ -76,8 +76,8 @@ public:
 
 } // namespace GameCore::Definition
 
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
-#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
+#include "Civ6/Src/GameCore/Shared/Utilities.h"
 inline void GameCore::Definition::NamedMountain::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -121,5 +121,14 @@ inline uint32 NamedMountain::GetCollectionIndex() const {
 inline const CivilizationReferenceCollection & NamedMountain::GetMountainCivilizations() const {
     return m_MountainCivilizations;
 }
+
+} // namespace GameCore::Definition
+
+namespace Database { class IDatabaseConnection1; }
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x2203d10
+void ResolveReferences_NamedMountainMountainCivilizations(::Database::IDatabaseConnection1 * db, GameCore::Definition::NamedMountainCollection & namedMountain, const GameCore::Definition::CivilizationCollection & civilizationDefinitions);
 
 } // namespace GameCore::Definition

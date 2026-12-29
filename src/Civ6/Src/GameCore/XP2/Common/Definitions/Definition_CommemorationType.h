@@ -124,7 +124,7 @@ inline const GameCore::Definition::Era * CommemorationType::GetMaximumGameEraRef
 
 } // namespace GameCore::Definition
 
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 inline int32 GameCore::Definition::CommemorationType::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
@@ -167,3 +167,18 @@ inline void CommemorationType::SetComplimentCollection(ComplimentModifiersRefere
     m_ComplimentCollection = std::move(complimentCollection);
 }
 }
+
+namespace Database { class IDatabaseConnection1; }
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x21f0a50
+void ResolveReferences_CommemorationTypeCommemorationCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::CommemorationTypeCollection & commemorationType, const GameCore::Definition::CommemorationModifiersCollection & commemorationModifiersDefinitions);
+// XP2 declaration 0x21f0a60
+void ResolveReferences_CommemorationTypeComplimentCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::CommemorationTypeCollection & commemorationType, const GameCore::Definition::ComplimentModifiersCollection & complimentModifiersDefinitions);
+// XP2 declaration 0x21f0a70
+void ResolveReferences_CommemorationTypeMaximumGameEraReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::CommemorationTypeCollection & commemorationType, const GameCore::Definition::EraCollection & eraDefinitions);
+// XP2 declaration 0x21f0a80
+void ResolveReferences_CommemorationTypeMinimumGameEraReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::CommemorationTypeCollection & commemorationType, const GameCore::Definition::EraCollection & eraDefinitions);
+
+} // namespace GameCore::Definition

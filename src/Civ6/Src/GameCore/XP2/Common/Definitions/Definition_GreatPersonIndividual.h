@@ -332,7 +332,7 @@ inline const GreatWorkReferenceCollection & GreatPersonIndividual::GetGreatWorkC
 
 } // namespace GameCore::Definition
 
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 inline void GameCore::Definition::GreatPersonIndividual::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -602,11 +602,28 @@ inline const GreatPersonClass * GreatPersonIndividual::GetGreatPersonClassRefere
 // Linux XP2 RVA 0x29d41a0
 inline const Era * GreatPersonIndividual::GetEraReference() const { return m_EraReference; }
 
+// Linux XP2 RVA 0x242fa20
+inline const char * GreatPersonIndividual::GetActionRequiresMilitaryUnitDomain() const { return m_ActionRequiresMilitaryUnitDomain.IsValid() ? m_ActionRequiresMilitaryUnitDomain.Get().c_str() : nullptr; }
+
 } // namespace GameCore::Definition
+
+namespace Database { class IDatabaseConnection1; }
 
 namespace GameCore::Definition {
 
-// Linux XP2 RVA 0x242fa20
-inline const char * GreatPersonIndividual::GetActionRequiresMilitaryUnitDomain() const { return m_ActionRequiresMilitaryUnitDomain.IsValid() ? m_ActionRequiresMilitaryUnitDomain.Get().c_str() : nullptr; }
+// XP2 declaration 0x21fd3d0
+void ResolveReferences_GreatPersonIndividualActionRequiresCityGreatWorkObjectTypeReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::GreatPersonIndividualCollection & greatPersonIndividual, const GameCore::Definition::GreatWorkObjectTypeCollection & greatWorkObjectTypeDefinitions);
+// XP2 declaration 0x21fd3e0
+void ResolveReferences_GreatPersonIndividualActionRequiresCompletedDistrictReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::GreatPersonIndividualCollection & greatPersonIndividual, const GameCore::Definition::DistrictCollection & districtDefinitions);
+// XP2 declaration 0x21fd3f0
+void ResolveReferences_GreatPersonIndividualActionRequiresMissingBuildingTypeReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::GreatPersonIndividualCollection & greatPersonIndividual, const GameCore::Definition::BuildingCollection & buildingDefinitions);
+// XP2 declaration 0x21fd400
+void ResolveReferences_GreatPersonIndividualActionRequiresOnOrAdjacentFeatureTypeReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::GreatPersonIndividualCollection & greatPersonIndividual, const GameCore::Definition::FeatureCollection & featureDefinitions);
+// XP2 declaration 0x21fd410
+void ResolveReferences_GreatPersonIndividualEraReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::GreatPersonIndividualCollection & greatPersonIndividual, const GameCore::Definition::EraCollection & eraDefinitions);
+// XP2 declaration 0x21fd420
+void ResolveReferences_GreatPersonIndividualGreatPersonClassReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::GreatPersonIndividualCollection & greatPersonIndividual, const GameCore::Definition::GreatPersonClassCollection & greatPersonClassDefinitions);
+// XP2 declaration 0x21fd430
+void ResolveReferences_GreatPersonIndividualGreatWorkCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::GreatPersonIndividualCollection & greatPersonIndividual, const GameCore::Definition::GreatWorkCollection & greatWorkDefinitions);
 
 } // namespace GameCore::Definition

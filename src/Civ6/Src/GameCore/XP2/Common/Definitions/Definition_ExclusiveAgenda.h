@@ -71,7 +71,7 @@ public:
 } // namespace GameCore::Definition
 
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Agenda.h"
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 inline void GameCore::Definition::ExclusiveAgenda::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -91,3 +91,16 @@ inline void ExclusiveAgenda::SetAgendaTwoReference(const GameCore::Definition::A
 namespace GameCore::Definition {
 inline void ExclusiveAgenda::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
+
+namespace Database { class IDatabaseConnection1; }
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x21f8720
+void ResolveReferences_ExclusiveAgendaAgendaOneReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::ExclusiveAgendaCollection & exclusiveAgenda, const GameCore::Definition::AgendaCollection & agendaDefinitions);
+// XP2 declaration 0x21f8730
+void ResolveReferences_ExclusiveAgendaAgendaTwoReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::ExclusiveAgendaCollection & exclusiveAgenda, const GameCore::Definition::AgendaCollection & agendaDefinitions);
+
+} // namespace GameCore::Definition

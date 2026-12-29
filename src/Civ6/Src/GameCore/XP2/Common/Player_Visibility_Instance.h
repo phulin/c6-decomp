@@ -312,10 +312,6 @@ inline void Player::Visibility::Instance::Layer::SetCount(uint uiPlotIndex, int 
     m_pCount[uiPlotIndex] = iCount;
 }
 
-} // namespace GameCore::Map
-
-namespace GameCore::Map {
-
 // Linux XP2 RVA 0x1fe6b40
 inline const GameCore::Map::Player::Visibility::RevealedStateArray & Player::Visibility::Instance::GetGroupRevealedStateArray(GameCore::Map::Player::Visibility::VisibilityGroup eGroup) const {
     return m_pbPlayerRevealed.get();
@@ -436,12 +432,14 @@ inline Instance::Layer::EntryType * Instance::EditLayerEntry(VisibilityGroup eGr
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitOperation.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Sight.h"
-#include "Reconstruction/inc/AutoVariable/Functions.hpp"
+#include "CivTech/Libs/AutoVariable/FAutoArchive.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
-#include "Reconstruction/inc/GameCore/Map/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.h"
+#include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
+#include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
-#include "Reconstruction/inc/Serialization/Functions.hpp"
-#include "Reconstruction/src/Platform/Memory.hpp"
+#include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
+#include "CivTech/Libs/Platform/Common/Platform_Memory.h"
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
 #include "CivTech/Libs/AutoVariable/FAutoVariableBase.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
@@ -560,3 +558,15 @@ inline Player::Visibility::Instance::Layer::Layer() : m_id(~0u), m_uiIndex(~0u),
 inline Player::Visibility::Instance::Layer::Layer(uint id, uint index) : m_id(id), m_uiIndex(index), m_uiCount(0), m_uiGridWidth(0), m_pCount(nullptr) {}
 
 } // namespace GameCore::Map
+
+namespace Serialization { class IStream; }
+namespace Serialization { class OStream; }
+
+namespace GameCore::Map::Player::Visibility {
+
+// XP2 declaration 0x2bba950
+::Serialization::OStream & operator<<(::Serialization::OStream & saveTo, const GameCore::Map::Player::Visibility::Instance::Layer & readFrom);
+// XP2 declaration 0x2bba9c0
+::Serialization::IStream & operator>>(::Serialization::IStream & loadFrom, GameCore::Map::Player::Visibility::Instance::Layer & writeTo);
+
+} // namespace GameCore::Map::Player::Visibility

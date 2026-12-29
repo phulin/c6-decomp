@@ -157,7 +157,7 @@ inline int32 GameCore::Definition::WMD::GetFalloutDuration() const {
     return m_FalloutDuration;
 }
 
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 inline int32 GameCore::Definition::WMD::GetBlastRadius() const {
     return m_BlastRadius;
 }

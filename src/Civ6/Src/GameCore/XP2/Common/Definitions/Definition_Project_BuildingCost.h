@@ -102,3 +102,16 @@ inline void Project_BuildingCost::SetProjectReference(const GameCore::Definition
 namespace GameCore::Definition {
 inline void Project_BuildingCost::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
+
+namespace Database { class IDatabaseConnection1; }
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x2206980
+void ResolveReferences_Project_BuildingCostConsumedBuildingReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Project_BuildingCostCollection & project_BuildingCost, const GameCore::Definition::BuildingCollection & buildingDefinitions);
+// XP2 declaration 0x2206990
+void ResolveReferences_Project_BuildingCostProjectReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Project_BuildingCostCollection & project_BuildingCost, const GameCore::Definition::ProjectCollection & projectDefinitions);
+
+} // namespace GameCore::Definition

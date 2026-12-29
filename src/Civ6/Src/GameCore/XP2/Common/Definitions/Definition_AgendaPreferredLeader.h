@@ -79,7 +79,7 @@ public:
 
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Leader.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomAgenda.h"
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 inline void GameCore::Definition::AgendaPreferredLeader::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -114,5 +114,18 @@ inline const RandomAgenda* AgendaPreferredLeader::GetRandomAgendaReference() con
 inline int32 AgendaPreferredLeader::GetPercentageChance() const {
     return m_PercentageChance;
 }
+
+} // namespace GameCore::Definition
+
+namespace Database { class IDatabaseConnection1; }
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x21e8300
+void ResolveReferences_AgendaPreferredLeaderLeaderReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::AgendaPreferredLeaderCollection & agendaPreferredLeader, const GameCore::Definition::LeaderCollection & leaderDefinitions);
+// XP2 declaration 0x21e8310
+void ResolveReferences_AgendaPreferredLeaderRandomAgendaReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::AgendaPreferredLeaderCollection & agendaPreferredLeader, const GameCore::Definition::RandomAgendaCollection & randomAgendaDefinitions);
 
 } // namespace GameCore::Definition

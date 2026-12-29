@@ -20,7 +20,6 @@
 #include "CivTech/Libs/Types/Types_Pair.h"
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Player_Reflection.h"
-#include "Reconstruction/inc/Localization/String.hpp"
 #include "CivTech/Libs/Localization/include/Localization.h"
 
 namespace GameCore::Cache::Player {

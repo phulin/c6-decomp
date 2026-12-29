@@ -1,7 +1,6 @@
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include "Reconstruction/inc/GameCore/Functions.hpp"
-#include "Reconstruction/inc/GameCore/Game/Functions.hpp"
+#include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_VictoryManager.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_VictoryManager.h"
@@ -69,7 +68,7 @@ bool VictoryManager::IsVictoryEnabled(GameCore::VictoryTypes eVictoryType) const
 
 #ifdef _MSC_VER
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
-#include "Reconstruction/src/GameCore/Interfaces/IEngineUtility1.hpp"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_IUtility.h"
 
 namespace GameCore::Cache::Game {
 

@@ -1,5 +1,5 @@
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Player.h"
-#include "Reconstruction/src/GameCore/Configuration/Predicates.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Configuration_Utility.h"
 
 #include <cassert>
 

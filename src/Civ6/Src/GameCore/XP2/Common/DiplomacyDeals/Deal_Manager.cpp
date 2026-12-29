@@ -1,8 +1,7 @@
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.h"
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
-#include "Reconstruction/inc/GameCore/Interfaces/ILogFile1.hpp"
-#include "Reconstruction/inc/GameCore/Interfaces/ILoggingManager1.hpp"
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ILogging.h"
 
 #include "Reconstruction/inc/Libraries.hpp"
 
@@ -108,7 +107,6 @@ using PlayerWorkingDealsArray = eastl::vector<GameCore::Diplomacy::Deal::PlayerW
 
 } // namespace GameCore::Diplomacy::Deal
 
-#include "Reconstruction/inc/GameCore/Diplomacy/Deal/_INTERNAL/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Agreements.h"
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Captive.h"
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Cities.h"
@@ -130,12 +128,11 @@ using PlayerWorkingDealsArray = eastl::vector<GameCore::Diplomacy::Deal::PlayerW
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_MakeDemand.h"
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_DiplomacyDeal.h"
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_Manager.h"
-#include "Reconstruction/inc/GameCore/Reporting/Event/Functions.hpp"
 #include "Civ6/Src/GameCore/Shared/Reporting_Event.h"
 #include "Civ6/Src/GameCore/Shared/Base/Notifications/Notification_DiplomacySession.h"
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
-#include "Reconstruction/src/Platform/Memory.hpp"
-#include "Reconstruction/inc/Serialization/Functions.hpp"
+#include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+#include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Instance.h"
@@ -210,8 +207,6 @@ WorkingDeal& WorkingDeal::operator=(WorkingDeal && rhs) {
 #include "CivTech/Libs/Platform/Common/Platform_JobManager.h"
 #include <algorithm>
 #include <utility>
-#include "Reconstruction/inc/GameCore/Diplomacy/Deal/Functions.hpp"
-#include "Reconstruction/inc/GameCore/Game/Functions.hpp"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
 #include "Civ6/Src/GameCore/Shared/Random.h"

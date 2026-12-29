@@ -2,10 +2,10 @@
 #include "CivTech/Libs/Platform/Windows/Platform_Math.h"
 #include "Civ6/Src/GameCore/XP2/Common/Exports/Export_PlayerGovernors.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Governors.h"
-#include "Reconstruction/inc/GameCore/Player/Functions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
 #include "CivTech/Libs/Types/Types_GUID.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
-#include "Reconstruction/inc/GameCore/Functions.hpp"
+#include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IPlayerGovernors.h"
 
 namespace GameCore::Exports {

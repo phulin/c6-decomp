@@ -91,7 +91,7 @@ public:
 } // namespace GameCore::Definition
 
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Difficulty.h"
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 inline void GameCore::Definition::AiList::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -121,3 +121,16 @@ inline void AiList::SetMinDifficultyReference(const GameCore::Definition::Diffic
 namespace GameCore::Definition {
 inline void AiList::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
+
+namespace Database { class IDatabaseConnection1; }
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x21e8bd0
+void ResolveReferences_AiListMaxDifficultyReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::AiListCollection & aiList, const GameCore::Definition::DifficultyCollection & difficultyDefinitions);
+// XP2 declaration 0x21e8be0
+void ResolveReferences_AiListMinDifficultyReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::AiListCollection & aiList, const GameCore::Definition::DifficultyCollection & difficultyDefinitions);
+
+} // namespace GameCore::Definition

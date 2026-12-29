@@ -20,7 +20,7 @@ template const void* TypedVariant::GetAs<void>() const;
 
 
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
-#include "Reconstruction/src/Platform/Memory.hpp"
+#include "CivTech/Libs/Platform/Common/Platform_Memory.h"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 
 // Allocation records name the original source file.

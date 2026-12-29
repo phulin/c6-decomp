@@ -71,8 +71,8 @@ public:
 
 } // namespace GameCore::Definition
 
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
-#include "Reconstruction/inc/GameCore/Utilities/Functions.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
+#include "Civ6/Src/GameCore/Shared/Utilities.h"
 inline uint32 GameCore::Definition::DiplomaticTrigger::GetCollectionIndex() const {
     return m_CollectionIndex;
 }
@@ -111,5 +111,14 @@ namespace GameCore::Definition {
 inline const char * DiplomaticTrigger::GetTypeName() const {
     return m_TriggerType.c_str();
 }
+
+} // namespace GameCore::Definition
+
+namespace Database { class IDatabaseConnection1; }
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x21f3ce0
+void ResolveReferences_DiplomaticTriggerRequiredStateCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::DiplomaticTriggerCollection & diplomaticTrigger, const GameCore::Definition::DiplomaticStateCollection & diplomaticStateDefinitions);
 
 } // namespace GameCore::Definition

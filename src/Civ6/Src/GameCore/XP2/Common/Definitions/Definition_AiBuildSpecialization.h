@@ -98,7 +98,7 @@ public:
 } // namespace GameCore::Definition
 
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.h"
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 inline uint32 GameCore::Definition::AiBuildSpecialization::GetCollectionIndex() const {
     return m_CollectionIndex;
 }
@@ -136,3 +136,16 @@ inline void AiBuildSpecialization::SetYieldReference(const GameCore::Definition:
 namespace GameCore::Definition {
 inline void AiBuildSpecialization::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
+
+namespace Database { class IDatabaseConnection1; }
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x21e8750
+void ResolveReferences_AiBuildSpecializationPriorityReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::AiBuildSpecializationCollection & aiBuildSpecialization, const GameCore::Definition::YieldCollection & yieldDefinitions);
+// XP2 declaration 0x21e8760
+void ResolveReferences_AiBuildSpecializationYieldReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::AiBuildSpecializationCollection & aiBuildSpecialization, const GameCore::Definition::YieldCollection & yieldDefinitions);
+
+} // namespace GameCore::Definition

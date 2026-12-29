@@ -129,7 +129,7 @@ public:
 
 } // namespace GameCore::Definition
 
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 inline bool GameCore::Definition::Leader::IsIsBarbarianLeader() const {
     return m_IsBarbarianLeader;
 }
@@ -231,5 +231,22 @@ inline const TraitReferenceCollection & Leader::GetTraitCollection() const {
 inline const AgendaPreferredLeaderReferenceCollection& Leader::GetPreferredAgendaCollection() const {
     return m_PreferredAgendaCollection;
 }
+
+} // namespace GameCore::Definition
+
+namespace Database { class IDatabaseConnection1; }
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x2201660
+void ResolveReferences_LeaderCivilizationCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::LeaderCollection & leader, const GameCore::Definition::CivilizationCollection & civilizationDefinitions);
+// XP2 declaration 0x2201670
+void ResolveReferences_LeaderInheritLeaderReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::LeaderCollection & leader, const GameCore::Definition::LeaderCollection & leaderDefinitions);
+// XP2 declaration 0x2201680
+void ResolveReferences_LeaderPreferredAgendaCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::LeaderCollection & leader, const GameCore::Definition::AgendaPreferredLeaderCollection & agendaPreferredLeaderDefinitions);
+// XP2 declaration 0x2201690
+void ResolveReferences_LeaderReligionCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::LeaderCollection & leader, const GameCore::Definition::ReligionCollection & religionDefinitions);
+// XP2 declaration 0x22016a0
+void ResolveReferences_LeaderTraitCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::LeaderCollection & leader, const GameCore::Definition::TraitCollection & traitDefinitions);
 
 } // namespace GameCore::Definition

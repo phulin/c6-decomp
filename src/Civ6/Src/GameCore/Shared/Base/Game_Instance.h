@@ -284,10 +284,6 @@ protected:
     virtual void UninitializeComponents();
 };
 
-} // namespace GameCore::Game
-
-namespace GameCore::Game {
-
 // Linux XP2 RVA 0x2425350
 inline const GameCore::Map::Instance & Instance::GetMap() const {
     return *m_pkMap;
@@ -454,14 +450,21 @@ inline Signals& Instance::GetSignals() {
     return *m_pkGameSignals.get();
 }
 
-} // namespace GameCore::Game
-
-namespace GameCore::Game {
-
 // Linux XP2 RVA 0x2667a40
 inline bool Instance::IsKindOf(uint uiType) const { return uiType == 0; }
 
 // Linux XP2 RVA 0x2667a50
 inline bool Instance::IsFinalKindOf(uint uiType) const { return uiType == 0; }
+
+} // namespace GameCore::Game
+
+namespace GameCore::Game { class Instance; }
+
+namespace GameCore::Game {
+
+// XP2 declaration 0x2660650
+GameCore::Game::Instance & GetInstance();
+// XP2 declaration 0x2660660
+bool IsInstanced();
 
 } // namespace GameCore::Game

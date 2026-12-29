@@ -110,3 +110,16 @@ inline void GreatWork_ValidSubType::SetSlotReference(const GameCore::Definition:
 namespace GameCore::Definition {
 inline void GreatWork_ValidSubType::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
+
+namespace Database { class IDatabaseConnection1; }
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x21fe260
+void ResolveReferences_GreatWork_ValidSubTypeObjectReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::GreatWork_ValidSubTypeCollection & greatWork_ValidSubType, const GameCore::Definition::GreatWorkObjectTypeCollection & greatWorkObjectTypeDefinitions);
+// XP2 declaration 0x21fe270
+void ResolveReferences_GreatWork_ValidSubTypeSlotReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::GreatWork_ValidSubTypeCollection & greatWork_ValidSubType, const GameCore::Definition::GreatWorkSlotTypeCollection & greatWorkSlotTypeDefinitions);
+
+} // namespace GameCore::Definition

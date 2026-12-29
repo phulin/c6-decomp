@@ -1,5 +1,4 @@
-#include "Reconstruction/inc/GameCore/Lua/Functions.hpp"
-#include "Reconstruction/inc/GameCore/Functions.hpp"
+#include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "Civ6/Src/GameCore/Core/Lua/Lua_IMapImprovementBuilder.h"
 #include "Civ6/Src/GameCore/Core/Lua/Lua_IMapPlot.h"

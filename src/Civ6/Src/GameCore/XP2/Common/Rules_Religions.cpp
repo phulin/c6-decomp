@@ -1,6 +1,5 @@
-#include "Reconstruction/inc/GameCore/Rules/Religions/Functions.hpp"
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Religions.h"
-#include "Reconstruction/src/Platform/Memory.hpp"
+#include "CivTech/Libs/Platform/Common/Platform_Memory.h"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 

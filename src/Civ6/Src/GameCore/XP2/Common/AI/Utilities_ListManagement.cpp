@@ -1,6 +1,5 @@
 #include "Civ6/Src/GameCore/XP2/Common/AI/Utilities_ListManagement.h"
-#include "Reconstruction/src/Database/IDatabaseConnection1.hpp"
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Instance.h"
 #include "CivTech/Libs/String/Common/String_Basic.h"

@@ -1,9 +1,8 @@
 #include "CivTech/Libs/Platform/Common/Platform_Time.h"
-#include "Reconstruction/src/Platform/GUID.hpp"
-#include "Reconstruction/src/Platform/Logging.hpp"
-#include "Reconstruction/src/Platform/Memory.hpp"
+#include "CivTech/Libs/Types/Types_GUID.h"
+#include "CivTech/Libs/Platform/Common/Platform_Log.h"
+#include "CivTech/Libs/Platform/Common/Platform_Memory.h"
 #include "CivTech/Libs/Platform/Common/Platform_String.h"
-#include "Reconstruction/src/Platform/Time.hpp"
 #include <cassert>
 #include <cerrno>
 #include <cstring>

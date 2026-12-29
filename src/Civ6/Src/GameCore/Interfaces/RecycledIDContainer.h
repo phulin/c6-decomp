@@ -800,7 +800,7 @@ IStream& operator>>(IStream& stream, RecycledIDContainer<T, N, Bits>& entries) {
 
 } // namespace Serialization
 
-#include "Reconstruction/src/Platform/Memory.hpp"
+#include "CivTech/Libs/Platform/Common/Platform_Memory.h"
 #include "Reconstruction/src/Platform/AllocationSites.hpp"
 #include <new>
 

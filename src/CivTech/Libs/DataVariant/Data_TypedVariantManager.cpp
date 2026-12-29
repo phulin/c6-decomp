@@ -1,7 +1,7 @@
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
 
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
-#include "Reconstruction/src/Platform/Memory.hpp"
+#include "CivTech/Libs/Platform/Common/Platform_Memory.h"
 
 #include <cstring>
 

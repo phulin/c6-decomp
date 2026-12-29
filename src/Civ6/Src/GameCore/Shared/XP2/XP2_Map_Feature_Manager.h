@@ -52,7 +52,7 @@ using PlotYieldList = eastl::vector<GameCore::Map::Feature::FeatureYields, eastl
 namespace GameCore::Definition { class Yield; }
 
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
-#include "Reconstruction/inc/GameCore/Definitions/GetYieldDefinitions.hpp"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
 
 namespace GameCore::Map::Feature {

@@ -93,7 +93,7 @@ public:
 } // namespace GameCore::Cache::Player
 
 #include "Civ6/Src/GameCore/Shared/Optional.h"
-#include "Reconstruction/inc/Localization/String.hpp"
+#include "CivTech/Libs/Localization/include/Localization.h"
 namespace GameCore::Cache::Player {
 inline int Techs::GetTurnsLeft() const {
     return m_kValues.m_kVariants.m_iTurnsLeft;

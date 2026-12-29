@@ -1,4 +1,4 @@
-#include "Reconstruction/inc/GameCore/Censorship/Functions.hpp"
+#include "Civ6/Src/GameCore/Shared/GameCore_InternalTypes.h"
 #include "CivTech/Libs/Types/Types_GUID.h"
 
 namespace GameCore::Censorship {

@@ -160,7 +160,7 @@ inline const char* Civilization::GetStartingCivilizationLevelType() const {
 
 } // namespace GameCore::Definition
 
-#include "Reconstruction/src/Database/IDatabaseQuery1.hpp"
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
 inline void GameCore::Definition::Civilization::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -254,5 +254,28 @@ inline const TraitReferenceCollection & Civilization::GetTraitCollection() const
 inline const CivilizationCitizenNameReferenceCollection & Civilization::GetCitizenNameCollection() const {
     return m_CitizenNameCollection;
 }
+
+} // namespace GameCore::Definition
+
+namespace Database { class IDatabaseConnection1; }
+
+namespace GameCore::Definition {
+
+// XP2 declaration 0x21efc10
+void ResolveReferences_CivilizationCitizenNameCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::CivilizationCollection & civilization, const GameCore::Definition::CivilizationCitizenNameCollection & civilizationCitizenNameDefinitions);
+// XP2 declaration 0x21efc20
+void ResolveReferences_CivilizationCityNameCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::CivilizationCollection & civilization, const GameCore::Definition::CityNameCollection & cityNameDefinitions);
+// XP2 declaration 0x21efc30
+void ResolveReferences_CivilizationReligionCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::CivilizationCollection & civilization, const GameCore::Definition::ReligionCollection & religionDefinitions);
+// XP2 declaration 0x21efc40
+void ResolveReferences_CivilizationStartBiasFeatureCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::CivilizationCollection & civilization, const GameCore::Definition::StartBiasFeatureCollection & startBiasFeatureDefinitions);
+// XP2 declaration 0x21efc50
+void ResolveReferences_CivilizationStartBiasResourceCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::CivilizationCollection & civilization, const GameCore::Definition::StartBiasResourceCollection & startBiasResourceDefinitions);
+// XP2 declaration 0x21efc60
+void ResolveReferences_CivilizationStartBiasRiverCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::CivilizationCollection & civilization, const GameCore::Definition::StartBiasRiverCollection & startBiasRiverDefinitions);
+// XP2 declaration 0x21efc70
+void ResolveReferences_CivilizationStartBiasTerrainCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::CivilizationCollection & civilization, const GameCore::Definition::StartBiasTerrainCollection & startBiasTerrainDefinitions);
+// XP2 declaration 0x21efc80
+void ResolveReferences_CivilizationTraitCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::CivilizationCollection & civilization, const GameCore::Definition::TraitCollection & traitDefinitions);
 
 } // namespace GameCore::Definition
