@@ -23,6 +23,26 @@ class ClosureTests(unittest.TestCase):
         self.assertEqual(list(wintypes.aligned(before, after)), [(0, 0), (2, 3)])
         self.assertEqual(list(wintypes.aligned(before[1:], after[1:])), [(1, 2)])
 
+    def test_descriptor_run_needs_two_boundaries_and_no_gaps(self):
+        slots = {p: (p,) for p in (0, 48, 96, 144)}
+        types = {'a': 320, 'b': 256, 'c': 192, 'd': 128}
+        anchors = {0: (slots[0], 'a', 320), 144: (slots[144], 'd', 128)}
+        self.assertEqual(wintypes.bracketed(slots, types, anchors), {
+            48: (slots[48], 'b', 256), 96: (slots[96], 'c', 192),
+        })
+        self.assertFalse(wintypes.bracketed(slots, types, {0: anchors[0]}))
+        self.assertFalse(wintypes.bracketed(slots, types, {**anchors, 144: ((), 'c', 192)}))
+        self.assertFalse(wintypes.bracketed(slots, types, {**anchors, 512: ((), 'b', 256)}))
+        self.assertFalse(wintypes.bracketed(slots, dict(types, c=193), anchors))
+        del slots[96]
+        self.assertFalse(wintypes.bracketed(slots, types, anchors))
+
+    def test_competing_runs_cannot_use_the_same_descriptor(self):
+        slots = {p: () for p in (0, 48, 96, 240, 288, 336)}
+        anchors = {p: ((), 'left', 320) for p in (0, 240)}
+        anchors.update({p: ((), 'right', 192) for p in (96, 336)})
+        self.assertFalse(wintypes.bracketed(slots, {'shared': 256}, anchors))
+
     def setUp(self):
         self.image = bytearray(512)
         self.slots = (16, 32, 48, 64, 80, 96)

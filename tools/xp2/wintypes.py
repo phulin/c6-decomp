@@ -51,6 +51,30 @@ def aligned(before, after):
                     yield a, b
 
 
+def bracketed(current, descriptors, anchors):
+    """Predict missing names between independently named callback tables.
+
+    Within a run, MSVC emits six-pointer tables in reverse order to the
+    64-byte type descriptors. Require both boundaries, every intervening
+    table and unique descriptor, and no competing claim on any address.
+    This step does not read the getter being tested.
+    """
+    names = {addr: name for name, addr in descriptors.items()}
+    boundaries = sorted(anchors)
+    claimed = {d for _, _, d in anchors.values()}
+    proposals = {}
+    for left, right in zip(boundaries, boundaries[1:]):
+        count, rem = divmod(right - left, 48)
+        start = anchors[left][2]
+        if rem or count < 2 or start - anchors[right][2] != count * 64:
+            continue
+        gap = [(left + 48*i, start - 64*i) for i in range(1, count)]
+        if all(p in current and d in names and d not in claimed for p, d in gap):
+            proposals.update(gap)
+    uses = Counter(proposals.values())
+    return {p: (current[p], names[d], d) for p, d in proposals.items() if uses[d] == 1}
+
+
 def predict(image, headers, base, mapping, fields):
     """Predict a type descriptor by its original name before reading the getter.
 
@@ -82,6 +106,7 @@ def predict(image, headers, base, mapping, fields):
         tag, p = labels[x], order[y]
         if counts[tag] == 1 and tag in descriptors:
             result[p] = current[p], tag, descriptors[tag]
+    result.update(bracketed(current, descriptors, result))
     return result
 
 

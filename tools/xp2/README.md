@@ -51,8 +51,9 @@ matched address is missing from the selected objects. Use the resulting file
 with `compare --windows`. Each snapshot starts from the last full report.
 
 MSVC can change lambda names when the source path changes. For a single
-recompiled file, `winfocus` pairs generated names only when the original and
-new object use them identically and uniquely. The DLL data and instruction
+recompiled file, `winfocus` pairs generated names when the lambda definitions
+match uniquely. The enclosing function can change if it still references the
+same symbols in order with the same addends. The DLL data and instruction
 checks still apply. After moving the checkout or reorganizing sources, refresh
 the callback information from the new full build before comparing files.
 
@@ -67,8 +68,11 @@ For a lambda stored in `std::function`, the type getter can match even when
 MSVC assigns the rebuilt lambda a different name. To recover the original
 symbol, the comparison pairs 2020 and 2024 callback tables using the copy,
 move and call methods. It looks up the 2020 type name in the 2024 DLL before
-reading the getter. The lookup must be unique and the five other methods
-must match, including their references. The comparison then applies the
+reading the getter. Some consecutive tables have their type names in
+reverse order. Between two known tables the comparison can predict further
+names if every intervening table and descriptor is present and unclaimed.
+Each name must be unique and the five other methods must match, including
+their references. The comparison then applies the
 compiled relocation and checks every byte of the getter. This counts the
 function only. The rebuilt type name in the data section can still differ.
 
