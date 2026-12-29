@@ -1,3 +1,4 @@
+#include <algorithm>
 #include "Civ6/Src/GameCore/XP2/Common/Game_NameManager.h"
 #include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
 #include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.h"
@@ -65,7 +66,6 @@ IStream& operator>>(IStream& stream, GameCore::Game::NameManager& value) {
 #include "CivTech/Libs/Platform/Common/Platform_dprintf.h"
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/algorithm"
 
-#include <algorithm>
 #include <utility>
 #include <vector>
 
@@ -346,7 +346,6 @@ Iterator UnsortedUnique(Iterator first, Iterator last) {
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
 #include "CivTech/Libs/Platform/Common/Platform_JobManager.h"
 
-#include <algorithm>
 #include <tuple>
 
 namespace GameCore::Game {

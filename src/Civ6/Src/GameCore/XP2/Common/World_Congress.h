@@ -1,5 +1,7 @@
 #pragma once
 
+#include <algorithm>
+
 namespace GameCore::Congress {
 
 enum class CongressPolicyTypes : int { NO_POLICYTYPE = -1, RESOLUTION = 0, DISCUSSION = 1, INTERVENTION = 2, };
@@ -375,7 +377,6 @@ inline const int Manager::GetLastSpecialCongressTurn() const { return m_iLastSpe
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
 
 #include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
-#include <algorithm>
 namespace GameCore::Congress {
 
 template<class T>

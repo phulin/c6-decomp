@@ -1,3 +1,4 @@
+#include <vector>
 #include "CivTech/Libs/Platform/Common/Platform_String.h"
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
 #include "CivTech/Libs/Database/include/Database_Interfaces.h"
@@ -94,7 +95,6 @@ using CityStateTypeArray = std::vector<unsigned int, std::allocator<unsigned int
 
 #include <algorithm>
 #include <set>
-#include <vector>
 
 namespace Platform {
 bool StringToGUID(::Types::GUID*, const char*);

@@ -1,3 +1,4 @@
+#include <tuple>
 #include <memory>
 #include <vector>
 
@@ -14,7 +15,6 @@ namespace GameEffects { class IModifierObject; }
 #include "CivTech/Libs/Types/Types_GUID.h"
 #include <algorithm>
 #include <cstdlib>
-#include <tuple>
 
 class ObjectPoolComparer {
     using IndexedObject = std::tuple<int, std::weak_ptr<GameEffects::IModifierObject>>;

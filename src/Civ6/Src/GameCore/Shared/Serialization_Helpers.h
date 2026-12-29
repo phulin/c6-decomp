@@ -1,5 +1,7 @@
 #pragma once
 
+#include <EASTL/vector.h>
+
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 
 namespace Serialization {
@@ -163,7 +165,6 @@ IStream& ReadVersioned(IStream&, T&, int, int&&, Default&&);
 #include <memory>
 #include <string>
 #include <EASTL/functional.h>
-#include <EASTL/vector.h>
 #include "CivTech/SDKSources/EASTL/EASTL/vector_map.h"
 
 namespace GameCore::AI { class ActionEvalVector; }

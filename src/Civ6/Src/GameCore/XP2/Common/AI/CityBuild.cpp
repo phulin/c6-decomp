@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <cstddef>
 #include <cstdint>
 #include <iterator>
@@ -142,7 +143,6 @@ OStream& operator<<(OStream& stream, const GameCore::AI::CityPlotEvaluation& val
 
 } // namespace Serialization
 
-#include <algorithm>
 #include "Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/GrandStrategic.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
@@ -869,7 +869,6 @@ void CityEvaluationJob::Execute(const uint32 threadId) {
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
 #include "CivTech/Libs/Math/Common/Math_Hex.h"
 
-#include <algorithm>
 #include <cmath>
 #include <utility>
 

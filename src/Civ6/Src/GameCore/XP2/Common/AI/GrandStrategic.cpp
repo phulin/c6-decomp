@@ -1,3 +1,5 @@
+#include <algorithm>
+#include <functional>
 #include "CivTech/Libs/Math/Common/Math_Hex.h"
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/SiteEvaluator.h"
@@ -825,8 +827,6 @@ AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::AI:
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_RequirementSystem.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TextProvider.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
-#include <algorithm>
-#include <functional>
 #include <utility>
 
 // The XP2 analysis records can unwind through their last fixed-point copy.

@@ -1,3 +1,4 @@
+#include <tuple>
 #include "CivTech/Libs/Types/Types_Vector.h"
 #include "Civ6/Src/GameCore/XP2/Common/Emergency_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
@@ -1972,8 +1973,6 @@ uint Manager::ms_uiComponentID;
 
 Manager::~Manager() = default;
 }
-
-#include <tuple>
 
 template const GameCore::PlayerTypes* ::Types::Vector<GameCore::PlayerTypes, ::Types::LinearAlloc::Default<1, 0>>::end() const;
 

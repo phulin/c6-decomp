@@ -1,3 +1,7 @@
+#include <memory>
+#include <string>
+#include <tuple>
+#include <vector>
 #include "CivTech/Libs/Platform/Common/Platform_String.h"
 #include <cstddef>
 #include <cstdint>
@@ -222,10 +226,6 @@ using LeaderInfo = std::tuple<std::basic_string<char>, std::basic_string<char> >
 
 #include <algorithm>
 #include <iterator>
-#include <memory>
-#include <string>
-#include <tuple>
-#include <vector>
 
 namespace Platform {
 int strcmp(const char*, const char*);

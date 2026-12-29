@@ -1,3 +1,4 @@
+#include <algorithm>
 #include "CivTech/Libs/Types/Types_Vector.h"
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
@@ -80,7 +81,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_Techs.h"
 #include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
-#include <algorithm>
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AiScoutUse.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
@@ -1881,8 +1881,6 @@ uint Manager::ms_uiComponentID;
 namespace GameCore::Congress {
 Manager::~Manager() = default;
 }
-
-#include <algorithm>
 
 namespace GameCore::Congress {
 

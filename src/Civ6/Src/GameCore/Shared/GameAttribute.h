@@ -1,5 +1,7 @@
 #pragma once
 
+#include <tuple>
+
 #include <cstdint>
 #include <memory>
 #include <string>
@@ -375,8 +377,6 @@ inline void TrackedValue::Do_GenerateToolTip(const TrackedValue & value, uint32_
 
 // Linux XP2 RVA 0x289c250
 inline void TrackedValue::ShrinkToFit() { m_Steps.shrink_to_fit(); }
-
-#include <tuple>
 
 // Linux XP2 RVA 0x2d50c00
 inline void TrackedValue::load(Serialization::IStream& loadFrom) {

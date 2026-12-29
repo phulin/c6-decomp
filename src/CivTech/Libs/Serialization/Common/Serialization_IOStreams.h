@@ -1,9 +1,10 @@
 #pragma once
 
+#include <type_traits>
+
 #include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 #include <cstddef>
-#include <type_traits>
 
 namespace Platform { class MemoryBuffer; }
 
@@ -80,8 +81,6 @@ protected:
 C6_ASSERT(sizeof(OStream) == 0x8);
 
 } // namespace Serialization
-
-#include <type_traits>
 
 namespace Serialization {
 template<class T> void C6WriteOther(OStream&, const T&);

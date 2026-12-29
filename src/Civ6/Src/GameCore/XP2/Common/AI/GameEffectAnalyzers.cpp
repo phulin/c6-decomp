@@ -1,3 +1,4 @@
+#include <algorithm>
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.h"
@@ -115,7 +116,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/CultureAi.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Culture_GreatWorks.h"
-#include <algorithm>
 #include "Civ6/Src/GameCore/XP2/Common/Player_Treasury.h"
 #include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building_YieldChange.h"
@@ -3414,8 +3414,6 @@ bool AdjustHappinessEffect::Analyze(
 }
 
 } // namespace GameCore::AI
-
-#include <algorithm>
 
 namespace GameCore {
 extern PseudoYieldTypes PSEUDOYIELD_UNIT_COMBAT;

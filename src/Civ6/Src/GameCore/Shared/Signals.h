@@ -1,5 +1,7 @@
 #pragma once
 
+#include <functional>
+
 #include <cstddef>
 #include <type_traits>
 
@@ -2924,8 +2926,6 @@ TResult CollectorOr<TResult>::operator()(TResult r) {
 }
 
 } // namespace GameCore::Message
-
-#include <functional>
 
 namespace GameCore::Message {
 

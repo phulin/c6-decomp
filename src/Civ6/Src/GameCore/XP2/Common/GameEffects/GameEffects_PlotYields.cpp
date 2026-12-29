@@ -1,3 +1,4 @@
+#include <algorithm>
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_PlotYields.h"
@@ -191,7 +192,6 @@ std::vector<std::tuple<GameCore::YieldTypes, int>> PlotYieldData::GetPlotYields(
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_BaseHandler.h"
 
-#include <algorithm>
 #include <utility>
 
 namespace GameEffects {

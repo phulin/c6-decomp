@@ -1,5 +1,8 @@
 #pragma once
 
+#include <EASTL/map.h>
+#include <EASTL/vector.h>
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
 #include "CivTech/Libs/String/Common/String_Buffer.h"
 
@@ -320,8 +323,6 @@ public:
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
 
-#include <EASTL/map.h>
-
 namespace Data {
 
 struct ArrayVariant;
@@ -453,8 +454,6 @@ C6_ASSERT(sizeof(VariantContainer) == 0x28);
 
 } // namespace Data
 
-#include <EASTL/map.h>
-
 namespace Serialization { class OStream; }
 
 namespace Data {
@@ -508,8 +507,6 @@ inline VariantMap& VariantMap::operator=(const VariantMap& source) {
     return *this;
 }
 }
-
-#include <EASTL/vector.h>
 
 namespace Data {
 
@@ -626,8 +623,6 @@ C6_ASSERT(sizeof(TypedVariantKeyedContainer) == 0x28);
 
 } // namespace Data
 
-#include <EASTL/vector.h>
-
 class AutoVariableString;
 namespace Serialization { class IStream; class OStream; }
 
@@ -715,7 +710,6 @@ struct VariantKeyPairArray {
 } // namespace Data
 
 #include <cstddef>
-#include <EASTL/map.h>
 
 namespace Serialization { class OStream; }
 

@@ -1,3 +1,4 @@
+#include <algorithm>
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/InfluenceMap.h"
 #include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
@@ -89,8 +90,6 @@ public:
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_CoastalRaid.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.h"
 #include "CivTech/Libs/Platform/Windows/Platform_CriticalSection.h"
-
-#include <algorithm>
 
 namespace GameCore::AI {
 
@@ -316,7 +315,6 @@ inline UnitInfluenceJob::UnitInfluenceJob() {
 #include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.h"
 #include "CivTech/Libs/Platform/Common/Platform_JobManager.h"
-#include <algorithm>
 #include "CivTech/Libs/Platform/Common/Platform_Atomics.h"
 
 namespace Serialization {

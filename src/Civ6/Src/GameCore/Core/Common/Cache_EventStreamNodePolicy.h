@@ -1,5 +1,7 @@
 #pragma once
 
+#include <utility>
+
 #include <EASTL/allocator.h>
 #include <EASTL/functional.h>
 
@@ -1233,8 +1235,6 @@ struct BlockAllocatorEventStreamNodePolicy {
 
 } // namespace GameCore::Cache
 
-#include <utility>
-
 namespace GameCore::Cache {
 
 // Linux XP2 template KeyedBlockContainer.constructor
@@ -1358,8 +1358,6 @@ void KeyedBlockContainer<T, N>::UpdateMaxAllocated() {
 }
 
 } // namespace GameCore::Cache
-
-#include <utility>
 
 namespace GameCore::Cache {
 

@@ -1,5 +1,8 @@
 #pragma once
 
+#include <memory>
+#include <string>
+
 #include <cstdint>
 
 namespace Localization { class String; }
@@ -30,8 +33,6 @@ public:
 
 } // namespace Localization
 
-#include <memory>
-#include <string>
 #include <vector>
 
 namespace Localization {

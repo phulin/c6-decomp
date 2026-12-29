@@ -1,3 +1,4 @@
+#include <algorithm>
 #include "CivTech/Libs/Math/Common/Math_Hex.h"
 #include "CivTech/Libs/Math/Common/Math_HexGrid.h"
 #include "CivTech/Libs/Math/SSE/Math_Scalar_SSE.h"
@@ -21,7 +22,6 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include <algorithm>
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "Civ6/Src/GameCore/XP2/Common/Improvement_Yields.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
@@ -159,7 +159,6 @@ void GameCore::Map::Region::Instance::Uninitialize() {
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerCulture_Reflection.h"
 #include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
 
-#include <algorithm>
 #include <cstdlib>
 
 namespace GameCore::Map::Region {

@@ -1,5 +1,9 @@
 #pragma once
 
+#include <memory>
+#include <tuple>
+#include <vector>
+
 namespace GameEffects { struct CollectionParameters; }
 namespace GameEffects { class IModifierCollection; }
 namespace GameEffects { class TypeInfo; }
@@ -566,10 +570,7 @@ private:
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
 
-#include <memory>
-#include <tuple>
 #include <utility>
-#include <vector>
 
 namespace GameEffects::Factories {
 

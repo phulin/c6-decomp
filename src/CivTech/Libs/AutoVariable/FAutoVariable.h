@@ -1,5 +1,7 @@
 #pragma once
 
+#include <utility>
+
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
@@ -11739,8 +11741,6 @@ FAutoVariable<T, Owner>::~FAutoVariable() {
     if (m_owner) m_owner->remove(*this);
 }
 
-#include <utility>
-
 // Linux XP2 RVA 0x2df1e20
 template<class T, class Owner>
 FAutoVariable<T, Owner>::FAutoVariable()
@@ -11897,7 +11897,6 @@ __attribute__((always_inline)) FAutoVariable<T, Owner>& FAutoVariable<T, Owner>:
 }
 
 #include <memory>
-#include <utility>
 
 template<class T, class Owner>
 __attribute__((always_inline)) const T& FAutoVariable<T, Owner>::get() const { return m_value; }

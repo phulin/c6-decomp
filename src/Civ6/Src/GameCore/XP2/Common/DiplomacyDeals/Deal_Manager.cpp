@@ -1,3 +1,4 @@
+#include <utility>
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.h"
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
@@ -212,7 +213,6 @@ WorkingDeal& WorkingDeal::operator=(WorkingDeal && rhs) {
 #include "CivTech/Libs/Platform/MultiPlatform/Platform_TBBJobManager.h"
 #include "CivTech/Libs/Platform/Common/Platform_JobManager.h"
 #include <algorithm>
-#include <utility>
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
 #include "Civ6/Src/GameCore/Shared/Random.h"

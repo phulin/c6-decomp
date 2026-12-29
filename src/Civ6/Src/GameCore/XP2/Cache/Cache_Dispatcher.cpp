@@ -1,3 +1,4 @@
+#include <list>
 #include <EASTL/vector.h>
 #include <EASTL/map.h>
 #include <EASTL/hash_map.h>
@@ -99,7 +100,6 @@ using EntryArray = eastl::vector<GameCore::Cache::Entry, eastl::allocator>;
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Instance.h"
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
 #include <cstring>
-#include <list>
 #include <utility>
 
 #include "CivTech/Libs/DataVariant/Data_Variant.h"

@@ -1,3 +1,4 @@
+#include <algorithm>
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
 #include "Civ6/Src/GameCore/XP2/Common/Game_Religion.h"
 #include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
@@ -18,7 +19,6 @@
 #include "CivTech/Libs/Types/Types_Pair.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
-#include <algorithm>
 
 namespace GameCore {
 
@@ -264,8 +264,6 @@ AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Gam
 #include "Civ6/Src/GameCore/XP2/Common/Player_Techs.h"
 #include "Civ6/Src/GameCore/XP2/Common/Player_Trade.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Requirement.h"
-
-#include <algorithm>
 
 namespace GameCore::AI {
 extern AiEvent AI_EVENT_FOUNDED_RELIGION;

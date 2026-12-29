@@ -1,3 +1,5 @@
+#include <algorithm>
+#include <functional>
 #include "Civ6/Src/GameCore/XP2/Common/AI/GameEffects.h"
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/GameRequirementAnalyzers.h"
@@ -49,8 +51,6 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Plot_Reflection.h"
-#include <algorithm>
-#include <functional>
 #include "CivTech/Libs/Math/Common/Math_Hex.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/Targets.h"
@@ -202,8 +202,6 @@ GameRequirementAnalysis::DataPtr PlotAdjacentToDistrictRequirement::clone(DataPt
 
 } // namespace GameCore::AI
 
-#include <algorithm>
-
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20edba0
@@ -256,8 +254,6 @@ GameRequirementAnalysis::DataPtr PlotAdjacentToFeatureRequirement::clone(DataPtr
 }
 
 } // namespace GameCore::AI
-
-#include <algorithm>
 
 namespace GameCore::AI {
 
@@ -1498,8 +1494,6 @@ GameRequirementAnalysis::DataPtr UnitTagRequirement::InitializeData(
 
 } // namespace GameCore::AI
 
-#include <algorithm>
-
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20f2260
@@ -1799,8 +1793,6 @@ bool PlayerIsReligionFounderRequirement::MeetsRequirement(
 
 } // namespace GameCore::AI
 
-#include <functional>
-
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20eda20
@@ -1827,8 +1819,6 @@ bool PlotAdjacentToCoastRequirement::MeetsRequirement(
 }
 
 } // namespace GameCore::AI
-
-#include <functional>
 
 namespace GameCore::AI {
 

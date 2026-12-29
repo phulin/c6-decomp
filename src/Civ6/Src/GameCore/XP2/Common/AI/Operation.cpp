@@ -1,3 +1,4 @@
+#include <algorithm>
 #include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 #include "CivTech/Libs/Types/Types_BaseMath.h"
@@ -88,8 +89,6 @@ public:
 } // namespace GameCore::AI::Operation
 
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TargetType.h"
-
-#include <algorithm>
 
 namespace GameCore::AI::Operation {
 
@@ -397,7 +396,6 @@ inline void OperationsListReader::Apply(Database::IDatabaseQuery1 * query, Opera
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_RequirementSetDefinition.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
 #include "CivTech/Libs/Platform/Common/Platform_JobManager.h"
-#include <algorithm>
 #include <cstring>
 #include "CivTech/Libs/AutoVariable/ToString_CommonTypes.h"
 #include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"

@@ -1,5 +1,7 @@
 #pragma once
 
+#include <utility>
+
 #include <cstdint>
 #include <memory>
 #include <vector>
@@ -5511,8 +5513,6 @@ public:
 
 } // namespace GameCore::Definition
 
-#include <utility>
-
 namespace GameCore::Definition {
 
 // Linux XP2 template DefinitionReferenceCollection.DefinitionReferenceCollection
@@ -5635,8 +5635,6 @@ void DefinitionCollectionBuilder::ResolveProperties(Collection& collection) {
 }
 
 } // namespace GameCore::Definition
-
-#include <utility>
 
 namespace GameCore::Definition {
 
@@ -5766,8 +5764,6 @@ void ScalerPropertyBuilder<Derived>::ResolveReferences(
 
 } // namespace GameCore::Definition
 
-#include <utility>
-
 namespace GameCore::Definition {
 
 // Linux XP2 template CollectionPropertyBuilder.ResolveReferences
@@ -5798,7 +5794,6 @@ void CollectionPropertyBuilder<Derived, CollectionType>::ResolveReferences(
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/algorithm"
 
 #include <algorithm>
-#include <utility>
 
 namespace GameCore::Definition {
 

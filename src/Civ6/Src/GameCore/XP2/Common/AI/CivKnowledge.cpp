@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <EASTL/map.h>
 #include <EASTL/vector.h>
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
@@ -89,7 +90,6 @@
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Plot_Reflection.h"
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
 #include <numeric>
-#include <algorithm>
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Area.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Experience.h"
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
@@ -778,7 +778,6 @@ void CityTradeInfo::Clear() {
 
 #include "Civ6/Src/GameCore/XP2/Common/Improvement_Builder.h"
 
-#include <algorithm>
 #include <cmath>
 
 template const GameCore::AI::CityKnowledge *
@@ -1491,8 +1490,6 @@ AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::AI:
 
 #include "Civ6/Src/GameCore/XP2/Common/Game_VictoryManager.h"
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_RequirementSet.h"
-
-#include <algorithm>
 
 namespace GameCore::AI {
 

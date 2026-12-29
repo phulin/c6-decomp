@@ -1,5 +1,7 @@
 #pragma once
 
+#include <utility>
+
 #include "CivTech/Libs/AutoVariable/ToString_CommonTypes.h"
 
 // Linux XP2 RVA 0x2ba0110
@@ -10,8 +12,6 @@ AutoVariableString& operator<<(AutoVariableString& saveTo, const std::pair<A, B>
     saveTo << readFrom.second;
     return saveTo;
 }
-
-#include <utility>
 
 class AutoVariableString;
 class GameAttribute;
