@@ -1,11 +1,11 @@
 #include "../../Database/Connection.hpp"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_BarbarianTribeName.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_BarbarianTribeName.h"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_BarbarianTribeName.parts/BarbarianTribeName.auto.inl"
 #include "Civ6/Src/GameCore/Shared/Optional.parts/Optional.inl"
 
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/CollectionPropertyBuilder.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollection.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollectionBuilder.inl"
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionCollectionBuilder.auto.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/DefinitionReferenceCollection.inl"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.parts/ScalerPropertyBuilder.inl"
 
@@ -59,7 +59,7 @@ struct Statement : Database::IDatabaseQuery1 {
     bool Bind(int, const char*, int, bool) override { std::abort(); }
     bool Bind(int, const char*, bool) override { std::abort(); }
     bool Bind(int, double) override { std::abort(); }
-    bool Bind(int, long) override { std::abort(); }
+    bool Bind(int, std::int64_t) override { std::abort(); }
     bool BindNULL(int) override { std::abort(); }
     bool BindBlob(int, void*, int) override { std::abort(); }
     bool BindBlobCopy(int, void*, int) override { std::abort(); }
@@ -76,10 +76,17 @@ struct Statement : Database::IDatabaseQuery1 {
     int ColumnPosition(const char*) override { std::abort(); }
     const char* GetText(int) override { std::abort(); }
     bool GetBool(int) override { std::abort(); }
-    long GetInt64(int) override { std::abort(); }
+    std::int64_t GetInt64(int) override { std::abort(); }
     double GetReal(int) override { std::abort(); }
     double GetDouble(int) override { std::abort(); }
     float GetFloat(int) override { std::abort(); }
+    const char* GetText(const char*) override { std::abort(); }
+    bool GetBool(const char*) override { std::abort(); }
+    int GetInt(const char*) override { std::abort(); }
+    std::int64_t GetInt64(const char*) override { std::abort(); }
+    double GetReal(const char*) override { std::abort(); }
+    double GetDouble(const char*) override { std::abort(); }
+    float GetFloat(const char*) override { std::abort(); }
 };
 
 struct Connection final : Test::ConnectionBase {

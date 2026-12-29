@@ -7,7 +7,7 @@
 
 namespace Database {
 
-// Linux Civ6 Query vtable at 0x53b3440, through GetFloat(int) (+0x118).
+// Linux Civ6 Query vtable at 0x53b3440, indexed getters at +0xe8, named getters at +0x120.
 class IDatabaseQuery1 : public IDatabaseUnknown {
 public:
     virtual bool Execute() = 0;
@@ -38,18 +38,21 @@ public:
     virtual bool HasColumn(const char* name) = 0;
     virtual int ColumnPosition(const char* name) = 0;
     virtual const char* GetText(int column) = 0;
-    virtual const char* GetText(const char* column) = 0;
     virtual bool GetBool(int column) = 0;
-    virtual bool GetBool(const char* column) = 0;
     virtual int GetInt(int column) = 0;
-    virtual int GetInt(const char* column) = 0;
     virtual std::int64_t GetInt64(int column) = 0;
-    virtual std::int64_t GetInt64(const char* column) = 0;
     virtual double GetReal(int column) = 0;
-    virtual double GetReal(const char* column) = 0;
     virtual double GetDouble(int column) = 0;
-    virtual double GetDouble(const char* column) = 0;
     virtual float GetFloat(int column) = 0;
+
+    // Clang keeps declaration order. MSVC groups overloads by name
+    // and puts the named-column overload before its indexed counterpart.
+    virtual const char* GetText(const char* column) = 0;
+    virtual bool GetBool(const char* column) = 0;
+    virtual int GetInt(const char* column) = 0;
+    virtual std::int64_t GetInt64(const char* column) = 0;
+    virtual double GetReal(const char* column) = 0;
+    virtual double GetDouble(const char* column) = 0;
     virtual float GetFloat(const char* column) = 0;
 };
 
